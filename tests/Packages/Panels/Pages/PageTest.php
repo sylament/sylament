@@ -7,6 +7,7 @@ use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Panels\Pages\BootedTextPage;
 use Sylament\Tests\Fixtures\Panels\Pages\MonthlyReportPage;
 use Sylament\Tests\Fixtures\Panels\Pages\NotesPage;
 use Sylament\Tests\Fixtures\Panels\Pages\OrphanPage;
@@ -272,5 +273,18 @@ describe('panel', function (): void {
 
         expect($page->render()->crawler()->filter(Selectors::HEADER_ACTIONS . ' a')->attr('href'))->toBe('/pages/notes-page')
             ->and($this->renderedLiveProps($this->visit('/pages/templated-page'))['panelId'])->toBe('pages');
+    });
+
+    it("answers for the page's panel in every action of a batch", function (): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->catchExceptions(false);
+
+        $props = $this->renderedLiveProps($this->visit('/panel-booting/booted-text-page', client: $client));
+        $locate = ['name' => 'mountAction', 'args' => ['name' => 'locate']];
+
+        $client->request('POST', '/_components/' . str_replace('\\', ':', BootedTextPage::class) . '/_batch', ['data' => json_encode(['props' => $props, 'actions' => [$locate, $locate]], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html']);
+
+        expect($client->getResponse()->getStatusCode())->toBe(200)
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe(['boot', '/panel-booting/booted-text-page', '/panel-booting/booted-text-page']);
     });
 });

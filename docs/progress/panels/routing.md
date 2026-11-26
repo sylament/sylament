@@ -61,7 +61,7 @@ Each lands with the `Panel/Concerns` trait that configures it.
 
 Every action, save, delete and re-render of a panel page reaches the server through UX's `ux_live_component` route, mounted under the application's live prefix (`/_components` in the recipe), because [`PageComponentPass`](../../../packages/panels/src/DependencyInjection/Compiler/PageComponentPass.php) registers every page with `route: 'ux_live_component'`.
 So an `access_control` rule on the panel's path, or a listener keyed on its route names, guards the page load and none of its live requests, while `#[IsGranted]` on a page class guards its live requests and not the page load.
-A live request knows its panel only once the page has hydrated ([`Page::stampPanelRequestAttribute()`](../../../packages/panels/src/Pages/Page.php)), which is after the firewall and every `kernel.request` listener have run.
+A live request knows its panel only once the page's panel prop hydrates ([semantics](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates)), which is after the firewall and every `kernel.request` listener have run.
 No Sylament code checks access on a live request.
 UX's props checksum binds the props to the component name and `framework.secret` (`LiveComponentHydrator::calculateChecksum()`), not to a user, a session or a time, so a live request carrying props one user received is accepted from anyone who sends it.
 A table action's record key travels in the action's arguments, which the checksum does not cover, so authorization has to check the record itself on every call.

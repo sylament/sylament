@@ -86,7 +86,7 @@ A `LiveProp`'s `onUpdated` hook fires for a write to the **property**, never for
 Filament has the opposite problem and no work to do: Livewire's `updatedTableColumnSearches()` receives the key that changed.
 
 So the change is read off the bag itself.
-`hydrateTableColumnSearches()` keeps the value it was handed **on its first call only** (`??=`), which is the bag as it arrived, before any update the request carries; `afterTableColumnSearchesHydrated()` — `#[PostHydrate(priority: -5)]`, below the panel stamp every panels page runs at `20` and above schemas' state pass at `-10` — compares the hydrated bag against it and runs `handleTableColumnSearchUpdates()` only when they differ.
+`hydrateTableColumnSearches()` keeps the value it was handed **on its first call only** (`??=`), which is the bag as it arrived, before any update the request carries; `afterTableColumnSearchesHydrated()` — `#[PostHydrate(priority: -5)]`, above schemas' state pass at `-10` — compares the hydrated bag against it and runs `handleTableColumnSearchUpdates()` only when they differ.
 Both sides are seeded and cast through the same two helpers before the compare, so a column that became searchable since the last request (a blank on both sides) and a leaf that arrived as a number rather than a string (`100` against `'100'`) are both *not* an edit.
 The handler is the same choreography the global term's `onUpdated` runs — deselect if the table says so, page back to `1`, flush the record cache, write the session — so a per-column keystroke and a global one are indistinguishable downstream.
 

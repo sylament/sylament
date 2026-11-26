@@ -11,6 +11,7 @@ use ReflectionClass;
 use Sylament\Actions\Action;
 use Sylament\Actions\Concerns\HasActions;
 use Sylament\Actions\Contracts\InteractsWithActions;
+use Sylament\Panels\Concerns\BelongsToPanel;
 use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Pages\Concerns\HasSubNavigation;
 use Sylament\Panels\Pages\Concerns\InteractsWithFormActions;
@@ -24,11 +25,8 @@ use Sylament\Support\Enums\Width;
 use Sylament\Support\Exceptions\Halt;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Attribute\LiveListener;
-use Symfony\UX\LiveComponent\Attribute\LiveProp;
-use Symfony\UX\LiveComponent\Attribute\PostHydrate;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Twig\Markup;
 
@@ -36,6 +34,7 @@ use function Symfony\Component\String\u;
 
 abstract class Page implements InteractsWithActions, InteractsWithSchemas
 {
+    use BelongsToPanel;
     use DefaultActionTrait;
     /*
      * The alias stays ungrouped with the trait it renames: Rector splits a
@@ -82,44 +81,6 @@ abstract class Page implements InteractsWithActions, InteractsWithSchemas
     protected ?string $subheading = null;
 
     protected Width|string|null $maxContentWidth = null;
-
-    /**
-     * The panel this page was opened in. A live request reaches ux's own route,
-     * which carries no `_sylament_panel` default, so the prop restores it —
-     * without it every URL a re-render mints, from the trail to a record link,
-     * would answer for the *default* panel. Minted by the getter dehydration
-     * reads rather than in a mount, because a page's mount signature is the
-     * page's own.
-     */
-    #[LiveProp]
-    public ?string $panelId = null;
-
-    private ?RequestStack $requests = null;
-
-    #[Required]
-    public function setRequestStack(RequestStack $requests): void
-    {
-        $this->requests = $requests;
-    }
-
-    public function getPanelId(): ?string
-    {
-        return $this->panelId ??= $this->currentPanel?->get()?->getId();
-    }
-
-    /**
-     * Above actions' re-resolution of a mounted action at 10: every URL minted
-     * there has to answer for this panel rather than the default one.
-     */
-    #[PostHydrate(priority: 20)]
-    public function stampPanelRequestAttribute(): void
-    {
-        if ($this->panelId === null) {
-            return;
-        }
-
-        $this->requests?->getCurrentRequest()?->attributes->set('_sylament_panel', $this->panelId);
-    }
 
     public function getPanel(): Panel
     {

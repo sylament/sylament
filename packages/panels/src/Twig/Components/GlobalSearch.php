@@ -4,18 +4,16 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Twig\Components;
 
-use Sylament\Panels\CurrentPanel;
+use Sylament\Panels\Concerns\BelongsToPanel;
 use Sylament\Panels\GlobalSearch\GlobalSearchProviderRegistry;
 use Sylament\Panels\GlobalSearch\GlobalSearchResult;
 use Sylament\Panels\GlobalSearch\GlobalSearchResults;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
-use Symfony\UX\LiveComponent\Attribute\PostHydrate;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Twig\Markup;
 
@@ -25,37 +23,22 @@ use Twig\Markup;
 )]
 final class GlobalSearch
 {
+    use BelongsToPanel;
     use DefaultActionTrait;
 
     #[LiveProp(writable: true)]
     public ?string $search = '';
 
-    #[LiveProp]
-    public string $panelId = '';
-
     public function __construct(
-        private readonly CurrentPanel $currentPanel,
         private readonly PanelRegistry $panels,
         private readonly GlobalSearchProviderRegistry $providers,
-        private readonly RequestStack $requests,
         private readonly TranslatorInterface $translator,
     ) {
     }
 
     public function mount(): void
     {
-        $this->panelId = ($this->currentPanel->get() ?? $this->panels->getDefault())->getId();
-    }
-
-    /**
-     * A live request carries no `_sylament_panel` route default, so the prop
-     * restores it — `CurrentPanel` then resolves for the provider and for every
-     * `Resource::getUrl()` call underneath it.
-     */
-    #[PostHydrate]
-    public function stampPanelRequestAttribute(): void
-    {
-        $this->requests->getCurrentRequest()?->attributes->set('_sylament_panel', $this->panelId);
+        $this->panelId = $this->getPanelId() ?? $this->panels->getDefault()->getId();
     }
 
     public function getPanel(): Panel

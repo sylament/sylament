@@ -6,7 +6,6 @@ ports:
   - vendor/filament/filament/src/Pages/Concerns/InteractsWithHeaderActions.php
   - vendor/filament/filament/resources/views/components/page/index.blade.php
   - vendor/filament/filament/src/Resources/Pages/Page.php
-  - vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php
 owns:
   - packages/panels/src/Pages/Concerns/InteractsWithHeaderActions.php
   - packages/panels/templates/components/Header/
@@ -43,7 +42,6 @@ Every member this file describes is inherited by the resource base and by every 
 | [`callHook()`](../../../packages/panels/src/Pages/Page.php) | [`BasePage::callHook()`](../../../vendor/filament/filament/src/Pages/BasePage.php) | done | — | [semantics](page.md#a-page-lifecycle-hook-is-a-method-name-not-a-registration) |
 | [`refresh()`](../../../packages/panels/src/Pages/Page.php) under `#[LiveListener('refresh-page')]` | [`BasePage::refresh()`](../../../vendor/filament/filament/src/Pages/BasePage.php) under `#[On('refresh')]` | done | — | [semantics](#refresh-is-a-listener-and-therefore-also-a-no-op-action-any-client-can-call) |
 | [`getPanel()`](../../../packages/panels/src/Pages/Page.php) | `Filament::getCurrentOrDefaultPanel()` through the facade | done | — | [semantics](#getpanel-reads-the-sub-navigation-traits-private-context) |
-| [`$panelId`](../../../packages/panels/src/Pages/Page.php) + `getPanelId()` + [`stampPanelRequestAttribute()`](../../../packages/panels/src/Pages/Page.php) at priority 20 | `SetUpPanel` as Livewire persistent middleware, bound by [`Livewire/ValidatePanelOrigin.php`](../../../vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php) | done | — | [diverges](resource.md#url-generation-inside-a-live-action-resolves-the-panel-the-page-was-opened-in) · [semantics](#the-stamp-runs-above-actions-own-hydration-hook-and-the-priority-is-the-whole-mechanism) |
 | [`Resources\Pages\Page::getResourceUrl()`](../../../packages/panels/src/Resources/Pages/Page.php) | [`Resources/Pages/Page.php`](../../../vendor/filament/filament/src/Resources/Pages/Page.php) `getResourceUrl()` | done | — | [semantics](#getresourceurl-fills-the-record-and-threads-the-parent-chain) |
 | `mount()` on the base | `BasePage` declares none either | skipped | — | [semantics](#a-custom-resource-page-is-a-mount-a-static-and-a-body) |
 | `getHeader()` / `getFooter()` | the two `View`-returning hooks | skipped | — | [renamed](../renames.md#renames) · [semantics](#the-block-contract-is-the-page-bodys-public-api) |
@@ -150,16 +148,6 @@ Nothing in the toolkit dispatches `refresh-page`; the seam exists so a nested co
 Both services belong to [`HasSubNavigation`](has-sub-navigation.md), which the base composes and which sets them through its own `#[Required]` setter, and a trait's **private** members belong to the composing class, so `Pages\Page` reads them directly instead of injecting a second `CurrentPanel`.
 It is also why `getPanel()` can only live on `Pages\Page` itself and never on a subclass: a subclass cannot see the trait's private properties.
 
-### The stamp runs above actions' own hydration hook, and the priority is the whole mechanism
-
-`#[PostHydrate(priority: 20)] stampPanelRequestAttribute()` writes the page's `panelId` back onto the current request.
-Twenty is not decorative: actions' `afterMountedActionsHydrated()` runs at **10** and re-resolves every mounted action, rebuilding the header list and minting the URLs inside it.
-UX orders higher priorities first, so the stamp must precede it or those URLs answer for the default panel.
-The falsifiable form of that sentence is pinned: a case mounts an action on a page opened in a non-default panel, calls the page and reads the header link's `href` off the response.
-
-The prop is minted by the getter its dehydration read runs (`$this->panelId ??= $this->currentPanel?->get()?->getId()`) rather than in a mount, because a page's `mount()` signature is the page's own and the base has none.
-That closes the page half of the [multi-panel URL divergence](resource.md#url-generation-inside-a-live-action-resolves-the-panel-the-page-was-opened-in); a nested live component's own request stays open.
-
 ### `getResourceUrl()` fills the record and threads the parent chain
 
 `Resources\Pages\Page::getResourceUrl(?string $name = null, array $parameters = [], …)` is the instance-side URL helper a custom record page reaches for.
@@ -170,7 +158,7 @@ The **static** `Resource::getUrl()` family is [the recorded wrong-answer surface
 
 ### A custom resource page is a `mount()`, a static and a body
 
-A resource page carrying a `{record}` needs nothing new: routing, mount, scoped resolution, breadcrumbs, the band and the panel stamp all work.
+A resource page carrying a `{record}` needs nothing new: routing, mount, scoped resolution, breadcrumbs, the band and [the panel prop](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates) all work.
 The recipe is four declarations.
 
 ```php

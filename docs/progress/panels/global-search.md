@@ -149,8 +149,8 @@ The body is [`CanSearchRecords::getSearchDebounceMilliseconds()`](../../../packa
 ### The component restores its panel onto a live request
 
 The topbar field is a live component of its own, so it re-renders on a request carrying no panel route default — `_sylament_panel` is a default of the *page* routes, and a live request goes to ux-live-component's own route instead.
-`mount()` therefore reads the panel once (`CurrentPanel::get() ?? PanelRegistry::getDefault()`) into a `LiveProp`, and a `#[PostHydrate]` hook stamps that id back onto the request every subsequent round trip.
-Without the stamp the provider would silently search the **default** panel's resources and every `Resource::getUrl()` underneath would generate against it — right on a single-panel application, wrong the moment there are two.
+`mount()` therefore reads the panel once (`CurrentPanel::get() ?? PanelRegistry::getDefault()`) into the `panelId` prop, whose hydration writes that id back onto the request and boots the panel on every subsequent round trip ([semantics](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates)).
+Without it the provider would silently search the **default** panel's resources and every `Resource::getUrl()` underneath would generate against it — right on a single-panel application, wrong the moment there are two.
 
 ### The status region is written by the controller alone
 

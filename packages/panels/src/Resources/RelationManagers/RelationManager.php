@@ -13,6 +13,7 @@ use Sylament\Actions\Contracts\InteractsWithActions;
 use Sylament\Actions\CreateAction;
 use Sylament\Actions\EditAction;
 use Sylament\Actions\ViewAction;
+use Sylament\Panels\Concerns\BelongsToPanel;
 use Sylament\Panels\Resources\Concerns\InteractsWithRelationshipTable;
 use Sylament\Panels\Resources\Pages\Page;
 use Sylament\Panels\Resources\ResourceRegistry;
@@ -42,6 +43,7 @@ use function Sylament\Support\blank;
  */
 abstract class RelationManager implements InteractsWithActions, InteractsWithSchemas, InteractsWithTable
 {
+    use BelongsToPanel;
     use DefaultActionTrait;
     use HasActions;
     use HasSchemas;

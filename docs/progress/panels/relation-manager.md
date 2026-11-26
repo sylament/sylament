@@ -35,7 +35,7 @@ A manager is never routed to: the page that owns the record embeds it through sc
 | [`schemas()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | no counterpart — Livewire has no schema-discovery list | done | — | — |
 | [`getDefaultTestingSchemaName()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | [`schemas/Concerns/InteractsWithSchemas::getDefaultTestingSchemaName()`](../../../vendor/filament/schemas/src/Concerns/InteractsWithSchemas.php), inherited | done | — | [diverges](#the-managers-testing-helpers-default-to-its-form-where-filaments-default-to-its-table-filters-form) |
 | `mount()` — `loadDefaultActiveTab()` | `mount()` | done | — | [diverges](#the-default-active-tab-loads-at-post-mount-and-the-manager-keeps-no-mount-of-its-own) |
-| The panel id a manager's own live request resolves URLs against | `SetUpPanel` as Livewire persistent middleware, bound by [`Livewire/ValidatePanelOrigin.php`](../../../vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php) | todo | — | [detail](#every-url-a-manager-generates-on-its-own-live-request-resolves-the-default-panel) |
+| [`$panelId`](../../../packages/panels/src/Concerns/BelongsToPanel.php), the panel a manager's own live request answers for | `SetUpPanel` as Livewire persistent middleware, bound by [`Livewire/ValidatePanelOrigin.php`](../../../vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php) | done | — | [semantics](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates) |
 | [`canViewForRecord()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `canViewForRecord()` | in progress | — | [detail](#every-registered-manager-is-reachable-by-anyone-until-authorization-lands) |
 | `isReadOnly()` / `canReorder()`'s read-only arm | `isReadOnly()`, `canReorder()` | blocked | authorization | [detail](#every-registered-manager-is-reachable-by-anyone-until-authorization-lands) |
 | `getDefaultActionAuthorizationResponse()` / `getDefaultActionIndividualRecordAuthorizationResponseResolver()` / `CanAuthorizeAccess::hydrateCanAuthorizeAccess()` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php), [`Concerns/CanAuthorizeAccess.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/Concerns/CanAuthorizeAccess.php) | blocked | authorization | [detail](#every-registered-manager-is-reachable-by-anyone-until-authorization-lands) |
@@ -53,15 +53,6 @@ A manager is never routed to: the page that owns the record embeds it through sc
 Stated plainly: **a registered relation manager is a POST-reachable live component that mutates another record's associations, gated by nothing.**
 That is the same exposure the resource pages carry, doubled: a manager reaches records the page itself never names.
 `isReadOnly()` (and the `canReorder()` arm that consults it) parks with the rest: it exists in Filament to make managers read-only on view pages, which is a panel-level authorization default, not a separate feature.
-
-### Every URL a manager generates on its own live request resolves the default panel
-
-A manager has no GET route of its own, so it carries the toolkit's highest exposure to [URL generation inside a live action resolving the default panel](resource.md#url-generation-inside-a-live-action-resolves-the-panel-the-page-was-opened-in).
-A manager rendered **inside** a request that carries the panel (the page's GET, or a live request that hydrates its host page, whose [panel stamp](custom-pages.md#the-stamp-runs-above-actions-own-hydration-hook-and-the-priority-is-the-whole-mechanism) writes `_sylament_panel` back onto the request) reads the right panel off that request attribute like anything else in the request.
-A manager's own live request (a sort, a page change, an action) hydrates the manager alone, stamps nothing, and `CurrentPanel::get()` answers null, so `PanelRegistry::getDefault()` answers instead.
-That is right for a single-panel application and for any resource mounted in the default panel, and wrong for a manager whose resource lives **only** in a non-default one: a manager declaring `$relatedResource` there mints, through `getDefaultActionUrl()`, a route name that exists only under the other panel, and `UrlGenerator` throws `RouteNotFoundException` on that request; a manager that declares no `$relatedResource` mints none and is unaffected.
-What is missing is the page's own fix on the manager: carry the panel id in a `LiveProp` and stamp it back onto the request at post-hydrate.
-No test drives a manager declaring a `$relatedResource` on a non-default panel.
 
 ## Semantics
 

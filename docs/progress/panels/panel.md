@@ -144,7 +144,8 @@ A panel whose provider never calls `id()` is never configured, and the registry 
 So a `configureUsing()` a callback makes lands in [the request layer](../support/component-manager.md#a-per-request-layer-replaces-the-scoped-clone), applies to every component built for the rest of the request, and is gone when a worker's next main request starts.
 On a page load, `PageController` boots the panel right after it resolves it and before it fetches the page from the locator, so every component the page builds sees the defaults.
 Resolving the panel builds every panel once per process first, with its providers' navigation items, as Filament registers every panel before any boots.
-Outside a panel nothing boots, where Filament's `bootCurrentPanel()` boots the default panel; a live request does not boot the panel.
+On a live request the page, relation manager or global search boots the panel it was rendered in while [its panel prop hydrates](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates), before any component is built.
+Outside a panel nothing boots, where Filament's `bootCurrentPanel()` boots the default panel.
 A callback configures components through `configureUsing()` and reads the panel; it writes no static ([where a default lives](../../internals/php.md#where-a-default-lives)) and calls no `Panel` setter, because the panel is built once per process and its list setters (`pages()`, `resources()`, `navigationGroups()`, `navigationItems()`) append, so a setter called there grows on every request of a worker.
 Nothing guards against either.
 

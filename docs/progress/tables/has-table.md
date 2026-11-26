@@ -197,7 +197,7 @@ The default is null, so a showcase card, a modal-hosted table and a [relation ma
 `fieldName:` would not do, because it is also the wire name: renaming `tableSearch` would rename it under every template binding at once.
 
 Two rules bind an override.
-It stays cheap and side-effect-free, because modifiers run inside `LiveComponentHydrator::hydrate()`; and no modifier may call `getTable()`, because that runs before `#[PostHydrate]` stamps `_sylament_panel` onto the request, so a table built there resolves the default panel and memoises that answer for the rest of the request.
+It stays cheap and side-effect-free, because modifiers run inside `LiveComponentHydrator::hydrate()`; and no modifier may call `getTable()`, because UX runs a modifier inside the prop loop, before the props after it are set and before any `onUpdated` hook or `#[PostHydrate]`, so a table built there is memoised before the request has finished hydrating.
 That is why the page-parameter prefix comes from `getTableQueryStringIdentifier()`, a host hook a page answers from a static value, rather than from [`Table::queryStringIdentifier()`](table.md#surface), which [the next entry](#the-query-string-identifier-is-live-on-the-table-and-dead-in-the-modifiers) covers.
 
 Four constraints of UX's URL writing are accepted rather than worked around, and the binding ships no JavaScript.

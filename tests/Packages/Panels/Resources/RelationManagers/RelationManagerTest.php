@@ -17,6 +17,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditAllotment;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditObservatory;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditTerrace;
+use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\LinkedSeedlingsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SproutsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\TaggedPlantsRelationManager;
@@ -120,6 +121,14 @@ describe('as a live component', function (): void {
     it('refuses to render without the class of the page embedding it', function (): void {
         expect(fn () => $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => (string) $this->garden->id])->render())
             ->toThrow(LogicException::class, 'carries no page class');
+    });
+
+    it("answers for its page's panel on a live request", function (): void {
+        $minted = $this->liveProps($this->visit("/relations/gardens/{$this->garden->id}/edit")->filter(Selectors::relationManager(SeedlingsRelationManager::class)));
+        $linked = $this->createLiveComponent(LinkedSeedlingsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class, 'panelId' => 'nested'])->render()->crawler();
+
+        expect($minted['panelId'] ?? null)->toBe('relations')
+            ->and($linked->filter(TablesSelectors::row((string) $this->kale->id) . ' ' . TablesSelectors::RECORD_ACTIONS . ' a')->attr('href'))->toBe("http://localhost/nested/gardens/{$this->garden->id}/garden-seedlings/{$this->kale->id}/edit");
     });
 });
 

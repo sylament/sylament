@@ -74,6 +74,14 @@ describe('the table', function (): void {
         expect($tester->mountAction(['name' => 'delete', 'context' => ['recordKey' => (string) $draft->id]])->render()->crawler()->filter(SupportSelectors::MODAL_HEADING)->text())->toBe('Delete Draft')
             ->and($tester->unmountAction()->mountAction(TestAction::make('delete')->table($draft))->render()->crawler()->filter(SupportSelectors::MODAL_HEADING)->text())->toBe('Delete Draft');
     });
+
+    it('applies a panel bootUsing() table default on a search request', function (): void {
+        $this->seed(new Article('Apple'), new Article('Banana'));
+
+        $searched = $this->createLiveComponent(ListArticles::class, ['panelId' => 'panel-booting'])->set('tableSearch', 'App')->render()->crawler();
+
+        expect($searched)->toContainElement(TablesSelectors::HEADER . ' h2', 'Booted in panel-booting');
+    });
 });
 
 describe('the row click', function (): void {

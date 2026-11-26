@@ -6,7 +6,9 @@ ports:
   - vendor/filament/filament/src/Pages/Concerns/HasRoutes.php
   - vendor/filament/filament/src/Panel/Concerns/HasComponents.php
   - vendor/filament/support/src/Concerns/CanCallHooks.php
+  - vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php
 owns:
+  - packages/panels/src/Concerns/BelongsToPanel.php
   - packages/panels/src/DependencyInjection/Compiler/PageComponentPass.php
   - packages/panels/src/Pages/Page.php
 ---
@@ -29,6 +31,7 @@ owns:
 | [`getComponentName()` / `$template` / `getTemplate()`](../../../packages/panels/src/Pages/Page.php), with `DefaultActionTrait` | no counterpart — Livewire names a component itself | done | — | — |
 | [`DependencyInjection\Compiler\PageComponentPass`](../../../packages/panels/src/DependencyInjection/Compiler/PageComponentPass.php) | [`Panel/Concerns/HasComponents.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasComponents.php) (`registerLivewireComponents()` / `queueLivewireComponentForRegistration()`) | done | — | [diverges](#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute) · [routing.md](routing.md#a-panels-access-rules-do-not-reach-its-live-requests) |
 | [`getBreadcrumbs()`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [breadcrumbs.md](../support/breadcrumbs.md) · [diverges](#a-breadcrumb-may-be-a-message-which-the-page-partial-translates) |
+| [`Concerns\BelongsToPanel`](../../../packages/panels/src/Concerns/BelongsToPanel.php): `$panelId`, `getPanelId()` and `hydratePanelId()`, on the page, [`RelationManager`](relation-manager.md) and [`GlobalSearch`](global-search.md) | `SetUpPanel` as Livewire persistent middleware, bound by [`Livewire/ValidatePanelOrigin.php`](../../../vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php) | done | — | [semantics](#the-panel-prop-names-and-boots-the-panel-while-it-hydrates) · [diverges](resource.md#url-generation-inside-a-live-action-resolves-the-panel-the-page-was-opened-in) |
 | [`callHook()`](../../../packages/panels/src/Pages/Page.php) — the page's own hook method | [`support/Concerns/CanCallHooks.php`](../../../vendor/filament/support/src/Concerns/CanCallHooks.php) | done | — | [semantics](#a-page-lifecycle-hook-is-a-method-name-not-a-registration) |
 | The per-trait hook arm (`<hook><TraitBasename>()`) | [`support/Concerns/CanCallHooks.php`](../../../vendor/filament/support/src/Concerns/CanCallHooks.php) | todo | — | [detail](#the-per-trait-hook-arm-is-not-ported) |
 | `$breadcrumb` / `getBreadcrumb()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | todo | — | — |
@@ -83,6 +86,21 @@ Two consequences are worth stating because the shape hides them.
 A **typo is silent** — `beforeSve()` is simply never called, with no error at load or at run, which is the cost Filament accepts for a zero-ceremony extension point and which we accept with it.
 And the hooks are not an interface, so nothing on the base declares them; the list of names is the contract, and it lives in [create-record.md](create-record.md) and [edit-record.md](edit-record.md) rather than in code.
 The sites and their order are Filament's exactly: `beforeFill` / `afterFill` around a fill, `beforeValidate` / `afterValidate` around the state read, `beforeCreate` / `afterCreate` around the create write, and `beforeSave` / `afterSave` around the save — with `beforeSave` firing *inside* the state read, before the mutator, which [the edit page](edit-record.md) keeps because normalising it would be a divergence nobody would notice.
+
+### The panel prop names and boots the panel while it hydrates
+
+[`BelongsToPanel`](../../../packages/panels/src/Concerns/BelongsToPanel.php) gives `Pages\Page`, [`RelationManager`](relation-manager.md) and [`GlobalSearch`](global-search.md) one `#[LiveProp(hydrateWith: 'hydratePanelId')] public ?string $panelId`, because a live request goes to UX's own route, which carries no `_sylament_panel` default.
+`hydratePanelId()` writes a non-null id onto the current request as `_sylament_panel`, calls [`CurrentPanel::boot()`](panel.md#the-current-panel-boots-once-per-request-before-the-page-is-built) and returns the id, so every URL the request mints and every component it builds answer for the panel the host was rendered in.
+UX calls it once per hydration, for `null` too, after it has verified the props' checksum and before it runs any `onUpdated` hook or `#[PostHydrate]`.
+That order is the whole mechanism: tables' `updatedTableSearch()`, `updatedTableFilters()` and `updatedActiveTab()` build the table and its tabs in an `onUpdated` hook and memoise them for the rest of the request, and actions' `afterMountedActionsHydrated()` rebuilds the mounted actions at `#[PostHydrate(priority: 10)]`, minting the URLs inside them.
+So a table a search request builds carries the defaults a `bootUsing()` callback registers, and a mounted header action links into the page's own panel, which a case on a non-default panel's list page and one on a custom page pin.
+A public `setPanelId()` would not do, because UX's property accessor writes through it twice per hydration and once at mount.
+Filament reaches the same point by running `SetUpPanel`, which sets and boots the current panel, as Livewire persistent middleware before the component hydrates.
+
+The id is minted by the getter dehydration reads, `$this->panelId ??= CurrentPanel::get()?->getId()`, during the request that renders the host: a page's GET, and for a relation manager the page request that mounts it.
+It is minted there rather than in a mount, because a page's `mount()` signature is the page's own and the base has none; `GlobalSearch` reads the getter at mount and falls back to the default panel.
+A `_batch` request hydrates once, on the main request, and runs each action in a sub-request whose attributes UX replaces, so `_sylament_panel` is not on it; `CurrentPanel::get()` falls back to the main request's, so every action of a batch answers for the batch's panel, and the panel booted once, during that hydration.
+A live component that is none of the three, such as an application's own component inside a panel page, names and boots no panel on its own live requests.
 
 ### A page that opts out of navigation is absent from the sidebar and the band alike
 

@@ -79,6 +79,8 @@ describe('document', function (): void {
     });
 
     it('writes no nonce without a CSP bundle', function (): void {
+        expect($this->visit('/panel-routing')->filter('[nonce]'))->toHaveCount(0);
+
         $this::bootKernel(['environment' => 'registered_colors']);
 
         $page = $this->visit('/panel-routing');

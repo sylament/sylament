@@ -69,7 +69,7 @@ The `Topbar` template that mounts it is [layout-templates.md](layout-templates.m
 | [Topbar mount](../../../packages/panels/templates/components/Topbar/index.html.twig) | [`livewire/topbar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/topbar.blade.php)'s `fi-topbar-end` | done | — | [semantics](#the-topbar-mount-is-a-threaded-flag-rather-than-a-facade-call) |
 | [`PanelsIconAlias::GLOBAL_SEARCH_FIELD`](../../../packages/panels/src/Twig/PanelsIconAlias.php) | `PanelsIconAlias::GLOBAL_SEARCH_FIELD` | done | — | — |
 | The `sylament--panels--global-search` Stimulus controller | the field's `x-mousetrap.global` binding and the results container's inline Alpine `x-data` | in progress | — | [detail](#focus-leaving-the-search-does-not-close-the-results-panel) · [detail](#escape-inside-the-results-drops-focus-to-the-page) · [detail](#down-arrow-on-a-closed-panel-does-not-reopen-it) · [diverges](#the-key-binding-is-suppressed-while-a-modal-is-open) · [diverges](#nothing-dispatches-an-open-event-the-response-to-a-keystroke-reopens-the-panel) |
-| Render hooks around the field | `PanelsRenderHook::GLOBAL_SEARCH_*` | blocked | render hooks | [detail](#the-render-hooks-around-the-field-have-no-port-target) |
+| Render hooks around the field | `PanelsRenderHook::GLOBAL_SEARCH_*` | todo | — | [detail](#the-render-hooks-around-the-field-are-not-rendered-yet) |
 | The field's screen-reader and status layer: the `field.instructions` text through `aria-describedby`, the `role="status"` live region, `results_label` with `aria-controls`, the `results_count` plural, `loading_message` and `failure_message` | [`livewire/global-search.blade.php`](../../../vendor/filament/filament/resources/views/livewire/global-search.blade.php), [`lang/en/global-search.php`](../../../vendor/filament/filament/resources/lang/en/global-search.php), [`js/components/global-search.js`](../../../vendor/filament/filament/resources/js/components/global-search.js) | done | — | [semantics](#the-status-region-is-written-by-the-controller-alone) · [diverges](#a-render-answers-the-search-by-a-keystroke-counter-not-by-its-query) · [diverges](#the-keyboard-instructions-say-the-arrows-stop-on-result-actions) · [diverges](#nothing-dispatches-an-open-event-the-response-to-a-keystroke-reopens-the-panel) |
 | Each result action described by its category and result headings (`aria-describedby`) | the per-action `aria-describedby` in [`livewire/global-search.blade.php`](../../../vendor/filament/filament/resources/views/livewire/global-search.blade.php) | todo | — | [detail](#a-result-action-is-not-described-by-its-headings) |
 | Busy indicator on the field | the input wrapper's `wire:target="search"` in [`livewire/global-search.blade.php`](../../../vendor/filament/filament/resources/views/livewire/global-search.blade.php) | blocked | a loading branch on support's [`InputWrapper`](../../../packages/support/templates/components/InputWrapper/index.html.twig) | [detail](#the-field-carries-no-busy-indicator) |
@@ -94,10 +94,10 @@ Support's [`InputWrapper`](../../../packages/support/templates/components/InputW
 The design when it lands: ux-live-component ships a `LoadingPlugin` that reads `data-loading` off any element inside a live root and scopes it to one action or model (`data-loading="model(search)|…"`, the direct translation of `wire:target="search"`), so the seam is a prop on `InputWrapper` — a loading target it stamps onto the prefix slot — rather than anything global search owns.
 Doing it that way is what makes the same indicator available to tables' search field and to every text-like forms control, which is also why it is not worth half-building inside this template.
 
-### The render hooks around the field have no port target
+### The render hooks around the field are not rendered yet
 
-`PanelsRenderHook::GLOBAL_SEARCH_START`/`END` (inside the component) and `GLOBAL_SEARCH_BEFORE`/`AFTER` (around the topbar mount) are four of Filament's render hooks, and the render-hook system as a whole has no port.
-Nothing here is specific to global search: the hooks come back with the system, or not at all.
+`PanelsRenderHook::GLOBAL_SEARCH_START`/`END` (inside the component) and `GLOBAL_SEARCH_BEFORE`/`AFTER` (around the topbar mount) are four of Filament's render hooks, and the component and the topbar render none of their positions, so `PanelsRenderHook` carries none of the four constants ([layout-templates.md](layout-templates.md#the-other-hosts-render-hook-positions-arrive-with-their-hosts)).
+**Next step:** render the four positions through `sy_render_hook()` and add their constants in the same change.
 
 ### Focus leaving the search does not close the results panel
 
@@ -169,7 +169,7 @@ The search controller still sits on the inner `.sy-pa-global-search` element, be
 ### The topbar mount is a threaded flag rather than a facade call
 
 Filament's topbar blade asks the `filament()` facade (`isGlobalSearchEnabled()`) mid-template.
-There is no facade here, and a panel is reached through `CurrentPanel`/`PanelRegistry` rather than from Twig, so the answer is computed once where the panel already is — `Document/index.html.twig` — and threaded down as `hasGlobalSearch` through `Layout` into `Topbar`, defaulting to `false` so a shell rendered outside a panel — a `Layout` or `Topbar` invoked as a bare tag, which is how the showcase demonstrates it — carries no field.
+There is no facade here, and the shell receives its panel as `Layout`'s `panel` prop, so the answer is computed once where the panel already is — `Layout` — and threaded down as `hasGlobalSearch` into `Topbar`, defaulting to `false` so a shell rendered outside a panel — a `Layout` handed no panel or a `Topbar` invoked as a bare tag — carries no field.
 The position inside `.sy-pa-topbar-end` is Filament's: the search opens the group, ahead of the end slot and the user menu.
 
 ## Divergences

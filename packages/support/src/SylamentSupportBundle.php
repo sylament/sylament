@@ -55,7 +55,7 @@ class SylamentSupportBundle extends SylamentBundle
         $container->addCompilerPass(new TwigComponentDecoratorPass(), priority: 5);
         $container->addCompilerPass(new ComponentResolverPass());
         $container->addCompilerPass(new RemoveTestOnlyServicesPass());
-        $container->addCompilerPass(new PrivateServiceIdsPass(), PassConfig::TYPE_BEFORE_REMOVING, -1024);
+        $container->addCompilerPass(new PrivateServiceIdsPass(), PassConfig::TYPE_BEFORE_REMOVING, -128);
 
         $container->registerForAutoconfiguration(Component::class)
             ->addTag(self::COMPONENT_TAG);

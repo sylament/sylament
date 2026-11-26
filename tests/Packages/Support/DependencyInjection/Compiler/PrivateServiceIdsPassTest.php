@@ -17,7 +17,7 @@ it('hands the invoker every private alias of a service and every private service
     $builder->register('sylament_support.invoker', Invoker::class)
         ->setPublic(true)
         ->setArguments([new Reference('service_container'), new AbstractArgument('the private service ids')]);
-    $builder->addCompilerPass(new PrivateServiceIdsPass(), PassConfig::TYPE_BEFORE_REMOVING, -1024);
+    $builder->addCompilerPass(new PrivateServiceIdsPass(), PassConfig::TYPE_BEFORE_REMOVING, -128);
 
     $builder->register('consumer', ArrayObject::class)
         ->setPublic(true)

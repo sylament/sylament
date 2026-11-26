@@ -74,10 +74,10 @@ it('passes null to a nullable parameter typed as a class no service names', func
     'a class the glob registered and nothing uses' => [fn (?SignedUrlGenerator $generator): string => $generator instanceof SignedUrlGenerator ? 'generator' : 'null'],
 ]);
 
-it('passes null to a nullable parameter typed as an entity the glob registers, as on a form with no record', function (): void {
+it('passes null to a nullable parameter typed as an entity the glob registers, on a component with no record', function (): void {
     $this::bootKernel(['environment' => 'registered_entities']);
 
-    expect($this::getContainer()->get(Invoker::class)->call(fn (?Article $article): string => $article instanceof Article ? 'article' : 'null', context: Html::class))->toBe('null');
+    expect(Html::make('<p>Kept</p>')->evaluate(fn (?Article $article): string => $article instanceof Article ? 'article' : 'null'))->toBe('null');
 });
 
 it('passes null to a nullable parameter typed as a component class', function (): void {

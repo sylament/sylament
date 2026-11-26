@@ -3,12 +3,14 @@
 declare(strict_types=1);
 
 use Sylament\Support\Evaluation\Invoker;
+use Sylament\Support\Twig\RenderHookProvider;
 use Sylament\Support\Twig\TemplateRenderer;
 use Sylament\Support\Twig\ViewManager;
 use Sylament\Tests\Fixtures\Support\PanelRenderHooks;
 use Sylament\Tests\Fixtures\Support\SupportRenderHooks;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\Service\ResetInterface;
+use Twig\Markup;
 
 describe('registration', function (): void {
     it("renders an app-wide hook a provider registers, its closure using the provider's constructor service", function (): void {
@@ -32,6 +34,35 @@ describe('registration', function (): void {
 
         expect(new Crawler((string) $view->renderHook('fixture::greeting')))->toContainElement('p.fixture-greeting', 'Hello')
             ->and($provider->calls)->toBe(1);
+    });
+
+    it('asks every provider again after one throws, rather than render without the hooks it left unregistered', function (): void {
+        $container = $this::getContainer();
+        $failing = new class extends RenderHookProvider {
+            public int $calls = 0;
+
+            public function renderHooks(ViewManager $view): void
+            {
+                $view->registerRenderHook('fixture::partial', static fn (): string => '<p>before the failure</p>');
+
+                if (++$this->calls === 1) {
+                    throw new RuntimeException('The provider failed.');
+                }
+
+                $view->registerRenderHook('fixture::partial', static fn (): string => '<p>after the failure</p>');
+            }
+        };
+        $view = new ViewManager(
+            providers: [$failing],
+            invoker: $container->get(Invoker::class),
+            templateRenderer: $container->get(TemplateRenderer::class),
+            currentRenderHooks: new PanelRenderHooks(),
+        );
+
+        expect(fn (): Markup => $view->renderHook('fixture::partial'))->toThrow(RuntimeException::class, 'The provider failed.');
+
+        expect(new Crawler((string) $view->renderHook('fixture::partial'))->filter('p')->each(static fn (Crawler $item): string => $item->text()))
+            ->toBe(['before the failure', 'after the failure']);
     });
 
     it('refuses a registration outside a provider, naming both routes', function (): void {

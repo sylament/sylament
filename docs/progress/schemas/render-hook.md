@@ -29,6 +29,7 @@ owns:
 
 Filament's `setUp()` calls `liberatedFromContainerGrid()`, so a `RenderHook`'s output sits outside the schema's grid columns.
 The port's schema has no `CanBeLiberatedFromContainerGrid` (an Unported row in the [schemas README](README.md#unported)), so the hook renders inside the grid cell and the component wrapper every child gets.
+A `RenderHook` with no hook registered for its name therefore still leaves an empty cell in the grid, with the gap around it.
 **Next step:** call `liberatedFromContainerGrid()` in `setUp()` once that concern is ported.
 
 ## Semantics

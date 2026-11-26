@@ -39,9 +39,9 @@ final class AnalyticsHooks extends RenderHookProvider
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`registerRenderHook(string $name, Closure $hook, string\|array\|null $scopes = null)`](../../../packages/support/src/Twig/ViewManager.php) | [`ViewManager::registerRenderHook()`](../../../vendor/filament/support/src/View/ViewManager.php) | done | — | [diverges](#a-registration-is-accepted-only-while-a-provider-registers) |
-| [`RenderHookProvider::renderHooks(ViewManager $view)`, autoconfigured with `SylamentSupportBundle::RENDER_HOOK_PROVIDER_TAG`](../../../packages/support/src/Twig/RenderHookProvider.php) | [`FilamentView::registerRenderHook()`](../../../vendor/filament/support/src/Facades/FilamentView.php) | done | — | [diverges](#app-wide-hooks-come-from-provider-services-not-the-facade) · [semantics](#the-providers-register-once-and-their-hooks-outlive-a-kernel-reset) |
+| [`RenderHookProvider::renderHooks(ViewManager $view)`, autoconfigured with `SylamentSupportBundle::RENDER_HOOK_PROVIDER_TAG`](../../../packages/support/src/Twig/RenderHookProvider.php) | [`FilamentView::registerRenderHook()`](../../../vendor/filament/support/src/Facades/FilamentView.php) | done | — | [diverges](#app-wide-hooks-come-from-provider-services-not-the-facade) · [semantics](#the-providers-register-once-and-their-hooks-outlive-a-kernel-reset) · [semantics](#a-provider-that-throws-leaves-no-hook-registered) |
 | [`hasRenderHook(string $name, string\|array\|null $scopes = null)`](../../../packages/support/src/Twig/ViewManager.php) | [`ViewManager::hasRenderHook()`](../../../vendor/filament/support/src/View/ViewManager.php) | done | — | [semantics](#hooks-render-global-scope-first-app-wide-before-the-current-panels) |
-| [`renderHook(string $name, string\|array\|null $scopes = null, array $data = [])`, returning `Markup`](../../../packages/support/src/Twig/ViewManager.php) | [`ViewManager::renderHook()`](../../../vendor/filament/support/src/View/ViewManager.php) | done | — | [semantics](#hooks-render-global-scope-first-app-wide-before-the-current-panels) · [semantics](#a-hook-receives-data-and-scopes-and-returns-html-a-markup-a-template-or-null) |
+| [`renderHook(string $name, string\|array\|null $scopes = null, array $data = [])`, returning `Markup`](../../../packages/support/src/Twig/ViewManager.php) | [`ViewManager::renderHook()`](../../../vendor/filament/support/src/View/ViewManager.php) | done | — | [semantics](#hooks-render-global-scope-first-app-wide-before-the-current-panels) · [semantics](#a-hook-receives-data-and-scopes-and-returns-html-a-markup-a-template-or-null) · [diverges](#a-hook-that-returns-any-other-value-throws) |
 | [The current scope's hooks: `CurrentRenderHooks`, `NullCurrentRenderHooks` by default](../../../packages/support/src/Contracts/CurrentRenderHooks.php) | — (no Filament source) | done | — | [semantics](#hooks-render-global-scope-first-app-wide-before-the-current-panels) |
 | [`sy_render_hook()` and `sy_has_render_hook()`](../../../packages/support/src/Twig/Extension/RenderHookExtension.php) | [`FilamentView::renderHook()` / `hasRenderHook()`](../../../vendor/filament/support/src/Facades/FilamentView.php) in Blade | done | — | [semantics](#a-template-passes-its-scopes-and-a-hook-name-as-a-string) |
 | `normalizeRenderHookName()` and its alias table | [`ViewManager.php`](../../../vendor/filament/support/src/View/ViewManager.php) | skipped | — | [diverges](#the-alias-table-is-not-ported) |
@@ -61,11 +61,15 @@ There is no priority argument, as there is none in Filament.
 `ViewManager` calls every `RenderHookProvider`'s `renderHooks()` once, on its first `hasRenderHook()` or `renderHook()`, so a request that renders no hook builds no provider's hooks.
 It does not implement `ResetInterface`, so `kernel.reset` between a worker's requests keeps the hooks, and a provider holds only what its constructor received for the process.
 
+### A provider that throws leaves no hook registered
+
+When a provider's `renderHooks()` throws, `ViewManager` drops every hook registered so far and rethrows, so the next `hasRenderHook()` or `renderHook()` asks every provider again and meets the same failure.
+Keeping the half-registered set would render, for the rest of a worker's process, without the hooks of the providers the failure skipped.
+
 ### A hook receives `data` and `scopes`, and returns HTML, a `Markup`, a `Template` or null
 
 The closure is evaluated by support's `Invoker` with Filament's injection names, `data` (what the call site passes) and `scopes` (the passed scopes, without the global one), and public services by type ([component.md](component.md#closure-resolution-lives-in-a-service)); a private service reaches it through the provider's constructor and `$this`.
 A returned string is HTML, as Filament casts the result to a string and prints it raw, a `Markup` prints as it is, a `Template` renders through [support's template renderer](helpers.md#template-names-a-template-that-a-getter-renders-once-per-request), and `null` renders nothing.
-Any other value throws a `LogicException` naming the hook, where Filament's string cast would fail or print it.
 
 ### A template passes its scopes, and a hook name as a string
 
@@ -84,6 +88,11 @@ Filament's facade call from a service provider's `boot()` runs once per process,
 
 Filament registers a hook through the `FilamentView` facade, deferred until the manager resolves; the facade is not ported, and an application extends `RenderHookProvider`, which autoconfiguration tags `sylament.render_hook_provider` (`SylamentSupportBundle::RENDER_HOOK_PROVIDER_TAG`), so its closures use the provider's constructor services.
 `RenderHookProvider` declares no constructor, so an application's provider declares its own ([`docs/internals/stability.md`](../../internals/stability.md#a-class-an-application-extends-never-gains-a-constructor)).
+
+### A hook that returns any other value throws
+
+Filament casts whatever a hook returns to a string, so a number prints and an object without `__toString()` fails in the cast.
+The port throws a `LogicException` naming the hook and the returned type for anything but a string, a `Markup`, a `Template` or `null`, so a hook that returns the wrong thing fails where it is registered rather than printing a stray value.
 
 ### The alias table is not ported
 

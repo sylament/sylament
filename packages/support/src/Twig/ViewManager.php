@@ -8,6 +8,7 @@ use Closure;
 use LogicException;
 use Sylament\Support\Contracts\CurrentRenderHooks;
 use Sylament\Support\Evaluation\Invoker;
+use Throwable;
 use Twig\Markup;
 
 use function Sylament\Support\wrap;
@@ -130,6 +131,12 @@ class ViewManager
             foreach ($this->providers as $provider) {
                 $provider->renderHooks($this);
             }
+        } catch (Throwable $throwable) {
+            $this->renderHooks = [];
+            $this->renderHookIndex = 0;
+            $this->hasCalledRenderHookProviders = false;
+
+            throw $throwable;
         } finally {
             $this->isRegisteringRenderHooks = false;
         }

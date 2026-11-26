@@ -82,7 +82,7 @@ class Wizard extends Component
 
             $key = blank($label) ? $suffix : new AsciiSlugger()->slug((string) $label)->lower()->toString() . '::' . $suffix;
 
-            return $component->getKeyNotTakenByAnEarlierSibling($key);
+            return $component->getKeyNotTakenByAnEarlierWizard($key);
         }, isInheritable: false);
 
         $this->registerActions([
@@ -364,25 +364,45 @@ class Wizard extends Component
     }
 
     /**
-     * The key itself when no wizard before this one in its container holds it, or else the
+     * The key itself when no wizard before this one in its root schema holds it, or else the
      * first `{key}-{n}` none holds, so a request, an event and an id each name one wizard.
+     * "Before" is the order `getFlatComponents()` walks, read along this wizard's own
+     * ancestors, so a wizard a slot closure builds afresh on every walk is never met again.
      */
-    private function getKeyNotTakenByAnEarlierSibling(string $key): string
+    private function getKeyNotTakenByAnEarlierWizard(string $key): string
     {
-        $container = $this->getContainer();
-        $containerInheritanceKey = $container->getInheritanceKey();
         $takenKeys = [];
+        $component = $this;
 
-        foreach ($container->getComponents(withActions: false) as $sibling) {
-            if ($sibling === $this) {
-                break;
+        do {
+            $container = $component->getContainer();
+
+            foreach ($container->getComponents(withActions: false) as $sibling) {
+                if ($sibling === $component) {
+                    break;
+                }
+
+                if ($sibling instanceof self) {
+                    $takenKeys[] = $sibling->getKey();
+                }
+
+                foreach ($sibling->getChildSchemas() as $childSchema) {
+                    foreach ($childSchema->getFlatComponents(withActions: false) as $descendant) {
+                        if ($descendant instanceof self) {
+                            $takenKeys[] = $descendant->getKey();
+                        }
+                    }
+                }
             }
 
-            if ($sibling instanceof self) {
-                $takenKeys[] = $sibling->getKey();
-            }
-        }
+            $component = $container->getParentComponent();
 
+            if ($component instanceof self) {
+                $takenKeys[] = $component->getKey();
+            }
+        } while ($component instanceof Component);
+
+        $containerInheritanceKey = $this->getContainer()->getInheritanceKey();
         $absolute = static fn (string $key): string => filled($containerInheritanceKey) ? "{$containerInheritanceKey}.{$key}" : $key;
         $candidate = $key;
 

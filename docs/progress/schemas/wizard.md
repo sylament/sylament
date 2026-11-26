@@ -23,7 +23,7 @@ Filament does the same with Alpine, from an `x-data` object plus `x-show`/`x-bin
 | [`make(array\|Closure $steps = [])`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::make()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
 | [`steps(array\|Closure)`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::steps()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
 | [`getSteps(): list<Step>`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::toEmbeddedHtml()` (inline filter)](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#every-index-is-an-index-into-the-visible-steps) |
-| [Key derivation (`wizard` / `{statePath}::wizard` / `slug(label)::…`, non-inheritable)](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::setUp()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [semantics](#the-key-keeps-filaments-state-path-segment-which-section-drops) · [diverges](#a-wizard-keyed-like-an-earlier-sibling-takes-a-numbered-key) · [semantics](section.md#a-translated-heading-keys-the-component-as-in-filament) · [diverges](section.md#the-locale-of-a-live-call-is-the-requests-so-a-url-locale-application-prefixes-its-live-route) |
+| [Key derivation (`wizard` / `{statePath}::wizard` / `slug(label)::…`, non-inheritable)](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::setUp()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [semantics](#the-key-keeps-filaments-state-path-segment-which-section-drops) · [diverges](#a-wizard-keyed-like-an-earlier-wizard-of-its-schema-takes-a-numbered-key) · [semantics](section.md#a-translated-heading-keys-the-component-as-in-filament) · [diverges](section.md#the-locale-of-a-live-call-is-the-requests-so-a-url-locale-application-prefixes-its-live-route) |
 | [`nextStep(int)` — `#[Exposed]`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::nextStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#nextstep-hardens-an-out-of-range-index-and-fills-the-next-step-through-the-schema-tier-walker) · [semantics](#the-step-index-advances-before-validation-runs) |
 | [`previousStep(int)` — `#[Exposed]`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::previousStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [semantics](#previousstep-moves-the-server-index-and-announces-nothing) |
 | [`goToStep(string)`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::goToStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
@@ -86,12 +86,14 @@ Two departures inside an otherwise verbatim method.
 An index that names no step returns early instead of reading `$steps[$i]` off the end — the argument comes from the browser through `callSchemaComponentMethod()`, and every other browser-reachable path in this package validates its input before acting.
 And the next step's blank fill is `$nextStep?->getChildSchema()?->fillStateWithNull()` rather than Filament's `$nextStep?->fillStateWithNull()`: the component-tier walker here fills only the component's own path and does not recurse into its children, while the schema-tier one walks every descendant, which is what Filament's does.
 
-### A wizard keyed like an earlier sibling takes a numbered key
+### A wizard keyed like an earlier wizard of its schema takes a numbered key
 
 Filament keys two unlabelled, unkeyed wizards under one state path alike (`data::wizard`), so `getComponent()` resolves both to the later one and its wizard JS advances both on one `next-wizard-step`.
-Here the default key closure keeps that key for the first such wizard in its container and gives each later one the first free `{key}-{n}` (`data::wizard-2`), so the `callSchemaComponentMethod()` request, the event's `key` and the rendered id each name the wizard that asked.
-The count runs over every earlier wizard in the same container, hidden ones included, so a wizard's key never shifts when a sibling's visibility changes.
-A same-keyed wizard in another container (inside a keyless `Grid` beside one in the schema) is not counted and still collides, and each wizard's step keys are left as they are, so two wizards with same-labelled steps still share those steps' keys and ids.
+Here the default key closure keeps that key for the first such wizard in its root schema and gives each later one the first free `{key}-{n}` (`data::wizard-2`), so the `callSchemaComponentMethod()` request, the event's `key` and the rendered id each name the wizard that asked.
+"Earlier" is the depth-first order `getFlatComponents()` walks, so a wizard inside a keyless `Grid` beside one in the schema is numbered too, and two wizards that differ by a keyed layout or a repeater item between them already differ in key and are left alone.
+The count runs over every earlier wizard, hidden ones included, so a wizard's key never shifts when another's visibility changes.
+It walks up the wizard's own ancestors rather than down from the root, because a slot filled by a closure (`belowContent(fn () => [...])`) builds fresh wizards on every walk, and a walk from the root would meet one of those, whose own key would walk again without end.
+Each wizard's step keys are left as they are, so two wizards with same-labelled steps still share those steps' keys and ids.
 
 ### A next-wizard-step event advances only the wizards of the host that dispatched it
 

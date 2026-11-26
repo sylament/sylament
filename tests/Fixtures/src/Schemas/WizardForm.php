@@ -6,6 +6,7 @@ namespace Sylament\Tests\Fixtures\Schemas;
 
 use LogicException;
 use Sylament\Forms\Components\TextInput;
+use Sylament\Schemas\Components\Grid;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\Components\Wizard;
@@ -30,8 +31,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * and the one `haltIn` names halts after recording. `skippable` and `startStep` configure
  * the wizard; the live actions reach `goToStep()`, alone or after a `previousStep()`, a
  * `nextStep()` or another `goToStep()` in the same request. `secondWizard` adds a second
- * unlabelled wizard after it, keyed apart as `form.data::wizard-2`, whose steps are Contact
- * (`phone`, required) and Confirm.
+ * unlabelled wizard after it, inside a keyless grid when `secondWizardInGrid`, keyed apart as
+ * `form.data::wizard-2`, whose steps are Contact (`phone`, required) and Confirm.
  */
 #[AsLiveComponent(name: 'Schemas:WizardForm', template: '@Fixtures/schemas/WizardForm.html.twig')]
 class WizardForm implements InteractsWithSchemas
@@ -57,6 +58,9 @@ class WizardForm implements InteractsWithSchemas
     #[LiveProp]
     public bool $secondWizard = false;
 
+    #[LiveProp]
+    public bool $secondWizardInGrid = false;
+
     private HookLog $hookLog;
 
     #[Required]
@@ -72,6 +76,11 @@ class WizardForm implements InteractsWithSchemas
 
     public function form(Schema $schema): Schema
     {
+        $secondWizard = Wizard::make([
+            Step::make('Contact')->components([TextInput::make('phone')->required()]),
+            Step::make('Confirm'),
+        ])->hidden(!$this->secondWizard);
+
         return $schema
             ->statePath('data')
             ->components([
@@ -95,10 +104,7 @@ class WizardForm implements InteractsWithSchemas
                         Step::make('Review')
                             ->components([TextInput::make('notes')->required()]),
                     ]),
-                Wizard::make([
-                    Step::make('Contact')->components([TextInput::make('phone')->required()]),
-                    Step::make('Confirm'),
-                ])->hidden(!$this->secondWizard),
+                $this->secondWizardInGrid ? Grid::make()->components([$secondWizard]) : $secondWizard,
             ]);
     }
 

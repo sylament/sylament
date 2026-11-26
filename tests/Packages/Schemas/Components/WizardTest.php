@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Action;
+use Sylament\Forms\Components\TextInput;
+use Sylament\Schemas\Components\Grid;
 use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\Components\Wizard;
 use Sylament\Schemas\Components\Wizard\Step;
@@ -55,6 +57,16 @@ describe('render', function (): void {
             ->toContainElement(Selectors::WIZARD . Selectors::wizardValue('key', 'schema.checkout-flow::data::wizard'))
             ->and($schema->getComponent('wizard'))->toBe($wizard)
             ->and($schema->getComponent('inner'))->toBe($inner);
+    });
+
+    it('numbers a wizard keyed like an earlier one, inside a slot whose closure builds its wizards afresh too', function (): void {
+        $wizards = $this->renderSchemaComponent(Grid::make()->components([
+            Wizard::make([Step::make('Account')]),
+            TextInput::make('name')->belowContent(static fn (): array => [Wizard::make([Step::make('Address')]), Wizard::make([Step::make('Review')])]),
+        ]));
+
+        expect($wizards->filter(Selectors::WIZARD)->each(static fn (Crawler $wizard): ?string => $wizard->attr('data-sylament--schemas--wizard-key-value')))
+            ->toBe(['schema.data::wizard', 'schema.name.data.name::wizard', 'schema.name.data.name::wizard-2']);
     });
 
     it('names its header after its label, and leaves an unlabelled header unnamed', function (): void {
@@ -209,8 +221,8 @@ describe('moving between steps', function (): void {
             ->and($tester->component()->data)->toBe(['name' => 'Ada']);
     });
 
-    it('keys a wizard apart from an earlier one of the same key, so each validates and advances only on its own request', function (): void {
-        $tester = $this->createLiveComponent(WizardForm::class, ['data' => ['name' => 'Ada'], 'secondWizard' => true]);
+    it('keys a wizard apart from an earlier one of the same key, so each validates and advances only on its own request', function (bool $inGrid): void {
+        $tester = $this->createLiveComponent(WizardForm::class, ['data' => ['name' => 'Ada'], 'secondWizard' => true, 'secondWizardInGrid' => $inGrid]);
 
         expect($tester->render()->crawler()->filter(Selectors::WIZARD)->each(static fn (Crawler $wizard): ?string => $wizard->attr('data-sylament--schemas--wizard-key-value')))
             ->toBe(['form.data::wizard', 'form.data::wizard-2']);
@@ -225,7 +237,10 @@ describe('moving between steps', function (): void {
             ->assertHasNoFormErrors(['email', 'city']);
 
         expect($this->dispatchedBrowserEvents($tester, 'next-wizard-step'))->toBe([]);
-    });
+    })->with([
+        'beside it in its schema' => [false],
+        'inside a keyless grid beside it' => [true],
+    ]);
 
     it('advances a skippable wizard without validating the step it leaves', function (): void {
         $tester = $this->createLiveComponent(WizardForm::class, ['skippable' => true])

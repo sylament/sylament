@@ -23,13 +23,15 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
- * A form holding one wizard, keyed `form.data::wizard`, whose visible steps are Account
+ * A form holding a wizard, keyed `form.data::wizard`, whose visible steps are Account
  * (`name`, at most ten characters), Address (`email`, and `city` inside a group) and Review
  * (`notes`), each field required; a hidden Survey step and a text sit between the first
  * two. Account's before- and after-validation hooks record in the request's {@see HookLog},
  * and the one `haltIn` names halts after recording. `skippable` and `startStep` configure
  * the wizard; the live actions reach `goToStep()`, alone or after a `previousStep()`, a
- * `nextStep()` or another `goToStep()` in the same request.
+ * `nextStep()` or another `goToStep()` in the same request. `secondWizard` adds a second
+ * unlabelled wizard after it, keyed apart as `form.data::wizard-2`, whose steps are Contact
+ * (`phone`, required) and Confirm.
  */
 #[AsLiveComponent(name: 'Schemas:WizardForm', template: '@Fixtures/schemas/WizardForm.html.twig')]
 class WizardForm implements InteractsWithSchemas
@@ -51,6 +53,9 @@ class WizardForm implements InteractsWithSchemas
 
     #[LiveProp]
     public ?string $haltIn = null;
+
+    #[LiveProp]
+    public bool $secondWizard = false;
 
     private HookLog $hookLog;
 
@@ -90,6 +95,10 @@ class WizardForm implements InteractsWithSchemas
                         Step::make('Review')
                             ->components([TextInput::make('notes')->required()]),
                     ]),
+                Wizard::make([
+                    Step::make('Contact')->components([TextInput::make('phone')->required()]),
+                    Step::make('Confirm'),
+                ])->hidden(!$this->secondWizard),
             ]);
     }
 

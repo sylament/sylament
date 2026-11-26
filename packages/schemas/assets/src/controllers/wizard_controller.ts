@@ -126,7 +126,16 @@ export default class extends Controller<HTMLElement> {
     }
   }
 
+  /**
+   * Advance on the event the host answered `requestNextStep()` with: the host dispatches it on its
+   * own element, so the target tells this wizard's host from another one's whose wizard shares
+   * the key.
+   */
   onNextStepEvent(event: CustomEvent<{ key?: unknown }>): void {
+    if (event.target !== this.element.closest('[data-controller~="live"]')) {
+      return;
+    }
+
     if (event.detail?.key !== this.keyValue) {
       return;
     }

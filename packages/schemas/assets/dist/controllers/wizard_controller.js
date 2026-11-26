@@ -78,7 +78,15 @@ class wizard_controller_default extends Controller {
       this.#goToStep(target.dataset.stepKey ?? "");
     }
   }
+  /**
+   * Advance on the event the host answered `requestNextStep()` with: the host dispatches it on its
+   * own element, so the target tells this wizard's host from another one's whose wizard shares
+   * the key.
+   */
   onNextStepEvent(event) {
+    if (event.target !== this.element.closest('[data-controller~="live"]')) {
+      return;
+    }
     if (event.detail?.key !== this.keyValue) {
       return;
     }

@@ -209,6 +209,24 @@ describe('moving between steps', function (): void {
             ->and($tester->component()->data)->toBe(['name' => 'Ada']);
     });
 
+    it('keys a wizard apart from an earlier one of the same key, so each validates and advances only on its own request', function (): void {
+        $tester = $this->createLiveComponent(WizardForm::class, ['data' => ['name' => 'Ada'], 'secondWizard' => true]);
+
+        expect($tester->render()->crawler()->filter(Selectors::WIZARD)->each(static fn (Crawler $wizard): ?string => $wizard->attr('data-sylament--schemas--wizard-key-value')))
+            ->toBe(['form.data::wizard', 'form.data::wizard-2']);
+
+        $tester->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0]])
+            ->assertHasNoFormErrors();
+
+        expect($this->dispatchedBrowserEvents($tester, 'next-wizard-step'))->toBe([['key' => 'form.data::wizard']]);
+
+        $tester->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard-2', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0]])
+            ->assertHasFormErrors(['phone'])
+            ->assertHasNoFormErrors(['email', 'city']);
+
+        expect($this->dispatchedBrowserEvents($tester, 'next-wizard-step'))->toBe([]);
+    });
+
     it('advances a skippable wizard without validating the step it leaves', function (): void {
         $tester = $this->createLiveComponent(WizardForm::class, ['skippable' => true])
             ->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0]])

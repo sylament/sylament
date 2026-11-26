@@ -80,11 +80,9 @@ class Wizard extends Component
 
             $label = $component->getLabel();
 
-            if (blank($label)) {
-                return $suffix;
-            }
+            $key = blank($label) ? $suffix : new AsciiSlugger()->slug((string) $label)->lower()->toString() . '::' . $suffix;
 
-            return new AsciiSlugger()->slug((string) $label)->lower()->toString() . '::' . $suffix;
+            return $component->getKeyNotTakenByAnEarlierSibling($key);
         }, isInheritable: false);
 
         $this->registerActions([
@@ -363,6 +361,36 @@ class Wizard extends Component
             'submitActionComponent' => $submitAction instanceof Action ? $submitAction : null,
             'submitActionHtml' => $this->renderSlotHtml($submitAction),
         ];
+    }
+
+    /**
+     * The key itself when no wizard before this one in its container holds it, or else the
+     * first `{key}-{n}` none holds, so a request, an event and an id each name one wizard.
+     */
+    private function getKeyNotTakenByAnEarlierSibling(string $key): string
+    {
+        $container = $this->getContainer();
+        $containerInheritanceKey = $container->getInheritanceKey();
+        $takenKeys = [];
+
+        foreach ($container->getComponents(withActions: false) as $sibling) {
+            if ($sibling === $this) {
+                break;
+            }
+
+            if ($sibling instanceof self) {
+                $takenKeys[] = $sibling->getKey();
+            }
+        }
+
+        $absolute = static fn (string $key): string => filled($containerInheritanceKey) ? "{$containerInheritanceKey}.{$key}" : $key;
+        $candidate = $key;
+
+        for ($ordinal = 2; in_array($absolute($candidate), $takenKeys, strict: true); $ordinal++) {
+            $candidate = "{$key}-{$ordinal}";
+        }
+
+        return $candidate;
     }
 
     private function translateSlot(string|Markup|TranslatableInterface|Action|null $slot): string|Markup|Action|null

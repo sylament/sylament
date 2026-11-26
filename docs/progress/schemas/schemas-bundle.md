@@ -298,7 +298,7 @@ Its module also registers the [document `invalid` listener](#a-hidden-invalid-co
 | `click` → `goToPreviousStep` | `previousSlot`, unless the action is disabled | one step back |
 | `click` → `requestNextStep` | `nextSlot`, unless the action is disabled | `nextStep` through the seam; the advance itself arrives as `next-wizard-step` |
 | `expand` → `expand` | each step panel | the reveal walk, guarded by `#isStepAccessible()` |
-| `next-wizard-step@window` → `onNextStepEvent` | the root | `key` match ⇒ advance |
+| `next-wizard-step@window` → `onNextStepEvent` | the root | dispatched on its own live root and `key` match ⇒ advance ([wizard.md](wizard.md#a-next-wizard-step-event-advances-only-the-wizards-of-the-host-that-dispatched-it)) |
 | `go-to-wizard-step@window` → `onGoToStepEvent` | the root | `key` match ⇒ go to `detail.step` |
 | `reset-schema-component-state@window` → `resetState` | the root | back to `startStep`, unless in the query string |
 | `keydown` → `onKeydown` | the root | the Enter rule above |

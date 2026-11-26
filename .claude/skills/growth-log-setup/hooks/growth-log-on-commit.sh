@@ -13,7 +13,8 @@
 #
 # Commit identity is `git patch-id --stable`, which survives amend, rebase and cherry-pick.
 # The human is asked once per session, by the main agent: here at its first commit, or earlier
-# when it dispatches a subagent (growth-log-on-dispatch.sh). A subagent never asks.
+# when it dispatches a subagent (growth-log-on-dispatch.sh). A subagent never asks. Nobody is
+# asked where GROWTH_LOG_SESSIONS=always answers yes (growth_consent).
 set -uo pipefail
 
 # shellcheck source=/dev/null

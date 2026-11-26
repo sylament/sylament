@@ -9,7 +9,8 @@ The state files are in `~/.claude/growth-log/state/`.
 | A message that the install and the skill differ | `install.sh --check` lists what differs; carry a change made in an installed hook or a log template into the skill, then `install.sh --update` |
 | No audit reminder, or one too often | `GROWTH_AUDIT_DAYS` in the config (0 never reminds); it comes at most once a week, and `audit-reminded` holds the last time |
 | Every dispatch is held back | the session's answer is not recorded: `growth-log-consent.sh <session> yes` (or `no`) |
-| No question at a dispatch | the session's working directory lies outside every watched checkout and the log, so only its first commit in a watched repository asks; an agent type that only reads never asks |
+| No question at a dispatch | the session's working directory lies outside every watched checkout and the log, so only its first commit in a watched repository asks; an agent type that only reads never asks; `GROWTH_LOG_SESSIONS=always` in the settings `env` of the project the session started in answers yes without asking |
+| Asked although `GROWTH_LOG_SESSIONS=always` is set | the session started in a project whose settings do not set it (`jq .env` on its `.claude/settings.local.json`, `.claude/settings.json` and `~/.claude/settings.json`); a value other than `ask` or `always` asks, and the question names it |
 | The main agent is not handed its subagents' commits, or is handed them again | they are handed over once logged (`GROWTH-INDEX.tsv`, column 5 is the agent) and only those after the main agent's own last row; `offered-<session>` holds how many were handed over, and deleting it hands them over again |
 | A message "AI growth log: …" | the cause is in `hook-errors.log`: missing `jq`, missing log, empty `user.email`, missing config, a held lock |
 | `queue.pending.*` files | a commit hook found the queue locked; the next lock holder merges them |

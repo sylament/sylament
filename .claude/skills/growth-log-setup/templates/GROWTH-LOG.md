@@ -15,7 +15,8 @@ This file is only a signpost. The entries themselves are in `log/`, one file per
 | `GROWTH-REMAP.tsv` | old sha → current sha, for a logged commit an amend or rebase replaced; the old sha in an entry stays as written and resolves through its pin |
 | [Extractions](#extractions) | up to which day the log has been processed into an output — these dates live here, not in the agent's memory |
 
-Nobody writes to the log by hand. The human is asked once per session whether to log it; after
+Nobody writes to the log by hand. The human is asked once per session whether to log it, unless
+the project's settings answer for every session (`GROWTH_LOG_SESSIONS=always`); after
 "yes", the agent that made a commit, subagents included, writes its entry right away, and
 `growth-log-flush.sh` closes it — it checks that every closed sha really is in `log/`, updates
 the index and commits. The main agent adds a block of its own on the commits its subagents

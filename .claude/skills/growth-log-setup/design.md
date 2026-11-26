@@ -89,6 +89,15 @@ repository asks then. Inside is decided by path, not by the repository git finds
 the log is a repository of its own nested in a watched one and its methodology has the agent
 `cd` into it; a working directory the hook cannot read is treated as inside.
 
+A human who logs every session of a project is asked anyway, once per session, so the answer can
+also be given in advance: `GROWTH_LOG_SESSIONS=always` answers yes for every session. It lives in
+the `env` of Claude Code's settings, not in the growth-log config, because the config is one per
+user and a project's settings are per project: in the local settings file it stays personal and
+git-ignored, a worktree session reads the main checkout's local file, and Claude Code hands
+`env` to every hook. A recorded answer wins over the setting, so one session can still be taken
+out with "no". A value other than `ask` or `always` asks, and the question names the value,
+since a typo should cost a question, not the session's entries.
+
 ## Install questions
 
 - The log may live inside the repository only where git ignores it: its entries would otherwise

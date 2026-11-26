@@ -6,7 +6,8 @@
 # first: several dispatched in one message would otherwise start before the answer.
 #
 # Agent types that only read (Explore, Plan, web-fetch, claude-code-guide, statusline-setup) pass
-# without the question. Recording the answer, yes or no, lets every dispatch pass.
+# without the question. Recording the answer, yes or no, lets every dispatch pass, and so does
+# GROWTH_LOG_SESSIONS=always in the project's settings env, which answers yes for every session.
 #
 # A session working outside every watched checkout and outside the log passes too: registered for
 # every project (--settings user), the gate would otherwise question sessions that have nothing

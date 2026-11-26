@@ -141,9 +141,15 @@ growth_last_processed() {
 
 # --- sessions and agents ----------------------------------------------------------------------
 
-# The human's once-per-session answer, recorded by growth-log-consent.sh: yes, no, or empty.
+# The session's answer: yes, no, or empty while the human is still to be asked. An answer
+# growth-log-consent.sh recorded wins; without one, GROWTH_LOG_SESSIONS=always answers yes. The
+# variable comes from the `env` of the settings of the project the session started in, which
+# Claude Code hands to every hook; unset or `ask`, the human is asked.
 growth_consent() {
-    cat "$GROWTH_STATE/consent-$1" 2>/dev/null
+    local answer
+    answer="$(cat "$GROWTH_STATE/consent-$1" 2>/dev/null)"
+    [ -z "$answer" ] && [ "${GROWTH_LOG_SESSIONS:-}" = always ] && answer=yes
+    printf '%s' "$answer"
 }
 
 # The watched repositories: the main one and those in GROWTH_REPOS, one path per line.
@@ -234,6 +240,11 @@ The answer is recorded with $GROWTH_HOOKS/growth-log-consent.sh $1 yes (or no; n
 the session's waiting items). In an unattended run nobody can answer: the answer is then yes,
 flagged in the run's report.
 EOF
+    case "${GROWTH_LOG_SESSIONS:-ask}" in
+        ask | always) ;;
+        *) printf 'GROWTH_LOG_SESSIONS is "%s" in the settings env, neither ask nor always, so the session is asked.\n' \
+            "$GROWTH_LOG_SESSIONS" ;;
+    esac
     if [ -n "$(growth_agent_shas "$1" main)" ]; then
         printf '\nAfter yes, the waiting entries are written:\n'
         growth_write_context "$1" main

@@ -15,8 +15,9 @@ KEEP=0
 T="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/growth-smoke.XXXXXX")" && pwd -P)"
 export HOME="$T/home"
 # Run from an agent's shell, the test would inherit the markers Claude Code sets in the shells it
-# spawns; only a simulated tool call (capture) carries them.
-unset GROWTH_CONFIG GROWTH_LOCK_WAIT CLAUDECODE CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_SESSION_ID
+# spawns, and the growth-log setting its settings env may carry; only a simulated tool call
+# (capture) carries the markers, and only the section on that setting sets it.
+unset GROWTH_CONFIG GROWTH_LOCK_WAIT GROWTH_LOG_SESSIONS CLAUDECODE CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_SESSION_ID
 mkdir -p "$HOME"
 export GIT_CONFIG_GLOBAL="$T/gitconfig"
 git config --global user.email smoke@example.invalid
@@ -316,6 +317,32 @@ expect "one working in another watched repository, or below a root, is" \
 # into it: a repository nested in a watched checkout still counts as inside.
 dispatch inlog Agent general-purpose main "$WT" >"$T/d10.out"
 expect "one that moved into the log, a repository nested in the watched one, is too" denied "$T/d10.out"
+
+# --- sessions the project's settings answer for -----------------------------------------------
+
+# Claude Code hands the `env` of the project's settings to every hook; here the test sets it.
+export GROWTH_LOG_SESSIONS=always
+dispatch auto Agent general-purpose >"$T/d12.out"
+expect "with GROWTH_LOG_SESSIONS=always a committing dispatch passes without the question" empty "$T/d12.out"
+change "$REPO" auto
+git_call au1 auto main "$REPO" "$(commit_cmd 'feat: logged without asking')"
+AU1="$(ctx au1)"
+expect "the main agent's first commit brings its entry instruction, not the question" \
+    test -n "$(grep 'logged without asking' "$AU1")" -a -z "$(grep 'AskUserQuestion' "$AU1")"
+expect "the setting records no answer" test ! -e "$STATE/consent-auto"
+entry auto main
+flush auto main >/dev/null 2>&1
+stop auto >"$T/s-auto.out"
+expect "its entry closes as after a yes, and its stop asks nothing" test "$(rows auto)" = 0 -a ! -s "$T/s-auto.out"
+"$HOOKS/growth-log-consent.sh" autono no >/dev/null
+change "$REPO" auto-declined
+git_call au2 autono main "$REPO" "$(commit_cmd 'feat: declined despite the setting')"
+expect "a recorded no still wins over the setting" test ! -s "$T/out-au2" -a "$(rows autono)" = 0
+export GROWTH_LOG_SESSIONS=sometimes
+dispatch autobad Agent general-purpose >"$T/d13.out"
+expect "an unknown value asks, and the question names the value" \
+    test "$(denied "$T/d13.out" && echo y)" = y -a -n "$(grep 'sometimes.* neither ask nor always' "$T/d13.out")"
+unset GROWTH_LOG_SESSIONS
 
 # --- parallel lanes in one session ------------------------------------------------------------
 

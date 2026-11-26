@@ -31,6 +31,10 @@ How it works:
   in a watched repository, every dispatch of a subagent that can commit waits for the answer
   (`growth-log-on-dispatch.sh`), and the main agent's first commit asks if nothing did before.
   `growth-log-consent.sh` records the answer; an unattended run answers yes and flags it.
+  `GROWTH_LOG_SESSIONS=always` in the `env` of a project's settings answers yes for every session
+  started in that project, so nobody is asked; it follows the project a session starts in, not
+  the repository it commits to. A recorded answer still wins, so
+  `growth-log-consent.sh <session> no` takes one session out.
 - **Writing.** After yes, each committing agent is told its commits wait for an entry. It writes
   the entry as `WRITING-RULES.md` says under "Writing an entry" and closes it with
   `growth-log-flush.sh --session <id> --agent <agent> <sha>…`.
@@ -76,9 +80,10 @@ Then ask with `AskUserQuestion` (two calls of up to four questions, the default 
 | Remind the agent to record each extraction of the log? | no / yes | `--extraction-guard` |
 | Allow the agents' closing commands without a permission prompt? | yes / no | none: add `Bash(<hooks>/growth-log-flush.sh *)` and `Bash(<hooks>/growth-log-consent.sh *)` to `permissions.allow` in the same settings file |
 | Anything that must never appear in your log? | nothing beyond the defaults / list via "Other" | none: bullets below the marker in `WRITING-RULES.md` |
+| Ask at each session whether to log it, or log every session? | ask / log every session | none: for every session, `"env": {"GROWTH_LOG_SESSIONS": "always"}` in the local settings file of each repository where sessions start, or in `~/.claude/settings.json` for every project |
 
 Do not offer `--settings project`: `.claude/settings.json` is tracked here. Not offered at all:
-a cadence other than one question per session and an entry per commit, and backfilling past days.
+a cadence other than one answer per session and an entry per commit, and backfilling past days.
 
 ```
 bash .claude/skills/growth-log-setup/install.sh [--log …] [--repos …] [--settings user] \
@@ -109,6 +114,8 @@ a session runs. In the first session after the install:
    made under Claude Code and logged, and none as never named by a call.
 5. The first time a Workflow agent commits, read column 5 of its row in
    `<log>/GROWTH-INDEX.tsv`: it names that agent, not `main`.
+6. With `GROWTH_LOG_SESSIONS=always` set, the first commit of a new session brings its entry
+   instruction, not the question.
 
 For a step that fails, start from `diagnostics.md`. For the baseline, hand the user the prompt in
 `profile-prompt.md` beside this file.

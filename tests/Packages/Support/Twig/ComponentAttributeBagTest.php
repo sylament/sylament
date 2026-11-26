@@ -30,7 +30,9 @@ it('appends data-controller and data-action across sources, in source order', fu
     $bag = new ComponentAttributeBag(['data-controller' => 'sy--ctrl', 'data-action' => 'reset@window->sy--ctrl#reset']);
 
     expect($bag->merge(['data-controller' => 'audit', 'data-action' => 'focusin->audit#mark'])->toHtml())
-        ->toBe('data-controller="audit sy--ctrl" data-action="focusin-&gt;audit#mark reset@window-&gt;sy--ctrl#reset"');
+        ->toBe('data-controller="audit sy--ctrl" data-action="focusin-&gt;audit#mark reset@window-&gt;sy--ctrl#reset"')
+        ->and(new ComponentAttributeBag(['data-action' => null])->merge(['data-action' => 'click->audit#go'])->toHtml())
+        ->toBe('data-action="click-&gt;audit#go"');
 });
 
 it('renders a repeated Stimulus token once', function (): void {

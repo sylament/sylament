@@ -13,13 +13,14 @@ it('renders its extra attributes on its root, a later call replacing them unless
         ->toContainElement(SchemasSelectors::TEXT . '[data-step="1"][data-row="2"]', 'Total');
 });
 
-it("lets an earlier entry win a colliding attribute, and puts a later entry's classes first", function (): void {
+it("lets an earlier entry win a colliding attribute, and puts a later entry's classes and Stimulus tokens first", function (): void {
     $text = $this->renderSchemaComponent(Text::make('Total')
-        ->extraAttributes(['class' => 'one', 'title' => 'First'])
-        ->extraAttributes(['class' => 'two three', 'title' => 'Second'], merge: true));
+        ->extraAttributes(['class' => 'one', 'title' => 'First', 'data-controller' => 'first'])
+        ->extraAttributes(['class' => 'two three', 'title' => 'Second', 'data-controller' => 'second first'], merge: true));
 
     expect($text)->toContainElement(SchemasSelectors::TEXT . '.one.two.three[title="First"]', 'Total')
-        ->and($text->filter(SchemasSelectors::TEXT)->attr('class'))->toEndWith('two three one');
+        ->and($text->filter(SchemasSelectors::TEXT)->attr('class'))->toEndWith('two three one')
+        ->and($text->filter(SchemasSelectors::TEXT)->attr('data-controller'))->toBe('second first');
 });
 
 it('renders its extra attributes on a fieldset beside its own class', function (): void {

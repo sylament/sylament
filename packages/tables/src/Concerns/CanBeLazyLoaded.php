@@ -24,8 +24,8 @@ trait CanBeLazyLoaded
     }
 
     /**
-     * Re-gated by the definition on every read, so a table that has since
-     * stopped being lazy loaded at once whatever the flag says.
+     * Re-gated by the definition on every read, so a table that is no longer
+     * lazy loaded loads at once whatever the flag says.
      */
     public function isTableLoaded(): bool
     {

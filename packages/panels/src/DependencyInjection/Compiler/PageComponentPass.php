@@ -80,7 +80,7 @@ final class PageComponentPass implements CompilerPassInterface
             }
 
             throw new LogicException(sprintf(
-                'Panel page decorator "%1$s" derives the slug "%2$s", but the panel routes the page "%3$s" it decorates at "%4$s", so the decorator would mint URLs under a route that does not exist. Declare protected static ?string $slug = \'%4$s\'; on "%1$s".',
+                'Panel page decorator "%1$s" has the slug "%2$s", but the panel routes the page "%3$s" it decorates at "%4$s", so the decorator would mint URLs under a route that does not exist. Declare protected static ?string $slug = \'%4$s\'; on "%1$s".',
                 $decorator,
                 $decorator::getSlug(),
                 $original,

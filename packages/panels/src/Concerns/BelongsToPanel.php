@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Concerns;
 
+use LogicException;
 use Sylament\Panels\CurrentPanel;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Service\Attribute\Required;
@@ -30,7 +31,7 @@ trait BelongsToPanel
 
     public function getPanelId(): ?string
     {
-        return $this->panelId ??= $this->belongingPanel?->get()?->getId();
+        return $this->panelId ??= $this->getBelongingPanel()->get()?->getId();
     }
 
     /**
@@ -41,11 +42,26 @@ trait BelongsToPanel
     public function hydratePanelId(?string $panelId): ?string
     {
         if ($panelId !== null) {
-            $this->belongingPanelRequests?->getCurrentRequest()?->attributes->set('_sylament_panel', $panelId);
+            $this->getBelongingPanelRequests()->getCurrentRequest()?->attributes->set('_sylament_panel', $panelId);
         }
 
-        $this->belongingPanel?->boot();
+        $this->getBelongingPanel()->boot();
 
         return $panelId;
+    }
+
+    private function getBelongingPanel(): CurrentPanel
+    {
+        return $this->belongingPanel ?? throw $this->unwiredBelongingPanel();
+    }
+
+    private function getBelongingPanelRequests(): RequestStack
+    {
+        return $this->belongingPanelRequests ?? throw $this->unwiredBelongingPanel();
+    }
+
+    private function unwiredBelongingPanel(): LogicException
+    {
+        return new LogicException(sprintf('[%s] was built without the container, so it knows no panel: register the class as a service and let the container build it.', static::class));
     }
 }

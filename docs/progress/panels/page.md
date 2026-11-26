@@ -102,6 +102,7 @@ The id is minted by the getter dehydration reads, `$this->panelId ??= CurrentPan
 It is minted there rather than in a mount, because a page's `mount()` signature is the page's own and the base has none; `GlobalSearch` reads the getter at mount and falls back to the default panel.
 A `_batch` request hydrates once, on the main request, and runs each action in a sub-request whose attributes UX replaces, so `_sylament_panel` is not on it; `CurrentPanel::get()` falls back to the main request's, so every action of a batch answers for the batch's panel, and the panel booted once, during that hydration.
 A live component that is none of the three, such as an application's own component inside a panel page, names and boots no panel on its own live requests.
+A host built with `new` never ran the `#[Required]` setter that hands it `CurrentPanel` and the request stack, so `getPanelId()` and `hydratePanelId()` throw a `LogicException` saying to register the class, rather than naming and booting no panel.
 
 ### A decorated page swaps the behaviour and keeps the original's name, route and props
 

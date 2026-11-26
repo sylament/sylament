@@ -13,6 +13,7 @@ use Sylament\Support\DependencyInjection\Compiler\ComponentResolverPass;
 use Sylament\Support\DependencyInjection\Compiler\PrivateServiceIdsPass;
 use Sylament\Support\DependencyInjection\Compiler\RemoveTestOnlyServicesPass;
 use Sylament\Support\DependencyInjection\Compiler\StaticInstancePass;
+use Sylament\Support\DependencyInjection\Compiler\TwigComponentDecoratorPass;
 use Sylament\Support\DependencyInjection\ComponentResolver;
 use Sylament\Support\DependencyInjection\Contracts\StaticInstance;
 use Sylament\Support\DependencyInjection\DefaultsConfiguratorRegistry;
@@ -51,6 +52,7 @@ class SylamentSupportBundle extends SylamentBundle
         parent::build($container);
 
         $container->addCompilerPass(new StaticInstancePass());
+        $container->addCompilerPass(new TwigComponentDecoratorPass(), priority: 5);
         $container->addCompilerPass(new ComponentResolverPass());
         $container->addCompilerPass(new RemoveTestOnlyServicesPass());
         $container->addCompilerPass(new PrivateServiceIdsPass(), PassConfig::TYPE_BEFORE_REMOVING, -1024);

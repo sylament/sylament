@@ -154,6 +154,9 @@ Sylament's route is Symfony's decoration: `#[AsDecorator(decorates: Action::clas
   An alias whose id names a component class is refused for the same reason.
   Two `twig.component` definitions claiming one explicit `name:` are refused when either class sits under the `Sylament\` namespace, because UX serves one and drops the other without an error, its own duplicate check covering automatic names only; a collision between two other bundles' components is theirs.
 
+A decorator of a Twig component loses the `twig.component` tag its own `#[AsTwigComponent]` or `#[AsLiveComponent]` gives it, because it serves under the decorated component's name, and its own tag would claim that name a second time or register it under another.
+[`TwigComponentDecoratorPass`](../../../packages/support/src/DependencyInjection/Compiler/TwigComponentDecoratorPass.php) drops the tag before optimisation at priority 5, after autoconfiguration has added it and ahead of UX's `TwigComponentPass`, which reads the tags at priority 0 and runs before `ComponentResolverPass` there whenever UX's bundles are registered first; panels' page and relation-manager decorators lose theirs in [`LiveComponentDecorators`](../panels/page.md#a-decorated-page-swaps-the-behaviour-and-keeps-the-originals-name-route-and-props) too.
+
 The pass runs before optimisation, ahead of `DecoratorServicePass`, which is what turns the decorated id into an alias of the decorator, so the alias refusal never meets a decoration.
 
 ### `make()` arguments move from constructors to setters

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Tests\Fixtures\Actions\ActionStackHost;
+use Sylament\Tests\Fixtures\Actions\DecoratedModals;
 use Sylament\Tests\Fixtures\Actions\SchemaModalHost;
 use Sylament\Tests\Fixtures\Actions\SectionedModalsHost;
 use Sylament\Tests\Fixtures\Actions\Selectors;
@@ -66,4 +67,10 @@ it('refuses to render outside a host it is not handed, naming both ways to give 
         expect($error->getPrevious())->toBeInstanceOf(LogicException::class)
             ->and($error->getPrevious()?->getMessage())->toContain('place it inside a live component implementing')->toContain(':liveComponent="this"');
     });
+});
+
+it('is served by a decorator that carries its own attribute claiming the name', function (): void {
+    $this::bootKernel(['environment' => 'decorated_components']);
+
+    expect($this->mountTwigComponent('SylamentActions:Modals'))->toBeInstanceOf(DecoratedModals::class);
 });

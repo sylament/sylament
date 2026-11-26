@@ -13,6 +13,9 @@ use Twig\Extension\AbstractExtension;
 use Twig\Markup;
 use Twig\TwigFunction;
 
+/**
+ * @internal
+ */
 class ActionExtension extends AbstractExtension
 {
     public function __construct(

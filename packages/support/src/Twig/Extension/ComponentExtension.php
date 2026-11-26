@@ -10,6 +10,9 @@ use Twig\Extension\AbstractExtension;
 use Twig\Markup;
 use Twig\TwigFunction;
 
+/**
+ * @internal
+ */
 class ComponentExtension extends AbstractExtension
 {
     /**

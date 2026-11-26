@@ -14,6 +14,9 @@ use Twig\TwigTest;
 use function Sylament\Support\blank;
 use function Sylament\Support\filled;
 
+/**
+ * @internal
+ */
 class MarkupExtension extends AbstractExtension
 {
     /**

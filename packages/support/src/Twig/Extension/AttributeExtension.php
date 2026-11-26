@@ -9,6 +9,9 @@ use Sylament\Support\Twig\ComponentAttributeBag;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
+/**
+ * @internal
+ */
 class AttributeExtension extends AbstractExtension
 {
     /**

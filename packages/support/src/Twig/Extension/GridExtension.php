@@ -10,6 +10,9 @@ use Twig\TwigFunction;
 
 use function Sylament\Support\filled;
 
+/**
+ * @internal
+ */
 class GridExtension extends AbstractExtension
 {
     /**

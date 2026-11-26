@@ -12,6 +12,9 @@ use Twig\TwigFunction;
 
 use function Sylament\Support\blank;
 
+/**
+ * @internal
+ */
 class ColorExtension extends AbstractExtension
 {
     public function __construct(

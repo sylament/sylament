@@ -16,6 +16,9 @@ use Twig\TwigFunction;
 use function Sylament\Support\blank;
 use function Sylament\Support\filled;
 
+/**
+ * @internal
+ */
 class IconExtension extends AbstractExtension
 {
     public function __construct(

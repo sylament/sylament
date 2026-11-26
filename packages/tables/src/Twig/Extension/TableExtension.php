@@ -12,6 +12,9 @@ use Twig\Extension\AbstractExtension;
 use Twig\Markup;
 use Twig\TwigFunction;
 
+/**
+ * @internal
+ */
 class TableExtension extends AbstractExtension
 {
     public function __construct(

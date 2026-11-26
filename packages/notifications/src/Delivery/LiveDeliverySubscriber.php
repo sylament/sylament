@@ -13,6 +13,9 @@ use Symfony\UX\LiveComponent\LiveResponder;
 use Symfony\UX\TwigComponent\Event\PreRenderEvent;
 use Twig\Environment;
 
+/**
+ * @internal
+ */
 class LiveDeliverySubscriber implements EventSubscriberInterface
 {
     public function __construct(

@@ -9,6 +9,9 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 
+/**
+ * @internal the flash-bag store behind session delivery
+ */
 class SessionNotifications
 {
     public const string FLASH_KEY = 'sylament.notifications';

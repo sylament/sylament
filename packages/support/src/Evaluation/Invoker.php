@@ -17,6 +17,9 @@ use Sylament\Support\Components\Component;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
+/**
+ * @internal the engine behind `evaluate()`
+ */
 class Invoker
 {
     public function __construct(

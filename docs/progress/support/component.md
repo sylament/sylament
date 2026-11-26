@@ -62,7 +62,7 @@ Four consequences follow:
   The `Invoker` asks `service_container->has()`, which sees public services only, so a private service or alias, Symfony's default (`SluggerInterface`, `EntityManagerInterface`, `TranslatorInterface`), never reaches a closure.
   When the parameter's type is the id of a service the compiled container removed, which `Container::getRemovedIds()` lists in debug and non-debug dumps alike and Symfony's `ContainerControllerResolver` reads the same way, the evaluation throws a `LogicException` naming the evaluation context, the type and the parameter, and saying to inject the service into the constructor of the class that defines the closure.
   It throws whether the parameter is required, nullable or defaulted, because a closure typed as a service wants the service, and `null` or a default in its place would fail silently.
-  The check is by id, so a concrete class registered only under its interface (`AsciiSlugger` behind `SluggerInterface`) reads as no service and keeps the arms above.
+  The check is by id, so a concrete class no id names (`AsciiSlugger`, the class of the private `slugger` service) reads as no service and keeps the arms above.
   It skips a `Component` subclass, which is a private non-shared service, because a closure typed as one asks for an injection its context supplies, not for a service: `?Html $html` with nothing to fill it gets `null`.
   What every closure reaches without being a public service is the named and typed injections its component supplies (`$state`, `$record`, `Section $component`), which are resolved before the container is asked.
 - **A `new`-built component resolves no services into closures.**

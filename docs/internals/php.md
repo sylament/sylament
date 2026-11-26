@@ -14,8 +14,9 @@ Almost every configurable value in the API is either a literal or a closure, as 
 2. `$typedInjections`, by class-string. A `self` or `parent` hint is normalised against the declaring class.
 3. The resolver callback, which returns a `ClosureParameter` or `null` to pass.
 4. The container, only when `has()` knows the type.
-5. The declared default.
-6. `null`, when the parameter is optional or nullable.
+5. A refusal, when the type is the id of a private service the compiled container removed and no `Component` subclass: a `LogicException` naming the constructor route, whether the parameter is required, nullable or defaulted ([component.md](../progress/support/component.md#closure-resolution-lives-in-a-service)).
+6. The declared default.
+7. `null`, when the parameter is optional or nullable.
 
 Otherwise it throws. A `Closure` given as a named or typed injection *value* is called with no arguments and its result is injected, which is Laravel's `value()` behaviour.
 

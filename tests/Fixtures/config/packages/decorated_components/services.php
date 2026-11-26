@@ -6,6 +6,8 @@ use Sylament\Actions\Action;
 use Sylament\Panels\Panel;
 use Sylament\Tests\Fixtures\Actions\AuditedAction;
 use Sylament\Tests\Fixtures\Panels\DecoratedPanel;
+use Sylament\Tests\Fixtures\Panels\Resources\Pages\DecoratedEditGarden;
+use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 // Their own ids: `config/services.php` loads after this file, and its glob would overwrite a definition keyed by the class.
@@ -14,5 +16,9 @@ return static function (ContainerConfigurator $container): void {
         ->set('decorated_components.audited_action', AuditedAction::class)
             ->decorate(Action::class)
         ->set('decorated_components.decorated_panel', DecoratedPanel::class)
-            ->decorate(Panel::class);
+            ->decorate(Panel::class)
+        ->set('decorated_components.decorated_edit_garden', DecoratedEditGarden::class)
+            ->decorate(EditGarden::class)
+            ->autowire()
+            ->autoconfigure();
 };

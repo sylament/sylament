@@ -8,6 +8,8 @@ use LogicException;
 use ReflectionClass;
 use Sylament\Panels\Controllers\PageController;
 use Sylament\Panels\Pages\Page;
+use Sylament\Panels\Resources\Pages\Page as ResourcePage;
+use Sylament\Panels\SylamentPanelsBundle;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -21,8 +23,9 @@ final class PageComponentPass implements CompilerPassInterface
     {
         $pages = [];
         $names = [];
+        $decorated = [];
 
-        foreach (array_keys($container->findTaggedServiceIds('sylament.panels.page')) as $id) {
+        foreach (array_keys($container->findTaggedServiceIds(SylamentPanelsBundle::PAGE_TAG)) as $id) {
             $definition = $container->findDefinition($id);
 
             if ($definition->isAbstract()) {
@@ -65,6 +68,21 @@ final class PageComponentPass implements CompilerPassInterface
                 ->addTag('controller.service_arguments');
 
             $pages[$class] = new Reference($id);
+            $decorated[$id] = $class;
+        }
+
+        foreach (LiveComponentDecorators::prepare($container, $decorated, 'Panel page', 'a page class of its own registered in the panel') as $decorator => $original) {
+            if (is_subclass_of($original, ResourcePage::class) || !is_subclass_of($decorator, Page::class) || $decorator::getSlug() === $original::getSlug()) {
+                continue;
+            }
+
+            throw new LogicException(sprintf(
+                'Panel page decorator "%1$s" derives the slug "%2$s", but the panel routes the page "%3$s" it decorates at "%4$s", so the decorator would mint URLs under a route that does not exist. Declare protected static ?string $slug = \'%4$s\'; on "%1$s".',
+                $decorator,
+                $decorator::getSlug(),
+                $original,
+                $original::getSlug(),
+            ));
         }
 
         if ($container->hasDefinition(PageController::class)) {

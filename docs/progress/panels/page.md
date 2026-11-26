@@ -9,6 +9,7 @@ ports:
   - vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php
 owns:
   - packages/panels/src/Concerns/BelongsToPanel.php
+  - packages/panels/src/DependencyInjection/Compiler/LiveComponentDecorators.php
   - packages/panels/src/DependencyInjection/Compiler/PageComponentPass.php
   - packages/panels/src/Pages/Page.php
 ---
@@ -30,6 +31,7 @@ owns:
 | [`getRouteName(Panel $panel)`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [diverges](#getnavigationitems-takes-the-panel-rather-than-reaching-a-facade) |
 | [`getComponentName()` / `$template` / `getTemplate()`](../../../packages/panels/src/Pages/Page.php), with `DefaultActionTrait` | no counterpart — Livewire names a component itself | done | — | — |
 | [`DependencyInjection\Compiler\PageComponentPass`](../../../packages/panels/src/DependencyInjection/Compiler/PageComponentPass.php) | [`Panel/Concerns/HasComponents.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasComponents.php) (`registerLivewireComponents()` / `queueLivewireComponentForRegistration()`) | done | — | [diverges](#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute) · [routing.md](routing.md#a-panels-access-rules-do-not-reach-its-live-requests) |
+| A decorated page or relation manager, through [`#[AsDecorator]`](../support/component.md#asdecorator-replaces-a-component-everywhere) and [`DependencyInjection\Compiler\LiveComponentDecorators`](../../../packages/panels/src/DependencyInjection/Compiler/LiveComponentDecorators.php) | `bind()` of the page class in Laravel's container | done | — | [semantics](#a-decorated-page-swaps-the-behaviour-and-keeps-the-originals-name-route-and-props) |
 | [`getBreadcrumbs()`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [breadcrumbs.md](../support/breadcrumbs.md) · [diverges](#a-breadcrumb-may-be-a-message-which-the-page-partial-translates) |
 | [`Concerns\BelongsToPanel`](../../../packages/panels/src/Concerns/BelongsToPanel.php): `$panelId`, `getPanelId()` and `hydratePanelId()`, on the page, [`RelationManager`](relation-manager.md) and [`GlobalSearch`](global-search.md) | `SetUpPanel` as Livewire persistent middleware, bound by [`Livewire/ValidatePanelOrigin.php`](../../../vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php) | done | — | [semantics](#the-panel-prop-names-and-boots-the-panel-while-it-hydrates) · [diverges](resource.md#url-generation-inside-a-live-action-resolves-the-panel-the-page-was-opened-in) |
 | [`callHook()`](../../../packages/panels/src/Pages/Page.php) — the page's own hook method | [`support/Concerns/CanCallHooks.php`](../../../vendor/filament/support/src/Concerns/CanCallHooks.php) | done | — | [semantics](#a-page-lifecycle-hook-is-a-method-name-not-a-registration) |
@@ -101,6 +103,21 @@ The id is minted by the getter dehydration reads, `$this->panelId ??= CurrentPan
 It is minted there rather than in a mount, because a page's `mount()` signature is the page's own and the base has none; `GlobalSearch` reads the getter at mount and falls back to the default panel.
 A `_batch` request hydrates once, on the main request, and runs each action in a sub-request whose attributes UX replaces, so `_sylament_panel` is not on it; `CurrentPanel::get()` falls back to the main request's, so every action of a batch answers for the batch's panel, and the panel booted once, during that hydration.
 A live component that is none of the three, such as an application's own component inside a panel page, names and boots no panel on its own live requests.
+
+### A decorated page swaps the behaviour and keeps the original's name, route and props
+
+An application replaces a shipped or own page everywhere by decorating its service id, `#[AsDecorator(decorates: EditPost::class)]` on a subclass, as Filament's `bind()` replaces a page class in Laravel's container.
+`PageController` and UX resolve the original's id, which then names the decorator, so the panel's route, the live component name and the props metadata stay the original's while every request runs the decorator's overrides.
+[`PageComponentPass`](../../../packages/panels/src/DependencyInjection/Compiler/PageComponentPass.php) and `RelationManagerComponentPass` hand each decorator of a page or relation manager they collect to `LiveComponentDecorators`, which does four things.
+It makes the decorator non-shared, because a shared one hydrates into one object for every request of a worker and keeps the previous request's state.
+It requires the decorator's own bare `#[AsLiveComponent]`, as every concrete page carries one, because UX finds a live parent by reflecting the runtime object's own class and attributes do not inherit, so without it a decorated `EditRecord` re-creates its relation managers on every re-render and loses their sort, page and selection.
+It removes the `twig.component` tag that attribute adds to the decorator, so UX keeps one component, under the original's name, and the decorator raises no `twig_component.defaults` compile error.
+It refuses a decorator declaring a `#[LiveProp]` the original lacks, because UX reflects the props on the original's class, so the decorator's prop is never dehydrated and a client write to it is dropped without an error; a new `LiveProp` needs a page class of its own registered in the panel.
+
+A decorator of a panel's own page, not a resource page whose URLs its resource mints, must derive the original's slug, and the pass refuses one that does not, naming the slug to declare.
+A page's slug derives from its class name unless `$slug` is declared, and the decorated instance reads its own, so without the declaration it would mint URLs under a route the panel never registered.
+The title and the component name a decorator derives from its own class also follow the instance: a decorated page without `$title` shows the decorator's humanised class name in its `<title>` and heading while the sidebar keeps the original's label, and `getComponentName()` on the instance names a component nobody registered, which no shipped caller reads, since the controller and the passes call it on a class string.
+Filament's `bind()` behaves the same, so a decorator that wants the original's title declares `$title`.
 
 ### A page that opts out of navigation is absent from the sidebar and the band alike
 

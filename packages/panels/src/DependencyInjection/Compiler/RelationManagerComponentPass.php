@@ -7,6 +7,7 @@ namespace Sylament\Panels\DependencyInjection\Compiler;
 use LogicException;
 use ReflectionClass;
 use Sylament\Panels\Resources\RelationManagers\RelationManager;
+use Sylament\Panels\SylamentPanelsBundle;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -17,8 +18,9 @@ final class RelationManagerComponentPass implements CompilerPassInterface
     public function process(ContainerBuilder $container): void
     {
         $names = [];
+        $decorated = [];
 
-        foreach (array_keys($container->findTaggedServiceIds('sylament.panels.relation_manager')) as $id) {
+        foreach (array_keys($container->findTaggedServiceIds(SylamentPanelsBundle::RELATION_MANAGER_TAG)) as $id) {
             $definition = $container->findDefinition($id);
 
             if ($definition->isAbstract()) {
@@ -59,6 +61,10 @@ final class RelationManagerComponentPass implements CompilerPassInterface
                     'template_from_method' => 'getTemplate',
                 ])
                 ->addTag('controller.service_arguments');
+
+            $decorated[$id] = $class;
         }
+
+        LiveComponentDecorators::prepare($container, $decorated, 'Relation manager', 'a relation manager class of its own registered on the resource');
     }
 }

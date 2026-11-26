@@ -5,6 +5,6 @@ description: "How a shipped panel page or relation manager declares itself a liv
 ---
 # Panels rules
 
-- **Live panel pages.** Give every concrete panel page and relation manager a bare `#[AsLiveComponent]`; UX finds a live parent by reflecting for it, and the page passes refuse a class without it.
+- **Live panel pages.** Give every concrete panel page and relation manager, and every `#[AsDecorator]` of one, a bare `#[AsLiveComponent]`; UX finds a live parent by reflecting the runtime class for it, and the page passes refuse a class without it.
 
 Background: `docs/progress/panels/page.md`, `docs/progress/panels/relation-manager.md`.

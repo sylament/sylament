@@ -27,24 +27,34 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
 
 class SylamentPanelsBundle extends SylamentBundle
 {
+    public const string PANEL_PROVIDER_TAG = 'sylament.panels.panel_provider';
+
+    public const string PAGE_TAG = 'sylament.panels.page';
+
+    public const string RESOURCE_TAG = 'sylament.panels.resource';
+
+    public const string RELATION_MANAGER_TAG = 'sylament.panels.relation_manager';
+
+    public const string GLOBAL_SEARCH_PROVIDER_TAG = 'sylament.panels.global_search_provider';
+
     public function build(ContainerBuilder $container): void
     {
         parent::build($container);
 
         $container->registerForAutoconfiguration(PanelProvider::class)
-            ->addTag('sylament.panels.panel_provider');
+            ->addTag(self::PANEL_PROVIDER_TAG);
 
         $container->registerForAutoconfiguration(Page::class)
-            ->addTag('sylament.panels.page');
+            ->addTag(self::PAGE_TAG);
 
         $container->registerForAutoconfiguration(Resource::class)
-            ->addTag('sylament.panels.resource');
+            ->addTag(self::RESOURCE_TAG);
 
         $container->registerForAutoconfiguration(GlobalSearchProvider::class)
-            ->addTag('sylament.panels.global_search_provider');
+            ->addTag(self::GLOBAL_SEARCH_PROVIDER_TAG);
 
         $container->registerForAutoconfiguration(RelationManager::class)
-            ->addTag('sylament.panels.relation_manager');
+            ->addTag(self::RELATION_MANAGER_TAG);
 
         $container->addCompilerPass(new PageComponentPass(), priority: 10);
         $container->addCompilerPass(new RelationManagerComponentPass(), priority: 10);
@@ -68,7 +78,7 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->autowire()
                 ->autoconfigure()
             ->set(PanelRegistry::class)
-                ->args([tagged_iterator('sylament.panels.panel_provider')])
+                ->args([tagged_iterator(self::PANEL_PROVIDER_TAG)])
             ->set(ResourceRegistry::class)
             ->set(GlobalSearchProviderRegistry::class)
             ->set(DefaultGlobalSearchProvider::class)

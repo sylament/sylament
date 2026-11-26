@@ -130,6 +130,24 @@ describe('as a live component', function (): void {
         expect($minted['panelId'] ?? null)->toBe('relations')
             ->and($linked->filter(TablesSelectors::row((string) $this->kale->id) . ' ' . TablesSelectors::RECORD_ACTIONS . ' a')->attr('href'))->toBe("http://localhost/nested/gardens/{$this->garden->id}/garden-seedlings/{$this->kale->id}/edit");
     });
+
+    it("keeps a relation manager's state across re-renders of a decorated edit page", function (): void {
+        $this::bootKernel(['environment' => 'decorated_components']);
+        $client = $this::getContainer()->get('test.client');
+        $client->catchExceptions(false);
+
+        $page = $this->visit("/relations/gardens/{$this->garden->id}/edit", client: $client);
+        $manager = $page->filter(Selectors::relationManager(SeedlingsRelationManager::class));
+        $children = [(string) $manager->attr('id') => ['fingerprint' => $manager->attr('data-live-fingerprint-value') ?? '', 'tag' => $manager->nodeName()]];
+
+        $client->request('POST', '/_components/' . str_replace('\\', ':', EditGarden::class), ['data' => json_encode(['props' => $this->renderedLiveProps($page), 'updated' => new stdClass(), 'children' => $children], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html']);
+        $rerendered = $client->getCrawler();
+
+        expect($page)->toContainElement(Selectors::PAGE . '[data-live-name-value="' . str_replace('\\', ':', EditGarden::class) . '"] ' . Selectors::PAGE_HEADING, 'Decorated garden')
+            ->and($rerendered)->toContainElement(Selectors::PAGE_HEADING, 'Decorated garden')
+            ->and($rerendered->filter('[id="' . $manager->attr('id') . '"][data-live-preserve]'))->toHaveCount(1)
+            ->and($rerendered->filter(Selectors::relationManager(SeedlingsRelationManager::class)))->toHaveCount(0);
+    });
 });
 
 it('lists the related records of an owner another manager maps', function (): void {

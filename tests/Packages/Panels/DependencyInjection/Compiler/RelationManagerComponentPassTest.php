@@ -8,6 +8,8 @@ use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationM
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
+use Symfony\UX\LiveComponent\Attribute\LiveProp;
 
 it('registers a manager as a live component under the name it derives, replacing the tag its attribute left', function (): void {
     $container = new ContainerBuilder();
@@ -63,4 +65,41 @@ it('leaves an abstract definition alone', function (): void {
 
     expect($container->getDefinition('base')->hasTag('twig.component'))->toBeFalse()
         ->and($container->getDefinition('base')->getTags())->toBe(['sylament.panels.relation_manager' => [[]]]);
+});
+
+it("makes a manager's decorator non-shared, keeping one twig.component registration, the original's", function (): void {
+    $decorator = new #[AsLiveComponent] class extends RelationManager {
+        protected static string $relationship = 'seedlings';
+    };
+    $container = new ContainerBuilder();
+    $container->setDefinition('seedlings', new Definition(SeedlingsRelationManager::class))->addTag('sylament.panels.relation_manager')->addTag('twig.component');
+    $container->setDefinition('decorator', new Definition($decorator::class))->setDecoratedService('seedlings')->addTag('twig.component');
+
+    new RelationManagerComponentPass()->process($container);
+
+    expect($container->getDefinition('decorator')->isShared())->toBeFalse()
+        ->and($container->getDefinition('decorator')->hasTag('twig.component'))->toBeFalse()
+        ->and(array_column($container->getDefinition('seedlings')->getTag('twig.component'), 'key'))->toBe([SeedlingsRelationManager::getComponentName()]);
+});
+
+it('refuses a manager decorator without #[AsLiveComponent] or with a LiveProp of its own', function (): void {
+    $attributeless = new class extends RelationManager {
+        protected static string $relationship = 'seedlings';
+    };
+    $propped = new #[AsLiveComponent] class extends RelationManager {
+        protected static string $relationship = 'seedlings';
+
+        #[LiveProp]
+        public ?string $note = null;
+    };
+    $container = static function (string $decorator): ContainerBuilder {
+        $container = new ContainerBuilder();
+        $container->setDefinition('seedlings', new Definition(SeedlingsRelationManager::class))->addTag('sylament.panels.relation_manager');
+        $container->setDefinition('decorator', new Definition($decorator))->setDecoratedService('seedlings');
+
+        return $container;
+    };
+
+    expect(fn () => new RelationManagerComponentPass()->process($container($attributeless::class)))->toThrow(LogicException::class, sprintf('Relation manager decorator "%s" must carry a bare #[AsLiveComponent] attribute', $attributeless::class))
+        ->and(fn () => new RelationManagerComponentPass()->process($container($propped::class)))->toThrow(LogicException::class, 'a new LiveProp needs a relation manager class of its own registered on the resource');
 });

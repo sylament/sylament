@@ -6,6 +6,7 @@ use Sylament\Schemas\Components\Fieldset;
 use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\Schema;
 use Sylament\Tests\Fixtures\Schemas\ClosureForm;
+use Sylament\Tests\Fixtures\Schemas\InjectedRepeaterForm;
 use Sylament\Tests\Fixtures\Schemas\Selectors;
 
 describe('closure injection', function (): void {
@@ -40,6 +41,13 @@ describe('closure injection', function (): void {
         $text = Text::make(static fn ($operation, $context, $record): string => (($operation ?? $context ?? $record) === null) ? 'Detached' : 'Attached');
 
         expect($this->renderViewComponent($text))->toContainElement(Selectors::TEXT, 'Detached');
+    });
+
+    it("hands a field in a repeater item the item's position by name, and a field outside any repeater the first", function (): void {
+        expect($this->createLiveComponent(InjectedRepeaterForm::class)->render()->crawler())
+            ->toContainElement('label', 'Item 0')
+            ->toContainElement('label', 'Item 1')
+            ->toContainElement('label', 'Outside 0');
     });
 
     it('hands a closure a writer by name', function (): void {

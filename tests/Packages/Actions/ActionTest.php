@@ -17,6 +17,7 @@ use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Actions\AddressStateForm;
 use Sylament\Tests\Fixtures\Actions\AuditedAction;
 use Sylament\Tests\Fixtures\Actions\AuditLog;
+use Sylament\Tests\Fixtures\Actions\InjectedNamesForm;
 use Sylament\Tests\Fixtures\Actions\LocalisedSectionHost;
 use Sylament\Tests\Fixtures\Actions\MountedActionsHost;
 use Sylament\Tests\Fixtures\Actions\RecordDefaultsHost;
@@ -432,6 +433,19 @@ describe('context', function (): void {
         'scalar fields' => fn (): array => [OrderLineTable::class, new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3)],
         'an association plus a scalar' => fn (): array => [InvoiceLineTable::class, new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3)],
     ]);
+});
+
+describe('closure injection by Filament names', function (): void {
+    it("hands an action in a form its mounted actions, and its schema's operation by the names operation, context and schemaOperation", function (): void {
+        $tester = $this->createLiveComponent(InjectedNamesForm::class);
+
+        expect($tester->mountAction(TestAction::make('names')->schemaComponent())->render()->crawler())
+            ->toContainElement(SupportSelectors::MODAL_HEADING, 'Mounted names; operation edit, context edit, schema edit');
+    });
+
+    it('hands an action outside a schema no operation', function (): void {
+        expect(Action::make('save')->evaluate(static fn (?string $operation, ?string $context, ?string $schemaOperation): array => [$operation, $context, $schemaOperation]))->toBe([null, null, null]);
+    });
 });
 
 it('keeps a section-hosted action mounted across a live call on a localised route', function (): void {

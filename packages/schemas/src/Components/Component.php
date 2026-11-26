@@ -64,6 +64,7 @@ class Component extends ViewComponent
             'state' => ClosureParameter::make($this->getState()),
             'rawState' => ClosureParameter::make($this->getRawState()),
             'liveComponent' => ClosureParameter::make($this->getLiveComponent()),
+            'parentRepeaterItemIndex' => ClosureParameter::make($this->getParentRepeaterItemIndex()),
             'record' => ClosureParameter::make($this->getRecord()),
             'context', 'operation' => isset($this->container)
                 ? ClosureParameter::make($this->getContainer()->getOperation())

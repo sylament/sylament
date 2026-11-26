@@ -65,8 +65,8 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 | `hold()` (deprecated) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | skipped | — | [diverges](#the-deprecated-hold-and-withattributes-aliases-are-not-ported) |
 | [`success()` / `failure()` / `getStatus()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [bulk-action.md](bulk-action.md) |
 | [`bulk()` / `isBulk()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [bulk-action.md](bulk-action.md) |
-| [`resolveDefaultClosureDependencyForEvaluationByName()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | in progress | — | [detail](#the-by-name-resolver-lacks-mountedactions-parentaction-and-schemaoperation) · [diverges](#the-selected-record-injections-are-gated-on-the-access-flag) |
-| `mountedParentAction()` | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | todo | — | [detail](#the-by-name-resolver-lacks-mountedactions-parentaction-and-schemaoperation) |
+| [`resolveDefaultClosureDependencyForEvaluationByName()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | in progress | — | [detail](#the-by-name-resolver-lacks-parentaction) · [diverges](#the-selected-record-injections-are-gated-on-the-access-flag) |
+| `mountedParentAction()` | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | todo | — | [detail](#the-by-name-resolver-lacks-parentaction) |
 | [`resolveDefaultClosureDependencyForEvaluationByType()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | in progress | — | [detail](#the-by-type-resolver-has-no-record-arm) · [diverges](#the-selected-record-injections-are-gated-on-the-access-flag) · [diverges](#getset-resolve-by-type-as-well-as-by-name) |
 | [The `table` injection, by name and by `Table::class`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) (the name arm) | done | — | [diverges](#tableclass-resolves-by-type-as-well-as-by-name) · [semantics](#a-table-bound-action-titles-and-labels-through-its-table) |
 | [`getSchemaComponentState()` / `getSchemaState()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [semantics](#schemastate-is-the-mounted-items-state-for-an-extra-item-action) · [semantics](#get-and-set-throw-on-an-action-with-no-schema-component-where-filament-fatals) |
@@ -119,22 +119,21 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 
 ## Details
 
-### The by-name resolver lacks `mountedActions`, `parentAction` and `schemaOperation`
+### The by-name resolver lacks `parentAction`
 
 Filament's by-name resolver answers `arguments`, `data`, `livewire`, `model`, `mountedActions`, `parentAction`, `record`, `selectedRecords`/`records`, `selectedRecordsQuery`/`recordsQuery`, `schema`, `schemaComponent`/`component`, `schemaOperation`/`context`/`operation`, `schemaGet`/`get`, `schemaSet`/`set`, `schemaComponentState`/`state`, `schemaState` and `table`.
-The port's [`resolveDefaultClosureDependencyForEvaluationByName()`](../../../packages/actions/src/Action.php) answers all of them but three, with `livewire` as `liveComponent` and `model` as `recordClass` under the [record vocabulary](../renames.md#the-model-vocabulary-collapses-onto-record).
+The port's [`resolveDefaultClosureDependencyForEvaluationByName()`](../../../packages/actions/src/Action.php) answers all of them but `parentAction`, with `livewire` as `liveComponent` and `model` as `recordClass` under the [record vocabulary](../renames.md#the-model-vocabulary-collapses-onto-record).
 `recordClass` resolves [`getRecordClass()`](#the-record-chain-reaches-the-schema-the-component-and-the-host), so a closure can name the class an action creates into before any record exists.
 `data` resolves [`HasData`](../../../packages/actions/src/Concerns/HasData.php)'s `getData()`, so a mounted action's callback reads its submitted form state as `$data`.
 The two selected-record names sit behind the [access-flag gate](#the-selected-record-injections-are-gated-on-the-access-flag), and they resolve the plain selection where Filament resolves the [individually authorized](bulk-action.md#per-record-authorization-waits-until-authorization-lands) one.
 
-The three missing names:
+`mountedActions` is the host's [`getMountedActions()`](../../../packages/actions/src/Contracts/InteractsWithActions.php), so a closure reads the stack it runs in.
+`schemaOperation`/`context`/`operation` read [`getOperation()`](../schemas/has-operation.md) off the bound schema container, falling back to the component's container, and are `null` on an action with neither.
 
-- `mountedActions` has nothing in its way: the host contract declares [`getMountedActions()`](../../../packages/actions/src/Contracts/InteractsWithActions.php).
-- `parentAction` resolves `$this->mountedParentAction ?? $this->getParentAction()` in Filament, where the host stamps `mountedParentAction()` on each nested action it resolves and clears it on unmount (`InteractsWithActions.php:801` and `:1091`).
-  The port has `getParentAction()` but neither the setter nor the host stamp.
-- `schemaOperation`/`context`/`operation` would read [`getOperation()`](../schemas/has-operation.md) off the bound schema container, falling back to the component's container; both exist, and the arm has no caller.
+The one missing name is `parentAction`, which resolves `$this->mountedParentAction ?? $this->getParentAction()` in Filament, where the host stamps `mountedParentAction()` on each nested action it resolves and clears it on unmount (`InteractsWithActions.php:801` and `:1091`).
+The port has `getParentAction()` but neither the setter nor the host stamp.
 
-Pinned by a case per injection name and type, `liveComponent` included, a real table host answering the two selected-record names.
+Pinned by a case per injection name and type, `liveComponent` included, a real table host answering the two selected-record names, a form's action answering the mounted stack and the schema's operation, and an action outside a schema answering no operation.
 
 ### The by-type resolver has no record arm
 

@@ -36,7 +36,7 @@ The cross-component schema concerns it composes have their own files: the record
 | --- | --- | --- | --- | --- |
 | [Trait composition](../../../packages/schemas/src/Components/Component.php) | [`Component.php`](../../../vendor/filament/schemas/src/Components/Component.php) | in progress | — | [detail](#trait-composition-ports-a-subset-of-filaments) |
 | [`$evaluationIdentifier = 'component'`](../../../packages/schemas/src/Components/Component.php) | [`Component.php`](../../../vendor/filament/schemas/src/Components/Component.php) | done | — | — |
-| [`resolveDefaultClosureDependencyForEvaluationByName()`](../../../packages/schemas/src/Components/Component.php) (get/set/state/rawState/liveComponent/record/operation/context) | [`Component.php`](../../../vendor/filament/schemas/src/Components/Component.php) | in progress | — | [detail](#the-by-name-closure-dependency-map-is-missing-one-key) |
+| [`resolveDefaultClosureDependencyForEvaluationByName()`](../../../packages/schemas/src/Components/Component.php) (get/set/state/rawState/liveComponent/parentRepeaterItemIndex/record/operation/context) | [`Component.php`](../../../vendor/filament/schemas/src/Components/Component.php) | done | — | [diverges](#the-model-key-is-absent-from-the-by-name-closure-dependency-map) |
 | [`resolveDefaultClosureDependencyForEvaluationByType()`](../../../packages/schemas/src/Components/Component.php) (Get/Set/record) | [`Component.php`](../../../vendor/filament/schemas/src/Components/Component.php) | done | — | [diverges](#type-based-closure-resolution-probes-the-record-instead-of-gating-on-model) |
 | `getExtraTemplateData()` override | [`getExtraViewData()`](../../../vendor/filament/schemas/src/Components/Component.php) | todo | — | [detail](#getextratemplatedata-is-not-overridden) |
 | `toSchemaHtml()` render wrapper | [`toSchemaHtml()`](../../../vendor/filament/schemas/src/Components/Component.php) | blocked | live-component-state | [detail](#the-render-wrappers-client-half-waits-on-the-live-component-state-runtime) |
@@ -61,12 +61,6 @@ The cross-component schema concerns it composes have their own files: the record
 
 The base composes container membership, child schemas, identity, visibility, headings and state, plus the record binding, actions, the shared column and gap concerns, `CanBeRepeated` and `Cloneable` — enough to drive Section and the forms `Field` slots.
 Filament's traits not on it are `CanBeGridContainer`, `CanBeLiberatedFromContainerGrid`, `CanPartiallyRender`, `CanPoll`, `HasEntryWrapper`, `HasFieldWrapper`, `HasInlineLabel`, `HasMaxWidth` and `HasMeta`; each is an Unported row in the [schemas README](README.md#unported), and nothing in the composed set waits on them.
-
-### The by-name closure-dependency map is missing one key
-
-`resolveDefaultClosureDependencyForEvaluationByName()` resolves `$get`, `$set`, `$state`, `$rawState`, `$liveComponent` (Filament's `livewire` key), `$record` ([`BelongsToRecord`](component-belongs-to-record.md)), and `$operation`/`$context` ([`HasOperation`](has-operation.md), resolved through the container and [guarded](has-operation.md#the-injection-arm-is-guarded-so-a-detached-component-still-evaluates)).
-Missing is Filament's `parentRepeaterItemIndex` key: [`CanBeRepeated`](#canberepeated-discriminates-on-haskeyeditems-not-on-a-forms-type) answers `getParentRepeaterItemIndex()`, and the map has no arm injecting that number into a closure under that name.
-Filament's `model` key is deliberately absent, because [the model vocabulary collapses onto record](../renames.md#the-model-vocabulary-collapses-onto-record).
 
 ### `getExtraTemplateData()` is not overridden
 
@@ -190,6 +184,13 @@ An action bound to a schema component reaches its host through it, which a case 
 
 Filament's protected `renderWrapperBladeComponent()` renders a field or entry wrapper named as any Blade component through `<x-dynamic-component>`, kept for wrappers written before wrapper views existed.
 The port has no Blade and no such wrapper names to honour — its field wrapper is a Twig template ([schema.md](schema.md#the-field-wrapper-view-is-opaque-data-with-no-closure-arm-and-no-parent-walk)) — so the method has nothing to render.
+
+### The `model` key is absent from the by-name closure-dependency map
+
+`resolveDefaultClosureDependencyForEvaluationByName()` resolves `$get`, `$set`, `$state`, `$rawState`, `$liveComponent` (Filament's `livewire` key), `$parentRepeaterItemIndex` (the position [`CanBeRepeated`](#canberepeated-discriminates-on-haskeyeditems-not-on-a-forms-type) answers, `0` outside a repeater), `$record` ([`BelongsToRecord`](component-belongs-to-record.md)), and `$operation`/`$context` ([`HasOperation`](has-operation.md), resolved through the container and [guarded](has-operation.md#the-injection-arm-is-guarded-so-a-detached-component-still-evaluates)).
+Filament's `model` key is deliberately absent, because [the model vocabulary collapses onto record](../renames.md#the-model-vocabulary-collapses-onto-record).
+
+Pinned by a field in each item of a repeater and a field outside one.
 
 ### Type-based closure resolution probes the record instead of gating on `Model`
 

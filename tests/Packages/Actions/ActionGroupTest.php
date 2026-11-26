@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
 use Sylament\Actions\BulkActionGroup;
+use Sylament\Actions\Testing\TestAction;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Fieldset;
@@ -13,12 +14,14 @@ use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\Get;
 use Sylament\Support\Enums\IconSize;
 use Sylament\Support\Enums\Size;
+use Sylament\Tests\Fixtures\Actions\InjectedNamesForm;
 use Sylament\Tests\Fixtures\Actions\Selectors;
 use Sylament\Tests\Fixtures\Actions\ToolbarHost;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Support\Icons\Icon;
 use Sylament\Tests\Fixtures\Support\Icons\SizedIcon;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Sylament\Tests\Fixtures\Tables\InjectedGroupTable;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Translator;
@@ -314,6 +317,25 @@ describe('members', function (): void {
         expect($render->filter('.sy-dropdown-list')->each(static fn (Crawler $section): string => $section->text()))->toBe(['Edit More View', 'View', 'Copy Share', 'Archive'])
             ->and($render)->toContainElement(SupportSelectors::DROPDOWN_ITEM . Selectors::TRIGGER, 'Copy')
             ->toContainElement(SupportSelectors::LINK . Selectors::TRIGGER, 'Share');
+    });
+});
+
+describe('closure injection by Filament names', function (): void {
+    it("hands a group in a table row its table and the actions mounted on its host", function (): void {
+        $this->seed($lamp = new Product('Lamp'));
+        $tester = $this->createLiveComponent(InjectedGroupTable::class);
+
+        expect($tester->render()->crawler())->toContainElement(SupportSelectors::BUTTON, 'Group of its table, mounted none')
+            ->and($tester->mountAction(TestAction::make('open')->table($lamp))->render()->crawler())->toContainElement(SupportSelectors::BUTTON, 'Group of its table, mounted open');
+    });
+
+    it("hands a group in a form its schema's operation by the names operation, context and schemaOperation", function (): void {
+        expect($this->createLiveComponent(InjectedNamesForm::class, ['grouped' => true])->render()->crawler())
+            ->toContainElement(SupportSelectors::BUTTON, 'More: operation edit, context edit, schema edit');
+    });
+
+    it('hands a group outside a table no table', function (): void {
+        expect(ActionGroup::make([Action::make('edit')])->evaluate(static fn (?object $table): ?object => $table))->toBeNull();
     });
 });
 

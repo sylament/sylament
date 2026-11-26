@@ -44,7 +44,7 @@ owns:
 | `dropdownAutoPlacement()` | [`Concerns/HasDropdown.php`](../../../vendor/filament/actions/src/Concerns/HasDropdown.php) | todo | — | [detail](#dropdownautoplacement-waits-for-the-controllers-hands-off-placement-mode) |
 | Visibility composition (`isHidden()` over the children) | [`ActionGroup.php`](../../../vendor/filament/actions/src/ActionGroup.php) (`isHidden()` / `resolveIsHidden()`) | done | — | [diverges](#no-ishiddeningroup-or-visibility-caching) |
 | Context propagation to children (`liveComponent()`, `getRecord()` fallback, default-template push onto children) | [`ActionGroup.php`](../../../vendor/filament/actions/src/ActionGroup.php) (`getActions()`) | done | — | [diverges](#livecomponent-pushes-the-host-onto-every-child-on-top-of-the-lazy-getgroup-fallback) · [diverges](#actiongroupgetrecord-restates-the-traits-group-fallback-to-satisfy-phpstan) · [diverges](#the-child-template-split-keys-off-hasdropdown-where-filament-keys-off-isbuttongroup) |
-| Closure dependency resolution (`resolveDefaultClosureDependencyForEvaluationByName()` / `…ByType()`) | [`ActionGroup.php`](../../../vendor/filament/actions/src/ActionGroup.php) | in progress | — | [detail](#the-groups-closure-resolver-lacks-the-table-mountedactions-and-operation-arms) · [diverges](action.md#getset-resolve-by-type-as-well-as-by-name) |
+| Closure dependency resolution (`resolveDefaultClosureDependencyForEvaluationByName()` / `…ByType()`) | [`ActionGroup.php`](../../../vendor/filament/actions/src/ActionGroup.php) | done | — | [semantics](#the-groups-closure-resolver-answers-a-plain-reader-and-no-set) · [diverges](action.md#getset-resolve-by-type-as-well-as-by-name) |
 | Trigger-template-default propagation to nested groups (`defaultTriggerTemplate()`) | [`ActionGroup.php`](../../../vendor/filament/actions/src/ActionGroup.php) (`getActions()`, `defaultTriggerView()`) | done | — | [diverges](#the-child-template-split-keys-off-hasdropdown-where-filament-keys-off-isbuttongroup) |
 | Grouped item template for `Action` children | [`components/dropdown/list/item.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | done | — | [action.md](action.md) |
 | [`GroupedTrigger.html.twig`](../../../packages/actions/templates/partials/ActionGroup/GroupedTrigger.html.twig) | [`ActionGroup.php`](../../../vendor/filament/actions/src/ActionGroup.php) (`toGroupedTriggerHtml()`) | in progress | — | [detail](#the-grouped-trigger-drops-the-badge-and-filaments-default-ellipsis-icon) |
@@ -104,17 +104,6 @@ Filament's `dropdownAutoPlacement()` sets `dropdownPlacement('auto-placement')` 
 The placement value is a [hands-off mode the positioning controller does not have](../support/dropdown.md#the-placement-is-always-explicit-so-there-is-no-automatic-mode), so the setter would name a placement Floating UI takes literally.
 It lands with that mode.
 
-### The group's closure resolver lacks the `table`, `mountedActions` and operation arms
-
-[`ActionGroup::resolveDefaultClosureDependencyForEvaluationByName()`](../../../packages/actions/src/ActionGroup.php) resolves `record`, `recordClass` (Filament's `model`, which vendor's group carries at `ActionGroup.php:402` and which resolves the group's own [`getRecordClass()`](#actiongroupgetrecord-restates-the-traits-group-fallback-to-satisfy-phpstan)), `liveComponent`, `schema`, `schemaComponent` / `component`, `schemaGet` / `get`, `schemaComponentState` / `state` and `schemaState`.
-Its `get` arm does not chain `skipComponentsChildSchemasWhileSearching(false)`, as vendor's does not (`ActionGroup.php:408`), unlike `Action`'s.
-Like Filament's group, it has no `set` arm.
-
-Three of vendor's arms are missing: `mountedActions`, `schemaOperation` / `context` / `operation` (vendor's `ActionGroup.php:407`, the container's operation falling back to the component's), and `table` (`ActionGroup.php:411`).
-None waits on a prerequisite: the group composes `BelongsToTable` and `BelongsToSchemaComponent`, and [`Action`'s resolver](action.md) already carries a `table` arm.
-
-By type it resolves `Get::class`, which [diverges](action.md#getset-resolve-by-type-as-well-as-by-name): Filament resolves nothing by type here but the record, and the by-type record arm stays out for [the reason it does on `Action`](action.md#the-by-type-resolver-has-no-record-arm).
-
 ### The group's serialized key list drops `iconPosition` and vendor's `view`
 
 [`toArray()`](../../../packages/actions/src/ActionGroup.php) writes every key Filament's writes except two.
@@ -138,6 +127,16 @@ Filament's `extraDropdownAttributes()` returns early when a merged array is stri
 **Next step:** add the `is_array($attributes) && in_array($attributes, …, true)` early return and pin a repeated-array merge.
 
 ## Semantics
+
+### The group's closure resolver answers a plain reader and no `set`
+
+[`ActionGroup::resolveDefaultClosureDependencyForEvaluationByName()`](../../../packages/actions/src/ActionGroup.php) answers every name Filament's group does: `record`, `recordClass` (Filament's `model`, which resolves the group's own [`getRecordClass()`](#actiongroupgetrecord-restates-the-traits-group-fallback-to-satisfy-phpstan)), `liveComponent` (Filament's `livewire`), `mountedActions`, `schema`, `schemaComponent` / `component`, `schemaOperation` / `context` / `operation`, `schemaGet` / `get`, `schemaComponentState` / `state`, `schemaState` and `table`.
+Its `get` arm does not chain `skipComponentsChildSchemasWhileSearching(false)`, as vendor's does not (`ActionGroup.php:408`), unlike `Action`'s.
+Like Filament's group, it has no `set` arm.
+
+By type it resolves `Get::class`, which [diverges](action.md#getset-resolve-by-type-as-well-as-by-name): Filament resolves nothing by type here but the record, and the by-type record arm stays out for [the reason it does on `Action`](action.md#the-by-type-resolver-has-no-record-arm).
+
+Pinned by a group in a table row answering its table and the mounted stack, a group in a form answering the schema's operation, and a group outside a table answering no table.
 
 ### `dropdownTeleport()` is a positioning strategy, not a DOM move, in either codebase
 

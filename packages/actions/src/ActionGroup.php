@@ -502,11 +502,14 @@ class ActionGroup extends ViewComponent
             'record' => ClosureParameter::make($this->getRecord()),
             'recordClass' => ClosureParameter::make($this->getRecordClass()),
             'liveComponent' => ClosureParameter::make($this->getLiveComponent()),
+            'mountedActions' => ClosureParameter::make($this->getLiveComponent()->getMountedActions()),
             'schema' => ClosureParameter::make($this->getSchemaContainer()),
             'schemaComponent', 'component' => ClosureParameter::make($this->getSchemaComponent()),
+            'schemaOperation', 'context', 'operation' => ClosureParameter::make($this->getSchemaContainer()?->getOperation() ?? $this->getSchemaComponent()?->getContainer()->getOperation()),
             'schemaGet', 'get' => ClosureParameter::make($this->getSchemaComponentOrFail()->makeGetUtility()),
             'schemaComponentState', 'state' => ClosureParameter::make($this->getSchemaComponentState()),
             'schemaState' => ClosureParameter::make($this->getSchemaState()),
+            'table' => ClosureParameter::make($this->getTable()),
             default => parent::resolveDefaultClosureDependencyForEvaluationByName($parameterName),
         };
     }

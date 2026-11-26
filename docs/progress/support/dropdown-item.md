@@ -27,7 +27,7 @@ There is no Sylament PHP class, matching the other trigger primitives: the colou
 | `iconColor` | [`->color(IconComponent::class, $iconColor)`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | todo | — | [detail](#there-is-no-iconcolor-prop-so-the-icon-inherits-the-rows-colour) |
 | `image` | [`fi-dropdown-list-item-image`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | todo | — | [detail](#no-consumer-passes-an-image) |
 | `badge` / `badgeColor` / `badgeTooltip` | [badge block + `BadgeComponent`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | todo | — | [detail](#the-badge-has-no-consumer-until-action-composes-hasbadge) |
-| Deferred Alpine badge (`alpineDeferredBadgeData`/`Loading`) | [`x-if` deferred-badge block](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | blocked | the `badge` row | [detail](#the-deferred-badge-is-an-alpine-expression-contract) |
+| Lazy-loaded Alpine badge (`alpineDeferredBadgeData`/`Loading`) | [`x-if` deferred-badge block](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | blocked | the `badge` row | [detail](#the-lazy-loaded-badge-is-an-alpine-expression-contract) |
 | [`sy-selected` selected state](../../../packages/support/assets/src/styles/components/dropdown-item.css) | [`&.fi-selected` rules](../../../vendor/filament/support/resources/css/components/dropdown/list/item.css) | done | — | [semantics](#the-selected-state-is-a-class-callers-add) |
 | `tooltip` | [`x-tooltip` block + disabled-tooltip filter](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | todo | — | [detail](#a-tooltip-arrives-as-a-native-title-and-the-disabled-tooltip-handling-is-unported) |
 | Key bindings | [`x-mousetrap` block](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | todo | — | [detail](#key-bindings-loading-indicators-and-the-form-wrapper-are-not-built) |
@@ -54,7 +54,7 @@ Nothing in the port passes an image to a dropdown item, and no `actions` API exp
 Filament renders a trailing `fi-badge` span, optionally tooltipped.
 `Action` does not compose support's `HasBadge`, so the Grouped template has nothing to pass, and building the badge now would be speculative provisioning.
 
-### The deferred badge is an Alpine-expression contract
+### The lazy-loaded badge is an Alpine-expression contract
 
 The `alpineDeferredBadgeData`/`alpineDeferredBadgeLoading` pair renders a placeholder loading indicator and then swaps in an `x-if`-gated badge once the data arrives, an Alpine-expression contract between the item and whatever resolves the badge asynchronously.
 It needs the plain badge first, and a Stimulus-shaped contract in place of the Alpine expressions.

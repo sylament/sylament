@@ -28,7 +28,7 @@ The table's `CanBeLazyLoaded` and `CanPollRecords` configure the lazy-loaded fir
 ### The lazy-loaded window is server-gated and client-closed
 
 Filament closes the window with `x-intersect.once="$wire.loadTable()"` on the table root ([`CanBeRendered.php`](../../../vendor/filament/tables/src/Table/Concerns/CanBeRendered.php) at `:80-82`), so a lazy-loaded table loads when it first scrolls into view; the table controller closes it on connect instead, whether or not the table is in view.
-The host carries `$isTableLoaded`, a `LiveProp` that is not writable and changes only through the `loadTable()` action, and `isTableLoaded()` answers true on a table that does not defer, so `Table::isLoaded()` answers for every table and the flag is inert unless `lazyLoaded()` is on.
+The host carries `$isTableLoaded`, a `LiveProp` that is not writable and changes only through the `loadTable()` action, and `isTableLoaded()` answers true on a table that is not lazy loaded, so `Table::isLoaded()` answers for every table and the flag is inert unless `lazyLoaded()` is on.
 The partial reads it once and gates four reads on the result, each of which reaches the database: the `getRecords` read, the `getPaginator` read, the `getVisibleRecordActionsByRecordKey` map and the selectable-count query.
 
 The body branch splits three ways where vendor's splits two.
@@ -39,7 +39,7 @@ The selection banner carries the same gate, which is vendor's own `$isLoaded` gu
 The controller closes the window: on connect it reads the flag back off the live store and, when the table is lazy loaded and the flag is false, fires `loadTable` once.
 A reconnect after the load reads true and fires nothing, so the once-guard is the store rather than a controller flag.
 What it reads there is the **method's** answer, not the raw property — the prop and the getter share a name, so `PropertyAccessor` prefers `isTableLoaded()` when the hydrator dehydrates ([the general mechanic](host-can-paginate-records.md#the-writable-props-dehydrate-in-their-elements-wire-vocabulary), which `$isTableReordering` carries too).
-That is the value the client wants: a table that does not defer publishes `true` however its flag stands, so the controller never fires an action into a window that was never open.
+That is the value the client wants: a table that is not lazy loaded publishes `true` however its flag stands, so the controller never fires an action into a window that was never open.
 
 ## Divergences
 

@@ -112,7 +112,7 @@ The port's `getState()` ([`Concerns/HasState.php:187-198`](../../../packages/sch
 
 Filament's partial rendering re-renders one schema through `wire:partial`, and its lazy loading renders a placeholder that the same partial replaces; UX LiveComponent re-renders the whole component, so neither has a target.
 Decide whether targeted re-render is a goal before porting either; [`fillPartially()`'s object arm](belongs-to-record.md#fillpartiallys-object-arm-waits-on-partial-rendering) waits on the same decision.
-Filament's `loadingPlaceholder()` replaces the `loading-placeholder` view the deferred placeholder renders beside its screen-reader label ([`Schema.php:310-315`](../../../vendor/filament/schemas/src/Schema.php)), and [`schema.css:8-23`](../../../vendor/filament/schemas/resources/css/schema.css) styles that placeholder's indicator and error, so both wait with lazy loading.
+Filament's `loadingPlaceholder()` replaces the `loading-placeholder` view the lazy-loaded placeholder renders beside its screen-reader label ([`Schema.php:310-315`](../../../vendor/filament/schemas/src/Schema.php)), and [`schema.css:8-23`](../../../vendor/filament/schemas/resources/css/schema.css) styles that placeholder's indicator and error, so both wait with lazy loading.
 
 ### `HasKey` ports the schema key chain, minus the state-path fallback
 

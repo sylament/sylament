@@ -34,18 +34,35 @@ class Panel extends Component
 
     protected bool|Closure $isDefault = false;
 
+    /**
+     * @var array<Closure>
+     */
+    protected array $bootCallbacks = [];
+
     public static function make(): static
     {
-        $panel = static::newInstance();
-
-        $panel->configure();
-
-        return $panel;
+        return static::newInstance();
     }
 
     public function default(bool|Closure $condition = true): static
     {
         $this->isDefault = $condition;
+
+        return $this;
+    }
+
+    public function boot(): void
+    {
+        foreach ($this->bootCallbacks as $callback) {
+            $callback($this);
+        }
+    }
+
+    public function bootUsing(?Closure $callback): static
+    {
+        if ($callback instanceof Closure) {
+            $this->bootCallbacks[] = $callback;
+        }
 
         return $this;
     }

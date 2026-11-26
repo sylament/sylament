@@ -90,7 +90,7 @@ Tests reset the instances between cases. The root suite's `TestCase::tearDown()`
 
 ## Global configuration
 
-`ComponentManager` is the port of Filament's `configureUsing()`. `X::configureUsing($closure)`, through the `Configurable` trait, registers a closure keyed by class. Every `make()` runs `configure()`, which walks the class hierarchy root-first:
+`ComponentManager` is the port of Filament's `configureUsing()`. `X::configureUsing($closure)`, through the `Configurable` trait, registers a closure keyed by class. Every `make()` runs `configure()` (a `Panel`'s `id()` does, as Filament's, so a closure reads the id), which walks the class hierarchy root-first:
 1. At each class, it calls `setUp()` if that is the class declaring it.
 2. It then runs that class's registered closures.
 3. After the walk, it runs every `isImportant` closure.
@@ -105,6 +105,7 @@ Filament sets kit-wide defaults through facades, static setters and `configureUs
 1. A Filament facade call becomes container configuration or a service method, as `FilamentColor::register()` became the `sylament.colors` node and `ColorManager::register()`, because a facade is static reach into a service.
 2. A Filament static setter stays a static setter, with Filament's name and call (`Page::alignFormActionsEnd()`, `ArrayRecord::keyName()`), because [the first principle](principles.md#1-symfony-idiom-not-laravel-idiom) keeps what the user types, and a static property is not a service.
 3. An application calls a static setter once per process: from its kernel's `boot()` after `parent::boot()`, or from a bundle's `boot()`; never from `bootUsing()`, a listener, a controller or anything else in the request path, because a worker keeps the value for every later request in every panel.
+4. A per-panel value lives on the `Panel`; a per-request component default is a `configureUsing()` inside `bootUsing()`, which lands in [the request layer](../progress/support/component-manager.md#a-per-request-layer-replaces-the-scoped-clone).
 
 ```php
 // src/Kernel.php: app-wide, once per process
@@ -115,6 +116,12 @@ public function boot(): void
     Page::alignFormActionsEnd();
     TextInput::configureUsing(fn (TextInput $input) => $input->maxLength(255));
 }
+
+// a panel provider: one panel, each request in that panel
+$panel->bootUsing(fn () => Table::configureUsing(fn (Table $table) => $table->paginationPageOptions([50])));
+
+// never: a static written per request leaks into every later request of the worker
+$panel->bootUsing(fn () => Page::alignFormActionsEnd());
 ```
 
 A kernel's `boot()` runs again on every reboot, and the component manager is a static instance, so a surviving manager would collect the kernel's `configureUsing()` once more per reboot. `SylamentSupportBundle::shutdown()` therefore unsets its static instance as the kernel shuts it down (bundles registered after it have not shut down yet), and the next boot's container creates a fresh one, which the kernel's `boot()` registers into exactly once ([semantics](../progress/support/component-manager.md#a-reboot-starts-from-an-empty-manager)). Unsetting it while the kernel is up would split the container's manager from the static one, which is why it sits in `shutdown()`.

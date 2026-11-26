@@ -7,12 +7,17 @@ use Sylament\Panels\Pages\Page;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Notifications\NotifyingHost;
 use Sylament\Tests\Fixtures\Notifications\Selectors as NotificationsSelectors;
+use Sylament\Tests\Fixtures\Panels\Pages\BootedTextPage;
 use Sylament\Tests\Fixtures\Panels\Pages\MistypedWidthPage;
 use Sylament\Tests\Fixtures\Panels\Pages\NotesPage;
 use Sylament\Tests\Fixtures\Panels\Pages\ThirdLayoutPage;
 use Sylament\Tests\Fixtures\Panels\Selectors;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
+use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Twig\Error\RuntimeError;
 
@@ -54,6 +59,42 @@ describe('document', function (): void {
 
         expect($this->visit('/admin/articles', client: $client))->toContainElement('body > ' . NotificationsSelectors::STACK . ' ' . NotificationsSelectors::TITLE, 'Saved')
             ->and($this->visit('/admin/articles', client: $client)->filter(NotificationsSelectors::TOAST)->count())->toBe(0);
+    });
+});
+
+describe('boot', function (): void {
+    it('boots the current panel before the page is built', function (): void {
+        expect($this->visit('/panel-booting/booted-text-page'))->toContainElement(SchemasSelectors::TEXT, 'Booted in panel-booting');
+    });
+
+    it('boots the panel once per request', function (): void {
+        $controller = $this::getContainer()->get(PageController::class);
+        $requests = $this::getContainer()->get('request_stack');
+        $hookLog = $this::getContainer()->get(HookLog::class);
+        $attributes = ['_sylament_panel' => 'panel-booting', '_sylament_page' => BootedTextPage::class];
+
+        $requests->push($request = new Request(attributes: $attributes));
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $controller($request);
+        $controller($request);
+        $once = $hookLog->hooks;
+        $requests->pop();
+        $requests->push($next = new Request(attributes: $attributes));
+
+        $next->setSession(new Session(new MockArraySessionStorage()));
+        $controller($next);
+
+        expect($once)->toBe(['boot'])
+            ->and($hookLog->hooks)->toBe(['boot', 'boot']);
+    });
+
+    it("keeps one panel's boot registrations out of the next request on one kernel", function (): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+
+        expect($this->visit('/panel-booting/booted-text-page', client: $client))->toContainElement(SchemasSelectors::TEXT, 'Booted in panel-booting')
+            ->and($this->visit('/panel-unbooted/booted-text-page', client: $client))->toContainElement(SchemasSelectors::TEXT, 'Not booted')
+            ->and($this->visit('/panel-booting/booted-text-page', client: $client))->toContainElement(SchemasSelectors::TEXT, 'Booted in panel-booting');
     });
 });
 

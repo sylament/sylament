@@ -3,8 +3,29 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Panel;
+use Sylament\Support\Enums\Width;
 
-it('configures a panel before its id is set, so a configureUsing() closure reading the id throws', function (): void {
-    expect(fn (): mixed => Panel::configureUsing(fn (Panel $panel): string => $panel->getId(), during: fn (): Panel => Panel::make()->id('panel-configured')))
-        ->toThrow(LogicException::class, 'A panel has been registered without an `id()`.');
+it('runs a panel configureUsing() closure after the id is set', function (): void {
+    $panel = Panel::configureUsing(
+        fn (Panel $panel): ?Panel => $panel->getId() === 'panel-configured' ? $panel->maxContentWidth(Width::Full) : null,
+        during: fn (): Panel => Panel::make()->id('panel-configured'),
+    );
+
+    expect($panel->getMaxContentWidth())->toBe(Width::Full);
+});
+
+it('runs boot callbacks in order with the panel, and ignores a null one', function (): void {
+    $calls = [];
+    $panel = Panel::make()->id('panel-booted')
+        ->bootUsing(function (Panel $panel) use (&$calls): void {
+            $calls[] = ['first', $panel];
+        })
+        ->bootUsing(null)
+        ->bootUsing(function (Panel $panel) use (&$calls): void {
+            $calls[] = ['second', $panel];
+        });
+
+    $panel->boot();
+
+    expect($calls)->toBe([['first', $panel], ['second', $panel]]);
 });

@@ -30,6 +30,8 @@ final readonly class PageController
         $panel = $this->currentPanel->get()
             ?? throw new LogicException('Panel page routes must carry a `_sylament_panel` default that resolves to a registered panel.');
 
+        $this->currentPanel->boot();
+
         $pageClass = $request->attributes->get('_sylament_page');
 
         if (! is_string($pageClass) || ! is_subclass_of($pageClass, Page::class)) {

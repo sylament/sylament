@@ -7,6 +7,7 @@ use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Tests\Fixtures\Panels\AdminPanelProvider;
+use Sylament\Tests\Fixtures\Panels\DecoratedPanel;
 
 it("builds each tagged provider's panel once, keyed by its id", function (): void {
     $registry = $this::getContainer()->get(PanelRegistry::class);
@@ -16,6 +17,20 @@ it("builds each tagged provider's panel once, keyed by its id", function (): voi
     expect($admin->getId())->toBe('admin')
         ->and($registry->all()['admin'])->toBe($admin)
         ->and($registry->get('admin'))->toBe($admin);
+});
+
+it('builds every panel through a decorated Panel class', function (): void {
+    $this::bootKernel(['environment' => 'decorated_components']);
+    $registry = $this::getContainer()->get(PanelRegistry::class);
+
+    $admin = $registry->get('admin');
+    $pages = $registry->get('pages');
+
+    expect($admin)->toBeInstanceOf(DecoratedPanel::class)
+        ->and($pages)->toBeInstanceOf(DecoratedPanel::class)
+        ->and($admin)->not->toBe($pages)
+        ->and($admin?->getId())->toBe('admin')
+        ->and($pages?->getId())->toBe('pages');
 });
 
 it('refuses two providers claiming one id, naming both', function (): void {

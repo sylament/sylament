@@ -96,7 +96,7 @@ A third refusal has the same shape: [every `{placeholder}` in a mounted path mus
 
 ### The controller reads the document values off the un-mounted page
 
-`PageController` resolves the panel through `CurrentPanel`, resolves the page **service** from the class-keyed `ServiceLocator` [`PageComponentPass`](../../../packages/panels/src/DependencyInjection/Compiler/PageComponentPass.php) builds, and renders the Document template with `panel`, `pageTitle`, `layout`, `maxContentWidthClass`, `hasTopbar`, `bodyAttributes`, `componentName` and `componentProps`.
+`PageController` resolves the panel through `CurrentPanel`, [boots it](panel.md#the-current-panel-boots-once-per-request-before-the-page-is-built), resolves the page **service** from the class-keyed `ServiceLocator` [`PageComponentPass`](../../../packages/panels/src/DependencyInjection/Compiler/PageComponentPass.php) builds, and renders the Document template with `panel`, `pageTitle`, `layout`, `maxContentWidthClass`, `hasTopbar`, `bodyAttributes`, `componentName` and `componentProps`.
 `pageTitle`, `layout`, `maxContentWidthClass`, `hasTopbar` and `bodyAttributes` are read off the **un-mounted** locator instance, so none of the page methods behind them may depend on mounted state.
 Each failure mode is its own `LogicException` naming the missing piece — a page that is not a registered service names the registration to add, since a page reached through `new` would have no dependencies injected, and a page naming a layout the toolkit does not ship names both shipped ones ([why only two](custom-pages.md#a-third-shell-layout-is-a-document-override-not-a-getlayout-value)).
 

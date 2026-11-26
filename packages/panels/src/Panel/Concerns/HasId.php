@@ -17,6 +17,7 @@ trait HasId
         }
 
         $this->id = $id;
+        $this->configure();
 
         return $this;
     }

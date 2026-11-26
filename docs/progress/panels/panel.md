@@ -38,9 +38,10 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`Panel::make()`](../../../packages/panels/src/Panel.php) | [`Panel::make()`](../../../vendor/filament/filament/src/Panel.php) | done | — | [diverges](#make-configures-the-panel-before-its-id-is-set) |
+| [`Panel::make()`](../../../packages/panels/src/Panel.php) | [`Panel::make()`](../../../vendor/filament/filament/src/Panel.php) | done | — | [semantics](#a-panelconfigureusing-closure-runs-inside-id) · [semantics](#a-decorated-panel-replaces-every-panel) |
 | [`default()` / `isDefault()`](../../../packages/panels/src/Panel.php) | the same pair | done | — | — |
-| `register()` / `boot()` / `bootUsing()` | the panel lifecycle | skipped | — | [diverges](#the-panel-has-no-register-or-boot) |
+| [`boot()` / `bootUsing()`](../../../packages/panels/src/Panel.php) | [`Panel::boot()` / `bootUsing()`](../../../vendor/filament/filament/src/Panel.php) | done | — | [semantics](#the-current-panel-boots-once-per-request-before-the-page-is-built) · [diverges](#the-panel-registers-nothing-at-runtime-and-boot-runs-only-its-callbacks) |
+| `register()` | `Panel::register()` | skipped | — | [diverges](#the-panel-registers-nothing-at-runtime-and-boot-runs-only-its-callbacks) |
 | [`HasId`](../../../packages/panels/src/Panel/Concerns/HasId.php): `id()` / `getId()` | [`Panel/Concerns/HasId.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasId.php) | done | — | — |
 | [`HasRoutes`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php): `path()` / `getPath()` | [`Panel/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasRoutes.php) | done | — | [routing.md](routing.md#the-route-import-carries-no-prefix-because-the-panel-path-is-authoritative) |
 | `HasRoutes`: domains, the home URL, the route closures, `getUrl()` and `getRedirectUrl()` | the rest of `HasRoutes.php` | todo | — | — |
@@ -81,6 +82,7 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`CurrentPanel::get()`](../../../packages/panels/src/CurrentPanel.php) | [`FilamentManager`](../../../vendor/filament/filament/src/FilamentManager.php)'s current panel and [`SetUpPanel`](../../../vendor/filament/filament/src/Http/Middleware/SetUpPanel.php) | done | — | [diverges](#the-current-panel-is-derived-from-the-request-not-stored-on-a-manager) |
+| [`CurrentPanel::boot()`](../../../packages/panels/src/CurrentPanel.php) | `FilamentManager::bootCurrentPanel()` | done | — | [semantics](#the-current-panel-boots-once-per-request-before-the-page-is-built) |
 | `getCurrentOrDefaultPanel()` | `FilamentManager::getCurrentOrDefaultPanel()` | skipped | — | [diverges](#the-current-panel-is-derived-from-the-request-not-stored-on-a-manager) |
 | _rest not audited yet_ | — | — | — | — |
 
@@ -128,6 +130,29 @@ A `new`-built panel that registers no resource still assembles normally, because
 `pages()` and `resources()` accumulate across calls and type their entries `class-string<Page>` and `class-string<Resource>`, but nothing checks an entry when it is registered.
 [`PanelRouteLoader`](routing.md#panelrouteloader-mounts-the-whole-panel-surface-in-one-pass-over-the-panel-registry) is where a non-`Page` or non-`Resource` entry is refused, at route-build time.
 
+### A `Panel::configureUsing()` closure runs inside `id()`
+
+`Panel::make()` returns the container's panel and configures nothing; `HasId::id()` assigns the id and then calls `configure()`, as Filament's does.
+So a `Panel::configureUsing()` closure reads `getId()`, and a closure keyed on it, `fn (Panel $panel) => $panel->getId() === 'admin' ? $panel->maxContentWidth(Width::Full) : null`, configures one panel.
+The closures run where `->id()` sits in the provider's chain: a setter called before `->id()` may be overwritten by a closure, and a setter called after it wins.
+A panel whose provider never calls `id()` is never configured, and the registry refuses it for the missing id.
+
+### The current panel boots once per request, before the page is built
+
+`Panel::bootUsing()` appends a callback, ignoring a `null` one, which Filament appends and would fail calling; `Panel::boot()` calls each callback with the panel, in registration order.
+`CurrentPanel::boot()` boots the current panel at most once per main request: it records the booted panel's id as the main request's `_sylament_booted_panel` attribute, and runs `boot()` inside the component manager's `withinRequest()`.
+So a `configureUsing()` a callback makes lands in [the request layer](../support/component-manager.md#a-per-request-layer-replaces-the-scoped-clone), applies to every component built for the rest of the request, and is gone when a worker's next main request starts.
+On a page load, `PageController` boots the panel right after it resolves it and before it fetches the page from the locator, so every component the page builds sees the defaults.
+Resolving the panel builds every panel once per process first, with its providers' navigation items, as Filament registers every panel before any boots.
+Outside a panel nothing boots, where Filament's `bootCurrentPanel()` boots the default panel; a live request does not boot the panel.
+A callback configures components through `configureUsing()` and reads the panel; it writes no static ([where a default lives](../../internals/php.md#where-a-default-lives)) and calls no `Panel` setter, because the panel is built once per process and its list setters (`pages()`, `resources()`, `navigationGroups()`, `navigationItems()`) append, so a setter called there grows on every request of a worker.
+Nothing guards against either.
+
+### A decorated `Panel` replaces every panel
+
+`#[AsDecorator(decorates: Panel::class)]` on a `Panel` subclass makes every provider's panel an instance of it, because `PanelRegistry` hands each provider `Panel::make()`, which resolves through the class-keyed component locator, and support's resolver pass makes the decorator non-shared, so each provider gets its own object.
+A provider sees the parameter typed `Panel`, so it reaches a method only the subclass adds after an `assert($panel instanceof MyPanel)`; `panel(MyPanel $panel)` is no compatible signature.
+
 ## Divergences
 
 ### Panels are collected from tagged providers, not registered imperatively
@@ -142,14 +167,14 @@ The tag buys one behaviour Filament's registry has no place for: two providers c
 
 Filament holds `?Panel $currentPanel` on the `FilamentManager` singleton and `Http\Middleware\SetUpPanel` assigns it per request.
 That is exactly the mutable static per-request state [the shell is worker-safe](layout-templates.md#the-shell-is-turbo-indifferent-and-worker-safe) forbids: a long-running worker would leak one request's panel into the next.
-`CurrentPanel` stores nothing — it reads the `_sylament_panel` request attribute through `RequestStack` on every call, so the answer belongs to the request being served and a worker has nothing to reset.
+`CurrentPanel` stores nothing — it reads the `_sylament_panel` request attribute through `RequestStack` on every call, from the current request or, in a sub-request without it, from the main request, so the answer belongs to the request being served and a worker has nothing to reset.
 An id the registry does not know is a `LogicException` rather than a silent null, since only our own routing writes that attribute.
 
 What statelessness buys is visible in Filament's own code.
 `FilamentManager` carries a second piece of remembered state beside the panel — `protected bool $isCurrentPanelBooted = false`, guarding `bootCurrentPanel()` ([`FilamentManager.php:68-77`](../../../vendor/filament/filament/src/FilamentManager.php)) — and nothing ever sets it back to `false`.
 Under php-fpm that is invisible, because the manager dies with the request.
 Under a long-running worker the second request onwards finds the flag already true and skips booting its panel entirely, so the colours, icons and render hooks of whichever panel happened to be served first are the ones every later request gets.
-The port has no flag to forget to reset because it has nothing to boot ([the panel has no `register()` or `boot()`](#the-panel-has-no-register-or-boot)) and nothing to remember.
+The port keeps its boot marker on the main request ([semantics](#the-current-panel-boots-once-per-request-before-the-page-is-built)), so the next request starts unbooted and there is no flag to forget to reset.
 
 Filament's `getCurrentOrDefaultPanel()` fallback is not ported: `get()` returns `null` outside a panel, and a caller that wants the default asks `PanelRegistry::getDefault()` for it.
 
@@ -185,27 +210,16 @@ So `registerNavigationItems()` has no port, and its four early returns are distr
 `getCluster()` guards an unported subsystem; `canAccess()` waits on authorization.
 Each of those lands in the loop when its subsystem does, not back inside the resource — a resource that answers `getNavigationItems()` with an array cannot also decide it should not have been asked.
 
-### The panel has no `register()` or `boot()`
+### The panel registers nothing at runtime, and `boot()` runs only its callbacks
 
-Filament's `Panel` carries both lifecycle methods and neither is ported.
-`register()` queues the panel's Livewire components, registers persistent middleware, sets a tenant route pattern and registers assets when running in console; `boot()` installs per-request global state — `FilamentColor::register()`, `FilamentIcon::register()`, `FilamentView::spa()`, the render hooks, and an `Action::configureUsing()` for database transactions.
+Filament's `Panel::register()` queues the panel's Livewire components, registers persistent middleware, sets a tenant route pattern and registers assets when running in console; it is not ported.
+Component registration is a **container** concern, done once at compile time by [`PageComponentPass`](page.md#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute), so a panel has nothing to register at runtime; plugins' `register()` lands with plugins.
 
-Neither has a job here.
-Component registration is a **container** concern, done once at compile time by [`PageComponentPass`](page.md#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute) rather than per request by the panel.
-And `boot()`'s remaining work is exactly the mutable global state [the shell is worker-safe](layout-templates.md#the-shell-is-turbo-indifferent-and-worker-safe) forbids: pushing this request's panel colours and icons into process-wide registries is undebuggable the moment two panels are served by one worker.
-Ours are container configuration instead — [`sylament.colors` and `sylament.icons`](../support/icon-manager.md) are read into `ColorManager`/`IconManager` at container build and never rewritten — so there is nothing for a panel to install and nothing to reset.
-Render hooks, middleware and assets are all unported surface that will have to answer the same question when it lands; the answer this establishes is *configure at build, do not install at boot*.
-
-### `make()` configures the panel before its id is set
-
-Filament's `Panel::make()` is `app(static::class)` and configures nothing; `configure()` is called from exactly one place, `HasId::id()`, immediately after the assignment.
-So every `Panel::configureUsing()` closure Filament runs sees a panel that already knows its id, and a closure keyed on it — `fn (Panel $panel) => $panel->getId() === 'admin' ? … : …` — works.
-
-Ours follows the house `make()` shape instead: `Panel::make()` calls `newInstance()` then `configure()`, the same two lines every other Sylament component's factory has, and `id()` is a plain write-once setter.
-The ordering inverts — configuration runs first, the id arrives after — and the cost is narrow but real: a `Panel::configureUsing()` closure that reads `getId()` does not see a different id, it throws, because `HasId::getId()` throws a `LogicException` while no id is set.
-No shipped code registers a panel-level `configureUsing()`, so the divergence is recorded and pinned rather than fixed.
-Adopting Filament's placement would mean `id()` calling `configure()`, which double-configures every panel built through `make()` unless `make()` stops doing it — a change to the one factory shape the whole toolkit shares, for a closure nobody has written.
-Revisit the moment a consumer hits it.
+Filament's `boot()` also installs per-request global state before its callbacks: `FilamentColor::register()`, `FilamentIcon::register()`, `FilamentView::spa()`, the render hooks, and an `Action::configureUsing()` for database transactions.
+Ours calls the callbacks alone.
+Pushing a request's panel colours and icons into process-wide registries is the mutable global state [the shell is worker-safe](layout-templates.md#the-shell-is-turbo-indifferent-and-worker-safe) forbids, undebuggable once two panels share a worker.
+Ours are container configuration instead — [`sylament.colors` and `sylament.icons`](../support/icon-manager.md) are read into `ColorManager`/`IconManager` at container build and never rewritten — and a panel's own colours and icons stay `Panel` values read at render.
+Render hooks, middleware and assets are unported surface that will answer the same question when it lands: *configure at build, do not install at boot*.
 
 ### `getBrandName()` returns null where Filament falls back to the app name
 

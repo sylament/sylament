@@ -28,9 +28,10 @@ use Twig\Markup;
  * a developer dresses the four editable columns: text inputs by type, input mode, step,
  * placeholder, affixes and their icons; selects by option map, groups, placeholder, enum (a
  * pure one with `pureEnumSeal`) and keys that read as one number; checkboxes and switches
- * ticked, unticked, disabled and coloured; and a read-only label beside them. A second row
- * adds its own bin to the `bin` and `crate` selects, whose option closures name the row's
- * bin and record each read, `bin` remembering its first answer.
+ * ticked, unticked, disabled and coloured, one switch carrying an application's own
+ * Stimulus controller; and a read-only label beside them. A second row adds its own bin to
+ * the `bin` and `crate` selects, whose option closures name the row's bin and record each
+ * read, `bin` remembering its first answer.
  */
 #[AsLiveComponent(name: 'Tables:EditableCellLooksTable', template: '@Fixtures/tables/table.html.twig')]
 class EditableCellLooksTable implements InteractsWithTable
@@ -123,7 +124,7 @@ class EditableCellLooksTable implements InteractsWithTable
                     ->tooltip('Light the shelf')
                     ->inline()
                     ->alignCenter(),
-                ToggleColumn::make('dim'),
+                ToggleColumn::make('dim')->extraAttributes(['data-controller' => 'audit', 'data-action' => 'focusin->audit#mark']),
                 ToggleColumn::make('glow')->onColor(Color::Rose)->offColor(Color::Zinc),
                 ToggleColumn::make('stuck')->disabled(),
             ]);

@@ -41,9 +41,10 @@ One port-wide order beats copying a split vendor never explains.
 ([`Toggle`](toggle.md#the-toggle-carries-extra-input-attributes-filaments-does-not) is outside the question entirely: Filament composes no such trait on it, so there is no order to inherit.)
 
 The port spells the same thing as `attrs()` source order, which is later-source-wins, so the extras follow the field's own attributes: `attrs({class: 'sy-fo-input', …}, component.getExtraInputAttributes)`.
-Where a Stimulus controller binds the control (`TextInput`, `Textarea`, `Select`, `TagsInput`, `FileUpload`), its attributes follow the extras in `attrs()` on purpose, so a caller's own `data-action` or target attribute cannot unbind the controller.
+Where a Stimulus controller binds the control (`TextInput`, `Textarea`, `Select`, `TagsInput`, `FileUpload`), its attributes follow the extras in `attrs()` on purpose, so a caller's own target attribute cannot unbind the controller.
 It reads backwards next to [the field wrapper](field.md#extra-attribute-precedence-is-fixed-by-source-order), where the extras source is *not* last — but the two settle different questions.
 There, two user-facing setters contend for one element and the per-component one wins; here, a user-facing setter contends with the field's own computed markup, and the user wins.
 Reverse this one and the hatch can override nothing, which is most of what an escape hatch is for.
 
-Two attributes are exempt, and that is the bag's doing rather than a rule of this trait: `class` and `style` are token lists ([`ComponentAttributeBag`](../../../packages/support/src/Twig/ComponentAttributeBag.php) appends them where it replaces everything else), so an extra `class` adds to the field's `sy-fo-*` hook rather than removing it.
+Four attributes are exempt, and that is the bag's doing rather than a rule of this trait: `class` and `style` are token lists ([`ComponentAttributeBag`](../../../packages/support/src/Twig/ComponentAttributeBag.php) appends them where it replaces every other key but the next two), so an extra `class` adds to the field's `sy-fo-*` hook rather than removing it.
+`data-controller` and `data-action` append the same way ([diverges](../support/component-attribute-bag.md#merge-also-appends-data-controller-and-data-action-each-token-once)), so a caller's own controller and actions sit beside the control's rather than replacing them or being replaced.

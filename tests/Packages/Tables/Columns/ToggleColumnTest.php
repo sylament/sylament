@@ -51,6 +51,12 @@ it('publishes its state on its root for the controller, and commits its switch o
         ->and($crawler)->toContainElement(Selectors::cell('north', 'dim') . ' ' . Selectors::editableCellState('0'));
 });
 
+it("keeps an application's Stimulus controller from its extra attributes beside the editable cell's on its root", function (): void {
+    $crawler = $this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler();
+
+    expect($crawler)->toContainElement(Selectors::cell('north', 'dim') . ' ' . Selectors::TOGGLE_COLUMN . '[data-controller~="audit"][data-action~="focusin->audit#mark"]' . Selectors::EDITABLE_CELL);
+});
+
 it('carries inline and its alignment on its root', function (): void {
     $crawler = $this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler();
 

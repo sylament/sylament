@@ -14,7 +14,7 @@ owns:
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`extraAttributes()`, replacing or merging](../../../packages/support/src/Components/Concerns/HasExtraAttributes.php) | [`extraAttributes()`](../../../vendor/filament/support/src/Concerns/HasExtraAttributes.php) | in progress | — | [detail](#merging-the-same-array-twice-registers-it-twice) |
-| [`getExtraAttributes()`](../../../packages/support/src/Components/Concerns/HasExtraAttributes.php) | [`getExtraAttributes()`](../../../vendor/filament/support/src/Concerns/HasExtraAttributes.php) | done | — | [semantics](#an-earlier-entry-wins-a-colliding-attribute-and-a-later-entrys-class-tokens-come-first) · [diverges](component-attribute-bag.md#merge-drops-the-escape-and-appendable-value-machinery-and-does-not-deduplicate) |
+| [`getExtraAttributes()`](../../../packages/support/src/Components/Concerns/HasExtraAttributes.php) | [`getExtraAttributes()`](../../../vendor/filament/support/src/Concerns/HasExtraAttributes.php) | done | — | [semantics](#an-earlier-entry-wins-a-colliding-attribute-and-a-later-entrys-class-tokens-come-first) · [diverges](component-attribute-bag.md#merge-drops-the-escape-and-appendable-value-machinery-and-keeps-duplicate-class-and-style-tokens) |
 | [`getExtraAttributeBag()`](../../../packages/support/src/Components/Concerns/HasExtraAttributes.php) | [`getExtraAttributeBag()`](../../../vendor/filament/support/src/Concerns/HasExtraAttributes.php) | done | — | — |
 | [`hasExtraAttributes()`](../../../packages/support/src/Components/Concerns/HasExtraAttributes.php) | [`hasExtraAttributes()`](../../../vendor/filament/support/src/Concerns/HasExtraAttributes.php) | done | — | — |
 
@@ -33,4 +33,5 @@ With the same array merged twice, `getExtraAttributes()` folds it twice and its 
 
 `getExtraAttributes()` folds the entries in order, and each step merges the accumulated bag into the next entry as Laravel-style defaults.
 So `data-owner` set by the first entry survives a second entry setting it again, and `class` from `['class' => 'one']` followed by `['class' => 'two three']` comes out as `['two', 'three', 'one']`.
+`data-controller` and `data-action` append in the same order, each token once ([diverges](component-attribute-bag.md#merge-also-appends-data-controller-and-data-action-each-token-once)).
 Filament folds the same way, and both cases are pinned.

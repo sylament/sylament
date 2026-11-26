@@ -273,7 +273,7 @@ The condition is the negation of the slice gate, so the invariant is structural:
 The controls are `<span role="button">` with no served `tabindex`, for the reason [the copy control is](#the-copy-target-is-the-content-element-and-the-badge-pill-when-there-is-one): the cell may sit inside a record `<a>`.
 The [`limited-list` controller](../../../packages/tables/assets/src/controllers/limited_list_controller.ts) stamps the `tabindex` at connect, calls `preventDefault()` and `stopPropagation()` so a click does not follow the row's link, and keeps its state in an `expanded` Stimulus value, which a live morph replays, so an expanded cell stays expanded across a re-render.
 Filament's Alpine `x-data` scope is per-render and loses it.
-Its attributes are spread onto the cell root **after** `extraAttributes()`, as the editable partials spread theirs, so a consumer's own `data-controller` cannot silently unbind the toggles.
+Its attributes are spread onto the cell root **after** `extraAttributes()`, as the editable partials spread theirs, so a consumer's own `data-controller` connects beside the list's, since the merge [appends the Stimulus keys](../support/component-attribute-bag.md#merge-also-appends-data-controller-and-data-action-each-token-once), while a consumer's own value attribute for the list's controller cannot override the list's.
 
 ### `rowIndex()` refuses a cell with no row loop, rather than numbering it null
 

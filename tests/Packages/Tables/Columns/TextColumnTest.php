@@ -172,7 +172,7 @@ describe('its lists', function (): void {
             ->and($lines->filter('.sy-ta-text-list-limited-message')->text())->toBe('and 1 more');
     });
 
-    it('keeps every value of an expandable line-broken list in the markup, the rest hidden behind toggles a consumer controller cannot unbind', function (): void {
+    it("keeps every value of an expandable line-broken list in the markup, the rest hidden behind toggles whose controller sits beside a consumer's own", function (): void {
         $cell = $this->renderViewComponent(TextColumn::make('tags')->record(['tags' => ['oak', 'ash', 'elm']])
             ->listWithLineBreaks()
             ->limitList(1)
@@ -182,7 +182,7 @@ describe('its lists', function (): void {
 
         expect($cell->filter(Selectors::TEXT_ITEM . ':not([hidden])')->each(static fn (Crawler $item): string => $item->text()))->toBe(['oak'])
             ->and($cell->filter(Selectors::TEXT_ITEM . '[hidden][data-over-limit]')->each(static fn (Crawler $item): string => $item->text()))->toBe(['ash', 'elm'])
-            ->and($cell->filter(Selectors::TEXT_COLUMN)->attr('data-controller'))->toBe($controller)
+            ->and($cell->filter(Selectors::TEXT_COLUMN)->attr('data-controller'))->toBe("shelf {$controller}")
             ->and($cell->filter(Selectors::TEXT_COLUMN)->attr("data-{$controller}-expanded-value"))->toBe('false')
             ->and($cell)->toContainElement("span[role=\"button\"]:not([tabindex]):not([hidden])[data-{$controller}-target=\"expandToggle\"][data-action~=\"click->{$controller}#expand\"][data-action~=\"keydown.enter->{$controller}#expand\"][data-action~=\"keydown.space->{$controller}#expand\"]", 'Show 2 more')
             ->and($cell)->toContainElement("span[role=\"button\"]:not([tabindex])[hidden][data-{$controller}-target=\"collapseToggle\"][data-action~=\"click->{$controller}#collapse\"][data-action~=\"keydown.enter->{$controller}#collapse\"][data-action~=\"keydown.space->{$controller}#collapse\"]", 'Show 2 less');

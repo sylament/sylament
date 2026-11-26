@@ -61,7 +61,7 @@ Sylament's `ComponentAttributeBag` (behind `attrs()`) and ux-twig-component's `C
 | `true` elsewhere | `x=""` |
 | any other scalar, `0` included | the scalar as a string |
 
-`attrs()` merges its sources left to right: later scalars win, `class` and `style` token lists append, and a `class` value may be a string, a list or a conditional map. It also accepts `null`, `false` and `''` as a whole source, for the implicit else of a ternary.
+`attrs()` merges its sources left to right: later scalars win, `class` and `style` token lists append, `data-controller` and `data-action` append their tokens with each token once, as `ComponentAttributes::defaults()` concatenates the same two keys, and a `class` value may be a string, a list or a conditional map. The append is what lets an application's controller from `extraAttributes()` connect beside the toolkit controller a later source puts on the same root; a `<twig:>` spread (`{{ ...map }}`) builds one props hash instead, so there a later `data-action` still replaces an earlier one. It also accepts `null`, `false` and `''` as a whole source, for the implicit else of a ternary.
 
 Two shapes the bag cannot infer. An attribute guarded on truthiness needs `?: false`, or an empty placeholder renders `placeholder=""`. An attribute that must render empty rather than vanish needs `?? ''`; why `TextInput` and `Hidden` need it for `value` is in `docs/progress/forms/hidden.md`.
 

@@ -12,6 +12,8 @@ class ComponentAttributeBag
 {
     private const array APPENDABLE_ATTRIBUTES = ['class', 'style'];
 
+    private const array STIMULUS_ATTRIBUTES = ['data-controller', 'data-action'];
+
     /**
      * @var array<string, mixed>
      */
@@ -37,9 +39,11 @@ class ComponentAttributeBag
         foreach ($this->attributes as $name => $value) {
             $default = $merged->attributes[$name] ?? null;
 
-            $merged->attributes[$name] = in_array($name, self::APPENDABLE_ATTRIBUTES, true) && is_array($default) && is_array($value)
-                ? [...$default, ...$value]
-                : $value;
+            $merged->attributes[$name] = match (true) {
+                in_array($name, self::APPENDABLE_ATTRIBUTES, true) && is_array($default) && is_array($value) => [...$default, ...$value],
+                in_array($name, self::STIMULUS_ATTRIBUTES, true) => $this->toStimulusTokens([$default, $value]),
+                default => $value,
+            };
         }
 
         return $merged;
@@ -197,8 +201,19 @@ class ComponentAttributeBag
         return match ($name) {
             'class' => self::toTokenList($value),
             'style' => self::toDeclarationList($value),
+            'data-controller', 'data-action' => $this->toStimulusTokens($value),
             default => $value,
         };
+    }
+
+    /**
+     * The value's whitespace-separated tokens, each once in first-seen order, or `null` when it has none.
+     */
+    private function toStimulusTokens(mixed $value): ?string
+    {
+        $tokens = array_unique(self::toTokenList($value));
+
+        return $tokens === [] ? null : implode(' ', $tokens);
     }
 
     /**

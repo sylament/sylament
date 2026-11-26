@@ -20,7 +20,7 @@ Filament's three rendering-time helpers are Twig functions here rather than bag 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [Construct + normalize (class → token list, style → declaration list)](../../../packages/support/src/Twig/ComponentAttributeBag.php) | [`ComponentAttributeBag::__construct`](../../../vendor/filament/support/src/View/ComponentAttributeBag.php) | done | — | [diverges](#the-bag-is-immutable-and-normalizes-on-construction) |
-| [`merge()` defaults-first, class/style append](../../../packages/support/src/Twig/ComponentAttributeBag.php) | [`ComponentAttributeBag::merge`](../../../vendor/filament/support/src/View/ComponentAttributeBag.php) | done | — | [diverges](#merge-drops-the-escape-and-appendable-value-machinery-and-does-not-deduplicate) |
+| [`merge()` defaults-first, class/style/Stimulus append](../../../packages/support/src/Twig/ComponentAttributeBag.php) | [`ComponentAttributeBag::merge`](../../../vendor/filament/support/src/View/ComponentAttributeBag.php) | done | — | [diverges](#merge-drops-the-escape-and-appendable-value-machinery-and-keeps-duplicate-class-and-style-tokens) · [diverges](#merge-also-appends-data-controller-and-data-action-each-token-once) |
 | [`toHtml()` / `toScalarAttributes()`: the `html_attr()` renderer](../../../packages/support/src/Twig/ComponentAttributeBag.php) | Laravel base render path (`__toString`) | done | — | [diverges](#the-bag-renders-its-own-html_attr-faithful-output) |
 | [`attrs()` / `classes()` / `styles()` Twig functions](../../../packages/support/src/Twig/Extension/AttributeExtension.php) | [`ComponentAttributeBag::class`](../../../vendor/filament/support/src/View/ComponentAttributeBag.php), [`::style`](../../../vendor/filament/support/src/View/ComponentAttributeBag.php) | done | — | [diverges](#fluent-class-and-style-are-replaced-by-the-attrs-classes-and-styles-twig-functions) |
 | [`colorAttributes()`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | [`ComponentAttributeBag::color`](../../../vendor/filament/support/src/View/ComponentAttributeBag.php) | done | — | [diverges](#color-is-the-colorattributes-twig-function-not-a-bag-method) |
@@ -72,26 +72,40 @@ The rest of the Laravel surface is added method by method if a template needs it
 
 Filament's bag stores raw attribute values and normalizes class and style lazily inside `class()`/`style()`/`merge()`.
 Sylament normalizes once in the constructor: `class` becomes a flat token list and `style` a declaration list (through the public `toTokenList()`/`toDeclarationList()` and the private `splitStyleDeclarations()`), and the instance is never mutated in place: `merge()` returns a new bag.
+`data-controller` and `data-action` become a string of their whitespace-separated tokens, each once, or `null` when none is left, so a `<twig:>` spread of `getExtraAttributes()` still hands ux-twig-component a string it renders as is rather than a list it would JSON-encode.
 This keeps one canonical shape (`getAttributes()` always returns lists for class and style) that both the renderer and the `classes()` Twig function read, and lets the style splitter respect semicolons inside `url(...)` and quotes that a naive `explode(';')` would corrupt.
 
-### `merge()` drops the escape and appendable-value machinery, and does not deduplicate
+### `merge()` drops the escape and appendable-value machinery, and keeps duplicate class and style tokens
 
 Filament's `merge($attributeDefaults, $escape = true)` eagerly escapes default values with `e()`, understands `AppendableAttributeValue`, and de-duplicates the combined class and style string with `array_unique`.
 Sylament's `merge()` takes only the defaults array: escaping is deferred to render time (`toHtml()`), there is no `AppendableAttributeValue` (the `attrs()` merge covers the append case), and class and style tokens are concatenated (`[...$default, ...$value]`) without `array_unique`, so a duplicate token survives to output.
 The defaults-first, existing-wins-for-scalar-keys ordering is preserved.
+The two Stimulus keys are the exception to the token rule, [below](#merge-also-appends-data-controller-and-data-action-each-token-once).
 
 Dropping the escape parameter settles a question upstream: there is no per-source escaping policy here, so two attribute-passthrough setters cannot differ by escaping.
 Filament ships two that look as though they do, [`HasExtraInputAttributes`](../forms/has-extra-input-attributes.md) and [`Support\Concerns\HasExtraAlpineAttributes`](../../../vendor/filament/support/src/Concerns/HasExtraAlpineAttributes.php), whose `extraAlpineAttributes()` carries `x-on:*` / `x-bind:*` handlers, but both merge with `escape: false`, so the traits are identical code under two names, separated only by where each composer merges them (Filament's `TextInput` slots the Alpine bag between the extras and the field's own attributes, a precedence choice, not a capability).
 Against this bag the last difference goes too: a ported `extraAlpineAttributes()` landing on the same element would accumulate through the same `merge()` and render through the same `toHtml()`, and so emit byte-identical output to `extraInputAttributes()`.
 That argument settles the trait's row, written up [below](#extra-alpine-attributes-are-not-ported).
 
+### `merge()` also appends `data-controller` and `data-action`, each token once
+
+Laravel's bag, which Filament's inherits, appends only `class`, `style` and an `AppendableAttributeValue` default, so a later `data-controller` or `data-action` replaces the earlier one.
+Sylament's `merge()` joins the token lists of those two keys as well, defaults first, with each token kept once at its first position, as ux-twig-component's [`ComponentAttributes::defaults()`](../../../vendor/symfony/ux-twig-component/src/ComponentAttributes.php) concatenates the same two keys.
+Without it, `attrs()`, which folds its sources left to right through `merge()`, would drop an application's controller from every root where a toolkit controller follows the extras (`attrs(extraAttributes, stimulus_controller(…))`), and orphan the application's action.
+So an application attaches its own controller and actions beside the toolkit's through `extraAttributes(['data-controller' => …, 'data-action' => …])`, and both controllers connect.
+A `null` source of either key adds no token, as it adds no class, rather than wiping the earlier value.
+`getExtraAttributes()` folds its `extraAttributes(…, merge: true)` entries through the same `merge()`, the newer entry as the defaults, so the newer entry's tokens come first there, where a scalar from the earlier entry wins.
+
+The limit is a `<twig:>` spread: `{{ ...map }}` builds one props hash, not a merge, so a later key still replaces an earlier one.
+Where an application's extras meet a toolkit `data-action` that way, in actions' `Button`, `Badge`, `Grouped`, `IconButton` and `Link` partials and on the tab button of schemas' `Tabs`, the toolkit's action replaces the application's, while an application's `data-controller` there survives, since no later spread sets one.
+
 ### Extra Alpine attributes are not ported
 
 Filament composes [`HasExtraAlpineAttributes`](../../../vendor/filament/support/src/Concerns/HasExtraAlpineAttributes.php) onto layout components and fields alike, letting a caller hang arbitrary `x-*` attributes on the rendered element.
 There is no Alpine here, and the client wiring a component needs is its Stimulus controller, so the trait is skipped; `extraAttributes()` still passes anything a caller wants onto the same element.
-A Stimulus controller attaches through `extraAttributes(['data-controller' => …])`, and the escaping at render stays.
+A Stimulus controller attaches through `extraAttributes(['data-controller' => …])`, beside the toolkit's own because the merge [appends the Stimulus keys](#merge-also-appends-data-controller-and-data-action-each-token-once), and the escaping at render stays.
 
-The second reason is this bag's, and it is why the decision lives here rather than on any one component: against it the trait is a [synonym](#merge-drops-the-escape-and-appendable-value-machinery-and-does-not-deduplicate).
+The second reason is this bag's, and it is why the decision lives here rather than on any one component: against it the trait is a [synonym](#merge-drops-the-escape-and-appendable-value-machinery-and-keeps-duplicate-class-and-style-tokens).
 It merges with `escape: false` as [`HasExtraInputAttributes`](../forms/has-extra-input-attributes.md) does, so a ported `extraAlpineAttributes()` landing on the same element would accumulate through the same `merge()` and render through the same `toHtml()`, byte for byte.
 Porting it would ship a second name for one behaviour, whether or not the toolkit ever grows an Alpine-shaped surface to justify the name.
 Every consumer's skipped row links this heading; schemas' [`Section`](../schemas/section.md), [`Tabs`](../schemas/tabs.md) and [`Wizard`](../schemas/wizard.md) also link a divergence of their own, where the trait is one part of a wider Alpine-only surface.
@@ -116,7 +130,7 @@ Two escaping details the renderer owns, both with no Filament counterpart:
 ### Fluent `class()` and `style()` are replaced by the `attrs()`, `classes()` and `styles()` Twig functions
 
 Filament templates call `$attributes->class([...])` / `->style([...])` to append tokens fluently.
-Sylament exposes no such mutators on the bag; templates compose attributes through [`AttributeExtension`](../../../packages/support/src/Twig/Extension/AttributeExtension.php) instead: `attrs(...sources)` merges source maps left to right (class and style appending, later scalars winning), and `classes(...)`/`styles(...)` build a joined token and declaration string for the one sink (ux-twig-component's `attributes.defaults()`) that string-casts its value.
+Sylament exposes no such mutators on the bag; templates compose attributes through [`AttributeExtension`](../../../packages/support/src/Twig/Extension/AttributeExtension.php) instead: `attrs(...sources)` merges source maps left to right (`class`, `style`, `data-controller` and `data-action` appending, later scalars winning), and `classes(...)`/`styles(...)` build a joined token and declaration string for the one sink (ux-twig-component's `attributes.defaults()`) that string-casts its value.
 All three delegate to the same `ComponentAttributeBag` normalization, so there is one class-token and one declaration-list implementation rather than a fluent PHP path and a separate Twig path.
 
 Three contracts of those functions that the PHP signatures cannot state:

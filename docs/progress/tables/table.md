@@ -156,7 +156,7 @@ The header cell follows vendor and swaps the sortable trigger to a `<span role="
 
 The swap costs three bindings rather than one.
 A `<button>` gets Stimulus's default event for free, so `data-action="live#action"` is enough; a `<span>` has no default event, and Stimulus **skips a bare action on it silently** — no error, no console warning, a header that simply does not sort.
-So the span names `click`, `keydown.enter` and `keydown.space` explicitly, chained through the `|stimulus_action` filter rather than merged as three maps, because [`attrs()`](../../../packages/support/src/Twig/Extension/AttributeExtension.php) keeps only the last `data-action` it is handed and would drop the first two without complaint.
+So the span names `click`, `keydown.enter` and `keydown.space` explicitly, chained through the `|stimulus_action` filter into the one source the sort control's [`attrs()`](../../../packages/support/src/Twig/Extension/AttributeExtension.php) call takes beside its plain attributes.
 
 ### The cell wrapper interleaves the column arms with the record ones
 

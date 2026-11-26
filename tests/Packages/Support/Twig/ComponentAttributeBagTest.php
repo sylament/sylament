@@ -26,6 +26,20 @@ it('merges defaults first, its own scalar winning and its class and style append
         ->and($bag->toHtml())->toBe('class="a" style="color: red" id="mine"');
 });
 
+it('appends data-controller and data-action across sources, in source order', function (): void {
+    $bag = new ComponentAttributeBag(['data-controller' => 'sy--ctrl', 'data-action' => 'reset@window->sy--ctrl#reset']);
+
+    expect($bag->merge(['data-controller' => 'audit', 'data-action' => 'focusin->audit#mark'])->toHtml())
+        ->toBe('data-controller="audit sy--ctrl" data-action="focusin-&gt;audit#mark reset@window-&gt;sy--ctrl#reset"');
+});
+
+it('renders a repeated Stimulus token once', function (): void {
+    $bag = new ComponentAttributeBag(['data-controller' => 'sy--ctrl  audit', 'data-action' => 'click->audit#go']);
+
+    expect($bag->merge(['data-controller' => 'audit sy--ctrl', 'data-action' => 'click->audit#go click->audit#go'])->toHtml())
+        ->toBe('data-controller="audit sy--ctrl" data-action="click-&gt;audit#go"');
+});
+
 it('renders attributes as html_attr() does', function (array $attributes, string $html): void {
     expect(new ComponentAttributeBag($attributes)->toHtml())->toBe($html);
 })->with([

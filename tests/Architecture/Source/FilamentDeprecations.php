@@ -33,10 +33,13 @@ use function dirname;
  * on the counterpart is not listed; on the Sylament side through the class-like's own declarations and its traits,
  * never its parent, whose members are judged against the parent's own counterpart.
  *
+ * A member whose own docblock carries `@deprecated since sylament/` passes: it is the channel `.claude/rules/stability.md`
+ * prescribes for a member Filament deprecates after Sylament shipped it.
+ *
  * Known gap: a Sylament rename the Renames table records only as a method or parameter row (no class pair) escapes
  * the member match, since its name differs from Filament's.
  *
- * @phpstan-type Index array<string, array{deprecated: bool, parents: list<string>, traits: list<string>, members: array<string, array{name: string, deprecated: bool}>}>
+ * @phpstan-type Index array<string, array{deprecated: bool, parents: list<string>, traits: list<string>, members: array<string, array{name: string, deprecated: bool, own: bool}>}>
  */
 final class FilamentDeprecations
 {
@@ -150,18 +153,18 @@ final class FilamentDeprecations
                 $members = [];
 
                 foreach ($classLike->getMethods() as $method) {
-                    $members['method:' . $method->name->toLowerString()] = ['name' => $method->name->toString(), 'deprecated' => self::isDeprecated($method->getDocComment()?->getText())];
+                    $members['method:' . $method->name->toLowerString()] = ['name' => $method->name->toString(), 'deprecated' => self::isDeprecated($method->getDocComment()?->getText()), 'own' => self::isOwnDeprecation($method->getDocComment()?->getText())];
                 }
 
                 foreach ($classLike->getProperties() as $property) {
                     foreach ($property->props as $item) {
-                        $members['property:' . $item->name->toString()] = ['name' => '$' . $item->name->toString(), 'deprecated' => self::isDeprecated($property->getDocComment()?->getText())];
+                        $members['property:' . $item->name->toString()] = ['name' => '$' . $item->name->toString(), 'deprecated' => self::isDeprecated($property->getDocComment()?->getText()), 'own' => self::isOwnDeprecation($property->getDocComment()?->getText())];
                     }
                 }
 
                 foreach ($classLike->getConstants() as $constant) {
                     foreach ($constant->consts as $item) {
-                        $members['constant:' . $item->name->toString()] = ['name' => $item->name->toString(), 'deprecated' => self::isDeprecated($constant->getDocComment()?->getText())];
+                        $members['constant:' . $item->name->toString()] = ['name' => $item->name->toString(), 'deprecated' => self::isDeprecated($constant->getDocComment()?->getText()), 'own' => self::isOwnDeprecation($constant->getDocComment()?->getText())];
                     }
                 }
 
@@ -194,6 +197,14 @@ final class FilamentDeprecations
     }
 
     /**
+     * Whether a docblock deprecates the member through Sylament's own channel (`.claude/rules/stability.md`).
+     */
+    private static function isOwnDeprecation(?string $docComment): bool
+    {
+        return $docComment !== null && preg_match('/^\s*(?:\/\*\*|\*)?\s*@deprecated since sylament\//m', $docComment) === 1;
+    }
+
+    /**
      * @param Index $filament
      * @param Index $sylament
      * @param array<string, string> $renamed
@@ -219,7 +230,7 @@ final class FilamentDeprecations
                 $filamentMembers = self::resolve($filament, $counterpart, withParents: true);
 
                 foreach (self::resolve($sylament, $name, withParents: false) as $key => $member) {
-                    if (($filamentMembers[$key]['deprecated'] ?? false) === true) {
+                    if (($filamentMembers[$key]['deprecated'] ?? false) === true && !$member['own']) {
                         $matches[$member['declaredIn'] . '::' . $member['name']] = true;
                     }
                 }
@@ -289,7 +300,7 @@ final class FilamentDeprecations
      * @param Index $index
      * @param array<string, true> $visiting
      *
-     * @return array<string, array{name: string, deprecated: bool, declaredIn: string}> the members the class-like ends up with, keyed as in the index
+     * @return array<string, array{name: string, deprecated: bool, own: bool, declaredIn: string}> the members the class-like ends up with, keyed as in the index
      */
     private static function resolve(array $index, string $name, bool $withParents, array $visiting = []): array
     {

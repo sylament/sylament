@@ -47,6 +47,15 @@ it('matches a class the Renames table pairs with a Filament class of another nam
     expect(FilamentDeprecations::matches($filament, $sylament, FilamentDeprecations::renamedCounterparts($renames)))->toBe(['Sylament\X\Concerns\HasThings::old']);
 });
 
+it('passes a member Sylament deprecates through its own channel', function (): void {
+    $filament = '<?php namespace Filament\X; class Field { /** @deprecated */ public function a() {} }';
+    $deprecated = '<?php namespace Sylament\X; class Field { /** @deprecated since sylament/tables 1.3, use b() instead */ public function a() {} }';
+    $plain = '<?php namespace Sylament\X; class Field { public function a() {} }';
+
+    expect(FilamentDeprecations::matches($filament, $deprecated))->toBe([])
+        ->and(FilamentDeprecations::matches($filament, $plain))->toBe(['Sylament\X\Field::a']);
+});
+
 it('ships nothing Filament deprecates', function (): void {
     expect(FilamentDeprecations::shipped())->toBe([]);
 });

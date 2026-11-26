@@ -26,7 +26,7 @@ class ImageColumn extends Column
 {
     use CanWrap;
 
-    protected string|Closure|null $template = '@SylamentTables/partials/ImageColumn/index.html.twig';
+    protected string $template = '@SylamentTables/partials/ImageColumn/index.html.twig';
 
     protected ?FilesystemRegistry $filesystemRegistry = null;
 

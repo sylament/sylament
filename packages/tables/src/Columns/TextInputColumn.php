@@ -21,7 +21,7 @@ class TextInputColumn extends Column implements Editable
     use HasExtraInputAttributes;
     use HasStep;
 
-    protected string|Closure|null $template = '@SylamentTables/partials/TextInputColumn/index.html.twig';
+    protected string $template = '@SylamentTables/partials/TextInputColumn/index.html.twig';
 
     protected string|Closure|null $type = null;
 

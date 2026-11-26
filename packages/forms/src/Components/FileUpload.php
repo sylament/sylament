@@ -33,7 +33,7 @@ class FileUpload extends BaseFileUpload
 
     private const string EDITOR_ICON_FLIP_VERTICAL = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" data-slot="icon"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m17 3l-5 5l-5-5h10m0 18l-5-5l-5 5h10M4 12H2m8 0H8m8 0h-2m8 0h-2"/></svg>';
 
-    protected string|Closure|null $template = '@SylamentForms/partials/FileUpload/index.html.twig';
+    protected string $template = '@SylamentForms/partials/FileUpload/index.html.twig';
 
     protected string|Closure|null $imagePreviewHeight = null;
 

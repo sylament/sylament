@@ -68,7 +68,7 @@ class Schema extends ViewComponent
 
     protected string $evaluationIdentifier = 'schema';
 
-    protected string|Closure|null $template = '@SylamentSchemas/partials/Schema/index.html.twig';
+    protected string $template = '@SylamentSchemas/partials/Schema/index.html.twig';
 
     public static function make(?InteractsWithSchemas $liveComponent = null): static
     {

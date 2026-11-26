@@ -12,7 +12,7 @@ class Grid extends Component implements CanEntangleWithSingularRelationships
 {
     use EntanglesStateWithSingularRelationship;
 
-    protected string|Closure|null $template = '@SylamentSchemas/partials/Grid/index.html.twig';
+    protected string $template = '@SylamentSchemas/partials/Grid/index.html.twig';
 
     /**
      * @param array<string, int|null>|int|Closure|null $columns

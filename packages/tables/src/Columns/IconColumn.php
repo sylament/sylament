@@ -35,7 +35,7 @@ class IconColumn extends Column
         getIcon as getBaseIcon;
     }
 
-    protected string|Closure|null $template = '@SylamentTables/partials/IconColumn/index.html.twig';
+    protected string $template = '@SylamentTables/partials/IconColumn/index.html.twig';
 
     protected bool|Closure|null $isBoolean = null;
 

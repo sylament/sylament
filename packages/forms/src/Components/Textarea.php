@@ -25,7 +25,7 @@ class Textarea extends Field implements Contracts\CanBeLengthConstrained
     use CanTrimState;
     use HasExtraInputAttributes;
 
-    protected string|Closure|null $template = '@SylamentForms/partials/Textarea/index.html.twig';
+    protected string $template = '@SylamentForms/partials/Textarea/index.html.twig';
 
     protected int|Closure|null $rows = null;
 

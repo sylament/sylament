@@ -17,7 +17,7 @@ class Group extends Component implements CanEntangleWithSingularRelationships
 {
     use EntanglesStateWithSingularRelationship;
 
-    protected string|Closure|null $template = '@SylamentSchemas/partials/Group/index.html.twig';
+    protected string $template = '@SylamentSchemas/partials/Group/index.html.twig';
 
     /**
      * @param Schema|array<Component|Action|ActionGroup|string|Markup|TranslatableInterface>|Component|Action|ActionGroup|string|Markup|TranslatableInterface|Closure|null $schema

@@ -10,7 +10,7 @@ owns:
 # ViewComponent (support)
 
 `Sylament\Support\Components\ViewComponent` is the abstract `Component` subclass that adds Twig-backed rendering.
-It ports Filament's `ViewComponent`: a closure-evaluable template name plus one or more layers of closure-evaluable template data, merged and handed to the view at render time.
+It ports Filament's `ViewComponent`: a template name with a closure-evaluable default, plus one or more layers of closure-evaluable template data, merged and handed to the view at render time.
 Every Sylament component that renders a template extends it, and the `renderComponent()` Twig function drives it.
 The port keeps the data-plumbing surface Filament-exact while dropping the Blade and Livewire embedded-view machinery that the Twig and UX render path replaces.
 
@@ -45,13 +45,13 @@ Reversing this means re-introducing a second, PHP-generated render path, which i
 
 ### Two-level template resolution with null vs. throw tail difference
 
-Filament carries two properties: `$view` (the resolved template, set by a subclass or a `view()` call) and `$defaultView` (a closure-evaluable fallback), with `getView()` throwing `LogicException` when neither is set.
-Sylament mirrors this with two properties, `$template` (explicit) and `$defaultTemplate` (fallback), both closure-evaluable and nullable.
-`getTemplate()` performs the same two-level lookup, explicit first, then default.
-Subclasses set their default by overriding a property directly, as [`Schema`](../../../packages/schemas/src/Schema.php) overrides `$template` and [`Action`](../../../packages/actions/src/Action.php) `$defaultTemplate`, just as Filament subclasses override `$view`.
-Two tails differ.
-`render()` returns null on a null template rather than throwing: the throw was Filament's guard against a component reaching Blade with no view, and here a null template is a valid "render nothing".
-And `template(null)` clears an explicit template so the default applies again, where Filament's `view(null)` returns without touching `$view`.
+Filament carries two properties: `$view` (the resolved template, a `string` with no default that a subclass redeclares or a `view()` call sets) and `$defaultView` (a closure-evaluable fallback), with `getView()` throwing `LogicException` when neither is set.
+Sylament mirrors this with `$template`, a `string` with no default, and `$defaultTemplate`, closure-evaluable and nullable, under the names the [renames table](../renames.md) records.
+`getTemplate()` performs the same two-level lookup, the set `$template` first, then the evaluated default.
+Subclasses set their template by redeclaring `protected string $template = '…'`, as [`Schema`](../../../packages/schemas/src/Schema.php) does, or override `$defaultTemplate`, as [`Action`](../../../packages/actions/src/Action.php) does, just as Filament subclasses redeclare `$view`; `RedeclarablePropertiesTest` pins the type of every such redeclaration.
+`template()` takes `?string`, as `view()` does, and `template(null)` returns without touching `$template` or the data it was given.
+One tail differs.
+`getTemplate()` returns `null` and `render()` renders nothing when neither is set, rather than throwing: the throw was Filament's guard against a component reaching Blade with no view, and here a missing template is a valid "render nothing".
 
 ### `extractPublicMethods()` is not ported
 

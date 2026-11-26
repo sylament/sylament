@@ -56,7 +56,7 @@ abstract class Page implements InteractsWithActions, InteractsWithSchemas
      */
     public const string LAYOUT = 'SylamentPanels:Layout';
 
-    protected static ?string $layout = null;
+    protected static string $layout = self::LAYOUT;
 
     protected static ?string $title = null;
 
@@ -74,7 +74,7 @@ abstract class Page implements InteractsWithActions, InteractsWithSchemas
 
     protected static bool $shouldRegisterNavigation = true;
 
-    protected ?string $template = null;
+    protected string $template = '@SylamentPanels/partials/Page/index.html.twig';
 
     protected ?string $heading = null;
 
@@ -91,7 +91,7 @@ abstract class Page implements InteractsWithActions, InteractsWithSchemas
 
     public function getLayout(): string
     {
-        return static::$layout ?? self::LAYOUT;
+        return static::$layout;
     }
 
     /**
@@ -209,7 +209,7 @@ abstract class Page implements InteractsWithActions, InteractsWithSchemas
 
     public function getTemplate(): string
     {
-        return $this->template ?? '@SylamentPanels/partials/Page/index.html.twig';
+        return $this->template;
     }
 
     public static function getSlug(): string

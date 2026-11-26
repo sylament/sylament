@@ -53,7 +53,7 @@ class FusedGroup extends Component
 
     public const string BELOW_ERROR_MESSAGE_SCHEMA_KEY = 'below_error_message';
 
-    protected string|Closure|null $template = '@SylamentForms/partials/FusedGroup/index.html.twig';
+    protected string $template = '@SylamentForms/partials/FusedGroup/index.html.twig';
 
     /**
      * @param array<Component|Action|ActionGroup|string|Markup|TranslatableInterface>|Closure $schema

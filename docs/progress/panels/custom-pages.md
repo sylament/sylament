@@ -172,7 +172,7 @@ final class PreviewArticle extends Sylament\Panels\Resources\Pages\Page
 
     protected static ?string $breadcrumb = 'Preview';
 
-    protected ?string $template = 'admin/pages/preview_article.html.twig';
+    protected string $template = 'admin/pages/preview_article.html.twig';
 
     public function mount(int|string $record, array $parentRecords = []): void
     {

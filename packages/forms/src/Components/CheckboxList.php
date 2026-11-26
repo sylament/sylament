@@ -51,7 +51,7 @@ class CheckboxList extends Field implements Contracts\CanDisableOptions, HasNest
         getOptionsFromRelationship as getTitleAttributeOptionsFromRelationship;
     }
 
-    protected string|Closure|null $template = '@SylamentForms/partials/CheckboxList/index.html.twig';
+    protected string $template = '@SylamentForms/partials/CheckboxList/index.html.twig';
 
     protected bool|Closure $isBulkToggleable = false;
 

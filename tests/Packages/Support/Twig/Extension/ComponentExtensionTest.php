@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Schemas\Components\Html;
+use Sylament\Support\Components\ViewComponent;
 use Symfony\Component\DomCrawler\Crawler;
 
 it('renders a component unescaped, and nothing for no component or one without a template', function (): void {
@@ -11,7 +12,7 @@ it('renders a component unescaped, and nothing for no component or one without a
     $page = new Crawler($template->render([
         'rendered' => Html::make('<p>Greeting</p>'),
         'none' => null,
-        'untemplated' => Html::make('<p>Greeting</p>')->template(null),
+        'untemplated' => new class extends ViewComponent {},
     ]));
 
     expect($page)->toContainElement('[data-slot="rendered"] p', 'Greeting')

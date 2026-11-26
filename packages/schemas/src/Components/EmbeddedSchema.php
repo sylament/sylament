@@ -8,7 +8,7 @@ use Closure;
 
 class EmbeddedSchema extends Component
 {
-    protected string|Closure|null $template = '@SylamentSchemas/partials/EmbeddedSchema/index.html.twig';
+    protected string $template = '@SylamentSchemas/partials/EmbeddedSchema/index.html.twig';
 
     protected string|Closure $name;
 

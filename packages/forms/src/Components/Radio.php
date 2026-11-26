@@ -34,7 +34,7 @@ class Radio extends Field implements Contracts\CanDisableOptions
     use HasGridDirection;
     use HasOptions;
 
-    protected string|Closure|null $template = '@SylamentForms/partials/Radio/index.html.twig';
+    protected string $template = '@SylamentForms/partials/Radio/index.html.twig';
 
     protected bool|Closure $isInline = false;
 

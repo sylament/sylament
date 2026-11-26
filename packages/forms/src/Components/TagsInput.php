@@ -30,7 +30,7 @@ class TagsInput extends Field implements Contracts\HasAffixes, Contracts\HasNest
     use HasNestedRecursiveValidationConstraints;
     use HasReorderAnimationDuration;
 
-    protected string|Closure|null $template = '@SylamentForms/partials/TagsInput/index.html.twig';
+    protected string $template = '@SylamentForms/partials/TagsInput/index.html.twig';
 
     protected bool|Closure $isReorderable = false;
 

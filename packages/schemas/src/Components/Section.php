@@ -65,7 +65,7 @@ class Section extends Component implements CanEntangleWithSingularRelationships
 
     public const string BELOW_CONTENT_SCHEMA_KEY = 'below_content';
 
-    protected string|Closure|null $template = '@SylamentSchemas/partials/Section/index.html.twig';
+    protected string $template = '@SylamentSchemas/partials/Section/index.html.twig';
 
     public static function make(string|Markup|TranslatableInterface|Closure|null $heading = null): static
     {

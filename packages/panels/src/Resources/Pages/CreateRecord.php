@@ -27,7 +27,7 @@ abstract class CreateRecord extends Page
 {
     use HasUnsavedDataChangesAlert;
 
-    protected ?string $template = '@SylamentPanels/partials/Page/form.html.twig';
+    protected string $template = '@SylamentPanels/partials/Page/form.html.twig';
 
     /**
      * @var array<string, mixed>

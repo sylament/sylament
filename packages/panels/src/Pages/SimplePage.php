@@ -17,11 +17,11 @@ abstract class SimplePage extends Page
 
     public const string LAYOUT = 'SylamentPanels:SimpleLayout';
 
-    protected static ?string $layout = self::LAYOUT;
+    protected static string $layout = self::LAYOUT;
 
     protected static bool $shouldRegisterNavigation = false;
 
-    protected ?string $template = '@SylamentPanels/partials/SimplePage/index.html.twig';
+    protected string $template = '@SylamentPanels/partials/SimplePage/index.html.twig';
 
     public function hasLogo(): bool
     {

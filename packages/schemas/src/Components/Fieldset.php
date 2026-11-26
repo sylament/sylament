@@ -20,7 +20,7 @@ class Fieldset extends Component implements CanEntangleWithSingularRelationships
     use EntanglesStateWithSingularRelationship;
     use HasLabel;
 
-    protected string|Closure|null $template = '@SylamentSchemas/partials/Fieldset/index.html.twig';
+    protected string $template = '@SylamentSchemas/partials/Fieldset/index.html.twig';
 
     public static function make(string|Markup|TranslatableInterface|Closure|null $label = null): static
     {

@@ -70,7 +70,7 @@ class ActionGroup extends ViewComponent
 
     protected string $evaluationIdentifier = 'group';
 
-    protected string|Closure|null $template = '@SylamentActions/partials/ActionGroup/index.html.twig';
+    protected string $template = '@SylamentActions/partials/ActionGroup/index.html.twig';
 
     /**
      * @var array<Action|ActionGroup>

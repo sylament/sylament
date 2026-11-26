@@ -35,7 +35,7 @@ abstract class EditRecord extends Page
     use HasUnsavedDataChangesAlert;
     use InteractsWithRecord;
 
-    protected ?string $template = '@SylamentPanels/partials/EditRecord/index.html.twig';
+    protected string $template = '@SylamentPanels/partials/EditRecord/index.html.twig';
 
     /**
      * @var array<string, mixed>

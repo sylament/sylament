@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Sylament\Forms\Components;
 
-use Closure;
 use Sylament\Forms\Components\Concerns\CanBeAccepted;
 use Sylament\Forms\Components\Concerns\CanBeInline;
 use Sylament\Forms\Components\Concerns\CanFixIndistinctState;
@@ -22,7 +21,7 @@ class Checkbox extends Field
     use CanFixIndistinctState;
     use HasExtraInputAttributes;
 
-    protected string|Closure|null $template = '@SylamentForms/partials/Checkbox/index.html.twig';
+    protected string $template = '@SylamentForms/partials/Checkbox/index.html.twig';
 
     protected function setUp(): void
     {

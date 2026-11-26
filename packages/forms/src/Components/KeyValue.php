@@ -25,7 +25,7 @@ class KeyValue extends Field
 
     private const array BLANK_ROW = ['key' => '', 'value' => ''];
 
-    protected string|Closure|null $template = '@SylamentForms/partials/KeyValue/index.html.twig';
+    protected string $template = '@SylamentForms/partials/KeyValue/index.html.twig';
 
     protected string|TranslatableInterface|Closure|null $addActionLabel = null;
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Sylament\Tables;
 
-use Closure;
 use Sylament\Schemas\Components\Concerns\CanAccessAssociations;
 use Sylament\Schemas\Components\Concerns\CanAccessProperties;
 use Sylament\Support\Components\Concerns\HasExtraAttributes;
@@ -81,7 +80,7 @@ class Table extends ViewComponent
 
     protected string $evaluationIdentifier = 'table';
 
-    protected string|Closure|null $template = '@SylamentTables/partials/Table/index.html.twig';
+    protected string $template = '@SylamentTables/partials/Table/index.html.twig';
 
     public static function make(InteractsWithTable $liveComponent): static
     {

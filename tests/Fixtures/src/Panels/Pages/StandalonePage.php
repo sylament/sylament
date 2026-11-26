@@ -15,7 +15,7 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 #[AsLiveComponent]
 final class StandalonePage extends Page
 {
-    protected static ?string $layout = SimplePage::LAYOUT;
+    protected static string $layout = SimplePage::LAYOUT;
 
     protected static bool $shouldRegisterNavigation = false;
 

@@ -32,7 +32,7 @@ class DateTimePicker extends Field implements Contracts\HasAffixes
     use HasExtraInputAttributes;
     use HasStep;
 
-    protected string|Closure|null $template = '@SylamentForms/partials/DateTimePicker/index.html.twig';
+    protected string $template = '@SylamentForms/partials/DateTimePicker/index.html.twig';
 
     protected string|Closure|null $format = null;
 

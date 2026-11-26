@@ -30,7 +30,7 @@ class Tab extends Component
     use HasIconPosition;
     use HasLabel;
 
-    protected string|Closure|null $template = '@SylamentSchemas/partials/Tab/index.html.twig';
+    protected string $template = '@SylamentSchemas/partials/Tab/index.html.twig';
 
     protected ?Closure $modifyQueryUsing = null;
 

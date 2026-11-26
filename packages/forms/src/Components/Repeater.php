@@ -867,7 +867,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
     public function getTemplate(): ?string
     {
-        return $this->evaluate($this->template) ?? ($this->isTable() ? self::TABLE_TEMPLATE : $this->evaluate($this->defaultTemplate));
+        return $this->template ?? ($this->isTable() ? self::TABLE_TEMPLATE : $this->evaluate($this->defaultTemplate));
     }
 
     public function getAddAction(): Action

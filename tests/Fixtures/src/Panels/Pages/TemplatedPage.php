@@ -19,7 +19,7 @@ final class TemplatedPage extends Page
 {
     protected static ?int $navigationSort = 2;
 
-    protected ?string $template = '@Fixtures/panels/templated-page.html.twig';
+    protected string $template = '@Fixtures/panels/templated-page.html.twig';
 
     protected Width|string|null $maxContentWidth = 'reading-width';
 

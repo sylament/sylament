@@ -36,7 +36,7 @@ class SelectColumn extends Column implements Editable
         getOptions as getBaseOptions;
     }
 
-    protected string|Closure|null $template = '@SylamentTables/partials/SelectColumn/index.html.twig';
+    protected string $template = '@SylamentTables/partials/SelectColumn/index.html.twig';
 
     protected bool|Closure $areOptionsRemembered = false;
 

@@ -74,7 +74,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
         relationship as traitRelationship;
     }
 
-    protected string|Closure|null $template = '@SylamentForms/partials/Select/index.html.twig';
+    protected string $template = '@SylamentForms/partials/Select/index.html.twig';
 
     protected bool|Closure $isMultiple = false;
 

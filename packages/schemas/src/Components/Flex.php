@@ -23,7 +23,7 @@ class Flex extends Component implements CanEntangleWithSingularRelationships
     use HasFromBreakpoint;
     use HasVerticalAlignment;
 
-    protected string|Closure|null $template = '@SylamentSchemas/partials/Flex/index.html.twig';
+    protected string $template = '@SylamentSchemas/partials/Flex/index.html.twig';
 
     /**
      * @param array<Component|Action|ActionGroup|string|Markup|TranslatableInterface>|Closure $schema

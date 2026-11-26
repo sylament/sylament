@@ -33,7 +33,7 @@ class Tabs extends Component
     use CanPersistTab;
     use HasLabel;
 
-    protected string|Closure|null $template = '@SylamentSchemas/partials/Tabs/index.html.twig';
+    protected string $template = '@SylamentSchemas/partials/Tabs/index.html.twig';
 
     protected int|Closure $activeTab = 1;
 

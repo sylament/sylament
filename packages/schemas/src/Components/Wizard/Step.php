@@ -20,7 +20,7 @@ class Step extends Component
 {
     use HasLabel;
 
-    protected string|Closure|null $template = '@SylamentSchemas/partials/Step/index.html.twig';
+    protected string $template = '@SylamentSchemas/partials/Step/index.html.twig';
 
     protected ?Closure $afterValidation = null;
 

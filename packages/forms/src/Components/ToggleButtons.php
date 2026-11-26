@@ -151,7 +151,7 @@ class ToggleButtons extends Field implements Contracts\CanDisableOptions, HasNes
 
     public function getTemplate(): ?string
     {
-        return $this->evaluate($this->template)
+        return $this->template
             ?? $this->evaluate($this->defaultTemplate)
             ?? ($this->isGrouped() ? static::GROUPED_TEMPLATE : static::TEMPLATE);
     }

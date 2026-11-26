@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Sylament\Forms\Components;
 
-use Closure;
 use Sylament\Forms\Components\Concerns\CanBeAccepted;
 use Sylament\Forms\Components\Concerns\CanBeInline;
 use Sylament\Forms\Components\Concerns\CanFixIndistinctState;
@@ -26,7 +25,7 @@ class Toggle extends Field
     use HasToggleColors;
     use HasToggleIcons;
 
-    protected string|Closure|null $template = '@SylamentForms/partials/Toggle/index.html.twig';
+    protected string $template = '@SylamentForms/partials/Toggle/index.html.twig';
 
     /**
      * @return array<StateCast>

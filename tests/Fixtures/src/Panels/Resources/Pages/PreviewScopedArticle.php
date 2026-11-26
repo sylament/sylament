@@ -24,7 +24,7 @@ final class PreviewScopedArticle extends Page
 
     protected static ?string $breadcrumb = 'Preview';
 
-    protected ?string $template = '@Fixtures/panels/preview-scoped-article.html.twig';
+    protected string $template = '@Fixtures/panels/preview-scoped-article.html.twig';
 
     /**
      * @param array<string, string> $parentRecords

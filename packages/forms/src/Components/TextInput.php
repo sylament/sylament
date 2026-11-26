@@ -46,7 +46,7 @@ class TextInput extends Field implements Contracts\CanBeLengthConstrained, Contr
     use HasExtraInputAttributes;
     use HasStep;
 
-    protected string|Closure|null $template = '@SylamentForms/partials/TextInput/index.html.twig';
+    protected string $template = '@SylamentForms/partials/TextInput/index.html.twig';
 
     protected bool|Closure $isEmail = false;
 

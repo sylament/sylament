@@ -9,7 +9,7 @@ use Twig\Environment;
 
 abstract class ViewComponent extends Component
 {
-    protected string|Closure|null $template = null;
+    protected string $template;
 
     protected string|Closure|null $defaultTemplate = null;
 
@@ -22,9 +22,13 @@ abstract class ViewComponent extends Component
      * @param array<mixed>|Closure $templateData
      */
     public function template(
-        string|Closure|null $template,
+        ?string $template,
         array|Closure $templateData = [],
     ): static {
+        if ($template === null) {
+            return $this;
+        }
+
         $this->template = $template;
         if ($templateData !== []) {
             $this->templateData($templateData);
@@ -42,7 +46,7 @@ abstract class ViewComponent extends Component
 
     public function getTemplate(): ?string
     {
-        return $this->evaluate($this->template) ?? $this->evaluate($this->defaultTemplate);
+        return $this->template ?? $this->evaluate($this->defaultTemplate);
     }
 
     /**

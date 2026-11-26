@@ -10,7 +10,7 @@ use Twig\Markup;
 
 class Html extends Component
 {
-    protected string|Closure|null $template = '@SylamentSchemas/partials/Html/index.html.twig';
+    protected string $template = '@SylamentSchemas/partials/Html/index.html.twig';
 
     protected string|Markup|TranslatableInterface|Closure|null $content = null;
 

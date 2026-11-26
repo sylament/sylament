@@ -2,15 +2,38 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\Pages\Page;
 use Sylament\Schemas\Components\Html;
+use Sylament\Schemas\Components\Section;
+use Sylament\Support\Components\ViewComponent;
 use Sylament\Tests\Fixtures\Schemas\ExtraDataHtml;
 
-it('renders the explicit template over the default one, and the default once template(null) clears it', function (): void {
+it('renders the explicit template over the default one', function (): void {
     $html = Html::make('<p>Greeting</p>')->defaultTemplate('@Fixtures/schemas/template-context.html.twig');
 
     expect($this->renderSchemaComponent($html))->toContainElement('p', 'Greeting')
-        ->not->toContainElement('[data-template]')
-        ->and($this->renderSchemaComponent($html->template(null)))->toContainElement('[data-template="context"] [data-variable="component"]', '<p>Greeting</p>');
+        ->not->toContainElement('[data-template]');
+});
+
+it("keeps the template when template(null) is called, as Filament's view(null)", function (): void {
+    $html = Html::make('<p>Greeting</p>')
+        ->defaultTemplate('@Fixtures/schemas/template-context.html.twig')
+        ->template(null);
+
+    expect($this->renderSchemaComponent($html))->toContainElement('p', 'Greeting')
+        ->not->toContainElement('[data-template]');
+});
+
+it('lets a subclass redeclare $template as a string', function (): void {
+    $section = new class extends Section {
+        protected string $template = '@Fixtures/schemas/template-context.html.twig';
+    };
+    $page = new class extends Page {
+        protected string $template = '@Fixtures/panels/templated-page.html.twig';
+    };
+
+    expect($section->getTemplate())->toBe('@Fixtures/schemas/template-context.html.twig')
+        ->and($page->getTemplate())->toBe('@Fixtures/panels/templated-page.html.twig');
 });
 
 it("hands the template the component, the extra data and each data layer, template()'s and templateData()'s, in order, the later key winning", function (): void {
@@ -28,5 +51,5 @@ it("hands the template the component, the extra data and each data layer, templa
 });
 
 it('renders nothing without a template', function (): void {
-    expect(Html::make('<p>Greeting</p>')->template(null)->render($this::getContainer()->get('twig')))->toBeNull();
+    expect(new class extends ViewComponent {}->render($this::getContainer()->get('twig')))->toBeNull();
 });

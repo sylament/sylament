@@ -9,7 +9,7 @@ use LogicException;
 
 class LiveComponent extends Component
 {
-    protected string|Closure|null $template = '@SylamentSchemas/partials/LiveComponent/index.html.twig';
+    protected string $template = '@SylamentSchemas/partials/LiveComponent/index.html.twig';
 
     protected string|Closure $component;
 

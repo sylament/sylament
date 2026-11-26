@@ -28,7 +28,7 @@ class Wizard extends Component
     use CanBeContained;
     use HasLabel;
 
-    protected string|Closure|null $template = '@SylamentSchemas/partials/Wizard/index.html.twig';
+    protected string $template = '@SylamentSchemas/partials/Wizard/index.html.twig';
 
     protected string|Markup|TranslatableInterface|Action|Closure|null $cancelAction = null;
 

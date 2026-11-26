@@ -145,7 +145,8 @@ Nothing in the toolkit dispatches `refresh-page`; the seam exists so a nested co
 ### `getPanel()` reads the sub-navigation trait's private context
 
 `getPanel()` answers `$this->currentPanel?->get() ?? $this->panels?->getDefault()` and throws a `LogicException` when a page built with `new` has neither.
-Both services belong to [`HasSubNavigation`](has-sub-navigation.md), which the base composes and which sets them through its own `#[Required]` setter, and a trait's **private** members belong to the composing class, so `Pages\Page` reads them directly instead of injecting a second `CurrentPanel`.
+Both services belong to [`HasSubNavigation`](has-sub-navigation.md), which the base composes and which sets them through its own `#[Required]` setter, and a trait's **private** members belong to the composing class, so `Pages\Page` reads them directly.
+[`BelongsToPanel`](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates) takes a `CurrentPanel` through a setter of its own, because the relation manager and the global search compose it without the band.
 It is also why `getPanel()` can only live on `Pages\Page` itself and never on a subclass: a subclass cannot see the trait's private properties.
 
 ### `getResourceUrl()` fills the record and threads the parent chain

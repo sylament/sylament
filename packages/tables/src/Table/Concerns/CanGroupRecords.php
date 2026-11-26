@@ -38,9 +38,7 @@ trait CanGroupRecords
     /**
      * @var array<string, Group>
      */
-    private array $cachedGroups = [];
-
-    private bool $hasCachedGroups = false;
+    protected ?array $cachedGroups;
 
     private ?IconManager $groupingIconManager = null;
 
@@ -111,14 +109,13 @@ trait CanGroupRecords
 
     /**
      * The groups the user may choose between, keyed by id and each bound to this
-     * table. Memoised behind a flag rather than behind the array itself, since a
-     * table declaring none memoises `[]` legitimately.
+     * table.
      *
      * @return array<string, Group>
      */
     public function getGroups(): array
     {
-        if ($this->hasCachedGroups) {
+        if (isset($this->cachedGroups)) {
             return $this->cachedGroups;
         }
 
@@ -131,8 +128,6 @@ trait CanGroupRecords
 
             $groups[$group->getId()] = $group->table($this);
         }
-
-        $this->hasCachedGroups = true;
 
         return $this->cachedGroups = $groups;
     }

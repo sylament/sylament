@@ -139,13 +139,13 @@ A parent placeholder needs no pattern of its own: `PanelRouteLoader` always foll
 ### The registration is a pure value object that names nothing it was not told
 
 Filament's `ParentResourceRegistration` constructor derives three things: the child resource from `debug_backtrace(limit: 3)[2]['class']`, the relationship name by inflecting the child model's basename, and the inverse relationship name by inflecting the parent's and probing `method_exists()` for a plural.
-Ours is a `final readonly` class holding exactly what it was constructed with — `parentResource`, `childResource` and an optional relationship name — and answers `getRelationshipName(): ?string` with **null** until a caller names one, leaving the derivation to the resource, which holds the entity manager.
+Ours is a `readonly` class holding exactly what it was constructed with — `parentResource`, `childResource` and an optional relationship name — and answers `getRelationshipName(): ?string` with **null** until a caller names one, leaving the derivation to the resource, which holds the entity manager.
 That is the [`Relationship`](../schemas/association-reader.md) precedent: a value object carries what was declared, and metadata is read through a service.
 
 The two resources are `public readonly` **properties** (`$registration->parentResource`) where Filament exposes `getParentResource()` / `getChildResource()`, the shape every pure value object in this codebase uses.
 `getRelationship(Model $parentRecord)` is not ported: it answers an Eloquent relation object, and the Doctrine equivalent is a [`Relationship`](../../../packages/schemas/src/State/Relationship.php) the resource builds where it needs one.
 `getRouteName()`, the kebab-cased relationship the route name and the parent page key are built from, has no member either: both call sites kebab `getParentRelationshipName()`, because the resource is where the name is derived and the value object does not always hold it.
-The wither `relationship()` returns `new self(...)` rather than mutating, as a `readonly` class requires, so the original is untouched.
+The wither `relationship()` returns `clone($this, ['relationshipName' => $name])` rather than mutating, as a `readonly` class requires, so the original is untouched and a subclass gets its own class back.
 
 ### `asParent()` takes the child resource because there is no stack to read it off
 

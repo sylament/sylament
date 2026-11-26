@@ -6,10 +6,10 @@ namespace Sylament\Actions\Events;
 
 use Sylament\Actions\Action;
 
-final readonly class ActionCalling
+readonly class ActionCalling
 {
     public function __construct(
-        private Action $action,
+        protected Action $action,
     ) {
     }
 

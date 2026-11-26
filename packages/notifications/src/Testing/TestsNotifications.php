@@ -14,7 +14,7 @@ use function Sylament\Support\except;
  * Filament's `Notification::assertNotified()` and `assertNotNotified()`, matching against
  * the notifications a tester collected from its requests.
  */
-final class TestsNotifications
+class TestsNotifications
 {
     /**
      * @param list<array<string, mixed>> $sent

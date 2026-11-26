@@ -6,7 +6,7 @@ namespace Sylament\Panels\Resources\Pages;
 
 use Sylament\Panels\Pages\Page;
 
-final readonly class PageRegistration
+readonly class PageRegistration
 {
     /**
      * @param class-string<Page> $page

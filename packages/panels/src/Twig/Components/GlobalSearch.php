@@ -21,7 +21,7 @@ use Twig\Markup;
     name: 'SylamentPanels:GlobalSearch',
     template: '@SylamentPanels/components/GlobalSearch/index.html.twig',
 )]
-final class GlobalSearch
+class GlobalSearch
 {
     use BelongsToPanel;
     use DefaultActionTrait;

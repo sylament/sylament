@@ -11,7 +11,7 @@ use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
 
-final readonly class DefaultGlobalSearchProvider implements GlobalSearchProvider
+readonly class DefaultGlobalSearchProvider implements GlobalSearchProvider
 {
     public function __construct(
         private CurrentPanel $currentPanel,

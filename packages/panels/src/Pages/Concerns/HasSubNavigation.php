@@ -23,9 +23,9 @@ trait HasSubNavigation
     protected static ?SubNavigationPosition $subNavigationPosition = null;
 
     /**
-     * @var array<NavigationGroup>|null
+     * @var array<NavigationGroup>
      */
-    private ?array $cachedSubNavigation = null;
+    protected array $cachedSubNavigation;
 
     private ?CurrentPanel $currentPanel = null;
 
@@ -59,7 +59,7 @@ trait HasSubNavigation
      */
     public function getCachedSubNavigation(): array
     {
-        if ($this->cachedSubNavigation !== null) {
+        if (isset($this->cachedSubNavigation)) {
             return $this->cachedSubNavigation;
         }
 

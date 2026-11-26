@@ -6,12 +6,12 @@ namespace Sylament\Schemas\State;
 
 use Sylament\Schemas\Components\Component;
 
-final class Get
+class Get
 {
-    private bool $shouldSkipComponentsChildSchemasWhileSearching = true;
+    protected bool $shouldSkipComponentsChildSchemasWhileSearching = true;
 
     public function __construct(
-        private readonly Component $component,
+        protected readonly Component $component,
     ) {
     }
 

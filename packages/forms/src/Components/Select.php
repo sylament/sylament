@@ -137,7 +137,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
 
     protected ?object $cachedSelectedRecord = null;
 
-    private mixed $cachedSelectedRecordState = null;
+    protected mixed $cachedSelectedRecordState = null;
 
     private ?IconManager $iconManager = null;
 

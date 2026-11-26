@@ -6,7 +6,7 @@ namespace Sylament\Support\Colors;
 
 use InvalidArgumentException;
 
-final class Color
+class Color
 {
     /**
      * WCAG 2.1 minimum contrast ratio for normal-size text at conformance level AA

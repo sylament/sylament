@@ -138,6 +138,17 @@ describe('mounting', function (): void {
         'no filters' => ['', ['Plum']],
         'a list in place of the filters' => ['?filters[]=abc', ['Plum']],
     ]);
+
+    it('calls an application override of normalizeTableFilterValuesFromQueryString()', function (): void {
+        $this->seed(
+            new LarderJar('Plum', seal: JarSeal::Wax),
+            new LarderJar('Pear', sealedOn: new DateTimeImmutable('2026-01-01'), seal: JarSeal::Wax),
+        );
+
+        $page = $this->visit(TablePageController::url('Tables:OverriddenQueryStringJarFilterTable') . '?filters[sealedOn][value]=true');
+
+        expect($page->filter(Selectors::ROW . ' ' . Selectors::TEXT_COLUMN)->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['Plum']);
+    });
 });
 
 describe('removing and resetting', function (): void {

@@ -71,7 +71,7 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`all()`](../../../packages/panels/src/PanelRegistry.php) | [`PanelRegistry::all()`](../../../vendor/filament/filament/src/PanelRegistry.php) | done | — | [diverges](#panels-are-collected-from-tagged-providers-not-registered-imperatively) |
+| [`all()`](../../../packages/panels/src/PanelRegistry.php) | [`PanelRegistry::all()`](../../../vendor/filament/filament/src/PanelRegistry.php) | done | — | [diverges](#panels-are-collected-from-tagged-providers-not-registered-imperatively) · [diverges](#panelregistrypanels-is-a-private-memo-where-filaments-is-a-public-array) |
 | [`get()`](../../../packages/panels/src/PanelRegistry.php) | `PanelRegistry::get()` | done | — | [diverges](#panelregistryget-has-no-fuzzy-arm) |
 | [`getDefault()`](../../../packages/panels/src/PanelRegistry.php) | `PanelRegistry::getDefault()` | done | — | — |
 | [`getProviderClass()`](../../../packages/panels/src/PanelRegistry.php) | no Filament counterpart | done | — | [routing.md](routing.md#panelrouteloader-mounts-the-whole-panel-surface-in-one-pass-over-the-panel-registry) |
@@ -178,6 +178,12 @@ Under a long-running worker the second request onwards finds the flag already tr
 The port keeps its boot marker on the main request ([semantics](#the-current-panel-boots-once-per-request-before-the-page-is-built)), so the next request starts unbooted and there is no flag to forget to reset.
 
 Filament's `getCurrentOrDefaultPanel()` fallback is not ported: `get()` returns `null` outside a panel, and a caller that wants the default asks `PanelRegistry::getDefault()` for it.
+
+### `PanelRegistry::$panels` is a private memo where Filament's is a public array
+
+Filament's `public array $panels` is the registry's store, filled as each provider registers its panel, so reading it is reading the registry.
+Ours is `private ?array $panels`, `null` until the first lookup builds every panel from the tagged providers, so a direct read before that would see nothing and a write would bypass the duplicate-id check.
+`all()` is the read Filament's property gives, and the tagged providers are the write.
 
 ### `PanelRegistry::get()` has no fuzzy arm
 

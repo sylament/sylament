@@ -9,7 +9,7 @@ namespace Sylament\Panels\Resources;
  * child records hang off — {@see getRelationshipName()} answers null until a
  * caller names one, which leaves the child free to derive it from the mapping.
  */
-final readonly class ParentResourceRegistration
+readonly class ParentResourceRegistration
 {
     /**
      * @param class-string<Resource> $parentResource
@@ -18,13 +18,13 @@ final readonly class ParentResourceRegistration
     public function __construct(
         public string $parentResource,
         public string $childResource,
-        private ?string $relationshipName = null,
+        protected ?string $relationshipName = null,
     ) {
     }
 
     public function relationship(string $name): static
     {
-        return new self($this->parentResource, $this->childResource, $name);
+        return clone($this, ['relationshipName' => $name]);
     }
 
     public function getRelationshipName(): ?string

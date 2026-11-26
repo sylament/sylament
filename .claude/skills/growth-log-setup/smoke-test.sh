@@ -13,6 +13,8 @@ KEEP=0
 [ "${1:-}" = "--keep" ] && KEEP=1
 
 T="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/growth-smoke.XXXXXX")" && pwd -P)"
+# Git never looks above the sandbox, so a $TMPDIR inside a checkout leaves that checkout alone.
+export GIT_CEILING_DIRECTORIES="$(dirname "$T")"
 export HOME="$T/home"
 # Run from an agent's shell, the test would inherit the markers Claude Code sets in the shells it
 # spawns, and the growth-log setting its settings env may carry; only a simulated tool call
@@ -179,6 +181,13 @@ post_commit_line >>"$FOREIGN/.git/hooks/post-commit"
 { echo '#!/bin/sh'; post_commit_line; } >"$T/pathed-hooks/post-commit"
 chmod +x "$T/pathed-hooks/post-commit"
 expect "check reports no drift once the line is added by hand" bash "$SKILL_DIR/install.sh" --check
+cp "$REPO/.git/hooks/post-commit" "$T/shim.keep"
+sed "s#$HOOKS#$T/gone-install/hooks#g" "$T/shim.keep" >"$REPO/.git/hooks/post-commit"
+bash "$SKILL_DIR/install.sh" --check >"$T/check-stale.out" 2>&1
+expect "check reports a post-commit hook that runs another install's hooks" \
+    has "$T/check-stale.out" "drift: post-commit hook in $REPO does not run"
+bash "$SKILL_DIR/install.sh" --update >/dev/null 2>&1
+expect "and --update writes this install's hook back" cmp -s "$REPO/.git/hooks/post-commit" "$T/shim.keep"
 
 # --- the main agent: one question, then an entry per commit ---------------------------------
 
@@ -625,7 +634,7 @@ echo '# local change' >>"$HOOKS/growth-log-flush.sh"
 rm "$REPO/.git/hooks/post-commit"
 bash "$SKILL_DIR/install.sh" --check >"$T/check.out" 2>&1
 expect "check reports a changed hook" has "$T/check.out" 'drift: hook growth-log-flush.sh'
-expect "and a watched repository that lost its post-commit hook" has "$T/check.out" "drift: post-commit hook missing in $REPO"
+expect "and a watched repository that lost its post-commit hook" has "$T/check.out" "drift: post-commit hook in $REPO does not run"
 edit_input drift main "$HOOKS/growth-log-flush.sh" | "$HOOKS/growth-log-on-tooling-edit.sh" >"$T/drift1.out"
 expect "an edit to an installed hook brings the drift from the skill, as context" \
     test "$(jq -r .hookSpecificOutput.hookEventName "$T/drift1.out")" = PostToolUse -a -n "$(grep 'drift: hook growth-log-flush.sh' "$T/drift1.out")"
@@ -711,11 +720,15 @@ expect "the first install, from an ignored directory, got no such warning" lacks
 echo '/.claude/skills/growth-log-*/' >>"$REPO2/.git/info/exclude"
 bash "$REPO2/.claude/skills/growth-log-setup/install.sh" --main "$REPO2" --log "$T/log2" --settings project >"$T/install3.out" 2>&1
 expect "once excluded, the warning is gone" lacks "$T/install3.out" 'neither tracked nor'
+# A deleted repository's path, alone and inside another repository that git would find from it.
 mkdir -p "$T/gone"
-echo "$T/gone" >>"$HOME/.claude/growth-log/state/repos"
+git init -q "$T/host"
+mkdir -p "$T/host/gone"
+printf '%s\n' "$T/gone" "$T/host/gone" >>"$HOME/.claude/growth-log/state/repos"
 bash "$REPO2/.claude/skills/growth-log-setup/install.sh" --update >"$T/update-gone.out" 2>&1
-expect "an update survives a watched path that is no repository, writes no hook there and says so" \
-    test $? -eq 0 -a -n "$(grep 'is no git repository' "$T/update-gone.out")" -a -z "$(find "$T/gone" -name post-commit)"
+expect "an update survives a watched path that is no checkout's top level, writes no hook there or around it, and says so" \
+    test $? -eq 0 -a "$(grep -c 'not the top level of a git checkout' "$T/update-gone.out")" = 2 \
+    -a -z "$(find "$T/gone" "$T/host/.git/hooks" -name post-commit)"
 
 if [ "$KEEP" -eq 1 ]; then
     echo "sandbox kept: $T"

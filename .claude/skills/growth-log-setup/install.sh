@@ -79,9 +79,12 @@ post_commit_line() { # hooks config
 
 # Where a repository keeps its post-commit hook: core.hooksPath when set, else the hooks
 # directory all its worktrees share.
-# Fails for a path that is no git repository (a watched repository deleted since the install).
+# Fails for a path that is not the top level of a checkout: a watched repository deleted since
+# the install, whose directory may still lie inside another repository that git would find.
 post_commit_path() { # root
-    local dir common
+    local dir common top
+    top="$(git -C "$1" rev-parse --show-toplevel 2>/dev/null)" || return 1
+    [ "$(cd "$top" && pwd -P)" = "$(cd "$1" && pwd -P)" ] || return 1
     common="$(git -C "$1" rev-parse --git-common-dir 2>/dev/null)" || return 1
     dir="$(git -C "$1" config --type=path core.hooksPath 2>/dev/null)" || dir=""
     if [ -n "$dir" ]; then
@@ -92,10 +95,12 @@ post_commit_path() { # root
     printf '%s/post-commit' "$dir"
 }
 
-has_post_commit() { # root
+# Does the repository's post-commit hook run this install's hooks? The whole line, not only the
+# script's name: a line naming another install's paths runs nothing and logs nothing.
+has_post_commit() { # root hooks config
     local hook
     hook="$(post_commit_path "$1")" || return 1
-    grep -qF 'growth-log-post-commit.sh' "$hook" 2>/dev/null
+    grep -qF "$(post_commit_line "$2" "$3")" "$hook" 2>/dev/null
 }
 
 # Writes the hook where none exists and refreshes ours. A hook of the repository's own, and a
@@ -103,16 +108,16 @@ has_post_commit() { # root
 install_post_commit() { # root hooks config
     local hook
     hook="$(post_commit_path "$1")" || {
-        echo "install.sh: warning — $1 is no git repository, so it gets no post-commit hook; drop it from the repos list in the state directory." >&2
+        echo "install.sh: warning — $1 is not the top level of a git checkout, so it gets no post-commit hook; drop it from the repos list in the state directory." >&2
         return 0
     }
     if [ -n "$(git -C "$1" config core.hooksPath 2>/dev/null)" ]; then
-        has_post_commit "$1" ||
+        has_post_commit "$1" "$2" "$3" ||
             echo "install.sh: warning — $1 sets core.hooksPath, so no hook is written and a quiet commit there is not logged; add this line to $hook: $(post_commit_line "$2" "$3")" >&2
         return 0
     fi
     if [ -e "$hook" ] && ! grep -qF "$HOOK_MARK" "$hook"; then
-        has_post_commit "$1" ||
+        has_post_commit "$1" "$2" "$3" ||
             echo "install.sh: warning — $hook is not ours, so it is left alone and a quiet commit there is not logged; add this line to it: $(post_commit_line "$2" "$3")" >&2
         return 0
     fi
@@ -175,8 +180,8 @@ check() {
         drift=1
     fi
     while IFS= read -r root; do
-        if ! has_post_commit "$root"; then
-            echo "drift: post-commit hook missing in $root  (a quiet commit there is not logged; --update writes it, or add to $(post_commit_path "$root" || echo 'its post-commit hook'): $(post_commit_line "$GROWTH_HOOKS" "$CONFIG"))"
+        if ! has_post_commit "$root" "$GROWTH_HOOKS" "$CONFIG"; then
+            echo "drift: post-commit hook in $root does not run this install's hooks  (a quiet commit there is not logged; --update writes it, or add to $(post_commit_path "$root" || echo 'its post-commit hook'): $(post_commit_line "$GROWTH_HOOKS" "$CONFIG"))"
             drift=1
         fi
     done < <(roots "$GROWTH_MAIN" "$GROWTH_STATE")

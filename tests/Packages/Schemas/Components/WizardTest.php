@@ -242,6 +242,18 @@ describe('moving between steps', function (): void {
         'inside a keyless grid beside it' => [true],
     ]);
 
+    it('keeps a wizard keyed apart while the earlier one of the same key is hidden', function (): void {
+        $tester = $this->createLiveComponent(WizardForm::class, ['secondWizard' => true, 'firstWizardHidden' => true]);
+
+        expect($tester->render()->crawler()->filter(Selectors::WIZARD)->each(static fn (Crawler $wizard): ?string => $wizard->attr('data-sylament--schemas--wizard-key-value')))
+            ->toBe(['form.data::wizard-2']);
+
+        $tester->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard-2', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0]])
+            ->assertHasFormErrors(['phone']);
+
+        expect($this->dispatchedBrowserEvents($tester, 'next-wizard-step'))->toBe([]);
+    });
+
     it('advances a skippable wizard without validating the step it leaves', function (): void {
         $tester = $this->createLiveComponent(WizardForm::class, ['skippable' => true])
             ->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0]])

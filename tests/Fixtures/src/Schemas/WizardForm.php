@@ -32,7 +32,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * the wizard; the live actions reach `goToStep()`, alone or after a `previousStep()`, a
  * `nextStep()` or another `goToStep()` in the same request. `secondWizard` adds a second
  * unlabelled wizard after it, inside a keyless grid when `secondWizardInGrid`, keyed apart as
- * `form.data::wizard-2`, whose steps are Contact (`phone`, required) and Confirm.
+ * `form.data::wizard-2`, whose steps are Contact (`phone`, required) and Confirm;
+ * `firstWizardHidden` hides the first.
  */
 #[AsLiveComponent(name: 'Schemas:WizardForm', template: '@Fixtures/schemas/WizardForm.html.twig')]
 class WizardForm implements InteractsWithSchemas
@@ -61,6 +62,9 @@ class WizardForm implements InteractsWithSchemas
     #[LiveProp]
     public bool $secondWizardInGrid = false;
 
+    #[LiveProp]
+    public bool $firstWizardHidden = false;
+
     private HookLog $hookLog;
 
     #[Required]
@@ -85,6 +89,7 @@ class WizardForm implements InteractsWithSchemas
             ->statePath('data')
             ->components([
                 Wizard::make()
+                    ->hidden($this->firstWizardHidden)
                     ->skippable($this->skippable)
                     ->startOnStep($this->startStep)
                     ->components([

@@ -76,7 +76,7 @@ The places that wait on them are recorded where they sit: [the nesting gates](ne
 
 Filament's `$hasTitleCaseModelLabel` (default `true`) with `titleCaseModelLabel()` and `hasTitleCaseModelLabel()` lets a resource keep its labels in their own case.
 Here `getTitleCaseRecordLabel()` and `getTitleCasePluralRecordLabel()` title-case unconditionally through `u($label)->title(allWords: true)`, so a subclass declaring the static declares a property nothing reads.
-The toggle's setter, a static, can return with the flag the two getters read, called at boot as every static setter is ([where a default lives](../../internals/php.md#where-a-default-lives)).
+The toggle's setter, a static, can return with the flag the two getters read, called from a [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service as every static setter is ([where a default lives](../../internals/php.md#where-a-default-lives)).
 
 ## Semantics
 
@@ -163,7 +163,7 @@ The `Panel $panel` parameter is explicit rather than defaulted from a facade, ma
 Filament caches two pure derivations in `protected static` arrays keyed by class-string, `HasRoutes::$cachedDefaultSlugs` and `Resources\Pages\Page::$cachedResourcePageNames`.
 Under a long-lived worker (FrankenPHP, Swoole, RoadRunner) such an array lives for the worker's whole life, which is safe only because the derivations are deterministic.
 The port keeps no such state: every derivation recomputes, which keeps the [worker-safe](layout-templates.md#the-shell-is-turbo-indifferent-and-worker-safe) constraint the shell is built under.
-Filament's static navigation setters (`navigationLabel()`, `navigationSort()`, `navigationGroup()`, `navigationIcon()`) are a different matter: a static setter called once at boot is allowed ([where a default lives](../../internals/php.md#where-a-default-lives)), but customising a third-party resource per panel belongs on the `Panel`, since a static holds one value for every panel.
+Filament's static navigation setters (`navigationLabel()`, `navigationSort()`, `navigationGroup()`, `navigationIcon()`) are a different matter: a static setter called once per kernel boot from a [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service is allowed ([where a default lives](../../internals/php.md#where-a-default-lives)), but customising a third-party resource per panel belongs on the `Panel`, since a static holds one value for every panel.
 
 ### A record is resolved through the resource's own query
 

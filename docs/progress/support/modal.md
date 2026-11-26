@@ -57,7 +57,7 @@ Filament's `ModalComponent` carries four static properties and their configurato
 Sylament has no such class: the four defaults are literal constants, `true` in the template's `{% props %}` list and `?? true` in `CanOpenModal`'s `hasModalCloseButton()` / `isModalClosedByClickingAway()` / `isModalClosedByEscaping()` / `isModalAutofocused()` getters, which are the insertion points a seam would replace (see the [divergence](#the-chrome-defaults-are-literal-constants-not-modalcomponent-statics)).
 Everything the statics gate is ported.
 The port is Filament's own: a `ModalComponent` class with the four statics and their configurators under Filament's names and calls (`ModalComponent::closeButton(false)`), read by those four getters and passed to the matching template prop defaults.
-An application calls them at boot, from the kernel's `boot()` after `parent::boot()` or a bundle's `boot()`, as Filament's are called from a service provider ([where a default lives](../../internals/php.md#where-a-default-lives)).
+An application calls them once per kernel boot, from a [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service or a bundle's `boot()`, as Filament's are called from a service provider ([where a default lives](../../internals/php.md#where-a-default-lives)).
 
 ### The remaining Filament props wait on their first consumer
 

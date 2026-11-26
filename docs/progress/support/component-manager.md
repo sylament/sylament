@@ -27,7 +27,7 @@ Components reach it through `resolve()`, the static-instance pattern, so they ne
 ### A reboot starts from an empty manager
 
 [`SylamentSupportBundle::shutdown()`](../../../packages/support/src/SylamentSupportBundle.php) unsets the manager's static instance as the kernel shuts support down (bundles registered after it have not shut down yet), so the next boot's container creates a fresh manager and the static instance is that container's service.
-A kernel's `boot()` that registers a `configureUsing()` after `parent::boot()` therefore registers it exactly once per boot, where a surviving manager would run the closure once more after every reboot.
+Support's `boot()` runs every [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service on each real boot, so a `configureUsing()` one makes lands in that boot's fresh manager exactly once, where a surviving manager would run the closure once more after every reboot.
 Unsetting it while the kernel is still booted would split the container's manager from the static one, which is why the reset sits in `shutdown()`.
 Production never reboots in one process; a functional test's client does, before every request after its first.
 So a `configureUsing()` or [`Repeater::fake()`](../forms/repeater.md#items-are-uuid-keyed-in-the-live-bag-and-positional-on-the-record) made after boot lasts until the client's next reboot, like any service state in a Symfony functional test, and a test whose premise spans several requests takes a `disableReboot()` client.

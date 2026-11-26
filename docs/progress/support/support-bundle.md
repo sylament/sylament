@@ -1,5 +1,5 @@
 ---
-description: The `SylamentSupportBundle` service wiring, config, static-instance boot and asset registration, and the package's stylesheet entry and core controller.
+description: The `SylamentSupportBundle` service wiring, config, static-instance boot, defaults run and asset registration, and the package's stylesheet entry and core controller.
 ports:
   - vendor/filament/support/src/SupportServiceProvider.php
   - vendor/filament/support/resources/lang/en/
@@ -30,6 +30,7 @@ The file also tracks the package's asset entry points: the stylesheet every pack
 | [Service wiring: `loadExtension()`](../../../packages/support/src/SylamentSupportBundle.php) | [`packageRegistered()`](../../../vendor/filament/support/src/SupportServiceProvider.php) | done | — | [semantics](#the-colour-policies-are-registered-public) |
 | [Semantic config: `configure()`](../../../packages/support/src/SylamentSupportBundle.php) | `config/filament.php` for `default_filesystem_disk` and `temporary_file_url_expiry_minutes` | done | — | [diverges](icon-manager.md#alias-overrides-are-declarable-from-bundle-configuration) · [filesystem-registry.md](filesystem-registry.md) |
 | [Static-instance boot](../../../packages/support/src/SylamentSupportBundle.php) | [`packageRegistered()`](../../../vendor/filament/support/src/SupportServiceProvider.php) (`scoped`/`singleton` + `app->booted`) | done | — | [diverges](#static-instance-boot-replaces-laravels-container-scoping) |
+| [Defaults run: every `CONFIGURES_DEFAULTS_TAG` service's `configureDefaults()`, after the static-instance boot](../../../packages/support/src/DependencyInjection/DefaultsConfiguratorRegistry.php) | — (no Filament source) | done | — | [diverges](contracts.md#app-wide-defaults-run-from-a-configuresdefaults-service-not-a-service-provider) |
 | [`ComponentResolverPass`, tagging every component definition by its class under `COMPONENT_TAG` and refusing every replacement but a decorator](../../../packages/support/src/DependencyInjection/Compiler/ComponentResolverPass.php) | — (no Filament source) | done | — | [component.md](component.md#asdecorator-replaces-a-component-everywhere) |
 | [`RemoveTestOnlyServicesPass`, removing every `sylament.test_only` service unless `framework.test` is on](../../../packages/support/src/DependencyInjection/Compiler/RemoveTestOnlyServicesPass.php) | — (no Filament source) | done | — | [semantics](#a-test-only-service-is-removed-unless-frameworktest-is-on) |
 | [Asset registration](../../../packages/support/src/SylamentSupportBundle.php) | [`FilamentAsset::register([Js::make('support', …)])`](../../../vendor/filament/support/src/SupportServiceProvider.php) | done | — | [semantics](#the-asset-prepend-is-guarded-and-the-built-directory-needs-only-stimulus-from-the-importmap) |

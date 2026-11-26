@@ -104,17 +104,23 @@ A registration made inside `ComponentManager::withinRequest()` lands in a second
 Filament sets kit-wide defaults through facades, static setters and `configureUsing()` calls in a service provider. Each of them keeps what the user types, under these rules:
 1. A Filament facade call becomes container configuration or a service method, as `FilamentColor::register()` became the `sylament.colors` node and `ColorManager::register()`, because a facade is static reach into a service.
 2. A Filament static setter stays a static setter, with Filament's name and call (`Page::alignFormActionsEnd()`, `ArrayRecord::keyName()`), because [the first principle](principles.md#1-symfony-idiom-not-laravel-idiom) keeps what the user types, and a static property is not a service.
-3. An application calls a static setter once per process: from its kernel's `boot()` after `parent::boot()`, or from a bundle's `boot()`; never from `bootUsing()`, a listener, a controller or anything else in the request path, because a worker keeps the value for every later request in every panel.
+3. An application calls a static setter or an app-wide `configureUsing()` once per kernel boot, from a service implementing [`ConfiguresDefaults`](../../packages/support/src/Contracts/ConfiguresDefaults.php), whose `configureDefaults()` support's `boot()` runs right after the static instances boot ([divergence](../progress/support/contracts.md#app-wide-defaults-run-from-a-configuresdefaults-service-not-a-service-provider)); a plugin may use its bundle's `boot()`. It never calls one from the kernel's `boot()`, because `handle()` calls it on every request, nor from `bootUsing()`, a listener, a controller or anything else in the request path, because a worker keeps the value for every later request in every panel.
 4. A per-panel value lives on the `Panel`; a per-request component default is a `configureUsing()` inside `bootUsing()`, which lands in [the request layer](../progress/support/component-manager.md#a-per-request-layer-replaces-the-scoped-clone).
 
 ```php
-// src/Kernel.php: app-wide, once per process
-public function boot(): void
+// an autoconfigured application service: app-wide, once per kernel boot
+final class AppDefaults implements ConfiguresDefaults
 {
-    parent::boot();
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {
+    }
 
-    Page::alignFormActionsEnd();
-    TextInput::configureUsing(fn (TextInput $input) => $input->maxLength(255));
+    public function configureDefaults(): void
+    {
+        Page::alignFormActionsEnd();
+        TextInput::configureUsing(fn (TextInput $input) => $input->maxLength(255));
+    }
 }
 
 // a panel provider: one panel, each request in that panel
@@ -124,7 +130,7 @@ $panel->bootUsing(fn () => Table::configureUsing(fn (Table $table) => $table->pa
 $panel->bootUsing(fn () => Page::alignFormActionsEnd());
 ```
 
-A kernel's `boot()` runs again on every reboot, and the component manager is a static instance, so a surviving manager would collect the kernel's `configureUsing()` once more per reboot. `SylamentSupportBundle::shutdown()` therefore unsets its static instance as the kernel shuts it down (bundles registered after it have not shut down yet), and the next boot's container creates a fresh one, which the kernel's `boot()` registers into exactly once ([semantics](../progress/support/component-manager.md#a-reboot-starts-from-an-empty-manager)). Unsetting it while the kernel is up would split the container's manager from the static one, which is why it sits in `shutdown()`.
+Support's `boot()` runs every `ConfiguresDefaults` service again on each real boot, and the component manager is a static instance, so a surviving manager would collect their `configureUsing()` once more per reboot. `SylamentSupportBundle::shutdown()` therefore unsets its static instance as the kernel shuts it down (bundles registered after it have not shut down yet), and the next boot's container creates a fresh one, which the hook registers into exactly once ([semantics](../progress/support/component-manager.md#a-reboot-starts-from-an-empty-manager)). A `boot()` call on a booted kernel, which `handle()` makes for every request, boots no bundle, so it never runs the hook. Unsetting it while the kernel is up would split the container's manager from the static one, which is why it sits in `shutdown()`.
 
 Production never reboots in one process; a functional test's client does, before every request after its first, which is the case this fixes. The cost is that a `configureUsing()` or `Repeater::fake()` a test makes after boot lasts until the client's next reboot, like any service state in a Symfony functional test, so a test whose premise spans several requests takes a `disableReboot()` client.
 

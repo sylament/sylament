@@ -11,6 +11,7 @@ use Sylament\Support\Configuration\ComponentManager;
 use Sylament\Support\DependencyInjection\ComponentResolver;
 use Sylament\Support\Icons\IconManager;
 use Sylament\Support\SylamentSupportBundle;
+use Sylament\Tests\Fixtures\Schemas\DefaultedHtml;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -89,6 +90,29 @@ it('starts every boot with an empty component manager', function (): void {
 
     expect($this::getContainer()->get(ComponentManager::class))->toBe(ComponentManager::getInstance())
         ->and($this->renderViewComponent(Html::make('made'))->text())->toBe('made');
+});
+
+describe('ConfiguresDefaults', function (): void {
+    it('applies the defaults a service registers, its constructor services included, to a component made after boot', function (): void {
+        expect($this->renderViewComponent(DefaultedHtml::make('made'))->text())->toBe('made, defaulted in the test environment');
+    });
+
+    it('registers them once per real boot', function (): void {
+        $this::$kernel->shutdown();
+        $this::$kernel->boot();
+
+        expect($this->renderViewComponent(DefaultedHtml::make('made'))->text())->toBe('made, defaulted in the test environment');
+    });
+
+    it('registers them once in all on a kernel that handles several requests', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+
+        $client->request('GET', '/no-such-page');
+        $client->request('GET', '/no-such-page');
+
+        expect($this->renderViewComponent(DefaultedHtml::make('made'))->text())->toBe('made, defaulted in the test environment');
+    });
 });
 
 it('resets the request layer between requests', function (): void {

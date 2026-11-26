@@ -21,4 +21,4 @@ Actions' [`InteractsWithRecord`](../actions/interacts-with-record.md) and tables
 ### `keyName()` is a process-global static, set at boot
 
 `keyName()` writes the static `$keyName` that every reader shares, as Filament's does, so one call renames the key entry for every array record for the rest of the process.
-Call it at boot, from the kernel's `boot()` after `parent::boot()` or a bundle's `boot()`, never from the request path, because a worker keeps the value for every later request ([where a default lives](../../internals/php.md#where-a-default-lives)).
+Call it once per kernel boot, from a [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service or a bundle's `boot()`, never from the request path, because a worker keeps the value for every later request ([where a default lives](../../internals/php.md#where-a-default-lives)).

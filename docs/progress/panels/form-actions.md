@@ -85,7 +85,7 @@ The presumption is stated here rather than guarded in the template: a Twig-side 
 
 `public static string|Alignment $formActionsAlignment = Alignment::Start` and its four setters are statics declared once, through the trait, on `Pages\Page`, so `alignFormActionsEnd()` called on any page class moves every page that does not redeclare the static, for the rest of the process.
 That is Filament's own shape, where the static sits on `BasePage`, and is kept; the cost is that a test setting one must reset it.
-Call it at boot, from the kernel's `boot()` after `parent::boot()` or a bundle's `boot()`, never from the request path, because a worker keeps the value for every later request ([where a default lives](../../internals/php.md#where-a-default-lives)).
+Call it once per kernel boot, from a [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service or a bundle's `boot()`, never from the request path, because a worker keeps the value for every later request ([where a default lives](../../internals/php.md#where-a-default-lives)).
 
 ## Divergences
 

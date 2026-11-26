@@ -8,11 +8,13 @@ use RuntimeException;
 use Sylament\Support\Colors\ColorManager;
 use Sylament\Support\Components\Component;
 use Sylament\Support\Configuration\ComponentManager;
+use Sylament\Support\Contracts\ConfiguresDefaults;
 use Sylament\Support\DependencyInjection\Compiler\ComponentResolverPass;
 use Sylament\Support\DependencyInjection\Compiler\RemoveTestOnlyServicesPass;
 use Sylament\Support\DependencyInjection\Compiler\StaticInstancePass;
 use Sylament\Support\DependencyInjection\ComponentResolver;
 use Sylament\Support\DependencyInjection\Contracts\StaticInstance;
+use Sylament\Support\DependencyInjection\DefaultsConfiguratorRegistry;
 use Sylament\Support\DependencyInjection\StaticInstanceRegistry;
 use Sylament\Support\Evaluation\Invoker;
 use Sylament\Support\Filesystem\FilesystemRegistry;
@@ -37,6 +39,8 @@ class SylamentSupportBundle extends SylamentBundle
 {
     public const string COMPONENT_TAG = 'sylament.component';
 
+    public const string CONFIGURES_DEFAULTS_TAG = 'sylament.configures_defaults';
+
     protected string $extensionAlias = 'sylament';
 
     public function build(ContainerBuilder $container): void
@@ -49,6 +53,9 @@ class SylamentSupportBundle extends SylamentBundle
 
         $container->registerForAutoconfiguration(Component::class)
             ->addTag(self::COMPONENT_TAG);
+
+        $container->registerForAutoconfiguration(ConfiguresDefaults::class)
+            ->addTag(self::CONFIGURES_DEFAULTS_TAG);
     }
 
     public function boot(): void
@@ -56,6 +63,7 @@ class SylamentSupportBundle extends SylamentBundle
         parent::boot();
 
         $this->bootStaticInstances();
+        $this->configureDefaults();
     }
 
     public function shutdown(): void
@@ -125,6 +133,21 @@ class SylamentSupportBundle extends SylamentBundle
         $registry->bootStaticInstances();
     }
 
+    private function configureDefaults(): void
+    {
+        $container = $this->container;
+        if (!$container instanceof ContainerInterface) {
+            throw new RuntimeException('SylamentSupportBundle booted without a container; defaults cannot be configured.');
+        }
+
+        $registry = $container->get(DefaultsConfiguratorRegistry::class);
+        if (!$registry instanceof DefaultsConfiguratorRegistry) {
+            throw new RuntimeException(sprintf('The "%s" service is not a defaults configurator registry.', DefaultsConfiguratorRegistry::class));
+        }
+
+        $registry->configureDefaults();
+    }
+
     /**
      * @param array<string, array<int, string>|string> $colors
      * @param array<string, string> $icons
@@ -166,6 +189,14 @@ class SylamentSupportBundle extends SylamentBundle
                 '$services' => tagged_iterator(StaticInstance::class),
             ])
             ->alias(StaticInstanceRegistry::class, 'sylament_support.static_instance_registry')
+            ->public();
+
+        $services
+            ->set('sylament_support.defaults_configurator_registry', DefaultsConfiguratorRegistry::class)
+            ->args([
+                '$configurators' => tagged_iterator(self::CONFIGURES_DEFAULTS_TAG),
+            ])
+            ->alias(DefaultsConfiguratorRegistry::class, 'sylament_support.defaults_configurator_registry')
             ->public();
 
         $services

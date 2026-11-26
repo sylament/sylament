@@ -1,5 +1,5 @@
 ---
-description: The state contracts a user's enum implements to give its cases a colour, description, icon or label, and the ScalableIcon contract for size-aware icon sets.
+description: The state contracts a user's enum implements to give its cases a colour, description, icon or label, the ScalableIcon contract for size-aware icon sets, and the ConfiguresDefaults hook an application's app-wide defaults run from.
 ports:
   - vendor/filament/support/src/Contracts/HasColor.php
   - vendor/filament/support/src/Contracts/HasDescription.php
@@ -17,6 +17,7 @@ Each contract declares Filament's one method, with `Twig\Markup` where Filament'
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
+| [`ConfiguresDefaults::configureDefaults()`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) | — (an application service provider's `boot()`) | done | — | [diverges](#app-wide-defaults-run-from-a-configuresdefaults-service-not-a-service-provider) |
 | [`HasColor::getColor()`](../../../packages/support/src/Contracts/HasColor.php) | [`Contracts/HasColor.php`](../../../vendor/filament/support/src/Contracts/HasColor.php) | done | — | [semantics](#three-support-symbols-are-named-hascolor-and-this-one-is-the-state-contract) |
 | [`HasDescription::getDescription()`](../../../packages/support/src/Contracts/HasDescription.php) | [`Contracts/HasDescription.php`](../../../vendor/filament/support/src/Contracts/HasDescription.php) | done | — | [diverges](#text-a-contract-answers-may-be-a-message-which-its-reader-translates) |
 | [`HasIcon::getIcon()`](../../../packages/support/src/Contracts/HasIcon.php) | [`Contracts/HasIcon.php`](../../../vendor/filament/support/src/Contracts/HasIcon.php) | done | — | — |
@@ -34,6 +35,16 @@ Forms' [`HasColors`](../../../packages/forms/src/Components/Concerns/HasColors.p
 Filament has the same clash: its infolists `Concerns\HasColor` trait imports the enum contract `as ColorInterface`, and tables' `Columns\Concerns\HasColor` here imports it `as ColorContract` for the same reason.
 
 ## Divergences
+
+### App-wide defaults run from a `ConfiguresDefaults` service, not a service provider
+
+A Filament application calls its static setters and app-wide `configureUsing()` in a service provider's `boot()`, which Laravel runs once per application boot.
+Symfony has no service provider, and the kernel's own `boot()` is no substitute: `Kernel::handle()` calls it on every request and `parent::boot()` returns early once booted, so the lines an override adds after it run again per request, and a long-lived kernel (a worker, a `disableReboot()` test client) collects one more registration each time.
+A bundle's `boot()` runs only on a real boot, but an application has no bundle of its own.
+So an application implements [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php), which support's `build()` autoconfigures with the `sylament.configures_defaults` tag (`SylamentSupportBundle::CONFIGURES_DEFAULTS_TAG`), and support's `boot()` runs each tagged service's `configureDefaults()` right after the static instances boot, in the tagged iterator's order, so a tag's `priority` orders them.
+Each real boot runs them once, into the fresh component manager [a reboot starts from](component-manager.md#a-reboot-starts-from-an-empty-manager), and a `boot()` call on a booted kernel runs nothing.
+The service takes its dependencies through its constructor, as any service does.
+Where each kind of default lives is in [php.md](../../internals/php.md#where-a-default-lives).
 
 ### Text a contract answers may be a message, which its reader translates
 

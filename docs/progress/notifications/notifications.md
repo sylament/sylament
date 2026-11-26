@@ -56,7 +56,7 @@ Filament's stack subscribes to the authenticated user's private Echo channel: `g
 
 Filament's `Notifications::alignment()` and `verticalAlignment()` set the stack's placement for the whole process, from a service provider.
 The port keeps them as Filament's statics beside the [tag props](#stack-placement-is-tag-props-not-livewire-statics), as the default a prop the tag leaves out falls back to, so a panel's stack moves without a `Document` override.
-An application calls them at boot, from the kernel's `boot()` after `parent::boot()` or a bundle's `boot()`, never from the request path, because a worker keeps the value for every later request ([where a default lives](../../internals/php.md#where-a-default-lives)).
+An application calls them once per kernel boot, from a [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service or a bundle's `boot()`, never from the request path, because a worker keeps the value for every later request ([where a default lives](../../internals/php.md#where-a-default-lives)).
 
 ## Semantics
 

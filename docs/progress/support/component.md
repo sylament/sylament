@@ -37,7 +37,7 @@ Its Twig-rendering subclass is [`ViewComponent`](view-component.md), and the man
 ### An application's `_instanceof` reaches only its own definitions
 
 Symfony scopes `_instanceof` to the file that declares it: the YAML and PHP loaders attach a file's conditionals only to the definitions that file creates, so an application's `_instanceof` entry for `Sylament\Actions\Action` never reaches a shipped component's definition.
-To configure every shipped instance of a component, an application calls `X::configureUsing()`, which configures instances rather than definitions.
+To configure every shipped instance of a component, an application calls `X::configureUsing()` from a [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service, and it configures instances rather than definitions.
 For container-level tags and method calls, it calls `$container->registerForAutoconfiguration(X::class)` in its kernel's `build()`, which reaches every autoconfigured definition, and every shipped component is autoconfigured.
 
 ### A custom component takes its configuration through a setter, not its constructor

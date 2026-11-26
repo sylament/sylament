@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Tests\Architecture;
 
+use LogicException;
 use Sylament\Tests\Architecture\Source\RenderHookNames;
 use Sylament\Tests\Architecture\Translations\PlantedPackages;
 
@@ -31,3 +32,15 @@ it('spots a constant nothing renders and a literal no constant carries', functio
     expect(RenderHookNames::unrendered($packages))->toBe(['PanelsRenderHook::SIDEBAR_FOOTER (panels::sidebar.footer)'])
         ->and(RenderHookNames::unknown($packages))->toBe(['panels/templates/partials/Document/index.html.twig: panels::body.strat']);
 });
+
+it('refuses a constant whose value it cannot read, by name, in both directions', function (string $declaration): void {
+    $packages = PlantedPackages::plant([
+        'panels/src/Twig/PanelsRenderHook.php' => "<?php\n\nclass PanelsRenderHook\n{\n    public const string BODY_START = 'panels::body.start';\n\n    {$declaration}\n}\n",
+    ]);
+
+    expect(static fn (): array => RenderHookNames::unrendered($packages))->toThrow(LogicException::class, 'PanelsRenderHook::FOOTER')
+        ->and(static fn (): array => RenderHookNames::unknown($packages))->toThrow(LogicException::class, 'PanelsRenderHook::FOOTER');
+})->with([
+    'double-quoted' => ['public const string FOOTER = "panels::footer";'],
+    'computed' => ["public const string FOOTER = self::BODY_START . '.footer';"],
+]);

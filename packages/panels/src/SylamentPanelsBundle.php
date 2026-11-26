@@ -89,7 +89,6 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->autoconfigure()
             ->set(CurrentPanel::class)
                 ->autowire()
-            // A decorator rather than an alias, because support's alias would win whenever its bundle loads after this one.
             ->set('sylament_panels.current_render_hooks', CurrentPanelRenderHooks::class)
                 ->decorate('sylament_support.null_current_render_hooks')
                 ->args([service(CurrentPanel::class)])

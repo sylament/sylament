@@ -92,7 +92,7 @@ Filament registers a hook through the `FilamentView` facade, deferred until the 
 ### A hook that returns any other value throws
 
 Filament casts whatever a hook returns to a string, so a number prints and an object without `__toString()` fails in the cast.
-The port throws a `LogicException` naming the hook and the returned type for anything but a string, a `Markup`, a `Template` or `null`, so a hook that returns the wrong thing fails where it is registered rather than printing a stray value.
+The port throws a `LogicException` naming the hook and the returned type for anything but a string, a `Markup`, a `Template` or `null`, so a hook that returns the wrong thing fails when its position renders rather than printing a stray value.
 
 ### The alias table is not ported
 

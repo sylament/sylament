@@ -33,7 +33,7 @@ Templates reach the manager through two functions on [`ColorExtension`](../../..
 | [`sanitizeCssColor()`](../../../packages/support/src/Colors/ColorManager.php) | — (Sylament addition) | done | — | [diverges](#the-css-colour-sanitizer-is-a-method-on-the-manager-and-drops-rather-than-nulls) |
 | [`sylament.colors` config node](../../../packages/support/src/SylamentSupportBundle.php) | [`FilamentColor::register()` in a service provider](../../../vendor/filament/support/src/Facades/FilamentColor.php) | done | — | [semantics](#the-config-node-is-a-variable-prototype-with-key-normalisation-off) |
 | [`sylament_styles()`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | [`AssetManager::renderStyles()`, colour half](../../../vendor/filament/support/src/Assets/AssetManager.php) | done | — | [diverges](#sylament_styles-emits-only-the-delta-over-the-shipped-css-floor) |
-| [`sylament_styles(nonce: …)`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | the `nonce` Filament's `renderStyles()` reads from `Vite::cspNonce()` | done | — | [diverges](#sylament_styles-carries-a-nonce-it-is-handed) |
+| [`sylament_styles(nonce: …)`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | the `nonce` Filament's `renderStyles()` reads from `Vite::cspNonce()` for its `<script>` only | done | — | [diverges](#sylament_styles-carries-a-nonce-it-is-handed) |
 | `overrideShades()` / `getOverridingShades()` / `addShades()` / `getAddedShades()` / `removeShades()` / `getRemovedShades()` | [same names](../../../vendor/filament/support/src/Colors/ColorManager.php) | todo | — | [detail](#the-six-shade-mutation-methods-are-not-ported) |
 
 ## Details
@@ -160,6 +160,7 @@ Palette *names* are stripped separately with `[^a-zA-Z0-9_-]`; shade keys are no
 ### `sylament_styles()` carries a nonce it is handed
 
 `sylament_styles(nonce: …)` writes the nonce, escaped, on the `<style>` element it emits, so the palette applies under a `style-src` that allows only nonced inline styles; with no nonce the element carries none, and with nothing to emit there is no element to carry it.
+Filament's `renderStyles()` nonces only the `<script>` that carries `window.filamentData`, never its `<style>`; the nonce on the `<style>` is a Sylament addition, because under `style-src 'self' 'nonce-…'` an un-nonced `<style>` does not apply, so the palette would silently not paint.
 The function generates no nonce: the panels Document passes the one a CSP bundle's `csp_nonce('style')` answers ([routing.md](../panels/routing.md#a-panel-page-runs-under-a-nonce-policy-with-strict-dynamic-and-inline-style-attributes)), and an application's own base template passes it the same way.
 
 ### `sylament_styles()` emits only the delta over the shipped CSS floor

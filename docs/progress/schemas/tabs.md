@@ -46,7 +46,7 @@ Two arms, and which one renders is decided by `liveComponentProperty()`.
 | [`tabs.css`](../../../packages/schemas/assets/src/styles/components/tabs.css) | [`components/tabs.css`](../../../vendor/filament/schemas/resources/css/components/tabs.css) | done | — | — |
 | `aria-label` on the overflow "more" button and the active overflow trigger | [`Tabs::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#the-active-overflow-trigger-names-itself-with-a-port-added-message) |
 | The overflow dropdown's placement flipped for a right-to-left direction | [`Tabs::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | todo | — | [detail](#the-overflow-dropdown-opens-towards-the-start-in-every-direction) |
-| `startRenderHooks()` / `endRenderHooks()` / `getStartRenderHooks()` / `getEndRenderHooks()` / `getRenderHookScopes()` | [`Tabs.php`](../../../vendor/filament/schemas/src/Components/Tabs.php) | blocked | a render-hook registry | [detail](#the-render-hook-trio-waits-on-the-render-hook-design) |
+| [`startRenderHooks()` / `endRenderHooks()` / `getStartRenderHooks()` / `getEndRenderHooks()` / `getRenderHookScopes()`](../../../packages/schemas/src/Components/Tabs.php) | [`Tabs.php`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [semantics](#the-start-and-end-hooks-render-at-the-edges-of-the-tab-strip-for-the-hosts-scopes) |
 | `HasExtraAlpineAttributes` | [`Concerns/HasExtraAlpineAttributes`](../../../vendor/filament/support/src/Concerns/HasExtraAlpineAttributes.php) | skipped | — | [diverges](#alpine-only-surface-is-skipped-not-deferred) · [diverges](../support/component-attribute-bag.md#extra-alpine-attributes-are-not-ported) |
 | `getTabVisibilityJs()` (`hiddenJs`/`visibleJs` per tab) | [the closure in `toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | skipped | — | [diverges](#alpine-only-surface-is-skipped-not-deferred) |
 
@@ -58,13 +58,12 @@ Filament places the overflow panel `bottom-start` when `filament-panels::layout.
 The port's [Tabs partial](../../../packages/schemas/templates/partials/Tabs/index.html.twig) passes `placement="bottom-start"` in every direction, and schemas has no direction source.
 **Next step:** flip the placement on a right-to-left direction, read as Filament reads it from `layout.direction`, re-homed into `sylament-schemas` as [`catalogues.md`](../../../.claude/rules/catalogues.md) requires of a key Filament reaches upward for.
 
-### The render-hook trio waits on the render-hook design
-
-`startRenderHooks()`, `endRenderHooks()` and `getRenderHookScopes()` let a Filament plugin inject markup at named points around the tabs, and `getStartRenderHooks()` / `getEndRenderHooks()` read the first two back for the render.
-Nothing in this port has a render-hook registry, a `HasRenderHookScopes` contract or a Twig-side rendering point for one, so porting the setters would ship an API that stores strings and drops them.
-Next step: port them with the registry, not before.
-
 ## Semantics
+
+### The start and end hooks render at the edges of the tab strip, for the host's scopes
+
+Each name `startRenderHooks()` lists renders through [`sy_render_hook()`](../support/view-manager.md) inside support's tab `<nav>`, before the first tab, and each name `endRenderHooks()` lists renders after the last tab and the overflow dropdown, in both modes, as Filament renders them inside its `fi-tabs` element around the tablist.
+Both render for `getRenderHookScopes()`, the host's scopes when the live component implements [`HasRenderHookScopes`](render-hook.md) and none otherwise.
 
 ### A translated label keys the tabs and each tab, as in Filament
 

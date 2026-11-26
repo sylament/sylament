@@ -9,6 +9,7 @@ use LogicException;
 use Sylament\Schemas\Components\Concerns\CanPersistTab;
 use Sylament\Schemas\Components\Concerns\HasLabel;
 use Sylament\Schemas\Components\Tabs\Tab;
+use Sylament\Schemas\Contracts\HasRenderHookScopes;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Schemas\Schema;
 use Sylament\Support\Colors\ColorManager;
@@ -39,6 +40,16 @@ class Tabs extends Component
     protected int|Closure $activeTab = 1;
 
     protected string|Closure|null $tabQueryStringKey = null;
+
+    /**
+     * @var array<string>
+     */
+    protected array $startRenderHooks = [];
+
+    /**
+     * @var array<string>
+     */
+    protected array $endRenderHooks = [];
 
     protected string|Closure|null $liveComponentProperty = null;
 
@@ -129,6 +140,56 @@ class Tabs extends Component
     public function isTabPersistedInQueryString(): bool
     {
         return filled($this->getTabQueryStringKey());
+    }
+
+    /**
+     * @param array<string> $hooks
+     */
+    public function startRenderHooks(array $hooks): static
+    {
+        $this->startRenderHooks = $hooks;
+
+        return $this;
+    }
+
+    /**
+     * @param array<string> $hooks
+     */
+    public function endRenderHooks(array $hooks): static
+    {
+        $this->endRenderHooks = $hooks;
+
+        return $this;
+    }
+
+    /**
+     * @return array<string>
+     */
+    public function getStartRenderHooks(): array
+    {
+        return $this->startRenderHooks;
+    }
+
+    /**
+     * @return array<string>
+     */
+    public function getEndRenderHooks(): array
+    {
+        return $this->endRenderHooks;
+    }
+
+    /**
+     * @return array<string>
+     */
+    public function getRenderHookScopes(): array
+    {
+        $liveComponent = $this->getLiveComponentOrNull();
+
+        if (!$liveComponent instanceof HasRenderHookScopes) {
+            return [];
+        }
+
+        return $liveComponent->getRenderHookScopes();
     }
 
     public function liveComponentProperty(string|Closure|null $property): static

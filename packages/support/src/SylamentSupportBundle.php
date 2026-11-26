@@ -9,6 +9,7 @@ use Sylament\Support\Colors\ColorManager;
 use Sylament\Support\Components\Component;
 use Sylament\Support\Configuration\ComponentManager;
 use Sylament\Support\Contracts\ConfiguresDefaults;
+use Sylament\Support\Contracts\CurrentRenderHooks;
 use Sylament\Support\DependencyInjection\Compiler\ComponentResolverPass;
 use Sylament\Support\DependencyInjection\Compiler\PrivateServiceIdsPass;
 use Sylament\Support\DependencyInjection\Compiler\RemoveTestOnlyServicesPass;
@@ -27,7 +28,11 @@ use Sylament\Support\Twig\Extension\ComponentExtension;
 use Sylament\Support\Twig\Extension\GridExtension;
 use Sylament\Support\Twig\Extension\IconExtension;
 use Sylament\Support\Twig\Extension\MarkupExtension;
+use Sylament\Support\Twig\Extension\RenderHookExtension;
+use Sylament\Support\Twig\NullCurrentRenderHooks;
+use Sylament\Support\Twig\RenderHookProvider;
 use Sylament\Support\Twig\TemplateRenderer;
+use Sylament\Support\Twig\ViewManager;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -46,6 +51,8 @@ class SylamentSupportBundle extends SylamentBundle
 
     public const string CONFIGURES_DEFAULTS_TAG = 'sylament.configures_defaults';
 
+    public const string RENDER_HOOK_PROVIDER_TAG = 'sylament.render_hook_provider';
+
     protected string $extensionAlias = 'sylament';
 
     public function build(ContainerBuilder $container): void
@@ -63,6 +70,9 @@ class SylamentSupportBundle extends SylamentBundle
 
         $container->registerForAutoconfiguration(ConfiguresDefaults::class)
             ->addTag(self::CONFIGURES_DEFAULTS_TAG);
+
+        $container->registerForAutoconfiguration(RenderHookProvider::class)
+            ->addTag(self::RENDER_HOOK_PROVIDER_TAG);
     }
 
     public function boot(): void
@@ -240,6 +250,25 @@ class SylamentSupportBundle extends SylamentBundle
             ->autowire()
             ->tag('kernel.reset', ['method' => 'reset'])
             ->alias(TemplateRenderer::class, 'sylament_support.template_renderer');
+
+        $services
+            ->set('sylament_support.render_hook_extension', RenderHookExtension::class)
+            ->tag('twig.extension');
+
+        $services
+            ->set('sylament_support.view_manager', ViewManager::class)
+            ->args([
+                '$providers' => tagged_iterator(self::RENDER_HOOK_PROVIDER_TAG),
+                '$invoker' => service(Invoker::class),
+                '$templateRenderer' => service(TemplateRenderer::class),
+                '$currentRenderHooks' => service(CurrentRenderHooks::class),
+            ])
+            ->tag('twig.runtime')
+            ->alias(ViewManager::class, 'sylament_support.view_manager');
+
+        $services
+            ->set('sylament_support.null_current_render_hooks', NullCurrentRenderHooks::class)
+            ->alias(CurrentRenderHooks::class, 'sylament_support.null_current_render_hooks');
 
         $services
             ->set('sylament_support.invoker', Invoker::class)

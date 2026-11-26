@@ -1,5 +1,6 @@
 {% set controller = 'sylament--schemas--tabs' %}
 {% set isServerDriven = liveComponentProperty is sy_filled %}
+{% set renderHookScopes = component.getRenderHookScopes %}
 
 {% set rootAttributes = {
     id: id ?: null,
@@ -33,6 +34,10 @@
             role="tablist"
             {{ ...(isServerDriven ? {} : stimulus_target(controller, 'nav')) }}
     >
+        {% for startRenderHook in component.getStartRenderHooks %}
+            {{ sy_render_hook(startRenderHook, scopes: renderHookScopes) }}
+        {% endfor %}
+
         {% for tab in tabs %}
             {% set tabKey = tab.getKey(false) %}
             {% set tabId = tab.getId %}
@@ -146,6 +151,10 @@
                 </twig:block>
             </twig:SylamentSupport:Dropdown>
         {% endif %}
+
+        {% for endRenderHook in component.getEndRenderHooks %}
+            {{ sy_render_hook(endRenderHook, scopes: renderHookScopes) }}
+        {% endfor %}
     </twig:SylamentSupport:Tabs>
 
     {% for tab in tabs %}

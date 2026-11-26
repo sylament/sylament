@@ -61,6 +61,7 @@ Ports [`filament/support`](../../../vendor/filament/support) into [`packages/sup
 | [tabs.md](tabs.md) | done | — | `resources/views/components/tabs/index.blade.php`, `resources/views/components/tabs/item.blade.php`, `resources/css/components/tabs.css` | The tab chrome, the `<twig:SylamentSupport:Tabs>` nav shell and the `<twig:SylamentSupport:TabsItem>` trigger, with their shared stylesheet. |
 | [vertical-alignment.md](vertical-alignment.md) | done | — | `Enums/VerticalAlignment.php` | The string-backed enum naming the vertical alignments `start`, `center` and `end` that vertically positioned components resolve against. |
 | [view-component.md](view-component.md) | in progress | 1 todo | `Components/ViewComponent.php`, `Components/Contracts/HasEmbeddedView.php` | The abstract `Component` subclass that adds Twig-backed rendering, and the `sy_render_component()` Twig function that drives it. |
+| [view-manager.md](view-manager.md) | done | — | `View/ViewManager.php`, `Facades/FilamentView.php` | The ViewManager render-hook registry, the RenderHookProvider services that register app-wide hooks, the current scope's hooks it reads beside them, and the sy_render_hook() and sy_has_render_hook() Twig functions. |
 <!-- trail-index:end -->
 
 ## Unported
@@ -115,7 +116,6 @@ Ports [`filament/support`](../../../vendor/filament/support) into [`packages/sup
 | [`Assets/Js.php`](../../../vendor/filament/support/src/Assets/Js.php) | todo | — | — |
 | [`Assets/Theme.php`](../../../vendor/filament/support/src/Assets/Theme.php) | todo | — | — |
 | [`views/assets.blade.php`](../../../vendor/filament/support/resources/views/assets.blade.php) | todo | — | — |
-| [`View/ViewManager.php`](../../../vendor/filament/support/src/View/ViewManager.php) | todo | — | — |
 | [`View/Concerns/`](../../../vendor/filament/support/src/View/Concerns) | todo | — | — |
 | [`views/anonymous-partial.blade.php`](../../../vendor/filament/support/resources/views/anonymous-partial.blade.php) | todo | — | — |
 | [`resources/js/partials.js`](../../../vendor/filament/support/resources/js/partials.js) | todo | — | — |

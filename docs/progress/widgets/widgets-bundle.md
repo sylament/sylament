@@ -45,6 +45,12 @@ The `chart` component has no port of its own to register, because a ported `Char
 The sparkline component follows the stats-overview widget, and `js-widget` waits on a JS-rendered widget.
 No manifest requires `symfony/ux-chartjs`, because no chart widget exists.
 
+### The widgets' render hooks wait on the table widget
+
+Filament's `WidgetsRenderHook` carries `TABLE_WIDGET_START` and `TABLE_WIDGET_END`, which only the table widget renders, at the edges of its table.
+The package ships no `WidgetsRenderHook` class, because a constant whose position no template renders fails `RenderHookNamesTest`.
+**Next step:** port the class with the table widget, rendering both positions through `sy_render_hook()` in its template.
+
 ### The catalogue arrives with the first component that renders text
 
 Filament's `resources/lang` for the package is unported, because no widget component renders a text yet, and a catalogue [holds only the keys its package's code uses](../../internals/i18n.md#every-package-ships-its-catalogue-in-translations-which-loads-with-no-wiring).

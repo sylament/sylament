@@ -1,0 +1,11 @@
+<div class="fixture-render-hook">
+    {{ sy_render_hook('fixture::data', scopes: 'fixture-scope-a', data: {name: 'Ada'}) }}
+
+    {% if sy_has_render_hook('fixture::scoped', scopes: ['fixture-scope-a']) %}
+        <p class="fixture-has">has scoped</p>
+    {% endif %}
+
+    {% if sy_has_render_hook('fixture::scoped') %}
+        <p class="fixture-has">has unscoped</p>
+    {% endif %}
+</div>

@@ -9,6 +9,7 @@ use Sylament\Schemas\Schema;
 use Sylament\Support\Colors\Color;
 use Sylament\Support\Enums\IconPosition;
 use Sylament\Tests\Fixtures\Schemas\PropertyDrivenTabsHost;
+use Sylament\Tests\Fixtures\Schemas\RenderHookScopesHost;
 use Sylament\Tests\Fixtures\Schemas\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
@@ -222,5 +223,14 @@ describe('server mode', function (): void {
             ->toContainElement(Selectors::TABS . '[data-controller="sylament--schemas--tabs"]')
             ->toContainElement(Selectors::SELECTED_TAB . '[data-action="click->sylament--schemas--tabs#select"]', 'Open')
             ->toContainElement(Selectors::TAB_PANEL, 'Awaiting dispatch');
+    });
+});
+
+describe('render hooks', function (): void {
+    it("renders its start hooks first and its end hooks last in its tablist, for its host's scopes", function (): void {
+        $page = $this->createLiveComponent(RenderHookScopesHost::class)->render()->crawler();
+
+        expect($page->filter('nav[role="tablist"] .fixture-tabs-hook, nav[role="tablist"] ' . Selectors::TAB)->each(static fn (Crawler $item): string => $item->text()))
+            ->toBe(['tabs start', 'Open', 'tabs end']);
     });
 });

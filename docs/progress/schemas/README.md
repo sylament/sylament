@@ -52,6 +52,7 @@ Ports [`filament/schemas`](../../../vendor/filament/schemas) into [`packages/sch
 | [record-key.md](record-key.md) | done | — | — | The record-key codec and identifier predicate builder: `RecordKey`, `IdentifierConstraint` and `KeySelection` over the internal `IdentifierFields`. |
 | [record-type-reader.md](record-type-reader.md) | done | — | — | `RecordTypeReader` and its `RecordTarget`: what a record class declares at a dotted path, read from the write side through `symfony/property-info` |
 | [relationship.md](relationship.md) | done | — | — | The Relationship value object and the AssociationReader arm that scopes, lists and writes one owner record's association. |
+| [render-hook.md](render-hook.md) | in progress | 1 todo | `Components/RenderHook.php`, `Contracts/HasRenderHookScopes.php` | The RenderHook schema component, which renders a named render hook inside a schema, and the HasRenderHookScopes contract a host names its scopes through. |
 | [schema-extension.md](schema-extension.md) | done | — | — | The Twig extension behind sy_render_schema(), which renders a host LiveComponent's named schema from a template. |
 | [schema.md](schema.md) | in progress | 2 in progress · 4 blocked · 7 todo | `Schema.php`, `Concerns/BelongsToParentComponent.php`, `Concerns/CanBeEmbeddedInParentComponent.php`, `Concerns/CanBeInline.php`, `Concerns/CanModifyActions.php`, `Concerns/Cloneable.php`, `Concerns/HasComponents.php`, `Concerns/HasFieldWrapper.php`, `Concerns/HasHeadings.php`, `Concerns/HasKey.php`, `Concerns/HasState.php` | The root container of the component model: the state root a live component holds, its folded container concerns, closure injection and grid template. |
 | [schemas-bundle.md](schemas-bundle.md) | in progress | 1 blocked · 2 todo | `SchemasServiceProvider.php`, `View/SchemasIconAlias.php`, `resources/js/index.js`, `resources/js/components/actions.js`, `resources/js/components/tabs.js`, `resources/js/components/wizard.js` | The schemas bundle class, its asset workspace and utilities, the icon aliases, and the Stimulus controllers that replace Filament's schemas Alpine scripts. |
@@ -64,7 +65,7 @@ Ports [`filament/schemas`](../../../vendor/filament/schemas) into [`packages/sch
 | [strip-characters-state-cast.md](strip-characters-state-cast.md) | done | — | `Components/StateCasts/StripCharactersStateCast.php` | The StripCharactersStateCast, which removes configured characters from string state, element by element for arrays. |
 | [styles.md](styles.md) | in progress | 2 in progress · 1 blocked | `resources/css/index.css`, `resources/css/schema.css`, `resources/css/components/actions.css`, `resources/css/components/flex.css`, `resources/css/components/form.css`, `resources/css/components/icon.css`, `resources/css/components/image.css`, `resources/css/components/section.css`, `resources/css/components/text.css`, `resources/css/components/unordered-list.css`, `vendor/filament/actions/resources/css/actions.css` | The schemas bundle's component stylesheets under packages/schemas/assets/src/styles/, ported from Filament's schemas resources/css/. |
 | [tab.md](tab.md) | done | — | `Components/Tabs/Tab.php`, `vendor/filament/support/src/Concerns/HasBadge.php`, `vendor/filament/support/src/Concerns/HasBadgeTooltip.php` | One tab of a Tabs component, with its label, icon and badge on the nav side and a child schema rendered as the panel, plus support's badge concerns. |
-| [tabs.md](tabs.md) | in progress | 1 blocked · 1 todo | `Components/Tabs.php`, `Components/Concerns/CanPersistTab.php`, `resources/css/components/tabs.css` | The Tabs layout component and its CanPersistTab concern, in client mode (a Stimulus class swap) and server mode (a host live property). |
+| [tabs.md](tabs.md) | in progress | 1 todo | `Components/Tabs.php`, `Components/Concerns/CanPersistTab.php`, `resources/css/components/tabs.css` | The Tabs layout component and its CanPersistTab concern, in client mode (a Stimulus class swap) and server mode (a host live property). |
 | [tests-schemas.md](tests-schemas.md) | in progress | 3 todo | `Testing/TestsSchemas.php` | The testing helpers that assert a live host's schemas and their state, on the tester a test drives. |
 | [text.md](text.md) | in progress | 7 todo | `Components/Text.php`, `View/Components/TextComponent.php`, `JsContent.php` | The schemas content component that renders a piece of styled text in a span, with a size, a weight, a font family and a colour. |
 | [violation-path-translator.md](violation-path-translator.md) | done | — | — | `ViolationPathTranslator` and the `HasKeyedItems` contract: a record-graph violation path spoken back as the state path that shows it |
@@ -81,7 +82,6 @@ Ports [`filament/schemas`](../../../vendor/filament/schemas) into [`packages/sch
 | [`Components/Form.php`](../../../vendor/filament/schemas/src/Components/Form.php) | todo | — | — |
 | [`Components/Image.php`](../../../vendor/filament/schemas/src/Components/Image.php) | todo | — | — |
 | [`Components/JsComponent.php`](../../../vendor/filament/schemas/src/Components/JsComponent.php) | todo | — | — |
-| [`Components/RenderHook.php`](../../../vendor/filament/schemas/src/Components/RenderHook.php) | todo | — | — |
 | [`Components/UnorderedList.php`](../../../vendor/filament/schemas/src/Components/UnorderedList.php) | todo | — | — |
 | [`Components/View.php`](../../../vendor/filament/schemas/src/Components/View.php) | todo | — | — |
 | [`Components/Concerns/CanBeGridContainer.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanBeGridContainer.php) | todo | — | — |
@@ -104,7 +104,6 @@ Ports [`filament/schemas`](../../../vendor/filament/schemas) into [`packages/sch
 | [`Components/StateCasts/NumberStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/NumberStateCast.php) | todo | — | — |
 | [`Components/StateCasts/SliderStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/SliderStateCast.php) | todo | — | — |
 | [`Components/Contracts/ExposesStateToActionData.php`](../../../vendor/filament/schemas/src/Components/Contracts/ExposesStateToActionData.php) | todo | — | — |
-| [`Contracts/HasRenderHookScopes.php`](../../../vendor/filament/schemas/src/Contracts/HasRenderHookScopes.php) | todo | — | — |
 | [`StatePathSegment.php`](../../../vendor/filament/schemas/src/StatePathSegment.php) | todo | — | — |
 | [`Commands/`](../../../vendor/filament/schemas/src/Commands) | todo | — | — |
 | [`stubs/`](../../../vendor/filament/schemas/stubs) | todo | — | — |

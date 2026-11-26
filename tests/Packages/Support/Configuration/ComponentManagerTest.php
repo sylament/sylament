@@ -6,6 +6,7 @@ use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Html;
 use Sylament\Support\Components\ViewComponent;
 use Sylament\Support\Configuration\ComponentManager;
+use Sylament\Tests\Fixtures\Schemas\SetUpHtml;
 
 it('applies a during: registration to that call alone and returns its result, removing it even when the call throws', function (): void {
     $configure = fn (Html $html): Html => $html->content('<p>Configured</p>');
@@ -20,22 +21,14 @@ it('applies a during: registration to that call alone and returns its result, re
 
 it('configures root class first, setUp() at the class declaring it and each class after its closures, important closures last', function (): void {
     $append = fn (string $step): Closure => fn (Html $html): Html => $html->content("{$html->getContent()} {$step}");
-    $subclass = new class extends Html {
-        protected function setUp(): void
-        {
-            parent::setUp();
-
-            $this->content("{$this->getContent()} setUp");
-        }
-    };
 
     ViewComponent::configureUsing($append('important'), isImportant: true);
     Html::configureUsing($append('html'));
     Component::configureUsing($append('schema-component'));
     ViewComponent::configureUsing($append('view-component'));
-    $subclass::configureUsing($append('subclass'));
+    SetUpHtml::configureUsing($append('subclass'));
 
-    expect($this->renderViewComponent($subclass::make('made'))->text())->toBe('made view-component schema-component html setUp subclass important');
+    expect($this->renderViewComponent(SetUpHtml::make('made'))->text())->toBe('made view-component schema-component html setUp subclass important');
 });
 
 it('resolves the booted manager, and creates one when none is booted', function (): void {

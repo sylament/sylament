@@ -35,6 +35,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_lo
 
 class SylamentSupportBundle extends SylamentBundle
 {
+    public const string COMPONENT_TAG = 'sylament.component';
+
     protected string $extensionAlias = 'sylament';
 
     public function build(ContainerBuilder $container): void
@@ -46,7 +48,7 @@ class SylamentSupportBundle extends SylamentBundle
         $container->addCompilerPass(new RemoveTestOnlyServicesPass());
 
         $container->registerForAutoconfiguration(Component::class)
-            ->addTag('sylament.component');
+            ->addTag(self::COMPONENT_TAG);
     }
 
     public function boot(): void

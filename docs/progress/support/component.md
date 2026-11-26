@@ -27,10 +27,24 @@ Its Twig-rendering subclass is [`ViewComponent`](view-component.md), and the man
 | [`evaluationValueIsFunctionAndHasParameter()`](../../../packages/support/src/Concerns/EvaluatesClosures.php) | [`Concerns/EvaluatesClosures.php`](../../../vendor/filament/support/src/Concerns/EvaluatesClosures.php) | done | — | — |
 | [`HasTranslator`](../../../packages/support/src/Concerns/HasTranslator.php): `setTranslator()`, `getTranslator()`, `translateText()` | Laravel's global `__()`, which Filament's getters call | done | — | [diverges](#a-message-is-translated-through-an-injected-translator-which-a-new-built-component-lacks) |
 | [`Invoker`](../../../packages/support/src/Evaluation/Invoker.php) and [`ClosureParameter`](../../../packages/support/src/Evaluation/ClosureParameter.php) | the reflection loop inside `EvaluatesClosures::evaluate()` | done | — | [diverges](#closure-resolution-lives-in-a-service) |
-| [`newInstance()`](../../../packages/support/src/Components/Component.php) | `make()`'s `app(static::class, …)` call, inlined | done | — | [diverges](#newinstance-routes-every-make-through-a-locator) · [diverges](#make-arguments-move-from-constructors-to-setters) · [diverges](#components-declare-no-final-constructor) |
+| [`newInstance()`](../../../packages/support/src/Components/Component.php) | `make()`'s `app(static::class, …)` call, inlined | done | — | [diverges](#newinstance-routes-every-make-through-a-locator) · [diverges](#make-arguments-move-from-constructors-to-setters) · [diverges](#components-declare-no-final-constructor) · [diverges](#asdecorator-replaces-a-component-everywhere) · [semantics](#an-applications-_instanceof-reaches-only-its-own-definitions) · [semantics](#a-custom-component-takes-its-configuration-through-a-setter-not-its-constructor) |
 | Conditionable | [`Illuminate\Support\Traits\Conditionable`](../../../vendor/laravel/framework/src/Illuminate/Conditionable/Traits/Conditionable.php) | skipped | — | [diverges](#conditionable-and-tappable-are-not-ported) |
 | Tappable | [`Illuminate\Support\Traits\Tappable`](../../../vendor/laravel/framework/src/Illuminate/Support/Traits/Tappable.php) | skipped | — | [diverges](#conditionable-and-tappable-are-not-ported) |
 | Macroable | [`Concerns/Macroable.php`](../../../vendor/filament/support/src/Concerns/Macroable.php) | skipped | — | [diverges](#macroable-is-not-ported) |
+
+## Semantics
+
+### An application's `_instanceof` reaches only its own definitions
+
+Symfony scopes `_instanceof` to the file that declares it: the YAML and PHP loaders attach a file's conditionals only to the definitions that file creates, so an application's `_instanceof` entry for `Sylament\Actions\Action` never reaches a shipped component's definition.
+To configure every shipped instance of a component, an application calls `X::configureUsing()`, which configures instances rather than definitions.
+For container-level tags and method calls, it calls `$container->registerForAutoconfiguration(X::class)` in its kernel's `build()`, which reaches every autoconfigured definition, and every shipped component is autoconfigured.
+
+### A custom component takes its configuration through a setter, not its constructor
+
+Filament's custom-component docs accept a configuration value in the component's constructor, which `make()` passes through `app(static::class, ['heading' => $heading])`.
+That pattern does not carry over, because the container passes no arguments through a locator lookup: an autowired constructor parameter that is nullable or has a default silently receives `null` or the default, and a required scalar fails the container's compile.
+A custom component overrides `make()`, calls `static::newInstance()`, applies the value through a setter, then calls `configure()`, as `Section::make()` does, and keeps its constructor for the services it needs.
 
 ## Divergences
 
@@ -64,7 +78,7 @@ The port has no runtime method injection.
 The extension points are subclassing and `configureUsing()`.
 Reversing it would mean `__call()`-based APIs, which [principle §1](../../internals/principles.md#the-test) rejects.
 A customizer adds a method by subclassing the component and calling the subclass's own `make()`, since `configureUsing()` configures every instance but adds no method.
-Routing the parent's `make()` to the subclass waits on `#[AsDecorator]` support, because the resolver's locator is keyed by the class `make()` is called on.
+Routing the parent's `make()` to the subclass takes `#[AsDecorator(decorates: Parent::class)]` on it, after which every `Parent::make()` returns the subclass ([diverges](#asdecorator-replaces-a-component-everywhere)).
 Two plugins cannot both add methods to one class, which is the accepted cost.
 
 ### `newInstance()` routes every `make()` through a locator
@@ -73,7 +87,7 @@ Two plugins cannot both add methods to one class, which is the accepted cost.
 It delegates to [`ComponentResolver::instantiate()`](../../../packages/support/src/DependencyInjection/ComponentResolver.php), reached through the [static-instance pattern](../../internals/php.md#static-instance-pattern), so components need no constructor injection of their own to get there.
 
 - **`sylament.component` autoconfiguration.**
-  `SylamentSupportBundle::build()` calls `registerForAutoconfiguration(Component::class)->addTag('sylament.component')`, so any `Component` subclass the application registers as a service, directly or under an `autoconfigure: true` PSR-4 resource, is tagged with no per-class opt-in.
+  `SylamentSupportBundle::build()` calls `registerForAutoconfiguration(Component::class)->addTag(SylamentSupportBundle::COMPONENT_TAG)`, the constant holding `sylament.component`, so any `Component` subclass the application registers under an `autoconfigure: true` PSR-4 resource is tagged with no per-class opt-in, and the pass tags every other component definition by its class ([diverges](#asdecorator-replaces-a-component-everywhere)).
 - **`setShared(false)`.**
   [`ComponentResolverPass`](../../../packages/support/src/DependencyInjection/Compiler/ComponentResolverPass.php) marks every tagged definition non-shared before collecting it, so each locator `get()` returns a fresh, fully autowired instance: components carry per-instance configuration and must never be shared, the reasoning Symfony UX's `TwigComponentPass` applies to its components.
 - **Pass registration order.**
@@ -82,13 +96,36 @@ It delegates to [`ComponentResolver::instantiate()`](../../../packages/support/s
 - **The class-keyed locator.**
   The pass builds a service locator keyed by each tagged definition's class and injects it into `sylament_support.component_resolver`'s `$components` argument, mirroring Symfony Form's `FormPass`.
   `ComponentResolver::instantiate()` checks `$components->has($class)` and, when true, resolves through the locator, the only path that can satisfy a subclass's own constructor dependencies, including private services.
-- **The `new $class()` fallback.**
-  When the container does not know the class, `instantiate()` falls back to direct construction.
-  Sylament's own components do not take this path, because each bundle registers its shipped components as autowired, autoconfigured services in `loadExtension()`, through a PSR-4 load (schemas' and forms' `Components/`, tables' `Columns/`, `Filters/` and `Grouping/`) or an explicit `set()` (`Schema`, `Table`, actions' classes, `Notification`).
-  What takes it is a user subclass nobody registered, and any kernel-free Unit test, where `ComponentResolver::resolve()` lazily creates an instance with no `$components` locator at all (`ComponentManager::resolve()` parity).
-  A subclass that declares constructor dependencies only works through `make()` once it is registered as a service; an unregistered subclass with a constructor throws the ordinary "too few arguments" error `new $class()` produces.
+- **No `new` after boot.**
+  When the locator does not know the class, `instantiate()` throws a `LogicException` saying the class is not a registered service, with a `$services->load(…)->autowire()->autoconfigure()` example, because a `new`-built component silently lacks its constructor services and never runs a `#[Required]` setter.
+  Sylament's own components never reach it, because each bundle registers its shipped components as autowired, autoconfigured services in `loadExtension()`, through a PSR-4 load (schemas' and forms' `Components/`, tables' `Columns/`, `Filters/` and `Grouping/`) or an explicit `set()` (`Schema`, `Table`, actions' classes, `Notification`).
+  An application's component reaches the locator through any registration, since the pass tags and autowires a component definition by its class.
+- **The `new $class()` fallback before boot.**
+  With no kernel booted, `ComponentResolver::resolve()` lazily creates an instance with no `$components` locator at all (`ComponentManager::resolve()` parity), and `instantiate()` builds the class with `new $class()`, which is what a kernel-free test takes.
+  A subclass that declares constructor dependencies then throws the ordinary "too few arguments" error `new $class()` produces.
 - **A typed property a `make()` argument fills carries a default.**
   `new $class()` runs no constructor, so a typed property stays unassigned between construction and its first setter call, which PHP's typed-property contract rejects on read; `Html::$content` and `Text::$content` default to `null` for that reason.
+
+### `#[AsDecorator]` replaces a component everywhere
+
+Filament replaces a shipped class everywhere through Laravel's container (`app()->bind(Action::class, AuditedAction::class)`), because its `make()` is `app(static::class)`.
+Sylament's route is Symfony's decoration: `#[AsDecorator(decorates: Action::class)]` on a subclass, or `->decorate(Action::class)` on its definition, after which every `Action::make()` returns a fresh decorator built with its constructor services, while `CreateAction::make()` is untouched, as `bind()` scopes it.
+[`ComponentResolverPass`](../../../packages/support/src/DependencyInjection/Compiler/ComponentResolverPass.php) makes the decorator work, and refuses every other replacement, in four steps:
+
+- **It tags by class.**
+  Every non-abstract definition whose class is a `Component` subclass and that carries no `sylament.component` tag gains the tag and autowiring, so a hand-written `set()` and a decorator, which autoconfiguration never tags, reach the locator as a glob's classes do.
+  A definition whose class cannot load is skipped, as `StaticInstancePass` skips one ([support-bundle.md](support-bundle.md#static-instance-boot-replaces-laravels-container-scoping)).
+- **It collects.**
+  Every tagged definition becomes non-shared and is keyed by its class in the locator, so `AuditedAction::make()`, called on the decorator itself, resolves too.
+  A decorator registered under an id of its own shares its class with that class's own definition, and the definition whose id is the class keeps the key.
+- **It marks decorators non-shared.**
+  A definition that decorates a `sylament.component` or `twig.component` definition becomes non-shared, because a shared decorator turns every `make()` into one object: a second `make()` renames the first one's result, and every panel provider is handed one `Panel`.
+- **It refuses the other routes,** each with a `LogicException` naming the classes and the `#[AsDecorator(decorates: X::class)]` fix.
+  A component id defined with another class and decorating nothing (`Action::class` with the class `PlainAction`) is refused, because the locator keys it by `PlainAction` and `Action::make()` would not find it.
+  An alias whose id names a component class is refused for the same reason.
+  Two `twig.component` definitions claiming one explicit `name:` are refused when either class sits under the `Sylament\` namespace, because UX serves one and drops the other without an error, its own duplicate check covering automatic names only; a collision between two other bundles' components is theirs.
+
+The pass runs before optimisation, ahead of `DecoratorServicePass`, which is what turns the decorated id into an alias of the decorator, so the alias refusal never meets a decoration.
 
 ### `make()` arguments move from constructors to setters
 

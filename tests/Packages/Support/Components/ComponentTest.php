@@ -18,10 +18,10 @@ it('autowires the constructor of a subclass registered as a service', function (
     expect($this->renderSchemaComponent(EnvironmentHtml::make(null)))->toContainElement('p', 'Built in the test environment');
 });
 
-it('builds a subclass the container does not know with new', function (): void {
+it('refuses to make an unregistered subclass after boot', function (): void {
     $unregistered = new class extends Html {};
 
-    expect($this->renderSchemaComponent($unregistered::make('<p>Greeting</p>')))->toContainElement('p', 'Greeting');
+    expect(fn (): Html => $unregistered::make('<p>Greeting</p>'))->toThrow(LogicException::class, 'is not a registered service');
 });
 
 it("sets make()'s argument before configure() runs, so a configureUsing() closure reads it", function (): void {

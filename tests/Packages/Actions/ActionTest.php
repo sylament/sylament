@@ -15,6 +15,8 @@ use Sylament\Support\Enums\IconSize;
 use Sylament\Support\Enums\Size;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Actions\AddressStateForm;
+use Sylament\Tests\Fixtures\Actions\AuditedAction;
+use Sylament\Tests\Fixtures\Actions\AuditLog;
 use Sylament\Tests\Fixtures\Actions\LocalisedSectionHost;
 use Sylament\Tests\Fixtures\Actions\MountedActionsHost;
 use Sylament\Tests\Fixtures\Actions\RecordDefaultsHost;
@@ -169,6 +171,20 @@ describe('serialization', function (): void {
             ->and($untargeted->filter(Selectors::dispatchedTo()))->toHaveCount(0)
             ->and($this->renderViewComponent(Action::fromArray(['name' => 'notify', 'event' => 'saved', 'dispatchDirection' => 'to', 'dispatchToComponent' => 'Inbox'])))
             ->toContainElement(Selectors::dispatchedEvent('saved') . Selectors::dispatchedTo('Inbox'), 'Notify');
+    });
+});
+
+describe('make()', function (): void {
+    it('replaces Action::make() everywhere with a decorator that has its own service', function (): void {
+        $this::bootKernel(['environment' => 'decorated_components']);
+
+        $first = Action::make('a');
+        $second = Action::make('b');
+
+        expect($first)->toBeInstanceOf(AuditedAction::class)
+            ->and($second)->toBeInstanceOf(AuditedAction::class)->not->toBe($first)
+            ->and(AuditedAction::make('c'))->toBeInstanceOf(AuditedAction::class)
+            ->and($this::getContainer()->get(AuditLog::class)->names)->toBe(['a', 'b', 'c']);
     });
 });
 

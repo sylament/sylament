@@ -193,6 +193,8 @@ class AssociateAction extends Action
     /**
      * The relationship the picked records join — the table's, since an associate
      * has nothing to associate to without one.
+     *
+     * @internal
      */
     protected function getRelationshipOrFail(): Relationship
     {
@@ -204,6 +206,8 @@ class AssociateAction extends Action
      * Every target record not already related, under recordSelectOptionsQuery()'s
      * scope — built from the relationship, never from the table's query, so the
      * table's own scopes cannot reach records that are outside it by definition.
+     *
+     * @internal
      */
     protected function getRecordSelectOptionsQuery(?string $search = null): QueryBuilder
     {
@@ -217,6 +221,8 @@ class AssociateAction extends Action
      * attribute), limited, ordered by the title attribute unless the query
      * orders itself, and read as one projection when the title is a plain
      * attribute — else hydrated and titled record by record.
+     *
+     * @internal
      *
      * @param array<string>|null $searchColumns
      * @return array<int|string, string>
@@ -286,6 +292,8 @@ class AssociateAction extends Action
     }
 
     /**
+     * @internal
+     *
      * @param list<int|string> $values
      * @return array<int|string, string>
      */
@@ -305,6 +313,8 @@ class AssociateAction extends Action
      * the select never offered is simply absent, and refused. An empty
      * submission is refused first, because the count check cannot tell zero
      * resolved records from zero submitted keys.
+     *
+     * @internal
      *
      * @param array<mixed> $data
      * @return list<object>

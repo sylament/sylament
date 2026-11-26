@@ -16,6 +16,9 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Twig\Environment;
 use Twig\Error\RuntimeError;
 
+/**
+ * @internal
+ */
 final readonly class PageController
 {
     public function __construct(

@@ -21,6 +21,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  * The handle raw state carries is a `sylament-file:<hmac>:<filename>` token: the filename is 40
  * random hex characters, and the HMAC binds it to the state path of the field that validated it,
  * so a token minted for one field cannot be replayed into another.
+ *
+ * @internal the upload-staging service behind the upload controller
  */
 final readonly class TemporaryUploads
 {

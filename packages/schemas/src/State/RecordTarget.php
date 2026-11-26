@@ -15,6 +15,8 @@ namespace Sylament\Schemas\State;
  * including a plain array, while {@see $isObjectCollection} covers only the
  * object-item arms (a `Traversable` object, or a collection whose value type is
  * an object — how an adder resolves), whose items have no identity to map onto.
+ *
+ * @internal
  */
 final readonly class RecordTarget
 {

@@ -18,6 +18,9 @@ class IconManager
     protected array $icons = [];
 
     public function __construct(
+        /**
+         * @internal the renderer the constructor receives
+         */
         protected readonly ?IconRendererInterface $renderer = null,
     ) {
     }

@@ -19,6 +19,8 @@ use SortDirection;
  * ({@see $isNullable} is a to-one owning side's join column, and true for every
  * other shape, which has no column of its own to be null), and the order the
  * mapping gives the collection ({@see $orderBy}, empty where it declares none).
+ *
+ * @internal
  */
 final readonly class AssociationTarget
 {

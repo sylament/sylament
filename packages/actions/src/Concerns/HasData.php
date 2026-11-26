@@ -15,6 +15,8 @@ trait HasData
     protected array $data = [];
 
     /**
+     * @internal a copy of the submitted data
+     *
      * @var array<string, mixed>
      */
     protected array $unmutatedData = [];
@@ -49,6 +51,8 @@ trait HasData
     }
 
     /**
+     * @internal
+     *
      * @phpstan-assert array<string, mixed> $data
      */
     protected static function assertFieldKeyedData(mixed $data, string $hook): void

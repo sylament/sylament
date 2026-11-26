@@ -42,6 +42,9 @@ abstract class CreateRecord extends Page
      */
     protected ?object $record = null;
 
+    /**
+     * @internal
+     */
     protected function getEntityManager(): EntityManagerInterface
     {
         return $this->getResourceInstance()->getEntityManager();

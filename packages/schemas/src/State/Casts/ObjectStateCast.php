@@ -24,9 +24,14 @@ class ObjectStateCast implements StateCast
      */
     protected string $itemClass;
 
+    /**
+     * @internal a helper built in the constructor
+     */
     protected PropertyAccessorInterface $accessor;
 
     /**
+     * @internal a helper built in the constructor
+     *
      * @var ReflectionClass<object>
      */
     protected ReflectionClass $reflection;
@@ -108,6 +113,8 @@ class ObjectStateCast implements StateCast
     }
 
     /**
+     * @internal
+     *
      * @param array<array-key, mixed> $item
      */
     protected function construct(array $item): object
@@ -173,6 +180,8 @@ class ObjectStateCast implements StateCast
     }
 
     /**
+     * @internal
+     *
      * @return array<string, mixed>
      */
     protected function deconstruct(object $item): array
@@ -195,6 +204,8 @@ class ObjectStateCast implements StateCast
      * getter-backed item all deconstruct over the same keys. `construct()`
      * derives its own write-ward set instead — constructor parameters, then a
      * per-key accessor-writable check over whatever else the item carries.
+     *
+     * @internal
      *
      * @return list<string>
      */
@@ -236,6 +247,8 @@ class ObjectStateCast implements StateCast
     }
 
     /**
+     * @internal
+     *
      * @param array<array-key, mixed> $item
      */
     protected function rejectParameter(ReflectionParameter $parameter, array $item): never

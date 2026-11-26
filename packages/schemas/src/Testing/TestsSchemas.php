@@ -76,6 +76,9 @@ trait TestsSchemas
         return $this;
     }
 
+    /**
+     * @internal
+     */
     protected function getDefaultTestingSchemaName(): ?string
     {
         $host = $this->component();
@@ -83,6 +86,9 @@ trait TestsSchemas
         return ($host instanceof InteractsWithSchemas) ? $host->getDefaultTestingSchemaName() : null;
     }
 
+    /**
+     * @internal
+     */
     protected function resolveTestedSchemaName(?string $schema): string
     {
         $schema ??= $this->getMountedActionSchemaName() ?? $this->getDefaultTestingSchemaName();
@@ -90,6 +96,9 @@ trait TestsSchemas
         return $schema ?? throw new LogicException(sprintf('The [%s] component declares no schema to test.', $this->component()::class));
     }
 
+    /**
+     * @internal
+     */
     protected function getTestedSchemasHost(): InteractsWithSchemas
     {
         $host = $this->component();
@@ -101,6 +110,9 @@ trait TestsSchemas
         return $host;
     }
 
+    /**
+     * @internal
+     */
     protected function getTestedSchema(InteractsWithSchemas $host, string $name): Schema
     {
         return $host->resolveSchemaByName($name)

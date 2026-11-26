@@ -8,6 +8,9 @@ use LogicException;
 use Psr\Container\ContainerInterface;
 use Sylament\Panels\GlobalSearch\Providers\Contracts\GlobalSearchProvider;
 
+/**
+ * @internal an application registers a provider by tag, not through the registry
+ */
 final readonly class GlobalSearchProviderRegistry
 {
     public function __construct(

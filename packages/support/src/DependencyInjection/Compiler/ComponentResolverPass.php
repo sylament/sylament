@@ -13,6 +13,9 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
 use Throwable;
 
+/**
+ * @internal
+ */
 final class ComponentResolverPass implements CompilerPassInterface
 {
     public function process(ContainerBuilder $container): void

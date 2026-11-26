@@ -6,6 +6,9 @@ namespace Sylament\Support\DependencyInjection;
 
 use Sylament\Support\DependencyInjection\Contracts\StaticInstance;
 
+/**
+ * @internal
+ */
 final readonly class StaticInstanceRegistry
 {
     /**

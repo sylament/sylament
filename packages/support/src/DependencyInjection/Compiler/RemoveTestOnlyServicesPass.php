@@ -11,6 +11,8 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  * FrameworkBundle defines `test.service_container` only when `framework.test` is on, and an
  * extension's `load()` never sees another extension's services, so test mode is read here,
  * before a removed service's decoration or listener tag is resolved.
+ *
+ * @internal
  */
 final class RemoveTestOnlyServicesPass implements CompilerPassInterface
 {

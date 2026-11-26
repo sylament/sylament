@@ -334,6 +334,9 @@ trait CanSearchRecords
         return $query;
     }
 
+    /**
+     * @internal
+     */
     protected function handleTableColumnSearchUpdates(): void
     {
         if ($this->getTable()->shouldDeselectAllRecordsWhenFiltered()) {
@@ -346,6 +349,8 @@ trait CanSearchRecords
     }
 
     /**
+     * @internal
+     *
      * @param array<string, mixed> $searches
      *
      * @return array<string, mixed>

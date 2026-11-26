@@ -28,10 +28,19 @@ class ImageColumn extends Column
 
     protected string $template = '@SylamentTables/partials/ImageColumn/index.html.twig';
 
+    /**
+     * @internal the service `setFilesystemRegistry()` injects
+     */
     protected ?FilesystemRegistry $filesystemRegistry = null;
 
+    /**
+     * @internal
+     */
     protected ?FilesystemOperator $cachedDisk = null;
 
+    /**
+     * @internal
+     */
     protected ?string $cachedDiskName = null;
 
     protected string|Closure|null $diskName = null;

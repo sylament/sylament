@@ -10,6 +10,9 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\PropertyAccessors\PropertyAccessor;
 use LogicException;
 
+/**
+ * @internal the engine behind `ReplicateAction`
+ */
 final readonly class RecordReplicator
 {
     public function __construct(private EntityManagerInterface $entityManager)

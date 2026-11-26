@@ -26,6 +26,8 @@ trait CanMutateRecordData
      * `$except` — run through `mutateRecordDataUsing()`; an array record is
      * handed through as-is.
      *
+     * @internal
+     *
      * @param object|array<string, mixed> $record
      * @param array<string> $except
      *
@@ -55,6 +57,8 @@ trait CanMutateRecordData
     }
 
     /**
+     * @internal
+     *
      * @return object|array<string, mixed>
      */
     protected function getRecordForFill(): object|array
@@ -72,6 +76,9 @@ trait CanMutateRecordData
         throw new LogicException(sprintf('The action [%s] fills its form from a record but none is bound — mount it from a table row, a record page, or call record().', $this->getName()));
     }
 
+    /**
+     * @internal
+     */
     protected function getRecordOrFail(): object
     {
         $record = $this->getRecord();

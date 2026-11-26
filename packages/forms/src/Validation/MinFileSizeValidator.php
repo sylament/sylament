@@ -11,6 +11,9 @@ use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 use Symfony\Component\Validator\Exception\UnexpectedValueException;
 
+/**
+ * @internal
+ */
 final class MinFileSizeValidator extends ConstraintValidator
 {
     private const int KIB_BYTES = 1024;

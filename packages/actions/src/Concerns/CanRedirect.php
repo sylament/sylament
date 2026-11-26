@@ -17,6 +17,8 @@ trait CanRedirect
     /**
      * The URL the pipeline turns into a response once the action has run — null
      * until a dispatch or an explicit redirect() resolves one.
+     *
+     * @internal state of the redirect in flight
      */
     protected ?string $pendingRedirectUrl = null;
 

@@ -101,6 +101,8 @@ class SelectColumn extends Column implements Editable
     }
 
     /**
+     * @internal
+     *
      * @phpstan-assert class-string<BackedEnum> $enum
      */
     protected function assertBackedEnum(string $enum): void
@@ -121,6 +123,8 @@ class SelectColumn extends Column implements Editable
      * and `Choice` compares strictly — an integer-keyed option map would
      * otherwise refuse every selection. Rebuilt per validation so a closure's
      * option map is read at the moment the input is judged.
+     *
+     * @internal
      *
      * @return list<Constraint>
      */

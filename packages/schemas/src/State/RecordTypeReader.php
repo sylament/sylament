@@ -16,6 +16,9 @@ use Symfony\Component\TypeInfo\Type\NullableType;
 use Symfony\Component\TypeInfo\Type\ObjectType;
 use Traversable;
 
+/**
+ * @internal
+ */
 final readonly class RecordTypeReader
 {
     private PropertyTypeExtractorInterface $extractor;

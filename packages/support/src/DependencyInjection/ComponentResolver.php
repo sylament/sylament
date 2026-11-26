@@ -10,6 +10,9 @@ use Sylament\Support\Components\Component;
 use Sylament\Support\DependencyInjection\Concerns\HasStaticInstance;
 use Sylament\Support\DependencyInjection\Contracts\StaticInstance;
 
+/**
+ * @internal
+ */
 final class ComponentResolver implements StaticInstance
 {
     use HasStaticInstance;

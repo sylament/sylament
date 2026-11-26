@@ -75,6 +75,9 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
 
     protected ?FilesystemOperator $cachedDisk = null;
 
+    /**
+     * @internal
+     */
     protected ?string $cachedDiskName = null;
 
     protected bool|Closure $isMultiple = false;
@@ -658,6 +661,9 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
         ));
     }
 
+    /**
+     * @internal
+     */
     protected function fileExistsOnDisk(string $file): bool
     {
         try {
@@ -787,6 +793,9 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
         ]);
     }
 
+    /**
+     * @internal
+     */
     protected function buildAspectRatioConstraint(string $ratio): ?Image
     {
         $calculated = $this->calculateAspectRatio($ratio);
@@ -802,6 +811,8 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
      * The save-time half of `preventFilePathTampering()`: the data bag is client-writable, so a
      * stored path sitting in state has to trace back to the record. Our own tokens are excluded —
      * a token is proof this field validated this file, and it is never a path.
+     *
+     * @internal
      */
     protected function getFilePathAuthorizationConstraint(): Constraint
     {
@@ -1009,6 +1020,9 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
         ];
     }
 
+    /**
+     * @internal
+     */
     protected function getUploadedFileUrl(string $file): ?string
     {
         return $this->getFilesystemRegistry()->getFileUrl($this->getDisk(), $file, $this->getVisibility());

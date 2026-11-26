@@ -11,6 +11,9 @@ use function Sylament\Support\wrap;
 
 class OptionsArrayStateCast implements StateCast
 {
+    /**
+     * @internal a cast built in the constructor
+     */
     protected OptionStateCast $optionStateCast;
 
     public function __construct(
@@ -45,6 +48,8 @@ class OptionsArrayStateCast implements StateCast
     }
 
     /**
+     * @internal
+     *
      * @template TValue of string|int
      *
      * @param callable(mixed): ?TValue $castItem

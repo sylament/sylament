@@ -187,6 +187,8 @@ trait CanBeValidated
      * be resolved or parsed drops the constraint rather than failing the field —
      * the named field's own `required()` owns its presence. A blank declaration
      * never reaches here at all: the pair's condition drops it first.
+     *
+     * @internal
      */
     protected function buildDateComparisonConstraint(string $operator, string|Closure $date, bool $isStatePathAbsolute): ?DateComparison
     {
@@ -1104,6 +1106,8 @@ trait CanBeValidated
      * The raw live state at another field's path, container-relative unless
      * absolute — the read the runner itself performs. Re-run on every build, so a
      * sticky re-validation tracks a sibling the user is still typing into.
+     *
+     * @internal
      */
     protected function resolveSiblingRawState(string $statePath, bool $isStatePathAbsolute = false): mixed
     {
@@ -1324,6 +1328,8 @@ trait CanBeValidated
     }
 
     /**
+     * @internal
+     *
      * @param  list<Constraint> $constraints
      * @return list<Constraint>
      */

@@ -71,6 +71,8 @@ trait HasIndicators
     /**
      * The chip a filter answers by default, `<indicator>: <state>` as one message so a locale words the
      * pair itself; an indicator that is already a chip is kept, and a `Markup` one reads as its text.
+     *
+     * @internal
      */
     protected function makeStateIndicator(Indicator|string|Markup $indicator, string $state): Indicator
     {

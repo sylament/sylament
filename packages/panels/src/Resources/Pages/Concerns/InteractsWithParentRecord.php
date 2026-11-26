@@ -90,6 +90,8 @@ trait InteractsWithParentRecord
      * belongs to rather than reached through. Memoized for the request; the
      * keys are re-resolved on the next one.
      *
+     * @internal
+     *
      * @return list<array{parameter: string, resource: Resource, record: object}>
      */
     protected function getResolvedParentRecords(): array

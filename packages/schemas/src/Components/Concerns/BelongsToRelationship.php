@@ -68,6 +68,8 @@ trait BelongsToRelationship
     }
 
     /**
+     * @internal
+     *
      * @throws LogicException when a relationship is declared the mapping cannot
      *                        resolve — no entity manager, no record class, or no
      *                        association at that property
@@ -101,6 +103,8 @@ trait BelongsToRelationship
     }
 
     /**
+     * @internal
+     *
      * @throws LogicException when no relationship is declared at all
      */
     protected function getRelationshipNameOrFail(): string

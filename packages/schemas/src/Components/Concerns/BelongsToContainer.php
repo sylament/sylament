@@ -11,6 +11,9 @@ trait BelongsToContainer
 {
     protected Schema $container;
 
+    /**
+     * @internal the memo of `getRootContainer()`
+     */
     protected Schema $rootContainer;
 
     public function container(Schema $schema): static

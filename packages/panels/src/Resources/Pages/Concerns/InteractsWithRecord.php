@@ -30,6 +30,9 @@ trait InteractsWithRecord
     #[LiveProp(dehydrateWith: 'dehydrateRecord')]
     public ?string $record = null;
 
+    /**
+     * @internal the memo of `getRecord()`
+     */
     protected ?object $resolvedRecord = null;
 
     /**

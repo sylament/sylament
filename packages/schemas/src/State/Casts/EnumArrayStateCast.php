@@ -40,6 +40,8 @@ class EnumArrayStateCast implements StateCast
     }
 
     /**
+     * @internal
+     *
      * @template TValue of BackedEnum|string
      *
      * @param callable(mixed): ?TValue $castItem
@@ -53,6 +55,9 @@ class EnumArrayStateCast implements StateCast
         return array_values(array_filter($items, fn (BackedEnum|string|null $item): bool => $item !== null));
     }
 
+    /**
+     * @internal
+     */
     protected function setItem(mixed $state): ?string
     {
         if (blank($state)) {

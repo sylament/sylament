@@ -43,6 +43,9 @@ abstract class EditRecord extends Page
     #[LiveProp(writable: true)]
     public array $data = [];
 
+    /**
+     * @internal
+     */
     protected function getEntityManager(): EntityManagerInterface
     {
         return $this->getResourceInstance()->getEntityManager();

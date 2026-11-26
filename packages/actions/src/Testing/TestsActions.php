@@ -311,6 +311,9 @@ trait TestsActions
         return $parsedActions;
     }
 
+    /**
+     * @internal
+     */
     protected function getMountedActionSchemaName(): ?string
     {
         $host = $this->component();

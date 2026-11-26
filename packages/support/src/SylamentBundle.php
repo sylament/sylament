@@ -9,6 +9,9 @@ use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
+/**
+ * @internal the base of the package bundles; a plugin bundle extends `AbstractBundle`
+ */
 abstract class SylamentBundle extends AbstractBundle
 {
     protected function prependAssetMapper(ContainerBuilder $container): void

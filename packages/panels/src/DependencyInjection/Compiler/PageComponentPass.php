@@ -17,6 +17,9 @@ use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
+/**
+ * @internal
+ */
 final class PageComponentPass implements CompilerPassInterface
 {
     public function process(ContainerBuilder $container): void

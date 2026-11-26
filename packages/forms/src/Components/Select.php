@@ -1258,6 +1258,8 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
      * empty or limited by design, and an `ignoreRecord:` one leaves out the
      * bound record a stored self-reference still names, so neither is the truth
      * about a submitted value.
+     *
+     * @internal
      */
     protected function hasFullOptionMap(): bool
     {

@@ -193,6 +193,8 @@ class ColorManager
     }
 
     /**
+     * @internal
+     *
      * @param array<int, string> $palette
      * @return array<int, string>
      */
@@ -213,6 +215,8 @@ class ColorManager
      *
      * A palette generated from a colour string carries the whole grid, so only a palette written
      * out shade by shade — registered or passed inline to `color()` — can fail either check.
+     *
+     * @internal
      *
      * @param array<int, string> $palette
      */
@@ -245,6 +249,8 @@ class ColorManager
      * Filament's constructor flag — so its class is its whole cache identity. Filament keys on
      * `serialize()`, which here would walk the `ColorManager` a policy holds into the container.
      *
+     * @internal
+     *
      * @param class-string<HasColor>|HasColor $component
      */
     protected function getComponentCacheKey(string|HasColor $component): string
@@ -253,6 +259,8 @@ class ColorManager
     }
 
     /**
+     * @internal
+     *
      * @param class-string<HasColor>|HasColor $component
      */
     protected function resolveComponent(string|HasColor $component): HasColor

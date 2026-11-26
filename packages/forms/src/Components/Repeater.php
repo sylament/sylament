@@ -102,6 +102,8 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
      * keyed by the key that collection holds the element under — recorded by the
      * last relationship save, since only the write knows the pairing.
      *
+     * @internal state of `saveItemsToRelationship()`
+     *
      * @var array<int|string, string>|null
      */
     protected ?array $itemKeysByCollectionKey = null;
@@ -118,6 +120,9 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
     protected ?Closure $normalizeItemsUsing = null;
 
+    /**
+     * @internal
+     */
     protected ?ObjectStateCast $cachedItemCast = null;
 
     protected string|Closure|null $orderColumn = null;
@@ -1646,6 +1651,8 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
      * Simple mode carries one scalar per item where the item pipeline works in
      * item arrays, so a scalar is wrapped under the simple field's name on the way
      * in ({@see dehydrateItems()} plucks it back out on the way out).
+     *
+     * @internal
      */
     protected function wrapSimpleItemData(mixed $itemData): mixed
     {

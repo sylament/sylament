@@ -27,6 +27,9 @@ class CheckboxColumn extends Column implements Editable
         $this->constraint(new Type('bool'));
     }
 
+    /**
+     * @internal
+     */
     protected function hasBooleanClientState(): bool
     {
         return true;

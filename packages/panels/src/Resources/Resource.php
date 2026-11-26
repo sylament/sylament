@@ -555,26 +555,41 @@ abstract class Resource
         return static::$shouldRegisterNavigation;
     }
 
+    /**
+     * @internal
+     */
     protected function getUrlGenerator(): UrlGeneratorInterface
     {
         return $this->urlGenerator ?? throw $this->missingServices();
     }
 
+    /**
+     * @internal
+     */
     protected function getCurrentPanel(): CurrentPanel
     {
         return $this->currentPanel ?? throw $this->missingServices();
     }
 
+    /**
+     * @internal
+     */
     protected function getPanels(): PanelRegistry
     {
         return $this->panels ?? throw $this->missingServices();
     }
 
+    /**
+     * @internal
+     */
     protected function getPropertyAccessor(): PropertyAccessor
     {
         return $this->propertyAccessor ?? throw $this->missingServices();
     }
 
+    /**
+     * @internal
+     */
     protected function getAssociationReader(): AssociationReader
     {
         return $this->associationReader ?? throw $this->missingServices();

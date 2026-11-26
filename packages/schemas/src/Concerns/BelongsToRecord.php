@@ -120,6 +120,8 @@ trait BelongsToRecord
      * it maps as a leaf despite its path-bearing descendants, and every path
      * collected beneath it drops out in favour of its own.
      *
+     * @internal
+     *
      * @return array<string, Component>
      *
      * @throws LogicException when a component declared outside an owner's tree
@@ -416,6 +418,8 @@ trait BelongsToRecord
      * record-relative path and ordered outermost first, so an outer branch that
      * nulls short-circuits the inner ones beneath it.
      *
+     * @internal
+     *
      * @return array<string, Component>
      *
      * @throws LogicException when a component declares itself a nullable branch
@@ -464,6 +468,8 @@ trait BelongsToRecord
      * null or scalar intermediate supplies null. A component declaring
      * {@see Component::loadStateFromRelationshipsUsing()} supplies its own
      * value instead, so neither skip applies to its path.
+     *
+     * @internal
      *
      * @return array<string, mixed>
      */

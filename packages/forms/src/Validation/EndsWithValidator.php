@@ -8,6 +8,9 @@ use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 
+/**
+ * @internal
+ */
 final class EndsWithValidator extends ConstraintValidator
 {
     public function validate(mixed $value, Constraint $constraint): void

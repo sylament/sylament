@@ -12,6 +12,9 @@ use Symfony\Contracts\Service\Attribute\Required;
 
 trait HasLifecycleHooks
 {
+    /**
+     * @internal the service `setEventDispatcher()` injects
+     */
     protected ?EventDispatcherInterface $eventDispatcher = null;
 
     protected ?Closure $before = null;

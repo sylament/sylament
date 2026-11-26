@@ -191,6 +191,8 @@ trait HasColumnManager
      * toggle and, while columns are reorderable, the order. The table's own
      * column order follows the state whenever it may be reordered, so a reset
      * or an order restored by hand renders in the declared order again.
+     *
+     * @internal
      */
     protected function syncTableColumnState(): void
     {
@@ -207,6 +209,8 @@ trait HasColumnManager
      * Syncs the applied bag or the draft; a reordered draft other than the applied
      * bag gets the declared items it lacks itself, since
      * {@see getNewDefaultColumnStateItems()} reads the applied bag as Filament's does.
+     *
+     * @internal
      *
      * @param list<array{type: string, name: string, isToggled: bool, isToggledHiddenByDefault: bool|null}> $state
      *

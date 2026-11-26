@@ -10,6 +10,9 @@ trait CanBeContained
 {
     protected bool|Closure $isContained = true;
 
+    /**
+     * @internal
+     */
     protected bool $isContainedCache;
 
     public function contained(bool|Closure $condition = true): static

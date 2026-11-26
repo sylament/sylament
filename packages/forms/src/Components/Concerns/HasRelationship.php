@@ -135,6 +135,8 @@ trait HasRelationship
      * scoped by the declared query modifier. Unmemoized — the rows are a step, and
      * each caller memoizes the option map it derives from them instead.
      *
+     * @internal
+     *
      * @return list<object>
      */
     protected function getRecordsFromRelationship(): array
@@ -149,6 +151,8 @@ trait HasRelationship
      * modifier — for a caller that constrains, limits or orders it first. The
      * modifier receives the search term a search arm passes as `$search`, and
      * `null` everywhere else.
+     *
+     * @internal
      */
     protected function createScopedOptionQuery(?string $search = null): QueryBuilder
     {
@@ -166,6 +170,8 @@ trait HasRelationship
     /**
      * The option map a list of target rows makes: each row's record key mapped to
      * its label.
+     *
+     * @internal
      *
      * @param list<object> $records
      *
@@ -189,6 +195,8 @@ trait HasRelationship
      * when one is declared, else the title attribute read off the row as text —
      * an unreadable title is `''`, never a throw, because a row is not an option
      * the user misconfigured.
+     *
+     * @internal
      */
     protected function resolveOptionLabelFromRecord(object $record): string|Markup
     {
@@ -212,6 +220,8 @@ trait HasRelationship
     }
 
     /**
+     * @internal
+     *
      * @throws LogicException when the relationship names no property to label its
      *                        options by
      */

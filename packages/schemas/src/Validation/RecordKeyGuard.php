@@ -7,6 +7,9 @@ namespace Sylament\Schemas\Validation;
 use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
+/**
+ * @internal
+ */
 final class RecordKeyGuard
 {
     /**

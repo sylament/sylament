@@ -16,6 +16,9 @@ trait CanUseDatabaseTransactions
 {
     protected bool|Closure $hasDatabaseTransactions = false;
 
+    /**
+     * @internal the service `setManagerRegistry()` injects
+     */
     protected ?ManagerRegistry $managerRegistry = null;
 
     #[Required]
@@ -63,6 +66,9 @@ trait CanUseDatabaseTransactions
         $this->getDatabaseTransactionConnection()->rollBack();
     }
 
+    /**
+     * @internal
+     */
     protected function getDatabaseTransactionConnection(): Connection
     {
         $connection = $this->getTable()?->getQueryEntityManager()?->getConnection();
@@ -93,6 +99,8 @@ trait CanUseDatabaseTransactions
     /**
      * The manager that owns a record's class — the table query's when the action
      * has a query-lane table, else the registry's.
+     *
+     * @internal
      *
      * @param object|class-string $recordOrClass
      */

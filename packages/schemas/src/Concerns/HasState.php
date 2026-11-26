@@ -14,6 +14,9 @@ trait HasState
 
     protected ?string $cachedAbsoluteStatePath = null;
 
+    /**
+     * @internal
+     */
     protected bool $hasCachedAbsoluteStatePath = false;
 
     /**
@@ -204,6 +207,8 @@ trait HasState
      * temporary upload onto its disk and deletes the temporary one), so running
      * them from a read consumes the commit that the save is still to make.
      *
+     * @internal the state read behind a repeater's items, which skips the dehydration hooks; an application reads `getState()`
+     *
      * @return array<string, mixed>
      */
     public function getStateSnapshot(): array
@@ -212,6 +217,8 @@ trait HasState
     }
 
     /**
+     * @internal
+     *
      * @return array<string, mixed>
      */
     protected function assembleDehydratedState(bool $shouldCallHooksBefore = true): array
@@ -366,6 +373,8 @@ trait HasState
      * state path, so a non-dehydrated component sharing a path can tell whether
      * to leave the key for a dehydrated owner. Built once per {@see getState()}.
      *
+     * @internal
+     *
      * @return array<string, bool>
      */
     protected function buildDehydratedComponentsCache(): array
@@ -391,6 +400,9 @@ trait HasState
         return $cache;
     }
 
+    /**
+     * @internal
+     */
     protected function cacheAbsoluteStatePath(?string $path): ?string
     {
         try {

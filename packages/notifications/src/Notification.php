@@ -41,6 +41,9 @@ class Notification extends ViewComponent
 
     protected string|Closure|null $defaultTemplate = '@SylamentNotifications/partials/Notification/index.html.twig';
 
+    /**
+     * @internal the service `setSessionNotifications()` injects
+     */
     protected ?SessionNotifications $sessionNotifications = null;
 
     #[Required]
@@ -145,6 +148,8 @@ class Notification extends ViewComponent
     }
 
     /**
+     * @internal
+     *
      * @return string|array<string>|null
      */
     protected static function toColor(mixed $color): string|array|null

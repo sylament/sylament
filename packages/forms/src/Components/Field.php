@@ -209,6 +209,8 @@ abstract class Field extends Component implements HasValidationConstraints
     }
 
     /**
+     * @internal
+     *
      * @phpstan-assert class-string<BackedEnum> $enum
      */
     protected function assertBackedEnum(string $enum): void

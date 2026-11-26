@@ -132,6 +132,8 @@ abstract class Page extends BasePage
      * A string key is the crumb's URL and renders as a link; an int key renders
      * as plain text, which is what a URL the trail already spends becomes.
      *
+     * @internal
+     *
      * @param array<int|string, string|Markup|TranslatableInterface> $breadcrumbs
      *
      * @return array<int|string, string|Markup|TranslatableInterface>
@@ -152,6 +154,8 @@ abstract class Page extends BasePage
     /**
      * Where a record crumb points: the resource's view page, else its edit page,
      * else nowhere — Filament's arms with the authorization checks left out.
+     *
+     * @internal
      *
      * @param array<string, string> $parameters the ancestor keys above the record
      */

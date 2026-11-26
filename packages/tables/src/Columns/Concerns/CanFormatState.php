@@ -60,6 +60,9 @@ trait CanFormatState
      */
     protected array|Closure|null $commonMarkExtensions = null;
 
+    /**
+     * @internal the service `setHtmlSanitizer()` injects
+     */
     protected ?HtmlSanitizerInterface $htmlSanitizer = null;
 
     protected bool $isDate = false;

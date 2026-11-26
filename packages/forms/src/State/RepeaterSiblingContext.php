@@ -12,6 +12,8 @@ use Sylament\Schemas\Components\Contracts\HasKeyedItems;
  * field in its siblings: the repeater holding the items, this item's key, the
  * field's path within an item, the absolute prefix every item key hangs off,
  * and the keys of the other items.
+ *
+ * @internal the carrier between a repeater and its validation
  */
 final readonly class RepeaterSiblingContext
 {

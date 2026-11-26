@@ -138,6 +138,8 @@ class ActionGroup extends ViewComponent
     }
 
     /**
+     * @internal
+     *
      * @param array<Action|ActionGroup> $actions
      * @return array<Action|ActionGroup>
      */

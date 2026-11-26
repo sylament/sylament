@@ -20,6 +20,9 @@ use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\RouteCompiler;
 
+/**
+ * @internal
+ */
 final readonly class PanelRouteLoader implements RouteLoaderInterface
 {
     public function __construct(

@@ -186,6 +186,8 @@ class Testable
      * The names UX reads an update to the component by, one per `LiveProp` it lets the
      * client write, whole or at a path, as UX's hydrator reads them.
      *
+     * @internal
+     *
      * @return list<string>
      */
     protected function getWritableLivePropNames(object $component): array
@@ -212,6 +214,8 @@ class Testable
      * from the response, which re-runs only what hydration runs, so it no longer holds
      * what that request alone produced, such as a record's refusal in the error bag the
      * 422 re-render showed; UX keeps the instance it answered with on the request.
+     *
+     * @internal
      */
     protected function getRespondingComponent(): object
     {

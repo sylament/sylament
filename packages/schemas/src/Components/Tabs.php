@@ -45,10 +45,19 @@ class Tabs extends Component
 
     protected bool|Closure $isVertical = false;
 
+    /**
+     * @internal the service `setEvaluationServices()` injects
+     */
     protected ?IconExtension $icons = null;
 
+    /**
+     * @internal the service `setEvaluationServices()` injects
+     */
     protected ?ColorManager $colors = null;
 
+    /**
+     * @internal the service `setEvaluationServices()` injects
+     */
     protected ?RequestStack $requestStack = null;
 
     public static function make(string|Markup|TranslatableInterface|Closure|null $label = null): static

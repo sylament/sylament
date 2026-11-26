@@ -13,6 +13,9 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
+/**
+ * @internal
+ */
 final class RelationManagerComponentPass implements CompilerPassInterface
 {
     public function process(ContainerBuilder $container): void

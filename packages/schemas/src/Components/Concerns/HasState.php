@@ -19,6 +19,9 @@ trait HasState
 
     protected ?string $cachedAbsoluteStatePath = null;
 
+    /**
+     * @internal
+     */
     protected bool $hasCachedAbsoluteStatePath = false;
 
     protected mixed $defaultState = null;
@@ -33,6 +36,8 @@ trait HasState
     protected array $afterStateUpdated = [];
 
     /**
+     * @internal dedupe state of the `afterStateUpdated` hooks
+     *
      * @var array<int, array<string, true>>
      */
     protected array $executedAfterStateUpdatedCallbacks = [];
@@ -759,6 +764,9 @@ trait HasState
         return new Set($this);
     }
 
+    /**
+     * @internal
+     */
     protected function cacheAbsoluteStatePath(?string $path): ?string
     {
         try {

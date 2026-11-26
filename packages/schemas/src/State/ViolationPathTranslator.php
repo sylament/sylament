@@ -19,6 +19,8 @@ use function Sylament\Support\filled;
  * record path map is the inverse of the mapping walk, so translating is walking
  * it — deepest declared path first, then whatever of the remainder the owning
  * component can still name.
+ *
+ * @internal
  */
 final readonly class ViolationPathTranslator
 {

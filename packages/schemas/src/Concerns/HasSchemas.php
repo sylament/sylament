@@ -68,6 +68,8 @@ trait HasSchemas
     protected array $cachedSchemas = [];
 
     /**
+     * @internal state of `validateSchema()`
+     *
      * @var array<string, array<string, list<string>>>
      */
     protected array $schemaValidationErrors = [];
@@ -76,10 +78,15 @@ trait HasSchemas
      * The class of each constraint behind {@see $schemaValidationErrors}, filed under the
      * same schema identity and state path.
      *
+     * @internal state of `validateSchema()`
+     *
      * @var array<string, array<string, list<class-string<Constraint>>>>
      */
     protected array $schemaValidationErrorConstraints = [];
 
+    /**
+     * @internal the service `setSchemaStateValidator()` injects
+     */
     protected ?ValidatorInterface $schemaStateValidator = null;
 
     #[Required]

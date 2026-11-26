@@ -278,6 +278,8 @@ trait InteractsWithRecord
     /**
      * What a record label or title hook answered, as the string every reader
      * interpolates: a message is translated, record data passes unchanged.
+     *
+     * @internal
      */
     protected function translateRecordText(string|TranslatableInterface|null $text): ?string
     {

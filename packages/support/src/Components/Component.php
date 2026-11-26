@@ -15,6 +15,9 @@ abstract class Component
     use EvaluatesClosures;
     use HasTranslator;
 
+    /**
+     * @internal
+     */
     protected static function newInstance(): static
     {
         return ComponentResolver::resolve()->instantiate(static::class);

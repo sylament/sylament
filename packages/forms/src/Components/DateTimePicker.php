@@ -315,6 +315,8 @@ class DateTimePicker extends Field implements Contracts\HasAffixes
      * type — leaves the cast writing a string in {@see getFormat()}, which is what
      * Filament's own cast always writes.
      *
+     * @internal
+     *
      * @return class-string<DateTimeInterface>|null
      */
     protected function getDateTimeObjectClass(): ?string

@@ -64,6 +64,8 @@ trait HasActions
     protected ?array $cachedMountedActions = null;
 
     /**
+     * @internal
+     *
      * @var array<int, bool>
      */
     protected array $cachedMountedActionHasSchema = [];
@@ -80,6 +82,8 @@ trait HasActions
     /**
      * The last frame's record, resolved from its key — only for a stack of one:
      * a nested frame inherits its parent's record through prepareModalAction().
+     *
+     * @internal
      */
     protected function getMountedActionRecord(): mixed
     {
@@ -509,6 +513,8 @@ trait HasActions
      * A record that is neither an object nor an array record is the bare key a
      * host resolver answered, and binds nothing — a string here means a class.
      *
+     * @internal
+     *
      * @return object|array<string, mixed>|string|null
      */
     protected function resolveMountedActionSchemaRecord(Action $action): object|array|string|null
@@ -535,6 +541,8 @@ trait HasActions
     /**
      * The dotted chain of mounted action names down to this frame — `edit`, or
      * `edit.attachFile` one modal deeper — which is what `visibleOn('edit')` reads.
+     *
+     * @internal
      */
     protected function getMountedActionSchemaOperation(int $actionNestingIndex): string
     {
@@ -554,6 +562,9 @@ trait HasActions
         ) > 0;
     }
 
+    /**
+     * @internal
+     */
     protected function forgetMountedActionSchema(int $actionNestingIndex): void
     {
         if (! $this instanceof InteractsWithSchemas) {

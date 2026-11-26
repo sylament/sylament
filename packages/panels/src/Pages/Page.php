@@ -294,6 +294,9 @@ abstract class Page implements InteractsWithActions, InteractsWithSchemas
         ];
     }
 
+    /**
+     * @internal
+     */
     protected static function getHumanizedClassBasename(): string
     {
         return u(new ReflectionClass(static::class)->getShortName())->kebab()->replace('-', ' ')->title(allWords: true)->toString();

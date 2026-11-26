@@ -106,6 +106,9 @@ trait HasIcon
         return $this->icon !== null && $this->icon !== false;
     }
 
+    /**
+     * @internal
+     */
     protected function evaluateIconCondition(Closure $condition, mixed $state): mixed
     {
         return $this->evaluate($condition, [

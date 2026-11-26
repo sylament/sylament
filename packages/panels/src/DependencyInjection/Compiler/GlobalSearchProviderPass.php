@@ -12,6 +12,9 @@ use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
 
+/**
+ * @internal
+ */
 final class GlobalSearchProviderPass implements CompilerPassInterface
 {
     public function process(ContainerBuilder $container): void

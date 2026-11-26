@@ -11,6 +11,8 @@ use Throwable;
 /**
  * Keeps the first exception a request threw, so a tester that lets the kernel catch
  * exceptions can still rethrow the original.
+ *
+ * @internal a test-only recorder, removed from every container that is not a test container
  */
 final class ExceptionRecorder implements ResetInterface
 {

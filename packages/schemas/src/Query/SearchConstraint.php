@@ -11,6 +11,9 @@ use Doctrine\DBAL\Types\TextType;
 use Doctrine\ORM\Query\Expr\Comparison;
 use Doctrine\ORM\QueryBuilder;
 
+/**
+ * @internal
+ */
 final class SearchConstraint
 {
     /**

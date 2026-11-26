@@ -56,6 +56,8 @@ class KeyValueStateCast implements StateCast
     }
 
     /**
+     * @internal
+     *
      * @return array<array-key, mixed>
      */
     protected function normalize(mixed $state): array

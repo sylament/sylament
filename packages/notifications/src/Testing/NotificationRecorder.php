@@ -10,6 +10,8 @@ use Symfony\Contracts\Service\ResetInterface;
 /**
  * Keeps every notification pushed since the kernel last reset its services, so a tester
  * can read what a request sent after the stack has drained it into the response.
+ *
+ * @internal a test-only recorder, removed from every container that is not a test container
  */
 final class NotificationRecorder extends SessionNotifications implements ResetInterface
 {

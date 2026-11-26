@@ -72,6 +72,8 @@ trait CanDisableOptions
      * `Choice(multiple: true)` compares element by element, and an option value
      * wrapped in an array would match nothing.
      *
+     * @internal
+     *
      * @return list<mixed>
      */
     protected function getEnabledOptionValues(): array

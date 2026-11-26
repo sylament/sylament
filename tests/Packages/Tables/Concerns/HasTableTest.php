@@ -160,7 +160,7 @@ describe('records', function (): void {
         expect($this->statementsRun())->toBe([]);
     });
 
-    it("hands its records() closure the host's browsing state by Filament's names, its table and host, and a public service by type but never a private one", function (): void {
+    it("hands its records() closure the host's browsing state by Filament's names, its table and host, and a public service by type", function (): void {
         $this->createLiveComponent(InjectingRecordsTable::class)
             ->sortTable('name', 'desc')
             ->searchTable('am')
@@ -182,7 +182,6 @@ describe('records', function (): void {
             'table' => 'its table',
             'liveComponent' => 'its host',
             'registry' => 'the shared instance',
-            'privateLog' => 'none',
         ]);
     });
 });

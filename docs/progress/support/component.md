@@ -51,19 +51,44 @@ A custom component overrides `make()`, calls `static::newInstance()`, applies th
 ### Closure resolution lives in a service
 
 Filament inlines the reflection loop in `EvaluatesClosures`; the port delegates to [`Invoker`](../../../packages/support/src/Evaluation/Invoker.php), injected by a `#[Required]` setter on the trait so components need no constructor injection.
-Three consequences follow:
+Four consequences follow:
 
 - **`ClosureParameter` replaces the array-wrapping hack.**
   Filament wraps resolver results in an array to tell "resolved null" from "not resolved"; the port returns a [`ClosureParameter`](../../../packages/support/src/Evaluation/ClosureParameter.php) value object or `null`.
 - **No container auto-wiring.**
   Filament falls back to `app()->make()` for any unbound class; Symfony's container cannot, so only types the container `has()` resolve.
-  Anything else falls to the parameter's default, to `null` when it is optional or nullable, and otherwise throws instead of being silently constructed.
-- **A `new`-built component resolves no services into closures.**
-  `getInvoker()` falls back to an `Invoker` holding an empty container when the setter never ran, so a closure parameter typed as a **public** service resolves through `make()` on a registered component and not on one constructed with `new`.
-  The `Invoker` asks `service_container->has()`, which sees public services only: an application's own service marked `public: true` resolves (`fn (ReportBuilder $reports) => …`), while the framework's private aliases (`MailerInterface`, `EntityManagerInterface`, `TranslatorInterface`, `UrlGeneratorInterface`, `Security`) do not and fall to the parameter's default, `null` or the exception above.
+  A type no service names falls to the parameter's default, to `null` when it is optional or nullable, and otherwise throws instead of being silently constructed.
+- **A closure typed as a private service is refused, naming the constructor route.**
+  The `Invoker` asks `service_container->has()`, which sees public services only, so a private service or alias, Symfony's default (`SluggerInterface`, `EntityManagerInterface`, `TranslatorInterface`), never reaches a closure.
+  When the parameter's type is the id of a service the compiled container removed, which `Container::getRemovedIds()` lists in debug and non-debug dumps alike and Symfony's `ContainerControllerResolver` reads the same way, the evaluation throws a `LogicException` naming the evaluation context, the type and the parameter, and saying to inject the service into the constructor of the class that defines the closure.
+  It throws whether the parameter is required, nullable or defaulted, because a closure typed as a service wants the service, and `null` or a default in its place would fail silently.
+  The check is by id, so a concrete class registered only under its interface (`AsciiSlugger` behind `SluggerInterface`) reads as no service and keeps the arms above.
+  It skips a `Component` subclass, which is a private non-shared service, because a closure typed as one asks for an injection its context supplies, not for a service: `?Html $html` with nothing to fill it gets `null`.
   What every closure reaches without being a public service is the named and typed injections its component supplies (`$state`, `$record`, `Section $component`), which are resolved before the container is asked.
+- **A `new`-built component resolves no services into closures.**
+  `getInvoker()` falls back to an `Invoker` holding an empty container when the setter never ran, so a closure parameter typed as a public service resolves through `make()` on a registered component and not on one constructed with `new`, and that container lists no removed ids, so it refuses nothing either.
   It extends the rule that a subclass needing DI must be a registered service, and it is what lets a Unit test evaluate closures with no kernel.
   The gap is closable by handing the resolver an `Invoker` for its `new $class()` branch, if a real case appears.
+
+A closure that needs a private service reaches it through the class that defines it: that class takes the service in its constructor, and the closure uses `$this`.
+`Resource`, `Page`, `RelationManager` and `PanelProvider` declare no constructor, so an application's subclass of each has its own, on a page load and a live request alike:
+
+```php
+final class PostResource extends Resource
+{
+    public function __construct(private readonly SluggerInterface $slugger) {}
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            TextInput::make('title')
+                ->live(onBlur: true)
+                ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', (string) $this->slugger->slug((string) $state))),
+            TextInput::make('slug'),
+        ]);
+    }
+}
+```
 
 ### Conditionable and Tappable are not ported
 

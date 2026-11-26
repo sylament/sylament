@@ -6,6 +6,8 @@ use Sylament\Schemas\Components\Html;
 use Sylament\Support\DependencyInjection\StaticInstanceRegistry;
 use Sylament\Support\Evaluation\ClosureParameter;
 use Sylament\Support\Evaluation\Invoker;
+use Sylament\Tests\Fixtures\Support\Greeter;
+use Sylament\Tests\Fixtures\Support\PrivateGreeter;
 
 it('fills a closure parameter from the first source that has it', function (Closure $closure, array $named, array $typed, ?Closure $resolve, mixed $result): void {
     expect($this::getContainer()->get(Invoker::class)->call($closure, $named, $typed, $resolve))->toBe($result);
@@ -26,9 +28,7 @@ it('fills a closure parameter from the first source that has it', function (Clos
         '2002',
     ],
     'the resolver, a resolved null over the default' => [fn (?string $value = 'default'): string => $value ?? 'resolved null', [], [], fn (): ClosureParameter => ClosureParameter::make(null), 'resolved null'],
-    'the container, for a type it has' => [fn (StaticInstanceRegistry $registry): string => $registry::class, [], [], null, StaticInstanceRegistry::class],
     'the default, for a class the container lacks' => [fn (DateTimeImmutable $date = new DateTimeImmutable('2004-01-01')): string => $date->format('Y'), [], [], null, '2004'],
-    'null, for a nullable class the container lacks' => [fn (?DateTimeImmutable $date): string => $date?->format('Y') ?? 'null', [], [], null, 'null'],
     'nothing, for a variadic without an explicit injection' => [fn (string ...$values): string => implode(',', $values) ?: 'nothing', [], [], null, 'nothing'],
     'an explicit injection, for a variadic' => [fn (string ...$values): string => implode(',', $values), ['values' => 'given'], [], null, 'given'],
 ]);
@@ -48,4 +48,29 @@ it('throws naming the parameter no source fills, and the class the closure was e
         ->and(fn (): mixed => $invoker->call(fn (string $value): string => $value))->toThrow(RuntimeException::class, 'Cannot resolve parameter $value')
         ->and(fn (): mixed => $invoker->call($closure, context: Html::class))
         ->toThrow(RuntimeException::class, 'An attempt was made to evaluate a closure for [Sylament\Schemas\Components\Html], but [$date] was unresolvable.');
+});
+
+it('refuses a closure typed as a private service, naming the constructor route', function (Closure $closure): void {
+    expect(fn (): mixed => $this::getContainer()->get(Invoker::class)->call($closure, context: Html::class))->toThrow(
+        LogicException::class,
+        'The closure for [Sylament\\Schemas\\Components\\Html] asks for Sylament\\Tests\\Fixtures\\Support\\Greeter $greeter, a private service; closures resolve only public services: inject it into the constructor of the class that defines the closure and use it through $this there.',
+    );
+})->with([
+    'required' => [fn (Greeter $greeter): string => $greeter->greet()],
+    'nullable' => [fn (?Greeter $greeter): string => $greeter?->greet() ?? 'null'],
+    'defaulted' => [fn (Greeter $greeter = new PrivateGreeter()): string => $greeter->greet()],
+]);
+
+it('passes null to a nullable parameter typed as a class no service names', function (): void {
+    expect($this::getContainer()->get(Invoker::class)->call(fn (?DateTimeImmutable $date): string => $date?->format('Y') ?? 'null'))->toBe('null');
+});
+
+it('passes null to a nullable parameter typed as a component class', function (): void {
+    expect($this::getContainer()->get(Invoker::class)->call(fn (?Html $html): string => $html instanceof Html ? 'component' : 'null'))->toBe('null');
+});
+
+it('resolves a public service as before', function (): void {
+    $container = $this::getContainer();
+
+    expect($container->get(Invoker::class)->call(fn (StaticInstanceRegistry $registry): StaticInstanceRegistry => $registry))->toBe($container->get(StaticInstanceRegistry::class));
 });

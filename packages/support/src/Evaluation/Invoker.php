@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Support\Evaluation;
 
 use Closure;
+use LogicException;
 use ReflectionClass;
 use ReflectionFunction;
 use ReflectionFunctionAbstract;
@@ -12,6 +13,8 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionParameter;
 use RuntimeException;
+use Sylament\Support\Components\Component;
+use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 class Invoker
@@ -70,6 +73,12 @@ class Invoker
                 continue;
             }
 
+            if ($typeName !== null && $this->isPrivateService($typeName)) {
+                $closure = $context === null ? 'A closure' : "The closure for [{$context}]";
+
+                throw new LogicException("{$closure} asks for {$typeName} \${$name}, a private service; closures resolve only public services: inject it into the constructor of the class that defines the closure and use it through \$this there.");
+            }
+
             if ($parameter->isDefaultValueAvailable()) {
                 $args[] = $parameter->getDefaultValue();
                 continue;
@@ -90,6 +99,13 @@ class Invoker
         }
 
         return $callable(...$args);
+    }
+
+    private function isPrivateService(string $typeName): bool
+    {
+        return $this->container instanceof Container
+            && !is_a($typeName, Component::class, true)
+            && isset($this->container->getRemovedIds()[$typeName]);
     }
 
     private function getParameterClassName(ReflectionParameter $parameter): ?string

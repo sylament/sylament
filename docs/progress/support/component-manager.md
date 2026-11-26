@@ -30,7 +30,7 @@ Components reach it through `resolve()`, the static-instance pattern, so they ne
 Support's `boot()` runs every [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service on each real boot, so a `configureUsing()` one makes lands in that boot's fresh manager exactly once, where a surviving manager would run the closure once more after every reboot.
 Unsetting it while the kernel is still booted would split the container's manager from the static one, which is why the reset sits in `shutdown()`.
 Production never reboots in one process; a functional test's client does, before every request after its first.
-So a `configureUsing()` or [`Repeater::fake()`](../forms/repeater.md#items-are-uuid-keyed-in-the-live-bag-and-positional-on-the-record) made after boot lasts until the client's next reboot, like any service state in a Symfony functional test, and a test whose premise spans several requests takes a `disableReboot()` client.
+So a `configureUsing()` made after boot, `Repeater::fake()` among them, lasts until the client's next reboot, like any service state in a Symfony functional test, and a test whose premise spans several requests takes a `disableReboot()` client.
 
 ## Divergences
 

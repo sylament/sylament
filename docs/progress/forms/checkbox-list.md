@@ -208,7 +208,7 @@ The filter, the bulk toggle, the observer and the delegated listener are verifie
 Filament reads this field's multiplicity off a type: `getRelationship(): ?BelongsToMany` says "to-many" in the signature, and nothing has to ask.
 The port's shared relationship arm asks the field instead, because one trait serves a `Select` that may be either, so `CheckboxList` answers a constant `true` from an `isMultiple()` of its own.
 
-It is **internal**: no `multiple()` setter exists, because there is nothing to choose.
+It is a fixed answer: no `multiple()` setter exists beside it, as `Select` has, because there is nothing to choose.
 Listed in [translations.md](../translations.md#names-with-no-filament-source) so a migrating user who greps Filament for it and finds nothing knows the absence is real.
 
 ### Filament's public relationship accessors are the trait's private closures here

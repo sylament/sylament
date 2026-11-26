@@ -38,11 +38,11 @@ owns:
 | `$breadcrumb` / `getBreadcrumb()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | todo | — | — |
 | The navigation-hierarchy breadcrumbs (`getNavigationHierarchyBreadcrumbs()` and its helpers) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | todo | — | [detail](#the-navigation-hierarchy-breadcrumbs-wait-on-the-panels-breadcrumb-settings) |
 | `$navigationBadgeTooltip` / `getNavigationBadgeTooltip()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | blocked | `NavigationItem::badgeTooltip()` | — |
-| `$navigationParentItem` / `getNavigationParentItem()` and the item `key()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | blocked | the `NavigationItem` nesting arm | [navigation-item.md](navigation-item.md) |
+| `$navigationParentItem` / `getNavigationParentItem()` / `navigationParentItem()` and the item `key()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | blocked | the `NavigationItem` nesting arm | [navigation-item.md](navigation-item.md) |
 | `getUrl()` / `getNavigationUrl()` / `getNavigationItemActiveRoutePattern()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | todo | — | [detail](#a-page-has-no-url-method-of-its-own) |
 | The `BasePage` split | [`BasePage.php`](../../../vendor/filament/filament/src/Pages/BasePage.php) | todo | — | [detail](#the-basepage-split-waits-on-auth) |
 | [`getDefaultTestingSchemaName()`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [semantics](#a-page-tests-its-form-schema-by-default-else-its-content-whatever-it-declares) |
-| The static setters `navigationGroup()` / `navigationIcon()` / `navigationLabel()` / `navigationSort()` / `navigationParentItem()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | skipped | — | [diverges](resource.md#nothing-is-memoised-in-a-static) |
+| The static setters `navigationGroup()` / `navigationIcon()` / `navigationLabel()` / `navigationSort()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | todo | — | — |
 | `$isDiscovered` / `isDiscovered()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | skipped | — | [diverges](resource.md#resources-are-collected-from-a-tag-not-discovered-on-the-filesystem) |
 | _rest not audited yet_ | — | — | — | — |
 

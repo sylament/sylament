@@ -104,7 +104,7 @@ The port splits them into two Twig files, [`ToggleButtons/index.html.twig`](../.
 ```php
 public function getTemplate(): ?string
 {
-    return $this->evaluate($this->template)
+    return $this->template
         ?? $this->evaluate($this->defaultTemplate)
         ?? ($this->isGrouped() ? static::GROUPED_TEMPLATE : static::TEMPLATE);
 }

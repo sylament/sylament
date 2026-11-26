@@ -163,7 +163,7 @@ A request that dies without a response, a dropped connection, reaches no UX hook
 ### The Stimulus controller rides the inner element, not the live root
 
 The root `div` renders the live component's own `attributes` bag, which always carries `data-controller="live"`.
-[`attrs()`](../../../packages/support/src/Twig/Extension/AttributeExtension.php) appends a repeated `data-controller` token, so a `stimulus_controller()` merged into that bag would now sit beside `live` rather than replace it.
+[`attrs()`](../../../packages/support/src/Twig/Extension/AttributeExtension.php) appends a repeated `data-controller` token, so a `stimulus_controller()` merged into that bag would sit beside `live` rather than replace it.
 The search controller still sits on the inner `.sy-pa-global-search` element, because every target and action it owns is inside that element and it needs nothing from the root; the root's bag stays the live component's own.
 
 ### The topbar mount is a threaded flag rather than a facade call

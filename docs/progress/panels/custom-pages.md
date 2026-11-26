@@ -66,7 +66,7 @@ The consumers that force the indirection over there, clusters and plugins, are b
 ### `$reportValidationErrorUsing` waits as Filament's static closure
 
 Filament's `BasePage::$reportValidationErrorUsing` is a public static `?Closure` that `onValidationError()` calls with the `ValidationException`, so an application reports every page's validation failures from one place.
-The port keeps it as Filament's static closure on `Pages\Page`, assigned once per kernel boot from a [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service or a bundle's `boot()`, never from the request path, because a worker keeps the value for every later request ([where a default lives](../../internals/php.md#where-a-default-lives)).
+The port will keep it as Filament's static closure on `Pages\Page`, to be assigned once per kernel boot from a [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service or a bundle's `boot()`, never from the request path, because a worker keeps the value for every later request ([where a default lives](../../internals/php.md#where-a-default-lives)).
 
 ## Semantics
 

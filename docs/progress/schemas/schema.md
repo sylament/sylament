@@ -105,7 +105,7 @@ Nothing of it reaches a record through the default seams, since `getData()` writ
 
 Filament's `getState()` validates first, and then a root schema that `isDisabled()` calls `$afterValidate` with `[]` and returns `[]` ([`Concerns/HasState.php:592-597`](../../../vendor/filament/schemas/src/Concerns/HasState.php)).
 The same method skips `saveRelationships()` and the relationship reload whenever the schema is disabled (`:629-632`, `:645-648`), so a disabled root form hands an action's `$data` nothing, not even a field that opts in with `saved()` or `dehydrated()`, and writes no relationship.
-The port's `getState()` ([`Concerns/HasState.php:187-198`](../../../packages/schemas/src/Concerns/HasState.php)) validates and returns the dehydrated state whatever the root's flag, so an action with [`disabledSchema()`](../actions/has-schema.md) receives the submitted values in `$data`, and `EditAction` maps them onto the record through `getData()`.
+The port's `getState()` ([`Concerns/HasState.php:190-201`](../../../packages/schemas/src/Concerns/HasState.php)) validates and returns the dehydrated state whatever the root's flag, so an action with [`disabledSchema()`](../actions/has-schema.md) receives the submitted values in `$data`, and `EditAction` maps them onto the record through `getData()`.
 **Next step:** after `validate()`, return `[]` when `isRoot()` and `isDisabled()`, handing `[]` to `$afterValidate`; `getData()` defaults to `getState()`, so it then finds no path to write.
 
 ### Partial rendering waits on a UX LiveComponent partial-render equivalent

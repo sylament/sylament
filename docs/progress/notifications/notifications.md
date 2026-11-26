@@ -55,8 +55,8 @@ Filament's stack subscribes to the authenticated user's private Echo channel: `g
 ### The placement statics wait beside the tag props
 
 Filament's `Notifications::alignment()` and `verticalAlignment()` set the stack's placement for the whole process, from a service provider.
-The port keeps them as Filament's statics beside the [tag props](#stack-placement-is-tag-props-not-livewire-statics), as the default a prop the tag leaves out falls back to, so a panel's stack moves without a `Document` override.
-An application calls them once per kernel boot, from a [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service or a bundle's `boot()`, never from the request path, because a worker keeps the value for every later request ([where a default lives](../../internals/php.md#where-a-default-lives)).
+**Next step:** port them as Filament's statics beside the [tag props](#stack-placement-is-tag-props-not-livewire-statics), as the default a prop the tag leaves out falls back to, so a panel's stack moves without a `Document` override.
+An application will call them once per kernel boot, from a [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service or a bundle's `boot()`, never from the request path, because a worker keeps the value for every later request ([where a default lives](../../internals/php.md#where-a-default-lives)).
 
 ## Semantics
 
@@ -75,7 +75,7 @@ Filament configures the stack through three static setters called from a service
 Sylament's stack is a Twig tag, so the two placement settings are **props**: `<twig:SylamentNotifications:Notifications :alignment="'center'" :verticalAlignment="'end'" />`, each accepting the support enum ([`Alignment`](../../../packages/support/src/Enums/Alignment.php), [`VerticalAlignment`](../support/vertical-alignment.md)) or its string value, and each defaulting to Filament's default (`right` / `start` — a top-right stack).
 
 Configuration therefore lives in the layout, which is the file the tag is in anyway, and nothing has to run at boot for a placement to take effect.
-Filament's two statics port as [the props' process-wide default](#the-placement-statics-wait-beside-the-tag-props), which the tag overrides.
+Filament's two statics [wait to port](#the-placement-statics-wait-beside-the-tag-props) as the props' process-wide default, which the tag overrides.
 The enums and their values are Filament's, and the emitted `sy-align-*` / `sy-vertical-align-*` classes are Filament's `fi-align-*` / `fi-vertical-align-*` under the `fi-*` → `sy-*` class rename.
 `authGuard()` is not a placement setting and is [deferred with the broadcast arm](#the-broadcast-channel-arrives-with-the-broadcast-arm) instead.
 

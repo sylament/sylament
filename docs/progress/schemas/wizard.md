@@ -70,7 +70,7 @@ Ours is the same, kept for API parity: the Stimulus controller likewise walks ba
 ### The default Back and Next labels and the step status texts come from the catalogue
 
 `getPreviousAction()` and `getNextAction()` label their actions with `components.wizard.actions.previous_step.label` and `components.wizard.actions.next_step.label`, handed over as messages the action's label getter translates, and a `previousAction()` or `nextAction()` closure still replaces either.
-The header's `Completed` and `Not completed` status texts are the keys `components.wizard.header.step.statuses.completed` and `.upcoming`, rendered by the template and handed to the controller as [its two text values](schemas-bundle.md#the-controllers-values-targets-and-actions), so the text the controller writes on every step change is the text the server rendered.
+The header's `Completed` and `Not completed` status texts are the keys `components.wizard.header.step.statuses.completed` and `.upcoming`, rendered by the template and handed to the controller as [its two text values](schemas-bundle.md#contract), so the text the controller writes on every step change is the text the server rendered.
 
 ## Divergences
 

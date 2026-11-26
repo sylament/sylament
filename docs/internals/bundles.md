@@ -54,9 +54,12 @@ Abstract bases need no exclusion. Symfony's `FileLoader` registers an abstract c
 
 The validators take `?AssociationReader $associationReader = null`, so a validator built with `new` constructs fine and throws a `LogicException` naming the bundle at its first probe. The full reasoning is in `docs/progress/forms/probes-records.md`, section "unique() and exists() are one DQL probe behind a container service".
 
-## How do static instances get booted?
+## How do static instances and app-wide defaults get booted?
 
 `StaticInstancePass` walks every definition and adds the `StaticInstance` tag to any whose class implements that interface. `StaticInstanceRegistry` is constructed with `tagged_iterator(StaticInstance::class)`, and `SylamentSupportBundle::boot()` calls its `bootStaticInstances()`, which sets each service as its class's static instance. When to use the pattern at all is a PHP rule, not a wiring one.
+Support's `build()` autoconfigures every [`ConfiguresDefaults`](../../packages/support/src/Contracts/ConfiguresDefaults.php) service with the `sylament.configures_defaults` tag (`SylamentSupportBundle::CONFIGURES_DEFAULTS_TAG`), and `DefaultsConfiguratorRegistry` is constructed with `tagged_iterator()` of that tag.
+Right after the static instances boot, `boot()` calls the registry's `configureDefaults()`, which runs each tagged service's `configureDefaults()` in the iterator's order, so a tag's `priority` orders them and a bundle adds no wiring for either run.
+Why app-wide defaults run from this hook and not from the kernel's `boot()` is in [the divergence](../progress/support/contracts.md#app-wide-defaults-run-from-a-configuresdefaults-service-not-a-service-provider) and [where a default lives](php.md#where-a-default-lives).
 
 ## Why are class-backed Twig components one glob?
 

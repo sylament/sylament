@@ -59,7 +59,6 @@ The hash is Filament's expression with `str_replace()` in place of the `Str` cha
 
 Both page partials emit `<div class="sy-pa-unsaved-changes" {{ stimulus_controller('sylament--panels--unsaved-changes', {…}) }}></div>` as the last child of the page root, rendered when `this.hasUnsavedDataChangesAlert or this.getPanel.hasUnsavedChangesAlerts`, so the actions-only arm still arms on a page that hosts no `data` at all.
 It is not put on the live root, as the [`GlobalSearch` controller](global-search.md#the-stimulus-controller-rides-the-inner-element-not-the-live-root) is not: the sentinel owns no target or action and reads only its values, so it needs no host, and the root's bag stays the live component's own.
-`attrs()` appends a repeated `data-controller`, so the sentinel could now be merged into the root's bag beside `live`; its own element is kept.
 The sentinel's values are pinned, **and** the negative: the root's `data-controller` is exactly `live`.
 
 The controller reads three values: `savedHash` (the marker, or `''`), `dataModel` (`'data'` when the page arms the data half, `''` otherwise) and `guardActions` (the panel knob).

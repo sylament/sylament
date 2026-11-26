@@ -109,7 +109,7 @@ The port configures no FilePond locale ([controller](../../../packages/forms/ass
 ### A disabled field still stores its uploads at dehydration
 
 Filament's `beforeStateDehydrated` hook returns before `saveUploadedFiles()` when the field is disabled ([`BaseFileUpload.php:128-134`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php)), so a disabled upload field writes nothing to its disk.
-The port's hook calls `saveUploadedFiles()` unconditionally ([`BaseFileUpload.php:183-185`](../../../packages/forms/src/Components/BaseFileUpload.php)), and schemas runs every non-hidden component's hook whether or not it is disabled ([`Concerns/HasState.php`](../../../packages/schemas/src/Concerns/HasState.php)), so a temporary token in the raw state of a field disabled at submit, a conditional `disabled()` or a replayed token, is stored.
+The port's hook calls `saveUploadedFiles()` unconditionally ([`BaseFileUpload.php:186-188`](../../../packages/forms/src/Components/BaseFileUpload.php)), and schemas runs every non-hidden component's hook whether or not it is disabled ([`Concerns/HasState.php`](../../../packages/schemas/src/Concerns/HasState.php)), so a temporary token in the raw state of a field disabled at submit, a conditional `disabled()` or a replayed token, is stored.
 `acceptUploadedFile()` already refuses a new upload on a disabled field, so the gap is the store pass alone.
 **Next step:** return early from the hook when `isDisabled()`, as Filament does, and pin a disabled field's token left unstored.
 

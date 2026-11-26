@@ -84,7 +84,7 @@ The mount props are `ownerRecord` (the page's record **key**) and `pageClass` (`
 Naming `content` in `schemas()` puts it in `getCachedSchemas()`, which `HasSchemas`' `#[PreDehydrate]` old-state pass walks on **every** live request of the edit page — so the whole builder runs each time: the resource's `getRelations()`, each manager's `canViewForRecord()`, and every tab's `getTitle()` / `getIcon()` / `getBadge()` / `getBadgeColor()` / `getBadgeTooltip()`.
 
 Those statics must therefore stay O(1).
-A counting badge is one query per live request of the page, the accepted ceiling: deferred badges, Filament's answer for anything heavier, [do not port](relation-manager.md#deferred-tab-badges-do-not-port), and nothing here memoises a badge in a static.
+A counting badge is one query per live request of the page, the accepted ceiling: lazy-loaded badges, Filament's answer for anything heavier, [do not port](relation-manager.md#lazy-loaded-tab-badges-do-not-port), and nothing here memoises a badge in a static.
 
 ### The `relation` binding is the toolkit's only static `url:` mapping
 

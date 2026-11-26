@@ -36,7 +36,7 @@ The body branch splits three ways where vendor's splits two.
 The null test comes first because Twig's `is empty` is also true for `null`, which is the conflation vendor avoids with `$records === null`.
 The selection banner carries the same gate, which is vendor's own `$isLoaded` guard on it.
 
-The controller closes the window: on connect it reads the flag back off the live store and, when the table defers and the flag is false, fires `loadTable` once.
+The controller closes the window: on connect it reads the flag back off the live store and, when the table is lazy loaded and the flag is false, fires `loadTable` once.
 A reconnect after the load reads true and fires nothing, so the once-guard is the store rather than a controller flag.
 What it reads there is the **method's** answer, not the raw property — the prop and the getter share a name, so `PropertyAccessor` prefers `isTableLoaded()` when the hydrator dehydrates ([the general mechanic](host-can-paginate-records.md#the-writable-props-dehydrate-in-their-elements-wire-vocabulary), which `$isTableReordering` carries too).
 That is the value the client wants: a table that does not defer publishes `true` however its flag stands, so the controller never fires an action into a window that was never open.

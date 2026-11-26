@@ -12,7 +12,7 @@ owns:
 # Loading indicator (support)
 
 [`LoadingIndicator/index.html.twig`](../../../packages/support/templates/components/LoadingIndicator/index.html.twig) is the anonymous Twig component `<twig:SylamentSupport:LoadingIndicator>`, and [`loading-indicator.css`](../../../packages/support/assets/src/styles/components/loading-indicator.css) supplies its spin and size scale.
-Schemas' [`Tabs`](../schemas/tabs.md) partial shows one in a deferred tab badge's placeholder, and tables' [`Table`](../tables/table.md) partial shows one while deferred records load.
+Schemas' [`Tabs`](../schemas/tabs.md) partial shows one in a lazy-loaded tab badge's placeholder, and tables' [`Table`](../tables/table.md) partial shows one while lazy-loaded records load.
 
 Filament's view is a one-liner delegating to `generate_loading_indicator_html()`, which resolves a container-bound `LoadingIndicator` contract, by default [`DefaultLoadingIndicator`](../../../vendor/filament/support/src/View/DefaultLoadingIndicator.php), a class emitting an empty `<svg>` classed `fi-loading-indicator-default`, which `loading-indicator.css` paints through a CSS mask.
 The port's SVG is the template's own body rather than something a consumer can swap, and it draws the spinner with inline paths ([detail](#the-spinner-is-drawn-by-inline-paths-where-filament-masks-an-empty-svg)).

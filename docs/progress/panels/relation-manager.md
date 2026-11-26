@@ -24,7 +24,7 @@ A manager is never routed to: the page that owns the record embeds it through sc
 | [`$pageClass` / `getPageClass()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `#[Locked] public ?string $pageClass` | done | — | [diverges](#the-owner-rides-the-wire-as-a-route-key-behind-a-dehydration-bridge) |
 | [`getTitle()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) + `$title` | `getTitle()` | done | — | [diverges](#a-title-a-badge-and-a-badge-tooltip-are-static-getters-that-may-return-messages) · [semantics](#the-title-fallback-humanizes-the-relationship-name-without-pluralizing-it) · [diverges](interacts-with-relationship-table.md#the-title-is-an-instance-method-and-the-static-title-chain-never-reaches-the-related-resource) · [translations.md](../translations.md#symfonys-kebab-and-title-differ-from-laravels-on-acronyms-a-leading-separator-and-hyphens) |
 | [`getIcon()` / `getIconPosition()` / `getBadge()` / `getBadgeColor()` / `getBadgeTooltip()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) + their statics | the same five and their statics | done | — | [diverges](#a-title-a-badge-and-a-badge-tooltip-are-static-getters-that-may-return-messages) |
-| [`getTabComponent()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `getTabComponent()` | done | — | [diverges](#deferred-tab-badges-do-not-port) |
+| [`getTabComponent()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `getTabComponent()` | done | — | [diverges](#lazy-loaded-tab-badges-do-not-port) |
 | [`make()` → `RelationManagerConfiguration`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `make()` | done | — | [relation-group.md](relation-group.md) |
 | [`getDefaultProperties()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `getDefaultProperties()` | done | — | [diverges](#lazy-loading-does-not-port-so-the-default-properties-are-empty) |
 | [`getComponentName()` / `getTemplate()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `$view` + Livewire's component-name registration | done | — | [diverges](#the-manager-stands-beside-the-resource-page-base-rather-than-under-it) |
@@ -41,7 +41,7 @@ A manager is never routed to: the page that owns the record embeds it through sc
 | `getDefaultActionAuthorizationResponse()` / `getDefaultActionIndividualRecordAuthorizationResponseResolver()` / `CanAuthorizeAccess::hydrateCanAuthorizeAccess()` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php), [`Concerns/CanAuthorizeAccess.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/Concerns/CanAuthorizeAccess.php) | blocked | authorization | [detail](#every-registered-manager-is-reachable-by-anyone-until-authorization-lands) |
 | `content()` — the manager's own tabs + `EmbeddedTable` | `content()` | blocked | `EmbeddedTable` | [diverges](#the-manager-renders-a-template-not-a-content-schema) |
 | `getRenderHookScopes()` / `HasRenderHookScopes`, `render()` / `getViewData()` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | blocked | render hooks | — |
-| `$isBadgeLazyLoaded` / `isBadgeLazyLoaded()`, and the deprecated `$isBadgeDeferred` / `isBadgeDeferred()` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | skipped | — | [diverges](#deferred-tab-badges-do-not-port) |
+| `$isBadgeLazyLoaded` / `isBadgeLazyLoaded()`, and the deprecated `$isBadgeDeferred` / `isBadgeDeferred()` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | skipped | — | [diverges](#lazy-loaded-tab-badges-do-not-port) |
 | `CanBeLazyLoaded` — `$isLazyLoaded` / `isLazyLoaded()`, the deprecated `$isLazy` / `isLazy()` and the deprecated `CanBeLazy` wrapper | [`support/src/Concerns/CanBeLazyLoaded.php`](../../../vendor/filament/support/src/Concerns/CanBeLazyLoaded.php) | skipped | — | [diverges](#lazy-loading-does-not-port-so-the-default-properties-are-empty) |
 | The `@deprecated` label statics and getters, `$inverseRelationship` / `getInverseRelationshipName()`, and their `makeTable()` `when()` arms | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | skipped | — | [diverges](#the-deprecated-label-statics-do-not-port) |
 
@@ -132,10 +132,10 @@ It is safe as it stands because the key is a checksummed `LiveProp` the host pag
 It stops being safe the day a manager is mounted with a key from anywhere else (a `#[LiveArg]`, a URL), which is the thing to check before widening how a manager is mounted.
 It is also Filament's own shape: `#[Locked] Model $ownerRecord` carries no scope either, and closing it here would mean a second wire prop holding the parent chain.
 
-### Deferred tab badges do not port
+### Lazy-loaded tab badges do not port
 
 `$isBadgeLazyLoaded` and `isBadgeLazyLoaded()`, and the deprecated `$isBadgeDeferred` and `isBadgeDeferred()` they fall back to, are not ported, so `getTabComponent()` reads the badge eagerly.
-Our [`Tabs`](../schemas/tabs.md) computes `isLazyLoaded` as `not isServerDriven and …`, and a manager's tab bar is server-driven by construction, so a deferred badge is structurally unreachable there.
+Our [`Tabs`](../schemas/tabs.md) computes `isLazyLoaded` as `not isServerDriven and …`, and a manager's tab bar is server-driven by construction, so a lazy-loaded badge is structurally unreachable there.
 The consequence is an invariant on the consumer: the badge statics run on **every** live request of the owning page, so keep them O(1).
 
 ### The default active tab loads at post-mount, and the manager keeps no `mount()` of its own

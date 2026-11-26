@@ -10,8 +10,10 @@ use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\Schema;
 use Sylament\Tests\Fixtures\Schemas\Selectors;
+use Sylament\Tests\Fixtures\Support\RenderCount;
 use Twig\Markup;
 
+use function Sylament\Support\template;
 use function Symfony\Component\Translation\t;
 
 describe('components', function (): void {
@@ -24,6 +26,14 @@ describe('components', function (): void {
         expect($this->renderViewComponent($schema))
             ->toContainElement(Selectors::COMPONENT_CELL . ' ' . Selectors::TEXT, 'Plain words')
             ->toContainElement(Selectors::COMPONENT_CELL . ' em', 'Marked up');
+    });
+
+    it('renders a template child as HTML, in a clone of its schema too', function (): void {
+        $schema = Schema::make()->components([template('@Fixtures/support/counted-greeting.html.twig', ['greeting' => 'Hello', 'count' => new RenderCount()])]);
+
+        expect($this->renderViewComponent($schema->getClone()))
+            ->toContainElement(Selectors::COMPONENT_CELL . ' p', 'Hello, render 1')
+            ->not->toContainElement(Selectors::COMPONENT_CELL . ' ' . Selectors::TEXT);
     });
 
     it('renders a message child escaped, as the text it translates to', function (): void {

@@ -7,7 +7,10 @@ use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\Schema;
 use Sylament\Tests\Fixtures\Schemas\Selectors;
+use Sylament\Tests\Fixtures\Support\RenderCount;
 use Symfony\Component\DomCrawler\Crawler;
+
+use function Sylament\Support\template;
 
 describe('slots', function (): void {
     it('renders its children and each named slot it is given', function (): void {
@@ -20,6 +23,12 @@ describe('slots', function (): void {
             ->toContainElement(Selectors::SECTION_CONTENT . ' ' . Selectors::TEXT, 'In the content')
             ->toContainElement('header ' . Selectors::TEXT, 'After the header')
             ->toContainElement('footer ' . Selectors::TEXT, 'In the footer');
+    });
+
+    it('renders a template a slot is given as HTML, in a clone of the component too', function (): void {
+        $section = Section::make('Order')->footer([template('@Fixtures/support/counted-greeting.html.twig', ['greeting' => 'Hello', 'count' => new RenderCount()])]);
+
+        expect($this->renderSchemaComponent($section->getClone()))->toContainElement('footer p', 'Hello, render 1');
     });
 
     it('replaces what a slot held when it is given again, rather than adding to it', function (): void {

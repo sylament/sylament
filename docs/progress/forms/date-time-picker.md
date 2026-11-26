@@ -123,7 +123,7 @@ That skip is the designed behaviour for a sibling reference and is not narrowed 
 
 The other input templates render `component.getState`; this one renders `component.getRawState`.
 With a cast in play the two differ: `getState()` is the record-side value (a `DateTimeImmutable`, or a string in [`getFormat()`](#format-is-the-record-side-shape-and-getinternalformat-the-wire-side-one)), and only the raw state is the string the control speaks.
-Rendering `getState()` would put an object through `attrs()` on every request.
+Rendering `getState()` would put an object through `sy_attrs()` on every request.
 The `?? ''` beside it is the idiomorph rule every input template follows: an unset field renders `value=""` rather than dropping the attribute.
 
 ## Divergences

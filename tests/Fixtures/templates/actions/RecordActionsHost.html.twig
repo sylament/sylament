@@ -1,6 +1,6 @@
 <div {{ attributes }}>
     {% for name in ['linkedCreate', 'linkedForced', 'linkedArticle', 'linkedEdit'] %}
-        {{ renderComponent(this.getAction(name)) }}
+        {{ sy_render_component(this.getAction(name)) }}
     {% endfor %}
 
     <twig:SylamentActions:Modals />

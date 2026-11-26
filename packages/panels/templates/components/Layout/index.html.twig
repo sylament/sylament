@@ -7,14 +7,14 @@
     hasGlobalSearch = false,
     maxContentWidthClass = 'sy-width-7xl',
 
-    content = markup(block('content') ?? null)
+    content = sy_markup(block('content') ?? null)
 %}
 
 {% set sidebarController = 'sylament--panels--sidebar' %}
 {% set sidebarStimulus = stimulus_controller(sidebarController)
     |stimulus_action(sidebarController, 'closeOnEscape', 'keydown@window') %}
 
-<div {{ attrs({class: 'sy sy-pa-body'}, sidebarStimulus, attributes.all) }}>
+<div {{ sy_attrs({class: 'sy sy-pa-body'}, sidebarStimulus, attributes.all) }}>
     <a href="#sy-pa-main" class="sy-pa-skip-link">{{ 'layout.skip_to_content.label'|trans(domain: 'sylament-panels') }}</a>
 
     <twig:SylamentPanels:Topbar
@@ -26,7 +26,7 @@
     />
 
     <div class="sy-pa-layout">
-        <div {{ attrs({class: 'sy-pa-sidebar-overlay'}, stimulus_action(sidebarController, 'close', 'click')) }}></div>
+        <div {{ sy_attrs({class: 'sy-pa-sidebar-overlay'}, stimulus_action(sidebarController, 'close', 'click')) }}></div>
 
         <twig:SylamentPanels:Sidebar
             :navigation="navigation"
@@ -37,7 +37,7 @@
         />
 
         <div class="sy-pa-main-ctn">
-            <main {{ attrs({id: 'sy-pa-main', class: ['sy-pa-main', maxContentWidthClass]}) }}>
+            <main {{ sy_attrs({id: 'sy-pa-main', class: ['sy-pa-main', maxContentWidthClass]}) }}>
                 {{ content }}
             </main>
         </div>

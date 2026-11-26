@@ -11,15 +11,15 @@
 {% set hasBulkToggle = component.isBulkToggleable and not isDisabled and options is not empty %}
 {% set hasController = hasSearch or hasBulkToggle %}
 
-{% set gridAttributes = grid(component.getColumns, component.getGridDirection ?? constant('Sylament\\Support\\Enums\\GridDirection::Column')) %}
+{% set gridAttributes = sy_grid(component.getColumns, component.getGridDirection ?? constant('Sylament\\Support\\Enums\\GridDirection::Column')) %}
 {% set toggleAllAttributes = stimulus_action(controller, 'toggleAll', 'click') %}
 
 <twig:SylamentForms:FieldWrapper :field="component" :labelAsHeading="true">
     <div
-            {{ attrs({
+            {{ sy_attrs({
                 class: ['sy', 'sy-fo-checkbox-list'],
                 role: 'group',
-                'aria-labelledby': component.getLabel is filled ? component.getId ~ '-label' : null,
+                'aria-labelledby': component.getLabel is sy_filled ? component.getId ~ '-label' : null,
                 'aria-describedby': accessibilityAttributes['aria-describedby'],
             }, hasController ? stimulus_controller(controller, {debounce: component.getSearchDebounce}) : null) }}
     >
@@ -30,7 +30,7 @@
                 prefixIcon="heroicons:magnifying-glass-20-solid"
                 :prefixIconAlias="constant('Sylament\\Forms\\Twig\\FormsIconAlias::COMPONENTS_CHECKBOX_LIST_SEARCH_FIELD')"
             >
-                <input {{ attrs({
+                <input {{ sy_attrs({
                     type: 'search',
                     class: ['sy-fo-input', 'sy-fo-input-has-inline-prefix'],
                     placeholder: component.getSearchPrompt,
@@ -41,23 +41,23 @@
 
         {% if hasBulkToggle %}
             <div class="sy-fo-checkbox-list-actions">
-                <span {{ attrs(stimulus_target(controller, 'selectAllWrap'), toggleAllAttributes) }}>
-                    {{- renderComponent(component.getAction(component.getSelectAllActionName)) -}}
+                <span {{ sy_attrs(stimulus_target(controller, 'selectAllWrap'), toggleAllAttributes) }}>
+                    {{- sy_render_component(component.getAction(component.getSelectAllActionName)) -}}
                 </span>
 
-                <span {{ attrs({hidden: true}, stimulus_target(controller, 'deselectAllWrap'), toggleAllAttributes) }}>
-                    {{- renderComponent(component.getAction(component.getDeselectAllActionName)) -}}
+                <span {{ sy_attrs({hidden: true}, stimulus_target(controller, 'deselectAllWrap'), toggleAllAttributes) }}>
+                    {{- sy_render_component(component.getAction(component.getDeselectAllActionName)) -}}
                 </span>
             </div>
         {% endif %}
 
-        <div {{ attrs({class: 'sy-fo-checkbox-list-options'}, gridAttributes) }}>
+        <div {{ sy_attrs({class: 'sy-fo-checkbox-list-options'}, gridAttributes) }}>
             {% for value, label in options %}
-                <div {{ attrs({
+                <div {{ sy_attrs({
                     class: 'sy-fo-checkbox-list-option-ctn',
                 }, hasController ? stimulus_target(controller, 'option') : null) }}>
                     <label class="sy-fo-checkbox-list-option">
-                        <input {{ attrs({
+                        <input {{ sy_attrs({
                             type: 'checkbox',
                             class: 'sy-checkbox sy-fo-checkbox',
                             id: component.getId ~ '-' ~ value,
@@ -71,7 +71,7 @@
                         <div class="sy-fo-checkbox-list-option-text">
                             {# Security: allowHtml() renders the option label unescaped, and only the
                                label — a description keeps the template's escaping either way. #}
-                            <span class="sy-fo-checkbox-list-option-label">{{ isHtmlAllowed ? markup(label) : label }}</span>
+                            <span class="sy-fo-checkbox-list-option-label">{{ isHtmlAllowed ? sy_markup(label) : label }}</span>
 
                             {% if component.hasDescription(value) %}
                                 <p class="sy-fo-checkbox-list-option-description">{{ component.getDescription(value) }}</p>
@@ -83,7 +83,7 @@
         </div>
 
         {% if hasSearch %}
-            <div {{ attrs({
+            <div {{ sy_attrs({
                 class: 'sy-fo-checkbox-list-no-search-results-message',
                 role: 'status',
                 'aria-live': 'polite',

@@ -28,8 +28,8 @@ class ColorExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('colorAttributes', $this->colorAttributes(...)),
-            new TwigFunction('sylamentStyles', $this->sylamentStyles(...), [
+            new TwigFunction('sy_color_attributes', $this->colorAttributes(...)),
+            new TwigFunction('sylament_styles', $this->sylamentStyles(...), [
                 'is_safe' => ['html'],
             ]),
         ];

@@ -162,5 +162,5 @@ An empty icon name is a caller bug either way; hiding it behind a truthiness tes
 
 Filament's `HasToggleColors` types both properties and setters `string | Closure | null` and both getters `?string`, a colour name only; the setter names, the `null` default and the getters' evaluation are otherwise identical.
 The port types the properties and setters `string|array<string>|Closure|null` and the getters `string|array<string>|null`, the shape Filament's own support `HasColor` takes, so a toggle accepts the inline palette every other colour setter in the port accepts.
-The template hands both getters to `colorAttributes()`, which renders an array palette as the `.sy-color` marker plus inline `--sy-color-*` declarations, and the [two-element split](#the-two-colours-ride-on-two-elements) above keeps the two palettes apart.
+The template hands both getters to `sy_color_attributes()`, which renders an array palette as the `.sy-color` marker plus inline `--sy-color-*` declarations, and the [two-element split](#the-two-colours-ride-on-two-elements) above keeps the two palettes apart.
 `ToggleColumn` composes the same trait, so the widening reaches it too.

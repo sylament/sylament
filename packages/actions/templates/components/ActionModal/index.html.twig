@@ -39,7 +39,7 @@
         :submitHandler="submitHandler"
     >
         {# Whitespace control is load-bearing: it keeps this block empty when every slot
-           is, so Modal's `content is filled` test still suppresses .sy-modal-content
+           is, so Modal's `content is sy_filled` test still suppresses .sy-modal-content
            for a bare confirmation modal. #}
         {{- action.getModalContent -}}
         {%- if schema is not null -%}
@@ -51,7 +51,7 @@
                     {%- endfor -%}
                 </ul>
             {%- endif -%}
-            {{- renderComponent(schema) -}}
+            {{- sy_render_component(schema) -}}
         {%- endif -%}
         {{- action.getModalContentFooter -}}
     </twig:SylamentSupport:Modal>

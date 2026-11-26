@@ -156,7 +156,7 @@ The header cell follows vendor and swaps the sortable trigger to a `<span role="
 
 The swap costs three bindings rather than one.
 A `<button>` gets Stimulus's default event for free, so `data-action="live#action"` is enough; a `<span>` has no default event, and Stimulus **skips a bare action on it silently** — no error, no console warning, a header that simply does not sort.
-So the span names `click`, `keydown.enter` and `keydown.space` explicitly, chained through the `|stimulus_action` filter into the one source the sort control's [`attrs()`](../../../packages/support/src/Twig/Extension/AttributeExtension.php) call takes beside its plain attributes.
+So the span names `click`, `keydown.enter` and `keydown.space` explicitly, chained through the `|stimulus_action` filter into the one source the sort control's [`sy_attrs()`](../../../packages/support/src/Twig/Extension/AttributeExtension.php) call takes beside its plain attributes.
 
 ### The cell wrapper interleaves the column arms with the record ones
 
@@ -173,7 +173,7 @@ The **new-tab** read is per arm with it — `columnUrl ? column.shouldOpenUrlInN
 And a column whose URL is a function of its own state ([`hasStateBasedUrls()`](column.md#geturl-answers-by-argument-count-so-a-closures-parameter-name-changes-the-dom)) renders a `div` and lets its own partial draw one anchor per item — that negation has no record-level twin at all.
 
 The `<button>` arm's live wiring branches three ways, and Twig cannot type-sniff a closure against an `Action`, so the choice is made in PHP by [`Column::getActionKind()`](column.md): `action` mounts through the record-action wiring under the **action's** own name (`columnAction.getName`, not the column's — the two coincide only when the column happens to name its action after itself), `closure` calls the host's [`callTableColumnAction()`](has-columns.md), and `null` falls through to the record action unchanged.
-Each arm builds its whole attribute map **before** the single `attrs()` call, so one arm's wiring is the element's only `data-action`, because two wiring sources meeting there would [append](../support/component-attribute-bag.md#merge-also-appends-data-controller-and-data-action-each-token-once) and bind both.
+Each arm builds its whole attribute map **before** the single `sy_attrs()` call, so one arm's wiring is the element's only `data-action`, because two wiring sources meeting there would [append](../support/component-attribute-bag.md#merge-also-appends-data-controller-and-data-action-each-token-once) and bind both.
 
 The `action` arm only resolves because the table-tier `columns()` caches the instance: after binding each column it walks the set again and `cacheAction()`s every `action()` that is an `Action` rather than a closure, so `Table::getAction()` — the map actions' `resolveTableAction()` reads — knows the name the wrapper mounts.
 Without it the mount unmounts silently, because `cacheMountedActions()` swallows the `ActionNotResolvableException`.
@@ -241,7 +241,7 @@ A Twig hash literal is last-wins, so that ordering is what makes `href` and the 
 
 The order reads backwards and is vendor's outcome exactly.
 Blade emits `generate_href_html($recordUrl, …)` *before* `{{ $getExtraRecordLinkAttributeBag($record) }}`, and duplicate attributes in HTML are **first**-wins — so vendor's first-emitted `href` is the one the browser keeps.
-Ours reaches the same place through the opposite spelling, because `attrs()` merges a hash where the last writer wins.
+Ours reaches the same place through the opposite spelling, because `sy_attrs()` merges a hash where the last writer wins.
 Get it the other way round and it is not a cosmetic difference: `getRecordUrl()` pushes its answer through [`sanitize_url()`](../support/helpers.md), and a bag-supplied `href` would be a documented way around that sanitizer.
 
 `target` is the one key that behaves differently from `href`, and deliberately: it is only in the literal when the new-tab flag is true, so a caller *can* set a `target` of their own on a table that opens no new tab, and cannot contradict one that does.
@@ -399,6 +399,6 @@ Filament's table layout evaluates `getExtraRecordLinkAttributeBag($record)` insi
 
 ### A `Markup` that goes into a message reads as its text
 
-The texts the port composes around a label or a title are one message with the label as an argument, and an argument is plain text: a `Markup` group label (in the group heading's prefix and the collapse button's name), a `Markup` group title (in the group summary's heading, the group checkbox's name and the collapse button's name), a `Markup` column label (in a column's search chip and its search input's name) and a `Markup` filter indicator (in the `<indicator>: <state>` chip) are reduced to their text first: tags stripped, then entities decoded (`plain_text` in the template), so `Tom &amp; Jerry` reads `Tom & Jerry`.
+The texts the port composes around a label or a title are one message with the label as an argument, and an argument is plain text: a `Markup` group label (in the group heading's prefix and the collapse button's name), a `Markup` group title (in the group summary's heading, the group checkbox's name and the collapse button's name), a `Markup` column label (in a column's search chip and its search input's name) and a `Markup` filter indicator (in the `<indicator>: <state>` chip) are reduced to their text first: tags stripped, then entities decoded (`sy_plain_text` in the template), so `Tom &amp; Jerry` reads `Tom & Jerry`.
 A heading that prints the title itself still renders a `Markup` title raw, since no message holds it.
 Filament concatenates the same pieces in code, where a `Markup` stringifies to its markup and the badge or attribute shows it escaped.

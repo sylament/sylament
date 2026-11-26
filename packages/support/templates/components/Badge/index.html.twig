@@ -15,7 +15,7 @@
     iconPosition = 'before',
 
     labelSrOnly = false,
-    content = markup(block('content') ?? null),
+    content = sy_markup(block('content') ?? null),
 
     deletable = false,
     deleteLabel = 'components.badge.actions.delete.label'|trans(domain: 'sylament'),
@@ -24,20 +24,20 @@
 
 {% set knownSizes = ['xs', 'sm', 'md', 'lg', 'xl'] %}
 {% set sizeValue = size.value ?? size %}
-{% set colorAttrs = colorAttributes('Sylament\\Support\\Colors\\Components\\BadgeComponent', color) %}
+{% set colorAttrs = sy_color_attributes('Sylament\\Support\\Colors\\Components\\BadgeComponent', color) %}
 {% set iconPositionValue = iconPosition.value ?? iconPosition %}
-{% set iconHtml = icon ? generateIconHtml(icon, iconAlias, size: iconSize ?? 'sm') : null %}
-{% set ariaLabel = labelSrOnly ? (content is markup ? content|plain_text : (content ?? '')|striptags)|trim : null %}
-{% set deleteAriaLabel = (deleteLabel is markup ? deleteLabel|plain_text : (deleteLabel ?? '')|striptags)|trim %}
+{% set iconHtml = icon ? sy_generate_icon_html(icon, iconAlias, size: iconSize ?? 'sm') : null %}
+{% set ariaLabel = labelSrOnly ? (content is sy_markup ? content|sy_plain_text : (content ?? '')|striptags)|trim : null %}
+{% set deleteAriaLabel = (deleteLabel is sy_markup ? deleteLabel|sy_plain_text : (deleteLabel ?? '')|striptags)|trim %}
 
 <{{ tag }}
     {{ attributes.without('style').defaults({
-        class: classes('sy sy-badge', {
+        class: sy_classes('sy sy-badge', {
             'sy-disabled': disabled,
             ('sy-size-' ~ sizeValue): sizeValue in knownSizes,
             (sizeValue ?? ''): sizeValue is not empty and sizeValue not in knownSizes,
         }, colorAttrs.class),
-        style: styles(colorAttrs.style, attributes.all.style ?? null) ?: false,
+        style: sy_styles(colorAttrs.style, attributes.all.style ?? null) ?: false,
         'aria-disabled': disabled ? 'true' : null,
         'aria-label': ariaLabel ?: null,
         disabled: disabled and tag == 'button',
@@ -54,7 +54,7 @@
         <span class="sy-badge-label-ctn"><span class="sy-badge-label">{{- content -}}</span></span>
     {%- endif -%}
     {%- if deletable -%}
-        <button type="button" {{ attrs({
+        <button type="button" {{ sy_attrs({
             class: 'sy-badge-delete-btn',
             'aria-label': deleteAriaLabel ?: null,
         }, deleteAttributes) }}>

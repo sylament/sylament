@@ -32,7 +32,7 @@ class IconExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('generateIconHtml', $this->generateIconHtml(...)),
+            new TwigFunction('sy_generate_icon_html', $this->generateIconHtml(...)),
         ];
     }
 

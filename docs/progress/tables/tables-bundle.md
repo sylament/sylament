@@ -1,5 +1,5 @@
 ---
-description: 'The tables bundle class, its renderTable() Twig extension, the TablesIconAlias slots, the package manifest, the translation catalogue and the asset registration.'
+description: 'The tables bundle class, its sy_render_table() Twig extension, the TablesIconAlias slots, the package manifest, the translation catalogue and the asset registration.'
 ports:
   - vendor/filament/tables/src/TablesServiceProvider.php
   - vendor/filament/tables/src/View/TablesIconAlias.php
@@ -14,14 +14,14 @@ owns:
 # SylamentTablesBundle (tables)
 
 [`Sylament\Tables\SylamentTablesBundle`](../../../packages/tables/src/SylamentTablesBundle.php) ports Filament's [`TablesServiceProvider`](../../../vendor/filament/tables/src/TablesServiceProvider.php): Spatie's `PackageServiceProvider` lifecycle becomes a Symfony `AbstractBundle` through [`SylamentBundle`](../../../packages/support/src/SylamentBundle.php).
-This file also documents the two Twig-side pieces beside it, [`TableExtension`](../../../packages/tables/src/Twig/Extension/TableExtension.php) (the `renderTable()` template helper) and [`TablesIconAlias`](../../../packages/tables/src/Twig/TablesIconAlias.php) (the overridable icon slots, under the [`View\` → `Twig\`](../translations.md#namespace-segments) segment), and the package manifest that declares what `src/` needs.
+This file also documents the two Twig-side pieces beside it, [`TableExtension`](../../../packages/tables/src/Twig/Extension/TableExtension.php) (the `sy_render_table()` template helper) and [`TablesIconAlias`](../../../packages/tables/src/Twig/TablesIconAlias.php) (the overridable icon slots, under the [`View\` → `Twig\`](../translations.md#namespace-segments) segment), and the package manifest that declares what `src/` needs.
 
 ## Surface
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`Columns\` (with `Columns\Summarizers\`), `Filters\`, `Grouping\` and `Colors\Components\` globs + the `Table` service](../../../packages/tables/src/SylamentTablesBundle.php) | — (Sylament-only; Filament's provider binds no services) | done | — | [diverges](#the-bundle-registers-container-services-which-filaments-provider-has-no-counterpart-for) |
-| [`TableExtension` → `twig.extension`](../../../packages/tables/src/SylamentTablesBundle.php) (`renderTable()`) | — (Sylament-only; mirrors schemas' [`renderSchema()`](../../../packages/schemas/src/Twig/Extension/SchemaExtension.php)) | done | — | [diverges](#the-bundle-registers-a-rendertable-twig-extension-which-filament-has-no-counterpart-for) |
+| [`TableExtension` → `twig.extension`](../../../packages/tables/src/SylamentTablesBundle.php) (`sy_render_table()`) | — (Sylament-only; mirrors schemas' [`sy_render_schema()`](../../../packages/schemas/src/Twig/Extension/SchemaExtension.php)) | done | — | [diverges](#the-bundle-registers-a-sy_render_table-twig-extension-which-filament-has-no-counterpart-for) |
 | [`TablesIconAlias`](../../../packages/tables/src/Twig/TablesIconAlias.php) — every alias whose icon the port renders | [`TablesIconAlias`](../../../vendor/filament/tables/src/View/TablesIconAlias.php) | done | — | [prefix](../renames.md#icon-alias-values-drop-filaments-package-prefix) · [semantics](#an-alias-resolves-where-its-icon-is-chosen) |
 | `TablesIconAlias::FILTERS_QUERY_BUILDER_CONSTRAINTS_*` | [`TablesIconAlias`](../../../vendor/filament/tables/src/View/TablesIconAlias.php) | skipped | — | [deprecated for `QueryBuilderIconAlias::CONSTRAINTS_*`](../README.md#statuses) |
 | `TablesIconAlias::COLUMNS_COLLAPSE_BUTTON` | [`TablesIconAlias`](../../../vendor/filament/tables/src/View/TablesIconAlias.php) | blocked | the layout columns (`Columns\Layout\`) | [detail](#an-alias-lands-with-the-component-that-reads-it) |
@@ -95,17 +95,17 @@ The `Filters/*.php` glob carries the only `exclude()` in this bundle: [`FilterIn
 The registration is the Symfony-idiom replacement for Laravel's reflective container, not a temporary scaffold.
 It is filed as a provider row because the provider is where the responsibility would sit if Laravel needed one, which is also why the row's Ports cell names no Filament source.
 
-### The bundle registers a `renderTable()` Twig extension, which Filament has no counterpart for
+### The bundle registers a `sy_render_table()` Twig extension, which Filament has no counterpart for
 
 Filament host templates render a table by handing over the object itself — `Table` extends a `ViewComponent` that implements `Htmlable` ([`ViewComponent.php`](../../../vendor/filament/support/src/Components/ViewComponent.php)), so echoing it in Blade calls `toHtml()`, and a PHP caller calls `render()` directly the way [`EmbeddedTable`](../../../vendor/filament/schemas/src/Components/EmbeddedTable.php) does (`$livewire->getTable()->render()`).
 Either way the provider wires nothing.
-Twig has no equivalent implicit-render path, so the bundle registers [`TableExtension`](../../../packages/tables/src/Twig/Extension/TableExtension.php) (`sylament_tables.table_extension`, tagged `twig.extension`) supplying `renderTable()` — the tables twin of schemas' [`renderSchema()`](../../../packages/schemas/src/Twig/Extension/SchemaExtension.php) and actions' [`renderAction()`](../actions/actions-bundle.md#the-bundle-registers-a-renderaction-twig-extension-which-filament-has-no-counterpart-for), with the wiring mirrored deliberately: support's `sylament_support.component_extension` is constructor-injected, and the function registers with `needs_environment` + `needs_context`.
+Twig has no equivalent implicit-render path, so the bundle registers [`TableExtension`](../../../packages/tables/src/Twig/Extension/TableExtension.php) (`sylament_tables.table_extension`, tagged `twig.extension`) supplying `sy_render_table()` — the tables twin of schemas' [`sy_render_schema()`](../../../packages/schemas/src/Twig/Extension/SchemaExtension.php) and actions' [`sy_render_action()`](../actions/actions-bundle.md#the-bundle-registers-a-sy_render_action-twig-extension-which-filament-has-no-counterpart-for), with the wiring mirrored deliberately: support's `sylament_support.component_extension` is constructor-injected, and the function registers with `needs_environment` + `needs_context`.
 It reads the host from the render context (`context['this']`, the UX LiveComponent that owns the table), throws a `RuntimeException` when that is missing or is not an [`InteractsWithTable`](../../../packages/tables/src/Contracts/InteractsWithTable.php), and delegates to support's `ComponentExtension::renderComponent()`.
 
 One shape difference from its two siblings, and it is not an omission: **there is no name argument**.
-`renderSchema(name = 'schema')` and `renderAction(name)` select one of many, where a host has exactly one table — [`HasTable::getTable()`](has-table.md) takes no key and caches a single instance.
+`sy_render_schema(name = 'schema')` and `sy_render_action(name)` select one of many, where a host has exactly one table — [`HasTable::getTable()`](has-table.md) takes no key and caches a single instance.
 Adding a parameter nothing could vary would be API noise.
-It is recorded in the [translations table](../translations.md#names-with-no-filament-source) as a name with no Filament source, alongside the reason `renderSchema()`/`renderAction()` are not renames either.
+It is recorded in the [translations table](../translations.md#names-with-no-filament-source) as a name with no Filament source, alongside the reason `sy_render_schema()`/`sy_render_action()` are not renames either.
 
 ### The manifest declares `ext-mbstring`
 

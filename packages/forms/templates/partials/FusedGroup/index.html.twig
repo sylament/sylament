@@ -4,7 +4,7 @@
 
 <twig:SylamentForms:FieldWrapper :field="component" :labelAsHeading="true">
     <div
-            {{ attrs({
+            {{ sy_attrs({
                 class: ['sy', 'sy-fo-fused-group'],
                 id: groupId,
                 role: 'group',
@@ -12,5 +12,5 @@
                 'aria-describedby': descriptionIds is not empty ? descriptionIds|join(' ') : null,
                 'aria-invalid': hasErrors ? true : null,
             }) }}
-    >{{ renderComponent(component.getChildSchema()) }}</div>
+    >{{ sy_render_component(component.getChildSchema()) }}</div>
 </twig:SylamentForms:FieldWrapper>

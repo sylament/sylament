@@ -3,19 +3,19 @@
 {% set isDisabled = component.isDisabled %}
 {% set tooltip = component.getTooltip(component.getState) %}
 {% set label = component.getLabel %}
-{% set ariaLabel = label|plain_text|trim ?: null %}
+{% set ariaLabel = label|sy_plain_text|trim ?: null %}
 
-{% set hasInlinePrefix = component.isPrefixInline and (component.getPrefixIcon or component.getPrefixLabel is filled) %}
-{% set hasInlineSuffix = component.isSuffixInline and (component.getSuffixIcon or component.getSuffixLabel is filled) %}
+{% set hasInlinePrefix = component.isPrefixInline and (component.getPrefixIcon or component.getPrefixLabel is sy_filled) %}
+{% set hasInlineSuffix = component.isSuffixInline and (component.getSuffixIcon or component.getSuffixLabel is sy_filled) %}
 
-<div {{ attrs({
+<div {{ sy_attrs({
     class: [
         'sy',
         'sy-ta-text-input',
         component.getAlignmentClass,
         component.isInline ? 'sy-inline' : null,
     ],
-    title: (tooltip is markup ? tooltip|striptags : tooltip) ?: null,
+    title: (tooltip is sy_markup ? tooltip|striptags : tooltip) ?: null,
 }, component.getExtraAttributes, stimulus_controller('sylament--tables--editable-cell', {
     column: component.getName,
     record: component.getRecordKey ?? '',
@@ -33,7 +33,7 @@
         :suffixIcon="component.getSuffixIcon"
         :suffixIconColor="component.getSuffixIconColor ?? 'gray'"
     >
-        <input {{ attrs({
+        <input {{ sy_attrs({
             class: ['sy-fo-input', {
                 'sy-fo-input-has-inline-prefix': hasInlinePrefix,
                 'sy-fo-input-has-inline-suffix': hasInlineSuffix,

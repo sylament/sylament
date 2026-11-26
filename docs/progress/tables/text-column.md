@@ -70,7 +70,7 @@ Everything [`Column`](column.md) carries, from the name and the record binding t
 
 Filament binds `aria-label` to `filament::components/copyable.label` while a copyable item is standalone (`isStandalone`, no interactive ancestor), with the item's formatted state as `label`, a `Markup` one stripped and entity-decoded (`TextColumn.php:435-438`, `:468`), so a screen reader hears *Copy Acme* rather than *Acme*.
 The port's copy control takes `role="button"` and names itself from the item's text ([copyable.md](../support/copyable.md#a-contentless-copy-control-owes-its-own-aria-label)), so it announces the value without the verb.
-Next step: render the same `aria-label` on a standalone copy item, from the formatted state read through `plain_text`, and pin it.
+Next step: render the same `aria-label` on a standalone copy item, from the formatted state read through `sy_plain_text`, and pin it.
 
 ### Dates and relative times read in English only
 
@@ -325,7 +325,7 @@ Structure matches Filament exactly; one thing does not survive the handoff.
 
 **`iconColor()` has no effect on a badged column.**
 Support's `Badge` declares `icon`, `iconAlias`, `iconSize` and `iconPosition` but no icon *colour*, so no colour class ever reaches the icon it renders, although its [`badge.css`](../../../packages/support/assets/src/styles/components/badge.css) carries the `.sy-icon.sy-color { text-color-500 }` rule that would paint one.
-Closing this takes an `iconColor` prop on `Badge` feeding `colorAttributes()` into its `generateIconHtml()` call.
+Closing this takes an `iconColor` prop on `Badge` feeding `sy_color_attributes()` into its `sy_generate_icon_html()` call.
 Without it a badged icon takes the badge's own icon colour, from `.sy-badge:not(.sy-color) .sy-icon` or the coloured badge's inherited `text-(--sy-text)`: reasonable output, not the configured one.
 `iconColor()` on a **non**-badged column is unaffected and fully live.
 

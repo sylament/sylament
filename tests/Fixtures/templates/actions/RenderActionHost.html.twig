@@ -1,8 +1,8 @@
 <div {{ attributes }}>
-    <div data-slot="bound">{{ renderAction('delete', {id: 5}) }}</div>
-    <div data-slot="plain">{{ renderAction('delete') }}</div>
-    <div data-slot="missing">{{ renderAction('missing') }}</div>
-    <div data-slot="hidden">{{ renderAction('purge') }}</div>
-    <div data-slot="scoped-bound">{{ renderAction('scoped', {id: 5}) }}</div>
-    <div data-slot="scoped">{{ renderAction('scoped') }}</div>
+    <div data-slot="bound">{{ sy_render_action('delete', {id: 5}) }}</div>
+    <div data-slot="plain">{{ sy_render_action('delete') }}</div>
+    <div data-slot="missing">{{ sy_render_action('missing') }}</div>
+    <div data-slot="hidden">{{ sy_render_action('purge') }}</div>
+    <div data-slot="scoped-bound">{{ sy_render_action('scoped', {id: 5}) }}</div>
+    <div data-slot="scoped">{{ sy_render_action('scoped') }}</div>
 </div>

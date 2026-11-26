@@ -93,7 +93,7 @@ It returns with the first surface that passes a badge in.
 ### A user-derived navigation URL must be validated before it reaches `href`
 
 Filament's `url()` carries a `// Security:` comment saying that a URL derived from user input must be validated, or a `javascript:` URL becomes XSS when rendered into an `href`.
-The comment is not ported — a rationale comment whose home is this trail — so the invariant lives here, and it holds for us just as hard: `SidebarItem` renders `item.getUrl` straight into `href` through `attrs()`, which escapes the attribute *value* but does not police its **scheme**, and nothing in `NavigationItem` inspects the URL.
+The comment is not ported — a rationale comment whose home is this trail — so the invariant lives here, and it holds for us just as hard: `SidebarItem` renders `item.getUrl` straight into `href` through `sy_attrs()`, which escapes the attribute *value* but does not police its **scheme**, and nothing in `NavigationItem` inspects the URL.
 So an application feeding user-supplied strings into `url()` owns the validation.
 Sylament-generated URLs (a route path, a resource URL) are safe by construction; anything read from a database, a config file a user can edit, or a request parameter is not.
 

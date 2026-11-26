@@ -238,7 +238,7 @@ The port singularizes the forms one, so a migrating user typing the form Filamen
 ### `getExtraRecordLinkAttributeBag()` has no consumer
 
 Filament's wrapper exists so a Blade row anchor can echo `{{ $getExtraRecordLinkAttributeBag($record) }}` and get a Laravel `ComponentAttributeBag` back.
-The port's row and cell anchors spread `getExtraRecordLinkAttributes()` through [`attrs()`](support/component-attribute-bag.md), which builds the bag itself and merges it with the anchor's own attributes in one call.
+The port's row and cell anchors spread `getExtraRecordLinkAttributes()` through [`sy_attrs()`](support/component-attribute-bag.md), which builds the bag itself and merges it with the anchor's own attributes in one call.
 Porting the getter would hand callers a second, unmergeable way to say the same thing.
 
 ### `alpineClickHandler()` has no expression language to hand a string to

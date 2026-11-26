@@ -33,7 +33,7 @@ $config->getRuleset()
     // A `constant()` argument is a hardcoded FQCN string that PHPStan cannot see and a
     // namespace move breaks silently. This is the only check in the toolchain that reads it.
     ->addRule(new ValidConstantFunctionRule())
-    // One attribute implementation: attrs() and classes(), never twig/html-extra's
+    // One attribute implementation: sy_attrs() and sy_classes(), never twig/html-extra's
     // helpers, which are not a declared dependency and no consumer app must register.
     ->addRule(new ForbiddenFunctionRule(['html_attr', 'html_classes']))
     ->addRule(new EndBlockNameRule());

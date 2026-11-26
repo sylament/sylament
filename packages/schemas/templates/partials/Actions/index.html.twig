@@ -3,11 +3,11 @@
 {% set visibleActions = component.getChildSchema.getComponents(true, false) %}
 
 <div
-        {{ attrs({
+        {{ sy_attrs({
             class: ['sy', 'sy-sc-actions'],
         }, component.getExtraAttributes, id ? {id: id} : null) }}
 >
-    {% if label is filled %}
+    {% if label is sy_filled %}
         <div class="sy-sc-actions-label-ctn">
             <div class="sy-sc-actions-label">
                 {{- label -}}
@@ -17,12 +17,12 @@
 
     {% if visibleActions is not empty %}
         <div
-                {{ attrs({
+                {{ sy_attrs({
                     class: ['sy-sc-actions-ctn', component.isFullWidth ? 'sy-width-full' : component.getAlignmentClass],
                 }) }}
         >
             {% for action in visibleActions %}
-                {{ renderComponent(action) }}
+                {{ sy_render_component(action) }}
             {% endfor %}
         </div>
     {% endif %}

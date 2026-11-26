@@ -33,7 +33,7 @@ The contract extends schemas' [`HasAffixActions`](../schemas/has-actions.md#the-
 
 ### An affix label may be a message, and the templates judge the translated text
 
-`prefix()` and `suffix()` take a message, which `getPrefixLabel()` and `getSuffixLabel()` translate, so the contract's getters stay `string|Markup|null` and the templates' `is filled` tests judge the translated text.
+`prefix()` and `suffix()` take a message, which `getPrefixLabel()` and `getSuffixLabel()` translate, so the contract's getters stay `string|Markup|null` and the templates' `is sy_filled` tests judge the translated text.
 
 ### Every setter also writes the inline flag, so the last call wins
 

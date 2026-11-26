@@ -92,7 +92,7 @@ Second, colours and icons keep **every** case as a key, including one whose cont
 `getColors()` and `getIcons()` return `array`, `getTooltips()` returns `?array` — also vendor's split, and the reason nothing reads `getTooltips()` directly: the templates ask per value.
 
 One name is overloaded across two packages.
-The enum contract above is [`Sylament\Support\Contracts\HasColor`](../../../packages/support/src/Contracts/HasColor.php), whose method answers *"what colour is this case"*; the class-string the templates hand `colorAttributes()` is a **policy** implementing [`Sylament\Support\Colors\Contracts\HasColor`](../../../packages/support/src/Colors/Contracts/HasColor.php), whose method answers *"which shades of that colour does a button use"*.
+The enum contract above is [`Sylament\Support\Contracts\HasColor`](../../../packages/support/src/Contracts/HasColor.php), whose method answers *"what colour is this case"*; the class-string the templates hand `sy_color_attributes()` is a **policy** implementing [`Sylament\Support\Colors\Contracts\HasColor`](../../../packages/support/src/Colors/Contracts/HasColor.php), whose method answers *"which shades of that colour does a button use"*.
 Both are called `HasColor`, both are read on the same line of the same template, and neither has anything to do with the other.
 Filament has the same collision.
 
@@ -241,13 +241,13 @@ Vendor's `ToggleButtons` is the one field composing this trait that never merges
 It prints its own attributes as literal markup and appends `$extraInputAttributeBag->toHtml()` after them ([`:195`](../../../vendor/filament/forms/src/Components/ToggleButtons.php), and again in the grouped tree at `:326`), and HTML duplicate-attribute parsing is **first**-wins — so in Filament the field's own `id`, `type` and `value` beat anything `extraInputAttributes()` sets, and an author trying to override one is silently ignored.
 Its `merge()`-based siblings (`TextInput`, `Textarea`, `Select`, `Radio`) give the extras the win instead.
 
-The port's templates put `component.getExtraInputAttributes` as the final `attrs()` source, which is later-source-wins, so the **extras win** here as they do on every other field.
+The port's templates put `component.getExtraInputAttributes` as the final `sy_attrs()` source, which is later-source-wins, so the **extras win** here as they do on every other field.
 That is the same override [`Checkbox`](checkbox.md#the-checkboxs-extra-input-attributes-win-where-filaments-lose) makes, for the same reason: `extraInputAttributes()` is an escape hatch, and an escape hatch a field can silently outrank is not one.
 The order is the port-wide contract recorded in [`has-extra-input-attributes.md`](has-extra-input-attributes.md#the-extras-beat-the-attributes-the-field-computes), pinned here by a case whose `['disabled' => false]` un-disables a `disabled()` field — the assertion that would fail against vendor's order.
 
 Nothing about the *rendered* markup differs otherwise: an extra attribute the field does not compute lands identically either way.
 Only a **collision** on an attribute an input computes for itself parts the two.
-`class` cannot collide at all: `attrs()` merges `class` as a token list rather than letting a later source replace it, so an extra class joins the control's own instead of displacing them.
+`class` cannot collide at all: `sy_attrs()` merges `class` as a token list rather than letting a later source replace it, so an extra class joins the control's own instead of displacing them.
 
 ### `extraAttributes()` stays on the field wrapper
 

@@ -1,6 +1,6 @@
 {% set controller = 'sylament--forms--file-upload' %}
 {% set nameToken = '__NAME__' %}
-{% set linkColorAttrs = colorAttributes('Sylament\\Support\\Colors\\Components\\LinkComponent', 'primary') %}
+{% set linkColorAttrs = sy_color_attributes('Sylament\\Support\\Colors\\Components\\LinkComponent', 'primary') %}
 
 {% set hasImageEditor = component.hasImageEditor %}
 {% set isImageEditorExplicitlyEnabled = component.isImageEditorExplicitlyEnabled %}
@@ -9,7 +9,7 @@
 {% set aspectRatioOptions = hasImageEditor ? component.getImageEditorAspectRatioOptionsForJs : [] %}
 
 {#
-    The controller's value map, annotated here because a comment cannot live inside attrs():
+    The controller's value map, annotated here because a comment cannot live inside sy_attrs():
       state            fileKey → token|path (the raw map, an object so an empty one is `{}`)
       uploadedFiles    fileKey → {name, size, type, url?, openableUrl?, downloadableUrl?} | null
       maxFileSize      bytes — min(maxSize, the PHP ceiling)
@@ -20,7 +20,7 @@
       `x ? null : false` renders the attribute only to turn that default off
 #}
 <twig:SylamentForms:FieldWrapper :field="component" :labelAsHeading="true">
-    <div {{ attrs({
+    <div {{ sy_attrs({
         class: ['sy', 'sy-fo-file-upload', {'sy-fo-file-upload-avatar': component.isAvatar}, component.getAlignmentClass],
         id: component.getId,
         role: 'group',
@@ -84,8 +84,8 @@
         typeUndetectedMessage: 'components.file_upload.errors.type_undetected'|trans({name: nameToken}, domain: 'sylament-forms'),
         accessibility: component.getAccessibilityAttributes|merge(component.getExtraInputAttributes|filter((value, name) => name in ['aria-describedby', 'aria-invalid'])),
     })) }}>
-        <div {{ attrs({class: ['sy-fo-file-upload-input-ctn', linkColorAttrs.class], style: linkColorAttrs.style, 'data-live-ignore': true}, stimulus_target(controller, 'pond')) }}>
-            <input {{ attrs({
+        <div {{ sy_attrs({class: ['sy-fo-file-upload-input-ctn', linkColorAttrs.class], style: linkColorAttrs.style, 'data-live-ignore': true}, stimulus_target(controller, 'pond')) }}>
+            <input {{ sy_attrs({
                 type: 'file',
                 multiple: component.isMultiple,
                 disabled: component.isDisabled,
@@ -96,7 +96,7 @@
         <div class="sy-fo-file-upload-error-message" role="alert" hidden {{ stimulus_target(controller, 'error') }}></div>
 
         {% if hasImageEditor and not component.isDisabled %}
-            <dialog {{ attrs({
+            <dialog {{ sy_attrs({
                 class: ['sy-fo-file-upload-editor', {
                     'sy-fo-file-upload-editor-circle-cropper': hasCircleCropper,
                     'sy-fo-file-upload-editor-crop-only': not isImageEditorExplicitlyEnabled,
@@ -121,7 +121,7 @@
                                         rotation: {label: 'components.file_upload.editor.fields.rotation.label'|trans(domain: 'sylament-forms'), unit: 'components.file_upload.editor.fields.rotation.unit'|trans(domain: 'sylament-forms')},
                                     } %}
                                         <twig:SylamentSupport:InputWrapper :prefix="input.label" :suffix="input.unit">
-                                            <input {{ attrs({
+                                            <input {{ sy_attrs({
                                                 type: 'text',
                                                 class: 'sy-fo-input',
                                                 'aria-label': input.label,

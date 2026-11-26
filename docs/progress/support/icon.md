@@ -9,7 +9,7 @@ owns:
 ---
 # Icon (support)
 
-`packages/support/templates/components/Icon/index.html.twig` passes its props straight to the `generateIconHtml()` Twig function, which renders the markup; that function's port is in [helpers.md](helpers.md#generate_icon_html-moved-to-the-twig-extension).
+`packages/support/templates/components/Icon/index.html.twig` passes its props straight to the `sy_generate_icon_html()` Twig function, which renders the markup; that function's port is in [helpers.md](helpers.md#generate_icon_html-moved-to-the-twig-extension).
 
 ## Surface
 

@@ -7,8 +7,8 @@
 
 {% set prefixActions = component.getPrefixActions %}
 {% set suffixActions = component.getSuffixActions %}
-{% set hasInlinePrefix = component.isPrefixInline and (prefixActions|length > 0 or component.getPrefixIcon or component.getPrefixLabel is filled) %}
-{% set hasInlineSuffix = component.isSuffixInline and (suffixActions|length > 0 or component.getSuffixIcon or component.getSuffixLabel is filled) %}
+{% set hasInlinePrefix = component.isPrefixInline and (prefixActions|length > 0 or component.getPrefixIcon or component.getPrefixLabel is sy_filled) %}
+{% set hasInlineSuffix = component.isSuffixInline and (suffixActions|length > 0 or component.getSuffixIcon or component.getSuffixLabel is sy_filled) %}
 
 <twig:SylamentForms:FieldWrapper :field="component">
     <twig:SylamentSupport:InputWrapper
@@ -27,7 +27,7 @@
         :suffixIconColor="component.getSuffixIconColor ?? 'gray'"
         {{ ...(hasController ? stimulus_controller(controller) : {}) }}
     >
-        <input {{ attrs({
+        <input {{ sy_attrs({
             class: ['sy-fo-input', {
                 'sy-fo-input-has-inline-prefix': hasInlinePrefix,
                 'sy-fo-input-has-inline-suffix': hasInlineSuffix,
@@ -55,7 +55,7 @@
         }, component.getAccessibilityAttributes, component.getExtraInputAttributes, hasController ? stimulus_target(controller, 'input') : null) }}>
 
         {% if isCopyable %}
-            <span {{ attrs({
+            <span {{ sy_attrs({
                 class: ['sy-fo-text-input-copy-message'],
                 role: 'status',
                 'aria-live': 'polite',

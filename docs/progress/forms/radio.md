@@ -9,7 +9,7 @@ owns:
 # Radio (forms)
 
 `Sylament\Forms\Components\Radio` extends [`Field`](field.md) and casts state through schemas' [`OptionStateCast`](../../../packages/schemas/src/State/Casts/OptionStateCast.php).
-It renders an option set rather than one control, so its template lays the options out with support's [`grid()`](../../../packages/support/src/Twig/Extension/GridExtension.php) helper and asks the wrapper for a [heading label](field.md#labeltag-is-a-boolean-labelasheading) instead of a `<label for>`.
+It renders an option set rather than one control, so its template lays the options out with support's [`sy_grid()`](../../../packages/support/src/Twig/Extension/GridExtension.php) helper and asks the wrapper for a [heading label](field.md#labeltag-is-a-boolean-labelasheading) instead of a `<label for>`.
 It ships no JavaScript: the controls are real radios bound with `data-model`, and `ux-live-component` reads and repaints them natively.
 
 ## Surface

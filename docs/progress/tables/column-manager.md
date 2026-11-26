@@ -143,9 +143,9 @@ It is kept so that a second caller, a direct `updateTableColumns()` on a cold me
 
 ### A bare integer column count is support's shorthand, and the table tier hands it through untouched
 
-`columnManagerColumns()` takes vendor's `int | array | Closure` and `getColumnManagerColumns()` hands it to the items element's `grid()` call as-is.
+`columnManagerColumns()` takes vendor's `int | array | Closure` and `getColumnManagerColumns()` hands it to the items element's `sy_grid()` call as-is.
 Support's grid reads a bare integer as *N columns from `lg` up and one below*, so `columnManagerColumns(2)` emits `--cols-lg: 2; --cols-default: 1` rather than `--cols-default: 2`.
-The widening is `grid()`'s; the table tier neither performs nor undoes it, which is Filament-exact.
+The widening is `sy_grid()`'s; the table tier neither performs nor undoes it, which is Filament-exact.
 
 The direction matters too: the items element is a **column**-direction grid (CSS multi-column), not a row grid, which is what makes `break-inside-avoid` and the `-mt-6` / `pt-6` rhythm in the stylesheet do anything at all.
 

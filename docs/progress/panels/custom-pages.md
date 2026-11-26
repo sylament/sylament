@@ -77,7 +77,7 @@ The base partial [`partials/Page/index.html.twig`](../../../packages/panels/temp
 | Block | Where it sits | Default |
 | --- | --- | --- |
 | `header` | first child of `sy-pa-page-header-main-ctn` | the `Header` component, rendered only when the page has header actions, breadcrumbs, a heading or a subheading |
-| `content` | inside `sy-pa-page-content`, between the two sub-navigation slots | `{{ renderSchema('content') }}` |
+| `content` | inside `sy-pa-page-content`, between the two sub-navigation slots | `{{ sy_render_schema('content') }}` |
 | `footer` | last child of `sy-pa-page-header-main-ctn`, after `sy-pa-page-main` | empty |
 
 The [form variant](form-actions.md) adds three more inside its own `content` override (`form_errors`, `form_actions` and `after_form`), so a page whose template extends the variant can replace the error list, replace the button row, or hang its own markup below the form without touching the rest.
@@ -86,7 +86,7 @@ Two mechanical rules hold for every one of them.
 **Every `{% endblock %}` is named** (`{% endblock content %}`), which Twig-CS-Fixer's `EndBlockNameRule` enforces across the repo: an unnamed one fails `composer test:twig`, not the render.
 And a child template's own top-level `{% set %}` runs before the parent's body and shares one context, so `this`, `attributes` and every preamble variable the chrome computed are visible inside the child's blocks.
 An override of the `header` block reads the crumbs as `breadcrumbs`, which the preamble has mapped through `translateText()`; `this.getBreadcrumbs` returns them untranslated, and a message among them fails the render, since symfony/translation's `TranslatableMessage` is not `Stringable` ([diverges](page.md#a-breadcrumb-may-be-a-message-which-the-page-partial-translates)).
-The shared context is what makes `renderSchema()`, `renderTable()` and `live_action()` legal in a child at all: all three read `this` out of the Twig context, and inside a `<twig:>` component's block body `this` is that component rather than the page, which is why the chrome is a **template** a child extends, and not a Twig component a page nests inside.
+The shared context is what makes `sy_render_schema()`, `sy_render_table()` and `live_action()` legal in a child at all: all three read `this` out of the Twig context, and inside a `<twig:>` component's block body `this` is that component rather than the page, which is why the chrome is a **template** a child extends, and not a Twig component a page nests inside.
 
 ### The chrome's nested classes carry the page's vertical rhythm
 
@@ -98,7 +98,7 @@ The `partials/Page/` templates reach Twig only through the page's `getTemplate()
 
 `content` is deliberately **not** listed in `schemas()`.
 `HasSchemas::getSchema('content')` resolves the name against a same-named method at render time, while the list in `schemas()` is what the de/hydration hooks force-build on every live request.
-So no de/hydration hook builds `content`: `renderSchema('content')` builds it where the page renders, at page load and on a live request that re-renders it, and a live request that answers without rendering, such as an action's redirect, builds none, whether or not the page overrides `content()`.
+So no de/hydration hook builds `content`: `sy_render_schema('content')` builds it where the page renders, at page load and on a live request that re-renders it, and a live request that answers without rendering, such as an action's redirect, builds none, whether or not the page overrides `content()`.
 [`EditRecord`](edit-record.md) is the one page that *does* list it, because its `content()` carries the relation managers and their tab state has to survive a re-render.
 
 ### The empty discovery list is mandatory, and so is its removal from every leaf
@@ -121,7 +121,7 @@ The header's own `end` arm is `flex-row justify-end` rather than Filament's `fle
 
 ### `getPageClasses()` is the only source of a per-page root class
 
-Every per-page class on the page root comes from `getPageClasses()`, spread into the root `attrs()` beside `sy sy-pa-page`.
+Every per-page class on the page root comes from `getPageClasses()`, spread into the root `sy_attrs()` beside `sy sy-pa-page`.
 No resource partial hard-codes its own: the resource pages override the method instead (`ListRecords` answers `['sy-pa-resource-list-records-page', 'sy-pa-resource-<slug>']`, `EditRecord` adds `'sy-pa-resource-record-<key>'`), the slug arm being Filament's `fi-resource-<slug>`.
 A hand-written page returning `['sy-pa-settings-page']` gets the same scoping hook with no template of its own.
 
@@ -133,7 +133,7 @@ Only `EditRecord` and `ManageRelatedRecords` emit the token (a custom record pag
 ### The document body always carries the `sy` marker
 
 `getExtraBodyAttributes()` is read off the **un-mounted** page by [`PageController`](routing.md), like `getTitle()`, and passed to the Document as `bodyAttributes`.
-The Document renders `<body {{ attrs({class: 'sy'}, bodyAttributes) }}>` unconditionally, so a page that adds nothing still emits `class="sy"`, and a page's own `class` appends to it.
+The Document renders `<body {{ sy_attrs({class: 'sy'}, bodyAttributes) }}>` unconditionally, so a page that adds nothing still emits `class="sy"`, and a page's own `class` appends to it.
 The marker is what lets the scoped preflight reset the body's margin, because the preflight scopes every rule to `.sy` markup and drops its own `body` rule ([styling.md](../../internals/styling.md#why-is-preflight-scoped-to-sylament-markup)); without it the browser's 8px margin would push the shell's `min-h-dvh` past the viewport.
 
 ### `refresh` is a listener, and therefore also a no-op action any client can call

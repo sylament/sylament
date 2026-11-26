@@ -4,7 +4,7 @@
     template's macros.
 #}
 {% macro status(id) %}
-    <span {{ attrs({
+    <span {{ sy_attrs({
         id: id ~ '-reorder-status',
         class: 'sy-sr-only',
         role: 'status',
@@ -16,7 +16,7 @@
 
 {% macro descriptions(rows) %}
     {% for row in rows %}
-        <span {{ attrs({
+        <span {{ sy_attrs({
             id: row.reorderingDescriptionId,
             class: 'sy-sr-only',
             'data-reorder-description': row.key,

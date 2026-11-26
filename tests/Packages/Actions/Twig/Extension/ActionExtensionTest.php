@@ -6,7 +6,7 @@ use Sylament\Tests\Fixtures\Actions\RenderActionHost;
 use Sylament\Tests\Fixtures\Actions\Selectors;
 use Twig\Error\RuntimeError;
 
-describe('renderAction()', function (): void {
+describe('sy_render_action()', function (): void {
     it('renders the trigger of the action the surrounding host resolves', function (): void {
         expect($this->createLiveComponent(RenderActionHost::class)->render()->crawler()->filter('[data-slot="plain"]'))
             ->toContainButtons(Selectors::TRIGGER . Selectors::LIVE_CLICK . Selectors::liveParameter('name', 'delete'), ['Delete']);
@@ -39,7 +39,7 @@ describe('renderAction()', function (): void {
     });
 
     it('refuses a template whose this is no actions host', function (): void {
-        expect(fn () => $this::getContainer()->get('twig')->createTemplate("{{ renderAction('delete') }}")->render([]))
+        expect(fn () => $this::getContainer()->get('twig')->createTemplate("{{ sy_render_action('delete') }}")->render([]))
             ->toThrow(RuntimeError::class, 'Component must be an instance of Sylament\Actions\Contracts\InteractsWithActions');
     });
 });

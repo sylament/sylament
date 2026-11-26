@@ -1,6 +1,6 @@
 {% props
-    trigger = markup(block('trigger') ?? null),
-    content = markup(block('content') ?? null),
+    trigger = sy_markup(block('trigger') ?? null),
+    content = sy_markup(block('content') ?? null),
 
     placement = 'bottom-start',
     offset = 8,
@@ -15,7 +15,7 @@
 
 <div
     {{ attributes.defaults({
-        class: classes('sy sy-dropdown'),
+        class: sy_classes('sy sy-dropdown'),
     }) }}
     {{ stimulus_controller(dropdownController, {
         placement: placement,
@@ -36,7 +36,7 @@
         class="sy-dropdown-panel"
         hidden
         {{ stimulus_target(dropdownController, 'panel') }}
-        {{ attrs({
+        {{ sy_attrs({
             style: {
                 '--sy-dropdown-width': width,
                 '--sy-dropdown-max-height': maxHeight,

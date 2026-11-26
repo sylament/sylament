@@ -1,5 +1,5 @@
 {% set controller = 'sylament--schemas--tabs' %}
-{% set isServerDriven = liveComponentProperty is filled %}
+{% set isServerDriven = liveComponentProperty is sy_filled %}
 
 {% set rootAttributes = {
     id: id ?: null,
@@ -25,7 +25,7 @@
     {% set stimulus = stimulus|stimulus_action(controller, 'resize', 'resize@window') %}
 {% endif %}
 
-<div {{ attrs(rootAttributes, component.getExtraAttributes, stimulus) }}>
+<div {{ sy_attrs(rootAttributes, component.getExtraAttributes, stimulus) }}>
     <twig:SylamentSupport:Tabs
             :label="label"
             :contained="isContained"
@@ -63,7 +63,7 @@
                 <twig:block name="content">{{ tabLabel }}</twig:block>
                 <twig:block name="badge">
                     {% if isLazyLoaded %}
-                        <span class="sy-tabs-item-badge-placeholder" {{ attrs({'data-tab-key': tabKey}, stimulus_target(controller, 'badgePlaceholder')) }}>
+                        <span class="sy-tabs-item-badge-placeholder" {{ sy_attrs({'data-tab-key': tabKey}, stimulus_target(controller, 'badgePlaceholder')) }}>
                             <twig:SylamentSupport:LoadingIndicator size="sm" />
                         </span>
                     {% endif %}
@@ -82,7 +82,7 @@
                         <twig:SylamentSupport:TabsItem
                                 role="tab"
                                 aria-selected="false"
-                                :aria-label="'components.tabs.actions.more.active_label'|trans({tab: (tab.getLabel ?? '')|plain_text|trim}, domain: 'sylament-schemas')"
+                                :aria-label="'components.tabs.actions.more.active_label'|trans({tab: (tab.getLabel ?? '')|sy_plain_text|trim}, domain: 'sylament-schemas')"
                                 :active="activeTabKey == tabKey"
                                 :data-tab-key="tabKey ?: false"
                                 icon="heroicons:chevron-down"
@@ -96,7 +96,7 @@
                             <twig:block name="content">{{ tab.getLabel }}</twig:block>
                             <twig:block name="badge">
                                 {% if isLazyLoaded %}
-                                    <span class="sy-tabs-item-badge-placeholder" {{ attrs({'data-tab-key': tabKey}, stimulus_target(controller, 'badgePlaceholder')) }}>
+                                    <span class="sy-tabs-item-badge-placeholder" {{ sy_attrs({'data-tab-key': tabKey}, stimulus_target(controller, 'badgePlaceholder')) }}>
                                         <twig:SylamentSupport:LoadingIndicator size="sm" />
                                     </span>
                                 {% endif %}
@@ -104,8 +104,8 @@
                         </twig:SylamentSupport:TabsItem>
                     {% endfor %}
 
-                    <button type="button" role="tab" aria-selected="false" {{ attrs({class: 'sy sy-tabs-item', 'aria-label': 'components.tabs.actions.more.label'|trans(domain: 'sylament-schemas')}, stimulus_target(controller, 'moreButton')) }}>
-                        <span class="sy-tabs-item-label">{{ generateIconHtml('heroicons:ellipsis-horizontal', constant('Sylament\\Schemas\\Twig\\SchemasIconAlias::COMPONENTS_TABS_MORE_TABS_BUTTON')) }}</span>
+                    <button type="button" role="tab" aria-selected="false" {{ sy_attrs({class: 'sy sy-tabs-item', 'aria-label': 'components.tabs.actions.more.label'|trans(domain: 'sylament-schemas')}, stimulus_target(controller, 'moreButton')) }}>
+                        <span class="sy-tabs-item-label">{{ sy_generate_icon_html('heroicons:ellipsis-horizontal', constant('Sylament\\Schemas\\Twig\\SchemasIconAlias::COMPONENTS_TABS_MORE_TABS_BUTTON')) }}</span>
                     </button>
                 </twig:block>
 
@@ -129,10 +129,10 @@
                                     {{- tab.getLabel -}}
 
                                     {% if isLazyLoaded %}
-                                        <span class="sy-tabs-item-badge-placeholder" {{ attrs({'data-tab-key': tabKey}, stimulus_target(controller, 'badgePlaceholder')) }}>
+                                        <span class="sy-tabs-item-badge-placeholder" {{ sy_attrs({'data-tab-key': tabKey}, stimulus_target(controller, 'badgePlaceholder')) }}>
                                             <twig:SylamentSupport:LoadingIndicator size="sm" />
                                         </span>
-                                    {% elseif tabBadge is filled %}
+                                    {% elseif tabBadge is sy_filled %}
                                         <twig:SylamentSupport:Badge
                                                 size="sm"
                                                 :color="tab.getBadgeColor(tabBadge) ?? 'primary'"
@@ -149,6 +149,6 @@
     </twig:SylamentSupport:Tabs>
 
     {% for tab in tabs %}
-        {{ renderComponent(tab) }}
+        {{ sy_render_component(tab) }}
     {% endfor %}
 </div>

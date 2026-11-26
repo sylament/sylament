@@ -384,13 +384,13 @@ Those three keys are scalar, which is what lets them cross a session or a JSON h
 
 Nothing is lost on the way back.
 `iconPosition` re-resolves exactly: `fromArray()` hands `'before'` to `iconPosition()` and the getter runs it through `IconPosition::tryFrom()`, returning the same case.
-`iconSize` and `size` restore as the **string** rather than the enum, and every consumer takes it: [`generateIconHtml()`](../../../packages/support/src/Twig/Extension/IconExtension.php) calls `IconSize::tryFrom()` on a string size, and the support primitives' `size` props are strings, which is what the trigger templates pass literally as `component.getSize ?? 'md'`.
+`iconSize` and `size` restore as the **string** rather than the enum, and every consumer takes it: [`sy_generate_icon_html()`](../../../packages/support/src/Twig/Extension/IconExtension.php) calls `IconSize::tryFrom()` on a string size, and the support primitives' `size` props are strings, which is what the trigger templates pass literally as `component.getSize ?? 'md'`.
 So the divergence is one of wire format, not of what renders.
 
 `icon` diverges the other way, and for exactly the reason [notifications' does](../notifications/notification.md#a-scalableicon-crosses-the-session-unflattened-and-resolves-at-render-size).
 Filament resolves a scalable icon *at serialization time*: `$icon instanceof ScalableIcon` takes `getIconForSize($this->getIconSize() ?? IconSize::Medium)`, a size chosen before anyone knows how the action will render, and only a plain `BackedEnum` falls through to `->value`.
 The port inverts those two arms: a `BackedEnum` implementing [`ScalableIcon`](../../../packages/support/src/Contracts/ScalableIcon.php) is kept **as the enum** (the session PHP-serializes enums, and `fromArray()` admits a `BackedEnum` back through `icon()`), and only a plain enum flattens to its value.
-Resolution then happens where every other icon resolves, in `generateIconHtml()`'s `ScalableIcon` → `BackedEnum` cascade, at the size the trigger template passes, so a scalable icon is size-correct on the serialized path where Filament's is pinned to whatever `iconSize()` said at `toArray()` time.
+Resolution then happens where every other icon resolves, in `sy_generate_icon_html()`'s `ScalableIcon` → `BackedEnum` cascade, at the size the trigger template passes, so a scalable icon is size-correct on the serialized path where Filament's is pinned to whatever `iconSize()` said at `toArray()` time.
 Pinned by a serialization case, over a scalable icon.
 
 ### The live-component chain narrows inline instead of through a second getter
@@ -461,8 +461,8 @@ A fresh codebase has no reason to ship the alias when `hiddenLabel()` exists, so
 
 `HasMountableArguments` is Filament's: `$action(['id' => 5])` clones the action, binds the arguments through `arguments()`, and records them as `invokedArguments`, so a per-render binding never mutates a host-cached instance.
 All five trigger templates serialize **only** `getInvokedArguments()` into the mount emission, as Filament's `getJsClickHandler()` does, and emit no `arguments` param when the action was never invoked.
-The divergence is the call site: Blade is PHP, so Filament templates can invoke `($action)(['id' => 5])` inline; Twig has no call syntax for invokable objects, so the invocation seams are PHP-side configuration and the `renderAction()` Twig helper's argument binding (`renderAction(name, arguments)`, the Twig-facing wrapper for `__invoke`).
-Permanent: a Twig-side call syntax would require a helper function anyway, which `renderAction()` already is.
+The divergence is the call site: Blade is PHP, so Filament templates can invoke `($action)(['id' => 5])` inline; Twig has no call syntax for invokable objects, so the invocation seams are PHP-side configuration and the `sy_render_action()` Twig helper's argument binding (`sy_render_action(name, arguments)`, the Twig-facing wrapper for `__invoke`).
+Permanent: a Twig-side call syntax would require a helper function anyway, which `sy_render_action()` already is.
 
 ### `getName()` tightens its return type to non-nullable `string`
 

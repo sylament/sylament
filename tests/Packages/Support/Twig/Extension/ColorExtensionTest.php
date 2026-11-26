@@ -9,13 +9,13 @@ use Sylament\Support\Twig\Extension\ColorExtension;
 use Symfony\Component\DomCrawler\Crawler;
 
 it('emits nothing when nothing is registered over the shipped palettes', function (): void {
-    expect($this::getContainer()->get('twig')->createTemplate('{{ sylamentStyles() }}')->render())->toBe('');
+    expect($this::getContainer()->get('twig')->createTemplate('{{ sylament_styles() }}')->render())->toBe('');
 });
 
 it('emits a :root palette and a swap class for a newly named palette', function (): void {
     $this::getContainer()->get(ColorManager::class)->register(['brand' => Color::Teal]);
 
-    $styles = new Crawler($this::getContainer()->get('twig')->createTemplate('{{ sylamentStyles() }}')->render())->filter('style')->text();
+    $styles = new Crawler($this::getContainer()->get('twig')->createTemplate('{{ sylament_styles() }}')->render())->filter('style')->text();
 
     expect($styles)->toContain(
         ':root {',
@@ -28,7 +28,7 @@ it('emits a :root palette and a swap class for a newly named palette', function 
 it('emits a :root override and no swap class for a redefined default, and nothing for an unchanged one', function (): void {
     $this::getContainer()->get(ColorManager::class)->register(['primary' => Color::Rose, 'warning' => Color::Amber]);
 
-    $styles = new Crawler($this::getContainer()->get('twig')->createTemplate('{{ sylamentStyles() }}')->render())->filter('style')->text();
+    $styles = new Crawler($this::getContainer()->get('twig')->createTemplate('{{ sylament_styles() }}')->render())->filter('style')->text();
 
     expect($styles)->toContain('--sy-primary-500: ' . Color::Rose[500] . ';')
         ->not->toContain('.sy-color-primary')
@@ -40,7 +40,7 @@ it('strips a palette name to name characters and drops a value outside CSS colou
         'bra"nd<' => array_replace(Color::Teal, [500 => 'oklch(0.5 0.1 20); } body { color: red']),
     ]);
 
-    $styles = new Crawler($this::getContainer()->get('twig')->createTemplate('{{ sylamentStyles() }}')->render())->filter('style')->text();
+    $styles = new Crawler($this::getContainer()->get('twig')->createTemplate('{{ sylament_styles() }}')->render())->filter('style')->text();
 
     expect($styles)->toContain('.sy-color-brand {', '--sy-brand-400: ' . Color::Teal[400] . ';', '--sy-brand-500: ;')
         ->not->toContain('body')
@@ -56,7 +56,7 @@ it('gives a blank colour, an empty palette included, no classes and no styles', 
 ]);
 
 it("gives a palette name the policy's classes and no style", function (): void {
-    $div = new Crawler($this::getContainer()->get('twig')->createTemplate('<div {{ attrs(colorAttributes(policy, color)) }}></div>')->render([
+    $div = new Crawler($this::getContainer()->get('twig')->createTemplate('<div {{ sy_attrs(sy_color_attributes(policy, color)) }}></div>')->render([
         'policy' => BadgeComponent::class,
         'color' => 'primary',
     ]))->filter('div');
@@ -66,7 +66,7 @@ it("gives a palette name the policy's classes and no style", function (): void {
 });
 
 it('gives a shade map the sy-color class and its shades as custom properties', function (): void {
-    $div = new Crawler($this::getContainer()->get('twig')->createTemplate('<div {{ attrs(colorAttributes(policy, color)) }}></div>')->render([
+    $div = new Crawler($this::getContainer()->get('twig')->createTemplate('<div {{ sy_attrs(sy_color_attributes(policy, color)) }}></div>')->render([
         'policy' => BadgeComponent::class,
         'color' => Color::Teal,
     ]))->filter('div');

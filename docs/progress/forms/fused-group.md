@@ -75,7 +75,7 @@ Fusing a checkbox is unsupported on both sides; supporting it means rendering th
 ### The corner rules reach through two elements the schema partial nests
 
 Vendor's first/last-corner selectors are `& > :first-child .fi-input-wrp`, a **descendant** match under a direct child.
-Our [`Schema` partial](../../../packages/schemas/templates/partials/Schema/index.html.twig) puts two elements where Filament puts one — a `gridColumn()` div wrapping a `.sy-sc-component` div — between `.sy-sc` and the field.
+Our [`Schema` partial](../../../packages/schemas/templates/partials/Schema/index.html.twig) puts two elements where Filament puts one — a `sy_grid_column()` div wrapping a `.sy-sc-component` div — between `.sy-sc` and the field.
 The translation is still literal: `:first-child` still names the grid-column div, `divide-*` still splits the direct children, and the descendant part still reaches the wrapper through the extra level.
 Nothing had to be re-selected, which is the only reason the stylesheet could be ported unchanged.
 
@@ -113,7 +113,7 @@ The group therefore shows one field's errors at a time, exactly as Filament's do
 Vendor merges `getExtraAttributes()` into the **inner** `.fi-sc-fused-group` bag, beside `id`, `role` and the two aria attributes; the outer field wrapper takes `getExtraFieldWrapperAttributes()` alone.
 Ours hands both bags to `FieldWrapper`, which merges them onto the outer `.sy-fo-field` div, so an `extraAttributes(['data-x' => '1'])` on a group lands one element higher than Filament puts it and the group root carries only what the template computes.
 It falls out of [rendering through `FieldWrapper`](#the-group-renders-through-fieldwrapper-instead-of-a-second-copy-of-it) rather than being chosen: the wrapper reads every attribute source off the `field` it is handed, and a component-tier bag it did not consume would simply be dropped.
-Splitting them means passing the group's own bag through the template's `attrs()` call on the group root and teaching `FieldWrapper` to skip `getExtraAttributes` for a plain-view container — a divergence from our own one-wrapper rule, so it waits for a caller that needs it.
+Splitting them means passing the group's own bag through the template's `sy_attrs()` call on the group root and teaching `FieldWrapper` to skip `getExtraAttributes` for a plain-view container — a divergence from our own one-wrapper rule, so it waits for a caller that needs it.
 
 ### The group root carries `aria-invalid` while a child field has an error
 

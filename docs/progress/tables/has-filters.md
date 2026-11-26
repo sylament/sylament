@@ -101,7 +101,7 @@ Turn it off and the selection deliberately outlives the filters, so constraining
 ### The trigger badge is composed in the table partial, because `IconButton` has no slot
 
 Filament badges its trigger by calling `->badge((string) $this->getActiveFiltersCount())` on the `openFilters` **action**, which the action's own view renders inside the button.
-Our `Action::badge()` takes no value ([the count stays a template chip](#the-trigger-opens-its-chrome-from-the-client-and-the-count-stays-a-template-chip)), and support's `IconButton` renders exactly one thing, `generateIconHtml()`, with no slot and no children.
+Our `Action::badge()` takes no value ([the count stays a template chip](#the-trigger-opens-its-chrome-from-the-client-and-the-count-stays-a-template-chip)), and support's `IconButton` renders exactly one thing, `sy_generate_icon_html()`, with no slot and no children.
 So the count is composed one level out: a `.sy-ta-filters-trigger` wrapper holds the icon button and, when the count is above zero, a `.sy-ta-filters-trigger-badge-ctn` span holding an `xs` `Badge`.
 
 That container is [`fi-icon-btn-badge-ctn`](../../../vendor/filament/support/resources/css/components/icon-button.css) ported metric for metric — `absolute z-[1] flex w-max -translate-x-1/2 -translate-y-1/2 rounded-md bg-white dark:bg-gray-900`, and the badge inside it at Filament's `badgeSize` default of extra-small, which is what keeps a two-digit count off the 1.25rem funnel underneath it.
@@ -182,7 +182,7 @@ And the structural alternative stays open: porting `fi-ta-content-ctn` would mov
 ### The panel takes the apply action's visibility as a prop, and its groups stay keyed
 
 Filament's `HasFilters::generateFiltersHtml()`, like the `filters.blade.php` copy it renders when that view is published, takes an `applyAction` object and reads `isVisible()` off it.
-Ours takes both an `applyAction` and the `applyVisible` boolean that gates the footer, computed once in the table partial, and renders the action through `renderComponent()`.
+Ours takes both an `applyAction` and the `applyVisible` boolean that gates the footer, computed once in the table partial, and renders the action through `sy_render_component()`.
 The resets beside it are [hand-built](#the-resets-are-hand-built-because-getfiltersresetaction-is-not-ported), and `filtersFormSchema()` — the whole-form override closure — is not ported.
 
 `getFiltersFormSchema()` returns its `Group`s **keyed** by filter name where Filament ends on `array_values()` — the keys are what Filament hands its `filtersFormSchema()` override, they survive into `Schema::getComponents()` untouched, and they make one filter's group a direct read rather than a scan.
@@ -195,7 +195,7 @@ The one translation is where the payload rides: Blade's `<x-slot name="deleteBut
 The X is Filament's mask-painted `sy-badge-delete-btn-icon` span, restyled through that class rather than swapped through an icon alias ([badge.md](../support/badge.md#the-delete-button-is-three-props-not-an-attribute-carrying-slot)).
 
 The remove-all button follows Filament exactly — the `removeAllFilters` action, an x-mark icon button under the `FILTERS_REMOVE_ALL_BUTTON` alias, rendered only when at least one chip is removable, and the row's one icon button.
-Its `.sy-ta-filter-indicators-remove-all-btn` hook rides on the action's `extraAttributes()` rather than a template class, since `renderComponent()` takes no attributes from its call site.
+Its `.sy-ta-filter-indicators-remove-all-btn` hook rides on the action's `extraAttributes()` rather than a template class, since `sy_render_component()` takes no attributes from its call site.
 The row is gated on the indicator list being non-empty and on nothing else, so a `Hidden` filters layout still shows its chips.
 
 No chip class carries a CSS rule: `.sy-ta-filter-indicator` rides on the badge as a named hook a consuming stylesheet can reach — the same shape as the panel's `-header-actions` wrapper — and the chip's whole look is the badge's own, its delete control included (support's `.sy-badge-delete-btn`).

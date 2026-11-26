@@ -100,7 +100,7 @@ A method that resolves but does not return a `Schema` still fails on the post-ca
 
 `discoveredSchemaNames` in particular is skipped, not deferred.
 It is a `#[Locked]` Livewire property memoising names the *view* resolved, and it works only because Livewire dehydrates **after** render.
-UX LiveComponent dehydrates in [`AddLiveAttributesSubscriber::onPreRender()`](../../../vendor/symfony/ux-live-component/src/EventListener/AddLiveAttributesSubscriber.php), **before** the template body runs, so a name first resolved by `{{ renderSchema('article') }}` would be appended after the props are already frozen and would never reach the next request.
+UX LiveComponent dehydrates in [`AddLiveAttributesSubscriber::onPreRender()`](../../../vendor/symfony/ux-live-component/src/EventListener/AddLiveAttributesSubscriber.php), **before** the template body runs, so a name first resolved by `{{ sy_render_schema('article') }}` would be appended after the props are already frozen and would never reach the next request.
 That is a correctness hole, not an inefficiency: `callAfterSchemaStateUpdated()` is `#[PostHydrate]` and iterates `getCachedSchemas()`, so a template-only schema would silently miss its `afterStateUpdated` hooks.
 Names resolved before dehydration — in `mount()`, in `#[PostHydrate]`, or in a `#[LiveAction]` — would persist, but the partial guarantee is worse than none.
 `schemas()` therefore stays the declaration that works in every case.
@@ -143,7 +143,7 @@ No conflict resolution is needed.
 
 Filament's trait uses `ResolvesDynamicLivewireProperties`, whose `__get()` answers an undeclared property with the schema `getSchema($property)` builds, or with the action `getAction()` finds, so a Blade view can write `$this->form`.
 A magic `__get()` is an API PHPStan cannot see, which the port's Symfony-idiom principle rules out whatever its source.
-Twig reaches a schema through `getSchema()` or `renderSchema()` instead, so the trait is **skipped**.
+Twig reaches a schema through `getSchema()` or `sy_render_schema()` instead, so the trait is **skipped**.
 
 ### The host-level afterStateUpdated hook is renamed to `callAfterSchemaStateUpdated`
 

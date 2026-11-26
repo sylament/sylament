@@ -16,7 +16,7 @@
 
 <nav
     {{ attributes.defaults({
-        class: classes('sy', 'sy-pagination'),
+        class: sy_classes('sy', 'sy-pagination'),
         'aria-label': 'components.pagination.label'|trans(domain: 'sylament'),
     }) }}
 >
@@ -43,7 +43,7 @@
             <span class="sy-pagination-per-page-label">{{ 'components.pagination.fields.records_per_page.label'|trans(domain: 'sylament') }}</span>
             <select class="sy-pagination-per-page-select" data-model="{{ currentPageOptionProperty }}">
                 {% for option in pageOptions %}
-                    <option value="{{ option }}" {{ attrs({selected: option == currentPerPage}) }}>
+                    <option value="{{ option }}" {{ sy_attrs({selected: option == currentPerPage}) }}>
                         {{ option == 'all' ? 'components.pagination.fields.records_per_page.options.all'|trans(domain: 'sylament') : option }}
                     </option>
                 {% endfor %}
@@ -76,8 +76,8 @@
                         <li>
                             <button
                                 type="button"
-                                {{ attrs({
-                                    class: classes('sy-pagination-item', {'sy-pagination-item-active': element == page}),
+                                {{ sy_attrs({
+                                    class: sy_classes('sy-pagination-item', {'sy-pagination-item-active': element == page}),
                                     'aria-current': element == page ? 'page' : null,
                                     'aria-label': 'components.pagination.actions.go_to_page.label'|trans({page: element}, domain: 'sylament'),
                                     disabled: element == page,

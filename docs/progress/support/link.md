@@ -55,7 +55,7 @@ Normalising the two to agree would be the divergence, so the difference stays.
 
 ### The gray shades sit in a `:not(.sy-color)` branch, not on the base rule
 
-The colour map is Filament's verbatim: [`LinkComponent`](../../../packages/support/src/Colors/Components/LinkComponent.php) resolves `text` against gray-50 and `dark:text` against gray-700, and the template hands `color` to `colorAttributes()`, which emits the marker, the swap class and the two shade classes, or the inline palette for an array colour.
+The colour map is Filament's verbatim: [`LinkComponent`](../../../packages/support/src/Colors/Components/LinkComponent.php) resolves `text` against gray-50 and `dark:text` against gray-700, and the template hands `color` to `sy_color_attributes()`, which emits the marker, the swap class and the two shade classes, or the inline palette for an array colour.
 
 The structural difference is where the *uncoloured* link's grays live.
 Filament puts `text-gray-700 dark:text-gray-200` on the base `.fi-link` rule and lets the colour variables override them; `link.css` puts them in an explicit `&:not(.sy-color)` branch and the resolved slots in `&.sy-color`.

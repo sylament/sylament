@@ -103,7 +103,7 @@ Schemas' root controller scrolls the nearest `[data-field-wrapper]` of the first
 Filament's adds a `"{$statePath}.*"` lookup for a field with nested recursive rules; the port's nested constraints [land on the field's own path](can-be-validated.md#nested-constraints-land-as-one-all-where-laravel-keys-a-path), so the own-path read already holds their messages.
 `getDescriptionIds()` lists, in Filament's order, the helper text's id ([`getHelperTextId()`](../../../packages/forms/src/Components/Concerns/HasHelperText.php), the `{id}-helper-text` id `helperText()` puts on its below-content schema while that schema is still the helper text's, renders and the field has an id), `{id}-error` while the field has an error, and `{id}-required` while `getRequiredDescription()` is filled; a field in a plain wrapper lists none, because that wrapper renders none of the three.
 The plain test reads the container's `getFieldWrapperView()`, as the wrapper does, since the component-tier getter is [unported](fused-group.md#the-component-tier-hasfieldwrapper-twin-is-not-ported).
-`getAccessibilityAttributes()` turns them into `aria-describedby` and an `aria-invalid` of `"true"` or `null`, so a valid control carries no `aria-invalid` at all; the ids are joined unescaped, because `attrs()` escapes on output, where Filament runs `e()` over them before merging them raw.
+`getAccessibilityAttributes()` turns them into `aria-describedby` and an `aria-invalid` of `"true"` or `null`, so a valid control carries no `aria-invalid` at all; the ids are joined unescaped, because `sy_attrs()` escapes on output, where Filament runs `e()` over them before merging them raw.
 `getRequiredDescription()` is `null` on `Field`, and the [`FieldWrapper`](../../../packages/forms/templates/components/FieldWrapper/index.html.twig) renders a filled one as a `sy-sr-only` `<span id="{id}-required">` at the end of its root, in the full branch only; it reads the getter with `??`, since a [`FusedGroup`](fused-group.md) it also renders is no `Field`, the case Filament's wrapper guards with `instanceof Field`.
 [`CheckboxList`](checkbox-list.md), [`Select`](select.md) (its JS control only) and [`ToggleButtons`](toggle-buttons.md) override it with their `required_description` text while required and enabled, as Filament does.
 
@@ -209,7 +209,7 @@ All of them but `Slider` are ported and none carries a `sy-fo-*-wrp` hook: each 
 A hook arrives with the rule that needs it.
 
 The port puts neither setter on an inner element: the input wrapper takes no `extraAttributes()`, so the field wrapper `<div>` is the only element either setter reaches and one has to win.
-The port spells that as `attrs()` source order, which is later-source-wins: `attrs({class: [...]}, field.getExtraFieldWrapperAttributes, field.getExtraAttributes)`.
+The port spells that as `sy_attrs()` source order, which is later-source-wins: `sy_attrs({class: [...]}, field.getExtraFieldWrapperAttributes, field.getExtraAttributes)`.
 `extraAttributes()` wins, because it keeps the per-component setter authoritative over the wrapper one, which is the relationship Filament expresses by putting it on the inner element.
 
 It is revisited by routing `extraAttributes()` onto the input wrapper, where Filament has it; the two setters then stop sharing one element and the ordering stops mattering.

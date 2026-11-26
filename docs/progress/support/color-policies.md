@@ -120,7 +120,7 @@ The class names themselves are Filament-verbatim, including the nesting (`Dropdo
 
 Filament expresses the variant as constructor state (`ButtonComponent::make(isOutlined: true)`, with a static per-flag instance cache), and its Blade `->color()` macro accepts an *instance*, so the view can build one inline.
 
-Twig cannot call a static factory, and `colorAttributes()` takes a class-string.
+Twig cannot call a static factory, and `sy_color_attributes()` takes a class-string.
 Sylament therefore ships [`OutlinedButtonComponent extends ButtonComponent`](../../../packages/support/src/Colors/Components/OutlinedButtonComponent.php), overriding `getColorMap()` with the branch Filament puts behind the flag, and the template picks between two class-strings on its `outlined` prop.
 The two maps answer different questions (a filled button paints text *on* the palette, an outlined one paints text *in* the palette over the page surface), so the subclass is not a wrapper around a conditional.
 

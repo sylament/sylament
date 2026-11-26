@@ -1,5 +1,5 @@
 ---
-description: The abstract `Component` subclass that adds Twig-backed rendering, and the `renderComponent()` Twig function that drives it.
+description: The abstract `Component` subclass that adds Twig-backed rendering, and the `sy_render_component()` Twig function that drives it.
 ports:
   - vendor/filament/support/src/Components/ViewComponent.php
   - vendor/filament/support/src/Components/Contracts/HasEmbeddedView.php
@@ -11,7 +11,7 @@ owns:
 
 `Sylament\Support\Components\ViewComponent` is the abstract `Component` subclass that adds Twig-backed rendering.
 It ports Filament's `ViewComponent`: a template name with a closure-evaluable default, plus one or more layers of closure-evaluable template data, merged and handed to the view at render time.
-Every Sylament component that renders a template extends it, and the `renderComponent()` Twig function drives it.
+Every Sylament component that renders a template extends it, and the `sy_render_component()` Twig function drives it.
 The port keeps the data-plumbing surface Filament-exact while dropping the Blade and Livewire embedded-view machinery that the Twig and UX render path replaces.
 
 ## Surface
@@ -25,7 +25,7 @@ The port keeps the data-plumbing surface Filament-exact while dropping the Blade
 | [`templateData()` / `getTemplateData()`](../../../packages/support/src/Components/ViewComponent.php) | [`viewData()` / `getViewData()`](../../../vendor/filament/support/src/Components/ViewComponent.php) | done | — | — |
 | [`getExtraTemplateData()`](../../../packages/support/src/Components/ViewComponent.php) | [`getExtraViewData()`](../../../vendor/filament/support/src/Components/ViewComponent.php) | done | — | — |
 | [`render(Environment)`](../../../packages/support/src/Components/ViewComponent.php) | [`render()`](../../../vendor/filament/support/src/Components/ViewComponent.php) | done | — | [diverges](#render-returns-a-string-the-htmlable--embedded-view-machinery-is-dropped) |
-| [`renderComponent()` Twig function](../../../packages/support/src/Twig/Extension/ComponentExtension.php) | `Htmlable` on [`ViewComponent`](../../../vendor/filament/support/src/Components/ViewComponent.php) | done | — | [diverges](#render-returns-a-string-the-htmlable--embedded-view-machinery-is-dropped) |
+| [`sy_render_component()` Twig function](../../../packages/support/src/Twig/Extension/ComponentExtension.php) | `Htmlable` on [`ViewComponent`](../../../vendor/filament/support/src/Components/ViewComponent.php) | done | — | [diverges](#render-returns-a-string-the-htmlable--embedded-view-machinery-is-dropped) |
 | Embedded view, `Htmlable` and published-view overrides | [`toHtml()` / `toHtmlString()` / `toEmbeddedHtml()` / `hasPublishedEmbeddedViewOverride()`](../../../vendor/filament/support/src/Components/ViewComponent.php) | skipped | — | [diverges](#render-returns-a-string-the-htmlable--embedded-view-machinery-is-dropped) |
 | `extractPublicMethods()` | [`extractPublicMethods()`](../../../vendor/filament/support/src/Components/ViewComponent.php) | skipped | — | [diverges](#extractpublicmethods-is-not-ported) |
 | `attributes` seeding | [`renderView()`](../../../vendor/filament/support/src/Components/ViewComponent.php) | skipped | — | [diverges](#the-template-context-does-not-seed-an-attributes-bag) |
@@ -38,7 +38,7 @@ The port keeps the data-plumbing surface Filament-exact while dropping the Blade
 Filament's `ViewComponent implements Htmlable`, and its render surface is a web of Laravel and Livewire pieces: `render()` returns a Blade `View`; `toHtml()` / `toHtmlString()` string it out; `HasEmbeddedView` and `toEmbeddedHtml()` are a fast path that bypasses Blade with PHP-generated HTML, chosen when `hasView()` is false; and `getPublishedViewOverrideCheckPath()` / `hasPublishedEmbeddedViewOverride()` / `registerPublishedEmbeddedViewOverrideNamespace()` re-implement Laravel's `resource_path('views/vendor/…')` publishing so an embedded view can still be overridden on disk.
 
 The Twig and UX port keeps none of it.
-`render(Environment $twig)` takes the Twig environment and returns a plain `?string` (null when no template is set), and the `Twig\Markup` wrapping, the `Htmlable` half, lives one layer out in [`ComponentExtension::renderComponent()`](../../../packages/support/src/Twig/Extension/ComponentExtension.php), which the `renderComponent()` Twig function calls.
+`render(Environment $twig)` takes the Twig environment and returns a plain `?string` (null when no template is set), and the `Twig\Markup` wrapping, the `Htmlable` half, lives one layer out in [`ComponentExtension::renderComponent()`](../../../packages/support/src/Twig/Extension/ComponentExtension.php), which the `sy_render_component()` Twig function calls.
 There is a single render path (a Twig template), so the embedded-view fast path has nothing to optimize and `hasView()` has no choice to make, and template overriding is Symfony and Twig's own bundle-path concern, not something this class re-implements.
 Reversing this means re-introducing a second, PHP-generated render path, which is not planned.
 `Htmlable` → `Twig\Markup` and Blade `view()` → Twig `template()` are the systematic [translations](../translations.md#idiom) underneath this divergence.
@@ -63,7 +63,7 @@ Filament's `ViewComponent::extractPublicMethods()` delegates to `ComponentManage
 
 Filament's `renderView()` seeds `'attributes' => new ComponentAttributeBag` into every view.
 Sylament's `render()` seeds only `component`, then `getExtraTemplateData()`, then user `templateData()`, the last winning.
-Attribute assembly is a template-side concern handled by the `attrs()` Twig function, backed by [`ComponentAttributeBag`](component-attribute-bag.md), so no ambient `attributes` variable is threaded through the context.
+Attribute assembly is a template-side concern handled by the `sy_attrs()` Twig function, backed by [`ComponentAttributeBag`](component-attribute-bag.md), so no ambient `attributes` variable is threaded through the context.
 
 ### The instance is always exposed as `component`
 

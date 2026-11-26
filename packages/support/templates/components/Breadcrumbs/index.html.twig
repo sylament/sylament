@@ -1,6 +1,6 @@
 {% props breadcrumbs = [] %}
 
-<nav {{ attrs({class: 'sy sy-breadcrumbs', 'aria-label': 'components.breadcrumbs.label'|trans(domain: 'sylament')}, attributes.all) }}>
+<nav {{ sy_attrs({class: 'sy sy-breadcrumbs', 'aria-label': 'components.breadcrumbs.label'|trans(domain: 'sylament')}, attributes.all) }}>
     <ol class="sy-breadcrumbs-list">
         {% for url, label in breadcrumbs %}
             <li class="sy-breadcrumbs-item">
@@ -10,9 +10,9 @@
                 {% endif %}
 
                 {% if url matches '/^\\d+$/' %}
-                    <span {{ attrs({class: 'sy-breadcrumbs-item-label', 'aria-current': loop.last ? 'page' : null}) }}>{{ label }}</span>
+                    <span {{ sy_attrs({class: 'sy-breadcrumbs-item-label', 'aria-current': loop.last ? 'page' : null}) }}>{{ label }}</span>
                 {% else %}
-                    <a {{ attrs({class: 'sy-breadcrumbs-item-label', href: url, 'aria-current': loop.last ? 'page' : null}) }}>{{ label }}</a>
+                    <a {{ sy_attrs({class: 'sy-breadcrumbs-item-label', href: url, 'aria-current': loop.last ? 'page' : null}) }}>{{ label }}</a>
                 {% endif %}
             </li>
         {% endfor %}

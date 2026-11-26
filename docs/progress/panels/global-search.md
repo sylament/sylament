@@ -82,7 +82,7 @@ The `Topbar` template that mounts it is [layout-templates.md](layout-templates.m
 ### A result action is not described by its headings
 
 Filament gives each category heading and each result heading an id and sets every result action's `aria-describedby` to both ([`livewire/global-search.blade.php:113-131`, `:184-185`](../../../vendor/filament/filament/resources/views/livewire/global-search.blade.php)), so a screen reader reads an action's label with the category and the record it acts on.
-The port's headings carry no id and its template renders each action through `renderComponent(action)` as the result built it, so an action reads its own label alone.
+The port's headings carry no id and its template renders each action through `sy_render_component(action)` as the result built it, so an action reads its own label alone.
 
 **Next step:** id the headings in the template and hand it the actions through a component method that clones each one with the two ids merged into its extra attributes, as Filament's `(clone $action)->extraAttributes()` does, since a template cannot clone an action.
 
@@ -163,7 +163,7 @@ A request that dies without a response, a dropped connection, reaches no UX hook
 ### The Stimulus controller rides the inner element, not the live root
 
 The root `div` renders the live component's own `attributes` bag, which always carries `data-controller="live"`.
-[`attrs()`](../../../packages/support/src/Twig/Extension/AttributeExtension.php) appends a repeated `data-controller` token, so a `stimulus_controller()` merged into that bag would sit beside `live` rather than replace it.
+[`sy_attrs()`](../../../packages/support/src/Twig/Extension/AttributeExtension.php) appends a repeated `data-controller` token, so a `stimulus_controller()` merged into that bag would sit beside `live` rather than replace it.
 The search controller still sits on the inner `.sy-pa-global-search` element, because every target and action it owns is inside that element and it needs nothing from the root; the root's bag stays the live component's own.
 
 ### The topbar mount is a threaded flag rather than a facade call

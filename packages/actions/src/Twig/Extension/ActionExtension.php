@@ -29,7 +29,7 @@ class ActionExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('renderAction', $this->renderAction(...), [
+            new TwigFunction('sy_render_action', $this->renderAction(...), [
                 'needs_environment' => true,
                 'needs_context' => true,
             ]),

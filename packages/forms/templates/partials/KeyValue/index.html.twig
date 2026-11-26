@@ -33,9 +33,9 @@
         :disabled="isDisabled"
         :valid="component.getErrorMessages is empty"
     >
-        <div {{ attrs({class: 'sy-fo-key-value-table-ctn'}, keyValueStimulus) }}>
+        <div {{ sy_attrs({class: 'sy-fo-key-value-table-ctn'}, keyValueStimulus) }}>
             <table
-                    {{ attrs({
+                    {{ sy_attrs({
                         class: 'sy-fo-key-value-table',
                         id: component.getId,
                         'aria-labelledby': component.getLabel is not null ? component.getId ~ '-label' : null,
@@ -56,14 +56,14 @@
                     </tr>
                 </thead>
 
-                <tbody {{ attrs(sortableStimulus) }}>
+                <tbody {{ sy_attrs(sortableStimulus) }}>
                     {% for row in rows %}
-                        <tr {{ attrs({'data-sortable-item': hasReorderColumn ? row.index : null}) }}>
+                        <tr {{ sy_attrs({'data-sortable-item': hasReorderColumn ? row.index : null}) }}>
                             {% if hasReorderColumn %}
                                 <td class="sy-fo-key-value-action-col">
-                                    <div class="sy-fo-key-value-table-row-sortable-handle">{{ renderComponent(reorderAction) }}</div>
+                                    <div class="sy-fo-key-value-table-row-sortable-handle">{{ sy_render_component(reorderAction) }}</div>
                                     <div class="sy-sr-only">
-                                        <button {{ attrs({
+                                        <button {{ sy_attrs({
                                             type: 'button',
                                             tabindex: '-1',
                                             'data-reorder-hidden': true,
@@ -71,7 +71,7 @@
                                             'aria-describedby': row.reorderingDescriptionId,
                                             disabled: loop.first,
                                         }, moveStimulus) }}>{{ 'components.key_value.actions.move_up.label'|trans(domain: 'sylament-forms') }}</button>
-                                        <button {{ attrs({
+                                        <button {{ sy_attrs({
                                             type: 'button',
                                             tabindex: '-1',
                                             'data-reorder-hidden': true,
@@ -84,7 +84,7 @@
                             {% endif %}
 
                             <td>
-                                <input {{ attrs({
+                                <input {{ sy_attrs({
                                     class: 'sy-fo-input',
                                     type: 'text',
                                     'aria-label': keyLabel,
@@ -96,7 +96,7 @@
                             </td>
 
                             <td>
-                                <input {{ attrs({
+                                <input {{ sy_attrs({
                                     class: 'sy-fo-input',
                                     type: 'text',
                                     'aria-label': valueLabel,
@@ -109,7 +109,7 @@
 
                             {% if hasActionsColumn %}
                                 <td class="sy-fo-key-value-action-col">
-                                    {% if row.deleteAction %}{{ renderComponent(row.deleteAction) }}{% endif %}
+                                    {% if row.deleteAction %}{{ sy_render_component(row.deleteAction) }}{% endif %}
                                 </td>
                             {% endif %}
                         </tr>
@@ -119,7 +119,7 @@
 
             {% if hasReorderColumn %}
                 {% for row in rows %}
-                    <span {{ attrs({
+                    <span {{ sy_attrs({
                         id: row.reorderingDescriptionId,
                         class: 'sy-sr-only',
                         'data-reorder-description': row.index,
@@ -127,7 +127,7 @@
                     }, stimulus_target(keyValueController, 'reorderDescription')) }}>{{ 'components.key_value.reordering.position'|trans({label: row.reorderingLabel, position: loop.index, count: loop.length}, domain: 'sylament-forms') }}</span>
                 {% endfor %}
 
-                <span {{ attrs({
+                <span {{ sy_attrs({
                     id: component.getId ~ '-reorder-status',
                     class: 'sy-sr-only',
                     role: 'status',
@@ -138,7 +138,7 @@
             {% endif %}
 
             {% if hasAddAction %}
-                <div class="sy-fo-key-value-add-action-ctn">{{ renderComponent(addAction) }}</div>
+                <div class="sy-fo-key-value-add-action-ctn">{{ sy_render_component(addAction) }}</div>
             {% endif %}
         </div>
     </twig:SylamentSupport:InputWrapper>

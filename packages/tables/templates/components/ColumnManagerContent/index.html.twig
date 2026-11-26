@@ -18,16 +18,16 @@
     })|stimulus_action(controller, 'reorder', sortableController ~ ':end')
     : null %}
 
-<div {{ attrs({class: 'sy sy-ta-col-manager-content'}, stimulus_controller(controller, {live: live})) }}>
-    <div {{ attrs({class: 'sy-ta-col-manager-items'}, grid(gridColumns, constant('Sylament\\Support\\Enums\\GridDirection::Column')), listAttributes) }}>
+<div {{ sy_attrs({class: 'sy sy-ta-col-manager-content'}, stimulus_controller(controller, {live: live})) }}>
+    <div {{ sy_attrs({class: 'sy-ta-col-manager-items'}, sy_grid(gridColumns, constant('Sylament\\Support\\Enums\\GridDirection::Column')), listAttributes) }}>
         {% for item in items %}
-            <div {{ attrs({
+            <div {{ sy_attrs({
                 class: 'sy-ta-col-manager-item',
                 'data-sortable-item': reorderable ? 'column::' ~ item.name : null,
             }) }}>
                 <label class="sy-ta-col-manager-label">
                     {% if toggleable %}
-                        <input {{ attrs({
+                        <input {{ sy_attrs({
                             type: 'checkbox',
                             class: 'sy-checkbox sy-ta-col-manager-checkbox',
                             id: hostId ? hostId ~ '.table.column-manager.' ~ item.name : null,

@@ -138,14 +138,14 @@ Filament needs no equivalent because its `resetPage()` invalidates the same cach
 
 Filament's `getTabsContentComponent()` returns a `Tabs` **component**, carrying `->hidden(empty($tabs))`, for each host's `content()` to place in a schema beside its `EmbeddedTable`.
 The port has no `content()` on a list page and no `EmbeddedTable`, so there is no schema to place a component into: the page partials render the table directly.
-`getTabsSchema()` therefore returns a whole `Schema` — keyed `tabs`, holding the same `Tabs` keyed `resourceTabs` with `liveComponentProperty('activeTab')` and `contained(false)` — which [`renderComponent()`](../support/view-component.md) can render on its own.
+`getTabsSchema()` therefore returns a whole `Schema` — keyed `tabs`, holding the same `Tabs` keyed `resourceTabs` with `liveComponentProperty('activeTab')` and `contained(false)` — which [`sy_render_component()`](../support/view-component.md) can render on its own.
 
 The rename is recorded in [renames.md](../renames.md#renames); it is a reshape rather than a spelling change, because the returned object is a `Schema`.
 The `hidden(empty($tabs))` arm goes with the reshape: both partials that render the strip guard the call with `{% if tabs is not empty %}` against `getCachedTabs()`, which is cheaper than building a schema in order to hide it, and it is why the strip's absence on a tabless list is a template branch rather than a component state.
 
 Those two partials repeat the guard and the render: `Page/table.html.twig` (which `ListRecords` and `ManageRelatedRecords` both name as their template) and `RelationManager/index.html.twig` both carry the same `{% set tabs = this.getCachedTabs %}` and the same `{% if %}` block.
 That is deliberate.
-A shared partial would need `this` to be the host, which an `{% include %}` preserves but a `<twig:>` component does not ([the `renderTable()` trap](list-records.md#rendertable-reads-this-so-the-variant-extends-the-chrome-rather-than-wrapping-it)), and the lines repeated are the whole of it.
+A shared partial would need `this` to be the host, which an `{% include %}` preserves but a `<twig:>` component does not ([the `sy_render_table()` trap](list-records.md#sy_render_table-reads-this-so-the-variant-extends-the-chrome-rather-than-wrapping-it)), and the lines repeated are the whole of it.
 Filament repeats its own call three times for the same reason — `ListRecords::content()`, `ManageRelatedRecords::content()` and `RelationManager::content()` each place `getTabsContentComponent()` into their own schema.
 
 ### The seeding and the strip are duplicated across the two tiers, as Filament's are

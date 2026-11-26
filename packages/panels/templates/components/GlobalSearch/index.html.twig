@@ -9,11 +9,11 @@
     ? 'global_search.results_count'|trans({count: resultsCount}, domain: 'sylament-panels')
     : 'global_search.no_results_message'|trans(domain: 'sylament-panels') %}
 
-<div {{ attrs({class: 'sy sy-pa-global-search-ctn'}, attributes.all) }}>
+<div {{ sy_attrs({class: 'sy sy-pa-global-search-ctn'}, attributes.all) }}>
     {# The search controller sits on this inner element, which holds every target
        and action it owns, so the live root's bag above keeps only the live
        component's own `data-controller="live"`. #}
-    <div {{ attrs(
+    <div {{ sy_attrs(
         {class: 'sy-pa-global-search'},
         stimulus_controller(searchController, {
             keyBindings: panel.getGlobalSearchKeyBindings,
@@ -31,7 +31,7 @@
                 :suffix="panel.getGlobalSearchFieldSuffix"
                 :inlineSuffix="true"
             >
-                <input {{ attrs({
+                <input {{ sy_attrs({
                     class: 'sy-pa-global-search-input',
                     type: 'search',
                     id: 'sy-pa-global-search-input',
@@ -47,7 +47,7 @@
 
         <p id="{{ instructionsId }}" class="sy-sr-only">{{ 'global_search.field.instructions'|trans(domain: 'sylament-panels') }}</p>
 
-        <p {{ attrs({
+        <p {{ sy_attrs({
             id: 'sy-pa-global-search-status',
             class: 'sy-sr-only',
             role: 'status',
@@ -56,7 +56,7 @@
         }, stimulus_target(searchController, 'status')) }}></p>
 
         {% if results is not null %}
-            <div {{ attrs(
+            <div {{ sy_attrs(
                 {
                     id: resultsId,
                     class: 'sy-pa-global-search-results-ctn',
@@ -78,12 +78,12 @@
                                     {% for result in groupResults %}
                                         {% set visibleActions = result.getVisibleActions %}
 
-                                        <li {{ attrs({
+                                        <li {{ sy_attrs({
                                             class: ['sy-pa-global-search-result', {
                                                 'sy-pa-global-search-result-has-actions': visibleActions is not empty,
                                             }],
                                         }) }}>
-                                            <a {{ attrs({
+                                            <a {{ sy_attrs({
                                                 class: 'sy-pa-global-search-result-link',
                                                 href: result.url,
                                             }, stimulus_action(searchController, 'close')) }}>
@@ -107,7 +107,7 @@
                                             {% if visibleActions is not empty %}
                                                 <div class="sy-pa-global-search-result-actions">
                                                     {% for action in visibleActions %}
-                                                        {{ renderComponent(action) }}
+                                                        {{ sy_render_component(action) }}
                                                     {% endfor %}
                                                 </div>
                                             {% endif %}

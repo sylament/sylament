@@ -76,7 +76,7 @@ A message child of a schema becomes a `Text` for the same reason ([schema.md](sc
 ### The default gray color lives in the color policy, not `setUp()`
 
 Filament's `Text::setUp()` calls `defaultColor('gray')`, so `getColor()` returns `'gray'` when no color is set.
-Sylament's `Text` has no `setUp()` override: `getColor()` returns `null` by default, and [`Text/index.html.twig`](../../../packages/schemas/templates/partials/Text/index.html.twig) computes nothing — it hands `getColor()` straight to `colorAttributes()`, which returns no classes for a blank color.
+Sylament's `Text` has no `setUp()` override: `getColor()` returns `null` by default, and [`Text/index.html.twig`](../../../packages/schemas/templates/partials/Text/index.html.twig) computes nothing — it hands `getColor()` straight to `sy_color_attributes()`, which returns no classes for a blank color.
 Gray asked for **by name** is suppressed a step further in, by [`TextComponent`](../../../packages/schemas/src/Colors/Components/TextComponent.php) implementing `HasDefaultGrayColor`: `ColorManager::getComponentClasses()` returns an empty list for that pair, so both spellings fall through to the base `text-gray-600 dark:text-gray-400` that [`text.css`](../../../packages/support/assets/src/styles/components/text.css) gives `.sy-sc-text`.
 Rendered output matches Filament — gray is the visual default — but the `getColor()` return value diverges (`null` vs `'gray'`).
 Reverses if a consumer needs `getColor()` to report the effective default programmatically.

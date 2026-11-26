@@ -1,18 +1,18 @@
 {% props
-    label = markup(block('label') ?? null),
+    label = sy_markup(block('label') ?? null),
     labelHidden = false,
     required = false,
 
     contained = true,
 
-    content = markup(block('content') ?? null)
+    content = sy_markup(block('content') ?? null)
 %}
 
-{% set hasLabel = label is filled %}
+{% set hasLabel = label is sy_filled %}
 
 <fieldset
         {{ attributes.defaults({
-            class: classes('sy sy-fieldset', {
+            class: sy_classes('sy sy-fieldset', {
                 'sy-fieldset-label-hidden': labelHidden,
                 'sy-fieldset-not-contained': not contained,
             }),

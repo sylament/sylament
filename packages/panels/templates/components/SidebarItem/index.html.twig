@@ -2,9 +2,9 @@
 
 {% set icon = item.isActive ? (item.getActiveIcon ?? item.getIcon) : item.getIcon %}
 
-<li {{ attrs({class: ['sy sy-pa-sidebar-item', {'sy-active': item.isActive}]}, attributes.all) }}>
+<li {{ sy_attrs({class: ['sy sy-pa-sidebar-item', {'sy-active': item.isActive}]}, attributes.all) }}>
     <a
-        {{ attrs({
+        {{ sy_attrs({
             class: 'sy-pa-sidebar-item-btn',
             href: item.getUrl,
             target: item.shouldOpenUrlInNewTab ? '_blank' : null,

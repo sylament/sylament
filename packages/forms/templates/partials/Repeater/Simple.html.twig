@@ -11,7 +11,7 @@
 
 <twig:SylamentForms:FieldWrapper :field="component" :labelAsHeading="true">
     <div
-            {{ attrs({
+            {{ sy_attrs({
                 class: ['sy', 'sy-fo-simple-repeater'],
                 id: component.getId,
                 role: 'group',
@@ -26,10 +26,10 @@
         {% endif %}
 
         {% if itemRows is not empty %}
-            <ul {{ attrs({class: 'sy-fo-simple-repeater-items'}, grid(gridColumns), sortableStimulus) }}>
+            <ul {{ sy_attrs({class: 'sy-fo-simple-repeater-items'}, sy_grid(gridColumns), sortableStimulus) }}>
                 {% for row in itemRows %}
                     <li
-                            {{ attrs({
+                            {{ sy_attrs({
                                 class: 'sy-fo-simple-repeater-item',
                                 id: component.getKey ~ '.' ~ row.key,
                                 'data-item-key': row.key,
@@ -37,33 +37,33 @@
                             }) }}
                     >
                         <div class="sy-fo-simple-repeater-item-content">
-                            {{ renderComponent(row.schema) }}
+                            {{ sy_render_component(row.schema) }}
                         </div>
 
                         {% if row.reorderAction or row.moveUpAction or row.moveDownAction or row.extraItemActions is not empty or row.cloneAction or row.deleteAction %}
                             <ul class="sy-fo-simple-repeater-item-actions">
                                 {% if row.reorderAction %}
-                                    <li>{{ renderComponent(row.reorderAction) }}</li>
+                                    <li>{{ sy_render_component(row.reorderAction) }}</li>
                                 {% endif %}
 
                                 {% if row.moveUpAction %}
-                                    <li {{ attrs({class: moveActionClass}) }}>{{ renderComponent(row.moveUpAction) }}</li>
+                                    <li {{ sy_attrs({class: moveActionClass}) }}>{{ sy_render_component(row.moveUpAction) }}</li>
                                 {% endif %}
 
                                 {% if row.moveDownAction %}
-                                    <li {{ attrs({class: moveActionClass}) }}>{{ renderComponent(row.moveDownAction) }}</li>
+                                    <li {{ sy_attrs({class: moveActionClass}) }}>{{ sy_render_component(row.moveDownAction) }}</li>
                                 {% endif %}
 
                                 {% for extraItemAction in row.extraItemActions %}
-                                    <li>{{ renderComponent(extraItemAction) }}</li>
+                                    <li>{{ sy_render_component(extraItemAction) }}</li>
                                 {% endfor %}
 
                                 {% if row.cloneAction %}
-                                    <li>{{ renderComponent(row.cloneAction) }}</li>
+                                    <li>{{ sy_render_component(row.cloneAction) }}</li>
                                 {% endif %}
 
                                 {% if row.deleteAction %}
-                                    <li>{{ renderComponent(row.deleteAction) }}</li>
+                                    <li>{{ sy_render_component(row.deleteAction) }}</li>
                                 {% endif %}
                             </ul>
                         {% endif %}
@@ -73,8 +73,8 @@
         {% endif %}
 
         {% if addAction %}
-            <div {{ attrs({class: ['sy-fo-simple-repeater-add', component.getAddActionAlignmentClass]}) }}>
-                {{ renderComponent(addAction) }}
+            <div {{ sy_attrs({class: ['sy-fo-simple-repeater-add', component.getAddActionAlignmentClass]}) }}>
+                {{ sy_render_component(addAction) }}
             </div>
         {% endif %}
 

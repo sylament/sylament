@@ -1,11 +1,11 @@
 {% set tabs = this.getCachedTabs %}
 
-<section {{ attrs({class: 'sy sy-pa-relation-manager'}, attributes.all) }}>
+<section {{ sy_attrs({class: 'sy sy-pa-relation-manager'}, attributes.all) }}>
     {% if tabs is not empty %}
-        {{ renderComponent(this.getTabsSchema) }}
+        {{ sy_render_component(this.getTabsSchema) }}
     {% endif %}
 
-    {{ renderTable() }}
+    {{ sy_render_table() }}
 
     <twig:SylamentActions:Modals />
 </section>

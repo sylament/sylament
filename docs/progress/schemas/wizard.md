@@ -115,7 +115,7 @@ Widening the property to the closure's own result type is the [house convention]
 Filament types `cancelAction()`/`submitAction()` as `string | Htmlable | null` and passes an `Action` through the `Htmlable` arm — its own docs hand the page's form actions straight in.
 The `Htmlable` → `Markup` translation cannot carry that, since our `Action` is a `ViewComponent` and not a `Markup`, so the signature names all three, plus a message and a closure: `string|Markup|TranslatableInterface|Action|Closure|null`.
 Filament's getters return the raw property; ours evaluate it, so a closure may return any of the five, and translate a message into the string it becomes, which the slot then escapes as it escapes any string.
-Because Twig has no `instanceof` test, the split is done in `getExtraTemplateData()`: an `Action` becomes `cancelActionComponent`/`submitActionComponent` for `renderComponent()`, and a `Markup` (as-is) or a plain string (escaped into a `Markup`) becomes `cancelActionHtml`/`submitActionHtml` for a raw print.
+Because Twig has no `instanceof` test, the split is done in `getExtraTemplateData()`: an `Action` becomes `cancelActionComponent`/`submitActionComponent` for `sy_render_component()`, and a `Markup` (as-is) or a plain string (escaped into a `Markup`) becomes `cancelActionHtml`/`submitActionHtml` for a raw print.
 An `Action` handed to a slot is **rendered, not registered** on the Wizard — its click resolves wherever it was defined.
 
 ### The query-string arm reads through an injected RequestStack and compares the absolute step key

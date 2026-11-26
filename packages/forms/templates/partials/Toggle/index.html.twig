@@ -1,14 +1,14 @@
 {% set controlTag = component.isInline ? 'span' : 'label' %}
-{% set offColorAttrs = colorAttributes('Sylament\\Support\\Colors\\Components\\ToggleComponent', component.getOffColor ?? 'gray') %}
-{% set onColorAttrs = colorAttributes('Sylament\\Support\\Colors\\Components\\ToggleComponent', component.getOnColor ?? 'primary') %}
+{% set offColorAttrs = sy_color_attributes('Sylament\\Support\\Colors\\Components\\ToggleComponent', component.getOffColor ?? 'gray') %}
+{% set onColorAttrs = sy_color_attributes('Sylament\\Support\\Colors\\Components\\ToggleComponent', component.getOnColor ?? 'primary') %}
 
 {% set control %}
-    <{{ controlTag }} {{ attrs({
+    <{{ controlTag }} {{ sy_attrs({
         class: ['sy-fo-toggle', offColorAttrs.class],
         style: offColorAttrs.style,
         for: component.isInline ? false : component.getId,
     }) }}>
-        <input {{ attrs({
+        <input {{ sy_attrs({
             type: 'checkbox',
             role: 'switch',
             class: 'sy-fo-toggle-input',
@@ -20,7 +20,7 @@
             autofocus: component.isAutofocused,
         }, component.getAccessibilityAttributes, component.getExtraInputAttributes) }}>
 
-        <span {{ attrs({
+        <span {{ sy_attrs({
             class: ['sy-fo-toggle-track', onColorAttrs.class],
             style: onColorAttrs.style,
         }) }}>

@@ -16,7 +16,7 @@ owns:
 | --- | --- | --- | --- | --- |
 | [`use HasTable`](../../../packages/panels/src/Resources/Pages/ListRecords.php), aliasing `makeTable` as `makeBaseTable` | `use InteractsWithTable { makeTable as makeBaseTable; }` | done | — | [semantics](#the-page-composes-one-host-trait-and-inherits-the-other-two) |
 | [`use HasTabs`](../../../packages/panels/src/Resources/Concerns/HasTabs.php) | the same insert | done | — | [has-tabs.md](has-tabs.md) |
-| [`$template`](../../../packages/panels/src/Resources/Pages/ListRecords.php) and [`partials/Page/table.html.twig`](../../../packages/panels/templates/partials/Page/table.html.twig) | `ListRecords::content()`'s schema, with no view of its own | done | — | [semantics](#the-template-is-required-and-extends-the-chrome) · [semantics](#rendertable-reads-this-so-the-variant-extends-the-chrome-rather-than-wrapping-it) |
+| [`$template`](../../../packages/panels/src/Resources/Pages/ListRecords.php) and [`partials/Page/table.html.twig`](../../../packages/panels/templates/partials/Page/table.html.twig) | `ListRecords::content()`'s schema, with no view of its own | done | — | [semantics](#the-template-is-required-and-extends-the-chrome) · [semantics](#sy_render_table-reads-this-so-the-variant-extends-the-chrome-rather-than-wrapping-it) |
 | [`mount()`](../../../packages/panels/src/Resources/Pages/ListRecords.php), taking `$parentRecords` | [`ListRecords::mount()`](../../../vendor/filament/filament/src/Resources/Pages/ListRecords.php) | done | — | [nested-resources.md](nested-resources.md) |
 | `authorizeAccess()` | `ListRecords::authorizeAccess()` | blocked | authorization | — |
 | [`table()`](../../../packages/panels/src/Resources/Pages/ListRecords.php) | `ListRecords::table()`, `makeTable()`'s query and label stamps, `Resource::configureTable()` | done | — | [diverges](#the-list-pages-table-is-stamped-query-first-and-resource-last) |
@@ -52,13 +52,13 @@ The `makeTable` alias is Filament's, and it is what lets the page's `makeTable()
 ### The template is required, and extends the chrome
 
 `$template` points at [`@SylamentPanels/partials/Page/table.html.twig`](../../../packages/panels/templates/partials/Page/table.html.twig), which `ManageRelatedRecords` names too.
-It is **required**: `Page::getTemplate()` otherwise falls back to the base chrome, whose `content` block renders `renderSchema('content')` — empty on a list page — so the page would render a heading with no table and no error anywhere.
-The variant `{% extends %}` the chrome and fills only `{% block content %}`, with the tabs strip and `{{ renderTable() }}`, so the page root, the header and the actions outlet are [the chrome's](custom-pages.md#the-block-contract-is-the-page-bodys-public-api).
+It is **required**: `Page::getTemplate()` otherwise falls back to the base chrome, whose `content` block renders `sy_render_schema('content')` — empty on a list page — so the page would render a heading with no table and no error anywhere.
+The variant `{% extends %}` the chrome and fills only `{% block content %}`, with the tabs strip and `{{ sy_render_table() }}`, so the page root, the header and the actions outlet are [the chrome's](custom-pages.md#the-block-contract-is-the-page-bodys-public-api).
 It [presumes a tabs host and a table host](form-actions.md#the-table-variant-presumes-two-host-traits-and-says-so-only-by-failing).
 
-### `renderTable()` reads `this`, so the variant extends the chrome rather than wrapping it
+### `sy_render_table()` reads `this`, so the variant extends the chrome rather than wrapping it
 
-`renderTable()` takes no arguments and reads `this` out of the Twig context, requiring it to be an `InteractsWithTable`.
+`sy_render_table()` takes no arguments and reads `this` out of the Twig context, requiring it to be an `InteractsWithTable`.
 A page template has `this`, but a `<twig:>` component nested inside one has its *own*, so a table wrapped in another component must be captured with `{% set table %}…{% endset %}` where `this` is still the page.
 A template that `{% extends %}` the chrome is still the page's own frame, so `this` is the page inside an overridden block.
 The same holds for the `Modals` outlet the chrome places, which resolves its host by walking ux-twig-component's `ComponentStack`, and is why [a child template must never add a second](../actions/modals.md#there-is-no-single-render-guard).

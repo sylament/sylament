@@ -49,7 +49,7 @@ The single-backslash form compiles and renders and the suites do not fail on dep
 
 Filament merges `__('filament::components/breadcrumbs.label')` onto the `<nav>`; the port reads Filament's key path in the catalogue's shape, `components.breadcrumbs.label`, from the `sylament` catalogue, as [`Pagination`](pagination.md#the-copy-is-read-from-the-sylament-catalogue-under-filaments-key-paths) does for its `aria-label`.
 The catalogue's English is the plural `Breadcrumbs`, kept over Filament's singular `Breadcrumb` because the label names the list of crumbs; an application that wants Filament's text overrides the key in its own catalogue.
-A caller can still override it per use: `attrs()` lets a later source win for a scalar attribute, so `<twig:SylamentSupport:Breadcrumbs aria-label="…" />` replaces it.
+A caller can still override it per use: `sy_attrs()` lets a later source win for a scalar attribute, so `<twig:SylamentSupport:Breadcrumbs aria-label="…" />` replaces it.
 
 ### Two unreachable key shapes link where Filament does not
 
@@ -59,7 +59,7 @@ A caller can still override it per use: `attrs()` lets a later source win for a 
   `is_int(-1)` is true, so Filament renders a `<span>`; `-1` stringifies to `-1`, which the pattern rejects, so the port renders `<a href="-1">`.
   PHP's array append only mints non-negative keys, and a breadcrumb trail hand-writing a negative one has nothing to express by it.
 - An **empty-string** key.
-  Both sides take the anchor arm, but Filament's `generate_href_html('')` returns an empty string for a `blank()` URL, so its anchor carries no `href` at all, where the port renders `href=""`: `attrs()` drops only `null` and `false`, and an empty string is a scalar that renders.
+  Both sides take the anchor arm, but Filament's `generate_href_html('')` returns an empty string for a `blank()` URL, so its anchor carries no `href` at all, where the port renders `href=""`: `sy_attrs()` drops only `null` and `false`, and an empty string is a scalar that renders.
 
 Neither is worth a guard: one would trade a rule a reader can check against `is_int()` in their head for a three-armed condition guarding cases nothing reaches.
 It is the one place the ported rule is not an exact restatement of the original.

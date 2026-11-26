@@ -53,7 +53,7 @@ The Surface table lists every public member of the ported classes and traits exc
 | `getCollapseAction()` / `getExpandAction()` / `getCollapseAllAction()` / `getExpandAllAction()`, their `*Action()` modifiers and `get*ActionName()` names, and `CanBeCollapsed` / `CanBeCompact` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#collapse-state-is-the-clients-once-the-controller-connects) · [diverges](#the-repeater-item-owns-its-collapse-state-unlike-the-section) |
 | `getAddBetweenAction()` / `addBetweenAction()` / `getAddBetweenActionName()` / `addBetweenActionLabel()` / `getAddBetweenActionLabel()` / `labelBetweenItems()` / `getLabelBetweenItems()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#addbetween-hides-by-default-and-crowds-out-the-label-between-items) |
 | `extraItemActions()` / `getExtraItemActions()` / `cacheExtraItemActions()` | [`HasExtraItemActions.php`](../../../vendor/filament/forms/src/Components/Concerns/HasExtraItemActions.php) | done | — | [semantics](#an-extra-item-action-reads-its-items-state) |
-| `grid()` / `getGridColumns()` | [`HasContainerGridLayout.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasContainerGridLayout.php) | done | — | [semantics](#the-items-grid-is-supports-grid) · [diverges](#getgridcolumns-builds-its-map-fresh-and-skips-only-an-empty-breakpoint-name) |
+| `grid()` / `getGridColumns()` | [`HasContainerGridLayout.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasContainerGridLayout.php) | done | — | [semantics](#the-items-grid-is-supports-sy_grid) · [diverges](#getgridcolumns-builds-its-map-fresh-and-skips-only-an-empty-breakpoint-name) |
 | `table()` / `getTableColumns()` / `isTable()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#table-mode-pairs-columns-by-position) · [diverges](#hidden-fields-render-in-a-trailing-hidden-cell) |
 | `partiallyRenderAfterActionsCalled()` / `shouldPartiallyRenderAfterActionsCalled()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | blocked | a UX LiveComponent partial-render equivalent | [detail](../schemas/schema.md#partial-rendering-waits-on-a-ux-livecomponent-partial-render-equivalent) |
 | `array_move_before()` / `array_move_after()` | [`helpers.php`](../../../vendor/filament/forms/src/helpers.php) | done | — | [diverges](#the-move-helpers-correct-two-vendor-edge-defects) |
@@ -220,9 +220,9 @@ So `Action::make('inspect')->action(fn (array $schemaState) => …)` receives on
 The concern is Filament's line for line: it keys its cache by `getName()`, because schemas' `cacheActions()` splices the map into its own with a spread and a positional list would collide with the structural actions already there.
 The splice does not run `prepareAction()` over the merged map, so the concern runs it on each action itself, which stamps `schemaComponent($this)`, beside the icon-button defaults (`defaultColor('gray')`, `defaultSize(Size::Small)`, `defaultTemplate(Action::ICON_BUTTON_TEMPLATE)`) that a caller's own `color()` / `size()` / `button()` still overrides.
 
-### The items grid is support's `grid()`
+### The items grid is support's `sy_grid()`
 
-`grid()` comes from schemas' `HasContainerGridLayout` and the item list carries whatever support's `grid()` Twig function emits for it — `sy-grid`, the per-breakpoint `sy-grid-cols` classes, and the `--cols-*` custom properties.
+`sy_grid()` comes from schemas' `HasContainerGridLayout` and the item list carries whatever support's `sy_grid()` Twig function emits for it — `sy-grid`, the per-breakpoint `sy-grid-cols` classes, and the `--cols-*` custom properties.
 The repeater's own stylesheet therefore declares no `display: grid` on either item list; it only adds the spacing and alignment the grid does not carry.
 An ungridded repeater still gets `--cols-default: repeat(1, …)`, which is why the default rendering is a single column without a special case.
 

@@ -20,11 +20,11 @@ class AttributeExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('attrs', $this->renderAttributes(...), [
+            new TwigFunction('sy_attrs', $this->renderAttributes(...), [
                 'is_safe' => ['html'],
             ]),
-            new TwigFunction('classes', $this->getClassTokens(...)),
-            new TwigFunction('styles', $this->getStyleDeclarations(...)),
+            new TwigFunction('sy_classes', $this->getClassTokens(...)),
+            new TwigFunction('sy_styles', $this->getStyleDeclarations(...)),
         ];
     }
 
@@ -49,7 +49,7 @@ class AttributeExtension extends AbstractExtension
             }
 
             if (is_string($source)) {
-                throw new RuntimeException('Only empty strings may be passed as string sources to attrs(), to support the implicit else of a ternary.');
+                throw new RuntimeException('Only empty strings may be passed as string sources to sy_attrs(), to support the implicit else of a ternary.');
             }
 
             $merged = new ComponentAttributeBag([...$source])->merge($merged->getAttributes());

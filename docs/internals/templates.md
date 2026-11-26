@@ -50,7 +50,7 @@ The pre-lexer treats an attribute prefixed with `:` as an expression and copies 
 
 ## How do the two attribute bags render a value?
 
-Sylament's `ComponentAttributeBag` (behind `attrs()`) and ux-twig-component's `ComponentAttributes` (which renders through `twig/html-extra`'s `HtmlExtension::htmlAttrValue()`) agree:
+Sylament's `ComponentAttributeBag` (behind `sy_attrs()`) and ux-twig-component's `ComponentAttributes` (which renders through `twig/html-extra`'s `HtmlExtension::htmlAttrValue()`) agree:
 
 | Value | Renders |
 | --- | --- |
@@ -61,19 +61,19 @@ Sylament's `ComponentAttributeBag` (behind `attrs()`) and ux-twig-component's `C
 | `true` elsewhere | `x=""` |
 | any other scalar, `0` included | the scalar as a string |
 
-`data-controller` and `data-action` are the exception on the `attrs()` side: the bag reads them as token lists, so a list renders its tokens joined by spaces where ux-twig-component would JSON-encode it, and a `true` adds no token.
+`data-controller` and `data-action` are the exception on the `sy_attrs()` side: the bag reads them as token lists, so a list renders its tokens joined by spaces where ux-twig-component would JSON-encode it, and a `true` adds no token.
 
-`attrs()` merges its sources left to right: later scalars win, `class` and `style` token lists append, `data-controller` and `data-action` append their tokens with each token once, as `ComponentAttributes::defaults()` concatenates the same two keys, and a `class` value may be a string, a list or a conditional map. The append is what lets an application's controller from `extraAttributes()` connect beside the toolkit controller a later source puts on the same root; a `<twig:>` spread (`{{ ...map }}`) builds one props hash instead, so there a later `data-action` still replaces an earlier one. It also accepts `null`, `false` and `''` as a whole source, for the implicit else of a ternary.
+`sy_attrs()` merges its sources left to right: later scalars win, `class` and `style` token lists append, `data-controller` and `data-action` append their tokens with each token once, as `ComponentAttributes::defaults()` concatenates the same two keys, and a `class` value may be a string, a list or a conditional map. The append is what lets an application's controller from `extraAttributes()` connect beside the toolkit controller a later source puts on the same root; a `<twig:>` spread (`{{ ...map }}`) builds one props hash instead, so there a later `data-action` still replaces an earlier one. It also accepts `null`, `false` and `''` as a whole source, for the implicit else of a ternary.
 
 Two shapes the bag cannot infer. An attribute guarded on truthiness needs `?: false`, or an empty placeholder renders `placeholder=""`. An attribute that must render empty rather than vanish needs `?? ''`; why `TextInput` and `Hidden` need it for `value` is in `docs/progress/forms/hidden.md`.
 
 ## Why is `style` merged by hand in a component tag?
 
-`ComponentAttributes::defaults()` concatenates only `class`, `data-controller` and `data-action`; every other key, `style` included, is replaced by the caller's value. (It merges any key whose value implements `twig/html-extra`'s `MergeableInterface`, but `styles()` returns a plain string, so that path never applies here.) A component emitting an inline colour palette through `defaults()` would have the whole palette wiped by any caller `style`, while `sy-color` stayed on the element, so nothing looks broken until the colour is wrong. Support's `Button`, `Badge`, `Link`, `IconButton` and `DropdownItem` merge it as `attributes.without('style').defaults({style: styles(ours, attributes.all.style ?? null)})`, ours first so a caller's declaration still wins per property; `Modal` merges its `extraOverlayAttributes` style the same way, since both land on the dialog.
+`ComponentAttributes::defaults()` concatenates only `class`, `data-controller` and `data-action`; every other key, `style` included, is replaced by the caller's value. (It merges any key whose value implements `twig/html-extra`'s `MergeableInterface`, but `sy_styles()` returns a plain string, so that path never applies here.) A component emitting an inline colour palette through `defaults()` would have the whole palette wiped by any caller `style`, while `sy-color` stayed on the element, so nothing looks broken until the colour is wrong. Support's `Button`, `Badge`, `Link`, `IconButton` and `DropdownItem` merge it as `attributes.without('style').defaults({style: sy_styles(ours, attributes.all.style ?? null)})`, ours first so a caller's declaration still wins per property; `Modal` merges its `extraOverlayAttributes` style the same way, since both land on the dialog.
 
 ## Why are `twig/html-extra`'s helpers banned when the package is installed?
 
-ux-twig-component requires `twig/html-extra` to render its own bag, so the package is present in every install. Sylament still declares it nowhere and keeps one attribute implementation: `.twig-cs-fixer.dist.php` adds a `ForbiddenFunctionRule` for `html_attr` and `html_classes`, the two helpers that would compete with `attrs()` and `classes()`. Support's bundle registers `AttributeExtension`, so a consuming app needs nothing else.
+ux-twig-component requires `twig/html-extra` to render its own bag, so the package is present in every install. Sylament still declares it nowhere and keeps one attribute implementation: `.twig-cs-fixer.dist.php` adds a `ForbiddenFunctionRule` for `html_attr` and `html_classes`, the two helpers that would compete with `sy_attrs()` and `sy_classes()`. Support's bundle registers `AttributeExtension`, so a consuming app needs nothing else.
 
 ## Why order props by meaning?
 

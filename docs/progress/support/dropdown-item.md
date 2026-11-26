@@ -104,7 +104,7 @@ Filament's own route to a submitting item, the `tag: 'form'` wrapper, costs a `s
 It is the only shipped policy that resolves a `hover:` slot as well as its resting one, which is what the dropdown row needs: the row's hover background is the palette's shade 50, so the label has to be readable against two surfaces rather than one.
 
 The structural note is where the emitted classes land.
-`colorAttributes(ItemComponent::class, color)` is spread onto the row (`.sy-dropdown-item`), because that is what carries the `.sy-color` marker the hover-background rules are gated on, but the slot variables it sets are read one level in, by `.sy-dropdown-item-label`.
+`sy_color_attributes(ItemComponent::class, color)` is spread onto the row (`.sy-dropdown-item`), because that is what carries the `.sy-color` marker the hover-background rules are gated on, but the slot variables it sets are read one level in, by `.sy-dropdown-item-label`.
 That works because custom properties inherit, and it is deliberate: putting the colour on the label instead would leave the row's `hover:bg-color-50` with no palette.
 A future variant that colours the row and the label differently would have to split them.
 The row also carries the base text colour, `text-gray-700 dark:text-gray-200`, and `text-start`, which Filament puts on the label, and `HasDefaultGrayColor` makes a gray item emit no colour classes, so an uncoloured item renders in that base colour.

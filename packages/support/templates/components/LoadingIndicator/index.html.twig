@@ -10,7 +10,7 @@
     viewBox="0 0 24 24"
     xmlns="http://www.w3.org/2000/svg"
     {{ attributes.defaults({
-        class: classes('sy sy-loading-indicator', {
+        class: sy_classes('sy sy-loading-indicator', {
             ('sy-size-' ~ sizeValue): sizeValue in knownSizes,
         }),
         'aria-hidden': 'true',

@@ -18,14 +18,14 @@ Its template is [`partials/EmbeddedSchema/index.html.twig`](../../../packages/sc
 | --- | --- | --- | --- | --- |
 | [`make(string $name)`](../../../packages/schemas/src/Components/EmbeddedSchema.php) | [`make()` / `__construct()`](../../../vendor/filament/schemas/src/Components/EmbeddedSchema.php) | done | — | [diverges](#the-constructor-argument-arrives-through-the-setter) |
 | [`name()` / `getName()`](../../../packages/schemas/src/Components/EmbeddedSchema.php) | [`name()` / `getName()`](../../../vendor/filament/schemas/src/Components/EmbeddedSchema.php) | done | — | — |
-| [The partial's `renderComponent()` emission](../../../packages/schemas/templates/partials/EmbeddedSchema/index.html.twig) | [`toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/EmbeddedSchema.php) | done | — | [semantics](#the-partial-renders-the-schema-object-not-the-name) · [semantics](#embedding-a-schema-that-is-already-on-the-page-duplicates-its-ids) |
+| [The partial's `sy_render_component()` emission](../../../packages/schemas/templates/partials/EmbeddedSchema/index.html.twig) | [`toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/EmbeddedSchema.php) | done | — | [semantics](#the-partial-renders-the-schema-object-not-the-name) · [semantics](#embedding-a-schema-that-is-already-on-the-page-duplicates-its-ids) |
 
 ## Semantics
 
 ### The partial renders the schema object, not the name
 
-The one-line partial is `{{ renderComponent(component.getLiveComponent.getSchema(component.getName)) }}`: support's [`renderComponent()`](../support/component.md), which takes a `ViewComponent` instance, and **not** schemas' [`renderSchema()`](schema-extension.md), which takes a string name and reads the host out of the template context's `this`.
-A component partial has no `this`: `ViewComponent::render()` passes `component` and the component's own template data, so `renderSchema()` would throw there.
+The one-line partial is `{{ sy_render_component(component.getLiveComponent.getSchema(component.getName)) }}`: support's [`sy_render_component()`](../support/component.md), which takes a `ViewComponent` instance, and **not** schemas' [`sy_render_schema()`](schema-extension.md), which takes a string name and reads the host out of the template context's `this`.
+A component partial has no `this`: `ViewComponent::render()` passes `component` and the component's own template data, so `sy_render_schema()` would throw there.
 The host is reached the way every component reaches it, `getLiveComponent()` off the container chain, which is what Filament's `toEmbeddedHtml()` does (`$this->getLivewire()->getSchema(...)`).
 
 ### Embedding a schema that is already on the page duplicates its ids

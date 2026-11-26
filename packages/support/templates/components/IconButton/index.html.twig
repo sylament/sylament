@@ -19,17 +19,17 @@
 {% set knownSizes = ['xs', 'sm', 'md', 'lg', 'xl'] %}
 {% set sizeValue = size.value ?? size %}
 {% set iconSize = iconSize ?? (sizeValue == 'xs' ? 'sm' : (sizeValue in ['lg', 'xl'] ? 'lg' : null)) %}
-{% set colorAttrs = colorAttributes('Sylament\\Support\\Colors\\Components\\IconButtonComponent', color) %}
-{% set ariaLabel = (label is markup ? label|plain_text : (label ?? '')|striptags)|trim %}
+{% set colorAttrs = sy_color_attributes('Sylament\\Support\\Colors\\Components\\IconButtonComponent', color) %}
+{% set ariaLabel = (label is sy_markup ? label|sy_plain_text : (label ?? '')|striptags)|trim %}
 
 <{{ tag }}
     {{ attributes.without('style').defaults({
-        class: classes('sy sy-icon-btn', {
+        class: sy_classes('sy sy-icon-btn', {
             'sy-disabled': disabled,
             ('sy-size-' ~ sizeValue): sizeValue in knownSizes,
             (sizeValue ?? ''): sizeValue is not empty and sizeValue not in knownSizes,
         }, colorAttrs.class),
-        style: styles(colorAttrs.style, attributes.all.style ?? null) ?: false,
+        style: sy_styles(colorAttrs.style, attributes.all.style ?? null) ?: false,
         'aria-disabled': disabled ? 'true' : null,
         'aria-label': ariaLabel != '' ? ariaLabel : null,
         disabled: disabled and tag == 'button',
@@ -40,5 +40,5 @@
         type: tag == 'button' ? type : false,
     }) }}
 >
-    {{ generateIconHtml(icon, iconAlias, size: iconSize) }}
+    {{ sy_generate_icon_html(icon, iconAlias, size: iconSize) }}
 </{{ tag }}>

@@ -11,9 +11,9 @@
     iconAlias = null,
     iconColor = 'primary',
 
-    content = markup(block('content') ?? null),
+    content = sy_markup(block('content') ?? null),
 
-    footer = markup(block('footer') ?? null),
+    footer = sy_markup(block('footer') ?? null),
     footerActions = [],
     footerActionsAlignment = null,
 
@@ -36,22 +36,22 @@
     extraOverlayAttributes = {}
 %}
 
-{% set iconColorAttrs = colorAttributes('Sylament\\Support\\Colors\\Components\\ModalComponent\\IconComponent', iconColor) %}
-{% set iconHtml = generateIconHtml(icon, iconAlias, {
+{% set iconColorAttrs = sy_color_attributes('Sylament\\Support\\Colors\\Components\\ModalComponent\\IconComponent', iconColor) %}
+{% set iconHtml = sy_generate_icon_html(icon, iconAlias, {
     class: iconColorAttrs.class,
     style: iconColorAttrs.style,
 }, 'lg') %}
 
 {% set hasIcon = iconHtml is not empty %}
-{% set hasHeading = heading is filled %}
-{% set hasDescription = description is filled %}
+{% set hasHeading = heading is sy_filled %}
+{% set hasDescription = description is sy_filled %}
 {% set hasHeader = hasIcon or hasHeading or hasDescription %}
 {% set hasCloseButton = closeButton and hasHeader %}
-{% set hasFooterSlot = footer is filled %}
+{% set hasFooterSlot = footer is sy_filled %}
 {% set hasFooterActions = footerActions is not empty %}
 {% set hasFooter = hasFooterSlot or hasFooterActions %}
-{% set hasContent = content is filled %}
-{% set hasSubmitHandler = submitHandler is filled %}
+{% set hasContent = content is sy_filled %}
+{% set hasSubmitHandler = submitHandler is sy_filled %}
 
 {% set clickThrough = clickThrough ?: false %}
 {% set closeByClickingAway = clickThrough ? false : closeByClickingAway %}
@@ -93,7 +93,7 @@
 
 <dialog
     {{ attributes.without('style').defaults({
-        class: classes('sy sy-modal sy-fixed-positioning-context', {
+        class: sy_classes('sy sy-modal sy-fixed-positioning-context', {
             'sy-modal-slide-over': slideOver,
             'sy-modal-slide-over-from-start': slideOver and slideOverPositionValue == 'start',
             'sy-modal-slide-over-from-end': slideOver and slideOverPositionValue == 'end',
@@ -104,7 +104,7 @@
             'sy-modal-screen': sizeValue == 'screen',
             'sy-clickable': closeByClickingAway,
         }, overlayExtra.class ?? null),
-        style: styles(overlayExtra.style ?? null, attributes.all.style ?? null) ?: false,
+        style: sy_styles(overlayExtra.style ?? null, attributes.all.style ?? null) ?: false,
         id: id ?: false,
         open: open ?: false,
         'aria-labelledby': hasHeading and headingId ? headingId : null,
@@ -113,8 +113,8 @@
         ...(overlayExtra|filter((value, name) => name not in ['class', 'style'])),
     }) }}
 >
-    <{{ hasSubmitHandler ? 'form' : 'div' }} {{ attrs({
-        class: classes('sy-modal-window', {
+    <{{ hasSubmitHandler ? 'form' : 'div' }} {{ sy_attrs({
+        class: sy_classes('sy-modal-window', {
             ('sy-modal-' ~ sizeValue): sizeValue is not empty,
             (alignmentClass ?? ''): alignmentClass is not empty,
             'sy-modal-window-has-close-btn': hasCloseButton,
@@ -130,7 +130,7 @@
         {% endif %}
     >
         {% if hasHeader %}
-            <header {{ attrs({class: classes('sy-modal-header', {'sy-vertical-align-center': verticalAlignCenter})}) }}>
+            <header {{ sy_attrs({class: sy_classes('sy-modal-header', {'sy-vertical-align-center': verticalAlignCenter})}) }}>
                 {% if hasCloseButton %}
                     <twig:SylamentSupport:IconButton
                         class="sy-modal-close-btn"
@@ -151,11 +151,11 @@
                 {% if hasHeading or hasDescription %}
                     <div class="sy-modal-header-text-ctn">
                         {% if hasHeading %}
-                            <h2 {{ attrs({id: headingId, class: ['sy-modal-heading']}) }}>{{ heading }}</h2>
+                            <h2 {{ sy_attrs({id: headingId, class: ['sy-modal-heading']}) }}>{{ heading }}</h2>
                         {% endif %}
 
                         {% if hasDescription %}
-                            <p {{ attrs({id: descriptionId, class: ['sy-modal-description']}) }}>{{ description }}</p>
+                            <p {{ sy_attrs({id: descriptionId, class: ['sy-modal-description']}) }}>{{ description }}</p>
                         {% endif %}
                     </div>
                 {% endif %}
@@ -167,13 +167,13 @@
         {% endif %}
 
         {% if hasFooter %}
-            <footer {{ attrs({class: classes('sy-modal-footer', {(footerAlignmentClass ?? ''): footerAlignmentClass is not empty})}) }}>
+            <footer {{ sy_attrs({class: sy_classes('sy-modal-footer', {(footerAlignmentClass ?? ''): footerAlignmentClass is not empty})}) }}>
                 {% if hasFooterSlot %}
                     {{ footer }}
                 {% else %}
                     <div class="sy-modal-footer-actions">
                         {% for footerAction in footerActions %}
-                            {{- renderComponent(footerAction) -}}
+                            {{- sy_render_component(footerAction) -}}
                         {% endfor %}
                     </div>
                 {% endif %}

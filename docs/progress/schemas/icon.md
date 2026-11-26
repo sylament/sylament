@@ -23,7 +23,7 @@ Its template is [`partials/Icon/index.html.twig`](../../../packages/schemas/temp
 | [`color()` / `getColor()` (HasColor)](../../../packages/schemas/src/Components/Icon.php) | [`Concerns/HasColor.php`](../../../vendor/filament/support/src/Concerns/HasColor.php) | done | — | [has-color.md](../support/has-color.md) |
 | [`tooltip()` / `getTooltip()` (HasTooltip)](../../../packages/schemas/src/Components/Icon.php) | [`Concerns/HasTooltip.php`](../../../vendor/filament/support/src/Concerns/HasTooltip.php) | done | — | [has-tooltip.md](../support/has-tooltip.md) · [diverges](#the-tooltip-renders-as-a-native-title) |
 | [`isVisible()` / `hidden()` (base `CanBeHidden`)](../../../packages/schemas/src/Components/Icon.php) | [`Concerns/CanBeHidden.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanBeHidden.php) | done | — | [can-be-hidden.md](can-be-hidden.md) |
-| [Twig render (template + `generateIconHtml`)](../../../packages/schemas/templates/partials/Icon/index.html.twig) | [`Icon::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Icon.php) | done | — | [diverges](#the-default-icon-color-is-gray-with-no-color-class-not-filaments-primary) |
+| [Twig render (template + `sy_generate_icon_html`)](../../../packages/schemas/templates/partials/Icon/index.html.twig) | [`Icon::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Icon.php) | done | — | [diverges](#the-default-icon-color-is-gray-with-no-color-class-not-filaments-primary) |
 | [`Colors\Components\IconComponent`](../../../packages/schemas/src/Colors/Components/IconComponent.php) — the icon's colour policy | [`View/Components/IconComponent.php`](../../../vendor/filament/schemas/src/View/Components/IconComponent.php) | done | — | [diverges](#the-default-icon-color-is-gray-with-no-color-class-not-filaments-primary) |
 | Accessibility: sr-only text alternative + `aria-label` reconciliation | [`Icon::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Icon.php) | todo | — | [detail](#the-accessible-text-alternative-is-not-rendered) |
 | `extraAttributes` forwarding into the icon markup | [`Icon::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Icon.php) | todo | — | [detail](#extraattributes-are-not-forwarded-into-the-icon) |
@@ -55,7 +55,7 @@ Reverses if the toolkit adopts Filament's primary-default convention for bare ic
 
 Filament's `getSize()` returns `null` when the size is the literal `'base'`.
 Sylament's `getSize()` has no such branch: `'base'` is neither an `IconSize` case nor blank, so it is returned verbatim as a string.
-The render is the same, because [`generateIconHtml()`](../../../packages/support/src/Twig/Extension/IconExtension.php) turns an unknown string into `null` with `IconSize::tryFrom()` and both sides then fall back to `IconSize::Medium`.
+The render is the same, because [`sy_generate_icon_html()`](../../../packages/support/src/Twig/Extension/IconExtension.php) turns an unknown string into `null` with `IconSize::tryFrom()` and both sides then fall back to `IconSize::Medium`.
 The getter contract differs, since neither side's `IconSize` has a `base` case.
 Restoring the branch reverses it.
 

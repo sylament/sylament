@@ -50,4 +50,4 @@ A fieldset with `extraAttributes(['class' => 'custom'])` therefore renders `clas
 
 `id` cannot ride that same merge.
 `merge()` lets the **receiving** bag win for a non-appendable attribute, and the receiver here is the caller's extra attributes — so passing `id` as a merge default would hand `extraAttributes(['id' => …])` the win, where Filament's `->merge(['id' => $id])->merge($this->getExtraAttributes())` lets `getId()` win (Laravel's `merge()` ends `array_merge($attributeDefaults, $attributes)`, so the receiver holding the id overrides the extras it is passed).
-The partial therefore spreads `{id: component.getId}` over the flattened map **last**, which is the same last-source-wins placement [`Section`](section.md)'s `attrs()` call uses and which [`Grid`](grid.md) and [`Group`](group.md) repeat.
+The partial therefore spreads `{id: component.getId}` over the flattened map **last**, which is the same last-source-wins placement [`Section`](section.md)'s `sy_attrs()` call uses and which [`Grid`](grid.md) and [`Group`](group.md) repeat.

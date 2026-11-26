@@ -5,9 +5,9 @@
 {% set actions = component.getActions %}
 {% set duration = component.getDuration %}
 {% set color = component.getColor ?? 'gray' %}
-{% set colorAttrs = colorAttributes('Sylament\\Notifications\\Colors\\Components\\NotificationComponent', color) %}
+{% set colorAttrs = sy_color_attributes('Sylament\\Notifications\\Colors\\Components\\NotificationComponent', color) %}
 {% set iconColor = component.getIconColor ?? status %}
-{% set iconColorAttrs = iconColor ? colorAttributes('Sylament\\Notifications\\Colors\\Components\\NotificationComponent\\IconComponent', iconColor) : null %}
+{% set iconColorAttrs = iconColor ? sy_color_attributes('Sylament\\Notifications\\Colors\\Components\\NotificationComponent\\IconComponent', iconColor) : null %}
 {% set statusIcons = {
     danger: 'heroicons:x-circle',
     info: 'heroicons:information-circle',
@@ -21,7 +21,7 @@
     warning: constant('Sylament\\Notifications\\Twig\\NotificationsIconAlias::NOTIFICATION_WARNING'),
 } %}
 {% set icon = component.getIcon ?? statusIcons[status] ?? null %}
-{% set iconHtml = generateIconHtml(
+{% set iconHtml = sy_generate_icon_html(
     icon,
     component.getIcon ? null : statusAliases[status] ?? null,
     {
@@ -36,11 +36,11 @@
     |stimulus_action(toastController, 'handleActionClick', 'click') %}
 
 <div
-    {{ attrs({
-        class: classes('sy sy-no-notification', {
+    {{ sy_attrs({
+        class: sy_classes('sy sy-no-notification', {
             ('sy-status-' ~ status): status is not empty,
         }, colorAttrs.class),
-        style: styles(colorAttrs.style) ?: false,
+        style: sy_styles(colorAttrs.style) ?: false,
         role: status == 'danger' ? 'alert' : false,
         ...toastStimulus,
     }) }}
@@ -63,7 +63,7 @@
         {% if actions is not empty %}
             <div class="sy-no-notification-actions">
                 {% for action in actions %}
-                    {{ renderComponent(action) }}
+                    {{ sy_render_component(action) }}
                 {% endfor %}
             </div>
         {% endif %}

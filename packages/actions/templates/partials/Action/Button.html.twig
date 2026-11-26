@@ -38,7 +38,7 @@
     : stimulus_action('live', 'action', parameters: clickParameters) %}
 
 {% set extraAttributes = component.getExtraAttributeBag.toScalarAttributes %}
-{% set rootClasses = classes('sy-ac', extraAttributes.class ?? null) %}
+{% set rootClasses = sy_classes('sy-ac', extraAttributes.class ?? null) %}
 {% set extraAttributes = extraAttributes|filter((value, name) => name != 'class') %}
 
 <twig:SylamentSupport:Button
@@ -56,7 +56,7 @@
     :type="component.canSubmitForm ? 'submit' : 'button'"
     :formId="component.getFormId"
     {{ ...(component.getTooltip ? {title: component.getTooltip} : {}) }}
-    {{ ...(component.isLabelHidden ? {'aria-label': (component.getLabel is markup ? component.getLabel|plain_text : (component.getLabel ?? component.getName)|striptags)|trim} : {}) }}
+    {{ ...(component.isLabelHidden ? {'aria-label': (component.getLabel is sy_markup ? component.getLabel|sy_plain_text : (component.getLabel ?? component.getName)|striptags)|trim} : {}) }}
     {{ ...extraAttributes }}
     {{ ...mountAttributes }}
     {{ ...closeAttributes }}

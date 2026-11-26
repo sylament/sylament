@@ -34,7 +34,7 @@
 } %}
 
 {% if hasPageSummary %}
-    <tr {{ attrs({
+    <tr {{ sy_attrs({
         class: 'sy-ta-row sy-ta-summary-header-row sy-striped',
         id: id ? id ~ '.header' : null,
     }) }}>
@@ -57,9 +57,9 @@
             {% if placeholderColumns or columnHasSummary %}
                 {# Only a labelled cell becomes a column header; an empty placeholder stays
                    a `<td>`, so a screen reader announces no blank column header. #}
-                <{{ isLabelledCell ? 'th' : 'td' }} {{ attrs({
+                <{{ isLabelledCell ? 'th' : 'td' }} {{ sy_attrs({
                     scope: isLabelledCell ? 'col' : null,
-                    class: classes('sy-ta-cell sy-ta-summary-header-cell', isFirstHeadingCell
+                    class: sy_classes('sy-ta-cell sy-ta-summary-header-cell', isFirstHeadingCell
                         ? 'sy-align-start'
                         : (hasColumnLabel ? (column.getAlignmentClass ?? 'sy-align-start') : null), [
                         columnHiddenFrom ? columnHiddenFrom ~ ':sy-ta-hidden' : null,

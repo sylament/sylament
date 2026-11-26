@@ -17,11 +17,11 @@
             {% endif %}
         {% endblock form_errors %}
 
-        {{ renderSchema('form') }}
+        {{ sy_render_schema('form') }}
 
         {% block form_actions %}
             {% if formActions is not empty %}
-                {{ renderSchema('formActions') }}
+                {{ sy_render_schema('formActions') }}
             {% endif %}
         {% endblock form_actions %}
     </form>

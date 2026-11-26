@@ -4,8 +4,8 @@
     {% set tabs = this.getCachedTabs %}
 
     {% if tabs is not empty %}
-        {{ renderComponent(this.getTabsSchema) }}
+        {{ sy_render_component(this.getTabsSchema) }}
     {% endif %}
 
-    {{ renderTable() }}
+    {{ sy_render_table() }}
 {% endblock content %}

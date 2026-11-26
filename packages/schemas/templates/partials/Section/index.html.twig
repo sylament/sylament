@@ -1,18 +1,18 @@
 {% set label = component.getLabel %}
 
-{% set hasLabel = label is filled %}
+{% set hasLabel = label is sy_filled %}
 
 <div
-        {{ attrs({
+        {{ sy_attrs({
             class: ['sy', 'sy-sc-section'],
         }, component.getExtraAttributes, id ? {id: id} : null) }}
 >
     {% if hasLabel %}
         <div class="sy-sc-section-label-ctn">
-            {{ renderComponent(beforeLabelSchema) }}
+            {{ sy_render_component(beforeLabelSchema) }}
 
             <div
-                    {{ attrs({
+                    {{ sy_attrs({
                         id: labelId,
                         class: ['sy-sc-section-label', {
                             'sy-sc-section-label-hidden': component.isLabelHidden,
@@ -22,11 +22,11 @@
                 {{ label }}
             </div>
 
-            {{ renderComponent(afterLabelSchema) }}
+            {{ sy_render_component(afterLabelSchema) }}
         </div>
     {% endif %}
 
-    {{ renderComponent(aboveContentSchema) }}
+    {{ sy_render_component(aboveContentSchema) }}
 
     <twig:SylamentSupport:Section
             :heading="component.getHeading"
@@ -52,17 +52,17 @@
             :aside="component.isAside"
     >
         <twig:block name="afterHeader">
-            {{ renderComponent(afterHeaderSchema) }}
+            {{ sy_render_component(afterHeaderSchema) }}
         </twig:block>
 
         <twig:block name="content">
-            {{ renderComponent(contentSchema) }}
+            {{ sy_render_component(contentSchema) }}
         </twig:block>
 
         <twig:block name="footer">
-            {{ renderComponent(footerSchema) }}
+            {{ sy_render_component(footerSchema) }}
         </twig:block>
     </twig:SylamentSupport:Section>
 
-    {{ renderComponent(belowContentSchema) }}
+    {{ sy_render_component(belowContentSchema) }}
 </div>

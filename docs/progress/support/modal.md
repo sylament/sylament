@@ -83,7 +83,7 @@ Sylament renders a native `<dialog>` and lets the platform supply the focus trap
 The dialog is not the visible box: it is the **overlay and centering container**.
 It spans the viewport, paints the dim itself as its own `background-color` (`::backdrop` is set to `display: none`, so there is one dimmable surface rather than two), grid-centers its single child, and scrolls when no sticky pane moves the scroll inside; the visible panel is a single inner `.sy-modal-window` element carrying the width ladder, the radius, the shadow and the slide-over transform.
 That element's **tag** is not fixed: it renders as a `<div>` normally and as a `<form>` when a `submitHandler` is passed ([why](#the-form-wrapper-carries-live_action-not-wiresubmit)), so every `.sy-modal-window` reference here and in `modal.css` is class-keyed, never tag-keyed.
-Filament's separate root and overlay elements therefore **collapse into the dialog**: caller `attributes` and `extraOverlayAttributes` both target it (later scalars win, class and style tokens append, per `attrs()` semantics), while `extraWindowAttributes` target the window element.
+Filament's separate root and overlay elements therefore **collapse into the dialog**: caller `attributes` and `extraOverlayAttributes` both target it (later scalars win, class and style tokens append, per `sy_attrs()` semantics), while `extraWindowAttributes` target the window element.
 That collapse is what makes click-away detection exact, since `event.target === dialog` means the backdrop area and nothing else, and it is why `clickThrough` can be a container variant rather than a JS mode.
 
 The controller drives `showModal()` / `show()` / `close()` from an `open` Stimulus value (see [the open state is a value, not only an event](#the-open-state-is-a-stimulus-value-not-only-an-event)), bridges id-matched `sylament-open-modal` / `sylament-close-modal` window events to the same calls, gates ESC and click-away, and restores opener focus on close.
@@ -187,7 +187,7 @@ Filament also skips restoration for a click-through modal (`shouldRestoreFocus: 
 ### The header icon drops Filament's background wrapper
 
 Filament wraps the header icon in a `fi-modal-icon-ctn > div.fi-modal-icon-bg` whose background colour comes from `ComponentAttributeBag->color(IconComponent::class, $iconColor)`.
-Sylament renders `sy-modal-icon-ctn` directly around the icon SVG and applies the colour as `sy-color sy-color-<name>` classes on the icon itself (via `generateIconHtml`), with no coloured background element.
+Sylament renders `sy-modal-icon-ctn` directly around the icon SVG and applies the colour as `sy-color sy-color-<name>` classes on the icon itself (via `sy_generate_icon_html`), with no coloured background element.
 The colour still resolves through the [`ModalComponent\IconComponent`](../../../packages/support/src/Colors/Components/ModalComponent/IconComponent.php) policy Filament names, so a palette handed over inline as an array yields `sy-color` plus the `--sy-color-*` style variables; only an empty `iconColor`, or gray by name, suppresses both, because the policy implements `HasDefaultGrayColor`.
 
 ### The default width is `md`, not `sm`

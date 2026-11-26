@@ -2,7 +2,7 @@
 
 {% if hasContent and (not isLiveComponentProperty or isActive) %}
     <div
-            {{ attrs({
+            {{ sy_attrs({
                 id: tabId ?: null,
                 role: 'tabpanel',
                 'aria-labelledby': tabId ? tabId ~ '-tab' : null,
@@ -10,6 +10,6 @@
                 'data-tab-key': tabKey,
             }, component.getExtraAttributes, isLiveComponentProperty ? null : stimulus_target(controller, 'panel')|stimulus_action(controller, 'expand', 'expand')) }}
     >
-        {{ renderComponent(contentSchema) }}
+        {{ sy_render_component(contentSchema) }}
     </div>
 {% endif %}

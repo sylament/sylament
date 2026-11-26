@@ -29,8 +29,8 @@ The alignment, sticky and inline-label statics live on Filament's `BasePage`, an
 | [`hasFullWidthFormActions()`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) | the same | done | — | — |
 | [`getSubmitFormLiveComponentMethodName()`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) | `getSubmitFormLivewireMethodName()` | done | — | [renamed](../translations.md#idiom) · [semantics](#one-method-name-drives-both-the-form-element-and-the-submit-action) |
 | [`$formActionsAlignment`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) + `getFormActionsAlignment()` + `formActionsAlignment()` + `alignFormActionsStart()` / `Center()` / `End()` | the same six on [`BasePage.php`](../../../vendor/filament/filament/src/Pages/BasePage.php) | done | — | [semantics](#the-alignment-statics-are-process-global-exactly-as-filaments-are) |
-| [`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) — the `<form>`, `form_errors`, `renderSchema('form')`, `form_actions`, `after_form` | no counterpart — v5's create and edit pages have no view; `content()` returns a `Form` wrapping an `EmbeddedSchema` and the row | done | — | [diverges](#the-form-element-stays-in-twig-because-the-schemas-form-component-is-unported) |
-| [`partials/Page/table.html.twig`](../../../packages/panels/templates/partials/Page/table.html.twig) — the tabs strip and `renderTable()` | same — `ListRecords::content()` returns an `EmbeddedTable` | done | — | [semantics](#the-table-variant-presumes-two-host-traits-and-says-so-only-by-failing) |
+| [`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) — the `<form>`, `form_errors`, `sy_render_schema('form')`, `form_actions`, `after_form` | no counterpart — v5's create and edit pages have no view; `content()` returns a `Form` wrapping an `EmbeddedSchema` and the row | done | — | [diverges](#the-form-element-stays-in-twig-because-the-schemas-form-component-is-unported) |
+| [`partials/Page/table.html.twig`](../../../packages/panels/templates/partials/Page/table.html.twig) — the tabs strip and `sy_render_table()` | same — `ListRecords::content()` returns an `EmbeddedTable` | done | — | [semantics](#the-table-variant-presumes-two-host-traits-and-says-so-only-by-failing) |
 | [`partials/EditRecord/index.html.twig`](../../../packages/panels/templates/partials/EditRecord/index.html.twig) — the child of the form variant | same | done | — | [has-relation-managers.md](has-relation-managers.md#content-ships-in-a-narrow-shape) |
 | [`CreateRecord::getFormActions()`](../../../packages/panels/src/Resources/Pages/CreateRecord.php) + `getCreateFormAction()` | the same two | done | — | [create-record.md](create-record.md#the-pages-texts-are-read-from-the-sylament-panels-catalogue-under-filaments-key-paths) |
 | [`EditRecord::getFormActions()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) + `getSaveFormAction()` | the same two | done | — | [semantics](#one-method-name-drives-both-the-form-element-and-the-submit-action) · [diverges](edit-record.md#the-save-action-reads-save-where-filaments-catalogue-says-save-changes) |
@@ -48,7 +48,7 @@ The alignment, sticky and inline-label statics live on Filament's `BasePage`, an
 ### The row is never rendered standalone; it hangs under a named page schema
 
 `getFormActionsContentComponent()` returns `Actions::make($this->getCachedFormActions())->alignment(…)->fullWidth(…)->key('form-actions')`, and `formActions(Schema $schema): Schema` wraps that one component in a schema.
-The template renders `{{ renderSchema('formActions') }}` — never the component on its own.
+The template renders `{{ sy_render_schema('formActions') }}` — never the component on its own.
 Three separate mechanics force that shape:
 
 - **A keyed component needs a container.**
@@ -73,11 +73,11 @@ So a page overriding the getter moves both ends together; overriding one end alo
 `Action::submit()` renders `type="submit"` with the click handler suppressed, and needs no `formId` because the button sits inside the `<form>`.
 That keeps Enter-to-submit and native constraint validation working, which a `->action('save')` button would not, and is why the submit arm rather than the action arm is the default the record pages ship.
 
-`live_action()` is emitted as its own expression on a `<form>` that carries only its class: it returns a `StimulusAttributes`, which prints as the `data-action` attributes, and the element has no other source for `attrs()` to merge it with.
+`live_action()` is emitted as its own expression on a `<form>` that carries only its class: it returns a `StimulusAttributes`, which prints as the `data-action` attributes, and the element has no other source for `sy_attrs()` to merge it with.
 
 ### The table variant presumes two host traits and says so only by failing
 
-`partials/Page/table.html.twig` fills `content` with `this.getCachedTabs`, the tabs schema and `renderTable()` — so the page pointing `$template` at it must be both a [`HasTabs`](has-tabs.md) host and a `Tables\Contracts\InteractsWithTable`.
+`partials/Page/table.html.twig` fills `content` with `this.getCachedTabs`, the tabs schema and `sy_render_table()` — so the page pointing `$template` at it must be both a [`HasTabs`](has-tabs.md) host and a `Tables\Contracts\InteractsWithTable`.
 Both shipped pages that use it ([`ListRecords`](list-records.md) and [`ManageRelatedRecords`](manage-related-records.md)) are, and a page that is not fails at render on the missing method rather than at any earlier point.
 The presumption is stated here rather than guarded in the template: a Twig-side `instanceof` check would only turn one loud failure into a silent empty page.
 

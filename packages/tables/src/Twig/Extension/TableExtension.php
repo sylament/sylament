@@ -28,7 +28,7 @@ class TableExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('renderTable', $this->renderTable(...), [
+            new TwigFunction('sy_render_table', $this->renderTable(...), [
                 'needs_environment' => true,
                 'needs_context' => true,
             ]),

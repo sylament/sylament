@@ -39,7 +39,7 @@ It has no Sylament PHP class: it ports Filament's Blade `button/index.blade.php`
 
 ### The icon takes no size from the button's size
 
-The template renders the icon through `generateIconHtml(icon, iconAlias, size: iconSize)`, and the render test asserts an `<svg>` is emitted.
+The template renders the icon through `sy_generate_icon_html(icon, iconAlias, size: iconSize)`, and the render test asserts an `<svg>` is emitted.
 Filament defaults `iconSize` from `size` (`xs`/`sm` → `IconSize::Small`, everything else none), while the template passes the `iconSize` prop straight through with no size-derived default.
 **Next step:** derive the default in the template and add a case asserting the icon's size class.
 
@@ -90,7 +90,7 @@ The colour map is ported, and the button is the component where it does the most
 
 What diverges is how the variant reaches it.
 Filament makes the map's owner carry the flag (`ButtonComponent::make($outlined)`, a per-flag static instance cache) and passes the instance to its Blade `->color()` macro.
-Twig cannot call a static factory and `colorAttributes()` takes a class-string, so support's `Button` takes an `outlined` prop and picks between [`ButtonComponent`](../../../packages/support/src/Colors/Components/ButtonComponent.php) and [`OutlinedButtonComponent`](../../../packages/support/src/Colors/Components/OutlinedButtonComponent.php), the same branch Filament puts behind the flag, expressed as a subclass ([renames](../renames.md), [why it is a subclass](color-policies.md#the-outlined-button-is-a-subclass-not-a-constructor-flag)).
+Twig cannot call a static factory and `sy_color_attributes()` takes a class-string, so support's `Button` takes an `outlined` prop and picks between [`ButtonComponent`](../../../packages/support/src/Colors/Components/ButtonComponent.php) and [`OutlinedButtonComponent`](../../../packages/support/src/Colors/Components/OutlinedButtonComponent.php), the same branch Filament puts behind the flag, expressed as a subclass ([renames](../renames.md), [why it is a subclass](color-policies.md#the-outlined-button-is-a-subclass-not-a-constructor-flag)).
 
 The template emits the `sy-outlined` class from the same prop, so a caller passes `:outlined` rather than composing the class itself.
 A caller that hand-writes `sy-outlined` without passing `:outlined` gets the outlined styling with the filled colour map, visually wrong in a way no test catches, since neither half errors.

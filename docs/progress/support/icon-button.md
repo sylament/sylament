@@ -76,5 +76,5 @@ It is pinned: a disabled link carries no `disabled` attribute.
 ### A string label's entities stay written out in the `aria-label`, where Filament decodes them
 
 Filament escapes the accessible name with `e(trim(strip_tags($label)), doubleEncode: false)` and merges it with `escape: false`, so an entity in the label, a `Markup`'s or a plain string's, reaches the reader decoded.
-Sylament reads a `Markup` label as its text with `plain_text` (tags stripped, entities decoded), which gives Filament's name, and strips a plain string with `striptags` without decoding it; `attributes.defaults(...)` then escapes either once.
+Sylament reads a `Markup` label as its text with `sy_plain_text` (tags stripped, entities decoded), which gives Filament's name, and strips a plain string with `striptags` without decoding it; `attributes.defaults(...)` then escapes either once.
 A plain string is text here, so its `&amp;` is what its author wrote and the name reads `&amp;` where Filament's reads `&`; a label without an entity renders identically.

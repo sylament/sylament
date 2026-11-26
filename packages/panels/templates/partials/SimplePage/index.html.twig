@@ -7,10 +7,10 @@
 {% set guardsActionChanges = this.getPanel.hasUnsavedChangesAlerts %}
 {% set savedDataHash = hasUnsavedDataChangesAlert ? this.savedDataHash : null %}
 
-<div {{ attrs({class: ['sy sy-pa-simple-page', this.getPageClasses]}, attributes.all) }}>
+<div {{ sy_attrs({class: ['sy sy-pa-simple-page', this.getPageClasses]}, attributes.all) }}>
     <div class="sy-pa-simple-page-content">
         {% block header %}
-            {% if heading is filled or hasLogo or subheading is filled %}
+            {% if heading is sy_filled or hasLogo or subheading is sy_filled %}
                 <twig:SylamentPanels:SimpleHeader
                     :heading="heading"
                     :subheading="subheading"
@@ -23,7 +23,7 @@
             {% endif %}
         {% endblock header %}
 
-        {% block content %}{{ renderSchema('content') }}{% endblock content %}
+        {% block content %}{{ sy_render_schema('content') }}{% endblock content %}
     </div>
 
     <twig:SylamentActions:Modals />

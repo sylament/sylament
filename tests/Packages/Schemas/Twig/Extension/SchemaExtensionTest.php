@@ -18,7 +18,7 @@ it("renders the host's schema named schema when the template names none, as mark
 });
 
 it('refuses to render a schema from a template whose host holds no schemas', function (array $context): void {
-    expect(fn (): string => $this::getContainer()->get('twig')->createTemplate('{{ renderSchema() }}')->render($context))
+    expect(fn (): string => $this::getContainer()->get('twig')->createTemplate('{{ sy_render_schema() }}')->render($context))
         ->toThrow(RuntimeError::class, 'Component must be an instance of Sylament\Schemas\Contracts\InteractsWithSchemas');
 })->with([
     'no host' => [[]],

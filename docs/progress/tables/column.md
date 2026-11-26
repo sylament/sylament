@@ -220,10 +220,10 @@ A floating tooltip control in support, over the `@floating-ui/dom` it already bu
 Filament builds the `<td>`'s attribute string in PHP, `getCellAttributesHtml()`, and memoises it through `getCachedCellAttributesHtml()`, which is only safe while nothing in the bag varies per row.
 Five `hasDynamic*()` predicates exist to answer that: `hasDynamicExtraCellAttributes()`, `hasDynamicHiddenFrom()`, `hasDynamicVisibleFrom()`, and the alignment pair on support's traits.
 
-Here the `<td>` bag is assembled in Twig through [`attrs()`](../../../packages/support/src/Twig/Extension/AttributeExtension.php), so there is no PHP string to memoise and no cache to guard.
+Here the `<td>` bag is assembled in Twig through [`sy_attrs()`](../../../packages/support/src/Twig/Extension/AttributeExtension.php), so there is no PHP string to memoise and no cache to guard.
 Porting the three column-tier predicates would ship dead methods that read as configuration, so they are dropped: `HasExtraCellAttributes` and `CanBeHiddenResponsively` carry only their setters and getters.
 The two on support's traits stay, because they belong to support's ports of `HasAlignment` and `HasVerticalAlignment`, not to the cell cache.
-`getExtraCellAttributeBag()` and `getExtraHeaderAttributeBag()` go with the cache for the same reason: the template spreads a plain array through `attrs()` and never wants a bag.
+`getExtraCellAttributeBag()` and `getExtraHeaderAttributeBag()` go with the cache for the same reason: the template spreads a plain array through `sy_attrs()` and never wants a bag.
 
 ### The record union is plain `object` where Filament's is `Model`
 

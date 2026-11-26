@@ -5,17 +5,17 @@
     brandLogoHeight = null,
     hasGlobalSearch = false,
 
-    end = markup(block('end') ?? null)
+    end = sy_markup(block('end') ?? null)
 %}
 
-{% set hasEnd = end is filled %}
+{% set hasEnd = end is sy_filled %}
 
 {% set sidebarController = 'sylament--panels--sidebar' %}
 
-<div {{ attrs({class: 'sy sy-pa-topbar-ctn'}, attributes.all) }}>
+<div {{ sy_attrs({class: 'sy sy-pa-topbar-ctn'}, attributes.all) }}>
     <nav id="sy-pa-topbar" class="sy-pa-topbar" aria-label="{{ 'layout.topbar.label'|trans(domain: 'sylament-panels') }}">
         <button
-            {{ attrs({
+            {{ sy_attrs({
                 type: 'button',
                 class: 'sy-pa-topbar-open-sidebar-btn',
                 'aria-controls': 'sy-pa-sidebar',

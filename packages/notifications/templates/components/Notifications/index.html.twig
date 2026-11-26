@@ -4,13 +4,13 @@
 
 <div
     {{ attributes.defaults({
-        class: classes('sy sy-no', 'sy-align-' ~ this.alignment, 'sy-vertical-align-' ~ this.verticalAlignment),
+        class: sy_classes('sy sy-no', 'sy-align-' ~ this.alignment, 'sy-vertical-align-' ~ this.verticalAlignment),
         role: 'status',
         'aria-atomic': 'false',
         ...stackStimulus,
     }) }}
 >
     {% for notification in this.flashed %}
-        {{ renderComponent(notification) }}
+        {{ sy_render_component(notification) }}
     {% endfor %}
 </div>

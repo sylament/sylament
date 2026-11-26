@@ -40,8 +40,8 @@ The other two invert it, and the port overrides both to the order above.
 One port-wide order beats copying a split vendor never explains.
 ([`Toggle`](toggle.md#the-toggle-carries-extra-input-attributes-filaments-does-not) is outside the question entirely: Filament composes no such trait on it, so there is no order to inherit.)
 
-The port spells the same thing as `attrs()` source order, which is later-source-wins, so the extras follow the field's own attributes: `attrs({class: 'sy-fo-input', …}, component.getExtraInputAttributes)`.
-Where a Stimulus controller binds the control (`TextInput`, `Textarea`, `Select`, `TagsInput`, `FileUpload`), its attributes follow the extras in `attrs()` on purpose, so a caller's own target attribute cannot unbind the controller.
+The port spells the same thing as `sy_attrs()` source order, which is later-source-wins, so the extras follow the field's own attributes: `sy_attrs({class: 'sy-fo-input', …}, component.getExtraInputAttributes)`.
+Where a Stimulus controller binds the control (`TextInput`, `Textarea`, `Select`, `TagsInput`, `FileUpload`), its attributes follow the extras in `sy_attrs()` on purpose, so a caller's own target attribute cannot unbind the controller.
 It reads backwards next to [the field wrapper](field.md#extra-attribute-precedence-is-fixed-by-source-order), where the extras source is *not* last — but the two settle different questions.
 There, two user-facing setters contend for one element and the per-component one wins; here, a user-facing setter contends with the field's own computed markup, and the user wins.
 Reverse this one and the hatch can override nothing, which is most of what an escape hatch is for.

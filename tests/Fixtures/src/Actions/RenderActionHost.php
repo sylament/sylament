@@ -11,7 +11,7 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
- * Renders its actions through `renderAction()`, each call in a slot of its own: `delete`
+ * Renders its actions through `sy_render_action()`, each call in a slot of its own: `delete`
  * bound to arguments and then plain, a name it does not resolve, the hidden `purge`, and
  * `scoped`, visible only for the arguments `{id: 5}`, bound and then plain.
  */

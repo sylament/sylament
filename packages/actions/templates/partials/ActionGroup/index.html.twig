@@ -15,7 +15,7 @@
             {% for actionList in component.getDropdownActionLists %}
                 <div class="sy-dropdown-list">
                     {% for action in actionList %}
-                        {{ renderComponent(action) }}
+                        {{ sy_render_component(action) }}
                     {% endfor %}
                 </div>
             {% endfor %}
@@ -24,7 +24,7 @@
 {% else %}
     <div class="sy sy-ac-group">
         {% for action in component.getActions|filter(action => action.isVisible) %}
-            {{ renderComponent(action) }}
+            {{ sy_render_component(action) }}
         {% endfor %}
     </div>
 {% endif %}

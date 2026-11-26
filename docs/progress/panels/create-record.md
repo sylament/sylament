@@ -155,7 +155,7 @@ A resource that overrides its `getEntityManager()` therefore changes where the p
 ### The record page's schema is named `form`, and `schemas()` is narrowed to it
 
 `HasSchemas` defaults to one schema named `schema`, discovered through a `schema()` or `schemaSchema()` method.
-Both record pages instead declare `form(Schema): Schema` and `schemas(): ['form']`, so every read is `getSchema('form')` and the template says `renderSchema('form')`.
+Both record pages instead declare `form(Schema): Schema` and `schemas(): ['form']`, so every read is `getSchema('form')` and the template says `sy_render_schema('form')`.
 
 That is Filament's name (its pages carry a `form` schema and a `@property-read Schema $form`), and it makes room for the schemas a record page grows (`infolist` on a view page).
 The narrowing of `schemas()` is not optional: the list is what the de/hydration hooks walk, so leaving the default in place would demand a `schema()` method the page does not have and throw `RuntimeException` on the first render, the same trap [`ListRecords::schemas()` returning `[]`](list-records.md) documents.

@@ -42,7 +42,7 @@ The fixture is the shape to copy:
 ```twig
 <twig:SylamentForms:FieldWrapper :field="component">
     <twig:SylamentSupport:InputWrapper :disabled="component.isDisabled" :valid="component.getErrorMessages is empty">
-        <input {{ attrs({
+        <input {{ sy_attrs({
             class: 'sy-fo-input',
             type: 'text',
             id: component.getId,

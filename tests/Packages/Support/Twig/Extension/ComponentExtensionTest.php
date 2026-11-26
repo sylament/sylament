@@ -7,7 +7,7 @@ use Sylament\Support\Components\ViewComponent;
 use Symfony\Component\DomCrawler\Crawler;
 
 it('renders a component unescaped, and nothing for no component or one without a template', function (): void {
-    $template = $this::getContainer()->get('twig')->createTemplate('<div data-slot="rendered">{{ renderComponent(rendered) }}</div><div data-slot="none">{{ renderComponent(none) }}</div><div data-slot="untemplated">{{ renderComponent(untemplated) }}</div>');
+    $template = $this::getContainer()->get('twig')->createTemplate('<div data-slot="rendered">{{ sy_render_component(rendered) }}</div><div data-slot="none">{{ sy_render_component(none) }}</div><div data-slot="untemplated">{{ sy_render_component(untemplated) }}</div>');
 
     $page = new Crawler($template->render([
         'rendered' => Html::make('<p>Greeting</p>'),

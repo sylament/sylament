@@ -55,7 +55,7 @@ The port's `setUp()` registers no type constraint and `TagsInput` overrides no `
 
 ### The input wrapper is a group named by the text of the label, and described as the box is
 
-The input wrapper around the box and the chips is a `role="group"` whose `aria-label` is the field's label read as its text (a `Markup` one through `plain_text`, tags stripped and entities decoded) and whose `aria-describedby` is the field's, the same three attributes Filament gives it (`TagsInput.php:238`, `:278-283`).
+The input wrapper around the box and the chips is a `role="group"` whose `aria-label` is the field's label read as its text (a `Markup` one through `sy_plain_text`, tags stripped and entities decoded) and whose `aria-describedby` is the field's, the same three attributes Filament gives it (`TagsInput.php:238`, `:278-283`).
 The box carries the same `aria-describedby`, so a screen reader reads the helper text and the error list both when it enters the group and when it focuses the box, as in Filament.
 
 ### The controller is the only behaviour, and no test in this repo runs it

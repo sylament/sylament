@@ -12,7 +12,7 @@
 {% set savedDataHash = hasUnsavedDataChangesAlert ? this.savedDataHash : null %}
 
 <div
-    {{ attrs({
+    {{ sy_attrs({
         class: ['sy sy-pa-page', this.getPageClasses, {
             'sy-pa-page-has-sub-navigation': subNavigation is not empty,
             ('sy-pa-page-has-sub-navigation-' ~ (subNavigationPosition.value ?? '')): subNavigationPosition is not null,
@@ -21,11 +21,11 @@
 >
     <div class="sy-pa-page-header-main-ctn">
         {% block header %}
-            {% if headerActions is not empty or breadcrumbs is not empty or heading is filled or subheading is filled %}
+            {% if headerActions is not empty or breadcrumbs is not empty or heading is sy_filled or subheading is sy_filled %}
                 <twig:SylamentPanels:Header :breadcrumbs="breadcrumbs" :heading="heading" :subheading="subheading" :actionsAlignment="headerActionsAlignment">
                     <twig:block name="actions">
                         {% for action in headerActions %}
-                            {{ renderComponent(action) }}
+                            {{ sy_render_component(action) }}
                         {% endfor %}
                     </twig:block>
                 </twig:SylamentPanels:Header>
@@ -38,7 +38,7 @@
             {% endif %}
 
             <div class="sy-pa-page-content">
-                {% block content %}{{ renderSchema('content') }}{% endblock content %}
+                {% block content %}{{ sy_render_schema('content') }}{% endblock content %}
             </div>
 
             {% if subNavigation is not empty %}

@@ -22,7 +22,7 @@ owns:
 | [Bundle registration and the `@SylamentActions` namespace](../../../packages/actions/src/SylamentActionsBundle.php) | [`ActionsServiceProvider.php`](../../../vendor/filament/actions/src/ActionsServiceProvider.php) (`hasViews()`) | done | — | [diverges](#the-view-namespace-is-registered-by-symfony-convention-not-by-an-explicit-provider-call) |
 | [Action class services](../../../packages/actions/src/SylamentActionsBundle.php) (`configureComponents()`) | — | done | — | [semantics](#every-action-class-is-a-service-so-its-required-setters-run) |
 | [Twig component service](../../../packages/actions/src/SylamentActionsBundle.php) (`configureTwigComponents()`) | — | done | — | [diverges](#the-bundle-registers-a-twig-component-service-which-filament-has-no-counterpart-for) |
-| [Twig extension service](../../../packages/actions/src/SylamentActionsBundle.php) (`renderAction()`) | — | done | — | [diverges](#the-bundle-registers-a-renderaction-twig-extension-which-filament-has-no-counterpart-for) |
+| [Twig extension service](../../../packages/actions/src/SylamentActionsBundle.php) (`sy_render_action()`) | — | done | — | [diverges](#the-bundle-registers-a-sy_render_action-twig-extension-which-filament-has-no-counterpart-for) |
 | [`@sylament/actions` asset workspace](../../../packages/actions/assets/package.json) | — | done | — | [diverges](#the-asset-workspace-is-js-only-and-its-importmap-block-names-only-stimulus) |
 | [Page-wide dispatch controller](../../../packages/actions/assets/src/controllers/dispatch_controller.ts) | — | done | — | [diverges](#the-dispatch-controller-is-page-wide-and-filament-has-no-counterpart-for-it) |
 | [The `@sylament/actions` AssetMapper prepend](../../../packages/actions/src/SylamentActionsBundle.php) | [`ActionsServiceProvider.php`](../../../vendor/filament/actions/src/ActionsServiceProvider.php) (`packageBooted()`) | done | — | [diverges](#asset-registration-is-an-assetmapper-prepend) |
@@ -86,14 +86,14 @@ Sylament's [`Modals`](../../../packages/actions/src/Twig/Components/Modals.php) 
 Registration is unconditional, unlike [`isAssetMapperAvailable()`](../../../packages/support/src/SylamentBundle.php)'s optional-dependency guard, because `symfony/ux-twig-component` is a hard `require` of this package.
 A render case covers it: `<twig:SylamentActions:Modals />` only resolves if the service was registered and tagged.
 
-### The bundle registers a `renderAction()` Twig extension, which Filament has no counterpart for
+### The bundle registers a `sy_render_action()` Twig extension, which Filament has no counterpart for
 
 Filament host templates render an action by echoing the object itself: `Action` extends a `ViewComponent` that implements `Htmlable` ([`ViewComponent.php`](../../../vendor/filament/support/src/Components/ViewComponent.php)), so Blade renders `{{ $action }}` through `toHtml()` and the provider wires nothing.
-Twig has no equivalent implicit-render path, so the bundle registers [`ActionExtension`](../../../packages/actions/src/Twig/Extension/ActionExtension.php) (`sylament_actions.action_extension`, tagged `twig.extension`) supplying `renderAction(name)`, the actions twin of schemas' [`renderSchema()`](../../../packages/schemas/src/Twig/Extension/SchemaExtension.php), wired the same way: support's `ComponentExtension` arrives by autowiring through the class alias support registers for `sylament_support.component_extension`, and the function registers with `needs_environment` and `needs_context`.
+Twig has no equivalent implicit-render path, so the bundle registers [`ActionExtension`](../../../packages/actions/src/Twig/Extension/ActionExtension.php) (`sylament_actions.action_extension`, tagged `twig.extension`) supplying `sy_render_action(name)`, the actions twin of schemas' [`sy_render_schema()`](../../../packages/schemas/src/Twig/Extension/SchemaExtension.php), wired the same way: support's `ComponentExtension` arrives by autowiring through the class alias support registers for `sylament_support.component_extension`, and the function registers with `needs_environment` and `needs_context`.
 The helper resolves the name through the **surrounding live component's** `getAction()` (so the rendered action is bound to its host), renders nothing when the name does not resolve or the action is hidden, and throws a `RuntimeException` when the enclosing `this` is not an [`InteractsWithActions`](../../../packages/actions/src/Contracts/InteractsWithActions.php) host.
-An optional second parameter binds per-render arguments, `renderAction('delete', { id: 5 })`, through `HasMountableArguments`'s `__invoke()`, which Twig syntax cannot call directly: the bound instance is a clone, so the host-cached action stays argument-free, and the serialized `arguments` mount param reaches the trigger markup.
+An optional second parameter binds per-render arguments, `sy_render_action('delete', { id: 5 })`, through `HasMountableArguments`'s `__invoke()`, which Twig syntax cannot call directly: the bound instance is a clone, so the host-cached action stays argument-free, and the serialized `arguments` mount param reaches the trigger markup.
 The order is resolve, bind, hidden-check, so a visibility closure can read the bound arguments.
-A host template's `{{ renderAction('delete') }}` renders the host's resolved action, which a case pins.
+A host template's `{{ sy_render_action('delete') }}` renders the host's resolved action, which a case pins.
 
 ### Asset registration is an AssetMapper prepend
 

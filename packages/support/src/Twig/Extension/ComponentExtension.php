@@ -21,7 +21,7 @@ class ComponentExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('renderComponent', $this->renderComponent(...), [
+            new TwigFunction('sy_render_component', $this->renderComponent(...), [
                 'needs_environment' => true,
             ]),
         ];

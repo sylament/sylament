@@ -1,7 +1,7 @@
 {% set controller = 'sylament--schemas--wizard' %}
 
 <div
-        {{ attrs({
+        {{ sy_attrs({
             id: stepId ?: null,
             role: 'group',
             'aria-labelledby': hasHeaderReference ? stepId ~ '-tab' : null,
@@ -11,5 +11,5 @@
             'data-step-key': stepKey,
         }, component.getExtraAttributes, stimulus_target(controller, 'step')|stimulus_action(controller, 'expand', 'expand')) }}
 >
-    {{ renderComponent(contentSchema) }}
+    {{ sy_render_component(contentSchema) }}
 </div>

@@ -1,8 +1,8 @@
-{% set colorAttrs = colorAttributes('Sylament\\Schemas\\Colors\\Components\\IconComponent', component.getColor) %}
+{% set colorAttrs = sy_color_attributes('Sylament\\Schemas\\Colors\\Components\\IconComponent', component.getColor) %}
 {% set tooltip = component.getTooltip %}
 
-{{ generateIconHtml(component.getIcon, attributes: {
+{{ sy_generate_icon_html(component.getIcon, attributes: {
     class: ['sy-sc-icon', colorAttrs.class],
     style: colorAttrs.style,
-    ...(tooltip ? {title: tooltip is markup ? tooltip|striptags : tooltip} : {}),
+    ...(tooltip ? {title: tooltip is sy_markup ? tooltip|striptags : tooltip} : {}),
 }, size: component.getSize) }}

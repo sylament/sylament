@@ -1,5 +1,5 @@
-<div {{ attrs({
+<div {{ sy_attrs({
     class: ['sy', 'sy-sc-group'],
 }, component.getExtraAttributes, component.getId ? {id: component.getId} : null) }}>
-    {{ renderComponent(component.getChildSchema) }}
+    {{ sy_render_component(component.getChildSchema) }}
 </div>

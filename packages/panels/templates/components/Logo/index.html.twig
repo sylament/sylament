@@ -5,7 +5,7 @@
     brandLogoHeight = null
 %}
 
-{% set hasDarkModeBrandLogo = darkModeBrandLogo is filled %}
+{% set hasDarkModeBrandLogo = darkModeBrandLogo is sy_filled %}
 {% set logoHeight = brandLogoHeight ?? '1.5rem' %}
 {% set renditions = hasDarkModeBrandLogo
     ? [{logo: brandLogo, dark: false}, {logo: darkModeBrandLogo, dark: true}]
@@ -19,16 +19,16 @@
         'sy-pa-logo-dark': rendition.dark,
     } %}
 
-    {% if rendition.logo is markup %}
-        <div {{ attrs({class: logoClasses, style: ['height: ' ~ logoHeight]}, attributes.all) }}>{{ rendition.logo }}</div>
-    {% elseif rendition.logo is filled %}
-        <img {{ attrs({
-            alt: ('layout.logo.alt'|trans({name: (brandName ?? '')|plain_text}, domain: 'sylament-panels'))|trim,
+    {% if rendition.logo is sy_markup %}
+        <div {{ sy_attrs({class: logoClasses, style: ['height: ' ~ logoHeight]}, attributes.all) }}>{{ rendition.logo }}</div>
+    {% elseif rendition.logo is sy_filled %}
+        <img {{ sy_attrs({
+            alt: ('layout.logo.alt'|trans({name: (brandName ?? '')|sy_plain_text}, domain: 'sylament-panels'))|trim,
             src: rendition.logo,
             class: logoClasses,
             style: ['height: ' ~ logoHeight],
         }, attributes.all) }} />
     {% elseif brandName %}
-        <span {{ attrs({class: logoClasses}, attributes.all) }}>{{ brandName }}</span>
+        <span {{ sy_attrs({class: logoClasses}, attributes.all) }}>{{ brandName }}</span>
     {% endif %}
 {% endfor %}

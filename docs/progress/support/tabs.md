@@ -38,9 +38,9 @@ That split is Filament's, and it is why `role` is the caller's attribute rather 
 ### The Blade slot test is two props here: `badge` and the `badge` block
 
 Blade's `$badge` is one prop holding either a scalar or a `ComponentSlot`, and the view branches on `$badge instanceof ComponentSlot` to render pre-built badge markup raw instead of wrapping the value in `<x-filament::badge>`.
-Twig has no equivalent value, because a `<twig:block>` is captured, not passed, so the port splits it in two: the scalar `badge` prop keeps the wrapping arm, and `badgeHtml = markup(block('badge') ?? null)` keeps the raw arm.
+Twig has no equivalent value, because a `<twig:block>` is captured, not passed, so the port splits it in two: the scalar `badge` prop keeps the wrapping arm, and `badgeHtml = sy_markup(block('badge') ?? null)` keeps the raw arm.
 The block wins when both are present, matching Blade's branch order.
-`markup()` returns `null` for a blank capture, so a block that renders only whitespace (schemas' Tabs partial emits the badge block unconditionally and fills it only for a lazy-loaded tab) falls through to the scalar arm instead of swallowing it.
+`sy_markup()` returns `null` for a blank capture, so a block that renders only whitespace (schemas' Tabs partial emits the badge block unconditionally and fills it only for a lazy-loaded tab) falls through to the scalar arm instead of swallowing it.
 
 ## Divergences
 
@@ -54,7 +54,7 @@ For a blank url `generate_href_html()` emits nothing at all; ours drops `href` t
 
 Filament's item declares an `iconColor` prop and never reads it, rendering the icon with a bare `generate_icon_html($icon)`, so porting it would ship a lever that does nothing.
 It is dropped.
-In its place the port adds `iconAlias`, forwarded to `generateIconHtml(icon, iconAlias)`, because the icon-override seam is an alias lookup here rather than Filament's facade call: schemas' Tabs partial needs it for the dropdown trigger's chevron (`SchemasIconAlias::COMPONENTS_TABS_DROPDOWN_TRIGGER_BUTTON`), which Filament resolves inside its `toEmbeddedHtml()` before the view ever sees the icon.
+In its place the port adds `iconAlias`, forwarded to `sy_generate_icon_html(icon, iconAlias)`, because the icon-override seam is an alias lookup here rather than Filament's facade call: schemas' Tabs partial needs it for the dropdown trigger's chevron (`SchemasIconAlias::COMPONENTS_TABS_DROPDOWN_TRIGGER_BUTTON`), which Filament resolves inside its `toEmbeddedHtml()` before the view ever sees the icon.
 
 ### The badge defaults to `primary` and its tooltip renders as a native `title`
 

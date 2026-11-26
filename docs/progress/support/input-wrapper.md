@@ -63,15 +63,15 @@ It is **todo**, not skipped: the behaviour is worth having and the Stimulus shap
 `hasPrefix` reads `prefixIconHtml is not empty`, not `prefixIcon`, because the icon is resolved before it is counted:
 
 ```twig
-{% set prefixIconHtml = generateIconHtml(prefixIcon, prefixIconAlias, {…}) %}
+{% set prefixIconHtml = sy_generate_icon_html(prefixIcon, prefixIconAlias, {…}) %}
 {% set hasPrefix = visiblePrefixActions|length > 0 or prefixIconHtml is not empty or hasPrefixLabel %}
 ```
 
 That is Filament's own test (its `$hasPrefix` counts `$prefixIconHtml !== null`, not the prop), and it buys two things a prop test loses.
-An **alias-only** affix works: `generateIconHtml()` is the only place alias resolution happens, so a caller naming just `prefixIconAlias` still gets an icon, which is how a consumer overrides one of ours without knowing its default.
+An **alias-only** affix works: `sy_generate_icon_html()` is the only place alias resolution happens, so a caller naming just `prefixIconAlias` still gets an icon, which is how a consumer overrides one of ours without knowing its default.
 And an icon that resolves to nothing cannot open an empty affix div with a border on it.
 
-The same care applies to the labels: `prefix is filled` is the house Twig test, which gives `Twig\Markup` text semantics, so a `Markup('')` is blank rather than `Countable`-empty ([helpers.md](helpers.md#blank-gives-markup-text-semantics-despite-its-countable-count)).
+The same care applies to the labels: `prefix is sy_filled` is the house Twig test, which gives `Twig\Markup` text semantics, so a `Markup('')` is blank rather than `Countable`-empty ([helpers.md](helpers.md#blank-gives-markup-text-semantics-despite-its-countable-count)).
 
 ### The wrapper filters visibility, so a caller passes its prepared array whole
 

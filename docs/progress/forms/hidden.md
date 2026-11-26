@@ -71,6 +71,6 @@ The state arrives back through the same `data-model` write path as any other fie
 Filament emits only `wire:model` and lets Livewire fill the input once it boots.
 The port renders `value: component.getState ?? ''`, so a server-rendered edit page carries the stored value before any JavaScript runs — the same class of addition as the [`checked` attribute](checkbox.md#the-checked-attribute-is-rendered-server-side) on `Checkbox` and the `value` on [`TextInput`](../../../packages/forms/templates/partials/TextInput/index.html.twig).
 
-The `?? ''` renders an unset field as `value=""` rather than dropping the attribute, since `getState()` is null there and `attrs()` drops a null.
+The `?? ''` renders an unset field as `value=""` rather than dropping the attribute, since `getState()` is null there and `sy_attrs()` drops a null.
 Idiomorph takes two different branches for the two: a new input with no `value` attribute has the old element's value cleared and its attribute removed, while one carrying `value` is compared and updated only when it differs.
 On a hidden input both branches end at the same empty value, because its `value` property writes through to the attribute, so the coalesce keeps the markup in step with `TextInput`'s rather than changing what a re-render leaves behind.

@@ -218,7 +218,7 @@ A field that does not type is a data fact, not a bug, so it is dropped and the r
 
 Filament's `toArray()` resolves a scalable icon at serialization time, at the notification's own `iconSize()` and at `IconSize::Large` only when none was set, and only a plain `BackedEnum` falls through to `->value`.
 The port inverts the order of the same two arms: a `BackedEnum` that implements [`ScalableIcon`](../../../packages/support/src/Contracts/ScalableIcon.php) is **kept as the enum** (the session PHP-serializes enums; `fromArray()` admits a `BackedEnum` back through `icon()`), and only a plain enum flattens to its value.
-Resolution then happens where every other icon resolves, in [`generateIconHtml()`](../../../packages/support/src/Twig/Extension/IconExtension.php)'s `ScalableIcon` → `BackedEnum` cascade at the size the template passes, so a scalable icon is resolved at the size the template renders, where Filament's is resolved before anything renders it.
+Resolution then happens where every other icon resolves, in [`sy_generate_icon_html()`](../../../packages/support/src/Twig/Extension/IconExtension.php)'s `ScalableIcon` → `BackedEnum` cascade at the size the template passes, so a scalable icon is resolved at the size the template renders, where Filament's is resolved before anything renders it.
 
 ### The `actions` key is a list on both sides of the hop
 

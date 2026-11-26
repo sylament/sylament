@@ -16,14 +16,14 @@
         </script>
 
         {% block stylesheets %}
-            {{ sylamentStyles() }}
+            {{ sylament_styles() }}
         {% endblock stylesheets %}
 
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock importmap %}
         {% endblock javascripts %}
     </head>
-    <body {{ attrs({class: 'sy'}, bodyAttributes) }}>
+    <body {{ sy_attrs({class: 'sy'}, bodyAttributes) }}>
         {% if layout == 'SylamentPanels:SimpleLayout' %}
             <twig:SylamentPanels:SimpleLayout :hasTopbar="hasTopbar" :maxContentWidthClass="maxContentWidthClass">
                 <twig:block name="content">

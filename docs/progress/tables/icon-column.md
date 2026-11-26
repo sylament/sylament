@@ -60,7 +60,7 @@ The **default** is not applied there: the getter answers `null` for an unconfigu
 
 ### The alias is resolved in PHP, and only the icons have one
 
-`getTrueIcon()` and `getFalseIcon()` ask [`IconManager`](../support/icon-manager.md) for `TablesIconAlias::COLUMNS_ICON_COLUMN_TRUE` / `_FALSE` before falling back to `heroicons:check-circle` / `heroicons:x-circle`, as Filament's getters ask `FilamentIcon::resolve()`, so a consumer's `sylament.icons` override is visible to a closure and to a test reading the getter, not only to the rendered markup that resolving the alias through `generateIconHtml()`'s `alias` argument would reach.
+`getTrueIcon()` and `getFalseIcon()` ask [`IconManager`](../support/icon-manager.md) for `TablesIconAlias::COLUMNS_ICON_COLUMN_TRUE` / `_FALSE` before falling back to `heroicons:check-circle` / `heroicons:x-circle`, as Filament's getters ask `FilamentIcon::resolve()`, so a consumer's `sylament.icons` override is visible to a closure and to a test reading the getter, not only to the rendered markup that resolving the alias through `sy_generate_icon_html()`'s `alias` argument would reach.
 The **colours** have no alias arm at all: `getTrueColor()` and `getFalseColor()` are a literal `'success'` and `'danger'`, exactly as upstream.
 
 The manager arrives through a `#[Required] setIconManager()` setter with a `new IconManager()` fallback, the shape [`Repeater`](../forms/repeater.md) and [`Select`](../forms/select.md) use, so a column built with `new` outside the container answers the shipped glyph rather than failing to resolve a service.
@@ -113,6 +113,6 @@ Both slots resolve at `Color::WCAG_AA_NON_TEXT` (3.0), which is Filament's choic
 
 ### A size string that names no `IconSize` case draws a medium icon
 
-`getSize()` answers a string `IconSize::tryFrom()` cannot read, such as `'huge'`, as the string itself, as Filament's does, and the partial hands it to support's `generateIconHtml()`, which reads a size string it has no case for as `IconSize::Medium`.
+`getSize()` answers a string `IconSize::tryFrom()` cannot read, such as `'huge'`, as the string itself, as Filament's does, and the partial hands it to support's `sy_generate_icon_html()`, which reads a size string it has no case for as `IconSize::Medium`.
 Filament's `generate_icon_html()` takes `?IconSize`, so the same string there is a `TypeError` that fails the cell.
 Support's renderer has no custom size class to emit, so it draws the icon at a size its stylesheet has a step for.

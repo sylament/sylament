@@ -21,7 +21,7 @@
 {% set footerVisible = applyRendered or resetInFooter %}
 {% set resetAttributes = stimulus_action('live', 'action', parameters: {action: 'resetTableColumnManager'}) %}
 
-<div {{ attributes.defaults({class: classes('sy sy-ta-col-manager')}) }}>
+<div {{ attributes.defaults({class: sy_classes('sy sy-ta-col-manager')}) }}>
     <div class="sy-ta-col-manager-header">
         <{{ headingTag }} class="sy-ta-col-manager-heading">{{ 'table.column_manager.heading'|trans(domain: 'sylament-tables') }}</{{ headingTag }}>
 
@@ -50,7 +50,7 @@
     {% if footerVisible %}
         <div class="sy-ta-col-manager-actions-ctn">
             {% if applyRendered %}
-                {{ renderComponent(applyAction) }}
+                {{ sy_render_component(applyAction) }}
             {% endif %}
 
             {% if resetInFooter %}

@@ -1,5 +1,5 @@
 ---
-description: The palette registry, the class and inline-style emitters that apply a contrast policy, and the colour CSS the `sylamentStyles()` function adds on top.
+description: The palette registry, the class and inline-style emitters that apply a contrast policy, and the colour CSS the `sylament_styles()` function adds on top.
 ports:
   - vendor/filament/support/src/Colors/ColorManager.php
   - vendor/filament/support/src/Assets/AssetManager.php
@@ -17,8 +17,8 @@ The palette data and the maths it measures with are [`color.md`](color.md).
 [`utilities.css`](../../../packages/support/assets/src/styles/utilities.css) holds the `.sy-color-<palette>` swap classes and the per-shade `sy-bg-color-*` / `sy-text-color-*` utilities the emitted classes name.
 
 Templates reach the manager through two functions on [`ColorExtension`](../../../packages/support/src/Twig/Extension/ColorExtension.php).
-`sylamentStyles()` has a row below: its Filament counterpart is the colour half of `AssetManager::renderStyles()`, and nothing else here ports the asset manager.
-`colorAttributes()` has its row in [`component-attribute-bag.md`](component-attribute-bag.md#surface), because it ports `ComponentAttributeBag::color()`.
+`sylament_styles()` has a row below: its Filament counterpart is the colour half of `AssetManager::renderStyles()`, and nothing else here ports the asset manager.
+`sy_color_attributes()` has its row in [`component-attribute-bag.md`](component-attribute-bag.md#surface), because it ports `ComponentAttributeBag::color()`.
 
 ## Surface
 
@@ -32,7 +32,7 @@ Templates reach the manager through two functions on [`ColorExtension`](../../..
 | [`getComponentCustomStyles()`](../../../packages/support/src/Colors/ColorManager.php) | [`getComponentCustomStyles()`](../../../vendor/filament/support/src/Colors/ColorManager.php) | done | — | [diverges](#every-emitted-custom-property-carries-the---sy--prefix) |
 | [`sanitizeCssColor()`](../../../packages/support/src/Colors/ColorManager.php) | — (Sylament addition) | done | — | [diverges](#the-css-colour-sanitizer-is-a-method-on-the-manager-and-drops-rather-than-nulls) |
 | [`sylament.colors` config node](../../../packages/support/src/SylamentSupportBundle.php) | [`FilamentColor::register()` in a service provider](../../../vendor/filament/support/src/Facades/FilamentColor.php) | done | — | [semantics](#the-config-node-is-a-variable-prototype-with-key-normalisation-off) |
-| [`sylamentStyles()`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | [`AssetManager::renderStyles()`, colour half](../../../vendor/filament/support/src/Assets/AssetManager.php) | done | — | [diverges](#sylamentstyles-emits-only-the-delta-over-the-shipped-css-floor) |
+| [`sylament_styles()`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | [`AssetManager::renderStyles()`, colour half](../../../vendor/filament/support/src/Assets/AssetManager.php) | done | — | [diverges](#sylament_styles-emits-only-the-delta-over-the-shipped-css-floor) |
 | `overrideShades()` / `getOverridingShades()` / `addShades()` / `getAddedShades()` / `removeShades()` / `getRemovedShades()` | [same names](../../../vendor/filament/support/src/Colors/ColorManager.php) | todo | — | [detail](#the-six-shade-mutation-methods-are-not-ported) |
 
 ## Details
@@ -131,7 +131,7 @@ Reversing this means widening the palette type and following the chain in both e
 ### Every emitted custom property carries the `--sy-` prefix
 
 Filament's inline styles are `--color-600: …` and `--text: var(--color-900)`; Sylament's are `--sy-color-600: …` and `--sy-text: var(--sy-color-900)`.
-The same holds for the `:root` and swap-class output of `sylamentStyles()`, and for the slot variables the component stylesheets read.
+The same holds for the `:root` and swap-class output of `sylament_styles()`, and for the slot variables the component stylesheets read.
 
 The reasoning is in [`styling.md`](../../internals/styling.md#why-are-per-instance-values-inline-variables) and is not colour-specific: custom properties inherit, `--primary-600` and `--text` are among the most common token names in the wild, and Sylament embeds into a page it does not own, so one `:root { --text: … }` in the host app would repaint every Sylament component.
 The porting cost is close to nil, because component CSS reaches palettes through `@apply bg-color-600` and the `@theme inline` bridge makes the two spellings identical.
@@ -153,19 +153,19 @@ Filament's `getComponentCustomStyles()` passes each shade through the `Str::sani
 The macro's own port is [`sanitize_css_color()`](helpers.md#sanitize_css_color-is-the-second-macro-that-lands-as-a-helper) in `helpers.php`; the two emitters, the manager's `getComponentCustomStyles()` and [`ColorExtension::sylamentStyles()`](../../../packages/support/src/Twig/Extension/ColorExtension.php), call the manager's own `sanitizeCssColor()` instead, which asks only whether the whole string is safe to interpolate.
 
 It is one allow-list regex over the whole value (`[a-zA-Z0-9\s.,%()#/-]`), and any value carrying a character outside it (a quote, a semicolon, a brace, an angle bracket) is dropped whole, returning `''`.
-That is the security boundary for both sinks, because the value is interpolated raw into a `style` attribute by `getComponentCustomStyles()` and into a `<style>` element by `sylamentStyles()`.
+That is the security boundary for both sinks, because the value is interpolated raw into a `style` attribute by `getComponentCustomStyles()` and into a `<style>` element by `sylament_styles()`.
 Palette *names* are stripped separately with `[^a-zA-Z0-9_-]`; shade keys are not stripped at all, because [the grid check](#a-registered-palette-must-fill-the-shade-grid-exactly) has already rejected anything that is not one of the grid's integers.
 
-### `sylamentStyles()` emits only the delta over the shipped CSS floor
+### `sylament_styles()` emits only the delta over the shipped CSS floor
 
 Filament's `AssetManager::renderStyles()` emits a `:root` block for **every** palette in the registry and a swap class for every non-default name, because its compiled `theme.css` defines no palette values at all.
 A Filament page that omits `@filamentStyles` has no colours.
 
-Sylament keeps the six default palettes in the shipped stylesheet ([styling.md on the CSS floor](../../internals/styling.md#why-are-the-default-palettes-defined-twice)), so `sylamentStyles()` emits only what a consumer added on top: a `:root` override for a palette redefined or newly named, a `.sy-color-<name>` swap class for a name the stylesheet has none for, and an **empty string**, not a bare `<style>` element, when nothing is registered.
+Sylament keeps the six default palettes in the shipped stylesheet ([styling.md on the CSS floor](../../internals/styling.md#why-are-the-default-palettes-defined-twice)), so `sylament_styles()` emits only what a consumer added on top: a `:root` override for a palette redefined or newly named, a `.sy-color-<name>` swap class for a name the stylesheet has none for, and an **empty string**, not a bare `<style>` element, when nothing is registered.
 
 Two consequences follow from the floor and the registry being separate.
 Overriding a `--sy-<palette>-<shade>` token in an application's own CSS changes the value painted but not the shade a policy picks, because the policies measure the palette `ColorManager` holds, so anything beyond a nudge is registered instead.
-And on a page that never calls `sylamentStyles()`, a newly registered name paints nothing, because no `.sy-color-<name>` rule points the dynamic palette at it, while a redefined default keeps the floor's shipped values in CSS with its shades picked against the new palette.
+And on a page that never calls `sylament_styles()`, a newly registered name paints nothing, because no `.sy-color-<name>` rule points the dynamic palette at it, while a redefined default keeps the floor's shipped values in CSS with its shades picked against the new palette.
 
 The trade is deliberate.
 Filament gets away with requiring the directive because the panel owns the page layout and its scaffolding generates one containing it; Sylament cannot count on either, because its pitch is embedding into an app it does not control, where a missing call would render every component colourless with no error.

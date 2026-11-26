@@ -15,29 +15,29 @@
     iconSize = null,
     iconPosition = 'before',
 
-    content = markup(block('content') ?? null)
+    content = sy_markup(block('content') ?? null)
 %}
 
 {% set knownSizes = ['xs', 'sm', 'md', 'lg', 'xl'] %}
 {% set sizeValue = size.value ?? size %}
-{% set colorAttrs = colorAttributes(
+{% set colorAttrs = sy_color_attributes(
     outlined
         ? 'Sylament\\Support\\Colors\\Components\\OutlinedButtonComponent'
         : 'Sylament\\Support\\Colors\\Components\\ButtonComponent',
     color,
 ) %}
 {% set iconPositionValue = iconPosition.value ?? iconPosition %}
-{% set iconHtml = icon ? generateIconHtml(icon, iconAlias, size: iconSize) : null %}
+{% set iconHtml = icon ? sy_generate_icon_html(icon, iconAlias, size: iconSize) : null %}
 
 <{{ tag }}
     {{ attributes.without('style').defaults({
-        class: classes('sy sy-btn', {
+        class: sy_classes('sy sy-btn', {
             'sy-disabled': disabled,
             'sy-outlined': outlined,
             ('sy-size-' ~ sizeValue): sizeValue in knownSizes,
             (sizeValue ?? ''): sizeValue is not empty and sizeValue not in knownSizes,
         }, colorAttrs.class),
-        style: styles(colorAttrs.style, attributes.all.style ?? null) ?: false,
+        style: sy_styles(colorAttrs.style, attributes.all.style ?? null) ?: false,
         'aria-disabled': disabled ? 'true' : null,
         disabled: disabled and tag == 'button',
         form: formId ?: false,

@@ -5,14 +5,14 @@
     |stimulus_action(dropdownController, 'close') %}
 
 <div
-    {{ attrs({
+    {{ sy_attrs({
         class: 'sy sy-pa-theme-switcher',
         role: 'group',
         'aria-label': 'layout.actions.theme_switcher.label'|trans(domain: 'sylament-panels'),
     }, stimulus_controller(themeController), attributes.all) }}
 >
     <button
-        {{ attrs({
+        {{ sy_attrs({
             type: 'button',
             class: 'sy-pa-theme-switcher-btn',
             'data-theme': 'light',
@@ -24,7 +24,7 @@
     </button>
 
     <button
-        {{ attrs({
+        {{ sy_attrs({
             type: 'button',
             class: 'sy-pa-theme-switcher-btn',
             'data-theme': 'dark',
@@ -36,7 +36,7 @@
     </button>
 
     <button
-        {{ attrs({
+        {{ sy_attrs({
             type: 'button',
             class: 'sy-pa-theme-switcher-btn',
             'data-theme': 'system',

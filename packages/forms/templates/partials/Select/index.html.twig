@@ -7,10 +7,10 @@
 
 {% set prefixActions = component.getPrefixActions %}
 {% set suffixActions = component.getSuffixActions %}
-{% set hasInlinePrefix = component.isPrefixInline and (prefixActions|filter(action => action.isVisible)|length > 0 or component.getPrefixIcon or component.getPrefixLabel is filled) %}
+{% set hasInlinePrefix = component.isPrefixInline and (prefixActions|filter(action => action.isVisible)|length > 0 or component.getPrefixIcon or component.getPrefixLabel is sy_filled) %}
 
 {% set optionValues = isNative ? [] : options|reduce((values, label, value) => values|merge(label is iterable ? label|keys : [value]), []) %}
-{% set badgeClass = isNative ? null : ('sy-badge sy-size-md ' ~ colorAttributes('Sylament\\Support\\Colors\\Components\\BadgeComponent', 'primary').class|join(' ')) %}
+{% set badgeClass = isNative ? null : ('sy-badge sy-size-md ' ~ sy_color_attributes('Sylament\\Support\\Colors\\Components\\BadgeComponent', 'primary').class|join(' ')) %}
 {% set controllerAttributes = isNative ? null : stimulus_controller(controller, {
     key: component.getKey,
     statePath: component.getStatePath,
@@ -57,7 +57,7 @@
         :suffixIcon="component.getSuffixIcon"
         :suffixIconColor="component.getSuffixIconColor ?? 'gray'"
     >
-        <select {{ attrs({
+        <select {{ sy_attrs({
             class: ['sy-fo-select', {'sy-fo-select-has-inline-prefix': hasInlinePrefix}],
             id: component.getId,
             name: component.getName,
@@ -77,7 +77,7 @@
                 {% if label is iterable %}
                     <optgroup label="{{ value }}">
                         {% for groupedValue, groupedLabel in label %}
-                            <option {{ attrs({
+                            <option {{ sy_attrs({
                                 value: groupedValue,
                                 selected: selectedKeys has some (key => key is same as (groupedValue ~ '')),
                                 disabled: component.isOptionDisabled(groupedValue, groupedLabel),
@@ -85,7 +85,7 @@
                         {% endfor %}
                     </optgroup>
                 {% else %}
-                    <option {{ attrs({
+                    <option {{ sy_attrs({
                         value: value,
                         selected: selectedKeys has some (key => key is same as (value ~ '')),
                         disabled: component.isOptionDisabled(value, label),

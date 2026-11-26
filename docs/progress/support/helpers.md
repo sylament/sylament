@@ -13,7 +13,7 @@ owns:
 [`packages/support/src/helpers.php`](../../../packages/support/src/helpers.php) holds the `Sylament\Support`-namespaced global functions (composer `files` autoload, imported with `use function`).
 It ports Filament's own `helpers.php`, two `Str` macros Filament declares in its service provider, and the Laravel global helpers Filament's code leans on but never defines (`blank()`, `filled()`, `Arr::wrap()`, `Arr::only()`, `Arr::except()`, `Str::plural()`), reimplemented because Sylament has no Laravel runtime.
 Every function in it is pure, and that is an invariant (see [the divergence below](#generate_icon_html-moved-to-the-twig-extension)).
-[`MarkupExtension`](../../../packages/support/src/Twig/Extension/MarkupExtension.php) is the Twig face of the file: its `filled` test is `filled()`, so a template reads blankness the way PHP does.
+[`MarkupExtension`](../../../packages/support/src/Twig/Extension/MarkupExtension.php) is the Twig face of the file: its `sy_filled` test is `filled()`, so a template reads blankness the way PHP does.
 The markup of Filament's `generate_loading_indicator_html()` is ported as the [loading indicator](loading-indicator.md) component, which tracks the rest.
 
 ## Surface
@@ -30,10 +30,10 @@ The markup of Filament's `generate_loading_indicator_html()` is ported as the [l
 | [`only()`](../../../packages/support/src/helpers.php) | [`Illuminate/Collections/Arr.php`](../../../vendor/laravel/framework/src/Illuminate/Collections/Arr.php) | done | — | [diverges](#wrap-and-the-laravel-globals-are-reimplemented-not-forwarded) |
 | [`except()`](../../../packages/support/src/helpers.php) | [`Illuminate/Collections/Arr.php`](../../../vendor/laravel/framework/src/Illuminate/Collections/Arr.php) | done | — | [diverges](#wrap-and-the-laravel-globals-are-reimplemented-not-forwarded) |
 | [`plural()`](../../../packages/support/src/helpers.php) | [`Str::plural()`](../../../vendor/laravel/framework/src/Illuminate/Support/Str.php) | done | — | [diverges](#wrap-and-the-laravel-globals-are-reimplemented-not-forwarded) |
-| [`markup()` function, `filled` and `markup` tests](../../../packages/support/src/Twig/Extension/MarkupExtension.php) | — (Sylament addition, the Twig face of `filled()` and `Twig\Markup`) | done | — | — |
-| [`plain_text` filter](../../../packages/support/src/Twig/Extension/MarkupExtension.php) | the `html_entity_decode(strip_tags($tabLabel->toHtml()), ENT_QUOTES \| ENT_HTML5, 'UTF-8')` Filament inlines for an `Htmlable` ([`Tabs.php`](../../../vendor/filament/schemas/src/Components/Tabs.php)) | done | — | [semantics](#plain_text-reads-a-markup-as-the-text-filaments-decode-gives-and-leaves-a-string-alone) |
+| [`sy_markup()` function, `sy_filled` and `sy_markup` tests](../../../packages/support/src/Twig/Extension/MarkupExtension.php) | — (Sylament addition, the Twig face of `filled()` and `Twig\Markup`) | done | — | — |
+| [`sy_plain_text` filter](../../../packages/support/src/Twig/Extension/MarkupExtension.php) | the `html_entity_decode(strip_tags($tabLabel->toHtml()), ENT_QUOTES \| ENT_HTML5, 'UTF-8')` Filament inlines for an `Htmlable` ([`Tabs.php`](../../../vendor/filament/schemas/src/Components/Tabs.php)) | done | — | [semantics](#sy_plain_text-reads-a-markup-as-the-text-filaments-decode-gives-and-leaves-a-string-alone) |
 | `generate_icon_html()`, on [`IconExtension`](../../../packages/support/src/Twig/Extension/IconExtension.php) | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | done | — | [diverges](#generate_icon_html-moved-to-the-twig-extension) · [diverges](#decorative-icon-defaults-rely-on-ux-icons-not-on-bundled-icon-sets) |
-| `get_component_color_classes()`, as [`colorAttributes()`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | done | — | [diverges](#get_component_color_classes-is-the-string-arm-of-colorattributes) |
+| `get_component_color_classes()`, as [`sy_color_attributes()`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | done | — | [diverges](#get_component_color_classes-is-the-string-arm-of-sy_color_attributes) |
 | `format_money()` | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | skipped | — | [Number::currency()](#format_money-and-format_number-are-deprecated-so-they-are-skipped) |
 | `format_number()` | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | skipped | — | [Number::format()](#format_money-and-format_number-are-deprecated-so-they-are-skipped) |
 | `generate_search_column_expression()` | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | skipped | — | [search-constraint.md](../schemas/search-constraint.md) |
@@ -59,7 +59,7 @@ Twig has no slot object with that method, so the port needs its own emptiness te
 
 ## Semantics
 
-### `plain_text` reads a `Markup` as the text Filament's decode gives, and leaves a string alone
+### `sy_plain_text` reads a `Markup` as the text Filament's decode gives, and leaves a string alone
 
 A `Markup` becomes `html_entity_decode(strip_tags(…), ENT_QUOTES | ENT_HTML5)` in its own charset, a plain string comes back unchanged, and the result is never `Markup`, so the sink escapes it once: `Markup('<b>Tom</b> &amp; &lt;i&gt;Jerry')` reads `Tom & <i>Jerry` and renders as that text.
 A string is left alone because it is text already, so an `&amp;` in it is what its author wrote, as Filament's tabs decode only an `Htmlable` (`Tabs.php:497`).
@@ -74,17 +74,17 @@ A free function has no `$this`, so ported literally it would make [`IconManager`
 Its only `src/` caller is [`IconExtension`](../../../packages/support/src/Twig/Extension/IconExtension.php), a service, so the body lives there with the manager constructor-injected, and there is no free function.
 `IconManager` is a plain service.
 
-Nothing consumer-facing changes: templates call the Twig function `generateIconHtml`, with Filament's name and arguments.
+Nothing consumer-facing changes: templates call the Twig function `sy_generate_icon_html`, which keeps Filament's name behind the `sy_` prefix and its arguments.
 Only a PHP caller of a free `Sylament\Support\generate_icon_html()` would notice its absence.
 Registering icon aliases is service-only (`$container->get(IconManager::class)->register([...])`), which is what a Symfony app reaches for anyway.
 
 This keeps every function in `helpers.php` pure.
 Keep it that way: a helper that needs a service belongs on the service, as `get_component_color_classes()` does on `ColorExtension`, rather than becoming a second static instance.
 
-### `get_component_color_classes()` is the string arm of `colorAttributes()`
+### `get_component_color_classes()` is the string arm of `sy_color_attributes()`
 
 Filament's `get_component_color_classes()` returns `[]` for a blank colour and otherwise asks the `FilamentColor` facade for `getComponentClasses()`; its callers are the toggle field, the toggle column and the toggle Blade view.
-The port's toggle templates call [`colorAttributes()`](../../../packages/support/src/Twig/Extension/ColorExtension.php) with the `ToggleComponent` policy instead (`forms/templates/partials/Toggle/index.html.twig:2-3`), whose string arm does the same blank check and the same `ColorManager::getComponentClasses()` call, returning the classes in a `{class, style}` pair.
+The port's toggle templates call [`sy_color_attributes()`](../../../packages/support/src/Twig/Extension/ColorExtension.php) with the `ToggleComponent` policy instead (`forms/templates/partials/Toggle/index.html.twig:2-3`), whose string arm does the same blank check and the same `ColorManager::getComponentClasses()` call, returning the classes in a `{class, style}` pair.
 A free function would need the manager from a global, which [the rule above](#generate_icon_html-moved-to-the-twig-extension) rules out.
 
 ### `format_money()` and `format_number()` are deprecated, so they are skipped
@@ -94,7 +94,7 @@ The port ships no deprecated surface, and `Number` has no port: a consumer needi
 
 ### Decorative-icon defaults rely on ux-icons, not on bundled icon sets
 
-An unnamed icon must end up decorative on **both** render branches, and only one of those branches is ours: the image branch, where `generateIconHtml()` merges `alt=""` unless the caller set `alt`, `aria-label`, or `aria-labelledby`.
+An unnamed icon must end up decorative on **both** render branches, and only one of those branches is ours: the image branch, where `sy_generate_icon_html()` merges `alt=""` unless the caller set `alt`, `aria-label`, or `aria-labelledby`.
 The SVG branch is not: Filament gets its `aria-hidden` from the icon sets it ships, while Sylament renders through [`IconManager`](icon-manager.md) onto ux-icons, which adds `aria-hidden` itself at render time when no textual alternative is present ([`IconRenderer`](../../../vendor/symfony/ux-icons/src/IconRenderer.php)).
 Same outcome, different owner: swapping the icon renderer would silently take half of this guarantee with it, so a replacement has to be checked for that behaviour.
 

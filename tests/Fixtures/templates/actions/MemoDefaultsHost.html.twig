@@ -1,10 +1,10 @@
 <div {{ attributes }}>
-    {{ renderComponent(this.getAction('edit')) }}
-    {{ renderComponent(this.getAction('delete')) }}
-    {{ renderComponent(this.getAction('review')) }}
-    {{ renderComponent(this.getAction('visit')) }}
-    {{ renderComponent(this.getAction('create')) }}
-    {{ renderComponent(this.getAction('jot')) }}
+    {{ sy_render_component(this.getAction('edit')) }}
+    {{ sy_render_component(this.getAction('delete')) }}
+    {{ sy_render_component(this.getAction('review')) }}
+    {{ sy_render_component(this.getAction('visit')) }}
+    {{ sy_render_component(this.getAction('create')) }}
+    {{ sy_render_component(this.getAction('jot')) }}
 
     <twig:SylamentActions:Modals />
 </div>

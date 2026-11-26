@@ -50,7 +50,7 @@ A render case finds the label inside its container span by selector, so the fold
 
 ### The color map resolves the text shade, not the ring or the background
 
-The template calls `colorAttributes(BadgeComponent::class, color)`, which runs [`BadgeComponent`](../../../packages/support/src/Colors/Components/BadgeComponent.php), Filament's map verbatim, and emits `sy-color`, `sy-color-<name>` and the two resolved shade classes, or the inline `--sy-color-*` palette when the colour is handed over as an array.
+The template calls `sy_color_attributes(BadgeComponent::class, color)`, which runs [`BadgeComponent`](../../../packages/support/src/Colors/Components/BadgeComponent.php), Filament's map verbatim, and emits `sy-color`, `sy-color-<name>` and the two resolved shade classes, or the inline `--sy-color-*` palette when the colour is handed over as an array.
 Gray and empty emit nothing, because the policy implements `HasDefaultGrayColor`, so the `:not(.sy-color)` branch of [`badge.css`](../../../packages/support/assets/src/styles/components/badge.css) paints them.
 
 The policy resolves **two** slots, `text` and `dark:text`, and nothing else: the badge's background (`bg-color-50`, `dark:bg-color-400/10`) and ring (`ring-color-600/10`, `dark:ring-color-400/30`) stay hardcoded shades in the stylesheet.
@@ -64,7 +64,7 @@ Every catalog palette's text slot is pinned at 4.5:1 or above against its surfac
 Filament's `badge.blade.php` has no hidden-label mode, because its `Action::toBadgeHtml()` passes no `isLabelSrOnly`, so a badge action ignores `hiddenLabel()`.
 This port honours `hiddenLabel()` on badge actions ([`Action/Badge.html.twig`](../../../packages/actions/templates/partials/Action/Badge.html.twig) passes `labelSrOnly`), so the primitive has to express it, and mirroring the prop Filament's sibling [`link.blade.php`](../../../vendor/filament/support/resources/views/components/link.blade.php) carries is smaller than either alternative: gating the label spans on empty content makes the primitive silently drop structure, and having the caller hand-build the `aria-label` leaves a pair of empty label spans behind.
 
-The accessible name is the content read as its text (a `Markup` through `plain_text`, which strips its tags and decodes its entities, a string through `striptags`) and trimmed, matching the `trim(strip_tags(…))` Filament escapes with `doubleEncode: false` for the same prop on `link.blade.php`.
+The accessible name is the content read as its text (a `Markup` through `sy_plain_text`, which strips its tags and decodes its entities, a string through `striptags`) and trimmed, matching the `trim(strip_tags(…))` Filament escapes with `doubleEncode: false` for the same prop on `link.blade.php`.
 The `// Security:` comment there covers the third step Filament needs and this port does not: Blade merges the attribute with `escape: false`, so an `Htmlable` label would break out of the attribute unless explicitly escaped, while `attributes.defaults()` escapes on output.
 The strip is still load-bearing: a `Markup` label's tags would otherwise be announced as part of the name.
 Escaping on output brings the caveat recorded on [icon-button.md](icon-button.md#a-string-labels-entities-stay-written-out-in-the-aria-label-where-filament-decodes-them): a plain string that already carries an escaped entity names the badge with the entity written out.
@@ -79,7 +79,7 @@ It is the same shape as the [icon-button divergence](icon-button.md#the-disabled
 ### The delete button is three props, not an attribute-carrying slot
 
 Filament's remove affordance is a slot whose **attributes** are the payload: `<x-slot name="deleteButton" :wire:click="…" wire:target="…">` carries no content at all, and `$isDeletable = count($deleteButton?->attributes->getAttributes() ?? []) > 0` reads the presence of those attributes as the switch.
-A Twig `<twig:block>` has no attribute bag, only content, so the same payload arrives as props instead: `deletable` (the switch Blade infers), `deleteLabel` (the accessible name) and `deleteAttributes` (the bag, spread onto the button through `attrs({class: 'sy-badge-delete-btn', …}, deleteAttributes)`, so caller classes append and caller values win).
+A Twig `<twig:block>` has no attribute bag, only content, so the same payload arrives as props instead: `deletable` (the switch Blade infers), `deleteLabel` (the accessible name) and `deleteAttributes` (the bag, spread onto the button through `sy_attrs({class: 'sy-badge-delete-btn', …}, deleteAttributes)`, so caller classes append and caller values win).
 That is what lets tables' filter indicator chip and forms' tags-input chip hand the button a `stimulus_action(…)` map where Filament hands it a `wire:click` string.
 `deleteLabel` defaults to `components.badge.actions.delete.label` in `sylament`, Filament's *Remove*, and both of those callers pass a label of their own.
 

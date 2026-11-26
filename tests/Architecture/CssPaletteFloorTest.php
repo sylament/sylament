@@ -10,7 +10,7 @@ use Sylament\Tests\Architecture\Styles\PaletteCopies;
 /**
  * The six shipped palettes are named in four places — `ColorManager::DEFAULT_COLORS` in PHP, and in
  * CSS the `:root` floor that gives a consumer who registers nothing coloured components without
- * calling `sylamentStyles()`, the `@theme inline` bridge that makes `@apply bg-<palette>-600`
+ * calling `sylament_styles()`, the `@theme inline` bridge that makes `@apply bg-<palette>-600`
  * compile, and the `.sy-color-<palette>` swap classes that point the dynamic `color` palette at
  * one of them. This test is what that duplication was traded for: it is the only thing tying the
  * four copies together, and without it any one of them can be edited alone and every other test

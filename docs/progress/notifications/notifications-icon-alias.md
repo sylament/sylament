@@ -9,8 +9,8 @@ owns:
 
 [`Sylament\Notifications\Twig\NotificationsIconAlias`](../../../packages/notifications/src/Twig/NotificationsIconAlias.php) holds the overridable icon slots the notifications package exposes, ported from Filament's [`View\NotificationsIconAlias`](../../../vendor/filament/notifications/src/View/NotificationsIconAlias.php) (the `View\` → `Twig\` segment is the systematic Blade → Twig translation, recorded in [translations.md](../translations.md#namespace-segments)).
 
-An alias is a name an application can register an icon override for under [`sylament.icons`](../support/icon-manager.md); it does nothing until a template passes it to `generateIconHtml()`, which is why the constant set grows with the surface that renders the icons rather than up front.
-Every shipped constant is read by [the toast template](../../../packages/notifications/templates/partials/Notification/index.html.twig): the status ones through the `statusAliases` map handed to `generateIconHtml()`, and the close-button one on the `IconButton` tag.
+An alias is a name an application can register an icon override for under [`sylament.icons`](../support/icon-manager.md); it does nothing until a template passes it to `sy_generate_icon_html()`, which is why the constant set grows with the surface that renders the icons rather than up front.
+Every shipped constant is read by [the toast template](../../../packages/notifications/templates/partials/Notification/index.html.twig): the status ones through the `statusAliases` map handed to `sy_generate_icon_html()`, and the close-button one on the `IconButton` tag.
 
 ## Surface
 

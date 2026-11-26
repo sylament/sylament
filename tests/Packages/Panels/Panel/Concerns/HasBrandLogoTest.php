@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Tests\Fixtures\Panels\Selectors;
+use Symfony\Component\DomCrawler\Crawler;
 
 it("hands the shell the brand's logo, its dark-mode variant and their height", function (): void {
     $page = $this->visit('/panel-branded');
@@ -12,12 +13,16 @@ it("hands the shell the brand's logo, its dark-mode variant and their height", f
         ->and(array_unique($page->filter(Selectors::LOGO)->each(fn ($logo): ?string => $logo->attr('style'))))->toBe(['height: 2rem']);
 });
 
-it('renders a template given as its logo once in a request, and afresh on the next request of one kernel', function (): void {
+it('renders a template given as its logo once in a request and afresh on the next request of one kernel, and one a closure returns with the panel it is injected', function (): void {
     $client = $this::getContainer()->get('test.client');
     $client->disableReboot();
 
-    $titles = fn (): array => array_unique($this->visit('/templated-brand/notes-page', client: $client)->filter(Selectors::LOGO . ' title')->each(static fn ($title): string => $title->text()));
+    $titles = static fn (Crawler $page, string $logo): array => array_unique($page->filter($logo . ' title')->each(static fn (Crawler $title): string => $title->text()));
 
-    expect($titles())->toBe(['Acme, render 1'])
-        ->and($titles())->toBe(['Acme, render 2']);
+    $first = $this->visit('/templated-brand/notes-page', client: $client);
+    $second = $this->visit('/templated-brand/notes-page', client: $client);
+
+    expect($titles($first, Selectors::LOGO_LIGHT))->toBe(['Acme, render 1'])
+        ->and($titles($first, Selectors::LOGO_DARK))->toBe(['Acme at night'])
+        ->and($titles($second, Selectors::LOGO_LIGHT))->toBe(['Acme, render 2']);
 });

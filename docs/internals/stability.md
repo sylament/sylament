@@ -90,6 +90,13 @@ A seam is what Filament's documentation or a trail entry shows an application ov
 A member Filament has is marked `@internal` where Filament marks it and nowhere else, and a Sylament-own protected method that is no seam carries `@internal`, so a seam stays unmarked and covered.
 A hook never gains an argument in a minor: the new data arrives through a new hook, or through a new getter on the object the hook already receives.
 
+### Machinery classes left open
+
+`final_internal_class` in `.php-cs-fixer.dist.php` makes every non-abstract `@internal` class final, and no class becomes `final` to make the promise cheaper, so a machinery class marks `@internal` only when it is final or abstract.
+Thirteen machinery classes are open and stay unmarked, which makes them covered like any public class under row P13: `Invoker`, `SessionNotifications`, `LiveDeliverySubscriber`, `ActiveUrlValidator` and the nine Twig extensions (`ActionExtension`, `SchemaExtension`, `TableExtension`, `AttributeExtension`, `ColorExtension`, `ComponentExtension`, `GridExtension`, `IconExtension`, `MarkupExtension`).
+Two of them have an extender: `NotificationRecorder` extends `SessionNotifications`, and a fixture extends `ActiveUrlValidator` to replace its protected `hasDnsRecord()` seam.
+Sealing or marking the rest is a separate decision, because it narrows what an application may extend.
+
 ### A class an application extends never gains a constructor
 
 `Component` and its subclasses, `Page`, `Resource` and `PanelProvider`, and `Plugin` and `RenderHookProvider` once they ship, declare no constructor, and none of today's declares one.

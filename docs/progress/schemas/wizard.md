@@ -89,10 +89,11 @@ And the next step's blank fill is `$nextStep?->getChildSchema()?->fillStateWithN
 ### A wizard keyed like an earlier wizard of its schema takes a numbered key
 
 Filament keys two unlabelled, unkeyed wizards under one state path alike (`data::wizard`), so `getComponent()` resolves both to the later one and its wizard JS advances both on one `next-wizard-step`.
-Here the default key closure keeps that key for the first such wizard in its root schema and gives each later one the first free `{key}-{n}` (`data::wizard-2`), so the `callSchemaComponentMethod()` request, the event's `key` and the rendered id each name the wizard that asked.
-"Earlier" is the depth-first order `getFlatComponents()` walks, so a wizard inside a keyless `Grid` beside one in the schema is numbered too, and two wizards that differ by a keyed layout or a repeater item between them already differ in key and are left alone.
+Here the default key closure keeps that key for the first such wizard and gives each later one the first free `{key}-{n}` (`data::wizard-2`), so the `callSchemaComponentMethod()` request, the event's `key` and the rendered id each name the wizard that asked.
+"Earlier" is read up the wizard's ancestors: at each level, the components before it in its container and everything under them, and each ancestor that is a wizard, so a wizard inside a keyless `Grid` beside one in the schema is numbered too, and two wizards that differ by a keyed layout or a repeater item between them already differ in key and are left alone.
 The count runs over every earlier wizard, hidden ones included, so a wizard's key never shifts when another's visibility changes.
 It walks up the wizard's own ancestors rather than down from the root, because a slot filled by a closure (`belowContent(fn () => [...])`) builds fresh wizards on every walk, and a walk from the root would meet one of those, whose own key would walk again without end.
+For the same reason it never searches an ancestor's other child schemas: a slot schema is rebuilt on every call, so the walk cannot tell which of them comes before the one it climbed from, and two same-keyed wizards in two child schemas of one component (a `Section`'s body and its `footer()`, a field's `aboveContent()` and `belowContent()`) still collide.
 Each wizard's step keys are left as they are, so two wizards with same-labelled steps still share those steps' keys and ids.
 
 ### A next-wizard-step event advances only the wizards of the host that dispatched it

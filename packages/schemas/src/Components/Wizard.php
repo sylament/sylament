@@ -364,10 +364,10 @@ class Wizard extends Component
     }
 
     /**
-     * The key itself when no wizard before this one in its root schema holds it, or else the
-     * first `{key}-{n}` none holds, so a request, an event and an id each name one wizard.
-     * "Before" is the order `getFlatComponents()` walks, read along this wizard's own
-     * ancestors, so a wizard a slot closure builds afresh on every walk is never met again.
+     * The key itself when no wizard before this one holds it, or else the first `{key}-{n}`
+     * none holds, so a request, an event and an id each name one wizard. "Before" is read up
+     * this wizard's ancestors: the components before each in its container, everything under
+     * them, and each ancestor wizard; an ancestor's other child schemas are not searched.
      */
     private function getKeyNotTakenByAnEarlierWizard(string $key): string
     {

@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace Sylament\Panels\Panel\Concerns;
 
 use Closure;
+use Sylament\Support\Twig\Template;
 use Twig\Markup;
 
 trait HasBrandLogo
 {
-    protected string|Markup|Closure|null $brandLogo = null;
+    protected string|Markup|Template|Closure|null $brandLogo = null;
 
     protected string|Closure|null $brandLogoHeight = null;
 
-    protected string|Markup|Closure|null $darkModeBrandLogo = null;
+    protected string|Markup|Template|Closure|null $darkModeBrandLogo = null;
 
-    public function brandLogo(string|Markup|Closure|null $logo): static
+    public function brandLogo(string|Markup|Template|Closure|null $logo): static
     {
         $this->brandLogo = $logo;
 
@@ -29,7 +30,7 @@ trait HasBrandLogo
         return $this;
     }
 
-    public function darkModeBrandLogo(string|Markup|Closure|null $logo): static
+    public function darkModeBrandLogo(string|Markup|Template|Closure|null $logo): static
     {
         $this->darkModeBrandLogo = $logo;
 
@@ -38,7 +39,7 @@ trait HasBrandLogo
 
     public function getBrandLogo(): string|Markup|null
     {
-        return $this->evaluate($this->brandLogo);
+        return $this->renderTemplate($this->evaluate($this->brandLogo));
     }
 
     public function getBrandLogoHeight(): ?string
@@ -48,6 +49,6 @@ trait HasBrandLogo
 
     public function getDarkModeBrandLogo(): string|Markup|null
     {
-        return $this->evaluate($this->darkModeBrandLogo);
+        return $this->renderTemplate($this->evaluate($this->darkModeBrandLogo));
     }
 }

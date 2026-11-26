@@ -13,6 +13,7 @@ use Sylament\Support\Components\Attributes\Exposed;
 use Sylament\Support\Components\Concerns\CanBeContained;
 use Sylament\Support\Enums\IconPosition;
 use Sylament\Support\Exceptions\Halt;
+use Sylament\Support\Twig\Template;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Component\Translation\TranslatableMessage;
@@ -30,9 +31,9 @@ class Wizard extends Component
 
     protected string $template = '@SylamentSchemas/partials/Wizard/index.html.twig';
 
-    protected string|Markup|TranslatableInterface|Action|Closure|null $cancelAction = null;
+    protected string|Markup|Template|TranslatableInterface|Action|Closure|null $cancelAction = null;
 
-    protected string|Markup|TranslatableInterface|Action|Closure|null $submitAction = null;
+    protected string|Markup|Template|TranslatableInterface|Action|Closure|null $submitAction = null;
 
     protected bool|Closure $isSkippable = false;
 
@@ -214,14 +215,14 @@ class Wizard extends Component
         return $this;
     }
 
-    public function cancelAction(string|Markup|TranslatableInterface|Action|Closure|null $action): static
+    public function cancelAction(string|Markup|Template|TranslatableInterface|Action|Closure|null $action): static
     {
         $this->cancelAction = $action;
 
         return $this;
     }
 
-    public function submitAction(string|Markup|TranslatableInterface|Action|Closure|null $action): static
+    public function submitAction(string|Markup|Template|TranslatableInterface|Action|Closure|null $action): static
     {
         $this->submitAction = $action;
 
@@ -413,9 +414,9 @@ class Wizard extends Component
         return $candidate;
     }
 
-    private function translateSlot(string|Markup|TranslatableInterface|Action|null $slot): string|Markup|Action|null
+    private function translateSlot(string|Markup|Template|TranslatableInterface|Action|null $slot): string|Markup|Action|null
     {
-        return $slot instanceof Action ? $slot : $this->translateText($slot);
+        return $slot instanceof Action ? $slot : $this->translateText($this->renderTemplate($slot));
     }
 
     /**

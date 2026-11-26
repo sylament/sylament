@@ -131,7 +131,7 @@ The state walks in `HasState` and [`HasSchemas`](has-schemas.md) and `getCompone
 
 ### A message child is an escaped Text
 
-`getComponents()` coerces a `string` or a `TranslatableInterface` child to a `Text` and any other non-component to `Html`, so a translated message is escaped like any text; a parameter carrying user data reaches the page as text, and only a `Markup` child becomes raw `Html`.
+`getComponents()` coerces a `string` or a `TranslatableInterface` child to a `Text` and any other non-component to `Html`, so a translated message is escaped like any text; a parameter carrying user data reaches the page as text, and only a `Markup` child, or a `Template` rendered to one, becomes raw `Html`.
 
 ### `getAction()` searches visible components depth-first by nested key
 

@@ -88,7 +88,7 @@ The outcome is identical either way — all three arms return the untouched buil
 
 ### A label is a string, a Markup or a message, translated in the getter
 
-`label()` takes `string|Markup|TranslatableInterface|Closure|null`, `placeholder()` and `indicator()` take a message too, and each getter translates through the filter's translator, so the label that doubles as the form field's label and the default chip text is always a string or a `Markup`.
+`label()` takes `string|Markup|Template|TranslatableInterface|Closure|null`, `placeholder()` and `indicator()` take a message too, and each getter translates through the filter's translator, so the label that doubles as the form field's label and the default chip text is always a string or a `Markup`.
 A plain string stays a literal unless `translateLabel()` is on: then a string label, the name-derived one included, is handed to the translator as a key in the default `messages` domain, as Filament does.
 The name-derived default label is `u($name)->before('.')->kebab()->replace('-', ' ')->title()`, the same output as Filament's `str()->before('.')->kebab()->replace(['-', '_'], ' ')->ucfirst()` (`is_featured` → `Is featured`), because `kebab()` already turns the underscore into a hyphen.
 

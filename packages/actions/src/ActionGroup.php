@@ -375,7 +375,7 @@ class ActionGroup extends ViewComponent
             return $this->getTranslator()->trans($label);
         }
 
-        return $this->translateText($label);
+        return $this->translateText($this->renderTemplate($label));
     }
 
     /**

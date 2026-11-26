@@ -27,6 +27,7 @@ use Sylament\Support\Twig\Extension\ComponentExtension;
 use Sylament\Support\Twig\Extension\GridExtension;
 use Sylament\Support\Twig\Extension\IconExtension;
 use Sylament\Support\Twig\Extension\MarkupExtension;
+use Sylament\Support\Twig\TemplateRenderer;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -233,6 +234,12 @@ class SylamentSupportBundle extends SylamentBundle
         $services
             ->set('sylament_support.markup_extension', MarkupExtension::class)
             ->tag('twig.extension');
+
+        $services
+            ->set('sylament_support.template_renderer', TemplateRenderer::class)
+            ->autowire()
+            ->tag('kernel.reset', ['method' => 'reset'])
+            ->alias(TemplateRenderer::class, 'sylament_support.template_renderer');
 
         $services
             ->set('sylament_support.invoker', Invoker::class)

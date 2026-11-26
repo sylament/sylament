@@ -9,6 +9,7 @@ owns:
   - packages/support/src/Components/Component.php
   - packages/support/src/Components/Concerns/Configurable.php
   - packages/support/src/Concerns/EvaluatesClosures.php
+  - packages/support/src/Concerns/HasTemplateRenderer.php
   - packages/support/src/Concerns/HasTranslator.php
   - packages/support/src/Evaluation/ClosureParameter.php
   - packages/support/src/Evaluation/Invoker.php
@@ -26,6 +27,7 @@ Its Twig-rendering subclass is [`ViewComponent`](view-component.md), and the man
 | [`EvaluatesClosures`](../../../packages/support/src/Concerns/EvaluatesClosures.php) | [`Concerns/EvaluatesClosures.php`](../../../vendor/filament/support/src/Concerns/EvaluatesClosures.php) | done | — | [diverges](#closure-resolution-lives-in-a-service) · [diverges](#evaluated-flag-getters-are-not-re-cast-to-bool) |
 | [`evaluationValueIsFunctionAndHasParameter()`](../../../packages/support/src/Concerns/EvaluatesClosures.php) | [`Concerns/EvaluatesClosures.php`](../../../vendor/filament/support/src/Concerns/EvaluatesClosures.php) | done | — | — |
 | [`HasTranslator`](../../../packages/support/src/Concerns/HasTranslator.php): `setTranslator()`, `getTranslator()`, `translateText()` | Laravel's global `__()`, which Filament's getters call | done | — | [diverges](#a-message-is-translated-through-an-injected-translator-which-a-new-built-component-lacks) |
+| [`HasTemplateRenderer`](../../../packages/support/src/Concerns/HasTemplateRenderer.php): `setTemplateRenderer()`, `renderTemplate()` | the `Htmlable` view that Blade renders as it prints it | done | — | [diverges](#a-template-renders-in-the-getter-through-an-injected-renderer-which-a-new-built-component-lacks) |
 | [`Invoker`](../../../packages/support/src/Evaluation/Invoker.php) and [`ClosureParameter`](../../../packages/support/src/Evaluation/ClosureParameter.php) | the reflection loop inside `EvaluatesClosures::evaluate()` | done | — | [diverges](#closure-resolution-lives-in-a-service) |
 | [`newInstance()`](../../../packages/support/src/Components/Component.php) | `make()`'s `app(static::class, …)` call, inlined | done | — | [diverges](#newinstance-routes-every-make-through-a-locator) · [diverges](#make-arguments-move-from-constructors-to-setters) · [diverges](#components-declare-no-final-constructor) · [diverges](#asdecorator-replaces-a-component-everywhere) · [semantics](#an-applications-_instanceof-reaches-only-its-own-definitions) · [semantics](#a-custom-component-takes-its-configuration-through-a-setter-not-its-constructor) |
 | Conditionable | [`Illuminate\Support\Traits\Conditionable`](../../../vendor/laravel/framework/src/Illuminate/Conditionable/Traits/Conditionable.php) | skipped | — | [diverges](#conditionable-and-tappable-are-not-ported) |
@@ -178,10 +180,19 @@ Filament translates inside its getters with Laravel's global `__()`; the port pu
 The return type is conditional and tests the interface first: a message reads as `string`, whether it is typed as a `TranslatableMessage` or as the `TranslatableInterface` itself, a string reads as `string`, and `null` as `null`.
 A `Markup` reads as `string|Markup`, because Twig's `Markup` is not final and a subclass implementing the interface is translated.
 A getter typed `string` can therefore return the result for a string or a message directly, and one typed `string|Markup` for any text.
-A human-text getter returns `$this->translateText($this->evaluate(…))` ([i18n.md](../../internals/i18n.md#a-setter-takes-a-message-and-its-getter-translates-it)).
+A human-text getter returns `$this->translateText($this->renderTemplate($this->evaluate(…)))` ([i18n.md](../../internals/i18n.md#a-setter-takes-a-message-and-its-getter-translates-it)).
 The trait sits in `src/Concerns/` beside `EvaluatesClosures` rather than in `Components/Concerns/`, because nothing in it is component-specific, so a container-built text holder that is no component composes it as well: panels' `Page`, `Resource` and `RelationManager` do.
 A component built with `new` never runs the setter, and `getTranslator()` then throws a `LogicException` naming the class and saying to build it through `make()` after the kernel has booted or to register it as a service.
 The throw fires only when a message reaches `translateText()`, so a `new`-built component still renders every plain string it is given.
+
+### A template renders in the getter through an injected renderer, which a new-built component lacks
+
+Filament hands a view to a slot and Blade renders it when it prints it, through the factory the view carries; a [`Template`](helpers.md#template-names-a-template-that-a-getter-renders-once-per-request) carries no `Environment`, so the component renders it in its getter instead, through [`HasTemplateRenderer`](../../../packages/support/src/Concerns/HasTemplateRenderer.php)'s `#[Required]` `setTemplateRenderer()`, as it translates through `HasTranslator`.
+`renderTemplate()` sits beside `translateText()`: it returns a `Markup` for a `Template` and any other value unchanged, so every getter keeps its `string|Markup|null` return type and no shipped template changes.
+A human-text getter returns `$this->translateText($this->renderTemplate($this->evaluate(…)))`, and a markup or icon getter `$this->renderTemplate($this->evaluate(…))`.
+The step's conditional `@return` lets PHPStan catch a getter that skips it: a markup or icon getter fails `return.type`, and a human-text getter `argument.type`, since `translateText()` takes no `Template`.
+Rendering in the getter matches Filament's output type, an `Htmlable` becoming a `Markup`, rather than its timing, which is why a getter read several times leans on the renderer's memo.
+A component built with `new` never runs the setter, and `renderTemplate()` then throws a `LogicException` naming the class and the template; any other value passes without the renderer, so a `new`-built component still renders plain text and markup.
 
 ### Evaluated flag getters are not re-cast to bool
 

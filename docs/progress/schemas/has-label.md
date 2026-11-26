@@ -24,7 +24,7 @@ Schemas' layout components such as [`Section`](section.md) and [`Fieldset`](fiel
 
 ### A label is a string, a Markup or a message, translated in the getter
 
-`label()` takes `string|Markup|TranslatableInterface|Closure|null`, and `getLabel()` evaluates it and then translates it through the component's translator, so a template or a PHP reader always receives a string, a `Markup` or `null`.
+`label()` takes `string|Markup|Template|TranslatableInterface|Closure|null`, and `getLabel()` evaluates it and then translates it through the component's translator, so a template or a PHP reader always receives a string, a `Markup` or `null`.
 A plain string stays a literal, as in Filament, unless `translateLabel()` is on: then a string label is handed to the translator as a key in the default `messages` domain, Filament's `__($label)`.
 A message already names its own domain and is translated either way.
 `hasCustomLabel()` still tests the raw property, so an unset label stays distinguishable from one that translates to an empty string.

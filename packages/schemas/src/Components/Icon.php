@@ -9,6 +9,7 @@ use Closure;
 use Sylament\Support\Components\Concerns\HasColor;
 use Sylament\Support\Components\Concerns\HasTooltip;
 use Sylament\Support\Enums\IconSize;
+use Sylament\Support\Twig\Template;
 use Twig\Markup;
 
 use function Sylament\Support\blank;
@@ -20,11 +21,11 @@ class Icon extends Component
 
     protected string $template = '@SylamentSchemas/partials/Icon/index.html.twig';
 
-    protected string|BackedEnum|Markup|Closure $icon;
+    protected string|BackedEnum|Markup|Template|Closure $icon;
 
     protected IconSize|string|Closure|null $size = null;
 
-    public static function make(string|BackedEnum|Markup|Closure $icon): static
+    public static function make(string|BackedEnum|Markup|Template|Closure $icon): static
     {
         $component = static::newInstance();
 
@@ -35,7 +36,7 @@ class Icon extends Component
         return $component;
     }
 
-    public function icon(string|BackedEnum|Markup|Closure $icon): static
+    public function icon(string|BackedEnum|Markup|Template|Closure $icon): static
     {
         $this->icon = $icon;
 
@@ -44,7 +45,7 @@ class Icon extends Component
 
     public function getIcon(): string|BackedEnum|Markup
     {
-        return $this->evaluate($this->icon);
+        return $this->renderTemplate($this->evaluate($this->icon));
     }
 
     public function size(IconSize|string|Closure|null $size): static

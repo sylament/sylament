@@ -9,6 +9,7 @@ use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
 use Sylament\Actions\Concerns\HasActions;
 use Sylament\Actions\Contracts\InteractsWithActions;
+use Sylament\Support\Twig\Template;
 use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tables\Concerns\HasTable;
 use Sylament\Tables\Contracts\InteractsWithTable;
@@ -20,11 +21,13 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Twig\Markup;
 
+use function Sylament\Support\template;
+
 /**
  * A table of larder jars with an empty state of its own: a heading, an icon, a
  * description, and actions declared, replaced and pushed, among them a `create`, a
- * hidden one and a group. The description and a markup block replacing the whole
- * state are mount props.
+ * hidden one and a group. The description, and a markup block or a template, given directly
+ * or from a closure, replacing the whole state, are mount props.
  */
 #[AsLiveComponent(name: 'Tables:EmptyStateLarderJarTable', template: '@Fixtures/tables/table-with-modals.html.twig')]
 class EmptyStateLarderJarTable implements InteractsWithActions, InteractsWithTable
@@ -38,6 +41,9 @@ class EmptyStateLarderJarTable implements InteractsWithActions, InteractsWithTab
 
     #[LiveProp]
     public bool $replacesEmptyState = false;
+
+    #[LiveProp]
+    public ?string $templatedEmptyState = null;
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
@@ -65,6 +71,10 @@ class EmptyStateLarderJarTable implements InteractsWithActions, InteractsWithTab
                 ActionGroup::make([Action::make('import'), Action::make('borrow')]),
             ])
             ->pushEmptyStateActions([Action::make('donate')])
-            ->emptyState($this->replacesEmptyState ? new Markup('<p class="jar-shelf-note">Nothing on this shelf yet.</p>', 'UTF-8') : null);
+            ->emptyState(match ($this->templatedEmptyState) {
+                'direct' => template('@Fixtures/tables/templated-empty-state.html.twig', ['label' => 'jars']),
+                'closure' => static fn (Table $table): Template => template('@Fixtures/tables/templated-empty-state.html.twig', ['label' => $table->getPluralRecordLabel()]),
+                default => $this->replacesEmptyState ? new Markup('<p class="jar-shelf-note">Nothing on this shelf yet.</p>', 'UTF-8') : null,
+            });
     }
 }

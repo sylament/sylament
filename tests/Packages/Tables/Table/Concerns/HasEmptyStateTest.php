@@ -69,6 +69,16 @@ it('replaces the whole empty state with the block given', function (): void {
         ->and($crawler->filter('button'))->toHaveCount(0);
 });
 
+it('replaces the whole empty state with a template given directly, or returned by a closure with the table it is injected', function (string $templated, string $text): void {
+    $crawler = $this->createLiveComponent(EmptyStateLarderJarTable::class, ['templatedEmptyState' => $templated])->render()->crawler();
+
+    expect($crawler)->toContainElement('p', $text)
+        ->and($crawler->filter(Selectors::EMPTY_STATE))->toHaveCount(0);
+})->with([
+    'directly' => ['direct', 'No jars on this shelf.'],
+    'from a closure' => ['closure', 'No larder jars on this shelf.'],
+]);
+
 describe('actions', function (): void {
     it('renders the visible ones of the last set, then those pushed after it, and mounts them on the table', function (): void {
         $tester = $this->createLiveComponent(EmptyStateLarderJarTable::class);

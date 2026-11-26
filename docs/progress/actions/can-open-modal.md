@@ -43,7 +43,7 @@ Nothing blocks it: `BelongsToTable` gives `Action` its `table()` / `getTable()` 
 
 ### The heading, the description and the two button labels are translated in their getters
 
-`modalHeading()` and `modalDescription()` take `string|Markup|TranslatableInterface|Closure|null`; `modalSubmitActionLabel()` and `modalCancelActionLabel()` take `string|TranslatableInterface|Closure|null`, with no `Markup` arm, as in Filament.
+`modalHeading()` and `modalDescription()` take `string|Markup|Template|TranslatableInterface|Closure|null`; `modalSubmitActionLabel()` and `modalCancelActionLabel()` take `string|TranslatableInterface|Closure|null`, with no `Markup` arm, as in Filament.
 Each getter evaluates the value and translates it through the action's translator, before any presence test, so `hasCustomModalHeading()`, `hasModalDescription()` and [`shouldOpenModal()`](../../../packages/actions/src/Concerns/CanOpenModal.php) test the text the user would read.
 The two label getters keep returning a `string`, since they feed another action's `label()`, which treats a string as a literal.
 A message names its own domain, so the built-in texts and a developer's own translate alike.
@@ -51,7 +51,8 @@ The built-in texts are catalogue messages: with no text of its own, `getModalDes
 
 ### A modal's content is markup and is never translated
 
-`modalContent()` and `modalContentFooter()` take only a `Markup`, which no translator reads: a developer builds the markup with `|trans` in a Twig template.
+`modalContent()` and `modalContentFooter()` take a `Markup` or a [`Template`](../support/helpers.md#template-names-a-template-that-a-getter-renders-once-per-request), as Filament's take an `Htmlable` or a view, and no translator reads either.
+A developer translates inside the markup with `|trans`, in the template a `Template` names or the one that built the `Markup`, and the getter renders a `Template` to the `Markup` the modal prints.
 
 ## Divergences
 

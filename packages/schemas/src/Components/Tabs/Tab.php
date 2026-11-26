@@ -16,6 +16,7 @@ use Sylament\Support\Components\Concerns\HasBadgeTooltip;
 use Sylament\Support\Components\Concerns\HasIcon;
 use Sylament\Support\Components\Concerns\HasIconPosition;
 use Sylament\Support\Enums\IconPosition;
+use Sylament\Support\Twig\Template;
 use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
@@ -36,13 +37,13 @@ class Tab extends Component
 
     protected bool|Closure $shouldExcludeQueryWhenResolvingRecord = false;
 
-    protected string|BackedEnum|Markup|Closure|null $badgeIcon = null;
+    protected string|BackedEnum|Markup|Template|Closure|null $badgeIcon = null;
 
     protected IconPosition|string|Closure|null $badgeIconPosition = null;
 
     protected bool|Closure $isBadgeLazyLoaded = false;
 
-    public static function make(string|Markup|TranslatableInterface|Closure|null $label = null): static
+    public static function make(string|Markup|Template|TranslatableInterface|Closure|null $label = null): static
     {
         $tab = static::newInstance();
 
@@ -122,7 +123,7 @@ class Tab extends Component
         return $this->evaluate($this->shouldExcludeQueryWhenResolvingRecord);
     }
 
-    public function badgeIcon(string|BackedEnum|Markup|Closure|null $icon): static
+    public function badgeIcon(string|BackedEnum|Markup|Template|Closure|null $icon): static
     {
         $this->badgeIcon = $icon;
 
@@ -138,9 +139,9 @@ class Tab extends Component
 
     public function getBadgeIcon(?string $badge = null): string|BackedEnum|Markup|null
     {
-        return $this->evaluate($this->badgeIcon, [
+        return $this->renderTemplate($this->evaluate($this->badgeIcon, [
             'badge' => $badge,
-        ]);
+        ]));
     }
 
     public function getBadgeIconPosition(?string $badge = null): IconPosition|string

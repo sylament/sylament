@@ -10,6 +10,7 @@ use Sylament\Actions\Action;
 use Sylament\Forms\Components\Field;
 use Sylament\Schemas\Components\Icon;
 use Sylament\Schemas\Components\Text;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
@@ -17,7 +18,7 @@ use function Sylament\Support\filled;
 
 trait HasHint
 {
-    protected string|Markup|TranslatableInterface|Closure|null $hint = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $hint = null;
 
     /**
      * @var array<Action|Closure>
@@ -29,7 +30,7 @@ trait HasHint
      */
     protected string|array|Closure|null $hintColor = null;
 
-    protected string|BackedEnum|Markup|Closure|null $hintIcon = null;
+    protected string|BackedEnum|Markup|Template|Closure|null $hintIcon = null;
 
     protected string|TranslatableInterface|Closure|null $hintIconTooltip = null;
 
@@ -93,7 +94,7 @@ trait HasHint
         });
     }
 
-    public function hint(string|Markup|TranslatableInterface|Closure|null $hint): static
+    public function hint(string|Markup|Template|TranslatableInterface|Closure|null $hint): static
     {
         $this->hint = $hint;
 
@@ -110,7 +111,7 @@ trait HasHint
         return $this;
     }
 
-    public function hintIcon(string|BackedEnum|Markup|Closure|null $icon, string|TranslatableInterface|Closure|null $tooltip = null): static
+    public function hintIcon(string|BackedEnum|Markup|Template|Closure|null $icon, string|TranslatableInterface|Closure|null $tooltip = null): static
     {
         $this->hintIcon = $icon;
 
@@ -155,7 +156,7 @@ trait HasHint
 
     public function getHint(): string|Markup|null
     {
-        return $this->translateText($this->evaluate($this->hint));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->hint)));
     }
 
     /**
@@ -173,7 +174,7 @@ trait HasHint
 
     public function getHintIcon(): string|BackedEnum|Markup|null
     {
-        return $this->evaluate($this->hintIcon);
+        return $this->renderTemplate($this->evaluate($this->hintIcon));
     }
 
     public function getHintIconTooltip(): ?string

@@ -31,6 +31,7 @@ use Sylament\Support\Enums\Alignment;
 use Sylament\Support\Enums\Size;
 use Sylament\Support\Enums\VerticalAlignment;
 use Sylament\Support\Icons\IconManager;
+use Sylament\Support\Twig\Template;
 use Symfony\Component\PropertyAccess\Exception\AccessException;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Constraint;
@@ -133,7 +134,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
     protected ?Closure $mutateRelationshipDataBeforeSaveUsing = null;
 
-    protected string|Markup|TranslatableInterface|Closure|null $itemLabel = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $itemLabel = null;
 
     protected bool|Closure $hasItemNumbers = false;
 
@@ -684,7 +685,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
         return $this;
     }
 
-    public function itemLabel(string|Markup|TranslatableInterface|Closure|null $label): static
+    public function itemLabel(string|Markup|Template|TranslatableInterface|Closure|null $label): static
     {
         $this->itemLabel = $label;
 
@@ -695,7 +696,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
     {
         $container = $this->getChildSchema($key);
 
-        return $this->translateText($this->evaluate($this->itemLabel, [
+        return $this->translateText($this->renderTemplate($this->evaluate($this->itemLabel, [
             'container' => $container,
             'index' => $index,
             'item' => $container,
@@ -703,7 +704,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
             'schema' => $container,
             'state' => $container?->getStateSnapshot() ?? [],
             'uuid' => $key,
-        ]));
+        ])));
     }
 
     public function hasItemLabels(): bool

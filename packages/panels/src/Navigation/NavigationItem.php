@@ -10,6 +10,7 @@ use Sylament\Support\Components\Component;
 use Sylament\Support\Components\Concerns\HasIcon;
 use Sylament\Support\Evaluation\ClosureParameter;
 use Sylament\Support\Icons\IconManager;
+use Sylament\Support\Twig\Template;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Service\Attribute\Required;
@@ -22,7 +23,7 @@ class NavigationItem extends Component
 {
     use HasIcon;
 
-    protected string|BackedEnum|Markup|Closure|null $activeIcon = null;
+    protected string|BackedEnum|Markup|Template|Closure|null $activeIcon = null;
 
     protected string|TranslatableInterface|Closure $label;
 
@@ -81,7 +82,7 @@ class NavigationItem extends Component
         return $this;
     }
 
-    public function activeIcon(string|BackedEnum|Markup|Closure|null $activeIcon): static
+    public function activeIcon(string|BackedEnum|Markup|Template|Closure|null $activeIcon): static
     {
         $this->activeIcon = $activeIcon;
 
@@ -167,7 +168,7 @@ class NavigationItem extends Component
 
     public function getActiveIcon(): string|BackedEnum|Markup|null
     {
-        return $this->evaluate($this->activeIcon);
+        return $this->renderTemplate($this->evaluate($this->activeIcon));
     }
 
     public function getLabel(): string

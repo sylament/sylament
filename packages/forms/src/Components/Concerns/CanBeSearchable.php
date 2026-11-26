@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Forms\Components\Concerns;
 
 use Closure;
+use Sylament\Support\Twig\Template;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
@@ -13,15 +14,15 @@ trait CanBeSearchable
 {
     protected bool|Closure|null $isSearchable = null;
 
-    protected string|Markup|TranslatableInterface|Closure|null $noOptionsMessage = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $noOptionsMessage = null;
 
-    protected string|Markup|TranslatableInterface|Closure|null $noSearchResultsMessage = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $noSearchResultsMessage = null;
 
     protected int|Closure $searchDebounce = 1000;
 
     protected string|TranslatableInterface|Closure|null $searchingMessage = null;
 
-    protected string|Markup|TranslatableInterface|Closure|null $searchPrompt = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $searchPrompt = null;
 
     /**
      * Nullable so `searchLabels(null)` — the setter's own declared arm — assigns
@@ -44,14 +45,14 @@ trait CanBeSearchable
         return $this;
     }
 
-    public function noOptionsMessage(string|Markup|TranslatableInterface|Closure|null $message): static
+    public function noOptionsMessage(string|Markup|Template|TranslatableInterface|Closure|null $message): static
     {
         $this->noOptionsMessage = $message;
 
         return $this;
     }
 
-    public function noSearchResultsMessage(string|Markup|TranslatableInterface|Closure|null $message): static
+    public function noSearchResultsMessage(string|Markup|Template|TranslatableInterface|Closure|null $message): static
     {
         $this->noSearchResultsMessage = $message;
 
@@ -72,7 +73,7 @@ trait CanBeSearchable
         return $this;
     }
 
-    public function searchPrompt(string|Markup|TranslatableInterface|Closure|null $message): static
+    public function searchPrompt(string|Markup|Template|TranslatableInterface|Closure|null $message): static
     {
         $this->searchPrompt = $message;
 
@@ -95,17 +96,17 @@ trait CanBeSearchable
 
     public function getNoOptionsMessage(): string|Markup
     {
-        return $this->translateText($this->evaluate($this->noOptionsMessage)) ?? new TranslatableMessage('components.select.no_options_message', domain: 'sylament-forms')->trans($this->getTranslator());
+        return $this->translateText($this->renderTemplate($this->evaluate($this->noOptionsMessage))) ?? new TranslatableMessage('components.select.no_options_message', domain: 'sylament-forms')->trans($this->getTranslator());
     }
 
     public function getNoSearchResultsMessage(): string|Markup
     {
-        return $this->translateText($this->evaluate($this->noSearchResultsMessage)) ?? new TranslatableMessage('components.select.no_search_results_message', domain: 'sylament-forms')->trans($this->getTranslator());
+        return $this->translateText($this->renderTemplate($this->evaluate($this->noSearchResultsMessage))) ?? new TranslatableMessage('components.select.no_search_results_message', domain: 'sylament-forms')->trans($this->getTranslator());
     }
 
     public function getSearchPrompt(): string|Markup
     {
-        return $this->translateText($this->evaluate($this->searchPrompt)) ?? new TranslatableMessage('components.select.search_prompt', domain: 'sylament-forms')->trans($this->getTranslator());
+        return $this->translateText($this->renderTemplate($this->evaluate($this->searchPrompt))) ?? new TranslatableMessage('components.select.search_prompt', domain: 'sylament-forms')->trans($this->getTranslator());
     }
 
     public function shouldSearchLabels(): bool

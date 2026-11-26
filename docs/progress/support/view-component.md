@@ -41,7 +41,7 @@ The Twig and UX port keeps none of it.
 `render(Environment $twig)` takes the Twig environment and returns a plain `?string` (null when no template is set), and the `Twig\Markup` wrapping, the `Htmlable` half, lives one layer out in [`ComponentExtension::renderComponent()`](../../../packages/support/src/Twig/Extension/ComponentExtension.php), which the `sy_render_component()` Twig function calls.
 There is a single render path (a Twig template), so the embedded-view fast path has nothing to optimize and `hasView()` has no choice to make, and template overriding is Symfony and Twig's own bundle-path concern, not something this class re-implements.
 Reversing this means re-introducing a second, PHP-generated render path, which is not planned.
-`Htmlable` → `Twig\Markup` and Blade `view()` → Twig `template()` are the systematic [translations](../translations.md#idiom) underneath this divergence.
+`Htmlable` → `Twig\Markup`, Blade `view()` → Twig `template()`, and a view handed to a slot → a [`Template`](helpers.md#template-names-a-template-that-a-getter-renders-once-per-request) from `Sylament\Support\template()` are the systematic [translations](../translations.md#idiom) underneath this divergence.
 
 ### Two-level template resolution with null vs. throw tail difference
 

@@ -15,7 +15,7 @@ owns:
 | [`emptyStateHeading()` / `getEmptyStateHeading()`](../../../packages/tables/src/Table/Concerns/HasEmptyState.php) | [`HasEmptyState`](../../../vendor/filament/tables/src/Table/Concerns/HasEmptyState.php) | done | — | [semantics](#the-empty-state-texts-read-the-record-labels) |
 | [`emptyStateDescription()` / `getEmptyStateDescription()`](../../../packages/tables/src/Table/Concerns/HasEmptyState.php) + [the `setUp()` default](../../../packages/tables/src/Table.php) | [`HasEmptyState`](../../../vendor/filament/tables/src/Table/Concerns/HasEmptyState.php), [`Table::setUp()`](../../../vendor/filament/tables/src/Table.php) | done | — | [semantics](#the-empty-state-texts-read-the-record-labels) |
 | [`emptyStateIcon()` / `getEmptyStateIcon()`](../../../packages/tables/src/Table/Concerns/HasEmptyState.php) | [`HasEmptyState`](../../../vendor/filament/tables/src/Table/Concerns/HasEmptyState.php) | done | — | [diverges](#the-empty-state-icon-getter-returns-null-and-the-fallback-lives-in-the-template) |
-| [`emptyState()` / `getEmptyState()` — the whole replacement block](../../../packages/tables/src/Table/Concerns/HasEmptyState.php) | [`HasEmptyState::emptyState()`](../../../vendor/filament/tables/src/Table/Concerns/HasEmptyState.php) | done | — | [diverges](#the-replacement-block-takes-markup-and-no-view) |
+| [`emptyState()` / `getEmptyState()` — the whole replacement block](../../../packages/tables/src/Table/Concerns/HasEmptyState.php) | [`HasEmptyState::emptyState()`](../../../vendor/filament/tables/src/Table/Concerns/HasEmptyState.php) | done | — | [semantics](#the-replacement-block-takes-a-markup-or-a-template-and-replaces-the-whole-state) |
 | [`emptyStateActions()` / `pushEmptyStateActions()` / `getEmptyStateActions()`](../../../packages/tables/src/Table/Concerns/HasEmptyState.php) | [`HasEmptyState`](../../../vendor/filament/tables/src/Table/Concerns/HasEmptyState.php) | done | — | [has-actions.md](has-actions.md#mergecachedflatactions-drops-the-overwrite-passthrough-and-its-one-caller-loops-cacheaction) |
 | [The empty-state block](../../../packages/tables/templates/partials/Table/index.html.twig) + [`table.css`](../../../packages/tables/assets/src/styles/components/table.css) | [`HasEmptyState.php`'s `fi-ta-empty-state`](../../../vendor/filament/tables/src/Table/Concerns/HasEmptyState.php), [`empty-state.css`](../../../vendor/filament/tables/resources/css/empty-state.css) | done | — | [can-be-lazy-loaded.md](can-be-lazy-loaded.md#the-lazy-loaded-window-is-server-gated-and-client-closed) · [semantics](#the-empty-states-heading-tag-demotes-itself-when-the-table-has-no-heading) · [table.md](table.md#every-rule-in-tablecss-is-scoped-under-the-sy-ta-root-one-class-above-vendors) |
 
@@ -40,6 +40,11 @@ That reads like an inconsistency and is vendor's `$secondLevelHeadingTag`, compu
 Vendor feeds the computed tag to nine call sites; this partial feeds two, the empty state and the [group heading](grouping.md).
 Of the seven it does not, one is the grid layout's group heading, which arrives with the layout columns; one is the [column manager](column-manager.md), whose panel takes a literal `headingLevel` prop; and five are the filters panel in its five layout positions, which takes a literal `headingLevel` of 3 ([a recorded rename](../renames.md#a-tag-name-template-prop-narrows-to-what-it-selects)) because it is [fixed chrome](has-filters.md#the-panel-takes-the-apply-actions-visibility-as-a-prop-and-its-groups-stay-keyed) rather than part of the table's outline.
 
+### The replacement block takes a `Markup` or a `Template`, and replaces the whole state
+
+Filament's `emptyState()` takes `View | Htmlable | Closure | null`; Sylament's takes `Markup|Template|Closure|null`, the `Htmlable` arm becoming [`Twig\Markup`](../translations.md#idiom) and the view a [`Template`](../support/helpers.md#template-names-a-template-that-a-getter-renders-once-per-request), which `getEmptyState()` renders to a `Markup`.
+The partial prints the block in place of the icon, heading, description and actions rather than beside them, as Filament's does.
+
 ## Divergences
 
 ### The empty state icon getter returns null, and the fallback lives in the template
@@ -54,9 +59,3 @@ The chain moves rather than disappearing: the `EMPTY_STATE` alias and the `heroi
 Keeping them in PHP would split one two-step fallback across a getter and a template, and would make the getter lie about whether the user configured anything.
 A caller asking *"did the user set an icon?"* gets a straight answer here; a caller wanting the rendered icon reads the partial's resolution.
 This is permanent.
-
-### The replacement block takes `Markup` and no view
-
-Filament's `emptyState()` takes `View | Htmlable | Closure | null`, so a caller can hand it a Blade view.
-Sylament's takes `Markup|Closure|null`: the `Htmlable` arm becomes [`Twig\Markup`](../translations.md#idiom), and the Blade `View` arm has no counterpart: a Twig template rendered to `Markup` takes its place.
-The partial prints the block in place of the icon, heading, description and actions rather than beside them, as Filament's does.

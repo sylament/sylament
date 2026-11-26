@@ -14,6 +14,7 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 use Twig\Markup;
 
+use function Sylament\Support\template;
 use function Symfony\Component\Translation\t;
 
 beforeEach(function (): void {
@@ -74,6 +75,13 @@ describe('chrome', function (): void {
         expect(($this->modal)(Action::make('archive')->modalContent($content('Three orders move.'))->modalContentFooter($content('Nothing is deleted.'))))
             ->toContainElement('p', 'Three orders move.')
             ->toContainElement('p', 'Nothing is deleted.');
+    });
+
+    it('renders a template given as its content, and one a closure returns with the record it is injected', function (): void {
+        expect(($this->modal)(Action::make('archive')->modalContent(template('@Fixtures/actions/templated-content.html.twig', ['record' => new Product('Desk')]))))
+            ->toContainElement('p', 'Archive Desk')
+            ->and(($this->modal)(Action::make('archive')->record(new Product('Lamp'))->modalContent(static fn (Product $record): Sylament\Support\Twig\Template => template('@Fixtures/actions/templated-content.html.twig', ['record' => $record]))))
+            ->toContainElement('p', 'Archive Lamp');
     });
 
     it('opens at 4xl aligned to its start, closable by its button, a click away or ESC, its first field taking the focus, with Submit before Cancel', function (): void {

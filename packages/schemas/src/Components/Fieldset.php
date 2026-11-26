@@ -10,6 +10,7 @@ use Sylament\Schemas\Components\Concerns\EntanglesStateWithSingularRelationship;
 use Sylament\Schemas\Components\Concerns\HasLabel;
 use Sylament\Schemas\Components\Contracts\CanEntangleWithSingularRelationships;
 use Sylament\Support\Components\Concerns\CanBeContained;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
@@ -22,7 +23,7 @@ class Fieldset extends Component implements CanEntangleWithSingularRelationships
 
     protected string $template = '@SylamentSchemas/partials/Fieldset/index.html.twig';
 
-    public static function make(string|Markup|TranslatableInterface|Closure|null $label = null): static
+    public static function make(string|Markup|Template|TranslatableInterface|Closure|null $label = null): static
     {
         $fieldset = static::newInstance();
 

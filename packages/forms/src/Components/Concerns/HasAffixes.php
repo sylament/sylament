@@ -8,6 +8,7 @@ use BackedEnum;
 use Closure;
 use Sylament\Actions\Action;
 use Sylament\Support\Enums\Size;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
@@ -25,7 +26,7 @@ trait HasAffixes
      */
     protected array $suffixActions = [];
 
-    protected string|Markup|TranslatableInterface|Closure|null $suffixLabel = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $suffixLabel = null;
 
     /**
      * @var array<string, Action>|null
@@ -37,16 +38,16 @@ trait HasAffixes
      */
     protected array $prefixActions = [];
 
-    protected string|Markup|TranslatableInterface|Closure|null $prefixLabel = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $prefixLabel = null;
 
-    protected string|BackedEnum|Markup|Closure|null $prefixIcon = null;
+    protected string|BackedEnum|Markup|Template|Closure|null $prefixIcon = null;
 
     /**
      * @var string|array<string>|Closure|null
      */
     protected string|array|Closure|null $prefixIconColor = null;
 
-    protected string|BackedEnum|Markup|Closure|null $suffixIcon = null;
+    protected string|BackedEnum|Markup|Template|Closure|null $suffixIcon = null;
 
     /**
      * @var string|array<string>|Closure|null
@@ -57,7 +58,7 @@ trait HasAffixes
 
     protected bool|Closure $isSuffixInline = false;
 
-    public function prefix(string|Markup|TranslatableInterface|Closure|null $label, bool|Closure $isInline = false): static
+    public function prefix(string|Markup|Template|TranslatableInterface|Closure|null $label, bool|Closure $isInline = false): static
     {
         $this->prefixLabel = $label;
         $this->inlinePrefix($isInline);
@@ -65,7 +66,7 @@ trait HasAffixes
         return $this;
     }
 
-    public function suffix(string|Markup|TranslatableInterface|Closure|null $label, bool|Closure $isInline = false): static
+    public function suffix(string|Markup|Template|TranslatableInterface|Closure|null $label, bool|Closure $isInline = false): static
     {
         $this->suffixLabel = $label;
         $this->inlineSuffix($isInline);
@@ -129,7 +130,7 @@ trait HasAffixes
         return $this;
     }
 
-    public function prefixIcon(string|BackedEnum|Markup|Closure|null $icon, bool|Closure $isInline = false): static
+    public function prefixIcon(string|BackedEnum|Markup|Template|Closure|null $icon, bool|Closure $isInline = false): static
     {
         $this->prefixIcon = $icon;
         $this->inlinePrefix($isInline);
@@ -147,7 +148,7 @@ trait HasAffixes
         return $this;
     }
 
-    public function suffixIcon(string|BackedEnum|Markup|Closure|null $icon, bool|Closure $isInline = false): static
+    public function suffixIcon(string|BackedEnum|Markup|Template|Closure|null $icon, bool|Closure $isInline = false): static
     {
         $this->suffixIcon = $icon;
         $this->inlineSuffix($isInline);
@@ -223,22 +224,22 @@ trait HasAffixes
 
     public function getPrefixLabel(): string|Markup|null
     {
-        return $this->translateText($this->evaluate($this->prefixLabel));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->prefixLabel)));
     }
 
     public function getSuffixLabel(): string|Markup|null
     {
-        return $this->translateText($this->evaluate($this->suffixLabel));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->suffixLabel)));
     }
 
     public function getPrefixIcon(): string|BackedEnum|Markup|null
     {
-        return $this->evaluate($this->prefixIcon);
+        return $this->renderTemplate($this->evaluate($this->prefixIcon));
     }
 
     public function getSuffixIcon(): string|BackedEnum|Markup|null
     {
-        return $this->evaluate($this->suffixIcon);
+        return $this->renderTemplate($this->evaluate($this->suffixIcon));
     }
 
     /**

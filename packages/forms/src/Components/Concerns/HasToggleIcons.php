@@ -6,22 +6,23 @@ namespace Sylament\Forms\Components\Concerns;
 
 use BackedEnum;
 use Closure;
+use Sylament\Support\Twig\Template;
 use Twig\Markup;
 
 trait HasToggleIcons
 {
-    protected string|BackedEnum|Markup|Closure|null $offIcon = null;
+    protected string|BackedEnum|Markup|Template|Closure|null $offIcon = null;
 
-    protected string|BackedEnum|Markup|Closure|null $onIcon = null;
+    protected string|BackedEnum|Markup|Template|Closure|null $onIcon = null;
 
-    public function offIcon(string|BackedEnum|Markup|Closure|null $icon): static
+    public function offIcon(string|BackedEnum|Markup|Template|Closure|null $icon): static
     {
         $this->offIcon = $icon;
 
         return $this;
     }
 
-    public function onIcon(string|BackedEnum|Markup|Closure|null $icon): static
+    public function onIcon(string|BackedEnum|Markup|Template|Closure|null $icon): static
     {
         $this->onIcon = $icon;
 
@@ -30,12 +31,12 @@ trait HasToggleIcons
 
     public function getOffIcon(): string|BackedEnum|Markup|null
     {
-        return $this->evaluate($this->offIcon);
+        return $this->renderTemplate($this->evaluate($this->offIcon));
     }
 
     public function getOnIcon(): string|BackedEnum|Markup|null
     {
-        return $this->evaluate($this->onIcon);
+        return $this->renderTemplate($this->evaluate($this->onIcon));
     }
 
     public function hasOffIcon(): bool

@@ -7,6 +7,7 @@ namespace Sylament\Support;
 use Countable;
 use DateTimeInterface;
 use Stringable;
+use Sylament\Support\Twig\Template;
 use Symfony\Component\String\Inflector\EnglishInflector;
 use Twig\Markup;
 
@@ -253,4 +254,12 @@ function diff_for_humans(DateTimeInterface $date, DateTimeInterface $now): strin
     }
 
     return $difference->invert === 1 ? $time . ' from now' : $time . ' ago';
+}
+
+/**
+ * @param array<string, mixed> $context
+ */
+function template(string $template, array $context = []): Template
+{
+    return new Template($template, $context);
 }

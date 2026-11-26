@@ -33,6 +33,7 @@ use Sylament\Support\Components\Concerns\HasAlignment;
 use Sylament\Support\Components\Concerns\HasExtraAttributes;
 use Sylament\Support\Components\ViewComponent;
 use Sylament\Support\Evaluation\ClosureParameter;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Environment;
 use Twig\Markup;
@@ -208,9 +209,9 @@ class Schema extends ViewComponent
     }
 
     /**
-     * @param array<Component|Action|ActionGroup|string|Markup|TranslatableInterface>|Component|Action|ActionGroup|string|Markup|TranslatableInterface|Closure $components
+     * @param array<Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface>|Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface|Closure $components
      */
-    public static function start(array|Component|Action|ActionGroup|string|Markup|TranslatableInterface|Closure $components): static
+    public static function start(array|Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface|Closure $components): static
     {
         return static::make()
             ->components($components)
@@ -218,9 +219,9 @@ class Schema extends ViewComponent
     }
 
     /**
-     * @param array<Component|Action|ActionGroup|string|Markup|TranslatableInterface>|Component|Action|ActionGroup|string|Markup|TranslatableInterface|Closure $components
+     * @param array<Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface>|Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface|Closure $components
      */
-    public static function end(array|Component|Action|ActionGroup|string|Markup|TranslatableInterface|Closure $components): static
+    public static function end(array|Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface|Closure $components): static
     {
         return static::make()
             ->components($components)
@@ -228,9 +229,9 @@ class Schema extends ViewComponent
     }
 
     /**
-     * @param array<Component|Action|ActionGroup|string|Markup|TranslatableInterface>|Component|Action|ActionGroup|string|Markup|TranslatableInterface|Closure $components
+     * @param array<Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface>|Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface|Closure $components
      */
-    public static function center(array|Component|Action|ActionGroup|string|Markup|TranslatableInterface|Closure $components): static
+    public static function center(array|Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface|Closure $components): static
     {
         return static::make()
             ->components($components)
@@ -238,9 +239,9 @@ class Schema extends ViewComponent
     }
 
     /**
-     * @param array<Component|Action|ActionGroup|string|Markup|TranslatableInterface>|Component|Action|ActionGroup|string|Markup|TranslatableInterface|Closure $components
+     * @param array<Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface>|Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface|Closure $components
      */
-    public static function between(array|Component|Action|ActionGroup|string|Markup|TranslatableInterface|Closure $components): static
+    public static function between(array|Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface|Closure $components): static
     {
         return static::make()
             ->components($components)

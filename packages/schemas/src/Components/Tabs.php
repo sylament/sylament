@@ -18,6 +18,7 @@ use Sylament\Support\Components\Concerns\CanBeContained;
 use Sylament\Support\Enums\IconPosition;
 use Sylament\Support\Enums\IconSize;
 use Sylament\Support\Twig\Extension\IconExtension;
+use Sylament\Support\Twig\Template;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Contracts\Service\Attribute\Required;
@@ -60,7 +61,7 @@ class Tabs extends Component
      */
     protected ?RequestStack $requestStack = null;
 
-    public static function make(string|Markup|TranslatableInterface|Closure|null $label = null): static
+    public static function make(string|Markup|Template|TranslatableInterface|Closure|null $label = null): static
     {
         $tabs = static::newInstance();
 

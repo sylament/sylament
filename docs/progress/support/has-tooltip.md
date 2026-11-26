@@ -22,7 +22,7 @@ Tables' column tier has its own [`Columns\Concerns\HasTooltip`](../../../package
 
 ### A message is translated by the getter, so a reader still gets a string or `Markup`
 
-`tooltip()` accepts a `TranslatableInterface` beside a string, a `Markup` and a closure, and `getTooltip()` returns `$this->translateText($this->evaluate($this->tooltip))`, so a closure that answers a message is translated too.
+`tooltip()` accepts a `TranslatableInterface` and a `Template` beside a string, a `Markup` and a closure, and `getTooltip()` returns `$this->translateText($this->renderTemplate($this->evaluate($this->tooltip)))`, so a closure that answers a message is translated too.
 `hasTooltip()` still tests the stored value against `null`, which a message is not.
 `badgeTooltip()` and `placeholder()` take a message the same way, and a numeric `badge()` is [never offered to the translator](../schemas/tab.md#getbadge-casts-an-evaluated-badge-to-string).
 

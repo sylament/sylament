@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Actions\Concerns;
 
 use Closure;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
@@ -12,13 +13,13 @@ use function Symfony\Component\String\u;
 
 trait HasLabel
 {
-    protected string|Markup|TranslatableInterface|Closure|null $label = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $label = null;
 
     protected bool|Closure $isLabelHidden = false;
 
     protected bool $shouldTranslateLabel = false;
 
-    public function label(string|Markup|TranslatableInterface|Closure|null $label): static
+    public function label(string|Markup|Template|TranslatableInterface|Closure|null $label): static
     {
         $this->label = $label;
 
@@ -41,7 +42,7 @@ trait HasLabel
             return $this->getTranslator()->trans($label);
         }
 
-        return $this->translateText($label);
+        return $this->translateText($this->renderTemplate($label));
     }
 
     public function hiddenLabel(bool|Closure $condition = true): static

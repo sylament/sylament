@@ -13,6 +13,7 @@ use Sylament\Support\Components\Concerns\HasAlignment;
 use Sylament\Support\Components\Concerns\HasFromBreakpoint;
 use Sylament\Support\Components\Concerns\HasVerticalAlignment;
 use Sylament\Support\Enums\VerticalAlignment;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
@@ -26,7 +27,7 @@ class Flex extends Component implements CanEntangleWithSingularRelationships
     protected string $template = '@SylamentSchemas/partials/Flex/index.html.twig';
 
     /**
-     * @param array<Component|Action|ActionGroup|string|Markup|TranslatableInterface>|Closure $schema
+     * @param array<Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface>|Closure $schema
      */
     public static function make(array|Closure $schema): static
     {

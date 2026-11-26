@@ -6,15 +6,16 @@ namespace Sylament\Support\Components\Concerns;
 
 use BackedEnum;
 use Closure;
+use Sylament\Support\Twig\Template;
 use Twig\Markup;
 
 use function Sylament\Support\filled;
 
 trait HasIcon
 {
-    protected string|BackedEnum|Markup|Closure|false|null $icon = null;
+    protected string|BackedEnum|Markup|Template|Closure|false|null $icon = null;
 
-    public function icon(string|BackedEnum|Markup|Closure|null $icon): static
+    public function icon(string|BackedEnum|Markup|Template|Closure|null $icon): static
     {
         $this->icon = filled($icon) ? $icon : false;
 
@@ -23,7 +24,7 @@ trait HasIcon
 
     public function getIcon(string|BackedEnum|Markup|null $default = null): string|BackedEnum|Markup|null
     {
-        $icon = $this->evaluate($this->icon);
+        $icon = $this->renderTemplate($this->evaluate($this->icon));
 
         if ($icon === false) {
             return null;

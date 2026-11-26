@@ -40,6 +40,7 @@ use Sylament\Schemas\State\Casts\OptionsArrayStateCast;
 use Sylament\Schemas\State\Casts\OptionStateCast;
 use Sylament\Support\Components\Attributes\Exposed;
 use Sylament\Support\Icons\IconManager;
+use Sylament\Support\Twig\Template;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\Choice;
@@ -116,9 +117,9 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
 
     protected ?Closure $createOptionUsing = null;
 
-    protected string|Markup|TranslatableInterface|Closure|null $createOptionModalHeading = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $createOptionModalHeading = null;
 
-    protected string|Markup|TranslatableInterface|Closure|null $editOptionModalHeading = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $editOptionModalHeading = null;
 
     protected ?Closure $modifyCreateOptionActionUsing = null;
 
@@ -824,14 +825,14 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
         return $this->applyOptionActionModifiers($action, $this->modifyCreateOptionActionUsing);
     }
 
-    public function createOptionModalHeading(string|Markup|TranslatableInterface|Closure|null $heading): static
+    public function createOptionModalHeading(string|Markup|Template|TranslatableInterface|Closure|null $heading): static
     {
         $this->createOptionModalHeading = $heading;
 
         return $this;
     }
 
-    public function editOptionModalHeading(string|Markup|TranslatableInterface|Closure|null $heading): static
+    public function editOptionModalHeading(string|Markup|Template|TranslatableInterface|Closure|null $heading): static
     {
         $this->editOptionModalHeading = $heading;
 
@@ -966,12 +967,12 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
 
     public function getCreateOptionModalHeading(): string|Markup|null
     {
-        return $this->translateText($this->evaluate($this->createOptionModalHeading));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->createOptionModalHeading)));
     }
 
     public function getEditOptionModalHeading(): string|Markup|null
     {
-        return $this->translateText($this->evaluate($this->editOptionModalHeading));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->editOptionModalHeading)));
     }
 
     /**

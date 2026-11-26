@@ -6,6 +6,8 @@ ports:
 owns:
   - packages/support/src/Twig/Extension/IconExtension.php
   - packages/support/src/Twig/Extension/MarkupExtension.php
+  - packages/support/src/Twig/Template.php
+  - packages/support/src/Twig/TemplateRenderer.php
   - packages/support/src/helpers.php
 ---
 # helpers.php (support)
@@ -30,6 +32,7 @@ The markup of Filament's `generate_loading_indicator_html()` is ported as the [l
 | [`only()`](../../../packages/support/src/helpers.php) | [`Illuminate/Collections/Arr.php`](../../../vendor/laravel/framework/src/Illuminate/Collections/Arr.php) | done | — | [diverges](#wrap-and-the-laravel-globals-are-reimplemented-not-forwarded) |
 | [`except()`](../../../packages/support/src/helpers.php) | [`Illuminate/Collections/Arr.php`](../../../vendor/laravel/framework/src/Illuminate/Collections/Arr.php) | done | — | [diverges](#wrap-and-the-laravel-globals-are-reimplemented-not-forwarded) |
 | [`plural()`](../../../packages/support/src/helpers.php) | [`Str::plural()`](../../../vendor/laravel/framework/src/Illuminate/Support/Str.php) | done | — | [diverges](#wrap-and-the-laravel-globals-are-reimplemented-not-forwarded) |
+| [`template()`](../../../packages/support/src/helpers.php) and the [`Template`](../../../packages/support/src/Twig/Template.php) it returns, rendered by [`TemplateRenderer`](../../../packages/support/src/Twig/TemplateRenderer.php) | [`view()`](../../../vendor/laravel/framework/src/Illuminate/Foundation/helpers.php) | done | — | [semantics](#template-names-a-template-that-a-getter-renders-once-per-request) · [component.md](component.md#a-template-renders-in-the-getter-through-an-injected-renderer-which-a-new-built-component-lacks) |
 | [`sy_markup()` function, `sy_filled` and `sy_markup` tests](../../../packages/support/src/Twig/Extension/MarkupExtension.php) | — (Sylament addition, the Twig face of `filled()` and `Twig\Markup`) | done | — | — |
 | [`sy_plain_text` filter](../../../packages/support/src/Twig/Extension/MarkupExtension.php) | the `html_entity_decode(strip_tags($tabLabel->toHtml()), ENT_QUOTES \| ENT_HTML5, 'UTF-8')` Filament inlines for an `Htmlable` ([`Tabs.php`](../../../vendor/filament/schemas/src/Components/Tabs.php)) | done | — | [semantics](#sy_plain_text-reads-a-markup-as-the-text-filaments-decode-gives-and-leaves-a-string-alone) |
 | `generate_icon_html()`, on [`IconExtension`](../../../packages/support/src/Twig/Extension/IconExtension.php) | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | done | — | [diverges](#generate_icon_html-moved-to-the-twig-extension) · [diverges](#decorative-icon-defaults-rely-on-ux-icons-not-on-bundled-icon-sets) |
@@ -58,6 +61,16 @@ Filament's `is_slot_empty()` wraps any `Htmlable` in a Blade `ComponentSlot` and
 Twig has no slot object with that method, so the port needs its own emptiness test over rendered markup, and it lands with the first template that has to tell an empty block from a filled one.
 
 ## Semantics
+
+### `template()` names a template that a getter renders once per request
+
+`template($template, $context)` returns a [`Template`](../../../packages/support/src/Twig/Template.php), a final readonly value holding the template's name and its context, and renders nothing itself, so the helper stays pure.
+Every setter that takes a `Markup` takes a `Template` too, as Filament's take a view, and the component renders it to a `Markup` in its getter, so a reader never meets a `Template` ([component.md](component.md#a-template-renders-in-the-getter-through-an-injected-renderer-which-a-new-built-component-lacks)).
+The template sees only its own context, never the variables of the shipped template that prints the result, because it renders on its own through `Environment::render()`.
+[`TemplateRenderer`](../../../packages/support/src/Twig/TemplateRenderer.php), an internal support service, does the rendering and remembers each instance's `Markup` in a `WeakMap` until `kernel.reset`.
+So one instance renders once in a request however often its getter is read, and one held by an object that lives for the process, a `Panel`'s `brandLogo()`, renders afresh on the next request of a worker, reading what changed in between.
+A closure returning `template(…)` builds a new instance on every read, so it renders on every read, as the closure runs on every read.
+A render given extra context, merged over the template's own, is never remembered, because its context differs from render to render.
 
 ### `sy_plain_text` reads a `Markup` as the text Filament's decode gives, and leaves a string alone
 

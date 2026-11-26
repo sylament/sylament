@@ -76,7 +76,7 @@ The port sets `sy-section-content` in `getExtraTemplateData()` with a replacing 
 
 ### A heading and a description are strings, markup or messages, translated in the getter
 
-`heading()` and `description()` take `string|Markup|TranslatableInterface|Closure|null`, and each getter evaluates the value and then translates a message through the section's translator, so the template and `getHeadingsCount()` read a string or a `Markup`.
+`heading()` and `description()` take `string|Markup|Template|TranslatableInterface|Closure|null`, and each getter evaluates the value and then translates a message through the section's translator, so the template and `getHeadingsCount()` read a string or a `Markup`.
 A plain string stays a literal.
 The slot setters (`afterHeader()`, `footer()` and the others) take a message as a child like any child schema: it becomes an escaped [`Text`](text.md), never the raw [`Html`](html.md) a non-component child otherwise becomes ([schema.md](schema.md#a-message-child-is-an-escaped-text)).
 
@@ -105,7 +105,7 @@ Nothing checks it.
 ### The array-heading constructor shorthand is dropped
 
 Filament's `__construct`/`make()` accept `array` and branch `is_array($heading) ? $this->components($heading) : $this->heading($heading)`, so `Section::make([...components])` doubles as a components shorthand.
-Sylament types the argument `string|Markup|TranslatableInterface|Closure|null` and always calls `heading()`, so callers pass children through `->components()` explicitly.
+Sylament types the argument `string|Markup|Template|TranslatableInterface|Closure|null` and always calls `heading()`, so callers pass children through `->components()` explicitly.
 **Provisional:** re-adding the `array` arm (and `array` in the signature) restores parity if a consumer wants the shorthand.
 
 ### A hidden label stays in the DOM as screen-reader-only text

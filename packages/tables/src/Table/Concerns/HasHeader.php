@@ -5,23 +5,24 @@ declare(strict_types=1);
 namespace Sylament\Tables\Table\Concerns;
 
 use Closure;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
 trait HasHeader
 {
-    protected string|Markup|TranslatableInterface|Closure|null $heading = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $heading = null;
 
-    protected string|Markup|TranslatableInterface|Closure|null $description = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $description = null;
 
-    public function heading(string|Markup|TranslatableInterface|Closure|null $heading): static
+    public function heading(string|Markup|Template|TranslatableInterface|Closure|null $heading): static
     {
         $this->heading = $heading;
 
         return $this;
     }
 
-    public function description(string|Markup|TranslatableInterface|Closure|null $description): static
+    public function description(string|Markup|Template|TranslatableInterface|Closure|null $description): static
     {
         $this->description = $description;
 
@@ -30,11 +31,11 @@ trait HasHeader
 
     public function getHeading(): string|Markup|null
     {
-        return $this->translateText($this->evaluate($this->heading));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->heading)));
     }
 
     public function getDescription(): string|Markup|null
     {
-        return $this->translateText($this->evaluate($this->description));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->description)));
     }
 }

@@ -25,7 +25,7 @@ owns:
 
 ### An indicator's label may be a message, which the indicator translates itself
 
-`make()` and `label()` take `string|Markup|TranslatableInterface|Closure`, and `getLabel()` translates a message through the chip's own translator: an `Indicator` is a component built by `newInstance()` and registered as a service, so it holds a translator wherever it is made through `make()`.
+`make()` and `label()` take `string|Markup|Template|TranslatableInterface|Closure`, and `getLabel()` translates a message through the chip's own translator: an `Indicator` is a component built by `newInstance()` and registered as a service, so it holds a translator wherever it is made through `make()`.
 A filter's own chips are [base-filter.md](base-filter.md#the-default-chip-is-one-indicator-state-message)'s.
 
 ## Divergences

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Sylament\Schemas\Components\Html;
+use Sylament\Tests\Fixtures\Support\RenderCount;
 use Twig\Markup;
 
 use function Sylament\Support\blank;
@@ -13,6 +15,7 @@ use function Sylament\Support\only;
 use function Sylament\Support\plural;
 use function Sylament\Support\sanitize_css_color;
 use function Sylament\Support\sanitize_url;
+use function Sylament\Support\template;
 use function Sylament\Support\wrap;
 
 it('reads a value as blank or filled by its class', function (mixed $value, bool $blank): void {
@@ -117,4 +120,9 @@ it('drops the listed keys', function (): void {
 it("inflects only a phrase's last word, by the inflector's last candidate", function (): void {
     expect(plural('blog post'))->toBe('blog posts')
         ->and(plural('sales person'))->toBe('sales people');
+});
+
+it('names a template and its context for a slot that takes markup, which renders it', function (): void {
+    expect($this->renderSchemaComponent(Html::make(template('@Fixtures/support/counted-greeting.html.twig', ['greeting' => 'Hello', 'count' => new RenderCount()]))))
+        ->toContainElement('p', 'Hello, render 1');
 });

@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace Sylament\Schemas\Components\Concerns;
 
 use Closure;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
 trait HasHeading
 {
-    protected string|Markup|TranslatableInterface|Closure|null $heading = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $heading = null;
 
-    public function heading(string|Markup|TranslatableInterface|Closure|null $heading = null): static
+    public function heading(string|Markup|Template|TranslatableInterface|Closure|null $heading = null): static
     {
         $this->heading = $heading;
 
@@ -21,6 +22,6 @@ trait HasHeading
 
     public function getHeading(): string|Markup|null
     {
-        return $this->translateText($this->evaluate($this->heading));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->heading)));
     }
 }

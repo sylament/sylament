@@ -10,6 +10,7 @@ use Sylament\Actions\ActionGroup;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Html;
 use Sylament\Schemas\Components\Text;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
@@ -20,9 +21,9 @@ use function Sylament\Support\wrap;
 trait HasComponents
 {
     /**
-     * @var array<Component|Action|ActionGroup|string|Markup|TranslatableInterface>|Component|Action|ActionGroup|string|Markup|TranslatableInterface|Closure
+     * @var array<Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface>|Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface|Closure
      */
-    protected array|Component|Action|ActionGroup|string|Markup|TranslatableInterface|Closure $components = [];
+    protected array|Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface|Closure $components = [];
 
     /**
      * @var array<Component|Action|ActionGroup>|null
@@ -30,9 +31,9 @@ trait HasComponents
     protected ?array $cachedComponents = null;
 
     /**
-     * @param array<Component|Action|ActionGroup|string|Markup|TranslatableInterface>|Component|Action|ActionGroup|string|Markup|TranslatableInterface|Closure $components
+     * @param array<Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface>|Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface|Closure $components
      */
-    public function components(array|Component|Action|ActionGroup|string|Markup|TranslatableInterface|Closure $components): static
+    public function components(array|Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface|Closure $components): static
     {
         $this->components = $components;
         $this->cachedComponents = null;
@@ -48,7 +49,7 @@ trait HasComponents
     {
         if (!$this->components instanceof Closure) {
             $this->components = array_map(
-                static fn (Component|Action|ActionGroup|string|Markup|TranslatableInterface $component): Component|Action|ActionGroup|string|Markup|TranslatableInterface => match (true) {
+                static fn (Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface $component): Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface => match (true) {
                     $component instanceof Component => $component->getClone(),
                     $component instanceof Action, $component instanceof ActionGroup => clone $component,
                     default => $component,

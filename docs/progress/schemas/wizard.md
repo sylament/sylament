@@ -27,7 +27,7 @@ Filament does the same with Alpine, from an `x-data` object plus `x-show`/`x-bin
 | [`nextStep(int)` — `#[Exposed]`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::nextStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#nextstep-hardens-an-out-of-range-index-and-fills-the-next-step-through-the-schema-tier-walker) · [semantics](#the-step-index-advances-before-validation-runs) |
 | [`previousStep(int)` — `#[Exposed]`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::previousStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [semantics](#previousstep-moves-the-server-index-and-announces-nothing) |
 | [`goToStep(string)`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::goToStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
-| [Browser events `next-wizard-step` / `go-to-wizard-step`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::nextStep()`/`goToStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#a-next-wizard-step-event-advances-only-the-wizards-of-the-host-that-dispatched-it) |
+| [Browser events `next-wizard-step` / `go-to-wizard-step`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::nextStep()`/`goToStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#a-wizard-step-event-moves-only-the-wizards-of-the-host-that-dispatched-it) |
 | [`getNextAction()` / `nextAction()` / `getNextActionName()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::getNextAction()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#the-footer-actions-are-inert-triggers-clicked-through-their-wrapper) · [semantics](#the-default-back-and-next-labels-and-the-step-status-texts-come-from-the-catalogue) |
 | [`getPreviousAction()` / `previousAction()` / `getPreviousActionName()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::getPreviousAction()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#the-footer-actions-are-inert-triggers-clicked-through-their-wrapper) · [semantics](#the-default-back-and-next-labels-and-the-step-status-texts-come-from-the-catalogue) |
 | `livewireTarget('callSchemaComponentMethod')` on the next action | [`Wizard::getNextAction()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | skipped | — | [diverges](#the-footer-actions-are-inert-triggers-clicked-through-their-wrapper) |
@@ -96,10 +96,10 @@ It walks up the wizard's own ancestors rather than down from the root, because a
 For the same reason it never searches an ancestor's other child schemas: a slot schema is rebuilt on every call, so the walk cannot tell which of them comes before the one it climbed from, and two same-keyed wizards in two child schemas of one component (a `Section`'s body and its `footer()`, a field's `aboveContent()` and `belowContent()`) still collide.
 Each wizard's step keys are left as they are, so two wizards with same-labelled steps still share those steps' keys and ids.
 
-### A next-wizard-step event advances only the wizards of the host that dispatched it
+### A wizard step event moves only the wizards of the host that dispatched it
 
-Filament's wizard matches `next-wizard-step` on `$event.detail.key` alone at the window, so two live components on one page whose wizards share a key advance together.
-UX Live dispatches a browser event on the host's own element, so the controller's `onNextStepEvent` first requires the event's target to be its closest live root, then matches the key; the event's name and detail stay Filament's.
+Filament's wizard matches `next-wizard-step` and `go-to-wizard-step` on `$event.detail.key` alone at the window, so two live components on one page whose wizards share a key advance together, and a `goToStep()` in one moves both.
+UX Live dispatches a browser event on the host's own element, so the controller's `onNextStepEvent` and `onGoToStepEvent` each first require the event's target to be its closest live root, then match the key; the events' names and details stay Filament's.
 
 ### The footer actions are inert triggers, clicked through their wrapper
 

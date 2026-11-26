@@ -143,7 +143,15 @@ export default class extends Controller<HTMLElement> {
     this.#goToNextStep();
   }
 
+  /**
+   * Go to the step a server-side `goToStep()` named, on an event the host dispatches on its own
+   * element, as `onNextStepEvent()` does.
+   */
   onGoToStepEvent(event: CustomEvent<{ key?: unknown; step?: unknown }>): void {
+    if (event.target !== this.element.closest('[data-controller~="live"]')) {
+      return;
+    }
+
     const step = event.detail?.step;
 
     if (event.detail?.key !== this.keyValue || typeof step !== "string") {

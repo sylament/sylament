@@ -26,7 +26,7 @@ trait EvaluatesClosures
 
     public function getInvoker(): Invoker
     {
-        return $this->invoker ??= new Invoker(new Container());
+        return $this->invoker ??= new Invoker(new Container(), privateServiceIds: []);
     }
 
     /**

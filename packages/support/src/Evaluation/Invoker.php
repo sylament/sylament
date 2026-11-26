@@ -13,8 +13,6 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionParameter;
 use RuntimeException;
-use Sylament\Support\Components\Component;
-use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -22,8 +20,12 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class Invoker
 {
+    /**
+     * @param array<string, true> $privateServiceIds the ids `PrivateServiceIdsPass` collects, which `$container` holds but does not answer `has()` for
+     */
     public function __construct(
         private readonly ContainerInterface $container,
+        private readonly array $privateServiceIds,
     ) {
     }
 
@@ -76,7 +78,7 @@ class Invoker
                 continue;
             }
 
-            if ($typeName !== null && $this->isPrivateService($typeName)) {
+            if ($typeName !== null && isset($this->privateServiceIds[$typeName])) {
                 $closure = $context === null ? 'A closure' : "The closure for [{$context}]";
 
                 throw new LogicException("{$closure} asks for {$typeName} \${$name}, a private service; closures resolve only public services: inject it into the constructor of the class that defines the closure and use it through \$this there.");
@@ -102,13 +104,6 @@ class Invoker
         }
 
         return $callable(...$args);
-    }
-
-    private function isPrivateService(string $typeName): bool
-    {
-        return $this->container instanceof Container
-            && !is_a($typeName, Component::class, true)
-            && isset($this->container->getRemovedIds()[$typeName]);
     }
 
     private function getParameterClassName(ReflectionParameter $parameter): ?string

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Tests\Fixtures\Support;
 
 /**
- * A private service no fixture references, so the compiled container lists it and its alias as removed.
+ * `Greeter`'s one implementation, so the container aliases the interface to it privately; no fixture references it.
  */
 final class PrivateGreeter implements Greeter
 {

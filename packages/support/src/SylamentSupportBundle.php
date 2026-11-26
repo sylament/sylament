@@ -10,6 +10,7 @@ use Sylament\Support\Components\Component;
 use Sylament\Support\Configuration\ComponentManager;
 use Sylament\Support\Contracts\ConfiguresDefaults;
 use Sylament\Support\DependencyInjection\Compiler\ComponentResolverPass;
+use Sylament\Support\DependencyInjection\Compiler\PrivateServiceIdsPass;
 use Sylament\Support\DependencyInjection\Compiler\RemoveTestOnlyServicesPass;
 use Sylament\Support\DependencyInjection\Compiler\StaticInstancePass;
 use Sylament\Support\DependencyInjection\ComponentResolver;
@@ -26,11 +27,13 @@ use Sylament\Support\Twig\Extension\GridExtension;
 use Sylament\Support\Twig\Extension\IconExtension;
 use Sylament\Support\Twig\Extension\MarkupExtension;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\UX\Icons\IconRendererInterface;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\abstract_arg;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_locator;
@@ -50,6 +53,7 @@ class SylamentSupportBundle extends SylamentBundle
         $container->addCompilerPass(new StaticInstancePass());
         $container->addCompilerPass(new ComponentResolverPass());
         $container->addCompilerPass(new RemoveTestOnlyServicesPass());
+        $container->addCompilerPass(new PrivateServiceIdsPass(), PassConfig::TYPE_BEFORE_REMOVING, -1024);
 
         $container->registerForAutoconfiguration(Component::class)
             ->addTag(self::COMPONENT_TAG);
@@ -231,7 +235,8 @@ class SylamentSupportBundle extends SylamentBundle
         $services
             ->set('sylament_support.invoker', Invoker::class)
             ->args([
-                '$container' => service('service_container'),
+                service('service_container'),
+                abstract_arg('the ids of the private services, which PrivateServiceIdsPass sets'),
             ])
             ->alias(Invoker::class, 'sylament_support.invoker');
 

@@ -6,8 +6,12 @@ use Sylament\Schemas\Components\Html;
 use Sylament\Support\DependencyInjection\StaticInstanceRegistry;
 use Sylament\Support\Evaluation\ClosureParameter;
 use Sylament\Support\Evaluation\Invoker;
+use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Support\Greeter;
+use Sylament\Tests\Fixtures\Support\Icons\Icon;
 use Sylament\Tests\Fixtures\Support\PrivateGreeter;
+use Sylament\Tests\Fixtures\Support\SignedUrlGenerator;
 
 it('fills a closure parameter from the first source that has it', function (Closure $closure, array $named, array $typed, ?Closure $resolve, mixed $result): void {
     expect($this::getContainer()->get(Invoker::class)->call($closure, $named, $typed, $resolve))->toBe($result);
@@ -50,19 +54,30 @@ it('throws naming the parameter no source fills, and the class the closure was e
         ->toThrow(RuntimeException::class, 'An attempt was made to evaluate a closure for [Sylament\Schemas\Components\Html], but [$date] was unresolvable.');
 });
 
-it('refuses a closure typed as a private service, naming the constructor route', function (Closure $closure): void {
+it('refuses a closure typed as a private service, naming the constructor route', function (Closure $closure, string $parameter): void {
     expect(fn (): mixed => $this::getContainer()->get(Invoker::class)->call($closure, context: Html::class))->toThrow(
         LogicException::class,
-        'The closure for [Sylament\\Schemas\\Components\\Html] asks for Sylament\\Tests\\Fixtures\\Support\\Greeter $greeter, a private service; closures resolve only public services: inject it into the constructor of the class that defines the closure and use it through $this there.',
+        "The closure for [Sylament\\Schemas\\Components\\Html] asks for {$parameter}, a private service; closures resolve only public services: inject it into the constructor of the class that defines the closure and use it through \$this there.",
     );
 })->with([
-    'required' => [fn (Greeter $greeter): string => $greeter->greet()],
-    'nullable' => [fn (?Greeter $greeter): string => $greeter?->greet() ?? 'null'],
-    'defaulted' => [fn (Greeter $greeter = new PrivateGreeter()): string => $greeter->greet()],
+    'an aliased interface, required' => [fn (Greeter $greeter): string => $greeter->greet(), Greeter::class . ' $greeter'],
+    'an aliased interface, nullable' => [fn (?Greeter $greeter): string => $greeter?->greet() ?? 'null', Greeter::class . ' $greeter'],
+    'an aliased interface, defaulted' => [fn (Greeter $greeter = new PrivateGreeter()): string => $greeter->greet(), Greeter::class . ' $greeter'],
+    'a private service the container keeps' => [fn (?HookLog $log): string => $log instanceof HookLog ? 'log' : 'null', HookLog::class . ' $log'],
 ]);
 
-it('passes null to a nullable parameter typed as a class no service names', function (): void {
-    expect($this::getContainer()->get(Invoker::class)->call(fn (?DateTimeImmutable $date): string => $date?->format('Y') ?? 'null'))->toBe('null');
+it('passes null to a nullable parameter typed as a class no service names', function (Closure $closure): void {
+    expect($this::getContainer()->get(Invoker::class)->call($closure))->toBe('null');
+})->with([
+    'a class the container never registered' => [fn (?DateTimeImmutable $date): string => $date?->format('Y') ?? 'null'],
+    'an enum' => [fn (?Icon $icon): string => $icon?->value ?? 'null'],
+    'a class the glob registered and nothing uses' => [fn (?SignedUrlGenerator $generator): string => $generator instanceof SignedUrlGenerator ? 'generator' : 'null'],
+]);
+
+it('passes null to a nullable parameter typed as an entity the glob registers, as on a form with no record', function (): void {
+    $this::bootKernel(['environment' => 'registered_entities']);
+
+    expect($this::getContainer()->get(Invoker::class)->call(fn (?Article $article): string => $article instanceof Article ? 'article' : 'null', context: Html::class))->toBe('null');
 });
 
 it('passes null to a nullable parameter typed as a component class', function (): void {

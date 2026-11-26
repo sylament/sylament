@@ -8,10 +8,15 @@ use Sylament\Schemas\Components\Section;
 use Sylament\Support\Components\ViewComponent;
 use Sylament\Tests\Fixtures\Schemas\ExtraDataHtml;
 
-it('renders the explicit template over the default one', function (): void {
-    $html = Html::make('<p>Greeting</p>')->defaultTemplate('@Fixtures/schemas/template-context.html.twig');
+it('renders the default template until template() names one', function (): void {
+    $html = new class extends Html {
+        protected string $template;
+    }
+    ->content('<p>Greeting</p>')
+    ->defaultTemplate('@Fixtures/schemas/template-context.html.twig');
 
-    expect($this->renderSchemaComponent($html))->toContainElement('p', 'Greeting')
+    expect($this->renderSchemaComponent($html))->toContainElement('[data-template="context"] [data-variable="component"]', '<p>Greeting</p>')
+        ->and($this->renderSchemaComponent($html->template('@SylamentSchemas/partials/Html/index.html.twig')))->toContainElement('p', 'Greeting')
         ->not->toContainElement('[data-template]');
 });
 

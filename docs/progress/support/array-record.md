@@ -13,5 +13,12 @@ Actions' [`InteractsWithRecord`](../actions/interacts-with-record.md) and tables
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`keyName()`](../../../packages/support/src/ArrayRecord.php) | [`ArrayRecord::keyName()`](../../../vendor/filament/support/src/ArrayRecord.php) | done | — | — |
+| [`keyName()`](../../../packages/support/src/ArrayRecord.php) | [`ArrayRecord::keyName()`](../../../vendor/filament/support/src/ArrayRecord.php) | done | — | [semantics](#keyname-is-a-process-global-static-set-at-boot) |
 | [`getKeyName()`](../../../packages/support/src/ArrayRecord.php), defaulting to `__key` | [`ArrayRecord::getKeyName()`](../../../vendor/filament/support/src/ArrayRecord.php) | done | — | — |
+
+## Semantics
+
+### `keyName()` is a process-global static, set at boot
+
+`keyName()` writes the static `$keyName` that every reader shares, as Filament's does, so one call renames the key entry for every array record for the rest of the process.
+Call it at boot, from the kernel's `boot()` after `parent::boot()` or a bundle's `boot()`, never from the request path, because a worker keeps the value for every later request ([where a default lives](../../internals/php.md#where-a-default-lives)).

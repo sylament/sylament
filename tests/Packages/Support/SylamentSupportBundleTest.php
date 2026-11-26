@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use Sylament\Schemas\Components\Html;
 use Sylament\Support\Colors\Color;
 use Sylament\Support\Colors\ColorManager;
 use Sylament\Support\Colors\Components\InputComponent\WrapperComponent\IconComponent;
 use Sylament\Support\Colors\Components\ModalComponent\IconComponent as ModalIconComponent;
+use Sylament\Support\Configuration\ComponentManager;
 use Sylament\Support\DependencyInjection\ComponentResolver;
 use Sylament\Support\Icons\IconManager;
 use Sylament\Support\SylamentSupportBundle;
@@ -77,6 +79,27 @@ it('registers every colour policy public, at each depth its globs reach', functi
 
 it('boots each static instance as its container service', function (): void {
     expect(ComponentResolver::resolve())->toBe($this::getContainer()->get(ComponentResolver::class));
+});
+
+it('starts every boot with an empty component manager', function (): void {
+    Html::configureUsing(fn (Html $html): Html => $html->content("{$html->getContent()} configured"));
+
+    $this::$kernel->shutdown();
+    $this::$kernel->boot();
+
+    expect($this::getContainer()->get(ComponentManager::class))->toBe(ComponentManager::getInstance())
+        ->and($this->renderViewComponent(Html::make('made'))->text())->toBe('made');
+});
+
+it('resets the request layer between requests', function (): void {
+    $manager = $this::getContainer()->get(ComponentManager::class);
+
+    Html::configureUsing(fn (Html $html): Html => $html->content("{$html->getContent()} base"));
+    $manager->withinRequest(fn (): mixed => Html::configureUsing(fn (Html $html): Html => $html->content("{$html->getContent()} request")));
+
+    $this::getContainer()->get('services_resetter')->reset();
+
+    expect($this->renderViewComponent(Html::make('made'))->text())->toBe('made base');
 });
 
 it('maps the built assets into AssetMapper under @sylament/support', function (): void {

@@ -135,5 +135,5 @@ A test that configures an override under `modal.close-button` and sees the modal
 
 Filament binds `IconManager` with `$this->app->scoped(...)`, so it is rebuilt at each request boundary and a mid-request `register()` cannot leak into the next.
 Sylament's is one process-lifetime service (`$icons` mutated by `register()`) with no per-request reset: harmless under a classic per-request kernel, but under a FrankenPHP/RoadRunner worker a request-time `register()` would persist across requests.
-It has the same shape and resolution path as [`component-manager.md`](component-manager.md#the-scoped-component-manager-is-not-ported)'s scoped-manager gap; a Symfony reset seam lands with the live-component-state work.
+The component manager closes the same gap with a [request layer](component-manager.md#a-per-request-layer-replaces-the-scoped-clone) that `kernel.reset` clears; the icon manager has no such seam yet, and it lands with the live-component-state work.
 

@@ -31,7 +31,7 @@ It is template-only: there is no Sylament PHP `ModalComponent` class.
 | `returnsFocus` (Filament's `restoresFocus`) | [`index.blade.php`](../../../vendor/filament/support/resources/views/components/modal/index.blade.php) `restoresFocus` | done | — | [diverges](#returnsfocus-stays-true-where-filaments-action-modal-hardcodes-false) |
 | [Close button label](../../../packages/support/templates/components/Modal/index.html.twig), from the `components.modal.actions.close.label` key | [`index.blade.php`](../../../vendor/filament/support/resources/views/components/modal/index.blade.php) `closeButton` | done | — | — |
 | Close button (+ `closeByEscaping` tab-order juggling, `autofocus` translation) | [`index.blade.php`](../../../vendor/filament/support/resources/views/components/modal/index.blade.php) `closeButton` | done | — | [diverges](#the-chrome-defaults-are-literal-constants-not-modalcomponent-statics) |
-| `ModalComponent` static config (global defaults seam) | [`ModalComponent.php`](../../../vendor/filament/support/src/View/Components/ModalComponent.php) | todo | — | [detail](#modalcomponents-global-defaults-have-no-sylament-seam) |
+| `ModalComponent` static config (global defaults seam) | [`ModalComponent.php`](../../../vendor/filament/support/src/View/Components/ModalComponent.php) | todo | — | [detail](#modalcomponents-global-defaults-wait-on-its-statics) |
 | `slideOver` + `slideOverPosition` | [`index.blade.php`](../../../vendor/filament/support/resources/views/components/modal/index.blade.php) props | done | — | — |
 | `stickyHeader` / `stickyFooter` | [`index.blade.php`](../../../vendor/filament/support/resources/views/components/modal/index.blade.php) props | done | — | — |
 | `alignment` | [`index.blade.php`](../../../vendor/filament/support/resources/views/components/modal/index.blade.php) props | done | — | [diverges](#alignment-strings-pass-through-verbatim-where-filament-drops-them) |
@@ -51,12 +51,13 @@ It is template-only: there is no Sylament PHP `ModalComponent` class.
 
 ## Details
 
-### `ModalComponent`'s global defaults have no Sylament seam
+### `ModalComponent`'s global defaults wait on its statics
 
 Filament's `ModalComponent` carries four static properties and their configurators (`autofocus()`, `closeButton()`, `closedByClickingAway()`, `closedByEscaping()`), which let an app change the modal defaults globally; the blade view reads those statics as its fallbacks.
 Sylament has no such class: the four defaults are literal constants, `true` in the template's `{% props %}` list and `?? true` in `CanOpenModal`'s `hasModalCloseButton()` / `isModalClosedByClickingAway()` / `isModalClosedByEscaping()` / `isModalAutofocused()` getters, which are the insertion points a seam would replace (see the [divergence](#the-chrome-defaults-are-literal-constants-not-modalcomponent-statics)).
 Everything the statics gate is ported.
-When an app needs kit-wide modal defaults, the seam is a Sylament configuration service, with [`ComponentManager`](../../../packages/support/src/Configuration/ComponentManager.php) the closest precedent, read from those four getters and the matching template prop defaults.
+The port is Filament's own: a `ModalComponent` class with the four statics and their configurators under Filament's names and calls (`ModalComponent::closeButton(false)`), read by those four getters and passed to the matching template prop defaults.
+An application calls them at boot, from the kernel's `boot()` after `parent::boot()` or a bundle's `boot()`, as Filament's are called from a service provider ([where a default lives](../../internals/php.md#where-a-default-lives)).
 
 ### The remaining Filament props wait on their first consumer
 
@@ -160,7 +161,7 @@ Actions' [`ActionModal`](../actions/action.md) binds that event to `unmountActio
 
 Filament sources four modal defaults from static properties on `ModalComponent` (`$hasCloseButton`, `$isClosedByClickingAway`, `$isClosedByEscaping`, `$isAutofocused`), so an app can change them kit-wide in a service provider.
 Sylament resolves to the *same values* (close button on, click-away on, ESC on, autofocus on) but as literals: `{% props %}` defaults in the template and `?? true` fallbacks in `CanOpenModal`'s getters.
-The observable per-modal behaviour matches Filament's out-of-the-box behaviour; what is missing is only the global override seam, tracked as its own [todo row](#modalcomponents-global-defaults-have-no-sylament-seam).
+The observable per-modal behaviour matches Filament's out-of-the-box behaviour; what is missing is only the global override seam, tracked as its own [todo row](#modalcomponents-global-defaults-wait-on-its-statics).
 
 Sylament's header-rendering condition (`hasIcon or hasHeading or hasDescription`) is a superset of Filament's (`$heading || $header`): an icon-only or description-only modal renders a header, and therefore a close button, in Sylament where Filament renders neither.
 

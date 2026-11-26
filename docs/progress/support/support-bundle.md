@@ -46,7 +46,8 @@ The file also tracks the package's asset entry points: the stylesheet every pack
 
 ### Livewire request and component wiring is not ported
 
-The provider's `DataStore` override, `PartialsComponentHook`, the `originalRequest` scoped binding and the `ScopedComponentManager` clone are Livewire-runtime plumbing: request-scoped state, per-request component hooks and config isolation.
+The provider's `DataStore` override, `PartialsComponentHook` and the `originalRequest` scoped binding are Livewire-runtime plumbing: request-scoped state and per-request component hooks.
+Its `ScopedComponentManager` clone is replaced by the component manager's [request layer](component-manager.md#a-per-request-layer-replaces-the-scoped-clone).
 There is no Livewire here (the idiom translation is UX LiveComponent), and Filament's seams are not ported verbatim; but the equivalent live-component request wiring is wanted, so the row is blocked on the live-component-state work, where Sylament grows its own data store, component hooks and per-request scope.
 Livewire → UX LiveComponent is a systematic [translation](../translations.md#idiom).
 
@@ -91,11 +92,12 @@ Filament's `components/button` (`messages.uploading_file`), `components/input/on
 
 Filament registers its managers as Laravel `scoped()`/`singleton()` services and re-resolves the scoped `ComponentManager` on `app->booted` (and on Octane's `RequestReceived`).
 Sylament has no request-scoped container, so the managers are plain services made statically reachable through the [static-instance pattern](../../../packages/support/src/DependencyInjection/StaticInstanceRegistry.php): `build()` adds `StaticInstancePass`, which tags every `StaticInstance` definition, and `boot()` calls `StaticInstanceRegistry::bootStaticInstances()`, which sets each tagged service as its class's static instance.
+`shutdown()` unsets `ComponentManager`'s static instance, so the next boot sets a fresh one ([semantics](component-manager.md#a-reboot-starts-from-an-empty-manager)).
 
 `StaticInstancePass` decides by `is_a($class, StaticInstance::class, true)`, which autoloads the class, and it swallows the `Throwable` that raises.
 A bundle may register a service whose class extends an optional dependency that is not installed (LiveComponent's `form.live_collection` extends Symfony Form's `AbstractType`, so autoloading it fatals when `symfony/form` is absent), and a class that cannot load is never a `StaticInstance`, so skipping it is safe and keeps the pass from breaking unrelated bundles.
 
-The `ScopedComponentManager` clone and the `RequestReceived` re-resolution have no analog and are dropped; `ScopedComponentManager` is [its own row](component-manager.md#the-scoped-component-manager-is-not-ported) in component-manager.md.
+The `ScopedComponentManager` clone and the `RequestReceived` re-resolution are dropped: the one manager carries a [request layer](component-manager.md#a-per-request-layer-replaces-the-scoped-clone) that `kernel.reset` clears instead.
 
 ### The base layer is scoped to `.sy` and adds the cloak and colour-scheme rules
 

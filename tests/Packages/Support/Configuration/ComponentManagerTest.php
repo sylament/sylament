@@ -42,3 +42,66 @@ it('resolves the booted manager, and creates one when none is booted', function 
     expect($created)->not->toBe($booted)
         ->and(ComponentManager::resolve())->toBe($created);
 });
+
+it('runs request closures after the base closures of the same class, and important ones last', function (): void {
+    $append = fn (string $step): Closure => fn (Html $html): Html => $html->content("{$html->getContent()} {$step}");
+    $manager = $this::getContainer()->get(ComponentManager::class);
+
+    SetUpHtml::configureUsing($append('subclass'));
+    $manager->withinRequest(function () use ($append): void {
+        ViewComponent::configureUsing($append('request-view-component'));
+        SetUpHtml::configureUsing($append('request-subclass'));
+        ViewComponent::configureUsing($append('request-important'), isImportant: true);
+        Html::configureUsing($append('request-html-important'), isImportant: true);
+    });
+    Html::configureUsing($append('html-important'), isImportant: true);
+    ViewComponent::configureUsing($append('view-component'));
+
+    expect($this->renderViewComponent(SetUpHtml::make('made'))->text())
+        ->toBe('made view-component request-view-component setUp subclass request-subclass request-important html-important request-html-important');
+});
+
+it('forgets request registrations on reset and keeps base ones', function (): void {
+    $append = fn (string $step): Closure => fn (Html $html): Html => $html->content("{$html->getContent()} {$step}");
+    $manager = $this::getContainer()->get(ComponentManager::class);
+
+    Html::configureUsing($append('base'));
+    $manager->withinRequest(function () use ($append): void {
+        Html::configureUsing($append('request'));
+        Html::configureUsing($append('request-important'), isImportant: true);
+    });
+
+    expect($this->renderViewComponent(Html::make('made'))->text())->toBe('made base request request-important');
+
+    $manager->reset();
+
+    expect($this->renderViewComponent(Html::make('made'))->text())->toBe('made base');
+});
+
+it('removes a request registration through the closure it returns', function (): void {
+    $append = fn (string $step): Closure => fn (Html $html): Html => $html->content("{$html->getContent()} {$step}");
+    $manager = $this::getContainer()->get(ComponentManager::class);
+
+    Html::configureUsing($append('base'));
+    $remove = $manager->withinRequest(fn (): mixed => Html::configureUsing($append('request')));
+    $made = $manager->withinRequest(fn (): mixed => Html::configureUsing($append('during'), during: fn (): Html => Html::make('made')));
+
+    expect($this->renderViewComponent($made)->text())->toBe('made base request during');
+
+    $remove();
+
+    expect($this->renderViewComponent(Html::make('made'))->text())->toBe('made base');
+});
+
+it('keeps a later request registration when an earlier request remover runs after reset', function (): void {
+    $append = fn (string $step): Closure => fn (Html $html): Html => $html->content("{$html->getContent()} {$step}");
+    $manager = $this::getContainer()->get(ComponentManager::class);
+
+    $remove = $manager->withinRequest(fn (): mixed => Html::configureUsing($append('earlier')));
+    $manager->reset();
+    $manager->withinRequest(fn (): mixed => Html::configureUsing($append('later')));
+
+    $remove();
+
+    expect($this->renderViewComponent(Html::make('made'))->text())->toBe('made later');
+});

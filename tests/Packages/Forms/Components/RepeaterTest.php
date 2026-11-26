@@ -124,9 +124,12 @@ describe('the item pipeline', function (): void {
 
         $defaults = new RecordMappingHost();
         $defaults->mapping(Repeater::make('lines')->default([['name' => 'Ada']])->components([TextInput::make('name')]))->fill();
+        // The fake lasts until the client's next reboot, so the mount and the action share one kernel.
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
 
         expect($defaults->data['lines'])->toBe([['name' => 'Ada']])
-            ->and($this->createLiveComponent(RepeaterHost::class, ['data' => ['lines' => [['name' => 'Ada']]]])->callAction(TestAction::make('add')->schemaComponent('lines'))->component()->data['lines'])
+            ->and($this->createLiveComponent(RepeaterHost::class, ['data' => ['lines' => [['name' => 'Ada']]]], client: $client)->callAction(TestAction::make('add')->schemaComponent('lines'))->component()->data['lines'])
             ->toBe([['name' => 'Ada'], ['name' => null]]);
     });
 

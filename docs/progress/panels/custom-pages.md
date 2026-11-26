@@ -50,7 +50,7 @@ Every member this file describes is inherited by the resource base and by every 
 | `getView()` / `getViewData()` | the same two | skipped | — | [diverges](#getview-and-getviewdata-have-no-counterpart-because-a-page-names-a-template) |
 | `PageConfiguration`, `Page::make()`, `withConfiguration()` | [`Pages/PageConfiguration.php`](../../../vendor/filament/filament/src/Pages/PageConfiguration.php) | blocked | clusters or plugins | [detail](#the-configuration-object-is-not-ported) |
 | Page-level `CanUseDatabaseTransactions` | [`Pages/Concerns/CanUseDatabaseTransactions.php`](../../../vendor/filament/filament/src/Pages/Concerns/CanUseDatabaseTransactions.php) | todo | — | [diverges](#halts-rollback-flag-is-carried-and-ignored) |
-| `HasErrorNotifications` / `onValidationError()` / `$reportValidationErrorUsing` | [`Pages/Concerns/HasErrorNotifications.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasErrorNotifications.php) | todo | — | [assets.md](assets.md#surface) |
+| `HasErrorNotifications` / `onValidationError()` / `$reportValidationErrorUsing` | [`Pages/Concerns/HasErrorNotifications.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasErrorNotifications.php) | todo | — | [assets.md](assets.md#surface) · [detail](#reportvalidationerrorusing-waits-as-filaments-static-closure) |
 | `CanAuthorizeAccess` | [`Pages/Concerns/CanAuthorizeAccess.php`](../../../vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php) | blocked | authorization | — |
 | `getRenderHookScopes()` and the page render hooks | `BasePage::getRenderHookScopes()` | blocked | render hooks | — |
 | Clusters (`getCluster()`, the cluster breadcrumb and navigation arms) | [`Clusters/`](../../../vendor/filament/filament/src/Clusters) | blocked | clusters | — |
@@ -64,6 +64,11 @@ Every member this file describes is inherited by the resource base and by every 
 Filament's `Page::make()` returns a `PageConfiguration`, and `withConfiguration()` lets a cluster or a plugin adjust a page's registration without subclassing it.
 Neither ships here: a page is a **container service** reached by class-string through the [page locator](page.md#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute), and a panel registers it by naming the class in `pages()`, so there is no registration object to configure.
 The consumers that force the indirection over there, clusters and plugins, are both unported, and the row waits on whichever lands first.
+
+### `$reportValidationErrorUsing` waits as Filament's static closure
+
+Filament's `BasePage::$reportValidationErrorUsing` is a public static `?Closure` that `onValidationError()` calls with the `ValidationException`, so an application reports every page's validation failures from one place.
+The port keeps it as Filament's static closure on `Pages\Page`, assigned at boot from the kernel's `boot()` after `parent::boot()` or a bundle's `boot()`, never from the request path, because a worker keeps the value for every later request ([where a default lives](../../internals/php.md#where-a-default-lives)).
 
 ## Semantics
 

@@ -9,6 +9,7 @@ owns:
 # ComponentManager (support)
 
 The [`Configurable`](../../../packages/support/src/Components/Concerns/Configurable.php) trait calls into [`Sylament\Support\Configuration\ComponentManager`](../../../packages/support/src/Configuration/ComponentManager.php): `X::configureUsing($closure)` registers a class-keyed closure, and `configure()`, which each component's `make()` calls, walks the component's class hierarchy root-first, calling `setUp()` at its declaring class's position, each class's registered closures after it, and `isImportant` closures last.
+Each class's closures run in two layers, the base layer before the request layer, and the important ones likewise per class.
 Components reach it through `resolve()`, the static-instance pattern, so they need no constructor injection.
 
 ## Surface
@@ -17,25 +18,36 @@ Components reach it through `resolve()`, the static-instance pattern, so they ne
 | --- | --- | --- | --- | --- |
 | [`configureUsing()`](../../../packages/support/src/Configuration/ComponentManager.php) | [`ComponentManager::configureUsing()`](../../../vendor/filament/support/src/Components/ComponentManager.php) | done | — | [diverges](#the-manager-lives-in-configuration-not-components) |
 | [`configure()`](../../../packages/support/src/Configuration/ComponentManager.php) | [`ComponentManager::configure()`](../../../vendor/filament/support/src/Components/ComponentManager.php) | done | — | — |
-| [`resolve()`](../../../packages/support/src/Configuration/ComponentManager.php) | [`ComponentManager::resolve()`](../../../vendor/filament/support/src/Components/ComponentManager.php) | done | — | [diverges](#resolve-uses-the-static-instance-pattern-not-a-scoped-container) |
+| [`resolve()`](../../../packages/support/src/Configuration/ComponentManager.php) | [`ComponentManager::resolve()`](../../../vendor/filament/support/src/Components/ComponentManager.php) | done | — | [diverges](#resolve-uses-the-static-instance-pattern-not-a-scoped-container) · [semantics](#a-reboot-starts-from-an-empty-manager) |
 | `extractPublicMethods()` | [`ComponentManager::extractPublicMethods()`](../../../vendor/filament/support/src/Components/ComponentManager.php) | skipped | — | [diverges](view-component.md#extractpublicmethods-is-not-ported) |
-| Scoped manager (`resolveScoped()` / `clone()`) | [`Contracts/ScopedComponentManager.php`](../../../vendor/filament/support/src/Components/Contracts/ScopedComponentManager.php) | blocked | live-component-state | [detail](#the-scoped-component-manager-is-not-ported) |
+| Scoped manager (`resolveScoped()` / `clone()`) | [`Contracts/ScopedComponentManager.php`](../../../vendor/filament/support/src/Components/Contracts/ScopedComponentManager.php) | skipped | — | [diverges](#a-per-request-layer-replaces-the-scoped-clone) |
 
-## Details
+## Semantics
 
-### The scoped component manager is not ported
+### A reboot starts from an empty manager
 
-Filament binds a clone of the manager as a Laravel scoped service under `ScopedComponentManager` (`SupportServiceProvider`), so `configureUsing()` calls made during one request are discarded with that request's copy; `resolveScoped()` fetches the copy.
-Sylament ships one static instance shared across the process, and ports neither `resolveScoped()`, `clone()` nor the `ScopedComponentManager` contract.
-Per-request isolation is wanted, and it lands with the live-component-state work as Sylament's own per-request scope, not necessarily a `clone()`.
+[`SylamentSupportBundle::shutdown()`](../../../packages/support/src/SylamentSupportBundle.php) unsets the manager's static instance after the kernel's bundles shut down, so the next boot's container creates a fresh manager and the static instance is that container's service.
+A kernel's `boot()` that registers a `configureUsing()` after `parent::boot()` therefore registers it exactly once per boot, where a surviving manager would run the closure once more after every reboot.
+Unsetting it while the kernel is still booted would split the container's manager from the static one, which is why the reset sits in `shutdown()`.
+Production never reboots in one process; a functional test's client does, before every request after its first.
+So a `configureUsing()` or [`Repeater::fake()`](../forms/repeater.md#items-are-uuid-keyed-in-the-live-bag-and-positional-on-the-record) made after boot lasts until the client's next reboot, like any service state in a Symfony functional test, and a test whose premise spans several requests takes a `disableReboot()` client.
 
 ## Divergences
+
+### A per-request layer replaces the scoped clone
+
+Filament binds a clone of the manager as a Laravel scoped service under `ScopedComponentManager` (`SupportServiceProvider`), so `configureUsing()` calls made during one request are discarded with that request's copy; `resolveScoped()` fetches the copy.
+Sylament keeps one manager and gives it a second pair of lists, the request layer: a `configureUsing()` made inside `withinRequest()` lands there, and `reset()` clears it.
+The service is tagged `kernel.reset`, so `services_resetter` clears the layer as a worker's next main request starts, and the base layer, registered at boot, stays.
+`configure()` runs each class's request closures right after its base ones, and its important request closures right after its important base ones, which is the order the clone gives, since a request registration appends to the cloned lists.
+`during:` and the removal closure work in the request layer as in the base one; a removal closure from a request whose layer `reset()` has since cleared does nothing, so it never removes a later request's registration.
+`withinRequest()` and `reset()` are `@internal`, and neither `resolveScoped()`, `clone()` nor the `ScopedComponentManager` contract is ported.
 
 ### `resolve()` uses the static-instance pattern, not a scoped container
 
 Filament's `resolve()` reads Laravel's container: it returns the request-scoped manager when one is bound (`app()->resolved(ScopedComponentManager::class)`), otherwise it `singletonIf`s a shared `ComponentManager`.
 Sylament's `resolve()` returns the booted static instance or lazily creates one through the [static-instance pattern](../../../packages/support/src/DependencyInjection/Concerns/HasStaticInstance.php) (`StaticInstance` + `HasStaticInstance`), the same object the bundle defines with `factory(ComponentManager::resolve(...))`.
-The behavioural difference is the missing scope layer, the [blocked row](#the-scoped-component-manager-is-not-ported).
+Per-request isolation comes from the manager's own [request layer](#a-per-request-layer-replaces-the-scoped-clone), not from a second binding.
 
 ### The manager lives in `Configuration/`, not `Components/`
 

@@ -58,6 +58,13 @@ class SylamentSupportBundle extends SylamentBundle
         $this->bootStaticInstances();
     }
 
+    public function shutdown(): void
+    {
+        parent::shutdown();
+
+        ComponentManager::unsetInstance();
+    }
+
     public function configure(DefinitionConfigurator $definition): void
     {
         $definition->rootNode()
@@ -208,6 +215,7 @@ class SylamentSupportBundle extends SylamentBundle
         $services
             ->set('sylament_support.component_manager', ComponentManager::class)
             ->factory(ComponentManager::resolve(...))
+            ->tag('kernel.reset', ['method' => 'reset'])
             ->alias(ComponentManager::class, 'sylament_support.component_manager');
 
         $services

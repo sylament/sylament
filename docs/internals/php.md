@@ -96,6 +96,30 @@ Tests reset the instances between cases. The root suite's `TestCase::tearDown()`
 
 `during:` scopes a registration to one call of the given closure and returns that closure's result. Without it, `configureUsing()` returns a closure that removes the registration. See [component-manager.md](../progress/support/component-manager.md).
 
+A registration made inside `ComponentManager::withinRequest()` lands in a second layer, which `kernel.reset` clears before a worker's next main request. At each class its closures run right after the base ones, and the important ones likewise, so a request default overrides an app-wide one and is gone by the next request ([diverges](../progress/support/component-manager.md#a-per-request-layer-replaces-the-scoped-clone)).
+
+## Where a default lives
+
+Filament sets kit-wide defaults through facades, static setters and `configureUsing()` calls in a service provider. Each of them keeps what the user types, under these rules:
+1. A Filament facade call becomes container configuration or a service method, as `FilamentColor::register()` became the `sylament.colors` node and `ColorManager::register()`, because a facade is static reach into a service.
+2. A Filament static setter stays a static setter, with Filament's name and call (`Page::alignFormActionsEnd()`, `ArrayRecord::keyName()`), because [the first principle](principles.md#1-symfony-idiom-not-laravel-idiom) keeps what the user types, and a static property is not a service.
+3. An application calls a static setter once per process: from its kernel's `boot()` after `parent::boot()`, or from a bundle's `boot()`; never from `bootUsing()`, a listener, a controller or anything else in the request path, because a worker keeps the value for every later request in every panel.
+
+```php
+// src/Kernel.php: app-wide, once per process
+public function boot(): void
+{
+    parent::boot();
+
+    Page::alignFormActionsEnd();
+    TextInput::configureUsing(fn (TextInput $input) => $input->maxLength(255));
+}
+```
+
+A kernel's `boot()` runs again on every reboot, and the component manager is a static instance, so a surviving manager would collect the kernel's `configureUsing()` once more per reboot. `SylamentSupportBundle::shutdown()` therefore unsets its static instance after the kernel's bundles shut down, and the next boot's container creates a fresh one, which the kernel's `boot()` registers into exactly once ([semantics](../progress/support/component-manager.md#a-reboot-starts-from-an-empty-manager)). Unsetting it while the kernel is up would split the container's manager from the static one, which is why it sits in `shutdown()`.
+
+Production never reboots in one process; a functional test's client does, before every request after its first, which is the case this fixes. The cost is that a `configureUsing()` or `Repeater::fake()` a test makes after boot lasts until the client's next reboot, like any service state in a Symfony functional test, so a test whose premise spans several requests takes a `disableReboot()` client.
+
 ## Where traits and contracts go
 
 Concerns and contracts sit one directory per object tier, placed by who uses them rather than by what they do:

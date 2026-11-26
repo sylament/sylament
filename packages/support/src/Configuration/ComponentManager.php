@@ -9,8 +9,9 @@ use ReflectionMethod;
 use Sylament\Support\Components\Component;
 use Sylament\Support\DependencyInjection\Concerns\HasStaticInstance;
 use Sylament\Support\DependencyInjection\Contracts\StaticInstance;
+use Symfony\Contracts\Service\ResetInterface;
 
-class ComponentManager implements StaticInstance
+class ComponentManager implements ResetInterface, StaticInstance
 {
     use HasStaticInstance;
 
@@ -34,6 +35,20 @@ class ComponentManager implements StaticInstance
      */
     protected array $setUpMethodClassCache = [];
 
+    /**
+     * @var array<class-string, array<int, Closure>>
+     */
+    private array $requestConfigurations = [];
+
+    /**
+     * @var array<class-string, array<int, Closure>>
+     */
+    private array $requestImportantConfigurations = [];
+
+    private bool $isWithinRequest = false;
+
+    private int $requestLayerResets = 0;
+
     final public function __construct()
     {
     }
@@ -48,6 +63,35 @@ class ComponentManager implements StaticInstance
     }
 
     /**
+     * Runs `$callback` with every `configureUsing()` call it makes landing in the request layer, which `reset()` clears.
+     *
+     * @internal
+     */
+    public function withinRequest(Closure $callback): mixed
+    {
+        $wasWithinRequest = $this->isWithinRequest;
+        $this->isWithinRequest = true;
+
+        try {
+            return $callback();
+        } finally {
+            $this->isWithinRequest = $wasWithinRequest;
+        }
+    }
+
+    /**
+     * Clears the request layer; `kernel.reset` calls it before each main request after a worker's first.
+     *
+     * @internal
+     */
+    public function reset(): void
+    {
+        $this->requestConfigurations = [];
+        $this->requestImportantConfigurations = [];
+        $this->requestLayerResets++;
+    }
+
+    /**
      * Returns a closure that removes the registration, or, when `$during` is given,
      * `$during()`'s own result.
      *
@@ -55,38 +99,31 @@ class ComponentManager implements StaticInstance
      */
     public function configureUsing(string $component, Closure $modifyUsing, ?Closure $during = null, bool $isImportant = false): mixed
     {
-        if ($isImportant) {
-            $this->importantConfigurations[$component] ??= [];
-            $this->importantConfigurations[$component][] = $modifyUsing;
-        } else {
-            $this->configurations[$component] ??= [];
-            $this->configurations[$component][] = $modifyUsing;
-        }
+        $isWithinRequest = $this->isWithinRequest;
+        $configurations = &$this->getLayer($isWithinRequest, $isImportant);
+
+        $configurations[$component] ??= [];
+        $configurations[$component][] = $modifyUsing;
 
         if (!$during instanceof Closure) {
-            $configurationKey = $isImportant
-                ? array_key_last($this->importantConfigurations[$component])
-                : array_key_last($this->configurations[$component]);
+            $configurationKey = array_key_last($configurations[$component]);
+            $requestLayerResets = $this->requestLayerResets;
 
-            return function () use ($component, $configurationKey, $isImportant): void {
-                if ($isImportant) {
-                    unset($this->importantConfigurations[$component][$configurationKey]);
-
+            return function () use ($component, $configurationKey, $isWithinRequest, $isImportant, $requestLayerResets): void {
+                if ($isWithinRequest && $requestLayerResets !== $this->requestLayerResets) {
                     return;
                 }
 
-                unset($this->configurations[$component][$configurationKey]);
+                $configurations = &$this->getLayer($isWithinRequest, $isImportant);
+
+                unset($configurations[$component][$configurationKey]);
             };
         }
 
         try {
             return $during();
         } finally {
-            if ($isImportant) {
-                array_pop($this->importantConfigurations[$component]);
-            } else {
-                array_pop($this->configurations[$component]);
-            }
+            array_pop($configurations[$component]);
         }
     }
 
@@ -105,19 +142,35 @@ class ComponentManager implements StaticInstance
                 $setUp();
             }
 
-            if (array_key_exists($classToConfigure, $this->configurations)) {
-                foreach ($this->configurations[$classToConfigure] as $configure) {
-                    $configure($component);
-                }
+            foreach ([...$this->configurations[$classToConfigure] ?? [], ...$this->requestConfigurations[$classToConfigure] ?? []] as $configure) {
+                $configure($component);
             }
         }
 
         foreach ($classesToConfigure as $classToConfigure) {
-            if (array_key_exists($classToConfigure, $this->importantConfigurations)) {
-                foreach ($this->importantConfigurations[$classToConfigure] as $configure) {
-                    $configure($component);
-                }
+            foreach ([...$this->importantConfigurations[$classToConfigure] ?? [], ...$this->requestImportantConfigurations[$classToConfigure] ?? []] as $configure) {
+                $configure($component);
             }
         }
+    }
+
+    /**
+     * @return array<class-string, array<int, Closure>>
+     */
+    private function &getLayer(bool $isWithinRequest, bool $isImportant): array
+    {
+        if ($isWithinRequest) {
+            if ($isImportant) {
+                return $this->requestImportantConfigurations;
+            }
+
+            return $this->requestConfigurations;
+        }
+
+        if ($isImportant) {
+            return $this->importantConfigurations;
+        }
+
+        return $this->configurations;
     }
 }

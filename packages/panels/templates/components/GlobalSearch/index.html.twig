@@ -10,9 +10,9 @@
     : 'global_search.no_results_message'|trans(domain: 'sylament-panels') %}
 
 <div {{ attrs({class: 'sy sy-pa-global-search-ctn'}, attributes.all) }}>
-    {# The search controller must never merge into the live root's bag above: that
-       bag carries `data-controller="live"`, and `attrs()` replaces a repeated
-       attribute rather than appending to it. #}
+    {# The search controller sits on this inner element, which holds every target
+       and action it owns, so the live root's bag above keeps only the live
+       component's own `data-controller="live"`. #}
     <div {{ attrs(
         {class: 'sy-pa-global-search'},
         stimulus_controller(searchController, {

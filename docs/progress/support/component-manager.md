@@ -26,7 +26,7 @@ Components reach it through `resolve()`, the static-instance pattern, so they ne
 
 ### A reboot starts from an empty manager
 
-[`SylamentSupportBundle::shutdown()`](../../../packages/support/src/SylamentSupportBundle.php) unsets the manager's static instance after the kernel's bundles shut down, so the next boot's container creates a fresh manager and the static instance is that container's service.
+[`SylamentSupportBundle::shutdown()`](../../../packages/support/src/SylamentSupportBundle.php) unsets the manager's static instance as the kernel shuts support down (bundles registered after it have not shut down yet), so the next boot's container creates a fresh manager and the static instance is that container's service.
 A kernel's `boot()` that registers a `configureUsing()` after `parent::boot()` therefore registers it exactly once per boot, where a surviving manager would run the closure once more after every reboot.
 Unsetting it while the kernel is still booted would split the container's manager from the static one, which is why the reset sits in `shutdown()`.
 Production never reboots in one process; a functional test's client does, before every request after its first.

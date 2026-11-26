@@ -73,7 +73,7 @@ So a page overriding the getter moves both ends together; overriding one end alo
 `Action::submit()` renders `type="submit"` with the click handler suppressed, and needs no `formId` because the button sits inside the `<form>`.
 That keeps Enter-to-submit and native constraint validation working, which a `->action('save')` button would not, and is why the submit arm rather than the action arm is the default the record pages ship.
 
-`live_action()` is emitted as its own expression, outside the `attrs()` call: `ComponentAttributeBag::merge()` appends only `class` and `style`, so folding a `data-action` into an `attrs()` map would replace whatever was already there.
+`live_action()` is emitted as its own expression on a `<form>` that carries only its class: it returns a `StimulusAttributes`, which prints as the `data-action` attributes, and the element has no other source for `attrs()` to merge it with.
 
 ### The table variant presumes two host traits and says so only by failing
 

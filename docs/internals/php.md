@@ -117,7 +117,7 @@ public function boot(): void
 }
 ```
 
-A kernel's `boot()` runs again on every reboot, and the component manager is a static instance, so a surviving manager would collect the kernel's `configureUsing()` once more per reboot. `SylamentSupportBundle::shutdown()` therefore unsets its static instance after the kernel's bundles shut down, and the next boot's container creates a fresh one, which the kernel's `boot()` registers into exactly once ([semantics](../progress/support/component-manager.md#a-reboot-starts-from-an-empty-manager)). Unsetting it while the kernel is up would split the container's manager from the static one, which is why it sits in `shutdown()`.
+A kernel's `boot()` runs again on every reboot, and the component manager is a static instance, so a surviving manager would collect the kernel's `configureUsing()` once more per reboot. `SylamentSupportBundle::shutdown()` therefore unsets its static instance as the kernel shuts it down (bundles registered after it have not shut down yet), and the next boot's container creates a fresh one, which the kernel's `boot()` registers into exactly once ([semantics](../progress/support/component-manager.md#a-reboot-starts-from-an-empty-manager)). Unsetting it while the kernel is up would split the container's manager from the static one, which is why it sits in `shutdown()`.
 
 Production never reboots in one process; a functional test's client does, before every request after its first, which is the case this fixes. The cost is that a `configureUsing()` or `Repeater::fake()` a test makes after boot lasts until the client's next reboot, like any service state in a Symfony functional test, so a test whose premise spans several requests takes a `disableReboot()` client.
 

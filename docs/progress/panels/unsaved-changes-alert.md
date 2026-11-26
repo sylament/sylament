@@ -24,7 +24,7 @@ The PHP surface is Filament's name for name; the JavaScript is not, because the 
 | [`rememberData()`](../../../packages/panels/src/Pages/Concerns/HasUnsavedDataChangesAlert.php) | the same | done | — | [semantics](#the-alert-is-armed-by-explicit-rememberdata-calls-because-ux-has-no-mounttrait-hook) |
 | [`hasUnsavedDataChangesAlert()`](../../../packages/panels/src/Pages/Concerns/HasUnsavedDataChangesAlert.php) + `$hasUnsavedDataChangesAlert` on the trait, and the `false` default on [`Pages\Page`](../../../packages/panels/src/Pages/Page.php) | the trait's method and property | done | — | [semantics](#a-page-overrides-the-method-never-the-property) · [diverges](#hasunsaveddatachangesalert-is-public-because-the-partials-read-it) |
 | [`Panel::unsavedChangesAlerts()`](../../../packages/panels/src/Panel/Concerns/HasUnsavedChangesAlerts.php) + `hasUnsavedChangesAlerts()` | the same pair | done | — | — |
-| The sentinel `<div class="sy-pa-unsaved-changes">` on both page partials | the data-alert `@script` blocks of `page/index.blade.php` and the `unsaved-action-changes-alert` component | done | — | [semantics](#the-sentinel-is-an-inner-element-because-a-second-data-controller-would-take-the-live-binding-down) |
+| The sentinel `<div class="sy-pa-unsaved-changes">` on both page partials | the data-alert `@script` blocks of `page/index.blade.php` and the `unsaved-action-changes-alert` component | done | — | [semantics](#the-sentinel-is-an-inner-element-not-a-second-controller-on-the-live-root) |
 | [`unsaved_changes_controller.ts`](../../../packages/panels/assets/src/controllers/unsaved_changes_controller.ts) — the OR-ed signals | `setUpUnsavedDataChangesAlert` + `setUpUnsavedActionChangesAlert` | done | — | [semantics](#the-guard-is-three-or-ed-client-signals-not-one-hash-comparison) · [diverges](#no-hash-is-ever-computed-in-the-browser-so-the-prop-is-a-marker) |
 | The disarm on a redirect | `$wire.__instance.effects.redirect` | done | — | [semantics](#the-disarm-is-a-location-header-on-the-render-response) |
 | [`savedHashValueChanged()`](../../../packages/panels/assets/src/controllers/unsaved_changes_controller.ts) — the re-arm | no counterpart — Filament re-reads `$wire.savedDataHash` on every check | done | — | [semantics](#savedhash-is-a-re-arm-trigger-not-the-comparand) |
@@ -55,10 +55,11 @@ UX LiveComponent has no such mount convention, so the port writes its calls out:
 The hash is Filament's expression with `str_replace()` in place of the `Str` chain: `md5(str_replace('\\', '', (string) json_encode($this->data, JSON_UNESCAPED_UNICODE)))`.
 `$this->data` is the composing page's own writable `LiveProp`; the trait is composed only by pages that declare one.
 
-### The sentinel is an inner element, because a second `data-controller` would take the live binding down
+### The sentinel is an inner element, not a second controller on the live root
 
 Both page partials emit `<div class="sy-pa-unsaved-changes" {{ stimulus_controller('sylament--panels--unsaved-changes', {…}) }}></div>` as the last child of the page root, rendered when `this.hasUnsavedDataChangesAlert or this.getPanel.hasUnsavedChangesAlerts`, so the actions-only arm still arms on a page that hosts no `data` at all.
-It is never put on the live root, for the reason [`GlobalSearch` records](global-search.md#the-stimulus-controller-rides-the-inner-element-not-the-live-root): `attrs()` resolves a repeated attribute later-source-wins, so a second `data-controller` there replaces `live` and the whole component stops working with no error.
+It is not put on the live root, as the [`GlobalSearch` controller](global-search.md#the-stimulus-controller-rides-the-inner-element-not-the-live-root) is not: the sentinel owns no target or action and reads only its values, so it needs no host, and the root's bag stays the live component's own.
+`attrs()` appends a repeated `data-controller`, so the sentinel could now be merged into the root's bag beside `live`; its own element is kept.
 The sentinel's values are pinned, **and** the negative: the root's `data-controller` is exactly `live`.
 
 The controller reads three values: `savedHash` (the marker, or `''`), `dataModel` (`'data'` when the page arms the data half, `''` otherwise) and `guardActions` (the panel knob).

@@ -8,7 +8,7 @@ owns:
 ---
 # ComponentManager (support)
 
-The [`Configurable`](../../../packages/support/src/Components/Concerns/Configurable.php) trait calls into [`Sylament\Support\Configuration\ComponentManager`](../../../packages/support/src/Configuration/ComponentManager.php): `X::configureUsing($closure)` registers a class-keyed closure, and `configure()`, which each component's `make()` calls, walks the component's class hierarchy root-first, calling `setUp()` at its declaring class's position, each class's registered closures after it, and `isImportant` closures last.
+The [`Configurable`](../../../packages/support/src/Components/Concerns/Configurable.php) trait calls into [`Sylament\Support\Configuration\ComponentManager`](../../../packages/support/src/Configuration/ComponentManager.php): `X::configureUsing($closure)` registers a class-keyed closure, and `configure()`, which each component's `make()` calls (a `Panel`'s `id()`, as Filament's), walks the component's class hierarchy root-first, calling `setUp()` at its declaring class's position, each class's registered closures after it, and `isImportant` closures last.
 Each class's closures run in two layers, the base layer before the request layer, and the important ones likewise per class.
 Components reach it through `resolve()`, the static-instance pattern, so they need no constructor injection.
 

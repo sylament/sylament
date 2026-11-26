@@ -3,15 +3,18 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Panel;
-use Sylament\Support\Enums\Width;
 
 it('runs a panel configureUsing() closure after the id is set', function (): void {
-    $panel = Panel::configureUsing(
-        fn (Panel $panel): ?Panel => $panel->getId() === 'panel-configured' ? $panel->maxContentWidth(Width::Full) : null,
+    $seen = null;
+
+    Panel::configureUsing(
+        function (Panel $panel) use (&$seen): void {
+            $seen = $panel->getId();
+        },
         during: fn (): Panel => Panel::make()->id('panel-configured'),
     );
 
-    expect($panel->getMaxContentWidth())->toBe(Width::Full);
+    expect($seen)->toBe('panel-configured');
 });
 
 it('runs boot callbacks in order with the panel, and ignores a null one', function (): void {

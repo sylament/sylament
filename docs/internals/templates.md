@@ -78,3 +78,25 @@ ux-twig-component requires `twig/html-extra` to render its own bag, so the packa
 ## Why order props by meaning?
 
 Alphabetical order scrambles names whose order is their meaning, such as `FieldWrapper`'s child schemas `above`, `below`, `before`, `after`, and splits pairs such as `stickyHeader` and `stickyFooter`. Grouping by the order the markup renders them (identity, state, header, content, footer, layout, behaviour, passthrough) lets a reader find a prop from the markup. No formatter touches Twig, so the order is judgment; it pays on long lists such as `Section`'s and `Modal`'s.
+
+## Why is a block named `<template>_<region>`?
+
+Every `{% block %}` is a promised name an application overrides through `{% extends '@!<Namespace>/…' %}`, so the name has to say which template and which region it belongs to, and it must never collide with a slot. In an anonymous component every block name is also a slot a caller can fill, and a block named like a slot the props read with `block('content')` changes that slot's emptiness test as soon as it has a non-blank default, renders twice beside the prop's print, and fails with "Variable does not exist" when its default prints the prop it feeds. Slots are camelCase (`content`, `afterHeader`, `labelPrefix`) and a scheme name always holds `_`, so the two sets stay apart. support `Tabs` keeps its `content` block, because that block is the slot's only print and no prop reads it. A block a template inherits keeps its parent's name, since renaming it would declare a second block instead of overriding the first.
+
+A template gets one block per region its component configures as a unit, and no root block, because a file override already replaces the whole file and a root block would only be a second spelling of it.
+
+## Why is a region inside a component tag captured before the tag?
+
+A block written inside a `<twig:X>…</twig:X>` body is silently ignored by an application's override. UX's `ComponentTokenParser` compiles the body into an embedded template of its own, with a fake `{% extends __parent__ %}`, and the override's blocks reach that template only renamed to `outer__<name>_<n>`, or not at all, so the embedded template's block never yields to them. Twig raises no error, and the default renders.
+
+Three other placements were tried. A block wrapping the whole tag is overridable but coarse: an application changing one part re-emits the whole tag call. A block defined outside the tag and printed with `block(outerBlocks.x)` works at one level, but renders empty at the inner level of a partial nested in itself (a `Section` in a `Section`), because UX's `BlockStack` looks the block up under a different host index than it stored it under; that is the commonest schema shape. `{% use %}` of a partial is an error, since a partial with a body is not a trait.
+
+The capture, `{% set x %}{% block … %}{% endblock %}{% endset %}` before the tag and `{{ x }}` inside it, is overridable, takes `parent()`, and holds at every nesting level, because the block belongs to the partial itself. It renders eagerly, whether or not the slot is shown, and sees only the variables set before it. `TemplateBlocksTest` fails an underscore-named block inside a tag body, the shape that would compile and do nothing.
+
+## Why does a render-hook pair sit outside the block it brackets?
+
+An application overriding a region without `{{ parent() }}` replaces everything inside the block, so a `.before`/`.after` pair inside it would vanish with the region, and another package's hooks with it. Outside the block, the pair survives any override. A start or end hook belongs to its region and sits inside the block at the edge (`panels::body.start` inside `document_body`), so an override that keeps `parent()` keeps it in place.
+
+## What traps does an anonymous component's override hold?
+
+An override at `templates/components/<Ns>/<Name>.html.twig` or `templates/bundles/<Bundle>/components/<Name>/index.html.twig` extends the shipped component, and the anonymous-directory file wins when both exist. A caller's `<twig:block name="x">` fill beats the application's override of block `x`, because the caller's embedded template is the most-derived child. An override that declares its own `{% props %}` drops every parent prop it does not redeclare: the child's `PropsNode` runs first and unsets every context key still in the attribute bag, so the parent's props fall back to their defaults with no error.

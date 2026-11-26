@@ -1,0 +1,19 @@
+{% set control %}
+    {% block block_scheme_control %}<input>{% endblock block_scheme_control %}
+{% endset %}
+
+{% block block_scheme_header %}<header></header>{% endblock block_scheme_header %}
+
+{% block header %}<div></div>{% endblock header %}
+
+<twig:SylamentSupport:Section>
+    <twig:block name="content">
+        {{ control }}
+
+        {% block block_scheme_content %}<div></div>{% endblock block_scheme_content %}
+
+        <twig:SylamentSupport:Section>
+            {% block block_scheme_nested %}<div></div>{% endblock block_scheme_nested %}
+        </twig:SylamentSupport:Section>
+    </twig:block>
+</twig:SylamentSupport:Section>

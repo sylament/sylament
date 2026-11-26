@@ -6,6 +6,7 @@ use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Pages\Dashboard;
 use Sylament\Panels\Panel;
 use Sylament\Panels\Resources\RelationManagers\RelationGroup;
+use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Panels\Twig\Components\GlobalSearch;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 
@@ -36,4 +37,20 @@ it('serves every controller its manifest names and the live-host helper they imp
         'unsaved-changes' => '@sylament/panels/controllers/unsaved_changes_controller.js',
     ])
         ->and($assets->getAssetFromSourcePath("{$workspace}/dist/utils/live_host.js")?->logicalPath)->toBe('@sylament/panels/utils/live_host.js');
+});
+
+it("names the tags an application's classes carry by the values row C2 promises", function (): void {
+    expect([
+        SylamentPanelsBundle::PANEL_PROVIDER_TAG,
+        SylamentPanelsBundle::PAGE_TAG,
+        SylamentPanelsBundle::RESOURCE_TAG,
+        SylamentPanelsBundle::RELATION_MANAGER_TAG,
+        SylamentPanelsBundle::GLOBAL_SEARCH_PROVIDER_TAG,
+    ])->toBe([
+        'sylament.panels.panel_provider',
+        'sylament.panels.page',
+        'sylament.panels.resource',
+        'sylament.panels.relation_manager',
+        'sylament.panels.global_search_provider',
+    ]);
 });

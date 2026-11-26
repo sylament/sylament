@@ -144,6 +144,7 @@ describe('as a live component', function (): void {
         $rerendered = $client->getCrawler();
 
         expect($page)->toContainElement(Selectors::PAGE . '[data-live-name-value="' . str_replace('\\', ':', EditGarden::class) . '"] ' . Selectors::PAGE_HEADING, 'Decorated garden')
+            ->and($manager)->toContainElement(TablesSelectors::HEADER . ' h2', 'Decorated seedlings')
             ->and($rerendered)->toContainElement(Selectors::PAGE_HEADING, 'Decorated garden')
             ->and($rerendered->filter('[id="' . $manager->attr('id') . '"][data-live-preserve]'))->toHaveCount(1)
             ->and($rerendered->filter(Selectors::relationManager(SeedlingsRelationManager::class)))->toHaveCount(0);

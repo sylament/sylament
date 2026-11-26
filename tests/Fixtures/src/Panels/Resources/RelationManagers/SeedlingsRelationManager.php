@@ -25,10 +25,11 @@ use Twig\Markup;
  * An owner's seedlings by name, sortable, created, viewed, edited and deleted through the
  * manager's own form, sown by a create action the manager offers outside its table, and shown in
  * the tab bar with every tab static set; its `table()` hook records each run in the
- * {@see HookLog}.
+ * {@see HookLog}; open to extension, since the `decorated_components` environment decorates it with
+ * {@see DecoratedSeedlingsRelationManager}.
  */
 #[AsLiveComponent]
-final class SeedlingsRelationManager extends RelationManager
+class SeedlingsRelationManager extends RelationManager
 {
     protected static string $relationship = 'seedlings';
 

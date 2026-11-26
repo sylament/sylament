@@ -79,7 +79,7 @@ it('refuses a page decorator without #[AsLiveComponent]', function (): void {
     expect(fn () => new PageComponentPass()->process($container))->toThrow(LogicException::class, sprintf('Panel page decorator "%s" must carry a bare #[AsLiveComponent] attribute, as the panel page "%s" it decorates does.', $decorator::class, EditGarden::class));
 });
 
-it("refuses a decorator of a panel page whose slug derives from its own class, and accepts one declaring the original's slug", function (): void {
+it('refuses a decorator of a panel page whose slug derives from its own class', function (): void {
     $derived = new #[AsLiveComponent] class extends Page {};
     $declared = new #[AsLiveComponent] class extends Page {
         protected static ?string $slug = 'notes-page';

@@ -189,6 +189,14 @@ describe('body', function (): void {
             ->and($this->visit('/pages/notes-page')->filter('body')->attr('data-page'))->toBeNull();
     });
 
+    it("puts the attributes it declares on the document's root, a language of its own over the shipped one", function (): void {
+        $root = $this->visit('/panel-routing/sign-in')->filter('html');
+
+        expect($root->attr('lang'))->toBe('sk')
+            ->and($root->attr('data-scheme'))->toBe('sign-in')
+            ->and($this->visit('/pages/notes-page')->filter('html')->attr('lang'))->toBe('en');
+    });
+
     it('marks the document body as Sylament markup, so the scoped preflight resets its margin', function (): void {
         expect($this->visit('/pages/settings-page')->filter('body' . SupportSelectors::STANDALONE_ROOT . '[data-page="settings"]'))->toHaveCount(1)
             ->and($this->visit('/pages/notes-page')->filter('body' . SupportSelectors::STANDALONE_ROOT))->toHaveCount(1);
@@ -219,6 +227,15 @@ describe('shell', function (): void {
         expect($this->visit('/pages/notes-page')->filter(Selectors::contentWidth('5xl')))->toHaveCount(1)
             ->and($this->visit('/pages/settings-page')->filter(Selectors::contentWidth('4xl')))->toHaveCount(1)
             ->and($this->visit('/pages/templated-page')->filter(Selectors::MAIN . '.reading-width')->attr('class'))->not->toContain('sy-width-');
+    });
+});
+
+describe('render hooks', function (): void {
+    it("renders a hook scoped to the page's class in its document, and not in another page's", function (): void {
+        $scoped = static fn (Crawler $page): int => $page->filter('[data-fixture-hook="panel scoped"], [data-fixture-hook="app-wide scoped"]')->count();
+
+        expect($scoped($this->visit('/render-hooks/hooked-page')))->toBe(2)
+            ->and($scoped($this->visit('/render-hooks/hooked-simple-page')))->toBe(0);
     });
 });
 

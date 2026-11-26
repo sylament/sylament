@@ -20,7 +20,7 @@ owns:
 # SimplePage and the width vocabulary (panels)
 
 [`SimplePage`](../../../packages/panels/src/Pages/SimplePage.php) renders as a centred card on an empty ground: no sidebar, no navigation, an optional top strip holding the user menu, and a header of logo, heading and subheading above whatever the page's `content()` returns.
-It picks that shell through the [`getLayout()` seam](custom-pages.md#a-third-shell-layout-is-a-document-override-not-a-getlayout-value).
+It picks that shell through the [`getLayout()` seam](custom-pages.md#every-layout-takes-one-five-prop-contract).
 
 This file is also the home of the width vocabulary: support's [`Width`](../../../packages/support/src/Enums/Width.php) enum, the `sy-width-<token>` ladder both `<main>` elements read, the page-level `$maxContentWidth`, and the two panel knobs [`maxContentWidth()`](../../../packages/panels/src/Panel/Concerns/HasMaxContentWidth.php) and `simplePageMaxContentWidth()`.
 
@@ -32,7 +32,7 @@ Filament's page-tier `HasMaxWidth` trait (`$maxWidth`, `getMaxWidth()`) is `@dep
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`SimplePage extends Page`](../../../packages/panels/src/Pages/SimplePage.php) | `SimplePage extends BasePage` | done | — | [diverges](#simplepage-extends-page-so-it-is-routable-and-hides-itself-from-navigation) |
-| [`SimplePage::LAYOUT`](../../../packages/panels/src/Pages/SimplePage.php) + `$layout` | `protected static string $layout = 'filament-panels::components.layout.simple'` | done | — | [custom-pages.md](custom-pages.md#a-third-shell-layout-is-a-document-override-not-a-getlayout-value) |
+| [`SimplePage::LAYOUT`](../../../packages/panels/src/Pages/SimplePage.php) + `$layout` | `protected static string $layout = 'filament-panels::components.layout.simple'` | done | — | [custom-pages.md](custom-pages.md#every-layout-takes-one-five-prop-contract) |
 | [`$template`](../../../packages/panels/templates/partials/SimplePage/index.html.twig) | `protected string $view = 'filament-panels::pages.simple'` | done | — | [semantics](#the-simple-page-partial-copies-the-guard-preamble-rather-than-extending-the-base) |
 | [`hasLogo()`](../../../packages/panels/src/Pages/SimplePage.php) | the same | done | — | — |
 | [`getLayoutData()`](../../../packages/panels/src/Pages/SimplePage.php) | the same | done | — | [diverges](#getlayoutdata-answers-two-keys-where-filaments-answers-three) |

@@ -27,7 +27,12 @@ The page chrome the page's own component renders is [custom-pages.md](custom-pag
 | [`PageController`](../../../packages/panels/src/Controllers/PageController.php), the route parameters as component props | no Filament counterpart | done | — | [semantics](#componentprops-hands-the-page-every-route-parameter-not-starting-with-_) |
 | [`PageController`](../../../packages/panels/src/Controllers/PageController.php), the mount-time HTTP exception unwrap | no Filament counterpart | done | — | [diverges](#a-mount-time-http-exception-is-unwrapped-from-twigs-render-error) |
 | [Document template](../../../packages/panels/templates/partials/Document/index.html.twig) | [`components/layout/base.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/base.blade.php) | in progress | — | [detail](#the-document-carries-the-shell-and-none-of-the-panels-appearance-settings) · [diverges](#the-document-calls-importmap-unguarded) |
+| The document's regions, `document_head` and `document_body`, and its four inner blocks | no Filament counterpart: a Blade layout has no blocks | done | — | [semantics](#the-document-is-six-region-blocks-around-its-render-hook-positions) |
+| The document's render-hook positions, scoped to the page | `base.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-document-is-six-region-blocks-around-its-render-hook-positions) · [diverges](#the-scripts-hooks-sit-around-the-importmap-in-head) |
+| The document's layout dispatch over `layoutProps` | Livewire's `->layout($this->getLayout(), …)` | done | — | [custom-pages.md](custom-pages.md#every-layout-takes-one-five-prop-contract) |
+| The document's `<html>` attributes from `getExtraHtmlAttributes()` | no Filament counterpart | done | — | [page.md](page.md#getextrahtmlattributes-sets-the-documents-root-attributes-beside-its-lang) |
 | The document's theme head script | `base.blade.php`'s dark-mode script | done | — | [semantics](#the-head-script-is-the-one-inline-script-in-the-port-and-agrees-with-the-theme-controller) |
+| The document's CSP nonce on its three script and style sinks | `Vite::cspNonce()` in `base.blade.php` | done | — | [semantics](#a-panel-page-runs-under-a-nonce-policy-with-strict-dynamic-and-inline-style-attributes) |
 | The document's notifications outlet | `@livewire(Notifications::class)` in `base.blade.php` | done | — | [semantics](#the-notifications-outlet-is-the-documents-and-the-actions-outlet-is-not) |
 | The document `<title>` reduces a `Markup` page title and brand name to their text | [`base.blade.php:37-38`](../../../vendor/filament/filament/resources/views/components/layout/base.blade.php)'s `trim(strip_tags(…))` | todo | — | [detail](#the-document-title-prints-a-markup-page-title-or-brand-name-raw) |
 | The document's `lang` from the request's locale and `dir` from `layout.direction` | [`base.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/base.blade.php)'s `<html lang dir>` | todo | — | [detail](#the-document-is-always-english-and-left-to-right) |
@@ -39,23 +44,22 @@ The page chrome the page's own component renders is [custom-pages.md](custom-pag
 ### The document title prints a `Markup` page title or brand name raw
 
 Filament builds the document `<title>` from `trim(strip_tags($livewire->getTitle()))` and `trim(strip_tags(filament()->getBrandName()))` (`base.blade.php:37-38`), so a title or brand name given as `Htmlable` reads as its text in the browser tab.
-The port's [`Document`](../../../packages/panels/templates/partials/Document/index.html.twig) prints `pageTitle` and `panel.getBrandName` with `{{ }}`, which renders a `Markup` raw, and a `<title>` shows its tags as text.
+The port's [`Document`](../../../packages/panels/templates/partials/Document/index.html.twig) prints `pageTitle` and `panel.getBrandName` with `{{ }}` in its `document_title` block, which renders a `Markup` raw, and a `<title>` shows its tags as text.
 Next step: pass both through `sy_plain_text` (support's `MarkupExtension`) and trim them, and pin a `Markup` title with an entity.
 
 ### The document is always English and left to right
 
 Filament's layout renders `<html lang>` from the application's locale and `dir` from the `filament-panels::layout.direction` message ([`base.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/base.blade.php) at `:18-19`), so a right-to-left locale flips the panel.
-The port's [Document template](../../../packages/panels/templates/partials/Document/index.html.twig) renders `<html lang="en">` and no `dir` whatever the request's locale, and the panels catalogue has no `layout.direction` key.
+The port's `PageController` hands the [Document template](../../../packages/panels/templates/partials/Document/index.html.twig) `lang` `en` and no `dir` whatever the request's locale, and the panels catalogue has no `layout.direction` key.
 **Next step:** render `lang` from the request's locale and `dir` from a `layout.direction` message, as Filament's layout does.
 
 ### The document carries the shell and none of the panel's appearance settings
 
-`Document/index.html.twig` renders the title (the page title, then the brand name when the panel has one), the theme head script, `sylament_styles()`, the importmap, a `<body>` carrying the `sy` marker and whatever [`getExtraBodyAttributes()`](custom-pages.md#the-document-body-always-carries-the-sy-marker) answered, the shell component with the page's live component in its content block, and the notifications outlet.
-The shell is an `{% if %}` over two literal `<twig:>` tags: `SylamentPanels:SimpleLayout` when the page's [`getLayout()`](custom-pages.md#a-third-shell-layout-is-a-document-override-not-a-getlayout-value) named it, `SylamentPanels:Layout` otherwise, both handed the `maxContentWidthClass` the controller [resolved for this request](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller).
-The `component()` function is not used for the shell because a function call cannot take a `<twig:block>`, which is how the page reaches it.
+`Document/index.html.twig` renders the title (the page title, then the brand name when the panel has one), the theme head script, `sylament_styles()`, the importmap, a `<body>` carrying the `sy` marker and whatever [`getExtraBodyAttributes()`](custom-pages.md#the-document-body-always-carries-the-sy-marker) answered, the page's layout with the page's live component in its content block, and the notifications outlet, in the regions [the region table](#the-document-is-six-region-blocks-around-its-render-hook-positions) lists.
+The layout is `<twig:component :is="layout" {{ ...layoutProps }}>`, so any registered Twig component the page's [`getLayout()`](custom-pages.md#every-layout-takes-one-five-prop-contract) names renders the shell, handed the `maxContentWidthClass` the controller [resolved for this request](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller) among its five props.
 
-Filament's `base.blade.php` also carries what the unported panel traits configure: the CSRF meta tag, the favicon, the theme and font links, the sidebar-width and font custom properties, the dark-mode configuration arms, the `fi-panel-<id>` body class, the render hooks and broadcasting.
-Each lands with the `Panel/Concerns` trait that configures it.
+Filament's `base.blade.php` also carries what the unported panel traits configure: the CSRF meta tag, the favicon, the theme and font links, the sidebar-width and font custom properties, the dark-mode configuration arms, the `fi-panel-<id>` body class and broadcasting.
+Each lands with the `Panel/Concerns` trait that configures it, in the region the table names.
 
 ### A panel's access rules do not reach its live requests
 
@@ -96,9 +100,10 @@ A third refusal has the same shape: [every `{placeholder}` in a mounted path mus
 
 ### The controller reads the document values off the un-mounted page
 
-`PageController` resolves the panel through `CurrentPanel`, [boots it](panel.md#the-current-panel-boots-once-per-request-before-the-page-is-built), resolves the page **service** from the class-keyed `ServiceLocator` [`PageComponentPass`](../../../packages/panels/src/DependencyInjection/Compiler/PageComponentPass.php) builds, and renders the Document template with `panel`, `pageTitle`, `layout`, `maxContentWidthClass`, `hasTopbar`, `bodyAttributes`, `componentName` and `componentProps`.
-`pageTitle`, `layout`, `maxContentWidthClass`, `hasTopbar` and `bodyAttributes` are read off the **un-mounted** locator instance, so none of the page methods behind them may depend on mounted state.
-Each failure mode is its own `LogicException` naming the missing piece — a page that is not a registered service names the registration to add, since a page reached through `new` would have no dependencies injected, and a page naming a layout the toolkit does not ship names both shipped ones ([why only two](custom-pages.md#a-third-shell-layout-is-a-document-override-not-a-getlayout-value)).
+`PageController` resolves the panel through `CurrentPanel`, [boots it](panel.md#the-current-panel-boots-once-per-request-before-the-page-is-built), resolves the page **service** from the class-keyed `ServiceLocator` [`PageComponentPass`](../../../packages/panels/src/DependencyInjection/Compiler/PageComponentPass.php) builds, and renders the Document template with `panel`, `pageTitle`, `htmlAttributes`, `bodyAttributes`, `renderHookScopes`, `layout`, `layoutProps`, `componentName` and `componentProps`.
+`htmlAttributes` is `lang` `en` merged with the page's `getExtraHtmlAttributes()`, and `layoutProps` is [the layout contract](custom-pages.md#every-layout-takes-one-five-prop-contract): `panel`, `maxContentWidthClass`, `hasTopbar`, `renderHookScopes` and `layoutData`.
+Everything but the component props is read off the **un-mounted** locator instance, so none of the page methods behind them may depend on mounted state.
+Each failure mode is its own `LogicException` naming the missing piece — a page that is not a registered service names the registration to add, since a page reached through `new` would have no dependencies injected; a layout no Twig component registers fails in ux-twig-component's `Unknown component` error.
 
 ### `componentProps` hands the page every route parameter not starting with `_`
 
@@ -106,6 +111,20 @@ Each failure mode is its own `LogicException` naming the missing piece — a pag
 That drops the `_sylament_*` defaults the loader writes and keeps the user's own placeholders, so `/admin/articles/{record}/edit` hands the page `{record: '12'}`.
 The document spreads it into `component()`, where ux-twig-component matches each entry against the page's `mount()` parameters **by name**, then against writable properties, and turns whatever is left into an HTML attribute on the page's root element — so a placeholder no page mounts would paint itself into the markup rather than erroring, which is why [the loader refuses it at build time](#the-loader-refuses-a-placeholder-the-page-cannot-mount-which-filament-does-not).
 A prop must be a `#[LiveProp]` to survive past the first render: only live props are dehydrated into `data-live-props-value`, and a plain public property is gone by the time the component posts back.
+
+### The document is six region blocks around its render-hook positions
+
+The Document's two regions are blocks an application overrides from `templates/bundles/SylamentPanelsBundle/partials/Document/index.html.twig` with `{% extends '@!SylamentPanels/partials/Document/index.html.twig' %}`, and `{{ parent() }}` in either keeps what it holds, so an override prepends or appends; four inner blocks replace one piece each.
+The four points an application adds to without replacing anything are render-hook positions, each rendered with the page's `renderHookScopes`, the scopes the controller read off [`getRenderHookScopes()`](custom-pages.md#a-page-scopes-its-render-hooks-to-its-class):
+
+| Region | Holds, in order |
+| --- | --- |
+| `document_head` | `panels::head.start`; the charset and viewport metas; `document_title`; the theme head script; `panels::styles.before`; `document_stylesheets` (`sylament_styles()`); `panels::styles.after`; `panels::scripts.before`; `document_javascripts` holding `document_importmap` (`importmap('app')`); `panels::scripts.after`; `panels::head.end` |
+| `document_body` | `panels::body.start`; the layout dispatch, with the page's live component in its `content` block; the notifications outlet; `panels::body.end` |
+
+A start or end hook sits inside its region at its edge, and a before and after pair sits outside the block it brackets, so an override of `document_stylesheets` or `document_javascripts` keeps another package's hooks.
+The layouts render their own positions ([layout-templates.md](layout-templates.md#the-shell-renders-filaments-layout-positions)).
+The Document renders on a page load only, as Filament's layout is not re-rendered by Livewire, so its hooks never render on a live request.
 
 ### The head script is the one inline `<script>` in the port, and agrees with the theme controller
 
@@ -120,6 +139,27 @@ theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dar
 
 Spelled as `(theme === null || theme === 'system') && matches` it would silently disagree with the controller for an unrecognised stored value, leaving the page light until Stimulus booted and then flipping it.
 The storage read is `try`-guarded, so a browser refusing storage falls to the same system arm rather than throwing before the stylesheet loads.
+
+### A panel page runs under a nonce policy with `'strict-dynamic'` and inline style attributes
+
+The Document hands a nonce to its three sinks inside `{% guard function csp_nonce %}`: the head script's `nonce` attribute, `importmap('app', {nonce: csp_nonce('script')})`, which nonces the importmap, its polyfill loader and its module script, and `sylament_styles(nonce: csp_nonce('style'))`.
+`csp_nonce()` is the function a CSP bundle such as NelmioSecurityBundle registers and adds to its header, as EasyAdmin's layout reads it; Twig resolves the guard when it compiles the template, so without such a bundle the Document compiles its plain markup and nothing changes.
+An application's own base template outside panels calls `sylament_styles(nonce: …)` the same way.
+
+The policy a panel page renders under with no violation, measured at the first paint of a page with a schema and of a resource listing in headless Chrome:
+
+```
+default-src 'none'; script-src 'nonce-{n}' 'strict-dynamic'; style-src 'self' 'nonce-{n}'; style-src-attr 'unsafe-inline';
+img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'
+```
+
+- `script-src` needs `'strict-dynamic'`: AssetMapper's `<link rel="modulepreload">` tags carry no nonce, so under `'self' 'nonce-…'` without it the preloaded `controllers.js` imports the support stylesheet's `data:` loader with no nonce, the module graph fails and no controller connects; under a nonce alone every preload link is reported once and the graph still loads through the nonced module script.
+- `style-src-attr 'unsafe-inline'` stays: per-instance colours, grid columns and widths are inline `style` attributes, as in Filament, and the tabs and notifications controllers write `style` and HTML through `setAttribute()` and `insertAdjacentHTML()`, which a strict `style-src` blocks.
+- `img-src data:` covers the SVG icons inside the shipped stylesheet, and `connect-src 'self'` the live requests.
+- `framework.asset_mapper.importmap_script_attributes` is no nonce lever: it is a constructor argument of the shared importmap renderer, fixed for a worker's process, and a static nonce there is baked into the polyfill loader beside the per-call one.
+
+A live re-render, an open modal and FilePond were not run under the policy; FilePond's workers and previews most likely also need `worker-src blob:` and `img-src blob:`.
+Dropping `'strict-dynamic'` waits on AssetMapper nonce-ing its preload links.
 
 ### The notifications outlet is the document's, and the actions outlet is not
 
@@ -200,9 +240,14 @@ Revisit if a real panel hits it.
 
 `Document/index.html.twig` calls `importmap('app')` with no check that AssetMapper is installed, so a consumer without `symfony/asset-mapper` gets an `Unknown "importmap" function` error on the first panel request.
 That is the intended behaviour, not an oversight.
-A guard cannot be written cheaply anyway — Twig resolves a function at **compile** time, so a call inside a dead `{% if %}` branch still has to exist — and, more decisively, the shell's JS (the sidebar Stimulus controller, live components) has no supported delivery path outside AssetMapper.
+A `{% guard function importmap %}` could skip the call, as the Document's guard skips `csp_nonce()`, but the shell's JS (the sidebar Stimulus controller, live components) has no supported delivery path outside AssetMapper.
 Rendering a silently script-less shell would hand the user a drawer that never opens and a page whose actions do nothing, with nothing in the output saying why; a hard error naming the missing function is the better failure.
 `asset-mapper` therefore stays out of the package's composer `require` (it is the application's dependency, and the bundle's own [`prependExtension()` hook](../../../packages/panels/src/SylamentPanelsBundle.php) is guarded on it), and the entrypoint name is the Symfony-conventional `app` until panels grow asset settings of their own.
+
+### The scripts hooks sit around the importmap in `<head>`
+
+Filament renders `panels::scripts.before` and `panels::scripts.after` at the end of `<body>`, around `@filamentScripts`, after the notifications component.
+The port loads its JavaScript through `importmap()` in `<head>` and has no script at the end of `<body>`, so the two positions bracket the `document_javascripts` block there, which keeps their meaning, before and after the panel's scripts, and moves their place.
 
 ### The route import carries no prefix because the panel path is authoritative
 

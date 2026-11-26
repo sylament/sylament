@@ -67,8 +67,10 @@ class ColorExtension extends AbstractExtension
      *
      * A palette name is free-form, so it is stripped here; a shade key is not, because
      * `ColorManager::getColors()` rejects anything off the shade grid before it reaches this.
+     *
+     * A `nonce` lands on the `<style>` element, so a page under a nonce-based `style-src` applies it.
      */
-    public function sylamentStyles(): Markup
+    public function sylamentStyles(?string $nonce = null): Markup
     {
         $rootVariables = [];
         $swapClasses = [];
@@ -106,6 +108,8 @@ class ColorExtension extends AbstractExtension
             return new Markup('', 'UTF-8');
         }
 
-        return new Markup("<style>\n" . implode("\n\n", $blocks) . "\n</style>", 'UTF-8');
+        $nonceAttribute = $nonce === null ? '' : ' nonce="' . htmlspecialchars($nonce, ENT_QUOTES | ENT_HTML5, 'UTF-8') . '"';
+
+        return new Markup("<style{$nonceAttribute}>\n" . implode("\n\n", $blocks) . "\n</style>", 'UTF-8');
     }
 }

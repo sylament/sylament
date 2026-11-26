@@ -7,6 +7,7 @@ ports:
   - vendor/filament/filament/src/Panel/Concerns/HasComponents.php
   - vendor/filament/filament/src/Panel/Concerns/HasId.php
   - vendor/filament/filament/src/Panel/Concerns/HasNavigation.php
+  - vendor/filament/filament/src/Panel/Concerns/HasRenderHooks.php
   - vendor/filament/filament/src/Panel/Concerns/HasRoutes.php
   - vendor/filament/filament/src/Panel/Concerns/HasSidebar.php
   - vendor/filament/filament/src/PanelProvider.php
@@ -23,11 +24,14 @@ owns:
   - packages/panels/src/Panel/Concerns/HasComponents.php
   - packages/panels/src/Panel/Concerns/HasId.php
   - packages/panels/src/Panel/Concerns/HasNavigation.php
+  - packages/panels/src/Panel/Concerns/HasRenderHooks.php
   - packages/panels/src/Panel/Concerns/HasRoutes.php
   - packages/panels/src/Panel/Concerns/HasSidebar.php
   - packages/panels/src/PanelProvider.php
   - packages/panels/src/PanelRegistry.php
   - packages/panels/src/SylamentPanelsBundle.php
+  - packages/panels/src/Twig/CurrentPanelRenderHooks.php
+  - packages/panels/src/Twig/Extension/PanelExtension.php
 ---
 # Panel (panels)
 
@@ -53,12 +57,13 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 | `HasNavigation`: `navigation()`, `NavigationBuilder`, `hasNavigation()` / `hasNavigationBuilder()` | the navigation builder | todo | — | [detail](#the-navigation-builder-escape-hatch-is-deferred-not-rejected) |
 | [`HasSidebar`](../../../packages/panels/src/Panel/Concerns/HasSidebar.php): `collapsibleNavigationGroups()` / `hasCollapsibleNavigationGroups()` | [`Panel/Concerns/HasSidebar.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasSidebar.php) | done | — | [navigation-group.md](navigation-group.md) |
 | `HasSidebar`: `sidebarCollapsibleOnDesktop()` / `sidebarFullyCollapsibleOnDesktop()` / `sidebarWidth()` / `collapsedSidebarWidth()`, their getters and `sidebarLivewireComponent()` | the rest of `HasSidebar.php` | todo | — | — |
+| [`HasRenderHooks`](../../../packages/panels/src/Panel/Concerns/HasRenderHooks.php): `renderHook()` | [`Panel/Concerns/HasRenderHooks.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasRenderHooks.php) | done | — | [semantics](#a-panels-hooks-render-wherever-it-is-the-current-panel) · [diverges](#panel-hooks-stay-on-the-panel-not-pushed-at-boot) |
 | [`HasBrandName`](../../../packages/panels/src/Panel/Concerns/HasBrandName.php) | [`Panel/Concerns/HasBrandName.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBrandName.php) | done | — | [diverges](#getbrandname-returns-null-where-filament-falls-back-to-the-app-name) · [diverges](#the-brand-name-and-a-registered-navigation-group-may-be-messages) |
 | [`HasBrandLogo`](../../../packages/panels/src/Panel/Concerns/HasBrandLogo.php) | [`Panel/Concerns/HasBrandLogo.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBrandLogo.php) | done | — | [layout-templates.md](layout-templates.md) |
 | `darkMode()` / `themeSwitcher()` / `hasDarkMode()` / `isDarkModeForced()` / `hasThemeSwitcher()`, `defaultThemeMode()` / `getDefaultThemeMode()` | [`Panel/Concerns/HasDarkMode.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasDarkMode.php), [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php) | todo | — | — |
 | `hasDarkModeForced()` | [`Panel/Concerns/HasDarkMode.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasDarkMode.php) | skipped | — | [deprecated for `isDarkModeForced()`](../README.md#statuses) |
 | `breadcrumbs()` / `hasBreadcrumbs()` / `hasNavigationHierarchyInBreadcrumbs()` | [`Panel/Concerns/HasBreadcrumbs.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBreadcrumbs.php) | todo | — | [page.md](page.md#the-navigation-hierarchy-breadcrumbs-wait-on-the-panels-breadcrumb-settings) |
-| The other `Panel/Concerns` traits no Sylament code composes: auth, tenancy, colours, icons, assets, render hooks, middleware, plugins, fonts and the rest | [`Panel/Concerns/`](../../../vendor/filament/filament/src/Panel/Concerns) | todo | — | — |
+| The other `Panel/Concerns` traits no Sylament code composes: auth, tenancy, colours, icons, assets, middleware, plugins, fonts and the rest | [`Panel/Concerns/`](../../../vendor/filament/filament/src/Panel/Concerns) | todo | — | — |
 
 ## Surface — PanelProvider
 
@@ -84,6 +89,7 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 | [`CurrentPanel::get()`](../../../packages/panels/src/CurrentPanel.php) | [`FilamentManager`](../../../vendor/filament/filament/src/FilamentManager.php)'s current panel and [`SetUpPanel`](../../../vendor/filament/filament/src/Http/Middleware/SetUpPanel.php) | done | — | [diverges](#the-current-panel-is-derived-from-the-request-not-stored-on-a-manager) |
 | [`CurrentPanel::boot()`](../../../packages/panels/src/CurrentPanel.php) | `FilamentManager::bootCurrentPanel()` | done | — | [semantics](#the-current-panel-boots-once-per-request-before-the-page-is-built) |
 | `getCurrentOrDefaultPanel()` | `FilamentManager::getCurrentOrDefaultPanel()` | skipped | — | [diverges](#the-current-panel-is-derived-from-the-request-not-stored-on-a-manager) |
+| [`sy_current_panel()`](../../../packages/panels/src/Twig/Extension/PanelExtension.php) | `filament()` in Filament's Blade views | done | — | [diverges](#a-template-reads-its-panel-through-sy_current_panel-not-a-global-helper) |
 | _rest not audited yet_ | — | — | — | — |
 
 ## Surface — SylamentPanelsBundle
@@ -149,6 +155,13 @@ Outside a panel nothing boots, where Filament's `bootCurrentPanel()` boots the d
 A callback configures components through `configureUsing()` and reads the panel; it writes no static ([where a default lives](../../internals/php.md#where-a-default-lives)) and calls no `Panel` setter, because the panel is built once per process and its list setters (`pages()`, `resources()`, `navigationGroups()`, `navigationItems()`) append, so a setter called there grows on every request of a worker.
 Nothing guards against either.
 
+### A panel's hooks render wherever it is the current panel
+
+`Panel::renderHook()` keeps Filament's signature and stores the hook on the panel, under the global scope when `$scopes` is `null`.
+Panels answers support's `@internal` `CurrentRenderHooks` contract from `CurrentPanel::get()` (`CurrentPanelRenderHooks`, which decorates support's null implementation, so it takes over whichever bundle loads first), so [`ViewManager`](../support/view-manager.md#hooks-render-global-scope-first-app-wide-before-the-current-panels) renders the current panel's hooks after the app-wide ones of each scope, and no other panel's.
+A hook renders on a page load, on a live re-render of a page, relation manager or global search, whose [panel prop](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates) restores the panel before anything renders, and inside each action of a live `_batch`, whose sub-requests fall back to the main request's panel.
+Outside a panel no panel hook renders.
+
 ### A decorated `Panel` replaces every panel
 
 `#[AsDecorator(decorates: Panel::class)]` on a `Panel` subclass makes every provider's panel an instance of it, because `PanelRegistry` hands each provider `Panel::make()`, which resolves through the class-keyed component locator, and support's resolver pass makes the decorator non-shared, so each provider gets its own object.
@@ -178,6 +191,16 @@ Under a long-running worker the second request onwards finds the flag already tr
 The port keeps its boot marker on the main request ([semantics](#the-current-panel-boots-once-per-request-before-the-page-is-built)), so the next request starts unbooted and there is no flag to forget to reset.
 
 Filament's `getCurrentOrDefaultPanel()` fallback is not ported: `get()` returns `null` outside a panel, and a caller that wants the default asks `PanelRegistry::getDefault()` for it.
+
+### Panel hooks stay on the panel, not pushed at boot
+
+Filament's `registerRenderHooks()` pushes a panel's hooks into the global `FilamentView` registry when the panel boots; it is not ported.
+The panel is built once per process, so a push at boot would add its hooks to the shared `ViewManager` again on every request of a worker and leave one panel's hooks in the next panel's pages; the hooks stay on the panel and the manager reads the current panel's at render.
+
+### A template reads its panel through `sy_current_panel()`, not a global helper
+
+Filament's views read the current panel through `filament()`, which delegates to the manager's current-or-default panel.
+`sy_current_panel()` (panels' `@internal` `PanelExtension`, over an injected `CurrentPanel`) returns the current `Panel` or `null` outside a panel, so a partial or a custom field's template reads `sy_current_panel().getBrandName` with no default-panel fallback; a page template keeps `this.getPanel`.
 
 ### `PanelRegistry::$panels` is a private memo where Filament's is a public array
 
@@ -226,7 +249,7 @@ Filament's `boot()` also installs per-request global state before its callbacks:
 Ours calls the callbacks alone.
 Pushing a request's panel colours and icons into process-wide registries is the mutable global state [the shell is worker-safe](layout-templates.md#the-shell-is-turbo-indifferent-and-worker-safe) forbids, undebuggable once two panels share a worker.
 Ours are container configuration instead — [`sylament.colors` and `sylament.icons`](../support/icon-manager.md) are read into `ColorManager`/`IconManager` at container build and never rewritten — and a panel's own colours and icons stay `Panel` values read at render.
-Render hooks, middleware and assets are unported surface that will answer the same question when it lands: *configure at build, do not install at boot*.
+Middleware and assets are unported surface that will answer the same question when it lands: *configure at build, do not install at boot*, as [render hooks already do](#panel-hooks-stay-on-the-panel-not-pushed-at-boot).
 
 ### `getBrandName()` returns null where Filament falls back to the app name
 

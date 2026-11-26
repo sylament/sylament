@@ -2,6 +2,7 @@
 description: 'The panel shell''s Twig components (layout, topbar, sidebar, logo, theme switcher, user menu) and the panel icon aliases.'
 ports:
   - vendor/filament/filament/resources/views/components/layout/index.blade.php
+  - vendor/filament/filament/src/View/PanelsRenderHook.php
   - vendor/filament/filament/resources/views/components/logo.blade.php
   - vendor/filament/filament/resources/views/components/sidebar/group.blade.php
   - vendor/filament/filament/resources/views/components/sidebar/item.blade.php
@@ -12,6 +13,7 @@ ports:
   - vendor/filament/filament/src/View/PanelsIconAlias.php
 owns:
   - packages/panels/src/Twig/PanelsIconAlias.php
+  - packages/panels/src/Twig/PanelsRenderHook.php
   - packages/panels/templates/components/
 ---
 # Layout templates (panels)
@@ -23,7 +25,7 @@ The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-pag
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) — the shell root, skip link, overlay and `<main>` | [`layout/index.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/index.blade.php) | done | — | [simple-page.md](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller) · [custom-pages.md](custom-pages.md#a-third-shell-layout-is-a-document-override-not-a-getlayout-value) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) · [diverges](#the-shell-is-turbo-indifferent-and-worker-safe) |
+| [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) — the shell root, skip link, overlay and `<main>` | [`layout/index.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/index.blade.php) | done | — | [simple-page.md](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller) · [custom-pages.md](custom-pages.md#every-layout-takes-one-five-prop-contract) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) · [diverges](#the-shell-is-turbo-indifferent-and-worker-safe) |
 | [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | [`livewire/sidebar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/sidebar.blade.php) | done | — | [diverges](#the-shell-is-not-live) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
 | [`SidebarGroup`](../../../packages/panels/templates/components/SidebarGroup/index.html.twig) | [`sidebar/group.blade.php`](../../../vendor/filament/filament/resources/views/components/sidebar/group.blade.php) | done | — | [semantics](#a-sidebar-groups-label-is-a-disclosure-only-when-the-group-is-collapsible) · [diverges](#sidebar-group-ids-are-positional-not-derived-from-the-label) |
 | [`SidebarItem`](../../../packages/panels/templates/components/SidebarItem/index.html.twig) | [`sidebar/item.blade.php`](../../../vendor/filament/filament/resources/views/components/sidebar/item.blade.php) | done | — | — |
@@ -36,6 +38,8 @@ The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-pag
 | The panel's theme toggles — `hasDarkMode()`, `isDarkModeForced()`, `hasThemeSwitcher()`, `getDefaultThemeMode()` | the gates in `user-menu.blade.php` and `theme-switcher/index.blade.php` | todo | — | [detail](#the-user-menu-is-a-stub-until-auth-is-ported) |
 | `hasDarkModeForced()` | the gate in `user-menu.blade.php` | skipped | — | [deprecated for `isDarkModeForced()`](../README.md#statuses) |
 | [`PanelsIconAlias`](../../../packages/panels/src/Twig/PanelsIconAlias.php) — the constants the shell, the dashboard, global search, the band and the related-records page read | [`View/PanelsIconAlias.php`](../../../vendor/filament/filament/src/View/PanelsIconAlias.php) | done | — | [semantics](#the-shells-icons-are-overridable-aliases) |
+| [`PanelsRenderHook`](../../../packages/panels/src/Twig/PanelsRenderHook.php) — the constants of the document's and the two layouts' positions | [`View/PanelsRenderHook.php`](../../../vendor/filament/filament/src/View/PanelsRenderHook.php) | in progress | — | [semantics](#the-shell-renders-filaments-layout-positions) · [detail](#the-other-hosts-render-hook-positions-arrive-with-their-hosts) |
+| The layout contract on [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) and [`SimpleLayout`](../../../packages/panels/templates/components/SimpleLayout/index.html.twig) | the props `layout/index.blade.php` and `layout/simple.blade.php` read | done | — | [custom-pages.md](custom-pages.md#every-layout-takes-one-five-prop-contract) |
 | `PanelsIconAlias::USER_MENU_TRIGGER` | no counterpart | done | — | [diverges](#user_menu_trigger-is-an-addition-not-a-rename) |
 | `TOPBAR_CLOSE_SIDEBAR_BUTTON` | the same | skipped | — | [diverges](#one-toggle-button-replaces-v5s-shownhidden-pair) |
 | Desktop collapse — the icon-only rail and its item tooltips | `sidebarCollapsibleOnDesktop()` / `sidebarFullyCollapsibleOnDesktop()` and their templates | todo | — | — |
@@ -55,7 +59,20 @@ There is no user name, no avatar, no menu items and no `getUserMenuItems()`, and
 The theme switcher starts from no panel default either: Filament seeds it with `getDefaultThemeMode()`, which the port has no panel setting for.
 The account half lands with auth; the theme toggles are panel settings that need nothing else.
 
+### The other hosts' render-hook positions arrive with their hosts
+
+`PanelsRenderHook` carries the constants of the positions the Document, `Layout` and `SimpleLayout` render, and `RenderHookNamesTest` fails a constant no template renders.
+The positions of the page chrome, the topbar, the sidebar, global search, the user menu and the sub-navigation band, which Sylament's templates also render, are not rendered yet, so their constants are not in the class.
+**Next step:** render each of those hosts' Filament positions and add its constants in the same change; the auth, tenancy and widget positions follow their hosts.
+
 ## Semantics
+
+### The shell renders Filament's layout positions
+
+`Layout` renders `panels::topbar.before` and `.after` around the topbar, `panels::layout.start` and `.end` at the edges of `.sy-pa-layout`, `panels::content.before` and `.after` around `<main>`, `panels::content.start` and `.end` inside it around the page, and `panels::footer` after `panels::content.after`, each where `layout/index.blade.php` renders it.
+`SimpleLayout` renders `panels::simple-layout.start` after its skip link and before its header strip, outside the `hasTopbar` condition as Filament's does, and `panels::footer` then `panels::simple-layout.end` at its end.
+Every position passes the `renderHookScopes` prop, the page's scopes, as Filament's layouts pass `$livewire?->getRenderHookScopes()`, and the topbar's are rendered unconditionally, since the port has no `topbar(false)`.
+The Document's own positions are [routing.md](routing.md#the-document-is-six-region-blocks-around-its-render-hook-positions)'s.
 
 ### A sidebar group's label is a disclosure only when the group is collapsible
 
@@ -150,7 +167,7 @@ Revisit if the topbar ever gains a vertical clip of its own.
 
 ### The brand settings thread down as props where Filament's blades read the facade
 
-`brandName`, `brandLogo`, `darkModeBrandLogo` and `brandLogoHeight` ride as props down the `Document` → `Layout` → `Topbar`/`Sidebar` → `Logo` chain, where Filament's `logo.blade.php` reads the `filament()` facade in place.
+`Layout` reads `brandName`, `brandLogo`, `darkModeBrandLogo` and `brandLogoHeight` off its `panel` prop and hands them as props down the `Topbar`/`Sidebar` → `Logo` chain, where Filament's `logo.blade.php` reads the `filament()` facade in place; a `Layout` handed no panel renders no brand, no navigation and no search.
 `Logo` is rendered twice — in the topbar start and in the sidebar's own mobile header — and keeps `logo.blade.php`'s three arms: a `Markup` logo renders raw inside a `<div class="sy-pa-logo">` (Blade's `$logo instanceof Htmlable`, through support's `sy_markup` Twig test), a string one as an `<img>`, and with neither the brand name falls back as a `<span>`, rendering nothing at all when the panel has no brand name either.
 The `<img>` alt is the `layout.logo.alt` message, `{name} logo`, trimmed so a panel with no brand name reads `logo`, where Filament passes `:name logo` the name untrimmed; a `Markup` brand name goes in as its text (`sy_plain_text`), where Filament's stringifies to its markup.
 When `darkModeBrandLogo()` is set both renditions render, `sy-pa-logo-light` and `sy-pa-logo-dark` — Filament's `fi-logo-light`/`fi-logo-dark` pair, CSS-toggled.

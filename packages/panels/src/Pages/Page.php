@@ -18,6 +18,7 @@ use Sylament\Panels\Pages\Concerns\InteractsWithFormActions;
 use Sylament\Panels\Pages\Concerns\InteractsWithHeaderActions;
 use Sylament\Panels\Panel;
 use Sylament\Schemas\Concerns\HasSchemas;
+use Sylament\Schemas\Contracts\HasRenderHookScopes;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Schemas\Schema;
 use Sylament\Support\Concerns\HasTranslator;
@@ -32,7 +33,7 @@ use Twig\Markup;
 
 use function Symfony\Component\String\u;
 
-abstract class Page implements InteractsWithActions, InteractsWithSchemas
+abstract class Page implements HasRenderHookScopes, InteractsWithActions, InteractsWithSchemas
 {
     use BelongsToPanel;
     use DefaultActionTrait;
@@ -127,6 +128,24 @@ abstract class Page implements InteractsWithActions, InteractsWithSchemas
     public function getExtraBodyAttributes(): array
     {
         return [];
+    }
+
+    /**
+     * The attributes the document's `<html>` carries beside its `lang`, which a value here replaces.
+     *
+     * @return array<string, scalar>
+     */
+    public function getExtraHtmlAttributes(): array
+    {
+        return [];
+    }
+
+    /**
+     * @return array<string>
+     */
+    public function getRenderHookScopes(): array
+    {
+        return [static::class];
     }
 
     /**

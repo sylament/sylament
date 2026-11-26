@@ -8,12 +8,12 @@ use Sylament\Panels\Pages\Page;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
 /**
- * A page naming a layout neither shipped one is, which the controller refuses.
+ * A page naming a layout neither shipped one is: the fixture {@see \Sylament\Tests\Fixtures\Panels\KioskLayout}.
  */
 #[AsLiveComponent]
 final class ThirdLayoutPage extends Page
 {
-    protected static string $layout = 'App:KioskLayout';
+    protected static string $layout = 'Panels:KioskLayout';
 
     protected static ?string $slug = 'kiosk';
 

@@ -35,7 +35,7 @@ Every member this file describes is inherited by the resource base and by every 
 | The placement default on a placement-less header `ActionGroup` | `dropdownPlacement('bottom-end')` in the same walk | done | — | — |
 | [`getPageClasses()`](../../../packages/panels/src/Pages/Page.php) | [`Page::getPageClasses()`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [semantics](#getpageclasses-is-the-only-source-of-a-per-page-root-class) |
 | [`getExtraBodyAttributes()`](../../../packages/panels/src/Pages/Page.php) → `<body>` | [`BasePage::getExtraBodyAttributes()`](../../../vendor/filament/filament/src/Pages/BasePage.php) | done | — | [semantics](#the-document-body-always-carries-the-sy-marker) |
-| [`$layout`](../../../packages/panels/src/Pages/Page.php) + `getLayout()` + `Page::LAYOUT` | `protected static string $layout` (a Blade view name) | done | — | [diverges](#a-third-shell-layout-is-a-document-override-not-a-getlayout-value) |
+| [`$layout`](../../../packages/panels/src/Pages/Page.php) + `getLayout()` + `Page::LAYOUT` | `protected static string $layout` (a Blade view name) | done | — | [semantics](#every-layout-takes-one-five-prop-contract) |
 | [`getLayoutData()`](../../../packages/panels/src/Pages/Page.php) | [`BasePage::getLayoutData()`](../../../vendor/filament/filament/src/Pages/BasePage.php) | done | — | [diverges](simple-page.md#getlayoutdata-answers-two-keys-where-filaments-answers-three) |
 | [`$maxContentWidth`](../../../packages/panels/src/Pages/Page.php) + `getMaxContentWidth()` | [`BasePage`](../../../vendor/filament/filament/src/Pages/BasePage.php)'s pair | done | — | [simple-page.md](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller) |
 | [`halt()`](../../../packages/panels/src/Pages/Page.php) | [`BasePage::halt()`](../../../vendor/filament/filament/src/Pages/BasePage.php) | done | — | [diverges](#halts-rollback-flag-is-carried-and-ignored) |
@@ -50,7 +50,8 @@ Every member this file describes is inherited by the resource base and by every 
 | Page-level `CanUseDatabaseTransactions` | [`Pages/Concerns/CanUseDatabaseTransactions.php`](../../../vendor/filament/filament/src/Pages/Concerns/CanUseDatabaseTransactions.php) | todo | — | [diverges](#halts-rollback-flag-is-carried-and-ignored) |
 | `HasErrorNotifications` / `onValidationError()` / `$reportValidationErrorUsing` | [`Pages/Concerns/HasErrorNotifications.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasErrorNotifications.php) | todo | — | [assets.md](assets.md#surface) · [detail](#reportvalidationerrorusing-waits-as-filaments-static-closure) |
 | `CanAuthorizeAccess` | [`Pages/Concerns/CanAuthorizeAccess.php`](../../../vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php) | blocked | authorization | — |
-| `getRenderHookScopes()` and the page render hooks | `BasePage::getRenderHookScopes()` | blocked | render hooks | — |
+| [`getRenderHookScopes()`](../../../packages/panels/src/Pages/Page.php), through [`HasRenderHookScopes`](../../../packages/schemas/src/Contracts/HasRenderHookScopes.php) | [`BasePage::getRenderHookScopes()`](../../../vendor/filament/filament/src/Pages/BasePage.php) | done | — | [semantics](#a-page-scopes-its-render-hooks-to-its-class) |
+| The page chrome's render-hook positions (`panels::page.*`) | `page/index.blade.php`'s `FilamentView::renderHook()` calls | todo | — | — |
 | Clusters (`getCluster()`, the cluster breadcrumb and navigation arms) | [`Clusters/`](../../../vendor/filament/filament/src/Clusters) | blocked | clusters | — |
 | Widgets on a page (`getHeaderWidgets()`, `getFooterWidgets()`, `getWidgetData()`) | `BasePage`'s widget arms | blocked | `sylament/widgets` | — |
 | _rest not audited yet_ | — | — | — | — |
@@ -136,6 +137,39 @@ Only `EditRecord` and `ManageRelatedRecords` emit the token (a custom record pag
 The Document renders `<body {{ sy_attrs({class: 'sy'}, bodyAttributes) }}>` unconditionally, so a page that adds nothing still emits `class="sy"`, and a page's own `class` appends to it.
 The marker is what lets the scoped preflight reset the body's margin, because the preflight scopes every rule to `.sy` markup and drops its own `body` rule ([styling.md](../../internals/styling.md#why-is-preflight-scoped-to-sylament-markup)); without it the browser's 8px margin would push the shell's `min-h-dvh` past the viewport.
 
+### Every layout takes one five-prop contract
+
+`getLayout()` returns a **Twig component name**, where Filament's `$layout` is a Blade view name, and the Document renders it with `<twig:component :is="layout" {{ ...layoutProps }}>`, the page's live component in its `content` block, so any registered Twig component is a layout and a name no component registers fails in ux-twig-component's `Unknown component` error.
+`PageController` hands every layout the same five props:
+
+```twig
+{% props
+    panel = null,
+
+    content = sy_markup(block('content') ?? null),
+
+    maxContentWidthClass = 'sy-width-7xl',
+    hasTopbar = true,
+
+    renderHookScopes = [],
+
+    layoutData = {}
+%}
+```
+
+- `panel` is the current `Panel`, from which [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) reads its navigation and brand.
+- `maxContentWidthClass` is the class [the width ladder](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller) resolved, and `hasTopbar` the page's `getLayoutData()['hasTopbar']`, which only `SimpleLayout` acts on.
+- `renderHookScopes` is the page's [`getRenderHookScopes()`](#a-page-scopes-its-render-hooks-to-its-class), passed to the layout's own render-hook positions.
+- `layoutData` is the page's whole `getLayoutData()`, Filament's name for what a page hands its layout.
+
+A layout declares all five with a default, as both shipped ones do, so none of them lands on its root as an HTML attribute; a class-backed layout declares them as public properties.
+The `content` block holds the page, as both shipped layouts read it.
+
+### A page scopes its render hooks to its class
+
+`Page::getRenderHookScopes()` returns `[static::class]`, a resource page adds its resource class, and a relation manager returns its own class and the class of the page embedding it, as Filament's do; `Page` and `RelationManager` implement schemas' `HasRenderHookScopes`.
+`PageController` reads the page's scopes and passes them to the Document and its layout as `renderHookScopes`, so a hook registered with `scopes: EditPost::class` renders in that page's document and shell and nowhere else, and one scoped to a resource renders on each of its pages.
+
 ### `refresh` is a listener, and therefore also a no-op action any client can call
 
 `#[LiveListener('refresh-page')] public function refresh(): void {}` ports Filament's `#[On('refresh')]` no-op one for one: the body is empty because the re-render *is* the effect.
@@ -204,17 +238,6 @@ Ours renders through UX LiveComponent's `template_from_method: getTemplate`, whi
 A customizer overrides the page's template, and its blocks are Stable names under [row T4 of the Twig promise](../../internals/stability.md#twig).
 
 The same reasoning covers `getLayoutData()`'s third key, [recorded on `SimplePage`](simple-page.md#getlayoutdata-answers-two-keys-where-filaments-answers-three), the only class that fills it.
-
-### A third shell layout is a `Document` override, not a `getLayout()` value
-
-`getLayout()` returns a **Twig component name**, where Filament's `$layout` is a Blade view name, and `PageController` accepts exactly two values, `Page::LAYOUT` (`'SylamentPanels:Layout'`) and `SimplePage::LAYOUT` (`'SylamentPanels:SimpleLayout'`), throwing a `LogicException` naming the page and its value for anything else.
-
-The narrowness is forced by the Document template, which branches on the string with two literal `<twig:>` tags rather than calling the `component()` function: a function call cannot take a `<twig:block>`, and the page has to be handed to the shell as a block.
-So a consumer wanting a third shell overrides `@SylamentPanels/partials/Document/index.html.twig`, the one seam that is already a plain Twig template a Symfony application can override by path, and the failing `getLayout()` value is the loud form of that instruction.
-A third layout stays a `Document` override, and the blocks of the layouts it renders are Stable names under [row T4](../../internals/stability.md#twig).
-
-The Document's branch tests the **string literal** `'SylamentPanels:SimpleLayout'` rather than `SimplePage::LAYOUT`, because Twig has no constant import; the controller's `in_array()` guard is *not* what pins the two sides together, because both compare against the same constants and would move as one.
-What pins them is a case that opens a page naming the simple layout and asserts the `.sy-pa-simple-layout` its body renders: a rename on either side fails there.
 
 ### `halt()`'s rollback flag is carried and ignored
 

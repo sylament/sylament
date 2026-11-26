@@ -52,11 +52,6 @@ final readonly class PageController
         }
 
         $layout = $page->getLayout();
-
-        if (! in_array($layout, [Page::LAYOUT, SimplePage::LAYOUT], true)) {
-            throw new LogicException(sprintf('The page %s names the layout "%s"; only %s and %s ship — a third layout is a Document template override.', $pageClass, $layout, Page::LAYOUT, SimplePage::LAYOUT));
-        }
-
         $isSimple = $layout === SimplePage::LAYOUT;
         $layoutData = $page->getLayoutData();
         $declaredWidth = $layoutData['maxContentWidth'] ?? null;
@@ -71,14 +66,23 @@ final readonly class PageController
                 ? ($panel->getSimplePageMaxContentWidth() ?? Width::Large)
                 : ($panel->getMaxContentWidth() ?? Width::SevenExtraLarge));
 
+        $renderHookScopes = $page->getRenderHookScopes();
+
         try {
             $document = $this->twig->render('@SylamentPanels/partials/Document/index.html.twig', [
                 'panel' => $panel,
                 'pageTitle' => $page->getTitle(),
-                'layout' => $layout,
-                'maxContentWidthClass' => $this->resolveMaxContentWidthClass($maxContentWidth),
-                'hasTopbar' => (bool) ($layoutData['hasTopbar'] ?? true),
+                'htmlAttributes' => ['lang' => 'en', ...$page->getExtraHtmlAttributes()],
                 'bodyAttributes' => $page->getExtraBodyAttributes(),
+                'renderHookScopes' => $renderHookScopes,
+                'layout' => $layout,
+                'layoutProps' => [
+                    'panel' => $panel,
+                    'maxContentWidthClass' => $this->resolveMaxContentWidthClass($maxContentWidth),
+                    'hasTopbar' => (bool) ($layoutData['hasTopbar'] ?? true),
+                    'renderHookScopes' => $renderHookScopes,
+                    'layoutData' => $layoutData,
+                ],
                 'componentName' => $pageClass::getComponentName(),
                 'componentProps' => $this->getComponentProps($request),
             ]);

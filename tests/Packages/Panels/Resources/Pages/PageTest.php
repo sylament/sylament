@@ -6,6 +6,7 @@ use Sylament\Actions\DeleteAction;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditTitleKeyedArticle;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListArticles;
@@ -28,6 +29,13 @@ it('reaches its resource through the container, and refuses to when it was built
 
 it("mounts a registration with an empty path on its resource's slug itself", function (): void {
     expect($this::getContainer()->get(RouterInterface::class)->getRouteCollection()->get('sylament.resource-routes.resources.title-keyed-articles.index')?->getPath())->toBe('/resource-routes/title-keyed-articles');
+});
+
+it("renders a hook scoped to its resource on the resource's edit page", function (): void {
+    $this->seed($garden = new Garden('Kitchen'));
+
+    expect($this->visit("/render-hooks/gardens/{$garden->id}/edit")->filter('main [data-fixture-hook="garden resource"]'))->toHaveCount(1)
+        ->and($this->visit('/render-hooks/hooked-page')->filter('[data-fixture-hook="garden resource"]'))->toHaveCount(0);
 });
 
 describe('breadcrumbs', function (): void {

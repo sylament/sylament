@@ -1,0 +1,11 @@
+{% extends '@!SylamentPanels/partials/Document/index.html.twig' %}
+
+{% block document_head %}
+    {{ parent() }}
+    <meta name="fixture-override" content="head">
+{% endblock document_head %}
+
+{% block document_body %}
+    <p class="fixture-override">Before the shell.</p>
+    {{ parent() }}
+{% endblock document_body %}

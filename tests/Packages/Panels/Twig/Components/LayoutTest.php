@@ -42,3 +42,9 @@ it("carries the panel's brand to the logo at the topbar's start and in the sideb
     expect($logos(Selectors::TOPBAR . ' .sy-pa-topbar-start'))->toBe($expected)
         ->and($logos(Selectors::SIDEBAR))->toBe($expected);
 });
+
+it("carries on its root only the shell's own attributes, none named after a layout prop", function (): void {
+    $root = $this->visit('/shell/shelf')->filter('body > .sy-pa-body')->getNode(0);
+
+    expect(array_map(static fn (object $attribute): string => $attribute->name, iterator_to_array($root?->attributes ?? [], preserve_keys: false)))->toBe(['class', 'data-controller', 'data-action']);
+});

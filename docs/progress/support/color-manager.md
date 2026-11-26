@@ -33,6 +33,7 @@ Templates reach the manager through two functions on [`ColorExtension`](../../..
 | [`sanitizeCssColor()`](../../../packages/support/src/Colors/ColorManager.php) | — (Sylament addition) | done | — | [diverges](#the-css-colour-sanitizer-is-a-method-on-the-manager-and-drops-rather-than-nulls) |
 | [`sylament.colors` config node](../../../packages/support/src/SylamentSupportBundle.php) | [`FilamentColor::register()` in a service provider](../../../vendor/filament/support/src/Facades/FilamentColor.php) | done | — | [semantics](#the-config-node-is-a-variable-prototype-with-key-normalisation-off) |
 | [`sylament_styles()`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | [`AssetManager::renderStyles()`, colour half](../../../vendor/filament/support/src/Assets/AssetManager.php) | done | — | [diverges](#sylament_styles-emits-only-the-delta-over-the-shipped-css-floor) |
+| [`sylament_styles(nonce: …)`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | the `nonce` Filament's `renderStyles()` reads from `Vite::cspNonce()` | done | — | [diverges](#sylament_styles-carries-a-nonce-it-is-handed) |
 | `overrideShades()` / `getOverridingShades()` / `addShades()` / `getAddedShades()` / `removeShades()` / `getRemovedShades()` | [same names](../../../vendor/filament/support/src/Colors/ColorManager.php) | todo | — | [detail](#the-six-shade-mutation-methods-are-not-ported) |
 
 ## Details
@@ -155,6 +156,11 @@ The macro's own port is [`sanitize_css_color()`](helpers.md#sanitize_css_color-i
 It is one allow-list regex over the whole value (`[a-zA-Z0-9\s.,%()#/-]`), and any value carrying a character outside it (a quote, a semicolon, a brace, an angle bracket) is dropped whole, returning `''`.
 That is the security boundary for both sinks, because the value is interpolated raw into a `style` attribute by `getComponentCustomStyles()` and into a `<style>` element by `sylament_styles()`.
 Palette *names* are stripped separately with `[^a-zA-Z0-9_-]`; shade keys are not stripped at all, because [the grid check](#a-registered-palette-must-fill-the-shade-grid-exactly) has already rejected anything that is not one of the grid's integers.
+
+### `sylament_styles()` carries a nonce it is handed
+
+`sylament_styles(nonce: …)` writes the nonce, escaped, on the `<style>` element it emits, so the palette applies under a `style-src` that allows only nonced inline styles; with no nonce the element carries none, and with nothing to emit there is no element to carry it.
+The function generates no nonce: the panels Document passes the one a CSP bundle's `csp_nonce('style')` answers ([routing.md](../panels/routing.md#a-panel-page-runs-under-a-nonce-policy-with-strict-dynamic-and-inline-style-attributes)), and an application's own base template passes it the same way.
 
 ### `sylament_styles()` emits only the delta over the shipped CSS floor
 

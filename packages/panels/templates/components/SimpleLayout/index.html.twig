@@ -1,14 +1,24 @@
 {% props
-    hasTopbar = true,
-    maxContentWidthClass = 'sy-width-lg',
+    panel = null,
 
-    content = sy_markup(block('content') ?? null)
+    content = sy_markup(block('content') ?? null),
+
+    maxContentWidthClass = 'sy-width-lg',
+    hasTopbar = true,
+
+    renderHookScopes = [],
+
+    layoutData = {}
 %}
 
 <div {{ sy_attrs({class: 'sy sy-pa-body sy-pa-simple-layout'}, attributes.all) }}>
     {% if hasTopbar %}
         <a href="#sy-pa-main" class="sy-pa-skip-link">{{ 'layout.skip_to_content.label'|trans(domain: 'sylament-panels') }}</a>
+    {% endif %}
 
+    {{ sy_render_hook('panels::simple-layout.start', scopes: renderHookScopes) }}
+
+    {% if hasTopbar %}
         <div class="sy-pa-simple-layout-header">
             <twig:SylamentPanels:UserMenu />
         </div>
@@ -19,4 +29,8 @@
             {{ content }}
         </main>
     </div>
+
+    {{ sy_render_hook('panels::footer', scopes: renderHookScopes) }}
+
+    {{ sy_render_hook('panels::simple-layout.end', scopes: renderHookScopes) }}
 </div>

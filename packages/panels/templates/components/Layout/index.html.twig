@@ -1,13 +1,14 @@
 {% props
-    navigation = [],
-    brandName = null,
-    brandLogo = null,
-    darkModeBrandLogo = null,
-    brandLogoHeight = null,
-    hasGlobalSearch = false,
-    maxContentWidthClass = 'sy-width-7xl',
+    panel = null,
 
-    content = sy_markup(block('content') ?? null)
+    content = sy_markup(block('content') ?? null),
+
+    maxContentWidthClass = 'sy-width-7xl',
+    hasTopbar = true,
+
+    renderHookScopes = [],
+
+    layoutData = {}
 %}
 
 {% set sidebarController = 'sylament--panels--sidebar' %}
@@ -17,29 +18,47 @@
 <div {{ sy_attrs({class: 'sy sy-pa-body'}, sidebarStimulus, attributes.all) }}>
     <a href="#sy-pa-main" class="sy-pa-skip-link">{{ 'layout.skip_to_content.label'|trans(domain: 'sylament-panels') }}</a>
 
+    {{ sy_render_hook('panels::topbar.before', scopes: renderHookScopes) }}
+
     <twig:SylamentPanels:Topbar
-        :brandName="brandName"
-        :brandLogo="brandLogo"
-        :darkModeBrandLogo="darkModeBrandLogo"
-        :brandLogoHeight="brandLogoHeight"
-        :hasGlobalSearch="hasGlobalSearch"
+        :brandName="panel?.getBrandName"
+        :brandLogo="panel?.getBrandLogo"
+        :darkModeBrandLogo="panel?.getDarkModeBrandLogo"
+        :brandLogoHeight="panel?.getBrandLogoHeight"
+        :hasGlobalSearch="panel?.isGlobalSearchEnabled ?? false"
     />
 
+    {{ sy_render_hook('panels::topbar.after', scopes: renderHookScopes) }}
+
     <div class="sy-pa-layout">
+        {{ sy_render_hook('panels::layout.start', scopes: renderHookScopes) }}
+
         <div {{ sy_attrs({class: 'sy-pa-sidebar-overlay'}, stimulus_action(sidebarController, 'close', 'click')) }}></div>
 
         <twig:SylamentPanels:Sidebar
-            :navigation="navigation"
-            :brandName="brandName"
-            :brandLogo="brandLogo"
-            :darkModeBrandLogo="darkModeBrandLogo"
-            :brandLogoHeight="brandLogoHeight"
+            :navigation="panel?.getNavigation ?? []"
+            :brandName="panel?.getBrandName"
+            :brandLogo="panel?.getBrandLogo"
+            :darkModeBrandLogo="panel?.getDarkModeBrandLogo"
+            :brandLogoHeight="panel?.getBrandLogoHeight"
         />
 
         <div class="sy-pa-main-ctn">
+            {{ sy_render_hook('panels::content.before', scopes: renderHookScopes) }}
+
             <main {{ sy_attrs({id: 'sy-pa-main', class: ['sy-pa-main', maxContentWidthClass]}) }}>
+                {{ sy_render_hook('panels::content.start', scopes: renderHookScopes) }}
+
                 {{ content }}
+
+                {{ sy_render_hook('panels::content.end', scopes: renderHookScopes) }}
             </main>
+
+            {{ sy_render_hook('panels::content.after', scopes: renderHookScopes) }}
+
+            {{ sy_render_hook('panels::footer', scopes: renderHookScopes) }}
         </div>
+
+        {{ sy_render_hook('panels::layout.end', scopes: renderHookScopes) }}
     </div>
 </div>

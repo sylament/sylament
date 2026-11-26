@@ -25,6 +25,14 @@ it('emits a :root palette and a swap class for a newly named palette', function 
     );
 });
 
+it('writes the nonce it is handed, escaped, on the style element, and none otherwise', function (): void {
+    $this::getContainer()->get(ColorManager::class)->register(['brand' => Color::Teal]);
+    $twig = $this::getContainer()->get('twig');
+
+    expect(new Crawler($twig->createTemplate('{{ sylament_styles(nonce: \'a"b\') }}')->render())->filter('style')->attr('nonce'))->toBe('a"b')
+        ->and(new Crawler($twig->createTemplate('{{ sylament_styles() }}')->render())->filter('style')->attr('nonce'))->toBeNull();
+});
+
 it('emits a :root override and no swap class for a redefined default, and nothing for an unchanged one', function (): void {
     $this::getContainer()->get(ColorManager::class)->register(['primary' => Color::Rose, 'warning' => Color::Amber]);
 

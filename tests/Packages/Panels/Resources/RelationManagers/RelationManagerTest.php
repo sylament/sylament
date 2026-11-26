@@ -131,6 +131,12 @@ describe('as a live component', function (): void {
             ->and($linked->filter(TablesSelectors::row((string) $this->kale->id) . ' ' . TablesSelectors::RECORD_ACTIONS . ' a')->attr('href'))->toBe("http://localhost/nested/gardens/{$this->garden->id}/garden-seedlings/{$this->kale->id}/edit");
     });
 
+    it('scopes its render hooks to its own class and the class of the page embedding it', function (): void {
+        $manager = $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class])->component();
+
+        expect($manager->getRenderHookScopes())->toBe([SeedlingsRelationManager::class, EditGarden::class]);
+    });
+
     it("keeps a relation manager's state across re-renders of a decorated edit page", function (): void {
         $this::bootKernel(['environment' => 'decorated_components']);
         $client = $this::getContainer()->get('test.client');

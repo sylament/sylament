@@ -19,10 +19,13 @@ use Sylament\Panels\Resources\RelationManagers\RelationManager;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
+use Sylament\Panels\Twig\CurrentPanelRenderHooks;
+use Sylament\Panels\Twig\Extension\PanelExtension;
 use Sylament\Support\SylamentBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 
 class SylamentPanelsBundle extends SylamentBundle
@@ -86,6 +89,13 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->autoconfigure()
             ->set(CurrentPanel::class)
                 ->autowire()
+            // A decorator rather than an alias, because support's alias would win whenever its bundle loads after this one.
+            ->set('sylament_panels.current_render_hooks', CurrentPanelRenderHooks::class)
+                ->decorate('sylament_support.null_current_render_hooks')
+                ->args([service(CurrentPanel::class)])
+            ->set('sylament_panels.panel_extension', PanelExtension::class)
+                ->args([service(CurrentPanel::class)])
+                ->tag('twig.extension')
             ->set(Dashboard::class)
                 ->autowire()
                 ->autoconfigure()

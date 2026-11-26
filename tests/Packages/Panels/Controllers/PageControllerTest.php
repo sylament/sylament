@@ -52,6 +52,52 @@ describe('document', function (): void {
             ->and(array_search('theme', $head, true))->toBeLessThan(array_search('style', $head, true));
     });
 
+    it('hands the page to a layout component it names, with the layout contract', function (): void {
+        $kiosk = $this->visit('/panel-routing/kiosk')->filter('body > .fixture-kiosk-layout');
+
+        expect($kiosk->filter(Selectors::PAGE))->toHaveCount(1)
+            ->and($kiosk->attr('data-panel'))->toBe('panel-routing')
+            ->and($kiosk->attr('data-width'))->toBe('sy-width-7xl')
+            ->and($kiosk->attr('data-scopes'))->toBe(ThirdLayoutPage::class);
+    });
+
+    it('fails a page naming a layout no component registers', function (): void {
+        expect(fn (): mixed => $this->visit('/panel-routing/missing-layout'))->toThrow(RuntimeError::class, 'Unknown component "App:MissingLayout"');
+    });
+
+    it('nonces the head script, the importmap and the palette styles under a CSP bundle', function (): void {
+        $this::bootKernel(['environment' => 'csp']);
+
+        $head = $this->visit('/panel-routing')->filter('head');
+        $script = '[nonce="fixture-script-nonce"]';
+
+        expect($head->filter('script' . $script)->reduce(fn (Crawler $script): bool => str_contains($script->text(), 'sylament.theme')))->toHaveCount(1)
+            ->and($head->filter('script[type="importmap"]' . $script))->toHaveCount(1)
+            ->and($head->filter('script[type="module"]' . $script))->toHaveCount(1)
+            ->and($head->filter('style[nonce="fixture-style-nonce"]'))->toHaveCount(1)
+            ->and($head->filter('script:not(' . $script . '), style:not([nonce="fixture-style-nonce"])'))->toHaveCount(0);
+    });
+
+    it('writes no nonce without a CSP bundle', function (): void {
+        $this::bootKernel(['environment' => 'registered_colors']);
+
+        $page = $this->visit('/panel-routing');
+
+        expect($page->filter('head style'))->toHaveCount(1)
+            ->and($page->filter('[nonce]'))->toHaveCount(0);
+    });
+
+    it("renders an application's override of the head and the body around the shipped regions", function (): void {
+        $this::bootKernel(['environment' => 'template_overrides']);
+
+        $page = $this->visit('/panel-routing/settings');
+
+        expect($page->filter('head meta[name="fixture-override"]'))->toHaveCount(1)
+            ->and($page->filter(Selectors::DOCUMENT_TITLE)->text())->toBe('Slugged Settings Page')
+            ->and($page->filter('body > p.fixture-override, body ' . Selectors::NAVIGATION)->each(fn (Crawler $element): string => $element->nodeName()))->toBe(['p', 'nav'])
+            ->and($page->filter('body ' . Selectors::PAGE))->toHaveCount(1);
+    });
+
     it("shows a toast flashed by an earlier request in the document's outlet beside the shell, once", function (): void {
         $client = $this::getContainer()->get('test.client');
 
@@ -116,12 +162,9 @@ describe('refusals', function (): void {
             ->and(fn (): mixed => $this->visit('/panel-branded/faulty'))->toThrow(RuntimeError::class, 'The page could not load its figures.');
     });
 
-    it('refuses a page that names a third layout or a width of no shipped type', function (string $uri, string $message): void {
-        expect(fn () => $this->visit($uri))->toThrow(LogicException::class, $message);
-    })->with([
-        'a third layout' => ['/panel-routing/kiosk', sprintf('The page %s names the layout "App:KioskLayout"; only SylamentPanels:Layout and SylamentPanels:SimpleLayout ship', ThirdLayoutPage::class)],
-        'a width of no shipped type' => ['/panel-routing/mistyped-width', sprintf('The page %s names a int under `maxContentWidth` in its layout data;', MistypedWidthPage::class)],
-    ]);
+    it('refuses a page that names a width of no shipped type', function (): void {
+        expect(fn () => $this->visit('/panel-routing/mistyped-width'))->toThrow(LogicException::class, sprintf('The page %s names a int under `maxContentWidth` in its layout data;', MistypedWidthPage::class));
+    });
 
     it('refuses a request whose route names no panel, or a page that is no Page, naming the default to add', function (array $attributes, string $message): void {
         $request = new Request(attributes: $attributes);

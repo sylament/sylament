@@ -43,4 +43,5 @@ return $config->setFinder(
         ->in(__DIR__ . '/packages')
         ->path('#/templates/#')
         ->append(new Finder()->in(__DIR__ . '/tests/Fixtures/templates'))
+        ->append(new Finder()->in(__DIR__ . '/tests/Fixtures/templates_overrides'))
 );

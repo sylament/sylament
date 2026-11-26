@@ -41,6 +41,7 @@ owns:
 | `$navigationParentItem` / `getNavigationParentItem()` / `navigationParentItem()` and the item `key()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | blocked | the `NavigationItem` nesting arm | [navigation-item.md](navigation-item.md) |
 | `getUrl()` / `getNavigationUrl()` / `getNavigationItemActiveRoutePattern()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | todo | — | [detail](#a-page-has-no-url-method-of-its-own) |
 | The `BasePage` split | [`BasePage.php`](../../../vendor/filament/filament/src/Pages/BasePage.php) | todo | — | [detail](#the-basepage-split-waits-on-auth) |
+| [`getExtraHtmlAttributes()`](../../../packages/panels/src/Pages/Page.php) → `<html>` | no counterpart — Filament puts its own classes on `<html>` and offers no getter | done | — | [diverges](#getextrahtmlattributes-sets-the-documents-root-attributes-beside-its-lang) |
 | [`getDefaultTestingSchemaName()`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [semantics](#a-page-tests-its-form-schema-by-default-else-its-content-whatever-it-declares) |
 | The static setters `navigationGroup()` / `navigationIcon()` / `navigationLabel()` / `navigationSort()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | todo | — | — |
 | `$isDiscovered` / `isDiscovered()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | skipped | — | [diverges](resource.md#resources-are-collected-from-a-tag-not-discovered-on-the-filesystem) |
@@ -137,6 +138,11 @@ So the rule for this hierarchy is simply: **a page never re-`use`s a trait its b
 It reads like tidiness and is not.
 
 ## Divergences
+
+### `getExtraHtmlAttributes()` sets the document's root attributes beside its `lang`
+
+`getExtraHtmlAttributes()` is a Sylament-own seam beside Filament's `getExtraBodyAttributes()`: Filament's layout writes its own `lang`, `dir` and classes on `<html>` and offers a page no getter for it.
+`PageController` reads it off the un-mounted page and merges it over `lang` `en` into the Document's `htmlAttributes`, so a page's own `lang` replaces the shipped one and any other attribute is added, through `sy_attrs()`.
 
 ### `$navigationGroup` is string-only on `Page` too
 

@@ -12,6 +12,7 @@ use Sylament\Panels\Panel\Concerns\HasGlobalSearch;
 use Sylament\Panels\Panel\Concerns\HasId;
 use Sylament\Panels\Panel\Concerns\HasMaxContentWidth;
 use Sylament\Panels\Panel\Concerns\HasNavigation;
+use Sylament\Panels\Panel\Concerns\HasRenderHooks;
 use Sylament\Panels\Panel\Concerns\HasRoutes;
 use Sylament\Panels\Panel\Concerns\HasSidebar;
 use Sylament\Panels\Panel\Concerns\HasSubNavigation;
@@ -27,6 +28,7 @@ class Panel extends Component
     use HasId;
     use HasMaxContentWidth;
     use HasNavigation;
+    use HasRenderHooks;
     use HasRoutes;
     use HasSidebar;
     use HasSubNavigation;

@@ -87,7 +87,7 @@ It declares *how* records are reached — a `records()` closure, or a Doctrine `
 | [`striped()` / `isStriped()`](../../../packages/tables/src/Table/Concerns/CanBeStriped.php) | [`CanBeStriped`](../../../vendor/filament/tables/src/Table/Concerns/CanBeStriped.php) | done | — | — |
 | [`recordClasses()` / `getRecordClasses()`](../../../packages/tables/src/Table/Concerns/HasRecordClasses.php) | [`HasRecordClasses`](../../../vendor/filament/tables/src/Table/Concerns/HasRecordClasses.php) | done | — | — |
 | [`HasDefaultDataFormattingSettings`, composed here](../../../packages/tables/src/Table.php) | [`Table.php`'s composed `Support\Concerns\HasDefaultDataFormattingSettings`](../../../vendor/filament/tables/src/Table.php) | done | — | [has-default-data-formatting-settings.md](../support/has-default-data-formatting-settings.md) |
-| `HasExtraAttributes`, composed here | [`Table.php`'s composed `Support\Concerns\HasExtraAttributes`](../../../vendor/filament/tables/src/Table.php) | todo | — | — |
+| [`HasExtraAttributes`, composed here, its attributes on the table root before the table controller](../../../packages/tables/src/Table.php) + [`Table/index.html.twig`'s root](../../../packages/tables/templates/partials/Table/index.html.twig) | [`Table.php`'s composed `Support\Concerns\HasExtraAttributes`](../../../vendor/filament/tables/src/Table.php) | done | — | [has-extra-attributes.md](../support/has-extra-attributes.md) · [component-attribute-bag.md](../support/component-attribute-bag.md) |
 
 ## Details
 

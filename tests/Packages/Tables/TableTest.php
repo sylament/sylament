@@ -10,6 +10,7 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\AlignedColumnsTable;
 use Sylament\Tests\Fixtures\Tables\BrowsableProductTable;
 use Sylament\Tests\Fixtures\Tables\ClickableCellsLarderJarTable;
+use Sylament\Tests\Fixtures\Tables\ExtraAttributedProductTable;
 use Sylament\Tests\Fixtures\Tables\FilterableLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\GroupedLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\HeadedLarderJarTable;
@@ -46,6 +47,17 @@ it('hands a closure on the table the table and its host', function (): void {
     $table->heading(static fn (Table $table, object $liveComponent): string => sprintf('table %s, host %s', $table === $host->getTable() ? 'bound' : 'not bound', $liveComponent === $host ? 'bound' : 'not bound'));
 
     expect($table->getHeading())->toBe('table bound, host bound');
+});
+
+it('renders extra attributes on the table root beside its controller', function (): void {
+    $this->seed(new Product('Lamp'));
+
+    $root = $this->createLiveComponent(ExtraAttributedProductTable::class)->render()->crawler()->filter('.sy.sy-ta');
+
+    expect($root)->toHaveCount(1)
+        ->and($root->attr('data-controller'))->toBe('audit sylament--tables--table')
+        ->and($root->attr('data-audit-id'))->toBe('7')
+        ->and($root->attr('data-action'))->toBe('focusin->audit#mark');
 });
 
 describe('morph keys', function (): void {

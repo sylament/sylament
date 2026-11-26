@@ -7,6 +7,7 @@ namespace Sylament\Tables;
 use Closure;
 use Sylament\Schemas\Components\Concerns\CanAccessAssociations;
 use Sylament\Schemas\Components\Concerns\CanAccessProperties;
+use Sylament\Support\Components\Concerns\HasExtraAttributes;
 use Sylament\Support\Components\ViewComponent;
 use Sylament\Support\Concerns\HasDefaultDataFormattingSettings;
 use Sylament\Support\Evaluation\ClosureParameter;
@@ -63,6 +64,7 @@ class Table extends ViewComponent
     use HasColumns;
     use HasDefaultDataFormattingSettings;
     use HasEmptyState;
+    use HasExtraAttributes;
     use HasFilterIndicators;
     use HasFilters;
     use HasHeader;

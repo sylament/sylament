@@ -216,7 +216,7 @@
 
 <div {{ attrs({
     class: 'sy sy-ta',
-}, isSelectionEnabled or isReorderable or isLazyLoaded or pollIntervalMilliseconds is not null or groupingVisible or group is not null ? stimulus_controller('sylament--tables--table', {
+}, component.getExtraAttributes, isSelectionEnabled or isReorderable or isLazyLoaded or pollIntervalMilliseconds is not null or groupingVisible or group is not null ? stimulus_controller('sylament--tables--table', {
     canTrack: component.canTrackDeselectedRecords,
     pageOnly: component.selectsCurrentPageOnly,
     allSelectableCount: allSelectableCount,

@@ -27,7 +27,7 @@ class tabs_controller_default extends Controller {
     persistId: String,
     queryStringKey: String,
     scrollable: { type: Boolean, default: true },
-    deferredBadges: Boolean
+    lazyLoadedBadges: Boolean
   };
   #tab = null;
   #withinDropdownIndex = null;
@@ -47,7 +47,7 @@ class tabs_controller_default extends Controller {
     if (!this.scrollableValue) {
       this.#updateTabsWithinDropdown();
     }
-    if (this.deferredBadgesValue) {
+    if (this.lazyLoadedBadgesValue) {
       void this.#loadLazyLoadedBadges(generation);
     }
     this.#connected = true;

@@ -60,7 +60,7 @@ export default class extends Controller<HTMLElement> {
     canTrack: { type: Boolean, default: false },
     pageOnly: { type: Boolean, default: false },
     allSelectableCount: Number,
-    deferred: { type: Boolean, default: false },
+    lazyLoaded: { type: Boolean, default: false },
     pollInterval: Number,
     groupsCollapsedByDefault: { type: Boolean, default: false },
     countMessages: Object,
@@ -88,7 +88,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly pageOnlyValue: boolean;
   declare readonly hasAllSelectableCountValue: boolean;
   declare readonly allSelectableCountValue: number;
-  declare readonly deferredValue: boolean;
+  declare readonly lazyLoadedValue: boolean;
   declare readonly hasPollIntervalValue: boolean;
   declare readonly pollIntervalValue: number;
   declare readonly groupsCollapsedByDefaultValue: boolean;
@@ -137,7 +137,7 @@ export default class extends Controller<HTMLElement> {
     this.#watchShiftClicks();
     this.#repaint();
     this.#startPolling();
-    this.#closeDeferredWindow();
+    this.#closeLazyLoadedWindow();
   }
 
   disconnect(): void {
@@ -406,7 +406,7 @@ export default class extends Controller<HTMLElement> {
 
   /**
    * The re-render loop `poll()` asked for, in milliseconds. It is independent of
-   * the deferred window — a table polls through one, as vendor's does. Idempotent, because both
+   * the lazy-loaded window — a table polls through one, as vendor's does. Idempotent, because both
    * `connect()` and the value callback reach it; the host must be resolved, so a callback firing
    * before `connect()` (Stimulus starts the value observer first) leaves connect to start it.
    */
@@ -432,14 +432,14 @@ export default class extends Controller<HTMLElement> {
   }
 
   /**
-   * The deferred table's second request, which is what puts records in the
+   * The lazy-loaded table's second request, which is what puts records in the
    * shell the first render carried. The store's own flag is the once-guard, so a
    * reconnect after the load fires nothing.
    */
-  #closeDeferredWindow(): void {
+  #closeLazyLoadedWindow(): void {
     const component = this.#component;
 
-    if (component === null || !this.deferredValue || component.getData(LOADED_MODEL) === true) {
+    if (component === null || !this.lazyLoadedValue || component.getData(LOADED_MODEL) === true) {
       return;
     }
 

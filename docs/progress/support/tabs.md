@@ -29,7 +29,7 @@ That split is Filament's, and it is why `role` is the caller's attribute rather 
 | [Leading / trailing icon + `iconAlias`](../../../packages/support/templates/components/TabsItem/index.html.twig) | [the two `generate_icon_html()` calls](../../../vendor/filament/support/resources/views/components/tabs/item.blade.php) | done | — | [diverges](#the-item-takes-an-iconalias-prop-and-drops-the-unused-iconcolor-one) |
 | [Scalar `badge` → the Badge component](../../../packages/support/templates/components/TabsItem/index.html.twig) | [the `<x-filament::badge>` arm](../../../vendor/filament/support/resources/views/components/tabs/item.blade.php) | done | — | [diverges](#the-badge-defaults-to-primary-and-its-tooltip-renders-as-a-native-title) |
 | [`badge` block → raw badge markup](../../../packages/support/templates/components/TabsItem/index.html.twig) | [the `$badge instanceof ComponentSlot` arm](../../../vendor/filament/support/resources/views/components/tabs/item.blade.php) | done | — | [semantics](#the-blade-slot-test-is-two-props-here-badge-and-the-badge-block) |
-| Alpine props (`alpineActive`, `alpineDeferredBadgeData`, `alpineDeferredBadgeLoading`) | [the three `x-bind`/`x-if` arms](../../../vendor/filament/support/resources/views/components/tabs/item.blade.php) | skipped | — | [diverges](#the-alpine-props-have-no-twin-the-deferred-badge-arrives-through-the-badge-block) |
+| Alpine props (`alpineActive`, `alpineDeferredBadgeData`, `alpineDeferredBadgeLoading`) | [the three `x-bind`/`x-if` arms](../../../vendor/filament/support/resources/views/components/tabs/item.blade.php) | skipped | — | [diverges](#the-alpine-props-have-no-twin-the-lazy-loaded-badge-arrives-through-the-badge-block) |
 | `spaMode` | [`generate_href_html($href, …, $spaMode)`](../../../vendor/filament/support/resources/views/components/tabs/item.blade.php) | skipped | — | [diverges](#the-anchor-arm-emits-href-and-target-directly-instead-of-generate_href_html) |
 | [`tabs.css`](../../../packages/support/assets/src/styles/components/tabs.css) | [`components/tabs.css`](../../../vendor/filament/support/resources/css/components/tabs.css) | done | — | [diverges](#the-inactive-label-rule-is-written-as-notsy-active-vendors-selector-is-dead) |
 
@@ -40,7 +40,7 @@ That split is Filament's, and it is why `role` is the caller's attribute rather 
 Blade's `$badge` is one prop holding either a scalar or a `ComponentSlot`, and the view branches on `$badge instanceof ComponentSlot` to render pre-built badge markup raw instead of wrapping the value in `<x-filament::badge>`.
 Twig has no equivalent value, because a `<twig:block>` is captured, not passed, so the port splits it in two: the scalar `badge` prop keeps the wrapping arm, and `badgeHtml = markup(block('badge') ?? null)` keeps the raw arm.
 The block wins when both are present, matching Blade's branch order.
-`markup()` returns `null` for a blank capture, so a block that renders only whitespace (schemas' Tabs partial emits the badge block unconditionally and fills it only for a deferred tab) falls through to the scalar arm instead of swallowing it.
+`markup()` returns `null` for a blank capture, so a block that renders only whitespace (schemas' Tabs partial emits the badge block unconditionally and fills it only for a lazy-loaded tab) falls through to the scalar arm instead of swallowing it.
 
 ## Divergences
 
@@ -61,10 +61,10 @@ In its place the port adds `iconAlias`, forwarded to `generateIconHtml(icon, ico
 Filament's item passes `$badgeColor` straight through, so a null colour reaches `<x-filament::badge>` and its own `primary` default applies; ours passes `badgeColor ?? 'primary'` for the same result on a component whose default colour is also `primary`, written explicitly because schemas' Tabs partial and `getLazyLoadedTabBadges()` apply the same `?? 'primary'` on the PHP side (Filament's `generateTabBadgeHtml()` does too), and one spelling for the three is worth more than the indirection.
 `badgeTooltip` renders as a native `title` attribute rather than Filament's tippy binding, the same shape [icon.md](../schemas/icon.md#the-tooltip-renders-as-a-native-title) uses.
 
-### The Alpine props have no twin; the deferred badge arrives through the `badge` block
+### The Alpine props have no twin; the lazy-loaded badge arrives through the `badge` block
 
 `alpineActive`, `alpineDeferredBadgeData` and `alpineDeferredBadgeLoading` are Alpine expression strings the item interpolates into `x-bind:class`, `x-show` and two `x-if` templates.
-There is no Alpine in this port: the active class is rendered server-side and then owned by the `sylament--schemas--tabs` Stimulus controller, and a deferred badge is a placeholder `<span>` handed in through the `badge` block, which the controller fills from [`Tabs::getLazyLoadedTabBadges()`](../schemas/tabs.md).
+There is no Alpine in this port: the active class is rendered server-side and then owned by the `sylament--schemas--tabs` Stimulus controller, and a lazy-loaded badge is a placeholder `<span>` handed in through the `badge` block, which the controller fills from [`Tabs::getLazyLoadedTabBadges()`](../schemas/tabs.md).
 The three props therefore have nothing to carry.
 Skipped permanently.
 

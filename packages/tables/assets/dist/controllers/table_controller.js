@@ -40,7 +40,7 @@ class table_controller_default extends Controller {
     canTrack: { type: Boolean, default: false },
     pageOnly: { type: Boolean, default: false },
     allSelectableCount: Number,
-    deferred: { type: Boolean, default: false },
+    lazyLoaded: { type: Boolean, default: false },
     pollInterval: Number,
     groupsCollapsedByDefault: { type: Boolean, default: false },
     countMessages: Object,
@@ -78,7 +78,7 @@ class table_controller_default extends Controller {
     this.#watchShiftClicks();
     this.#repaint();
     this.#startPolling();
-    this.#closeDeferredWindow();
+    this.#closeLazyLoadedWindow();
   }
   disconnect() {
     this.#generation++;
@@ -270,7 +270,7 @@ class table_controller_default extends Controller {
   }
   /**
    * The re-render loop `poll()` asked for, in milliseconds. It is independent of
-   * the deferred window — a table polls through one, as vendor's does. Idempotent, because both
+   * the lazy-loaded window — a table polls through one, as vendor's does. Idempotent, because both
    * `connect()` and the value callback reach it; the host must be resolved, so a callback firing
    * before `connect()` (Stimulus starts the value observer first) leaves connect to start it.
    */
@@ -291,13 +291,13 @@ class table_controller_default extends Controller {
     this.#pollTimer = null;
   }
   /**
-   * The deferred table's second request, which is what puts records in the
+   * The lazy-loaded table's second request, which is what puts records in the
    * shell the first render carried. The store's own flag is the once-guard, so a
    * reconnect after the load fires nothing.
    */
-  #closeDeferredWindow() {
+  #closeLazyLoadedWindow() {
     const component = this.#component;
-    if (component === null || !this.deferredValue || component.getData(LOADED_MODEL) === true) {
+    if (component === null || !this.lazyLoadedValue || component.getData(LOADED_MODEL) === true) {
       return;
     }
     void component.action(LOAD_ACTION);

@@ -46,7 +46,7 @@ export default class extends Controller<HTMLElement> {
     persistId: String,
     queryStringKey: String,
     scrollable: { type: Boolean, default: true },
-    deferredBadges: Boolean,
+    lazyLoadedBadges: Boolean,
   };
 
   declare readonly navTarget: HTMLElement;
@@ -67,7 +67,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly persistIdValue: string;
   declare readonly queryStringKeyValue: string;
   declare readonly scrollableValue: boolean;
-  declare readonly deferredBadgesValue: boolean;
+  declare readonly lazyLoadedBadgesValue: boolean;
 
   #tab: string | null = null;
   #withinDropdownIndex: number | null = null;
@@ -96,7 +96,7 @@ export default class extends Controller<HTMLElement> {
       this.#updateTabsWithinDropdown();
     }
 
-    if (this.deferredBadgesValue) {
+    if (this.lazyLoadedBadgesValue) {
       void this.#loadLazyLoadedBadges(generation);
     }
 

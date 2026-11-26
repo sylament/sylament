@@ -194,7 +194,7 @@ A locale with a plural category beyond `one` and `other` needs its map extended 
 With no known ceiling, the select-all link reads the port-added `table.selection_indicator.actions.select_all.label_bare`, *Select all*, beside Filament's counted `select_all.label`.
 
 The banner is server-gated on `isSelectionEnabled()` and client-gated on the count, as vendor's is, and it renders on an overflow (empty) page too: a selection outlives a page that lost its rows.
-Of vendor's two extra server gates one is ported (the banner does not render while a deferred table's window is still open), while `maxSelectableRecords(1)` stays unported.
+Of vendor's two extra server gates one is ported (the banner does not render while a lazy-loaded table's window is still open), while `maxSelectableRecords(1)` stays unported.
 The `fi-selected` row tint is not among them: the controller runs a `#repaint()` pass over each checkbox's closest `.sy-ta-row`, so `sy-selected` is stamped from the client exactly as Filament's Alpine binds it, and the row chrome rather than the ticked checkbox carries the state; the tint and its leading primary bar are vendor `row.css`'s two rules ported verbatim, the bar as a `::before` on the row's first child.
 Vendor's *second* copy of that bar, in its `table.css`, is not ported: it paints the same stripe for the mobile-stacked block layout, which [has no chrome here](table.md#surface) until the layout columns land.
 

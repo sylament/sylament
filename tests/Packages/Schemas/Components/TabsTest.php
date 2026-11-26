@@ -154,7 +154,7 @@ describe('lazy-loaded badges', function (): void {
         $badges = $tabs->getLazyLoadedTabBadges();
 
         expect($rendered)
-            ->toContainElement(Selectors::TABS . '[data-sylament--schemas--tabs-deferred-badges-value="true"][data-sylament--schemas--tabs-key-value="schema.orders::data::tabs"]')
+            ->toContainElement(Selectors::TABS . '[data-sylament--schemas--tabs-lazy-loaded-badges-value="true"][data-sylament--schemas--tabs-key-value="schema.orders::data::tabs"]')
             ->toContainElement(Selectors::TAB . ' ' . Selectors::tabsTarget('badgePlaceholder') . '[data-tab-key="open::data::tab"]')
             ->toContainElement(Selectors::TAB . ' ' . SupportSelectors::BADGE, '5')
             ->not->toContainElement(Selectors::TAB . ' ' . SupportSelectors::BADGE, '3')
@@ -162,7 +162,7 @@ describe('lazy-loaded badges', function (): void {
             ->and($badges['open::data::tab'])->toMatchArray(['badge' => '3', 'badgeIconPosition' => 'after', 'badgeTooltip' => 'Awaiting dispatch'])
             ->and(new Crawler((string) $badges['open::data::tab']['badgeIconHtml'])->text())->toBe('check')
             ->and($this->renderSchemaComponent(Tabs::make('Orders')->tabs([Tab::make('Drafts')->hidden()->badge('1')->lazyLoadedBadge(), Tab::make('Open')])))
-            ->toContainElement(Selectors::TABS . ':not([data-sylament--schemas--tabs-deferred-badges-value]):not([data-sylament--schemas--tabs-key-value])', 'Open');
+            ->toContainElement(Selectors::TABS . ':not([data-sylament--schemas--tabs-lazy-loaded-badges-value]):not([data-sylament--schemas--tabs-key-value])', 'Open');
     });
 
     it("answers the browser's request for the badges of its lazy-loaded tabs in a browser event", function (): void {

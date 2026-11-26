@@ -1,5 +1,5 @@
 ---
-description: The testing helpers that assert which records a live table host renders and how many it counts, and load a deferred table, on the tester a test drives.
+description: The testing helpers that assert which records a live table host renders and how many it counts, and load a lazy-loaded table, on the tester a test drives.
 ports:
   - vendor/filament/tables/src/Testing/TestsRecords.php
 owns:

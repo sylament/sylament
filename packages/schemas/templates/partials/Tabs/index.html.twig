@@ -18,7 +18,7 @@
     persistId: isTabPersisted and id ? id : null,
     queryStringKey: tabQueryStringKey,
     scrollable: isScrollable ? null : false,
-    deferredBadges: hasLazyLoadedBadges ? true : null,
+    lazyLoadedBadges: hasLazyLoadedBadges ? true : null,
 })|stimulus_action(controller, 'resetState', 'reset-schema-component-state@window') %}
 
 {% if stimulus and not isScrollable %}

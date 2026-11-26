@@ -135,7 +135,7 @@ There are no `_startUpload` / `_finishUpload` / `_uploadErrored` / `_removeUploa
 ### The schemas package has a JS workspace of its own
 
 `packages/schemas/assets/` is a pnpm workspace (`@sylament/schemas`, `private`), and it is where the schemas Stimulus controllers live.
-Filament's equivalent JS ships from `filament/schemas` too, so the placement is parity — and the split follows the seams: support ships the chrome (`Tabs`/`TabsItem`/`LoadingIndicator` + `tabs.css`), and the *switching* controller has to be here, because deferred badges go through the schemas seam and support must not import schemas' helper.
+Filament's equivalent JS ships from `filament/schemas` too, so the placement is parity — and the split follows the seams: support ships the chrome (`Tabs`/`TabsItem`/`LoadingIndicator` + `tabs.css`), and the *switching* controller has to be here, because lazy-loaded badges go through the schemas seam and support must not import schemas' helper.
 
 - **`scripts/build-js.mjs` is a byte-for-byte copy of actions' with an empty `BUNDLED_ENTRIES`** — the package bundles no third-party library, so every `src/**/*.ts` builds per-file and unbundled, import specifiers shipping verbatim to the browser.
   `@hotwired/stimulus` and `@symfony/ux-live-component` are peer **and** dev dependencies (the actions/forms shape: `autoInstallPeers: false` and `strictPeerDependencies: true` mean `tsc` only sees a peer that is also a dev dependency), and both stay bare specifiers the consuming app's importmap resolves.
@@ -247,7 +247,7 @@ Its module also registers the [document `invalid` listener](#a-hidden-invalid-co
 | `persistId` | String | the `localStorage` key's suffix (`tabs-<persistId>`) |
 | `queryStringKey` | String | non-empty ⇒ read on connect (highest priority) and `history.replaceState`d on change |
 | `scrollable` | Boolean, default `true` | `false` ⇒ run the overflow measurement and the visibility rules |
-| `deferredBadges` | Boolean | `true` ⇒ call `getLazyLoadedTabBadges` once on connect |
+| `lazyLoadedBadges` | Boolean | `true` ⇒ call `getLazyLoadedTabBadges` once on connect |
 
 | Target | What it is |
 | --- | --- |

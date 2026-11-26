@@ -1,11 +1,11 @@
-{# Null until the deferred window closes, so every records-touching read below
+{# Null until the lazy-loaded window closes, so every records-touching read below
    stays gated on it — an ungated one queries a table that renders no rows. #}
 {% set records = component.isLoaded ? component.getRecords : null %}
 {% set columns = component.getVisibleColumns %}
 {% set hostId = component.getLiveComponent.getTableHostId %}
 {% set isReorderable = component.isReorderable %}
 {% set isReordering = component.isReordering %}
-{% set isDeferred = component.isLazyLoaded %}
+{% set isLazyLoaded = component.isLazyLoaded %}
 {% set pollIntervalMilliseconds = isReordering ? null : component.getPollingIntervalMilliseconds %}
 
 {% set paginator = records is not null ? component.getPaginator : null %}
@@ -216,11 +216,11 @@
 
 <div {{ attrs({
     class: 'sy sy-ta',
-}, isSelectionEnabled or isReorderable or isDeferred or pollIntervalMilliseconds is not null or groupingVisible or group is not null ? stimulus_controller('sylament--tables--table', {
+}, isSelectionEnabled or isReorderable or isLazyLoaded or pollIntervalMilliseconds is not null or groupingVisible or group is not null ? stimulus_controller('sylament--tables--table', {
     canTrack: component.canTrackDeselectedRecords,
     pageOnly: component.selectsCurrentPageOnly,
     allSelectableCount: allSelectableCount,
-    deferred: isDeferred,
+    lazyLoaded: isLazyLoaded,
     pollInterval: pollIntervalMilliseconds,
     groupsCollapsedByDefault: component.areGroupsCollapsedByDefault,
     countMessages: {

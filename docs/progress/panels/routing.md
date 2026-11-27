@@ -175,6 +175,7 @@ img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form
 - `framework.asset_mapper.importmap_script_attributes` is no nonce lever: it is a constructor argument of the shared importmap renderer, fixed for a worker's process, and a static nonce there is baked into the polyfill loader beside the per-call one.
 
 A live re-render, an open modal and FilePond were not run under the policy; FilePond's workers and previews most likely also need `worker-src blob:` and `img-src blob:`.
+The measurement predates the panel head that links the stylesheets and the panel's own entries: the `live.min.css` loader the first bullet names is read from AssetMapper's renderer, not re-measured under the policy.
 Dropping `'strict-dynamic'` waits on AssetMapper nonce-ing its preload links.
 
 ### The notifications outlet is the document's, and the actions outlet is not

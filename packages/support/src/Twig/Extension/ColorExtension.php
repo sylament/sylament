@@ -9,7 +9,6 @@ use Sylament\Support\Colors\ColorManager;
 use Sylament\Support\Colors\Contracts\HasColor;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
-use Symfony\Component\AssetMapper\MappedAsset;
 use Twig\Environment;
 use Twig\Extension\AbstractExtension;
 use Twig\Markup;
@@ -85,11 +84,12 @@ class ColorExtension extends AbstractExtension
     }
 
     /**
-     * `Packages` prints a path AssetMapper does not know unchanged, a link that renders the page unstyled with no error.
+     * `Packages` prints a path AssetMapper does not know unchanged, a link that renders the page unstyled with no error;
+     * `getPublicPath()` reads the compiled manifest first, so a production page builds no asset to check one.
      */
     private function getAssetUrl(string $path): string
     {
-        if (!$this->assetMapper->getAsset($path) instanceof MappedAsset) {
+        if ($this->assetMapper->getPublicPath($path) === null) {
             throw new LogicException(sprintf('The stylesheet "%s" is no asset AssetMapper knows: pass a logical path `debug:asset-map` lists to `sylament_styles(theme:)` or `Panel::theme()`.', $path));
         }
 

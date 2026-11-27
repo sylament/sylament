@@ -233,6 +233,7 @@ A runtime theme, plain CSS with no build, is never named here: it loads after Sy
 
 Filament's `getFontPreload()` answers a public URL it globs from the published font directory; Sylament's answers the logical path `@sylament/support/styles/fonts/inter-latin-wght-normal.woff2`, and the Document passes every preload entry through `asset()`, which resolves a logical path to the URL the fonts sheet references and leaves a URL a panel passes as it is.
 The font files live in support's AssetMapper directory, so no published path exists to glob.
+Filament's `@internal` `getFontPreloadHtml()`, `getMonoFontPreloadHtml()` and `getSerifFontPreloadHtml()` are not ported: the Document prints the preload links itself, where it can pass each entry through `asset()`.
 
 ### The sidebar is 18rem wide by default where Filament's is 20rem
 

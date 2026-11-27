@@ -109,7 +109,7 @@ The call is required on an application's own page, before its own CSS, because t
 
 ### An unknown stylesheet path fails loudly
 
-Before resolving a URL, the function asks `AssetMapperInterface` for the path and throws a `LogicException` naming it when AssetMapper knows no such asset, which Twig surfaces as the render's `RuntimeError`.
+Before resolving a URL, the function asks `AssetMapperInterface::getPublicPath()` for the path, which reads the compiled manifest first, so a production page builds no asset to check it, and throws a `LogicException` naming the path when AssetMapper knows no such asset, which Twig surfaces as the render's `RuntimeError`.
 `Packages` alone would print `/styles/nope.css` for a mistyped theme, a page that renders unstyled with no error anywhere.
 
 ## Divergences
@@ -199,10 +199,10 @@ Sylament keeps the six default palettes in the shipped stylesheet ([styling.md o
 
 Two consequences follow from the floor and the registry being separate.
 Overriding a `--sy-<palette>-<shade>` token in an application's own CSS changes the value painted but not the shade a policy picks, because the policies measure the palette `ColorManager` holds, so anything beyond a nudge is registered instead.
-And a theme an application compiles carries the floor too, so a newly registered name paints only through the swap class this function adds, while a redefined default keeps the floor's values in a sheet that lacks the function's `:root` override.
+And a theme an application compiles from the source entry carries the same floor, since it imports `core.css`, so the function's delta applies over a theme exactly as over the precompiled sheet.
 
 The trade is deliberate.
-The floor keeps the six palettes painting from the stylesheet alone, so the palette `<style>` is a delta a page can carry under any `style-src`, and its absence never leaves a component colourless.
+The floor keeps the six default palettes painting from the stylesheet alone, so a palette `<style>` that is empty, or that a `style-src` without its nonce blocks, costs only what a consumer registered, never the shipped colours.
 The cost is that the six palettes exist twice, once in `ColorManager::DEFAULT_COLORS` and once in support's `core.css`, which [`CssPaletteFloorTest`](../../../tests/Architecture/CssPaletteFloorTest.php) keeps in step.
 
 ### The theme is an argument, where Filament's panel layout links its own

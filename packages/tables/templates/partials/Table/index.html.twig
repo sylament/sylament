@@ -297,7 +297,13 @@
                 <div class="sy-ta-header-toolbar">
                     {{ sy_render_hook('tables::toolbar.start', scopes: hostClass) }}
 
-                    {% if isReorderable or toolbarActions is not empty or groupingVisible %}
+                    {% if isReorderable
+                        or toolbarActions is not empty
+                        or groupingVisible
+                        or sy_has_render_hook('tables::toolbar.reorder-trigger.before', scopes: hostClass)
+                        or sy_has_render_hook('tables::toolbar.reorder-trigger.after', scopes: hostClass)
+                        or sy_has_render_hook('tables::toolbar.grouping-selector.before', scopes: hostClass)
+                        or sy_has_render_hook('tables::toolbar.grouping-selector.after', scopes: hostClass) %}
                         {% block table_toolbar_actions %}
                             <div class="sy-ta-header-toolbar-actions">
                                 {{ sy_render_hook('tables::toolbar.reorder-trigger.before', scopes: hostClass) }}

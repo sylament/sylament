@@ -28,7 +28,7 @@ This file also documents the Twig-side pieces beside it, [`TableExtension`](../.
 | `TablesIconAlias::FILTERS_QUERY_BUILDER_CONSTRAINTS_*` | [`TablesIconAlias`](../../../vendor/filament/tables/src/View/TablesIconAlias.php) | skipped | — | [deprecated for `QueryBuilderIconAlias::CONSTRAINTS_*`](../README.md#statuses) |
 | `TablesIconAlias::COLUMNS_COLLAPSE_BUTTON` | [`TablesIconAlias`](../../../vendor/filament/tables/src/View/TablesIconAlias.php) | blocked | the layout columns (`Columns\Layout\`) | [detail](#an-alias-lands-with-the-component-that-reads-it) |
 | `TablesIconAlias::ACTIONS_OPEN_BULK_ACTIONS` | [`TablesIconAlias`](../../../vendor/filament/tables/src/View/TablesIconAlias.php) | skipped | — | [action-group.md](../actions/action-group.md#bulkactiongroup-sets-its-icon-explicitly-and-re-homes-its-label-key) |
-| [`TablesRenderHook`](../../../packages/tables/src/Twig/TablesRenderHook.php) — every position the table partial renders | [`TablesRenderHook`](../../../vendor/filament/tables/src/View/TablesRenderHook.php) | done | — | [semantics](#the-table-partial-renders-filaments-render-hook-positions-under-its-hosts-class) |
+| [`TablesRenderHook`](../../../packages/tables/src/Twig/TablesRenderHook.php) — every position the table partial renders | [`TablesRenderHook`](../../../vendor/filament/tables/src/View/TablesRenderHook.php) | done | — | [semantics](#the-table-partial-renders-filaments-render-hook-positions-under-its-hosts-class) · [diverges](#the-header-and-toolbar-hooks-render-in-the-ports-containers-and-order) |
 | `TablesRenderHook::FILTER_INDICATORS` | [`TablesRenderHook`](../../../vendor/filament/tables/src/View/TablesRenderHook.php) | blocked | Filament's `Indicator` list as the hook's data | [detail](#filter_indicators-waits-for-filaments-indicator-data) |
 | `TablesRenderHook::TOOLBAR_TOGGLE_COLUMN_TRIGGER_AFTER` / `_BEFORE` | [`TablesRenderHook`](../../../vendor/filament/tables/src/View/TablesRenderHook.php) | skipped | — | [deprecated for `TOOLBAR_COLUMN_MANAGER_TRIGGER_*`](../README.md#statuses) |
 | [`ext-mbstring` on the package manifest](../../../packages/tables/composer.json) | — (Sylament-only; Filament's manifest declares no extensions) | done | — | [diverges](#the-manifest-declares-ext-mbstring) |
@@ -74,9 +74,7 @@ Either way the alias is overridable end to end.
 
 Every position passes the host's class as its one scope, as Filament's pass `$livewire::class`, read through `Table::getLiveComponentClass()` (`@internal`), since Twig has no `::class`; so a hook registered under a host class renders in that host's table only.
 `tables::content.before` and `.after` hand the hook `hasPagination` (whether the pagination renders), `records` (`null` until a lazy-loaded table loads) and `table`, and `tables::header.cell` hands it `column` and `isReordering` and, when it fills, replaces the column's header cell, so a replacement brings its own sort control, as Filament's does.
-A pair renders wherever the element holding it renders, whatever the region it brackets shows: `tables::header.before` and `.after`, `tables::toolbar.before` and `.after` and `tables::content.before` and `.after` render on every table, inside `.sy-ta-ctn`; `tables::toolbar.start` and `.end` and the search and column-manager-trigger pairs render inside the toolbar, and the reorder-trigger and grouping-selector pairs inside its start group, each only while that element renders; and the selection actions' pair renders inside the banner's second child, the wrapper Filament gives the actions.
-Filament renders its header and toolbar containers on every table and hides them on the client ([table.md](table.md#the-partial-emits-no-header-scaffolding-and-no-content-wrapper)), so a hook inside its toolbar renders on a table with nothing in the toolbar, where the port's toolbar, and every hook inside it, renders only while something goes in it.
-Filament's `.fi-ta-header-ctn` holds the header and toolbar pairs, and the port has no such container, so their output lands as children of `.sy-ta-ctn`; the port also keeps its own order and renders the filters above the content after `tables::toolbar.after`, where Filament renders them before `tables::toolbar.before`.
+A pair renders wherever the element holding it renders, whatever the region it brackets shows: `tables::header.before` and `.after`, `tables::toolbar.before` and `.after` and `tables::content.before` and `.after` render on every table, inside `.sy-ta-ctn`; `tables::toolbar.start` and `.end` and the search and column-manager-trigger pairs render inside the toolbar, each only while that element renders; the reorder-trigger and grouping-selector pairs render inside its start group, which renders wherever the toolbar does while it holds a reorder trigger, a toolbar action or the grouping selector, or a hook at one of those four positions is registered under the host's class, as Filament's group renders with every toolbar, an empty group aside; and the selection actions' pair renders inside the banner's second child, the wrapper Filament gives the actions.
 
 ### Leaving `@sylament/tables` out of `controllers.json` disables every controller without an error
 
@@ -91,6 +89,12 @@ Filament needs Alpine the same way, but the cost here is graded, and some of it 
 No test in this repo can enforce the app's `controllers.json`.
 
 ## Divergences
+
+### The header and toolbar hooks render in the port's containers and order
+
+Filament renders its header and toolbar containers on every table and hides them on the client ([table.md](table.md#the-partial-emits-no-header-scaffolding-and-no-content-wrapper)), so a hook inside its toolbar renders on a table with nothing in the toolbar, where the port's toolbar, and every hook inside it, renders only while something goes in it.
+Filament's `.fi-ta-header-ctn` holds the header and toolbar pairs, and the port has no such container, so their output lands as children of `.sy-ta-ctn`.
+The port keeps its own order and renders the filters above the content after `tables::toolbar.after`, where Filament renders them before `tables::toolbar.before`.
 
 ### The bundle registers container services, which Filament's provider has no counterpart for
 

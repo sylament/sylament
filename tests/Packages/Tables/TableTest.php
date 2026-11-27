@@ -356,6 +356,13 @@ describe('render hooks', function (): void {
             ->toBe(['toolbar before', 'toolbar', 'toolbar after']);
     });
 
+    it("renders the hooks at the reorder trigger's and the grouping selector's edges in the toolbar of a table that only searches", function (): void {
+        $crawler = $this->createLiveComponent(HookedLarderJarTable::class)->render()->crawler();
+
+        expect($crawler->filter(Selectors::TOOLBAR . ' .fixture-toolbar-hook')->each(static fn (Crawler $hook): string => $hook->text()))
+            ->toBe(['tables::toolbar.reorder-trigger.before', 'tables::toolbar.reorder-trigger.after', 'tables::toolbar.grouping-selector.before', 'tables::toolbar.grouping-selector.after']);
+    });
+
     it('renders no hook registered for another host', function (): void {
         $this->seed(new LarderJar('Plum'));
 

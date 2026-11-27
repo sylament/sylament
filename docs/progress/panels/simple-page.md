@@ -54,7 +54,7 @@ Filament's page-tier `HasMaxWidth` trait (`$maxWidth`, `getMaxWidth()`) is `@dep
 
 | Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `simple_page_header` | [`partials/SimplePage/index.html.twig`](../../../packages/panels/templates/partials/SimplePage/index.html.twig) | the page header | the `{% if %}` and the `SimpleHeader` call it guards | no |
+| `simple_page_header` | [`partials/SimplePage/index.html.twig`](../../../packages/panels/templates/partials/SimplePage/index.html.twig) | the page header | the `SimpleHeader` call inside `{% if heading is sy_filled or hasLogo or subheading is sy_filled %}` | no |
 | `simple_page_content` | [`partials/SimplePage/index.html.twig`](../../../packages/panels/templates/partials/SimplePage/index.html.twig) | the page body | `sy_render_schema('content')` inside `.sy-pa-simple-page-content` | no |
 | `simple_header_logo` | [`SimpleHeader`](../../../packages/panels/templates/components/SimpleHeader/index.html.twig) | the brand | the `Logo` call inside `{% if logo %}` | no |
 | `simple_header_heading` | [`SimpleHeader`](../../../packages/panels/templates/components/SimpleHeader/index.html.twig) | the heading | `<h1 class="sy-pa-simple-header-heading">` inside `{% if heading is sy_filled %}` | no |

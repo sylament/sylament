@@ -50,9 +50,9 @@ The alignment, sticky and inline-label statics live on Filament's `BasePage`, an
 
 | Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `page_form_errors` | [`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) | the record-level error list | the `{% if formErrors is not empty %}` and the `<ul class="sy-pa-form-errors">` it guards | no |
+| `page_form_errors` | [`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) | the record-level error list | `<ul class="sy-pa-form-errors">` inside `{% if formErrors is not empty %}` | no |
 | `page_form_schema` | [`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) | the form's schema | `sy_render_schema('form')` inside `<form class="sy-pa-form">` | no |
-| `page_form_actions` | [`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) | the button row | the `{% if formActions is not empty %}` and the `sy_render_schema('formActions')` it guards | no |
+| `page_form_actions` | [`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) | the button row | `sy_render_schema('formActions')` inside `{% if formActions is not empty %}` | no |
 | `page_after_form` | [`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) | the markup below the form, outside `<form>` | nothing: an empty block after `</form>` | no |
 
 ## Semantics

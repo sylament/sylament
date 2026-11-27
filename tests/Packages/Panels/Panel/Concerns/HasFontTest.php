@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 use Sylament\Panels\FontProviders\Contracts\FontProvider;
 use Sylament\Panels\Panel;
+use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\DomCrawler\Crawler;
 use Twig\Markup;
 
-it("preloads Sylament's latin Inter file only while the panel names no family of its own", function (): void {
+it("preloads Sylament's latin Inter file, which AssetMapper serves, only while the panel names no family of its own", function (): void {
     $preload = $this->visit('/panel-compact')->filter('head link[rel="preload"]');
+    $latin = '@sylament/support/styles/fonts/inter-latin-wght-normal.woff2';
 
     expect($preload)->toHaveCount(1)
         ->and([$preload->attr('href'), $preload->attr('as'), $preload->attr('type'), $preload->attr('crossorigin')])
-        ->toBe([$this::getContainer()->get('assets.packages')->getUrl('@sylament/support/styles/fonts/inter-latin-wght-normal.woff2'), 'font', 'font/woff2', ''])
+        ->toBe([$this::getContainer()->get('assets.packages')->getUrl($latin), 'font', 'font/woff2', ''])
+        ->and($this::getContainer()->get(AssetMapperInterface::class)->getPublicPath($latin))->not->toBeNull()
         ->and($this->visit('/panel-appearance')->filter('head link[rel="preload"]'))->toHaveCount(0);
 });
 

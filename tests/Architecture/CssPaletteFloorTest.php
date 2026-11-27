@@ -8,13 +8,13 @@ use Sylament\Support\Colors\ColorManager;
 use Sylament\Tests\Architecture\Styles\PaletteCopies;
 
 /**
- * The six shipped palettes are named in four places — `ColorManager::DEFAULT_COLORS` in PHP, and in
+ * The six shipped palettes are named in five places — `ColorManager::DEFAULT_COLORS` in PHP, and in
  * CSS the `:root` floor that gives a consumer who registers nothing coloured components without
  * calling `sylament_styles()`, the `@theme inline` bridge that makes `@apply bg-<palette>-600`
- * compile, and the `.sy-color-<palette>` swap classes that point the dynamic `color` palette at
- * one of them. This test is what that duplication was traded for: it is the only thing tying the
- * four copies together, and without it any one of them can be edited alone and every other test
- * stays green.
+ * compile, the `.sy-color-<palette>` swap classes that point the dynamic `color` palette at
+ * one of them, and the token bridge an application imports into its own Tailwind entry. This test
+ * is what that duplication was traded for: it is the only thing tying the copies together, and
+ * without it any one of them can be edited alone and every other test stays green.
  *
  * It reads stylesheets rather than exercising a class, so it sits in the Architecture bucket
  * rather than mirroring `src/`.
@@ -57,6 +57,26 @@ it('bridges every palette shade by shade', function (string $palette): void {
         . 'unset variable, which the browser drops at computed-value time and reports nowhere.',
     );
 })->with([...array_keys(ColorManager::DEFAULT_COLORS), 'color']);
+
+it("maps an application's Tailwind colour tokens for exactly the floor palettes in the token bridge", function (): void {
+    $expected = array_keys(ColorManager::DEFAULT_COLORS);
+    sort($expected);
+
+    expect(array_keys(PaletteCopies::themeBridge('tailwind-bridge.css')))->toBe(
+        $expected,
+        'The `@theme inline` block in tailwind-bridge.css and ColorManager::DEFAULT_COLORS disagree on '
+        . "which palettes exist. Without a mapped token, an application's `bg-<palette>-600` keeps "
+        . "Tailwind's own colour instead of Sylament's palette.",
+    );
+});
+
+it("maps every palette shade by shade in the token bridge", function (string $palette): void {
+    expect(PaletteCopies::themeBridge('tailwind-bridge.css')[$palette] ?? [])->toBe(
+        PaletteCopies::shadeVariables($palette),
+        "The `{$palette}` mapping in tailwind-bridge.css no longer maps every shade onto its own "
+        . "`--sy-` property, so an application's utility for that shade paints another shade or nothing.",
+    );
+})->with(array_keys(ColorManager::DEFAULT_COLORS));
 
 it('ships a swap class for exactly the palettes DEFAULT_COLORS defines', function (): void {
     expect(array_keys(PaletteCopies::swapClasses()))->toBe(

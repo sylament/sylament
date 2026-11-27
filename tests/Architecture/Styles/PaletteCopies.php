@@ -8,8 +8,9 @@ use Sylament\Support\Colors\ColorManager;
 use UnexpectedValueException;
 
 /**
- * Reads the four copies of the six shipped palettes: `ColorManager::DEFAULT_COLORS`, and in support's stylesheets
- * the `:root` floor, the `@theme inline` bridge and the `.sy-color-<palette>` swap classes.
+ * Reads the copies of the six shipped palettes: `ColorManager::DEFAULT_COLORS`, and in support's stylesheets
+ * the `:root` floor, the `@theme inline` bridge, the `.sy-color-<palette>` swap classes and the token bridge an
+ * application imports into its own Tailwind entry.
  */
 final class PaletteCopies
 {
@@ -77,12 +78,12 @@ final class PaletteCopies
     /**
      * @return array<string, array<int, string>> palette name => shade => declared value
      */
-    public static function themeBridge(): array
+    public static function themeBridge(string $stylesheet = 'core.css'): array
     {
-        $css = self::stylesheet('support', 'core.css');
+        $css = self::stylesheet('support', $stylesheet);
 
         if (preg_match('/@theme inline\s*\{(?<declarations>[^}]*)\}/', $css, $block) !== 1) {
-            throw new UnexpectedValueException('No `@theme inline { … }` block in core.css — the Tailwind colour bridge has moved or gone.');
+            throw new UnexpectedValueException("No `@theme inline { … }` block in {$stylesheet} — the Tailwind colour bridge has moved or gone.");
         }
 
         preg_match_all(

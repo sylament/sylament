@@ -3,8 +3,9 @@
 declare(strict_types=1);
 
 use Symfony\Component\Finder\Finder;
+use Symfony\UX\Icons\Command\LockIconsCommand;
 
-it('hands the icon lock every heroicon the shipped PHP names and every configured icon', function (): void {
+it("hands the icon lock, through the finder chain ux:icons:lock reads, every heroicon the shipped PHP names and every configured icon", function (): void {
     $this::bootKernel(['environment' => 'registered_icons']);
     $shipped = [];
 
@@ -13,7 +14,7 @@ it('hands the icon lock every heroicon the shipped PHP names and every configure
         $shipped = [...$shipped, ...$matches[0]];
     }
 
-    $found = iterator_to_array($this::getContainer()->get('sylament_support.icon_finder')->icons(), preserve_keys: false);
+    $found = iterator_to_array(new ReflectionProperty(LockIconsCommand::class, 'iconFinder')->getValue($this::getContainer()->get('console.command_loader')->get('ux:icons:lock')->getCommand())->icons(), preserve_keys: false);
 
     expect(array_values(array_diff(array_unique($shipped), $found)))->toBe([])
         ->and($found)->toContain('heroicons:clipboard-document-list-20-solid', 'heroicons:home', 'support:heart', 'support:star');

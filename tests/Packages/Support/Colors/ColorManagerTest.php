@@ -46,13 +46,14 @@ it('ignores a registration made after the palettes were first read', function ()
         ->and($colors->getColor('brand'))->toBeNull();
 });
 
-it("layers the current scope's colours over the registered ones, keeping each scope's palettes and classes apart until a reset drops the scopes' alone", function (): void {
+it("layers the current scope's colours over the registered ones, keeping each scope's palettes, classes and inline shade-map styles apart until a reset drops the scopes' alone", function (): void {
     $scope = new SwitchableOverrides();
     $colors = new ColorManager($this::getContainer(), $scope)->register(['primary' => Color::Rose]);
-    $read = static fn (): array => [$colors->getColor('primary'), $colors->getComponentClasses(ButtonComponent::class, 'primary')];
+    $badge = new BadgeComponent($colors);
+    $read = static fn (): array => [$colors->getColor('primary'), $colors->getComponentClasses(ButtonComponent::class, 'primary'), $colors->getComponentCustomStyles($badge, Color::Teal)];
 
     $appWide = $read();
-    [$scope->scopeKey, $scope->colors] = ['panel:a', ['primary' => Color::Yellow, 'brand' => Color::Teal]];
+    [$scope->scopeKey, $scope->colors] = ['panel:a', ['primary' => Color::Yellow, 'brand' => Color::Teal, 'gray' => Color::Red]];
     $panel = $read();
     $scope->scopeKey = null;
     $appWideAgain = $read();
@@ -68,6 +69,7 @@ it("layers the current scope's colours over the registered ones, keeping each sc
         ->and($appWide[1])->toContain('sy-bg-color-600', 'sy-text-color-0')
         ->and($panel[0])->toBe(Color::Yellow)
         ->and($panel[1])->toContain('sy-bg-color-400', 'sy-text-color-900')
+        ->and($panel[2])->not->toBe($appWide[2])
         ->and($appWideAgain)->toBe($appWide)
         ->and($panelBeforeReset)->toBe($panel)
         ->and($panelAfterReset[0])->toBe(Color::Teal)

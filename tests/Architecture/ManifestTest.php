@@ -89,3 +89,35 @@ it("loads every panels controller eagerly", function (): void {
     expect(array_keys($controllers))->toEqualCanonicalizing($shipped)
         ->and(array_keys(array_filter($controllers, static fn (array $controller): bool => ($controller['fetch'] ?? null) !== 'eager' || ($controller['enabled'] ?? null) !== true)))->toBe([]);
 });
+
+/**
+ * The split publishes each package's `assets/src/styles`, which a custom theme compiles, and nothing else under
+ * `assets/src`: the TypeScript there needs `node_modules` an install never has. `.gitattributes` lists what stays out,
+ * so a new directory beside `styles` would ship unless it is listed too.
+ */
+it('export-ignores every assets/src directory of each package but styles', function (): void {
+    $leaks = [];
+
+    foreach (glob(dirname(__DIR__, 2) . '/packages/*/assets/src', GLOB_ONLYDIR) ?: [] as $source) {
+        $package = dirname($source, 2);
+        $ignored = [];
+
+        foreach (file("{$package}/.gitattributes", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+            $fields = preg_split('/\s+/', mb_trim($line)) ?: [];
+
+            if (in_array('export-ignore', $fields, true)) {
+                $ignored[] = $fields[0];
+            }
+        }
+
+        foreach (glob("{$source}/*", GLOB_ONLYDIR) ?: [] as $directory) {
+            $entry = '/assets/src/' . basename($directory);
+
+            if (in_array($entry, $ignored, true) === ($entry === '/assets/src/styles')) {
+                $leaks[] = basename($package) . $entry;
+            }
+        }
+    }
+
+    expect($leaks)->toBe([]);
+});

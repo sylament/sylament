@@ -9,6 +9,7 @@ use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderBin;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
+use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderJars;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderJarShelf;
 use Sylament\Tests\Fixtures\Panels\Selectors;
@@ -41,6 +42,11 @@ it('lists the jars of the larder its URL names and of no other, inside the page 
         ->and($page)->toContainElement(Selectors::PAGE_HEADING)
         ->toContainElement(Selectors::HEADER_ACTIONS)
         ->toContainElement(Selectors::SUB_NAVIGATION);
+});
+
+it("renders the related-records page's table positions around its table, with the page's scopes", function (): void {
+    expect(RenderHooksPanelProvider::markersAround($this->visit("/related/stocked-larders/{$this->pantry->id}/jars")->filter(Selectors::PAGE_CONTENT), TablesSelectors::TABLE))
+        ->toBe(['panels::resource.pages.manage-related-records.table.before', TablesSelectors::TABLE, 'panels::resource.pages.manage-related-records.table.after']);
 });
 
 it('heads the page "Manage <owner> <relationship title>", titles its document so with the owner\'s record label, and ends its breadcrumbs with the relationship title, unless the page names its own', function (string $page, string $heading, string $documentTitle, string $breadcrumb): void {

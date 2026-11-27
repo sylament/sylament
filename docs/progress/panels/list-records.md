@@ -31,6 +31,7 @@ owns:
 | [`getPageClasses()`](../../../packages/panels/src/Resources/Pages/ListRecords.php) | `ListRecords::getPageClasses()` | done | — | [custom-pages.md](custom-pages.md#getpageclasses-is-the-only-source-of-a-per-page-root-class) |
 | `getSubNavigation()`, the cluster arm | `ListRecords::getSubNavigation()` | skipped | — | [diverges](has-sub-navigation.md#the-cluster-arms-are-not-ported-so-the-resource-page-hard-override-is-moot) |
 | `content()`: the tabs, the table render hooks and the `EmbeddedTable` | `ListRecords::content()` | blocked | schemas' `EmbeddedTable` | [detail](#content-waits-on-embeddedtable) |
+| The table's render-hook positions (`RESOURCE_PAGES_LIST_RECORDS_TABLE_BEFORE`, `_AFTER`) | the `RenderHook` pair in `ListRecords::content()` | done | — | [semantics](#the-table-variant-renders-its-pages-table-positions-around-the-table) |
 | `getTableQuery()` / `getPluralModelLabel()` | the two deprecated seeding hooks | skipped | — | [diverges](#the-deprecated-seeding-hooks-are-not-ported) |
 
 ## Blocks
@@ -47,7 +48,7 @@ owns:
 ### `content()` waits on `EmbeddedTable`
 
 Filament's `content()` places the tabs component, the `RESOURCE_PAGES_LIST_RECORDS_TABLE_BEFORE` and `_AFTER` render hooks and an `EmbeddedTable` in one schema.
-Schemas has no `EmbeddedTable`, so the [table variant](#the-template-is-required-and-extends-the-chrome) renders the strip and the table directly.
+Schemas has no `EmbeddedTable`, so the [table variant](#the-template-is-required-and-extends-the-chrome) renders the strip, the [two render-hook positions](#the-table-variant-renders-its-pages-table-positions-around-the-table) and the table directly.
 
 ## Semantics
 
@@ -72,6 +73,12 @@ A page template has `this`, but a `<twig:>` component nested inside one has its 
 A template that `{% extends %}` the chrome is still the page's own frame, so `this` is the page inside an overridden block.
 The same holds for the `Modals` outlet the chrome places, which resolves its host by walking ux-twig-component's `ComponentStack`, and is why [a child template must never add a second](../actions/modals.md#there-is-no-single-render-guard).
 The template is a `partials/` file, not a `components/` one: it is rendered from PHP through `template_from_method`, and a `<twig:>` invocation would find no `this`.
+
+### The table variant renders its page's table positions around the table
+
+The table variant renders `panels::resource.pages.list-records.table.before` and `.after` around the `page_table` block on a list page, and `panels::resource.pages.manage-related-records.table.before` and `.after` on a [related-records page](manage-related-records.md), after the tabs strip, each passing `this.getRenderHookScopes`, where the two pages' `content()` place their `RenderHook` pairs.
+Both pages render the one variant, and the scan of render-hook names reads only string literals, so the variant holds all four names and picks the pair through `managesRelatedRecords()`, an `@internal` getter each of the two pages answers.
+A custom page pointing `$template` at the variant answers it too, or the render fails on the missing method.
 
 ### `getTitle()` runs before the page mounts
 

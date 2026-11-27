@@ -239,4 +239,14 @@ abstract class ListRecords extends Page implements InteractsWithTable
             'sy-pa-resource-' . str_replace('/', '-', $this->getResourceInstance()->getSlug()),
         ];
     }
+
+    /**
+     * Which of the two pages sharing the table variant renders it, so the variant renders that page's table positions.
+     *
+     * @internal
+     */
+    public function managesRelatedRecords(): bool
+    {
+        return false;
+    }
 }

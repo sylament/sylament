@@ -6,9 +6,11 @@ use Sylament\Actions\Testing\TestAction;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
+use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListArticles;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListModalArticles;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListRestampedArticles;
@@ -41,6 +43,13 @@ describe('the page', function (): void {
         'by default' => ['/admin/articles', 'Articles', 'List', 'articles'],
         'declaring both, under a slug with a slash' => ['/list-pages/shelf/articles', 'Article shelf', 'Shelf', 'shelf-articles'],
     ]);
+
+    it("renders the list page's table positions around its table, with the page's scopes", function (): void {
+        $this->seed(new Garden('Kitchen'));
+
+        expect(RenderHooksPanelProvider::markersAround($this->visit('/render-hooks/gardens')->filter(Selectors::PAGE_CONTENT), TablesSelectors::TABLE))
+            ->toBe(['panels::resource.pages.list-records.table.before', TablesSelectors::TABLE, 'panels::resource.pages.list-records.table.after']);
+    });
 
     it("shows the empty state under the resource's plural label", function (): void {
         expect($this->visit('/resource-routes/scoped-articles'))->toContainElement(TablesSelectors::EMPTY_STATE . ' h2, ' . TablesSelectors::EMPTY_STATE . ' h3', 'No shortlisted articles');

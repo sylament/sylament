@@ -54,6 +54,7 @@ Every member this file describes is inherited by the resource base and by every 
 | The page chrome's render-hook positions (`panels::page.*`) | `page/index.blade.php`'s and `header/index.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-page-chrome-renders-filaments-page-positions-with-the-pages-scopes) · [has-sub-navigation.md](has-sub-navigation.md#the-band-renders-filaments-positions-with-the-pages-scopes) |
 | Clusters (`getCluster()`, the cluster breadcrumb and navigation arms) | [`Clusters/`](../../../vendor/filament/filament/src/Clusters) | blocked | clusters | — |
 | Widgets on a page (`getHeaderWidgets()`, `getFooterWidgets()`, `getWidgetData()`) | `BasePage`'s widget arms | blocked | `sylament/widgets` | — |
+| The page widgets' render-hook positions (`PAGE_HEADER_WIDGETS_*`, `PAGE_FOOTER_WIDGETS_*`) | `page/index.blade.php`'s pairs around the widgets and `Page`'s `RenderHook`s inside them | blocked | `sylament/widgets` | [layout-templates.md](layout-templates.md#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) |
 | _rest not audited yet_ | — | — | — | — |
 
 ## Blocks

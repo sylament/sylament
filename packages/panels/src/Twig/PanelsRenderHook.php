@@ -68,6 +68,18 @@ class PanelsRenderHook
 
     public const string PAGE_SUB_NAVIGATION_END_BEFORE = 'panels::page.sub-navigation.end.before';
 
+    public const string RESOURCE_PAGES_LIST_RECORDS_TABLE_AFTER = 'panels::resource.pages.list-records.table.after';
+
+    public const string RESOURCE_PAGES_LIST_RECORDS_TABLE_BEFORE = 'panels::resource.pages.list-records.table.before';
+
+    public const string RESOURCE_PAGES_MANAGE_RELATED_RECORDS_TABLE_AFTER = 'panels::resource.pages.manage-related-records.table.after';
+
+    public const string RESOURCE_PAGES_MANAGE_RELATED_RECORDS_TABLE_BEFORE = 'panels::resource.pages.manage-related-records.table.before';
+
+    public const string RESOURCE_RELATION_MANAGER_AFTER = 'panels::resource.relation-manager.after';
+
+    public const string RESOURCE_RELATION_MANAGER_BEFORE = 'panels::resource.relation-manager.before';
+
     public const string SCRIPTS_AFTER = 'panels::scripts.after';
 
     public const string SCRIPTS_BEFORE = 'panels::scripts.before';

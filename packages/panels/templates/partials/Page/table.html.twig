@@ -2,10 +2,23 @@
 
 {% block page_content %}
     {% set tabs = this.getCachedTabs %}
+    {% set managesRelatedRecords = this.managesRelatedRecords %}
 
     {% if tabs is not empty %}
         {% block page_tabs %}{{ sy_render_component(this.getTabsSchema) }}{% endblock page_tabs %}
     {% endif %}
 
+    {% if managesRelatedRecords %}
+        {{ sy_render_hook('panels::resource.pages.manage-related-records.table.before', scopes: this.getRenderHookScopes) }}
+    {% else %}
+        {{ sy_render_hook('panels::resource.pages.list-records.table.before', scopes: this.getRenderHookScopes) }}
+    {% endif %}
+
     {% block page_table %}{{ sy_render_table() }}{% endblock page_table %}
+
+    {% if managesRelatedRecords %}
+        {{ sy_render_hook('panels::resource.pages.manage-related-records.table.after', scopes: this.getRenderHookScopes) }}
+    {% else %}
+        {{ sy_render_hook('panels::resource.pages.list-records.table.after', scopes: this.getRenderHookScopes) }}
+    {% endif %}
 {% endblock page_content %}

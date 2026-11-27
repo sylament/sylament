@@ -40,6 +40,7 @@ A manager is never routed to: the page that owns the record embeds it through sc
 | `isReadOnly()` / `canReorder()`'s read-only arm | `isReadOnly()`, `canReorder()` | blocked | authorization | [detail](#every-registered-manager-is-reachable-by-anyone-until-authorization-lands) |
 | `getDefaultActionAuthorizationResponse()` / `getDefaultActionIndividualRecordAuthorizationResponseResolver()` / `CanAuthorizeAccess::hydrateCanAuthorizeAccess()` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php), [`Concerns/CanAuthorizeAccess.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/Concerns/CanAuthorizeAccess.php) | blocked | authorization | [detail](#every-registered-manager-is-reachable-by-anyone-until-authorization-lands) |
 | `content()` — the manager's own tabs + `EmbeddedTable` | `content()` | blocked | `EmbeddedTable` | [diverges](#the-manager-renders-a-template-not-a-content-schema) |
+| The table's render-hook positions (`RESOURCE_RELATION_MANAGER_BEFORE`, `_AFTER`) | the `RenderHook` pair in `content()` | done | — | [semantics](#the-manager-renders-filaments-positions-around-its-table-with-its-scopes) |
 | [`getRenderHookScopes()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php), through `HasRenderHookScopes` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | done | — | [custom-pages.md](custom-pages.md#a-page-scopes-its-render-hooks-to-its-class) |
 | `render()` / `getViewData()` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | skipped | — | [custom-pages.md](custom-pages.md#getview-and-getviewdata-have-no-counterpart-because-a-page-names-a-template) |
 | `$isBadgeLazyLoaded` / `isBadgeLazyLoaded()`, and the deprecated `$isBadgeDeferred` / `isBadgeDeferred()` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | skipped | — | [diverges](#lazy-loaded-tab-badges-do-not-port) |
@@ -95,6 +96,11 @@ It is pinned, because the obvious reading (a `DeleteAction` on a resource-shaped
 
 Filament defines no relation-manager listener, no emitted event and no parent-saved refresh signal: a preserved child does not re-render on the parent page's save, and this port matches it.
 A consumer who wants one wires it themselves with `emitUp()` + a `#[LiveListener]` on the manager, never a bare `emit()`, which is a page-wide broadcast costing one HTTP request per receiving listener.
+
+### The manager renders Filament's positions around its table, with its scopes
+
+The manager's partial renders `panels::resource.relation-manager.before` and `.after` around the `relation_manager_table` block, after the tabs strip, where `content()` places its `RenderHook` pair, each passing `this.getRenderHookScopes`, the manager's class and its page's.
+The manager is its own live component, so the positions render on the record page and again on each of the manager's own live re-renders, with the panel its `panelId` prop restores.
 
 ## Divergences
 
@@ -180,7 +186,7 @@ The port ships no deprecated surface, so only the heading arm of Filament's `mak
 
 Filament's `content()` returns a schema holding the manager's own record-filter tabs, two render hooks and an `EmbeddedTable`.
 `EmbeddedTable` is unported, which would leave a content schema wrapping one table and two render hooks.
-So the manager renders a partial instead: the tab strip when it has one, the table, and its own `<twig:SylamentActions:Modals />`, nothing more.
+So the manager renders a partial instead: the tab strip when it has one, the table between its [two render-hook positions](#the-manager-renders-filaments-positions-around-its-table-with-its-scopes), and its own `<twig:SylamentActions:Modals />`, nothing more.
 
 The tabs do **not** move the decision: [`HasTabs`](has-tabs.md) ships on [the shared tier](interacts-with-relationship-table.md), so a manager declaring `getTabs()` renders a strip above its table, but as a [schema the partial renders](has-tabs.md#the-strip-is-a-schema-a-partial-renders-not-a-component-a-content-schema-holds), by the same guard `ListRecords` uses, rather than as a component placed in a `content()` that does not exist.
 The heading needs no chrome of the manager's: `makeTable()` seeds `Table::heading()` with `static::getTitle()` as Filament's does, and the table's `sy-ta-header` band renders it inside the container, so the tab label and the table heading stay one string by construction.

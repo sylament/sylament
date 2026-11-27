@@ -182,4 +182,14 @@ abstract class ManageRelatedRecords extends Page implements InteractsWithTable
             'sy-pa-resource-record-' . $this->getRecordKey(),
         ];
     }
+
+    /**
+     * Which of the two pages sharing the table variant renders it, so the variant renders that page's table positions.
+     *
+     * @internal
+     */
+    public function managesRelatedRecords(): bool
+    {
+        return true;
+    }
 }

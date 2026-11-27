@@ -38,7 +38,9 @@ The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-pag
 | The panel's theme toggles — `hasDarkMode()`, `isDarkModeForced()`, `hasThemeSwitcher()`, `getDefaultThemeMode()` | the gates in `user-menu.blade.php` and `theme-switcher/index.blade.php` | todo | — | [detail](#the-user-menu-is-a-stub-until-auth-is-ported) |
 | `hasDarkModeForced()` | the gate in `user-menu.blade.php` | skipped | — | [deprecated for `isDarkModeForced()`](../README.md#statuses) |
 | [`PanelsIconAlias`](../../../packages/panels/src/Twig/PanelsIconAlias.php) — the constants the shell, the dashboard, global search, the band and the related-records page read | [`View/PanelsIconAlias.php`](../../../vendor/filament/filament/src/View/PanelsIconAlias.php) | done | — | [semantics](#the-shells-icons-are-overridable-aliases) |
-| [`PanelsRenderHook`](../../../packages/panels/src/Twig/PanelsRenderHook.php) — the constants of the document's and the two layouts' positions | [`View/PanelsRenderHook.php`](../../../vendor/filament/filament/src/View/PanelsRenderHook.php) | in progress | — | [semantics](#the-shell-renders-filaments-layout-positions) · [detail](#the-other-hosts-render-hook-positions-arrive-with-their-hosts) |
+| [`PanelsRenderHook`](../../../packages/panels/src/Twig/PanelsRenderHook.php) — the constants of every position a panels template renders | [`View/PanelsRenderHook.php`](../../../vendor/filament/filament/src/View/PanelsRenderHook.php) | done | — | [semantics](#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) · [semantics](#the-shell-renders-filaments-layout-positions) |
+| The tenant menu's render-hook positions (`TENANT_MENU_BEFORE`, `_AFTER`) | the pair around `tenant-menu.blade.php` | blocked | tenancy | [semantics](#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) |
+| The user menu's profile positions (`USER_MENU_PROFILE_BEFORE`, `_AFTER`) | the pairs around the profile item in `user-menu.blade.php` | blocked | auth | [semantics](#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) |
 | The layout contract on [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) and [`SimpleLayout`](../../../packages/panels/templates/components/SimpleLayout/index.html.twig) | the props `layout/index.blade.php` and `layout/simple.blade.php` read | done | — | [custom-pages.md](custom-pages.md#every-layout-takes-one-five-prop-contract) |
 | `PanelsIconAlias::USER_MENU_TRIGGER` | no counterpart | done | — | [diverges](#user_menu_trigger-is-an-addition-not-a-rename) |
 | `TOPBAR_CLOSE_SIDEBAR_BUTTON` | the same | skipped | — | [diverges](#one-toggle-button-replaces-v5s-shownhidden-pair) |
@@ -81,13 +83,13 @@ There is no user name, no avatar, no menu items and no `getUserMenuItems()`, and
 The theme switcher starts from no panel default either: Filament seeds it with `getDefaultThemeMode()`, which the port has no panel setting for.
 The account half lands with auth; the theme toggles are panel settings that need nothing else.
 
-### The other hosts' render-hook positions arrive with their hosts
-
-`PanelsRenderHook` carries the constants of the positions the Document, the two layouts, the topbar, the sidebar, global search, the user menu, the page chrome, the simple page and the sub-navigation band render, and `RenderHookNamesTest` fails a constant no template renders.
-The positions of the resource pages' and the relation managers' tables, which Sylament's templates also render, are not rendered yet, so their constants are not in the class; the page chrome's are [custom-pages.md](custom-pages.md#the-page-chrome-renders-filaments-page-positions-with-the-pages-scopes)'s and the band's [has-sub-navigation.md](has-sub-navigation.md#the-band-renders-filaments-positions-with-the-pages-scopes)'s.
-**Next step:** render each of those hosts' Filament positions and add its constants in the same change; the auth, tenancy and widget positions follow their hosts.
-
 ## Semantics
+
+### `PanelsRenderHook` carries a constant only for a position a template renders
+
+`PanelsRenderHook` carries Filament's names and values for every position a panels template renders: the Document's, the two layouts', the shell's, the page chrome's, the band's, the simple page's and the resource tables', and `RenderHookNamesTest` fails a constant no template renders and a name no constant carries.
+The positions of an unported host wait with their host, each a blocked row of the file that owns the host: the auth pages' form positions ([simple-page.md](simple-page.md)), the tenant menu's and the user menu's profile positions (above), and the page widgets' ([custom-pages.md](custom-pages.md)).
+Four of Filament's constants are not shipped at all, because no Filament template or schema renders them: `RESOURCE_PAGES_LIST_RECORDS_TABS_START` and `_END` and `RESOURCE_TABS_START` and `_END`, which Filament declares and its resources' tabs component never passes to `startRenderHooks()` or `endRenderHooks()`, so a constant here would compile and render nothing.
 
 ### The shell renders Filament's layout positions
 

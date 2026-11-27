@@ -5,7 +5,11 @@
         {% block relation_manager_tabs %}{{ sy_render_component(this.getTabsSchema) }}{% endblock relation_manager_tabs %}
     {% endif %}
 
+    {{ sy_render_hook('panels::resource.relation-manager.before', scopes: this.getRenderHookScopes) }}
+
     {% block relation_manager_table %}{{ sy_render_table() }}{% endblock relation_manager_table %}
+
+    {{ sy_render_hook('panels::resource.relation-manager.after', scopes: this.getRenderHookScopes) }}
 
     <twig:SylamentActions:Modals />
 </section>

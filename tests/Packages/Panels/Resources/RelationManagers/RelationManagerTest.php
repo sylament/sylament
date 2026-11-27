@@ -13,6 +13,7 @@ use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Entity\Terrace;
 use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
+use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditAllotment;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditObservatory;
@@ -67,6 +68,13 @@ describe('as a live component', function (): void {
             ->assertCanNotSeeTableRecords([$this->rhubarb])
             ->sortTable('name', 'desc')
             ->assertCanSeeTableRecords([$this->leek, $this->kale], inOrder: true);
+    });
+
+    it("renders Filament's positions around its table, with its scopes, on its record page and on its own live re-render", function (): void {
+        $positions = ['panels::resource.relation-manager.before', TablesSelectors::TABLE, 'panels::resource.relation-manager.after'];
+
+        expect(RenderHooksPanelProvider::markersAround($this->visit("/relations/gardens/{$this->garden->id}/edit")->filter(Selectors::relationManager(SeedlingsRelationManager::class)), TablesSelectors::TABLE))->toBe($positions)
+            ->and(RenderHooksPanelProvider::markersAround(($this->seedlings)()->refresh()->render()->crawler(), TablesSelectors::TABLE))->toBe($positions);
     });
 
     it('keeps the owner as its key on the wire and resolves it once per request', function (): void {

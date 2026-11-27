@@ -177,6 +177,7 @@ jobs:
       - php-mysql
       - php-postgresql
       - assets
+      - theme-entry
 
     runs-on: ubuntu-latest
 

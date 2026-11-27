@@ -93,8 +93,8 @@ It keeps no cache, so nothing it answers outlives the request's panel.
 
 ### The icon lock sees every icon Sylament names
 
-ux-icons' own finder reads only Twig templates, so `ux:icons:lock` and the cache warmer missed every icon Sylament names in PHP, a component's default and every `sylament.icons` value.
-`IconFinder`, `@internal` and tagged `ux_icons.finder`, yields those: each `'heroicons:…'` literal in the `src/` of every `Sylament\` bundle, read from the bundle's path, and every configured override.
+ux-icons' own finder reads only Twig templates, so `ux:icons:lock` and the cache warmer see no icon a PHP class names, neither a component's default nor a `sylament.icons` value.
+`IconFinder`, `@internal` and tagged `ux_icons.finder`, adds those: each `'heroicons:…'` literal in the `src/` of every `Sylament\` bundle, read from the bundle's path, and every configured override.
 Panels adds [`PanelIconFinder`](../../../packages/panels/src/Icons/PanelIconFinder.php), which yields each registered panel's `icons()` values, building the panels as routing already does during cache warm-up; `icons()` takes an array, never a closure, so reading them has no side effect.
 A `Markup` icon is no name and is skipped, and a `BackedEnum` yields its value.
 

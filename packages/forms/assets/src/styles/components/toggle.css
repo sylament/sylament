@@ -13,7 +13,7 @@
        `.sy-fo-toggle` reaching them by inheritance: a colour name the registry does not know still
        emits the `.sy-color` marker that gates them, with no slot classes of its own to shadow the
        wrapper's. A registered on colour is unaffected — these declarations are in the `components`
-       layer, which `index.css` orders below the `utilities` one `sy-bg-color-*` lives in. */
+       layer, which support's `core.css` orders below the `utilities` one `sy-bg-color-*` lives in. */
     --sy-bg: initial;
     --sy-dark-bg: initial;
     --sy-text: initial;

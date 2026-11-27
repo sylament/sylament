@@ -85,8 +85,11 @@ function archivedFiles(name) {
     });
 }
 
+// A bare command is looked up on PATH; only an argument with a separator names a file.
+const command = cli.includes(path.sep) ? path.resolve(cli) : cli;
+
 function compile(appDir, input, output) {
-    const result = spawnSync(path.resolve(cli), ['-i', input, '-o', output, '--minify'], {
+    const result = spawnSync(command, ['-i', input, '-o', output, '--minify'], {
         cwd: appDir,
         encoding: 'utf8',
         env: { ...process.env, NO_COLOR: '1' },

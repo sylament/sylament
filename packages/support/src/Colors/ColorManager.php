@@ -48,21 +48,17 @@ class ColorManager implements ResetInterface
     /**
      * The app-wide palette under the key `''`, each scope's under its own.
      *
-     * @internal
-     *
      * @var array<string, array<string, array<int, string>>>
      */
     protected array $cachedColors = [];
 
     /**
-     * @internal
-     *
      * @var array<string, array<string, array<string, list<string>>>>
      */
     protected array $componentClasses = [];
 
     /**
-     * @internal keyed by the scope too, because a policy may read another palette (`gray`) from this manager
+     * Keyed by the scope too, because a policy may read another palette (`gray`) from this manager
      *
      * @var array<string, array<string, array<string, list<string>>>>
      */

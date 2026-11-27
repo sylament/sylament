@@ -59,7 +59,7 @@ The contract is an interface an application implements by hand, so it never gain
 
 `generate_loading_indicator_html()` resolves the contract with `app()` once and keeps it in a function-level `static`, so a later rebind is never seen by the same process.
 The port's component receives the contract's shared service through its constructor, so the container already gives every render of a request one instance, while a function-level `static` would keep the first container's service across every kernel reboot of a worker.
-The component keeps its tag and its `size` prop, so its callers in schemas' `Tabs` and tables' `Table` partials did not change.
+Being class-backed is invisible to its callers in schemas' `Tabs` and tables' `Table` partials, which pass only the tag and its `size` prop.
 
 ### The root carries `sy-loading-indicator` without `sy-icon`, so the size scale is its own
 

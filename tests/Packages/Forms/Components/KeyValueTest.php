@@ -368,3 +368,13 @@ it('translates its labels and placeholders given as messages', function (): void
         ->and($render)->toContainButtons('tbody button', ['Move a pair (translated)', 'Move up', 'Move down', 'Drop a pair (translated)'])
         ->and($render->filter('.sy-fo-key-value-add-action-ctn button')->text())->toBe('Add a pair (translated)');
 });
+
+it("renders an application's override of its rows inside its control", function (): void {
+    $this::bootKernel(['environment' => 'template_overrides']);
+
+    $render = $this->renderSchemaComponent(KeyValue::make('pairs'), ['pairs' => [['key' => 'colour', 'value' => 'red']]]);
+
+    expect($render)->toContainElement(SupportSelectors::INPUT_WRAPPER . ' p.fixture-key-value-intro', 'One pair per row.')
+        ->toContainElement(SupportSelectors::INPUT_WRAPPER . ' table.sy-fo-key-value-table input[value="colour"]')
+        ->and($render->filter('p.fixture-key-value-intro, table.sy-fo-key-value-table')->each(static fn (Crawler $element): string => $element->nodeName()))->toBe(['p', 'table']);
+});

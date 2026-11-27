@@ -1,0 +1,6 @@
+{% extends '@!SylamentForms/partials/Repeater/index.html.twig' %}
+
+{% block repeater_item_content %}
+    {{ parent() }}
+    <p class="fixture-item-note">Item {{ loop.index }}</p>
+{% endblock repeater_item_content %}

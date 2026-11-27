@@ -43,41 +43,43 @@
     {% endif %}
 
     {% if showVisibleLabel or hasLabelAffix or aboveLabelSchema or belowLabelSchema or beforeLabelSchema or afterLabelSchema %}
-        <div class="sy-fo-field-label-col">
-            {{ sy_render_component(aboveLabelSchema) }}
+        {% block field_wrapper_label %}
+            <div class="sy-fo-field-label-col">
+                {{ sy_render_component(aboveLabelSchema) }}
 
-            <div class="sy-fo-field-label-ctn">
-                {{ sy_render_component(beforeLabelSchema) }}
+                <div class="sy-fo-field-label-ctn">
+                    {{ sy_render_component(beforeLabelSchema) }}
 
-                {% if showVisibleLabel or hasLabelAffix %}
-                    {% set labelBody %}
-                        {{ labelPrefix }}
+                    {% if showVisibleLabel or hasLabelAffix %}
+                        {% set labelBody %}
+                            {{ labelPrefix }}
 
-                        {% if showVisibleLabel %}
-                            <span class="sy-fo-field-label-content">{{ field.getLabel }}{% if field.isMarkedAsRequired %}<sup class="sy-fo-field-label-required-mark">*</sup>{% endif %}</span>
+                            {% if showVisibleLabel %}
+                                <span class="sy-fo-field-label-content">{{ field.getLabel }}{% if field.isMarkedAsRequired %}<sup class="sy-fo-field-label-required-mark">*</sup>{% endif %}</span>
+                            {% endif %}
+
+                            {{ labelSuffix }}
+                        {% endset %}
+
+                        {% if labelAsHeading %}
+                            <div {{ sy_attrs({
+                                id: showVisibleLabel ? labelId : null,
+                                class: ['sy-fo-field-label', {'sy-fo-field-label-inline-control': hasLabelAffix}],
+                            }) }}>{{ labelBody }}</div>
+                        {% else %}
+                            <label {{ sy_attrs({
+                                for: field.getId,
+                                class: ['sy-fo-field-label', {'sy-fo-field-label-inline-control': hasLabelAffix}],
+                            }) }}>{{ labelBody }}</label>
                         {% endif %}
-
-                        {{ labelSuffix }}
-                    {% endset %}
-
-                    {% if labelAsHeading %}
-                        <div {{ sy_attrs({
-                            id: showVisibleLabel ? labelId : null,
-                            class: ['sy-fo-field-label', {'sy-fo-field-label-inline-control': hasLabelAffix}],
-                        }) }}>{{ labelBody }}</div>
-                    {% else %}
-                        <label {{ sy_attrs({
-                            for: field.getId,
-                            class: ['sy-fo-field-label', {'sy-fo-field-label-inline-control': hasLabelAffix}],
-                        }) }}>{{ labelBody }}</label>
                     {% endif %}
-                {% endif %}
 
-                {{ sy_render_component(afterLabelSchema) }}
+                    {{ sy_render_component(afterLabelSchema) }}
+                </div>
+
+                {{ sy_render_component(belowLabelSchema) }}
             </div>
-
-            {{ sy_render_component(belowLabelSchema) }}
-        </div>
+        {% endblock field_wrapper_label %}
     {% endif %}
 
     {% if content is not empty or hasErrors or aboveContentSchema or belowContentSchema or beforeContentSchema or afterContentSchema or aboveErrorMessageSchema or belowErrorMessageSchema %}
@@ -101,11 +103,13 @@
             {% if hasErrors %}
                 {{ sy_render_component(aboveErrorMessageSchema) }}
 
-                <ul {{ sy_attrs({id: field.getId is not empty ? field.getId ~ '-error' : null}) }} data-validation-error class="sy-fo-field-error-list">
-                    {% for message in field.getErrorMessages %}
-                        <li class="sy-fo-field-error-message">{{ message }}</li>
-                    {% endfor %}
-                </ul>
+                {% block field_wrapper_error_messages %}
+                    <ul {{ sy_attrs({id: field.getId is not empty ? field.getId ~ '-error' : null}) }} data-validation-error class="sy-fo-field-error-list">
+                        {% for message in field.getErrorMessages %}
+                            <li class="sy-fo-field-error-message">{{ message }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endblock field_wrapper_error_messages %}
 
                 {{ sy_render_component(belowErrorMessageSchema) }}
             {% endif %}

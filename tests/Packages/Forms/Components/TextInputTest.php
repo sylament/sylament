@@ -282,3 +282,14 @@ describe('native constraints', function (): void {
             ->toContainElement('input[name="code"][minlength="2"][maxlength="5"]');
     });
 });
+
+describe('template override', function (): void {
+    it("renders an application's override of its control inside the content an application's wrapper override receives", function (): void {
+        $this::bootKernel(['environment' => 'template_overrides']);
+
+        expect($this->renderSchemaComponent(TextInput::make('email')))
+            ->toContainElement(Selectors::CONTENT_COLUMN . ' ' . SupportSelectors::INPUT_WRAPPER . ' input[id="schema.email"]')
+            ->toContainElement(Selectors::CONTENT_COLUMN . ' p.fixture-control-note', 'Use your work address.')
+            ->toContainElement(Selectors::FIELD_WRAPPER . ' a.fixture-label-help', 'Help with Email');
+    });
+});

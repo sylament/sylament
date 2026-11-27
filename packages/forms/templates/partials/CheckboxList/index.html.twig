@@ -14,81 +14,95 @@
 {% set gridAttributes = sy_grid(component.getColumns, component.getGridDirection ?? constant('Sylament\\Support\\Enums\\GridDirection::Column')) %}
 {% set toggleAllAttributes = stimulus_action(controller, 'toggleAll', 'click') %}
 
-<twig:component :is="component.getFieldWrapperView" :field="component" :labelAsHeading="true">
-    <div
-            {{ sy_attrs({
-                class: ['sy', 'sy-fo-checkbox-list'],
-                role: 'group',
-                'aria-labelledby': component.getLabel is sy_filled ? component.getId ~ '-label' : null,
-                'aria-describedby': accessibilityAttributes['aria-describedby'],
-            }, hasController ? stimulus_controller(controller, {debounce: component.getSearchDebounce}) : null) }}
-    >
-        {% if hasSearch %}
-            <twig:SylamentSupport:InputWrapper
-                class="sy-fo-checkbox-list-search-input-wrp"
-                :inlinePrefix="true"
-                prefixIcon="heroicons:magnifying-glass-20-solid"
-                :prefixIconAlias="constant('Sylament\\Forms\\Twig\\FormsIconAlias::COMPONENTS_CHECKBOX_LIST_SEARCH_FIELD')"
-            >
-                <input {{ sy_attrs({
-                    type: 'search',
-                    class: ['sy-fo-input', 'sy-fo-input-has-inline-prefix'],
-                    placeholder: component.getSearchPrompt,
-                    'aria-label': component.getSearchPrompt,
-                }, stimulus_target(controller, 'search')) }}>
-            </twig:SylamentSupport:InputWrapper>
-        {% endif %}
-
-        {% if hasBulkToggle %}
-            <div class="sy-fo-checkbox-list-actions">
-                <span {{ sy_attrs(stimulus_target(controller, 'selectAllWrap'), toggleAllAttributes) }}>
-                    {{- sy_render_component(component.getAction(component.getSelectAllActionName)) -}}
-                </span>
-
-                <span {{ sy_attrs({hidden: true}, stimulus_target(controller, 'deselectAllWrap'), toggleAllAttributes) }}>
-                    {{- sy_render_component(component.getAction(component.getDeselectAllActionName)) -}}
-                </span>
-            </div>
-        {% endif %}
-
-        <div {{ sy_attrs({class: 'sy-fo-checkbox-list-options'}, gridAttributes) }}>
-            {% for value, label in options %}
-                <div {{ sy_attrs({
-                    class: 'sy-fo-checkbox-list-option-ctn',
-                }, hasController ? stimulus_target(controller, 'option') : null) }}>
-                    <label class="sy-fo-checkbox-list-option">
+{% set control %}
+    {% block checkbox_list_control %}
+        <div
+                {{ sy_attrs({
+                    class: ['sy', 'sy-fo-checkbox-list'],
+                    role: 'group',
+                    'aria-labelledby': component.getLabel is sy_filled ? component.getId ~ '-label' : null,
+                    'aria-describedby': accessibilityAttributes['aria-describedby'],
+                }, hasController ? stimulus_controller(controller, {debounce: component.getSearchDebounce}) : null) }}
+        >
+            {% if hasSearch %}
+                {% block checkbox_list_search %}
+                    <twig:SylamentSupport:InputWrapper
+                        class="sy-fo-checkbox-list-search-input-wrp"
+                        :inlinePrefix="true"
+                        prefixIcon="heroicons:magnifying-glass-20-solid"
+                        :prefixIconAlias="constant('Sylament\\Forms\\Twig\\FormsIconAlias::COMPONENTS_CHECKBOX_LIST_SEARCH_FIELD')"
+                    >
                         <input {{ sy_attrs({
-                            type: 'checkbox',
-                            class: 'sy-checkbox sy-fo-checkbox',
-                            id: component.getId ~ '-' ~ value,
-                            value: value,
-                            checked: stateKeys has some (key => key is same as (value ~ '')),
-                            'data-model': component.getDataModel,
-                            disabled: isDisabled or component.isOptionDisabled(value, label),
-                            autofocus: loop.first and component.isAutofocused,
-                        }, accessibilityAttributes, component.getExtraInputAttributes) }}>
+                            type: 'search',
+                            class: ['sy-fo-input', 'sy-fo-input-has-inline-prefix'],
+                            placeholder: component.getSearchPrompt,
+                            'aria-label': component.getSearchPrompt,
+                        }, stimulus_target(controller, 'search')) }}>
+                    </twig:SylamentSupport:InputWrapper>
+                {% endblock checkbox_list_search %}
+            {% endif %}
 
-                        <div class="sy-fo-checkbox-list-option-text">
-                            {# Security: allowHtml() renders the option label unescaped, and only the
-                               label — a description keeps the template's escaping either way. #}
-                            <span class="sy-fo-checkbox-list-option-label">{{ isHtmlAllowed ? sy_markup(label) : label }}</span>
+            {% if hasBulkToggle %}
+                {% block checkbox_list_actions %}
+                    <div class="sy-fo-checkbox-list-actions">
+                        <span {{ sy_attrs(stimulus_target(controller, 'selectAllWrap'), toggleAllAttributes) }}>
+                            {{- sy_render_component(component.getAction(component.getSelectAllActionName)) -}}
+                        </span>
 
-                            {% if component.hasDescription(value) %}
-                                <p class="sy-fo-checkbox-list-option-description">{{ component.getDescription(value) }}</p>
-                            {% endif %}
+                        <span {{ sy_attrs({hidden: true}, stimulus_target(controller, 'deselectAllWrap'), toggleAllAttributes) }}>
+                            {{- sy_render_component(component.getAction(component.getDeselectAllActionName)) -}}
+                        </span>
+                    </div>
+                {% endblock checkbox_list_actions %}
+            {% endif %}
+
+            {% block checkbox_list_options %}
+                <div {{ sy_attrs({class: 'sy-fo-checkbox-list-options'}, gridAttributes) }}>
+                    {% for value, label in options %}
+                        <div {{ sy_attrs({
+                            class: 'sy-fo-checkbox-list-option-ctn',
+                        }, hasController ? stimulus_target(controller, 'option') : null) }}>
+                            <label class="sy-fo-checkbox-list-option">
+                                <input {{ sy_attrs({
+                                    type: 'checkbox',
+                                    class: 'sy-checkbox sy-fo-checkbox',
+                                    id: component.getId ~ '-' ~ value,
+                                    value: value,
+                                    checked: stateKeys has some (key => key is same as (value ~ '')),
+                                    'data-model': component.getDataModel,
+                                    disabled: isDisabled or component.isOptionDisabled(value, label),
+                                    autofocus: loop.first and component.isAutofocused,
+                                }, accessibilityAttributes, component.getExtraInputAttributes) }}>
+
+                                <div class="sy-fo-checkbox-list-option-text">
+                                    {# Security: allowHtml() renders the option label unescaped, and only the
+                                       label — a description keeps the template's escaping either way. #}
+                                    <span class="sy-fo-checkbox-list-option-label">{{ isHtmlAllowed ? sy_markup(label) : label }}</span>
+
+                                    {% if component.hasDescription(value) %}
+                                        <p class="sy-fo-checkbox-list-option-description">{{ component.getDescription(value) }}</p>
+                                    {% endif %}
+                                </div>
+                            </label>
                         </div>
-                    </label>
+                    {% endfor %}
                 </div>
-            {% endfor %}
-        </div>
+            {% endblock checkbox_list_options %}
 
-        {% if hasSearch %}
-            <div {{ sy_attrs({
-                class: 'sy-fo-checkbox-list-no-search-results-message',
-                role: 'status',
-                'aria-live': 'polite',
-                hidden: true,
-            }, stimulus_target(controller, 'noResults')) }}>{{ component.getNoSearchResultsMessage }}</div>
-        {% endif %}
-    </div>
+            {% if hasSearch %}
+                {% block checkbox_list_no_search_results_message %}
+                    <div {{ sy_attrs({
+                        class: 'sy-fo-checkbox-list-no-search-results-message',
+                        role: 'status',
+                        'aria-live': 'polite',
+                        hidden: true,
+                    }, stimulus_target(controller, 'noResults')) }}>{{ component.getNoSearchResultsMessage }}</div>
+                {% endblock checkbox_list_no_search_results_message %}
+            {% endif %}
+        </div>
+    {% endblock checkbox_list_control %}
+{% endset %}
+
+<twig:component :is="component.getFieldWrapperView" :field="component" :labelAsHeading="true">
+    {{ control }}
 </twig:component>

@@ -5,7 +5,7 @@
 
 {% set initialHeight = ((component.getRows ?? 2) * 1.5) + 0.75 %}
 
-{% set control %}<textarea {{ sy_attrs({
+{% set textarea %}<textarea {{ sy_attrs({
     class: 'sy-fo-input',
     id: component.getId,
     name: component.getName,
@@ -30,18 +30,24 @@
         <div {{ sy_attrs({
             class: 'sy-fo-textarea-sizer',
             style: 'height: ' ~ initialHeight ~ 'rem',
-        }, stimulus_controller(controller, {initialHeight: initialHeight})) }}>{{ control }}</div>
+        }, stimulus_controller(controller, {initialHeight: initialHeight})) }}>{{ textarea }}</div>
     {%- else -%}
-        {{- control -}}
+        {{- textarea -}}
     {%- endif -%}
 {% endset %}
 
+{% set control %}
+    {% block textarea_control %}
+        <twig:SylamentSupport:InputWrapper
+            :class="sy_classes('sy-fo-textarea', {'sy-autosizable': isAutosized})"
+            :disabled="component.isDisabled"
+            :valid="component.getErrorMessages is empty"
+        >
+            {{ content }}
+        </twig:SylamentSupport:InputWrapper>
+    {% endblock textarea_control %}
+{% endset %}
+
 <twig:component :is="component.getFieldWrapperView" :field="component">
-    <twig:SylamentSupport:InputWrapper
-        :class="sy_classes('sy-fo-textarea', {'sy-autosizable': isAutosized})"
-        :disabled="component.isDisabled"
-        :valid="component.getErrorMessages is empty"
-    >
-        {{ content }}
-    </twig:SylamentSupport:InputWrapper>
+    {{ control }}
 </twig:component>

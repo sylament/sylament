@@ -19,156 +19,164 @@
       imageResizeUpscale, orientImagesFromExif and editableSvgs are declared `default: true`, so
       `x ? null : false` renders the attribute only to turn that default off
 #}
-<twig:component :is="component.getFieldWrapperView" :field="component" :labelAsHeading="true">
-    <div {{ sy_attrs({
-        class: ['sy', 'sy-fo-file-upload', {'sy-fo-file-upload-avatar': component.isAvatar}, component.getAlignmentClass],
-        id: component.getId,
-        role: 'group',
-        'aria-labelledby': component.getId ~ '-label',
-    }, stimulus_controller(controller, {
-        key: component.getKey,
-        statePath: component.getStatePath,
-        state: stateMap,
-        uploadedFiles: uploadedFiles,
-        multiple: component.isMultiple,
-        disabled: component.isDisabled,
-        deletable: component.isDeletable,
-        reorderable: component.isReorderable,
-        pasteable: component.isPasteable,
-        previewable: component.isPreviewable,
-        downloadable: component.isDownloadable,
-        openable: component.isOpenable,
-        avatar: component.isAvatar,
-        appendFiles: component.shouldAppendFiles,
-        acceptedFileTypes: component.getAcceptedFileTypes,
-        maxFileSize: maxFileSize,
-        minSize: minSize,
-        maxFiles: component.getMaxFiles,
-        maxFilesMessage: maxFilesMessage,
-        maxParallelUploads: component.getMaxParallelUploads,
-        mimeTypeMap: mimeTypeMap,
-        imageCropAspectRatio: component.getAutomaticallyCropImagesAspectRatio,
-        imageResizeMode: component.getAutomaticallyResizeImagesMode,
-        imageResizeTargetWidth: component.getAutomaticallyResizeImagesWidth,
-        imageResizeTargetHeight: component.getAutomaticallyResizeImagesHeight,
-        imageResizeUpscale: component.shouldAutomaticallyUpscaleImagesWhenResizing ? null : false,
-        orientImagesFromExif: component.shouldOrientImagesFromExif ? null : false,
-        transformImages: transformImages,
-        placeholder: component.getPlaceholder,
-        imagePreviewHeight: component.getImagePreviewHeight,
-        itemPanelAspectRatio: component.getItemPanelAspectRatio,
-        panelAspectRatio: component.getPanelAspectRatio,
-        panelLayout: component.getPanelLayout,
-        loadingIndicatorPosition: component.getLoadingIndicatorPosition,
-        removeUploadedFileButtonPosition: component.getRemoveUploadedFileButtonPosition,
-        uploadButtonPosition: component.getUploadButtonPosition,
-        uploadProgressIndicatorPosition: component.getUploadProgressIndicatorPosition,
-        imageEditor: hasImageEditor,
-        imageEditorExplicitlyEnabled: isImageEditorExplicitlyEnabled,
-        circleCropper: hasCircleCropper,
-        imageEditorMode: component.getImageEditorMode,
-        imageEditorEmptyFillColor: component.getImageEditorEmptyFillColor,
-        imageEditorViewportWidth: component.getImageEditorViewportWidth,
-        imageEditorViewportHeight: component.getImageEditorViewportHeight,
-        automaticallyOpenImageEditorForAspectRatio: component.getAutomaticallyOpenImageEditorForAspectRatio,
-        editableSvgs: component.canEditSvgs ? null : false,
-        confirmSvgEditing: component.shouldConfirmSvgEditing,
-        downloadActionLabel: 'components.file_upload.actions.download.label'|trans(domain: 'sylament-forms'),
-        openActionLabel: 'components.file_upload.actions.open.label'|trans(domain: 'sylament-forms'),
-        confirmSvgEditingMessage: 'components.file_upload.editor.svg.messages.confirmation'|trans(domain: 'sylament-forms'),
-        disabledSvgEditingMessage: 'components.file_upload.editor.svg.messages.disabled'|trans(domain: 'sylament-forms'),
-        uploadErrorMessage: 'components.file_upload.errors.upload'|trans(domain: 'sylament-forms'),
-        removeErrorMessage: 'components.file_upload.errors.remove'|trans(domain: 'sylament-forms'),
-        loadErrorMessage: 'components.file_upload.errors.load'|trans(domain: 'sylament-forms'),
-        reorderErrorMessage: 'components.file_upload.errors.reorder'|trans(domain: 'sylament-forms'),
-        typeUndetectedMessage: 'components.file_upload.errors.type_undetected'|trans({name: nameToken}, domain: 'sylament-forms'),
-        accessibility: component.getAccessibilityAttributes|merge(component.getExtraInputAttributes|filter((value, name) => name in ['aria-describedby', 'aria-invalid'])),
-    })) }}>
-        <div {{ sy_attrs({class: ['sy-fo-file-upload-input-ctn', linkColorAttrs.class], style: linkColorAttrs.style, 'data-live-ignore': true}, stimulus_target(controller, 'pond')) }}>
-            <input {{ sy_attrs({
-                type: 'file',
-                multiple: component.isMultiple,
-                disabled: component.isDisabled,
-                'aria-labelledby': component.getId ~ '-label',
-            }, component.getExtraInputAttributes, stimulus_target(controller, 'input')) }}>
-        </div>
+{% set control %}
+    {% block file_upload_control %}
+        <div {{ sy_attrs({
+            class: ['sy', 'sy-fo-file-upload', {'sy-fo-file-upload-avatar': component.isAvatar}, component.getAlignmentClass],
+            id: component.getId,
+            role: 'group',
+            'aria-labelledby': component.getId ~ '-label',
+        }, stimulus_controller(controller, {
+            key: component.getKey,
+            statePath: component.getStatePath,
+            state: stateMap,
+            uploadedFiles: uploadedFiles,
+            multiple: component.isMultiple,
+            disabled: component.isDisabled,
+            deletable: component.isDeletable,
+            reorderable: component.isReorderable,
+            pasteable: component.isPasteable,
+            previewable: component.isPreviewable,
+            downloadable: component.isDownloadable,
+            openable: component.isOpenable,
+            avatar: component.isAvatar,
+            appendFiles: component.shouldAppendFiles,
+            acceptedFileTypes: component.getAcceptedFileTypes,
+            maxFileSize: maxFileSize,
+            minSize: minSize,
+            maxFiles: component.getMaxFiles,
+            maxFilesMessage: maxFilesMessage,
+            maxParallelUploads: component.getMaxParallelUploads,
+            mimeTypeMap: mimeTypeMap,
+            imageCropAspectRatio: component.getAutomaticallyCropImagesAspectRatio,
+            imageResizeMode: component.getAutomaticallyResizeImagesMode,
+            imageResizeTargetWidth: component.getAutomaticallyResizeImagesWidth,
+            imageResizeTargetHeight: component.getAutomaticallyResizeImagesHeight,
+            imageResizeUpscale: component.shouldAutomaticallyUpscaleImagesWhenResizing ? null : false,
+            orientImagesFromExif: component.shouldOrientImagesFromExif ? null : false,
+            transformImages: transformImages,
+            placeholder: component.getPlaceholder,
+            imagePreviewHeight: component.getImagePreviewHeight,
+            itemPanelAspectRatio: component.getItemPanelAspectRatio,
+            panelAspectRatio: component.getPanelAspectRatio,
+            panelLayout: component.getPanelLayout,
+            loadingIndicatorPosition: component.getLoadingIndicatorPosition,
+            removeUploadedFileButtonPosition: component.getRemoveUploadedFileButtonPosition,
+            uploadButtonPosition: component.getUploadButtonPosition,
+            uploadProgressIndicatorPosition: component.getUploadProgressIndicatorPosition,
+            imageEditor: hasImageEditor,
+            imageEditorExplicitlyEnabled: isImageEditorExplicitlyEnabled,
+            circleCropper: hasCircleCropper,
+            imageEditorMode: component.getImageEditorMode,
+            imageEditorEmptyFillColor: component.getImageEditorEmptyFillColor,
+            imageEditorViewportWidth: component.getImageEditorViewportWidth,
+            imageEditorViewportHeight: component.getImageEditorViewportHeight,
+            automaticallyOpenImageEditorForAspectRatio: component.getAutomaticallyOpenImageEditorForAspectRatio,
+            editableSvgs: component.canEditSvgs ? null : false,
+            confirmSvgEditing: component.shouldConfirmSvgEditing,
+            downloadActionLabel: 'components.file_upload.actions.download.label'|trans(domain: 'sylament-forms'),
+            openActionLabel: 'components.file_upload.actions.open.label'|trans(domain: 'sylament-forms'),
+            confirmSvgEditingMessage: 'components.file_upload.editor.svg.messages.confirmation'|trans(domain: 'sylament-forms'),
+            disabledSvgEditingMessage: 'components.file_upload.editor.svg.messages.disabled'|trans(domain: 'sylament-forms'),
+            uploadErrorMessage: 'components.file_upload.errors.upload'|trans(domain: 'sylament-forms'),
+            removeErrorMessage: 'components.file_upload.errors.remove'|trans(domain: 'sylament-forms'),
+            loadErrorMessage: 'components.file_upload.errors.load'|trans(domain: 'sylament-forms'),
+            reorderErrorMessage: 'components.file_upload.errors.reorder'|trans(domain: 'sylament-forms'),
+            typeUndetectedMessage: 'components.file_upload.errors.type_undetected'|trans({name: nameToken}, domain: 'sylament-forms'),
+            accessibility: component.getAccessibilityAttributes|merge(component.getExtraInputAttributes|filter((value, name) => name in ['aria-describedby', 'aria-invalid'])),
+        })) }}>
+            <div {{ sy_attrs({class: ['sy-fo-file-upload-input-ctn', linkColorAttrs.class], style: linkColorAttrs.style, 'data-live-ignore': true}, stimulus_target(controller, 'pond')) }}>
+                <input {{ sy_attrs({
+                    type: 'file',
+                    multiple: component.isMultiple,
+                    disabled: component.isDisabled,
+                    'aria-labelledby': component.getId ~ '-label',
+                }, component.getExtraInputAttributes, stimulus_target(controller, 'input')) }}>
+            </div>
 
-        <div class="sy-fo-file-upload-error-message" role="alert" hidden {{ stimulus_target(controller, 'error') }}></div>
+            <div class="sy-fo-file-upload-error-message" role="alert" hidden {{ stimulus_target(controller, 'error') }}></div>
 
-        {% if hasImageEditor and not component.isDisabled %}
-            <dialog {{ sy_attrs({
-                class: ['sy-fo-file-upload-editor', {
-                    'sy-fo-file-upload-editor-circle-cropper': hasCircleCropper,
-                    'sy-fo-file-upload-editor-crop-only': not isImageEditorExplicitlyEnabled,
-                }],
-                'aria-label': 'components.file_upload.editor.label'|trans(domain: 'sylament-forms'),
-                'data-live-ignore': true,
-            }, stimulus_target(controller, 'editor'), stimulus_action(controller, 'editorCancel', 'cancel')) }}>
-                <div class="sy-fo-file-upload-editor-window">
-                    <div class="sy-fo-file-upload-editor-image-ctn">
-                        <img alt="" class="sy-fo-file-upload-editor-image" {{ stimulus_target(controller, 'editorImage') }}>
-                    </div>
+            {% if hasImageEditor and not component.isDisabled %}
+                {% block file_upload_editor %}
+                    <dialog {{ sy_attrs({
+                        class: ['sy-fo-file-upload-editor', {
+                            'sy-fo-file-upload-editor-circle-cropper': hasCircleCropper,
+                            'sy-fo-file-upload-editor-crop-only': not isImageEditorExplicitlyEnabled,
+                        }],
+                        'aria-label': 'components.file_upload.editor.label'|trans(domain: 'sylament-forms'),
+                        'data-live-ignore': true,
+                    }, stimulus_target(controller, 'editor'), stimulus_action(controller, 'editorCancel', 'cancel')) }}>
+                        <div class="sy-fo-file-upload-editor-window">
+                            <div class="sy-fo-file-upload-editor-image-ctn">
+                                <img alt="" class="sy-fo-file-upload-editor-image" {{ stimulus_target(controller, 'editorImage') }}>
+                            </div>
 
-                    <div class="sy-fo-file-upload-editor-control-panel">
-                        {% if isImageEditorExplicitlyEnabled %}
-                            <div class="sy-fo-file-upload-editor-control-panel-main">
-                                <div class="sy-fo-file-upload-editor-control-panel-group">
-                                    {% for field, input in {
-                                        x: {label: 'components.file_upload.editor.fields.x_position.label'|trans(domain: 'sylament-forms'), unit: 'components.file_upload.editor.fields.x_position.unit'|trans(domain: 'sylament-forms')},
-                                        y: {label: 'components.file_upload.editor.fields.y_position.label'|trans(domain: 'sylament-forms'), unit: 'components.file_upload.editor.fields.y_position.unit'|trans(domain: 'sylament-forms')},
-                                        width: {label: 'components.file_upload.editor.fields.width.label'|trans(domain: 'sylament-forms'), unit: 'components.file_upload.editor.fields.width.unit'|trans(domain: 'sylament-forms')},
-                                        height: {label: 'components.file_upload.editor.fields.height.label'|trans(domain: 'sylament-forms'), unit: 'components.file_upload.editor.fields.height.unit'|trans(domain: 'sylament-forms')},
-                                        rotation: {label: 'components.file_upload.editor.fields.rotation.label'|trans(domain: 'sylament-forms'), unit: 'components.file_upload.editor.fields.rotation.unit'|trans(domain: 'sylament-forms')},
-                                    } %}
-                                        <twig:SylamentSupport:InputWrapper :prefix="input.label" :suffix="input.unit">
-                                            <input {{ sy_attrs({
-                                                type: 'text',
-                                                class: 'sy-fo-input',
-                                                'aria-label': input.label,
-                                            }, stimulus_target(controller, 'editorField')|stimulus_action(controller, 'editorApplyField', 'keydown', {field: field})|stimulus_action(controller, 'editorApplyField', 'blur', {field: field})) }}>
-                                        </twig:SylamentSupport:InputWrapper>
-                                    {% endfor %}
-                                </div>
-
-                                <div class="sy-fo-file-upload-editor-control-panel-group">
-                                    {% for group in editorActions %}
-                                        <div class="sy-btn-group">
-                                            {% for action in group %}
-                                                <twig:SylamentSupport:Button color="gray" :icon="action.icon" :iconAlias="action.alias" :aria-label="action.label" :title="action.label" {{ ...stimulus_action(controller, action.method, 'click', action.params) }} />
+                            <div class="sy-fo-file-upload-editor-control-panel">
+                                {% if isImageEditorExplicitlyEnabled %}
+                                    <div class="sy-fo-file-upload-editor-control-panel-main">
+                                        <div class="sy-fo-file-upload-editor-control-panel-group">
+                                            {% for field, input in {
+                                                x: {label: 'components.file_upload.editor.fields.x_position.label'|trans(domain: 'sylament-forms'), unit: 'components.file_upload.editor.fields.x_position.unit'|trans(domain: 'sylament-forms')},
+                                                y: {label: 'components.file_upload.editor.fields.y_position.label'|trans(domain: 'sylament-forms'), unit: 'components.file_upload.editor.fields.y_position.unit'|trans(domain: 'sylament-forms')},
+                                                width: {label: 'components.file_upload.editor.fields.width.label'|trans(domain: 'sylament-forms'), unit: 'components.file_upload.editor.fields.width.unit'|trans(domain: 'sylament-forms')},
+                                                height: {label: 'components.file_upload.editor.fields.height.label'|trans(domain: 'sylament-forms'), unit: 'components.file_upload.editor.fields.height.unit'|trans(domain: 'sylament-forms')},
+                                                rotation: {label: 'components.file_upload.editor.fields.rotation.label'|trans(domain: 'sylament-forms'), unit: 'components.file_upload.editor.fields.rotation.unit'|trans(domain: 'sylament-forms')},
+                                            } %}
+                                                <twig:SylamentSupport:InputWrapper :prefix="input.label" :suffix="input.unit">
+                                                    <input {{ sy_attrs({
+                                                        type: 'text',
+                                                        class: 'sy-fo-input',
+                                                        'aria-label': input.label,
+                                                    }, stimulus_target(controller, 'editorField')|stimulus_action(controller, 'editorApplyField', 'keydown', {field: field})|stimulus_action(controller, 'editorApplyField', 'blur', {field: field})) }}>
+                                                </twig:SylamentSupport:InputWrapper>
                                             {% endfor %}
                                         </div>
-                                    {% endfor %}
-                                </div>
 
-                                {% if aspectRatioOptions is not empty %}
-                                    <div class="sy-fo-file-upload-editor-control-panel-group">
-                                        <div class="sy-fo-file-upload-editor-control-panel-group-title">{{ 'components.file_upload.editor.aspect_ratios.label'|trans(domain: 'sylament-forms') }}</div>
+                                        <div class="sy-fo-file-upload-editor-control-panel-group">
+                                            {% for group in editorActions %}
+                                                <div class="sy-btn-group">
+                                                    {% for action in group %}
+                                                        <twig:SylamentSupport:Button color="gray" :icon="action.icon" :iconAlias="action.alias" :aria-label="action.label" :title="action.label" {{ ...stimulus_action(controller, action.method, 'click', action.params) }} />
+                                                    {% endfor %}
+                                                </div>
+                                            {% endfor %}
+                                        </div>
 
-                                        {% for chunk in aspectRatioOptions|batch(5) %}
-                                            <div class="sy-btn-group">
-                                                {% for label, ratio in chunk %}
-                                                    <twig:SylamentSupport:Button color="gray" :title="'components.file_upload.editor.actions.set_aspect_ratio.label'|trans({ratio: label}, domain: 'sylament-forms')" {{ ...stimulus_target(controller, 'editorRatio') }} {{ ...stimulus_action(controller, 'editorSetAspectRatio', 'click', {ratio: ratio, label: label}) }}>{{ label }}</twig:SylamentSupport:Button>
+                                        {% if aspectRatioOptions is not empty %}
+                                            <div class="sy-fo-file-upload-editor-control-panel-group">
+                                                <div class="sy-fo-file-upload-editor-control-panel-group-title">{{ 'components.file_upload.editor.aspect_ratios.label'|trans(domain: 'sylament-forms') }}</div>
+
+                                                {% for chunk in aspectRatioOptions|batch(5) %}
+                                                    <div class="sy-btn-group">
+                                                        {% for label, ratio in chunk %}
+                                                            <twig:SylamentSupport:Button color="gray" :title="'components.file_upload.editor.actions.set_aspect_ratio.label'|trans({ratio: label}, domain: 'sylament-forms')" {{ ...stimulus_target(controller, 'editorRatio') }} {{ ...stimulus_action(controller, 'editorSetAspectRatio', 'click', {ratio: ratio, label: label}) }}>{{ label }}</twig:SylamentSupport:Button>
+                                                        {% endfor %}
+                                                    </div>
                                                 {% endfor %}
                                             </div>
-                                        {% endfor %}
+                                        {% endif %}
                                     </div>
                                 {% endif %}
-                            </div>
-                        {% endif %}
 
-                        <div class="sy-fo-file-upload-editor-control-panel-footer">
-                            {% if isImageEditorExplicitlyEnabled %}
-                                <twig:SylamentSupport:Button color="gray" {{ ...stimulus_action(controller, 'editorCancel', 'click') }}>{{ 'components.file_upload.editor.actions.cancel.label'|trans(domain: 'sylament-forms') }}</twig:SylamentSupport:Button>
-                                <twig:SylamentSupport:Button color="danger" class="sy-fo-file-upload-editor-control-panel-reset-action" {{ ...stimulus_action(controller, 'editorReset', 'click') }}>{{ 'components.file_upload.editor.actions.reset.label'|trans(domain: 'sylament-forms') }}</twig:SylamentSupport:Button>
-                                <twig:SylamentSupport:Button color="success" {{ ...stimulus_action(controller, 'editorSave', 'click') }}>{{ 'components.file_upload.editor.actions.save.label'|trans(domain: 'sylament-forms') }}</twig:SylamentSupport:Button>
-                            {% else %}
-                                <twig:SylamentSupport:Button color="success" {{ ...stimulus_action(controller, 'editorSave', 'click') }}>{{ 'components.file_upload.editor.actions.save.label'|trans(domain: 'sylament-forms') }}</twig:SylamentSupport:Button>
-                                <twig:SylamentSupport:Button color="gray" {{ ...stimulus_action(controller, 'editorCancel', 'click') }}>{{ 'components.file_upload.editor.actions.cancel.label'|trans(domain: 'sylament-forms') }}</twig:SylamentSupport:Button>
-                            {% endif %}
+                                <div class="sy-fo-file-upload-editor-control-panel-footer">
+                                    {% if isImageEditorExplicitlyEnabled %}
+                                        <twig:SylamentSupport:Button color="gray" {{ ...stimulus_action(controller, 'editorCancel', 'click') }}>{{ 'components.file_upload.editor.actions.cancel.label'|trans(domain: 'sylament-forms') }}</twig:SylamentSupport:Button>
+                                        <twig:SylamentSupport:Button color="danger" class="sy-fo-file-upload-editor-control-panel-reset-action" {{ ...stimulus_action(controller, 'editorReset', 'click') }}>{{ 'components.file_upload.editor.actions.reset.label'|trans(domain: 'sylament-forms') }}</twig:SylamentSupport:Button>
+                                        <twig:SylamentSupport:Button color="success" {{ ...stimulus_action(controller, 'editorSave', 'click') }}>{{ 'components.file_upload.editor.actions.save.label'|trans(domain: 'sylament-forms') }}</twig:SylamentSupport:Button>
+                                    {% else %}
+                                        <twig:SylamentSupport:Button color="success" {{ ...stimulus_action(controller, 'editorSave', 'click') }}>{{ 'components.file_upload.editor.actions.save.label'|trans(domain: 'sylament-forms') }}</twig:SylamentSupport:Button>
+                                        <twig:SylamentSupport:Button color="gray" {{ ...stimulus_action(controller, 'editorCancel', 'click') }}>{{ 'components.file_upload.editor.actions.cancel.label'|trans(domain: 'sylament-forms') }}</twig:SylamentSupport:Button>
+                                    {% endif %}
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                </div>
-            </dialog>
-        {% endif %}
-    </div>
+                    </dialog>
+                {% endblock file_upload_editor %}
+            {% endif %}
+        </div>
+    {% endblock file_upload_control %}
+{% endset %}
+
+<twig:component :is="component.getFieldWrapperView" :field="component" :labelAsHeading="true">
+    {{ control }}
 </twig:component>

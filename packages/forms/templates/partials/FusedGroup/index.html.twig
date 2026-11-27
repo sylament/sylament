@@ -2,15 +2,21 @@
 {% set hasErrors = component.getErrorMessages is not empty %}
 {% set descriptionIds = [component.getHelperTextId, (groupId is not empty and hasErrors) ? groupId ~ '-error' : null]|filter(id => id is not empty) %}
 
+{% set control %}
+    {% block fused_group_control %}
+        <div
+                {{ sy_attrs({
+                    class: ['sy', 'sy-fo-fused-group'],
+                    id: groupId,
+                    role: 'group',
+                    'aria-labelledby': (groupId is not empty and component.getLabel is not null) ? groupId ~ '-label' : null,
+                    'aria-describedby': descriptionIds is not empty ? descriptionIds|join(' ') : null,
+                    'aria-invalid': hasErrors ? true : null,
+                }) }}
+        >{{ sy_render_component(component.getChildSchema()) }}</div>
+    {% endblock fused_group_control %}
+{% endset %}
+
 <twig:component :is="component.getFieldWrapperView" :field="component" :labelAsHeading="true">
-    <div
-            {{ sy_attrs({
-                class: ['sy', 'sy-fo-fused-group'],
-                id: groupId,
-                role: 'group',
-                'aria-labelledby': (groupId is not empty and component.getLabel is not null) ? groupId ~ '-label' : null,
-                'aria-describedby': descriptionIds is not empty ? descriptionIds|join(' ') : null,
-                'aria-invalid': hasErrors ? true : null,
-            }) }}
-    >{{ sy_render_component(component.getChildSchema()) }}</div>
+    {{ control }}
 </twig:component>

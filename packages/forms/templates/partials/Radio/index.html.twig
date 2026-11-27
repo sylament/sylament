@@ -8,40 +8,46 @@
     ? null
     : sy_grid(component.getColumns, component.getGridDirection ?? constant('Sylament\\Support\\Enums\\GridDirection::Column')) %}
 
+{% set control %}
+    {% block radio_control %}
+        <div
+                {{ sy_attrs({
+                    class: ['sy', 'sy-fo-radio', {'sy-inline': isInline}],
+                    role: 'radiogroup',
+                    'aria-labelledby': component.getLabel is sy_filled ? component.getId ~ '-label' : null,
+                    'aria-required': component.isRequired and not component.isDisabled ? 'true' : null,
+                }, accessibilityAttributes, gridAttributes) }}
+        >
+            {% for value, label in component.getOptions %}
+                {% set isOptionDisabled = component.isDisabled or component.isOptionDisabled(value, label) %}
+
+                <label class="sy-fo-radio-label">
+                    <input {{ sy_attrs({
+                        type: 'radio',
+                        class: 'sy-fo-radio-input',
+                        id: component.getId ~ '-' ~ value,
+                        name: component.getId,
+                        value: value,
+                        checked: stateKeys has some (key => key is same as (value ~ '')),
+                        'data-model': component.getDataModel,
+                        disabled: isOptionDisabled,
+                        required: isNativelyRequired and not isOptionDisabled,
+                        autofocus: loop.first and component.isAutofocused,
+                    }, accessibilityAttributes, component.getExtraInputAttributes) }}>
+
+                    <div class="sy-fo-radio-label-text">
+                        <p>{{ label }}</p>
+
+                        {% if component.hasDescription(value) %}
+                            <p class="sy-fo-radio-label-description">{{ component.getDescription(value) }}</p>
+                        {% endif %}
+                    </div>
+                </label>
+            {% endfor %}
+        </div>
+    {% endblock radio_control %}
+{% endset %}
+
 <twig:component :is="component.getFieldWrapperView" :field="component" :labelAsHeading="true">
-    <div
-            {{ sy_attrs({
-                class: ['sy', 'sy-fo-radio', {'sy-inline': isInline}],
-                role: 'radiogroup',
-                'aria-labelledby': component.getLabel is sy_filled ? component.getId ~ '-label' : null,
-                'aria-required': component.isRequired and not component.isDisabled ? 'true' : null,
-            }, accessibilityAttributes, gridAttributes) }}
-    >
-        {% for value, label in component.getOptions %}
-            {% set isOptionDisabled = component.isDisabled or component.isOptionDisabled(value, label) %}
-
-            <label class="sy-fo-radio-label">
-                <input {{ sy_attrs({
-                    type: 'radio',
-                    class: 'sy-fo-radio-input',
-                    id: component.getId ~ '-' ~ value,
-                    name: component.getId,
-                    value: value,
-                    checked: stateKeys has some (key => key is same as (value ~ '')),
-                    'data-model': component.getDataModel,
-                    disabled: isOptionDisabled,
-                    required: isNativelyRequired and not isOptionDisabled,
-                    autofocus: loop.first and component.isAutofocused,
-                }, accessibilityAttributes, component.getExtraInputAttributes) }}>
-
-                <div class="sy-fo-radio-label-text">
-                    <p>{{ label }}</p>
-
-                    {% if component.hasDescription(value) %}
-                        <p class="sy-fo-radio-label-description">{{ component.getDescription(value) }}</p>
-                    {% endif %}
-                </div>
-            </label>
-        {% endfor %}
-    </div>
+    {{ control }}
 </twig:component>

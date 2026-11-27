@@ -7,6 +7,7 @@ use Sylament\Forms\Components\TextInput;
 use Sylament\Forms\Components\ViewField;
 use Sylament\Tests\Fixtures\Forms\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Symfony\Component\DomCrawler\Crawler;
 
 describe('label', function (): void {
     it('labels the control it wraps, out of view only when hidden, and renders no label for a field with none', function (): void {
@@ -57,4 +58,14 @@ describe('labelAsHeading', function (): void {
 it('marks its root as the target a validation error scrolls to', function (): void {
     expect($this->renderSchemaComponent(TextInput::make('first')))
         ->toContainElement(Selectors::FIELD_WRAPPER . ' input[name="first"]');
+});
+
+it("renders an application's override of its label region around the shipped label", function (): void {
+    $this::bootKernel(['environment' => 'template_overrides']);
+
+    $render = $this->renderSchemaComponent(TextInput::make('email'));
+
+    expect($render)->toContainElement(Selectors::LABEL_COLUMN . ' label[for="schema.email"]', 'Email')
+        ->toContainElement(Selectors::FIELD_WRAPPER . ' a.fixture-label-help', 'Help with Email')
+        ->and($render->filter('label[for="schema.email"], a.fixture-label-help, input[id="schema.email"]')->each(static fn (Crawler $element): string => $element->nodeName()))->toBe(['label', 'a', 'input']);
 });

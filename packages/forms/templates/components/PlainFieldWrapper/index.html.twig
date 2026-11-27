@@ -15,14 +15,16 @@
         }, field.getExtraFieldWrapperAttributes, field.getExtraAttributes) }}
 >
     {% if field.getLabel is not null %}
-        {% if labelAsHeading %}
-            <div {{ sy_attrs({
-                id: labelId,
-                class: ['sy-fo-field-label', 'sy-sr-only'],
-            }) }}>{{ field.getLabel }}</div>
-        {% else %}
-            <label for="{{ field.getId }}" class="sy-fo-field-label sy-sr-only">{{ field.getLabel }}</label>
-        {% endif %}
+        {% block plain_field_wrapper_label %}
+            {% if labelAsHeading %}
+                <div {{ sy_attrs({
+                    id: labelId,
+                    class: ['sy-fo-field-label', 'sy-sr-only'],
+                }) }}>{{ field.getLabel }}</div>
+            {% else %}
+                <label for="{{ field.getId }}" class="sy-fo-field-label sy-sr-only">{{ field.getLabel }}</label>
+            {% endif %}
+        {% endblock plain_field_wrapper_label %}
     {% endif %}
 
     {{ content }}

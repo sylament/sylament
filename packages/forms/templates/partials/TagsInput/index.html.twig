@@ -19,74 +19,80 @@
 {% set hasInlinePrefix = component.isPrefixInline and (prefixActions|length > 0 or component.getPrefixIcon or component.getPrefixLabel is sy_filled) %}
 {% set hasInlineSuffix = component.isSuffixInline and (suffixActions|length > 0 or component.getSuffixIcon or component.getSuffixLabel is sy_filled) %}
 
-<twig:component :is="component.getFieldWrapperView" :field="component">
-    <twig:SylamentSupport:InputWrapper
-        class="sy-fo-tags-input"
-        role="group"
-        :aria-label="labelText is sy_filled ? labelText : null"
-        :aria-describedby="component.getAccessibilityAttributes['aria-describedby']"
-        :disabled="isDisabled"
-        :valid="component.getErrorMessages is empty"
-        :inlinePrefix="component.isPrefixInline"
-        :inlineSuffix="component.isSuffixInline"
-        :prefix="component.getPrefixLabel"
-        :prefixActions="prefixActions"
-        :prefixIcon="component.getPrefixIcon"
-        :prefixIconColor="component.getPrefixIconColor ?? 'gray'"
-        :suffix="component.getSuffixLabel"
-        :suffixActions="suffixActions"
-        :suffixIcon="component.getSuffixIcon"
-        :suffixIconColor="component.getSuffixIconColor ?? 'gray'"
-        {{ ...stimulus_controller(controller, {
-            statePath: component.getStatePath,
-            modelBinding: component.getDataModel,
-            splitKeys: component.getSplitKeys,
-            suggestions: suggestions,
-            tagAddedMessage: 'components.tags_input.tag_added'|trans({tag: tagToken}, domain: 'sylament-forms'),
-            tagRemovedMessage: 'components.tags_input.tag_removed'|trans({tag: tagToken}, domain: 'sylament-forms'),
-        }) }}
-    >
-        {% import '@SylamentForms/partials/TagsInput/Chip.html.twig' as tagsInput %}
+{% set control %}
+    {% block tags_input_control %}
+        <twig:SylamentSupport:InputWrapper
+            class="sy-fo-tags-input"
+            role="group"
+            :aria-label="labelText is sy_filled ? labelText : null"
+            :aria-describedby="component.getAccessibilityAttributes['aria-describedby']"
+            :disabled="isDisabled"
+            :valid="component.getErrorMessages is empty"
+            :inlinePrefix="component.isPrefixInline"
+            :inlineSuffix="component.isSuffixInline"
+            :prefix="component.getPrefixLabel"
+            :prefixActions="prefixActions"
+            :prefixIcon="component.getPrefixIcon"
+            :prefixIconColor="component.getPrefixIconColor ?? 'gray'"
+            :suffix="component.getSuffixLabel"
+            :suffixActions="suffixActions"
+            :suffixIcon="component.getSuffixIcon"
+            :suffixIconColor="component.getSuffixIconColor ?? 'gray'"
+            {{ ...stimulus_controller(controller, {
+                statePath: component.getStatePath,
+                modelBinding: component.getDataModel,
+                splitKeys: component.getSplitKeys,
+                suggestions: suggestions,
+                tagAddedMessage: 'components.tags_input.tag_added'|trans({tag: tagToken}, domain: 'sylament-forms'),
+                tagRemovedMessage: 'components.tags_input.tag_removed'|trans({tag: tagToken}, domain: 'sylament-forms'),
+            }) }}
+        >
+            {% import '@SylamentForms/partials/TagsInput/Chip.html.twig' as tagsInput %}
 
-        <input {{ sy_attrs({
-            class: ['sy-fo-input', {
-                'sy-fo-input-has-inline-prefix': hasInlinePrefix,
-                'sy-fo-input-has-inline-suffix': hasInlineSuffix,
-            }],
-            type: 'text',
-            id: component.getId,
-            list: component.getId ~ '-suggestions',
-            autocomplete: 'off',
-            placeholder: component.getPlaceholder ?: false,
-            'aria-describedby': component.getAccessibilityAttributes['aria-describedby'],
-            disabled: isDisabled,
-            autofocus: component.isAutofocused,
-        }, component.getExtraInputAttributes, stimulus_target(controller, 'input')
-            |stimulus_action(controller, 'keydown', 'keydown')
-            |stimulus_action(controller, 'createTag', 'blur')
-            |stimulus_action(controller, 'paste', 'paste')) }}>
+            <input {{ sy_attrs({
+                class: ['sy-fo-input', {
+                    'sy-fo-input-has-inline-prefix': hasInlinePrefix,
+                    'sy-fo-input-has-inline-suffix': hasInlineSuffix,
+                }],
+                type: 'text',
+                id: component.getId,
+                list: component.getId ~ '-suggestions',
+                autocomplete: 'off',
+                placeholder: component.getPlaceholder ?: false,
+                'aria-describedby': component.getAccessibilityAttributes['aria-describedby'],
+                disabled: isDisabled,
+                autofocus: component.isAutofocused,
+            }, component.getExtraInputAttributes, stimulus_target(controller, 'input')
+                |stimulus_action(controller, 'keydown', 'keydown')
+                |stimulus_action(controller, 'createTag', 'blur')
+                |stimulus_action(controller, 'paste', 'paste')) }}>
 
-        <div {{ sy_attrs({
-            class: 'sy-fo-tags-input-tags-ctn',
-            id: component.getId ~ '-tags',
-            'data-live-ignore': true,
-        }, stimulus_target(controller, 'chips'), isReorderable
-            ? stimulus_controller('sylament--support--sortable', {animationDuration: component.getReorderAnimationDuration})
-                |stimulus_action(controller, 'reorder', 'sylament--support--sortable:end')
-            : null) }}>
-            <div class="sy-sr-only" aria-live="polite" {{ stimulus_target(controller, 'liveRegion') }}></div>
+            <div {{ sy_attrs({
+                class: 'sy-fo-tags-input-tags-ctn',
+                id: component.getId ~ '-tags',
+                'data-live-ignore': true,
+            }, stimulus_target(controller, 'chips'), isReorderable
+                ? stimulus_controller('sylament--support--sortable', {animationDuration: component.getReorderAnimationDuration})
+                    |stimulus_action(controller, 'reorder', 'sylament--support--sortable:end')
+                : null) }}>
+                <div class="sy-sr-only" aria-live="polite" {{ stimulus_target(controller, 'liveRegion') }}></div>
 
-            <datalist id="{{ component.getId }}-suggestions" {{ stimulus_target(controller, 'datalist') }}>
-                {% for suggestion in suggestions|filter(suggestion => suggestion not in tags) %}
-                    <option value="{{ suggestion }}"></option>
+                <datalist id="{{ component.getId }}-suggestions" {{ stimulus_target(controller, 'datalist') }}>
+                    {% for suggestion in suggestions|filter(suggestion => suggestion not in tags) %}
+                        <option value="{{ suggestion }}"></option>
+                    {% endfor %}
+                </datalist>
+
+                {% for tag in tags %}
+                    {{ tagsInput.chip(tag, color, tagPrefix, tagSuffix, isReorderable, deleteAttributes, tagToken) }}
                 {% endfor %}
-            </datalist>
+            </div>
 
-            {% for tag in tags %}
-                {{ tagsInput.chip(tag, color, tagPrefix, tagSuffix, isReorderable, deleteAttributes, tagToken) }}
-            {% endfor %}
-        </div>
+            <template {{ stimulus_target(controller, 'chipTemplate') }}>{{ tagsInput.chip('', color, tagPrefix, tagSuffix, isReorderable, deleteAttributes, tagToken) }}</template>
+        </twig:SylamentSupport:InputWrapper>
+    {% endblock tags_input_control %}
+{% endset %}
 
-        <template {{ stimulus_target(controller, 'chipTemplate') }}>{{ tagsInput.chip('', color, tagPrefix, tagSuffix, isReorderable, deleteAttributes, tagToken) }}</template>
-    </twig:SylamentSupport:InputWrapper>
+<twig:component :is="component.getFieldWrapperView" :field="component">
+    {{ control }}
 </twig:component>

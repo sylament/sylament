@@ -1,0 +1,6 @@
+{% extends '@!SylamentForms/components/FieldWrapper/index.html.twig' %}
+
+{% block field_wrapper_label %}
+    {{ parent() }}
+    <a class="fixture-label-help" href="#help">Help with {{ field.getLabel }}</a>
+{% endblock field_wrapper_label %}

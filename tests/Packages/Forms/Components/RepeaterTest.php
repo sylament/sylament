@@ -1798,3 +1798,17 @@ it('translates its item label, the label between items and its add labels given 
 
     expect($this->renderSchemaComponent(Repeater::make('lines')->addBetweenActionLabel(t('repeater.insert', [], 'fixtures-forms'))->addBetweenAction(static fn (Action $action): Action => $action->visible())->components([TextInput::make('name')]), $items)->filter('.sy-fo-repeater-add-between-items button')->text())->toBe('Slot in (translated)');
 });
+
+describe('template override', function (): void {
+    it("renders an application's override of an item's content once per item, beside the item's fields", function (): void {
+        $this::bootKernel(['environment' => 'template_overrides']);
+
+        $render = $this->renderSchemaComponent(
+            Repeater::make('lines')->components([TextInput::make('name')]),
+            ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]],
+        );
+
+        expect($render->filter(FormsSelectors::REPEATER_ITEM . ' p.fixture-item-note')->each(static fn (Crawler $note): string => $note->text()))->toBe(['Item 1', 'Item 2'])
+            ->and($render->filter(FormsSelectors::repeaterItem('b') . ' input')->attr('value'))->toBe('Grace');
+    });
+});

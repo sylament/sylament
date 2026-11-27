@@ -33,6 +33,15 @@ owns:
 | `content()`: the tabs, the table render hooks and the `EmbeddedTable` | `ListRecords::content()` | blocked | schemas' `EmbeddedTable` | [detail](#content-waits-on-embeddedtable) |
 | `getTableQuery()` / `getPluralModelLabel()` | the two deprecated seeding hooks | skipped | — | [diverges](#the-deprecated-seeding-hooks-are-not-ported) |
 
+## Blocks
+
+[`partials/Page/table.html.twig`](../../../packages/panels/templates/partials/Page/table.html.twig) fills the chrome's `page_content` ([custom-pages.md](custom-pages.md)) and declares two blocks inside it, for the list page and the related-records page alike.
+
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `page_tabs` | [`partials/Page/table.html.twig`](../../../packages/panels/templates/partials/Page/table.html.twig) | the tabs strip | `sy_render_component(this.getTabsSchema)` inside `{% if tabs is not empty %}` | no |
+| `page_table` | [`partials/Page/table.html.twig`](../../../packages/panels/templates/partials/Page/table.html.twig) | the table | `sy_render_table()` | no |
+
 ## Details
 
 ### `content()` waits on `EmbeddedTable`

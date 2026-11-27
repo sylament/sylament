@@ -56,6 +56,21 @@ Every member this file describes is inherited by the resource base and by every 
 | Widgets on a page (`getHeaderWidgets()`, `getFooterWidgets()`, `getWidgetData()`) | `BasePage`'s widget arms | blocked | `sylament/widgets` | — |
 | _rest not audited yet_ | — | — | — | — |
 
+## Blocks
+
+An application replaces or extends one region of the chrome by extending the template that declares it and overriding the block, with `parent()` for the default.
+The page's sub-navigation regions are [has-sub-navigation.md](has-sub-navigation.md)'s, and the form and table variants' blocks are [form-actions.md](form-actions.md)'s and [list-records.md](list-records.md)'s.
+
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `page_header` | [`partials/Page/index.html.twig`](../../../packages/panels/templates/partials/Page/index.html.twig) | the page header, Filament's `getHeader()` | the `{% if %}` and the `Header` call it guards, so an override renders on a page with no heading | no |
+| `page_content` | [`partials/Page/index.html.twig`](../../../packages/panels/templates/partials/Page/index.html.twig) | the page body | `sy_render_schema('content')` inside `.sy-pa-page-content` | no |
+| `page_footer` | [`partials/Page/index.html.twig`](../../../packages/panels/templates/partials/Page/index.html.twig) | the page footer, Filament's `getFooter()` | nothing: an empty block after `.sy-pa-page-main` | no |
+| `header_breadcrumbs` | [`Header`](../../../packages/panels/templates/components/Header/index.html.twig) | the breadcrumbs | the `Breadcrumbs` call inside `{% if hasBreadcrumbs %}` | no |
+| `header_heading` | [`Header`](../../../packages/panels/templates/components/Header/index.html.twig) | the heading | `<h1 class="sy-pa-header-heading">` inside `{% if hasHeading %}` | no |
+| `header_subheading` | [`Header`](../../../packages/panels/templates/components/Header/index.html.twig) | the subheading | `<p class="sy-pa-header-subheading">` inside `{% if hasSubheading %}` | no |
+| `header_actions` | [`Header`](../../../packages/panels/templates/components/Header/index.html.twig) | the header actions with their alignment | `<div class="sy-pa-header-actions">` inside `.sy-pa-header-actions-ctn` | no |
+
 ## Details
 
 ### The configuration object is not ported

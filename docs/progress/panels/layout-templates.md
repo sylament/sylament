@@ -50,6 +50,28 @@ The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-pag
 | Top navigation | `topbar/item.blade.php` and the panel's `topNavigation()` | todo | — | — |
 | _rest not audited yet_ | — | — | — | — |
 
+## Blocks
+
+An application overrides a shell component's block through its own component directory or the bundle path, and these blocks are the route for attributes on the shell's children, since no setter carries them.
+`Logo`, `ThemeSwitcher` and `SidebarItem` declare none, because each is one region its host's block replaces: `topbar_logo`, `sidebar_logo` and `simple_header_logo` ([simple-page.md](simple-page.md)), `user_menu_theme_switcher`, and `sidebar_group_items`.
+`UserMenu`'s whole body is a `Dropdown` tag, so its trigger and its list are captured before the tag and printed in its slots.
+
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `layout_topbar` | [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) | the topbar | the `Topbar` call | no |
+| `layout_sidebar` | [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) | the sidebar | the `Sidebar` call, after the drawer overlay | no |
+| `layout_content` | [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) | the page's content | `<main id="sy-pa-main">` inside `.sy-pa-main-ctn` | no |
+| `topbar_logo` | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | the brand | the `Logo` call inside `.sy-pa-topbar-start` | no |
+| `topbar_global_search` | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | global search | the `GlobalSearch` call inside `{% if hasGlobalSearch %}` | no |
+| `topbar_user_menu` | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | the user menu | the `UserMenu` call, last in `.sy-pa-topbar-end` | no |
+| `sidebar_logo` | [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | the brand | `<div class="sy-pa-sidebar-header-logo-ctn">` inside `<header class="sy-pa-sidebar-header">` | no |
+| `sidebar_nav` | [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | the navigation | `<nav class="sy-pa-sidebar-nav">` | no |
+| `sidebar_group_label` | [`SidebarGroup`](../../../packages/panels/templates/components/SidebarGroup/index.html.twig) | the group's label with its icon and chevron | the `sy-pa-sidebar-group-btn` element inside `{% if group.getLabel %}` | no |
+| `sidebar_group_items` | [`SidebarGroup`](../../../packages/panels/templates/components/SidebarGroup/index.html.twig) | the group's items | `<ul class="sy-pa-sidebar-group-items">` | no |
+| `user_menu_trigger` | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) | the trigger | the `IconButton` call, printed in the `Dropdown`'s `trigger` slot | yes |
+| `user_menu_theme_switcher` | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) | the theme switcher list | `<div class="sy-dropdown-list">` holding the `ThemeSwitcher` call, printed in the `Dropdown`'s `content` slot | yes |
+| `user_menu_dropdown` | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) | the menu | the `Dropdown` call, after the two captures | no |
+
 ## Details
 
 ### The user menu is a stub until auth is ported

@@ -46,6 +46,13 @@ A manager is never routed to: the page that owns the record embeds it through sc
 | `CanBeLazyLoaded` — `$isLazyLoaded` / `isLazyLoaded()`, the deprecated `$isLazy` / `isLazy()` and the deprecated `CanBeLazy` wrapper | [`support/src/Concerns/CanBeLazyLoaded.php`](../../../vendor/filament/support/src/Concerns/CanBeLazyLoaded.php) | skipped | — | [diverges](#lazy-loading-does-not-port-so-the-default-properties-are-empty) |
 | The `@deprecated` label statics and getters, `$inverseRelationship` / `getInverseRelationshipName()`, and their `makeTable()` `when()` arms | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | skipped | — | [diverges](#the-deprecated-label-statics-do-not-port) |
 
+## Blocks
+
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `relation_manager_tabs` | [`partials/RelationManager/index.html.twig`](../../../packages/panels/templates/partials/RelationManager/index.html.twig) | the tabs strip | `sy_render_component(this.getTabsSchema)` inside `{% if tabs is not empty %}` | no |
+| `relation_manager_table` | [`partials/RelationManager/index.html.twig`](../../../packages/panels/templates/partials/RelationManager/index.html.twig) | the table | `sy_render_table()` | no |
+
 ## Details
 
 ### Every registered manager is reachable by anyone until authorization lands

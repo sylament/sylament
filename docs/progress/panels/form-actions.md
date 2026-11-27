@@ -43,6 +43,18 @@ The alignment, sticky and inline-label statics live on Filament's `BasePage`, an
 | `previousUrl` and the history-back cancel | `public ?string $previousUrl` | skipped | — | [diverges](manage-related-records.md#previousurl-is-not-ported-anywhere-in-the-port) |
 | _rest not audited yet_ | — | — | — | — |
 
+## Blocks
+
+[`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) fills the chrome's `page_content` ([custom-pages.md](custom-pages.md)) and declares four blocks inside it.
+[`partials/EditRecord/index.html.twig`](../../../packages/panels/templates/partials/EditRecord/index.html.twig) declares none of its own and fills `page_after_form` with the relation managers.
+
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `page_form_errors` | [`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) | the record-level error list | the `{% if formErrors is not empty %}` and the `<ul class="sy-pa-form-errors">` it guards | no |
+| `page_form_schema` | [`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) | the form's schema | `sy_render_schema('form')` inside `<form class="sy-pa-form">` | no |
+| `page_form_actions` | [`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) | the button row | the `{% if formActions is not empty %}` and the `sy_render_schema('formActions')` it guards | no |
+| `page_after_form` | [`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) | the markup below the form, outside `<form>` | nothing: an empty block after `</form>` | no |
+
 ## Semantics
 
 ### The row is never rendered standalone; it hangs under a named page schema

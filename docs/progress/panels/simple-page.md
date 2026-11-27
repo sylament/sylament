@@ -50,6 +50,18 @@ Filament's page-tier `HasMaxWidth` trait (`$maxWidth`, `getMaxWidth()`) is `@dep
 | The `auth()->check()` gates on the strip | the same two | blocked | panel authentication | [diverges](#the-simple-layouts-auth-gates-are-absent-and-the-strip-holds-the-ordinary-user-menu) |
 | _rest not audited yet_ | — | — | — | — |
 
+## Blocks
+
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `simple_page_header` | [`partials/SimplePage/index.html.twig`](../../../packages/panels/templates/partials/SimplePage/index.html.twig) | the page header | the `{% if %}` and the `SimpleHeader` call it guards | no |
+| `simple_page_content` | [`partials/SimplePage/index.html.twig`](../../../packages/panels/templates/partials/SimplePage/index.html.twig) | the page body | `sy_render_schema('content')` inside `.sy-pa-simple-page-content` | no |
+| `simple_header_logo` | [`SimpleHeader`](../../../packages/panels/templates/components/SimpleHeader/index.html.twig) | the brand | the `Logo` call inside `{% if logo %}` | no |
+| `simple_header_heading` | [`SimpleHeader`](../../../packages/panels/templates/components/SimpleHeader/index.html.twig) | the heading | `<h1 class="sy-pa-simple-header-heading">` inside `{% if heading is sy_filled %}` | no |
+| `simple_header_subheading` | [`SimpleHeader`](../../../packages/panels/templates/components/SimpleHeader/index.html.twig) | the subheading | `<p class="sy-pa-simple-header-subheading">` inside `{% if subheading is sy_filled %}` | no |
+| `simple_layout_header` | [`SimpleLayout`](../../../packages/panels/templates/components/SimpleLayout/index.html.twig) | the strip holding the user menu | `<div class="sy-pa-simple-layout-header">` inside `{% if hasTopbar %}` | no |
+| `simple_layout_content` | [`SimpleLayout`](../../../packages/panels/templates/components/SimpleLayout/index.html.twig) | the page's content | `<main id="sy-pa-main">` | no |
+
 ## Semantics
 
 ### The width resolution is one ladder in the controller

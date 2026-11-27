@@ -51,6 +51,18 @@ The band of sibling pages a page draws beside its own content — Edit ↔ Manag
 | The cluster arms — `getSubNavigation()`'s cluster branch, the position's cluster tier | same | skipped | — | [diverges](#the-cluster-arms-are-not-ported-so-the-resource-page-hard-override-is-moot) |
 | Render hooks around the band | `PanelsRenderHook::PAGE_SUB_NAVIGATION_*` | blocked | render hooks | — |
 
+## Blocks
+
+The dispatcher names each block by the band's position, and `SubNavigationMobileMenu` and `SubNavigationTabs` declare none, because each is one region whose whole body is a `<twig:>` tag, which `sub_navigation_mobile` and `sub_navigation_top` replace.
+
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `sub_navigation_mobile` | [`SubNavigation`](../../../packages/panels/templates/components/SubNavigation/index.html.twig) | the mobile menu | the `SubNavigationMobileMenu` call in the pre-content pass, the `{% else %}` of `{% if end %}` | no |
+| `sub_navigation_start` | [`SubNavigation`](../../../packages/panels/templates/components/SubNavigation/index.html.twig) | the band at the start | the `SubNavigationSidebar` call inside `{% if positionValue == 'start' %}` | no |
+| `sub_navigation_top` | [`SubNavigation`](../../../packages/panels/templates/components/SubNavigation/index.html.twig) | the band on top | the `SubNavigationTabs` call inside `{% elseif positionValue == 'top' %}` | no |
+| `sub_navigation_end` | [`SubNavigation`](../../../packages/panels/templates/components/SubNavigation/index.html.twig) | the band at the end | the `SubNavigationSidebar` call inside `{% if positionValue == 'end' %}` of the end pass | no |
+| `sub_navigation_sidebar_groups` | [`SubNavigationSidebar`](../../../packages/panels/templates/components/SubNavigationSidebar/index.html.twig) | the group list | `<ul class="sy-pa-sub-navigation-sidebar">` | no |
+
 ## Details
 
 ### Item nesting waits on `NavigationItem`'s nesting arm

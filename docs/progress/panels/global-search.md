@@ -77,6 +77,15 @@ The `Topbar` template that mounts it is [layout-templates.md](layout-templates.m
 | Topbar-end `x-persist` | [`livewire/topbar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/topbar.blade.php)'s `x-persist="topbar.end.panel-…"` | skipped | — | [diverges](#there-is-no-spa-navigation-for-the-field-to-survive) |
 | _rest not audited yet_ | — | — | — | — |
 
+## Blocks
+
+A result's link and actions sit inside `global_search_results` and declare no block of their own.
+
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `global_search_field` | [`GlobalSearch`](../../../packages/panels/templates/components/GlobalSearch/index.html.twig) | the search field | `<div class="sy-pa-global-search-field">` with its label and its `InputWrapper` call | no |
+| `global_search_results` | [`GlobalSearch`](../../../packages/panels/templates/components/GlobalSearch/index.html.twig) | the results panel | `<div class="sy-pa-global-search-results-ctn">` inside `{% if results is not null %}` | no |
+
 ## Details
 
 ### A result action is not described by its headings

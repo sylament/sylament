@@ -8,15 +8,16 @@ description: Use when verifying a feature in a browser, or adding or updating a 
 
 ## 1. Read the map
 
-Read `../demo/CLAUDE.md` first. It holds the layout, the card bases and templates, the admin panel's structure, the app-owned configuration, the commands and the test buckets. It does not load by itself from a session started in this repo.
+Read `../demo/CLAUDE.md` first. It holds the layout, the card bases and templates, the structure of the `/admin` and `/studio` panels, the app-owned configuration, the commands and the test buckets. It does not load by itself from a session started in this repo.
 
 ## 2. Sync and start
 
 1. After changing any `packages/*/composer.json` here, run `composer update "sylament/*"` in `../demo`; path packages' metadata is read from the lock, so the change is invisible until you do.
 2. `task up` starts the docker Postgres, the Symfony server and the proxy.
 3. `task seed` migrates the **dev** database and seeds it. Run it before every browser pass: `task test` migrates only the test database, so a dev database behind a new migration fails with `SQLSTATE[42703] column … does not exist`, which looks like a code defect and is not one.
-4. `task css:watch` keeps Tailwind rebuilt while you edit templates.
-5. Run database tools through the Symfony CLI (`symfony console …`, `symfony php vendor/bin/phpunit`), which injects the docker database's random host port.
+4. `task css:watch` keeps Tailwind rebuilt while you edit templates; without a TTY run `symfony console tailwind:build` instead, because the watcher stops there while a one-off build still rebuilds the CSS.
+5. On macOS 27, re-sign the demo's pinned Tailwind 4.1.11 binary with `codesign --force -s - var/tailwind/v4.1.11/tailwindcss-macos-arm64` before the first build, because macOS 27 kills it (exit 137) until it is re-signed; 4.3.4 and later run without it.
+6. Run database tools through the Symfony CLI (`symfony console …`, `symfony php vendor/bin/phpunit`), which injects the docker database's random host port.
 
 ## 3. Add or update a card
 

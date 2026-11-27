@@ -64,16 +64,17 @@ it("keeps tables' markdown converter a suggestion, behind the guard markdown() t
 });
 
 /**
- * The toolkit stylesheet reaches a page only through this entry: StimulusBundle loads an enabled, eager controller up
- * front with its autoimports, so a lazy or disabled `core`, or a moved stylesheet path, drops every package's styles
- * without an error.
+ * `sylament_styles()` links the toolkit stylesheet, so `core` autoimports nothing: an autoimport in a new install's
+ * `controllers.json` would link the sheet a second time on every page, after the application's own CSS.
  */
-it("loads support's core controller eagerly, autoimporting the toolkit stylesheet", function (): void {
-    expect(PackageManifest::assets('support')['symfony']['controllers']['core'] ?? null)->toMatchArray([
+it("loads support's core controller eagerly, autoimporting no stylesheet", function (): void {
+    $core = PackageManifest::assets('support')['symfony']['controllers']['core'] ?? null;
+
+    expect($core)->toMatchArray([
         'fetch' => 'eager',
         'enabled' => true,
-        'autoimport' => ['@sylament/support/styles/index.css' => true],
-    ]);
+    ])
+        ->and($core)->not->toHaveKey('autoimport');
 });
 
 /**

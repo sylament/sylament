@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Sylament\Support\Twig\Extension;
 
+use LogicException;
 use Sylament\Support\Colors\ColorManager;
 use Sylament\Support\Colors\Contracts\HasColor;
+use Symfony\Component\Asset\Packages;
+use Symfony\Component\AssetMapper\AssetMapperInterface;
+use Symfony\Component\AssetMapper\MappedAsset;
+use Twig\Environment;
 use Twig\Extension\AbstractExtension;
 use Twig\Markup;
 use Twig\TwigFunction;
@@ -19,6 +24,8 @@ class ColorExtension extends AbstractExtension
 {
     public function __construct(
         private readonly ColorManager $colors,
+        private readonly Packages $packages,
+        private readonly AssetMapperInterface $assetMapper,
     ) {
     }
 
@@ -30,6 +37,7 @@ class ColorExtension extends AbstractExtension
         return [
             new TwigFunction('sy_color_attributes', $this->colorAttributes(...)),
             new TwigFunction('sylament_styles', $this->sylamentStyles(...), [
+                'needs_environment' => true,
                 'is_safe' => ['html'],
             ]),
         ];
@@ -60,17 +68,43 @@ class ColorExtension extends AbstractExtension
     }
 
     /**
+     * Prints, in order, Sylament's sheet or the `theme` that replaces it, the fonts sheet and the palette `<style>`,
+     * through the overridable `@SylamentSupport/partials/Styles/index.html.twig`; each URL goes through symfony/asset's
+     * `Packages`, as `importmap()` resolves its own, after AssetMapper confirms the path, since `Packages` would print an
+     * unknown one unchanged. A `nonce` lands on the `<style>`, and `attributes` on every element printed.
+     *
+     * @param array<string, string|bool|null> $attributes
+     */
+    public function sylamentStyles(Environment $twig, ?string $nonce = null, ?string $theme = null, array $attributes = []): Markup
+    {
+        return new Markup($twig->render('@SylamentSupport/partials/Styles/index.html.twig', [
+            'stylesheet' => $this->getAssetUrl($theme ?? '@sylament/support/styles/index.css'),
+            'fontsStylesheet' => $this->getAssetUrl('@sylament/support/styles/fonts.css'),
+            'palette' => $this->getPaletteCss(),
+            'nonce' => $nonce,
+            'attributes' => $attributes,
+        ]), $twig->getCharset());
+    }
+
+    private function getAssetUrl(string $path): string
+    {
+        if (!$this->assetMapper->getAsset($path) instanceof MappedAsset) {
+            throw new LogicException(sprintf('The stylesheet "%s" is no asset AssetMapper knows: pass a logical path `debug:asset-map` lists to `sylament_styles(theme:)` or `Panel::theme()`.', $path));
+        }
+
+        return $this->packages->getUrl($path);
+    }
+
+    /**
      * The shipped stylesheet already carries the six default palettes and a swap class for each,
      * so only what a consumer registered on top of them needs emitting: `:root` values for a
      * palette the defaults define differently or not at all, and a swap class for a name the
-     * stylesheet has none for. Both empty means an empty string rather than a bare element.
+     * stylesheet has none for. Both empty means an empty `Markup`, which prints no `<style>`.
      *
      * A palette name is free-form, so it is stripped here; a shade key is not, because
      * `ColorManager::getColors()` rejects anything off the shade grid before it reaches this.
-     *
-     * A `nonce` lands on the `<style>` element, so a page under a nonce-based `style-src` applies it.
      */
-    public function sylamentStyles(?string $nonce = null): Markup
+    private function getPaletteCss(): Markup
     {
         $rootVariables = [];
         $swapClasses = [];
@@ -102,14 +136,6 @@ class ColorExtension extends AbstractExtension
             $blocks[] = ":root {\n" . implode("\n", $rootVariables) . "\n}";
         }
 
-        $blocks = [...$blocks, ...$swapClasses];
-
-        if ($blocks === []) {
-            return new Markup('', 'UTF-8');
-        }
-
-        $nonceAttribute = $nonce === null ? '' : ' nonce="' . htmlspecialchars($nonce, ENT_QUOTES | ENT_HTML5, 'UTF-8') . '"';
-
-        return new Markup("<style{$nonceAttribute}>\n" . implode("\n\n", $blocks) . "\n</style>", 'UTF-8');
+        return new Markup(implode("\n\n", [...$blocks, ...$swapClasses]), 'UTF-8');
     }
 }

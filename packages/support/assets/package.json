@@ -17,10 +17,7 @@
       "core": {
         "main": "dist/controllers/core_controller.js",
         "fetch": "eager",
-        "enabled": true,
-        "autoimport": {
-          "@sylament/support/styles/index.css": true
-        }
+        "enabled": true
       },
       "section": {
         "main": "dist/controllers/section_controller.js",

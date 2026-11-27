@@ -10,8 +10,4 @@ return static function (ContainerConfigurator $container): void {
             '%kernel.project_dir%/templates' => 'Fixtures',
         ],
     ]);
-
-    // TwigBundle registers `importmap()` only behind a `willBeAvailable()` check that refuses
-    // asset-mapper as a dev-only package beside a production twig-bundle.
-    $container->import('@TwigBundle/Resources/config/importmap.php');
 };

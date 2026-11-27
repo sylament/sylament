@@ -1,0 +1,4 @@
+/* The application's own CSS, which its `app` entry imports and which loads after Sylament's sheets. */
+.fixture-application {
+    color: inherit;
+}

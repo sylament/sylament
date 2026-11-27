@@ -6,12 +6,16 @@ ports:
   - vendor/filament/filament/src/Panel/Concerns/HasBrandName.php
   - vendor/filament/filament/src/Panel/Concerns/HasColors.php
   - vendor/filament/filament/src/Panel/Concerns/HasComponents.php
+  - vendor/filament/filament/src/Panel/Concerns/HasFavicon.php
+  - vendor/filament/filament/src/Panel/Concerns/HasFont.php
   - vendor/filament/filament/src/Panel/Concerns/HasIcons.php
   - vendor/filament/filament/src/Panel/Concerns/HasId.php
   - vendor/filament/filament/src/Panel/Concerns/HasNavigation.php
   - vendor/filament/filament/src/Panel/Concerns/HasRenderHooks.php
   - vendor/filament/filament/src/Panel/Concerns/HasRoutes.php
   - vendor/filament/filament/src/Panel/Concerns/HasSidebar.php
+  - vendor/filament/filament/src/Panel/Concerns/HasTheme.php
+  - vendor/filament/filament/src/FontProviders/
   - vendor/filament/filament/src/PanelProvider.php
   - vendor/filament/filament/src/PanelRegistry.php
   - vendor/filament/filament/src/FilamentManager.php
@@ -21,18 +25,23 @@ owns:
   - packages/panels/src/CurrentPanel.php
   - packages/panels/src/CurrentPanelOverrides.php
   - packages/panels/src/Exceptions/NoDefaultPanelSetException.php
+  - packages/panels/src/FontProviders/
   - packages/panels/src/Icons/PanelIconFinder.php
   - packages/panels/src/Panel.php
   - packages/panels/src/Panel/Concerns/HasBrandLogo.php
   - packages/panels/src/Panel/Concerns/HasBrandName.php
   - packages/panels/src/Panel/Concerns/HasColors.php
   - packages/panels/src/Panel/Concerns/HasComponents.php
+  - packages/panels/src/Panel/Concerns/HasFavicon.php
+  - packages/panels/src/Panel/Concerns/HasFont.php
   - packages/panels/src/Panel/Concerns/HasIcons.php
   - packages/panels/src/Panel/Concerns/HasId.php
+  - packages/panels/src/Panel/Concerns/HasImportmap.php
   - packages/panels/src/Panel/Concerns/HasNavigation.php
   - packages/panels/src/Panel/Concerns/HasRenderHooks.php
   - packages/panels/src/Panel/Concerns/HasRoutes.php
   - packages/panels/src/Panel/Concerns/HasSidebar.php
+  - packages/panels/src/Panel/Concerns/HasTheme.php
   - packages/panels/src/PanelProvider.php
   - packages/panels/src/PanelRegistry.php
   - packages/panels/src/SylamentPanelsBundle.php
@@ -61,17 +70,24 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 | [`HasNavigation`](../../../packages/panels/src/Panel/Concerns/HasNavigation.php): `navigationGroups()` / `navigationItems()` / their getters / `getNavigation()` | [`Panel/Concerns/HasNavigation.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasNavigation.php) | done | — | [semantics](#getnavigation-merges-every-source-before-it-sorts-and-buckets) · [diverges](#navigation-is-assembled-on-the-panel-not-by-a-navigationmanager) · [diverges](#the-brand-name-and-a-registered-navigation-group-may-be-messages) · [diverges](#resource-navigation-is-pulled-through-the-registry-not-pushed-by-the-resource) · [semantics](#a-new-built-panel-cannot-assemble-resource-navigation) |
 | `HasNavigation`: `navigation()`, `NavigationBuilder`, `hasNavigation()` / `hasNavigationBuilder()` | the navigation builder | todo | — | [detail](#the-navigation-builder-escape-hatch-is-deferred-not-rejected) |
 | [`HasSidebar`](../../../packages/panels/src/Panel/Concerns/HasSidebar.php): `collapsibleNavigationGroups()` / `hasCollapsibleNavigationGroups()` | [`Panel/Concerns/HasSidebar.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasSidebar.php) | done | — | [navigation-group.md](navigation-group.md) |
-| `HasSidebar`: `sidebarCollapsibleOnDesktop()` / `sidebarFullyCollapsibleOnDesktop()` / `sidebarWidth()` / `collapsedSidebarWidth()`, their getters and `sidebarLivewireComponent()` | the rest of `HasSidebar.php` | todo | — | — |
+| [`HasSidebar`](../../../packages/panels/src/Panel/Concerns/HasSidebar.php): `sidebarWidth()` / `getSidebarWidth()` | [`Panel/Concerns/HasSidebar.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasSidebar.php) | done | — | [semantics](#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) · [diverges](#the-sidebar-is-18rem-wide-by-default-where-filaments-is-20rem) |
+| `HasSidebar`: `sidebarCollapsibleOnDesktop()` / `sidebarFullyCollapsibleOnDesktop()` / `collapsedSidebarWidth()`, their getters and `sidebarLivewireComponent()` | the rest of `HasSidebar.php` | todo | — | — |
 | [`HasRenderHooks`](../../../packages/panels/src/Panel/Concerns/HasRenderHooks.php): `renderHook()` | [`Panel/Concerns/HasRenderHooks.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasRenderHooks.php) | done | — | [semantics](#a-panels-hooks-render-wherever-it-is-the-current-panel) · [diverges](#panel-hooks-stay-on-the-panel-not-pushed-at-boot) |
 | [`HasBrandName`](../../../packages/panels/src/Panel/Concerns/HasBrandName.php) | [`Panel/Concerns/HasBrandName.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBrandName.php) | done | — | [diverges](#getbrandname-returns-null-where-filament-falls-back-to-the-app-name) · [diverges](#the-brand-name-and-a-registered-navigation-group-may-be-messages) |
 | [`HasBrandLogo`](../../../packages/panels/src/Panel/Concerns/HasBrandLogo.php) | [`Panel/Concerns/HasBrandLogo.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBrandLogo.php) | done | — | [layout-templates.md](layout-templates.md) |
 | `darkMode()` / `themeSwitcher()` / `hasDarkMode()` / `isDarkModeForced()` / `hasThemeSwitcher()`, `defaultThemeMode()` / `getDefaultThemeMode()` | [`Panel/Concerns/HasDarkMode.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasDarkMode.php), [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php) | todo | — | — |
+| [`HasTheme`](../../../packages/panels/src/Panel/Concerns/HasTheme.php): `theme()` / `getTheme()` | [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php) | done | — | [diverges](#a-panels-theme-replaces-sylaments-sheet) |
+| `viteTheme()` / `getViteTheme()` | [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php) | skipped | — | [diverges](#a-panels-theme-replaces-sylaments-sheet) |
+| [`HasImportmap`](../../../packages/panels/src/Panel/Concerns/HasImportmap.php): `importmap()` / `getImportmapEntrypoints()` | — (Sylament addition) | done | — | [semantics](#a-panel-page-loads-the-panels-own-entries-never-the-applications-app) |
+| [`HasFavicon`](../../../packages/panels/src/Panel/Concerns/HasFavicon.php): `favicon()` / `getFavicon()` | [`Panel/Concerns/HasFavicon.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasFavicon.php) | done | — | [semantics](#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) |
+| [`HasFont`](../../../packages/panels/src/Panel/Concerns/HasFont.php): `font()` / `monoFont()` / `serifFont()` and their getters | [`Panel/Concerns/HasFont.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasFont.php) | done | — | [semantics](#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) · [diverges](#the-default-font-preload-is-an-assetmapper-path) |
+| [Font providers](../../../packages/panels/src/FontProviders): `FontProvider`, `BunnyFontProvider`, `GoogleFontProvider`, `LocalFontProvider` | [`FontProviders/`](../../../vendor/filament/filament/src/FontProviders) | done | — | [semantics](#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) |
 | `hasDarkModeForced()` | [`Panel/Concerns/HasDarkMode.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasDarkMode.php) | skipped | — | [deprecated for `isDarkModeForced()`](../README.md#statuses) |
 | `breadcrumbs()` / `hasBreadcrumbs()` / `hasNavigationHierarchyInBreadcrumbs()` | [`Panel/Concerns/HasBreadcrumbs.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBreadcrumbs.php) | todo | — | [page.md](page.md#the-navigation-hierarchy-breadcrumbs-wait-on-the-panels-breadcrumb-settings) |
 | [`HasColors`](../../../packages/panels/src/Panel/Concerns/HasColors.php): `colors()` / `getColors()` | [`Panel/Concerns/HasColors.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasColors.php) | done | — | [semantics](#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests) |
 | [`HasIcons`](../../../packages/panels/src/Panel/Concerns/HasIcons.php): `icons()` / `getIcons()` | [`Panel/Concerns/HasIcons.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasIcons.php) | done | — | [semantics](#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests) · [diverges](#icons-keeps-an-alias-as-written) |
 | [`PanelIconFinder`](../../../packages/panels/src/Icons/PanelIconFinder.php): every panel's `icons()` values for `ux:icons:lock` | no Filament counterpart | done | — | [icon-manager.md](../support/icon-manager.md#the-icon-lock-sees-every-icon-sylament-names) |
-| The other `Panel/Concerns` traits no Sylament code composes: auth, tenancy, assets, middleware, plugins, fonts and the rest | [`Panel/Concerns/`](../../../vendor/filament/filament/src/Panel/Concerns) | todo | — | — |
+| The other `Panel/Concerns` traits no Sylament code composes: auth, tenancy, assets, middleware, plugins and the rest | [`Panel/Concerns/`](../../../vendor/filament/filament/src/Panel/Concerns) | todo | — | — |
 
 ## Surface — PanelProvider
 
@@ -179,12 +195,48 @@ That holds on a page load, a live re-render, and each action of a `_batch`, whos
 A colour closure is evaluated once per request per panel: `ColorManager` keeps a panel's palettes until `kernel.reset`, as Filament evaluates its panel's colours on every boot.
 While `PanelRegistry` builds the panels, the contract answers app-wide: a provider whose `panel()` reads a colour or an icon would otherwise ask the current panel, which builds the panels again, and recurse until PHP crashes; Filament's providers likewise run before any panel boots.
 
+### A panel page loads the panel's own entries, never the application's `app`
+
+The Document renders `importmap(panel.getImportmapEntrypoints)`, one importmap whose module script imports each entry the panel names, `['sylament']` unless `importmap()` replaces the list.
+`sylament` is the application's own `assets/sylament.js`, which imports `./stimulus_bootstrap.js` and is declared as an entrypoint in `importmap.php`, so a panel page starts Stimulus and every controller `controllers.json` lists, while the application's `app.js` and the CSS it imports reach a panel only when the panel names `app`.
+Sylament ships no entry module, because everything it ships in JS is a Stimulus controller and a bundle module could not import an application's bootstrap by a stable path.
+A panel loads more by naming more: `importmap(['sylament', 'admin'])` with an `assets/admin.js` that imports the CSS or JS that panel alone needs, a runtime theme included ([assets.md](assets.md#a-runtime-theme-is-plain-layered-css-a-panels-entry-loads)).
+A missing entry fails in AssetMapper (`The entrypoint "sylament" does not exist in "importmap.php"`), while a missing `stimulus_bootstrap.js` behind it renders a page whose controllers never start, with only a warning in the `asset_mapper` log channel.
+Filament has no counterpart, because its panels load Filament's own scripts through `@filamentScripts`.
+
+### The Document prints the panel's favicon, fonts and sidebar width in its head
+
+`favicon()` prints `<link rel="icon">` after the viewport meta, its URL through `asset()`, which leaves an absolute URL as it is.
+After `sylament_styles()`, the head prints a `<link rel="preload" as="font" type="font/woff2" crossorigin>` for every URL `getFontPreload()`, `getMonoFontPreload()` and `getSerifFontPreload()` answer, then each family's provider HTML, then a `<style>` holding `@layer theme { :root { … } }`, Filament's order.
+`getFontPreload()` answers Sylament's latin Inter file while the panel names no family, as Filament preloads its latin Inter only, since an English page fetches no other subset, and `crossorigin` is what lets the face reuse the preloaded file instead of fetching it again.
+`font()`, `monoFont()` and `serifFont()` keep Filament's signature and repeated-call semantics: a call replaces the family, URL and preload, and the provider only when given one.
+The provider is built with `new` from its class string, `BunnyFontProvider` by default for a custom family and `LocalFontProvider` otherwise, which prints a stylesheet link only when handed a URL; Bunny's and Google's providers link stylesheets on their own origins, which a CSP must allow in `style-src` and `font-src`.
+The `<style>` sets `--sy-sidebar-width` from `getSidebarWidth()` always, and `--sy-font`, `--sy-font-mono` and `--sy-font-serif` for each family the panel names, the family CSS-escaped and quoted ahead of a generic fallback; it sits in `@layer theme`, after Sylament's sheet, so it beats Sylament's own default but loses to a theme's layered `:root` override in `@layer components`, where an unlayered `<style>` would beat every layered token a theme sets.
+The palette `<style>` stays unlayered, so a configured palette still beats one written in CSS ([color-manager.md](../support/color-manager.md#sylament_styles-emits-only-the-delta-over-the-shipped-css-floor)).
+The body carries `sy-panel-<id>` beside `sy`, a hook a stylesheet shared by several panels selects one of them by.
+
 ### A decorated `Panel` replaces every panel
 
 `#[AsDecorator(decorates: Panel::class)]` on a `Panel` subclass makes every provider's panel an instance of it, because `PanelRegistry` hands each provider `Panel::make()`, which resolves through the class-keyed component locator, and support's resolver pass makes the decorator non-shared, so each provider gets its own object.
 A provider sees the parameter typed `Panel`, so it reaches a method only the subclass adds after an `assert($panel instanceof MyPanel)`; `panel(MyPanel $panel)` is no compatible signature.
 
 ## Divergences
+
+### A panel's theme replaces Sylament's sheet
+
+`theme()` takes an AssetMapper path, the compiled theme an application builds from Sylament's source entry ([assets.md](assets.md#a-custom-theme-is-its-own-compiled-sheet-that-replaces-sylaments)), and the Document passes it to `sylament_styles(theme:)`, which links it in place of Sylament's sheet, as Filament's panel links its theme instead of the default one.
+Filament's signature is `theme(string|Htmlable|Theme $theme)` with `getTheme(): Theme`; the `Htmlable` and `Theme` arms wait for the plugin asset classes, and `getTheme()` answers `?string`, `null` for Sylament's own sheet, until they land.
+A runtime theme, plain CSS with no build, is never named here: it loads after Sylament's sheet through the panel's entry, because `theme()` would replace the sheet it overrides.
+`viteTheme()` is not ported, because Vite has no counterpart: an AssetMapper path is what `theme()` already takes.
+
+### The default font preload is an AssetMapper path
+
+Filament's `getFontPreload()` answers a public URL it globs from the published font directory; Sylament's answers the logical path `@sylament/support/styles/fonts/inter-latin-wght-normal.woff2`, and the Document passes every preload entry through `asset()`, which resolves a logical path to the URL the fonts sheet references and leaves a URL a panel passes as it is.
+The font files live in support's AssetMapper directory, so no published path exists to glob.
+
+### The sidebar is 18rem wide by default where Filament's is 20rem
+
+`getSidebarWidth()` answers Sylament's existing `18rem`, the `--sy-sidebar-width` default in support's stylesheet, where Filament's default is `20rem`; a panel that wants Filament's width calls `sidebarWidth('20rem')`.
 
 ### Panels are collected from tagged providers, not registered imperatively
 

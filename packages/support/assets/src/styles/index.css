@@ -1,5 +1,4 @@
 @import './core.css';
-@import './fonts.css' layer(base);
 
 @import '../../../../actions/assets/src/styles/index.css';
 @import '../../../../forms/assets/src/styles/index.css';

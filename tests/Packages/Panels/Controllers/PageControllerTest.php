@@ -74,7 +74,7 @@ describe('document', function (): void {
         expect($head->filter('script' . $script)->reduce(fn (Crawler $script): bool => str_contains($script->text(), 'sylament.theme')))->toHaveCount(1)
             ->and($head->filter('script[type="importmap"]' . $script))->toHaveCount(1)
             ->and($head->filter('script[type="module"]' . $script))->toHaveCount(1)
-            ->and($head->filter('style[nonce="fixture-style-nonce"]'))->toHaveCount(1)
+            ->and($head->filter('style[nonce="fixture-style-nonce"]'))->toHaveCount(2)
             ->and($head->filter('script:not(' . $script . '), style:not([nonce="fixture-style-nonce"])'))->toHaveCount(0);
     });
 
@@ -85,8 +85,55 @@ describe('document', function (): void {
 
         $page = $this->visit('/panel-routing');
 
-        expect($page->filter('head style'))->toHaveCount(1)
+        expect($page->filter('head style'))->toHaveCount(2)
             ->and($page->filter('[nonce]'))->toHaveCount(0);
+    });
+
+    it("prints the panel's head in order: favicon, panel marker, sheets, palette, font HTML, root style, then the entries", function (): void {
+        $labels = $this->visit('/panel-appearance')->filter('head > link, head > meta[name="sylament-panel"], head > style, head > script[type="importmap"]')->each(
+            fn (Crawler $element): string => match (true) {
+                $element->nodeName() === 'meta' => 'marker',
+                $element->nodeName() === 'script' => 'importmap',
+                $element->nodeName() === 'style' => str_contains($element->text(), '@layer theme') ? 'root' : 'palette',
+                $element->attr('rel') === 'icon' => 'favicon',
+                $element->attr('rel') === 'modulepreload' => 'modulepreload',
+                $element->attr('rel') === 'preconnect' => 'preconnect',
+                str_contains((string) $element->attr('href'), 'panel-theme') => 'theme',
+                str_contains((string) $element->attr('href'), 'support/styles/fonts') => 'fonts',
+                default => 'font',
+            },
+        );
+
+        expect(array_values(array_unique($labels)))->toBe(['favicon', 'marker', 'theme', 'fonts', 'palette', 'preconnect', 'font', 'root', 'importmap', 'modulepreload'])
+            ->and(array_count_values($labels)['font'])->toBe(3);
+    });
+
+    it("tracks the panel's sheets, styles and marker for Turbo, identically on every page of the panel and apart from another panel's", function (): void {
+        $tracked = fn (string $uri): array => $this->visit($uri)->filter('head [data-turbo-track]')->each(
+            fn (Crawler $element): array => [$element->attr('data-turbo-track'), $element->outerHtml()],
+        );
+
+        $dashboard = $tracked('/panel-appearance');
+        $notes = $tracked('/panel-appearance/notes-page');
+        $compact = $tracked('/panel-compact');
+
+        expect(array_map(fn (array $element): string => preg_replace('/\s.*/s', '', $element[1]) ?? '', $dashboard))->toBe(['<meta', '<link', '<link', '<style', '<style'])
+            ->and(array_unique(array_column([...$dashboard, ...$compact], 0)))->toBe(['reload'])
+            ->and($notes)->toBe($dashboard)
+            ->and($this->visit('/panel-appearance/notes-page')->filter('head meta[name="sylament-panel"]')->attr('content'))->toBe('panel-appearance')
+            ->and($this->visit('/panel-compact')->filter('head meta[name="sylament-panel"]')->attr('content'))->toBe('panel-compact');
+    });
+
+    it("layers the panel's root variables under Sylament's theme layer and leaves the palette unlayered", function (): void {
+        $styles = $this->visit('/panel-appearance')->filter('head style')->each(fn (Crawler $style): string => mb_trim($style->text()));
+
+        expect($styles)->toHaveCount(2)
+            ->and($styles[0])->toStartWith(':root {')
+            ->and($styles[1])->toStartWith('@layer theme {');
+    });
+
+    it("carries the panel's id as a body class", function (): void {
+        expect(explode(' ', (string) $this->visit('/panel-appearance')->filter('body')->attr('class')))->toContain('sy', 'sy-panel-panel-appearance');
     });
 
     it("renders an application's override of the head and the body around the shipped regions", function (): void {

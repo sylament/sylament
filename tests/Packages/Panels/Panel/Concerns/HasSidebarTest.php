@@ -12,3 +12,8 @@ it('lets every navigation group collapse unless the panel turns collapsible grou
         ->and($flat->filter(Selectors::navigationGroup('Reports'))->count())->toBe(1)
         ->and($flat->filter(Selectors::NAVIGATION . ' ' . Selectors::NAVIGATION_GROUP_TOGGLE)->count())->toBe(0);
 });
+
+it("sets the sidebar width on the document's root, Sylament's 18rem unless the panel names one", function (): void {
+    expect($this->visit('/panel-appearance')->filter('head style')->last()->text())->toContain('--sy-sidebar-width: 20rem;')
+        ->and($this->visit('/panel-compact')->filter('head style')->last()->text())->toContain('--sy-sidebar-width: 18rem;');
+});

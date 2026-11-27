@@ -24,7 +24,7 @@ owns:
 `Sylament\Support\SylamentSupportBundle`, extending the shared `Sylament\Support\SylamentBundle`, is the Symfony `AbstractBundle` that ports Filament's `SupportServiceProvider`.
 It wires the package's services through the PHP DI configurator, registers the Twig extensions, boots the static-instance registry, and prepends the bundle's built assets into AssetMapper.
 Filament's provider is a Spatie `PackageServiceProvider` whose register and boot surface is mostly Laravel, Livewire and Blade bootstrapping; only the parts with a Symfony analog are ported.
-The file also tracks the package's asset entry points: the stylesheet every package's rules compile into, and the eager `core` controller that loads it.
+The file also tracks the package's asset entry points: the stylesheet every package's rules compile into, the Inter faces beside it, and the eager `core` controller.
 
 ## Surface
 
@@ -39,13 +39,13 @@ The file also tracks the package's asset entry points: the stylesheet every pack
 | [`PrivateServiceIdsPass`, handing the `Invoker` the ids of the private aliases and of the private services the compiled container builds](../../../packages/support/src/DependencyInjection/Compiler/PrivateServiceIdsPass.php) | — (no Filament source) | done | — | [component.md](component.md#closure-resolution-lives-in-a-service) |
 | [`TwigComponentDecoratorPass`, dropping the `twig.component` tag a decorator of a Twig component carries](../../../packages/support/src/DependencyInjection/Compiler/TwigComponentDecoratorPass.php) | — (no Filament source) | done | — | [component.md](component.md#asdecorator-replaces-a-component-everywhere) |
 | [`RemoveTestOnlyServicesPass`, removing every `sylament.test_only` service unless `framework.test` is on](../../../packages/support/src/DependencyInjection/Compiler/RemoveTestOnlyServicesPass.php) | — (no Filament source) | done | — | [semantics](#a-test-only-service-is-removed-unless-frameworktest-is-on) |
-| [Asset registration](../../../packages/support/src/SylamentSupportBundle.php) | [`FilamentAsset::register([Js::make('support', …)])`](../../../vendor/filament/support/src/SupportServiceProvider.php) | done | — | [semantics](#the-asset-prepend-is-guarded-and-the-built-directory-needs-only-stimulus-from-the-importmap) |
+| [Asset registration](../../../packages/support/src/SylamentSupportBundle.php) | [`FilamentAsset::register([Js::make('support', …)])`](../../../vendor/filament/support/src/SupportServiceProvider.php) | done | — | [semantics](#the-asset-prepend-is-unconditional-and-the-built-directory-needs-only-stimulus-from-the-importmap) |
 | [Stylesheet entry (`index.css`, `core.css`, `components.css`, `preflight.generated.css`)](../../../packages/support/assets/src/styles/index.css) | [`css/index.css`](../../../vendor/filament/support/resources/css/index.css) | done | — | [semantics](#the-stylesheet-reads-tailwinds-scales-through-sylaments-tokens) · [semantics](#the-generated-sheets-are-committed-so-the-scoped-preflight-is-frozen-at-sylaments-tailwind) · [color-manager.md](color-manager.md) |
 | [The Inter faces (`fonts.css`)](../../../packages/support/assets/src/styles/fonts.css) | [`dist/fonts/inter/index.css`](../../../vendor/filament/filament/dist/fonts/inter/index.css) | done | — | [semantics](#inter-ships-in-the-seven-subsets-filament-ships) |
 | [Token bridge for an application's own Tailwind (`tailwind-bridge.css`)](../../../packages/support/assets/src/styles/tailwind-bridge.css) | — (no Filament source) | done | — | [semantics](#the-token-bridge-maps-colours-and-the-dark-variant-only) |
 | [Base layer (`base.css`)](../../../packages/support/assets/src/styles/base.css) | [`css/base.css`](../../../vendor/filament/support/resources/css/base.css) | done | — | [diverges](#the-base-layer-is-scoped-to-sy-and-adds-the-cloak-and-colour-scheme-rules) |
 | [`uncloak()` helper](../../../packages/support/assets/src/utils/cloak.ts) | Alpine's `x-cloak` | done | — | [diverges](#the-base-layer-is-scoped-to-sy-and-adds-the-cloak-and-colour-scheme-rules) |
-| [Eager `core` controller and its stylesheet autoimport](../../../packages/support/assets/src/controllers/core_controller.ts) | — | done | — | [semantics](#the-eager-core-controller-puts-the-toolkit-stylesheet-on-the-page) |
+| [Eager `core` controller, autoimporting no stylesheet](../../../packages/support/assets/src/controllers/core_controller.ts) | — | done | — | [semantics](#the-eager-core-controller-loads-the-package-and-no-stylesheet) |
 | [Translations (`hasTranslations`)](../../../packages/support/translations) | [`configurePackage()`](../../../vendor/filament/support/src/SupportServiceProvider.php), [`resources/lang/en/`](../../../vendor/filament/support/resources/lang/en) | done | — | [semantics](#the-catalogue-holds-the-keys-supports-code-reads) |
 | Livewire request / component wiring | [`packageRegistered()`/`packageBooted()`](../../../vendor/filament/support/src/SupportServiceProvider.php) | blocked | live-component-state work | [detail](#livewire-request-and-component-wiring-is-not-ported) |
 | Blade directives & string macros | [`packageBooted()`](../../../vendor/filament/support/src/SupportServiceProvider.php) | skipped | — | [diverges](#blade-directives-and-string-macros-are-not-ported) |
@@ -62,20 +62,22 @@ Livewire → UX LiveComponent is a systematic [translation](../translations.md#i
 
 ## Semantics
 
-### The asset prepend is guarded, and the built directory needs only Stimulus from the importmap
+### The asset prepend is unconditional, and the built directory needs only Stimulus from the importmap
 
-[`SylamentBundle::prependAssetMapper()`](../../../packages/support/src/SylamentBundle.php), which `prependExtension()` calls here and in every bundle with an `assets/` workspace, registers `packages/support/assets/dist` into `framework.asset_mapper.paths` under the alias `@sylament/support`, but only when [`isAssetMapperAvailable()`](../../../packages/support/src/SylamentBundle.php) confirms `AssetMapperInterface` exists and FrameworkBundle ships `Resources/config/asset_mapper.php`, the guard that keeps `symfony/asset-mapper` an optional dependency for production consumers.
+[`SylamentBundle::prependAssetMapper()`](../../../packages/support/src/SylamentBundle.php), which `prependExtension()` calls here and in every bundle with an `assets/` workspace, registers `packages/support/assets/dist` into `framework.asset_mapper.paths` under the alias `@sylament/support`.
 It is the Symfony analog of Filament registering `Js::make('support', …)` with `FilamentAsset`.
-The guard and the prepend live on [`SylamentBundle`](../../../packages/support/src/SylamentBundle.php), so its false branch, which returns without prepending, is one behaviour for every bundle that prepends, and its pin is one case derived over every `SylamentBundle` the kernel registers.
+`symfony/asset-mapper` and `symfony/asset` are requires of support, because `sylament_styles()` resolves its stylesheets through them ([color-manager.md](color-manager.md#sylament_styles-links-every-stylesheet-in-a-fixed-order)), so the prepend asks nothing first; Encore is unsupported ([assets.md](../../internals/assets.md#is-webpack-encore-supported)), so no install runs without AssetMapper.
+The prepend lives on [`SylamentBundle`](../../../packages/support/src/SylamentBundle.php), so it is one behaviour for every bundle that prepends, and its pin is one case derived over every `SylamentBundle` the kernel registers.
 The prepend is checked where StimulusBundle's controllers-map generator checks it, by asking `AssetMapperInterface` for a built controller by source path and requiring the `@sylament/support` logical path back, so a prepend that is present but misaliased fails where an assertion on the compiled `framework.asset_mapper.paths` array would pass.
 
 What lands in that directory is [`assets/scripts/build-js.mjs`](../../../packages/support/assets/scripts/build-js.mjs)'s business: every `src/**/*.ts` builds per file and unbundled, its import specifiers shipped verbatim for the consuming app's importmap to resolve, except the entries in that script's `BUNDLED_ENTRIES` table, the `dropdown` controller bundling `@floating-ui/dom` and the `sortable` controller bundling `sortablejs` ([sortable.md](sortable.md#sortablejs-is-bundled-twice-pinned-to-one-version)), which inline their library behind a licence banner composed from the installed package and keep `@hotwired/stimulus` external.
 So the prepended directory needs no importmap entry beyond Stimulus itself.
 
-### The eager `core` controller puts the toolkit stylesheet on the page
+### The eager `core` controller loads the package and no stylesheet
 
-[`core_controller.ts`](../../../packages/support/assets/src/controllers/core_controller.ts) is an empty controller, registered `eager` and `enabled` under `symfony.controllers.core` in [`package.json`](../../../packages/support/assets/package.json), whose `autoimport` of `@sylament/support/styles/index.css` puts the whole toolkit stylesheet on the page and keeps `@sylament/support` in AssetMapper's eager import graph.
-A lazy or disabled entry, or a moved autoimport path, drops every package's styles without an error, since nothing else loads the stylesheet.
+[`core_controller.ts`](../../../packages/support/assets/src/controllers/core_controller.ts) is an empty controller, registered `eager` and `enabled` under `symfony.controllers.core` in [`package.json`](../../../packages/support/assets/package.json), which keeps `@sylament/support` in AssetMapper's eager import graph.
+It autoimports no stylesheet: `sylament_styles()` links the sheet, because StimulusBundle compiles every enabled controller into the one `controllers.js` each entry imports, so an autoimported sheet would load on every page whatever the panel, could not be replaced by a panel's theme, and would sit wherever `importmap()` prints it, after the stylesheets the head links first.
+StimulusBundle reads an `autoimport` only from the application's own `controllers.json`, so an application that copied the line before keeps loading the sheet a second time until it removes it there.
 
 ### The stylesheet reads Tailwind's scales through Sylament's tokens
 
@@ -84,7 +86,7 @@ An application's own Tailwind therefore never rescales Sylament's components, an
 Its `@theme inline` block maps spacing, the `sm` to `xl` radii, the `xs` to `3xl` type steps with their line heights, and the sans, mono and serif families onto `--sy-` tokens, whose defaults are Tailwind's own values on `:root` in `@layer theme`, so `p-2` compiles to `calc(var(--sy-spacing) * 2)` and one `:root { --sy-spacing: … }` retunes every component with no build.
 `font-sans` reads the private `--_sy-font-sans`, which holds Tailwind's sans stack and becomes the panel font inside `.sy-pa-body` ([assets.md](../panels/assets.md#the-panels-font-is-inter-and-it-is-scoped-to-the-shell-root)).
 Which tokens are promised, and which variables are knobs, is in [stability.md](../../internals/stability.md#tokens-and-knobs).
-`core.css` holds the layer statement, both Tailwind imports, the scoped preflight, the base and utility layers, the components, the dark variant, the bridge and the `:root` tokens; [`index.css`](../../../packages/support/assets/src/styles/index.css) imports it, the Inter faces and every package's aggregator, and is what the precompiled `dist/styles/index.css` is built from, while panels' source entry imports `core.css` and only the packages panels requires ([assets.md](../panels/assets.md#the-source-entry-compiles-core-and-the-packages-panels-requires)).
+`core.css` holds the layer statement, both Tailwind imports, the scoped preflight, the base and utility layers, the components, the dark variant, the bridge and the `:root` tokens; [`index.css`](../../../packages/support/assets/src/styles/index.css) imports it and every package's aggregator, and is what the precompiled `dist/styles/index.css` is built from, while panels' source entry imports `core.css` and only the packages panels requires ([assets.md](../panels/assets.md#the-source-entry-compiles-core-and-the-packages-panels-requires)).
 
 ### The generated sheets are committed, so the scoped preflight is frozen at Sylament's Tailwind
 
@@ -96,7 +98,7 @@ The consequence is that a custom theme gets the preflight of the Tailwind versio
 
 [`fonts.css`](../../../packages/support/assets/src/styles/fonts.css) declares Inter Variable's latin, latin-ext, cyrillic, cyrillic-ext, greek, greek-ext and vietnamese faces, copied from the installed `@fontsource-variable/inter` with each `unicode-range`, so a page downloads only the files its text needs (č, ž and ľ are in latin-ext alone).
 `copy-fonts.mjs` copies each subset's woff2 and the licence into `dist/styles/fonts/`.
-`index.css` imports the faces, so the precompiled sheet carries them, and `build:css` also writes them alone to `dist/styles/fonts.css`, for a stylesheet compiled from the source entry, which carries none.
+`build:css` writes them alone to `dist/styles/fonts.css`, which `sylament_styles()` links beside the precompiled sheet or a compiled theme, so neither carries an `@font-face` and a theme never needs the font files the Tailwind CLI would leave unresolved.
 
 ### The token bridge maps colours and the dark variant only
 

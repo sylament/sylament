@@ -1,0 +1,7 @@
+<link {{ sy_attrs({rel: 'stylesheet', href: stylesheet}, attributes) }}>
+<link {{ sy_attrs({rel: 'stylesheet', href: fontsStylesheet}, attributes) }}>
+{% if palette|length > 0 %}
+    <style {{ sy_attrs({nonce: nonce}, attributes) }}>
+{{ palette }}
+    </style>
+{% endif %}

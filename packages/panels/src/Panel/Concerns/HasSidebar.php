@@ -8,7 +8,16 @@ use Closure;
 
 trait HasSidebar
 {
+    protected string|Closure $sidebarWidth = '18rem';
+
     protected bool|Closure $hasCollapsibleNavigationGroups = true;
+
+    public function sidebarWidth(string|Closure $width): static
+    {
+        $this->sidebarWidth = $width;
+
+        return $this;
+    }
 
     public function collapsibleNavigationGroups(bool|Closure $condition = true): static
     {
@@ -20,5 +29,10 @@ trait HasSidebar
     public function hasCollapsibleNavigationGroups(): bool
     {
         return (bool) $this->evaluate($this->hasCollapsibleNavigationGroups);
+    }
+
+    public function getSidebarWidth(): string
+    {
+        return $this->evaluate($this->sidebarWidth);
     }
 }

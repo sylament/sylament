@@ -1,0 +1,13 @@
+/* A runtime theme: tokens and `sy-` hook rules in plain `@layer components`, with no build, loaded after Sylament's
+   sheet through the panel's own entry (`compact.js`), so a layered rule here beats Sylament's own defaults. */
+@layer components {
+    :root {
+        --sy-spacing: 0.2rem;
+        --sy-radius-md: 0.25rem;
+        --sy-sidebar-width: 15rem;
+    }
+
+    .sy-pa-topbar {
+        border-bottom-width: 2px;
+    }
+}

@@ -1,0 +1,6 @@
+/* Stands in for a theme an application compiles from Sylament's source entry and names through `Panel::theme()`. */
+@layer components {
+    .sy-pa-body {
+        outline: none;
+    }
+}

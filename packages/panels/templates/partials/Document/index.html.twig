@@ -6,6 +6,10 @@
 
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
+            {% if panel.getFavicon %}
+                <link rel="icon" href="{{ asset(panel.getFavicon) }}">
+            {% endif %}
+            <meta name="sylament-panel" content="{{ panel.getId }}" data-turbo-track="reload">
             <title>{% block document_title %}{{ pageTitle }}{% if panel.getBrandName %} — {{ panel.getBrandName }}{% endif %}{% endblock document_title %}</title>
 
             <script{% guard function csp_nonce %} nonce="{{ csp_nonce('script') }}"{% endguard %}>
@@ -21,11 +25,37 @@
             {{ sy_render_hook('panels::styles.before', scopes: renderHookScopes) }}
 
             {% block document_stylesheets %}
+                {% set styleNonce = null %}
                 {% guard function csp_nonce %}
-                    {{ sylament_styles(nonce: csp_nonce('style')) }}
-                {% else %}
-                    {{ sylament_styles() }}
+                    {% set styleNonce = csp_nonce('style') %}
                 {% endguard %}
+
+                {{ sylament_styles(theme: panel.getTheme, nonce: styleNonce, attributes: {'data-turbo-track': 'reload'}) }}
+
+                {% for preload in [...panel.getFontPreload, ...panel.getMonoFontPreload, ...panel.getSerifFontPreload] %}
+                    <link rel="preload" href="{{ asset(preload) }}" as="font" type="font/woff2" crossorigin>
+                {% endfor %}
+
+                {{ panel.getFontHtml }}
+                {{ panel.getMonoFontHtml }}
+                {{ panel.getSerifFontHtml }}
+
+                <style {{ sy_attrs({nonce: styleNonce, 'data-turbo-track': 'reload'}) }}>
+                    @layer theme {
+                        :root {
+                            --sy-sidebar-width: {{ panel.getSidebarWidth }};
+                            {% if panel.hasCustomFontFamily %}
+                                --sy-font: '{{ panel.getFontFamily|e('css') }}', ui-sans-serif, system-ui, sans-serif;
+                            {% endif %}
+                            {% if panel.hasCustomMonoFontFamily %}
+                                --sy-font-mono: '{{ panel.getMonoFontFamily|e('css') }}', ui-monospace, monospace;
+                            {% endif %}
+                            {% if panel.hasCustomSerifFontFamily %}
+                                --sy-font-serif: '{{ panel.getSerifFontFamily|e('css') }}', ui-serif, serif;
+                            {% endif %}
+                        }
+                    }
+                </style>
             {% endblock document_stylesheets %}
 
             {{ sy_render_hook('panels::styles.after', scopes: renderHookScopes) }}
@@ -35,9 +65,9 @@
             {% block document_javascripts %}
                 {% block document_importmap %}
                     {% guard function csp_nonce %}
-                        {{ importmap('app', {nonce: csp_nonce('script')}) }}
+                        {{ importmap(panel.getImportmapEntrypoints, {nonce: csp_nonce('script')}) }}
                     {% else %}
-                        {{ importmap('app') }}
+                        {{ importmap(panel.getImportmapEntrypoints) }}
                     {% endguard %}
                 {% endblock document_importmap %}
             {% endblock document_javascripts %}
@@ -47,7 +77,7 @@
             {{ sy_render_hook('panels::head.end', scopes: renderHookScopes) }}
         {% endblock document_head %}
     </head>
-    <body {{ sy_attrs({class: 'sy'}, bodyAttributes) }}>
+    <body {{ sy_attrs({class: 'sy sy-panel-' ~ panel.getId}, bodyAttributes) }}>
         {% block document_body %}
             {{ sy_render_hook('panels::body.start', scopes: renderHookScopes) }}
 

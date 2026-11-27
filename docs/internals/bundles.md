@@ -2,11 +2,11 @@
 
 How a Sylament bundle class is put together, and why the wiring rules in `.claude/rules/bundles.md` and `.claude/rules/colors.md` are shaped the way they are. Component behaviour (how `make()` resolves, the static-instance pattern, closure evaluation) is in `.claude/rules/php.md` and the port trail; this page covers only the container side.
 
-## Why is asset-mapper optional?
+## Why does every bundle prepend its assets unconditionally?
 
-`SylamentBundle::isAssetMapperAvailable()` returns true only when `AssetMapperInterface` exists and FrameworkBundle ships `Resources/config/asset_mapper.php`. `SylamentBundle::prependAssetMapper()` returns early when it is false, and otherwise prepends the bundle's `assets/dist` directory as `@sylament/<pkg>`, the path taken from `getPath()` and `<pkg>` from the `Sylament<Pkg>Bundle` class name. Each bundle with an `assets/` workspace calls it from `prependExtension()`, so the opt-in stays explicit per bundle rather than an `is_dir()` check that would skip a missing `dist/` in silence. `infolists` and `widgets` have no workspace and no `prependExtension()`.
+`SylamentBundle::prependAssetMapper()` prepends the bundle's `assets/dist` directory as `@sylament/<pkg>`, the path taken from `getPath()` and `<pkg>` from the `Sylament<Pkg>Bundle` class name. Each bundle with an `assets/` workspace calls it from `prependExtension()`, so the opt-in stays explicit per bundle rather than an `is_dir()` check that would skip a missing `dist/` in silence. `infolists` and `widgets` have no workspace and no `prependExtension()`.
 
-The guard lets a consuming application run without `symfony/asset-mapper`. The monorepo installs it only as a root dev dependency, so the root suite's test kernel exercises the prepended path while no package manifest requires it. See `docs/progress/support/support-bundle.md`, section "The asset prepend is guarded, and the built directory needs only Stimulus from the importmap".
+It asks nothing first, because `symfony/asset-mapper` is a require: support's `sylament_styles()` resolves every stylesheet through AssetMapper and symfony/asset, panels' Document calls `importmap()` and `asset()`, and Encore is unsupported, so no install runs without it. See `docs/progress/support/support-bundle.md`, section "The asset prepend is unconditional, and the built directory needs only Stimulus from the importmap".
 
 ## Why does an application register the bundles by hand?
 

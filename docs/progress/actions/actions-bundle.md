@@ -83,7 +83,7 @@ Filament's Blade components need no service registration: Blade resolves `<x-fil
 Sylament's [`Modals`](../../../packages/actions/src/Twig/Components/Modals.php) is a class, so it has to be a container service tagged `twig.component`.
 [`configureTwigComponents()`](../../../packages/actions/src/SylamentActionsBundle.php) loads the `Twig/Components/` directory with `->autowire()->autoconfigure()`, and autoconfiguration lets the `#[AsTwigComponent]` attribute supply the tag (ux-twig-component registers it for autoconfiguration), so the attribute is the single source of truth for the component's name and template.
 `Modals` takes the component stack by **service id**, through `#[Autowire(service: 'ux.twig_component.component_stack')]` on its constructor, not by type: ux-twig-component registers no class alias for it, so autowiring by type would fail.
-Registration is unconditional, unlike [`isAssetMapperAvailable()`](../../../packages/support/src/SylamentBundle.php)'s optional-dependency guard, because `symfony/ux-twig-component` is a hard `require` of this package.
+Registration is unconditional, because `symfony/ux-twig-component` is a hard `require` of this package.
 A render case covers it: `<twig:SylamentActions:Modals />` only resolves if the service was registered and tagged.
 
 ### The bundle registers a `sy_render_action()` Twig extension, which Filament has no counterpart for
@@ -98,7 +98,7 @@ A host template's `{{ sy_render_action('delete') }}` renders the host's resolved
 ### Asset registration is an AssetMapper prepend
 
 Filament's `packageBooted()` calls `FilamentAsset::register([...], 'filament/actions')` with a single `Js::make('actions', __DIR__ . '/../dist/index.js')`.
-Sylament's translation is a [`prependExtension()`](../../../packages/actions/src/SylamentActionsBundle.php) calling the inherited [`SylamentBundle::prependAssetMapper()`](../../../packages/support/src/SylamentBundle.php), which maps `packages/actions/assets/dist` to `@sylament/actions` only when AssetMapper is available ([guard](../support/support-bundle.md#the-asset-prepend-is-guarded-and-the-built-directory-needs-only-stimulus-from-the-importmap)).
+Sylament's translation is a [`prependExtension()`](../../../packages/actions/src/SylamentActionsBundle.php) calling the inherited [`SylamentBundle::prependAssetMapper()`](../../../packages/support/src/SylamentBundle.php), which maps `packages/actions/assets/dist` to `@sylament/actions` ([support-bundle.md](../support/support-bundle.md#the-asset-prepend-is-unconditional-and-the-built-directory-needs-only-stimulus-from-the-importmap)).
 
 Without it the failure is loud rather than silent, which is worth knowing because it lands nowhere near a click.
 StimulusBundle resolves a `controllers.json` entry by reading the PHP package's `assets/package.json` ([`UxPackageReader`](../../../vendor/symfony/stimulus-bundle/src/Ux/UxPackageReader.php) turns `@sylament/actions` back into the `sylament/actions` install path), then calls `assetMapper->getAssetFromSourcePath()` on `<packageDirectory>/` plus the controller's `main` and **throws** `Could not find an asset mapper path that points to the "…" controller` when the path sits outside every registered one ([`ControllersMapGenerator`](../../../vendor/symfony/stimulus-bundle/src/AssetMapper/ControllersMapGenerator.php)).

@@ -7,9 +7,53 @@ use Sylament\Support\Colors\ColorManager;
 use Sylament\Support\Colors\Components\BadgeComponent;
 use Sylament\Support\Twig\Extension\ColorExtension;
 use Symfony\Component\DomCrawler\Crawler;
+use Twig\Error\RuntimeError;
 
-it('emits nothing when nothing is registered over the shipped palettes', function (): void {
-    expect($this::getContainer()->get('twig')->createTemplate('{{ sylament_styles() }}')->render())->toBe('');
+it("links Sylament's sheet, then its fonts sheet, then the palette, ahead of the application's own CSS, tracking none of them", function (): void {
+    $this::getContainer()->get(ColorManager::class)->register(['brand' => Color::Teal]);
+    $packages = $this::getContainer()->get('assets.packages');
+
+    $head = new Crawler($this::getContainer()->get('twig')->render('@Fixtures/support/application-page.html.twig'))->filter('head > link[rel="stylesheet"], head > style');
+
+    expect($head->each(fn (Crawler $element): string => $element->nodeName() === 'style' ? 'palette' : (string) $element->attr('href')))->toBe([
+        $packages->getUrl('@sylament/support/styles/index.css'),
+        $packages->getUrl('@sylament/support/styles/fonts.css'),
+        'palette',
+        $packages->getUrl('styles/application.css'),
+    ])
+        ->and($head->filter('[data-turbo-track]'))->toHaveCount(0);
+});
+
+it('prints no palette style when nothing is registered over the shipped palettes', function (): void {
+    $styles = new Crawler($this::getContainer()->get('twig')->createTemplate('<head>{{ sylament_styles() }}</head>')->render());
+
+    expect($styles->filter('link[rel="stylesheet"]'))->toHaveCount(2)
+        ->and($styles->filter('style'))->toHaveCount(0);
+});
+
+it("links the theme it is handed in place of Sylament's sheet, still beside the fonts sheet", function (): void {
+    $packages = $this::getContainer()->get('assets.packages');
+
+    $links = new Crawler($this::getContainer()->get('twig')->createTemplate("<head>{{ sylament_styles(theme: 'styles/panel-theme.css') }}</head>")->render())->filter('link[rel="stylesheet"]');
+
+    expect($links->each(fn (Crawler $link): string => (string) $link->attr('href')))->toBe([
+        $packages->getUrl('styles/panel-theme.css'),
+        $packages->getUrl('@sylament/support/styles/fonts.css'),
+    ]);
+});
+
+it('refuses a theme path AssetMapper does not know, naming it', function (): void {
+    expect(fn (): string => $this::getContainer()->get('twig')->createTemplate("{{ sylament_styles(theme: 'styles/nope.css') }}")->render())
+        ->toThrow(RuntimeError::class, 'The stylesheet "styles/nope.css" is no asset AssetMapper knows');
+});
+
+it('writes the attributes it is handed on every link and style it prints', function (): void {
+    $this::getContainer()->get(ColorManager::class)->register(['brand' => Color::Teal]);
+
+    $printed = new Crawler($this::getContainer()->get('twig')->createTemplate("<head>{{ sylament_styles(attributes: {'data-turbo-track': 'reload'}) }}</head>")->render())->filter('link, style');
+
+    expect($printed)->toHaveCount(3)
+        ->and($printed->each(fn (Crawler $element): ?string => $element->attr('data-turbo-track')))->toBe(['reload', 'reload', 'reload']);
 });
 
 it('emits a :root palette and a swap class for a newly named palette', function (): void {

@@ -10,6 +10,7 @@ description: TypeScript, the asset workspaces, the JS build script and how Stimu
 # Frontend rules
 
 - **Declare every import in the importing workspace's own `package.json`;** `hoistPattern: []` blocks parent-walking, so "Module not found" means that manifest lacks it.
+- **Ship JavaScript only as a Stimulus controller, never as an entry module;** a panel page imports the application's own `sylament` entry, so a module of ours has no page to load on.
 - **Reach PHP only through AssetMapper,** which maps each bundle's `assets/dist` as `@sylament/<pkg>`; the two dependency graphs share nothing else.
 - **Keep `tsconfig.base.json` the only compiler config** (strict, ES2022, ESM, bundler resolution); every workspace `tsconfig.json` just extends it.
 - **Write relative imports with the compiled `.js` extension;** the per-file build ships specifiers verbatim, so an extensionless import type-checks and then 404s.

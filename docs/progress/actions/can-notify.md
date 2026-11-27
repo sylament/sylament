@@ -68,7 +68,7 @@ A closure given the counting injections may return a message built from them, wh
 
 Filament's `filament/actions` **requires** `filament/notifications`, so its `CanNotify` imports `Notification` and calls it unconditionally.
 The port cannot copy that edge: `sylament/notifications` requires `sylament/actions` (a notification carries `Action`s in its body), so a `require` back would be a composer cycle.
-So the send arm takes the shape the repo reserves for exactly this case, the one [`HasActions`' table branch](has-actions.md#the-table-branch-reaches-tables-through-a-guarded-soft-reference) uses and the one support's `isAssetMapperAvailable()` established:
+So the send arm takes the shape the repo reserves for exactly this case, the one [`HasActions`' table branch](has-actions.md#the-table-branch-reaches-tables-through-a-guarded-soft-reference) uses:
 
 - **the guard** — `class_exists(Notification::class)` in front of every use, in the same early return as the disable flag.
   `Notification::class` on an imported name is a compile-time string and autoloads nothing, so in an install without the package the symbol is never resolved and both send methods are chainable no-ops.

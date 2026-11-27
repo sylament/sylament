@@ -12,6 +12,9 @@ return static function (ContainerConfigurator $container): void {
         'session' => [
             'storage_factory_id' => 'session.storage.factory.mock_file',
         ],
+        'assets' => [
+            'enabled' => true,
+        ],
         'asset_mapper' => [
             'paths' => ['assets/'],
         ],

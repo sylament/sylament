@@ -26,7 +26,9 @@ The page chrome the page's own component renders is [custom-pages.md](custom-pag
 | [`PageController`](../../../packages/panels/src/Controllers/PageController.php) | no Filament counterpart: a Filament page is its own route action | done | — | [diverges](#a-panel-page-is-rendered-by-a-controller-not-routed-to-directly) · [semantics](#the-controller-reads-the-document-values-off-the-un-mounted-page) |
 | [`PageController`](../../../packages/panels/src/Controllers/PageController.php), the route parameters as component props | no Filament counterpart | done | — | [semantics](#componentprops-hands-the-page-every-route-parameter-not-starting-with-_) |
 | [`PageController`](../../../packages/panels/src/Controllers/PageController.php), the mount-time HTTP exception unwrap | no Filament counterpart | done | — | [diverges](#a-mount-time-http-exception-is-unwrapped-from-twigs-render-error) |
-| [Document template](../../../packages/panels/templates/partials/Document/index.html.twig) | [`components/layout/base.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/base.blade.php) | in progress | — | [detail](#the-document-carries-the-shell-and-none-of-the-panels-appearance-settings) · [diverges](#the-document-calls-importmap-unguarded) |
+| [Document template](../../../packages/panels/templates/partials/Document/index.html.twig) | [`components/layout/base.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/base.blade.php) | in progress | — | [detail](#the-document-carries-the-panels-head-but-not-its-dark-mode-settings) · [diverges](#the-document-calls-importmap-unguarded) |
+| The document's panel head: the favicon, the panel marker, `sylament_styles(theme:)`, the font preloads and provider HTML, the `:root` style, the panel's entries and the `sy-panel-<id>` body class | `base.blade.php`'s favicon, theme, font and `:root` lines and its `fi-panel-<id>` class | done | — | [panel.md](panel.md#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) · [panel.md](panel.md#a-panel-page-loads-the-panels-own-entries-never-the-applications-app) |
+| The document's Turbo tracking of the panel head | no Filament counterpart: Livewire's `wire:navigate` replaces Turbo Drive | done | — | [semantics](#a-panel-head-is-tracked-for-turbo-and-an-application-page-is-not) |
 | The document's regions, `document_head` and `document_body`, and its four inner blocks | no Filament counterpart: a Blade layout has no blocks | done | — | [semantics](#the-document-is-six-region-blocks-around-its-render-hook-positions) |
 | The document's render-hook positions, scoped to the page | `base.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-document-is-six-region-blocks-around-its-render-hook-positions) · [diverges](#the-scripts-hooks-sit-around-the-importmap-in-head) |
 | The document's layout dispatch over `layoutProps` | Livewire's `->layout($this->getLayout(), …)` | done | — | [custom-pages.md](custom-pages.md#every-layout-takes-one-five-prop-contract) |
@@ -47,9 +49,9 @@ An application overrides a block from `templates/bundles/SylamentPanelsBundle/pa
 | --- | --- | --- | --- | --- |
 | `document_head` | [`partials/Document/index.html.twig`](../../../packages/panels/templates/partials/Document/index.html.twig) | the `<head>` | everything inside `<head>`, from `panels::head.start` to `panels::head.end` | no |
 | `document_title` | [`partials/Document/index.html.twig`](../../../packages/panels/templates/partials/Document/index.html.twig) | the document title | the text of `<title>`: the page title, then the brand name when the panel has one | no |
-| `document_stylesheets` | [`partials/Document/index.html.twig`](../../../packages/panels/templates/partials/Document/index.html.twig) | the stylesheets | `sylament_styles()`, with the style nonce under `{% guard function csp_nonce %}`, between `panels::styles.before` and `panels::styles.after` | no |
+| `document_stylesheets` | [`partials/Document/index.html.twig`](../../../packages/panels/templates/partials/Document/index.html.twig) | the stylesheets | `sylament_styles()` with the panel's theme and the Turbo tracking, the font preloads and provider HTML, and the panel's `:root` style, each nonced under `{% guard function csp_nonce %}`, between `panels::styles.before` and `panels::styles.after` | no |
 | `document_javascripts` | [`partials/Document/index.html.twig`](../../../packages/panels/templates/partials/Document/index.html.twig) | the scripts | `document_importmap`, between `panels::scripts.before` and `panels::scripts.after` | no |
-| `document_importmap` | [`partials/Document/index.html.twig`](../../../packages/panels/templates/partials/Document/index.html.twig) | the importmap | `importmap('app')`, with the script nonce under `{% guard function csp_nonce %}` | no |
+| `document_importmap` | [`partials/Document/index.html.twig`](../../../packages/panels/templates/partials/Document/index.html.twig) | the importmap | `importmap()` of the panel's entries, with the script nonce under `{% guard function csp_nonce %}` | no |
 | `document_body` | [`partials/Document/index.html.twig`](../../../packages/panels/templates/partials/Document/index.html.twig) | the `<body>` content | `panels::body.start`, the layout dispatch, the notifications outlet and `panels::body.end` | no |
 
 ## Details
@@ -66,12 +68,12 @@ Filament's layout renders `<html lang>` from the application's locale and `dir` 
 The port's `PageController` hands the [Document template](../../../packages/panels/templates/partials/Document/index.html.twig) `lang` `en` and no `dir` whatever the request's locale, and the panels catalogue has no `layout.direction` key.
 **Next step:** render `lang` from the request's locale and `dir` from a `layout.direction` message, as Filament's layout does.
 
-### The document carries the shell and none of the panel's appearance settings
+### The document carries the panel's head but not its dark-mode settings
 
-`Document/index.html.twig` renders the title (the page title, then the brand name when the panel has one), the theme head script, `sylament_styles()`, the importmap, a `<body>` carrying the `sy` marker and whatever [`getExtraBodyAttributes()`](custom-pages.md#the-document-body-always-carries-the-sy-marker) answered, the page's layout with the page's live component in its content block, and the notifications outlet, in the regions [the region table](#the-document-is-six-region-blocks-around-its-render-hook-positions) lists.
+`Document/index.html.twig` renders the title (the page title, then the brand name when the panel has one), the panel's favicon and marker, the theme head script, the panel's stylesheets, fonts and `:root` style ([panel.md](panel.md#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head)), the importmap of the panel's entries, a `<body>` carrying the `sy` marker, `sy-panel-<id>` and whatever [`getExtraBodyAttributes()`](custom-pages.md#the-document-body-always-carries-the-sy-marker) answered, the page's layout with the page's live component in its content block, and the notifications outlet, in the regions [the region table](#the-document-is-six-region-blocks-around-its-render-hook-positions) lists.
 The layout is the component the page's [`getLayout()`](custom-pages.md#every-layout-takes-one-five-prop-contract) names, handed the `maxContentWidthClass` the controller [resolved for this request](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller) among its five props.
 
-Filament's `base.blade.php` also carries what the unported panel traits configure: the CSRF meta tag, the favicon, the theme and font links, the sidebar-width and font custom properties, the dark-mode configuration arms, the `fi-panel-<id>` body class and broadcasting.
+Filament's `base.blade.php` also carries what the unported panel traits configure: the CSRF meta tag, the dark-mode configuration arms and broadcasting.
 Each lands with the `Panel/Concerns` trait that configures it, in the region the table names.
 
 ### A panel's access rules do not reach its live requests
@@ -132,7 +134,7 @@ The points an application adds to without replacing anything are render-hook pos
 
 | Region | Holds, in order |
 | --- | --- |
-| `document_head` | `panels::head.start`; the charset and viewport metas; `document_title`; the theme head script; `panels::styles.before`; `document_stylesheets` (`sylament_styles()`); `panels::styles.after`; `panels::scripts.before`; `document_javascripts` holding `document_importmap` (`importmap('app')`); `panels::scripts.after`; `panels::head.end` |
+| `document_head` | `panels::head.start`; the charset and viewport metas; the favicon; the `sylament-panel` meta; `document_title`; the theme head script; `panels::styles.before`; `document_stylesheets` (`sylament_styles(theme:)`, the font preloads and provider HTML, the panel's `:root` style); `panels::styles.after`; `panels::scripts.before`; `document_javascripts` holding `document_importmap` (`importmap()` of the panel's entries); `panels::scripts.after`; `panels::head.end` |
 | `document_body` | `panels::body.start`; the layout dispatch, with the page's live component in its `content` block; the notifications outlet; `panels::body.end` |
 
 A start or end hook sits inside its region at its edge, and a before and after pair sits outside the block it brackets, so an override of `document_stylesheets` or `document_javascripts` keeps another package's hooks.
@@ -155,7 +157,7 @@ The storage read is `try`-guarded, so a browser refusing storage falls to the sa
 
 ### A panel page runs under a nonce policy with `'strict-dynamic'` and inline style attributes
 
-The Document hands a nonce to its three sinks inside `{% guard function csp_nonce %}`: the head script's `nonce` attribute, `importmap('app', {nonce: csp_nonce('script')})`, which nonces the importmap, its polyfill loader and its module script, and `sylament_styles(nonce: csp_nonce('style'))`.
+The Document hands a nonce to its four sinks inside `{% guard function csp_nonce %}`: the head script's `nonce` attribute, `importmap(panel.getImportmapEntrypoints, {nonce: csp_nonce('script')})`, which nonces the importmap, its polyfill loader and its module script, `sylament_styles(nonce: csp_nonce('style'))`, and the panel's `:root` `<style>`.
 `csp_nonce()` is the function a CSP bundle such as NelmioSecurityBundle registers and adds to its header, as EasyAdmin's layout reads it; Twig resolves the guard when it compiles the template, so without such a bundle the Document compiles its plain markup and nothing changes.
 An application's own base template outside panels calls `sylament_styles(nonce: …)` the same way.
 
@@ -166,7 +168,8 @@ default-src 'none'; script-src 'nonce-{n}' 'strict-dynamic'; style-src 'self' 'n
 img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'
 ```
 
-- `script-src` needs `'strict-dynamic'`: AssetMapper's `<link rel="modulepreload">` tags carry no nonce, so under `'self' 'nonce-…'` without it the preloaded `controllers.js` imports the support stylesheet's `data:` loader with no nonce, the module graph fails and no controller connects; under a nonce alone every preload link is reported once and the graph still loads through the nonced module script.
+- `script-src` needs `'strict-dynamic'`: AssetMapper's `<link rel="modulepreload">` tags carry no nonce, so under `'self' 'nonce-…'` without it the preloaded `controllers.js` imports the `data:` loader of `live.min.css`, the one stylesheet a controller still autoimports, with no nonce, the module graph fails and no controller connects; under a nonce alone every preload link is reported once and the graph still loads through the nonced module script.
+- A font provider other than the local one links a stylesheet on its own origin (`fonts.bunny.net`, `fonts.googleapis.com` with its files on `fonts.gstatic.com`), which `style-src` and `font-src` must then allow.
 - `style-src-attr 'unsafe-inline'` stays: per-instance colours, grid columns and widths are inline `style` attributes, as in Filament, and the tabs and notifications controllers write `style` and HTML through `setAttribute()` and `insertAdjacentHTML()`, which a strict `style-src` blocks.
 - `img-src data:` covers the SVG icons inside the shipped stylesheet, and `connect-src 'self'` the live requests.
 - `framework.asset_mapper.importmap_script_attributes` is no nonce lever: it is a constructor argument of the shared importmap renderer, fixed for a worker's process, and a static nonce there is baked into the polyfill loader beside the per-call one.
@@ -180,6 +183,15 @@ The notifications outlet is `<twig:SylamentNotifications:Notifications />` as a 
 It is also why a panel application needs `framework.session` enabled: the outlet drains the flash bag on **every** page render, and `RequestStack::getSession()` throws `SessionNotFoundException` on a request that carries none — so a session-less panel fails on its first page, not on its first toast.
 The **actions** outlet deliberately is not here, and Filament agrees: `<x-filament-actions::modals />` sits in its *page* view, not its layout.
 Ours has a second, harder reason — [`Modals`](../actions/has-actions.md) resolves its host live component by walking ux-twig-component's `ComponentStack`, so it only works rendered inside the component whose actions it shows, which a document-level outlet is not.
+
+### A panel head is tracked for Turbo, and an application page is not
+
+Turbo Drive's head merge only appends stylesheets and scripts, so a Turbo visit from an application page into a panel, or from one panel into another, would keep the previous page's CSS and JS on the new one.
+The Document marks every `<link>` and `<style>` `sylament_styles()` prints and its own `:root` `<style>` `data-turbo-track="reload"`, and prints `<meta name="sylament-panel" content="<id>" data-turbo-track="reload">`, so every visit that crosses into, out of or between panels changes the tracked signature and Turbo makes it a full page load.
+The marker is what tells two panels apart whose sheets and palettes come out identical, which would otherwise share one signature and let a visit between them keep the first panel's entries, favicon and font HTML.
+Every tracked element is the same on every page of one panel, the nonce aside, which Turbo strips before comparing, so a visit inside one panel stays a Turbo visit.
+An application's own pages are never tracked by Sylament: it calls `sylament_styles()` with no attributes, and a tracked application page would reload on every visit between its own pages.
+A `<meta name="turbo-root">` that would make leaving a panel one request instead of two is left to the application, with Turbo support as a whole.
 
 ## Divergences
 
@@ -251,11 +263,9 @@ Revisit if a real panel hits it.
 
 ### The document calls `importmap()` unguarded
 
-`Document/index.html.twig` calls `importmap('app')` with no check that AssetMapper is installed, so a consumer without `symfony/asset-mapper` gets an `Unknown "importmap" function` error on the first panel request.
-That is the intended behaviour, not an oversight.
-A `{% guard function importmap %}` could skip the call, as the Document's guard skips `csp_nonce()`, but the shell's JS (the sidebar Stimulus controller, live components) has no supported delivery path outside AssetMapper.
-Rendering a silently script-less shell would hand the user a drawer that never opens and a page whose actions do nothing, with nothing in the output saying why; a hard error naming the missing function is the better failure.
-`asset-mapper` therefore stays out of the package's composer `require` (it is the application's dependency, and the bundle's own [`prependExtension()` hook](../../../packages/panels/src/SylamentPanelsBundle.php) is guarded on it), and the entrypoint name is the Symfony-conventional `app` until panels grow asset settings of their own.
+`Document/index.html.twig` calls `importmap()` with no `{% guard function importmap %}`, as it guards `csp_nonce()`, because panels requires `symfony/asset-mapper` and `symfony/asset`: the Document calls `importmap()` and `asset()` on every page, and the shell's JS (the sidebar Stimulus controller, live components) has no delivery path outside AssetMapper, since Encore is unsupported ([assets.md](../../internals/assets.md#is-webpack-encore-supported)).
+FrameworkBundle registers `importmap()` and `asset()` for a non-dev requirement, so an application installing panels has both functions with no configuration of its own.
+The entries are the panel's ([panel.md](panel.md#a-panel-page-loads-the-panels-own-entries-never-the-applications-app)), never the Symfony-conventional `app`, so an application's frontend stays off panel pages unless a panel names it.
 
 ### The scripts hooks sit around the importmap in `<head>`
 

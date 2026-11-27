@@ -8,7 +8,7 @@
             :open="liveComponent.isMountedActionModalOpen(action.getNestingIndex)"
             :overlaid="not loop.last"
             :schema="liveComponent.mountedActionHasSchema(action) ? liveComponent.getMountedActionSchema(action.getNestingIndex, action) : null"
-            :renderHookScopes="this.getLiveComponentClass"
+            :renderHookScopes="[this.getLiveComponentClass]"
         />
     {% endif %}
 {% endfor %}

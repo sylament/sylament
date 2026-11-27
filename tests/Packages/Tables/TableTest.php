@@ -363,6 +363,13 @@ describe('render hooks', function (): void {
             ->toBe(['tables::toolbar.reorder-trigger.before', 'tables::toolbar.reorder-trigger.after', 'tables::toolbar.grouping-selector.before', 'tables::toolbar.grouping-selector.after']);
     });
 
+    it("hands the hook before the content the records, whether the pagination renders, and the host's table", function (): void {
+        $this->seed(new LarderJar('Plum'), new LarderJar('Quince'));
+
+        expect($this->createLiveComponent(HookedLarderJarTable::class)->render()->crawler())
+            ->toContainElement('.fixture-content-hook', '2 records, pagination true, host table true');
+    });
+
     it('renders no hook registered for another host', function (): void {
         $this->seed(new LarderJar('Plum'));
 
@@ -373,12 +380,12 @@ describe('render hooks', function (): void {
             ->and($crawler)->toContainElement(Selectors::HEADER_CELL, 'Label');
     });
 
-    it("replaces each column's header cell with the host's header-cell hook, handed the column", function (): void {
+    it("replaces each column's header cell with the host's header-cell hook, handed the column and whether the table reorders", function (): void {
         $this->seed(new LarderJar('Plum'));
 
         $crawler = $this->createLiveComponent(HookedLarderJarTable::class)->render()->crawler();
 
-        expect($crawler)->toContainElement(Selectors::HEADER_CELLS . '.fixture-header-cell', 'label')
+        expect($crawler)->toContainElement(Selectors::HEADER_CELLS . '.fixture-header-cell', 'label, reordering false')
             ->and($crawler->filter(Selectors::HEADER_CELL))->toHaveCount(0);
     });
 });

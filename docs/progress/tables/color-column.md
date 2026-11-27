@@ -34,10 +34,10 @@ Everything [`Column`](column.md) carries, from the name and the state read to th
 
 Each block wraps its region inside the region's condition.
 
-| Template | Block | Region | Wraps | Captured |
+| Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `partials/ColorColumn/index.html.twig` | `color_column_placeholder` | The placeholder, while the state is empty and a placeholder is set | `<p class="sy-ta-placeholder">` | no |
-| `partials/ColorColumn/index.html.twig` | `color_column_item` | One swatch with its copy control and link | `<span class="sy-ta-color-item">`, or the `<a>` around it | no |
+| `color_column_placeholder` | [`partials/ColorColumn/index.html.twig`](../../../packages/tables/templates/partials/ColorColumn/index.html.twig) | The placeholder, while the state is empty and a placeholder is set | `<p class="sy-ta-placeholder">` | no |
+| `color_column_item` | [`partials/ColorColumn/index.html.twig`](../../../packages/tables/templates/partials/ColorColumn/index.html.twig) | One swatch with its copy control and link | `<span class="sy-ta-color-item">`, or the `<a>` around it | no |
 
 ## Semantics
 

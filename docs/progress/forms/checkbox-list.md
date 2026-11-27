@@ -56,13 +56,13 @@ The template renders every option and every target server side, and [`checkbox_l
 
 An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/CheckboxList/index.html.twig`, which extends `@!SylamentForms/partials/CheckboxList/index.html.twig`.
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `checkbox_list_control` | the options group | `<div class="sy sy-fo-checkbox-list" role="group">` | yes, before the wrapper tag |
-| `checkbox_list_search` | the search field (`searchable()`, `searchPrompt()`) | `<twig:SylamentSupport:InputWrapper class="sy-fo-checkbox-list-search-input-wrp">`, inside `{% if hasSearch %}` | within `checkbox_list_control` |
-| `checkbox_list_actions` | the bulk toggle (`bulkToggleable()`, `selectAllAction()`, `deselectAllAction()`) | `<div class="sy-fo-checkbox-list-actions">`, inside `{% if hasBulkToggle %}` | within `checkbox_list_control` |
-| `checkbox_list_options` | the options (`options()`, `descriptions()`, `columns()`) | `<div class="sy-fo-checkbox-list-options">` | within `checkbox_list_control` |
-| `checkbox_list_no_search_results_message` | the empty-search message (`noSearchResultsMessage()`) | `<div class="sy-fo-checkbox-list-no-search-results-message">`, inside `{% if hasSearch %}` | within `checkbox_list_control` |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `checkbox_list_control` | [`partials/CheckboxList/index.html.twig`](../../../packages/forms/templates/partials/CheckboxList/index.html.twig) | the options group | `<div class="sy sy-fo-checkbox-list" role="group">` | yes; before the wrapper tag |
+| `checkbox_list_search` | [`partials/CheckboxList/index.html.twig`](../../../packages/forms/templates/partials/CheckboxList/index.html.twig) | the search field (`searchable()`, `searchPrompt()`) | `<twig:SylamentSupport:InputWrapper class="sy-fo-checkbox-list-search-input-wrp">`, inside `{% if hasSearch %}` | yes; within `checkbox_list_control` |
+| `checkbox_list_actions` | [`partials/CheckboxList/index.html.twig`](../../../packages/forms/templates/partials/CheckboxList/index.html.twig) | the bulk toggle (`bulkToggleable()`, `selectAllAction()`, `deselectAllAction()`) | `<div class="sy-fo-checkbox-list-actions">`, inside `{% if hasBulkToggle %}` | yes; within `checkbox_list_control` |
+| `checkbox_list_options` | [`partials/CheckboxList/index.html.twig`](../../../packages/forms/templates/partials/CheckboxList/index.html.twig) | the options (`options()`, `descriptions()`, `columns()`) | `<div class="sy-fo-checkbox-list-options">` | yes; within `checkbox_list_control` |
+| `checkbox_list_no_search_results_message` | [`partials/CheckboxList/index.html.twig`](../../../packages/forms/templates/partials/CheckboxList/index.html.twig) | the empty-search message (`noSearchResultsMessage()`) | `<div class="sy-fo-checkbox-list-no-search-results-message">`, inside `{% if hasSearch %}` | yes; within `checkbox_list_control` |
 
 ## Semantics
 

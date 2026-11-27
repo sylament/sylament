@@ -51,11 +51,11 @@ It is template-only: there is no Sylament PHP `ModalComponent` class.
 
 ## Blocks
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `modal_header` | the header: the close button, `icon`, `heading` and `description` | the `<header class="sy-modal-header">`, inside `hasHeader` | no |
-| `modal_content` | the content, the `content` slot | the `<div class="sy-modal-content">`, inside `hasContent` | no |
-| `modal_footer` | the footer: the `footer` slot, or `footerActions` with `footerActionsAlignment` | the `<footer class="sy-modal-footer">`, inside `hasFooter` | no |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `modal_header` | [`Modal`](../../../packages/support/templates/components/Modal/index.html.twig) | the header: the close button, `icon`, `heading` and `description` | the `<header class="sy-modal-header">`, inside `hasHeader` | no |
+| `modal_content` | [`Modal`](../../../packages/support/templates/components/Modal/index.html.twig) | the content, the `content` slot | the `<div class="sy-modal-content">`, inside `hasContent` | no |
+| `modal_footer` | [`Modal`](../../../packages/support/templates/components/Modal/index.html.twig) | the footer: the `footer` slot, or `footerActions` with `footerActionsAlignment` | the `<footer class="sy-modal-footer">`, inside `hasFooter` | no |
 
 ## Details
 

@@ -65,9 +65,9 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 
 An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/DateTimePicker/index.html.twig`, which extends `@!SylamentForms/partials/DateTimePicker/index.html.twig`.
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `date_time_picker_control` | the native control, with its affixes and datalist | `<twig:SylamentSupport:InputWrapper>` and the `<input>` inside it | yes, before the wrapper tag |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `date_time_picker_control` | [`partials/DateTimePicker/index.html.twig`](../../../packages/forms/templates/partials/DateTimePicker/index.html.twig) | the native control, with its affixes and datalist | `<twig:SylamentSupport:InputWrapper>` and the `<input>` inside it | yes; before the wrapper tag |
 
 ## Details
 

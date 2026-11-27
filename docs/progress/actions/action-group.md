@@ -65,14 +65,14 @@ owns:
 An application overrides a block from `templates/bundles/SylamentActionsBundle/partials/ActionGroup/<Template>.html.twig`, extending `@!SylamentActions/partials/ActionGroup/<Template>.html.twig`.
 `IconButtonTrigger.html.twig` declares no block, because its label is the support `IconButton`'s `label` prop rather than a region the trigger template renders.
 
-| Template | Block | Region | Wraps | Captured |
+| Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `index.html.twig` | `action_group_trigger` | the dropdown trigger, inside `{% if component.hasDropdown %}` | the `{% include %}` of `getTriggerTemplate()`, which fills the support `Dropdown`'s `trigger` slot | yes, before `<twig:SylamentSupport:Dropdown>` |
-| `index.html.twig` | `action_group_dropdown_actions` | the dropdown's actions, inside `{% if component.hasDropdown %}` | every `.sy-dropdown-list` of `getDropdownActionLists()`, which fill the support `Dropdown`'s `content` slot | yes, before `<twig:SylamentSupport:Dropdown>` |
-| `index.html.twig` | `action_group_actions` | the inline actions, in the `{% else %}` branch | every visible action inside the `.sy-ac-group` row | no |
-| `ButtonTrigger.html.twig` | `action_group_label` | the trigger's label | the support `Button`'s slot content | yes, before `<twig:SylamentSupport:Button>` |
-| `GroupedTrigger.html.twig` | `action_group_label` | the trigger's label | the support `DropdownItem`'s slot content, which it prints in `.sy-dropdown-item-label` | yes, before `<twig:SylamentSupport:DropdownItem>` |
-| `LinkTrigger.html.twig` | `action_group_label` | the trigger's label | the support `Link`'s slot content, which it prints in `.sy-link-label` | yes, before `<twig:SylamentSupport:Link>` |
+| `action_group_trigger` | [`partials/ActionGroup/index.html.twig`](../../../packages/actions/templates/partials/ActionGroup/index.html.twig) | the dropdown trigger, inside `{% if component.hasDropdown %}` | the `{% include %}` of `getTriggerTemplate()`, which fills the support `Dropdown`'s `trigger` slot | yes; before `<twig:SylamentSupport:Dropdown>` |
+| `action_group_dropdown_actions` | [`partials/ActionGroup/index.html.twig`](../../../packages/actions/templates/partials/ActionGroup/index.html.twig) | the dropdown's actions, inside `{% if component.hasDropdown %}` | every `.sy-dropdown-list` of `getDropdownActionLists()`, which fill the support `Dropdown`'s `content` slot | yes; before `<twig:SylamentSupport:Dropdown>` |
+| `action_group_actions` | [`partials/ActionGroup/index.html.twig`](../../../packages/actions/templates/partials/ActionGroup/index.html.twig) | the inline actions, in the `{% else %}` branch | every visible action inside the `.sy-ac-group` row | no |
+| `action_group_label` | [`partials/ActionGroup/ButtonTrigger.html.twig`](../../../packages/actions/templates/partials/ActionGroup/ButtonTrigger.html.twig) | the trigger's label | the support `Button`'s slot content | yes; before `<twig:SylamentSupport:Button>` |
+| `action_group_label` | [`partials/ActionGroup/GroupedTrigger.html.twig`](../../../packages/actions/templates/partials/ActionGroup/GroupedTrigger.html.twig) | the trigger's label | the support `DropdownItem`'s slot content, which it prints in `.sy-dropdown-item-label` | yes; before `<twig:SylamentSupport:DropdownItem>` |
+| `action_group_label` | [`partials/ActionGroup/LinkTrigger.html.twig`](../../../packages/actions/templates/partials/ActionGroup/LinkTrigger.html.twig) | the trigger's label | the support `Link`'s slot content, which it prints in `.sy-link-label` | yes; before `<twig:SylamentSupport:Link>` |
 
 ## Details
 

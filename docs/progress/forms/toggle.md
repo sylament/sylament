@@ -41,9 +41,9 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 
 An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/Toggle/index.html.twig`, which extends `@!SylamentForms/partials/Toggle/index.html.twig`.
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `toggle_control` | the switch, printed into the `labelPrefix` slot when `inline()` and into `content` otherwise | the `sy-fo-toggle` `<label>` (or `<span>` when inline) with its input, track and icons, inside the existing `control` capture | yes, before the wrapper tag |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `toggle_control` | [`partials/Toggle/index.html.twig`](../../../packages/forms/templates/partials/Toggle/index.html.twig) | the switch, printed into the `labelPrefix` slot when `inline()` and into `content` otherwise | the `sy-fo-toggle` `<label>` (or `<span>` when inline) with its input, track and icons, inside the existing `control` capture | yes; before the wrapper tag |
 
 ## Divergences
 

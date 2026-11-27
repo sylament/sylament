@@ -59,10 +59,10 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 
 An application overrides a block in `templates/components/SylamentForms/FieldWrapper.html.twig`, which extends `@!SylamentForms/components/FieldWrapper/index.html.twig` and declares no `{% props %}`.
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `field_wrapper_label` | the visible label (`label()`) with its `labelPrefix` and `labelSuffix` slots and the label schemas (`aboveLabel()`, `belowLabel()`, `beforeLabel()`, `afterLabel()`) | `<div class="sy-fo-field-label-col">`, inside its `{% if %}`; the screen-reader-only label of a hidden label stays outside | no |
-| `field_wrapper_error_messages` | the validation messages | `<ul class="sy-fo-field-error-list">`, inside `{% if hasErrors %}`, between the above- and below-error-message schemas (`aboveErrorMessage()`, `belowErrorMessage()`), which stay outside | no |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `field_wrapper_label` | [`FieldWrapper`](../../../packages/forms/templates/components/FieldWrapper/index.html.twig) | the visible label (`label()`) with its `labelPrefix` and `labelSuffix` slots and the label schemas (`aboveLabel()`, `belowLabel()`, `beforeLabel()`, `afterLabel()`) | `<div class="sy-fo-field-label-col">`, inside its `{% if %}`; the screen-reader-only label of a hidden label stays outside | no |
+| `field_wrapper_error_messages` | [`FieldWrapper`](../../../packages/forms/templates/components/FieldWrapper/index.html.twig) | the validation messages | `<ul class="sy-fo-field-error-list">`, inside `{% if hasErrors %}`, between the above- and below-error-message schemas (`aboveErrorMessage()`, `belowErrorMessage()`), which stay outside | no |
 
 ## Details
 

@@ -43,10 +43,10 @@ The rows inside those sections are `<twig:SylamentSupport:DropdownItem>`, tracke
 
 ## Blocks
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `dropdown_trigger` | the trigger, the `trigger` slot | the `<div class="sy-dropdown-trigger">`, always rendered | no |
-| `dropdown_content` | the panel's content, the `content` slot, with `width` and `maxHeight` | the `<div class="sy-dropdown-panel">`, always rendered | no |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `dropdown_trigger` | [`Dropdown`](../../../packages/support/templates/components/Dropdown/index.html.twig) | the trigger, the `trigger` slot | the `<div class="sy-dropdown-trigger">`, always rendered | no |
+| `dropdown_content` | [`Dropdown`](../../../packages/support/templates/components/Dropdown/index.html.twig) | the panel's content, the `content` slot, with `width` and `maxHeight` | the `<div class="sy-dropdown-panel">`, always rendered | no |
 
 ## Details
 

@@ -45,9 +45,9 @@ Extends [`Field`](../../../packages/forms/src/Components/Field.php) and adds the
 
 An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/Textarea/index.html.twig`, which extends `@!SylamentForms/partials/Textarea/index.html.twig`.
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `textarea_control` | the control, with its autosize sizer | `<twig:SylamentSupport:InputWrapper>` (class `sy-fo-textarea`) and the `<textarea>` inside it | yes, before the wrapper tag |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `textarea_control` | [`partials/Textarea/index.html.twig`](../../../packages/forms/templates/partials/Textarea/index.html.twig) | the control, with its autosize sizer | `<twig:SylamentSupport:InputWrapper>` (class `sy-fo-textarea`) and the `<textarea>` inside it | yes; before the wrapper tag |
 
 ## Semantics
 

@@ -36,10 +36,10 @@ The rows it shares with [`IconButton`](icon-button.md) link that file's entries.
 
 ## Blocks
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `link_icon` | the icon: `icon`, `iconAlias`, `iconSize` and `iconPosition` | the icon `sy_generate_icon_html()` emits, inside `icon` | yes |
-| `link_label` | the label, the `content` slot | the `<span class="sy-link-label">`, inside `not labelSrOnly` | no |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `link_icon` | [`Link`](../../../packages/support/templates/components/Link/index.html.twig) | the icon: `icon`, `iconAlias`, `iconSize` and `iconPosition` | the icon `sy_generate_icon_html()` emits, inside `icon` | yes |
+| `link_label` | [`Link`](../../../packages/support/templates/components/Link/index.html.twig) | the label, the `content` slot | the `<span class="sy-link-label">`, inside `not labelSrOnly` | no |
 
 The icon's block is captured once before the root element (`{% set iconHtml %}…{% endset %}`), because the icon prints before or after the label by `iconPosition`, and the captured variable then prints at either position.
 

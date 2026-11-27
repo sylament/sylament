@@ -47,11 +47,11 @@ It ports Filament's [`Filament\Tables\Columns\ImageColumn`](../../../vendor/fila
 
 Each block wraps its region inside the region's condition.
 
-| Template | Block | Region | Wraps | Captured |
+| Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `partials/ImageColumn/index.html.twig` | `image_column_placeholder` | The placeholder, while the state is empty and a placeholder is set | `<p class="sy-ta-placeholder">` | no |
-| `partials/ImageColumn/index.html.twig` | `image_column_item` | One image with its link | `<img>`, or the `<a>` around it | no |
-| `partials/ImageColumn/index.html.twig` | `image_column_limited_remaining_text` | The count of images past the limit, while the limit hides some and the remaining text is shown | `<div class="sy-ta-image-limited-remaining-text">` | no |
+| `image_column_placeholder` | [`partials/ImageColumn/index.html.twig`](../../../packages/tables/templates/partials/ImageColumn/index.html.twig) | The placeholder, while the state is empty and a placeholder is set | `<p class="sy-ta-placeholder">` | no |
+| `image_column_item` | [`partials/ImageColumn/index.html.twig`](../../../packages/tables/templates/partials/ImageColumn/index.html.twig) | One image with its link | `<img>`, or the `<a>` around it | no |
+| `image_column_limited_remaining_text` | [`partials/ImageColumn/index.html.twig`](../../../packages/tables/templates/partials/ImageColumn/index.html.twig) | The count of images past the limit, while the limit hides some and the remaining text is shown | `<div class="sy-ta-image-limited-remaining-text">` | no |
 
 ## Details
 

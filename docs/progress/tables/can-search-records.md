@@ -35,9 +35,9 @@ The host half of search, the terms and how they reach the query, is [host-can-se
 
 Each block wraps its region inside the region's condition.
 
-| Template | Block | Region | Wraps | Captured |
+| Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `components/SearchField/index.html.twig` | `search_field_input` | The search input with its placeholder, accessible label and live model | `<input class="sy-ta-search-input">` | no |
+| `search_field_input` | [`SearchField`](../../../packages/tables/templates/components/SearchField/index.html.twig) | The search input with its placeholder, accessible label and live model | `<input class="sy-ta-search-input">` | no |
 
 ## Details
 

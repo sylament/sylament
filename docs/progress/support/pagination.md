@@ -41,11 +41,11 @@ Filament's carrier is Laravel's `LengthAwarePaginator`, a framework class Sylame
 
 ## Blocks
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `pagination_overview` | the record overview, from `paginator` | the `<span class="sy-pagination-overview">` of both arms of the `firstRecordNumber` test, in one block, always rendered | no |
-| `pagination_per_page` | the records-per-page select: `pageOptions`, `currentPerPage` and `currentPageOptionProperty` | the `<label class="sy-pagination-per-page">`, inside the test for more than one page option | no |
-| `pagination_items` | the page links: `paginator` and `extremeLinks` | the `<ol class="sy-pagination-items">`, inside `paginator.hasPages` | no |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `pagination_overview` | [`Pagination`](../../../packages/support/templates/components/Pagination/index.html.twig) | the record overview, from `paginator` | the `<span class="sy-pagination-overview">` of both arms of the `firstRecordNumber` test, in one block, always rendered | no |
+| `pagination_per_page` | [`Pagination`](../../../packages/support/templates/components/Pagination/index.html.twig) | the records-per-page select: `pageOptions`, `currentPerPage` and `currentPageOptionProperty` | the `<label class="sy-pagination-per-page">`, inside the test for more than one page option | no |
+| `pagination_items` | [`Pagination`](../../../packages/support/templates/components/Pagination/index.html.twig) | the page links: `paginator` and `extremeLinks` | the `<ol class="sy-pagination-items">`, inside `paginator.hasPages` | no |
 
 ## Details
 

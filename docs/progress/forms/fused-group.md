@@ -44,10 +44,10 @@ The seam that switches the children off is schemas' [`Schema::fieldWrapperView()
 
 An application overrides `PlainFieldWrapper`'s block in `templates/components/SylamentForms/PlainFieldWrapper.html.twig`, which extends `@!SylamentForms/components/PlainFieldWrapper/index.html.twig` and declares no `{% props %}`, and `FusedGroup`'s in `templates/bundles/SylamentFormsBundle/partials/FusedGroup/index.html.twig`, which extends the same path under `@!SylamentForms/partials/FusedGroup/`.
 
-| Template | Block | Region | Wraps | Captured |
+| Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `components/PlainFieldWrapper` | `plain_field_wrapper_label` | a child field's screen-reader-only label (`label()`) | `<div class="sy-fo-field-label sy-sr-only">` or `<label class="sy-fo-field-label sy-sr-only">`, the alternatives of one `{% if labelAsHeading %}`, inside `{% if field.getLabel is not null %}` | no |
-| `partials/FusedGroup` | `fused_group_control` | the group with its child schema | the `role="group"` root `<div class="sy-fo-fused-group">` | yes, before the wrapper tag |
+| `plain_field_wrapper_label` | [`PlainFieldWrapper`](../../../packages/forms/templates/components/PlainFieldWrapper/index.html.twig) | a child field's screen-reader-only label (`label()`) | `<div class="sy-fo-field-label sy-sr-only">` or `<label class="sy-fo-field-label sy-sr-only">`, the alternatives of one `{% if labelAsHeading %}`, inside `{% if field.getLabel is not null %}` | no |
+| `fused_group_control` | [`partials/FusedGroup/index.html.twig`](../../../packages/forms/templates/partials/FusedGroup/index.html.twig) | the group with its child schema | the `role="group"` root `<div class="sy-fo-fused-group">` | yes; before the wrapper tag |
 
 ## Details
 

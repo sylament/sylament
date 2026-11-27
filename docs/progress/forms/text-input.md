@@ -61,9 +61,9 @@ owns:
 
 An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/TextInput/index.html.twig`, which extends `@!SylamentForms/partials/TextInput/index.html.twig`.
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `text_input_control` | the control, with its affixes, datalist and copy message | `<twig:SylamentSupport:InputWrapper class="sy-fo-text-input">` and the `<input>` inside it | yes, before the wrapper tag |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `text_input_control` | [`partials/TextInput/index.html.twig`](../../../packages/forms/templates/partials/TextInput/index.html.twig) | the control, with its affixes, datalist and copy message | `<twig:SylamentSupport:InputWrapper class="sy-fo-text-input">` and the `<input>` inside it | yes; before the wrapper tag |
 
 ## Details
 

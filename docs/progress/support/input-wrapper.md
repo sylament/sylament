@@ -38,11 +38,11 @@ Inside it, `.sy-fo-input` / `.sy-fo-select` are transparent ([field.md](../forms
 
 ## Blocks
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `input_wrapper_prefix` | the prefix: `prefix`, `prefixActions`, `prefixIcon` and `inlinePrefix` | the `<div class="sy-input-wrp-prefix">`, inside `hasPrefix` | no |
-| `input_wrapper_content` | the control, the `content` slot | the `<div class="sy-input-wrp-content-ctn">`, always rendered | no |
-| `input_wrapper_suffix` | the suffix: `suffix`, `suffixActions`, `suffixIcon` and `inlineSuffix` | the `<div class="sy-input-wrp-suffix">`, inside `hasSuffix` | no |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `input_wrapper_prefix` | [`InputWrapper`](../../../packages/support/templates/components/InputWrapper/index.html.twig) | the prefix: `prefix`, `prefixActions`, `prefixIcon` and `inlinePrefix` | the `<div class="sy-input-wrp-prefix">`, inside `hasPrefix` | no |
+| `input_wrapper_content` | [`InputWrapper`](../../../packages/support/templates/components/InputWrapper/index.html.twig) | the control, the `content` slot | the `<div class="sy-input-wrp-content-ctn">`, always rendered | no |
+| `input_wrapper_suffix` | [`InputWrapper`](../../../packages/support/templates/components/InputWrapper/index.html.twig) | the suffix: `suffix`, `suffixActions`, `suffixIcon` and `inlineSuffix` | the `<div class="sy-input-wrp-suffix">`, inside `hasSuffix` | no |
 
 ## Details
 

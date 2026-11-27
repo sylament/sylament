@@ -33,10 +33,10 @@ It ports Filament's [`Filament\Tables\Columns\CheckboxColumn`](../../../vendor/f
 
 Each block wraps its region inside the region's condition.
 
-| Template | Block | Region | Wraps | Captured |
+| Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `partials/CheckboxColumn/index.html.twig` | `checkbox_column_control` | The checkbox | `<input type="checkbox" class="sy-checkbox">` | no |
-| `partials/CheckboxColumn/index.html.twig` | `checkbox_column_error_message` | The failed update's error, while one is set | `<p class="sy-ta-cell-error">` | no |
+| `checkbox_column_control` | [`partials/CheckboxColumn/index.html.twig`](../../../packages/tables/templates/partials/CheckboxColumn/index.html.twig) | The checkbox | `<input type="checkbox" class="sy-checkbox">` | no |
+| `checkbox_column_error_message` | [`partials/CheckboxColumn/index.html.twig`](../../../packages/tables/templates/partials/CheckboxColumn/index.html.twig) | The failed update's error, while one is set | `<p class="sy-ta-cell-error">` | no |
 
 ## Semantics
 

@@ -67,12 +67,12 @@ Filament's toast markup lives in `toEmbeddedHtml()` rather than in a Blade view,
 
 ## Blocks
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `notification_icon` | the icon: `icon()`, `iconColor()` and `iconSize()`, or the status's icon and alias | the `sy-no-notification-icon` element `sy_generate_icon_html()` emits before the main column, inside an icon from `icon()` or the status | no |
-| `notification_title` | the title, `title()` | the `<h3 class="sy-no-notification-title">`, inside a non-empty `title` | no |
-| `notification_body` | the body, `body()` | the `<div class="sy-no-notification-body">`, inside a non-empty `body` | no |
-| `notification_actions` | the actions, `actions()` | the `<div class="sy-no-notification-actions">`, inside a non-empty `actions` | no |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `notification_icon` | [`partials/Notification/index.html.twig`](../../../packages/notifications/templates/partials/Notification/index.html.twig) | the icon: `icon()`, `iconColor()` and `iconSize()`, or the status's icon and alias | the `sy-no-notification-icon` element `sy_generate_icon_html()` emits before the main column, inside an icon from `icon()` or the status | no |
+| `notification_title` | [`partials/Notification/index.html.twig`](../../../packages/notifications/templates/partials/Notification/index.html.twig) | the title, `title()` | the `<h3 class="sy-no-notification-title">`, inside a non-empty `title` | no |
+| `notification_body` | [`partials/Notification/index.html.twig`](../../../packages/notifications/templates/partials/Notification/index.html.twig) | the body, `body()` | the `<div class="sy-no-notification-body">`, inside a non-empty `body` | no |
+| `notification_actions` | [`partials/Notification/index.html.twig`](../../../packages/notifications/templates/partials/Notification/index.html.twig) | the actions, `actions()` | the `<div class="sy-no-notification-actions">`, inside a non-empty `actions` | no |
 
 The close button gets no block, because no setter configures it.
 

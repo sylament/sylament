@@ -47,10 +47,10 @@ Everything [`Column`](column.md) carries is tracked there, and the write-back se
 
 Each block wraps its region inside the region's condition.
 
-| Template | Block | Region | Wraps | Captured |
+| Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `partials/SelectColumn/index.html.twig` | `select_column_control` | The select with its placeholder option and its options | `<twig:SylamentSupport:InputWrapper>` holding the `<select>` | no |
-| `partials/SelectColumn/index.html.twig` | `select_column_error_message` | The failed update's error, while one is set | `<p class="sy-ta-cell-error">` | no |
+| `select_column_control` | [`partials/SelectColumn/index.html.twig`](../../../packages/tables/templates/partials/SelectColumn/index.html.twig) | The select with its placeholder option and its options | `<twig:SylamentSupport:InputWrapper>` holding the `<select>` | no |
+| `select_column_error_message` | [`partials/SelectColumn/index.html.twig`](../../../packages/tables/templates/partials/SelectColumn/index.html.twig) | The failed update's error, while one is set | `<p class="sy-ta-cell-error">` | no |
 
 ## Details
 

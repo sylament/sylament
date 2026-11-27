@@ -31,11 +31,11 @@ The schemas [`Section`](../schemas/section.md) component wraps it, embedding `<t
 
 ## Blocks
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `section_header` | the header: `icon`, `heading`, `description`, `afterHeader` and the collapse button | the `<header class="sy-section-header">`, inside `hasHeader` | no |
-| `section_content` | the content, the `content` slot | the `<div class="sy-section-content">`, or the bare `content` print when `hasContentEl` is false, both arms in one block, inside `hasBody` | no |
-| `section_footer` | the footer, the `footer` slot | the `<footer class="sy-section-footer">`, inside `hasFooter` | no |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `section_header` | [`Section`](../../../packages/support/templates/components/Section/index.html.twig) | the header: `icon`, `heading`, `description`, `afterHeader` and the collapse button | the `<header class="sy-section-header">`, inside `hasHeader` | no |
+| `section_content` | [`Section`](../../../packages/support/templates/components/Section/index.html.twig) | the content, the `content` slot | the `<div class="sy-section-content">`, or the bare `content` print when `hasContentEl` is false, both arms in one block, inside `hasBody` | no |
+| `section_footer` | [`Section`](../../../packages/support/templates/components/Section/index.html.twig) | the footer, the `footer` slot | the `<footer class="sy-section-footer">`, inside `hasFooter` | no |
 
 ## Details
 

@@ -47,9 +47,9 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 
 An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/TagsInput/index.html.twig`, which extends `@!SylamentForms/partials/TagsInput/index.html.twig`.
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `tags_input_control` | the control, with its affixes, tags and suggestions | `<twig:SylamentSupport:InputWrapper class="sy-fo-tags-input">` and everything inside it | yes, before the wrapper tag |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `tags_input_control` | [`partials/TagsInput/index.html.twig`](../../../packages/forms/templates/partials/TagsInput/index.html.twig) | the control, with its affixes, tags and suggestions | `<twig:SylamentSupport:InputWrapper class="sy-fo-tags-input">` and everything inside it | yes; before the wrapper tag |
 
 `Chip.html.twig` is a macro file and declares no block, because a macro is reached only through `{% import %}`, where an override's block never applies.
 

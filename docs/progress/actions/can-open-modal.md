@@ -32,12 +32,12 @@ An application overrides a block from `templates/components/SylamentActions/Acti
 Every block fills the support `Modal`'s `content` slot, in this order, so each is captured before `<twig:SylamentSupport:Modal>`.
 The render-hook pairs sit outside the blocks they bracket, so an override of a block keeps them, and `recordErrors` is set before `action_modal_schema`, so an override of it or of `action_modal_error_messages` reads it.
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `action_modal_content` | the custom content, `modalContent()` | `getModalContent()`'s markup | yes |
-| `action_modal_schema` | the schema, inside `{% if schema is not null %}` | `action_modal_error_messages` and the rendered schema | yes |
-| `action_modal_error_messages` | the record errors that name no field, inside `action_modal_schema` and `{% if recordErrors is not empty %}` | the `.sy-ac-modal-errors` list | yes, within `action_modal_schema` |
-| `action_modal_content_footer` | the custom content footer, `modalContentFooter()` | `getModalContentFooter()`'s markup | yes |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `action_modal_content` | [`ActionModal`](../../../packages/actions/templates/components/ActionModal/index.html.twig) | the custom content, `modalContent()` | `getModalContent()`'s markup | yes |
+| `action_modal_schema` | [`ActionModal`](../../../packages/actions/templates/components/ActionModal/index.html.twig) | the schema, inside `{% if schema is not null %}` | `action_modal_error_messages` and the rendered schema | yes |
+| `action_modal_error_messages` | [`ActionModal`](../../../packages/actions/templates/components/ActionModal/index.html.twig) | the record errors that name no field, inside `action_modal_schema` and `{% if recordErrors is not empty %}` | the `.sy-ac-modal-errors` list | yes; within `action_modal_schema` |
+| `action_modal_content_footer` | [`ActionModal`](../../../packages/actions/templates/components/ActionModal/index.html.twig) | the custom content footer, `modalContentFooter()` | `getModalContentFooter()`'s markup | yes |
 
 ## Details
 

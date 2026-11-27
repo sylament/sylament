@@ -64,12 +64,12 @@ Two traits of the same short name are in play here, [`Table\Concerns\HasColumnMa
 
 Each block wraps its region inside the region's condition.
 
-| Template | Block | Region | Wraps | Captured |
+| Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `components/ColumnManager/index.html.twig` | `column_manager_header` | The heading with the reset link, the link unless the reset action sits in the footer | `<div class="sy-ta-col-manager-header">` | no |
-| `components/ColumnManager/index.html.twig` | `column_manager_content` | The column items | `<twig:SylamentTables:ColumnManagerContent>` | no |
-| `components/ColumnManager/index.html.twig` | `column_manager_footer` | The apply action and the footer reset button, while either renders | `<div class="sy-ta-col-manager-actions-ctn">` | no |
-| `components/ColumnManagerContent/index.html.twig` | `column_manager_content_item` | One column's item with its toggle checkbox, label and reorder handle | `<div class="sy-ta-col-manager-item">` | no |
+| `column_manager_header` | [`ColumnManager`](../../../packages/tables/templates/components/ColumnManager/index.html.twig) | The heading with the reset link, the link unless the reset action sits in the footer | `<div class="sy-ta-col-manager-header">` | no |
+| `column_manager_content` | [`ColumnManager`](../../../packages/tables/templates/components/ColumnManager/index.html.twig) | The column items | `<twig:SylamentTables:ColumnManagerContent>` | no |
+| `column_manager_footer` | [`ColumnManager`](../../../packages/tables/templates/components/ColumnManager/index.html.twig) | The apply action and the footer reset button, while either renders | `<div class="sy-ta-col-manager-actions-ctn">` | no |
+| `column_manager_content_item` | [`ColumnManagerContent`](../../../packages/tables/templates/components/ColumnManagerContent/index.html.twig) | One column's item with its toggle checkbox, label and reorder handle | `<div class="sy-ta-col-manager-item">` | no |
 
 ## Details
 

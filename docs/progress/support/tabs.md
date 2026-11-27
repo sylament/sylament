@@ -35,11 +35,11 @@ That split is Filament's, and it is why `role` is the caller's attribute rather 
 
 ## Blocks
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `tabs_item_icon` | the item's icon: `icon`, `iconAlias` and `iconPosition` | the icon `sy_generate_icon_html()` emits, inside `icon` | yes |
-| `tabs_item_label` | the item's label, the `content` slot | the `<span class="sy-tabs-item-label">`, always rendered | no |
-| `tabs_item_badge` | the item's badge: the `badge` slot, or `badge` with `badgeColor`, `badgeIcon`, `badgeIconPosition` and `badgeTooltip` | the `badge` slot's print or the `<twig:SylamentSupport:Badge>` call, both arms in one block, inside a filled `badge` slot or `badge` | no |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `tabs_item_icon` | [`TabsItem`](../../../packages/support/templates/components/TabsItem/index.html.twig) | the item's icon: `icon`, `iconAlias` and `iconPosition` | the icon `sy_generate_icon_html()` emits, inside `icon` | yes |
+| `tabs_item_label` | [`TabsItem`](../../../packages/support/templates/components/TabsItem/index.html.twig) | the item's label, the `content` slot | the `<span class="sy-tabs-item-label">`, always rendered | no |
+| `tabs_item_badge` | [`TabsItem`](../../../packages/support/templates/components/TabsItem/index.html.twig) | the item's badge: the `badge` slot, or `badge` with `badgeColor`, `badgeIcon`, `badgeIconPosition` and `badgeTooltip` | the `badge` slot's print or the `<twig:SylamentSupport:Badge>` call, both arms in one block, inside a filled `badge` slot or `badge` | no |
 
 `Tabs` declares only `content`, the slot its caller fills with the items, which keeps its slot name.
 The item's icon block is captured once before the item's root element (`{% set iconHtml %}…{% endset %}`), because the icon prints before or after the label by `iconPosition`, and the captured variable then prints at either position.

@@ -30,10 +30,10 @@ Its row stylesheet is schemas' `actions.css`, documented in [styles.md](styles.m
 
 An application overrides a block by extending `@!SylamentSchemas/partials/Actions/index.html.twig`.
 
-| Block | Region | Element it wraps | Captured |
-| --- | --- | --- | --- |
-| `actions_label` | The label row | The `.sy-sc-actions-label-ctn` `<div>`, inside the filled-label condition | no |
-| `actions_content` | The row of actions, with its alignment and full width | The `.sy-sc-actions-ctn` `<div>`, inside the visible-actions condition | no |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `actions_label` | [`partials/Actions/index.html.twig`](../../../packages/schemas/templates/partials/Actions/index.html.twig) | The label row | The `.sy-sc-actions-label-ctn` `<div>`, inside the filled-label condition | no |
+| `actions_content` | [`partials/Actions/index.html.twig`](../../../packages/schemas/templates/partials/Actions/index.html.twig) | The row of actions, with its alignment and full width | The `.sy-sc-actions-ctn` `<div>`, inside the visible-actions condition | no |
 
 ## Details
 

@@ -24,7 +24,7 @@ owns:
 
 ## Blocks
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `fieldset_label` | the label with its required mark, `label` and `required` | the `<legend>`, inside `hasLabel` | no |
-| `fieldset_content` | the content, the `content` slot | the bare `content` print, which has no element of its own | no |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `fieldset_label` | [`Fieldset`](../../../packages/support/templates/components/Fieldset/index.html.twig) | the label with its required mark, `label` and `required` | the `<legend>`, inside `hasLabel` | no |
+| `fieldset_content` | [`Fieldset`](../../../packages/support/templates/components/Fieldset/index.html.twig) | the content, the `content` slot | the bare `content` print, which has no element of its own | no |

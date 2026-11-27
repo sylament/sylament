@@ -32,9 +32,9 @@ It ships no JavaScript: the control is a real checkbox bound with `data-model`, 
 
 An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/Checkbox/index.html.twig`, which extends `@!SylamentForms/partials/Checkbox/index.html.twig`.
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `checkbox_control` | the control, printed into the `labelPrefix` slot when `inline()` and into `content` otherwise | the `<input type="checkbox">`, inside the existing `input` capture | yes, before the wrapper tag |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `checkbox_control` | [`partials/Checkbox/index.html.twig`](../../../packages/forms/templates/partials/Checkbox/index.html.twig) | the control, printed into the `labelPrefix` slot when `inline()` and into `content` otherwise | the `<input type="checkbox">`, inside the existing `input` capture | yes; before the wrapper tag |
 
 ## Semantics
 

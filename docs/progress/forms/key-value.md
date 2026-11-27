@@ -53,11 +53,11 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/KeyValue/index.html.twig`, which extends `@!SylamentForms/partials/KeyValue/index.html.twig`.
 The table and the add action sit inside the `InputWrapper` tag's body, so each is captured before `key_value_control`'s capture and printed inside it.
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `key_value_control` | the control | `<twig:SylamentSupport:InputWrapper class="sy-fo-key-value">` and everything inside it | yes, before the wrapper tag |
-| `key_value_table` | the rows (`keyLabel()`, `valueLabel()`, `keyPlaceholder()`, `valuePlaceholder()`, `editableKeys()`, `editableValues()`, `deletable()`, `reorderable()`) | `<table class="sy-fo-key-value-table">` | yes, before `key_value_control`'s capture |
-| `key_value_add_action` | the add action (`addable()`, `addAction()`, `addActionLabel()`) | `<div class="sy-fo-key-value-add-action-ctn">`, inside `{% if hasAddAction %}` | yes, before `key_value_control`'s capture |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `key_value_control` | [`partials/KeyValue/index.html.twig`](../../../packages/forms/templates/partials/KeyValue/index.html.twig) | the control | `<twig:SylamentSupport:InputWrapper class="sy-fo-key-value">` and everything inside it | yes; before the wrapper tag |
+| `key_value_table` | [`partials/KeyValue/index.html.twig`](../../../packages/forms/templates/partials/KeyValue/index.html.twig) | the rows (`keyLabel()`, `valueLabel()`, `keyPlaceholder()`, `valuePlaceholder()`, `editableKeys()`, `editableValues()`, `deletable()`, `reorderable()`) | `<table class="sy-fo-key-value-table">` | yes; before `key_value_control`'s capture |
+| `key_value_add_action` | [`partials/KeyValue/index.html.twig`](../../../packages/forms/templates/partials/KeyValue/index.html.twig) | the add action (`addable()`, `addAction()`, `addActionLabel()`) | `<div class="sy-fo-key-value-add-action-ctn">`, inside `{% if hasAddAction %}` | yes; before `key_value_control`'s capture |
 
 ## Details
 

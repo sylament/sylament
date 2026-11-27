@@ -122,12 +122,12 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 An application overrides a block of one trigger shape from `templates/bundles/SylamentActionsBundle/partials/Action/<Shape>.html.twig`, extending `@!SylamentActions/partials/Action/<Shape>.html.twig`.
 `IconButton.html.twig` declares no block, because its label is the support `IconButton`'s `label` prop rather than a region the trigger template renders.
 
-| Template | Block | Region | Wraps | Captured |
+| Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `Badge.html.twig` | `action_label` | the label, `getLabel()` falling back to the name | the support `Badge`'s slot content, which it prints in `.sy-badge-label` | yes, before `<twig:SylamentSupport:Badge>` |
-| `Button.html.twig` | `action_label` | the label, inside `{% if not component.isLabelHidden %}` | the support `Button`'s slot content | yes, before `<twig:SylamentSupport:Button>` |
-| `Grouped.html.twig` | `action_label` | the label, `getLabel()` falling back to the name | the support `DropdownItem`'s slot content, which it prints in `.sy-dropdown-item-label` | yes, before `<twig:SylamentSupport:DropdownItem>` |
-| `Link.html.twig` | `action_label` | the label, `getLabel()` falling back to the name | the support `Link`'s slot content, which it prints in `.sy-link-label` | yes, before `<twig:SylamentSupport:Link>` |
+| `action_label` | [`partials/Action/Badge.html.twig`](../../../packages/actions/templates/partials/Action/Badge.html.twig) | the label, `getLabel()` falling back to the name | the support `Badge`'s slot content, which it prints in `.sy-badge-label` | yes; before `<twig:SylamentSupport:Badge>` |
+| `action_label` | [`partials/Action/Button.html.twig`](../../../packages/actions/templates/partials/Action/Button.html.twig) | the label, inside `{% if not component.isLabelHidden %}` | the support `Button`'s slot content | yes; before `<twig:SylamentSupport:Button>` |
+| `action_label` | [`partials/Action/Grouped.html.twig`](../../../packages/actions/templates/partials/Action/Grouped.html.twig) | the label, `getLabel()` falling back to the name | the support `DropdownItem`'s slot content, which it prints in `.sy-dropdown-item-label` | yes; before `<twig:SylamentSupport:DropdownItem>` |
+| `action_label` | [`partials/Action/Link.html.twig`](../../../packages/actions/templates/partials/Action/Link.html.twig) | the label, `getLabel()` falling back to the name | the support `Link`'s slot content, which it prints in `.sy-link-label` | yes; before `<twig:SylamentSupport:Link>` |
 
 ## Details
 

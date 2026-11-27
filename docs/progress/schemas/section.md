@@ -61,9 +61,9 @@ The shared ones have their own files: the label is [`HasLabel`](has-label.md), t
 
 An application overrides a block by extending `@!SylamentSchemas/partials/Section/index.html.twig`; the header, content and footer regions are support's [`Section`](../support/section.md) component's blocks.
 
-| Block | Region | Element it wraps | Captured |
-| --- | --- | --- | --- |
-| `section_label` | The label row, with its before- and after-label schemas | The `.sy-sc-section-label-ctn` `<div>`, inside the filled-label condition | no |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `section_label` | [`partials/Section/index.html.twig`](../../../packages/schemas/templates/partials/Section/index.html.twig) | The label row, with its before- and after-label schemas | The `.sy-sc-section-label-ctn` `<div>`, inside the filled-label condition | no |
 
 ## Details
 

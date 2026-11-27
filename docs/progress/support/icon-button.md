@@ -35,9 +35,9 @@ The `## Details` entries below also serve the same rows on [`Badge`](badge.md) a
 
 ## Blocks
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `icon_button_icon` | the icon: `icon`, `iconAlias` and `iconSize` | the icon `sy_generate_icon_html()` emits, the root's only child, always rendered | no |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `icon_button_icon` | [`IconButton`](../../../packages/support/templates/components/IconButton/index.html.twig) | the icon: `icon`, `iconAlias` and `iconSize` | the icon `sy_generate_icon_html()` emits, the root's only child, always rendered | no |
 
 `label` renders as the root's `aria-label` and `title` attributes, so it is no region of its own.
 

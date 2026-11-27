@@ -72,9 +72,9 @@ It casts its state through schemas' [`OptionStateCast`](../schemas/option-state-
 
 An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/Select/index.html.twig`, which extends `@!SylamentForms/partials/Select/index.html.twig`.
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `select_control` | the control, with its affixes, native or enhanced | `<twig:SylamentSupport:InputWrapper>` and the `<select>` inside it | yes, before the wrapper tag |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `select_control` | [`partials/Select/index.html.twig`](../../../packages/forms/templates/partials/Select/index.html.twig) | the control, with its affixes, native or enhanced | `<twig:SylamentSupport:InputWrapper>` and the `<select>` inside it | yes; before the wrapper tag |
 
 ## Details
 

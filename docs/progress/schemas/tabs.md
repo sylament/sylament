@@ -54,10 +54,10 @@ Two arms, and which one renders is decided by `liveComponentProperty()`.
 
 An application overrides a block by extending `@!SylamentSchemas/partials/Tabs/index.html.twig`; the tab panels are each `Tab`'s own partial, so they carry no block here.
 
-| Block | Region | Element it wraps | Captured |
-| --- | --- | --- | --- |
-| `tabs_nav` | The tab navigation, with the start and end render hooks at its edges | The whole `<twig:SylamentSupport:Tabs>` call | no |
-| `tabs_dropdown` | The `scrollable(false)` overflow dropdown | The `<twig:SylamentSupport:Dropdown>` call, inside the client-arm, not-scrollable condition | yes, inside `tabs_nav` before the `<twig:SylamentSupport:Tabs>` tag |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `tabs_nav` | [`partials/Tabs/index.html.twig`](../../../packages/schemas/templates/partials/Tabs/index.html.twig) | The tab navigation, with the start and end render hooks at its edges | The whole `<twig:SylamentSupport:Tabs>` call | no |
+| `tabs_dropdown` | [`partials/Tabs/index.html.twig`](../../../packages/schemas/templates/partials/Tabs/index.html.twig) | The `scrollable(false)` overflow dropdown | The `<twig:SylamentSupport:Dropdown>` call, inside the client-arm, not-scrollable condition | yes; inside `tabs_nav` before the `<twig:SylamentSupport:Tabs>` tag |
 
 ## Details
 

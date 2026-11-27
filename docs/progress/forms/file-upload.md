@@ -102,10 +102,10 @@ The storage seam itself is support's [`FilesystemRegistry`](../support/filesyste
 
 An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/FileUpload/index.html.twig`, which extends `@!SylamentForms/partials/FileUpload/index.html.twig`.
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `file_upload_control` | the upload group, with FilePond's input and its error message | `<div class="sy sy-fo-file-upload" role="group">` | yes, before the wrapper tag |
-| `file_upload_editor` | the image editor (`imageEditor()`, `imageEditorMode()`, `imageEditorAspectRatioOptions()`, `circleCropper()`) | `<dialog class="sy-fo-file-upload-editor">`, inside `{% if hasImageEditor and not component.isDisabled %}` | within `file_upload_control` |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `file_upload_control` | [`partials/FileUpload/index.html.twig`](../../../packages/forms/templates/partials/FileUpload/index.html.twig) | the upload group, with FilePond's input and its error message | `<div class="sy sy-fo-file-upload" role="group">` | yes; before the wrapper tag |
+| `file_upload_editor` | [`partials/FileUpload/index.html.twig`](../../../packages/forms/templates/partials/FileUpload/index.html.twig) | the image editor (`imageEditor()`, `imageEditorMode()`, `imageEditorAspectRatioOptions()`, `circleCropper()`) | `<dialog class="sy-fo-file-upload-editor">`, inside `{% if hasImageEditor and not component.isDisabled %}` | yes; within `file_upload_control` |
 
 ## Details
 

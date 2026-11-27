@@ -35,11 +35,11 @@ Filament splits it between the Blade view and the `BadgeComponent` colour map; t
 
 ## Blocks
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `badge_icon` | the icon: `icon`, `iconAlias`, `iconSize` and `iconPosition` | the icon `sy_generate_icon_html()` emits, inside `icon` | yes |
-| `badge_label` | the label, the `content` slot | the `<span class="sy-badge-label-ctn">`, inside `not labelSrOnly` | no |
-| `badge_delete_button` | the delete button, with `deleteLabel` and `deleteAttributes` | the `<button class="sy-badge-delete-btn">`, inside `deletable` | no |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `badge_icon` | [`Badge`](../../../packages/support/templates/components/Badge/index.html.twig) | the icon: `icon`, `iconAlias`, `iconSize` and `iconPosition` | the icon `sy_generate_icon_html()` emits, inside `icon` | yes |
+| `badge_label` | [`Badge`](../../../packages/support/templates/components/Badge/index.html.twig) | the label, the `content` slot | the `<span class="sy-badge-label-ctn">`, inside `not labelSrOnly` | no |
+| `badge_delete_button` | [`Badge`](../../../packages/support/templates/components/Badge/index.html.twig) | the delete button, with `deleteLabel` and `deleteAttributes` | the `<button class="sy-badge-delete-btn">`, inside `deletable` | no |
 
 The icon's block is captured once before the root element (`{% set iconHtml %}…{% endset %}`), because the icon prints before or after the label by `iconPosition`, and the captured variable then prints at either position.
 

@@ -58,10 +58,10 @@ It ships no JavaScript: the controls are real radios and checkboxes bound with `
 
 An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/ToggleButtons/index.html.twig` or `Grouped.html.twig` beside it, which extends the same path under `@!SylamentForms/partials/ToggleButtons/`; both files declare the same block, each for its own layout.
 
-| Template | Block | Region | Wraps | Captured |
+| Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `index.html.twig` | `toggle_buttons_control` | the buttons | `<div class="sy sy-fo-toggle-buttons">` | yes, before the wrapper tag |
-| `Grouped.html.twig` | `toggle_buttons_control` | the button group (`grouped()`) | `<div class="sy sy-fo-toggle-buttons sy-btn-group">` | yes, before the wrapper tag |
+| `toggle_buttons_control` | [`partials/ToggleButtons/index.html.twig`](../../../packages/forms/templates/partials/ToggleButtons/index.html.twig) | the buttons | `<div class="sy sy-fo-toggle-buttons">` | yes; before the wrapper tag |
+| `toggle_buttons_control` | [`partials/ToggleButtons/Grouped.html.twig`](../../../packages/forms/templates/partials/ToggleButtons/Grouped.html.twig) | the button group (`grouped()`) | `<div class="sy sy-fo-toggle-buttons sy-btn-group">` | yes; before the wrapper tag |
 
 ## Details
 

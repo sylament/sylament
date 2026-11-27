@@ -38,9 +38,9 @@ It ships no JavaScript: the controls are real radios bound with `data-model`, an
 
 An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/Radio/index.html.twig`, which extends `@!SylamentForms/partials/Radio/index.html.twig`.
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `radio_control` | the options | `<div class="sy sy-fo-radio" role="radiogroup">` | yes, before the wrapper tag |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `radio_control` | [`partials/Radio/index.html.twig`](../../../packages/forms/templates/partials/Radio/index.html.twig) | the options | `<div class="sy sy-fo-radio" role="radiogroup">` | yes; before the wrapper tag |
 
 ## Semantics
 

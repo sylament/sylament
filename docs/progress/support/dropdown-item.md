@@ -37,10 +37,10 @@ There is no Sylament PHP class, matching the other trigger primitives: the colou
 
 ## Blocks
 
-| Block | Region | Wraps | Captured |
-| --- | --- | --- | --- |
-| `dropdown_item_icon` | the icon: `icon`, `iconAlias` and `iconSize` | the icon `sy_generate_icon_html()` emits before the label, inside `icon` | no |
-| `dropdown_item_label` | the label, the `content` slot | the `<span class="sy-dropdown-item-label">`, always rendered | no |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `dropdown_item_icon` | [`DropdownItem`](../../../packages/support/templates/components/DropdownItem/index.html.twig) | the icon: `icon`, `iconAlias` and `iconSize` | the icon `sy_generate_icon_html()` emits before the label, inside `icon` | no |
+| `dropdown_item_label` | [`DropdownItem`](../../../packages/support/templates/components/DropdownItem/index.html.twig) | the label, the `content` slot | the `<span class="sy-dropdown-item-label">`, always rendered | no |
 
 ## Details
 

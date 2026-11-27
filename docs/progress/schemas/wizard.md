@@ -53,10 +53,10 @@ Filament does the same with Alpine, from an `x-data` object plus `x-show`/`x-bin
 
 An application overrides a block by extending `@!SylamentSchemas/partials/Wizard/index.html.twig`; the step panels are each `Step`'s own partial, so they carry no block here.
 
-| Block | Region | Element it wraps | Captured |
-| --- | --- | --- | --- |
-| `wizard_header` | The step header, hidden by `hiddenHeader()` | The `.sy-sc-wizard-header` `<ol>`, inside the shown-header condition | no |
-| `wizard_footer` | The footer with the previous, cancel, next and submit slots | The `.sy-sc-wizard-footer` `<div>` | no |
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `wizard_header` | [`partials/Wizard/index.html.twig`](../../../packages/schemas/templates/partials/Wizard/index.html.twig) | The step header, hidden by `hiddenHeader()` | The `.sy-sc-wizard-header` `<ol>`, inside the shown-header condition | no |
+| `wizard_footer` | [`partials/Wizard/index.html.twig`](../../../packages/schemas/templates/partials/Wizard/index.html.twig) | The footer with the previous, cancel, next and submit slots | The `.sy-sc-wizard-footer` `<div>` | no |
 
 ## Semantics
 

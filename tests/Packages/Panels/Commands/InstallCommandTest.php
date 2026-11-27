@@ -153,10 +153,12 @@ it('overwrites what it creates only under --force', function (): void {
     $filesystem->dumpFile("{$this->project}/src/Panels/AdminPanelProvider.php", "<?php // edited\n");
     $filesystem->dumpFile("{$this->project}/importmap.php", str_replace("'entrypoint' => true],\n];", "],\n];", $installed['importmap.php']));
 
-    $tester = $this->installCommand($this->project);
+    $edited = ($this->files)();
 
     expect(require "{$this->project}/importmap.php")->toMatchArray(['sylament' => ['path' => './assets/sylament.js']])
-        ->and($tester->execute(['--panels' => true, '--force' => true], ['interactive' => false]))->toBe(Command::SUCCESS)
+        ->and($this->installCommand($this->project)->execute(['--panels' => true], ['interactive' => false]))->toBe(Command::SUCCESS)
+        ->and(($this->files)())->toBe($edited)
+        ->and($this->installCommand($this->project)->execute(['--panels' => true, '--force' => true], ['interactive' => false]))->toBe(Command::SUCCESS)
         ->and(($this->files)())->toBe($installed);
 });
 

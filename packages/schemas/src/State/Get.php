@@ -8,6 +8,7 @@ use BackedEnum;
 use DateTimeImmutable;
 use DateTimeInterface;
 use LogicException;
+use ReflectionEnum;
 use Stringable;
 use Sylament\Schemas\Components\Component;
 
@@ -188,6 +189,10 @@ class Get
 
         if (!is_int($state) && !is_string($state)) {
             throw new LogicException(sprintf('The state at [%s] must be a backing value of [%s]; %s given.', $key, $enumClass, get_debug_type($state)));
+        }
+
+        if (is_string($state) && (string) new ReflectionEnum($enumClass)->getBackingType() === 'int') {
+            $state = filter_var($state, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? throw new LogicException(sprintf('The state at [%s] must be a backing value of [%s]; the non-integer string [%s] given.', $key, $enumClass, $state));
         }
 
         return $enumClass::tryFrom($state);

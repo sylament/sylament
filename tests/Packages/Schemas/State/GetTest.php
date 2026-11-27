@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Sylament\Schemas\Components\Fieldset;
 use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\State\Get;
+use Sylament\Tests\Fixtures\Schemas\IntBackedNumber;
 use Sylament\Tests\Fixtures\Schemas\ReaderForm;
 use Sylament\Tests\Fixtures\Schemas\StringBackedLetter;
 
@@ -51,6 +52,14 @@ describe('typed readers', function (): void {
             ->toContainElement('legend', "'Draft', '3', 3, 0.5, true, array ( 0 => 'a', 1 => 'b', ), 2026-11-27, \\" . StringBackedLetter::class . '::B')
             ->and($this->renderSchemaComponent($blank, $data))
             ->toContainElement('legend', 'array ( 0 => NULL, 1 => NULL, 2 => NULL, 3 => NULL, 4 => NULL, )');
+    });
+
+    it('reads a submitted numeric string as the case of an int-backed enum', function (): void {
+        $fieldset = Fieldset::make()
+            ->label(static fn (Get $get): string => var_export($get->enum('number', IntBackedNumber::class), true))
+            ->components([Text::make('a')]);
+
+        expect($this->renderSchemaComponent($fieldset, ['number' => '10']))->toContainElement('legend', '\\' . IntBackedNumber::class . '::Ten');
     });
 
     it('tells a filled state from a blank one', function (): void {

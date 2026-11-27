@@ -42,6 +42,7 @@ The return type keeps Filament's PHPDoc conditional on `$isNullable`, with `Date
 
 `string()`, `integer()` and `float()` cast a scalar, `null` or a `Stringable`, as Filament's `(string)`, `(int)` and `(float)` do; an array or another object throws a `LogicException` naming the path, where PHP's cast would warn and answer `'Array'` or fail on the object.
 `enum()` likewise passes an `int` or `string` state to `tryFrom()` and throws on any other, where Filament's call raises a `TypeError`.
+For an int-backed enum it first turns a string holding an integer into that `int`, as Filament's non-strict call coerces it, since a form posts every number as a string, and throws on any other string, where Filament's call raises a `TypeError`.
 PHPStan at level max refuses a cast of `mixed`, so the readers narrow the state before casting it.
 
 ### `value()` is a Sylament-only reader, because a template cannot call the object

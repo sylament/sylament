@@ -1,8 +1,4 @@
-{#
-    The reordering layer every view of a repeater renders, kept in its own file: `_self` inside a
-    <twig:> block resolves to the embedded component template, which carries none of the outer
-    template's macros.
-#}
+{# The reordering layer every view of a repeater renders, kept in one file the three views import. #}
 {% macro status(id) %}
     <span {{ sy_attrs({
         id: id ~ '-reorder-status',

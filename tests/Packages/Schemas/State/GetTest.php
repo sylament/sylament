@@ -7,7 +7,9 @@ use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\State\Get;
 use Sylament\Tests\Fixtures\Schemas\IntBackedNumber;
 use Sylament\Tests\Fixtures\Schemas\ReaderForm;
+use Sylament\Tests\Fixtures\Schemas\StringBackedDigit;
 use Sylament\Tests\Fixtures\Schemas\StringBackedLetter;
+use Twig\Error\RuntimeError;
 
 it('reads the state of the field a path leads to, its own, one up from its container or an absolute one, flagged or written from the root, through that field', function (): void {
     expect($this->createLiveComponent(ReaderForm::class)->render()->crawler())
@@ -61,6 +63,26 @@ describe('typed readers', function (): void {
 
         expect($this->renderSchemaComponent($fieldset, ['number' => '10']))->toContainElement('legend', '\\' . IntBackedNumber::class . '::Ten');
     });
+
+    it('reads a null state as no case even where the reader is not nullable, and an integer state of a string-backed enum as its digits', function (): void {
+        $fieldset = Fieldset::make()
+            ->label(static fn (Get $get): string => var_export([$get->enum('remark', StringBackedLetter::class), $get->enum('remark', IntBackedNumber::class), $get->enum('digit', StringBackedDigit::class)], true))
+            ->components([Text::make('a')]);
+
+        expect($this->renderSchemaComponent($fieldset, ['digit' => 2]))
+            ->toContainElement('legend', 'array ( 0 => NULL, 1 => NULL, 2 => \\' . StringBackedDigit::class . '::Two, )');
+    });
+
+    it('refuses a state no reader can cast, naming its path', function (string $key, Closure $read, string $message): void {
+        $fieldset = Fieldset::make()
+            ->label(static fn (Get $get): string => var_export($read($get, $key), true))
+            ->components([Text::make('a')]);
+
+        expect(fn (): mixed => $this->renderSchemaComponent($fieldset, ['number' => 'ten', 'tags' => ['a']]))->toThrow(RuntimeError::class, $message);
+    })->with([
+        'a non-integer string for an int-backed enum' => ['number', static fn (Get $get, string $key): ?IntBackedNumber => $get->enum($key, IntBackedNumber::class), 'The state at [number] must be a backing value of [' . IntBackedNumber::class . ']; the non-integer string [ten] given.'],
+        'an array for a string' => ['tags', static fn (Get $get, string $key): string => $get->string($key), 'The state at [tags] must be a scalar; array given.'],
+    ]);
 
     it('tells a filled state from a blank one', function (): void {
         $fieldset = Fieldset::make()

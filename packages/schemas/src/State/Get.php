@@ -183,6 +183,10 @@ class Get
             return null;
         }
 
+        if ($state === null) {
+            return null;
+        }
+
         if ($state instanceof BackedEnum) {
             return $state;
         }
@@ -191,7 +195,14 @@ class Get
             throw new LogicException(sprintf('The state at [%s] must be a backing value of [%s]; %s given.', $key, $enumClass, get_debug_type($state)));
         }
 
-        if (is_string($state) && (string) new ReflectionEnum($enumClass)->getBackingType() === 'int') {
+        $backingType = (string) new ReflectionEnum($enumClass)->getBackingType();
+
+        if (is_int($state) && ($backingType === 'string')) {
+            $state = (string) $state;
+        }
+
+        if (is_string($state) && ($backingType === 'int')) {
+            // FILTER_VALIDATE_INT's grammar: an optional sign and decimal digits with no leading zero, surrounding whitespace allowed.
             $state = filter_var($state, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? throw new LogicException(sprintf('The state at [%s] must be a backing value of [%s]; the non-integer string [%s] given.', $key, $enumClass, $state));
         }
 

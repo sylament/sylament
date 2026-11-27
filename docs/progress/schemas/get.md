@@ -41,8 +41,11 @@ The return type keeps Filament's PHPDoc conditional on `$isNullable`, with `Date
 ### A cast of a state no scalar carries throws where Filament casts it
 
 `string()`, `integer()` and `float()` cast a scalar, `null` or a `Stringable`, as Filament's `(string)`, `(int)` and `(float)` do; an array or another object throws a `LogicException` naming the path, where PHP's cast would warn and answer `'Array'` or fail on the object.
-`enum()` likewise passes an `int` or `string` state to `tryFrom()` and throws on any other, where Filament's call raises a `TypeError`.
-For an int-backed enum it first turns a string holding an integer into that `int`, as Filament's non-strict call coerces it, since a form posts every number as a string, and throws on any other string, where Filament's call raises a `TypeError`.
+`enum()` answers `null` for a `null` state whatever `$isNullable` says, as a select still empty on a create form holds, where Filament's non-strict `tryFrom(null)` emits a deprecation and answers `null` for a string-backed enum and the `0` case, if any, for an int-backed one.
+It passes an `int` or `string` state to `tryFrom()` and throws a `LogicException` naming the path on any other, where Filament's non-strict call coerces a `bool` or a `float` and raises a `TypeError` on an array or an object.
+For a string-backed enum it first turns an `int` state into its digits, as Filament's call coerces it.
+For an int-backed enum it first turns a string into an `int` by `FILTER_VALIDATE_INT`'s grammar, an optional sign and decimal digits with no leading zero, surrounding whitespace allowed, since a form posts every number as a string.
+It throws a `LogicException` naming the path on any other string, including PHP numeric strings outside that grammar (`'05'`, `'10.0'`, `'1e1'`), which Filament's call reads as a case, while it raises a `TypeError` on a non-numeric one such as `'ten'`.
 PHPStan at level max refuses a cast of `mixed`, so the readers narrow the state before casting it.
 
 ### `value()` is a Sylament-only reader, because a template cannot call the object

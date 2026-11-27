@@ -60,6 +60,7 @@ Otherwise the stored choice wins, then `defaultMode`, which the script reads fro
 
 The controller resolves the mode by the same rule, a stored `light`, `dark` or `system` winning and an absent key, unreadable storage or an unrecognised value falling to its `defaultMode` value, then to `system`, so the two never disagree about which button is pressed.
 Both storage reads are `try`-guarded, so a browser refusing storage falls to the default rather than throwing before the stylesheet loads.
+The partial is the only code that applies a stored choice at load, since the controller leaves `<html>`'s class alone on connect, so a page that renders the switcher includes the partial too: without it a visitor who stored `dark` gets a light page with the dark button pressed until they pick again.
 
 ### The theme controller owns neither the dark variant nor the first paint
 

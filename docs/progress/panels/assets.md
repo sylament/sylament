@@ -38,6 +38,7 @@ The `global-search` and `unsaved-changes` controllers are [global-search.md](glo
 | The broadcast client | [`echo.js`](../../../vendor/filament/filament/resources/js/echo.js) | blocked | the broadcast delivery arm | [notification.md](../notifications/notification.md#the-broadcast-and-database-delivery-arms-are-deferred-whole) |
 | The restored create-page reset | [`reset-restored-resource-create-record-pages.js`](../../../vendor/filament/filament/resources/js/reset-restored-resource-create-record-pages.js) | skipped | — | [diverges](#the-restored-create-page-reset-has-nothing-to-reset) |
 | [`layout.css`](../../../packages/panels/assets/src/styles/components/layout.css) — the shell root, its custom properties and the panel font | [`components/layout.css`](../../../vendor/filament/filament/resources/css/components/layout.css) | done | — | [semantics](#the-panels-font-is-inter-and-it-is-scoped-to-the-shell-root) |
+| [`theme.css`](../../../packages/panels/assets/src/styles/theme.css) — the source entry a custom theme compiles | Filament's [`theme.css`](../../../vendor/filament/filament/resources/css/theme.css) | done | — | [semantics](#the-source-entry-compiles-core-and-the-packages-panels-requires) |
 | The skip link (`.sy-pa-skip-link` in `layout.css`) | [`utilities.css`](../../../vendor/filament/filament/resources/css/utilities.css) | done | — | — |
 | [`sidebar.css`](../../../packages/panels/assets/src/styles/components/sidebar.css) | [`components/sidebar.css`](../../../vendor/filament/filament/resources/css/components/sidebar.css) | done | — | [semantics](#opening-the-drawer-dims-the-topbar-too) · [diverges](#the-active-sidebar-item-paints-a-fixed-primary-shade) |
 | [`page.css`](../../../packages/panels/assets/src/styles/components/page.css) | [`components/page.css`](../../../vendor/filament/filament/resources/css/components/page.css) | done | — | [diverges](#the-pages-main-container-is-a-flex-column-where-v5-gates-that-on-a-full-height-page) |
@@ -75,9 +76,16 @@ The first paint is the document's: the head script in [Routing](routing.md) runs
 ### The panel's font is Inter, and it is scoped to the shell root
 
 `.sy-pa-body` sets `font-(family-name:--sy-font)`, where `--sy-font` is a support-level token defaulting to `'Inter Variable', ui-sans-serif, system-ui, sans-serif`, so the face reaches every component inside the panel through inheritance; the scoped preflight drops `font-*` from its `html` rule for that reason ([styling.md](../../internals/styling.md#why-is-preflight-scoped-to-sylament-markup)), and nothing outside a panel is touched.
-The same rule redefines Tailwind's own `--font-sans` to `var(--sy-font)` on that element: `sy-font-sans` compiles to `font-sans`, which reads `--font-sans`, so without the scoped override a component asking for the sans family inside a panel would opt out of the panel's face and back onto the system stack.
+The same rule sets `--_sy-font-sans` to `var(--sy-font)` on that element: `font-sans` compiles to `var(--_sy-font-sans)`, Tailwind's sans stack on `:root` ([support-bundle.md](../support/support-bundle.md#the-stylesheet-reads-tailwinds-scales-through-sylaments-tokens)), so without the scoped override a component asking for the sans family inside a panel would opt out of the panel's face and back onto the system stack.
 Filament closes the same gap by folding the panel font into `--font-sans` in its theme; ours is that fold, scoped to the shell root instead of the document.
-The root also carries `--sy-sidebar-width`, the drawer's width, a [runtime token](../../internals/styling.md#why-are-per-instance-values-inline-variables) like every other `--sy-*` name.
+The drawer's width, `--sy-sidebar-width` (`18rem`), and the topbar's height, `--sy-topbar-height` (`4rem`, Filament's `--topbar-height`), are tokens on `:root`, which the topbar, the sidebar's sticky offset and height, and the simple layout's header read, so a value set on `:root` or on `.sy-pa-body` reaches the whole shell.
+
+### The source entry compiles core and the packages panels requires
+
+[`theme.css`](../../../packages/panels/assets/src/styles/theme.css) is the stylesheet entry an application's own Tailwind compiles into a custom theme, as Filament's `theme.css` is the file `make:filament-theme` imports.
+It imports support's [`core.css`](../../../packages/support/assets/src/styles/core.css), then actions, forms, notifications, panels, schemas and tables, in the order the precompiled stylesheet imports them, and nothing panels does not require, so an install without infolists or widgets compiles.
+It imports neither Tailwind's preflight nor the Inter faces: support's scoped preflight comes with `core.css`, and the faces load from their own sheet.
+Its path is a promised entry ([stability.md](../../internals/stability.md#stylesheet-entries)), so `.gitattributes` ships every package's `assets/src/styles/` while the TypeScript sources stay export-ignored, and `scripts/check-theme-entry.mjs` compiles it from a simulated install in CI.
 
 ## Divergences
 

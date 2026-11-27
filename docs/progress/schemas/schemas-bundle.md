@@ -142,7 +142,7 @@ Filament's equivalent JS ships from `filament/schemas` too, so the placement is 
 - **`package.json` declares an `exports` map.**
   `{"./utils/*.js": "./src/utils/*.ts"}` is what lets forms import `@sylament/schemas/utils/schema_component_method.js`: under `moduleResolution: "Bundler"` TypeScript resolves the subpath through `exports` and lands on the `.ts` source, and esbuild does the same, so **schemas' `dist` need not exist for forms to typecheck or bundle**.
   The specifier keeps the house `.js` extension even though `useImportExtensions` governs only relative imports.
-- **`.gitattributes` export-ignores `/assets/scripts`** beside the `/assets/src` and `/assets/tsconfig.json` lines, mirroring forms'.
+- **`.gitattributes` export-ignores `/assets/scripts`** beside the `/assets/src/controllers`, `/assets/src/utils` and `/assets/tsconfig.json` lines, mirroring forms'.
   `assets/package.json` is deliberately **not** export-ignored — StimulusBundle's `UxPackageReader` reads its `symfony` key out of the installed composer package.
   The `"@sylament/schemas": "workspace:*"` devDependency that reaches the split `sylament/forms` archive is inert: nobody `npm install`s a Sylament package, the reader only `json_decode`s and reads `symfony`, and both packages are `private`.
 - **A consuming app opts the controllers in** through its `assets/controllers.json`:

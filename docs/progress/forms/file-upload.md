@@ -8,6 +8,8 @@ ports:
   - vendor/filament/schemas/src/Concerns/RestrictsFileUploadsToSchemaComponents.php
 owns:
   - packages/forms/assets/src/styles/components/file-upload.css
+  - packages/forms/assets/src/styles/cropper.generated.css
+  - packages/forms/assets/src/styles/filepond.generated.css
   - packages/forms/src/Components/BaseFileUpload.php
   - packages/forms/src/Components/FileUpload.php
   - packages/forms/templates/partials/FileUpload/
@@ -93,9 +95,9 @@ The storage seam itself is support's [`FilesystemRegistry`](../support/filesyste
 | `HasExtraAlpineAttributes` | [`support/Concerns/HasExtraAlpineAttributes.php`](../../../vendor/filament/support/src/Concerns/HasExtraAlpineAttributes.php) | skipped | — | [diverges](../support/component-attribute-bag.md#extra-alpine-attributes-are-not-ported) |
 | `idleLabel()` / `imageCropAspectRatio()` / `imageResizeMode()` / `imageResizeTargetHeight()` / `imageResizeTargetWidth()` / `imageResizeUpscale()` / `orientImageFromExif()` / `imageEditorAspectRatios()` and their deprecated getters | [`FileUpload`](../../../vendor/filament/forms/src/Components/FileUpload.php) | skipped | — | [diverges](#deprecated-filament-members-are-not-ported) |
 | `$publishedViewOverrideCheckPath` | [`FileUpload`](../../../vendor/filament/forms/src/Components/FileUpload.php) | skipped | — | [diverges](../support/view-component.md#render-returns-a-string-the-htmlable--embedded-view-machinery-is-dropped) |
-| [`file-upload.css`](../../../packages/forms/assets/src/styles/components/file-upload.css) — the field and editor-dialog skin | [`components/file-upload.css`](../../../vendor/filament/forms/resources/css/components/file-upload.css) | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) · [diverges](#filepond--label-action-takes-the-link-colour-policy-not-vendors-hardcoded-shade) · [diverges](#the-download-and-open-action-anchors-are-the-ports-own) · [diverges](#the-dark-backdrop-arm-sits-in-an-variant-dark-block) |
-| `filepond.generated.css` — FilePond's sheets, scoped by the build | — | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) |
-| `cropper.generated.css` — Cropper.js's sheet, scoped by the build | — | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) |
+| [`file-upload.css`](../../../packages/forms/assets/src/styles/components/file-upload.css) — the field and editor-dialog skin | [`components/file-upload.css`](../../../vendor/filament/forms/resources/css/components/file-upload.css) | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) · [diverges](#filepond--label-action-takes-the-link-colour-policy-not-vendors-hardcoded-shade) · [diverges](#the-download-and-open-action-anchors-are-the-ports-own) · [diverges](#the-dark-backdrop-arm-sits-in-an-variant-dark-block) · [diverges](#the-drop-label-keeps-one-important-the-opacity-filepond-writes-inline) |
+| [`filepond.generated.css`](../../../packages/forms/assets/src/styles/filepond.generated.css) — FilePond's sheets, scoped by the build | — | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) |
+| [`cropper.generated.css`](../../../packages/forms/assets/src/styles/cropper.generated.css) — Cropper.js's sheet, scoped by the build | — | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) |
 | FilePond's interface text in the request's locale | [`file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) (`locales[locale]`) | todo | — | [detail](#filepond-speaks-english-in-every-locale) |
 
 ## Blocks
@@ -467,12 +469,12 @@ About the script:
 - Every rule takes the **descendant** variant only (`:where(.sy-fo-file-upload) .filepond--root`), not preflight's self+descendant pair: FilePond builds inside the wrapper we render, so the wrapper is always an ancestor and the self variant would double the output for nothing.
 - The `@keyframes` (prefixed and unprefixed) are renamed `sy-fo-file-upload-*`, and the shorthand `animation:` / `-webkit-animation:` declarations that reference them are rewritten to match.
   Rules *inside* a `@keyframes` are left alone — a percentage selector is not an element selector, and scoping one produces invalid CSS the browser drops silently.
-- The file is gitignored by the `packages/*/assets/src/styles/*.generated.css` glob (one level deep — hence the location) and carries a generated-file banner plus one MIT notice per source package, composed from the installed `package.json` the way `build-js.mjs`'s `licenseBanner()` composes its.
-  The compiled result lands in support's committed `dist/styles/index.css`, which is what CI's byte-stable build gate checks.
+- The file is committed beside the stylesheets that import it, because a custom theme compiles forms' source from an install that has no `node_modules` to regenerate it from, and it carries a generated-file banner plus one MIT notice per source package, composed from the installed `package.json` the way `build-js.mjs`'s `licenseBanner()` composes its.
+  CI's byte-stable build gate rebuilds it with support's committed `dist/styles/index.css` and fails on any difference.
 
 The selector walker is a shared `scope-css.mjs` that `scope-preflight.mjs` uses too; preflight's two adaptations (map the `html, :host` rule onto the scope root with its `font-*` declarations dropped, drop `body`) are options to it rather than a second copy.
 
-Cropper.js's stylesheet is the second generated vendor sheet: `scope-vendor-css.mjs` rewrites `cropperjs/dist/cropper.css` as forms' gitignored `cropper.generated.css`, every rule scoped under `.sy-fo-file-upload-editor` — the dialog's class rather than the field's, since Cropper's DOM only ever lives inside it.
+Cropper.js's stylesheet is the second generated vendor sheet: `scope-vendor-css.mjs` rewrites `cropperjs/dist/cropper.css` as forms' committed `cropper.generated.css`, every rule scoped under `.sy-fo-file-upload-editor` — the dialog's class rather than the field's, since Cropper's DOM only ever lives inside it.
 
 ### `.filepond--label-action` takes the link colour policy, not vendor's hardcoded shade
 
@@ -482,6 +484,13 @@ Cropper.js's stylesheet is the second generated vendor sheet: `scope-vendor-css.
 
 The two action anchors are ours (`sy-fo-file-upload-download-action` / `-open-action` with an inner `-icon` span) rather than vendor's `filepond--download-icon` / `filepond--open-icon`: our JS builds those anchors, so there is no vendor class to select at all — [the bundled-library rule](../../internals/styling.md#why-is-a-bundled-library-styled-under-a-sylament-class)'s second branch has nothing to reach here.
 Their mask-image payloads are copied verbatim from vendor (`file-upload.css:96-97, 106-107`), which is why the download glyph is a Feather arrow and the open glyph a Heroicons external-link rather than a matched pair; both are MIT and the layout/mask split onto two elements is the port's own, so the anchor carries the box and the span carries the mask.
+
+### The drop label keeps one `!important`, the opacity FilePond writes inline
+
+Filament's skin forces the drop label's height, padding, colours and opacity, and its label's padding, with Tailwind's `!` modifier, and the port keeps only `opacity-100!` on `.filepond--drop-label`, the one property FilePond's JavaScript writes inline during its fade, which no selector or layer can beat.
+The label's padding, the drop label's height and padding, and both colours win without it: FilePond's own rules on them are of lower specificity or come earlier in the same layer.
+The disabled field's label, which FilePond dims through `.filepond--root[data-disabled] .filepond--drop-label label`, gets an `opacity-100` rule at that selector's specificity instead.
+The kept modifier is the exception `css.md` allows, and [stability.md](../../internals/stability.md#layers-and-the-importants-that-stay) lists it.
 
 ### The dark backdrop arm sits in an `@variant dark` block
 

@@ -1,5 +1,5 @@
 select.sy-fo-select {
-    @apply block w-full appearance-none border-none bg-transparent bg-no-repeat py-1.5 pe-8 ps-3 text-sm leading-6 text-gray-950 transition duration-75 focus:ring-0 focus:outline-none disabled:text-gray-500 disabled:[-webkit-text-fill-color:var(--color-gray-500)] dark:text-white dark:disabled:text-gray-400 dark:disabled:[-webkit-text-fill-color:var(--color-gray-400)] [&_optgroup]:bg-white [&_optgroup]:dark:bg-gray-900 [&_option]:bg-white [&_option]:dark:bg-gray-900;
+    @apply block w-full appearance-none border-none bg-transparent bg-no-repeat py-1.5 pe-8 ps-3 text-sm leading-6 text-gray-950 transition duration-75 focus:ring-0 focus:outline-none disabled:text-gray-500 disabled:[-webkit-text-fill-color:var(--sy-gray-500)] dark:text-white dark:disabled:text-gray-400 dark:disabled:[-webkit-text-fill-color:var(--sy-gray-400)] [&_optgroup]:bg-white [&_optgroup]:dark:bg-gray-900 [&_option]:bg-white [&_option]:dark:bg-gray-900;
 
     /* https://defensivecss.dev/tip/input-zoom-safari */
     @supports (-webkit-touch-callout: none) {
@@ -63,8 +63,8 @@ select.sy-fo-select-has-inline-prefix {
         @apply max-w-full;
 
         /* The panel is the scroll container, which is what lets the search row stick to its top. */
-        --sy-dropdown-max-height: 15rem;
-        --sy-dropdown-overflow: auto;
+        --_sy-dropdown-max-height: 15rem;
+        --_sy-dropdown-overflow: auto;
     }
 
     & .sy-fo-select-options-ctn {

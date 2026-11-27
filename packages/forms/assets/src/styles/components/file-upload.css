@@ -46,16 +46,20 @@
     }
 
     & .filepond--drop-label {
-        @apply h-auto! p-3!;
+        @apply h-auto p-3 opacity-100!;
     }
 
     & .filepond--drop-label label {
-        @apply p-0!;
+        @apply p-0;
     }
 
     & .filepond--drop-label,
     & .filepond--drop-label label {
-        @apply text-sm text-gray-600! opacity-100! dark:text-gray-400!;
+        @apply text-sm text-gray-600 dark:text-gray-400;
+    }
+
+    & .filepond--root[data-disabled] .filepond--drop-label label {
+        @apply opacity-100;
     }
 
     & .filepond--label-action {

@@ -1,0 +1,241 @@
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme) theme(inline);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+
+@import './preflight.generated.css' layer(base);
+@import './base.css' layer(base);
+@import './utilities.css' layer(utilities);
+@import './components.css';
+
+@variant dark (&:where(.dark, .dark *));
+
+/* Bridge Tailwind's theme onto the runtime `--sy-*` tokens: `@apply bg-primary-600` compiles
+   to `background-color: var(--sy-primary-600)` and `@apply p-2` to
+   `padding: calc(var(--sy-spacing) * 2)`, so consumers retheme by overriding `--sy-*` custom
+   properties, with no recompilation. `theme(inline)` on the theme import inlines every other
+   Tailwind value, so the sheet declares none of Tailwind's own variables on `:root`. The
+   `color` palette is the per-instance dynamic palette, swapped via `.sy-color-*` classes or
+   inline `--sy-color-*` variables. */
+@theme inline {
+    --spacing: var(--sy-spacing);
+
+    --radius-sm: var(--sy-radius-sm);
+    --radius-md: var(--sy-radius-md);
+    --radius-lg: var(--sy-radius-lg);
+    --radius-xl: var(--sy-radius-xl);
+
+    --text-xs: var(--sy-text-xs);
+    --text-xs--line-height: var(--sy-text-xs--line-height);
+    --text-sm: var(--sy-text-sm);
+    --text-sm--line-height: var(--sy-text-sm--line-height);
+    --text-base: var(--sy-text-base);
+    --text-base--line-height: var(--sy-text-base--line-height);
+    --text-lg: var(--sy-text-lg);
+    --text-lg--line-height: var(--sy-text-lg--line-height);
+    --text-xl: var(--sy-text-xl);
+    --text-xl--line-height: var(--sy-text-xl--line-height);
+    --text-2xl: var(--sy-text-2xl);
+    --text-2xl--line-height: var(--sy-text-2xl--line-height);
+    --text-3xl: var(--sy-text-3xl);
+    --text-3xl--line-height: var(--sy-text-3xl--line-height);
+
+    --font-sans: var(--_sy-font-sans);
+    --font-mono: var(--sy-font-mono);
+    --font-serif: var(--sy-font-serif);
+
+    --color-color-50: var(--sy-color-50);
+    --color-color-100: var(--sy-color-100);
+    --color-color-200: var(--sy-color-200);
+    --color-color-300: var(--sy-color-300);
+    --color-color-400: var(--sy-color-400);
+    --color-color-500: var(--sy-color-500);
+    --color-color-600: var(--sy-color-600);
+    --color-color-700: var(--sy-color-700);
+    --color-color-800: var(--sy-color-800);
+    --color-color-900: var(--sy-color-900);
+    --color-color-950: var(--sy-color-950);
+
+    --color-primary-50: var(--sy-primary-50);
+    --color-primary-100: var(--sy-primary-100);
+    --color-primary-200: var(--sy-primary-200);
+    --color-primary-300: var(--sy-primary-300);
+    --color-primary-400: var(--sy-primary-400);
+    --color-primary-500: var(--sy-primary-500);
+    --color-primary-600: var(--sy-primary-600);
+    --color-primary-700: var(--sy-primary-700);
+    --color-primary-800: var(--sy-primary-800);
+    --color-primary-900: var(--sy-primary-900);
+    --color-primary-950: var(--sy-primary-950);
+
+    --color-gray-50: var(--sy-gray-50);
+    --color-gray-100: var(--sy-gray-100);
+    --color-gray-200: var(--sy-gray-200);
+    --color-gray-300: var(--sy-gray-300);
+    --color-gray-400: var(--sy-gray-400);
+    --color-gray-500: var(--sy-gray-500);
+    --color-gray-600: var(--sy-gray-600);
+    --color-gray-700: var(--sy-gray-700);
+    --color-gray-800: var(--sy-gray-800);
+    --color-gray-900: var(--sy-gray-900);
+    --color-gray-950: var(--sy-gray-950);
+
+    --color-danger-50: var(--sy-danger-50);
+    --color-danger-100: var(--sy-danger-100);
+    --color-danger-200: var(--sy-danger-200);
+    --color-danger-300: var(--sy-danger-300);
+    --color-danger-400: var(--sy-danger-400);
+    --color-danger-500: var(--sy-danger-500);
+    --color-danger-600: var(--sy-danger-600);
+    --color-danger-700: var(--sy-danger-700);
+    --color-danger-800: var(--sy-danger-800);
+    --color-danger-900: var(--sy-danger-900);
+    --color-danger-950: var(--sy-danger-950);
+
+    --color-info-50: var(--sy-info-50);
+    --color-info-100: var(--sy-info-100);
+    --color-info-200: var(--sy-info-200);
+    --color-info-300: var(--sy-info-300);
+    --color-info-400: var(--sy-info-400);
+    --color-info-500: var(--sy-info-500);
+    --color-info-600: var(--sy-info-600);
+    --color-info-700: var(--sy-info-700);
+    --color-info-800: var(--sy-info-800);
+    --color-info-900: var(--sy-info-900);
+    --color-info-950: var(--sy-info-950);
+
+    --color-success-50: var(--sy-success-50);
+    --color-success-100: var(--sy-success-100);
+    --color-success-200: var(--sy-success-200);
+    --color-success-300: var(--sy-success-300);
+    --color-success-400: var(--sy-success-400);
+    --color-success-500: var(--sy-success-500);
+    --color-success-600: var(--sy-success-600);
+    --color-success-700: var(--sy-success-700);
+    --color-success-800: var(--sy-success-800);
+    --color-success-900: var(--sy-success-900);
+    --color-success-950: var(--sy-success-950);
+
+    --color-warning-50: var(--sy-warning-50);
+    --color-warning-100: var(--sy-warning-100);
+    --color-warning-200: var(--sy-warning-200);
+    --color-warning-300: var(--sy-warning-300);
+    --color-warning-400: var(--sy-warning-400);
+    --color-warning-500: var(--sy-warning-500);
+    --color-warning-600: var(--sy-warning-600);
+    --color-warning-700: var(--sy-warning-700);
+    --color-warning-800: var(--sy-warning-800);
+    --color-warning-900: var(--sy-warning-900);
+    --color-warning-950: var(--sy-warning-950);
+}
+
+/* Default token values: the panel font stack (Inter Variable, declared in fonts.css), Tailwind's
+   defaults for the type, spacing and radius scales and the sans, mono and serif stacks, the
+   panel's sidebar width and topbar height, then the palettes (Tailwind's amber / zinc / red /
+   indigo / green / amber). `--_sy-font-sans` is what `font-sans` reads: Tailwind's stack here,
+   `--sy-font` inside a panel (`.sy-pa-body`). */
+@layer theme {
+    :root {
+        --sy-font: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+        --sy-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+        --sy-font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+        --_sy-font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+        --sy-spacing: 0.25rem;
+
+        --sy-radius-sm: 0.25rem;
+        --sy-radius-md: 0.375rem;
+        --sy-radius-lg: 0.5rem;
+        --sy-radius-xl: 0.75rem;
+
+        --sy-text-xs: 0.75rem;
+        --sy-text-xs--line-height: calc(1 / 0.75);
+        --sy-text-sm: 0.875rem;
+        --sy-text-sm--line-height: calc(1.25 / 0.875);
+        --sy-text-base: 1rem;
+        --sy-text-base--line-height: calc(1.5 / 1);
+        --sy-text-lg: 1.125rem;
+        --sy-text-lg--line-height: calc(1.75 / 1.125);
+        --sy-text-xl: 1.25rem;
+        --sy-text-xl--line-height: calc(1.75 / 1.25);
+        --sy-text-2xl: 1.5rem;
+        --sy-text-2xl--line-height: calc(2 / 1.5);
+        --sy-text-3xl: 1.875rem;
+        --sy-text-3xl--line-height: calc(2.25 / 1.875);
+
+        --sy-sidebar-width: 18rem;
+        --sy-topbar-height: 4rem;
+
+        --sy-primary-50: oklch(98.7% 0.022 95.277);
+        --sy-primary-100: oklch(96.2% 0.059 95.617);
+        --sy-primary-200: oklch(92.4% 0.12 95.746);
+        --sy-primary-300: oklch(87.9% 0.169 91.605);
+        --sy-primary-400: oklch(82.8% 0.189 84.429);
+        --sy-primary-500: oklch(76.9% 0.188 70.08);
+        --sy-primary-600: oklch(66.6% 0.179 58.318);
+        --sy-primary-700: oklch(55.5% 0.163 48.998);
+        --sy-primary-800: oklch(47.3% 0.137 46.201);
+        --sy-primary-900: oklch(41.4% 0.112 45.904);
+        --sy-primary-950: oklch(27.9% 0.077 45.635);
+
+        --sy-gray-50: oklch(98.5% 0 0);
+        --sy-gray-100: oklch(96.7% 0.001 286.375);
+        --sy-gray-200: oklch(92% 0.004 286.32);
+        --sy-gray-300: oklch(87.1% 0.006 286.286);
+        --sy-gray-400: oklch(70.5% 0.015 286.067);
+        --sy-gray-500: oklch(55.2% 0.016 285.938);
+        --sy-gray-600: oklch(44.2% 0.017 285.786);
+        --sy-gray-700: oklch(37% 0.013 285.805);
+        --sy-gray-800: oklch(27.4% 0.006 286.033);
+        --sy-gray-900: oklch(21% 0.006 285.885);
+        --sy-gray-950: oklch(14.1% 0.005 285.823);
+
+        --sy-danger-50: oklch(97.1% 0.013 17.38);
+        --sy-danger-100: oklch(93.6% 0.032 17.717);
+        --sy-danger-200: oklch(88.5% 0.062 18.334);
+        --sy-danger-300: oklch(80.8% 0.114 19.571);
+        --sy-danger-400: oklch(70.4% 0.191 22.216);
+        --sy-danger-500: oklch(63.7% 0.237 25.331);
+        --sy-danger-600: oklch(57.7% 0.245 27.325);
+        --sy-danger-700: oklch(50.5% 0.213 27.518);
+        --sy-danger-800: oklch(44.4% 0.177 26.899);
+        --sy-danger-900: oklch(39.6% 0.141 25.723);
+        --sy-danger-950: oklch(25.8% 0.092 26.042);
+
+        --sy-info-50: oklch(96.2% 0.018 272.314);
+        --sy-info-100: oklch(93% 0.034 272.788);
+        --sy-info-200: oklch(87% 0.065 274.039);
+        --sy-info-300: oklch(78.5% 0.115 274.713);
+        --sy-info-400: oklch(67.3% 0.182 276.935);
+        --sy-info-500: oklch(58.5% 0.233 277.117);
+        --sy-info-600: oklch(51.1% 0.262 276.966);
+        --sy-info-700: oklch(45.7% 0.24 277.023);
+        --sy-info-800: oklch(39.8% 0.195 277.366);
+        --sy-info-900: oklch(35.9% 0.144 278.697);
+        --sy-info-950: oklch(25.7% 0.09 281.288);
+
+        --sy-success-50: oklch(98.2% 0.018 155.826);
+        --sy-success-100: oklch(96.2% 0.044 156.743);
+        --sy-success-200: oklch(92.5% 0.084 155.995);
+        --sy-success-300: oklch(87.1% 0.15 154.449);
+        --sy-success-400: oklch(79.2% 0.209 151.711);
+        --sy-success-500: oklch(72.3% 0.219 149.579);
+        --sy-success-600: oklch(62.7% 0.194 149.214);
+        --sy-success-700: oklch(52.7% 0.154 150.069);
+        --sy-success-800: oklch(44.8% 0.119 151.328);
+        --sy-success-900: oklch(39.3% 0.095 152.535);
+        --sy-success-950: oklch(26.6% 0.065 152.934);
+
+        --sy-warning-50: oklch(98.7% 0.022 95.277);
+        --sy-warning-100: oklch(96.2% 0.059 95.617);
+        --sy-warning-200: oklch(92.4% 0.12 95.746);
+        --sy-warning-300: oklch(87.9% 0.169 91.605);
+        --sy-warning-400: oklch(82.8% 0.189 84.429);
+        --sy-warning-500: oklch(76.9% 0.188 70.08);
+        --sy-warning-600: oklch(66.6% 0.179 58.318);
+        --sy-warning-700: oklch(55.5% 0.163 48.998);
+        --sy-warning-800: oklch(47.3% 0.137 46.201);
+        --sy-warning-900: oklch(41.4% 0.112 45.904);
+        --sy-warning-950: oklch(27.9% 0.077 45.635);
+    }
+}

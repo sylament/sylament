@@ -23,7 +23,7 @@ use Sylament\Tests\Architecture\Styles\PaletteCopies;
 it('defines a :root palette for exactly the colours DEFAULT_COLORS ships', function (): void {
     expect(array_keys(PaletteCopies::cssFloor()))->toBe(
         array_keys(PaletteCopies::phpFloor()),
-        'index.css and ColorManager::DEFAULT_COLORS disagree on which palettes exist. A palette in '
+        'core.css and ColorManager::DEFAULT_COLORS disagree on which palettes exist. A palette in '
         . 'one and not the other renders as either dead CSS or an uncoloured component.',
     );
 });
@@ -31,7 +31,7 @@ it('defines a :root palette for exactly the colours DEFAULT_COLORS ships', funct
 it('matches DEFAULT_COLORS shade for shade', function (string $palette): void {
     expect(PaletteCopies::cssFloor()[$palette] ?? [])->toBe(
         PaletteCopies::phpFloor()[$palette],
-        "The `{$palette}` palette in index.css no longer matches ColorManager::DEFAULT_COLORS. The "
+        "The `{$palette}` palette in core.css no longer matches ColorManager::DEFAULT_COLORS. The "
         . 'PHP copy is what the contrast policies measure against and the CSS copy is what the '
         . 'browser paints, so any drift means shades are chosen for colours that are not on screen.',
     );
@@ -43,7 +43,7 @@ it('bridges a Tailwind token for exactly the floor palettes and the dynamic one'
 
     expect(array_keys(PaletteCopies::themeBridge()))->toBe(
         $expected,
-        'The `@theme inline` block in index.css and ColorManager::DEFAULT_COLORS disagree on which '
+        'The `@theme inline` block in core.css and ColorManager::DEFAULT_COLORS disagree on which '
         . 'palettes exist. Without a bridged token, `@apply bg-<palette>-600` does not compile, so '
         . 'a palette the floor defines paints nothing.',
     );
@@ -52,7 +52,7 @@ it('bridges a Tailwind token for exactly the floor palettes and the dynamic one'
 it('bridges every palette shade by shade', function (string $palette): void {
     expect(PaletteCopies::themeBridge()[$palette] ?? [])->toBe(
         PaletteCopies::shadeVariables($palette),
-        "The `{$palette}` bridge in index.css no longer maps every shade of the grid onto its own "
+        "The `{$palette}` bridge in core.css no longer maps every shade of the grid onto its own "
         . '`--sy-` property. A missing or misdirected shade compiles to a declaration reading an '
         . 'unset variable, which the browser drops at computed-value time and reports nowhere.',
     );

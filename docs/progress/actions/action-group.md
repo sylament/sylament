@@ -235,7 +235,7 @@ And `static::BUTTON_TEMPLATE` here is `ActionGroup`'s constant, the trigger part
 ### `dropdownWidth()` takes a CSS length, not a `Width` enum or a class
 
 Filament's `HasDropdown` types `dropdownWidth(Width | string | Closure | null)`, and `toEmbeddedHtml()` turns the value into a **class** on the panel: `fi-width-{$width->value}` for a `Width` case, the raw string otherwise.
-The port's [`dropdownWidth(string|Closure|null)`](../../../packages/actions/src/Concerns/HasDropdown.php) takes a CSS length string, which flows into the panel's `--sy-dropdown-width` variable through support's [`Dropdown`](../../../packages/support/templates/components/Dropdown/index.html.twig).
+The port's [`dropdownWidth(string|Closure|null)`](../../../packages/actions/src/Concerns/HasDropdown.php) takes a CSS length string, which flows into the panel's `--_sy-dropdown-width` variable through support's [`Dropdown`](../../../packages/support/templates/components/Dropdown/index.html.twig).
 Support has a [`Width`](../../../packages/support/src/Enums/Width.php) enum, but the setter does not accept it, so a migrating `dropdownWidth(Width::Small)` call fails on the type and a class-string value renders as an invalid length.
 It reverses by mapping a `Width` case to a length in the getter.
 

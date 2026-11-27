@@ -15,10 +15,18 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
+/** The Inter subsets src/styles/fonts.css declares, one woff2 each. */
+const INTER_SUBSETS = ['cyrillic-ext', 'cyrillic', 'greek-ext', 'greek', 'vietnamese', 'latin-ext', 'latin'];
+
 /** Package sub-path → dist/styles/fonts/ file name. Each font's LICENSE ships beside it —
     the SIL Open Font License requires the notice to travel with redistributed font files. */
 const FILES = {
-    '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2': 'inter-latin-wght-normal.woff2',
+    ...Object.fromEntries(
+        INTER_SUBSETS.map((subset) => [
+            `@fontsource-variable/inter/files/inter-${subset}-wght-normal.woff2`,
+            `inter-${subset}-wght-normal.woff2`,
+        ]),
+    ),
     '@fontsource-variable/inter/LICENSE': 'inter-LICENSE.txt',
 };
 

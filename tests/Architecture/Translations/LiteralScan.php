@@ -536,7 +536,7 @@ final class LiteralScan
      */
     private static function isToken(string $value): bool
     {
-        return mb_trim($value) === '' || preg_match('/^[a-z:-][^\s]*$/', $value) === 1 || preg_match('/^\s*-{0,2}[a-z][\w-]*:\s*$/', $value) === 1 || self::isPlaceholder($value);
+        return mb_trim($value) === '' || preg_match('/^[a-z:-][^\s]*$/', $value) === 1 || preg_match('/^\s*-{0,2}_?[a-z][\w-]*:\s*$/', $value) === 1 || self::isPlaceholder($value);
     }
 
     /**

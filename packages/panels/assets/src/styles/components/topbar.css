@@ -3,7 +3,7 @@
 }
 
 .sy-pa-topbar {
-    @apply flex min-h-16 items-center bg-white px-4 shadow-xs ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
+    @apply flex min-h-(--sy-topbar-height) items-center bg-white px-4 shadow-xs ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
 }
 
 .sy-pa-topbar-open-sidebar-btn {

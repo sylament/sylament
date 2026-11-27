@@ -23,13 +23,13 @@
    name the same slots. The wrapper's are aliased here into names the track never redeclares, since
    the unchecked rules read them from the track. */
 .sy-fo-toggle.sy-color {
-    --sy-off-bg: var(--sy-bg);
-    --sy-off-dark-bg: var(--sy-dark-bg);
-    --sy-off-text: var(--sy-text);
+    --_sy-off-bg: var(--sy-bg);
+    --_sy-off-dark-bg: var(--sy-dark-bg);
+    --_sy-off-text: var(--sy-text);
 }
 
 .sy-fo-toggle.sy-color .sy-fo-toggle-input:not(:checked) ~ .sy-fo-toggle-track {
-    @apply bg-(--sy-off-bg) dark:bg-(--sy-off-dark-bg);
+    @apply bg-(--_sy-off-bg) dark:bg-(--_sy-off-dark-bg);
 }
 
 .sy-fo-toggle-input:checked ~ .sy-fo-toggle-track.sy-color {
@@ -57,7 +57,7 @@
 }
 
 .sy-fo-toggle.sy-color .sy-fo-toggle-input:not(:checked) ~ .sy-fo-toggle-track .sy-fo-toggle-thumb {
-    @apply text-(--sy-off-text);
+    @apply text-(--_sy-off-text);
 }
 
 .sy-fo-toggle-input:checked ~ .sy-fo-toggle-track.sy-color .sy-fo-toggle-thumb {

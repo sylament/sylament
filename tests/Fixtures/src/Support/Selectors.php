@@ -406,7 +406,7 @@ final class Selectors
      */
     public static function dropdownPanelStyle(string $property, ?string $value = null): string
     {
-        return $value === null ? "[style*=\"--sy-dropdown-{$property}\"]" : "[style*=\"--sy-dropdown-{$property}: {$value}\"]";
+        return $value === null ? "[style*=\"--_sy-dropdown-{$property}\"]" : "[style*=\"--_sy-dropdown-{$property}: {$value}\"]";
     }
 
     /**

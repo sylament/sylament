@@ -1,8 +1,7 @@
 .sy-pa-body {
     @apply font-(family-name:--sy-font) flex min-h-dvh flex-col bg-gray-50 font-normal text-gray-950 antialiased dark:bg-gray-950 dark:text-white;
     /* `font-sans` inside the panel means the panel's face, not Tailwind's default stack. */
-    --font-sans: var(--sy-font);
-    --sy-sidebar-width: 18rem;
+    --_sy-font-sans: var(--sy-font);
 }
 
 .sy-pa-layout {
@@ -60,7 +59,7 @@
 }
 
 .sy-pa-simple-layout-header {
-    @apply absolute end-0 top-0 flex h-16 items-center gap-x-4 pe-4 md:pe-6 lg:pe-8;
+    @apply absolute end-0 top-0 flex h-(--sy-topbar-height) items-center gap-x-4 pe-4 md:pe-6 lg:pe-8;
 }
 
 .sy-pa-simple-main-ctn {

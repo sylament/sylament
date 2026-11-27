@@ -341,7 +341,7 @@ final class ColorPolicies
      * Every rule whose selector, its nesting parents included, carries the `sy-color` swap class, with the slot
      * variables its own declarations read. Only a slot a rule paints with counts as a read: a custom-property
      * declaration mentions the slot it aliases or resets without putting a shade on screen, so it is dropped, and an
-     * alias read (`--sy-off-bg: var(--sy-bg)`) is resolved one hop to its slot. A longer chain leaves the intermediate
+     * alias read (`--_sy-off-bg: var(--sy-bg)`) is resolved one hop to its slot. A longer chain leaves the intermediate
      * name in the set and fails the comparison, which is the right way for it to break.
      *
      * @return list<array{selector: string, reads: list<string>}>
@@ -353,7 +353,7 @@ final class ColorPolicies
 
         foreach ($rules as $rule) {
             foreach ($rule['declarations'] as $declaration) {
-                if (preg_match('/^(--sy-[a-z-]+)\s*:\s*var\(\s*(--sy-[a-z-]+)\s*\)$/', $declaration, $alias) === 1) {
+                if (preg_match('/^(--_?sy-[a-z-]+)\s*:\s*var\(\s*(--sy-[a-z-]+)\s*\)$/', $declaration, $alias) === 1) {
                     $aliases[$alias[1]] = $alias[2];
                 }
             }
@@ -373,7 +373,7 @@ final class ColorPolicies
                     continue;
                 }
 
-                preg_match_all('/\(\s*(--sy-[a-z-]+)\s*\)/', $declaration, $variables);
+                preg_match_all('/\(\s*(--_?sy-[a-z-]+)\s*\)/', $declaration, $variables);
 
                 foreach ($variables[1] as $variable) {
                     $reads[] = $aliases[$variable] ?? $variable;

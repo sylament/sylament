@@ -9,8 +9,11 @@ owns:
   - packages/support/assets/src/controllers/core_controller.ts
   - packages/support/assets/src/styles/base.css
   - packages/support/assets/src/styles/components.css
+  - packages/support/assets/src/styles/core.css
   - packages/support/assets/src/styles/fonts.css
   - packages/support/assets/src/styles/index.css
+  - packages/support/assets/src/styles/preflight.generated.css
+  - packages/support/assets/src/styles/tailwind-bridge.css
   - packages/support/assets/src/utils/cloak.ts
   - packages/support/src/DependencyInjection/
   - packages/support/src/SylamentBundle.php
@@ -37,7 +40,9 @@ The file also tracks the package's asset entry points: the stylesheet every pack
 | [`TwigComponentDecoratorPass`, dropping the `twig.component` tag a decorator of a Twig component carries](../../../packages/support/src/DependencyInjection/Compiler/TwigComponentDecoratorPass.php) | — (no Filament source) | done | — | [component.md](component.md#asdecorator-replaces-a-component-everywhere) |
 | [`RemoveTestOnlyServicesPass`, removing every `sylament.test_only` service unless `framework.test` is on](../../../packages/support/src/DependencyInjection/Compiler/RemoveTestOnlyServicesPass.php) | — (no Filament source) | done | — | [semantics](#a-test-only-service-is-removed-unless-frameworktest-is-on) |
 | [Asset registration](../../../packages/support/src/SylamentSupportBundle.php) | [`FilamentAsset::register([Js::make('support', …)])`](../../../vendor/filament/support/src/SupportServiceProvider.php) | done | — | [semantics](#the-asset-prepend-is-guarded-and-the-built-directory-needs-only-stimulus-from-the-importmap) |
-| [Stylesheet entry (`index.css`, `components.css`, `fonts.css`)](../../../packages/support/assets/src/styles/index.css) | [`css/index.css`](../../../vendor/filament/support/resources/css/index.css) | done | — | [color-manager.md](color-manager.md) |
+| [Stylesheet entry (`index.css`, `core.css`, `components.css`, `preflight.generated.css`)](../../../packages/support/assets/src/styles/index.css) | [`css/index.css`](../../../vendor/filament/support/resources/css/index.css) | done | — | [semantics](#the-stylesheet-reads-tailwinds-scales-through-sylaments-tokens) · [semantics](#the-generated-sheets-are-committed-so-the-scoped-preflight-is-frozen-at-sylaments-tailwind) · [color-manager.md](color-manager.md) |
+| [The Inter faces (`fonts.css`)](../../../packages/support/assets/src/styles/fonts.css) | [`dist/fonts/inter/index.css`](../../../vendor/filament/filament/dist/fonts/inter/index.css) | done | — | [semantics](#inter-ships-in-the-seven-subsets-filament-ships) |
+| [Token bridge for an application's own Tailwind (`tailwind-bridge.css`)](../../../packages/support/assets/src/styles/tailwind-bridge.css) | — (no Filament source) | done | — | [semantics](#the-token-bridge-maps-colours-and-the-dark-variant-only) |
 | [Base layer (`base.css`)](../../../packages/support/assets/src/styles/base.css) | [`css/base.css`](../../../vendor/filament/support/resources/css/base.css) | done | — | [diverges](#the-base-layer-is-scoped-to-sy-and-adds-the-cloak-and-colour-scheme-rules) |
 | [`uncloak()` helper](../../../packages/support/assets/src/utils/cloak.ts) | Alpine's `x-cloak` | done | — | [diverges](#the-base-layer-is-scoped-to-sy-and-adds-the-cloak-and-colour-scheme-rules) |
 | [Eager `core` controller and its stylesheet autoimport](../../../packages/support/assets/src/controllers/core_controller.ts) | — | done | — | [semantics](#the-eager-core-controller-puts-the-toolkit-stylesheet-on-the-page) |
@@ -71,6 +76,34 @@ So the prepended directory needs no importmap entry beyond Stimulus itself.
 
 [`core_controller.ts`](../../../packages/support/assets/src/controllers/core_controller.ts) is an empty controller, registered `eager` and `enabled` under `symfony.controllers.core` in [`package.json`](../../../packages/support/assets/package.json), whose `autoimport` of `@sylament/support/styles/index.css` puts the whole toolkit stylesheet on the page and keeps `@sylament/support` in AssetMapper's eager import graph.
 A lazy or disabled entry, or a moved autoimport path, drops every package's styles without an error, since nothing else loads the stylesheet.
+
+### The stylesheet reads Tailwind's scales through Sylament's tokens
+
+[`core.css`](../../../packages/support/assets/src/styles/core.css) imports Tailwind's theme with `theme(inline)`, so every Tailwind value compiles to a literal and the sheet declares none of Tailwind's own variables on `:root`.
+An application's own Tailwind therefore never rescales Sylament's components, and Sylament never rescales the application's utilities, in either load order.
+Its `@theme inline` block maps spacing, the `sm` to `xl` radii, the `xs` to `3xl` type steps with their line heights, and the sans, mono and serif families onto `--sy-` tokens, whose defaults are Tailwind's own values on `:root` in `@layer theme`, so `p-2` compiles to `calc(var(--sy-spacing) * 2)` and one `:root { --sy-spacing: … }` retunes every component with no build.
+`font-sans` reads the private `--_sy-font-sans`, which holds Tailwind's sans stack and becomes the panel font inside `.sy-pa-body` ([assets.md](../panels/assets.md#the-panels-font-is-inter-and-it-is-scoped-to-the-shell-root)).
+Which tokens are promised, and which variables are knobs, is in [stability.md](../../internals/stability.md#tokens-and-knobs).
+`core.css` holds the layer statement, both Tailwind imports, the scoped preflight, the base and utility layers, the components, the dark variant, the bridge and the `:root` tokens; [`index.css`](../../../packages/support/assets/src/styles/index.css) imports it, the Inter faces and every package's aggregator, and is what the precompiled `dist/styles/index.css` is built from, while panels' source entry imports `core.css` and only the packages panels requires ([assets.md](../panels/assets.md#the-source-entry-compiles-core-and-the-packages-panels-requires)).
+
+### The generated sheets are committed, so the scoped preflight is frozen at Sylament's Tailwind
+
+`preflight.generated.css` here, and forms' `filepond.generated.css` and `cropper.generated.css`, are committed although `build:css` regenerates them, because an application compiling the source entry has no `node_modules` to regenerate them from.
+CI's `assets` job rebuilds them with `dist/` and fails on any difference, so they cannot drift from the installed packages.
+The consequence is that a custom theme gets the preflight of the Tailwind version Sylament builds with, whatever version compiles the theme.
+
+### Inter ships in the seven subsets Filament ships
+
+[`fonts.css`](../../../packages/support/assets/src/styles/fonts.css) declares Inter Variable's latin, latin-ext, cyrillic, cyrillic-ext, greek, greek-ext and vietnamese faces, copied from the installed `@fontsource-variable/inter` with each `unicode-range`, so a page downloads only the files its text needs (č, ž and ľ are in latin-ext alone).
+`copy-fonts.mjs` copies each subset's woff2 and the licence into `dist/styles/fonts/`.
+`index.css` imports the faces, so the precompiled sheet carries them, and `build:css` also writes them alone to `dist/styles/fonts.css`, for a stylesheet compiled from the source entry, which carries none.
+
+### The token bridge maps colours and the dark variant only
+
+[`tailwind-bridge.css`](../../../packages/support/assets/src/styles/tailwind-bridge.css) is a source file an application imports into its own Tailwind entry after `@import "tailwindcss"`.
+Its `@custom-variant dark` makes the application's `dark:` utilities follow the `.dark` class Sylament's theme switching sets, and its `@theme inline` block points `--color-<palette>-<shade>` at `--sy-<palette>-<shade>` for the six shipped palettes, so the application's `bg-primary-600` paints Sylament's primary, a panel's own palette included.
+Spacing, radius and type stay the application's own, because a bridge that retuned the application's utilities would bring back the collision `theme(inline)` removes.
+`check-theme-entry.mjs` compiles an application entry importing it and checks the mapped colour and the class-based variant in the output.
 
 ### The colour policies are registered public
 

@@ -176,4 +176,4 @@ And on a page that never calls `sylament_styles()`, a newly registered name pain
 
 The trade is deliberate.
 Filament gets away with requiring the directive because the panel owns the page layout and its scaffolding generates one containing it; Sylament cannot count on either, because its pitch is embedding into an app it does not control, where a missing call would render every component colourless with no error.
-The cost is that the six palettes exist twice, once in `ColorManager::DEFAULT_COLORS` and once in `index.css`, which [`CssPaletteFloorTest`](../../../tests/Architecture/CssPaletteFloorTest.php) keeps in step.
+The cost is that the six palettes exist twice, once in `ColorManager::DEFAULT_COLORS` and once in support's `core.css`, which [`CssPaletteFloorTest`](../../../tests/Architecture/CssPaletteFloorTest.php) keeps in step.

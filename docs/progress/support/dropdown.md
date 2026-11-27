@@ -59,7 +59,7 @@ That matches Filament's own primary consumer: `ActionGroup` writes its own dropd
 ### `maxHeight` is a static value, and no middleware fits the panel to the viewport
 
 Filament's `size`, `sizePadding`, `availableHeight` and `availableWidth` props enable `x-float`'s `.size` modifier, which wraps Floating UI's `size()` middleware to shrink the panel to fit the visible viewport.
-Sylament's `maxHeight` prop is a static CSS value (`--sy-dropdown-max-height`), so a panel taller than the viewport is not reflowed.
+Sylament's `maxHeight` prop is a static CSS value (`--_sy-dropdown-max-height`), so a panel taller than the viewport is not reflowed.
 The scrollbar half of Filament's feature, the `fi-scrollable` class, is the conditional-scrolling row, which is done.
 
 ### The controller always shifts, where Filament's `shift` is opt-in
@@ -103,9 +103,9 @@ Filament's *generic* dropdown view is wider, `'fi-scrollable' => $maxHeight || $
 Sylament has no `size` prop (the [size-middleware row](#maxheight-is-a-static-value-and-no-middleware-fits-the-panel-to-the-viewport)), so the two conditions coincide here, and the second disjunct returns with that row.
 The scrolling must stay conditional: a non-`visible` `overflow-y` makes the UA re-adjust an `overflow-x: visible` to `auto`, so an always-scrolling panel is a clipping container in both axes, and a nested submenu panel, a laid-out descendant under Floating UI's default `absolute` strategy, would be clipped by its parent.
 
-The gate is a CSS variable rather than a class: [`Dropdown/index.html.twig`](../../../packages/support/templates/components/Dropdown/index.html.twig) writes `--sy-dropdown-overflow: auto` inline in the same branch that writes `--sy-dropdown-max-height`, and the stylesheet consumes `overflow-y: var(--sy-dropdown-overflow, visible)`.
+The gate is a CSS variable rather than a class: [`Dropdown/index.html.twig`](../../../packages/support/templates/components/Dropdown/index.html.twig) writes `--_sy-dropdown-overflow: auto` inline in the same branch that writes `--_sy-dropdown-max-height`, and the stylesheet consumes `overflow-y: var(--_sy-dropdown-overflow, visible)`.
 This follows the template-asserts, `var()`-consumes convention [`docs/internals/styling.md`](../../internals/styling.md#why-are-per-instance-values-inline-variables) sets for `width` and `max-height` on the same element, and it keeps the condition stated once, in the template, rather than re-derived in CSS.
-An attribute selector over the inline style (`[style*="--sy-dropdown-max-height"]`) is not used, because `*=` has no token boundary and panel-level attribute forwarding would let a caller's style falsely trigger or defeat it.
+An attribute selector over the inline style (`[style*="--_sy-dropdown-max-height"]`) is not used, because `*=` has no token boundary and panel-level attribute forwarding would let a caller's style falsely trigger or defeat it.
 
 When a max-height *is* set, the panel is a scroll container again, and a submenu nested inside it still clips.
 Filament behaves the same for the same reason, and both offer the same way out: the submenu sets [`teleport`](../actions/action-group.md#dropdownteleport-is-a-positioning-strategy-not-a-dom-move-in-either-codebase), which positions it against the viewport instead of inside the scrolling parent.

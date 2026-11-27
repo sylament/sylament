@@ -52,10 +52,10 @@ final class PaletteCopies
      */
     public static function cssFloor(): array
     {
-        $css = self::stylesheet('support', 'index.css');
+        $css = self::stylesheet('support', 'core.css');
 
         if (preg_match('/@layer theme\s*\{\s*:root\s*\{(?<declarations>.*?)\}\s*\}/s', $css, $block) !== 1) {
-            throw new UnexpectedValueException('No `@layer theme { :root { … } }` block in index.css — the palette floor has moved or gone.');
+            throw new UnexpectedValueException('No `@layer theme { :root { … } }` block in core.css — the palette floor has moved or gone.');
         }
 
         preg_match_all(
@@ -79,10 +79,10 @@ final class PaletteCopies
      */
     public static function themeBridge(): array
     {
-        $css = self::stylesheet('support', 'index.css');
+        $css = self::stylesheet('support', 'core.css');
 
         if (preg_match('/@theme inline\s*\{(?<declarations>[^}]*)\}/', $css, $block) !== 1) {
-            throw new UnexpectedValueException('No `@theme inline { … }` block in index.css — the Tailwind colour bridge has moved or gone.');
+            throw new UnexpectedValueException('No `@theme inline { … }` block in core.css — the Tailwind colour bridge has moved or gone.');
         }
 
         preg_match_all(

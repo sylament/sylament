@@ -1,5 +1,5 @@
 .sy-pa-sidebar {
-    @apply fixed inset-y-0 start-0 z-30 flex h-dvh w-(--sy-sidebar-width) -translate-x-full flex-col content-start bg-white transition-all lg:sticky lg:top-16 lg:z-20 lg:h-[calc(100dvh-4rem)] lg:translate-x-0 lg:bg-transparent lg:transition-none rtl:translate-x-full lg:rtl:-translate-x-0 dark:bg-gray-900 dark:lg:bg-transparent;
+    @apply fixed inset-y-0 start-0 z-30 flex h-dvh w-(--sy-sidebar-width) -translate-x-full flex-col content-start bg-white transition-all lg:sticky lg:top-(--sy-topbar-height) lg:z-20 lg:h-[calc(100dvh-var(--sy-topbar-height))] lg:translate-x-0 lg:bg-transparent lg:transition-none rtl:translate-x-full lg:rtl:-translate-x-0 dark:bg-gray-900 dark:lg:bg-transparent;
 }
 
 .sy-pa-sidebar-open .sy-pa-sidebar {
@@ -19,7 +19,7 @@
 }
 
 .sy-pa-sidebar-header {
-    @apply flex h-16 items-center justify-center bg-white px-6 ring-1 ring-gray-950/5 lg:hidden dark:bg-gray-900 dark:ring-white/10;
+    @apply flex h-(--sy-topbar-height) items-center justify-center bg-white px-6 ring-1 ring-gray-950/5 lg:hidden dark:bg-gray-900 dark:ring-white/10;
 }
 
 .sy-pa-sidebar-header-logo-ctn {

@@ -285,7 +285,11 @@
             }
 
             & .sy-input-wrp {
-                @apply @xl:bg-transparent! @xl:shadow-none @xl:ring-0!;
+                @apply @xl:bg-transparent @xl:shadow-none @xl:ring-0;
+
+                &:not(.sy-disabled):not(:has(.sy-ac:focus)) {
+                    @apply @xl:focus-within:ring-0;
+                }
             }
 
             & .sy-fo-field-error-message {
@@ -345,7 +349,11 @@
             }
 
             & .sy-input-wrp {
-                @apply lg:bg-transparent! lg:shadow-none lg:ring-0!;
+                @apply lg:bg-transparent lg:shadow-none lg:ring-0;
+
+                &:not(.sy-disabled):not(:has(.sy-ac:focus)) {
+                    @apply lg:focus-within:ring-0;
+                }
             }
 
             & .sy-fo-field-error-message {

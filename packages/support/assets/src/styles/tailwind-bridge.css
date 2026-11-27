@@ -1,0 +1,80 @@
+/* Imported into an application's own Tailwind entry, after `@import "tailwindcss"`, so the
+   application's `dark:` utilities follow Sylament's `.dark` class (and so the theme switcher), and
+   its colour utilities read Sylament's runtime palettes, a panel's own included. Colours and the
+   dark variant only: spacing, radius and type stay the application's own. */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+    --color-primary-50: var(--sy-primary-50);
+    --color-primary-100: var(--sy-primary-100);
+    --color-primary-200: var(--sy-primary-200);
+    --color-primary-300: var(--sy-primary-300);
+    --color-primary-400: var(--sy-primary-400);
+    --color-primary-500: var(--sy-primary-500);
+    --color-primary-600: var(--sy-primary-600);
+    --color-primary-700: var(--sy-primary-700);
+    --color-primary-800: var(--sy-primary-800);
+    --color-primary-900: var(--sy-primary-900);
+    --color-primary-950: var(--sy-primary-950);
+
+    --color-gray-50: var(--sy-gray-50);
+    --color-gray-100: var(--sy-gray-100);
+    --color-gray-200: var(--sy-gray-200);
+    --color-gray-300: var(--sy-gray-300);
+    --color-gray-400: var(--sy-gray-400);
+    --color-gray-500: var(--sy-gray-500);
+    --color-gray-600: var(--sy-gray-600);
+    --color-gray-700: var(--sy-gray-700);
+    --color-gray-800: var(--sy-gray-800);
+    --color-gray-900: var(--sy-gray-900);
+    --color-gray-950: var(--sy-gray-950);
+
+    --color-danger-50: var(--sy-danger-50);
+    --color-danger-100: var(--sy-danger-100);
+    --color-danger-200: var(--sy-danger-200);
+    --color-danger-300: var(--sy-danger-300);
+    --color-danger-400: var(--sy-danger-400);
+    --color-danger-500: var(--sy-danger-500);
+    --color-danger-600: var(--sy-danger-600);
+    --color-danger-700: var(--sy-danger-700);
+    --color-danger-800: var(--sy-danger-800);
+    --color-danger-900: var(--sy-danger-900);
+    --color-danger-950: var(--sy-danger-950);
+
+    --color-warning-50: var(--sy-warning-50);
+    --color-warning-100: var(--sy-warning-100);
+    --color-warning-200: var(--sy-warning-200);
+    --color-warning-300: var(--sy-warning-300);
+    --color-warning-400: var(--sy-warning-400);
+    --color-warning-500: var(--sy-warning-500);
+    --color-warning-600: var(--sy-warning-600);
+    --color-warning-700: var(--sy-warning-700);
+    --color-warning-800: var(--sy-warning-800);
+    --color-warning-900: var(--sy-warning-900);
+    --color-warning-950: var(--sy-warning-950);
+
+    --color-success-50: var(--sy-success-50);
+    --color-success-100: var(--sy-success-100);
+    --color-success-200: var(--sy-success-200);
+    --color-success-300: var(--sy-success-300);
+    --color-success-400: var(--sy-success-400);
+    --color-success-500: var(--sy-success-500);
+    --color-success-600: var(--sy-success-600);
+    --color-success-700: var(--sy-success-700);
+    --color-success-800: var(--sy-success-800);
+    --color-success-900: var(--sy-success-900);
+    --color-success-950: var(--sy-success-950);
+
+    --color-info-50: var(--sy-info-50);
+    --color-info-100: var(--sy-info-100);
+    --color-info-200: var(--sy-info-200);
+    --color-info-300: var(--sy-info-300);
+    --color-info-400: var(--sy-info-400);
+    --color-info-500: var(--sy-info-500);
+    --color-info-600: var(--sy-info-600);
+    --color-info-700: var(--sy-info-700);
+    --color-info-800: var(--sy-info-800);
+    --color-info-900: var(--sy-info-900);
+    --color-info-950: var(--sy-info-950);
+}

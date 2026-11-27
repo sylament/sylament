@@ -2,7 +2,6 @@
 description: The container fusing several controls into one bordered box under a single label, rendered through forms' `FieldWrapper` with its children's chrome off.
 ports:
   - vendor/filament/schemas/src/Components/FusedGroup.php
-  - vendor/filament/schemas/src/Concerns/HasFieldWrapper.php
   - vendor/filament/forms/resources/views/components/plain-field-wrapper.blade.php
   - vendor/filament/schemas/resources/css/components/fused-group.css
 owns:

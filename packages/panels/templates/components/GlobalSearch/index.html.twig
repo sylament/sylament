@@ -10,6 +10,8 @@
     : 'global_search.no_results_message'|trans(domain: 'sylament-panels') %}
 
 <div {{ sy_attrs({class: 'sy sy-pa-global-search-ctn'}, attributes.all) }}>
+    {{ sy_render_hook('panels::global-search.start') }}
+
     {# The search controller sits on this inner element, which holds every target
        and action it owns, so the live root's bag above keeps only the live
        component's own `data-controller="live"`. #}
@@ -125,4 +127,6 @@
             {% endblock global_search_results %}
         {% endif %}
     </div>
+
+    {{ sy_render_hook('panels::global-search.end') }}
 </div>

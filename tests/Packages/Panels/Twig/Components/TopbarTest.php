@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
@@ -33,4 +34,18 @@ it("renders an end block in the topbar's end, ahead of the user menu", function 
     $end = '.sy-pa-topbar-end ';
 
     expect($topbar->filter($end . 'a[href="/help"], ' . $end . Selectors::USER_MENU_TRIGGER)->each(fn (Crawler $element): string => $element->text() === 'Help' ? 'end' : 'user menu'))->toBe(['end', 'user menu']);
+});
+
+it("renders Filament's topbar positions at the bar's start and end, around the logo and around the global search mount", function (): void {
+    $topbar = $this->visit('/render-hooks/hooked-page')->filter(Selectors::TOPBAR);
+
+    expect(RenderHooksPanelProvider::markers($topbar))->toBe([
+        'panels::topbar.start', 'panels::topbar.logo.before', 'panels::topbar.logo.after',
+        'panels::global-search.before', 'panels::global-search.start', 'panels::global-search.end', 'panels::global-search.after',
+        'panels::user-menu.before', 'panels::user-menu.after', 'panels::topbar.end',
+    ])
+        ->and(RenderHooksPanelProvider::markers($topbar->filter('.sy-pa-topbar-start')))->toBe(['panels::topbar.logo.before', 'panels::topbar.logo.after'])
+        ->and(RenderHooksPanelProvider::markersAround($topbar->filter('.sy-pa-topbar-end'), Selectors::GLOBAL_SEARCH, '[data-fixture-hook^="panels::global-search"]'))
+        ->toBe(['panels::global-search.before', Selectors::GLOBAL_SEARCH, 'panels::global-search.start', 'panels::global-search.end', 'panels::global-search.after'])
+        ->and(RenderHooksPanelProvider::markers($topbar->filter('.sy-pa-topbar-end')))->not->toContain('panels::topbar.end');
 });

@@ -18,6 +18,8 @@
     {% endblock user_menu_theme_switcher %}
 {% endset %}
 
+{{ sy_render_hook('panels::user-menu.before') }}
+
 {% block user_menu_dropdown %}
     <twig:SylamentSupport:Dropdown placement="bottom-end" class="sy-pa-user-menu">
         <twig:block name="trigger">{{ userMenuTrigger }}</twig:block>
@@ -25,3 +27,5 @@
         <twig:block name="content">{{ userMenuThemeSwitcher }}</twig:block>
     </twig:SylamentSupport:Dropdown>
 {% endblock user_menu_dropdown %}
+
+{{ sy_render_hook('panels::user-menu.after') }}

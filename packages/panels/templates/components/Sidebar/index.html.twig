@@ -14,8 +14,12 @@
         class: 'sy sy-pa-sidebar',
     }, stimulus_target(sidebarController, 'sidebar'), attributes.all) }}
 >
+    {{ sy_render_hook('panels::sidebar.start') }}
+
     <div class="sy-pa-sidebar-header-ctn">
         <header class="sy-pa-sidebar-header">
+            {{ sy_render_hook('panels::sidebar.logo.before') }}
+
             {% block sidebar_logo %}
                 <div class="sy-pa-sidebar-header-logo-ctn">
                     <twig:SylamentPanels:Logo
@@ -26,16 +30,24 @@
                     />
                 </div>
             {% endblock sidebar_logo %}
+
+            {{ sy_render_hook('panels::sidebar.logo.after') }}
         </header>
     </div>
 
     {% block sidebar_nav %}
         <nav class="sy-pa-sidebar-nav" aria-label="{{ 'layout.navigation.label'|trans(domain: 'sylament-panels') }}">
+            {{ sy_render_hook('panels::sidebar.nav.start') }}
+
             <ul class="sy-pa-sidebar-nav-groups">
                 {% for group in navigation %}
                     <twig:SylamentPanels:SidebarGroup :group="group" :groupIndex="loop.index0" />
                 {% endfor %}
             </ul>
+
+            {{ sy_render_hook('panels::sidebar.nav.end') }}
         </nav>
     {% endblock sidebar_nav %}
+
+    {{ sy_render_hook('panels::sidebar.footer') }}
 </aside>

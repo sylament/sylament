@@ -14,6 +14,8 @@
 
 <div {{ sy_attrs({class: 'sy sy-pa-topbar-ctn'}, attributes.all) }}>
     <nav id="sy-pa-topbar" class="sy-pa-topbar" aria-label="{{ 'layout.topbar.label'|trans(domain: 'sylament-panels') }}">
+        {{ sy_render_hook('panels::topbar.start') }}
+
         <button
             {{ sy_attrs({
                 type: 'button',
@@ -27,6 +29,8 @@
         </button>
 
         <div class="sy-pa-topbar-start">
+            {{ sy_render_hook('panels::topbar.logo.before') }}
+
             {% block topbar_logo %}
                 <twig:SylamentPanels:Logo
                     :brandName="brandName"
@@ -35,12 +39,18 @@
                     :brandLogoHeight="brandLogoHeight"
                 />
             {% endblock topbar_logo %}
+
+            {{ sy_render_hook('panels::topbar.logo.after') }}
         </div>
 
         <div class="sy-pa-topbar-end">
+            {{ sy_render_hook('panels::global-search.before') }}
+
             {% if hasGlobalSearch %}
                 {% block topbar_global_search %}<twig:SylamentPanels:GlobalSearch />{% endblock topbar_global_search %}
             {% endif %}
+
+            {{ sy_render_hook('panels::global-search.after') }}
 
             {% if hasEnd %}
                 {{ end }}
@@ -48,5 +58,7 @@
 
             {% block topbar_user_menu %}<twig:SylamentPanels:UserMenu />{% endblock topbar_user_menu %}
         </div>
+
+        {{ sy_render_hook('panels::topbar.end') }}
     </nav>
 </div>

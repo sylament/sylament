@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Sylament\Panels\Twig\Components\GlobalSearch;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Panels\GlobalSearch\ShelfGlobalSearchProvider;
+use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
@@ -116,4 +117,12 @@ it('translates the title and the detail values a provider hands it as messages, 
     expect($search->filter(Selectors::GLOBAL_SEARCH_RESULT_HEADING)->text())->toBe('Shelf of catalogue (translated)')
         ->and($search->filter('dt')->each(fn (Crawler $label): string => $label->text()))->toBe(['Count:', '2024:'])
         ->and($search->filter('dd')->each(fn (Crawler $value): string => $value->text()))->toBe(['2 words (translated)', 'Year']);
+});
+
+it("renders Filament's positions at the start and the end of its live root, on the page and on its own live re-render", function (): void {
+    $page = $this->visit('/render-hooks/hooked-page')->filter(Selectors::GLOBAL_SEARCH);
+    $rerendered = $this->createLiveComponent(GlobalSearch::class, ['panelId' => 'render-hooks'])->refresh()->render()->crawler();
+
+    expect(RenderHooksPanelProvider::markersAround($page, Selectors::GLOBAL_SEARCH_CONTROLLER))->toBe(['panels::global-search.start', Selectors::GLOBAL_SEARCH_CONTROLLER, 'panels::global-search.end'])
+        ->and(RenderHooksPanelProvider::markers($rerendered))->toBe(['panels::global-search.start', 'panels::global-search.end']);
 });

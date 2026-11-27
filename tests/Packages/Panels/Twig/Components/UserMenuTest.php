@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 
@@ -19,4 +20,11 @@ it("renders an application's override of its trigger block in the dropdown's tri
 
     expect($trigger)->toContainElement('.fixture-user-menu-trigger-override', 'Signed in')
         ->and($trigger->filter(Selectors::USER_MENU_TRIGGER))->toHaveCount(1);
+});
+
+it("renders Filament's user-menu positions around its dropdown, in the topbar and in the simple shell's strip", function (): void {
+    $around = fn (string $uri): array => RenderHooksPanelProvider::markersAround($this->visit($uri)->filter('body'), Selectors::USER_MENU_TRIGGER, '[data-fixture-hook^="panels::user-menu"]');
+
+    expect($around('/render-hooks/hooked-page'))->toBe(['panels::user-menu.before', Selectors::USER_MENU_TRIGGER, 'panels::user-menu.after'])
+        ->and($around('/render-hooks/hooked-simple-page'))->toBe(['panels::user-menu.before', Selectors::USER_MENU_TRIGGER, 'panels::user-menu.after']);
 });

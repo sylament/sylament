@@ -20,6 +20,14 @@ class PanelsRenderHook
 
     public const string FOOTER = 'panels::footer';
 
+    public const string GLOBAL_SEARCH_AFTER = 'panels::global-search.after';
+
+    public const string GLOBAL_SEARCH_BEFORE = 'panels::global-search.before';
+
+    public const string GLOBAL_SEARCH_END = 'panels::global-search.end';
+
+    public const string GLOBAL_SEARCH_START = 'panels::global-search.start';
+
     public const string HEAD_END = 'panels::head.end';
 
     public const string HEAD_START = 'panels::head.start';
@@ -32,6 +40,18 @@ class PanelsRenderHook
 
     public const string SCRIPTS_BEFORE = 'panels::scripts.before';
 
+    public const string SIDEBAR_FOOTER = 'panels::sidebar.footer';
+
+    public const string SIDEBAR_LOGO_AFTER = 'panels::sidebar.logo.after';
+
+    public const string SIDEBAR_LOGO_BEFORE = 'panels::sidebar.logo.before';
+
+    public const string SIDEBAR_START = 'panels::sidebar.start';
+
+    public const string SIDEBAR_NAV_END = 'panels::sidebar.nav.end';
+
+    public const string SIDEBAR_NAV_START = 'panels::sidebar.nav.start';
+
     public const string SIMPLE_LAYOUT_END = 'panels::simple-layout.end';
 
     public const string SIMPLE_LAYOUT_START = 'panels::simple-layout.start';
@@ -43,4 +63,16 @@ class PanelsRenderHook
     public const string TOPBAR_AFTER = 'panels::topbar.after';
 
     public const string TOPBAR_BEFORE = 'panels::topbar.before';
+
+    public const string TOPBAR_END = 'panels::topbar.end';
+
+    public const string TOPBAR_LOGO_AFTER = 'panels::topbar.logo.after';
+
+    public const string TOPBAR_LOGO_BEFORE = 'panels::topbar.logo.before';
+
+    public const string TOPBAR_START = 'panels::topbar.start';
+
+    public const string USER_MENU_AFTER = 'panels::user-menu.after';
+
+    public const string USER_MENU_BEFORE = 'panels::user-menu.before';
 }

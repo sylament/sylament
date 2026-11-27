@@ -26,14 +26,14 @@ The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-pag
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) — the shell root, skip link, overlay and `<main>` | [`layout/index.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/index.blade.php) | done | — | [simple-page.md](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller) · [custom-pages.md](custom-pages.md#every-layout-takes-one-five-prop-contract) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) · [diverges](#the-shell-is-turbo-indifferent-and-worker-safe) |
-| [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | [`livewire/sidebar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/sidebar.blade.php) | done | — | [diverges](#the-shell-is-not-live) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
+| [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | [`livewire/sidebar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/sidebar.blade.php) | done | — | [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [diverges](#the-shell-is-not-live) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
 | [`SidebarGroup`](../../../packages/panels/templates/components/SidebarGroup/index.html.twig) | [`sidebar/group.blade.php`](../../../vendor/filament/filament/resources/views/components/sidebar/group.blade.php) | done | — | [semantics](#a-sidebar-groups-label-is-a-disclosure-only-when-the-group-is-collapsible) · [diverges](#sidebar-group-ids-are-positional-not-derived-from-the-label) |
 | [`SidebarItem`](../../../packages/panels/templates/components/SidebarItem/index.html.twig) | [`sidebar/item.blade.php`](../../../vendor/filament/filament/resources/views/components/sidebar/item.blade.php) | done | — | — |
-| [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | [`livewire/topbar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/topbar.blade.php) | done | — | [diverges](#the-shell-is-not-live) · [diverges](#one-toggle-button-replaces-v5s-shownhidden-pair) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
+| [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | [`livewire/topbar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/topbar.blade.php) | done | — | [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [semantics](#the-topbars-end-slot-sits-inside-its-end-group-and-panelstopbarend-after-it) · [diverges](#the-shell-is-not-live) · [diverges](#one-toggle-button-replaces-v5s-shownhidden-pair) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
 | The mobile drawer's open state | `$store.sidebar` and `fi-sidebar-open` | done | — | [diverges](#the-drawer-state-class-sits-on-the-shell-root-not-on-the-sidebar) |
 | [`Logo`](../../../packages/panels/templates/components/Logo/index.html.twig) | [`logo.blade.php`](../../../vendor/filament/filament/resources/views/components/logo.blade.php) | done | — | [diverges](#the-brand-settings-thread-down-as-props-where-filaments-blades-read-the-facade) |
 | [`ThemeSwitcher`](../../../packages/panels/templates/components/ThemeSwitcher/index.html.twig) | [`theme-switcher/`](../../../vendor/filament/filament/resources/views/components/theme-switcher/index.blade.php) | done | — | [semantics](#the-theme-switchers-pressed-state-is-client-only-and-survives-only-because-the-shell-is-outside-the-live-root) · [semantics](#the-theme-switchers-three-buttons-are-written-out-not-looped) |
-| [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) — the dropdown holding the theme switcher | [`user-menu.blade.php`](../../../vendor/filament/filament/resources/views/components/user-menu.blade.php) | done | — | [diverges](#the-theme-switchers-dropdown-is-not-teleported) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
+| [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) — the dropdown holding the theme switcher | [`user-menu.blade.php`](../../../vendor/filament/filament/resources/views/components/user-menu.blade.php) | done | — | [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [diverges](#the-theme-switchers-dropdown-is-not-teleported) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
 | The user menu's account half — the user name, avatar, `getUserMenuItems()` and the topbar's `auth()->check()` gate | same | blocked | auth | [detail](#the-user-menu-is-a-stub-until-auth-is-ported) |
 | The panel's theme toggles — `hasDarkMode()`, `isDarkModeForced()`, `hasThemeSwitcher()`, `getDefaultThemeMode()` | the gates in `user-menu.blade.php` and `theme-switcher/index.blade.php` | todo | — | [detail](#the-user-menu-is-a-stub-until-auth-is-ported) |
 | `hasDarkModeForced()` | the gate in `user-menu.blade.php` | skipped | — | [deprecated for `isDarkModeForced()`](../README.md#statuses) |
@@ -83,8 +83,8 @@ The account half lands with auth; the theme toggles are panel settings that need
 
 ### The other hosts' render-hook positions arrive with their hosts
 
-`PanelsRenderHook` carries the constants of the positions the Document, `Layout` and `SimpleLayout` render, and `RenderHookNamesTest` fails a constant no template renders.
-The positions of the page chrome, the topbar, the sidebar, global search, the user menu and the sub-navigation band, which Sylament's templates also render, are not rendered yet, so their constants are not in the class.
+`PanelsRenderHook` carries the constants of the positions the Document, the two layouts, the topbar, the sidebar, global search and the user menu render, and `RenderHookNamesTest` fails a constant no template renders.
+The positions of the page chrome, the sub-navigation band and the resource pages' tables, which Sylament's templates also render, are not rendered yet, so their constants are not in the class.
 **Next step:** render each of those hosts' Filament positions and add its constants in the same change; the auth, tenancy and widget positions follow their hosts.
 
 ## Semantics
@@ -95,6 +95,19 @@ The positions of the page chrome, the topbar, the sidebar, global search, the us
 `SimpleLayout` renders `panels::simple-layout.start` after its skip link and before its header strip, outside the `hasTopbar` condition as Filament's does, and `panels::footer` then `panels::simple-layout.end` at its end.
 Every position passes the `renderHookScopes` prop, the page's scopes, as Filament's layouts pass `$livewire?->getRenderHookScopes()`, and the topbar's are rendered unconditionally, since the port has no `topbar(false)`.
 The Document's own positions are [routing.md](routing.md#the-document-is-six-region-blocks-around-its-render-hook-positions)'s.
+
+### The topbar, the sidebar and the user menu render Filament's positions unscoped
+
+`Topbar` renders `panels::topbar.start` first in the bar and `panels::topbar.end` last, after its end group, `panels::topbar.logo.before` and `.after` around the logo in its start group, and global search's pair around the search mount ([global-search.md](global-search.md#the-fields-render-hooks-sit-inside-the-live-root-and-around-the-topbar-mount)), where `livewire/topbar.blade.php` renders them.
+`Sidebar` renders `panels::sidebar.start` first in its `<aside>`, `panels::sidebar.logo.before` and `.after` around the logo's container inside its header, `panels::sidebar.nav.start` and `.end` at the edges of the navigation landmark, and `panels::sidebar.footer` last, where `livewire/sidebar.blade.php` renders them; Filament's sidebar footer, with its notifications trigger and its sidebar user menu, is unported, so the position follows the navigation directly.
+`UserMenu` renders `panels::user-menu.before` and `.after` around its dropdown, as `user-menu.blade.php` brackets its own, so they render wherever the menu does, in the topbar and in the simple shell's strip.
+Each pair sits outside the block of the region it brackets (`topbar_logo`, `sidebar_logo`, `user_menu_dropdown`), and each start or end position inside its region's block at its edge (`sidebar_nav`), so an application overriding a region keeps every hook.
+None of them passes scopes, as Filament's shell passes none, so only a hook registered without scopes renders in the shell, and the shell renders on a page GET only, since it is [not live](#the-shell-is-not-live).
+
+### The topbar's `end` slot sits inside its end group, and `panels::topbar.end` after it
+
+`Topbar`'s `end` slot, which a caller fills with `<twig:block name="end">`, renders inside `.sy-pa-topbar-end` after global search and ahead of the user menu, a seam Filament's topbar does not have.
+`panels::topbar.end` is Filament's position after that group, the last thing in the bar, and it is the route to the bar's end on a panel page, where the layout renders `Topbar` with no slot filled: a hook adds to the end without overriding the layout, and a `layout_topbar` override that fills the slot places markup inside the group instead.
 
 ### A sidebar group's label is a disclosure only when the group is collapsible
 

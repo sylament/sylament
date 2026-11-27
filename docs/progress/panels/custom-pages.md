@@ -70,7 +70,7 @@ The page's sub-navigation regions are [has-sub-navigation.md](has-sub-navigation
 | `header_breadcrumbs` | [`Header`](../../../packages/panels/templates/components/Header/index.html.twig) | the breadcrumbs | the `Breadcrumbs` call inside `{% if hasBreadcrumbs %}` | no |
 | `header_heading` | [`Header`](../../../packages/panels/templates/components/Header/index.html.twig) | the heading | `<h1 class="sy-pa-header-heading">` inside `{% if hasHeading %}` | no |
 | `header_subheading` | [`Header`](../../../packages/panels/templates/components/Header/index.html.twig) | the subheading | `<p class="sy-pa-header-subheading">` inside `{% if hasSubheading %}` | no |
-| `header_actions` | [`Header`](../../../packages/panels/templates/components/Header/index.html.twig) | the header actions with their alignment | `<div class="sy-pa-header-actions">` inside `.sy-pa-header-actions-ctn` | no |
+| `header_actions` | [`Header`](../../../packages/panels/templates/components/Header/index.html.twig) | the header actions with their alignment | `<div class="sy-pa-header-actions">` inside `{% if hasActions %}`, in `.sy-pa-header-actions-ctn` between the actions' two render-hook positions | no |
 
 ## Details
 

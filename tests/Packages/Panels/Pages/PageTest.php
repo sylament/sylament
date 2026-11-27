@@ -253,7 +253,8 @@ describe('render hooks', function (): void {
         expect(RenderHooksPanelProvider::markersAround($page, '.sy-pa-page-header-main-ctn', '[data-fixture-hook^="panels::page."]'))->toBe([
             'panels::page.start', '.sy-pa-page-header-main-ctn', 'panels::page.header.heading.before', 'panels::page.header.heading.after', 'panels::page.header.actions.before', 'panels::page.header.actions.after', 'panels::page.end',
         ])
-            ->and(RenderHooksPanelProvider::markers($elsewhere->filter('[data-fixture-hook^="panels::page."]')))->toBe([]);
+            ->and($elsewhere->filter('[data-fixture-hook^="panels::page."]'))->toHaveCount(0)
+            ->and($elsewhere->filter(Selectors::PAGE_HEADING))->toHaveCount(1);
     });
 });
 

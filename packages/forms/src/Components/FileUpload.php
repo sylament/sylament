@@ -602,7 +602,7 @@ class FileUpload extends BaseFileUpload
     /**
      * The editor toolbar, Filament's three groups and thirteen actions; each entry names the controller
      * method and params the partial binds through `stimulus_action()`, where Filament carries an Alpine
-     * expression. A custom icon is a `Markup`, rendered raw by `generateIconHtml()`.
+     * expression. A custom icon is a `Markup`, rendered raw by `sy_generate_icon_html()`.
      *
      * @return array<string, list<array{label: string, icon: string|Markup, alias: string, method: string, params: array<string, int|float|string>}>>
      */

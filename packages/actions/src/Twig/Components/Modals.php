@@ -50,7 +50,9 @@ class Modals
     }
 
     /**
-     * @internal the action modal's render-hook scope, the host's class, as Filament's modal view passes `static::class`
+     * The action modal's render-hook scope, the host's class, as Filament's modal view passes `static::class`.
+     *
+     * @internal
      *
      * @return class-string<InteractsWithActions>
      */

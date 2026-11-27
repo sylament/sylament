@@ -11,9 +11,6 @@
 
 {% set submitHandler = action.hasFormWrapper ? action.getLiveComponentCallMountedActionName : null %}
 
-{# Whitespace control is load-bearing: it keeps this capture empty when every slot and
-   hook is, so Modal's `content is sy_filled` test still suppresses .sy-modal-content
-   for a bare confirmation modal. #}
 {% set modalContent %}
     {{- sy_render_hook('actions::modal.custom-content.before', scopes: renderHookScopes, data: {action: action}) -}}
     {%- block action_modal_content -%}

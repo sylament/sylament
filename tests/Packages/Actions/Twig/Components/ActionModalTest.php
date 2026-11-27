@@ -7,6 +7,7 @@ use Sylament\Tests\Fixtures\Actions\SchemaDeclarationHost;
 use Sylament\Tests\Fixtures\Actions\Selectors;
 use Sylament\Tests\Fixtures\Entity\CappedHeadline;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
+use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 use Twig\Markup;
 
@@ -14,6 +15,13 @@ it('renders its content, its form and its content footer in that order', functio
     $modal = $this->createLiveComponent(SchemaDeclarationHost::class)->mountAction('layered')->render()->crawler()->filter(Selectors::mountedModal(0) . Selectors::OPEN);
 
     expect($modal->filter('[data-slot], input')->each(static fn (Crawler $part): ?string => $part->attr('data-slot') ?? $part->attr('name')))->toBe(['content', 'title', 'footer']);
+});
+
+it('renders no content region for a modal with no content, schema, content footer or hook', function (): void {
+    $modal = $this->renderTwigComponent('SylamentActions:ActionModal', ['action' => Action::make('archive')->requiresConfirmation(), 'id' => 'archive-modal'])->crawler()->filter('dialog#archive-modal');
+
+    expect($modal)->toContainElement(SupportSelectors::MODAL_WINDOW . ':not(.sy-modal-window-has-content) footer button', 'Confirm')
+        ->not->toContainElement('.sy-modal-content');
 });
 
 it('unmounts its frame when the browser dismisses its dialog, cancelling the parents its action names', function (): void {

@@ -7,6 +7,7 @@ use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\Request;
 
 it('opens the sidebar from one toggle button and ends on the user menu, static throughout on a panel with nothing to search', function (): void {
     $page = $this->visit('/shell/shelf');
@@ -48,4 +49,13 @@ it("renders Filament's topbar positions at the bar's start and end, around the l
         ->and(RenderHooksPanelProvider::markersAround($topbar->filter('.sy-pa-topbar-end'), Selectors::GLOBAL_SEARCH, '[data-fixture-hook^="panels::global-search"]'))
         ->toBe(['panels::global-search.before', Selectors::GLOBAL_SEARCH, 'panels::global-search.start', 'panels::global-search.end', 'panels::global-search.after'])
         ->and(RenderHooksPanelProvider::markers($topbar->filter('.sy-pa-topbar-end')))->not->toContain('panels::topbar.end');
+});
+
+it("renders global search's positions on a topbar with nothing to search", function (): void {
+    $this::getContainer()->get('request_stack')->push(new Request(attributes: ['_sylament_panel' => 'render-hooks']));
+
+    $topbar = $this->renderTwigComponent('SylamentPanels:Topbar')->crawler();
+
+    expect(RenderHooksPanelProvider::markers($topbar->filter('.sy-pa-topbar-end')))->toBe(['panels::global-search.before', 'panels::global-search.after', 'panels::user-menu.before', 'panels::user-menu.after'])
+        ->and($topbar->filter(Selectors::GLOBAL_SEARCH))->toHaveCount(0);
 });

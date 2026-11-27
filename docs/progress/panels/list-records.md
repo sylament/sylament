@@ -78,7 +78,7 @@ The template is a `partials/` file, not a `components/` one: it is rendered from
 
 The table variant renders `panels::resource.pages.list-records.table.before` and `.after` around the `page_table` block on a list page, and `panels::resource.pages.manage-related-records.table.before` and `.after` on a [related-records page](manage-related-records.md), after the tabs strip, each passing `this.getRenderHookScopes`, where the two pages' `content()` place their `RenderHook` pairs.
 Both pages render the one variant, and the scan of render-hook names reads only string literals, so the variant holds all four names and picks the pair through `managesRelatedRecords()`, an `@internal` getter each of the two pages answers.
-A custom page pointing `$template` at the variant answers it too, or the render fails on the missing method.
+A custom page pointing `$template` at the variant answers it too: with Twig's `strict_variables` on, Symfony's default in debug, the render fails on the missing method, and with it off the variant renders the list page's pair.
 
 ### `getTitle()` runs before the page mounts
 

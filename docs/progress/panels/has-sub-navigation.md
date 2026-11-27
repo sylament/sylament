@@ -49,7 +49,8 @@ The band of sibling pages a page draws beside its own content — Edit ↔ Manag
 | `badgeTooltip` on a band item | `NavigationItem::badgeTooltip()` on the plain-page item | blocked | [`HasBadgeTooltip` on `NavigationItem`](navigation-item.md#the-badge-tooltip-and-extra-attributes-wait-on-a-sidebar-template-that-renders-them) | [detail](#a-band-item-carries-no-badge-tooltip-until-navigationitem-has-one) |
 | The `canAccess()` filter in `generateNavigationItems()` | the `$isResourcePage ? canAccess($parameters) : canAccess()` pair | blocked | authorization | [detail](#a-band-lists-every-sibling-page-whether-or-not-the-viewer-may-open-it) |
 | The cluster arms — `getSubNavigation()`'s cluster branch, the position's cluster tier | same | skipped | — | [diverges](#the-cluster-arms-are-not-ported-so-the-resource-page-hard-override-is-moot) |
-| Render hooks around the band | `PanelsRenderHook::PAGE_SUB_NAVIGATION_*` | done | — | [semantics](#the-band-renders-filaments-positions-with-the-pages-scopes) · [diverges](#the-mobile-menus-positions-sit-after-the-header-with-no-container-of-their-own) |
+| Render hooks around the band | `PanelsRenderHook::PAGE_SUB_NAVIGATION_*` | done | — | [semantics](#the-band-renders-filaments-positions-with-the-pages-scopes) · [diverges](#the-mobile-menus-positions-sit-after-the-header) |
+| The narrow-screen-only container around each mobile-menu position | `fi-page-main-sub-navigation-mobile-menu-render-hook-ctn` in `page/index.blade.php` and `components/page.css` | todo | — | [detail](#a-mobile-menu-position-shows-at-every-width) |
 
 ## Blocks
 
@@ -86,6 +87,12 @@ Filament's own resource-page item factory drops it too, and only its plain-page 
 
 `canAccess()` has no port, so `generateNavigationItems()` filters on `shouldRegisterNavigation()` alone.
 Same exposure as the sidebar and the resource pages themselves; it closes when authorization lands.
+
+### A mobile-menu position shows at every width
+
+Filament wraps each mobile-menu position in its own `fi-page-main-sub-navigation-mobile-menu-render-hook-ctn`, styled `contents md:hidden`, so a hook there shows on a narrow screen only, beside the menu it brackets.
+The port renders the two positions bare, so a hook there shows at every width.
+**Next step:** wrap each position in a `sy-pa-sub-navigation-mobile-menu-render-hook-ctn` element in `SubNavigation` and give the band's stylesheet the rule `contents md:hidden`, in one change.
 
 ## Semantics
 
@@ -220,8 +227,7 @@ Filament's `getSubNavigation()` returns a cluster's components when the page bel
 Clusters are not ported, so the base hook is a plain `[]` and the resource-page override has nothing to guard against — it is not ported either.
 [`InteractsWithRecord::getSubNavigation()`](interacts-with-record.md) is what fills the hook on a **record** page, bridging to the resource, which is Filament's arrangement exactly once the cluster arm is gone.
 
-### The mobile menu's positions sit after the header, with no container of their own
+### The mobile menu's positions sit after the header
 
-`panels::page.sub-navigation.module-menu.before` and `.after` sit around the narrow-screen menu on the dispatcher's pre-content pass, inside `.sy-pa-page-main` after the page header, where Filament mounts the menu and its two positions before the header.
-Filament also wraps each position in its own `fi-page-main-sub-navigation-mobile-menu-render-hook-ctn`, styled `contents md:hidden`, so a hook there shows on a narrow screen only; the port renders the two positions bare, so a hook there shows at every width, until the band's stylesheet gains the container's rule.
+`panels::page.sub-navigation.module-menu.before` and `.after` sit around the narrow-screen menu on the dispatcher's pre-content pass, inside `.sy-pa-page-main` after the page header, where Filament mounts the menu and its two positions before the header, since the port's band is one dispatcher mounted on both sides of the content ([three sibling components](#three-sibling-components-not-one-with-variants)).
 

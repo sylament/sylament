@@ -363,11 +363,15 @@ describe('render hooks', function (): void {
             ->toBe(['tables::toolbar.reorder-trigger.before', 'tables::toolbar.reorder-trigger.after', 'tables::toolbar.grouping-selector.before', 'tables::toolbar.grouping-selector.after']);
     });
 
-    it("hands the hook before the content the records, whether the pagination renders, and the host's table", function (): void {
+    it("hands the hook before the content the records, whether the pagination renders, and the host's table, with no pagination past a simple paginator's last page", function (): void {
         $this->seed(new LarderJar('Plum'), new LarderJar('Quince'));
 
-        expect($this->createLiveComponent(HookedLarderJarTable::class)->render()->crawler())
-            ->toContainElement('.fixture-content-hook', '2 records, pagination true, host table true');
+        $tester = $this->createLiveComponent(HookedLarderJarTable::class);
+
+        expect($tester->render()->crawler())
+            ->toContainElement('.fixture-content-hook', '2 records, pagination true, host table true')
+            ->and($tester->call('gotoTablePage', ['page' => 2])->render()->crawler())
+            ->toContainElement('.fixture-content-hook', '0 records, pagination false, host table true');
     });
 
     it('renders no hook registered for another host', function (): void {

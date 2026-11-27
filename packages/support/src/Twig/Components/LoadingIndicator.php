@@ -19,8 +19,6 @@ use Twig\Markup;
 )]
 class LoadingIndicator
 {
-    private const array KNOWN_SIZES = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'];
-
     public IconSize|string|null $size = 'md';
 
     public function __construct(
@@ -39,7 +37,7 @@ class LoadingIndicator
             'class' => [
                 'sy',
                 'sy-loading-indicator',
-                in_array($size, self::KNOWN_SIZES, true) ? "sy-size-{$size}" : null,
+                (($size !== null) && (IconSize::tryFrom($size) !== null)) ? "sy-size-{$size}" : null,
             ],
         ]);
 

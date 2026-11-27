@@ -39,6 +39,14 @@ class TemplateRenderer implements ResetInterface
         return $this->rendered[$template] ??= $this->renderMarkup($template->name, $template->context);
     }
 
+    /**
+     * The charset every `Markup` this renderer and the render hooks build carries, Twig's own.
+     */
+    public function getCharset(): string
+    {
+        return $this->twig->getCharset();
+    }
+
     public function reset(): void
     {
         $this->rendered = new WeakMap();
@@ -49,6 +57,6 @@ class TemplateRenderer implements ResetInterface
      */
     private function renderMarkup(string $name, array $context): Markup
     {
-        return new Markup($this->twig->render($name, $context), $this->twig->getCharset());
+        return new Markup($this->twig->render($name, $context), $this->getCharset());
     }
 }

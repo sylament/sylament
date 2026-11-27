@@ -136,6 +136,11 @@ describe('plain wrapper', function (): void {
             ->and($render->filter(Selectors::FUSED_GROUP . ' ' . Selectors::LABEL_COLUMN . ', ' . Selectors::FUSED_GROUP . ' ' . Selectors::REQUIRED_MARK))->toHaveCount(0);
     });
 
+    it('renders itself inside the field wrapper it names', function (): void {
+        expect($this->renderSchemaComponent(FusedGroup::make([TextInput::make('first')])->key('pair')->fieldWrapperView('Schemas:FramedFieldWrapper')))
+            ->toContainElement(SchemasSelectors::framedFieldWrapper('schema.pair') . ' ' . Selectors::FUSED_GROUP . ' input[name="first"]');
+    });
+
     it('renders an inline checkbox it holds as its label alone, and a checkbox told not to be inline as its control', function (): void {
         $render = $this->renderSchemaComponent(FusedGroup::make([Checkbox::make('agree')]));
 

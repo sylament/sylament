@@ -13,6 +13,7 @@
 {% set footerVisible = paginator and (paginator.getTotalRecordCount is null
     ? (paginator.count > 0 or not paginator.onFirstPage or paginator.hasMorePages)
     : paginator.getTotalRecordCount > 0) %}
+{% set hasPagination = paginator and (paginator.getTotalRecordCount is null ? paginator.count > 0 : paginator.getTotalRecordCount > 0) %}
 {% set sortColumn = component.getSortColumn %}
 {% set sortDirection = component.getSortDirection %}
 {% set isSearchable = component.isSearchable %}
@@ -599,7 +600,7 @@
             {% endblock table_selection_indicator %}
         {% endif %}
 
-        {{ sy_render_hook('tables::content.before', scopes: hostClass, data: {hasPagination: footerVisible, records: records, table: component}) }}
+        {{ sy_render_hook('tables::content.before', scopes: hostClass, data: {hasPagination: hasPagination, records: records, table: component}) }}
 
         {% block table_content %}
             {% if records is null %}
@@ -1126,7 +1127,7 @@
             {% endif %}
         {% endblock table_content %}
 
-        {{ sy_render_hook('tables::content.after', scopes: hostClass, data: {hasPagination: footerVisible, records: records, table: component}) }}
+        {{ sy_render_hook('tables::content.after', scopes: hostClass, data: {hasPagination: hasPagination, records: records, table: component}) }}
 
         {% if filtersBelowContent %}
             {% block table_filters_below_content %}

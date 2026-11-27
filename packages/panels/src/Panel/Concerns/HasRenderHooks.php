@@ -14,6 +14,13 @@ trait HasRenderHooks
     protected array $renderHooks = [];
 
     /**
+     * @internal memo: the hooks in the shape `getRenderHooks()` answers, filled as each is registered
+     *
+     * @var array<string, array<string, array<int, Closure>>>
+     */
+    protected array $renderHooksByScope = [];
+
+    /**
      * @param string|array<string>|null $scopes
      */
     public function renderHook(string $name, Closure $hook, string|array|null $scopes = null): static
@@ -25,6 +32,11 @@ trait HasRenderHooks
         }
 
         $this->renderHooks[$name][] = ['hook' => $hook, 'scopes' => $scopes];
+        $hookIndex = array_key_last($this->renderHooks[$name]);
+
+        foreach ($scopes as $scopeName) {
+            $this->renderHooksByScope[$name][$scopeName][$hookIndex] = $hook;
+        }
 
         return $this;
     }
@@ -36,16 +48,6 @@ trait HasRenderHooks
      */
     public function getRenderHooks(): array
     {
-        $renderHooks = [];
-
-        foreach ($this->renderHooks as $name => $hooks) {
-            foreach ($hooks as $hookIndex => $hook) {
-                foreach ($hook['scopes'] as $scopeName) {
-                    $renderHooks[$name][$scopeName][$hookIndex] = $hook['hook'];
-                }
-            }
-        }
-
-        return $renderHooks;
+        return $this->renderHooksByScope;
     }
 }

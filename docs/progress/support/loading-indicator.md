@@ -66,5 +66,5 @@ Its callers, schemas' `Tabs` and tables' `Table` partials, pass only the tag and
 `generate_loading_indicator_html()` classes the SVG `fi-icon fi-loading-indicator fi-size-{size}`, so it inherits `icon.css`'s size scale, and Filament's own `loading-indicator.css` gives `.fi-loading-indicator` only `motion-safe:animate-spin` and `.fi-loading-indicator-default` only its mask and forced-colors paint.
 The port emits `sy sy-loading-indicator sy-size-{size}`: the bare `sy` marker is mandatory ([styling.md](../../internals/styling.md#why-does-every-component-root-carry-the-bare-marker-class)), and `sy-icon` is absent because `icon.css` also gives `.sy-icon > svg` an inherited box for the wrapped `<span>` shape the icon extension emits, while the indicator is the `<svg>` itself.
 The stylesheet therefore repeats `icon.css`'s scale value for value: `@apply size-5 motion-safe:animate-spin` plus the six `&.sy-size-*` rules.
-The `size-5` base matters because a `size` outside the component's `KNOWN_SIZES` list emits no size class at all, and the SVG would otherwise render dimensionless.
+The `size-5` base matters because a `size` that is no `IconSize` value emits no size class at all, and the SVG would otherwise render dimensionless.
 The `motion-safe:` guard is Filament's and stays: a spinner is the graphic a `prefers-reduced-motion` user asked to have frozen.

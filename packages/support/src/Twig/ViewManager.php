@@ -115,7 +115,7 @@ class ViewManager
             }
         }
 
-        return new Markup(implode('', $hooks), 'UTF-8');
+        return new Markup(implode('', $hooks), $this->templateRenderer->getCharset());
     }
 
     private function callRenderHookProviders(): void

@@ -60,7 +60,7 @@ The heading's `{label}` argument is [`Action::getRecordTitle()`](interacts-with-
 ### The icon is a literal name, and a plain `icon()` stands in for `tableIcon()`
 
 Filament resolves its table icon through `FilamentIcon::resolve(ActionsIconAlias::VIEW_ACTION) ?? Heroicon::Eye` and its grouped icon through `VIEW_ACTION_GROUPED`; the port resolves `icon()` and `groupedIcon()` through the same two aliases, each defaulting to the literal `heroicons:eye-20-solid`, [spelled as the resolved set](create-action.md#the-default-icons-are-literal-heroicon-names) rather than the bare `eye`.
-A dropdown row reads the plain icon first, so [the grouped alias sits behind it](actions-icon-alias.md#the-grouped-aliases-of-the-view-and-replicate-actions-sit-behind-their-plain-icons).
+A dropdown row reads the plain icon first, so [the grouped alias is shadowed](actions-icon-alias.md#the-grouped-aliases-of-the-view-and-replicate-actions-draw-only-while-the-plain-icon-is-null).
 
 The placement diverges the way [`EditAction`](edit-action.md#one-plain-icon-replaces-filaments-table-and-grouped-pair)'s does: Filament sets `tableIcon()` and `groupedIcon()`, and the port has no `HasTableIcon`, so it sets `icon()` and `groupedIcon()` instead.
 Both of Filament's are the same glyph here, so the only visible delta is an eye on a header-mounted view action where Filament shows none.

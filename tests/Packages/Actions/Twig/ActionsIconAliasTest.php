@@ -66,6 +66,17 @@ it('draws the icon its own site names until an application registers one under t
     "a view action's dropdown row" => [ActionsIconAlias::VIEW_ACTION, fn (): ActionGroup => ActionGroup::make([ViewAction::make()]), SupportSelectors::DROPDOWN_ITEM . ' svg', 'eye-20-solid'],
 ]);
 
+it("draws a dropdown row's grouped alias once the action's plain icon evaluates to null", function (string $alias, Closure $build): void {
+    $row = fn (): Crawler => $this->renderViewComponent(ActionGroup::make([$build()->icon(fn (): null => null)]));
+
+    $this::getContainer()->get(IconManager::class)->register([$alias => 'support:heart']);
+
+    expect($row())->toContainElement(SupportSelectors::DROPDOWN_ITEM . ' svg', 'Heart');
+})->with([
+    'the replicate action' => [ActionsIconAlias::REPLICATE_ACTION_GROUPED, fn (): ReplicateAction => ReplicateAction::make()],
+    'the view action' => [ActionsIconAlias::VIEW_ACTION_GROUPED, fn (): ViewAction => ViewAction::make()],
+]);
+
 it("draws a modal's icon until an application registers one under the alias", function (string $alias, Closure $build, string $literal): void {
     $render = fn (): Crawler => $this->renderTwigComponent('SylamentActions:ActionModal', ['action' => $build(), 'id' => 'icon-modal', 'open' => true])->crawler();
 

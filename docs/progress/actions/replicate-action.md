@@ -190,7 +190,7 @@ The heading's `{label}` argument is [`Action::getRecordTitle()`](action.md#the-r
 ### The icon is a literal name, and a plain `icon()` stands in for `tableIcon()`
 
 Filament resolves its table icon through `FilamentIcon::resolve(ActionsIconAlias::REPLICATE_ACTION) ?? Heroicon::Square2Stack` and its grouped icon through `REPLICATE_ACTION_GROUPED`; the port resolves `icon()` and `groupedIcon()` through the same two aliases, each defaulting to the literal `heroicons:square-2-stack-20-solid`, [spelled as the resolved set](create-action.md#the-default-icons-are-literal-heroicon-names).
-A dropdown row reads the plain icon first, so [the grouped alias sits behind it](actions-icon-alias.md#the-grouped-aliases-of-the-view-and-replicate-actions-sit-behind-their-plain-icons).
+A dropdown row reads the plain icon first, so [the grouped alias is shadowed](actions-icon-alias.md#the-grouped-aliases-of-the-view-and-replicate-actions-draw-only-while-the-plain-icon-is-null).
 The placement diverges the way [`EditAction`](edit-action.md#one-plain-icon-replaces-filaments-table-and-grouped-pair)'s does: no `HasTableIcon` here, so `icon()` carries what Filament puts on `tableIcon()`.
 
 ### The fill reads the schema's declared paths, not an attribute bag

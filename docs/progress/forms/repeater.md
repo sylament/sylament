@@ -71,8 +71,8 @@ The Surface table lists every public member of the ported classes and traits exc
 
 ## Blocks
 
-An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/Repeater/index.html.twig`, `Simple.html.twig` or `Table.html.twig` beside it, which extends the same path under `@!SylamentForms/partials/Repeater/`; a block the views share wraps the same region in each.
-The per-item blocks sit inside the items loop and render once per item.
+An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/Repeater/index.html.twig`, `Simple.html.twig` or `Table.html.twig` beside it, which extends the same path under `@!SylamentForms/partials/Repeater/`; a block the views share wraps the same region in each, save that the table view's `repeater_item_actions` leaves the reorder and move actions to `repeater_item_reorder_actions`, because its reorder column is a cell of its own.
+The per-item blocks sit inside the items loop and render once per item, and `repeater_between_items` once between two items.
 
 | Template | Block | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
@@ -80,8 +80,10 @@ The per-item blocks sit inside the items loop and render once per item.
 | `index.html.twig` | `repeater_actions` | the collapse-all and expand-all actions (`collapsible()`, `collapseAllAction()`, `expandAllAction()`) | `<div class="sy-fo-repeater-actions">`, inside `{% if collapseAllAction or expandAllAction %}` | within `repeater_control` |
 | every view | `repeater_items` | the items | the items `<ul>` (index, simple) or the `<table>` (table), inside `{% if itemRows is not empty %}` | within `repeater_control` |
 | `index.html.twig` | `repeater_item_header` | an item's header (`itemLabel()`, `itemNumbers()`, `extraItemActions()`, `cloneAction()`, `deleteAction()`, `reorderAction()`, `collapsible()`) | `<div class="sy-fo-repeater-item-header">`, inside `{% if row.hasHeader %}`, in the items loop | within `repeater_items` |
-| `index.html.twig`, `Simple.html.twig` | `repeater_item_content` | an item's schema | `<div class="sy-fo-repeater-item-content">` (index) or `<div class="sy-fo-simple-repeater-item-content">` (simple), in the items loop | within `repeater_items` |
-| `Simple.html.twig` | `repeater_item_actions` | an item's actions (`extraItemActions()`, `cloneAction()`, `deleteAction()`, `reorderAction()`) | `<ul class="sy-fo-simple-repeater-item-actions">`, inside its `{% if %}`, in the items loop | within `repeater_items` |
+| every view | `repeater_item_content` | an item's schema | `<div class="sy-fo-repeater-item-content">` (index), `<div class="sy-fo-simple-repeater-item-content">` (simple), or the row's run of column `<td>`s from `{% for cell in row.cells %}` (table), in the items loop; the table row's hidden-components cell, after the actions cell, stays outside | within `repeater_items` |
+| `Simple.html.twig`, `Table.html.twig` | `repeater_item_actions` | an item's actions (`extraItemActions()`, `cloneAction()`, `deleteAction()`, and in the simple view `reorderAction()` with the move actions too) | `<ul class="sy-fo-simple-repeater-item-actions">` (simple) or the actions cell's `<div class="sy-fo-table-repeater-actions">` (table, its `<td>` staying outside), inside its `{% if %}`, in the items loop | within `repeater_items` |
+| `Table.html.twig` | `repeater_item_reorder_actions` | an item's reorder and move actions (`reorderAction()`, `reorderableWithButtons()`, `moveUpAction()`, `moveDownAction()`) | the reorder cell's `<div class="sy-fo-table-repeater-actions">`, its `<td>` staying outside, inside `{% if row.reorderAction or row.moveUpAction or row.moveDownAction %}`, in the items loop | within `repeater_items` |
+| `index.html.twig` | `repeater_between_items` | what sits between two items (`addBetweenAction()`, `labelBetweenItems()`) | `<li class="sy-fo-repeater-add-between-items-ctn">` or `<li class="sy-fo-repeater-label-between-items-ctn">`, the alternatives of one `{% if %}`/`{% elseif %}`, inside `{% if not row.isLast %}`, in the items loop | within `repeater_items` |
 | `Table.html.twig` | `repeater_table_header` | the column headers (`table()`) | `<thead>` | within `repeater_items` |
 | every view | `repeater_add_action` | the add action (`addable()`, `addAction()`, `addActionLabel()`, `addActionAlignment()`) | the `sy-fo-repeater-add`, `sy-fo-simple-repeater-add` or `sy-fo-table-repeater-add` `<div>`, inside `{% if addAction %}` | within `repeater_control` |
 

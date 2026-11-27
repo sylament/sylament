@@ -31,6 +31,14 @@ The host half of search, the terms and how they reach the query, is [host-can-se
 | `hasSearch()` | [`Table\Concerns\CanSearchRecords`](../../../vendor/filament/tables/src/Table/Concerns/CanSearchRecords.php) | skipped | — | [diverges](#hassearch-is-not-ported-because-a-null-search-indicator-answers-it) |
 | `getExtraSearchableColumnRelationship()` | [`Table\Concerns\CanSearchRecords`](../../../vendor/filament/tables/src/Table/Concerns/CanSearchRecords.php) | skipped | — | [diverges](#getextrasearchablecolumnrelationship-is-not-ported-because-the-constraint-resolves-the-relation-itself) |
 
+## Blocks
+
+Each block wraps its region inside the region's condition.
+
+| Template | Block | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| [`components/SearchField/index.html.twig`](../../../packages/tables/templates/components/SearchField/index.html.twig) | `search_field_input` | The search input with its placeholder, accessible label and live model | `<input class="sy-ta-search-input">` | no |
+
 ## Details
 
 ### The search field does not refresh on Enter

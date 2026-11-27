@@ -29,6 +29,15 @@ It ports Filament's [`Filament\Tables\Columns\CheckboxColumn`](../../../vendor/f
 | `x-tooltip` for the error bubble | [`CheckboxColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/CheckboxColumn.php) | skipped | — | [has-columns.md](has-columns.md#the-refusal-is-request-scoped-and-server-rendered-where-filaments-lives-on-the-client) |
 | `wire:ignore.self` on the root and the `x-ref="serverState"` hidden input | [`CheckboxColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/CheckboxColumn.php) | skipped | — | [toggle-column.md](toggle-column.md#the-cell-root-morphs-and-carries-the-state-so-filaments-alpine-plumbing-around-it-has-no-counterpart) |
 
+## Blocks
+
+Each block wraps its region inside the region's condition.
+
+| Template | Block | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| [`partials/CheckboxColumn/index.html.twig`](../../../packages/tables/templates/partials/CheckboxColumn/index.html.twig) | `checkbox_column_control` | The checkbox | `<input type="checkbox" class="sy-checkbox">` | no |
+| [`partials/CheckboxColumn/index.html.twig`](../../../packages/tables/templates/partials/CheckboxColumn/index.html.twig) | `checkbox_column_error_message` | The failed update's error, while one is set | `<p class="sy-ta-cell-error">` | no |
+
 ## Semantics
 
 ### The skin is support's `sy-checkbox`, the one selection already uses

@@ -64,6 +64,18 @@ Everything [`Column`](column.md) carries, from the name and the record binding t
 | [`rowIndex()`](../../../packages/tables/src/Columns/TextColumn.php) | [`TextColumn::rowIndex()`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | done | — | [column.md](column.md) · [diverges](#rowindex-refuses-a-cell-with-no-row-loop-rather-than-numbering-it-null) |
 | [`text-column.css`](../../../packages/tables/assets/src/styles/components/text-column.css) | [`columns/text.css`](../../../vendor/filament/tables/resources/css/columns/text.css) | done | — | [diverges](#a-lists-ul-always-sits-inside-the-outer-div) · [diverges](#the-icons-gap-is-a-margin-because-the-line-clamp-owns-the-items-display) · [diverges](color-column.md#the-stacked-on-mobile-rule-has-nothing-to-select) |
 
+## Blocks
+
+Each block wraps its region inside the region's condition.
+
+| Template | Block | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| [`partials/TextColumn/index.html.twig`](../../../packages/tables/templates/partials/TextColumn/index.html.twig) | `text_column_placeholder` | The placeholder, while the state is empty and a placeholder is set | `<p class="sy-ta-placeholder">` | no |
+| [`partials/TextColumn/index.html.twig`](../../../packages/tables/templates/partials/TextColumn/index.html.twig) | `text_column_description_above` | The description above the state, while one is set | `<p class="sy-ta-text-description">` | no |
+| [`partials/TextColumn/index.html.twig`](../../../packages/tables/templates/partials/TextColumn/index.html.twig) | `text_column_item` | One state item with its badge, icon, link and copy control | `<li class="sy-ta-text-item">` or `<span class="sy-ta-text-item">` | no |
+| [`partials/TextColumn/index.html.twig`](../../../packages/tables/templates/partials/TextColumn/index.html.twig) | `text_column_list_limited_message` | The over-limit message with its expand and collapse toggles, while the items exceed the list limit | `<div class="sy-ta-text-list-limited-message">` | no |
+| [`partials/TextColumn/index.html.twig`](../../../packages/tables/templates/partials/TextColumn/index.html.twig) | `text_column_description_below` | The description below the state, while one is set | `<p class="sy-ta-text-description">` | no |
+
 ## Details
 
 ### A standalone copy item is named by its text, where Filament names it `Copy {label}`

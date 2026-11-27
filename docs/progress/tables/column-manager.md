@@ -60,6 +60,17 @@ Two traits of the same short name are in play here, [`Table\Concerns\HasColumnMa
 | [`column-manager.css`](../../../packages/tables/assets/src/styles/components/column-manager.css) | [`resources/css/column-manager.css`](../../../vendor/filament/tables/resources/css/column-manager.css) | done | — | [diverges](#the-item-list-block-sits-at-top-level-where-vendors-nests-inside-the-panel) |
 | Column groups — the group row, its tri-state checkbox, the nested drag list and `toggleGroup()` | [`ColumnGroup`](../../../vendor/filament/tables/src/Columns/ColumnGroup.php), [`content.blade.php`](../../../vendor/filament/tables/resources/views/components/column-manager/content.blade.php), [`column-manager.js`](../../../vendor/filament/tables/resources/js/components/column-manager.js) | blocked | `ColumnGroup` ([column.md](column.md#surface)) | [detail](#the-columngroup-half-is-the-whole-of-what-is-left) |
 
+## Blocks
+
+Each block wraps its region inside the region's condition.
+
+| Template | Block | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| [`components/ColumnManager/index.html.twig`](../../../packages/tables/templates/components/ColumnManager/index.html.twig) | `column_manager_header` | The heading with the reset link, the link unless the reset action sits in the footer | `<div class="sy-ta-col-manager-header">` | no |
+| [`components/ColumnManager/index.html.twig`](../../../packages/tables/templates/components/ColumnManager/index.html.twig) | `column_manager_content` | The column items | `<twig:SylamentTables:ColumnManagerContent>` | no |
+| [`components/ColumnManager/index.html.twig`](../../../packages/tables/templates/components/ColumnManager/index.html.twig) | `column_manager_footer` | The apply action and the footer reset button, while either renders | `<div class="sy-ta-col-manager-actions-ctn">` | no |
+| [`components/ColumnManagerContent/index.html.twig`](../../../packages/tables/templates/components/ColumnManagerContent/index.html.twig) | `column_manager_content_item` | One column's item with its toggle checkbox, label and reorder handle | `<div class="sy-ta-col-manager-item">` | no |
+
 ## Details
 
 ### The `ColumnGroup` half is the whole of what is left

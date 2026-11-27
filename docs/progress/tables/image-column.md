@@ -43,6 +43,16 @@ It ports Filament's [`Filament\Tables\Columns\ImageColumn`](../../../vendor/fila
 | [`sy-inline` on the root, and the padding behind `:not(.sy-inline)`](../../../packages/tables/assets/src/styles/components/image-column.css) | [`ImageColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/ImageColumn.php), [`columns/image.css`](../../../vendor/filament/tables/resources/css/columns/image.css) | done | — | [color-column.md](color-column.md#the-stacked-on-mobile-rule-has-nothing-to-select) |
 | [The wrapper `extraAttributes()` on the root div](../../../packages/tables/templates/partials/ImageColumn/index.html.twig) | [`Column::getExtraAttributeBag()`](../../../vendor/filament/tables/src/Columns/Column.php) | done | — | — |
 
+## Blocks
+
+Each block wraps its region inside the region's condition.
+
+| Template | Block | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| [`partials/ImageColumn/index.html.twig`](../../../packages/tables/templates/partials/ImageColumn/index.html.twig) | `image_column_placeholder` | The placeholder, while the state is empty and a placeholder is set | `<p class="sy-ta-placeholder">` | no |
+| [`partials/ImageColumn/index.html.twig`](../../../packages/tables/templates/partials/ImageColumn/index.html.twig) | `image_column_item` | One image with its link | `<img>`, or the `<a>` around it | no |
+| [`partials/ImageColumn/index.html.twig`](../../../packages/tables/templates/partials/ImageColumn/index.html.twig) | `image_column_limited_remaining_text` | The count of images past the limit, while the limit hides some and the remaining text is shown | `<div class="sy-ta-image-limited-remaining-text">` | no |
+
 ## Details
 
 ### Merging the same img-attribute array twice registers it twice

@@ -38,6 +38,15 @@ It ports Filament's [`Filament\Tables\Columns\TextInputColumn`](../../../vendor/
 | `alignment()` aligning the typed text | [`TextInputColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/TextInputColumn.php) | todo | — | [detail](#alignment-lands-on-the-cell-root-where-no-rule-aligns-the-input) |
 | `type('color')` opening the native picker on click | [`TextInputColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/TextInputColumn.php) | todo | — | — |
 
+## Blocks
+
+Each block wraps its region inside the region's condition.
+
+| Template | Block | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| [`partials/TextInputColumn/index.html.twig`](../../../packages/tables/templates/partials/TextInputColumn/index.html.twig) | `text_input_column_control` | The input with its prefix and suffix | `<twig:SylamentSupport:InputWrapper>` holding the `<input>` | no |
+| [`partials/TextInputColumn/index.html.twig`](../../../packages/tables/templates/partials/TextInputColumn/index.html.twig) | `text_input_column_error_message` | The failed update's error, while one is set | `<p class="sy-ta-cell-error">` | no |
+
 ## Details
 
 ### `alignment()` lands on the cell root, where no rule aligns the input

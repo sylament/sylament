@@ -31,6 +31,15 @@ It ports Filament's [`Filament\Tables\Columns\ToggleColumn`](../../../vendor/fil
 | `wire:ignore.self` on the root | [`ToggleColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/ToggleColumn.php) | skipped | — | [diverges](#the-cell-root-morphs-and-carries-the-state-so-filaments-alpine-plumbing-around-it-has-no-counterpart) |
 | The `x-ref="serverState"` hidden input and the `x-cloak` duplicate switch | [`ToggleColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/ToggleColumn.php) | skipped | — | [diverges](#the-cell-root-morphs-and-carries-the-state-so-filaments-alpine-plumbing-around-it-has-no-counterpart) |
 
+## Blocks
+
+Each block wraps its region inside the region's condition.
+
+| Template | Block | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| [`partials/ToggleColumn/index.html.twig`](../../../packages/tables/templates/partials/ToggleColumn/index.html.twig) | `toggle_column_control` | The switch with its on and off icons | `<label class="sy-fo-toggle">` | no |
+| [`partials/ToggleColumn/index.html.twig`](../../../packages/tables/templates/partials/ToggleColumn/index.html.twig) | `toggle_column_error_message` | The failed update's error, while one is set | `<p class="sy-ta-cell-error">` | no |
+
 ## Semantics
 
 ### The colour defaults live in the partial, not in the getters

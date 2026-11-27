@@ -38,6 +38,15 @@ Everything [`Column`](column.md) carries, from the name and the state read to th
 | [`icon-column.css`](../../../packages/tables/assets/src/styles/components/icon-column.css) | [`resources/css/columns/icon.css`](../../../vendor/filament/tables/resources/css/columns/icon.css) | done | — | [diverges](color-column.md#the-stacked-on-mobile-rule-has-nothing-to-select) |
 | `options()` — the deprecated `icons()` alias | [`IconColumn::options()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | skipped | — | [renames.md](../renames.md#a-deprecated-filament-member-is-not-ported) |
 
+## Blocks
+
+Each block wraps its region inside the region's condition.
+
+| Template | Block | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| [`partials/IconColumn/index.html.twig`](../../../packages/tables/templates/partials/IconColumn/index.html.twig) | `icon_column_placeholder` | The placeholder, while the state is empty and a placeholder is set | `<p class="sy-ta-placeholder">` | no |
+| [`partials/IconColumn/index.html.twig`](../../../packages/tables/templates/partials/IconColumn/index.html.twig) | `icon_column_item` | One state item's icon with its text alternative and link | the icon's `<svg>` and its alternative, or the `<a>` around them | no |
+
 ## Semantics
 
 ### Every `true` and `false` setter turns the column boolean

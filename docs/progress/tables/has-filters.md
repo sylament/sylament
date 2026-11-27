@@ -40,6 +40,16 @@ owns:
 | [`persistFiltersInSession()` / `persistsFiltersInSession()`](../../../packages/tables/src/Table/Concerns/HasFilters.php) | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | done | — | [can-persist-table-state.md](can-persist-table-state.md#the-session-key-is-the-host-class-so-two-instances-of-one-page-share-it) |
 | [`deselectAllRecordsWhenFiltered()` / `shouldDeselectAllRecordsWhenFiltered()`](../../../packages/tables/src/Table/Concerns/HasFilters.php) | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | done | — | [semantics](#one-filter-setting-drives-three-selection-behaviours) |
 
+## Blocks
+
+Each block wraps its region inside the region's condition.
+
+| Template | Block | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| [`components/Filters/index.html.twig`](../../../packages/tables/templates/components/Filters/index.html.twig) | `filters_header` | The heading with the reset link, the link unless the reset action sits in the footer | `<div class="sy-ta-filters-header">` | no |
+| [`components/Filters/index.html.twig`](../../../packages/tables/templates/components/Filters/index.html.twig) | `filters_content` | The filters form | the `schema` prop's render | no |
+| [`components/Filters/index.html.twig`](../../../packages/tables/templates/components/Filters/index.html.twig) | `filters_footer` | The apply action and the footer reset button, while either renders | `<div class="sy-ta-filters-actions-ctn">` | no |
+
 ## Details
 
 ### An unshipped filters layout is refused where the chrome reads it

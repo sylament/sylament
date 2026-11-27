@@ -30,6 +30,15 @@ Everything [`Column`](column.md) carries, from the name and the state read to th
 | [`sy-inline`, the alignment class and the wrapper `extraAttributes()`](../../../packages/tables/templates/partials/ColorColumn/index.html.twig) | [`ColorColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/ColorColumn.php) | done | — | — |
 | [`color-column.css`](../../../packages/tables/assets/src/styles/components/color-column.css) | [`resources/css/columns/color.css`](../../../vendor/filament/tables/resources/css/columns/color.css) | done | — | [diverges](#the-copyable-focus-ring-lives-in-supports-sheet-rather-than-this-one) · [diverges](#the-stacked-on-mobile-rule-has-nothing-to-select) |
 
+## Blocks
+
+Each block wraps its region inside the region's condition.
+
+| Template | Block | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| [`partials/ColorColumn/index.html.twig`](../../../packages/tables/templates/partials/ColorColumn/index.html.twig) | `color_column_placeholder` | The placeholder, while the state is empty and a placeholder is set | `<p class="sy-ta-placeholder">` | no |
+| [`partials/ColorColumn/index.html.twig`](../../../packages/tables/templates/partials/ColorColumn/index.html.twig) | `color_column_item` | One swatch with its copy control and link | `<span class="sy-ta-color-item">`, or the `<a>` around it | no |
+
 ## Semantics
 
 ### An unsanitizable value paints nothing, and a plain swatch names nothing

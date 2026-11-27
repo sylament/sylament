@@ -43,6 +43,15 @@ Everything [`Column`](column.md) carries is tracked there, and the write-back se
 | `transformOptionsForJs()` / `transformOptionsForJsUsing()` / `hasInitialNoOptionsMessage()` | [`SelectColumn`](../../../vendor/filament/tables/src/Columns/SelectColumn.php) | blocked | the select-engine promotion | [detail](#the-js-control-arms-wait-on-the-select-engine-reaching-tables) |
 | The three `#[Exposed]`s (`getOptionsForJs()`, `getOptionLabel()`, `getOptionsSearchResultsForJs()`) and the `callTableColumnMethod` twin | [`SelectColumn`](../../../vendor/filament/tables/src/Columns/SelectColumn.php), [`HasColumns::callTableColumnMethod()`](../../../vendor/filament/tables/src/Concerns/HasColumns.php) | blocked | the select-engine promotion | [detail](#the-js-control-arms-wait-on-the-select-engine-reaching-tables) · [has-columns.md](has-columns.md#surface) |
 
+## Blocks
+
+Each block wraps its region inside the region's condition.
+
+| Template | Block | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| [`partials/SelectColumn/index.html.twig`](../../../packages/tables/templates/partials/SelectColumn/index.html.twig) | `select_column_control` | The select with its placeholder option and its options | `<twig:SylamentSupport:InputWrapper>` holding the `<select>` | no |
+| [`partials/SelectColumn/index.html.twig`](../../../packages/tables/templates/partials/SelectColumn/index.html.twig) | `select_column_error_message` | The failed update's error, while one is set | `<p class="sy-ta-cell-error">` | no |
+
 ## Details
 
 ### The JS-control arms wait on the select engine reaching tables

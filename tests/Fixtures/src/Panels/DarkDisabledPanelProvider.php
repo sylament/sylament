@@ -12,7 +12,7 @@ use Sylament\Tests\Fixtures\Panels\Pages\AttributedSignInPage;
 /**
  * A panel that turns dark mode off, with a dashboard and a simple page.
  */
-final class LightOnlyPanelProvider extends PanelProvider
+final class DarkDisabledPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {

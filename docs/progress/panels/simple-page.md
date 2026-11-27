@@ -127,7 +127,8 @@ Ours returns `hasTopbar` and `maxContentWidth` only: our [`SimpleLayout`](../../
 ### The simple layout's auth gates are absent, and the strip holds the ordinary user menu
 
 Filament's `layout/simple.blade.php` gates its top strip twice on `auth()->check()` and fills it with database notifications and a `SimpleUserMenu` — a cut-down menu built for a page with no topbar.
-With no authentication ported, ours gates the strip on `hasTopbar()` alone and puts the existing [`UserMenu`](layout-templates.md) in it, which holds the theme switcher: a simple page has no topbar, so without the strip it would have no theme affordance at all.
+With no authentication ported, ours gates the strip on `hasTopbar()` alone and puts the existing [`UserMenu`](layout-templates.md) in it, whose one item is the theme switcher: a simple page has no topbar, so without the strip it would have no theme affordance at all.
+The switcher renders behind Filament's gate, `hasDarkMode() && ! isDarkModeForced() && hasThemeSwitcher()` ([semantics](layout-templates.md#the-switcher-renders-behind-filaments-gate-which-the-layouts-hand-down-as-props)), so on a panel whose dark mode is off or forced, or whose switcher is off, the strip's menu opens empty, as the topbar's does.
 
 Two consequences follow.
 `SimpleUserMenu` is **not ported** and takes a [not-ported row](../renames.md#renames) rather than a todo, because the component it would cut down is already the cut-down one.

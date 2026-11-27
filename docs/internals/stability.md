@@ -250,7 +250,7 @@ How long a controller honours older markup is the whole major for additions, sin
 | **L2** | ICU argument names inside a message (`{label}`, `{count}`) | Evolving | add arguments; rename or drop one only with an `UPGRADE` entry | the `UPGRADE` entry | as L1 |
 | **L3** | message text, our English | Internal | anything | none | Symfony keeps its security and validation translations internal (https://symfony.com/doc/current/contributing/code/bc.html) |
 | **L4** | domain names (`sylament`, `sylament-panels`, …) | Stable | add domains; never rename one; keys may move into a new domain under L1 | n/a | the domains are Filament's namespaces renamed by one rule, so an application's override files are named after them |
-| **L5** | icon aliases, the shell's (`PanelsIconAlias`) among them | Stable | add aliases; never rename | the alias registry resolves the old alias and warns | no Filament icon alias was removed in twelve 5.x minors and 74 were added, while v4.5.0 renamed six with no alias |
+| **L5** | icon aliases, the shell's (`PanelsIconAlias`) and the prebuilt actions' (`ActionsIconAlias`) among them | Stable | add aliases; never rename | the alias registry resolves the old alias and warns | no Filament icon alias was removed in twelve 5.x minors and 74 were added, while v4.5.0 renamed six with no alias |
 | **L6** | literal icon names in shipped templates | Internal | anything | none; an application that wants control uses an alias | none found |
 
 ## Events and hooks

@@ -132,7 +132,7 @@ A map whose *values* are arrays therefore reads as a row list and comes back man
 ### The field's texts are catalogue messages
 
 The add, delete and reorder action labels and the key and value column labels read `components.key_value.actions.{add,delete,reorder}.label` and `components.key_value.fields.{key,value}.label`, and the two screen-reader column headings read `components.key_value.columns.{reorder,actions}.label`.
-The two hidden move buttons read `components.key_value.actions.{move_up,move_down}.label`, a row's description `components.key_value.reordering.position` over `reordering.row` for a row with no key, and the controller's `movedMessage` value `reordering.moved` with `label`, `position` and `count` set to `__LABEL__`, `__POSITION__` and `__COUNT__`, as the repeater's are.
+The two hidden move buttons read `components.key_value.actions.{move_up,move_down}.label`, a row's description `components.key_value.reordering.position` over `reordering.row` for a row with no key, and the controller's `movedMessage` value `reordering.moved` with `label`, `position` and `count` set to `__LABEL__`, `__POSITION__` and `__COUNT__`, as the repeater's are, and its `locale` value, the page's locale the announcement formats its numbers in.
 The two placeholder setters take a message as the label setters do, and have no default.
 
 ### The drag handle leaves the accessibility tree while more than one row can move

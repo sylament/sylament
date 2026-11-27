@@ -59,7 +59,7 @@ The port's `getFilterIndicators()` yields [carriers](indicator.md) pairing each 
 ### The `Make*` commands and stub publishing are not ported
 
 `->hasCommands([MakeColumnCommand, MakeLivewireTableCommand, MakeTableCommand])` generates a user column class, a Livewire table component and a table class from Filament's [`stubs/`](../../../vendor/filament/tables/stubs) (`ColumnView.stub`, `LivewireTableView.stub`), which `packageBooted()` also publishes into the app's `stubs/filament/`.
-No `Commands/` subtree exists in the port, in any package; Filament's `Commands/` is an [Unported row](README.md#unported).
+No `Commands/` subtree exists in tables, whose Filament `Commands/` is an [Unported row](README.md#unported); the port's one command is panels' `sylament:install` ([install-command.md](../panels/install-command.md)).
 A Symfony console command and a Twig-based generator have nothing package-specific about them, so the commands port with the toolkit-wide `make:` story rather than per package.
 
 ## Semantics

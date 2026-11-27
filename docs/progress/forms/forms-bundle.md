@@ -160,7 +160,7 @@ Its `{value, text}` payload shape is not adopted either: the results never leave
 ### The repeater controller owns the items' collapse state and bridges the drag control to the reorder action
 
 [`repeater_controller.ts`](../../../packages/forms/assets/src/controllers/repeater_controller.ts) is `sylament--forms--repeater`, the port of the client half of Filament's repeater Alpine object ([`Repeater.php`'s embedded view](../../../vendor/filament/forms/src/Components/Repeater.php)).
-It reads three Stimulus values, `key` (the schema component key, the only string ever handed to the host), `persist` (whether collapse state survives a reload) and `movedMessage` (the [move announcement](#the-repeater-controller-takes-over-a-plain-move-controls-click-to-announce-the-landed-move)'s token message), and three targets, `item`, `reorderStatus` and `reorderDescription`.
+It reads four Stimulus values, `key` (the schema component key, the only string ever handed to the host), `persist` (whether collapse state survives a reload), `movedMessage` (the [move announcement](#the-repeater-controller-takes-over-a-plain-move-controls-click-to-announce-the-landed-move)'s token message) and `locale` (the page's locale the move announcement formats its numbers in), and three targets, `item`, `reorderStatus` and `reorderDescription`.
 The default-mode [Repeater partial](../../../packages/forms/templates/partials/Repeater/index.html.twig) stamps the `item` target, and the collapse actions, on every item `<li>` of a collapsible repeater; the simple and table partials bind the controller for the drag bridge and the move announcement alone.
 These methods carry the behaviour:
 

@@ -143,6 +143,7 @@ It reads like tidiness and is not.
 
 `getExtraHtmlAttributes()` is a Sylament-own seam beside Filament's `getExtraBodyAttributes()`: Filament's layout writes its own `lang`, `dir` and classes on `<html>` and offers a page no getter for it.
 `PageController` reads it off the un-mounted page and merges it over `lang` `en` into the Document's `htmlAttributes`, so a page's own `lang` replaces the shipped one and any other attribute is added, through `sy_attrs()`.
+On a panel that forces dark mode, `dark` leads the page's own `class` rather than being replaced by it ([panel.md](panel.md#a-panels-dark-mode-settings-reach-html-the-first-paint-script-and-the-switcher)).
 
 ### `$navigationGroup` is string-only on `Page` too
 

@@ -18,6 +18,7 @@ owns:
 | [`PAGINATION_FIRST_BUTTON`, `PAGINATION_LAST_BUTTON`, `PAGINATION_NEXT_BUTTON`, `PAGINATION_PREVIOUS_BUTTON`](../../../packages/support/src/Twig/SupportIconAlias.php) | [`SupportIconAlias`](../../../vendor/filament/support/src/View/SupportIconAlias.php) | done | — | — |
 | `BADGE_DELETE_BUTTON` | [`SupportIconAlias::BADGE_DELETE_BUTTON`](../../../vendor/filament/support/src/View/SupportIconAlias.php) | skipped | — | [diverges](#the-badge-delete-button-has-no-alias-because-filament-deprecates-it) |
 | [`BREADCRUMBS_SEPARATOR`, `BREADCRUMBS_SEPARATOR_RTL`](../../../packages/support/src/Twig/SupportIconAlias.php) | [`SupportIconAlias`](../../../vendor/filament/support/src/View/SupportIconAlias.php) | done | — | — |
+| [`THEME_SWITCHER_LIGHT_BUTTON`, `THEME_SWITCHER_DARK_BUTTON`, `THEME_SWITCHER_SYSTEM_BUTTON`](../../../packages/support/src/Twig/SupportIconAlias.php) | [`PanelsIconAlias`](../../../vendor/filament/filament/src/View/PanelsIconAlias.php)'s three constants | done | — | [theme-switcher.md](theme-switcher.md#the-switcher-lives-in-support-under-code-less-classes) |
 | `PAGINATION_FIRST_BUTTON_RTL`, `PAGINATION_LAST_BUTTON_RTL`, `PAGINATION_NEXT_BUTTON_RTL`, `PAGINATION_PREVIOUS_BUTTON_RTL` | [`SupportIconAlias`](../../../vendor/filament/support/src/View/SupportIconAlias.php) | blocked | [the pagination RTL branch](pagination.md#the-footer-has-no-rtl-branch) | [detail](#the-four-pagination-rtl-aliases-wait-on-the-footers-rtl-branch) · [diverges](#an-alias-constant-lands-with-the-template-that-reads-it) |
 
 ## Details

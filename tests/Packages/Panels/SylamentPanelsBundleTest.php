@@ -33,7 +33,6 @@ it('serves every controller its manifest names and the live-host helper they imp
     ))->toBe([
         'global-search' => '@sylament/panels/controllers/global_search_controller.js',
         'sidebar' => '@sylament/panels/controllers/sidebar_controller.js',
-        'theme' => '@sylament/panels/controllers/theme_controller.js',
         'unsaved-changes' => '@sylament/panels/controllers/unsaved_changes_controller.js',
     ])
         ->and($assets->getAssetFromSourcePath("{$workspace}/dist/utils/live_host.js")?->logicalPath)->toBe('@sylament/panels/utils/live_host.js');

@@ -21,7 +21,10 @@
     {% if hasTopbar %}
         {% block simple_layout_header %}
             <div class="sy-pa-simple-layout-header">
-                <twig:SylamentPanels:UserMenu />
+                <twig:SylamentPanels:UserMenu
+                    :hasThemeSwitcher="panel ? (panel.hasDarkMode and not panel.isDarkModeForced and panel.hasThemeSwitcher) : true"
+                    :defaultThemeMode="panel ? panel.getDefaultThemeMode.value : 'system'"
+                />
             </div>
         {% endblock simple_layout_header %}
     {% endif %}

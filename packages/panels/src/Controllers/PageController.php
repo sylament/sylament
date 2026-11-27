@@ -68,11 +68,17 @@ final readonly class PageController
 
         $renderHookScopes = $page->getRenderHookScopes();
 
+        $htmlAttributes = ['lang' => 'en', ...$page->getExtraHtmlAttributes()];
+
+        if ($panel->hasDarkMode() && $panel->isDarkModeForced()) {
+            $htmlAttributes['class'] = isset($htmlAttributes['class']) ? "dark {$htmlAttributes['class']}" : 'dark';
+        }
+
         try {
             $document = $this->twig->render('@SylamentPanels/partials/Document/index.html.twig', [
                 'panel' => $panel,
                 'pageTitle' => $page->getTitle(),
-                'htmlAttributes' => ['lang' => 'en', ...$page->getExtraHtmlAttributes()],
+                'htmlAttributes' => $htmlAttributes,
                 'bodyAttributes' => $page->getExtraBodyAttributes(),
                 'renderHookScopes' => $renderHookScopes,
                 'layout' => $layout,

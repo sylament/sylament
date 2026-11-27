@@ -1,12 +1,11 @@
 ---
-description: 'The panel shell''s Twig components (layout, topbar, sidebar, logo, theme switcher, user menu), the panel icon aliases and the PanelsRenderHook positions the shell renders.'
+description: 'The panel shell''s Twig components (layout, topbar, sidebar, logo, user menu), the panel icon aliases and the PanelsRenderHook positions the shell renders.'
 ports:
   - vendor/filament/filament/resources/views/components/layout/index.blade.php
   - vendor/filament/filament/src/View/PanelsRenderHook.php
   - vendor/filament/filament/resources/views/components/logo.blade.php
   - vendor/filament/filament/resources/views/components/sidebar/group.blade.php
   - vendor/filament/filament/resources/views/components/sidebar/item.blade.php
-  - vendor/filament/filament/resources/views/components/theme-switcher/
   - vendor/filament/filament/resources/views/components/user-menu.blade.php
   - vendor/filament/filament/resources/views/livewire/sidebar.blade.php
   - vendor/filament/filament/resources/views/livewire/topbar.blade.php
@@ -32,10 +31,9 @@ The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-pag
 | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | [`livewire/topbar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/topbar.blade.php) | done | — | [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [semantics](#the-topbars-end-slot-sits-inside-its-end-group-and-panelstopbarend-after-it) · [diverges](#the-shell-is-not-live) · [diverges](#one-toggle-button-replaces-v5s-shownhidden-pair) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
 | The mobile drawer's open state | `$store.sidebar` and `fi-sidebar-open` | done | — | [diverges](#the-drawer-state-class-sits-on-the-shell-root-not-on-the-sidebar) |
 | [`Logo`](../../../packages/panels/templates/components/Logo/index.html.twig) | [`logo.blade.php`](../../../vendor/filament/filament/resources/views/components/logo.blade.php) | done | — | [diverges](#the-brand-settings-thread-down-as-props-where-filaments-blades-read-the-facade) |
-| [`ThemeSwitcher`](../../../packages/panels/templates/components/ThemeSwitcher/index.html.twig) | [`theme-switcher/`](../../../vendor/filament/filament/resources/views/components/theme-switcher/index.blade.php) | done | — | [semantics](#the-theme-switchers-pressed-state-is-client-only-and-survives-only-because-the-shell-is-outside-the-live-root) · [semantics](#the-theme-switchers-three-buttons-are-written-out-not-looped) |
 | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) — the dropdown holding the theme switcher | [`user-menu.blade.php`](../../../vendor/filament/filament/resources/views/components/user-menu.blade.php) | done | — | [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [diverges](#the-theme-switchers-dropdown-is-not-teleported) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
 | The user menu's account half — the user name, avatar, `getUserMenuItems()` and the topbar's `auth()->check()` gate | same | blocked | auth | [detail](#the-user-menu-is-a-stub-until-auth-is-ported) |
-| The panel's theme toggles — `hasDarkMode()`, `isDarkModeForced()`, `hasThemeSwitcher()`, `getDefaultThemeMode()` | the gates in `user-menu.blade.php` and `theme-switcher/index.blade.php` | todo | — | [detail](#the-user-menu-is-a-stub-until-auth-is-ported) |
+| The theme switcher in the user menu, support's [`ThemeSwitcher`](../../../packages/support/templates/components/ThemeSwitcher/index.html.twig), behind the panel's `hasDarkMode()`, `isDarkModeForced()` and `hasThemeSwitcher()` and seeded with `getDefaultThemeMode()` | the gate in `user-menu.blade.php` and the seed in `theme-switcher/index.blade.php` | done | — | [semantics](#the-switcher-renders-behind-filaments-gate-which-the-layouts-hand-down-as-props) · [theme-switcher.md](../support/theme-switcher.md) |
 | `hasDarkModeForced()` | the gate in `user-menu.blade.php` | skipped | — | [deprecated for `isDarkModeForced()`](../README.md#statuses) |
 | [`PanelsIconAlias`](../../../packages/panels/src/Twig/PanelsIconAlias.php) — the constants the shell, the dashboard, global search, the band and the related-records page read | [`View/PanelsIconAlias.php`](../../../vendor/filament/filament/src/View/PanelsIconAlias.php) | done | — | [semantics](#the-shells-icons-are-overridable-aliases) |
 | [`PanelsRenderHook`](../../../packages/panels/src/Twig/PanelsRenderHook.php) — the constants of every position a panels template renders | [`View/PanelsRenderHook.php`](../../../vendor/filament/filament/src/View/PanelsRenderHook.php) | done | — | [semantics](#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) · [semantics](#the-shell-renders-filaments-layout-positions) |
@@ -55,7 +53,7 @@ The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-pag
 ## Blocks
 
 An application overrides a shell component's block through its own component directory or the bundle path, and these blocks are the route for attributes on the shell's children, since no setter carries them.
-`Logo`, `ThemeSwitcher` and `SidebarItem` declare none, because each is one region its host's block replaces: `topbar_logo`, `sidebar_logo` and `simple_header_logo` ([simple-page.md](simple-page.md)), `user_menu_theme_switcher`, and `sidebar_group_items`.
+`Logo`, `SidebarItem` and support's `ThemeSwitcher` declare none, because each is one region its host's block replaces: `topbar_logo`, `sidebar_logo` and `simple_header_logo` ([simple-page.md](simple-page.md)), `user_menu_theme_switcher`, and `sidebar_group_items`.
 `UserMenu`'s whole body is a `Dropdown` tag, so its trigger and its list are captured before the tag and printed in its slots.
 
 | Block | Template | Region | Wraps | Captured |
@@ -71,7 +69,7 @@ An application overrides a shell component's block through its own component dir
 | `sidebar_group_label` | [`SidebarGroup`](../../../packages/panels/templates/components/SidebarGroup/index.html.twig) | the group's label with its icon and chevron | the `sy-pa-sidebar-group-btn` element inside `{% if group.getLabel %}` | no |
 | `sidebar_group_items` | [`SidebarGroup`](../../../packages/panels/templates/components/SidebarGroup/index.html.twig) | the group's items | `<ul class="sy-pa-sidebar-group-items">` | no |
 | `user_menu_trigger` | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) | the trigger | the `IconButton` call, printed in the `Dropdown`'s `trigger` slot | yes |
-| `user_menu_theme_switcher` | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) | the theme switcher list | `<div class="sy-dropdown-list">` holding the `ThemeSwitcher` call, printed in the `Dropdown`'s `content` slot | yes |
+| `user_menu_theme_switcher` | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) | the theme switcher list | `<div class="sy-dropdown-list">` holding the `ThemeSwitcher` call inside `{% if hasThemeSwitcher %}`, printed in the `Dropdown`'s `content` slot | yes |
 | `user_menu_dropdown` | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) | the menu | the `Dropdown` call, after the two captures | no |
 
 ## Details
@@ -79,9 +77,9 @@ An application overrides a shell component's block through its own component dir
 ### The user menu is a stub until auth is ported
 
 `UserMenu` is a support `Dropdown` whose trigger is an `IconButton` and whose panel holds only the theme switcher.
-There is no user name, no avatar, no menu items and no `getUserMenuItems()`, and none of Filament's gates around it: the topbar's `auth()->check()`, and the `hasDarkMode() && ! isDarkModeForced() && hasThemeSwitcher()` test in front of the switcher — so the menu and its switcher render unconditionally, for an anonymous visitor too.
-The theme switcher starts from no panel default either: Filament seeds it with `getDefaultThemeMode()`, which the port has no panel setting for.
-The account half lands with auth; the theme toggles are panel settings that need nothing else.
+There is no user name, no avatar, no menu items and no `getUserMenuItems()`, and no topbar `auth()->check()` gate around it, so the menu renders for an anonymous visitor too.
+A panel whose switcher [Filament's gate hides](#the-switcher-renders-behind-filaments-gate-which-the-layouts-hand-down-as-props) therefore renders the trigger over an empty dropdown, where Filament's menu would still hold the account items.
+The account half lands with auth.
 
 ## Semantics
 
@@ -121,24 +119,15 @@ A 180° turn is direction-symmetric, so the rule carries no `rtl:` arm.
 
 ### The shell's icons are overridable aliases
 
-The group chevron, the topbar hamburger, the three theme-switcher glyphs and the user-menu trigger all read [`PanelsIconAlias`](../../../packages/panels/src/Twig/PanelsIconAlias.php) constants through `constant()` the way [Modal's close button](../../../packages/support/templates/components/Modal/index.html.twig) does, so an app swaps any of them under [`sylament.icons`](../support/icon-manager.md) without touching a template.
+The group chevron, the topbar hamburger and the user-menu trigger all read [`PanelsIconAlias`](../../../packages/panels/src/Twig/PanelsIconAlias.php) constants through `constant()` the way [Modal's close button](../../../packages/support/templates/components/Modal/index.html.twig) does, so an app swaps any of them under [`sylament.icons`](../support/icon-manager.md) without touching a template.
 Every value drops Filament's `panels::` prefix ([rename](../renames.md)); the constant names are Filament's, except `USER_MENU_TRIGGER`, which Filament has no equivalent for.
+The switcher's three glyphs read `SupportIconAlias`, and `PanelsIconAlias` keeps Filament's three `THEME_SWITCHER_*` constants with the same values ([theme-switcher.md](../support/theme-switcher.md#the-switcher-lives-in-support-under-code-less-classes)).
 
-### The theme switcher's three buttons are written out, not looped
+### The switcher renders behind Filament's gate, which the layouts hand down as props
 
-The switcher is a `role="group"` of three buttons — light, dark, system — each carrying its `data-theme` value, an `aria-pressed` the controller keeps in sync, and its own overridable icon alias.
-The buttons are written out rather than looped, because a computed `constant('…THEME_SWITCHER_' ~ theme|upper ~ '_BUTTON')` would be invisible to Twig-CS-Fixer's `ValidConstantFunctionRule`, the one check in the toolchain that validates a hardcoded FQCN string, and Filament unrolls the same three too.
-Each button also fires `sylament--support--dropdown#close` beside the theme action, so picking a theme dismisses the menu it sits in — Filament's `(theme = …) && close()` in one attribute.
-Rendered outside a dropdown the extra action is inert, Stimulus ignoring an action whose controller is on no ancestor.
-
-### The theme switcher's pressed state is client-only, and survives only because the shell is outside the live root
-
-`ThemeSwitcher` renders all three buttons with `aria-pressed="false"` and no `sy-active`; the controller stamps the real state on `connect()` and on every pick.
-The server never learns the choice — it is a `localStorage` value the document head script and the controller both read — so the markup Twig produces is deliberately *wrong* until JS runs, which is fine on a page load and would not be fine inside a re-rendering fragment: ux-live-component morphs a component's subtree from freshly rendered HTML, so a switcher inside a live root would have its `aria-pressed` and `sy-active` reset on every round trip while the actual theme, living on `<html>`, stayed put.
-
-Panel pages are safe by construction and not by care: [the shell is not live](#the-shell-is-not-live), and the [document](routing.md) puts the page's live component *inside* `Layout`'s content block, so the topbar — switcher included — sits outside every live root on the page.
-The arrangement that would break it is the mirror image: embedding `Layout` **inside** a live component, which is what the demo's `PanelShellCard` does to show the shell as a showcase card.
-It works there because the card does not re-render; a card that did would watch its switcher's aria state go stale.
+`UserMenu` renders its switcher list only when its `hasThemeSwitcher` prop is true, and hands the switcher its `defaultThemeMode` prop, Filament's `hasDarkMode() && ! isDarkModeForced() && hasThemeSwitcher()` and `getDefaultThemeMode()`.
+`Layout` computes both from its `panel` prop and passes them through `Topbar`'s props of the same names, and `SimpleLayout` passes them to its strip's menu, the way [the brand settings thread down](#the-brand-settings-thread-down-as-props-where-filaments-blades-read-the-facade); a layout handed no panel, and a `UserMenu` rendered alone, show the switcher on the `system` default, Filament's defaults.
+So the switcher follows the panel the layout was handed, which is also the panel a card builds for the demo's `PanelShellCard`, not merely the panel of the request.
 
 ## Divergences
 
@@ -211,7 +200,7 @@ When `darkModeBrandLogo()` is set both renditions render, `sy-pa-logo-light` and
 
 ### The shell's fixed texts are catalogue keys
 
-Every fixed text the layout, the topbar, the sidebar, the theme switcher, the user menu and the global search render is a `'<key>'|trans(domain: 'sylament-panels')` call, with Filament's key path in the catalogue's shape where Filament has one ([panel.md](panel.md#the-catalogue-is-found-by-the-bundles-translations-directory-and-holds-the-texts-panels-renders) lists the keys whose English differs).
+Every fixed text the layout, the topbar, the sidebar, the user menu and the global search render is a `'<key>'|trans(domain: 'sylament-panels')` call, with Filament's key path in the catalogue's shape where Filament has one ([panel.md](panel.md#the-catalogue-is-found-by-the-bundles-translations-directory-and-holds-the-texts-panels-renders) lists the keys whose English differs).
 The skip link reads one key in both shells, and the topbar's one toggle button reads [a port-added key](panel.md#the-catalogue-is-found-by-the-bundles-translations-directory-and-holds-the-texts-panels-renders).
 
 ### `USER_MENU_TRIGGER` is an addition, not a rename

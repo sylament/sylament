@@ -1,0 +1,19 @@
+{% set defaultMode = defaultMode ?? 'system' %}
+{% set isEnabled = isEnabled ?? true %}
+{% set isForced = isForced ?? false %}
+
+{% if isEnabled and not isForced %}
+    <script{% guard function csp_nonce %} nonce="{{ csp_nonce('script') }}"{% endguard %} data-default-mode="{{ defaultMode }}">
+        (() => {
+            const modes = ['light', 'dark', 'system'];
+            let mode = null;
+            try { mode = window.localStorage.getItem('sylament.theme'); } catch {}
+            if (!modes.includes(mode)) {
+                mode = document.currentScript.dataset.defaultMode;
+            }
+            if (mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+{% endif %}

@@ -13,9 +13,9 @@ namespace Sylament\Tests\Fixtures\Panels;
  * name; the simple layout and the simple header with its subheading; the shell's sidebar and
  * its navigation landmark, a navigation group, any, by its label or the label-less one, with
  * its label and disclosure toggle, a navigation item with its label, and the active item; the
- * topbar, the user menu trigger, the theme switcher, and the logo with its light and dark
- * renditions; the sub-navigation band beside a page and its active item, the top band's tab
- * strip and the band's narrow-screen menu; the global search's live root, its field and
+ * topbar, the user menu trigger, and the logo with its light and dark renditions; the
+ * sub-navigation band beside a page and its active item, the top band's tab strip and the
+ * band's narrow-screen menu; the global search's live root, its field and
  * controller, its results panel, a category and its heading, and a result's link and heading;
  * the unsaved-changes guard; and a relation manager's root, any or by its class, with a tab of
  * the record page's bar for one, any or under its key; and the ids an `aria-controls` names, the
@@ -111,11 +111,6 @@ final class Selectors
      * The button opening the user menu (`UserMenu`), in the topbar or a simple layout's strip.
      */
     public const string USER_MENU_TRIGGER = 'button[aria-label="Open user menu"]';
-
-    /**
-     * The theme switcher's button group (`ThemeSwitcher`) inside the user menu.
-     */
-    public const string THEME_SWITCHER = '[role="group"][aria-label="Theme"]';
 
     /**
      * The brand's logo, name or image (`Logo`), in the sidebar header, the topbar or a simple page's header; its class is its one hook.

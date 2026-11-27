@@ -12,15 +12,11 @@
             <meta name="sylament-panel" content="{{ panel.getId }}" data-turbo-track="reload">
             <title>{% block document_title %}{{ pageTitle }}{% if panel.getBrandName %} — {{ panel.getBrandName }}{% endif %}{% endblock document_title %}</title>
 
-            <script{% guard function csp_nonce %} nonce="{{ csp_nonce('script') }}"{% endguard %}>
-                (() => {
-                    let theme = null;
-                    try { theme = window.localStorage.getItem('sylament.theme'); } catch {}
-                    if (theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                        document.documentElement.classList.add('dark');
-                    }
-                })();
-            </script>
+            {{ include('@SylamentSupport/partials/ThemeScript/index.html.twig', {
+                defaultMode: panel.getDefaultThemeMode.value,
+                isEnabled: panel.hasDarkMode,
+                isForced: panel.isDarkModeForced,
+            }, withContext: false) }}
 
             {{ sy_render_hook('panels::styles.before', scopes: renderHookScopes) }}
 

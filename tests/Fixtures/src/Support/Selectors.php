@@ -17,7 +17,8 @@ namespace Sylament\Tests\Fixtures\Support;
  * width, slide-over and sticky looks; a dropdown with its trigger, panel, items and their
  * labels, targets and placement values; the pagination, its overview, page buttons and per-page
  * select; the input wrapper with its sides, their label, icons and actions; and the copyable
- * look with its clipboard controller, its copy bindings and the values it reads. Each is named
+ * look with its clipboard controller, its copy bindings and the values it reads; the theme
+ * switcher with its controller's default-mode value, and the first-paint theme script. Each is named
  * by the `sy-` class or custom property the stylesheet paints or lays it out by, the class
  * being the behaviour, or by its accessible name, its role or the Stimulus controller, target,
  * action or value that wires it.
@@ -458,4 +459,13 @@ final class Selectors
     {
         return ".sy-vertical-align-{$value}";
     }
+
+    /**
+     * The theme switcher's button group (`ThemeSwitcher`), and the first-paint script the `ThemeScript` partial prints with its default mode.
+     */
+    public const string THEME_SWITCHER = '[role="group"][aria-label="Theme"]';
+
+    public const string THEME_SWITCHER_DEFAULT_MODE = 'data-sylament--support--theme-default-mode-value';
+
+    public const string THEME_SCRIPT = 'head script[data-default-mode]';
 }

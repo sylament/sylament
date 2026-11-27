@@ -66,7 +66,7 @@ So that any unlayered CSS an application writes overrides Sylament at any specif
 
 ## Why is dark mode class-based?
 
-The page decides when it is dark, not the toolkit. The `dark:` variant is `@variant dark (&:where(.dark, .dark *))`, the class lands on `<html>`, and a page opting in sets it there; panels ship a switcher and a head script that do it for a panel. One rule follows the class rather than a component: `:root.dark { color-scheme: dark }` in support's `base.css`, which makes the browser paint form-control internals, scrollbars and the canvas dark from the class instead of from the operating system's preference alone.
+The page decides when it is dark, not the toolkit. The `dark:` variant is `@variant dark (&:where(.dark, .dark *))`, the class lands on `<html>`, and a page opting in sets it there; support ships a switcher and a first-paint script partial that do it, which a panel renders from its dark-mode settings and an application's own page from its base template. One rule follows the class rather than a component: `:root.dark { color-scheme: dark }` in support's `base.css`, which makes the browser paint form-control internals, scrollbars and the canvas dark from the class instead of from the operating system's preference alone.
 
 ## Why does the font ship the way it does?
 

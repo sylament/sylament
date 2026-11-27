@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 
 it("links the panel's theme in place of Sylament's sheet", function (): void {
@@ -13,4 +14,15 @@ it("links the panel's theme in place of Sylament's sheet", function (): void {
         $packages->getUrl('styles/panel-theme.css'),
         $packages->getUrl('@sylament/support/styles/fonts.css'),
     ]);
+});
+
+it("seeds the first-paint script and the theme switcher with the panel's default theme mode, system unless it sets one", function (): void {
+    $modes = function (string $uri): array {
+        $page = $this->visit($uri);
+
+        return [$page->filter(SupportSelectors::THEME_SCRIPT)->attr('data-default-mode'), $page->filter(SupportSelectors::THEME_SWITCHER)->attr(SupportSelectors::THEME_SWITCHER_DEFAULT_MODE)];
+    };
+
+    expect($modes('/dark-default'))->toBe(['dark', 'dark'])
+        ->and($modes('/panel-routing'))->toBe(['system', 'system']);
 });

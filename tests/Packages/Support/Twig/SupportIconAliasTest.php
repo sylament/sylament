@@ -24,4 +24,7 @@ it('swaps the icon of its own control for the one an application registers under
     'the last page button' => [SupportIconAlias::PAGINATION_LAST_BUTTON, 'SylamentSupport:Pagination', ['paginator' => new Paginator([], 30, 2, 10), 'extremeLinks' => true], null, SupportSelectors::LAST_PAGE_BUTTON . ' svg'],
     'the breadcrumb separator' => [SupportIconAlias::BREADCRUMBS_SEPARATOR, 'SylamentSupport:Breadcrumbs', ['breadcrumbs' => ['/orders' => 'Orders', '/orders/1' => 'Order 1']], null, SupportSelectors::BREADCRUMB_SEPARATOR],
     'the right-to-left breadcrumb separator' => [SupportIconAlias::BREADCRUMBS_SEPARATOR_RTL, 'SylamentSupport:Breadcrumbs', ['breadcrumbs' => ['/orders' => 'Orders', '/orders/1' => 'Order 1']], null, SupportSelectors::RTL_BREADCRUMB_SEPARATOR],
+    'the light theme button' => [SupportIconAlias::THEME_SWITCHER_LIGHT_BUTTON, 'SylamentSupport:ThemeSwitcher', [], null, SupportSelectors::THEME_SWITCHER . ' button[data-theme="light"] svg'],
+    'the dark theme button' => [SupportIconAlias::THEME_SWITCHER_DARK_BUTTON, 'SylamentSupport:ThemeSwitcher', [], null, SupportSelectors::THEME_SWITCHER . ' button[data-theme="dark"] svg'],
+    'the system theme button' => [SupportIconAlias::THEME_SWITCHER_SYSTEM_BUTTON, 'SylamentSupport:ThemeSwitcher', [], null, SupportSelectors::THEME_SWITCHER . ' button[data-theme="system"] svg'],
 ]);

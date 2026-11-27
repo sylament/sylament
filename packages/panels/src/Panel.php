@@ -9,6 +9,7 @@ use Sylament\Panels\Panel\Concerns\HasBrandLogo;
 use Sylament\Panels\Panel\Concerns\HasBrandName;
 use Sylament\Panels\Panel\Concerns\HasColors;
 use Sylament\Panels\Panel\Concerns\HasComponents;
+use Sylament\Panels\Panel\Concerns\HasDarkMode;
 use Sylament\Panels\Panel\Concerns\HasFavicon;
 use Sylament\Panels\Panel\Concerns\HasFont;
 use Sylament\Panels\Panel\Concerns\HasGlobalSearch;
@@ -31,6 +32,7 @@ class Panel extends Component
     use HasBrandName;
     use HasColors;
     use HasComponents;
+    use HasDarkMode;
     use HasFavicon;
     use HasFont;
     use HasGlobalSearch;

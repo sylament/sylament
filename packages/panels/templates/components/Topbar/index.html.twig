@@ -4,6 +4,8 @@
     darkModeBrandLogo = null,
     brandLogoHeight = null,
     hasGlobalSearch = false,
+    hasThemeSwitcher = true,
+    defaultThemeMode = 'system',
 
     end = sy_markup(block('end') ?? null)
 %}
@@ -56,7 +58,7 @@
                 {{ end }}
             {% endif %}
 
-            {% block topbar_user_menu %}<twig:SylamentPanels:UserMenu />{% endblock topbar_user_menu %}
+            {% block topbar_user_menu %}<twig:SylamentPanels:UserMenu :hasThemeSwitcher="hasThemeSwitcher" :defaultThemeMode="defaultThemeMode" />{% endblock topbar_user_menu %}
         </div>
 
         {{ sy_render_hook('panels::topbar.end') }}

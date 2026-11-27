@@ -1,8 +1,7 @@
 ---
-description: 'The @sylament/panels asset workspace: the sidebar and theme Stimulus controllers and the sy-pa-* shell stylesheets compiled into support.'
+description: 'The @sylament/panels asset workspace: the sidebar Stimulus controller and the sy-pa-* shell stylesheets compiled into support.'
 ports:
   - vendor/filament/filament/resources/js/stores/sidebar.js
-  - vendor/filament/filament/resources/js/dark-mode.js
   - vendor/filament/filament/resources/js/scroll-sidebar.js
   - vendor/filament/filament/resources/js/error-notifications.js
   - vendor/filament/filament/resources/js/echo.js
@@ -14,7 +13,6 @@ ports:
   - vendor/filament/filament/resources/css/components/sidebar.css
   - vendor/filament/filament/resources/css/components/topbar.css
   - vendor/filament/filament/resources/css/components/user-menu.css
-  - vendor/filament/filament/resources/css/components/theme-switcher.css
   - vendor/filament/filament/resources/css/components/header.css
   - vendor/filament/filament/resources/css/components/page.css
   - vendor/filament/filament/resources/css/components/tenant-menu.css
@@ -25,6 +23,7 @@ owns:
 
 `packages/panels/assets` is the `@sylament/panels` pnpm workspace, JS-only in the same shape as `@sylament/notifications`: its Stimulus controllers build to its own `dist`, mapped into AssetMapper as `@sylament/panels`, while `src/styles/index.css` is imported by support's stylesheet and compiles into support's single built CSS.
 The `global-search` and `unsaved-changes` controllers are [global-search.md](global-search.md)'s and [unsaved-changes-alert.md](unsaved-changes-alert.md)'s, and `sub-navigation.css` and `relation-manager.css` are [has-sub-navigation.md](has-sub-navigation.md)'s and [relation-manager.md](relation-manager.md)'s.
+The theme controller and `theme-switcher.css`, Filament's `dark-mode.js` and switcher stylesheet, are support's, beside the switcher an application's own page renders too ([theme-switcher.md](../support/theme-switcher.md)).
 
 ## Surface
 
@@ -32,7 +31,6 @@ The `global-search` and `unsaved-changes` controllers are [global-search.md](glo
 | --- | --- | --- | --- | --- |
 | [`sidebar` controller](../../../packages/panels/assets/src/controllers/sidebar_controller.ts) — the mobile drawer, the group collapse and its persistence | [`stores/sidebar.js`](../../../vendor/filament/filament/resources/js/stores/sidebar.js) | done | — | [semantics](#the-sidebar-controller-restores-only-groups-that-have-a-control-to-reopen-them) · [semantics](#a-consuming-app-that-omits-a-controller-block-degrades-silently) |
 | The desktop collapse (the icon-only rail) and its width and tooltip state | [`stores/sidebar.js`](../../../vendor/filament/filament/resources/js/stores/sidebar.js) | todo | — | — |
-| [`theme` controller](../../../packages/panels/assets/src/controllers/theme_controller.ts) with the document head script | [`dark-mode.js`](../../../vendor/filament/filament/resources/js/dark-mode.js) | done | — | [semantics](#the-theme-controller-owns-neither-the-dark-variant-nor-the-first-paint) · [diverges](#the-stored-theme-key-is-namespaced) · [semantics](#a-consuming-app-that-omits-a-controller-block-degrades-silently) |
 | Restoring the sidebar scroll position | [`scroll-sidebar.js`](../../../vendor/filament/filament/resources/js/scroll-sidebar.js) | todo | — | — |
 | Scrolling a validation error below the fold into view | [`error-notifications.js`](../../../vendor/filament/filament/resources/js/error-notifications.js) | todo | — | — |
 | The broadcast client | [`echo.js`](../../../vendor/filament/filament/resources/js/echo.js) | blocked | the broadcast delivery arm | [notification.md](../notifications/notification.md#the-broadcast-and-database-delivery-arms-are-deferred-whole) |
@@ -42,8 +40,8 @@ The `global-search` and `unsaved-changes` controllers are [global-search.md](glo
 | The skip link (`.sy-pa-skip-link` in `layout.css`) | [`utilities.css`](../../../vendor/filament/filament/resources/css/utilities.css) | done | — | — |
 | [`sidebar.css`](../../../packages/panels/assets/src/styles/components/sidebar.css) | [`components/sidebar.css`](../../../vendor/filament/filament/resources/css/components/sidebar.css) | done | — | [semantics](#opening-the-drawer-dims-the-topbar-too) · [semantics](#the-active-sidebar-item-paints-a-fixed-primary-shade-as-filaments-does) |
 | [`page.css`](../../../packages/panels/assets/src/styles/components/page.css) | [`components/page.css`](../../../vendor/filament/filament/resources/css/components/page.css) | done | — | [diverges](#the-pages-main-container-is-a-flex-column-where-v5-gates-that-on-a-full-height-page) |
-| [`logo.css`](../../../packages/panels/assets/src/styles/components/logo.css), [`topbar.css`](../../../packages/panels/assets/src/styles/components/topbar.css), [`user-menu.css`](../../../packages/panels/assets/src/styles/components/user-menu.css), [`theme-switcher.css`](../../../packages/panels/assets/src/styles/components/theme-switcher.css), [`header.css`](../../../packages/panels/assets/src/styles/components/header.css) | the five same-named [`components/`](../../../vendor/filament/filament/resources/css/components) stylesheets | done | — | [header alignment](custom-pages.md#the-alignment-class-rides-the-inner-row-and-the-container-is-what-the-breadcrumb-offset-hangs-off) |
-| `:root.dark { color-scheme: dark }`, in support's `base.css` | [`base.css`](../../../vendor/filament/filament/resources/css/base.css) | done | — | [semantics](#the-theme-controller-owns-neither-the-dark-variant-nor-the-first-paint) |
+| [`logo.css`](../../../packages/panels/assets/src/styles/components/logo.css), [`topbar.css`](../../../packages/panels/assets/src/styles/components/topbar.css), [`user-menu.css`](../../../packages/panels/assets/src/styles/components/user-menu.css), [`header.css`](../../../packages/panels/assets/src/styles/components/header.css) | the four same-named [`components/`](../../../vendor/filament/filament/resources/css/components) stylesheets | done | — | [header alignment](custom-pages.md#the-alignment-class-rides-the-inner-row-and-the-container-is-what-the-breadcrumb-offset-hangs-off) |
+| `:root.dark { color-scheme: dark }`, in support's `base.css` | [`base.css`](../../../vendor/filament/filament/resources/css/base.css) | done | — | [theme-switcher.md](../support/theme-switcher.md#the-theme-controller-owns-neither-the-dark-variant-nor-the-first-paint) |
 | The validation-error scroll margin under the topbar (`[data-field-wrapper] { scroll-margin-top }`) | [`base.css`](../../../vendor/filament/filament/resources/css/base.css) | todo | — | — |
 | The tenant menu | [`components/tenant-menu.css`](../../../vendor/filament/filament/resources/css/components/tenant-menu.css) | blocked | tenancy | — |
 
@@ -52,7 +50,7 @@ The `global-search` and `unsaved-changes` controllers are [global-search.md](glo
 ### A consuming app that omits a controller block degrades silently
 
 Every panels controller is declared `fetch: eager` in `package.json`, so the shell applies stored state on the first paint rather than after lazy loading catches up.
-A consuming app that leaves a block out of its `assets/controllers.json` gets no error anywhere ([how a controller reaches an application](../../internals/assets.md#how-does-a-controller-reach-a-consuming-application)): without `sidebar` the drawer never opens and collapsed groups never restore, without `theme` the switcher does nothing, and without `global-search` the field renders and searches (`data-model` is what queries the server) but has no ⌘K binding, no Escape, no click-away and no arrow-key walk through the results.
+A consuming app that leaves a block out of its `assets/controllers.json` gets no error anywhere ([how a controller reaches an application](../../internals/assets.md#how-does-a-controller-reach-a-consuming-application)): without `sidebar` the drawer never opens and collapsed groups never restore, without support's `theme` the switcher does nothing, and without `global-search` the field renders and searches (`data-model` is what queries the server) but has no ⌘K binding, no Escape, no click-away and no arrow-key walk through the results.
 The `unsaved-changes` block's omission is [its own entry](unsaved-changes-alert.md#an-app-that-omits-the-controller-block-loses-the-guard-silently).
 
 ### The sidebar controller restores only groups that have a control to reopen them
@@ -66,12 +64,6 @@ The whole restore and persist pass walks only groups holding a `.sy-pa-sidebar-g
 
 The overlay is `z-30`, Filament's own value, and it comes after the topbar in the DOM, so it paints over it and the hamburger underneath stops being clickable, as in Filament.
 That is what makes the close-on-click and close-on-Escape arms the only ways out.
-
-### The theme controller owns neither the dark variant nor the first paint
-
-The `theme` controller reads a stored choice of `light`, `dark` or `system` under [a namespaced key](#the-stored-theme-key-is-namespaced), toggles the `dark` class on `document.documentElement`, keeps each switcher button's `aria-pressed` and `sy-active` in sync, and re-renders when the OS preference changes only while the stored choice is `system`.
-The `dark` variant is support's (`@variant dark (&:where(.dark, .dark *))`), and so is `:root.dark { color-scheme: dark }`, filed in support's `base.css`: panels ships no base-layer stylesheet, the toolkit compiles into one bundle either way, and the rule is correct on a non-panel page too.
-The first paint is the document's: the head script in [Routing](routing.md) runs before the stylesheet, or the page flashes light before Stimulus boots.
 
 ### The panel's font is Inter, and it is scoped to the shell root
 
@@ -124,12 +116,6 @@ It is a deliberate simplification, not a mistake: gating a rule on a class nothi
 **Half of that gate is live.**
 [Sub-navigation](has-sub-navigation.md) ships, so `sy-pa-page-has-sub-navigation` is emitted and carries the two rules the band needs — `gap-8`, and `md:flex-row md:items-start` under the start/end modifiers — and the band behaves identically to vendor's on both edges.
 What stays unconditional here is the base `flex flex-col`, which vendor gates on the same class; that half, and the `fullHeight` half beside it, revisit **at the `fullHeight` port**, where vendor's own `h-full` cascade lands on the same three elements and the difference between "always a column" and "a column when asked" starts to matter.
-
-### The stored theme key is namespaced
-
-Filament persists the choice under the bare `localStorage['theme']`; ours uses `sylament.theme`, the same namespacing the sidebar controller applies to `sylament.panels.sidebar.collapsedGroups`.
-A bare `theme` key is a collision waiting to happen in a host application that has its own dark mode — and unlike most collisions this one is invisible, because both sides would read a value that parses.
-The cost is that a consumer migrating from Filament loses a visitor's stored preference once, at the switch.
 
 ### The restored create-page reset has nothing to reset
 

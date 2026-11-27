@@ -126,10 +126,21 @@ it('resets the request layer between requests', function (): void {
     expect($this->renderViewComponent(Html::make('made'))->text())->toBe('made base');
 });
 
-it('maps the built assets into AssetMapper under @sylament/support', function (): void {
-    $asset = $this::getContainer()->get(AssetMapperInterface::class)->getAssetFromSourcePath(
-        dirname(__DIR__, 3) . '/packages/support/assets/dist/controllers/core_controller.js',
-    );
+it('serves every controller its manifest names through AssetMapper as @sylament/support', function (): void {
+    $workspace = dirname(__DIR__, 3) . '/packages/support/assets';
+    $manifest = json_decode((string) file_get_contents("{$workspace}/package.json"), true, flags: JSON_THROW_ON_ERROR);
+    $assets = $this::getContainer()->get(AssetMapperInterface::class);
 
-    expect($asset?->logicalPath)->toBe('@sylament/support/controllers/core_controller.js');
+    expect(array_map(
+        static fn (array $controller): ?string => $assets->getAssetFromSourcePath("{$workspace}/{$controller['main']}")?->logicalPath,
+        $manifest['symfony']['controllers'],
+    ))->toBe([
+        'core' => '@sylament/support/controllers/core_controller.js',
+        'section' => '@sylament/support/controllers/section_controller.js',
+        'sortable' => '@sylament/support/controllers/sortable_controller.js',
+        'modal' => '@sylament/support/controllers/modal_controller.js',
+        'dropdown' => '@sylament/support/controllers/dropdown_controller.js',
+        'clipboard' => '@sylament/support/controllers/clipboard_controller.js',
+        'theme' => '@sylament/support/controllers/theme_controller.js',
+    ]);
 });

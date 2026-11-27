@@ -1,23 +1,25 @@
 import { Controller } from "@hotwired/stimulus";
 
 const STORAGE_KEY = "sylament.theme";
-const THEMES = ["light", "dark", "system"] as const;
+const MODES = ["light", "dark", "system"] as const;
 const ACTIVE_CLASS = "sy-active";
 const DARK_CLASS = "dark";
 
-type Theme = (typeof THEMES)[number];
+type Mode = (typeof MODES)[number];
 
 export default class extends Controller<HTMLElement> {
   static targets = ["button"];
+  static values = { defaultMode: { type: String, default: "system" } };
 
   declare readonly buttonTargets: HTMLElement[];
+  declare readonly defaultModeValue: string;
 
   #mediaQuery: MediaQueryList | null = null;
 
   connect(): void {
     this.#mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     this.#mediaQuery.addEventListener("change", this.#onSystemChange);
-    this.#render(this.#storedTheme());
+    this.#render(this.#currentMode());
   }
 
   disconnect(): void {
@@ -26,53 +28,58 @@ export default class extends Controller<HTMLElement> {
   }
 
   select(event: Event): void {
-    const theme = (event.currentTarget as HTMLElement).dataset.theme;
+    const mode = (event.currentTarget as HTMLElement).dataset.theme;
 
-    if (!this.#isTheme(theme)) {
+    if (!this.#isMode(mode)) {
       return;
     }
 
     try {
-      window.localStorage.setItem(STORAGE_KEY, theme);
+      window.localStorage.setItem(STORAGE_KEY, mode);
     } catch {
       // Storage unavailable: the choice still applies, it just won't persist.
     }
 
-    this.#render(theme);
+    this.#render(mode);
+    this.dispatch("changed", { detail: { mode } });
   }
 
   #onSystemChange = (): void => {
-    if (this.#storedTheme() === "system") {
+    if (this.#currentMode() === "system") {
       this.#render("system");
     }
   };
 
   /**
-   * "system" is the default for an absent key, an unavailable storage, and an
-   * unrecognised value alike — the same fallback the document head script applies.
+   * The stored choice wins, then the default mode, the same fallback the ThemeScript partial applies;
+   * an absent key, an unavailable storage and an unrecognised value all fall to the default.
    */
-  #storedTheme(): Theme {
+  #currentMode(): Mode {
     let stored: string | null = null;
 
     try {
       stored = window.localStorage.getItem(STORAGE_KEY);
     } catch {
-      return "system";
+      stored = null;
     }
 
-    return this.#isTheme(stored) ? stored : "system";
+    if (this.#isMode(stored)) {
+      return stored;
+    }
+
+    return this.#isMode(this.defaultModeValue) ? this.defaultModeValue : "system";
   }
 
-  #isTheme(value: string | null | undefined): value is Theme {
-    return typeof value === "string" && (THEMES as readonly string[]).includes(value);
+  #isMode(value: string | null | undefined): value is Mode {
+    return typeof value === "string" && (MODES as readonly string[]).includes(value);
   }
 
-  #render(theme: Theme): void {
-    const dark = theme === "dark" || (theme === "system" && (this.#mediaQuery?.matches ?? false));
+  #render(mode: Mode): void {
+    const dark = mode === "dark" || (mode === "system" && (this.#mediaQuery?.matches ?? false));
     document.documentElement.classList.toggle(DARK_CLASS, dark);
 
     for (const button of this.buttonTargets) {
-      const active = button.dataset.theme === theme;
+      const active = button.dataset.theme === mode;
       button.classList.toggle(ACTIVE_CLASS, active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     }

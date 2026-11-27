@@ -6,6 +6,7 @@ ports:
   - vendor/filament/filament/src/Panel/Concerns/HasBrandName.php
   - vendor/filament/filament/src/Panel/Concerns/HasColors.php
   - vendor/filament/filament/src/Panel/Concerns/HasComponents.php
+  - vendor/filament/filament/src/Panel/Concerns/HasDarkMode.php
   - vendor/filament/filament/src/Panel/Concerns/HasFavicon.php
   - vendor/filament/filament/src/Panel/Concerns/HasFont.php
   - vendor/filament/filament/src/Panel/Concerns/HasIcons.php
@@ -16,6 +17,7 @@ ports:
   - vendor/filament/filament/src/Panel/Concerns/HasSidebar.php
   - vendor/filament/filament/src/Panel/Concerns/HasTheme.php
   - vendor/filament/filament/src/FontProviders/
+  - vendor/filament/filament/src/Enums/ThemeMode.php
   - vendor/filament/filament/src/PanelProvider.php
   - vendor/filament/filament/src/PanelRegistry.php
   - vendor/filament/filament/src/FilamentManager.php
@@ -24,6 +26,7 @@ ports:
 owns:
   - packages/panels/src/CurrentPanel.php
   - packages/panels/src/CurrentPanelOverrides.php
+  - packages/panels/src/Enums/ThemeMode.php
   - packages/panels/src/Exceptions/NoDefaultPanelSetException.php
   - packages/panels/src/FontProviders/
   - packages/panels/src/Icons/PanelIconFinder.php
@@ -32,6 +35,7 @@ owns:
   - packages/panels/src/Panel/Concerns/HasBrandName.php
   - packages/panels/src/Panel/Concerns/HasColors.php
   - packages/panels/src/Panel/Concerns/HasComponents.php
+  - packages/panels/src/Panel/Concerns/HasDarkMode.php
   - packages/panels/src/Panel/Concerns/HasFavicon.php
   - packages/panels/src/Panel/Concerns/HasFont.php
   - packages/panels/src/Panel/Concerns/HasIcons.php
@@ -75,7 +79,7 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 | [`HasRenderHooks`](../../../packages/panels/src/Panel/Concerns/HasRenderHooks.php): `renderHook()` | [`Panel/Concerns/HasRenderHooks.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasRenderHooks.php) | done | — | [semantics](#a-panels-hooks-render-wherever-it-is-the-current-panel) · [diverges](#panel-hooks-stay-on-the-panel-not-pushed-at-boot) |
 | [`HasBrandName`](../../../packages/panels/src/Panel/Concerns/HasBrandName.php) | [`Panel/Concerns/HasBrandName.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBrandName.php) | done | — | [diverges](#getbrandname-returns-null-where-filament-falls-back-to-the-app-name) · [diverges](#the-brand-name-and-a-registered-navigation-group-may-be-messages) |
 | [`HasBrandLogo`](../../../packages/panels/src/Panel/Concerns/HasBrandLogo.php) | [`Panel/Concerns/HasBrandLogo.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBrandLogo.php) | done | — | [layout-templates.md](layout-templates.md) |
-| `darkMode()` / `themeSwitcher()` / `hasDarkMode()` / `isDarkModeForced()` / `hasThemeSwitcher()`, `defaultThemeMode()` / `getDefaultThemeMode()` | [`Panel/Concerns/HasDarkMode.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasDarkMode.php), [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php) | todo | — | — |
+| [`HasDarkMode`](../../../packages/panels/src/Panel/Concerns/HasDarkMode.php): `darkMode()` / `themeSwitcher()` / `hasDarkMode()` / `isDarkModeForced()` / `hasThemeSwitcher()`; [`HasTheme`](../../../packages/panels/src/Panel/Concerns/HasTheme.php): `defaultThemeMode()` / `getDefaultThemeMode()`, over the [`ThemeMode`](../../../packages/panels/src/Enums/ThemeMode.php) enum | [`Panel/Concerns/HasDarkMode.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasDarkMode.php), [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php), [`Enums/ThemeMode.php`](../../../vendor/filament/filament/src/Enums/ThemeMode.php) | done | — | [semantics](#a-panels-dark-mode-settings-reach-html-the-first-paint-script-and-the-switcher) · [theme-switcher.md](../support/theme-switcher.md#nothing-writes-the-stored-choice-at-load) |
 | [`HasTheme`](../../../packages/panels/src/Panel/Concerns/HasTheme.php): `theme()` / `getTheme()` | [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php) | done | — | [diverges](#a-panels-theme-replaces-sylaments-sheet) |
 | `viteTheme()` / `getViteTheme()` | [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php) | skipped | — | [diverges](#a-panels-theme-replaces-sylaments-sheet) |
 | [`HasImportmap`](../../../packages/panels/src/Panel/Concerns/HasImportmap.php): `importmap()` / `getImportmapEntrypoints()` | — (Sylament addition) | done | — | [semantics](#a-panel-page-loads-the-panels-own-entries-never-the-applications-app) |
@@ -214,6 +218,14 @@ The provider is built with `new` from its class string, `BunnyFontProvider` by d
 The `<style>` sets `--sy-sidebar-width` from `getSidebarWidth()` always, and `--sy-font`, `--sy-font-mono` and `--sy-font-serif` for each family the panel names, the family CSS-escaped and quoted ahead of a generic fallback; it sits in `@layer theme`, after Sylament's sheet, so it beats Sylament's own default but loses to a theme's layered `:root` override in `@layer components`, where an unlayered `<style>` would beat every layered token a theme sets.
 The palette `<style>` stays unlayered, so a configured palette still beats one written in CSS ([color-manager.md](../support/color-manager.md#sylament_styles-emits-only-the-delta-over-the-shipped-css-floor)).
 The body carries `sy-panel-<id>` beside `sy`, a hook a stylesheet shared by several panels selects one of them by.
+
+### A panel's dark-mode settings reach `<html>`, the first-paint script and the switcher
+
+`darkMode()` and `themeSwitcher()` keep Filament's signatures, a call replacing what it sets, and `defaultThemeMode()` takes Filament's `ThemeMode`, `System` by default.
+`PageController` adds `dark` to the Document's `htmlAttributes` when `hasDarkMode()` and `isDarkModeForced()` both hold, Filament's condition, ahead of any class the page's `getExtraHtmlAttributes()` sets, so a forced panel is dark from the server.
+The Document includes support's [`ThemeScript` partial](../support/theme-switcher.md#the-first-paint-is-one-script-and-it-agrees-with-the-controller) after the title with `defaultMode`, `isEnabled` and `isForced` from the panel, so a disabled or forced panel prints no script and any other panel applies the visitor's stored choice, then its default mode.
+The shell renders the switcher only behind Filament's `hasDarkMode() && ! isDarkModeForced() && hasThemeSwitcher()`, seeded with the default mode ([layout-templates.md](layout-templates.md#the-switcher-renders-behind-filaments-gate-which-the-layouts-hand-down-as-props)).
+Filament's deprecated `hasDarkModeForced()` is not ported.
 
 ### A decorated `Panel` replaces every panel
 

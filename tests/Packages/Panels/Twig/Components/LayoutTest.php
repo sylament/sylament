@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Tests\Fixtures\Panels\Selectors;
+use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -13,8 +14,8 @@ it("wraps the page's live root in the one main landmark the skip link targets, t
         ->and($page->filter(Selectors::MAIN)->count())->toBe(1)
         ->and($page->filter(Selectors::MAIN . Selectors::SKIP_LINK_TARGET . ' ' . Selectors::PAGE)->count())->toBe(1)
         ->and(array_map(fn (string $selector): int => $page->filter($selector)->count(), ['#sy-pa-topbar', Selectors::SIDEBAR, Selectors::SKIP_LINK_TARGET]))->toBe([1, 1, 1])
-        ->and($page->filter(Selectors::THEME_SWITCHER)->count())->toBe(1)
-        ->and($page->filter(TablesSelectors::LIVE_PROPS . ' ' . Selectors::THEME_SWITCHER)->count())->toBe(0)
+        ->and($page->filter(SupportSelectors::THEME_SWITCHER)->count())->toBe(1)
+        ->and($page->filter(TablesSelectors::LIVE_PROPS . ' ' . SupportSelectors::THEME_SWITCHER)->count())->toBe(0)
         ->and($page->filter(TablesSelectors::LIVE_PROPS . ' ' . Selectors::TOPBAR)->count())->toBe(0)
         ->and($page->filter(TablesSelectors::LIVE_PROPS . ' ' . Selectors::SIDEBAR)->count())->toBe(0)
         ->and($page->filter('.sy-pa-body script')->count())->toBe(0);

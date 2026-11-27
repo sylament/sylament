@@ -1,0 +1,53 @@
+{% props
+    defaultMode = 'system'
+%}
+
+{% set themeController = 'sylament--support--theme' %}
+{% set dropdownController = 'sylament--support--dropdown' %}
+{% set buttonStimulus = stimulus_target(themeController, 'button')
+    |stimulus_action(themeController, 'select')
+    |stimulus_action(dropdownController, 'close') %}
+
+<div
+    {{ sy_attrs({
+        class: 'sy sy-theme-switcher',
+        role: 'group',
+        'aria-label': 'layout.actions.theme_switcher.label'|trans(domain: 'sylament'),
+    }, stimulus_controller(themeController, {defaultMode: defaultMode}), attributes.all) }}
+>
+    <button
+        {{ sy_attrs({
+            type: 'button',
+            class: 'sy-theme-switcher-btn',
+            'data-theme': 'light',
+            'aria-label': 'layout.actions.theme_switcher.light.label'|trans(domain: 'sylament'),
+            'aria-pressed': 'false',
+        }, buttonStimulus) }}
+    >
+        <twig:SylamentSupport:Icon icon="heroicons:sun-20-solid" :alias="constant('Sylament\\Support\\Twig\\SupportIconAlias::THEME_SWITCHER_LIGHT_BUTTON')" />
+    </button>
+
+    <button
+        {{ sy_attrs({
+            type: 'button',
+            class: 'sy-theme-switcher-btn',
+            'data-theme': 'dark',
+            'aria-label': 'layout.actions.theme_switcher.dark.label'|trans(domain: 'sylament'),
+            'aria-pressed': 'false',
+        }, buttonStimulus) }}
+    >
+        <twig:SylamentSupport:Icon icon="heroicons:moon-20-solid" :alias="constant('Sylament\\Support\\Twig\\SupportIconAlias::THEME_SWITCHER_DARK_BUTTON')" />
+    </button>
+
+    <button
+        {{ sy_attrs({
+            type: 'button',
+            class: 'sy-theme-switcher-btn',
+            'data-theme': 'system',
+            'aria-label': 'layout.actions.theme_switcher.system.label'|trans(domain: 'sylament'),
+            'aria-pressed': 'false',
+        }, buttonStimulus) }}
+    >
+        <twig:SylamentSupport:Icon icon="heroicons:computer-desktop-20-solid" :alias="constant('Sylament\\Support\\Twig\\SupportIconAlias::THEME_SWITCHER_SYSTEM_BUTTON')" />
+    </button>
+</div>

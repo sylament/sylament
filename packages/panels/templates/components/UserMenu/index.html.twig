@@ -1,3 +1,8 @@
+{% props
+    hasThemeSwitcher = true,
+    defaultThemeMode = 'system'
+%}
+
 {% set userMenuTrigger %}
     {% block user_menu_trigger %}
         <twig:SylamentSupport:IconButton
@@ -11,11 +16,13 @@
 {% endset %}
 
 {% set userMenuThemeSwitcher %}
-    {% block user_menu_theme_switcher %}
-        <div class="sy-dropdown-list">
-            <twig:SylamentPanels:ThemeSwitcher />
-        </div>
-    {% endblock user_menu_theme_switcher %}
+    {% if hasThemeSwitcher %}
+        {% block user_menu_theme_switcher %}
+            <div class="sy-dropdown-list">
+                <twig:SylamentSupport:ThemeSwitcher :defaultMode="defaultThemeMode" />
+            </div>
+        {% endblock user_menu_theme_switcher %}
+    {% endif %}
 {% endset %}
 
 {{ sy_render_hook('panels::user-menu.before') }}

@@ -21,11 +21,6 @@
         "fetch": "eager",
         "enabled": true
       },
-      "theme": {
-        "main": "dist/controllers/theme_controller.js",
-        "fetch": "eager",
-        "enabled": true
-      },
       "unsaved-changes": {
         "main": "dist/controllers/unsaved_changes_controller.js",
         "fetch": "eager",

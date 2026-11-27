@@ -10,7 +10,7 @@ it('opens a dropdown at the bottom end from a user icon button, holding the them
     $menu = $this->renderTwigComponent('SylamentPanels:UserMenu')->crawler()->filter(SupportSelectors::DROPDOWN . SupportSelectors::dropdownValue('placement', 'bottom-end'));
 
     expect($menu->filter(SupportSelectors::DROPDOWN_TRIGGER . ' ' . Selectors::USER_MENU_TRIGGER . ' svg')->text())->toBe('user-circle')
-        ->and($menu->filter(SupportSelectors::DROPDOWN_PANEL . ' ' . Selectors::THEME_SWITCHER)->count())->toBe(1);
+        ->and($menu->filter(SupportSelectors::DROPDOWN_PANEL . ' ' . SupportSelectors::THEME_SWITCHER)->count())->toBe(1);
 });
 
 it("renders an application's override of its trigger block in the dropdown's trigger", function (): void {

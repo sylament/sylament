@@ -43,6 +43,11 @@
         "main": "dist/controllers/clipboard_controller.js",
         "fetch": "eager",
         "enabled": true
+      },
+      "theme": {
+        "main": "dist/controllers/theme_controller.js",
+        "fetch": "eager",
+        "enabled": true
       }
     },
     "importmap": {

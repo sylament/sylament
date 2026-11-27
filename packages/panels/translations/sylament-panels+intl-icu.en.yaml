@@ -17,14 +17,6 @@ layout:
         sidebar:
             toggle:
                 label: 'Toggle sidebar'
-        theme_switcher:
-            dark:
-                label: 'Enable dark theme'
-            label: 'Theme'
-            light:
-                label: 'Enable light theme'
-            system:
-                label: 'Enable system theme'
     logo:
         alt: '{name} logo'
     navigation:

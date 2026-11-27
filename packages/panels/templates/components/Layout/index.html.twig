@@ -27,6 +27,8 @@
             :darkModeBrandLogo="panel?.getDarkModeBrandLogo"
             :brandLogoHeight="panel?.getBrandLogoHeight"
             :hasGlobalSearch="panel?.isGlobalSearchEnabled ?? false"
+            :hasThemeSwitcher="panel ? (panel.hasDarkMode and not panel.isDarkModeForced and panel.hasThemeSwitcher) : true"
+            :defaultThemeMode="panel ? panel.getDefaultThemeMode.value : 'system'"
         />
     {% endblock layout_topbar %}
 

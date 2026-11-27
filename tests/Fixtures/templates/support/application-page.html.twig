@@ -3,8 +3,11 @@
     <head>
         <meta charset="UTF-8">
         <title>Application page</title>
+        {{ include('@SylamentSupport/partials/ThemeScript/index.html.twig', {defaultMode: 'light'}) }}
         {{ sylament_styles() }}
         {{ importmap('app') }}
     </head>
-    <body class="fixture-application"></body>
+    <body class="fixture-application">
+        <twig:SylamentSupport:ThemeSwitcher defaultMode="light" />
+    </body>
 </html>

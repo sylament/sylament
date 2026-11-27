@@ -61,16 +61,83 @@ class InstallCommand extends Command
         $this->writeFile($io, 'config/routes/sylament_panels.yaml', "sylament_panels:\n    resource: sylament_panels.route_loader\n    type: service\n", $force);
         $this->checkLiveComponentRoute($io);
         $this->checkStylesheetAutoimport($io);
-
-        if ($panels) {
-            $this->createPanelProvider($io, $force);
-        }
-
-        if ($scaffold) {
-            $this->checkBaseTemplate($io);
-        }
+        $this->installAdminPanel($io, $panels, $force);
+        $this->installScaffolding($io, $scaffold);
 
         return self::SUCCESS;
+    }
+
+    public function generatePanel(SymfonyStyle $io, ?string $id = null, string $defaultId = '', bool $isForced = false): void
+    {
+        $id ??= $io->ask(
+            question: "What is the panel's ID?",
+            default: ($defaultId !== '') ? $defaultId : null,
+            validator: static function (mixed $value): string {
+                if ((! is_string($value)) || (preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/', $value) !== 1)) {
+                    throw new RuntimeException('The ID must start with a letter, followed by letters, digits, dashes and underscores only.');
+                }
+
+                return $value;
+            },
+        );
+
+        if (! is_string($id)) {
+            throw new LogicException('The panel ID question answered with no string.');
+        }
+
+        $class = u($id)->camel()->title()->append('PanelProvider')->toString();
+
+        $this->writeFile($io, "src/Panels/{$class}.php", strtr($this->read(dirname(__DIR__, 2) . '/stubs/PanelProvider.stub'), [
+            '{{ namespace }}' => 'App\\Panels',
+            '{{ class }}' => $class,
+            '{{ id }}' => $id,
+            '{{ default }}' => $this->panelRegistry->all() === [] ? "\n            ->default()" : '',
+        ]), $isForced);
+    }
+
+    protected function installAdminPanel(SymfonyStyle $io, bool $panels, bool $force): void
+    {
+        if (! $panels) {
+            return;
+        }
+
+        $this->generatePanel($io, defaultId: 'admin', isForced: $force);
+    }
+
+    protected function installScaffolding(SymfonyStyle $io, bool $scaffold): void
+    {
+        if (! $scaffold) {
+            return;
+        }
+
+        $path = $this->path('templates/base.html.twig');
+
+        if (is_file($path) && str_contains($this->read($path), 'sylament_styles(')) {
+            return;
+        }
+
+        $io->note("Add {{ sylament_styles() }} to the <head> of templates/base.html.twig, before your own stylesheets, so Sylament's stylesheet loads first and yours override it.");
+    }
+
+    protected function writeFile(SymfonyStyle $io, string $relativePath, string $contents, bool $force): void
+    {
+        $path = $this->path($relativePath);
+
+        if ((! $force) && file_exists($path)) {
+            $io->writeln("Skipped {$relativePath}: it already exists.");
+
+            return;
+        }
+
+        if ((! is_dir(dirname($path))) && (! mkdir(dirname($path), recursive: true)) && (! is_dir(dirname($path)))) {
+            throw new RuntimeException(sprintf('Could not create the directory of %s.', $relativePath));
+        }
+
+        if (file_put_contents($path, $contents) === false) {
+            throw new RuntimeException(sprintf('Could not write %s.', $relativePath));
+        }
+
+        $io->writeln("Created {$relativePath}.");
     }
 
     /**
@@ -121,7 +188,13 @@ class InstallCommand extends Command
             return;
         }
 
-        $controllers = json_decode($this->read($path), associative: true, flags: JSON_THROW_ON_ERROR);
+        $contents = $this->read($path);
+
+        if (mb_trim($contents) === '') {
+            return;
+        }
+
+        $controllers = json_decode($contents, associative: true, flags: JSON_THROW_ON_ERROR);
 
         foreach ((is_array($controllers) && is_array($controllers['controllers'] ?? null)) ? $controllers['controllers'] : [] as $package) {
             foreach (is_array($package) ? $package : [] as $controller) {
@@ -132,66 +205,6 @@ class InstallCommand extends Command
                 }
             }
         }
-    }
-
-    private function createPanelProvider(SymfonyStyle $io, bool $force): void
-    {
-        $id = $io->ask(
-            question: "What is the panel's ID?",
-            default: 'admin',
-            validator: static function (mixed $value): string {
-                if ((! is_string($value)) || (preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/', $value) !== 1)) {
-                    throw new RuntimeException('The ID must start with a letter, followed by letters, digits, dashes and underscores only.');
-                }
-
-                return $value;
-            },
-        );
-
-        if (! is_string($id)) {
-            throw new LogicException('The panel ID question answered with no string.');
-        }
-
-        $class = u($id)->camel()->title()->append('PanelProvider')->toString();
-
-        $this->writeFile($io, "src/Panels/{$class}.php", strtr($this->read(dirname(__DIR__, 2) . '/stubs/PanelProvider.stub'), [
-            '{{ namespace }}' => 'App\\Panels',
-            '{{ class }}' => $class,
-            '{{ id }}' => $id,
-            '{{ default }}' => $this->panelRegistry->all() === [] ? "\n            ->default()" : '',
-        ]), $force);
-    }
-
-    private function checkBaseTemplate(SymfonyStyle $io): void
-    {
-        $path = $this->path('templates/base.html.twig');
-
-        if (is_file($path) && str_contains($this->read($path), 'sylament_styles(')) {
-            return;
-        }
-
-        $io->note("Add {{ sylament_styles() }} to the <head> of templates/base.html.twig, before your own stylesheets, so Sylament's stylesheet loads first and yours override it.");
-    }
-
-    private function writeFile(SymfonyStyle $io, string $relativePath, string $contents, bool $force): void
-    {
-        $path = $this->path($relativePath);
-
-        if ((! $force) && file_exists($path)) {
-            $io->writeln("Skipped {$relativePath}: it already exists.");
-
-            return;
-        }
-
-        if ((! is_dir(dirname($path))) && (! mkdir(dirname($path), recursive: true)) && (! is_dir(dirname($path)))) {
-            throw new RuntimeException(sprintf('Could not create the directory of %s.', $relativePath));
-        }
-
-        if (file_put_contents($path, $contents) === false) {
-            throw new RuntimeException(sprintf('Could not write %s.', $relativePath));
-        }
-
-        $io->writeln("Created {$relativePath}.");
     }
 
     private function read(string $path): string

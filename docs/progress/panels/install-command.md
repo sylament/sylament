@@ -22,8 +22,8 @@ It and its class are Internal: no row of [stability.md](../../internals/stabilit
 | `assets/sylament.js` and its `sylament` entrypoint in `importmap.php` | no counterpart: Filament publishes its own compiled scripts | done | — | [semantics](#the-entrypoint-is-declared-through-importmaprequires-writer) |
 | `config/routes/sylament_panels.yaml`, and the warning for a missing live-component route | no counterpart: a Laravel package registers its own routes | done | — | [semantics](#the-command-checks-what-other-recipes-own-and-warns-instead-of-writing-it) |
 | The warning for a stale stylesheet `autoimport` in `assets/controllers.json` | no counterpart | done | — | [semantics](#the-command-checks-what-other-recipes-own-and-warns-instead-of-writing-it) |
-| `--panels`: a provider for the panel id it asks for | `installAdminPanel()`, `CanGeneratePanels::generatePanel()` and `PanelProviderClassGenerator` | done | — | [diverges](#the-panel-provider-is-written-from-a-stub-into-srcpanels-and-an-existing-one-is-skipped) |
-| `--scaffold`: the `sylament_styles()` line a base template lacks | `installScaffolding()` | done | — | [diverges](#--scaffold-prints-the-stylesheet-line-and-never-edits-a-template) |
+| `--panels`: a provider for the panel id it asks for | `installAdminPanel()`, `CanGeneratePanels::generatePanel()` and `PanelProviderClassGenerator` | done | — | [diverges](#the-panel-provider-is-written-from-a-stub-into-srcpanels-and-an-existing-one-is-skipped) · [diverges](#the-steps-keep-filaments-names-and-take-the-console-style-and-the-options-as-arguments) |
+| `--scaffold`: the `sylament_styles()` line a base template lacks | `installScaffolding()` | done | — | [diverges](#--scaffold-prints-the-stylesheet-line-and-never-edits-a-template) · [diverges](#the-steps-keep-filaments-names-and-take-the-console-style-and-the-options-as-arguments) |
 | `--notifications` | the option and the layout edit it makes | skipped | — | [diverges](#--scaffold-prints-the-stylesheet-line-and-never-edits-a-template) |
 | `installUpgradeCommand()` and the `UpgradeCommand` call | the same | skipped | — | [diverges](#nothing-is-published-so-nothing-is-upgraded-ignored-or-starred) |
 | `ignorePublishedAssets()` | the same | skipped | — | [diverges](#nothing-is-published-so-nothing-is-upgraded-ignored-or-starred) |
@@ -34,7 +34,8 @@ It and its class are Internal: no row of [stability.md](../../internals/stabilit
 ### A second run changes nothing, and only `--force` overwrites
 
 Every file the command writes is skipped when it exists, and the `sylament` entrypoint is skipped when `importmap.php` already declares it, so a second run leaves every byte of the project as it found it and says what it skipped.
-`--force` (`-F`, Filament's shortcut) writes each file again and declares the entrypoint again, restoring what an edit changed.
+`--force` (`-F`, Filament's shortcut) writes each file again and declares the entrypoint again, from what the command would write for the application as it stands when it runs.
+An edited entry, route import or provider therefore gets the command's content back, but a provider regenerated over the application's only panel comes out without `->default()`, as Filament's does, because the registry already holds that panel when the command runs.
 
 ### A missing Stimulus setup fails before anything is written
 
@@ -50,8 +51,18 @@ That writer regenerates the whole `importmap.php` from its entries, dropping han
 
 It writes `config/routes/sylament_panels.yaml`, which imports the `sylament_panels.route_loader` service, and warns when the router loads no `ux_live_component` route, because UX LiveComponent's recipe owns `config/routes/ux_live_component.yaml` and every live request of a panel page needs it.
 It warns when the application's `assets/controllers.json` still autoimports `@sylament/support/styles/index.css`, because StimulusBundle reads the application's copy only, so the line survives the package's own removal and loads the sheet a second time beside `sylament_styles()`.
+An empty or whitespace-only `assets/controllers.json` reads as one that autoimports nothing, so the command passes over it silently; any other content that is no JSON fails with the decoder's error.
 
 ## Divergences
+
+### The steps keep Filament's names and take the console style and the options as arguments
+
+`installAdminPanel()` and `installScaffolding()` are protected and `generatePanel()` is public, as Filament's are, and `writeFile()` is protected, as `CanManipulateFiles`' is, so a subclass overrides one step as it would in Filament.
+Each takes the `SymfonyStyle` and the options it reads as arguments, because a Symfony invokable command receives its options in `__invoke()` where Filament's steps read `$this->option()`, and `installAdminPanel()` and `installScaffolding()` each return early when their own option is unset, as Filament's do.
+`generatePanel()` is `generatePanel(SymfonyStyle $io, ?string $id = null, string $defaultId = '', bool $isForced = false)`: the style comes first, and Filament's `$placeholderId` is dropped, because a Symfony question has no placeholder.
+It sits on the command itself rather than in a `CanGeneratePanels` trait, since no second command generates a panel yet.
+`writeFile()` takes the path relative to the project, the contents and the force flag, and skips an existing file without `--force`, where Filament's writes unconditionally after its caller's `checkForCollision()`.
+The Stimulus check, the entrypoint declaration, the live-component route check and the stale autoimport check have no Filament counterpart and stay private.
 
 ### The panel provider is written from a stub into `src/Panels/`, and an existing one is skipped
 
@@ -65,6 +76,7 @@ An existing provider is skipped where Filament fails on the collision, so the co
 
 Filament's `--scaffold` copies a layout and a Tailwind entry into the application and `--notifications` edits that layout.
 Sylament's stylesheet is precompiled and its notifications render through the application's own templates, so `--scaffold` only checks `templates/base.html.twig` for a `sylament_styles(` call and prints the line to add before the application's own stylesheets when it finds none; it never edits a template, and `--notifications` is not ported.
+An empty template is one without the call, so the line is printed for it.
 
 ### Nothing is published, so nothing is upgraded, ignored or starred
 

@@ -113,6 +113,15 @@ it("warns when the application's controllers.json still imports Sylament's style
         ->toContain('@sylament/support/styles/index.css');
 });
 
+it("reads an empty controllers.json as one that imports nothing", function (): void {
+    file_put_contents("{$this->project}/assets/controllers.json", '');
+
+    $tester = $this->installCommand($this->project);
+
+    expect($tester->execute([]))->toBe(Command::SUCCESS)
+        ->and(($this->display)($tester))->not->toContain('controllers.json');
+});
+
 it('creates a panel provider under the id it is given, the default panel when the application has none', function (string $id, string $class, bool $first): void {
     $tester = $this->installCommand($this->project, panelRegistry: $first ? new PanelRegistry([]) : null);
     $tester->setInputs([$id]);
@@ -142,6 +151,7 @@ it('prints the stylesheet line a base template lacks, and nothing for one that c
 })->with([
     'a template without the call' => ["<head>\n    {% block stylesheets %}{% endblock %}\n</head>\n", true],
     'a template that calls it' => ["<head>\n    {{ sylament_styles() }}\n</head>\n", false],
+    'an empty template' => ['', true],
 ]);
 
 it('overwrites what it creates only under --force', function (): void {

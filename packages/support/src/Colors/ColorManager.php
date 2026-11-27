@@ -98,6 +98,8 @@ class ColorManager implements ResetInterface
     /**
      * Drops every scope's palettes and the classes and styles built from them, so a scope's colours are evaluated again on the next request;
      * the app-wide entry stays for the process.
+     *
+     * @internal
      */
     public function reset(): void
     {

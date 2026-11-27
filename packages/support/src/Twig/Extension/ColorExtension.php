@@ -68,10 +68,8 @@ class ColorExtension extends AbstractExtension
     }
 
     /**
-     * Prints, in order, Sylament's sheet or the `theme` that replaces it, the fonts sheet and the palette `<style>`,
-     * through the overridable `@SylamentSupport/partials/Styles/index.html.twig`; each URL goes through symfony/asset's
-     * `Packages`, as `importmap()` resolves its own, after AssetMapper confirms the path, since `Packages` would print an
-     * unknown one unchanged. A `nonce` lands on the `<style>`, and `attributes` on every element printed.
+     * Prints Sylament's sheet or the `theme` that replaces it, the fonts sheet and the palette, in that order; a `nonce`
+     * lands on the `<style>`, and `attributes` on every element printed.
      *
      * @param array<string, string|bool|null> $attributes
      */
@@ -86,6 +84,9 @@ class ColorExtension extends AbstractExtension
         ]), $twig->getCharset());
     }
 
+    /**
+     * `Packages` prints a path AssetMapper does not know unchanged, a link that renders the page unstyled with no error.
+     */
     private function getAssetUrl(string $path): string
     {
         if (!$this->assetMapper->getAsset($path) instanceof MappedAsset) {

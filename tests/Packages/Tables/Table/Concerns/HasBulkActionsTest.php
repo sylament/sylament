@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Sylament\Tables\Contracts\InteractsWithTable;
+use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
@@ -9,6 +11,8 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\ConfiguredSelectionProductTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\Contracts\Translation\TranslatorTrait;
 
 describe('selection chrome', function (): void {
     it("renders a checkbox named by each record's key, ticked once selected, and one named for the page, all in selection cells that are no column header", function (): void {
@@ -37,6 +41,15 @@ describe('selection chrome', function (): void {
         'the first page' => [1, 2],
         'a page past the end' => [3, 0],
     ]);
+
+    it('refuses to render the selection count with a translator that exposes no catalogues, since it cannot tell which locale formats the text', function (): void {
+        $table = Table::make($this->createStub(InteractsWithTable::class));
+        $table->setTranslator(new class implements TranslatorInterface {
+            use TranslatorTrait;
+        });
+
+        expect(static fn (): array => $table->getSelectedRecordsCountSamples())->toThrow(LogicException::class, 'exposes no catalogues');
+    });
 
     it("renders no banner while a deferred table's window is open", function (): void {
         $tester = $this->createLiveComponent(ConfiguredSelectionProductTable::class, ['defersLoading' => true]);

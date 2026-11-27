@@ -44,6 +44,7 @@ class table_controller_default extends Controller {
     pollInterval: Number,
     groupsCollapsedByDefault: { type: Boolean, default: false },
     countMessages: Object,
+    pluralLocale: String,
     locale: String,
     movedMessage: String
   };
@@ -378,7 +379,7 @@ class table_controller_default extends Controller {
     return this.allSelectableCountValue !== this.#selectedCount(state);
   }
   #countLabel(count) {
-    return countLabel(this.countMessagesValue, this.localeValue, count);
+    return countLabel(this.countMessagesValue, this.pluralLocaleValue, this.localeValue, count);
   }
   #repaint() {
     if (this.#component === null) {
@@ -477,8 +478,8 @@ function safeParse(value) {
     return null;
   }
 }
-function countLabel(messages, locale, count) {
-  const category = new Intl.PluralRules(locale).select(count);
+function countLabel(messages, pluralLocale, locale, count) {
+  const category = new Intl.PluralRules(pluralLocale).select(count);
   const template = messages[category] ?? messages.other ?? "";
   const shown = new Intl.NumberFormat(locale, { useGrouping: "always" }).format(count);
   return template.replaceAll(COUNT_TOKEN, () => shown);

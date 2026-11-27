@@ -64,6 +64,7 @@ export default class extends Controller<HTMLElement> {
     pollInterval: Number,
     groupsCollapsedByDefault: { type: Boolean, default: false },
     countMessages: Object,
+    pluralLocale: String,
     locale: String,
     movedMessage: String,
   };
@@ -94,6 +95,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly pollIntervalValue: number;
   declare readonly groupsCollapsedByDefaultValue: boolean;
   declare readonly countMessagesValue: Record<string, string>;
+  declare readonly pluralLocaleValue: string;
   declare readonly localeValue: string;
   declare readonly movedMessageValue: string;
 
@@ -541,7 +543,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   #countLabel(count: number): string {
-    return countLabel(this.countMessagesValue, this.localeValue, count);
+    return countLabel(this.countMessagesValue, this.pluralLocaleValue, this.localeValue, count);
   }
 
   #repaint(): void {
@@ -682,11 +684,17 @@ function safeParse(value: string | null): unknown {
 }
 
 /**
- * The count text for the category `Intl.PluralRules` gives the count in the page's locale, its token replaced by the
- * count grouped as the server's ICU groups it, which ignores CLDR's minimum grouping digits (Polish `1 000`).
+ * The count text for the category `Intl.PluralRules` gives the count in the locale the texts were rendered under, its
+ * token replaced by the count in the page's locale, grouped as the server's ICU groups it, which ignores CLDR's minimum
+ * grouping digits (Polish `1 000`).
  */
-function countLabel(messages: Record<string, string>, locale: string, count: number): string {
-  const category = new Intl.PluralRules(locale).select(count);
+function countLabel(
+  messages: Record<string, string>,
+  pluralLocale: string,
+  locale: string,
+  count: number,
+): string {
+  const category = new Intl.PluralRules(pluralLocale).select(count);
   const template = messages[category] ?? messages.other ?? "";
   const shown = new Intl.NumberFormat(locale, { useGrouping: "always" }).format(count);
 

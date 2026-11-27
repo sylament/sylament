@@ -190,21 +190,25 @@ describe('selection controller', function (): void {
 
         expect(json_decode((string) $controller->attr('data-sylament--tables--table-count-messages-value'), associative: true))
             ->toBe(['one' => '__COUNT__ record selected', 'other' => '__COUNT__ records selected'])
+            ->and($controller->attr('data-sylament--tables--table-plural-locale-value'))->toBe('en')
             ->and($controller->attr('data-sylament--tables--table-locale-value'))->toBe('en');
     });
 
-    it("renders one count text per plural category of the request's locale, and an other text for a locale whose integers never reach it", function (string $locale, array $messages): void {
+    it("renders one count text per plural category of the locale whose catalogue holds the count text, and an other text for a locale whose integers never reach it", function (string $locale, array $messages, string $pluralLocale, string $numberLocale): void {
         $this->seed(new Product('Lamp'));
 
         $controller = $this->createLiveComponent(LocalisedSelectionReadingProductTable::class)->setRouteLocale($locale)->render()->crawler()->filter(Selectors::TABLE_CONTROLLER);
 
         expect(json_decode((string) $controller->attr('data-sylament--tables--table-count-messages-value'), associative: true))->toBe($messages)
-            ->and($controller->attr('data-sylament--tables--table-locale-value'))->toBe($locale);
+            ->and($controller->attr('data-sylament--tables--table-plural-locale-value'))->toBe($pluralLocale)
+            ->and($controller->attr('data-sylament--tables--table-locale-value'))->toBe($numberLocale);
     })->with([
-        'sk' => ['sk', ['one' => '__COUNT__ záznam vybraný', 'few' => '__COUNT__ záznamy vybrané', 'other' => '__COUNT__ záznamov vybraných']],
-        'pl' => ['pl', ['one' => '__COUNT__ rekord wybrany', 'few' => '__COUNT__ rekordy wybrane', 'many' => '__COUNT__ rekordów wybranych', 'other' => '__COUNT__ rekordu wybranego']],
-        'ru' => ['ru', ['one' => '__COUNT__ запись выбрана', 'few' => '__COUNT__ записи выбраны', 'many' => '__COUNT__ записей выбрано', 'other' => '__COUNT__ записи выбрано']],
-        'ar' => ['ar', ['zero' => 'لم يُحدَّد أي سجل', 'one' => 'سجل واحد محدد', 'two' => 'سجلان محددان', 'few' => '__COUNT__ سجلات محددة', 'many' => '__COUNT__ سجلًا محددًا', 'other' => '__COUNT__ سجل محدد']],
+        'sk' => ['sk', ['one' => '__COUNT__ záznam vybraný', 'few' => '__COUNT__ záznamy vybrané', 'other' => '__COUNT__ záznamov vybraných'], 'sk', 'sk'],
+        'pl' => ['pl', ['one' => '__COUNT__ rekord wybrany', 'few' => '__COUNT__ rekordy wybrane', 'many' => '__COUNT__ rekordów wybranych', 'other' => '__COUNT__ rekordu wybranego'], 'pl', 'pl'],
+        'ru' => ['ru', ['one' => '__COUNT__ запись выбрана', 'few' => '__COUNT__ записи выбраны', 'many' => '__COUNT__ записей выбрано', 'other' => '__COUNT__ записи выбрано'], 'ru', 'ru'],
+        'ar' => ['ar', ['zero' => 'لم يُحدَّد أي سجل', 'one' => 'سجل واحد محدد', 'two' => 'سجلان محددان', 'few' => '__COUNT__ سجلات محددة', 'many' => '__COUNT__ سجلًا محددًا', 'other' => '__COUNT__ سجل محدد'], 'ar', 'ar'],
+        'uk, with no catalogue of its own' => ['uk', ['one' => '__COUNT__ record selected', 'other' => '__COUNT__ records selected'], 'en', 'uk'],
+        'pt_BR, a tag with a region' => ['pt_BR', ['one' => '__COUNT__ record selected', 'other' => '__COUNT__ records selected'], 'en', 'pt-BR'],
     ]);
 
     it("mounts the table controller on a selectable table with its values, its banner hidden until a record is selected and each record's checkbox ticking on change", function (): void {

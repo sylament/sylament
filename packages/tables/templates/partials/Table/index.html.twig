@@ -229,7 +229,8 @@
     pollInterval: pollIntervalMilliseconds,
     groupsCollapsedByDefault: component.areGroupsCollapsedByDefault,
     countMessages: component.getSelectedRecordsCountSamples|map(count => 'table.selection_indicator.selected_count'|trans({count: count, shown: '__COUNT__'}, domain: 'sylament-tables')),
-    locale: app.locale|replace({_: '-'}),
+    pluralLocale: component.getSelectedRecordsCountPluralLocale,
+    locale: component.getNumberFormatLocale,
     movedMessage: isReorderable ? 'table.reordering.moved'|trans({label: '__LABEL__', position: '__POSITION__', count: '__COUNT__'}, domain: 'sylament-tables') : null,
 }) : null) }}>
     {% if isReorderable %}

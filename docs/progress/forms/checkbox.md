@@ -28,6 +28,14 @@ It ships no JavaScript: the control is a real checkbox bound with `data-model`, 
 | [`HasExtraInputAttributes`](../../../packages/forms/src/Components/Concerns/HasExtraInputAttributes.php) | [`Concerns/HasExtraInputAttributes.php`](../../../vendor/filament/forms/src/Components/Concerns/HasExtraInputAttributes.php) | done | — | [has-extra-input-attributes.md](has-extra-input-attributes.md) · [diverges](#the-checkboxs-extra-input-attributes-win-where-filaments-lose) |
 | [`required` renders inside a container that can hide it](../../../packages/forms/templates/partials/Checkbox/index.html.twig) | [`toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Checkbox.php) | done | — | [schemas-bundle.md](../schemas/schemas-bundle.md#a-hidden-invalid-control-reveals-its-containers-before-the-browser-reports-it) |
 
+## Blocks
+
+An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/Checkbox/index.html.twig`, which extends `@!SylamentForms/partials/Checkbox/index.html.twig`.
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `checkbox_control` | the control, printed into the `labelPrefix` slot when `inline()` and into `content` otherwise | the `<input type="checkbox">`, inside the existing `input` capture | yes, before the wrapper tag |
+
 ## Semantics
 
 ### Validation reads the raw state, so the boolean Type constraint is live

@@ -98,6 +98,15 @@ The storage seam itself is support's [`FilesystemRegistry`](../support/filesyste
 | `cropper.generated.css` — Cropper.js's sheet, scoped by the build | — | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) |
 | FilePond's interface text in the request's locale | [`file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) (`locales[locale]`) | todo | — | [detail](#filepond-speaks-english-in-every-locale) |
 
+## Blocks
+
+An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/FileUpload/index.html.twig`, which extends `@!SylamentForms/partials/FileUpload/index.html.twig`.
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `file_upload_control` | the upload group, with FilePond's input and its error message | `<div class="sy sy-fo-file-upload" role="group">` | yes, before the wrapper tag |
+| `file_upload_editor` | the image editor (`imageEditor()`, `imageEditorMode()`, `imageEditorAspectRatioOptions()`, `circleCropper()`) | `<dialog class="sy-fo-file-upload-editor">`, inside `{% if hasImageEditor and not component.isDisabled %}` | within `file_upload_control` |
+
 ## Details
 
 ### FilePond speaks English in every locale

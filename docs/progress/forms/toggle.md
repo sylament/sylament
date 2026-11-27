@@ -37,6 +37,14 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 | Extra Alpine attributes (`HasExtraAlpineAttributes`) | [`support/Concerns/HasExtraAlpineAttributes.php`](../../../vendor/filament/support/src/Concerns/HasExtraAlpineAttributes.php) | skipped | — | [diverges](../support/component-attribute-bag.md#extra-alpine-attributes-are-not-ported) |
 | `.fi-fo-toggle-wrp` inline-label padding rule | [`components/toggle.css`](../../../vendor/filament/forms/resources/css/components/toggle.css) | blocked | schemas' `HasInlineLabel` | [detail](styles.md#the-inline-label-arms-wait-on-schemas-hasinlinelabel) |
 
+## Blocks
+
+An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/Toggle/index.html.twig`, which extends `@!SylamentForms/partials/Toggle/index.html.twig`.
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `toggle_control` | the switch, printed into the `labelPrefix` slot when `inline()` and into `content` otherwise | the `sy-fo-toggle` `<label>` (or `<span>` when inline) with its input, track and icons, inside the existing `control` capture | yes, before the wrapper tag |
+
 ## Divergences
 
 ### The toggle is a styled checkbox, not a button

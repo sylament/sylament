@@ -52,6 +52,18 @@ The template renders every option and every target server side, and [`checkbox_l
 | `getPublishedViewOverrideCheckPath()` | [`Components/CheckboxList.php`](../../../vendor/filament/forms/src/Components/CheckboxList.php) | skipped | — | [diverges](toggle-buttons.md#there-is-nothing-to-publish-a-view-override-against) |
 | `getRequiredDescription()` — `components.checkbox_list.required_description` while required and enabled | [`CheckboxList.php`](../../../vendor/filament/forms/src/Components/CheckboxList.php) | done | — | [field.md](field.md#the-accessibility-members-describe-what-the-wrapper-renders) |
 
+## Blocks
+
+An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/CheckboxList/index.html.twig`, which extends `@!SylamentForms/partials/CheckboxList/index.html.twig`.
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `checkbox_list_control` | the options group | `<div class="sy sy-fo-checkbox-list" role="group">` | yes, before the wrapper tag |
+| `checkbox_list_search` | the search field (`searchable()`, `searchPrompt()`) | `<twig:SylamentSupport:InputWrapper class="sy-fo-checkbox-list-search-input-wrp">`, inside `{% if hasSearch %}` | within `checkbox_list_control` |
+| `checkbox_list_actions` | the bulk toggle (`bulkToggleable()`, `selectAllAction()`, `deselectAllAction()`) | `<div class="sy-fo-checkbox-list-actions">`, inside `{% if hasBulkToggle %}` | within `checkbox_list_control` |
+| `checkbox_list_options` | the options (`options()`, `descriptions()`, `columns()`) | `<div class="sy-fo-checkbox-list-options">` | within `checkbox_list_control` |
+| `checkbox_list_no_search_results_message` | the empty-search message (`noSearchResultsMessage()`) | `<div class="sy-fo-checkbox-list-no-search-results-message">`, inside `{% if hasSearch %}` | within `checkbox_list_control` |
+
 ## Semantics
 
 ### The search box opens its own input wrapper, as vendor's does

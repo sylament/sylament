@@ -43,6 +43,16 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 | `HasExtraAlpineAttributes` | [`support/Concerns/HasExtraAlpineAttributes.php`](../../../vendor/filament/support/src/Concerns/HasExtraAlpineAttributes.php) | skipped | — | [diverges](../support/component-attribute-bag.md#extra-alpine-attributes-are-not-ported) |
 | `$publishedViewOverrideCheckPath` | [`Components/TagsInput.php`](../../../vendor/filament/forms/src/Components/TagsInput.php) | skipped | — | [diverges](../support/view-component.md#render-returns-a-string-the-htmlable--embedded-view-machinery-is-dropped) |
 
+## Blocks
+
+An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/TagsInput/index.html.twig`, which extends `@!SylamentForms/partials/TagsInput/index.html.twig`.
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `tags_input_control` | the control, with its affixes, tags and suggestions | `<twig:SylamentSupport:InputWrapper class="sy-fo-tags-input">` and everything inside it | yes, before the wrapper tag |
+
+`Chip.html.twig` is a macro file and declares no block, because a macro is reached only through `{% import %}`, where an override's block never applies.
+
 ## Details
 
 ### A non-array raw state passes validation

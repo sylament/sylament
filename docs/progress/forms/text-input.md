@@ -57,6 +57,14 @@ owns:
 | `NumberStateCast` arm of `getDefaultStateCasts()` | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | blocked | schemas' `NumberStateCast` | [detail](#the-numberstatecast-arm-waits-on-schemas-cast) · [diverges](#integer-validates-with-a-regex-not-a-type-constraint) · [diverges](#the-value-bounds-are-comparison-constraints-not-laravels-min-and-max) |
 | [Native constraint attributes render inside a container that can hide them](../../../packages/forms/templates/partials/TextInput/index.html.twig) — `required`, `min`, `max`, `minlength`, `maxlength` | [`toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [schemas-bundle.md](../schemas/schemas-bundle.md#a-hidden-invalid-control-reveals-its-containers-before-the-browser-reports-it) |
 
+## Blocks
+
+An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/TextInput/index.html.twig`, which extends `@!SylamentForms/partials/TextInput/index.html.twig`.
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `text_input_control` | the control, with its affixes, datalist and copy message | `<twig:SylamentSupport:InputWrapper class="sy-fo-text-input">` and the `<input>` inside it | yes, before the wrapper tag |
+
 ## Details
 
 ### Input masking waits on an engine decision, and `RawJs` is not it

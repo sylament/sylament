@@ -55,6 +55,15 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 | [`hasValidationError()`, `getDescriptionIds()`, `getRequiredDescription()` and `getAccessibilityAttributes()`](../../../packages/forms/src/Components/Field.php), with the wrapper's `{id}-error` and `{id}-required` ids | [`Components/Field.php`](../../../vendor/filament/forms/src/Components/Field.php) | done | — | [semantics](#the-accessibility-members-describe-what-the-wrapper-renders) |
 | [`data-field-wrapper` on the wrapper root](../../../packages/forms/templates/components/FieldWrapper/index.html.twig) | [`field-wrapper.blade.php`](../../../vendor/filament/forms/resources/views/components/field-wrapper.blade.php) · [`plain-field-wrapper.blade.php`](../../../vendor/filament/forms/resources/views/components/plain-field-wrapper.blade.php) | done | — | [semantics](#data-field-wrapper-is-the-scroll-target-of-a-validation-error) |
 
+## Blocks
+
+An application overrides a block in `templates/components/SylamentForms/FieldWrapper.html.twig`, which extends `@!SylamentForms/components/FieldWrapper/index.html.twig` and declares no `{% props %}`.
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `field_wrapper_label` | the visible label (`label()`) with its `labelPrefix` and `labelSuffix` slots and the four label schemas (`aboveLabel()`, `belowLabel()`, `beforeLabel()`, `afterLabel()`) | `<div class="sy-fo-field-label-col">`, inside its `{% if %}`; the screen-reader-only label of a hidden label stays outside | no |
+| `field_wrapper_error_messages` | the validation messages | `<ul class="sy-fo-field-error-list">`, inside `{% if hasErrors %}`, between the above- and below-error-message schemas (`aboveErrorMessage()`, `belowErrorMessage()`), which stay outside | no |
+
 ## Details
 
 ### The field-wrapper attribute setter registers a repeated array twice

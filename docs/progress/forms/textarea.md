@@ -41,6 +41,14 @@ Extends [`Field`](../../../packages/forms/src/Components/Field.php) and adds the
 | [State casts + `mutate*` / `mutates*` hooks](../../../packages/forms/src/Components/Textarea.php) | [`Components/Textarea.php`](../../../vendor/filament/forms/src/Components/Textarea.php) | done | — | [semantics](#trim-reaches-the-saved-value-strip-reaches-it-through-a-cast-neither-reaches-the-raw-bag) |
 | [Native constraint attributes render inside a container that can hide them](../../../packages/forms/templates/partials/Textarea/index.html.twig) — `required`, `minlength`, `maxlength` | [`toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Textarea.php) | done | — | [schemas-bundle.md](../schemas/schemas-bundle.md#a-hidden-invalid-control-reveals-its-containers-before-the-browser-reports-it) |
 
+## Blocks
+
+An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/Textarea/index.html.twig`, which extends `@!SylamentForms/partials/Textarea/index.html.twig`.
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `textarea_control` | the control, with its autosize sizer | `<twig:SylamentSupport:InputWrapper class="sy-fo-textarea">` and the `<textarea>` inside it | yes, before the wrapper tag |
+
 ## Semantics
 
 ### trim() reaches the saved value, strip reaches it through a cast, neither reaches the raw bag

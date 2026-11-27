@@ -54,6 +54,15 @@ It ships no JavaScript: the controls are real radios and checkboxes bound with `
 | The non-required single-choice mode — `<button aria-pressed>` and the `toggleButtonsFormComponent` Alpine component | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | todo | — | [detail](#a-non-required-single-choice-renders-as-deselectable-toggle-buttons) |
 | `getRequiredDescription()` — `components.toggle_buttons.required_description` while required and enabled | [`ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | done | — | [field.md](field.md#the-accessibility-members-describe-what-the-wrapper-renders) |
 
+## Blocks
+
+An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/ToggleButtons/index.html.twig` or `Grouped.html.twig` beside it, which extends the same path under `@!SylamentForms/partials/ToggleButtons/`; the two files declare the same block, each for its own layout.
+
+| Template | Block | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `index.html.twig` | `toggle_buttons_control` | the buttons | `<div class="sy sy-fo-toggle-buttons">` | yes, before the wrapper tag |
+| `Grouped.html.twig` | `toggle_buttons_control` | the button group (`grouped()`) | `<div class="sy sy-fo-toggle-buttons sy-btn-group">` | yes, before the wrapper tag |
+
 ## Details
 
 ### `size()` and `fullWidth()` are not ported

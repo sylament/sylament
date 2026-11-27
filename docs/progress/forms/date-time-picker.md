@@ -61,6 +61,14 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 | [The WebKit height rule](../../../packages/forms/assets/src/styles/components/input.css) | [`date-time-picker.css`](../../../vendor/filament/forms/resources/css/components/date-time-picker.css) | done | — | [detail](styles.md#the-date-time-picker-stylesheet-is-one-native-rule-and-a-calendar-panel) |
 | [`required` renders inside a container that can hide it](../../../packages/forms/templates/partials/DateTimePicker/index.html.twig) | [`toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) | done | — | [schemas-bundle.md](../schemas/schemas-bundle.md#a-hidden-invalid-control-reveals-its-containers-before-the-browser-reports-it) |
 
+## Blocks
+
+An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/DateTimePicker/index.html.twig`, which extends `@!SylamentForms/partials/DateTimePicker/index.html.twig`.
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `date_time_picker_control` | the native control, with its affixes and datalist | `<twig:SylamentSupport:InputWrapper>` and the `<input>` inside it | yes, before the wrapper tag |
+
 ## Details
 
 ### The JS calendar family waits on a JS vertical of its own

@@ -69,6 +69,24 @@ The Surface table lists every public member of the ported classes and traits exc
 | --- | --- | --- | --- | --- |
 | [`TableColumn::make()`](../../../packages/forms/src/Components/Repeater/TableColumn.php) / `getLabel()` / `hiddenHeaderLabel()` / `isHeaderLabelHidden()` / `markAsRequired()` / `isMarkedAsRequired()` | [`Repeater/TableColumn.php`](../../../vendor/filament/forms/src/Components/Repeater/TableColumn.php) | done | — | [semantics](#table-mode-pairs-columns-by-position) |
 
+## Blocks
+
+An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/Repeater/index.html.twig`, `Simple.html.twig` or `Table.html.twig` beside it, which extends the same path under `@!SylamentForms/partials/Repeater/`; a block the three views share wraps the same region in each.
+The per-item blocks sit inside the items loop and render once per item.
+
+| Template | Block | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| all three | `repeater_control` | the repeater group | the `role="group"` root `<div>` (`sy-fo-repeater`, `sy-fo-simple-repeater`, `sy-fo-table-repeater`) | yes, before the wrapper tag |
+| `index.html.twig` | `repeater_actions` | the collapse-all and expand-all actions (`collapsible()`, `collapseAllAction()`, `expandAllAction()`) | `<div class="sy-fo-repeater-actions">`, inside `{% if collapseAllAction or expandAllAction %}` | within `repeater_control` |
+| all three | `repeater_items` | the items | the items `<ul>` (index, simple) or the `<table>` (table), inside `{% if itemRows is not empty %}` | within `repeater_control` |
+| `index.html.twig` | `repeater_item_header` | an item's header (`itemLabel()`, `itemNumbers()`, `extraItemActions()`, `cloneAction()`, `deleteAction()`, `reorderAction()`, `collapsible()`) | `<div class="sy-fo-repeater-item-header">`, inside `{% if row.hasHeader %}`, in the items loop | within `repeater_items` |
+| `index.html.twig`, `Simple.html.twig` | `repeater_item_content` | an item's schema | `<div class="sy-fo-repeater-item-content">` (index) or `<div class="sy-fo-simple-repeater-item-content">` (simple), in the items loop | within `repeater_items` |
+| `Simple.html.twig` | `repeater_item_actions` | an item's actions (`extraItemActions()`, `cloneAction()`, `deleteAction()`, `reorderAction()`) | `<ul class="sy-fo-simple-repeater-item-actions">`, inside its `{% if %}`, in the items loop | within `repeater_items` |
+| `Table.html.twig` | `repeater_table_header` | the column headers (`table()`) | `<thead>` | within `repeater_items` |
+| all three | `repeater_add_action` | the add action (`addable()`, `addAction()`, `addActionLabel()`, `addActionAlignment()`) | the `sy-fo-repeater-add`, `sy-fo-simple-repeater-add` or `sy-fo-table-repeater-add` `<div>`, inside `{% if addAction %}` | within `repeater_control` |
+
+`Reordering.html.twig` is a macro file and declares no block, because a macro is reached only through `{% import %}`, where an override's block never applies.
+
 ## Details
 
 ### An item key that is not a safe state-path segment is used as it arrives

@@ -68,6 +68,14 @@ It casts its state through schemas' [`OptionStateCast`](../schemas/option-state-
 | The engine's accessibility sync — vendor `setAccessibilityAttributes()`: the field's attributes on the search input, the listbox's and the search input's names, the selection summary | [`support/…/select.js`](../../../vendor/filament/support/resources/js/utilities/select.js) | todo | — | [detail](#the-engine-carries-the-fields-attributes-on-the-button-alone) |
 | `loadingPlaceholder()` / `getLoadingPlaceholder()` and the async wrapper over the JS control | [`Concerns/HasLoadingPlaceholder.php`](../../../vendor/filament/forms/src/Components/Concerns/HasLoadingPlaceholder.php) · [`Select::toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Select.php) | todo | — | [detail](#the-js-control-has-no-loading-placeholder) |
 
+## Blocks
+
+An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/Select/index.html.twig`, which extends `@!SylamentForms/partials/Select/index.html.twig`.
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `select_control` | the control, with its affixes, native or enhanced | `<twig:SylamentSupport:InputWrapper>` and the `<select>` inside it | yes, before the wrapper tag |
+
 ## Details
 
 ### The engine carries the field's attributes on the button alone

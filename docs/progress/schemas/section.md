@@ -57,6 +57,14 @@ The shared ones have their own files: the label is [`HasLabel`](has-label.md), t
 | [`CanBeAside`](../../../packages/schemas/src/Components/Concerns/CanBeAside.php) | [`Section::aside()` (inline)](../../../vendor/filament/schemas/src/Components/Section.php) | done | — | [diverges](#aside-is-extracted-into-a-canbeaside-concern) |
 | [`HasContentBefore`](../../../packages/schemas/src/Components/Concerns/HasContentBefore.php) | [`Section::formBefore()` (inline)](../../../vendor/filament/schemas/src/Components/Section.php) | done | — | [diverges](#formbefore-becomes-contentbefore-extracted-into-a-hascontentbefore-concern) |
 
+## Blocks
+
+An application overrides a block by extending `@!SylamentSchemas/partials/Section/index.html.twig`; the header, content and footer regions are support's [`Section`](../support/section.md) component's blocks.
+
+| Block | Region | Element it wraps | Captured |
+| --- | --- | --- | --- |
+| `section_label` | The label row, with its before- and after-label schemas | The `.sy-sc-section-label-ctn` `<div>`, inside the filled-label condition | no |
+
 ## Details
 
 ### The heading-derived key omits the state-path segment

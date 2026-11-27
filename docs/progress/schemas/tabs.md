@@ -50,6 +50,15 @@ Two arms, and which one renders is decided by `liveComponentProperty()`.
 | `HasExtraAlpineAttributes` | [`Concerns/HasExtraAlpineAttributes`](../../../vendor/filament/support/src/Concerns/HasExtraAlpineAttributes.php) | skipped | — | [diverges](#alpine-only-surface-is-skipped-not-deferred) · [diverges](../support/component-attribute-bag.md#extra-alpine-attributes-are-not-ported) |
 | `getTabVisibilityJs()` (`hiddenJs`/`visibleJs` per tab) | [the closure in `toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | skipped | — | [diverges](#alpine-only-surface-is-skipped-not-deferred) |
 
+## Blocks
+
+An application overrides a block by extending `@!SylamentSchemas/partials/Tabs/index.html.twig`; the tab panels are each `Tab`'s own partial, so they carry no block here.
+
+| Block | Region | Element it wraps | Captured |
+| --- | --- | --- | --- |
+| `tabs_nav` | The tab navigation, with the start and end render hooks at its edges | The whole `<twig:SylamentSupport:Tabs>` call | no |
+| `tabs_dropdown` | The `scrollable(false)` overflow dropdown | The `<twig:SylamentSupport:Dropdown>` call, inside the client-arm, not-scrollable condition | yes, inside `tabs_nav` before the `<twig:SylamentSupport:Tabs>` tag |
+
 ## Details
 
 ### The overflow dropdown opens towards the start in every direction

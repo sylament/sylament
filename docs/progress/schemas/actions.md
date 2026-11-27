@@ -26,6 +26,15 @@ Its row stylesheet is schemas' `actions.css`, documented in [styles.md](styles.m
 | Vertical alignment (`HasVerticalAlignment`) | [`support/Concerns/HasVerticalAlignment.php`](../../../vendor/filament/support/src/Concerns/HasVerticalAlignment.php) | todo | — | [detail](#actions-does-not-compose-hasverticalalignment) |
 | Label/content slots + slot-action downsizing | [`Actions::beforeLabel()` …](../../../vendor/filament/schemas/src/Components/Actions.php) | todo | — | [detail](#the-four-labelcontent-slots-are-not-ported-yet) |
 
+## Blocks
+
+An application overrides a block by extending `@!SylamentSchemas/partials/Actions/index.html.twig`.
+
+| Block | Region | Element it wraps | Captured |
+| --- | --- | --- | --- |
+| `actions_label` | The label row | The `.sy-sc-actions-label-ctn` `<div>`, inside the filled-label condition | no |
+| `actions_content` | The row of actions, with its alignment and full width | The `.sy-sc-actions-ctn` `<div>`, inside the visible-actions condition | no |
+
 ## Details
 
 ### Sticky mode is not ported

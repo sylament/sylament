@@ -105,7 +105,7 @@ Without an outlet for it, that is a 422 with the modal open and nothing on scree
 
 So [`ActionModal/index.html.twig`](../../../packages/actions/templates/components/ActionModal/index.html.twig), inside its `schema is not null` branch and before `sy_render_component(schema)`, reads `schema.getLiveComponent.getErrorsForSchemaStatePath(schema.getStatePath)` and, when that is not empty, renders `<ul class="sy-ac-modal-errors" data-record-errors>` with one `<li>` per message, the modal twin of panels' [record-level error outlet](../panels/create-record.md).
 Its one rule lives in `assets/src/styles/components/action-modal.css`, imported from actions' `styles/index.css`, and is `@apply`-identical to `.sy-pa-form-errors`.
-It is not a `{% block %}`, so a caller cannot replace it by name the way a page replaces panels' `page_form_errors` block.
+The list is the [`action_modal_error_messages` block](#blocks) inside `action_modal_schema`, which an application replaces by name as a page replaces panels' [`page_form_errors`](../panels/form-actions.md#blocks) block.
 
 ### The action modal is an anonymous Twig component, not an included view
 

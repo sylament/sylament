@@ -133,14 +133,14 @@ A non-nullable parameter would move the failure from the one call site that need
 ### The confirmation chrome is left to the defaults
 
 Filament sets `modalIcon(…OutlinedTrash)` and `modalSubmitActionLabel(__('…delete.single.modal.actions.delete.label'))` on top of `requiresConfirmation()`.
-`DeleteAction` sets neither, because [`CanOpenModal`'s confirmation fallbacks](can-open-modal.md#getmodalicons-confirmation-fallback-bypasses-icon-alias-resolution) answer both: `getModalIcon()` returns `heroicons:exclamation-triangle` whenever confirmation is required, and `getModalSubmitActionLabel()` returns `Confirm`.
-The icon is an alias lookup in Filament (`ActionsIconAlias::DELETE_ACTION_MODAL`), and `ActionsIconAlias` is [unported](create-action.md#icons-are-literal-heroicon-names-with-no-alias-indirection).
+`DeleteAction` sets neither, because [`CanOpenModal`'s confirmation fallbacks](can-open-modal.md) answer both: `getModalIcon()` returns the [`MODAL_CONFIRMATION`](actions-icon-alias.md#the-group-trigger-and-the-confirmation-modal-resolve-their-alias-at-render) icon, `heroicons:exclamation-triangle` unless an application aliases it, whenever confirmation is required, and `getModalSubmitActionLabel()` returns `Confirm`.
+The icon is an alias lookup in Filament (`ActionsIconAlias::DELETE_ACTION_MODAL`), whose constant [waits for a reader](actions-icon-alias.md#the-eleven-constants-nothing-reads-wait-for-their-readers).
 
-`DeleteBulkAction` splits the pair: it skips the modal icon for the same alias reason, but it *does* set its submit label, the `delete.multiple.modal.actions.delete.label` message whose English is *Delete*, because the fallback `Confirm` reads wrong under a heading that already says *Delete selected*, and Filament gives the bulk modal its own key there too.
+`DeleteBulkAction` splits the pair: it skips the modal icon for the same reason, but it *does* set its submit label, the `delete.multiple.modal.actions.delete.label` message whose English is *Delete*, because the fallback `Confirm` reads wrong under a heading that already says *Delete selected*, and Filament gives the bulk modal its own key there too.
 
 The visible cost: the port's delete confirmation is headed by the generic warning triangle every confirming action shows, where Filament's is headed by an outlined trash that says *what* is being confirmed.
 That is a missing feature rather than an icon-variant slip: the two cases are `Heroicon::OutlinedExclamationTriangle` and `Heroicon::OutlinedTrash`, both outline, so [the mini/outline rule](../support/icon-manager.md#an-unprefixed-heroicon-case-is-the-mini-20px-set-and-our-literals-must-spell-it) has nothing to say about it.
-Porting `ActionsIconAlias` reverses the icon half.
+Setting `modalIcon()` from `DELETE_ACTION_MODAL` reverses the icon half.
 
 ### The texts are catalogue messages under Filament's keys
 

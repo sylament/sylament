@@ -92,7 +92,7 @@ Filament sets `tableIcon()` and `groupedIcon()`, never a plain `icon()`, so an e
 The port has no `HasTableIcon`, so it sets `icon()` instead, which the grouped trigger picks up as its fallback (`component.getIcon(component.getGroupedIcon)`) and every other trigger renders directly.
 The visible delta is a pencil on a header-mounted edit action where Filament shows none, accepted because the port's `Action` has no table/non-table rendering split to key a table icon off; porting `HasTableIcon` with that split reverses it.
 [`ViewAction`](view-action.md) carries the same compromise with the same visible delta.
-The name is the literal `heroicons:pencil-square-20-solid` rather than Filament's `ActionsIconAlias::EDIT_ACTION` indirection, for the reason [create-action.md](create-action.md#icons-are-literal-heroicon-names-with-no-alias-indirection) records.
+The icon resolves through `ActionsIconAlias::EDIT_ACTION` with the literal `heroicons:pencil-square-20-solid` as its default, [spelled as the resolved set](create-action.md#the-default-icons-are-literal-heroicon-names); Filament's `EDIT_ACTION_GROUPED` has no reader here, since one plain icon serves both.
 
 ### The pivot-column split has no Doctrine counterpart
 

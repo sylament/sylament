@@ -29,7 +29,7 @@ The tests that pin each rule are named in its entry below.
 | [Modal mode](../../../packages/actions/src/CreateAction.php) (the `action()` body that persists a new record) | [`CreateAction.php`](../../../vendor/filament/actions/src/CreateAction.php) | done | — | [diverges](#the-modal-arm-persists-through-the-schemas-record-class) · [diverges](#a-key-mutatedatausing-adds-that-no-component-maps-is-refused-by-name) · [semantics](#a-key-the-modal-leaves-blank-is-refused-by-name-after-persist) · [semantics](#the-record-check-reads-the-containers-reader-rebound-the-relationship-arm-keeps-the-actions-own) |
 | [`RefusesUnmappedData`](../../../packages/actions/src/Concerns/RefusesUnmappedData.php) (`@internal`, shared with edit and replicate) | — | done | — | [diverges](#a-key-mutatedatausing-adds-that-no-component-maps-is-refused-by-name) |
 | [`modalHeading()` / `modalSubmitActionLabel()`](../../../packages/actions/src/CreateAction.php) | [`CreateAction.php`](../../../vendor/filament/actions/src/CreateAction.php) | done | — | [diverges](#the-texts-are-catalogue-messages-under-filaments-keys) |
-| [`groupedIcon('heroicons:plus-20-solid')`](../../../packages/actions/src/CreateAction.php) | [`CreateAction.php`](../../../vendor/filament/actions/src/CreateAction.php) | done | — | [diverges](#icons-are-literal-heroicon-names-with-no-alias-indirection) |
+| [`groupedIcon()`, aliased and defaulting to `heroicons:plus-20-solid`](../../../packages/actions/src/CreateAction.php) | [`CreateAction.php`](../../../vendor/filament/actions/src/CreateAction.php) | done | — | [diverges](#the-default-icons-are-literal-heroicon-names) · [semantics](actions-icon-alias.md#an-action-resolves-its-aliases-when-it-is-built) |
 | [Create-another](../../../packages/actions/src/CreateAction.php) (`createAnother()`, `canCreateAnother()`, `createAnotherAction()`, `getCreateAnotherAction()`, `preserveFormDataWhenCreatingAnother()`) | [`CreateAction.php`](../../../vendor/filament/actions/src/CreateAction.php) | done | — | [diverges](#the-modal-arm-persists-through-the-schemas-record-class) · [diverges](#two-props-widen-filaments-closure-to-the-closures-own-result) |
 | [`shouldClearRecordAfter()`](../../../packages/actions/src/CreateAction.php) | [`CreateAction.php`](../../../vendor/filament/actions/src/CreateAction.php) | done | — | [has-actions.md](has-actions.md#clearrecordafter-runs-at-both-of-filaments-sites) |
 | [`record(null)`](../../../packages/actions/src/CreateAction.php) in `setUp()` | [`CreateAction.php`](../../../vendor/filament/actions/src/CreateAction.php) | done | — | [semantics](#setups-recordnull-clears-only-a-configureusing-bound-record) |
@@ -193,11 +193,10 @@ That fallback is reachable only by an action with no record class from any sourc
 The bare verbs are port-added keys, `create.single.label_bare` and `create.single.modal.heading_bare`, separate from the submit button's `Create`, because a heading and a button translate differently in inflected languages.
 Every sibling action follows the shape: `<verb>.single.label`, `<verb>.single.modal.heading`, `<verb>.single.modal.heading_bare` and the notification title, with the bulk classes under `<verb>.multiple.…`.
 
-### Icons are literal heroicon names with no alias indirection
+### The default icons are literal heroicon names
 
 Filament resolves every prebuilt action's icon through `FilamentIcon::resolve(ActionsIconAlias::CREATE_ACTION_GROUPED) ?? Heroicon::Plus`, so an app can re-skin all create actions at once.
-`ActionsIconAlias` is unported, and support's `IconManager` is not reachable from inside an action's evaluated closures (the [Invoker's injected set](../support/component.md) carries no icon manager and the container alias is private), so the port sets the literal name the alias falls back to: `groupedIcon('heroicons:plus-20-solid')`.
-Porting `ActionsIconAlias` with an icon manager the closures can reach would reverse this.
+The port resolves the same [alias](actions-icon-alias.md) and falls back to a literal name, `groupedIcon($this->resolveIcon(ActionsIconAlias::CREATE_ACTION_GROUPED, 'heroicons:plus-20-solid'))`, because no `Heroicon` enum is ported: the default is the literal name the enum case resolves to.
 
 The `-20-solid` suffix is what the enum case resolves to.
 `Heroicon` is a `ScalableIcon`, so an **unprefixed** case picks its set from the render size (`getIconForSize()`), and every prebuilt action's icon lands at the `generate_icon_html()` default of `IconSize::Medium`, i.e. the mini 20px solid set (`heroicon-m-plus` → Iconify `heroicons:plus-20-solid`).
@@ -205,7 +204,7 @@ A literal name carries no such adaptivity, so the port has to spell the resolved
 An `Outlined*` case stays outline at every size and keeps the bare name, which is why `getModalIcon()`'s confirmation fallback is `heroicons:exclamation-triangle`, matching `Heroicon::OutlinedExclamationTriangle`.
 
 The *placement* is Filament's: a create action carries a **grouped** icon only, so it shows a plus inside a dropdown and none as a header button.
-The port keeps that split because it can: [`HasGroupedIcon`](action.md#hasgroupedicon-narrows-its-icon-type-to-string) is ported, and the grouped trigger reads `component.getIcon(component.getGroupedIcon)`, i.e. the plain icon wins and the grouped one is its fallback.
+The port keeps that split because it can: [`HasGroupedIcon`](../../../packages/actions/src/Concerns/HasGroupedIcon.php) is ported, and the grouped trigger reads `component.getIcon(component.getGroupedIcon)`, i.e. the plain icon wins and the grouped one is its fallback.
 Setting `icon()` instead (what [`EditAction`](edit-action.md#one-plain-icon-replaces-filaments-table-and-grouped-pair) is forced into by the missing `HasTableIcon`) would put a plus on every trigger Filament leaves bare.
 
 ### Two props widen Filament's `?Closure` to the closure's own result

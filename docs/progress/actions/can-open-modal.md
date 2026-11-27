@@ -19,7 +19,7 @@ owns:
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | Modal rendering ([`ActionModal/index.html.twig`](../../../packages/actions/templates/components/ActionModal/index.html.twig)) | [`action-modal.blade.php`](../../../vendor/filament/actions/resources/views/action-modal.blade.php) | in progress | — | [detail](#the-action-modal-template-only-renders-part-of-the-full-action-modal) · [semantics](#the-action-modal-renders-filaments-six-render-hook-positions-under-its-hosts-class) · [diverges](#the-action-modal-is-an-anonymous-twig-component-not-an-included-view) · [diverges](#a-client-side-close-unmounts-the-frame-through-a-wrapper-element) · [diverges](#the-modal-footer-renders-real-action-instances) · [diverges](#the-action-modal-renders-the-record-errors-that-name-no-field) · [diverges](../support/modal.md#returnsfocus-stays-true-where-filaments-action-modal-hardcodes-false) · [diverges](../support/modal.md#the-form-wrapper-carries-live_action-not-wiresubmit) |
-| [`CanOpenModal`](../../../packages/actions/src/Concerns/CanOpenModal.php) (the members not rowed below) | [`Concerns/CanOpenModal.php`](../../../vendor/filament/actions/src/Concerns/CanOpenModal.php) | done | — | [diverges](#getmodalicons-confirmation-fallback-bypasses-icon-alias-resolution) · [diverges](#modalicon-and-modalwidth-take-strings-where-filament-also-takes-enums) · [diverges](../support/modal.md#the-chrome-defaults-are-literal-constants-not-modalcomponent-statics) · [semantics](#the-heading-the-description-and-the-two-button-labels-are-translated-in-their-getters) · [semantics](#a-modals-content-is-markup-and-is-never-translated) |
+| [`CanOpenModal`](../../../packages/actions/src/Concerns/CanOpenModal.php) (the members not rowed below) | [`Concerns/CanOpenModal.php`](../../../vendor/filament/actions/src/Concerns/CanOpenModal.php) | done | — | [semantics](actions-icon-alias.md#the-group-trigger-and-the-confirmation-modal-resolve-their-alias-at-render) · [diverges](#modalwidth-takes-a-string-where-filament-also-takes-an-enum) · [diverges](../support/modal.md#the-chrome-defaults-are-literal-constants-not-modalcomponent-statics) · [semantics](#the-heading-the-description-and-the-two-button-labels-are-translated-in-their-getters) · [semantics](#a-modals-content-is-markup-and-is-never-translated) |
 | `unsavedChangesAlert()` / `hasUnsavedChangesAlert()` | [`Concerns/CanOpenModal.php`](../../../vendor/filament/actions/src/Concerns/CanOpenModal.php) | todo | — | — |
 | The `->table()` binding in [`prepareModalAction()`](../../../packages/actions/src/Concerns/CanOpenModal.php) / `prepareModalActionGroup()` | [`Concerns/CanOpenModal.php`](../../../vendor/filament/actions/src/Concerns/CanOpenModal.php) | todo | — | [detail](#preparemodalaction-drops-filaments-table-binding) |
 | `centerModal()` / `modalActions()` / `extraModalActions()` / `modalButton()` / `modalFooter()` / `modalSubheading()` / `makeExtraModalAction()` (deprecated) | [`Concerns/CanOpenModal.php`](../../../vendor/filament/actions/src/Concerns/CanOpenModal.php) | skipped | — | [diverges](#the-deprecated-modal-aliases-are-not-ported) |
@@ -79,17 +79,10 @@ A developer translates inside the markup with `|trans`, in the template a `Templ
 
 ## Divergences
 
-### `getModalIcon()`'s confirmation fallback bypasses icon-alias resolution
+### `modalWidth()` takes a string where Filament also takes an enum
 
-Filament resolves the confirmation-modal icon through `FilamentIcon::resolve(ActionsIconAlias::MODAL_CONFIRMATION) ?? Heroicon::OutlinedExclamationTriangle`, a registry lookup with a typed-enum fallback.
-The port returns the literal `'heroicons:exclamation-triangle'`, for the reason [create-action.md](create-action.md#icons-are-literal-heroicon-names-with-no-alias-indirection) records: `ActionsIconAlias` is unported, and support's icon registry is not reachable from an action's evaluated closures.
-The icon-string format (`heroicons:name`) is the one `IconManager` and other components use, so only the alias indirection is missing.
-Reversed once an `ActionsIconAlias`-equivalent registry lands in `actions` and `getModalIcon()` resolves through it with the literal as its last fallback.
-
-### `modalIcon()` and `modalWidth()` take strings where Filament also takes enums
-
-Filament types `modalIcon` as `string | BackedEnum | Htmlable | Closure | null` and `modalWidth` as `Width | string | Closure | null` (`vendor/filament/actions/src/Concerns/CanOpenModal.php:100,82`); the port takes `string|Closure|null` for both.
-No `Heroicon` enum or `Markup`-typed icon exists in Sylament, and support's `Width` enum exists but the support `Modal` keys its width on the bare string, a back-fill [deferred there](../support/modal.md#the-default-width-is-md-not-sm).
+Filament types `modalWidth` as `Width | string | Closure | null` (`vendor/filament/actions/src/Concerns/CanOpenModal.php:82`); the port takes `string|Closure|null`.
+Support's `Width` enum exists but the support `Modal` keys its width on the bare string, a back-fill [deferred there](../support/modal.md#the-default-width-is-md-not-sm).
 The defaults are Filament's: `Width::Medium` on confirmation and `Width::FourExtraLarge` otherwise (`:681-692`) become `'md'` and `'4xl'`, so a confirmation stays a small box and a form modal gets room for two columns.
 
 ### The deprecated modal aliases are not ported

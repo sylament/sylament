@@ -14,6 +14,7 @@ use Sylament\Actions\Concerns\CanCustomizeProcess;
 use Sylament\Actions\Concerns\CanMutateRecordData;
 use Sylament\Actions\Concerns\RefusesUnmappedData;
 use Sylament\Actions\Replication\RecordReplicator;
+use Sylament\Actions\Twig\ActionsIconAlias;
 use Sylament\Schemas\Identity\RecordKey;
 use Sylament\Schemas\Schema;
 use Sylament\Support\Evaluation\ClosureParameter;
@@ -55,8 +56,8 @@ class ReplicateAction extends Action
 
         $this->successNotificationTitle(new TranslatableMessage('replicate.single.notifications.replicated.title', [], 'sylament-actions'));
 
-        $this->icon('heroicons:square-2-stack-20-solid');
-        $this->groupedIcon('heroicons:square-2-stack-20-solid');
+        $this->icon($this->resolveIcon(ActionsIconAlias::REPLICATE_ACTION, 'heroicons:square-2-stack-20-solid'));
+        $this->groupedIcon($this->resolveIcon(ActionsIconAlias::REPLICATE_ACTION_GROUPED, 'heroicons:square-2-stack-20-solid'));
 
         $this->fillForm(fn (Schema $schema): array => $this->getRecordDataForFill($schema, $this->getRecordForFill(), $this->getExcludedAttributes() ?? []));
 

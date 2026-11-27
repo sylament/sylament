@@ -8,6 +8,7 @@ use LogicException;
 use Sylament\Actions\Concerns\CanCustomizeProcess;
 use Sylament\Actions\Concerns\CanMutateRecordData;
 use Sylament\Actions\Concerns\RefusesUnmappedData;
+use Sylament\Actions\Twig\ActionsIconAlias;
 use Sylament\Schemas\Schema;
 use Symfony\Component\Translation\TranslatableMessage;
 
@@ -38,7 +39,7 @@ class EditAction extends Action
 
         $this->defaultColor('primary');
 
-        $this->icon('heroicons:pencil-square-20-solid');
+        $this->icon($this->resolveIcon(ActionsIconAlias::EDIT_ACTION, 'heroicons:pencil-square-20-solid'));
 
         $this->fillForm(fn (Schema $schema): array => $this->getRecordDataForFill($schema, $this->getRecordForFill()));
 

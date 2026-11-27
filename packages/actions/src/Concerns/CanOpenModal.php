@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Sylament\Actions\Concerns;
 
+use BackedEnum;
 use Closure;
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
+use Sylament\Actions\Twig\ActionsIconAlias;
 use Sylament\Support\Enums\Alignment;
 use Sylament\Support\Enums\SlideOverPosition;
 use Sylament\Support\Twig\Template;
@@ -65,7 +67,7 @@ trait CanOpenModal
 
     protected Markup|Template|Closure|null $modalContentFooter = null;
 
-    protected string|Closure|null $modalIcon = null;
+    protected string|BackedEnum|Markup|Closure|null $modalIcon = null;
 
     /**
      * @var string|array<string>|Closure|null
@@ -189,7 +191,7 @@ trait CanOpenModal
         return $this;
     }
 
-    public function modalIcon(string|Closure|null $icon = null): static
+    public function modalIcon(string|BackedEnum|Markup|Closure|null $icon = null): static
     {
         $this->modalIcon = $icon;
 
@@ -601,14 +603,14 @@ trait CanOpenModal
             ->color('gray');
     }
 
-    public function getModalIcon(): ?string
+    public function getModalIcon(): string|BackedEnum|Markup|null
     {
         if (filled($icon = $this->evaluate($this->modalIcon))) {
             return $icon;
         }
 
         if ($this->isConfirmationRequired()) {
-            return 'heroicons:exclamation-triangle';
+            return $this->resolveIcon(ActionsIconAlias::MODAL_CONFIRMATION, 'heroicons:exclamation-triangle');
         }
 
         return null;

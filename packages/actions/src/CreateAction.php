@@ -11,6 +11,7 @@ use ReflectionClass;
 use ReflectionMethod;
 use Sylament\Actions\Concerns\CanCustomizeProcess;
 use Sylament\Actions\Concerns\RefusesUnmappedData;
+use Sylament\Actions\Twig\ActionsIconAlias;
 use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\Relationship;
 use Symfony\Component\Translation\TranslatableMessage;
@@ -56,7 +57,7 @@ class CreateAction extends Action
 
         $this->successNotificationTitle(new TranslatableMessage('create.single.notifications.created.title', [], 'sylament-actions'));
 
-        $this->groupedIcon('heroicons:plus-20-solid');
+        $this->groupedIcon($this->resolveIcon(ActionsIconAlias::CREATE_ACTION_GROUPED, 'heroicons:plus-20-solid'));
 
         $this->record(null);
 

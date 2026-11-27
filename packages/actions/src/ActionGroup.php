@@ -18,6 +18,7 @@ use Sylament\Actions\Concerns\HasLabel;
 use Sylament\Actions\Concerns\HasSize;
 use Sylament\Actions\Concerns\InteractsWithRecord;
 use Sylament\Actions\Contracts\InteractsWithActions;
+use Sylament\Actions\Twig\ActionsIconAlias;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Concerns\CanAccessProperties;
 use Sylament\Schemas\Schema;
@@ -112,6 +113,11 @@ class ActionGroup extends ViewComponent
         parent::setUp();
 
         $this->defaultTriggerTemplate(static::ICON_BUTTON_TEMPLATE);
+    }
+
+    public function getDefaultIcon(): string|BackedEnum|Markup
+    {
+        return $this->resolveIcon(ActionsIconAlias::ACTION_GROUP, static::DEFAULT_ICON);
     }
 
     /**

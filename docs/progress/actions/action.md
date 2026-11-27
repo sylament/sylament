@@ -104,7 +104,7 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 | `mutateFormDataUsing()` / `formData()` / `resetFormData()` / `getFormData()` / `getRawFormData()` (deprecated for the names without `Form`) | [`Concerns/HasData.php`](../../../vendor/filament/actions/src/Concerns/HasData.php) | skipped | — | [deprecated](../README.md#statuses) |
 | [`HasExtraModalOverlayAttributes`](../../../packages/actions/src/Concerns/HasExtraModalOverlayAttributes.php) | [`Concerns/HasExtraModalOverlayAttributes.php`](../../../vendor/filament/actions/src/Concerns/HasExtraModalOverlayAttributes.php) | in progress | — | [detail](#the-modal-attribute-setters-register-a-repeated-array-twice) · [modal](../support/modal.md#the-modal-is-re-architected-onto-native-dialog) |
 | [`HasExtraModalWindowAttributes`](../../../packages/actions/src/Concerns/HasExtraModalWindowAttributes.php) | [`Concerns/HasExtraModalWindowAttributes.php`](../../../vendor/filament/actions/src/Concerns/HasExtraModalWindowAttributes.php) | in progress | — | [detail](#the-modal-attribute-setters-register-a-repeated-array-twice) · [modal](../support/modal.md#the-form-wrapper-carries-live_action-not-wiresubmit) |
-| [`HasGroupedIcon`](../../../packages/actions/src/Concerns/HasGroupedIcon.php) | [`Concerns/HasGroupedIcon.php`](../../../vendor/filament/actions/src/Concerns/HasGroupedIcon.php) | done | — | [diverges](#hasgroupedicon-narrows-its-icon-type-to-string) |
+| [`HasGroupedIcon`](../../../packages/actions/src/Concerns/HasGroupedIcon.php) | [`Concerns/HasGroupedIcon.php`](../../../vendor/filament/actions/src/Concerns/HasGroupedIcon.php) | done | — | — |
 | [`label()` / `getLabel()`](../../../packages/actions/src/Concerns/HasLabel.php) | [`Concerns/HasLabel.php`](../../../vendor/filament/actions/src/Concerns/HasLabel.php) | done | — | [semantics](#the-name-derived-label-is-the-names-segment-before-the-first-dot) · [semantics](#a-label-is-a-string-a-markup-or-a-message-translated-in-the-getter) · [translations.md](../translations.md#symfonys-kebab-and-title-differ-from-laravels-on-acronyms-a-leading-separator-and-hyphens) |
 | [`hiddenLabel()` / `isLabelHidden()` / `hasLabelHidden()`](../../../packages/actions/src/Concerns/HasLabel.php) | [`Concerns/HasLabel.php`](../../../vendor/filament/actions/src/Concerns/HasLabel.php) | done | — | — |
 | [`translateLabel()` / `shouldTranslateLabel`](../../../packages/actions/src/Concerns/HasLabel.php) | [`Concerns/HasLabel.php`](../../../vendor/filament/actions/src/Concerns/HasLabel.php) | done | — | [semantics](#a-label-is-a-string-a-markup-or-a-message-translated-in-the-getter) |
@@ -457,12 +457,6 @@ Filament's `isDisabled()` falls through `isHidden()` into three more branches, `
 Sylament's port stops at `isHidden()`: a component is disabled when `$isDisabled` is truthy or the component is hidden.
 The toolkit has no authorization-tooltip or authorization-notification concept.
 Reverses once those two concerns, and the `isAuthorized()` contract they lean on, are ported and wired onto `Action`.
-
-### HasGroupedIcon narrows its icon type to string
-
-Filament types the grouped icon `string|BackedEnum|Htmlable|Closure|null`; the port narrows it to `string|Closure|null`, the same narrowing `CanOpenModal`'s `modalIcon` applies (support's `HasIcon` keeps the wide type, so `getIcon(default:)` accepts the narrowed value unchanged).
-Consumed where Filament consumes it: [`Action/Grouped.html.twig`](../../../packages/actions/templates/partials/Action/Grouped.html.twig) resolves its icon as `component.getIcon(component.getGroupedIcon)`, Filament's `icon: $this->getIcon(default: $this->getGroupedIcon())`, so the grouped icon only surfaces inside a dropdown item, never on the button shape.
-Widen the type in lockstep with an enum or `Markup` grouped icon if the actions package needs one.
 
 ### The deprecated `disableLabel()` alias is not ported
 

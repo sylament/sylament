@@ -6,6 +6,7 @@ namespace Sylament\Actions;
 
 use LogicException;
 use Sylament\Actions\Concerns\CanCustomizeProcess;
+use Sylament\Actions\Twig\ActionsIconAlias;
 use Sylament\Schemas\State\RecordManager;
 use Symfony\Component\Translation\TranslatableMessage;
 
@@ -32,7 +33,7 @@ class DeleteAction extends Action
 
         $this->defaultColor('danger');
 
-        $this->icon('heroicons:trash-20-solid');
+        $this->icon($this->resolveIcon(ActionsIconAlias::DELETE_ACTION, 'heroicons:trash-20-solid'));
 
         $this->requiresConfirmation();
 

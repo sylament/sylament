@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Actions\Action;
 use Sylament\Actions\ReplicateAction;
+use Sylament\Support\Icons\IconManager;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Actions\ProductWriterHost;
 use Sylament\Tests\Fixtures\Actions\Record\IdlessTicket;
@@ -34,7 +35,7 @@ it('rolls back what it wrote before it threw only when told to use a transaction
 it("opens its transaction on its table's manager over the default one", function (): void {
     $tableManager = $this->platformEntityManager(TestPlatform::Sqlite);
     $action = Action::make('archive')->databaseTransaction()->table(
-        Table::make(new DeletingProductTable($this->entityManager(), new HookLog(), $this::getContainer()->get('translator')))
+        Table::make(new DeletingProductTable($this->entityManager(), new HookLog(), $this::getContainer()->get('translator'), $this::getContainer()->get(IconManager::class)))
             ->query($tableManager->createQueryBuilder()->select('product')->from(Product::class, 'product')),
     );
 
@@ -75,7 +76,10 @@ it('refuses a transaction to an action built without the container', function ()
 });
 
 it('refuses to write a record from an instance the container did not build, or one no Doctrine manager handles', function (): void {
-    expect(fn (): mixed => new ReplicateAction()->name('replicate')->configure()->record(new Product('Lamp'))->call())
+    $replicate = new ReplicateAction();
+    $replicate->setIconManager($this::getContainer()->get(IconManager::class));
+
+    expect(fn (): mixed => $replicate->name('replicate')->configure()->record(new Product('Lamp'))->call())
         ->toThrow(LogicException::class, 'The action [replicate] persists a record, which needs the container-built instance — register it as a service so the manager registry is injected.')
         ->and(fn (): mixed => ReplicateAction::make()->record(new IdlessTicket('T-1'))->call())
         ->toThrow(LogicException::class, 'No Doctrine manager handles ' . IdlessTicket::class . '.');

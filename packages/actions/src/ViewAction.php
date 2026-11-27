@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Actions;
 
 use Sylament\Actions\Concerns\CanMutateRecordData;
+use Sylament\Actions\Twig\ActionsIconAlias;
 use Sylament\Schemas\Schema;
 use Symfony\Component\Translation\TranslatableMessage;
 
@@ -32,8 +33,8 @@ class ViewAction extends Action
 
         $this->defaultColor('gray');
 
-        $this->icon('heroicons:eye-20-solid');
-        $this->groupedIcon('heroicons:eye-20-solid');
+        $this->icon($this->resolveIcon(ActionsIconAlias::VIEW_ACTION, 'heroicons:eye-20-solid'));
+        $this->groupedIcon($this->resolveIcon(ActionsIconAlias::VIEW_ACTION_GROUPED, 'heroicons:eye-20-solid'));
 
         $this->disabledSchema();
 

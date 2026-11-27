@@ -10,6 +10,7 @@ use Sylament\Support\Components\Component;
 use Sylament\Support\Configuration\ComponentManager;
 use Sylament\Support\Contracts\ConfiguresDefaults;
 use Sylament\Support\Contracts\CurrentRenderHooks;
+use Sylament\Support\Contracts\LoadingIndicator;
 use Sylament\Support\DependencyInjection\Compiler\ComponentResolverPass;
 use Sylament\Support\DependencyInjection\Compiler\PrivateServiceIdsPass;
 use Sylament\Support\DependencyInjection\Compiler\RemoveTestOnlyServicesPass;
@@ -22,6 +23,7 @@ use Sylament\Support\DependencyInjection\StaticInstanceRegistry;
 use Sylament\Support\Evaluation\Invoker;
 use Sylament\Support\Filesystem\FilesystemRegistry;
 use Sylament\Support\Icons\IconManager;
+use Sylament\Support\Twig\DefaultLoadingIndicator;
 use Sylament\Support\Twig\Extension\AttributeExtension;
 use Sylament\Support\Twig\Extension\ColorExtension;
 use Sylament\Support\Twig\Extension\ComponentExtension;
@@ -215,6 +217,15 @@ class SylamentSupportBundle extends SylamentBundle
             ])
             ->alias(DefaultsConfiguratorRegistry::class, 'sylament_support.defaults_configurator_registry')
             ->public();
+
+        $services
+            ->load(__NAMESPACE__ . '\\Twig\\Components\\', __DIR__ . '/Twig/Components/')
+            ->autowire()
+            ->autoconfigure();
+
+        $services
+            ->set('sylament_support.loading_indicator', DefaultLoadingIndicator::class)
+            ->alias(LoadingIndicator::class, 'sylament_support.loading_indicator');
 
         $services
             ->set('sylament_support.attribute_extension', AttributeExtension::class)

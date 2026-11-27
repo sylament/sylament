@@ -34,12 +34,14 @@ It and its class are Internal: no row of [stability.md](../../internals/stabilit
 ### A second run changes nothing, and only `--force` overwrites
 
 Every file the command writes is skipped when it exists, and the `sylament` entrypoint is skipped when `importmap.php` already declares it, so a second run leaves every byte of the project as it found it and says what it skipped.
-`--force` (`-F`, Filament's shortcut) writes each file again and declares the entrypoint again, from what the command would write for the application as it stands when it runs.
-An edited entry, route import or provider therefore gets the command's content back, but a provider regenerated over the application's only panel comes out without `->default()`, as Filament's does, because the registry already holds that panel when the command runs.
+`--force` (`-F`, Filament's shortcut) writes each file again and declares the entrypoint again, from what the command would write for the application as it stands when it runs, and says `Overwrote` for a file it replaced where it says `Created` for a new one.
+An edited entry, route import or provider therefore gets the command's content back.
 
 ### A missing Stimulus setup fails before anything is written
 
 The command fails, naming each missing piece, when `assets/stimulus_bootstrap.js` or the `@symfony/stimulus-bundle` entry of `importmap.php` is missing, both of which StimulusBundle's recipe creates.
+It advises the recipe once, as `composer recipes:install symfony/stimulus-bundle --force`, and says that `--force` rewrites every file the recipe owns, `assets/controllers.json` included, so the application reviews `git diff` and restores its own edits; Flex then re-adds every package's controllers to that file, so what is lost is local edits, not controllers.
+The missing live-component route's warning gives UX LiveComponent's recipe the same caveat.
 It checks both before it writes anything, because without them a panel page still renders, with every controller dead and only a warning in the `asset_mapper` log channel ([panel.md](panel.md#a-panel-page-loads-the-panels-own-entries-never-the-applications-app)).
 
 ### The entrypoint is declared through `importmap:require`'s writer
@@ -51,13 +53,13 @@ That writer regenerates the whole `importmap.php` from its entries, dropping han
 
 It writes `config/routes/sylament_panels.yaml`, which imports the `sylament_panels.route_loader` service, and warns when the router loads no `ux_live_component` route, because UX LiveComponent's recipe owns `config/routes/ux_live_component.yaml` and every live request of a panel page needs it.
 It warns when the application's `assets/controllers.json` still autoimports `@sylament/support/styles/index.css`, because StimulusBundle reads the application's copy only, so the line survives the package's own removal and loads the sheet a second time beside `sylament_styles()`.
-An empty or whitespace-only `assets/controllers.json` reads as one that autoimports nothing, so the command passes over it silently; any other content that is no JSON fails with the decoder's error.
+An empty or whitespace-only `assets/controllers.json` reads as one that autoimports nothing, so the command passes over it silently; any other content that is no JSON fails with a `RuntimeException` naming the file and carrying the decoder's message, after the entry and the route import are written.
 
 ## Divergences
 
 ### The steps keep Filament's names and take the console style and the options as arguments
 
-`installAdminPanel()` and `installScaffolding()` are protected and `generatePanel()` is public, as Filament's are, and `writeFile()` is protected, as `CanManipulateFiles`' is, so a subclass overrides one step as it would in Filament.
+`installAdminPanel()` and `installScaffolding()` are protected and `generatePanel()` is public, as Filament's are, and `writeFile()` is protected, as `CanManipulateFiles`' is, so the names are in place for a later promise; the class is `@internal`, so no subclass may override a step yet.
 Each takes the `SymfonyStyle` and the options it reads as arguments, because a Symfony invokable command receives its options in `__invoke()` where Filament's steps read `$this->option()`, and `installAdminPanel()` and `installScaffolding()` each return early when their own option is unset, as Filament's do.
 `generatePanel()` is `generatePanel(SymfonyStyle $io, ?string $id = null, string $defaultId = '', bool $isForced = false)`: the style comes first, and Filament's `$placeholderId` is dropped, because a Symfony question has no placeholder.
 It sits on the command itself rather than in a `CanGeneratePanels` trait, since no second command generates a panel yet.
@@ -66,9 +68,10 @@ The Stimulus check, the entrypoint declaration, the live-component route check a
 
 ### The panel provider is written from a stub into `src/Panels/`, and an existing one is skipped
 
-`--panels` asks for the panel id (default `admin`, a letter followed by letters, digits, dashes and underscores) and writes `src/Panels/<Id>PanelProvider.php` in the `App\Panels` namespace, Symfony's default application namespace, where Filament writes `app/Providers/Filament/` in the application's own.
-The class comes from [`stubs/PanelProvider.stub`](../../../packages/panels/stubs/PanelProvider.stub), with the id as its path, Filament's amber primary palette and the `Dashboard` page; the login, the discovery calls, the widgets and the middleware of Filament's generated provider have no Sylament counterpart yet.
-It is marked `->default()` when the application has no panel, as Filament's is.
+`--panels` asks for the panel id (default `admin`, a letter followed by letters, digits, dashes and underscores), asking again after an answer that is no id, lowercases its first letter as Filament's `Str::lcfirst()` does, and writes `src/Panels/<Id>PanelProvider.php` in the `App\Panels` namespace, Symfony's default application namespace, where Filament writes `app/Providers/Filament/` in the application's own.
+The class comes from [`PanelProvider.stub`](../../../packages/panels/src/Commands/PanelProvider.stub), beside the command that reads it, with the id as its path, Filament's amber primary palette and the `Dashboard` page; the login, the discovery calls, the widgets and the middleware of Filament's generated provider have no Sylament counterpart yet.
+It is marked `->default()` when no other registered panel is the default, where Filament's is marked only when the application has no panel at all: a provider `--force` regenerates over the application's only panel keeps `->default()`, where Filament's comes out without it and the next request fails with `NoDefaultPanelSetException`.
+An id another provider already registers fails with a `RuntimeException` before the provider is written, because two panels under one id fail when the application next boots; the provider at the target path itself is not another provider, so `--force` regenerates it.
 Nothing registers it: autoconfiguration tags every `PanelProvider` service, so the class is a panel once the application's `src/` is loaded as services, where Filament edits `bootstrap/providers.php`.
 An existing provider is skipped where Filament fails on the collision, so the command stays idempotent.
 

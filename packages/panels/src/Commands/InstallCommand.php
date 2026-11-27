@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Commands;
 
-use LogicException;
+use JsonException;
 use RuntimeException;
+use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapManager;
@@ -49,9 +50,10 @@ class InstallCommand extends Command
         $missing = $this->findMissingStimulusSetup();
 
         if ($missing !== []) {
-            foreach ($missing as $piece) {
-                $io->error("{$piece} is missing. Install StimulusBundle's recipe, which creates it (`composer recipes:install symfony/stimulus-bundle --force`), then run this command again: without it, panel pages render with no controller running.");
-            }
+            $io->error([
+                ...array_map(static fn (string $piece): string => "{$piece} is missing.", $missing),
+                "Install StimulusBundle's recipe, which creates the bootstrap file and the entry, then run this command again: without them, panel pages render with no controller running. `composer recipes:install symfony/stimulus-bundle --force` rewrites every file the recipe owns, assets/controllers.json included, so review `git diff` afterwards and restore your own changes.",
+            ]);
 
             return self::FAILURE;
         }
@@ -67,31 +69,32 @@ class InstallCommand extends Command
         return self::SUCCESS;
     }
 
+    /**
+     * @throws RuntimeException when another provider already registers a panel under the ID
+     */
     public function generatePanel(SymfonyStyle $io, ?string $id = null, string $defaultId = '', bool $isForced = false): void
     {
-        $id ??= $io->ask(
+        $id = lcfirst($this->validatePanelId($id ?? $io->ask(
             question: "What is the panel's ID?",
             default: ($defaultId !== '') ? $defaultId : null,
-            validator: static function (mixed $value): string {
-                if ((! is_string($value)) || (preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/', $value) !== 1)) {
-                    throw new RuntimeException('The ID must start with a letter, followed by letters, digits, dashes and underscores only.');
-                }
-
-                return $value;
-            },
-        );
-
-        if (! is_string($id)) {
-            throw new LogicException('The panel ID question answered with no string.');
-        }
+            validator: $this->validatePanelId(...),
+        )));
 
         $class = u($id)->camel()->title()->append('PanelProvider')->toString();
+        $relativePath = "src/Panels/{$class}.php";
+        $panels = $this->panelRegistry->all();
 
-        $this->writeFile($io, "src/Panels/{$class}.php", strtr($this->read(dirname(__DIR__, 2) . '/stubs/PanelProvider.stub'), [
+        if (isset($panels[$id]) && (! file_exists($this->path($relativePath)))) {
+            throw new RuntimeException(sprintf('A provider other than %s already registers a panel under the ID "%s": pick another ID, since two panels under one ID fail when the application boots.', $relativePath, $id));
+        }
+
+        $isDefault = array_filter($panels, static fn (Panel $panel, string $panelId): bool => ($panelId !== $id) && $panel->isDefault(), ARRAY_FILTER_USE_BOTH) === [];
+
+        $this->writeFile($io, $relativePath, strtr($this->read(__DIR__ . '/PanelProvider.stub'), [
             '{{ namespace }}' => 'App\\Panels',
             '{{ class }}' => $class,
             '{{ id }}' => $id,
-            '{{ default }}' => $this->panelRegistry->all() === [] ? "\n            ->default()" : '',
+            '{{ default }}' => $isDefault ? "\n            ->default()" : '',
         ]), $isForced);
     }
 
@@ -123,7 +126,9 @@ class InstallCommand extends Command
     {
         $path = $this->path($relativePath);
 
-        if ((! $force) && file_exists($path)) {
+        $exists = file_exists($path);
+
+        if ((! $force) && $exists) {
             $io->writeln("Skipped {$relativePath}: it already exists.");
 
             return;
@@ -137,7 +142,16 @@ class InstallCommand extends Command
             throw new RuntimeException(sprintf('Could not write %s.', $relativePath));
         }
 
-        $io->writeln("Created {$relativePath}.");
+        $io->writeln($exists ? "Overwrote {$relativePath}." : "Created {$relativePath}.");
+    }
+
+    private function validatePanelId(mixed $value): string
+    {
+        if ((! is_string($value)) || (preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/', $value) !== 1)) {
+            throw new RuntimeException('The ID must start with a letter, followed by letters, digits, dashes and underscores only.');
+        }
+
+        return $value;
     }
 
     /**
@@ -177,7 +191,7 @@ class InstallCommand extends Command
             return;
         }
 
-        $io->warning("No ux_live_component route is loaded, so no panel page can make a live request. Install UX LiveComponent's recipe, which creates config/routes/ux_live_component.yaml (`composer recipes:install symfony/ux-live-component --force`).");
+        $io->warning("No ux_live_component route is loaded, so no panel page can make a live request. Install UX LiveComponent's recipe, which creates config/routes/ux_live_component.yaml: `composer recipes:install symfony/ux-live-component --force` rewrites every file the recipe owns, so review `git diff` afterwards and restore your own changes.");
     }
 
     private function checkStylesheetAutoimport(SymfonyStyle $io): void
@@ -194,7 +208,11 @@ class InstallCommand extends Command
             return;
         }
 
-        $controllers = json_decode($contents, associative: true, flags: JSON_THROW_ON_ERROR);
+        try {
+            $controllers = json_decode($contents, associative: true, flags: JSON_THROW_ON_ERROR);
+        } catch (JsonException $jsonException) {
+            throw new RuntimeException(sprintf('assets/controllers.json is no valid JSON (%s), so the command cannot check it for a stale stylesheet autoimport: fix the file, then run this command again.', $jsonException->getMessage()), previous: $jsonException);
+        }
 
         foreach ((is_array($controllers) && is_array($controllers['controllers'] ?? null)) ? $controllers['controllers'] : [] as $package) {
             foreach (is_array($package) ? $package : [] as $controller) {

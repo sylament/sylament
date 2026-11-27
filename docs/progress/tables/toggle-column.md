@@ -37,8 +37,8 @@ Each block wraps its region inside the region's condition.
 
 | Template | Block | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| [`partials/ToggleColumn/index.html.twig`](../../../packages/tables/templates/partials/ToggleColumn/index.html.twig) | `toggle_column_control` | The switch with its on and off icons | `<label class="sy-fo-toggle">` | no |
-| [`partials/ToggleColumn/index.html.twig`](../../../packages/tables/templates/partials/ToggleColumn/index.html.twig) | `toggle_column_error_message` | The failed update's error, while one is set | `<p class="sy-ta-cell-error">` | no |
+| `partials/ToggleColumn/index.html.twig` | `toggle_column_control` | The switch with its on and off icons | `<label class="sy-fo-toggle">` | no |
+| `partials/ToggleColumn/index.html.twig` | `toggle_column_error_message` | The failed update's error, while one is set | `<p class="sy-ta-cell-error">` | no |
 
 ## Semantics
 

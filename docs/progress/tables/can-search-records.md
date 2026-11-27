@@ -37,7 +37,7 @@ Each block wraps its region inside the region's condition.
 
 | Template | Block | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| [`components/SearchField/index.html.twig`](../../../packages/tables/templates/components/SearchField/index.html.twig) | `search_field_input` | The search input with its placeholder, accessible label and live model | `<input class="sy-ta-search-input">` | no |
+| `components/SearchField/index.html.twig` | `search_field_input` | The search input with its placeholder, accessible label and live model | `<input class="sy-ta-search-input">` | no |
 
 ## Details
 

@@ -46,9 +46,9 @@ Each block wraps its region inside the region's condition.
 
 | Template | Block | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| [`components/Filters/index.html.twig`](../../../packages/tables/templates/components/Filters/index.html.twig) | `filters_header` | The heading with the reset link, the link unless the reset action sits in the footer | `<div class="sy-ta-filters-header">` | no |
-| [`components/Filters/index.html.twig`](../../../packages/tables/templates/components/Filters/index.html.twig) | `filters_content` | The filters form | the `schema` prop's render | no |
-| [`components/Filters/index.html.twig`](../../../packages/tables/templates/components/Filters/index.html.twig) | `filters_footer` | The apply action and the footer reset button, while either renders | `<div class="sy-ta-filters-actions-ctn">` | no |
+| `components/Filters/index.html.twig` | `filters_header` | The heading with the reset link, the link unless the reset action sits in the footer | `<div class="sy-ta-filters-header">` | no |
+| `components/Filters/index.html.twig` | `filters_content` | The filters form | the `schema` prop's render | no |
+| `components/Filters/index.html.twig` | `filters_footer` | The apply action and the footer reset button, while either renders | `<div class="sy-ta-filters-actions-ctn">` | no |
 
 ## Details
 

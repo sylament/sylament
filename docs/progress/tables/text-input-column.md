@@ -44,8 +44,8 @@ Each block wraps its region inside the region's condition.
 
 | Template | Block | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| [`partials/TextInputColumn/index.html.twig`](../../../packages/tables/templates/partials/TextInputColumn/index.html.twig) | `text_input_column_control` | The input with its prefix and suffix | `<twig:SylamentSupport:InputWrapper>` holding the `<input>` | no |
-| [`partials/TextInputColumn/index.html.twig`](../../../packages/tables/templates/partials/TextInputColumn/index.html.twig) | `text_input_column_error_message` | The failed update's error, while one is set | `<p class="sy-ta-cell-error">` | no |
+| `partials/TextInputColumn/index.html.twig` | `text_input_column_control` | The input with its prefix and suffix | `<twig:SylamentSupport:InputWrapper>` holding the `<input>` | no |
+| `partials/TextInputColumn/index.html.twig` | `text_input_column_error_message` | The failed update's error, while one is set | `<p class="sy-ta-cell-error">` | no |
 
 ## Details
 

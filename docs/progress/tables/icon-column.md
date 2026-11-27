@@ -44,8 +44,8 @@ Each block wraps its region inside the region's condition.
 
 | Template | Block | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| [`partials/IconColumn/index.html.twig`](../../../packages/tables/templates/partials/IconColumn/index.html.twig) | `icon_column_placeholder` | The placeholder, while the state is empty and a placeholder is set | `<p class="sy-ta-placeholder">` | no |
-| [`partials/IconColumn/index.html.twig`](../../../packages/tables/templates/partials/IconColumn/index.html.twig) | `icon_column_item` | One state item's icon with its text alternative and link | the icon's `<svg>` and its alternative, or the `<a>` around them | no |
+| `partials/IconColumn/index.html.twig` | `icon_column_placeholder` | The placeholder, while the state is empty and a placeholder is set | `<p class="sy-ta-placeholder">` | no |
+| `partials/IconColumn/index.html.twig` | `icon_column_item` | One state item's icon with its text alternative and link | the icon's `<svg>` and its alternative, or the `<a>` around them | no |
 
 ## Semantics
 

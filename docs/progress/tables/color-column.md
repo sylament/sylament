@@ -36,8 +36,8 @@ Each block wraps its region inside the region's condition.
 
 | Template | Block | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| [`partials/ColorColumn/index.html.twig`](../../../packages/tables/templates/partials/ColorColumn/index.html.twig) | `color_column_placeholder` | The placeholder, while the state is empty and a placeholder is set | `<p class="sy-ta-placeholder">` | no |
-| [`partials/ColorColumn/index.html.twig`](../../../packages/tables/templates/partials/ColorColumn/index.html.twig) | `color_column_item` | One swatch with its copy control and link | `<span class="sy-ta-color-item">`, or the `<a>` around it | no |
+| `partials/ColorColumn/index.html.twig` | `color_column_placeholder` | The placeholder, while the state is empty and a placeholder is set | `<p class="sy-ta-placeholder">` | no |
+| `partials/ColorColumn/index.html.twig` | `color_column_item` | One swatch with its copy control and link | `<span class="sy-ta-color-item">`, or the `<a>` around it | no |
 
 ## Semantics
 

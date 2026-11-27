@@ -89,16 +89,16 @@ Each block wraps its region inside the region's condition.
 
 | Template | Block | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| [`components/Summary/index.html.twig`](../../../packages/tables/templates/components/Summary/index.html.twig) | `summary_page` | The page summary: its heading row and the page row, while `hasPageSummary` | `<tr class="sy-ta-summary-header-row">` and the page `<twig:SylamentTables:SummaryRow>` | no |
-| [`components/Summary/index.html.twig`](../../../packages/tables/templates/components/Summary/index.html.twig) | `summary_all` | The all-records row, while `hasAllSummary` | `<twig:SylamentTables:SummaryRow>` | no |
-| [`components/SummaryRow/index.html.twig`](../../../packages/tables/templates/components/SummaryRow/index.html.twig) | `summary_row_heading` | The row's own heading cell, while the row has an extra heading column or renders groups only | `<th class="sy-ta-summary-row-heading-cell">` | no |
-| [`components/SummaryRow/index.html.twig`](../../../packages/tables/templates/components/SummaryRow/index.html.twig) | `summary_row_cell` | One column's cell: the heading on the first column without an own heading cell, else the column's summarizers | `<th class="sy-ta-cell">` or `<td class="sy-ta-cell">` | no |
-| [`partials/Summarizer/index.html.twig`](../../../packages/tables/templates/partials/Summarizer/index.html.twig) | `summarizer_label` | The label, visible or screen-reader only, while one is set | `<span class="sy-ta-text-summary-label">` | no |
-| [`partials/Summarizer/index.html.twig`](../../../packages/tables/templates/partials/Summarizer/index.html.twig) | `summarizer_state` | The summarized value | `<span>` | no |
-| [`partials/Summarizer/range.html.twig`](../../../packages/tables/templates/partials/Summarizer/range.html.twig) | `summarizer_label` | The label, visible or screen-reader only, while one is set | `<span class="sy-ta-range-summary-label">` | no |
-| [`partials/Summarizer/range.html.twig`](../../../packages/tables/templates/partials/Summarizer/range.html.twig) | `summarizer_state` | The range's bounds, while either is filled | `<span>` | no |
-| [`partials/Summarizer/values.html.twig`](../../../packages/tables/templates/partials/Summarizer/values.html.twig) | `summarizer_label` | The label, visible or screen-reader only, while one is set | `<span class="sy-ta-values-summary-label">` | no |
-| [`partials/Summarizer/values.html.twig`](../../../packages/tables/templates/partials/Summarizer/values.html.twig) | `summarizer_state` | The values' list, while any value exists | `<ul>` | no |
+| `components/Summary/index.html.twig` | `summary_page` | The page summary: its heading row and the page row, while `hasPageSummary` | `<tr class="sy-ta-summary-header-row">` and the page `<twig:SylamentTables:SummaryRow>` | no |
+| `components/Summary/index.html.twig` | `summary_all` | The all-records row, while `hasAllSummary` | `<twig:SylamentTables:SummaryRow>` | no |
+| `components/SummaryRow/index.html.twig` | `summary_row_heading` | The row's own heading cell, while the row has an extra heading column or renders groups only | `<th class="sy-ta-summary-row-heading-cell">` | no |
+| `components/SummaryRow/index.html.twig` | `summary_row_cell` | One column's cell: the heading on the first column without an own heading cell, else the column's summarizers | `<th class="sy-ta-cell">` or `<td class="sy-ta-cell">` | no |
+| `partials/Summarizer/index.html.twig` | `summarizer_label` | The label, visible or screen-reader only, while one is set | `<span class="sy-ta-text-summary-label">` | no |
+| `partials/Summarizer/index.html.twig` | `summarizer_state` | The summarized value | `<span>` | no |
+| `partials/Summarizer/range.html.twig` | `summarizer_label` | The label, visible or screen-reader only, while one is set | `<span class="sy-ta-range-summary-label">` | no |
+| `partials/Summarizer/range.html.twig` | `summarizer_state` | The range's bounds, while either is filled | `<span>` | no |
+| `partials/Summarizer/values.html.twig` | `summarizer_label` | The label, visible or screen-reader only, while one is set | `<span class="sy-ta-values-summary-label">` | no |
+| `partials/Summarizer/values.html.twig` | `summarizer_state` | The values' list, while any value exists | `<ul>` | no |
 
 ## Details
 

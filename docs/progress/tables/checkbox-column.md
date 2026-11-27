@@ -35,8 +35,8 @@ Each block wraps its region inside the region's condition.
 
 | Template | Block | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| [`partials/CheckboxColumn/index.html.twig`](../../../packages/tables/templates/partials/CheckboxColumn/index.html.twig) | `checkbox_column_control` | The checkbox | `<input type="checkbox" class="sy-checkbox">` | no |
-| [`partials/CheckboxColumn/index.html.twig`](../../../packages/tables/templates/partials/CheckboxColumn/index.html.twig) | `checkbox_column_error_message` | The failed update's error, while one is set | `<p class="sy-ta-cell-error">` | no |
+| `partials/CheckboxColumn/index.html.twig` | `checkbox_column_control` | The checkbox | `<input type="checkbox" class="sy-checkbox">` | no |
+| `partials/CheckboxColumn/index.html.twig` | `checkbox_column_error_message` | The failed update's error, while one is set | `<p class="sy-ta-cell-error">` | no |
 
 ## Semantics
 

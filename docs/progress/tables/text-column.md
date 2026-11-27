@@ -70,11 +70,11 @@ Each block wraps its region inside the region's condition.
 
 | Template | Block | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| [`partials/TextColumn/index.html.twig`](../../../packages/tables/templates/partials/TextColumn/index.html.twig) | `text_column_placeholder` | The placeholder, while the state is empty and a placeholder is set | `<p class="sy-ta-placeholder">` | no |
-| [`partials/TextColumn/index.html.twig`](../../../packages/tables/templates/partials/TextColumn/index.html.twig) | `text_column_description_above` | The description above the state, while one is set | `<p class="sy-ta-text-description">` | no |
-| [`partials/TextColumn/index.html.twig`](../../../packages/tables/templates/partials/TextColumn/index.html.twig) | `text_column_item` | One state item with its badge, icon, link and copy control | `<li class="sy-ta-text-item">` or `<span class="sy-ta-text-item">` | no |
-| [`partials/TextColumn/index.html.twig`](../../../packages/tables/templates/partials/TextColumn/index.html.twig) | `text_column_list_limited_message` | The over-limit message with its expand and collapse toggles, while the items exceed the list limit | `<div class="sy-ta-text-list-limited-message">` | no |
-| [`partials/TextColumn/index.html.twig`](../../../packages/tables/templates/partials/TextColumn/index.html.twig) | `text_column_description_below` | The description below the state, while one is set | `<p class="sy-ta-text-description">` | no |
+| `partials/TextColumn/index.html.twig` | `text_column_placeholder` | The placeholder, while the state is empty and a placeholder is set | `<p class="sy-ta-placeholder">` | no |
+| `partials/TextColumn/index.html.twig` | `text_column_description_above` | The description above the state, while one is set | `<p class="sy-ta-text-description">` | no |
+| `partials/TextColumn/index.html.twig` | `text_column_item` | One state item with its badge, icon, link and copy control | `<li class="sy-ta-text-item">` or `<span class="sy-ta-text-item">` | no |
+| `partials/TextColumn/index.html.twig` | `text_column_list_limited_message` | The over-limit message with its expand and collapse toggles, while the items exceed the list limit | `<div class="sy-ta-text-list-limited-message">` | no |
+| `partials/TextColumn/index.html.twig` | `text_column_description_below` | The description below the state, while one is set | `<p class="sy-ta-text-description">` | no |
 
 ## Details
 

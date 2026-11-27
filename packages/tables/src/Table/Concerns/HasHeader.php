@@ -13,7 +13,16 @@ trait HasHeader
 {
     protected string|Markup|Template|TranslatableInterface|Closure|null $heading = null;
 
+    protected Markup|Template|Closure|null $header = null;
+
     protected string|Markup|Template|TranslatableInterface|Closure|null $description = null;
+
+    public function header(Markup|Template|Closure|null $header): static
+    {
+        $this->header = $header;
+
+        return $this;
+    }
 
     public function heading(string|Markup|Template|TranslatableInterface|Closure|null $heading): static
     {
@@ -27,6 +36,11 @@ trait HasHeader
         $this->description = $description;
 
         return $this;
+    }
+
+    public function getHeader(): ?Markup
+    {
+        return $this->renderTemplate($this->evaluate($this->header));
     }
 
     public function getHeading(): string|Markup|null

@@ -24,7 +24,9 @@
         title: (emptyTooltip is sy_markup ? emptyTooltip|striptags : emptyTooltip) ?: null,
     }, component.getExtraAttributes) }}>
         {%- if placeholder is not empty -%}
-            <p class="sy-ta-placeholder">{{ placeholder }}</p>
+            {%- block image_column_placeholder -%}
+                <p class="sy-ta-placeholder">{{ placeholder }}</p>
+            {%- endblock image_column_placeholder -%}
         {%- endif -%}
     </div>
 {% else %}
@@ -50,21 +52,25 @@
                 }, component.getExtraImgAttributes) }} />
             {%- endset -%}
 
-            {%- if itemUrl -%}
-                <a {{ sy_attrs({href: itemUrl, target: shouldOpenUrlInNewTab ? '_blank' : null}) }}>{{ image }}</a>
-            {%- else -%}
-                {{- image -}}
-            {%- endif -%}
+            {%- block image_column_item -%}
+                {%- if itemUrl -%}
+                    <a {{ sy_attrs({href: itemUrl, target: shouldOpenUrlInNewTab ? '_blank' : null}) }}>{{ image }}</a>
+                {%- else -%}
+                    {{- image -}}
+                {%- endif -%}
+            {%- endblock image_column_item -%}
         {%- endfor -%}
 
         {%- if showRemainingText -%}
-            <div {{ sy_attrs({
-                class: [
-                    'sy-ta-image-limited-remaining-text',
-                    component.getLimitedRemainingTextSizeClass,
-                ],
-                style: dimensionStyles,
-            }) }}>+{{ remainingCount }}</div>
+            {%- block image_column_limited_remaining_text -%}
+                <div {{ sy_attrs({
+                    class: [
+                        'sy-ta-image-limited-remaining-text',
+                        component.getLimitedRemainingTextSizeClass,
+                    ],
+                    style: dimensionStyles,
+                }) }}>+{{ remainingCount }}</div>
+            {%- endblock image_column_limited_remaining_text -%}
         {%- endif -%}
     </div>
 {% endif %}

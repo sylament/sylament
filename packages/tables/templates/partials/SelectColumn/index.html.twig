@@ -19,40 +19,44 @@
     record: component.getRecordKey ?? '',
     state: state,
 })) }}>
-    <twig:SylamentSupport:InputWrapper :disabled="isDisabled" :valid="error is null">
-        <select {{ sy_attrs({
-            class: 'sy-fo-select',
-            'aria-label': ariaLabel,
-            'aria-invalid': error is not null ? true : null,
-            disabled: isDisabled,
-        }, component.getExtraInputAttributes, stimulus_action('sylament--tables--editable-cell', 'commit', 'change')) }}>
-            {% if component.canSelectPlaceholder %}
-                <option {{ sy_attrs({value: '', selected: state == ''}) }}>{{ isDisabled ? '' : component.getPlaceholder }}</option>
-            {% endif %}
-
-            {% for value, groupOrLabel in options %}
-                {% if groupOrLabel is iterable %}
-                    <optgroup label="{{ value }}">
-                        {% for groupedValue, groupedLabel in groupOrLabel %}
-                            <option {{ sy_attrs({
-                                value: groupedValue,
-                                selected: (groupedValue ~ '') is same as state,
-                                disabled: component.isOptionDisabled(groupedValue, groupedLabel),
-                            }) }}>{{ groupedLabel }}</option>
-                        {% endfor %}
-                    </optgroup>
-                {% else %}
-                    <option {{ sy_attrs({
-                        value: value,
-                        selected: (value ~ '') is same as state,
-                        disabled: component.isOptionDisabled(value, groupOrLabel),
-                    }) }}>{{ groupOrLabel }}</option>
+    {% block select_column_control %}
+        <twig:SylamentSupport:InputWrapper :disabled="isDisabled" :valid="error is null">
+            <select {{ sy_attrs({
+                class: 'sy-fo-select',
+                'aria-label': ariaLabel,
+                'aria-invalid': error is not null ? true : null,
+                disabled: isDisabled,
+            }, component.getExtraInputAttributes, stimulus_action('sylament--tables--editable-cell', 'commit', 'change')) }}>
+                {% if component.canSelectPlaceholder %}
+                    <option {{ sy_attrs({value: '', selected: state == ''}) }}>{{ isDisabled ? '' : component.getPlaceholder }}</option>
                 {% endif %}
-            {% endfor %}
-        </select>
-    </twig:SylamentSupport:InputWrapper>
+
+                {% for value, groupOrLabel in options %}
+                    {% if groupOrLabel is iterable %}
+                        <optgroup label="{{ value }}">
+                            {% for groupedValue, groupedLabel in groupOrLabel %}
+                                <option {{ sy_attrs({
+                                    value: groupedValue,
+                                    selected: (groupedValue ~ '') is same as state,
+                                    disabled: component.isOptionDisabled(groupedValue, groupedLabel),
+                                }) }}>{{ groupedLabel }}</option>
+                            {% endfor %}
+                        </optgroup>
+                    {% else %}
+                        <option {{ sy_attrs({
+                            value: value,
+                            selected: (value ~ '') is same as state,
+                            disabled: component.isOptionDisabled(value, groupOrLabel),
+                        }) }}>{{ groupOrLabel }}</option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+        </twig:SylamentSupport:InputWrapper>
+    {% endblock select_column_control %}
 
     {% if error is not null %}
-        <p class="sy-ta-cell-error">{{ error.message }}</p>
+        {% block select_column_error_message %}
+            <p class="sy-ta-cell-error">{{ error.message }}</p>
+        {% endblock select_column_error_message %}
     {% endif %}
 </div>

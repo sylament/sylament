@@ -18,15 +18,17 @@
         icon="heroicons:magnifying-glass-20-solid"
         :alias="constant('Sylament\\Tables\\Twig\\TablesIconAlias::SEARCH_FIELD')"
     />
-    <input {{ sy_attrs({
-        id: id,
-        type: 'search',
-        class: 'sy-ta-search-input',
-        autocomplete: 'off',
-        maxlength: 1000,
-        placeholder: placeholder,
-        'aria-label': label,
-        value: value,
-        'data-model': dataModel,
-    }) }}>
+    {% block search_field_input %}
+        <input {{ sy_attrs({
+            id: id,
+            type: 'search',
+            class: 'sy-ta-search-input',
+            autocomplete: 'off',
+            maxlength: 1000,
+            placeholder: placeholder,
+            'aria-label': label,
+            value: value,
+            'data-model': dataModel,
+        }) }}>
+    {% endblock search_field_input %}
 </label>

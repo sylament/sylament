@@ -19,3 +19,11 @@ it('renders a heading and a description given as messages in their translation',
     expect($crawler)->toContainElement(Selectors::HEADER . ' h2', 'Jars (translated)')
         ->and($crawler)->toContainElement(Selectors::HEADER . ' p', 'On the shelf (translated)');
 });
+
+it('renders a header template in place of the heading, the description and the header actions', function (): void {
+    $crawler = $this->createLiveComponent(HeadedLarderJarTable::class, ['templatedHeader' => true])->render()->crawler();
+
+    expect($crawler)->toContainElement('.sy-ta-ctn .fixture-table-header', 'The whole shelf')
+        ->and($crawler->filter(Selectors::HEADER))->toHaveCount(0)
+        ->and($crawler->filter('h2'))->toHaveCount(0);
+});

@@ -26,6 +26,7 @@ use Sylament\Tables\Table\Concerns\HasAggregateValues;
 use Sylament\Tables\Table\Concerns\HasBulkActions;
 use Sylament\Tables\Table\Concerns\HasColumnManager;
 use Sylament\Tables\Table\Concerns\HasColumns;
+use Sylament\Tables\Table\Concerns\HasContent;
 use Sylament\Tables\Table\Concerns\HasEmptyState;
 use Sylament\Tables\Table\Concerns\HasFilterIndicators;
 use Sylament\Tables\Table\Concerns\HasFilters;
@@ -61,6 +62,7 @@ class Table extends ViewComponent
     use HasBulkActions;
     use HasColumnManager;
     use HasColumns;
+    use HasContent;
     use HasDefaultDataFormattingSettings;
     use HasEmptyState;
     use HasExtraAttributes;
@@ -91,6 +93,18 @@ class Table extends ViewComponent
         $table->configure();
 
         return $table;
+    }
+
+    /**
+     * The host's class, the one scope every table render hook is rendered under, as Filament's pass `$livewire::class`.
+     *
+     * @internal
+     *
+     * @return class-string<InteractsWithTable>
+     */
+    public function getLiveComponentClass(): string
+    {
+        return $this->getLiveComponent()::class;
     }
 
     protected function setUp(): void

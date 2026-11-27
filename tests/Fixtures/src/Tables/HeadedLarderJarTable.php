@@ -19,11 +19,13 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Twig\Markup;
 
+use function Sylament\Support\template;
+
 /**
  * A searchable, striped table of larder jars under a heading and a description, its
  * sealed jars' rows carrying a class of their own and a `create` header action
- * beside them; the heading (text or `Markup`), its level, the action and the record labels are mount
- * props.
+ * beside them; the heading (text or `Markup`), its level, the action, the record labels and a header
+ * template replacing the band are mount props.
  */
 #[AsLiveComponent(name: 'Tables:HeadedLarderJarTable', template: '@Fixtures/tables/table-with-modals.html.twig')]
 class HeadedLarderJarTable implements InteractsWithActions, InteractsWithTable
@@ -50,6 +52,9 @@ class HeadedLarderJarTable implements InteractsWithActions, InteractsWithTable
     #[LiveProp]
     public ?string $pluralRecordLabel = null;
 
+    #[LiveProp]
+    public bool $templatedHeader = false;
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
     ) {
@@ -70,6 +75,7 @@ class HeadedLarderJarTable implements InteractsWithActions, InteractsWithTable
             ->rootHeadingLevel($this->rootHeadingLevel)
             ->striped()
             ->recordClasses(static fn (LarderJar $record): array => ['jar-sealed' => $record->seal instanceof JarSeal])
-            ->headerActions($this->creates ? [Action::make('create')] : []);
+            ->headerActions($this->creates ? [Action::make('create')] : [])
+            ->header($this->templatedHeader ? template('@Fixtures/tables/table-header.html.twig', ['title' => 'The whole shelf']) : null);
     }
 }

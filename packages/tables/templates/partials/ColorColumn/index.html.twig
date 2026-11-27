@@ -16,7 +16,9 @@
         title: (emptyTooltip is sy_markup ? emptyTooltip|striptags : emptyTooltip) ?: null,
     }, component.getExtraAttributes) }}>
         {%- if placeholder is not empty -%}
-            <p class="sy-ta-placeholder">{{ placeholder }}</p>
+            {%- block color_column_placeholder -%}
+                <p class="sy-ta-placeholder">{{ placeholder }}</p>
+            {%- endblock color_column_placeholder -%}
         {%- endif -%}
     </div>
 {% else %}
@@ -53,11 +55,13 @@
                 }, itemCopyAttributes) }}></span>
             {%- endset -%}
 
-            {%- if item.url -%}
-                <a {{ sy_attrs({href: item.url, target: shouldOpenUrlInNewTab ? '_blank' : null}) }}>{{ swatch }}</a>
-            {%- else -%}
-                {{- swatch -}}
-            {%- endif -%}
+            {%- block color_column_item -%}
+                {%- if item.url -%}
+                    <a {{ sy_attrs({href: item.url, target: shouldOpenUrlInNewTab ? '_blank' : null}) }}>{{ swatch }}</a>
+                {%- else -%}
+                    {{- swatch -}}
+                {%- endif -%}
+            {%- endblock color_column_item -%}
         {%- endfor -%}
     </div>
 {% endif %}

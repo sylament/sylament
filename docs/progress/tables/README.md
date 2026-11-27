@@ -75,7 +75,6 @@ Ports [`filament/tables`](../../../vendor/filament/tables) into [`packages/table
 | [`Columns/TagsColumn.php`](../../../vendor/filament/tables/src/Columns/TagsColumn.php) | skipped | — | [deprecated for `TextColumn`](../README.md#statuses) |
 | [`Table/Concerns/CanBeStackedOnMobile.php`](../../../vendor/filament/tables/src/Table/Concerns/CanBeStackedOnMobile.php) | blocked | the layout columns (`Columns\Layout`) | [diverges](table.md#the-card-layout-settings-wait-on-the-layout-columns) |
 | [`Table/Concerns/HasArguments.php`](../../../vendor/filament/tables/src/Table/Concerns/HasArguments.php) | todo | — | — |
-| [`Table/Concerns/HasContent.php`](../../../vendor/filament/tables/src/Table/Concerns/HasContent.php) | blocked | the layout columns (`Columns\Layout`) | [diverges](table.md#the-card-layout-settings-wait-on-the-layout-columns) |
 | [`Columns/Concerns/BelongsToGroup.php`](../../../vendor/filament/tables/src/Columns/Concerns/BelongsToGroup.php) | todo | — | — |
 | [`Columns/Concerns/BelongsToLayout.php`](../../../vendor/filament/tables/src/Columns/Concerns/BelongsToLayout.php) | todo | — | — |
 | [`Columns/Concerns/CanBeCopied.php`](../../../vendor/filament/tables/src/Columns/Concerns/CanBeCopied.php) | skipped | — | [deprecated for support's `CanBeCopied`](../README.md#statuses) |
@@ -84,7 +83,6 @@ Ports [`filament/tables`](../../../vendor/filament/tables) into [`packages/table
 | [`Commands/`](../../../vendor/filament/tables/src/Commands) | todo | — | — |
 | [`Testing/TestsActions.php`](../../../vendor/filament/tables/src/Testing/TestsActions.php) | todo | — | — |
 | [`Testing/TestsSummaries.php`](../../../vendor/filament/tables/src/Testing/TestsSummaries.php) | todo | — | — |
-| [`View/TablesRenderHook.php`](../../../vendor/filament/tables/src/View/TablesRenderHook.php) | todo | — | — |
 | [`View/Components/Columns/Summarizers/CountComponent/`](../../../vendor/filament/tables/src/View/Components/Columns/Summarizers/CountComponent) | todo | — | [`Count::icons()`](summarizer.md#counticons-ships-as-api-and-refuses-to-summarize) |
 | [`views/components/columns/layout.blade.php`](../../../vendor/filament/tables/resources/views/components/columns/layout.blade.php) | skipped | — | [deprecated for the loop it wraps, inlined in the view](../README.md#statuses) |
 | [`resources/css/columns/layout/`](../../../vendor/filament/tables/resources/css/columns/layout) | todo | — | — |

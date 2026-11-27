@@ -21,37 +21,41 @@
     record: component.getRecordKey ?? '',
     state: state,
 })) }}>
-    <label {{ sy_attrs({
-        class: ['sy-fo-toggle', offColorAttrs.class],
-        style: offColorAttrs.style,
-    }) }}>
-        <input {{ sy_attrs({
-            type: 'checkbox',
-            role: 'switch',
-            class: 'sy-fo-toggle-input',
-            'aria-label': ariaLabel,
-            'aria-invalid': error is not null ? true : null,
-            checked: state == '1',
-            disabled: isDisabled,
-        }, stimulus_action('sylament--tables--editable-cell', 'commit', 'change')) }}>
-
-        <span {{ sy_attrs({
-            class: ['sy-fo-toggle-track', onColorAttrs.class],
-            style: onColorAttrs.style,
+    {% block toggle_column_control %}
+        <label {{ sy_attrs({
+            class: ['sy-fo-toggle', offColorAttrs.class],
+            style: offColorAttrs.style,
         }) }}>
-            <span class="sy-fo-toggle-thumb">
-                {% if component.hasOffIcon %}
-                    <span class="sy-fo-toggle-icon-off"><twig:SylamentSupport:Icon :icon="component.getOffIcon" size="xs" /></span>
-                {% endif %}
+            <input {{ sy_attrs({
+                type: 'checkbox',
+                role: 'switch',
+                class: 'sy-fo-toggle-input',
+                'aria-label': ariaLabel,
+                'aria-invalid': error is not null ? true : null,
+                checked: state == '1',
+                disabled: isDisabled,
+            }, stimulus_action('sylament--tables--editable-cell', 'commit', 'change')) }}>
 
-                {% if component.hasOnIcon %}
-                    <span class="sy-fo-toggle-icon-on"><twig:SylamentSupport:Icon :icon="component.getOnIcon" size="xs" /></span>
-                {% endif %}
+            <span {{ sy_attrs({
+                class: ['sy-fo-toggle-track', onColorAttrs.class],
+                style: onColorAttrs.style,
+            }) }}>
+                <span class="sy-fo-toggle-thumb">
+                    {% if component.hasOffIcon %}
+                        <span class="sy-fo-toggle-icon-off"><twig:SylamentSupport:Icon :icon="component.getOffIcon" size="xs" /></span>
+                    {% endif %}
+
+                    {% if component.hasOnIcon %}
+                        <span class="sy-fo-toggle-icon-on"><twig:SylamentSupport:Icon :icon="component.getOnIcon" size="xs" /></span>
+                    {% endif %}
+                </span>
             </span>
-        </span>
-    </label>
+        </label>
+    {% endblock toggle_column_control %}
 
     {% if error is not null %}
-        <p class="sy-ta-cell-error">{{ error.message }}</p>
+        {% block toggle_column_error_message %}
+            <p class="sy-ta-cell-error">{{ error.message }}</p>
+        {% endblock toggle_column_error_message %}
     {% endif %}
 </div>

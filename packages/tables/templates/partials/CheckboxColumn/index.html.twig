@@ -18,16 +18,20 @@
     record: component.getRecordKey ?? '',
     state: state,
 })) }}>
-    <input {{ sy_attrs({
-        type: 'checkbox',
-        class: 'sy-checkbox',
-        'aria-label': ariaLabel,
-        'aria-invalid': error is not null ? true : null,
-        checked: state == '1',
-        disabled: isDisabled,
-    }, component.getExtraInputAttributes, stimulus_action('sylament--tables--editable-cell', 'commit', 'change')) }}>
+    {% block checkbox_column_control %}
+        <input {{ sy_attrs({
+            type: 'checkbox',
+            class: 'sy-checkbox',
+            'aria-label': ariaLabel,
+            'aria-invalid': error is not null ? true : null,
+            checked: state == '1',
+            disabled: isDisabled,
+        }, component.getExtraInputAttributes, stimulus_action('sylament--tables--editable-cell', 'commit', 'change')) }}>
+    {% endblock checkbox_column_control %}
 
     {% if error is not null %}
-        <p class="sy-ta-cell-error">{{ error.message }}</p>
+        {% block checkbox_column_error_message %}
+            <p class="sy-ta-cell-error">{{ error.message }}</p>
+        {% endblock checkbox_column_error_message %}
     {% endif %}
 </div>

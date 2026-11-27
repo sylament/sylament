@@ -1,0 +1,11 @@
+{% extends '@!SylamentTables/partials/Table/index.html.twig' %}
+
+{% block table_header %}
+    <p class="fixture-override">Above the header.</p>
+    {{ parent() }}
+{% endblock table_header %}
+
+{% block table_record_actions %}
+    {{ parent() }}
+    <td class="sy-ta-cell fixture-override">Record {{ recordKey }}</td>
+{% endblock table_record_actions %}

@@ -1,0 +1,6 @@
+{% extends '@!SylamentTables/partials/CheckboxColumn/index.html.twig' %}
+
+{% block checkbox_column_control %}
+    {{ parent() }}
+    <span class="fixture-override">{{ component.getName }}</span>
+{% endblock checkbox_column_control %}

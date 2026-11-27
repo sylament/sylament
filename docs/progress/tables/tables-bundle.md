@@ -1,8 +1,9 @@
 ---
-description: 'The tables bundle class, its sy_render_table() Twig extension, the TablesIconAlias slots, the package manifest, the translation catalogue and the asset registration.'
+description: 'The tables bundle class, its sy_render_table() Twig extension, the TablesIconAlias slots, the TablesRenderHook positions, the package manifest, the translation catalogue and the asset registration.'
 ports:
   - vendor/filament/tables/src/TablesServiceProvider.php
   - vendor/filament/tables/src/View/TablesIconAlias.php
+  - vendor/filament/tables/src/View/TablesRenderHook.php
   - vendor/filament/tables/resources/js/index.js
 owns:
   - packages/tables/assets/src/styles/index.css
@@ -10,11 +11,12 @@ owns:
   - packages/tables/src/SylamentTablesBundle.php
   - packages/tables/src/Twig/Extension/TableExtension.php
   - packages/tables/src/Twig/TablesIconAlias.php
+  - packages/tables/src/Twig/TablesRenderHook.php
 ---
 # SylamentTablesBundle (tables)
 
 [`Sylament\Tables\SylamentTablesBundle`](../../../packages/tables/src/SylamentTablesBundle.php) ports Filament's [`TablesServiceProvider`](../../../vendor/filament/tables/src/TablesServiceProvider.php): Spatie's `PackageServiceProvider` lifecycle becomes a Symfony `AbstractBundle` through [`SylamentBundle`](../../../packages/support/src/SylamentBundle.php).
-This file also documents the two Twig-side pieces beside it, [`TableExtension`](../../../packages/tables/src/Twig/Extension/TableExtension.php) (the `sy_render_table()` template helper) and [`TablesIconAlias`](../../../packages/tables/src/Twig/TablesIconAlias.php) (the overridable icon slots, under the [`View\` → `Twig\`](../translations.md#namespace-segments) segment), and the package manifest that declares what `src/` needs.
+This file also documents the Twig-side pieces beside it, [`TableExtension`](../../../packages/tables/src/Twig/Extension/TableExtension.php) (the `sy_render_table()` template helper), [`TablesIconAlias`](../../../packages/tables/src/Twig/TablesIconAlias.php) (the overridable icon slots) and [`TablesRenderHook`](../../../packages/tables/src/Twig/TablesRenderHook.php) (the render-hook positions), both under the [`View\` → `Twig\`](../translations.md#namespace-segments) segment, and the package manifest that declares what `src/` needs.
 
 ## Surface
 
@@ -26,6 +28,9 @@ This file also documents the two Twig-side pieces beside it, [`TableExtension`](
 | `TablesIconAlias::FILTERS_QUERY_BUILDER_CONSTRAINTS_*` | [`TablesIconAlias`](../../../vendor/filament/tables/src/View/TablesIconAlias.php) | skipped | — | [deprecated for `QueryBuilderIconAlias::CONSTRAINTS_*`](../README.md#statuses) |
 | `TablesIconAlias::COLUMNS_COLLAPSE_BUTTON` | [`TablesIconAlias`](../../../vendor/filament/tables/src/View/TablesIconAlias.php) | blocked | the layout columns (`Columns\Layout\`) | [detail](#an-alias-lands-with-the-component-that-reads-it) |
 | `TablesIconAlias::ACTIONS_OPEN_BULK_ACTIONS` | [`TablesIconAlias`](../../../vendor/filament/tables/src/View/TablesIconAlias.php) | skipped | — | [action-group.md](../actions/action-group.md#bulkactiongroup-sets-its-icon-explicitly-and-re-homes-its-label-key) |
+| [`TablesRenderHook`](../../../packages/tables/src/Twig/TablesRenderHook.php) — every position the table partial renders | [`TablesRenderHook`](../../../vendor/filament/tables/src/View/TablesRenderHook.php) | done | — | [semantics](#the-table-partial-renders-filaments-render-hook-positions-under-its-hosts-class) |
+| `TablesRenderHook::FILTER_INDICATORS` | [`TablesRenderHook`](../../../vendor/filament/tables/src/View/TablesRenderHook.php) | blocked | Filament's `Indicator` list as the hook's data | [detail](#filter_indicators-waits-for-filaments-indicator-data) |
+| `TablesRenderHook::TOOLBAR_TOGGLE_COLUMN_TRIGGER_AFTER` / `_BEFORE` | [`TablesRenderHook`](../../../vendor/filament/tables/src/View/TablesRenderHook.php) | skipped | — | [deprecated for `TOOLBAR_COLUMN_MANAGER_TRIGGER_*`](../README.md#statuses) |
 | [`ext-mbstring` on the package manifest](../../../packages/tables/composer.json) | — (Sylament-only; Filament's manifest declares no extensions) | done | — | [diverges](#the-manifest-declares-ext-mbstring) |
 | [`sylament/forms` on the package manifest](../../../packages/tables/composer.json) | [`filament/forms` on Filament's](../../../vendor/filament/tables/composer.json) | done | — | [diverges](#the-manifest-declares-sylamentforms) |
 | [`ext-intl`, `symfony/html-sanitizer` and `symfony/validator` on the package manifest](../../../packages/tables/composer.json) | [`ext-intl` on `filament/support`'s](../../../vendor/filament/support/composer.json); the two Symfony packages have no Filament counterpart | done | — | [diverges](#the-manifest-requires-ext-intl-and-two-symfony-packages-where-the-call-is-and-only-suggests-leaguecommonmark) |
@@ -45,6 +50,12 @@ The absent constant waits on a feature the package does not build: `COLUMNS_COLL
 `ACTIONS_OPEN_BULK_ACTIONS` is the exception whose feature ships: Filament's actions package reads it from `BulkActionGroup::setUp()`, and the port keeps actions from reaching into tables for its icon ([action-group.md](../actions/action-group.md#bulkactiongroup-sets-its-icon-explicitly-and-re-homes-its-label-key)), so nothing would read the constant.
 Each new alias needs its default glyph in [the fixture icon set](../../../tests/Fixtures/assets/icons/heroicons), because ux-icons resolves a missing local icon by throwing rather than by rendering nothing.
 
+### `FILTER_INDICATORS` waits for Filament's indicator data
+
+Filament's `tables::filter.indicators` replaces the active filters' indicators when a hook fills it, and hands the hook `filterIndicators`, the list of `Indicator` objects (`HasFilterIndicators.php` at `:66-70`).
+The port's `getFilterIndicators()` yields [carriers](indicator.md) pairing each `Indicator` with the live action that removes it, so a hook ported as it is would receive data of another shape than a hook written for Filament reads, and the constant is not in the class.
+**Next step:** hand the hook the carriers' `Indicator` objects under `filterIndicators`, render it in place of `table_filter_indicators` when it fills, and add the constant.
+
 ### The `Make*` commands and stub publishing are not ported
 
 `->hasCommands([MakeColumnCommand, MakeLivewireTableCommand, MakeTableCommand])` generates a user column class, a Livewire table component and a table class from Filament's [`stubs/`](../../../vendor/filament/tables/stubs) (`ColumnView.stub`, `LivewireTableView.stub`), which `packageBooted()` also publishes into the app's `stubs/filament/`.
@@ -58,6 +69,14 @@ A Symfony console command and a Twig-based generator have nothing package-specif
 A template reads an alias where the markup renders the icon: the table partial for the sort chevrons, the group header's collapse button, the reorder handle, the empty state and the collapsible above-content filters' funnel, the [`SearchField`](../../../packages/tables/templates/components/SearchField/index.html.twig) component for `SEARCH_FIELD`, and the column manager's item list for its own reorder handle.
 PHP reads the rest, because the icon is chosen before any template runs: the filter, remove-all-filters, column-manager, grouping and reorder triggers are `Action` objects whose icon is set where the action is built ([`HasFilters`](../../../packages/tables/src/Table/Concerns/HasFilters.php), [`HasColumnManager`](column-manager.md), [`CanGroupRecords`](grouping.md), [`CanReorderRecords`](../../../packages/tables/src/Table/Concerns/CanReorderRecords.php)), and [`IconColumn`](icon-column.md)'s `getTrueIcon()` / `getFalseIcon()` resolve the boolean pair through the icon manager because the fallback has to yield to a `trueIcon()` the caller set.
 Either way the alias is overridable end to end.
+
+### The table partial renders Filament's render-hook positions under its host's class
+
+Every position passes the host's class as its one scope, as Filament's pass `$livewire::class`, read through `Table::getLiveComponentClass()` (`@internal`), since Twig has no `::class`; so a hook registered under a host class renders in that host's table only.
+`tables::content.before` and `.after` hand the hook `hasPagination` (whether the pagination renders), `records` (`null` until a lazy-loaded table loads) and `table`, and `tables::header.cell` hands it `column` and `isReordering` and, when it fills, replaces the column's header cell, so a replacement brings its own sort control, as Filament's does.
+A pair renders wherever the element holding it renders, whatever the region it brackets shows: `tables::header.before` and `.after`, `tables::toolbar.before` and `.after` and `tables::content.before` and `.after` render on every table, inside `.sy-ta-ctn`; `tables::toolbar.start` and `.end` and the search and column-manager-trigger pairs render inside the toolbar, and the reorder-trigger and grouping-selector pairs inside its start group, each only while that element renders; and the selection actions' pair renders inside the banner's second child, the wrapper Filament gives the actions.
+Filament renders its header and toolbar containers on every table and hides them on the client ([table.md](table.md#the-partial-emits-no-header-scaffolding-and-no-content-wrapper)), so a hook inside its toolbar renders on a table with nothing in the toolbar, where the port's toolbar, and every hook inside it, renders only while something goes in it.
+Filament's `.fi-ta-header-ctn` holds the header and toolbar pairs, and the port has no such container, so their output lands as children of `.sy-ta-ctn`; the port also keeps its own order and renders the filters above the content after `tables::toolbar.after`, where Filament renders them before `tables::toolbar.before`.
 
 ### Leaving `@sylament/tables` out of `controllers.json` disables every controller without an error
 

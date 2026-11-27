@@ -75,3 +75,13 @@ it('keeps its cell out of the record link a clickable row wraps its other cells 
         ->and($crawler)->toContainElement(Selectors::cell('north', 'ticked') . ' ' . Selectors::PLAIN_CELL_WRAPPER)
         ->and($crawler->filter(Selectors::cell('north', 'ticked') . ' ' . Selectors::LINKED_CELL_WRAPPER))->toHaveCount(0);
 });
+
+it("renders an application's override of its control beside the shipped box", function (): void {
+    $this::bootKernel(['environment' => 'template_overrides']);
+    $this->seed($sample = new ColumnKindSample('Rinsed'));
+
+    $crawler = $this->createLiveComponent(EditableFlaggedSampleTable::class)->render()->crawler();
+
+    expect($crawler)->toContainElement(Selectors::cell((string) $sample->id, 'flagged') . ' ' . Selectors::CHECKBOX_COLUMN . ' .fixture-override', 'flagged')
+        ->and($crawler->filter(Selectors::cell((string) $sample->id, 'flagged') . ' input[type="checkbox"]'))->toHaveCount(1);
+});

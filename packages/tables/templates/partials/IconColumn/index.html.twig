@@ -15,7 +15,9 @@
         title: (emptyTooltip is sy_markup ? emptyTooltip|striptags : emptyTooltip) ?: null,
     }, component.getExtraAttributes) }}>
         {%- if placeholder is not empty -%}
-            <p class="sy-ta-placeholder">{{ placeholder }}</p>
+            {%- block icon_column_placeholder -%}
+                <p class="sy-ta-placeholder">{{ placeholder }}</p>
+            {%- endblock icon_column_placeholder -%}
         {%- endif -%}
     </div>
 {% else %}
@@ -41,11 +43,13 @@
                 {%- endif -%}
             {%- endset -%}
 
-            {%- if item.url -%}
-                <a {{ sy_attrs({href: item.url, target: shouldOpenUrlInNewTab ? '_blank' : null}) }}>{{ icon }}</a>
-            {%- else -%}
-                {{- icon -}}
-            {%- endif -%}
+            {%- block icon_column_item -%}
+                {%- if item.url -%}
+                    <a {{ sy_attrs({href: item.url, target: shouldOpenUrlInNewTab ? '_blank' : null}) }}>{{ icon }}</a>
+                {%- else -%}
+                    {{- icon -}}
+                {%- endif -%}
+            {%- endblock icon_column_item -%}
         {%- endfor -%}
     </div>
 {% endif %}

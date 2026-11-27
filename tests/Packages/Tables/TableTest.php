@@ -14,6 +14,7 @@ use Sylament\Tests\Fixtures\Tables\ExtraAttributedProductTable;
 use Sylament\Tests\Fixtures\Tables\FilterableLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\GroupedLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\HeadedLarderJarTable;
+use Sylament\Tests\Fixtures\Tables\HookedLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\LinkedLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\ProductTable;
 use Sylament\Tests\Fixtures\Tables\ReorderableLarderJarTable;
@@ -344,5 +345,47 @@ describe('filters chrome', function (): void {
 
         expect($crawler->filter('.sy-ta-filters-dropdown' . SupportSelectors::TELEPORTED_DROPDOWN . ' ' . Selectors::FILTERS_TRIGGER))->toHaveCount(1)
             ->and($crawler)->toContainElement('.sy-ta-filters-trigger-badge-ctn ' . SupportSelectors::BADGE . SupportSelectors::size('xs'), '1');
+    });
+});
+
+describe('render hooks', function (): void {
+    it("renders the host's hook pair around the toolbar", function (): void {
+        $crawler = $this->createLiveComponent(HookedLarderJarTable::class)->render()->crawler();
+
+        expect($crawler->filter('.fixture-table-hook, ' . Selectors::TOOLBAR)->each(static fn (Crawler $node): string => $node->matches(Selectors::TOOLBAR) ? 'toolbar' : $node->text()))
+            ->toBe(['toolbar before', 'toolbar', 'toolbar after']);
+    });
+
+    it('renders no hook registered for another host', function (): void {
+        $this->seed(new LarderJar('Plum'));
+
+        $crawler = $this->createLiveComponent(HeadedLarderJarTable::class)->render()->crawler();
+
+        expect($crawler->filter(Selectors::TOOLBAR))->toHaveCount(1)
+            ->and($crawler->filter('.fixture-table-hook, .fixture-header-cell'))->toHaveCount(0)
+            ->and($crawler)->toContainElement(Selectors::HEADER_CELL, 'Label');
+    });
+
+    it("replaces each column's header cell with the host's header-cell hook, handed the column", function (): void {
+        $this->seed(new LarderJar('Plum'));
+
+        $crawler = $this->createLiveComponent(HookedLarderJarTable::class)->render()->crawler();
+
+        expect($crawler)->toContainElement(Selectors::HEADER_CELLS . '.fixture-header-cell', 'label')
+            ->and($crawler->filter(Selectors::HEADER_CELL))->toHaveCount(0);
+    });
+});
+
+describe('blocks', function (): void {
+    it("renders an application's override of a region inside its condition and of the actions cell every row prints", function (): void {
+        $this::bootKernel(['environment' => 'template_overrides']);
+        $this->seed($plum = new LarderJar('Plum'));
+
+        $crawler = $this->createLiveComponent(HookedLarderJarTable::class)->render()->crawler();
+
+        expect($crawler->filter('.fixture-override, ' . Selectors::HEADER)->each(static fn (Crawler $node): string => $node->matches(Selectors::HEADER) ? 'header' : $node->text()))
+            ->toBe(['Above the header.', 'header', "Record {$plum->id}"])
+            ->and($crawler)->toContainButtons(Selectors::row((string) $plum->id) . ' ' . Selectors::RECORD_ACTIONS . ' button', ['Open'])
+            ->and($crawler)->toContainElement(Selectors::row((string) $plum->id) . ' td.fixture-override', "Record {$plum->id}");
     });
 });

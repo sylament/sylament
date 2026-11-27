@@ -1,0 +1,14 @@
+{% props
+    field,
+
+    labelAsHeading = false,
+    labelPrefix = sy_markup(block('labelPrefix') ?? ''),
+    labelSuffix = sy_markup(block('labelSuffix') ?? ''),
+
+    content = sy_markup(block('content') ?? '')
+%}
+
+<fieldset class="fixture-framed-field-wrapper">
+    <legend>{{ labelPrefix }}{{ field.getLabel }}{{ labelSuffix }}</legend>
+    {{ content }}
+</fieldset>

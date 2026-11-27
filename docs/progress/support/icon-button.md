@@ -35,7 +35,11 @@ The `## Details` entries below also serve the same rows on [`Badge`](badge.md) a
 
 ## Blocks
 
-`IconButton` declares no block: the icon is the root's only child and `label` renders as the root's attributes, so the template is its one region and a file override replaces it.
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `icon_button_icon` | the icon: `icon`, `iconAlias` and `iconSize` | the icon `sy_generate_icon_html()` emits, the root's only child, always rendered | no |
+
+`label` renders as the root's `aria-label` and `title` attributes, so it is no region of its own.
 
 ## Details
 

@@ -39,9 +39,10 @@ It has no Sylament PHP class: it ports Filament's Blade `button/index.blade.php`
 
 | Block | Region | Wraps | Captured |
 | --- | --- | --- | --- |
+| `button_icon` | the icon: `icon`, `iconAlias`, `iconSize` and `iconPosition` | the icon `sy_generate_icon_html()` emits, inside `icon` | yes |
 | `button_label` | the label, the `content` slot | the bare `content` print, which has no element of its own | no |
 
-The icon gets no block, because it prints before or after the label by `iconPosition` and one block cannot sit at both positions.
+The icon's block is captured once before the root element (`{% set iconHtml %}…{% endset %}`), because the icon prints before or after the label by `iconPosition`, and the captured variable then prints at either position.
 
 ## Details
 

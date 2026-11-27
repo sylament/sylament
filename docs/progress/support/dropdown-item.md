@@ -39,9 +39,9 @@ There is no Sylament PHP class, matching the other trigger primitives: the colou
 
 | Block | Region | Wraps | Captured |
 | --- | --- | --- | --- |
+| `dropdown_item_icon` | the icon: `icon`, `iconAlias` and `iconSize` | the icon `sy_generate_icon_html()` emits before the label, inside `icon` | no |
 | `dropdown_item_label` | the label, the `content` slot | the `<span class="sy-dropdown-item-label">`, always rendered | no |
 
-The icon gets no block: it is one element `sy_generate_icon_html()` generates, replaced through its icon or its icon alias.
 
 ## Details
 

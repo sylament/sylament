@@ -38,9 +38,10 @@ The rows it shares with [`IconButton`](icon-button.md) link that file's entries.
 
 | Block | Region | Wraps | Captured |
 | --- | --- | --- | --- |
+| `link_icon` | the icon: `icon`, `iconAlias`, `iconSize` and `iconPosition` | the icon `sy_generate_icon_html()` emits, inside `icon` | yes |
 | `link_label` | the label, the `content` slot | the `<span class="sy-link-label">`, inside `not labelSrOnly` | no |
 
-The icon gets no block, because it prints before or after the label by `iconPosition` and one block cannot sit at both positions.
+The icon's block is captured once before the root element (`{% set iconHtml %}…{% endset %}`), because the icon prints before or after the label by `iconPosition`, and the captured variable then prints at either position.
 
 ## Details
 

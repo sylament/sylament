@@ -17,6 +17,7 @@ ports:
   - vendor/filament/filament/src/Http/Middleware/SetUpPanel.php
 owns:
   - packages/panels/src/CurrentPanel.php
+  - packages/panels/src/CurrentPanelOverrides.php
   - packages/panels/src/Exceptions/NoDefaultPanelSetException.php
   - packages/panels/src/Panel.php
   - packages/panels/src/Panel/Concerns/HasBrandLogo.php
@@ -30,7 +31,6 @@ owns:
   - packages/panels/src/PanelProvider.php
   - packages/panels/src/PanelRegistry.php
   - packages/panels/src/SylamentPanelsBundle.php
-  - packages/panels/src/Twig/CurrentPanelRenderHooks.php
   - packages/panels/src/Twig/Extension/PanelExtension.php
 ---
 # Panel (panels)
@@ -158,7 +158,7 @@ Nothing guards against either.
 ### A panel's hooks render wherever it is the current panel
 
 `Panel::renderHook()` keeps Filament's signature and stores the hook on the panel, under the global scope when `$scopes` is `null`.
-Panels answers support's `@internal` `CurrentRenderHooks` contract from `CurrentPanel::get()` (`CurrentPanelRenderHooks`, which decorates support's null implementation, so it takes over whichever bundle loads first), so [`ViewManager`](../support/view-manager.md#hooks-render-global-scope-first-app-wide-before-the-current-panels) renders the current panel's hooks after the app-wide ones of each scope, and no other panel's.
+Panels answers support's `@internal` `CurrentOverrides` contract from `CurrentPanel::get()` (`CurrentPanelOverrides`, which decorates support's null implementation, so it takes over whichever bundle loads first), so [`ViewManager`](../support/view-manager.md#hooks-render-global-scope-first-app-wide-before-the-current-panels) renders the current panel's hooks after the app-wide ones of each scope, and no other panel's.
 A hook renders on a page load, on a live re-render of a page, relation manager or global search, whose [panel prop](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates) restores the panel before anything renders, and inside each action of a live `_batch`, whose sub-requests fall back to the main request's panel.
 Outside a panel no panel hook renders.
 

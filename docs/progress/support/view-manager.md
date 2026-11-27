@@ -4,9 +4,9 @@ ports:
   - vendor/filament/support/src/View/ViewManager.php
   - vendor/filament/support/src/Facades/FilamentView.php
 owns:
-  - packages/support/src/Contracts/CurrentRenderHooks.php
+  - packages/support/src/Configuration/NullCurrentOverrides.php
+  - packages/support/src/Contracts/CurrentOverrides.php
   - packages/support/src/Twig/Extension/RenderHookExtension.php
-  - packages/support/src/Twig/NullCurrentRenderHooks.php
   - packages/support/src/Twig/RenderHookProvider.php
   - packages/support/src/Twig/ViewManager.php
 ---
@@ -14,7 +14,7 @@ owns:
 
 [`Sylament\Support\Twig\ViewManager`](../../../packages/support/src/Twig/ViewManager.php) ports Filament's render-hook registry under the `View\` → `Twig\` idiom ([translations.md](../translations.md)): a hook is a closure registered under a name and, optionally, scopes, and a template renders every hook of a name at its position.
 It is a shared container service (`sylament_support.view_manager`, aliased by its class), and a template reaches it through [`RenderHookExtension`](../../../packages/support/src/Twig/Extension/RenderHookExtension.php)'s `sy_render_hook()` and `sy_has_render_hook()`, which call it as a Twig runtime, so `Environment`, the extension and the manager depend on one another without a cycle.
-An application registers app-wide hooks in a [`RenderHookProvider`](../../../packages/support/src/Twig/RenderHookProvider.php) service, and one panel's through `Panel::renderHook()`; the manager reads the current panel's hooks through the `@internal` [`CurrentRenderHooks`](../../../packages/support/src/Contracts/CurrentRenderHooks.php) contract, whose default [`NullCurrentRenderHooks`](../../../packages/support/src/Twig/NullCurrentRenderHooks.php) contributes none, so support never depends on panels.
+An application registers app-wide hooks in a [`RenderHookProvider`](../../../packages/support/src/Twig/RenderHookProvider.php) service, and one panel's through `Panel::renderHook()`; the manager reads the current panel's hooks through the `@internal` [`CurrentOverrides`](../../../packages/support/src/Contracts/CurrentOverrides.php) contract, whose default [`NullCurrentOverrides`](../../../packages/support/src/Configuration/NullCurrentOverrides.php) contributes none, so support never depends on panels.
 
 ```php
 final class AnalyticsHooks extends RenderHookProvider
@@ -42,7 +42,7 @@ final class AnalyticsHooks extends RenderHookProvider
 | [`RenderHookProvider::renderHooks(ViewManager $view)`, autoconfigured with `SylamentSupportBundle::RENDER_HOOK_PROVIDER_TAG`](../../../packages/support/src/Twig/RenderHookProvider.php) | [`FilamentView::registerRenderHook()`](../../../vendor/filament/support/src/Facades/FilamentView.php) | done | — | [diverges](#app-wide-hooks-come-from-provider-services-not-the-facade) · [semantics](#the-providers-register-once-and-their-hooks-outlive-a-kernel-reset) · [semantics](#a-provider-that-throws-leaves-no-hook-registered) |
 | [`hasRenderHook(string $name, string\|array\|null $scopes = null)`](../../../packages/support/src/Twig/ViewManager.php) | [`ViewManager::hasRenderHook()`](../../../vendor/filament/support/src/View/ViewManager.php) | done | — | [semantics](#hooks-render-global-scope-first-app-wide-before-the-current-panels) |
 | [`renderHook(string $name, string\|array\|null $scopes = null, array $data = [])`, returning `Markup`](../../../packages/support/src/Twig/ViewManager.php) | [`ViewManager::renderHook()`](../../../vendor/filament/support/src/View/ViewManager.php) | done | — | [semantics](#hooks-render-global-scope-first-app-wide-before-the-current-panels) · [semantics](#a-hook-receives-data-and-scopes-and-returns-html-a-markup-a-template-or-null) · [diverges](#a-hook-that-returns-any-other-value-throws) |
-| [The current scope's hooks: `CurrentRenderHooks`, `NullCurrentRenderHooks` by default](../../../packages/support/src/Contracts/CurrentRenderHooks.php) | — (no Filament source) | done | — | [semantics](#hooks-render-global-scope-first-app-wide-before-the-current-panels) |
+| [The current scope's hooks: `CurrentOverrides::getRenderHooks()`, `NullCurrentOverrides` by default](../../../packages/support/src/Contracts/CurrentOverrides.php) | — (no Filament source) | done | — | [semantics](#hooks-render-global-scope-first-app-wide-before-the-current-panels) |
 | [`sy_render_hook()` and `sy_has_render_hook()`](../../../packages/support/src/Twig/Extension/RenderHookExtension.php) | [`FilamentView::renderHook()` / `hasRenderHook()`](../../../vendor/filament/support/src/Facades/FilamentView.php) in Blade | done | — | [semantics](#a-template-passes-its-scopes-and-a-hook-name-as-a-string) |
 | `normalizeRenderHookName()` and its alias table | [`ViewManager.php`](../../../vendor/filament/support/src/View/ViewManager.php) | skipped | — | [diverges](#the-alias-table-is-not-ported) |
 | `spa()`, `spaUrlExceptions()`, `hasSpaMode()`, `hasSpaPrefetching()` | [`ViewManager.php`](../../../vendor/filament/support/src/View/ViewManager.php) | skipped | — | [diverges](#the-spa-members-are-not-ported) |

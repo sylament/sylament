@@ -6,7 +6,7 @@ namespace Sylament\Support\Twig;
 
 use Closure;
 use LogicException;
-use Sylament\Support\Contracts\CurrentRenderHooks;
+use Sylament\Support\Contracts\CurrentOverrides;
 use Sylament\Support\Evaluation\Invoker;
 use Throwable;
 use Twig\Markup;
@@ -39,7 +39,7 @@ class ViewManager
         private readonly iterable $providers,
         private readonly Invoker $invoker,
         private readonly TemplateRenderer $templateRenderer,
-        private readonly CurrentRenderHooks $currentRenderHooks,
+        private readonly CurrentOverrides $currentOverrides,
     ) {
     }
 
@@ -76,7 +76,7 @@ class ViewManager
 
         $scopes = wrap($scopes);
 
-        foreach ([$this->renderHooks, $this->currentRenderHooks->getRenderHooks()] as $renderHooks) {
+        foreach ([$this->renderHooks, $this->currentOverrides->getRenderHooks()] as $renderHooks) {
             foreach (['', ...$scopes] as $scopeName) {
                 if (($renderHooks[$name][$scopeName] ?? []) !== []) {
                     return true;
@@ -96,7 +96,7 @@ class ViewManager
         $this->callRenderHookProviders();
 
         $scopes = wrap($scopes);
-        $sources = [$this->renderHooks[$name] ?? [], $this->currentRenderHooks->getRenderHooks()[$name] ?? []];
+        $sources = [$this->renderHooks[$name] ?? [], $this->currentOverrides->getRenderHooks()[$name] ?? []];
         $renderedHooks = [[], []];
 
         $hooks = [];

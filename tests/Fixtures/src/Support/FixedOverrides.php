@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Sylament\Tests\Fixtures\Support;
 
 use Closure;
-use Sylament\Support\Contracts\CurrentRenderHooks;
+use Sylament\Support\Contracts\CurrentOverrides;
 
 /**
  * The current scope's hooks a test hands a `ViewManager` it builds, standing in for a panel's.
  */
-final readonly class PanelRenderHooks implements CurrentRenderHooks
+final readonly class FixedOverrides implements CurrentOverrides
 {
     /**
      * @param array<string, array<string, array<int, Closure>>> $hooks

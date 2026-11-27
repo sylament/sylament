@@ -8,8 +8,9 @@ use RuntimeException;
 use Sylament\Support\Colors\ColorManager;
 use Sylament\Support\Components\Component;
 use Sylament\Support\Configuration\ComponentManager;
+use Sylament\Support\Configuration\NullCurrentOverrides;
 use Sylament\Support\Contracts\ConfiguresDefaults;
-use Sylament\Support\Contracts\CurrentRenderHooks;
+use Sylament\Support\Contracts\CurrentOverrides;
 use Sylament\Support\Contracts\LoadingIndicator;
 use Sylament\Support\DependencyInjection\Compiler\ComponentResolverPass;
 use Sylament\Support\DependencyInjection\Compiler\PrivateServiceIdsPass;
@@ -31,7 +32,6 @@ use Sylament\Support\Twig\Extension\GridExtension;
 use Sylament\Support\Twig\Extension\IconExtension;
 use Sylament\Support\Twig\Extension\MarkupExtension;
 use Sylament\Support\Twig\Extension\RenderHookExtension;
-use Sylament\Support\Twig\NullCurrentRenderHooks;
 use Sylament\Support\Twig\RenderHookProvider;
 use Sylament\Support\Twig\TemplateRenderer;
 use Sylament\Support\Twig\ViewManager;
@@ -272,14 +272,14 @@ class SylamentSupportBundle extends SylamentBundle
                 '$providers' => tagged_iterator(self::RENDER_HOOK_PROVIDER_TAG),
                 '$invoker' => service(Invoker::class),
                 '$templateRenderer' => service(TemplateRenderer::class),
-                '$currentRenderHooks' => service(CurrentRenderHooks::class),
+                '$currentOverrides' => service(CurrentOverrides::class),
             ])
             ->tag('twig.runtime')
             ->alias(ViewManager::class, 'sylament_support.view_manager');
 
         $services
-            ->set('sylament_support.null_current_render_hooks', NullCurrentRenderHooks::class)
-            ->alias(CurrentRenderHooks::class, 'sylament_support.null_current_render_hooks');
+            ->set('sylament_support.null_current_overrides', NullCurrentOverrides::class)
+            ->alias(CurrentOverrides::class, 'sylament_support.null_current_overrides');
 
         $services
             ->set('sylament_support.invoker', Invoker::class)

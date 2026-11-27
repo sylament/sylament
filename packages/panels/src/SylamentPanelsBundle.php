@@ -19,7 +19,6 @@ use Sylament\Panels\Resources\RelationManagers\RelationManager;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
-use Sylament\Panels\Twig\CurrentPanelRenderHooks;
 use Sylament\Panels\Twig\Extension\PanelExtension;
 use Sylament\Support\SylamentBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -89,8 +88,8 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->autoconfigure()
             ->set(CurrentPanel::class)
                 ->autowire()
-            ->set('sylament_panels.current_render_hooks', CurrentPanelRenderHooks::class)
-                ->decorate('sylament_support.null_current_render_hooks')
+            ->set('sylament_panels.current_overrides', CurrentPanelOverrides::class)
+                ->decorate('sylament_support.null_current_overrides')
                 ->args([service(CurrentPanel::class)])
             ->set('sylament_panels.panel_extension', PanelExtension::class)
                 ->args([service(CurrentPanel::class)])

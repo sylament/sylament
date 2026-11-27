@@ -42,7 +42,7 @@ trait HasRenderHooks
     }
 
     /**
-     * @internal the shape `CurrentRenderHooks` hands the view manager
+     * @internal the shape `CurrentOverrides::getRenderHooks()` hands the view manager
      *
      * @return array<string, array<string, array<int, Closure>>>
      */

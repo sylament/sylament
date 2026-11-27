@@ -6,7 +6,7 @@ use Sylament\Support\Evaluation\Invoker;
 use Sylament\Support\Twig\RenderHookProvider;
 use Sylament\Support\Twig\TemplateRenderer;
 use Sylament\Support\Twig\ViewManager;
-use Sylament\Tests\Fixtures\Support\PanelRenderHooks;
+use Sylament\Tests\Fixtures\Support\FixedOverrides;
 use Sylament\Tests\Fixtures\Support\SupportRenderHooks;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\Service\ResetInterface;
@@ -56,7 +56,7 @@ describe('registration', function (): void {
             providers: [$failing],
             invoker: $container->get(Invoker::class),
             templateRenderer: $container->get(TemplateRenderer::class),
-            currentRenderHooks: new PanelRenderHooks(),
+            currentOverrides: new FixedOverrides(),
         );
 
         expect(fn (): Markup => $view->renderHook('fixture::partial'))->toThrow(RuntimeException::class, 'The provider failed.');
@@ -78,7 +78,7 @@ describe('rendering', function (): void {
             providers: [$container->get(SupportRenderHooks::class)],
             invoker: $container->get(Invoker::class),
             templateRenderer: $container->get(TemplateRenderer::class),
-            currentRenderHooks: new PanelRenderHooks([
+            currentOverrides: new FixedOverrides([
                 'fixture::order' => [
                     '' => [0 => static fn (): string => '<li>panel</li>'],
                     'fixture-scope-a' => [1 => static fn (): string => '<li>panel scoped</li>'],
@@ -99,7 +99,7 @@ describe('rendering', function (): void {
             providers: [$container->get(SupportRenderHooks::class)],
             invoker: $container->get(Invoker::class),
             templateRenderer: $container->get(TemplateRenderer::class),
-            currentRenderHooks: new PanelRenderHooks([
+            currentOverrides: new FixedOverrides([
                 'fixture::panel' => ['fixture-scope-b' => [0 => static fn (): string => '<p>panel</p>']],
             ]),
         );

@@ -2,15 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Sylament\Panels\Twig;
+namespace Sylament\Panels;
 
-use Sylament\Panels\CurrentPanel;
-use Sylament\Support\Contracts\CurrentRenderHooks;
+use Sylament\Support\Contracts\CurrentOverrides;
 
 /**
  * @internal
  */
-class CurrentPanelRenderHooks implements CurrentRenderHooks
+class CurrentPanelOverrides implements CurrentOverrides
 {
     public function __construct(
         private readonly CurrentPanel $currentPanel,

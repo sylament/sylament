@@ -1,7 +1,7 @@
 {% extends '@SylamentPanels/partials/Page/form.html.twig' %}
 
-{% block after_form %}
+{% block page_after_form %}
     {# After the form element, never inside it: a relation manager hosts
        forms of its own, which cannot nest in the page's. #}
     {{ sy_render_schema('content') }}
-{% endblock after_form %}
+{% endblock page_after_form %}

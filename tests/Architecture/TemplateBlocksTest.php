@@ -21,7 +21,7 @@ it('names every shipped block by its template and declares none inside a compone
     $templates = TemplateBlocks::shipped();
 
     expect($templates)->not->toBe([])
-        ->and(TemplateBlocks::violations($twig, TemplateBlocks::packagesDirectory(), $templates, [...TemplateBlocks::SLOT_BLOCKS, ...TemplateBlocks::UNRENAMED_PAGE_BLOCKS]))->toBe([]);
+        ->and(TemplateBlocks::violations($twig, TemplateBlocks::packagesDirectory(), $templates, TemplateBlocks::SLOT_BLOCKS))->toBe([]);
 });
 
 it('spots a block off the scheme, a block inside a tag body at any depth, and an exemption nothing uses', function (): void {

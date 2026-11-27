@@ -1,0 +1,6 @@
+{% extends '@!SylamentPanels/components/UserMenu/index.html.twig' %}
+
+{% block user_menu_trigger %}
+    <span class="fixture-user-menu-trigger-override">Signed in</span>
+    {{ parent() }}
+{% endblock user_menu_trigger %}

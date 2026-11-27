@@ -27,24 +27,26 @@
         </button>
 
         <div class="sy-pa-topbar-start">
-            <twig:SylamentPanels:Logo
-                :brandName="brandName"
-                :brandLogo="brandLogo"
-                :darkModeBrandLogo="darkModeBrandLogo"
-                :brandLogoHeight="brandLogoHeight"
-            />
+            {% block topbar_logo %}
+                <twig:SylamentPanels:Logo
+                    :brandName="brandName"
+                    :brandLogo="brandLogo"
+                    :darkModeBrandLogo="darkModeBrandLogo"
+                    :brandLogoHeight="brandLogoHeight"
+                />
+            {% endblock topbar_logo %}
         </div>
 
         <div class="sy-pa-topbar-end">
             {% if hasGlobalSearch %}
-                <twig:SylamentPanels:GlobalSearch />
+                {% block topbar_global_search %}<twig:SylamentPanels:GlobalSearch />{% endblock topbar_global_search %}
             {% endif %}
 
             {% if hasEnd %}
                 {{ end }}
             {% endif %}
 
-            <twig:SylamentPanels:UserMenu />
+            {% block topbar_user_menu %}<twig:SylamentPanels:UserMenu />{% endblock topbar_user_menu %}
         </div>
     </nav>
 </div>

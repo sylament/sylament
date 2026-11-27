@@ -1,9 +1,11 @@
 {% props navigation = [] %}
 
 <div {{ sy_attrs({class: 'sy sy-pa-sub-navigation-sidebar-ctn'}, attributes.all) }}>
-    <ul class="sy-pa-sub-navigation-sidebar">
-        {% for group in navigation %}
-            <twig:SylamentPanels:SidebarGroup :group="group" :groupIndex="'sub-' ~ loop.index0" />
-        {% endfor %}
-    </ul>
+    {% block sub_navigation_sidebar_groups %}
+        <ul class="sy-pa-sub-navigation-sidebar">
+            {% for group in navigation %}
+                <twig:SylamentPanels:SidebarGroup :group="group" :groupIndex="'sub-' ~ loop.index0" />
+            {% endfor %}
+        </ul>
+    {% endblock sub_navigation_sidebar_groups %}
 </div>

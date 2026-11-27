@@ -18,33 +18,37 @@
     }, attributes.all) }}
 >
     {% if group.getLabel %}
-        <{{ labelTag }}
-            {{ sy_attrs({
-                class: 'sy-pa-sidebar-group-btn',
-                type: collapsible ? 'button' : null,
-                'aria-expanded': collapsible ? (group.isCollapsed ? 'false' : 'true') : null,
-                'aria-controls': collapsible ? itemsId : null,
-            }, collapsible ? stimulus_action(sidebarController, 'toggleGroup') : null) }}
-        >
-            {% if group.getIcon %}
-                <twig:SylamentSupport:Icon :icon="group.getIcon" class="sy-pa-sidebar-group-icon" />
-            {% endif %}
+        {% block sidebar_group_label %}
+            <{{ labelTag }}
+                {{ sy_attrs({
+                    class: 'sy-pa-sidebar-group-btn',
+                    type: collapsible ? 'button' : null,
+                    'aria-expanded': collapsible ? (group.isCollapsed ? 'false' : 'true') : null,
+                    'aria-controls': collapsible ? itemsId : null,
+                }, collapsible ? stimulus_action(sidebarController, 'toggleGroup') : null) }}
+            >
+                {% if group.getIcon %}
+                    <twig:SylamentSupport:Icon :icon="group.getIcon" class="sy-pa-sidebar-group-icon" />
+                {% endif %}
 
-            <span class="sy-pa-sidebar-group-label">{{ group.getLabel }}</span>
+                <span class="sy-pa-sidebar-group-label">{{ group.getLabel }}</span>
 
-            {% if collapsible %}
-                <twig:SylamentSupport:Icon
-                    icon="heroicons:chevron-up-20-solid"
-                    :alias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::SIDEBAR_GROUP_COLLAPSE_BUTTON')"
-                    class="sy-pa-sidebar-group-chevron"
-                />
-            {% endif %}
-        </{{ labelTag }}>
+                {% if collapsible %}
+                    <twig:SylamentSupport:Icon
+                        icon="heroicons:chevron-up-20-solid"
+                        :alias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::SIDEBAR_GROUP_COLLAPSE_BUTTON')"
+                        class="sy-pa-sidebar-group-chevron"
+                    />
+                {% endif %}
+            </{{ labelTag }}>
+        {% endblock sidebar_group_label %}
     {% endif %}
 
-    <ul id="{{ itemsId }}" class="sy-pa-sidebar-group-items">
-        {% for item in items %}
-            <twig:SylamentPanels:SidebarItem :item="item" />
-        {% endfor %}
-    </ul>
+    {% block sidebar_group_items %}
+        <ul id="{{ itemsId }}" class="sy-pa-sidebar-group-items">
+            {% for item in items %}
+                <twig:SylamentPanels:SidebarItem :item="item" />
+            {% endfor %}
+        </ul>
+    {% endblock sidebar_group_items %}
 </li>

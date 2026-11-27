@@ -1,5 +1,5 @@
-<twig:SylamentSupport:Dropdown placement="bottom-end" class="sy-pa-user-menu">
-    <twig:block name="trigger">
+{% set userMenuTrigger %}
+    {% block user_menu_trigger %}
         <twig:SylamentSupport:IconButton
             class="sy-pa-user-menu-trigger"
             color="gray"
@@ -7,11 +7,21 @@
             :iconAlias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::USER_MENU_TRIGGER')"
             :label="'layout.actions.open_user_menu.label'|trans(domain: 'sylament-panels')"
         />
-    </twig:block>
+    {% endblock user_menu_trigger %}
+{% endset %}
 
-    <twig:block name="content">
+{% set userMenuThemeSwitcher %}
+    {% block user_menu_theme_switcher %}
         <div class="sy-dropdown-list">
             <twig:SylamentPanels:ThemeSwitcher />
         </div>
-    </twig:block>
-</twig:SylamentSupport:Dropdown>
+    {% endblock user_menu_theme_switcher %}
+{% endset %}
+
+{% block user_menu_dropdown %}
+    <twig:SylamentSupport:Dropdown placement="bottom-end" class="sy-pa-user-menu">
+        <twig:block name="trigger">{{ userMenuTrigger }}</twig:block>
+
+        <twig:block name="content">{{ userMenuThemeSwitcher }}</twig:block>
+    </twig:SylamentSupport:Dropdown>
+{% endblock user_menu_dropdown %}

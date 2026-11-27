@@ -20,7 +20,7 @@
     }, attributes.all) }}
 >
     <div class="sy-pa-page-header-main-ctn">
-        {% block header %}
+        {% block page_header %}
             {% if headerActions is not empty or breadcrumbs is not empty or heading is sy_filled or subheading is sy_filled %}
                 <twig:SylamentPanels:Header :breadcrumbs="breadcrumbs" :heading="heading" :subheading="subheading" :actionsAlignment="headerActionsAlignment">
                     <twig:block name="actions">
@@ -30,7 +30,7 @@
                     </twig:block>
                 </twig:SylamentPanels:Header>
             {% endif %}
-        {% endblock header %}
+        {% endblock page_header %}
 
         <div class="sy-pa-page-main">
             {% if subNavigation is not empty %}
@@ -38,7 +38,7 @@
             {% endif %}
 
             <div class="sy-pa-page-content">
-                {% block content %}{{ sy_render_schema('content') }}{% endblock content %}
+                {% block page_content %}{{ sy_render_schema('content') }}{% endblock page_content %}
             </div>
 
             {% if subNavigation is not empty %}
@@ -46,7 +46,7 @@
             {% endif %}
         </div>
 
-        {% block footer %}{% endblock footer %}
+        {% block page_footer %}{% endblock page_footer %}
     </div>
 
     <twig:SylamentActions:Modals />

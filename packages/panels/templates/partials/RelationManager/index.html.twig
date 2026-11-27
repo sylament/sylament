@@ -2,10 +2,10 @@
 
 <section {{ sy_attrs({class: 'sy sy-pa-relation-manager'}, attributes.all) }}>
     {% if tabs is not empty %}
-        {{ sy_render_component(this.getTabsSchema) }}
+        {% block relation_manager_tabs %}{{ sy_render_component(this.getTabsSchema) }}{% endblock relation_manager_tabs %}
     {% endif %}
 
-    {{ sy_render_table() }}
+    {% block relation_manager_table %}{{ sy_render_table() }}{% endblock relation_manager_table %}
 
     <twig:SylamentActions:Modals />
 </section>

@@ -1,11 +1,11 @@
 {% extends '@SylamentPanels/partials/Page/index.html.twig' %}
 
-{% block content %}
+{% block page_content %}
     {% set tabs = this.getCachedTabs %}
 
     {% if tabs is not empty %}
-        {{ sy_render_component(this.getTabsSchema) }}
+        {% block page_tabs %}{{ sy_render_component(this.getTabsSchema) }}{% endblock page_tabs %}
     {% endif %}
 
-    {{ sy_render_table() }}
-{% endblock content %}
+    {% block page_table %}{{ sy_render_table() }}{% endblock page_table %}
+{% endblock page_content %}

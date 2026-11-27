@@ -19,15 +19,19 @@
     {{ sy_render_hook('panels::simple-layout.start', scopes: renderHookScopes) }}
 
     {% if hasTopbar %}
-        <div class="sy-pa-simple-layout-header">
-            <twig:SylamentPanels:UserMenu />
-        </div>
+        {% block simple_layout_header %}
+            <div class="sy-pa-simple-layout-header">
+                <twig:SylamentPanels:UserMenu />
+            </div>
+        {% endblock simple_layout_header %}
     {% endif %}
 
     <div class="sy-pa-simple-main-ctn">
-        <main {{ sy_attrs({id: 'sy-pa-main', class: ['sy-pa-simple-main', maxContentWidthClass]}) }}>
-            {{ content }}
-        </main>
+        {% block simple_layout_content %}
+            <main {{ sy_attrs({id: 'sy-pa-main', class: ['sy-pa-simple-main', maxContentWidthClass]}) }}>
+                {{ content }}
+            </main>
+        {% endblock simple_layout_content %}
     </div>
 
     {{ sy_render_hook('panels::footer', scopes: renderHookScopes) }}

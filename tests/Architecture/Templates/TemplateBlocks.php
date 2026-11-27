@@ -32,17 +32,6 @@ final class TemplateBlocks
         'support/templates/components/Tabs/index.html.twig' => ['content'],
     ];
 
-    /**
-     * The page partials' blocks that predate the scheme; remove each entry as its block is renamed into the scheme.
-     *
-     * @var array<string, list<string>>
-     */
-    public const array UNRENAMED_PAGE_BLOCKS = [
-        'panels/templates/partials/Page/form.html.twig' => ['form_errors', 'form_actions', 'after_form'],
-        'panels/templates/partials/Page/index.html.twig' => ['header', 'content', 'footer'],
-        'panels/templates/partials/SimplePage/index.html.twig' => ['header', 'content'],
-    ];
-
     public static function packagesDirectory(): string
     {
         return dirname(__DIR__, 3) . '/packages';

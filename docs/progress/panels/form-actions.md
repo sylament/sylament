@@ -29,7 +29,7 @@ The alignment, sticky and inline-label statics live on Filament's `BasePage`, an
 | [`hasFullWidthFormActions()`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) | the same | done | — | — |
 | [`getSubmitFormLiveComponentMethodName()`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) | `getSubmitFormLivewireMethodName()` | done | — | [renamed](../translations.md#idiom) · [semantics](#one-method-name-drives-both-the-form-element-and-the-submit-action) |
 | [`$formActionsAlignment`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) + `getFormActionsAlignment()` + `formActionsAlignment()` + `alignFormActionsStart()` / `Center()` / `End()` | the same six on [`BasePage.php`](../../../vendor/filament/filament/src/Pages/BasePage.php) | done | — | [semantics](#the-alignment-statics-are-process-global-exactly-as-filaments-are) |
-| [`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) — the `<form>`, `form_errors`, `sy_render_schema('form')`, `form_actions`, `after_form` | no counterpart — v5's create and edit pages have no view; `content()` returns a `Form` wrapping an `EmbeddedSchema` and the row | done | — | [diverges](#the-form-element-stays-in-twig-because-the-schemas-form-component-is-unported) |
+| [`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) — the `<form>`, `page_form_errors`, `page_form_schema`, `page_form_actions`, `page_after_form` | no counterpart — v5's create and edit pages have no view; `content()` returns a `Form` wrapping an `EmbeddedSchema` and the row | done | — | [diverges](#the-form-element-stays-in-twig-because-the-schemas-form-component-is-unported) |
 | [`partials/Page/table.html.twig`](../../../packages/panels/templates/partials/Page/table.html.twig) — the tabs strip and `sy_render_table()` | same — `ListRecords::content()` returns an `EmbeddedTable` | done | — | [semantics](#the-table-variant-presumes-two-host-traits-and-says-so-only-by-failing) |
 | [`partials/EditRecord/index.html.twig`](../../../packages/panels/templates/partials/EditRecord/index.html.twig) — the child of the form variant | same | done | — | [has-relation-managers.md](has-relation-managers.md#content-ships-in-a-narrow-shape) |
 | [`CreateRecord::getFormActions()`](../../../packages/panels/src/Resources/Pages/CreateRecord.php) + `getCreateFormAction()` | the same two | done | — | [create-record.md](create-record.md#the-pages-texts-are-read-from-the-sylament-panels-catalogue-under-filaments-key-paths) |
@@ -106,8 +106,8 @@ Call it once per kernel boot, from a [`ConfiguresDefaults`](../../../packages/su
 Filament v5 gives its create and edit pages no view at all: `content()` returns a schema holding a [`Form`](../../../vendor/filament/schemas/src/Components/Form.php) component wrapping an `EmbeddedSchema` and the form `Actions`, and the `<form>` element is that component's own markup, with `livewireSubmitHandler()` naming the action.
 `Form` is [todo in schemas](../schemas/README.md), so the `<form>` here is written in Twig, in one variant the record pages share.
 
-The variant is a strict subset rather than a different design: the same three blocks a `Form` component would expose (`form_errors`, `form_actions`, `after_form`) are named blocks, so a page customising one keeps that override when the component lands and the template's inner half is replaced.
-The record-level error outlet inside `form_errors` is required rather than decorative — a class-level violation that names no field folds onto the schema's own state path, which belongs to no input, so without it a refused submit appears to do nothing.
+The variant is a strict subset rather than a different design: the regions a `Form` component would expose (the error list, the schema, the button row and what follows the form) are [named blocks](#blocks), so a page customising one keeps that override when the component lands and the template's inner half is replaced.
+The record-level error outlet in `page_form_errors` is required rather than decorative — a class-level violation that names no field folds onto the schema's own state path, which belongs to no input, so without it a refused submit appears to do nothing.
 
 ### The cancel action links to the index where Filament goes back in history
 
@@ -131,5 +131,5 @@ It returns with the schema-level surface, not before.
 ### `hasFormWrapper()` is not ported, because the form element is the variant's
 
 Filament's flag lets a page render its form schema **without** the surrounding `<form>`, for a page whose submit lives elsewhere.
-Here the `<form>` is the template variant's, not the schema's: a page that wants no form element points `$template` at the base chrome instead of the form variant and renders its schema from its own `content` block.
+Here the `<form>` is the template variant's, not the schema's: a page that wants no form element points `$template` at the base chrome instead of the form variant and renders its schema from its own `page_content` block.
 That is the same capability reached through a seam the port has, so a second flag would be a second way to say it.

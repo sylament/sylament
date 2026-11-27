@@ -13,7 +13,7 @@ owns:
 ---
 # Custom pages (panels)
 
-[`Sylament\Panels\Pages\Page`](../../../packages/panels/src/Pages/Page.php) is an **actions host and a schemas host**, its partial is a chrome template with three named blocks, and a body arrives either as a `content(Schema): Schema` override or as a child template that `{% extends %}` the chrome and fills `{% block content %}`.
+[`Sylament\Panels\Pages\Page`](../../../packages/panels/src/Pages/Page.php) is an **actions host and a schemas host**, its partial is a chrome template with three named blocks, and a body arrives either as a `content(Schema): Schema` override or as a child template that `{% extends %}` the chrome and fills `{% block page_content %}`.
 The [`SimplePage`](simple-page.md) subclass and the [unsaved-changes guard](unsaved-changes-alert.md) are this file's siblings, and [page.md](page.md) holds the base's declarative half.
 
 **Not to be confused with [`Sylament\Panels\Resources\Pages\Page`](resource-pages.md)**, the resource-page base that **extends** this one.
@@ -28,7 +28,7 @@ Every member this file describes is inherited by the resource base and by every 
 | [`Page implements InteractsWithActions`](../../../packages/panels/src/Pages/Page.php) + the aliased `use HasActions` | `BasePage implements HasActions` + `InteractsWithActions` | done | — | [semantics](page.md#the-actions-host-sits-on-the-base-because-a-trait-outranks-an-inherited-method) |
 | [`Page implements InteractsWithSchemas`](../../../packages/panels/src/Pages/Page.php) + `use HasSchemas` + [`schemas(): []`](../../../packages/panels/src/Pages/Page.php) | `BasePage implements HasSchemas` + `InteractsWithSchemas` | done | — | [semantics](#the-empty-discovery-list-is-mandatory-and-so-is-its-removal-from-every-leaf) |
 | [`content(Schema): Schema`](../../../packages/panels/src/Pages/Page.php) | [`Page::content()`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [semantics](#content-resolves-by-bare-name-so-a-live-request-that-does-not-render-builds-no-body) |
-| The `header` / `content` / `footer` blocks on [`partials/Page/index.html.twig`](../../../packages/panels/templates/partials/Page/index.html.twig) | the `header` / `footer` slots of `page/index.blade.php` and Filament's `getHeader()`/`getFooter()` | done | — | [semantics](#the-block-contract-is-the-page-bodys-public-api) · [renamed](../renames.md#renames) · [semantics](#the-chromes-nested-classes-carry-the-pages-vertical-rhythm) |
+| The `page_header` / `page_content` / `page_footer` blocks on [`partials/Page/index.html.twig`](../../../packages/panels/templates/partials/Page/index.html.twig) | the `header` / `footer` slots of `page/index.blade.php` and Filament's `getHeader()`/`getFooter()` | done | — | [semantics](#the-block-contract-is-the-page-bodys-public-api) · [renamed](../renames.md#renames) · [semantics](#the-chromes-nested-classes-carry-the-pages-vertical-rhythm) |
 | [`Pages\Concerns\InteractsWithHeaderActions`](../../../packages/panels/src/Pages/Concerns/InteractsWithHeaderActions.php) — `getHeaderActions()`, `getCachedHeaderActions()`, `$cachedHeaderActions` | [`Pages/Concerns/InteractsWithHeaderActions.php`](../../../vendor/filament/filament/src/Pages/Concerns/InteractsWithHeaderActions.php) | done | — | [diverges](#header-actions-are-bound-lazily-rather-than-at-boot) · [diverges](#getheaderactions-is-public-so-a-page-copying-filaments-protected-override-fatals) · [semantics](list-records.md#a-list-page-has-no-create-button-until-it-declares-one) |
 | `getActions()` (`@deprecated` for `getHeaderActions()`) | [`Pages/Concerns/InteractsWithHeaderActions.php`](../../../vendor/filament/filament/src/Pages/Concerns/InteractsWithHeaderActions.php) | skipped | — | [renames.md](../renames.md#a-deprecated-filament-member-is-not-ported) |
 | [`$headerActionsAlignment`](../../../packages/panels/src/Pages/Concerns/InteractsWithHeaderActions.php) + `getHeaderActionsAlignment()` + the two-level [`Header`](../../../packages/panels/templates/components/Header/index.html.twig) DOM | the same property and the `fi-header-actions-ctn` wrapper | done | — | [semantics](#the-alignment-class-rides-the-inner-row-and-the-container-is-what-the-breadcrumb-offset-hangs-off) |
@@ -88,20 +88,22 @@ The port will keep it as Filament's static closure on `Pages\Page`, to be assign
 
 ### The block contract is the page body's public API
 
-The base partial [`partials/Page/index.html.twig`](../../../packages/panels/templates/partials/Page/index.html.twig) is chrome plus three blocks, and those three names are what a user's own template overrides:
+The base partial [`partials/Page/index.html.twig`](../../../packages/panels/templates/partials/Page/index.html.twig) is chrome plus three blocks, and those three names, listed in [Blocks](#blocks), are what a page's own template overrides:
 
 | Block | Where it sits | Default |
 | --- | --- | --- |
-| `header` | first child of `sy-pa-page-header-main-ctn` | the `Header` component, rendered only when the page has header actions, breadcrumbs, a heading or a subheading |
-| `content` | inside `sy-pa-page-content`, between the two sub-navigation slots | `{{ sy_render_schema('content') }}` |
-| `footer` | last child of `sy-pa-page-header-main-ctn`, after `sy-pa-page-main` | empty |
+| `page_header` | first child of `sy-pa-page-header-main-ctn` | the `Header` component, rendered only when the page has header actions, breadcrumbs, a heading or a subheading |
+| `page_content` | inside `sy-pa-page-content`, between the two sub-navigation passes | `{{ sy_render_schema('content') }}` |
+| `page_footer` | last child of `sy-pa-page-header-main-ctn`, after `sy-pa-page-main` | empty |
 
-The [form variant](form-actions.md) adds three more inside its own `content` override (`form_errors`, `form_actions` and `after_form`), so a page whose template extends the variant can replace the error list, replace the button row, or hang its own markup below the form without touching the rest.
+`page_header` encloses its own condition, so an override renders on a page with nothing to head, as Filament's `getHeader()` replaces the whole header; every other block of the scheme sits inside its region's condition.
+The [form variant](form-actions.md#blocks) adds its own inside its `page_content` override (`page_form_errors`, `page_form_schema`, `page_form_actions` and `page_after_form`), and so does the [table variant](list-records.md#blocks) (`page_tabs` and `page_table`), so a page whose template extends a variant replaces the error list, the button row or the table, or hangs its own markup below the form, without touching the rest.
 
-Two mechanical rules hold for every one of them.
-**Every `{% endblock %}` is named** (`{% endblock content %}`), which Twig-CS-Fixer's `EndBlockNameRule` enforces across the repo: an unnamed one fails `composer test:twig`, not the render.
+A page's own template extends the chrome or a variant through `@SylamentPanels/…`, and an application changes every page's chrome through `templates/bundles/SylamentPanelsBundle/partials/Page/index.html.twig` extending `@!SylamentPanels/partials/Page/index.html.twig`, with `{{ parent() }}` for the default.
+Two mechanical rules hold for every block.
+**Every `{% endblock %}` is named** (`{% endblock page_content %}`), which Twig-CS-Fixer's `EndBlockNameRule` enforces across the repo: an unnamed one fails `composer test:twig`, not the render.
 And a child template's own top-level `{% set %}` runs before the parent's body and shares one context, so `this`, `attributes` and every preamble variable the chrome computed are visible inside the child's blocks.
-An override of the `header` block reads the crumbs as `breadcrumbs`, which the preamble has mapped through `translateText()`; `this.getBreadcrumbs` returns them untranslated, and a message among them fails the render, since symfony/translation's `TranslatableMessage` is not `Stringable` ([diverges](page.md#a-breadcrumb-may-be-a-message-which-the-page-partial-translates)).
+An override of the `page_header` block reads the crumbs as `breadcrumbs`, which the preamble has mapped through `translateText()`; `this.getBreadcrumbs` returns them untranslated, and a message among them fails the render, since symfony/translation's `TranslatableMessage` is not `Stringable` ([diverges](page.md#a-breadcrumb-may-be-a-message-which-the-page-partial-translates)).
 The shared context is what makes `sy_render_schema()`, `sy_render_table()` and `live_action()` legal in a child at all: all three read `this` out of the Twig context, and inside a `<twig:>` component's block body `this` is that component rather than the page, which is why the chrome is a **template** a child extends, and not a Twig component a page nests inside.
 
 ### The chrome's nested classes carry the page's vertical rhythm
@@ -241,7 +243,7 @@ Four things the shape depends on:
 - **`getRecordTitle()` is the only pre-mount-safe title reader.**
   `PageController` reads `getTitle()` off an **un-mounted** page for the document `<title>`, so a `getTitle()` override that calls `getRecord()` 404s every GET of the page, [the trap the edit page's own guard exists for](edit-record.md#the-document-title-of-an-edit-page-carries-the-record-label-not-the-record-title).
 - **The body is either a `content()` override or a child template.**
-  On the template route the page's template extends the base chrome and fills `{% block content %}` with markup that reads `this.getRecord`.
+  On the template route the page's template extends the base chrome and fills `{% block page_content %}` with markup that reads `this.getRecord`.
 
 ## Divergences
 

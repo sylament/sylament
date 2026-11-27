@@ -20,13 +20,15 @@
 
     {{ sy_render_hook('panels::topbar.before', scopes: renderHookScopes) }}
 
-    <twig:SylamentPanels:Topbar
-        :brandName="panel?.getBrandName"
-        :brandLogo="panel?.getBrandLogo"
-        :darkModeBrandLogo="panel?.getDarkModeBrandLogo"
-        :brandLogoHeight="panel?.getBrandLogoHeight"
-        :hasGlobalSearch="panel?.isGlobalSearchEnabled ?? false"
-    />
+    {% block layout_topbar %}
+        <twig:SylamentPanels:Topbar
+            :brandName="panel?.getBrandName"
+            :brandLogo="panel?.getBrandLogo"
+            :darkModeBrandLogo="panel?.getDarkModeBrandLogo"
+            :brandLogoHeight="panel?.getBrandLogoHeight"
+            :hasGlobalSearch="panel?.isGlobalSearchEnabled ?? false"
+        />
+    {% endblock layout_topbar %}
 
     {{ sy_render_hook('panels::topbar.after', scopes: renderHookScopes) }}
 
@@ -35,24 +37,28 @@
 
         <div {{ sy_attrs({class: 'sy-pa-sidebar-overlay'}, stimulus_action(sidebarController, 'close', 'click')) }}></div>
 
-        <twig:SylamentPanels:Sidebar
-            :navigation="panel?.getNavigation ?? []"
-            :brandName="panel?.getBrandName"
-            :brandLogo="panel?.getBrandLogo"
-            :darkModeBrandLogo="panel?.getDarkModeBrandLogo"
-            :brandLogoHeight="panel?.getBrandLogoHeight"
-        />
+        {% block layout_sidebar %}
+            <twig:SylamentPanels:Sidebar
+                :navigation="panel?.getNavigation ?? []"
+                :brandName="panel?.getBrandName"
+                :brandLogo="panel?.getBrandLogo"
+                :darkModeBrandLogo="panel?.getDarkModeBrandLogo"
+                :brandLogoHeight="panel?.getBrandLogoHeight"
+            />
+        {% endblock layout_sidebar %}
 
         <div class="sy-pa-main-ctn">
             {{ sy_render_hook('panels::content.before', scopes: renderHookScopes) }}
 
-            <main {{ sy_attrs({id: 'sy-pa-main', class: ['sy-pa-main', maxContentWidthClass]}) }}>
-                {{ sy_render_hook('panels::content.start', scopes: renderHookScopes) }}
+            {% block layout_content %}
+                <main {{ sy_attrs({id: 'sy-pa-main', class: ['sy-pa-main', maxContentWidthClass]}) }}>
+                    {{ sy_render_hook('panels::content.start', scopes: renderHookScopes) }}
 
-                {{ content }}
+                    {{ content }}
 
-                {{ sy_render_hook('panels::content.end', scopes: renderHookScopes) }}
-            </main>
+                    {{ sy_render_hook('panels::content.end', scopes: renderHookScopes) }}
+                </main>
+            {% endblock layout_content %}
 
             {{ sy_render_hook('panels::content.after', scopes: renderHookScopes) }}
 

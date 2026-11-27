@@ -18,24 +18,26 @@
     {% if hasBreadcrumbs or hasHeadings %}
         <div class="sy-pa-header-headings">
             {% if hasBreadcrumbs %}
-                <twig:SylamentSupport:Breadcrumbs :breadcrumbs="breadcrumbs" />
+                {% block header_breadcrumbs %}<twig:SylamentSupport:Breadcrumbs :breadcrumbs="breadcrumbs" />{% endblock header_breadcrumbs %}
             {% endif %}
 
             {% if hasHeading %}
-                <h1 class="sy-pa-header-heading">{{ heading }}</h1>
+                {% block header_heading %}<h1 class="sy-pa-header-heading">{{ heading }}</h1>{% endblock header_heading %}
             {% endif %}
 
             {% if hasSubheading %}
-                <p class="sy-pa-header-subheading">{{ subheading }}</p>
+                {% block header_subheading %}<p class="sy-pa-header-subheading">{{ subheading }}</p>{% endblock header_subheading %}
             {% endif %}
         </div>
     {% endif %}
 
     {% if hasActions %}
         <div class="sy-pa-header-actions-ctn">
-            <div {{ sy_attrs({class: ['sy-pa-header-actions', actionsAlignmentClass]}) }}>
-                {{ actions }}
-            </div>
+            {% block header_actions %}
+                <div {{ sy_attrs({class: ['sy-pa-header-actions', actionsAlignmentClass]}) }}>
+                    {{ actions }}
+                </div>
+            {% endblock header_actions %}
         </div>
     {% endif %}
 </header>

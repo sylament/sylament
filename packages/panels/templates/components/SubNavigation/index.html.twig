@@ -9,14 +9,14 @@
 
 {% if end %}
     {% if positionValue == 'end' %}
-        <twig:SylamentPanels:SubNavigationSidebar :navigation="navigation" />
+        {% block sub_navigation_end %}<twig:SylamentPanels:SubNavigationSidebar :navigation="navigation" />{% endblock sub_navigation_end %}
     {% endif %}
 {% else %}
-    <twig:SylamentPanels:SubNavigationMobileMenu :navigation="navigation" />
+    {% block sub_navigation_mobile %}<twig:SylamentPanels:SubNavigationMobileMenu :navigation="navigation" />{% endblock sub_navigation_mobile %}
 
     {% if positionValue == 'start' %}
-        <twig:SylamentPanels:SubNavigationSidebar :navigation="navigation" />
+        {% block sub_navigation_start %}<twig:SylamentPanels:SubNavigationSidebar :navigation="navigation" />{% endblock sub_navigation_start %}
     {% elseif positionValue == 'top' %}
-        <twig:SylamentPanels:SubNavigationTabs :navigation="navigation" />
+        {% block sub_navigation_top %}<twig:SylamentPanels:SubNavigationTabs :navigation="navigation" />{% endblock sub_navigation_top %}
     {% endif %}
 {% endif %}

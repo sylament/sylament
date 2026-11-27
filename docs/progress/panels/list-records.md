@@ -61,8 +61,8 @@ The `makeTable` alias is Filament's, and it is what lets the page's `makeTable()
 ### The template is required, and extends the chrome
 
 `$template` points at [`@SylamentPanels/partials/Page/table.html.twig`](../../../packages/panels/templates/partials/Page/table.html.twig), which `ManageRelatedRecords` names too.
-It is **required**: `Page::getTemplate()` otherwise falls back to the base chrome, whose `content` block renders `sy_render_schema('content')` — empty on a list page — so the page would render a heading with no table and no error anywhere.
-The variant `{% extends %}` the chrome and fills only `{% block content %}`, with the tabs strip and `{{ sy_render_table() }}`, so the page root, the header and the actions outlet are [the chrome's](custom-pages.md#the-block-contract-is-the-page-bodys-public-api).
+It is **required**: `Page::getTemplate()` otherwise falls back to the base chrome, whose `page_content` block renders `sy_render_schema('content')` — empty on a list page — so the page would render a heading with no table and no error anywhere.
+The variant `{% extends %}` the chrome and fills only `{% block page_content %}`, with the tabs strip and `{{ sy_render_table() }}` in [their own blocks](#blocks), so the page root, the header and the actions outlet are [the chrome's](custom-pages.md#the-block-contract-is-the-page-bodys-public-api).
 It [presumes a tabs host and a table host](form-actions.md#the-table-variant-presumes-two-host-traits-and-says-so-only-by-failing).
 
 ### `sy_render_table()` reads `this`, so the variant extends the chrome rather than wrapping it

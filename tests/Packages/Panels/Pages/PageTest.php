@@ -155,6 +155,13 @@ describe('body', function (): void {
             ->and($notes->filter(Selectors::PAGE . ' footer'))->toHaveCount(0);
     });
 
+    it("renders an application's override of its content block around the shipped body", function (): void {
+        $this::bootKernel(['environment' => 'template_overrides']);
+
+        expect($this->visit('/pages/settings-page')->filter(Selectors::PAGE_CONTENT . ' > *')->each(static fn (Crawler $element): string => $element->text()))
+            ->toBe(['Every setting applies to the whole site.', 'Read on next season.']);
+    });
+
     it('renders its default header only when it has something to head', function (): void {
         $page = $this->visit('/pages/standalone-page');
 

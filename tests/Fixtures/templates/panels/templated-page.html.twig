@@ -2,14 +2,14 @@
 
 {% set greeting = 'Welcome to ' ~ this.getEditionLabel %}
 
-{% block header %}
+{% block page_header %}
     <p>{{ greeting }}</p>
-{% endblock header %}
+{% endblock page_header %}
 
-{% block content %}
+{% block page_content %}
     <p>{{ this.getEditionLabel }}</p>
-{% endblock content %}
+{% endblock page_content %}
 
-{% block footer %}
+{% block page_footer %}
     <footer>Read {{ this.getTitle }} again next season.</footer>
-{% endblock footer %}
+{% endblock page_footer %}

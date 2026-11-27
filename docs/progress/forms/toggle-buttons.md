@@ -56,7 +56,7 @@ It ships no JavaScript: the controls are real radios and checkboxes bound with `
 
 ## Blocks
 
-An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/ToggleButtons/index.html.twig` or `Grouped.html.twig` beside it, which extends the same path under `@!SylamentForms/partials/ToggleButtons/`; the two files declare the same block, each for its own layout.
+An application overrides a block in `templates/bundles/SylamentFormsBundle/partials/ToggleButtons/index.html.twig` or `Grouped.html.twig` beside it, which extends the same path under `@!SylamentForms/partials/ToggleButtons/`; both files declare the same block, each for its own layout.
 
 | Template | Block | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |

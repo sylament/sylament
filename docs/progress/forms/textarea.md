@@ -47,7 +47,7 @@ An application overrides a block in `templates/bundles/SylamentFormsBundle/parti
 
 | Block | Region | Wraps | Captured |
 | --- | --- | --- | --- |
-| `textarea_control` | the control, with its autosize sizer | `<twig:SylamentSupport:InputWrapper class="sy-fo-textarea">` and the `<textarea>` inside it | yes, before the wrapper tag |
+| `textarea_control` | the control, with its autosize sizer | `<twig:SylamentSupport:InputWrapper>` (class `sy-fo-textarea`) and the `<textarea>` inside it | yes, before the wrapper tag |
 
 ## Semantics
 

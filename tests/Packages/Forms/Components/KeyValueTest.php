@@ -129,6 +129,14 @@ describe('screen-reader reordering', function (): void {
             ->and($container->attr('data-sylament--forms--key-value-locale-value'))->toBe('en');
     });
 
+    it("hands the announcer a region locale as the tag the browser's Intl accepts", function (): void {
+        $this::getContainer()->get('translation.locale_switcher')->setLocale('pt_BR');
+
+        $crawler = $this->renderSchemaComponent(KeyValue::make('pairs')->reorderable(), ['pairs' => [['key' => 'colour', 'value' => 'red']]]);
+
+        expect($crawler->filter('[data-controller~="sylament--forms--key-value"]')->attr('data-sylament--forms--key-value-locale-value'))->toBe('pt-BR');
+    });
+
     it('renders no move button, row description or status region while the reorder action cannot run', function (Closure $field): void {
         $crawler = $this->renderSchemaComponent($field(), ['pairs' => [['key' => 'colour', 'value' => 'red'], ['key' => 'size', 'value' => 'L']]]);
 

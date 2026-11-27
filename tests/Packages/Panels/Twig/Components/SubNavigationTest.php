@@ -28,6 +28,7 @@ it("renders Filament's band positions around the narrow-screen menu and around t
 
     expect(RenderHooksPanelProvider::markers($page))->toBe(['panels::page.sub-navigation.module-menu.before', 'panels::page.sub-navigation.module-menu.after', ...$positions])
         ->and(RenderHooksPanelProvider::markersAround($page, Selectors::SUB_NAVIGATION_MENU, '[data-fixture-hook*=".module-menu."]'))->toBe(['panels::page.sub-navigation.module-menu.before', Selectors::SUB_NAVIGATION_MENU, 'panels::page.sub-navigation.module-menu.after'])
+        ->and($page->filter('.sy-pa-sub-navigation-mobile-menu-render-hook-ctn')->each(static fn (Crawler $container): array => RenderHooksPanelProvider::markers($container)))->toBe([['panels::page.sub-navigation.module-menu.before'], ['panels::page.sub-navigation.module-menu.after']])
         ->and(RenderHooksPanelProvider::markers($page->filter(Selectors::SUB_NAVIGATION)))->toBe(array_values(array_filter($positions, static fn (string $position): bool => str_contains($position, '.sidebar.'))));
 })->with([
     'at the start' => ['/navigation-start/banded', ['panels::page.sub-navigation.start.before', 'panels::page.sub-navigation.sidebar.before', 'panels::page.sub-navigation.sidebar.after', 'panels::page.sub-navigation.start.after']],

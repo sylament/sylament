@@ -13,3 +13,7 @@
 .sy-pa-sub-navigation-dropdown {
     @apply md:hidden;
 }
+
+.sy-pa-sub-navigation-mobile-menu-render-hook-ctn {
+    @apply contents md:hidden;
+}

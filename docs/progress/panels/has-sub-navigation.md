@@ -50,7 +50,7 @@ The band of sibling pages a page draws beside its own content — Edit ↔ Manag
 | The `canAccess()` filter in `generateNavigationItems()` | the `$isResourcePage ? canAccess($parameters) : canAccess()` pair | blocked | authorization | [detail](#a-band-lists-every-sibling-page-whether-or-not-the-viewer-may-open-it) |
 | The cluster arms — `getSubNavigation()`'s cluster branch, the position's cluster tier | same | skipped | — | [diverges](#the-cluster-arms-are-not-ported-so-the-resource-page-hard-override-is-moot) |
 | Render hooks around the band | `PanelsRenderHook::PAGE_SUB_NAVIGATION_*` | done | — | [semantics](#the-band-renders-filaments-positions-with-the-pages-scopes) · [diverges](#the-mobile-menus-positions-sit-after-the-header) |
-| The narrow-screen-only container around each mobile-menu position | `fi-page-main-sub-navigation-mobile-menu-render-hook-ctn` in `page/index.blade.php` and `components/page.css` | todo | — | [detail](#a-mobile-menu-position-shows-at-every-width) |
+| [The narrow-screen-only container around each mobile-menu position](../../../packages/panels/templates/components/SubNavigation/index.html.twig) + [`sub-navigation.css`](../../../packages/panels/assets/src/styles/components/sub-navigation.css) | `fi-page-main-sub-navigation-mobile-menu-render-hook-ctn` in `page/index.blade.php` and `components/page.css` | done | — | [semantics](#each-mobile-menu-position-shows-on-a-narrow-screen-only) |
 
 ## Blocks
 
@@ -87,12 +87,6 @@ Filament's own resource-page item factory drops it too, and only its plain-page 
 
 `canAccess()` has no port, so `generateNavigationItems()` filters on `shouldRegisterNavigation()` alone.
 Same exposure as the sidebar and the resource pages themselves; it closes when authorization lands.
-
-### A mobile-menu position shows at every width
-
-Filament wraps each mobile-menu position in its own `fi-page-main-sub-navigation-mobile-menu-render-hook-ctn`, styled `contents md:hidden`, so a hook there shows on a narrow screen only, beside the menu it brackets.
-The port renders the two positions bare, so a hook there shows at every width.
-**Next step:** wrap each position in a `sy-pa-sub-navigation-mobile-menu-render-hook-ctn` element in `SubNavigation` and give the band's stylesheet the rule `contents md:hidden`, in one change.
 
 ## Semantics
 
@@ -135,6 +129,12 @@ A labelled group becomes a dropdown-triggering tab over support's `Dropdown`, wh
 
 `TabsItem` emits `aria-current="page"` on an active anchor and `aria-current="true"` on an active button, and the trigger tab of the group holding the active item is a button.
 So an assertion on the active tab targets `[aria-current="page"]` and never a bare `[aria-current]`, which also matches that group trigger.
+
+### Each mobile-menu position shows on a narrow screen only
+
+`SubNavigation` wraps each of `panels::page.sub-navigation.module-menu.before` and `.after` in its own `sy-pa-sub-navigation-mobile-menu-render-hook-ctn`, which [`sub-navigation.css`](../../../packages/panels/assets/src/styles/components/sub-navigation.css) styles `contents md:hidden` as Filament's `page.css` styles `fi-page-main-sub-navigation-mobile-menu-render-hook-ctn`, so a hook there shows beside the menu it brackets and only where that menu does.
+The container renders whether or not a hook is registered, as Filament's does, and sits outside the `sub_navigation_mobile` block, so overriding the menu keeps both.
+Its class takes the band's `sy-pa-sub-navigation-` prefix rather than Filament's `page-main-`, because the dispatcher that renders it is the band's component, not the page.
 
 ### The band renders Filament's positions with the page's scopes
 
@@ -230,4 +230,3 @@ Clusters are not ported, so the base hook is a plain `[]` and the resource-page 
 ### The mobile menu's positions sit after the header
 
 `panels::page.sub-navigation.module-menu.before` and `.after` sit around the narrow-screen menu on the dispatcher's pre-content pass, inside `.sy-pa-page-main` after the page header, where Filament mounts the menu and its two positions before the header, since the port's band is one dispatcher mounted on both sides of the content ([three sibling components](#three-sibling-components-not-one-with-variants)).
-

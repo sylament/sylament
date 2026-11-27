@@ -95,7 +95,7 @@ A cap wants one meaning before it ships.
 ### The selection checkboxes do not turn off autocomplete
 
 Filament renders `autocomplete="off"` on the page checkbox, on each group checkbox and on each record checkbox ([`HasBulkActions.php`](../../../vendor/filament/tables/src/Table/Concerns/HasBulkActions.php) at `:377`, `:405` and `:434`), so a browser that restores form state on a reload or a history navigation cannot re-tick a box the server rendered unticked, or the reverse.
-The port's three checkboxes in the [table partial](../../../packages/tables/templates/partials/Table/index.html.twig) (`:631-635`, `:830-837`, `:912-918`) carry no `autocomplete`; the table controller repaints them from the live store on connect and on every `render:finished`, and whether that repaint undoes a tick a browser restores has not been checked in a browser.
+The port's three checkboxes in the [table partial](../../../packages/tables/templates/partials/Table/index.html.twig) (`:636-640`, `:835-842`, `:917-923`) carry no `autocomplete`; the table controller repaints them from the live store on connect and on every `render:finished`, and whether that repaint undoes a tick a browser restores has not been checked in a browser.
 Next step: add `autocomplete: 'off'` to the three checkboxes' `sy_attrs()` maps and assert it in the selection render test.
 
 ## Semantics

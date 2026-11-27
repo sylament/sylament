@@ -219,6 +219,7 @@ While `PanelRegistry` builds the panels, the contract answers app-wide: a provid
 
 The Document renders `importmap(panel.getImportmapEntrypoints)`, one importmap whose module script imports each entry the panel names, `['sylament']` unless `importmap()` replaces the list.
 `sylament` is the application's own `assets/sylament.js`, which imports `./stimulus_bootstrap.js` and is declared as an entrypoint in `importmap.php`, so a panel page starts Stimulus and every controller `controllers.json` lists, while the application's `app.js` and the CSS it imports reach a panel only when the panel names `app`.
+`sylament:install` writes that file and declares the entrypoint ([install-command.md](install-command.md#the-entrypoint-is-declared-through-importmaprequires-writer)).
 Sylament ships no entry module, because everything it ships in JS is a Stimulus controller and a bundle module could not import an application's bootstrap by a stable path.
 A panel loads more by naming more: `importmap(['sylament', 'admin'])` with an `assets/admin.js` that imports the CSS or JS that panel alone needs, a runtime theme included ([assets.md](assets.md#a-runtime-theme-is-plain-layered-css-a-panels-entry-loads)).
 A missing entry fails in AssetMapper (`The entrypoint "sylament" does not exist in "importmap.php"`), while a missing `stimulus_bootstrap.js` behind it renders a page whose controllers never start, with only a warning in the `asset_mapper` log channel.

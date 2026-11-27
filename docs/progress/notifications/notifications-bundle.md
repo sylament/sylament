@@ -159,7 +159,8 @@ That puts a prerequisite on the consumer, and it is one a notifications reader w
 Enabling `@sylament/notifications` alone buys auto-dismiss, hover-pause and close; the event itself is delivered by the other package's page-wide controller, which StimulusBundle never registers for an app that does not list it, with no error anywhere, since the close arm keeps working while the event goes nowhere.
 What the entry looks like, how Flex writes it, and why the failure is silent: [actions-bundle.md](../actions/actions-bundle.md#the-dispatch-controller-is-page-wide-and-filament-has-no-counterpart-for-it).
 
-Its stylesheet is *not* built here: support's `assets/src/styles/index.css` imports this package's [`src/styles/index.css`](../../../packages/notifications/assets/src/styles/index.css), which imports `components/notification.css` into `layer(components)`, so the `sy-no-*` rules compile into support's single built stylesheet and reach the page through support's `core` controller.
+Its stylesheet is *not* built here: support's `assets/src/styles/index.css` imports this package's [`src/styles/index.css`](../../../packages/notifications/assets/src/styles/index.css), which imports `components/notification.css` into `layer(components)`, so the `sy-no-*` rules compile into support's single built stylesheet, which `sylament_styles()` links.
+Panels' `theme.css` imports the same aggregator, so a custom theme an application compiles carries the toast rules too ([assets.md](../panels/assets.md#the-source-entry-compiles-core-and-the-packages-panels-requires)).
 One stylesheet for the toolkit, one build to keep byte-stable, and notifications ships no CSS dist of its own.
 
 ### The stack is registered as a Twig component, not a live one

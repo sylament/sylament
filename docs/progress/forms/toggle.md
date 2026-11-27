@@ -116,7 +116,7 @@ Every rule in [`toggle.css`](../../../packages/forms/assets/src/styles/component
 
 Gating on the marker is necessary but not sufficient, because slot *variables* inherit where classes do not, and a colour name the registry does not know still gets the marker: [`ColorManager::getComponentClasses()`](../../../packages/support/src/Colors/ColorManager.php) returns `.sy-color` plus the swap class and stops there, so the element degrades to inheriting rather than silently rendering primary.
 Two declarations close that gap.
-The root's slots are aliased once into `--sy-off-*`, which nothing below redeclares, so the unchecked rules can read them off the track.
+The root's slots are aliased once into `--_sy-off-*`, which nothing below redeclares, so the unchecked rules can read them off the track.
 And the track clears the three slots it reads, so one marked `.sy-color` by an unknown name resolves them to the guaranteed-invalid value rather than to whatever the off colour set on the root — without the clear, `->offColor('danger')->onColor('nonsense')` paints the *off* colour on the checked track.
 The clear cannot swallow a real on colour, because [`forms/index.css`](../../../packages/forms/assets/src/styles/index.css) imports this stylesheet into the `components` layer and support's [`core.css`](../../../packages/support/assets/src/styles/core.css) orders that below the `utilities` layer holding `sy-bg-color-*`; an array palette arrives as an inline style and outranks both.
 

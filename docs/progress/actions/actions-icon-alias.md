@@ -29,14 +29,14 @@ It does nothing until something resolves it, which here is each action's `setUp(
 | [`REPLICATE_ACTION_GROUPED`](../../../packages/actions/src/Twig/ActionsIconAlias.php) | [`ActionsIconAlias`](../../../vendor/filament/actions/src/View/ActionsIconAlias.php) | done | — | [renames](../renames.md#icon-alias-values-drop-filaments-package-prefix) · [semantics](#an-action-resolves-its-aliases-when-it-is-built) · [diverges](#the-grouped-aliases-of-the-view-and-replicate-actions-draw-only-while-the-plain-icon-is-null) |
 | [`VIEW_ACTION`](../../../packages/actions/src/Twig/ActionsIconAlias.php) | [`ActionsIconAlias`](../../../vendor/filament/actions/src/View/ActionsIconAlias.php) | done | — | [renames](../renames.md#icon-alias-values-drop-filaments-package-prefix) · [semantics](#an-action-resolves-its-aliases-when-it-is-built) |
 | [`VIEW_ACTION_GROUPED`](../../../packages/actions/src/Twig/ActionsIconAlias.php) | [`ActionsIconAlias`](../../../vendor/filament/actions/src/View/ActionsIconAlias.php) | done | — | [renames](../renames.md#icon-alias-values-drop-filaments-package-prefix) · [semantics](#an-action-resolves-its-aliases-when-it-is-built) · [diverges](#the-grouped-aliases-of-the-view-and-replicate-actions-draw-only-while-the-plain-icon-is-null) |
-| `DELETE_ACTION_GROUPED`, `EDIT_ACTION_GROUPED` | [`ActionsIconAlias`](../../../vendor/filament/actions/src/View/ActionsIconAlias.php) | todo | — | [detail](#the-eleven-constants-nothing-reads-wait-for-their-readers) |
-| `DELETE_ACTION_MODAL` | [`ActionsIconAlias`](../../../vendor/filament/actions/src/View/ActionsIconAlias.php) | todo | — | [detail](#the-eleven-constants-nothing-reads-wait-for-their-readers) · [delete-action.md](delete-action.md#the-confirmation-chrome-is-left-to-the-defaults) |
-| `EXPORT_ACTION_GROUPED`, `IMPORT_ACTION_GROUPED` | [`ActionsIconAlias`](../../../vendor/filament/actions/src/View/ActionsIconAlias.php) | todo | — | [detail](#the-eleven-constants-nothing-reads-wait-for-their-readers) |
+| `DELETE_ACTION_GROUPED`, `EDIT_ACTION_GROUPED` | [`ActionsIconAlias`](../../../vendor/filament/actions/src/View/ActionsIconAlias.php) | todo | — | [detail](#constants-nothing-reads-wait-for-their-readers) |
+| `DELETE_ACTION_MODAL` | [`ActionsIconAlias`](../../../vendor/filament/actions/src/View/ActionsIconAlias.php) | todo | — | [detail](#constants-nothing-reads-wait-for-their-readers) · [delete-action.md](delete-action.md#the-confirmation-chrome-is-left-to-the-defaults) |
+| `EXPORT_ACTION_GROUPED`, `IMPORT_ACTION_GROUPED` | [`ActionsIconAlias`](../../../vendor/filament/actions/src/View/ActionsIconAlias.php) | todo | — | [detail](#constants-nothing-reads-wait-for-their-readers) |
 | `FORCE_DELETE_ACTION`, `FORCE_DELETE_ACTION_GROUPED`, `FORCE_DELETE_ACTION_MODAL`, `RESTORE_ACTION`, `RESTORE_ACTION_GROUPED`, `RESTORE_ACTION_MODAL` | [`ActionsIconAlias`](../../../vendor/filament/actions/src/View/ActionsIconAlias.php) | skipped | — | [diverges](delete-action.md#there-is-no-soft-delete-arm-to-hide-behind) |
 
 ## Details
 
-### The eleven constants nothing reads wait for their readers
+### Constants nothing reads wait for their readers
 
 `DELETE_ACTION_GROUPED`, `EDIT_ACTION_GROUPED`, `DELETE_ACTION_MODAL`, `EXPORT_ACTION_GROUPED` and `IMPORT_ACTION_GROUPED` name icons of Filament slots the port has no reader for.
 The delete and edit actions carry [one plain icon](edit-action.md#one-plain-icon-replaces-filaments-table-and-grouped-pair) where Filament sets a table and a grouped one, the delete action's modal takes the [confirmation icon](delete-action.md#the-confirmation-chrome-is-left-to-the-defaults), and the export and import actions are not ported.

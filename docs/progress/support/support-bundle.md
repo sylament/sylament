@@ -105,7 +105,7 @@ The consequence is that a custom theme gets the preflight of the Tailwind versio
 [`tailwind-bridge.css`](../../../packages/support/assets/src/styles/tailwind-bridge.css) is a source file an application imports into its own Tailwind entry after `@import "tailwindcss"`.
 Its `@custom-variant dark` makes the application's `dark:` utilities follow the `.dark` class Sylament's theme switching sets, and its `@theme inline` block points `--color-<palette>-<shade>` at `--sy-<palette>-<shade>` for the six shipped palettes, so the application's `bg-primary-600` paints Sylament's primary, a panel's own palette included.
 Spacing, radius and type stay the application's own, because a bridge that retuned the application's utilities would bring back the collision `theme(inline)` removes.
-`check-theme-entry.mjs` compiles an application entry importing it and checks the mapped colour and the class-based variant in the output.
+Panels' [`check-theme-entry.mjs`](../../../packages/panels/assets/scripts/check-theme-entry.mjs) compiles an application entry importing it and checks the mapped colour and the class-based variant in the output.
 
 ### The colour policies are registered public
 
@@ -123,6 +123,7 @@ One pass serves every package, since each package that ships a test-only service
 ### The catalogue holds the keys support's code reads
 
 [`sylament+intl-icu.en.yaml`](../../../packages/support/translations/sylament+intl-icu.en.yaml) is the `sylament` domain, Filament's `filament::` namespace, and carries Filament's `components/*` keys for the badge, breadcrumbs, copyable, modal, pagination, section and tabs texts support's templates and traits render.
+It also carries the theme switcher's `layout.actions.theme_switcher.*` texts under Filament's key path, re-homed from `filament-panels::` ([theme-switcher.md](theme-switcher.md)).
 Filament's `components/button` (`messages.uploading_file`), `components/input/one-time-code`, and `loading` keys ship nowhere, because no ported code renders them: the button's upload state, the one-time-code input and the loading indicator's text are unported.
 
 ## Divergences

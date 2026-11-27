@@ -80,7 +80,7 @@ The mechanism:
 
 Two classes use it, each pinned by a static call site: `ComponentManager`, by `Configurable::configureUsing()`, and `ComponentResolver`, by `Component::newInstance()`.
 
-Before accepting a free function as the reason, check whether it should be a free function at all. `IconManager` stopped being a static instance once the icon helper it served moved onto its one caller, `IconExtension` ([icon-manager.md](../progress/support/icon-manager.md)).
+Before accepting a free function as the reason, check whether it should be a free function at all: `IconManager` is a plain service that every consumer takes by injection, `IconExtension` through its constructor and a component through a `#[Required]` setter (`HasIconManager`'s on most), so no static call site reaches it ([icon-manager.md](../progress/support/icon-manager.md#the-facade-is-replaced-by-plain-injection)).
 
 The two services are defined differently on purpose:
 - `ComponentManager` is `factory(ComponentManager::resolve(...))`, so the booted service and the lazily created outside-DI instance are the same object.
@@ -172,7 +172,7 @@ The engine a trait delegates to is filed by capability at `src/` level, never un
 
 ## Helpers
 
-Every function in either `helpers.php` is pure, and that is load-bearing. A helper that needs a service can only reach one globally, which is the shape that made `IconManager` a static instance. When a Filament helper reaches a facade, as `get_component_color_classes()` does, its port goes onto the service or Twig extension that owns the dependency.
+Every function in either `helpers.php` is pure, and that is load-bearing. A helper that needs a service can only reach one globally, which is the shape that forces a static instance. When a Filament helper reaches a facade, as `get_component_color_classes()` does, its port goes onto the service or Twig extension that owns the dependency.
 
 Placement is by source:
 - A Laravel helper's port goes in support's file, in the `Sylament\Support` namespace.

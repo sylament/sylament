@@ -7,6 +7,7 @@ ports:
   - vendor/filament/filament/resources/js/echo.js
   - vendor/filament/filament/resources/js/reset-restored-resource-create-record-pages.js
   - vendor/filament/filament/resources/css/base.css
+  - vendor/filament/filament/resources/css/theme.css
   - vendor/filament/filament/resources/css/utilities.css
   - vendor/filament/filament/resources/css/components/layout.css
   - vendor/filament/filament/resources/css/components/logo.css
@@ -77,7 +78,7 @@ The drawer's width, `--sy-sidebar-width` (`18rem`, which the Document sets from 
 [`theme.css`](../../../packages/panels/assets/src/styles/theme.css) is the stylesheet entry an application's own Tailwind compiles into a custom theme, as Filament's `theme.css` is the file `make:filament-theme` imports.
 It imports support's [`core.css`](../../../packages/support/assets/src/styles/core.css), then actions, forms, notifications, panels, schemas and tables, in the order the precompiled stylesheet imports them, and nothing panels does not require, so an install without infolists or widgets compiles.
 It imports neither Tailwind's preflight nor the Inter faces: support's scoped preflight comes with `core.css`, and the faces load from their own sheet.
-Its path is a promised entry ([stability.md](../../internals/stability.md#stylesheet-entries)), so `.gitattributes` ships every package's `assets/src/styles/` while the TypeScript sources stay export-ignored, and `scripts/check-theme-entry.mjs` compiles it from a simulated install in CI.
+Its path is a promised entry ([stability.md](../../internals/stability.md#stylesheet-entries)), so each package's `.gitattributes` ships `assets/src/styles/` while the TypeScript sources stay export-ignored, and `packages/panels/assets/scripts/check-theme-entry.mjs` compiles it from a simulated install in CI.
 
 ### A custom theme is its own compiled sheet that replaces Sylament's
 

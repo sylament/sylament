@@ -112,7 +112,9 @@ A component built with `new` never runs the setter, and `resolveIcon()` then thr
 Filament's `IconManager` is a pure alias registry — `register` and `resolve`, nothing more; turning a name into SVG is a separate Blade/`svg()` concern.
 Sylament folds that step onto the manager as `renderIcon(string $name, array $attributes)`, which delegates to [`Symfony\UX\Icons\IconRendererInterface`](../../../packages/support/src/Icons/IconManager.php).
 `symfony/ux-icons` is a `require` of `sylament/support`, but the renderer is constructor-injected `nullOnInvalid()`, so the manager still builds in a kernel that does not register `UXIconsBundle`, and `renderIcon()` then throws a `LogicException` naming that bundle rather than silently returning nothing.
-`register` / `resolve` stay faithful to Filament, with only the `Arr::wrap` → `(array)` and `isset` → `array_key_exists` idiom swaps, neither observable for the non-null icon values the type allows.
+`register()` keeps Filament's last-wins merge and `resolve()` its first-match walk, but neither runs Filament's `normalizeAlias()`, since Sylament has no deprecated alias to map.
+`resolve()` puts the current scope's layer over the registered icons ([semantics](#the-current-scopes-icon-wins-per-alias)).
+Otherwise it differs only by the `Arr::wrap` → `(array)` and `isset` → `array_key_exists` idiom swaps, neither observable for the non-null icon values the type allows.
 `Htmlable` → `Markup` on the icon value type is a systematic [translation](../translations.md#idiom).
 
 ### The facade is replaced by plain injection

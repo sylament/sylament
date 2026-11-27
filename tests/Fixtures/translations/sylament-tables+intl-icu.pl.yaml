@@ -1,0 +1,3 @@
+table:
+    selection_indicator:
+        selected_count: '{count, plural, one {{shown} rekord wybrany} few {{shown} rekordy wybrane} many {{shown} rekordów wybranych} other {{shown} rekordu wybranego}}'

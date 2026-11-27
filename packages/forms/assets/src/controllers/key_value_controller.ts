@@ -31,6 +31,7 @@ export default class extends Controller<HTMLElement> {
   static values = {
     key: String,
     movedMessage: String,
+    locale: String,
   };
 
   declare readonly hasReorderStatusTarget: boolean;
@@ -39,6 +40,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly keyValue: string;
   declare readonly hasMovedMessageValue: boolean;
   declare readonly movedMessageValue: string;
+  declare readonly localeValue: string;
 
   #component: Component | null = null;
   #announcer: ReorderAnnouncer | null = null;
@@ -72,6 +74,7 @@ export default class extends Controller<HTMLElement> {
       descriptions: () => this.reorderDescriptionTargets,
       status: () => (this.hasReorderStatusTarget ? this.reorderStatusTarget : null),
       movedMessage: () => this.movedMessageValue,
+      locale: () => this.localeValue,
     });
   }
 

@@ -125,7 +125,8 @@ describe('screen-reader reordering', function (): void {
                 ['down', '2', true, '-1', 'true', 'click->sylament--forms--key-value#move'],
             ])
             ->and($container)->toContainElement('[role="status"][aria-live="polite"][aria-atomic="true"][data-live-ignore]', '')
-            ->and($container->attr('data-sylament--forms--key-value-moved-message-value'))->toBe('__LABEL__ moved to position __POSITION__ of __COUNT__');
+            ->and($container->attr('data-sylament--forms--key-value-moved-message-value'))->toBe('__LABEL__ moved to position __POSITION__ of __COUNT__')
+            ->and($container->attr('data-sylament--forms--key-value-locale-value'))->toBe('en');
     });
 
     it('renders no move button, row description or status region while the reorder action cannot run', function (Closure $field): void {

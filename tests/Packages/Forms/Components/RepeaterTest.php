@@ -459,7 +459,8 @@ describe('screen-reader reordering', function (): void {
                 $descriptions->filter(sprintf('[id="%s"]', $button->attr('aria-describedby')))->attr('data-reorder-description'),
             ]))->toBe([['Move up', 'up', 'a'], ['Move down', 'down', 'a'], ['Move up', 'up', 'b'], ['Move down', 'down', 'b']])
             ->and($crawler)->toContainElement('[role="status"][aria-live="polite"][aria-atomic="true"][data-live-ignore]', '')
-            ->and($crawler->filter('[data-sylament--forms--repeater-moved-message-value]')->attr('data-sylament--forms--repeater-moved-message-value'))->toBe('__LABEL__ moved to position __POSITION__ of __COUNT__');
+            ->and($crawler->filter('[data-sylament--forms--repeater-moved-message-value]')->attr('data-sylament--forms--repeater-moved-message-value'))->toBe('__LABEL__ moved to position __POSITION__ of __COUNT__')
+            ->and($crawler->filter('[data-sylament--forms--repeater-moved-message-value]')->attr('data-sylament--forms--repeater-locale-value'))->toBe('en');
     })->with([
         'default' => [fn (): Repeater => Repeater::make('lines')->components([TextInput::make('name')])],
         'simple()' => [fn (): Repeater => Repeater::make('lines')->simple(TextInput::make('name'))],

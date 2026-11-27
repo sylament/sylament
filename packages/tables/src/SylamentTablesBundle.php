@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Tables;
 
 use Sylament\Support\SylamentBundle;
+use Sylament\Tables\Translation\PluralSamples;
 use Sylament\Tables\Twig\Extension\TableExtension;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -50,6 +51,8 @@ class SylamentTablesBundle extends SylamentBundle
             ->set(Table::class)
             ->autowire()
             ->autoconfigure();
+
+        $services->set(PluralSamples::class);
 
         $services
             ->set('sylament_tables.table_extension', TableExtension::class)

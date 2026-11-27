@@ -16,6 +16,7 @@ use Sylament\Tests\Fixtures\Tables\GroupedLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\HeadedLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\HookedLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\LinkedLarderJarTable;
+use Sylament\Tests\Fixtures\Tables\LocalisedSelectionReadingProductTable;
 use Sylament\Tests\Fixtures\Tables\ProductTable;
 use Sylament\Tests\Fixtures\Tables\ReorderableLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\SelectionReadingProductTable;
@@ -188,8 +189,23 @@ describe('selection controller', function (): void {
         $controller = $this->createLiveComponent(SelectionReadingProductTable::class)->render()->crawler()->filter(Selectors::TABLE_CONTROLLER);
 
         expect(json_decode((string) $controller->attr('data-sylament--tables--table-count-messages-value'), associative: true))
-            ->toBe(['one' => '__COUNT__ record selected', 'other' => '__COUNT__ records selected']);
+            ->toBe(['one' => '__COUNT__ record selected', 'other' => '__COUNT__ records selected'])
+            ->and($controller->attr('data-sylament--tables--table-locale-value'))->toBe('en');
     });
+
+    it("renders one count text per plural category of the request's locale, and an other text for a locale whose integers never reach it", function (string $locale, array $messages): void {
+        $this->seed(new Product('Lamp'));
+
+        $controller = $this->createLiveComponent(LocalisedSelectionReadingProductTable::class)->setRouteLocale($locale)->render()->crawler()->filter(Selectors::TABLE_CONTROLLER);
+
+        expect(json_decode((string) $controller->attr('data-sylament--tables--table-count-messages-value'), associative: true))->toBe($messages)
+            ->and($controller->attr('data-sylament--tables--table-locale-value'))->toBe($locale);
+    })->with([
+        'sk' => ['sk', ['one' => '__COUNT__ záznam vybraný', 'few' => '__COUNT__ záznamy vybrané', 'other' => '__COUNT__ záznamov vybraných']],
+        'pl' => ['pl', ['one' => '__COUNT__ rekord wybrany', 'few' => '__COUNT__ rekordy wybrane', 'many' => '__COUNT__ rekordów wybranych', 'other' => '__COUNT__ rekordu wybranego']],
+        'ru' => ['ru', ['one' => '__COUNT__ запись выбрана', 'few' => '__COUNT__ записи выбраны', 'many' => '__COUNT__ записей выбрано', 'other' => '__COUNT__ записи выбрано']],
+        'ar' => ['ar', ['zero' => 'لم يُحدَّد أي سجل', 'one' => 'سجل واحد محدد', 'two' => 'سجلان محددان', 'few' => '__COUNT__ سجلات محددة', 'many' => '__COUNT__ سجلًا محددًا', 'other' => '__COUNT__ سجل محدد']],
+    ]);
 
     it("mounts the table controller on a selectable table with its values, its banner hidden until a record is selected and each record's checkbox ticking on change", function (): void {
         $this->seed($lamp = new Product('Lamp'));

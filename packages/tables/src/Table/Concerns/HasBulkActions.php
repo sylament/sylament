@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Sylament\Tables\Table\Concerns;
 
 use Closure;
+use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
 use Sylament\Actions\BulkActionGroup;
 use Sylament\Tables\Enums\RecordCheckboxPosition;
+use Sylament\Tables\Translation\PluralSamples;
+use Symfony\Contracts\Service\Attribute\Required;
 
 trait HasBulkActions
 {
@@ -23,6 +26,8 @@ trait HasBulkActions
     protected bool|Closure $canTrackDeselectedRecords = true;
 
     protected bool|Closure $selectsGroupsOnly = false;
+
+    private PluralSamples $tablePluralSamples;
 
     /**
      * @param array<Action|ActionGroup> $actions
@@ -158,6 +163,33 @@ trait HasBulkActions
     public function getAllSelectableRecordsCount(): ?int
     {
         return $this->getLiveComponent()->getAllSelectableTableRecordsCount();
+    }
+
+    /**
+     * @internal
+     */
+    #[Required]
+    public function setTablePluralSamples(PluralSamples $pluralSamples): void
+    {
+        $this->tablePluralSamples = $pluralSamples;
+    }
+
+    /**
+     * The number the selection banner's count text is rendered with for each plural category of the translator's locale.
+     *
+     * @internal
+     *
+     * @return array<string, int|float>
+     *
+     * @throws LogicException when the table was built with new, so the container never called setTablePluralSamples()
+     */
+    public function getSelectedRecordsCountSamples(): array
+    {
+        if (!isset($this->tablePluralSamples)) {
+            throw new LogicException(sprintf('The [%s] was built without the container, so setTablePluralSamples() never ran and it cannot render its selection count: build it through make() after the kernel has booted.', static::class));
+        }
+
+        return $this->tablePluralSamples->forLocale($this->getTranslator()->getLocale());
     }
 
     /**

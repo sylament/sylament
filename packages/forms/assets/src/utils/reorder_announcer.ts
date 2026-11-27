@@ -26,6 +26,8 @@ export type ReorderAnnouncerOptions = {
   status: () => HTMLElement | null;
   /** The catalogue's moved message, holding the `__LABEL__`, `__POSITION__` and `__COUNT__` tokens. */
   movedMessage: () => string;
+  /** The page's locale as a BCP 47 tag, which the position and count are formatted in. */
+  locale: () => string;
   /** Focus the moved item's same-direction control once the move lands, else its other one. */
   restoreFocus?: boolean;
 };
@@ -140,7 +142,7 @@ export class ReorderAnnouncer {
       return;
     }
 
-    const format = new Intl.NumberFormat();
+    const format = new Intl.NumberFormat(this.#options.locale());
     const values: Record<string, string> = {
       __LABEL__: description.getAttribute(LABEL_ATTRIBUTE) ?? "",
       __POSITION__: format.format(after.indexOf(operation.item) + 1),

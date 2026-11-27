@@ -1,3 +1,5 @@
+/// <reference lib="es2023.intl" />
+
 import { Controller } from "@hotwired/stimulus";
 import type { Component } from "@symfony/ux-live-component";
 
@@ -64,6 +66,7 @@ export default class extends Controller<HTMLElement> {
     pollInterval: Number,
     groupsCollapsedByDefault: { type: Boolean, default: false },
     countMessages: Object,
+    locale: String,
     movedMessage: String,
   };
 
@@ -93,6 +96,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly pollIntervalValue: number;
   declare readonly groupsCollapsedByDefaultValue: boolean;
   declare readonly countMessagesValue: Record<string, string>;
+  declare readonly localeValue: string;
   declare readonly movedMessageValue: string;
 
   #component: Component | null = null;
@@ -128,6 +132,7 @@ export default class extends Controller<HTMLElement> {
       descriptions: () => this.reorderDescriptionTargets,
       status: () => (this.hasReorderStatusTarget ? this.reorderStatusTarget : null),
       movedMessage: () => this.movedMessageValue,
+      locale: () => this.localeValue,
     });
 
     const onRender = (): void => this.#repaint();
@@ -538,11 +543,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   #countLabel(count: number): string {
-    const messages = this.countMessagesValue;
-    const category = new Intl.PluralRules(document.documentElement.lang || undefined).select(count);
-    const template = messages[category] ?? messages.other ?? "";
-
-    return template.replaceAll(COUNT_TOKEN, new Intl.NumberFormat().format(count));
+    return countLabel(this.countMessagesValue, this.localeValue, count);
   }
 
   #repaint(): void {
@@ -680,4 +681,16 @@ function safeParse(value: string | null): unknown {
   } catch {
     return null;
   }
+}
+
+/**
+ * The count text for the category `Intl.PluralRules` gives the count in the page's locale, its token replaced by the
+ * count grouped as the server's ICU groups it, which ignores CLDR's minimum grouping digits (Polish `1 000`).
+ */
+function countLabel(messages: Record<string, string>, locale: string, count: number): string {
+  const category = new Intl.PluralRules(locale).select(count);
+  const template = messages[category] ?? messages.other ?? "";
+  const shown = new Intl.NumberFormat(locale, { useGrouping: "always" }).format(count);
+
+  return template.replaceAll(COUNT_TOKEN, () => shown);
 }

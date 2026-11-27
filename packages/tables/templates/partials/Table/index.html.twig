@@ -228,10 +228,8 @@
     lazyLoaded: isLazyLoaded,
     pollInterval: pollIntervalMilliseconds,
     groupsCollapsedByDefault: component.areGroupsCollapsedByDefault,
-    countMessages: {
-        one: 'table.selection_indicator.selected_count'|trans({count: 1, shown: '__COUNT__'}, domain: 'sylament-tables'),
-        other: 'table.selection_indicator.selected_count'|trans({count: 2, shown: '__COUNT__'}, domain: 'sylament-tables'),
-    },
+    countMessages: component.getSelectedRecordsCountSamples|map(count => 'table.selection_indicator.selected_count'|trans({count: count, shown: '__COUNT__'}, domain: 'sylament-tables')),
+    locale: app.locale|replace({_: '-'}),
     movedMessage: isReorderable ? 'table.reordering.moved'|trans({label: '__LABEL__', position: '__POSITION__', count: '__COUNT__'}, domain: 'sylament-tables') : null,
 }) : null) }}>
     {% if isReorderable %}

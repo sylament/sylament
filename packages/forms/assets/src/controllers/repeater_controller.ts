@@ -36,6 +36,7 @@ export default class extends Controller<HTMLElement> {
     key: String,
     persist: Boolean,
     movedMessage: String,
+    locale: String,
   };
 
   declare readonly itemTargets: HTMLElement[];
@@ -46,6 +47,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly persistValue: boolean;
   declare readonly hasMovedMessageValue: boolean;
   declare readonly movedMessageValue: string;
+  declare readonly localeValue: string;
 
   #component: Component | null = null;
   #announcer: ReorderAnnouncer | null = null;
@@ -86,6 +88,7 @@ export default class extends Controller<HTMLElement> {
       descriptions: () => this.reorderDescriptionTargets,
       status: () => (this.hasReorderStatusTarget ? this.reorderStatusTarget : null),
       movedMessage: () => this.movedMessageValue,
+      locale: () => this.localeValue,
       restoreFocus: true,
     });
   }

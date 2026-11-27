@@ -2,3 +2,5 @@ table:
     fields:
         search:
             term_indicator: 'Hľadať: {term}'
+    selection_indicator:
+        selected_count: '{count, plural, one {{shown} záznam vybraný} few {{shown} záznamy vybrané} many {{shown} záznamu vybraného} other {{shown} záznamov vybraných}}'

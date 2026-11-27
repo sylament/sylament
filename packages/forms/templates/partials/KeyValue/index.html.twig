@@ -18,6 +18,7 @@
 {% set keyValueStimulus = stimulus_controller(keyValueController, {
     key: component.getKey,
     movedMessage: announcesReordering ? 'components.key_value.reordering.moved'|trans({label: '__LABEL__', position: '__POSITION__', count: '__COUNT__'}, domain: 'sylament-forms') : null,
+    locale: announcesReordering ? app.locale|replace({_: '-'}) : null,
 }) %}
 {% set sortableStimulus = hasReorderColumn ? stimulus_controller(sortableController, {
     animationDuration: animationDuration,

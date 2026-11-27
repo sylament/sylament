@@ -71,6 +71,7 @@ Nothing needs the injection, and closing it is one `->autowire()` on the definit
 `getColors()` merges `DEFAULT_COLORS`, every registered set and the scope's colours, a later one winning per palette name, into an entry of its own for the scope's key, `''` outside any scope.
 `getComponentClasses()` and `getComponentCustomStyles()` key their caches by the same scope key, the second too because nine policies read `gray` from the manager inside `getColorMap()`; without the key, the second panel a worker served would get the first one's shades.
 The app-wide entry stays for the process, while `reset()`, which `kernel.reset` calls, drops every scope's entry, so a panel's colour closure is evaluated once per request.
+The scope is the panel `CurrentPanel` knows, so an application's own live component inside a panel page reads the app-wide colours on its live requests ([panel.md](../panels/panel.md#an-applications-own-live-component-in-a-panel-page-reads-the-app-wide-colours-icons-and-locale-on-its-live-requests)).
 Filament reaches the same result by registering the panel's colours into `FilamentColor` on every `Panel::boot()`; writing process-wide state per request is what Sylament avoids, so the panel's values are read where they are used instead.
 
 ### An unregistered colour name emits the two base classes and nothing else

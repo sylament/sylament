@@ -90,6 +90,7 @@ The mirror image is a control with **no** size class at all.
 `IconManager` takes support's `@internal` `CurrentOverrides` contract as a required constructor argument, which panels answers from the current panel's [`icons()`](../panels/panel.md#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests).
 `resolve()` walks the aliases in order and, for each, answers the scope's icon before the registered one, so the first alias either layer names wins, as Filament's merge of the panel's icons over the registered ones does.
 It keeps no cache, so nothing it answers outlives the request's panel.
+The scope is the panel `CurrentPanel` knows, so an application's own live component inside a panel page resolves the app-wide icons on its live requests ([panel.md](../panels/panel.md#an-applications-own-live-component-in-a-panel-page-reads-the-app-wide-colours-icons-and-locale-on-its-live-requests)).
 
 ### The icon lock sees every icon Sylament names
 

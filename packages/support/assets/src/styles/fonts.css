@@ -1,6 +1,7 @@
 /* Inter Variable, the `--sy-font` stack's first family: the seven subsets Filament ships, each
-   with its `unicode-range`, so a page fetches only the files its text uses. Copied verbatim from
-   the installed @fontsource-variable/inter's index.css (its `wght-normal` faces, in its order);
+   with its `unicode-range`, so a page fetches only the files its text uses. Copied from the
+   installed @fontsource-variable/inter's index.css (its `wght-normal` faces, in its order, their
+   values unchanged and their `unicode-range` lists rewrapped);
    the woff2 files they point at are placed beside the built stylesheet by scripts/copy-fonts.mjs. */
 
 @font-face {

@@ -90,7 +90,7 @@ class ColorExtension extends AbstractExtension
     private function getAssetUrl(string $path): string
     {
         if ($this->assetMapper->getPublicPath($path) === null) {
-            throw new LogicException(sprintf('The stylesheet "%s" is no asset AssetMapper knows: pass a logical path `debug:asset-map` lists to `sylament_styles(theme:)` or `Panel::theme()`.', $path));
+            throw new LogicException(sprintf('The stylesheet "%s" is no asset AssetMapper knows: `debug:asset-map` lists the logical paths it serves. A theme passed to `sylament_styles(theme:)` or `Panel::theme()` must be one of them, and Sylament\'s own `@sylament/support/styles/` sheets are missing when the package\'s `assets/dist` was not built or not mapped.', $path));
         }
 
         return $this->packages->getUrl($path);

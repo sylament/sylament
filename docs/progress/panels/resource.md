@@ -222,7 +222,7 @@ Filament's signature carries seven parameters; ours carries five.
 A live request goes to `ux_live_component`, which carries no such attribute, so without help every URL minted inside a `#[LiveAction]` or a live re-render — a post-create redirect, a `getDefaultActionUrl()` answer, a crumb — would answer for the **default** panel, and a resource mounted only in another panel would throw `RouteNotFoundException`.
 Filament solves the same problem by re-running `SetUpPanel`, which sets the current panel, on every Livewire update as persistent middleware ([`FilamentServiceProvider.php:152-162`](../../../vendor/filament/filament/src/FilamentServiceProvider.php)), and `ValidatePanelOrigin` answers 404 to an update whose snapshot was rendered in another panel ([`Livewire/ValidatePanelOrigin.php:281-326`](../../../vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php)).
 Here a panel page, a relation manager and the global search carry the panel id as a `LiveProp` whose hydration writes it back onto the live request and boots the panel before anything resolves ([semantics](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates)), so every URL their live requests mint answers for the panel they were rendered in.
-An application's own live component inside a panel page carries no such prop, so its own live requests answer for the default panel.
+An application's own live component inside a panel page carries no such prop, so its own live requests answer for the default panel, and read the app-wide colours, icons and locale ([panel.md](panel.md#an-applications-own-live-component-in-a-panel-page-reads-the-app-wide-colours-icons-and-locale-on-its-live-requests)).
 
 ### Active state is a route-name prefix match
 

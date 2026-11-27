@@ -489,7 +489,7 @@ Their mask-image payloads are copied verbatim from vendor (`file-upload.css:96-9
 
 Filament's skin forces the drop label's height, padding, colours and opacity, and its label's padding, with Tailwind's `!` modifier, and the port keeps only `opacity-100!` on `.filepond--drop-label`, the one property FilePond's JavaScript writes inline during its fade, which no selector or layer can beat.
 The label's padding, the drop label's height and padding, and both colours win without it: FilePond's own rules on them are of lower specificity or come earlier in the same layer.
-The disabled field's label, which FilePond dims through `.filepond--root[data-disabled] .filepond--drop-label label`, gets an `opacity-100` rule at that selector's specificity instead.
+The disabled field's label, which FilePond dims through `.filepond--root[data-disabled] .filepond--drop-label label`, gets an `opacity-100` rule under the field's own class instead, which wins by that class: FilePond's selector sits inside `:where()`, so the port's rule outranks it by one class.
 The kept modifier is the exception `css.md` allows, and [stability.md](../../internals/stability.md#layers-and-the-importants-that-stay) lists it.
 
 ### The dark backdrop arm sits in an `@variant dark` block

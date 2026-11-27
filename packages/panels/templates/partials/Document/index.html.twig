@@ -6,8 +6,9 @@
 
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            {% if panel.getFavicon %}
-                <link rel="icon" href="{{ asset(panel.getFavicon) }}">
+            {% set favicon = panel.getFavicon %}
+            {% if favicon %}
+                <link rel="icon" href="{{ favicon starts with 'data:' ? favicon : asset(favicon) }}">
             {% endif %}
             <meta name="sylament-panel" content="{{ panel.getId }}" data-turbo-track="reload">
             <title>{% block document_title %}{{ pageTitle }}{% if panel.getBrandName %} — {{ panel.getBrandName }}{% endif %}{% endblock document_title %}</title>

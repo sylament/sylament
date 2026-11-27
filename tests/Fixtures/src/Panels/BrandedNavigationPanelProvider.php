@@ -15,7 +15,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\UnlistedArticleResource;
 
 /**
- * A branded panel with non-collapsible groups whose navigation comes from every source: pages,
+ * A branded panel, its favicon a data: URI, with non-collapsible groups whose navigation comes from every source: pages,
  * resources and the panel's own items, sorted across sources; a group registered by its label,
  * one registered under a key with another label, one nothing fills, and a bucket no
  * registration names; a hidden item, and a page and a resource that opt out.
@@ -28,6 +28,7 @@ final class BrandedNavigationPanelProvider extends PanelProvider
             ->id('panel-branded')
             ->path('panel-branded')
             ->brandName('Acme')
+            ->favicon('data:image/png;base64,iVBORw0KGgo=')
             ->brandLogo('/brand/acme.svg')
             ->darkModeBrandLogo('/brand/acme-dark.svg')
             ->brandLogoHeight('2rem')

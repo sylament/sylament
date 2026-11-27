@@ -95,6 +95,10 @@ function compile(appDir, input, output) {
         env: { ...process.env, NO_COLOR: '1' },
     });
 
+    if (result.error) {
+        throw new Error(`${cli} could not run on ${input}: ${result.error.message}`);
+    }
+
     if (result.status !== 0) {
         throw new Error(`${cli} failed on ${input} (exit ${result.status ?? result.signal}):\n${result.stderr}`);
     }

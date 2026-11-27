@@ -27,6 +27,7 @@ description: What each package manifest and ignore file declares, when a depende
 Each but the test tooling is left undeclared because a package the importer already requires hard-requires it; declare it the moment that host could leave the importer's graph.
 
 - **`twig/twig`** in six packages: `sylament/support` requires it.
+- **`symfony/ux-icons`** in `panels` (`PanelIconFinder`): `sylament/support` requires it.
 - **`symfony/type-info`** in `schemas` (`State\RecordTypeReader`): `symfony/property-info` requires it.
 - **`doctrine/dbal`** in `actions`, `tables`: `sylament/schemas`, which both require, requires `^4.6`.
 - **`doctrine/persistence`** in `actions`, `panels`, `schemas`, `tables`: `doctrine/orm` requires it.

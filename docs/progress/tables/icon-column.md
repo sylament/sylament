@@ -72,7 +72,7 @@ The **default** is not applied there: the getter answers `null` for an unconfigu
 `getTrueIcon()` and `getFalseIcon()` ask [`IconManager`](../support/icon-manager.md) for `TablesIconAlias::COLUMNS_ICON_COLUMN_TRUE` / `_FALSE` before falling back to `heroicons:check-circle` / `heroicons:x-circle`, as Filament's getters ask `FilamentIcon::resolve()`, so a consumer's `sylament.icons` override is visible to a closure and to a test reading the getter, not only to the rendered markup that resolving the alias through `sy_generate_icon_html()`'s `alias` argument would reach.
 The **colours** have no alias arm at all: `getTrueColor()` and `getFalseColor()` are a literal `'success'` and `'danger'`, exactly as upstream.
 
-The manager arrives through a `#[Required] setIconManager()` setter with a `new IconManager()` fallback, the shape [`Repeater`](../forms/repeater.md) and [`Select`](../forms/select.md) use, so a column built with `new` outside the container answers the shipped glyph rather than failing to resolve a service.
+The manager arrives through support's [`HasIconManager`](../support/icon-manager.md#a-component-resolves-its-icons-through-one-trait-and-fails-loudly-without-the-manager) trait, the shape [`Repeater`](../forms/repeater.md) and [`Select`](../forms/select.md) use, so the current panel's `icons()` reach the getters too, and a column built with `new` outside the container throws a `LogicException` naming the setter rather than answering the shipped glyph.
 
 ### An item whose icon resolves blank contributes nothing, its name included
 

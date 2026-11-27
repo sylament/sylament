@@ -9,15 +9,14 @@ use Closure;
 use Doctrine\ORM\EntityManagerInterface;
 use Stringable;
 use Sylament\Support\Components\Concerns\CanWrap;
+use Sylament\Support\Components\Concerns\HasIconManager;
 use Sylament\Support\Contracts\HasLabel;
 use Sylament\Support\Enums\IconSize;
-use Sylament\Support\Icons\IconManager;
 use Sylament\Support\Twig\Template;
 use Sylament\Tables\Columns\Concerns\HasColor;
 use Sylament\Tables\Columns\Concerns\HasIcon;
 use Sylament\Tables\Twig\TablesIconAlias;
 use Symfony\Component\Translation\TranslatableMessage;
-use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Traversable;
 use Twig\Markup;
@@ -35,6 +34,7 @@ class IconColumn extends Column
     use HasIcon {
         getIcon as getBaseIcon;
     }
+    use HasIconManager;
 
     protected string $template = '@SylamentTables/partials/IconColumn/index.html.twig';
 
@@ -58,15 +58,7 @@ class IconColumn extends Column
 
     protected IconSize|string|Closure|null $size = null;
 
-    private ?IconManager $iconManager = null;
-
     private ?bool $cachedIsBooleanFromMetadata = null;
-
-    #[Required]
-    public function setIconManager(IconManager $iconManager): void
-    {
-        $this->iconManager = $iconManager;
-    }
 
     public function boolean(bool|Closure $condition = true): static
     {
@@ -283,14 +275,6 @@ class IconColumn extends Column
             },
             $this->getWrappedState(),
         );
-    }
-
-    /**
-     * The icon a user's alias override names, or the shipped default.
-     */
-    private function resolveIcon(string $alias, string $fallback): string|BackedEnum|Markup
-    {
-        return ($this->iconManager ??= new IconManager())->resolve($alias) ?? $fallback;
     }
 
     private function isBooleanField(): bool

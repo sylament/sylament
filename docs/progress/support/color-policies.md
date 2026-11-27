@@ -49,7 +49,7 @@ Policies a package above support declares are tracked in that package, such as s
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`Contracts\HasColor`](../../../packages/support/src/Colors/Contracts/HasColor.php) | [`View/Components/Contracts/HasColor.php`](../../../vendor/filament/support/src/View/Components/Contracts/HasColor.php) | done | — | [diverges](#the-tier-is-filed-under-colors-not-under-twigcomponents) · [diverges](#a-policy-is-a-public-container-service-resolved-by-class-string) |
+| [`Contracts\HasColor`](../../../packages/support/src/Colors/Contracts/HasColor.php) | [`View/Components/Contracts/HasColor.php`](../../../vendor/filament/support/src/View/Components/Contracts/HasColor.php) | done | — | [diverges](#the-tier-is-filed-under-colors-not-under-twigcomponents) · [diverges](#a-policy-is-a-public-container-service-resolved-by-class-string) · [semantics](#a-palette-overridden-in-css-alone-moves-the-colour-not-the-shade-a-policy-picks) |
 | [`Contracts\HasDefaultGrayColor`](../../../packages/support/src/Colors/Contracts/HasDefaultGrayColor.php) | [`View/Components/Contracts/HasDefaultGrayColor.php`](../../../vendor/filament/support/src/View/Components/Contracts/HasDefaultGrayColor.php) | done | — | — |
 | [`Maps\ComponentColorMap`](../../../packages/support/src/Colors/Maps/ComponentColorMap.php) | [`ColorMaps/ComponentColorMap.php`](../../../vendor/filament/support/src/View/Components/ColorMaps/ComponentColorMap.php) | done | — | — |
 | [`Maps\ButtonComponentColorMap`](../../../packages/support/src/Colors/Maps/ButtonComponentColorMap.php) | [`ColorMaps/ButtonComponentColorMap.php`](../../../vendor/filament/support/src/View/Components/ColorMaps/ButtonComponentColorMap.php) | done | — | [semantics](#the-filled-button-picks-a-background-first-and-a-text-shade-after) |
@@ -90,6 +90,12 @@ It works because `ColorManager::getComponentClasses()` builds the two base class
 An element whose readable shade does not vary by palette needs no policy logic; what it needs is the palette pointed at it, which the base classes do.
 
 Reading `return []` as unfinished and "fixing" it by resolving a text slot would override the stylesheet's own choice with a contrast search the element does not want.
+
+### A palette overridden in CSS alone moves the colour, not the shade a policy picks
+
+A policy measures the palette `ColorManager` resolves in PHP, from the shipped defaults, `sylament.colors` and the current panel's [`colors()`](../panels/panel.md#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests), and emits a shade class for it.
+A `--sy-<palette>-<shade>` value set only in a stylesheet repaints every element of that palette, but the policy still picks the shades it picked for the PHP palette, so a much lighter or darker CSS palette can fail contrast.
+A palette whose shades should follow is set through `colors()` or `sylament.colors`, which emit the same `:root` values through `sylament_styles()` and let each policy measure them.
 
 ### The filled button picks a background first and a text shade after
 

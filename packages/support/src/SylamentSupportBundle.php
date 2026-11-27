@@ -23,6 +23,7 @@ use Sylament\Support\DependencyInjection\DefaultsConfiguratorRegistry;
 use Sylament\Support\DependencyInjection\StaticInstanceRegistry;
 use Sylament\Support\Evaluation\Invoker;
 use Sylament\Support\Filesystem\FilesystemRegistry;
+use Sylament\Support\Icons\IconFinder;
 use Sylament\Support\Icons\IconManager;
 use Sylament\Support\Twig\DefaultLoadingIndicator;
 use Sylament\Support\Twig\Extension\AttributeExtension;
@@ -43,6 +44,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\UX\Icons\IconRendererInterface;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\abstract_arg;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_locator;
@@ -293,8 +295,10 @@ class SylamentSupportBundle extends SylamentBundle
             ->set('sylament_support.color_manager', ColorManager::class)
             ->args([
                 '$container' => service('service_container'),
+                '$currentOverrides' => service(CurrentOverrides::class),
             ])
             ->call('register', [$colors])
+            ->tag('kernel.reset', ['method' => 'reset'])
             ->alias(ColorManager::class, 'sylament_support.color_manager');
 
         $services
@@ -307,9 +311,18 @@ class SylamentSupportBundle extends SylamentBundle
             ->set('sylament_support.icon_manager', IconManager::class)
             ->args([
                 '$renderer' => service(IconRendererInterface::class)->nullOnInvalid(),
+                '$currentOverrides' => service(CurrentOverrides::class),
             ])
             ->call('register', [$icons])
             ->alias(IconManager::class, 'sylament_support.icon_manager');
+
+        $services
+            ->set('sylament_support.icon_finder', IconFinder::class)
+            ->args([
+                '$configuredIcons' => $icons,
+                '$bundlesMetadata' => param('kernel.bundles_metadata'),
+            ])
+            ->tag('ux_icons.finder');
 
         $services
             ->set('sylament_support.filesystem_registry', FilesystemRegistry::class)

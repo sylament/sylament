@@ -11,6 +11,7 @@ use Sylament\Support\Colors\Components\ButtonComponent;
 use Sylament\Support\Colors\Components\OutlinedButtonComponent;
 use Sylament\Support\Colors\Components\ToggleComponent;
 use Sylament\Support\Colors\Contracts\HasColor;
+use Sylament\Support\Configuration\NullCurrentOverrides;
 use Sylament\Tests\Fixtures\Kernel;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -130,7 +131,7 @@ final class ColorPolicies
      */
     public static function shadeClasses(string $policy, array $palette): array
     {
-        $colors = new ColorManager(new ContainerBuilder());
+        $colors = new ColorManager(new ContainerBuilder(), new NullCurrentOverrides());
         $colors->register(['brand' => $palette]);
 
         return array_values(array_diff(

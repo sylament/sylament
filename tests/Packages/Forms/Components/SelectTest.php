@@ -46,7 +46,6 @@ use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Validator\Constraints\Choice;
 use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Constraints\Type;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Error\RuntimeError;
 use Twig\Markup;
 
@@ -680,18 +679,11 @@ describe('dynamic options', function (): void {
 });
 
 describe('option actions', function (): void {
-    it('puts a gray create button in the suffix once a create form is declared, a hand-built field included, and none while the select is disabled', function (): void {
+    it('puts a gray create button in the suffix once a create form is declared, and none while the select is disabled', function (): void {
         $select = static fn (): Select => Select::make('plant')->options(['fern' => 'Fern'])->createOptionUsing(static fn (): string => 'fern');
         $render = $this->renderSchemaComponent($select()->createOptionForm([TextInput::make('name')]));
 
         expect($render)->toContainButtons(SupportSelectors::SUFFIX_ACTIONS . SupportSelectors::SMALL_ICON_BUTTON . SupportSelectors::GRAY, ['Create'])
-            ->toContainElement(SupportSelectors::SUFFIX_ACTIONS . ' svg', 'plus-20-solid');
-
-        $handBuilt = new Select();
-        $handBuilt->setTranslator($this::getContainer()->get(TranslatorInterface::class));
-        $handBuilt->name('plant')->statePath('plant')->configure();
-
-        expect($this->renderSchemaComponent($handBuilt->options(['fern' => 'Fern'])->createOptionForm([TextInput::make('name')])->createOptionUsing(static fn (): string => 'fern')))
             ->toContainElement(SupportSelectors::SUFFIX_ACTIONS . ' svg', 'plus-20-solid');
 
         expect($this->renderSchemaComponent($select()))->toContainElement(Selectors::NATIVE_SELECT)->toContainButtons(SupportSelectors::SUFFIX_ACTIONS, [])

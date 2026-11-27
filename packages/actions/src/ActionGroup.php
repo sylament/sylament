@@ -25,6 +25,7 @@ use Sylament\Schemas\State\Get;
 use Sylament\Support\Components\Concerns\HasColor;
 use Sylament\Support\Components\Concerns\HasExtraAttributes;
 use Sylament\Support\Components\Concerns\HasIcon;
+use Sylament\Support\Components\Concerns\HasIconManager;
 use Sylament\Support\Components\Concerns\HasIconSize;
 use Sylament\Support\Components\Concerns\HasTooltip;
 use Sylament\Support\Components\ViewComponent;
@@ -52,6 +53,7 @@ class ActionGroup extends ViewComponent
     use HasExtraAttributes;
     use HasGroupedIcon;
     use HasIcon;
+    use HasIconManager;
     use HasIconSize;
     use HasLabel;
     use HasSize;

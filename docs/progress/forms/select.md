@@ -465,7 +465,7 @@ The two icons are overridable, though — they resolve through [`FormsIconAlias`
 
 Resolving them needs an `IconManager`, and Filament reaches its `FilamentIcon` facade.
 A component cannot: the manager is a private service the container's `has()` does not answer for, so the closure form (`fn (IconManager $icons) => …`, which [`NavigationItem`](../panels/README.md) can use because it injects the manager itself) is [refused](../support/component.md#closure-resolution-lives-in-a-service) here.
-`Select` therefore takes the manager through a `#[Required]` setter and falls back to a bare `new IconManager()` when it was built with `new` rather than through the container — the same shape [`CanAccessProperties`](../schemas/property-accessor.md#the-accessor-is-injected-not-reached-for) uses, and the same trade: a hand-built field resolves no registered overrides and renders the default icon.
+`Select` therefore takes the manager through support's [`HasIconManager`](../support/icon-manager.md#a-component-resolves-its-icons-through-one-trait-and-fails-loudly-without-the-manager) trait, whose `#[Required]` setter the container calls, so the current panel's `icons()` and `sylament.icons` reach both icons; a field built with `new` throws a `LogicException` naming the setter when it builds either action, because a bare manager would silently drop every override.
 
 ### `disablePlaceholderSelection()` is not ported
 

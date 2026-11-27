@@ -24,13 +24,11 @@ use Twig\Markup;
 describe('boolean mode', function (): void {
     it('draws a success check for a true item, a danger cross for a false one and nothing for a null one, each named Yes or No', function (): void {
         $cell = $this->renderViewComponent(IconColumn::make('stocked')->record(['stocked' => [true, false, null]])->boolean());
-        $unwired = $this->renderViewComponent(new IconColumn()->name('stocked')->record(['stocked' => true])->boolean()->tooltip('Stock level'));
 
         expect($cell->filter(Selectors::ICON_COLUMN . ' svg')->each(static fn (Crawler $icon): string => $icon->text()))->toBe(['check-circle', 'x-circle'])
             ->and($cell->filter('svg')->eq(0)->matches(SupportSelectors::color('success')))->toBeTrue()
             ->and($cell->filter('svg')->eq(1)->matches(SupportSelectors::color('danger')))->toBeTrue()
-            ->and($cell->filter('.sy-ta-sr-only')->each(static fn (Crawler $name): string => $name->text()))->toBe(['Yes', 'No'])
-            ->and($unwired->filter('svg')->text())->toBe('check-circle');
+            ->and($cell->filter('.sy-ta-sr-only')->each(static fn (Crawler $name): string => $name->text()))->toBe(['Yes', 'No']);
     });
 
     it('turns boolean over a Doctrine boolean field on its own, for every row, unless told not to, and never over another field, on the records lane or outside a table', function (): void {

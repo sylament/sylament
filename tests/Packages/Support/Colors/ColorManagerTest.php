@@ -11,6 +11,7 @@ use Sylament\Support\Colors\Components\OutlinedButtonComponent;
 use Sylament\Support\DependencyInjection\StaticInstanceRegistry;
 use Sylament\Tests\Fixtures\Support\Colors\FixedColorPolicy;
 use Sylament\Tests\Fixtures\Support\Colors\OffSlotColorPolicy;
+use Sylament\Tests\Fixtures\Support\SwitchableOverrides;
 
 it('resolves the six default colours with nothing registered', function (): void {
     expect($this::getContainer()->get(ColorManager::class)->getColors())->toBe([
@@ -43,6 +44,34 @@ it('ignores a registration made after the palettes were first read', function ()
 
     expect($colors->getColor('primary'))->toBe(Color::Amber)
         ->and($colors->getColor('brand'))->toBeNull();
+});
+
+it("layers the current scope's colours over the registered ones, keeping each scope's palettes and classes apart until a reset drops the scopes' alone", function (): void {
+    $scope = new SwitchableOverrides();
+    $colors = new ColorManager($this::getContainer(), $scope)->register(['primary' => Color::Rose]);
+    $read = static fn (): array => [$colors->getColor('primary'), $colors->getComponentClasses(ButtonComponent::class, 'primary')];
+
+    $appWide = $read();
+    [$scope->scopeKey, $scope->colors] = ['panel:a', ['primary' => Color::Yellow, 'brand' => Color::Teal]];
+    $panel = $read();
+    $scope->scopeKey = null;
+    $appWideAgain = $read();
+    [$scope->scopeKey, $scope->colors] = ['panel:a', ['primary' => Color::Teal]];
+    $panelBeforeReset = $read();
+    $colors->register(['primary' => Color::Indigo]);
+    $colors->reset();
+
+    $panelAfterReset = $read();
+    $scope->scopeKey = null;
+
+    expect($appWide[0])->toBe(Color::Rose)
+        ->and($appWide[1])->toContain('sy-bg-color-600', 'sy-text-color-0')
+        ->and($panel[0])->toBe(Color::Yellow)
+        ->and($panel[1])->toContain('sy-bg-color-400', 'sy-text-color-900')
+        ->and($appWideAgain)->toBe($appWide)
+        ->and($panelBeforeReset)->toBe($panel)
+        ->and($panelAfterReset[0])->toBe(Color::Teal)
+        ->and($read())->toBe($appWide);
 });
 
 it('refuses a shade map that does not fill the shade grid exactly, registered or inline, when it is first read', function (array $registered, Closure $read, string $message): void {

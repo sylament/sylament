@@ -12,6 +12,7 @@ use Sylament\Panels\DependencyInjection\Compiler\ResourcePass;
 use Sylament\Panels\GlobalSearch\GlobalSearchProviderRegistry;
 use Sylament\Panels\GlobalSearch\Providers\Contracts\GlobalSearchProvider;
 use Sylament\Panels\GlobalSearch\Providers\DefaultGlobalSearchProvider;
+use Sylament\Panels\Icons\PanelIconFinder;
 use Sylament\Panels\Pages\Dashboard;
 use Sylament\Panels\Pages\Page;
 use Sylament\Panels\Resources\RelationManagers\RelationGroup;
@@ -90,7 +91,14 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->autowire()
             ->set('sylament_panels.current_overrides', CurrentPanelOverrides::class)
                 ->decorate('sylament_support.null_current_overrides')
-                ->args([service(CurrentPanel::class)])
+                ->args([
+                    '$currentPanel' => service(CurrentPanel::class),
+                    '$registry' => service(PanelRegistry::class),
+                    '$inner' => service('.inner'),
+                ])
+            ->set('sylament_panels.icon_finder', PanelIconFinder::class)
+                ->args([service(PanelRegistry::class)])
+                ->tag('ux_icons.finder')
             ->set('sylament_panels.panel_extension', PanelExtension::class)
                 ->args([service(CurrentPanel::class)])
                 ->tag('twig.extension')

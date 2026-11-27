@@ -6,6 +6,7 @@ namespace Sylament\Support\Icons;
 
 use BackedEnum;
 use LogicException;
+use Sylament\Support\Contracts\CurrentOverrides;
 use Symfony\UX\Icons\IconRendererInterface;
 use Symfony\UX\Icons\UXIconsBundle;
 use Twig\Markup;
@@ -21,7 +22,11 @@ class IconManager
         /**
          * @internal the renderer the constructor receives
          */
-        protected readonly ?IconRendererInterface $renderer = null,
+        protected readonly ?IconRendererInterface $renderer,
+        /**
+         * @internal the current scope, whose icons win over the registered ones
+         */
+        protected readonly CurrentOverrides $currentOverrides,
     ) {
     }
 
@@ -37,11 +42,19 @@ class IconManager
     }
 
     /**
+     * The current scope's icon wins over the registered one per alias, and the first alias either names wins.
+     *
      * @param string|array<string> $alias
      */
     public function resolve(string|array $alias): string|BackedEnum|Markup|null
     {
+        $scopeIcons = $this->currentOverrides->getIcons();
+
         foreach ((array) $alias as $singleAlias) {
+            if (array_key_exists($singleAlias, $scopeIcons)) {
+                return $scopeIcons[$singleAlias];
+            }
+
             if (array_key_exists($singleAlias, $this->icons)) {
                 return $this->icons[$singleAlias];
             }

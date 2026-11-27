@@ -4,23 +4,21 @@ declare(strict_types=1);
 
 namespace Sylament\Forms\Components;
 
-use BackedEnum;
 use Closure;
 use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Forms\Twig\FormsIconAlias;
 use Sylament\Schemas\State\Casts\Contracts\StateCast;
 use Sylament\Schemas\State\Casts\KeyValueStateCast;
+use Sylament\Support\Components\Concerns\HasIconManager;
 use Sylament\Support\Components\Concerns\HasReorderAnimationDuration;
 use Sylament\Support\Enums\Size;
-use Sylament\Support\Icons\IconManager;
 use Symfony\Component\Translation\TranslatableMessage;
-use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
-use Twig\Markup;
 
 class KeyValue extends Field
 {
+    use HasIconManager;
     use HasReorderAnimationDuration;
 
     private const array BLANK_ROW = ['key' => '', 'value' => ''];
@@ -57,8 +55,6 @@ class KeyValue extends Field
 
     protected Action|Closure|null $modifyReorderActionUsing = null;
 
-    private ?IconManager $iconManager = null;
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -74,12 +70,6 @@ class KeyValue extends Field
             fn (KeyValue $component): Action => $component->getDeleteAction(),
             fn (KeyValue $component): Action => $component->getReorderAction(),
         ]);
-    }
-
-    #[Required]
-    public function setIconManager(IconManager $iconManager): void
-    {
-        $this->iconManager = $iconManager;
     }
 
     public function getAddAction(): Action
@@ -117,7 +107,7 @@ class KeyValue extends Field
     {
         $action = Action::make($this->getDeleteActionName())
             ->label(fn (KeyValue $component): string => $component->getDeleteActionLabel())
-            ->icon($this->resolveActionIcon(FormsIconAlias::COMPONENTS_KEY_VALUE_ACTIONS_DELETE, 'heroicons:trash-20-solid'))
+            ->icon($this->resolveIcon(FormsIconAlias::COMPONENTS_KEY_VALUE_ACTIONS_DELETE, 'heroicons:trash-20-solid'))
             ->color('danger')
             ->action(function (array $arguments, KeyValue $component): void {
                 $row = $component->getRowArgument($arguments);
@@ -152,7 +142,7 @@ class KeyValue extends Field
     {
         $action = Action::make($this->getReorderActionName())
             ->label(fn (KeyValue $component): string => $component->getReorderActionLabel())
-            ->icon($this->resolveActionIcon(FormsIconAlias::COMPONENTS_KEY_VALUE_ACTIONS_REORDER, 'heroicons:arrows-up-down-20-solid'))
+            ->icon($this->resolveIcon(FormsIconAlias::COMPONENTS_KEY_VALUE_ACTIONS_REORDER, 'heroicons:arrows-up-down-20-solid'))
             ->color('gray')
             ->action(function (array $arguments, KeyValue $component): void {
                 $order = $arguments['items'] ?? null;
@@ -515,14 +505,6 @@ class KeyValue extends Field
         }
 
         return $row;
-    }
-
-    /**
-     * The icon a user's alias override names, or the shipped default.
-     */
-    private function resolveActionIcon(string $alias, string $fallback): string|BackedEnum|Markup
-    {
-        return ($this->iconManager ??= new IconManager())->resolve($alias) ?? $fallback;
     }
 
     /**

@@ -4,6 +4,7 @@ ports:
   - vendor/filament/support/src/Icons/IconManager.php
   - vendor/filament/support/src/Facades/FilamentIcon.php
 owns:
+  - packages/support/src/Components/Concerns/HasIconManager.php
   - packages/support/src/Icons/
 ---
 # IconManager (support)
@@ -16,7 +17,9 @@ It ports Filament's `IconManager` `register`/`resolve` pair and adds a `renderIc
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`register()`](../../../packages/support/src/Icons/IconManager.php) | [`IconManager::register()`](../../../vendor/filament/support/src/Icons/IconManager.php) | done | — | [diverges](#the-manager-is-a-process-lifetime-singleton-not-request-scoped) |
-| [`resolve()`](../../../packages/support/src/Icons/IconManager.php) | [`IconManager::resolve()`](../../../vendor/filament/support/src/Icons/IconManager.php) | done | — | — |
+| [`resolve()`](../../../packages/support/src/Icons/IconManager.php) | [`IconManager::resolve()`](../../../vendor/filament/support/src/Icons/IconManager.php) | done | — | [semantics](#the-current-scopes-icon-wins-per-alias) |
+| [`HasIconManager`](../../../packages/support/src/Components/Concerns/HasIconManager.php): a component's alias lookup | `FilamentIcon::resolve($alias) ?? <default>` at each Filament call site | done | — | [diverges](#a-component-resolves-its-icons-through-one-trait-and-fails-loudly-without-the-manager) |
+| [`IconFinder`](../../../packages/support/src/Icons/IconFinder.php): every icon the shipped PHP and `sylament.icons` name, for `ux:icons:lock` | no Filament equivalent | done | — | [semantics](#the-icon-lock-sees-every-icon-sylament-names) |
 | [`renderIcon()`](../../../packages/support/src/Icons/IconManager.php) | no Filament equivalent | done | — | [diverges](#icon-rendering-is-delegated-to-symfony-ux-icons) · [semantics](#an-unprefixed-heroicon-case-is-the-mini-20px-set-and-our-literals-must-spell-it) · [semantics](#the-painted-size-is-resolved-by-the-generator-not-by-the-callers-size) |
 | Global reachability | [`FilamentIcon`](../../../vendor/filament/support/src/Facades/FilamentIcon.php) facade | done | — | [diverges](#the-facade-is-replaced-by-plain-injection) |
 | [`sylament.icons` config](../../../packages/support/src/SylamentSupportBundle.php) | no Filament equivalent | done | — | [diverges](#alias-overrides-are-declarable-from-bundle-configuration) |
@@ -58,6 +61,7 @@ Read the vendor case before writing the literal: the two look identical at the c
 
 The rule reaches PHP defaults as well as templates — `ActionGroup`'s `ellipsis-vertical`, `CreateAction`'s `plus`, the four `Repeater` action icons — because those are `icon()` defaults Filament sets from the same enum.
 Nothing in the toolchain checks a name against its vendor case, so the only standing guard is the fixture set: the root test kernel disables Iconify's on-demand fetch, and `IconManager::renderIcon()` hands the name to ux-icons' `IconRenderer`, which always throws `IconNotFoundException` for a name no registry holds; `ux_icons`' `ignore_not_found` never reaches it, since the bundle passes that flag only to the `ux_icon()` Twig function, so a rendered icon with no fixture file throws.
+That `IconManager` bypasses `ignore_not_found` is a recorded choice, not an oversight: a missing icon throws in every environment, which is what pins this spelling rule, and a page with a misspelt icon fails in development rather than rendering an empty button with no accessible name.
 That catches a name reverted to one nobody vendored and misses a name whose old spelling is still on disk — which is why the two places both spellings coexist carry a pin of their own (the badge's delete icon is told apart by its fixture's `<title>`, and the table's sort chevron is pinned by its `viewBox`) and why the sidebar chevron, whose two candidates share a `0 0 20 20` viewBox, is told apart by its fixture's `<title>` instead.
 
 **One shipped site is micro rather than mini**, and it is the exception that proves the size argument matters: Filament renders the badge's delete button at an explicit `IconSize::ExtraSmall` ([`badge.blade.php`](../../../vendor/filament/support/resources/views/components/badge.blade.php)), which resolves to `heroicon-c-x-mark`, so ours is `heroicons:x-mark-16-solid`.
@@ -81,7 +85,27 @@ A port reading the button's class as the icon's shrinks the glyph.
 The mirror image is a control with **no** size class at all.
 `.fi-icon-btn`'s base rule is `size-9` and its `&.fi-size-md` block adds only negative-margin arms, no box change ([`icon-button.css`](../../../vendor/filament/support/resources/css/components/icon-button.css)), so a bare `fi-icon-btn` **is** the medium button — which is why our notification close button, our tables sort chevron and our tables search prefix all render at `md` rather than the `sm` that reads like the smaller, tidier choice.
 
+### The current scope's icon wins per alias
+
+`IconManager` takes support's `@internal` `CurrentOverrides` contract as a required constructor argument, which panels answers from the current panel's [`icons()`](../panels/panel.md#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests).
+`resolve()` walks the aliases in order and, for each, answers the scope's icon before the registered one, so the first alias either layer names wins, as Filament's merge of the panel's icons over the registered ones does.
+It keeps no cache, so nothing it answers outlives the request's panel.
+
+### The icon lock sees every icon Sylament names
+
+ux-icons' own finder reads only Twig templates, so `ux:icons:lock` and the cache warmer missed every icon Sylament names in PHP, a component's default and every `sylament.icons` value.
+`IconFinder`, `@internal` and tagged `ux_icons.finder`, yields those: each `'heroicons:…'` literal in the `src/` of every `Sylament\` bundle, read from the bundle's path, and every configured override.
+Panels adds [`PanelIconFinder`](../../../packages/panels/src/Icons/PanelIconFinder.php), which yields each registered panel's `icons()` values, building the panels as routing already does during cache warm-up; `icons()` takes an array, never a closure, so reading them has no side effect.
+A `Markup` icon is no name and is skipped, and a `BackedEnum` yields its value.
+
 ## Divergences
+
+### A component resolves its icons through one trait, and fails loudly without the manager
+
+Filament's components call the `FilamentIcon` facade inline at each default, as `FilamentIcon::resolve(TablesIconAlias::ACTIONS_FILTER) ?? Heroicon::Funnel`.
+A Sylament component takes the manager through `HasIconManager`'s `#[Required] setIconManager()` and calls `resolveIcon($alias, $default)`.
+The trait sits once per class hierarchy, on `Action`, `ActionGroup`, `Table`, `IconColumn`, `Repeater`, `Select` and `KeyValue`: a private property of a trait used by both a parent and its child gives each its own copy, and the container fills only the child's, so `CopyAction`, `HidePasswordAction` and `ShowPasswordAction` inherit `Action`'s.
+A component built with `new` never runs the setter, and `resolveIcon()` then throws a `LogicException` naming the class, the setter and the alias, because a fallback manager would bypass both `sylament.icons` and the current panel's icons.
 
 ### Icon rendering is delegated to Symfony UX Icons
 

@@ -19,6 +19,8 @@ class PanelRegistry
      */
     private array $providerClasses = [];
 
+    private bool $building = false;
+
     /**
      * @param iterable<PanelProvider> $providers
      */
@@ -37,25 +39,40 @@ class PanelRegistry
         }
 
         $panels = [];
+        $this->building = true;
 
-        foreach ($this->providers as $provider) {
-            $panel = $provider->panel(Panel::make());
-            $id = $panel->getId();
+        try {
+            foreach ($this->providers as $provider) {
+                $panel = $provider->panel(Panel::make());
+                $id = $panel->getId();
 
-            if (isset($panels[$id])) {
-                throw new LogicException(sprintf(
-                    'Panel "%s" is registered by both %s and %s.',
-                    $id,
-                    $this->providerClasses[$id],
-                    $provider::class,
-                ));
+                if (isset($panels[$id])) {
+                    throw new LogicException(sprintf(
+                        'Panel "%s" is registered by both %s and %s.',
+                        $id,
+                        $this->providerClasses[$id],
+                        $provider::class,
+                    ));
+                }
+
+                $panels[$id] = $panel;
+                $this->providerClasses[$id] = $provider::class;
             }
-
-            $panels[$id] = $panel;
-            $this->providerClasses[$id] = $provider::class;
+        } finally {
+            $this->building = false;
         }
 
         return $this->panels = $panels;
+    }
+
+    /**
+     * Whether a provider's `panel()` is running, so a reader of the current panel answers for no panel instead of building the panels again.
+     *
+     * @internal
+     */
+    public function isBuilding(): bool
+    {
+        return $this->building;
     }
 
     public function get(?string $id): ?Panel

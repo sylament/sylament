@@ -40,7 +40,7 @@ The `global-search` and `unsaved-changes` controllers are [global-search.md](glo
 | [`layout.css`](../../../packages/panels/assets/src/styles/components/layout.css) — the shell root, its custom properties and the panel font | [`components/layout.css`](../../../vendor/filament/filament/resources/css/components/layout.css) | done | — | [semantics](#the-panels-font-is-inter-and-it-is-scoped-to-the-shell-root) |
 | [`theme.css`](../../../packages/panels/assets/src/styles/theme.css) — the source entry a custom theme compiles | Filament's [`theme.css`](../../../vendor/filament/filament/resources/css/theme.css) | done | — | [semantics](#the-source-entry-compiles-core-and-the-packages-panels-requires) |
 | The skip link (`.sy-pa-skip-link` in `layout.css`) | [`utilities.css`](../../../vendor/filament/filament/resources/css/utilities.css) | done | — | — |
-| [`sidebar.css`](../../../packages/panels/assets/src/styles/components/sidebar.css) | [`components/sidebar.css`](../../../vendor/filament/filament/resources/css/components/sidebar.css) | done | — | [semantics](#opening-the-drawer-dims-the-topbar-too) · [diverges](#the-active-sidebar-item-paints-a-fixed-primary-shade) |
+| [`sidebar.css`](../../../packages/panels/assets/src/styles/components/sidebar.css) | [`components/sidebar.css`](../../../vendor/filament/filament/resources/css/components/sidebar.css) | done | — | [semantics](#opening-the-drawer-dims-the-topbar-too) · [semantics](#the-active-sidebar-item-paints-a-fixed-primary-shade-as-filaments-does) |
 | [`page.css`](../../../packages/panels/assets/src/styles/components/page.css) | [`components/page.css`](../../../vendor/filament/filament/resources/css/components/page.css) | done | — | [diverges](#the-pages-main-container-is-a-flex-column-where-v5-gates-that-on-a-full-height-page) |
 | [`logo.css`](../../../packages/panels/assets/src/styles/components/logo.css), [`topbar.css`](../../../packages/panels/assets/src/styles/components/topbar.css), [`user-menu.css`](../../../packages/panels/assets/src/styles/components/user-menu.css), [`theme-switcher.css`](../../../packages/panels/assets/src/styles/components/theme-switcher.css), [`header.css`](../../../packages/panels/assets/src/styles/components/header.css) | the five same-named [`components/`](../../../vendor/filament/filament/resources/css/components) stylesheets | done | — | [header alignment](custom-pages.md#the-alignment-class-rides-the-inner-row-and-the-container-is-what-the-breadcrumb-offset-hangs-off) |
 | `:root.dark { color-scheme: dark }`, in support's `base.css` | [`base.css`](../../../vendor/filament/filament/resources/css/base.css) | done | — | [semantics](#the-theme-controller-owns-neither-the-dark-variant-nor-the-first-paint) |
@@ -87,16 +87,13 @@ It imports support's [`core.css`](../../../packages/support/assets/src/styles/co
 It imports neither Tailwind's preflight nor the Inter faces: support's scoped preflight comes with `core.css`, and the faces load from their own sheet.
 Its path is a promised entry ([stability.md](../../internals/stability.md#stylesheet-entries)), so `.gitattributes` ships every package's `assets/src/styles/` while the TypeScript sources stay export-ignored, and `scripts/check-theme-entry.mjs` compiles it from a simulated install in CI.
 
+### The active sidebar item paints a fixed `primary` shade, as Filament's does
+
+`sidebar.css` writes `text-primary-700 dark:text-primary-400` on the active item's icon and label, and only the `bg-gray-100 dark:bg-white/5` highlight on the button, which are Filament's own values ([`sidebar.css:178-200`](../../../vendor/filament/filament/resources/css/components/sidebar.css)).
+The sidebar has no per-instance colour API — neither `NavigationItem` nor `NavigationGroup` composes `HasColor` — so no [contrast policy](../support/color-policies.md) picks a shade there, and `primary` resolves through the `--sy-primary-*` runtime tokens.
+A panel's [`colors()`](panel.md#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests) or `sylament.colors` therefore moves the item's colour, while the shade stays 700 and 400 whatever the palette, exactly as in Filament.
+
 ## Divergences
-
-### The active sidebar item paints a fixed `primary` shade
-
-`sidebar.css` writes `text-primary-700 dark:text-primary-400` on the active item's icon and label rather than reading a `--sy-text` slot; the button itself carries no colour at all, only the `bg-gray-100 dark:bg-white/5` highlight.
-Both halves are v5's own values ([`sidebar.css:178-200`](../../../vendor/filament/filament/resources/css/components/sidebar.css)), so the divergence is not the shade but the *mechanism*.
-The *never hardcode a shade for a colour a user can set* rule ([why](../../internals/styling.md#why-does-a-policy-pick-the-shade-instead-of-the-stylesheet)) governs the **per-instance** `color` palette, which is chosen by a [contrast policy](../support/color-policies.md) because the palette is not known until render.
-The sidebar has no per-instance colour API — neither `NavigationItem` nor `NavigationGroup` composes `HasColor`, and there is nothing to build a colour map from — so there is no policy to ask and no slot to read; `primary` resolves through the `--sy-primary-*` runtime tokens, so a consumer retheming the palette still gets their colour.
-What would reverse it is the sidebar taking a colour: the shade then moves into a policy slot and the icon/label pair reads the slot variables.
-The residual risk meanwhile: a consumer registering an unusually light or dark `primary` gets a fixed 700/400 against the fixed `gray-100` / `white/5` active background, which no policy is measuring.
 
 ### The page's main container is a flex column where v5 gates that on a full-height page
 

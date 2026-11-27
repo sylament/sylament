@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace Sylament\Forms\Components\TextInput\Actions;
 
-use BackedEnum;
 use Closure;
 use Sylament\Actions\Action;
 use Sylament\Forms\Twig\FormsIconAlias;
-use Sylament\Support\Icons\IconManager;
 use Symfony\Component\Translation\TranslatableMessage;
-use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
-use Twig\Markup;
 
 class CopyAction extends Action
 {
@@ -20,17 +16,9 @@ class CopyAction extends Action
 
     protected int|Closure|null $copyMessageDuration = null;
 
-    private ?IconManager $iconManager = null;
-
     public static function getDefaultName(): ?string
     {
         return 'copy';
-    }
-
-    #[Required]
-    public function setIconManager(IconManager $iconManager): void
-    {
-        $this->iconManager = $iconManager;
     }
 
     public function copyMessage(string|TranslatableInterface|Closure|null $message): static
@@ -63,7 +51,7 @@ class CopyAction extends Action
 
         $this
             ->label(new TranslatableMessage('components.text_input.actions.copy.label', domain: 'sylament-forms'))
-            ->icon($this->resolveActionIcon(FormsIconAlias::COMPONENTS_TEXT_INPUT_ACTIONS_COPY, 'heroicons:clipboard-document-list-20-solid'))
+            ->icon($this->resolveIcon(FormsIconAlias::COMPONENTS_TEXT_INPUT_ACTIONS_COPY, 'heroicons:clipboard-document-list-20-solid'))
             ->defaultColor('gray')
             ->liveComponentClickHandlerEnabled(false)
             ->extraAttributes(static fn (CopyAction $action, mixed $state): array => [
@@ -72,13 +60,5 @@ class CopyAction extends Action
                 'data-sylament--forms--text-input-message-param' => $action->getCopyMessage($state),
                 'data-sylament--forms--text-input-duration-param' => $action->getCopyMessageDuration($state),
             ], merge: true);
-    }
-
-    /**
-     * The icon a user's alias override names, or the shipped default.
-     */
-    private function resolveActionIcon(string $alias, string $fallback): string|BackedEnum|Markup
-    {
-        return ($this->iconManager ??= new IconManager())->resolve($alias) ?? $fallback;
     }
 }

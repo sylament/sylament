@@ -11,7 +11,22 @@ use Sylament\Support\Contracts\CurrentOverrides;
  */
 class NullCurrentOverrides implements CurrentOverrides
 {
+    public function getScopeKey(): ?string
+    {
+        return null;
+    }
+
     public function getRenderHooks(): array
+    {
+        return [];
+    }
+
+    public function getColors(): array
+    {
+        return [];
+    }
+
+    public function getIcons(): array
     {
         return [];
     }

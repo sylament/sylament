@@ -131,9 +131,9 @@ The controller coerces whatever arrives back to a string, and an absent param an
 
 ### The affix actions resolve their own icons
 
-Each of the three actions carries a `#[Required] setIconManager(IconManager)` and resolves its `FormsIconAlias::COMPONENTS_TEXT_INPUT_ACTIONS_*` override itself, falling back to the shipped heroicon.
+Each of the three actions resolves its `FormsIconAlias::COMPONENTS_TEXT_INPUT_ACTIONS_*` override in `setUp()` through `resolveIcon()`, which they inherit from `Action`'s [`HasIconManager`](../support/icon-manager.md#a-component-resolves-its-icons-through-one-trait-and-fails-loudly-without-the-manager) trait, falling back to the shipped heroicon.
 That is the shape [`Repeater`](repeater.md) uses on the **field**, moved onto the action, and it works only because [the bundle's](forms-bundle.md) component glob `{*,Repeater/*,TextInput/Actions/*}` makes the classes container-built.
-An action built outside DI falls back to a bare `IconManager` and resolves no user override — which is why the alias override is pinned on an action the container builds.
+An action built outside DI throws a `LogicException` naming the setter as it sets itself up, rather than silently resolving no user override.
 
 ### The affix actions' texts are catalogue messages
 

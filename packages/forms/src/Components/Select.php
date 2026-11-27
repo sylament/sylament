@@ -39,14 +39,13 @@ use Sylament\Schemas\State\Casts\EnumStateCast;
 use Sylament\Schemas\State\Casts\OptionsArrayStateCast;
 use Sylament\Schemas\State\Casts\OptionStateCast;
 use Sylament\Support\Components\Attributes\Exposed;
-use Sylament\Support\Icons\IconManager;
+use Sylament\Support\Components\Concerns\HasIconManager;
 use Sylament\Support\Twig\Template;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\Choice;
 use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Constraints\Type;
-use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 use TypeError;
@@ -69,6 +68,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
     use Concerns\HasNestedRecursiveValidationConstraints;
     use HasAffixes;
     use HasExtraInputAttributes;
+    use HasIconManager;
     use HasLoadingMessage;
     use HasOptions;
     use HasRelationship {
@@ -140,8 +140,6 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
 
     protected mixed $cachedSelectedRecordState = null;
 
-    private ?IconManager $iconManager = null;
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -165,12 +163,6 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
             static fn (Select $component): ?Action => $component->getCreateOptionAction(),
             static fn (Select $component): ?Action => $component->getEditOptionAction(),
         ]);
-    }
-
-    #[Required]
-    public function setIconManager(IconManager $iconManager): void
-    {
-        $this->iconManager = $iconManager;
     }
 
     public function boolean(string|TranslatableInterface|null $trueLabel = null, string|TranslatableInterface|null $falseLabel = null, string|TranslatableInterface|null $placeholder = null): static
@@ -813,7 +805,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
                 $action->halt();
             })
             ->color('gray')
-            ->icon($this->resolveOptionActionIcon(FormsIconAlias::COMPONENTS_SELECT_ACTIONS_CREATE_OPTION, 'heroicons:plus-20-solid'))
+            ->icon($this->resolveIcon(FormsIconAlias::COMPONENTS_SELECT_ACTIONS_CREATE_OPTION, 'heroicons:plus-20-solid'))
             ->iconButton()
             ->modalHeading($this->getCreateOptionModalHeading() ?? new TranslatableMessage('components.select.actions.create_option.modal.heading', domain: 'sylament-forms'))
             ->modalSubmitActionLabel(new TranslatableMessage('components.select.actions.create_option.modal.actions.create.label', domain: 'sylament-forms'))
@@ -938,7 +930,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
                 $component->refreshSelectedOptionLabel();
             })
             ->color('gray')
-            ->icon($this->resolveOptionActionIcon(FormsIconAlias::COMPONENTS_SELECT_ACTIONS_EDIT_OPTION, 'heroicons:pencil-square-20-solid'))
+            ->icon($this->resolveIcon(FormsIconAlias::COMPONENTS_SELECT_ACTIONS_EDIT_OPTION, 'heroicons:pencil-square-20-solid'))
             ->iconButton()
             ->modalHeading($this->getEditOptionModalHeading() ?? new TranslatableMessage('components.select.actions.edit_option.modal.heading', domain: 'sylament-forms'))
             ->modalSubmitActionLabel(new TranslatableMessage('components.select.actions.edit_option.modal.actions.save.label', domain: 'sylament-forms'))
@@ -1595,10 +1587,5 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
             implode(', ', $paths),
             $using,
         ));
-    }
-
-    private function resolveOptionActionIcon(string $alias, string $fallback): string|BackedEnum|Markup
-    {
-        return ($this->iconManager ??= new IconManager())->resolve($alias) ?? $fallback;
     }
 }

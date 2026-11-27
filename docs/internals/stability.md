@@ -83,6 +83,12 @@ The host traits of row P5 are every trait Filament's documentation shows an appl
 Sylament's host traits are tables' `HasTable`, actions' `HasActions` and schemas' `HasSchemas`, which a host class uses beside implementing `InteractsWithTable`, `InteractsWithActions` or `InteractsWithSchemas`.
 A host trait is promised because the application writes its name; any other trait is a way of filing methods, and the methods not marked `@internal` stay promised through the class that composes them.
 
+### The current scope's contract is no implemented interface
+
+Support's `CurrentOverrides`, through which panels hands the current panel's render hooks, colours and icons to support's shared services, is `@internal` (P12) rather than a P8 interface, and so are its null default, panels' implementation and the two icon finders that feed `ux:icons:lock`.
+It gains a method whenever another per-panel value needs one, so an application changes a panel's look through the `Panel` setters (`colors()`, `icons()`, P1), never by implementing or decorating the contract.
+`HasIconManager`, the trait through which a component resolves an icon alias, is no host trait (P5), and the `setIconManager()` it adds to a Filament-named class is covered by P1.
+
 ### The listed hooks
 
 Row P3 names the hooks by family.

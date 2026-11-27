@@ -57,6 +57,7 @@ use Sylament\Schemas\State\Set;
 use Sylament\Support\Components\Concerns\HasColor;
 use Sylament\Support\Components\Concerns\HasExtraAttributes;
 use Sylament\Support\Components\Concerns\HasIcon;
+use Sylament\Support\Components\Concerns\HasIconManager;
 use Sylament\Support\Components\Concerns\HasIconPosition;
 use Sylament\Support\Components\Concerns\HasIconSize;
 use Sylament\Support\Components\Concerns\HasTooltip;
@@ -110,6 +111,7 @@ class Action extends ViewComponent
     use HasExtraModalWindowAttributes;
     use HasGroupedIcon;
     use HasIcon;
+    use HasIconManager;
     use HasIconPosition;
     use HasIconSize;
     use HasLabel;

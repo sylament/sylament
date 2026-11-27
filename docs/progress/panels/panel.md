@@ -4,7 +4,9 @@ ports:
   - vendor/filament/filament/src/Panel.php
   - vendor/filament/filament/src/Panel/Concerns/HasBrandLogo.php
   - vendor/filament/filament/src/Panel/Concerns/HasBrandName.php
+  - vendor/filament/filament/src/Panel/Concerns/HasColors.php
   - vendor/filament/filament/src/Panel/Concerns/HasComponents.php
+  - vendor/filament/filament/src/Panel/Concerns/HasIcons.php
   - vendor/filament/filament/src/Panel/Concerns/HasId.php
   - vendor/filament/filament/src/Panel/Concerns/HasNavigation.php
   - vendor/filament/filament/src/Panel/Concerns/HasRenderHooks.php
@@ -19,10 +21,13 @@ owns:
   - packages/panels/src/CurrentPanel.php
   - packages/panels/src/CurrentPanelOverrides.php
   - packages/panels/src/Exceptions/NoDefaultPanelSetException.php
+  - packages/panels/src/Icons/PanelIconFinder.php
   - packages/panels/src/Panel.php
   - packages/panels/src/Panel/Concerns/HasBrandLogo.php
   - packages/panels/src/Panel/Concerns/HasBrandName.php
+  - packages/panels/src/Panel/Concerns/HasColors.php
   - packages/panels/src/Panel/Concerns/HasComponents.php
+  - packages/panels/src/Panel/Concerns/HasIcons.php
   - packages/panels/src/Panel/Concerns/HasId.php
   - packages/panels/src/Panel/Concerns/HasNavigation.php
   - packages/panels/src/Panel/Concerns/HasRenderHooks.php
@@ -63,7 +68,10 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 | `darkMode()` / `themeSwitcher()` / `hasDarkMode()` / `isDarkModeForced()` / `hasThemeSwitcher()`, `defaultThemeMode()` / `getDefaultThemeMode()` | [`Panel/Concerns/HasDarkMode.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasDarkMode.php), [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php) | todo | — | — |
 | `hasDarkModeForced()` | [`Panel/Concerns/HasDarkMode.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasDarkMode.php) | skipped | — | [deprecated for `isDarkModeForced()`](../README.md#statuses) |
 | `breadcrumbs()` / `hasBreadcrumbs()` / `hasNavigationHierarchyInBreadcrumbs()` | [`Panel/Concerns/HasBreadcrumbs.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBreadcrumbs.php) | todo | — | [page.md](page.md#the-navigation-hierarchy-breadcrumbs-wait-on-the-panels-breadcrumb-settings) |
-| The other `Panel/Concerns` traits no Sylament code composes: auth, tenancy, colours, icons, assets, middleware, plugins, fonts and the rest | [`Panel/Concerns/`](../../../vendor/filament/filament/src/Panel/Concerns) | todo | — | — |
+| [`HasColors`](../../../packages/panels/src/Panel/Concerns/HasColors.php): `colors()` / `getColors()` | [`Panel/Concerns/HasColors.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasColors.php) | done | — | [semantics](#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests) |
+| [`HasIcons`](../../../packages/panels/src/Panel/Concerns/HasIcons.php): `icons()` / `getIcons()` | [`Panel/Concerns/HasIcons.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasIcons.php) | done | — | [semantics](#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests) · [diverges](#icons-keeps-an-alias-as-written) |
+| [`PanelIconFinder`](../../../packages/panels/src/Icons/PanelIconFinder.php): every panel's `icons()` values for `ux:icons:lock` | no Filament counterpart | done | — | [icon-manager.md](../support/icon-manager.md#the-icon-lock-sees-every-icon-sylament-names) |
+| The other `Panel/Concerns` traits no Sylament code composes: auth, tenancy, assets, middleware, plugins, fonts and the rest | [`Panel/Concerns/`](../../../vendor/filament/filament/src/Panel/Concerns) | todo | — | — |
 
 ## Surface — PanelProvider
 
@@ -162,6 +170,15 @@ Panels answers support's `@internal` `CurrentOverrides` contract from `CurrentPa
 A hook renders on a page load, on a live re-render of a page, relation manager or global search, whose [panel prop](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates) restores the panel before anything renders, and inside each action of a live `_batch`, whose sub-requests fall back to the main request's panel.
 Outside a panel no panel hook renders.
 
+### A panel's colours and icons layer over the app-wide ones for its own requests
+
+`colors()` appends a set and `getColors()` evaluates the sets in order, a later one winning per palette name; `icons()` merges by alias, the later call winning, as Filament's do.
+`CurrentPanelOverrides` answers the current panel's colours and icons, and its scope key `panel:<id>`, to support's `CurrentOverrides` contract, and its inner service's answer when no panel is current.
+[`ColorManager`](../support/color-manager.md#a-scopes-colours-layer-over-the-registered-ones-under-its-own-cache-key) layers them over the shipped defaults and the `sylament.colors` sets, and [`IconManager`](../support/icon-manager.md#the-current-scopes-icon-wins-per-alias) reads them before the registered aliases, so contrast policies, icons and `sylament_styles()`'s palette follow the panel of the request with nothing registered at boot.
+That holds on a page load, a live re-render, and each action of a `_batch`, whose sub-requests fall back to the main request's panel; outside a panel the app-wide values apply.
+A colour closure is evaluated once per request per panel: `ColorManager` keeps a panel's palettes until `kernel.reset`, as Filament evaluates its panel's colours on every boot.
+While `PanelRegistry` builds the panels, the contract answers app-wide: a provider whose `panel()` reads a colour or an icon would otherwise ask the current panel, which builds the panels again, and recurse until PHP crashes; Filament's providers likewise run before any panel boots.
+
 ### A decorated `Panel` replaces every panel
 
 `#[AsDecorator(decorates: Panel::class)]` on a `Panel` subclass makes every provider's panel an instance of it, because `PanelRegistry` hands each provider `Panel::make()`, which resolves through the class-keyed component locator, and support's resolver pass makes the decorator non-shared, so each provider gets its own object.
@@ -248,8 +265,13 @@ Component registration is a **container** concern, done once at compile time by 
 Filament's `boot()` also installs per-request global state before its callbacks: `FilamentColor::register()`, `FilamentIcon::register()`, `FilamentView::spa()`, the render hooks, and an `Action::configureUsing()` for database transactions.
 Ours calls the callbacks alone.
 Pushing a request's panel colours and icons into process-wide registries is the mutable global state [the shell is worker-safe](layout-templates.md#the-shell-is-turbo-indifferent-and-worker-safe) forbids, undebuggable once two panels share a worker.
-Ours are container configuration instead — [`sylament.colors` and `sylament.icons`](../support/icon-manager.md) are read into `ColorManager`/`IconManager` at container build and never rewritten — and a panel's own colours and icons stay `Panel` values read at render.
+Ours are container configuration instead — [`sylament.colors` and `sylament.icons`](../support/icon-manager.md) are read into `ColorManager`/`IconManager` at container build and never rewritten — and a panel's own colours and icons stay `Panel` values, which the managers read at render through support's `CurrentOverrides` contract ([semantics](#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests)).
 Middleware and assets are unported surface that will answer the same question when it lands: *configure at build, do not install at boot*, as [render hooks already do](#panel-hooks-stay-on-the-panel-not-pushed-at-boot).
+
+### `icons()` keeps an alias as written
+
+Filament's `icons()` runs each alias through `IconManager::normalizeAlias()`, which maps its deprecated alias names onto their replacements.
+Sylament has no deprecated alias, so `icons()` stores the alias as given.
 
 ### `getBrandName()` returns null where Filament falls back to the app name
 

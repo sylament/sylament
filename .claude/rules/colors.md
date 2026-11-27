@@ -7,7 +7,7 @@ description: "How a colour is named, how a contrast policy picks its shade, and 
 # Colour rules
 
 - **A colour is a palette name or an inline shade map, never a shade;** a contrast policy picks the shade per palette at render time, so a shade baked in elsewhere fails contrast on some palettes.
-- **Keep the pieces apart:** `Color` holds static palette data and the maths (conversions, `calculateContrastRatio()`, `findShade()`), `ColorManager` is the registry (`DEFAULT_COLORS`, then `sylament.colors`, then `register()`, memoised at the first `getColors()`) and the emitter, and `ColorExtension` delivers to templates.
+- **Keep the pieces apart:** `Color` holds static palette data and the maths (conversions, `calculateContrastRatio()`, `findShade()`), `ColorManager` is the registry (`DEFAULT_COLORS`, then `sylament.colors`, then `register()`, then the current scope's colours through `CurrentOverrides`, memoised per scope key: app-wide for the process, a panel's until `kernel.reset`) and the emitter, and `ColorExtension` delivers to templates.
 - **File a policy under its own package's `Colors/Components/`, never under `Twig/Components/`,** which already means a class-backed Twig component.
 - **A policy implements `HasColor::getColorMap(array $color): array<string, int>` and states intent, not a number:** `ComponentColorMap::make($color)->slot('text', surface: $color[50], fallback: 900)` means "readable against this palette's shade 50".
 - **Register every policy as a public service:** each `Colors/Components/` glob a bundle declares carries `->public()`, because `ColorManager` resolves a policy by class-string through `Container::get()`, which cannot reach a private service.

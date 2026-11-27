@@ -31,6 +31,7 @@ Templates reach the manager through two functions on [`ColorExtension`](../../..
 | [`getComponentClasses()`](../../../packages/support/src/Colors/ColorManager.php) | [`getComponentClasses()`](../../../vendor/filament/support/src/Colors/ColorManager.php) | done | — | [semantics](#an-unregistered-colour-name-emits-the-two-base-classes-and-nothing-else) · [diverges](#the-policy-cache-key-is-the-class-name-not-a-serialisation) |
 | [`getComponentCustomStyles()`](../../../packages/support/src/Colors/ColorManager.php) | [`getComponentCustomStyles()`](../../../vendor/filament/support/src/Colors/ColorManager.php) | done | — | [diverges](#every-emitted-custom-property-carries-the---sy--prefix) |
 | [`sanitizeCssColor()`](../../../packages/support/src/Colors/ColorManager.php) | — (Sylament addition) | done | — | [diverges](#the-css-colour-sanitizer-is-a-method-on-the-manager-and-drops-rather-than-nulls) |
+| [The current scope's colours and `reset()`](../../../packages/support/src/Colors/ColorManager.php) | [`FilamentColor::register()` in `Panel::boot()`](../../../vendor/filament/filament/src/Panel.php) | done | — | [semantics](#a-scopes-colours-layer-over-the-registered-ones-under-its-own-cache-key) |
 | [`sylament.colors` config node](../../../packages/support/src/SylamentSupportBundle.php) | [`FilamentColor::register()` in a service provider](../../../vendor/filament/support/src/Facades/FilamentColor.php) | done | — | [semantics](#the-config-node-is-a-variable-prototype-with-key-normalisation-off) |
 | [`sylament_styles()`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | [`AssetManager::renderStyles()`, colour half](../../../vendor/filament/support/src/Assets/AssetManager.php) | done | — | [diverges](#sylament_styles-emits-only-the-delta-over-the-shipped-css-floor) |
 | [`sylament_styles(nonce: …)`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | the `nonce` Filament's `renderStyles()` reads from `Vite::cspNonce()` for its `<script>` only | done | — | [diverges](#sylament_styles-carries-a-nonce-it-is-handed) |
@@ -50,15 +51,23 @@ The shade set the port emits is `ColorManager::SHADES`, pinned against the style
 ### Registration is lazy and last-write-wins per name
 
 `register()` only appends to a list; it neither validates nor resolves.
-The whole list is walked once, on the first `getColors()` call, which unshifts `DEFAULT_COLORS` in front of it and then merges name by name, so a later registration of `primary` replaces the default and a later registration of `brand` replaces an earlier one.
+The whole list is walked once per scope, on that scope's first `getColors()` call, which layers `DEFAULT_COLORS` in front of it and the current scope's colours after it, then merges name by name, so a later registration of `primary` replaces the default and a later registration of `brand` replaces an earlier one.
 A `Closure` registration is evaluated at that same moment, through `EvaluatesClosures`, so a closure registered at bundle-load time runs after the container is up.
 
 Three things follow that the signatures do not say.
 A palette written out shade by shade is only validated when `getColors()` first runs, so a bad palette in `sylament.colors` surfaces at first render, not at container compile.
-The result is memoised in `cachedColors` with no invalidation, so a `register()` call made after anything has rendered has no effect at all.
+The app-wide result is memoised in `cachedColors` for the process, so a `register()` call made after anything outside a panel has rendered has no effect there; a panel's palettes are rebuilt after each `kernel.reset`, so a late registration does reach them from the next request on.
 And a registered closure evaluates with an **empty-container** `Invoker`: the service definition is a plain `set()` with explicit `args()`, not `->autowire()`, so the `#[Required]` `setInvoker()` never runs and `getInvoker()` takes its `new Invoker(new Container())` fallback.
 `fn () => [...]` works; `fn (SomeService $x) => [...]` throws.
 Nothing needs the injection, and closing it is one `->autowire()` on the definition.
+
+### A scope's colours layer over the registered ones under its own cache key
+
+`ColorManager` takes support's `@internal` `CurrentOverrides` contract as a required constructor argument, which panels answers from the current panel ([panel.md](../panels/panel.md#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests)).
+`getColors()` merges `DEFAULT_COLORS`, every registered set and the scope's colours, a later one winning per palette name, into an entry of its own for the scope's key, `''` outside any scope.
+`getComponentClasses()` and `getComponentCustomStyles()` key their caches by the same scope key, the second too because nine policies read `gray` from the manager inside `getColorMap()`; without the key, the second panel a worker served would get the first one's shades.
+The app-wide entry stays for the process, while `reset()`, which `kernel.reset` calls, drops every scope's entry, so a panel's colour closure is evaluated once per request.
+Filament reaches the same result by registering the panel's colours into `FilamentColor` on every `Panel::boot()`; writing process-wide state per request is what Sylament avoids, so the panel's values are read where they are used instead.
 
 ### An unregistered colour name emits the two base classes and nothing else
 

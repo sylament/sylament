@@ -7,8 +7,10 @@ namespace Sylament\Panels;
 use Closure;
 use Sylament\Panels\Panel\Concerns\HasBrandLogo;
 use Sylament\Panels\Panel\Concerns\HasBrandName;
+use Sylament\Panels\Panel\Concerns\HasColors;
 use Sylament\Panels\Panel\Concerns\HasComponents;
 use Sylament\Panels\Panel\Concerns\HasGlobalSearch;
+use Sylament\Panels\Panel\Concerns\HasIcons;
 use Sylament\Panels\Panel\Concerns\HasId;
 use Sylament\Panels\Panel\Concerns\HasMaxContentWidth;
 use Sylament\Panels\Panel\Concerns\HasNavigation;
@@ -23,8 +25,10 @@ class Panel extends Component
 {
     use HasBrandLogo;
     use HasBrandName;
+    use HasColors;
     use HasComponents;
     use HasGlobalSearch;
+    use HasIcons;
     use HasId;
     use HasMaxContentWidth;
     use HasNavigation;

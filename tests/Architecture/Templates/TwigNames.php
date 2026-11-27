@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Tests\Architecture\Templates;
 
+use Twig\Extension\AttributeExtension;
 use Twig\Extension\ExtensionInterface;
 
 /**
@@ -23,24 +24,34 @@ final class TwigNames
         $names = [];
 
         foreach ($extensions as $extension) {
-            if (! str_starts_with($extension::class, 'Sylament\\') || str_starts_with($extension::class, 'Sylament\\Tests\\')) {
+            $owner = self::owner($extension);
+
+            if (! str_starts_with($owner, 'Sylament\\') || str_starts_with($owner, 'Sylament\\Tests\\')) {
                 continue;
             }
 
             foreach ($extension->getFunctions() as $function) {
-                $names[] = ['kind' => 'function', 'name' => $function->getName(), 'extension' => $extension::class];
+                $names[] = ['kind' => 'function', 'name' => $function->getName(), 'extension' => $owner];
             }
 
             foreach ($extension->getFilters() as $filter) {
-                $names[] = ['kind' => 'filter', 'name' => $filter->getName(), 'extension' => $extension::class];
+                $names[] = ['kind' => 'filter', 'name' => $filter->getName(), 'extension' => $owner];
             }
 
             foreach ($extension->getTests() as $test) {
-                $names[] = ['kind' => 'test', 'name' => $test->getName(), 'extension' => $extension::class];
+                $names[] = ['kind' => 'test', 'name' => $test->getName(), 'extension' => $owner];
             }
         }
 
         return $names;
+    }
+
+    /**
+     * @return class-string the class that declares the extension's names: an `AttributeExtension`'s attribute class, else the extension's own
+     */
+    public static function owner(ExtensionInterface $extension): string
+    {
+        return $extension instanceof AttributeExtension ? $extension->getClass() : $extension::class;
     }
 
     /**

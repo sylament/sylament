@@ -296,7 +296,7 @@ describe('template override', function (): void {
     it("hands an application's override of its control to a wrapper of the application's own", function (): void {
         $this::bootKernel(['environment' => 'template_overrides']);
 
-        expect($this->renderSchemaComponent(TextInput::make('email')->fieldWrapperView('SylamentForms:FramedFieldWrapper')))
+        expect($this->renderSchemaComponent(TextInput::make('email')->fieldWrapperView('Forms:FramedFieldWrapper')))
             ->toContainElement('fieldset.fixture-framed-field-wrapper legend', 'Email')
             ->toContainElement('fieldset.fixture-framed-field-wrapper ' . SupportSelectors::INPUT_WRAPPER . ' input[id="schema.email"]')
             ->toContainElement('fieldset.fixture-framed-field-wrapper p.fixture-control-note', 'Use your work address.')

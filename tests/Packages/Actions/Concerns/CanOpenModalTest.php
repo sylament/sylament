@@ -6,6 +6,7 @@ use Sylament\Actions\Action;
 use Sylament\Schemas\Components\Text;
 use Sylament\Support\Enums\Alignment;
 use Sylament\Support\Enums\SlideOverPosition;
+use Sylament\Support\Twig\Template;
 use Sylament\Tests\Fixtures\Actions\ModalChromeHost;
 use Sylament\Tests\Fixtures\Actions\Selectors;
 use Sylament\Tests\Fixtures\Entity\Product;
@@ -80,7 +81,7 @@ describe('chrome', function (): void {
     it('renders a template given as its content, and one a closure returns with the record it is injected', function (): void {
         expect(($this->modal)(Action::make('archive')->modalContent(template('@Fixtures/actions/templated-content.html.twig', ['record' => new Product('Desk')]))))
             ->toContainElement('p', 'Archive Desk')
-            ->and(($this->modal)(Action::make('archive')->record(new Product('Lamp'))->modalContent(static fn (Product $record): Sylament\Support\Twig\Template => template('@Fixtures/actions/templated-content.html.twig', ['record' => $record]))))
+            ->and(($this->modal)(Action::make('archive')->record(new Product('Lamp'))->modalContent(static fn (Product $record): Template => template('@Fixtures/actions/templated-content.html.twig', ['record' => $record]))))
             ->toContainElement('p', 'Archive Lamp');
     });
 

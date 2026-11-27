@@ -6,14 +6,20 @@ namespace Sylament\Tests\Architecture\Source;
 
 use LogicException;
 use PhpParser\Node;
+use PhpParser\Node\ArrayItem;
+use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor;
 use PhpParser\NodeVisitor\NameResolver;
+use PhpParser\NodeVisitorAbstract;
 use PhpParser\ParserFactory;
 use Sylament\Support\Components\ViewComponent;
 
@@ -21,7 +27,8 @@ use function dirname;
 
 /**
  * The `getExtraTemplateData()` definitions that do not merge their parent's: each one a class-like declares must
- * call `parent::getExtraTemplateData()`, save the root definition, which has no parent to merge.
+ * return an array whose first item spreads `parent::getExtraTemplateData()`, save the root definition, which has no
+ * parent to merge.
  */
 final class ExtraTemplateData
 {
@@ -61,7 +68,7 @@ final class ExtraTemplateData
                     continue;
                 }
 
-                if (!self::callsParent($finder, $method)) {
+                if (!self::spreadsParentFirst($method)) {
                     $violations[] = sprintf('%s::%s()', $class, self::METHOD);
                 }
             }
@@ -91,12 +98,51 @@ final class ExtraTemplateData
         return $sources;
     }
 
-    private static function callsParent(NodeFinder $finder, ClassMethod $method): bool
+    /**
+     * Whether the method returns, and every `return` of its own returns an array whose first item spreads
+     * `parent::getExtraTemplateData()`.
+     */
+    private static function spreadsParentFirst(ClassMethod $method): bool
     {
-        return $finder->findFirst($method->stmts ?? [], static fn (Node $node): bool => $node instanceof StaticCall
-            && $node->class instanceof Name
-            && $node->class->toLowerString() === 'parent'
-            && $node->name instanceof Identifier
-            && $node->name->toLowerString() === mb_strtolower(self::METHOD)) instanceof Node;
+        $returns = self::ownReturns($method->stmts ?? []);
+
+        return $returns !== [] && array_all($returns, static fn (Return_ $return): bool => $return->expr instanceof Array_
+            && ($first = $return->expr->items[0] ?? null) instanceof ArrayItem
+            && $first->unpack
+            && $first->value instanceof StaticCall
+            && $first->value->class instanceof Name
+            && $first->value->class->toLowerString() === 'parent'
+            && $first->value->name instanceof Identifier
+            && $first->value->name->toLowerString() === mb_strtolower(self::METHOD));
+    }
+
+    /**
+     * @param array<Node> $statements
+     *
+     * @return list<Return_> the `return` statements among them, outside any closure or function they declare
+     */
+    private static function ownReturns(array $statements): array
+    {
+        $visitor = new class extends NodeVisitorAbstract {
+            /** @var list<Return_> */
+            public array $returns = [];
+
+            public function enterNode(Node $node): ?int
+            {
+                if ($node instanceof FunctionLike) {
+                    return NodeVisitor::DONT_TRAVERSE_CHILDREN;
+                }
+
+                if ($node instanceof Return_) {
+                    $this->returns[] = $node;
+                }
+
+                return null;
+            }
+        };
+
+        new NodeTraverser($visitor)->traverse($statements);
+
+        return $visitor->returns;
     }
 }

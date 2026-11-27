@@ -22,11 +22,11 @@ it('renders every render-hook constant and passes no hook name that is not one',
         ->and(RenderHookNames::unknown($packages))->toBe([]);
 });
 
-it('spots a constant nothing renders and a literal no constant carries', function (): void {
+it('spots a constant nothing renders, a commented-out render included, and a literal no constant carries', function (): void {
     $packages = PlantedPackages::plant([
         'panels/src/Twig/PanelsRenderHook.php' => "<?php\n\nclass PanelsRenderHook\n{\n    public const string BODY_START = 'panels::body.start';\n\n    public const string FOOTER = 'panels::footer';\n\n    public const string SIDEBAR_FOOTER = 'panels::sidebar.footer';\n}\n",
         'panels/src/Pages/Dashboard.php' => "<?php\n\nRenderHook::make(PanelsRenderHook::FOOTER);\n",
-        'panels/templates/partials/Document/index.html.twig' => "{{ sy_render_hook('panels::body.start', scopes: renderHookScopes) }}\n{% if sy_has_render_hook(\"panels::body.strat\") %}{% endif %}\n{{ sy_render_hook(hook) }}\n",
+        'panels/templates/partials/Document/index.html.twig' => "{{ sy_render_hook('panels::body.start', scopes: renderHookScopes) }}\n{% if sy_has_render_hook(\"panels::body.strat\") %}{% endif %}\n{{ sy_render_hook(hook) }}\n{# {{ sy_render_hook('panels::sidebar.footer') }} #}\n",
     ]);
 
     expect(RenderHookNames::unrendered($packages))->toBe(['PanelsRenderHook::SIDEBAR_FOOTER (panels::sidebar.footer)'])
@@ -43,4 +43,5 @@ it('refuses a constant whose value it cannot read, by name, in both directions',
 })->with([
     'double-quoted' => ['public const string FOOTER = "panels::footer";'],
     'computed' => ["public const string FOOTER = self::BODY_START . '.footer';"],
+    'typed other than string' => ['public const int FOOTER = 1;'],
 ]);

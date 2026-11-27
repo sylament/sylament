@@ -65,14 +65,14 @@ final class RenderHookNames
     /**
      * @return array<string, string> each constant's value, keyed `Class::NAME` by the class's short name
      *
-     * @throws LogicException for a constant whose value is not a single-quoted literal, since the scan could not read it and would skip it silently
+     * @throws LogicException for a constant, of any declared type, whose value is not a single-quoted literal, since the scan could not read it and would skip it silently
      */
     private static function constants(string $packagesDirectory): array
     {
         $constants = [];
 
         foreach (glob($packagesDirectory . '/*/src/Twig/*RenderHook.php') ?: [] as $file) {
-            preg_match_all('/\bconst\s+(?:string\s+)?([A-Z][A-Z0-9_]*)\s*=\s*([^;]*);/', (string) file_get_contents($file), $matches, PREG_SET_ORDER);
+            preg_match_all('/\bconst\s+(?:[\w\\\\|&?()]+\s+)?([A-Z][A-Z0-9_]*)\s*=\s*([^;]*);/', (string) file_get_contents($file), $matches, PREG_SET_ORDER);
 
             foreach ($matches as [, $name, $expression]) {
                 $constant = basename($file, '.php') . '::' . $name;
@@ -89,7 +89,7 @@ final class RenderHookNames
     }
 
     /**
-     * @return list<array{file: string, function: string, name: string}> every hook name a template passes as a string literal, relative to the packages directory
+     * @return list<array{file: string, function: string, name: string}> every hook name a template passes as a string literal outside a `{# … #}` comment, relative to the packages directory
      */
     private static function templateLiterals(string $packagesDirectory): array
     {
@@ -97,7 +97,7 @@ final class RenderHookNames
 
         foreach (glob($packagesDirectory . '/*/templates') ?: [] as $directory) {
             foreach (Finder::create()->files()->in($directory)->name('*.twig')->sortByName() as $file) {
-                preg_match_all('/\b(sy_render_hook|sy_has_render_hook)\(\s*([\'"])(.*?)\2/', $file->getContents(), $matches, PREG_SET_ORDER);
+                preg_match_all('/\b(sy_render_hook|sy_has_render_hook)\(\s*([\'"])(.*?)\2/', preg_replace('/\{#.*?#\}/s', '', $file->getContents()) ?? throw new LogicException(sprintf('%s could not be read.', $file->getPathname())), $matches, PREG_SET_ORDER);
 
                 foreach ($matches as [, $function, , $name]) {
                     $literals[] = ['file' => str_replace($packagesDirectory . '/', '', $file->getPathname()), 'function' => $function, 'name' => $name];

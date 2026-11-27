@@ -7,6 +7,7 @@ namespace Sylament\Tests\Architecture;
 use Sylament\Tests\Architecture\Templates\TwigNames;
 use Twig\Environment;
 use Twig\Extension\AbstractExtension;
+use Twig\Extension\AttributeExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Twig\TwigTest;
@@ -53,4 +54,9 @@ it('spots a name without the prefix', function (): void {
 
     expect(TwigNames::unprefixed($names))->toHaveCount(3)
         ->and(implode(' ', TwigNames::unprefixed($names)))->toContain('attrs', 'plainText', 'sy_Filled');
+});
+
+it('reads an attribute-declared extension as the class its attributes sit on', function (): void {
+    expect(TwigNames::owner(new AttributeExtension(TwigNames::class)))->toBe(TwigNames::class)
+        ->and(TwigNames::owner(new class extends AbstractExtension {}))->toStartWith(AbstractExtension::class);
 });

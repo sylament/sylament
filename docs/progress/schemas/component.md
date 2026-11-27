@@ -171,7 +171,7 @@ Filament's `resources/views/components/` holds only `fieldset.blade.php` and `gr
 `getFieldWrapperView()` returns the Twig component every field template renders its wrapper through, `<twig:component :is="component.getFieldWrapperView" :field="component">`: the component's own `fieldWrapperView()`, else its container's [`getCustomFieldWrapperView()`](schema.md#a-schemas-field-wrapper-view-reaches-one-component-up), else `SylamentForms:FieldWrapper`, Filament's order with its `filament-forms::field-wrapper` default swapped for the forms component's name.
 The value is a Twig component name, not a template path, because the templates dispatch through UX's dynamic tag, so a name no component carries fails with UX's "Unknown component" rather than rendering nothing.
 A wrapper takes the [wrapper contract](../forms/field.md#a-field-wrapper-takes-field-labelasheading-and-three-slots) forms' two wrappers take.
-Schemas names the forms default by string, as Filament's schemas does, since schemas imports nothing from forms.
+Schemas names the forms default by string, as Filament's schemas does.
 
 ## Divergences
 

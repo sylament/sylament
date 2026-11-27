@@ -1,0 +1,6 @@
+{% extends '@!SylamentSchemas/partials/Wizard/index.html.twig' %}
+
+{% block wizard_footer %}
+    <p class="fixture-override">Step {{ startStep }} of {{ steps|length }}.</p>
+    {{ parent() }}
+{% endblock wizard_footer %}

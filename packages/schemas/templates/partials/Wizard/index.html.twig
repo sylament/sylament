@@ -41,79 +41,83 @@
         }, component.getExtraAttributes, stimulus) }}
 >
     {% if not isHeaderHidden %}
-        <ol {{ sy_attrs({class: 'sy-sc-wizard-header', role: 'list', 'aria-label': label ?: null}, stimulus_target(controller, 'header')) }}>
-            {% for step in steps %}
-                {% set index = loop.index0 %}
-                {% set stepKey = step.getKey %}
-                {% set stepId = step.getId %}
-                {% set isStepActive = index == startIndex %}
-                {% set isStepCompleted = index < startIndex %}
-                {% set isStepAccessible = isSkippable or index < startIndex %}
-                {% set completedIcon = step.getCompletedIcon %}
+        {% block wizard_header %}
+            <ol {{ sy_attrs({class: 'sy-sc-wizard-header', role: 'list', 'aria-label': label ?: null}, stimulus_target(controller, 'header')) }}>
+                {% for step in steps %}
+                    {% set index = loop.index0 %}
+                    {% set stepKey = step.getKey %}
+                    {% set stepId = step.getId %}
+                    {% set isStepActive = index == startIndex %}
+                    {% set isStepCompleted = index < startIndex %}
+                    {% set isStepAccessible = isSkippable or index < startIndex %}
+                    {% set completedIcon = step.getCompletedIcon %}
 
-                <li {{ sy_attrs({
-                    class: ['sy-sc-wizard-header-step', {'sy-active': isStepActive, 'sy-completed': isStepCompleted}],
-                    'data-step-key': stepKey,
-                }, stimulus_target(controller, 'headerStep')) }}>
-                    <button {{ sy_attrs({
-                        type: 'button',
-                        class: 'sy-sc-wizard-header-step-btn',
-                        id: stepId ? stepId ~ '-tab' : null,
-                        'aria-controls': stepId ?: null,
-                        'aria-current': isStepActive ? 'step' : null,
-                        disabled: not isStepAccessible or previousAction.isDisabled,
+                    <li {{ sy_attrs({
+                        class: ['sy-sc-wizard-header-step', {'sy-active': isStepActive, 'sy-completed': isStepCompleted}],
                         'data-step-key': stepKey,
-                    }, stimulus_target(controller, 'headerButton')|stimulus_action(controller, 'goToStepFromHeader', 'click')) }}>
-                        <div class="sy-sc-wizard-header-step-icon-ctn">
-                            {{ sy_generate_icon_html(completedIcon ?? 'heroicons:check', completedIcon ? null : constant('Sylament\\Schemas\\Twig\\SchemasIconAlias::COMPONENTS_WIZARD_COMPLETED_STEP'), {class: 'sy-sc-wizard-header-step-completed-icon'}, 'lg') }}
+                    }, stimulus_target(controller, 'headerStep')) }}>
+                        <button {{ sy_attrs({
+                            type: 'button',
+                            class: 'sy-sc-wizard-header-step-btn',
+                            id: stepId ? stepId ~ '-tab' : null,
+                            'aria-controls': stepId ?: null,
+                            'aria-current': isStepActive ? 'step' : null,
+                            disabled: not isStepAccessible or previousAction.isDisabled,
+                            'data-step-key': stepKey,
+                        }, stimulus_target(controller, 'headerButton')|stimulus_action(controller, 'goToStepFromHeader', 'click')) }}>
+                            <div class="sy-sc-wizard-header-step-icon-ctn">
+                                {{ sy_generate_icon_html(completedIcon ?? 'heroicons:check', completedIcon ? null : constant('Sylament\\Schemas\\Twig\\SchemasIconAlias::COMPONENTS_WIZARD_COMPLETED_STEP'), {class: 'sy-sc-wizard-header-step-completed-icon'}, 'lg') }}
 
-                            {% if step.getIcon %}
-                                {{ sy_generate_icon_html(step.getIcon, attributes: {class: 'sy-sc-wizard-header-step-icon'}, size: 'lg') }}
-                            {% else %}
-                                <span aria-hidden="true" class="sy-sc-wizard-header-step-number">{{ '%02d'|format(index + 1) }}</span>
-                            {% endif %}
-                        </div>
+                                {% if step.getIcon %}
+                                    {{ sy_generate_icon_html(step.getIcon, attributes: {class: 'sy-sc-wizard-header-step-icon'}, size: 'lg') }}
+                                {% else %}
+                                    <span aria-hidden="true" class="sy-sc-wizard-header-step-number">{{ '%02d'|format(index + 1) }}</span>
+                                {% endif %}
+                            </div>
 
-                        <div class="sy-sc-wizard-header-step-text">
-                            <span {{ sy_attrs({class: ['sy-sc-wizard-header-step-label', {'sy-sc-wizard-header-step-label-hidden': step.isLabelHidden}]}) }}>{{ step.getLabel }}</span>
+                            <div class="sy-sc-wizard-header-step-text">
+                                <span {{ sy_attrs({class: ['sy-sc-wizard-header-step-label', {'sy-sc-wizard-header-step-label-hidden': step.isLabelHidden}]}) }}>{{ step.getLabel }}</span>
 
-                            {% if step.getDescription %}
-                                <span class="sy-sc-wizard-header-step-description">{{ step.getDescription }}</span>
-                            {% endif %}
+                                {% if step.getDescription %}
+                                    <span class="sy-sc-wizard-header-step-description">{{ step.getDescription }}</span>
+                                {% endif %}
 
-                            <span {{ sy_attrs({class: 'sy-sc-wizard-header-step-status'}, stimulus_target(controller, 'stepStatus')) }}>{{ isStepCompleted ? completedText : (isStepActive ? '' : notCompletedText) }}</span>
-                        </div>
-                    </button>
+                                <span {{ sy_attrs({class: 'sy-sc-wizard-header-step-status'}, stimulus_target(controller, 'stepStatus')) }}>{{ isStepCompleted ? completedText : (isStepActive ? '' : notCompletedText) }}</span>
+                            </div>
+                        </button>
 
-                    {% if not loop.last %}
-                        <svg fill="none" preserveAspectRatio="none" viewBox="0 0 22 80" aria-hidden="true" class="sy-sc-wizard-header-step-separator">
-                            <path d="M0 -2L20 40L0 82" stroke-linejoin="round" stroke="currentcolor" vector-effect="non-scaling-stroke"></path>
-                        </svg>
-                    {% endif %}
-                </li>
-            {% endfor %}
-        </ol>
+                        {% if not loop.last %}
+                            <svg fill="none" preserveAspectRatio="none" viewBox="0 0 22 80" aria-hidden="true" class="sy-sc-wizard-header-step-separator">
+                                <path d="M0 -2L20 40L0 82" stroke-linejoin="round" stroke="currentcolor" vector-effect="non-scaling-stroke"></path>
+                            </svg>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+        {% endblock wizard_header %}
     {% endif %}
 
     {% for step in steps %}
         {{ sy_render_component(step) }}
     {% endfor %}
 
-    <div class="sy-sc-wizard-footer">
-        <div {{ sy_attrs({class: {'sy-hidden': isFirst}}, previousAttributes) }}>
-            {{ sy_render_component(previousAction) }}
-        </div>
+    {% block wizard_footer %}
+        <div class="sy-sc-wizard-footer">
+            <div {{ sy_attrs({class: {'sy-hidden': isFirst}}, previousAttributes) }}>
+                {{ sy_render_component(previousAction) }}
+            </div>
 
-        <div {{ sy_attrs({class: {'sy-hidden': not isFirst}}, stimulus_target(controller, 'cancelSlot')) }}>
-            {{ cancelActionComponent ? sy_render_component(cancelActionComponent) : cancelActionHtml }}
-        </div>
+            <div {{ sy_attrs({class: {'sy-hidden': not isFirst}}, stimulus_target(controller, 'cancelSlot')) }}>
+                {{ cancelActionComponent ? sy_render_component(cancelActionComponent) : cancelActionHtml }}
+            </div>
 
-        <div {{ sy_attrs({class: {'sy-hidden': isLast}, 'data-loading': 'addClass(sy-disabled)'}, nextAttributes) }}>
-            {{ sy_render_component(nextAction) }}
-        </div>
+            <div {{ sy_attrs({class: {'sy-hidden': isLast}, 'data-loading': 'addClass(sy-disabled)'}, nextAttributes) }}>
+                {{ sy_render_component(nextAction) }}
+            </div>
 
-        <div {{ sy_attrs({class: {'sy-hidden': not isLast}}, stimulus_target(controller, 'submitSlot')) }}>
-            {{ submitActionComponent ? sy_render_component(submitActionComponent) : submitActionHtml }}
+            <div {{ sy_attrs({class: {'sy-hidden': not isLast}}, stimulus_target(controller, 'submitSlot')) }}>
+                {{ submitActionComponent ? sy_render_component(submitActionComponent) : submitActionHtml }}
+            </div>
         </div>
-    </div>
+    {% endblock wizard_footer %}
 </div>

@@ -8,22 +8,24 @@
         }, component.getExtraAttributes, id ? {id: id} : null) }}
 >
     {% if hasLabel %}
-        <div class="sy-sc-section-label-ctn">
-            {{ sy_render_component(beforeLabelSchema) }}
+        {% block section_label %}
+            <div class="sy-sc-section-label-ctn">
+                {{ sy_render_component(beforeLabelSchema) }}
 
-            <div
-                    {{ sy_attrs({
-                        id: labelId,
-                        class: ['sy-sc-section-label', {
-                            'sy-sc-section-label-hidden': component.isLabelHidden,
-                        }],
-                    }) }}
-            >
-                {{ label }}
+                <div
+                        {{ sy_attrs({
+                            id: labelId,
+                            class: ['sy-sc-section-label', {
+                                'sy-sc-section-label-hidden': component.isLabelHidden,
+                            }],
+                        }) }}
+                >
+                    {{ label }}
+                </div>
+
+                {{ sy_render_component(afterLabelSchema) }}
             </div>
-
-            {{ sy_render_component(afterLabelSchema) }}
-        </div>
+        {% endblock section_label %}
     {% endif %}
 
     {{ sy_render_component(aboveContentSchema) }}

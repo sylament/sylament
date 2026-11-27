@@ -27,135 +27,143 @@
 {% endif %}
 
 <div {{ sy_attrs(rootAttributes, component.getExtraAttributes, stimulus) }}>
-    <twig:SylamentSupport:Tabs
-            :label="label"
-            :contained="isContained"
-            :vertical="isVertical"
-            role="tablist"
-            {{ ...(isServerDriven ? {} : stimulus_target(controller, 'nav')) }}
-    >
-        {% for startRenderHook in component.getStartRenderHooks %}
-            {{ sy_render_hook(startRenderHook, scopes: renderHookScopes) }}
-        {% endfor %}
+    {% block tabs_nav %}
+        {% set dropdown %}
+            {% if not isServerDriven and not isScrollable %}
+                {% block tabs_dropdown %}
+                    <twig:SylamentSupport:Dropdown placement="bottom-start" :offset="8" {{ ...stimulus_target(controller, 'dropdown') }}>
+                        <twig:block name="trigger">
+                            {% for tab in tabs %}
+                                {% set tabKey = tab.getKey(false) %}
+                                {% set isLazyLoaded = tab.isBadgeLazyLoaded %}
+                                {% set tabBadge = isLazyLoaded ? null : tab.getBadge %}
 
-        {% for tab in tabs %}
-            {% set tabKey = tab.getKey(false) %}
-            {% set tabId = tab.getId %}
-            {% set isLazyLoaded = not isServerDriven and tab.isBadgeLazyLoaded %}
-            {% set isActive = isServerDriven ? activeLiveComponentTab == tabKey : activeTabKey == tabKey %}
-            {% set tabLabel = tab.getLabel ?? (isServerDriven and canGenerateTabLabel ? component.getLiveComponent.generateTabLabel(tabKey) : null) %}
-            {% set tabBadge = isLazyLoaded ? null : tab.getBadge %}
+                                <twig:SylamentSupport:TabsItem
+                                        role="tab"
+                                        aria-selected="false"
+                                        :aria-label="'components.tabs.actions.more.active_label'|trans({tab: (tab.getLabel ?? '')|sy_plain_text|trim}, domain: 'sylament-schemas')"
+                                        :active="activeTabKey == tabKey"
+                                        :data-tab-key="tabKey ?: false"
+                                        icon="heroicons:chevron-down"
+                                        :iconAlias="constant('Sylament\\Schemas\\Twig\\SchemasIconAlias::COMPONENTS_TABS_DROPDOWN_TRIGGER_BUTTON')"
+                                        iconPosition="before"
+                                        :badge="tabBadge"
+                                        :badgeColor="isLazyLoaded ? null : tab.getBadgeColor(tabBadge)"
+                                        :badgeTooltip="isLazyLoaded ? null : tab.getBadgeTooltip(tabBadge)"
+                                        {{ ...stimulus_target(controller, 'triggerTab') }}
+                                >
+                                    <twig:block name="content">{{ tab.getLabel }}</twig:block>
+                                    <twig:block name="badge">
+                                        {% if isLazyLoaded %}
+                                            <span class="sy-tabs-item-badge-placeholder" {{ sy_attrs({'data-tab-key': tabKey}, stimulus_target(controller, 'badgePlaceholder')) }}>
+                                                <twig:SylamentSupport:LoadingIndicator size="sm" />
+                                            </span>
+                                        {% endif %}
+                                    </twig:block>
+                                </twig:SylamentSupport:TabsItem>
+                            {% endfor %}
 
-            <twig:SylamentSupport:TabsItem
-                    role="tab"
-                    :id="tabId ? tabId ~ '-tab' : false"
-                    :aria-controls="tabId ?: null"
-                    :aria-selected="isActive ? 'true' : 'false'"
-                    :active="isActive"
-                    :data-tab-key="tabKey ?: false"
-                    :icon="tab.getIcon"
-                    :iconPosition="tab.getIconPosition"
-                    :badge="tabBadge"
-                    :badgeColor="isLazyLoaded ? null : tab.getBadgeColor(tabBadge)"
-                    :badgeIcon="isLazyLoaded ? null : tab.getBadgeIcon(tabBadge)"
-                    :badgeIconPosition="isLazyLoaded ? null : tab.getBadgeIconPosition(tabBadge)"
-                    :badgeTooltip="isLazyLoaded ? null : tab.getBadgeTooltip(tabBadge)"
-                    {{ ...tab.getExtraAttributeBag.toScalarAttributes }}
-                    {{ ...(isServerDriven
-                        ? {'data-action': 'live#update', 'data-model': liveComponentProperty, 'data-value': tabKey, 'data-loading': 'addAttribute(disabled)'}
-                        : stimulus_target(controller, 'tab')|stimulus_action(controller, 'select', 'click')) }}
-            >
-                <twig:block name="content">{{ tabLabel }}</twig:block>
-                <twig:block name="badge">
-                    {% if isLazyLoaded %}
-                        <span class="sy-tabs-item-badge-placeholder" {{ sy_attrs({'data-tab-key': tabKey}, stimulus_target(controller, 'badgePlaceholder')) }}>
-                            <twig:SylamentSupport:LoadingIndicator size="sm" />
-                        </span>
-                    {% endif %}
-                </twig:block>
-            </twig:SylamentSupport:TabsItem>
-        {% endfor %}
+                            <button type="button" role="tab" aria-selected="false" {{ sy_attrs({class: 'sy sy-tabs-item', 'aria-label': 'components.tabs.actions.more.label'|trans(domain: 'sylament-schemas')}, stimulus_target(controller, 'moreButton')) }}>
+                                <span class="sy-tabs-item-label">{{ sy_generate_icon_html('heroicons:ellipsis-horizontal', constant('Sylament\\Schemas\\Twig\\SchemasIconAlias::COMPONENTS_TABS_MORE_TABS_BUTTON')) }}</span>
+                            </button>
+                        </twig:block>
 
-        {% if not isServerDriven and not isScrollable %}
-            <twig:SylamentSupport:Dropdown placement="bottom-start" :offset="8" {{ ...stimulus_target(controller, 'dropdown') }}>
-                <twig:block name="trigger">
-                    {% for tab in tabs %}
-                        {% set tabKey = tab.getKey(false) %}
-                        {% set isLazyLoaded = tab.isBadgeLazyLoaded %}
-                        {% set tabBadge = isLazyLoaded ? null : tab.getBadge %}
+                        <twig:block name="content">
+                            <div class="sy-dropdown-list">
+                                {% for tab in tabs %}
+                                    {% set tabKey = tab.getKey(false) %}
+                                    {% set isLazyLoaded = tab.isBadgeLazyLoaded %}
+                                    {% set tabBadge = isLazyLoaded ? null : tab.getBadge %}
+                                    {% set badgeTooltip = isLazyLoaded ? null : tab.getBadgeTooltip(tabBadge) %}
 
-                        <twig:SylamentSupport:TabsItem
-                                role="tab"
-                                aria-selected="false"
-                                :aria-label="'components.tabs.actions.more.active_label'|trans({tab: (tab.getLabel ?? '')|sy_plain_text|trim}, domain: 'sylament-schemas')"
-                                :active="activeTabKey == tabKey"
-                                :data-tab-key="tabKey ?: false"
-                                icon="heroicons:chevron-down"
-                                :iconAlias="constant('Sylament\\Schemas\\Twig\\SchemasIconAlias::COMPONENTS_TABS_DROPDOWN_TRIGGER_BUTTON')"
-                                iconPosition="before"
-                                :badge="tabBadge"
-                                :badgeColor="isLazyLoaded ? null : tab.getBadgeColor(tabBadge)"
-                                :badgeTooltip="isLazyLoaded ? null : tab.getBadgeTooltip(tabBadge)"
-                                {{ ...stimulus_target(controller, 'triggerTab') }}
-                        >
-                            <twig:block name="content">{{ tab.getLabel }}</twig:block>
-                            <twig:block name="badge">
-                                {% if isLazyLoaded %}
-                                    <span class="sy-tabs-item-badge-placeholder" {{ sy_attrs({'data-tab-key': tabKey}, stimulus_target(controller, 'badgePlaceholder')) }}>
-                                        <twig:SylamentSupport:LoadingIndicator size="sm" />
-                                    </span>
-                                {% endif %}
-                            </twig:block>
-                        </twig:SylamentSupport:TabsItem>
-                    {% endfor %}
+                                    <twig:SylamentSupport:DropdownItem
+                                            color="gray"
+                                            :icon="tab.getIcon"
+                                            :data-tab-key="tabKey ?: false"
+                                            data-loading="addAttribute(disabled)"
+                                            {{ ...(activeTabKey == tabKey ? {class: 'sy-selected'} : {}) }}
+                                            {{ ...(stimulus_target(controller, 'dropdownItem')|stimulus_action(controller, 'selectFromDropdown', 'click')|stimulus_action('sylament--support--dropdown', 'close', 'click')) }}
+                                    >
+                                        <twig:block name="content">
+                                            {{- tab.getLabel -}}
 
-                    <button type="button" role="tab" aria-selected="false" {{ sy_attrs({class: 'sy sy-tabs-item', 'aria-label': 'components.tabs.actions.more.label'|trans(domain: 'sylament-schemas')}, stimulus_target(controller, 'moreButton')) }}>
-                        <span class="sy-tabs-item-label">{{ sy_generate_icon_html('heroicons:ellipsis-horizontal', constant('Sylament\\Schemas\\Twig\\SchemasIconAlias::COMPONENTS_TABS_MORE_TABS_BUTTON')) }}</span>
-                    </button>
-                </twig:block>
+                                            {% if isLazyLoaded %}
+                                                <span class="sy-tabs-item-badge-placeholder" {{ sy_attrs({'data-tab-key': tabKey}, stimulus_target(controller, 'badgePlaceholder')) }}>
+                                                    <twig:SylamentSupport:LoadingIndicator size="sm" />
+                                                </span>
+                                            {% elseif tabBadge is sy_filled %}
+                                                <twig:SylamentSupport:Badge
+                                                        size="sm"
+                                                        :color="tab.getBadgeColor(tabBadge) ?? 'primary'"
+                                                        {{ ...(badgeTooltip ? {title: badgeTooltip} : {}) }}
+                                                >{{- tabBadge -}}</twig:SylamentSupport:Badge>
+                                            {% endif %}
+                                        </twig:block>
+                                    </twig:SylamentSupport:DropdownItem>
+                                {% endfor %}
+                            </div>
+                        </twig:block>
+                    </twig:SylamentSupport:Dropdown>
+                {% endblock tabs_dropdown %}
+            {% endif %}
+        {% endset %}
 
-                <twig:block name="content">
-                    <div class="sy-dropdown-list">
-                        {% for tab in tabs %}
-                            {% set tabKey = tab.getKey(false) %}
-                            {% set isLazyLoaded = tab.isBadgeLazyLoaded %}
-                            {% set tabBadge = isLazyLoaded ? null : tab.getBadge %}
-                            {% set badgeTooltip = isLazyLoaded ? null : tab.getBadgeTooltip(tabBadge) %}
+        <twig:SylamentSupport:Tabs
+                :label="label"
+                :contained="isContained"
+                :vertical="isVertical"
+                role="tablist"
+                {{ ...(isServerDriven ? {} : stimulus_target(controller, 'nav')) }}
+        >
+            {% for startRenderHook in component.getStartRenderHooks %}
+                {{ sy_render_hook(startRenderHook, scopes: renderHookScopes) }}
+            {% endfor %}
 
-                            <twig:SylamentSupport:DropdownItem
-                                    color="gray"
-                                    :icon="tab.getIcon"
-                                    :data-tab-key="tabKey ?: false"
-                                    data-loading="addAttribute(disabled)"
-                                    {{ ...(activeTabKey == tabKey ? {class: 'sy-selected'} : {}) }}
-                                    {{ ...(stimulus_target(controller, 'dropdownItem')|stimulus_action(controller, 'selectFromDropdown', 'click')|stimulus_action('sylament--support--dropdown', 'close', 'click')) }}
-                            >
-                                <twig:block name="content">
-                                    {{- tab.getLabel -}}
+            {% for tab in tabs %}
+                {% set tabKey = tab.getKey(false) %}
+                {% set tabId = tab.getId %}
+                {% set isLazyLoaded = not isServerDriven and tab.isBadgeLazyLoaded %}
+                {% set isActive = isServerDriven ? activeLiveComponentTab == tabKey : activeTabKey == tabKey %}
+                {% set tabLabel = tab.getLabel ?? (isServerDriven and canGenerateTabLabel ? component.getLiveComponent.generateTabLabel(tabKey) : null) %}
+                {% set tabBadge = isLazyLoaded ? null : tab.getBadge %}
 
-                                    {% if isLazyLoaded %}
-                                        <span class="sy-tabs-item-badge-placeholder" {{ sy_attrs({'data-tab-key': tabKey}, stimulus_target(controller, 'badgePlaceholder')) }}>
-                                            <twig:SylamentSupport:LoadingIndicator size="sm" />
-                                        </span>
-                                    {% elseif tabBadge is sy_filled %}
-                                        <twig:SylamentSupport:Badge
-                                                size="sm"
-                                                :color="tab.getBadgeColor(tabBadge) ?? 'primary'"
-                                                {{ ...(badgeTooltip ? {title: badgeTooltip} : {}) }}
-                                        >{{- tabBadge -}}</twig:SylamentSupport:Badge>
-                                    {% endif %}
-                                </twig:block>
-                            </twig:SylamentSupport:DropdownItem>
-                        {% endfor %}
-                    </div>
-                </twig:block>
-            </twig:SylamentSupport:Dropdown>
-        {% endif %}
+                <twig:SylamentSupport:TabsItem
+                        role="tab"
+                        :id="tabId ? tabId ~ '-tab' : false"
+                        :aria-controls="tabId ?: null"
+                        :aria-selected="isActive ? 'true' : 'false'"
+                        :active="isActive"
+                        :data-tab-key="tabKey ?: false"
+                        :icon="tab.getIcon"
+                        :iconPosition="tab.getIconPosition"
+                        :badge="tabBadge"
+                        :badgeColor="isLazyLoaded ? null : tab.getBadgeColor(tabBadge)"
+                        :badgeIcon="isLazyLoaded ? null : tab.getBadgeIcon(tabBadge)"
+                        :badgeIconPosition="isLazyLoaded ? null : tab.getBadgeIconPosition(tabBadge)"
+                        :badgeTooltip="isLazyLoaded ? null : tab.getBadgeTooltip(tabBadge)"
+                        {{ ...tab.getExtraAttributeBag.toScalarAttributes }}
+                        {{ ...(isServerDriven
+                            ? {'data-action': 'live#update', 'data-model': liveComponentProperty, 'data-value': tabKey, 'data-loading': 'addAttribute(disabled)'}
+                            : stimulus_target(controller, 'tab')|stimulus_action(controller, 'select', 'click')) }}
+                >
+                    <twig:block name="content">{{ tabLabel }}</twig:block>
+                    <twig:block name="badge">
+                        {% if isLazyLoaded %}
+                            <span class="sy-tabs-item-badge-placeholder" {{ sy_attrs({'data-tab-key': tabKey}, stimulus_target(controller, 'badgePlaceholder')) }}>
+                                <twig:SylamentSupport:LoadingIndicator size="sm" />
+                            </span>
+                        {% endif %}
+                    </twig:block>
+                </twig:SylamentSupport:TabsItem>
+            {% endfor %}
 
-        {% for endRenderHook in component.getEndRenderHooks %}
-            {{ sy_render_hook(endRenderHook, scopes: renderHookScopes) }}
-        {% endfor %}
-    </twig:SylamentSupport:Tabs>
+            {{ dropdown }}
+
+            {% for endRenderHook in component.getEndRenderHooks %}
+                {{ sy_render_hook(endRenderHook, scopes: renderHookScopes) }}
+            {% endfor %}
+        </twig:SylamentSupport:Tabs>
+    {% endblock tabs_nav %}
 
     {% for tab in tabs %}
         {{ sy_render_component(tab) }}

@@ -8,22 +8,26 @@
         }, component.getExtraAttributes, id ? {id: id} : null) }}
 >
     {% if label is sy_filled %}
-        <div class="sy-sc-actions-label-ctn">
-            <div class="sy-sc-actions-label">
-                {{- label -}}
+        {% block actions_label %}
+            <div class="sy-sc-actions-label-ctn">
+                <div class="sy-sc-actions-label">
+                    {{- label -}}
+                </div>
             </div>
-        </div>
+        {% endblock actions_label %}
     {% endif %}
 
     {% if visibleActions is not empty %}
-        <div
-                {{ sy_attrs({
-                    class: ['sy-sc-actions-ctn', component.isFullWidth ? 'sy-width-full' : component.getAlignmentClass],
-                }) }}
-        >
-            {% for action in visibleActions %}
-                {{ sy_render_component(action) }}
-            {% endfor %}
-        </div>
+        {% block actions_content %}
+            <div
+                    {{ sy_attrs({
+                        class: ['sy-sc-actions-ctn', component.isFullWidth ? 'sy-width-full' : component.getAlignmentClass],
+                    }) }}
+            >
+                {% for action in visibleActions %}
+                    {{ sy_render_component(action) }}
+                {% endfor %}
+            </div>
+        {% endblock actions_content %}
     {% endif %}
 </div>

@@ -146,3 +146,15 @@ describe('rendering', function (): void {
             ->not->toContainElement(SupportSelectors::SECTION_COLLAPSE_BUTTON);
     });
 });
+
+describe('blocks', function (): void {
+    it("renders an application's override of its label row with the shipped row, and neither without a label", function (): void {
+        $this::bootKernel(['environment' => 'template_overrides']);
+
+        expect($this->renderSchemaComponent(Section::make('Shipping')->label('Carrier')->afterLabel([Text::make('After')])->components([Text::make('Body')])))
+            ->toContainElement(Selectors::SECTION . ' p.fixture-override', 'Under the Carrier label.')
+            ->toContainElement('.sy-sc-section-label', 'Carrier')
+            ->and($this->renderSchemaComponent(Section::make('Shipping')->components([Text::make('Body')])))
+            ->not->toContainElement('p.fixture-override');
+    });
+});

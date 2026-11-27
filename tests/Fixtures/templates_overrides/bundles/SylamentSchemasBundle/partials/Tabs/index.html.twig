@@ -1,0 +1,11 @@
+{% extends '@!SylamentSchemas/partials/Tabs/index.html.twig' %}
+
+{% block tabs_nav %}
+    {{ parent() }}
+    <p class="fixture-override">After the {{ tabs|length }} tabs.</p>
+{% endblock tabs_nav %}
+
+{% block tabs_dropdown %}
+    {{ parent() }}
+    <span class="fixture-override">Beside the overflow.</span>
+{% endblock tabs_dropdown %}

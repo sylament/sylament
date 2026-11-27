@@ -341,3 +341,14 @@ describe('moving between steps', function (): void {
         expect($this->dispatchedBrowserEvents($failing, 'go-to-wizard-step'))->toBe([]);
     });
 });
+
+describe('blocks', function (): void {
+    it("renders an application's override of its footer with the shipped footer", function (): void {
+        $this::bootKernel(['environment' => 'template_overrides']);
+
+        $wizard = $this->renderSchemaComponent(Wizard::make([Step::make('Account'), Step::make('Review')]));
+
+        expect($wizard)->toContainElement(Selectors::WIZARD . ' p.fixture-override', 'Step 1 of 2.')
+            ->toContainButtons('[data-sylament--schemas--wizard-target="nextSlot"] ' . SupportSelectors::BUTTON, ['Next']);
+    });
+});

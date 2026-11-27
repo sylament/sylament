@@ -234,3 +234,17 @@ describe('render hooks', function (): void {
             ->toBe(['tabs start', 'Open', 'tabs end']);
     });
 });
+
+describe('blocks', function (): void {
+    it("renders an application's override of its navigation after the shipped strip, and of the overflow dropdown it captures inside the strip", function (): void {
+        $this::bootKernel(['environment' => 'template_overrides']);
+
+        expect($this->renderSchemaComponent(Tabs::make('Orders')->scrollable(false)->tabs([Tab::make('Open'), Tab::make('Closed')])))
+            ->toContainElement(Selectors::TABS . ' p.fixture-override', 'After the 2 tabs.')
+            ->toContainElement('[role="tablist"] span.fixture-override', 'Beside the overflow.')
+            ->toContainElement('[role="tablist"] ' . Selectors::tabsTarget('dropdown'))
+            ->and($this->renderSchemaComponent(Tabs::make('Orders')->tabs([Tab::make('Open')])))
+            ->toContainElement(Selectors::TABS . ' p.fixture-override', 'After the 1 tabs.')
+            ->not->toContainElement('span.fixture-override');
+    });
+});

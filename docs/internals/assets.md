@@ -10,7 +10,7 @@ The workspace runs with `hoistPattern: []`, `strictPeerDependencies: true` and `
 
 PHP and JavaScript are separate dependency graphs. They meet only through Symfony AssetMapper: each bundle's `prependExtension()` maps its `assets/dist` directory under the alias `@sylament/<pkg>`, and only when AssetMapper is installed. The consuming application's importmap resolves bare specifiers; nothing in `packages/*/assets/src` is ever served.
 
-Only `dist/` is published. Every package's `.gitattributes` export-ignores `/assets/src` and `/assets/scripts`, so a split repository carries the built files and nothing they were built from.
+A split repository carries `dist/` and the stylesheet sources, nothing else of the workspace: every package's `.gitattributes` export-ignores `/assets/scripts`, `/assets/tsconfig.json` and its TypeScript sources (`/assets/src/controllers`, `/assets/src/utils`), because the scripts and the TypeScript build need a `node_modules` an install never has, while `/assets/src/styles` ships for a custom theme to compile ([stability.md](stability.md#stylesheet-entries)).
 
 ## How is a workspace's JavaScript built?
 
@@ -52,16 +52,21 @@ UX Live's morph keeps every input the user has touched as it is, through every r
 
 ## How is support's CSS built?
 
-Support's `build` runs `clean → tsc --noEmit → build-js → build:css`. `build:css` is three node steps followed by one Tailwind compile, all inline in the same pnpm script rather than lifecycle hooks:
+Support's `build` runs `clean → tsc --noEmit → build-js → build:css`. `build:css` is three node steps followed by two Tailwind compiles, all inline in the same pnpm script rather than lifecycle hooks:
 
-1. `copy-fonts.mjs` copies the Inter Variable latin woff2 and the package's licence from `@fontsource-variable/inter` into `dist/styles/fonts/`. It resolves its sources with `require.resolve`, which throws when the package or sub-path is gone. That matters because AssetMapper's `CssAssetUrlCompiler` passes an unresolvable `url()` through unchanged behind a log warning (in the default `warn` mode), so a missing font would otherwise surface only as a browser 404. The licence file is served on purpose: the SIL Open Font License requires the notice to travel with the font, and the split publishes only `dist`.
+1. `copy-fonts.mjs` copies the woff2 of each of the seven Inter Variable subsets `fonts.css` declares, and the package's licence, from `@fontsource-variable/inter` into `dist/styles/fonts/`. It resolves its sources with `require.resolve`, which throws when the package or sub-path is gone. That matters because AssetMapper's `CssAssetUrlCompiler` passes an unresolvable `url()` through unchanged behind a log warning (in the default `warn` mode), so a missing font would otherwise surface only as a browser 404. The licence file is served on purpose: the SIL Open Font License requires the notice to travel with the font, and the split publishes only `dist`.
 2. `scope-preflight.mjs` regenerates `src/styles/preflight.generated.css` from the installed Tailwind's `preflight.css`, scoped to `.sy` markup.
 3. `scope-vendor-css.mjs` regenerates forms' `src/styles/filepond.generated.css` (FilePond and two plugin sheets, under `.sy-fo-file-upload`, keyframes renamed `sy-fo-file-upload-*`) and `src/styles/cropper.generated.css` (Cropper.js, under `.sy-fo-file-upload-editor`, the editor dialog's class, since Cropper's DOM only lives inside it), each headed by a licence banner composed from the installed packages.
-4. `tailwindcss -i src/styles/index.css -o dist/styles/index.css --minify`.
+4. `tailwindcss -i src/styles/fonts.css -o dist/styles/fonts.css --minify`, the faces alone, for a stylesheet compiled from the source entry, which carries none.
+5. `tailwindcss -i src/styles/index.css -o dist/styles/index.css --minify`, the precompiled stylesheet: `index.css` imports `core.css` (the layers, both Tailwind imports, the scoped preflight, support's own rules and the tokens), the faces and every package's aggregator.
 
-Steps 2 and 3 share the selector rewriter `scope-css.mjs`. All three generated sheets match the `/assets/src/styles/*.generated.css` line of their package's own `.gitignore`, which the split keeps, so they are never committed or hand-edited and always match the installed vendor version.
+Steps 2 and 3 share the selector rewriter `scope-css.mjs`. All three generated sheets are committed, because a custom theme compiles the stylesheet sources from an install with no `node_modules` to regenerate them from; they are never hand-edited, and CI's `assets` job rebuilds them with `dist/` and fails on any difference, so they always match the installed vendor version. The cost is that the scoped preflight a custom theme compiles is the one of the Tailwind version Sylament builds with.
 
-`scope-vendor-css.mjs` lives in support and writes into another workspace for two reasons: postcss is a support dev dependency, and support's `index.css` is the only Tailwind compile in the repository, raw-importing every package's `src/styles/index.css`. Because of `hoistPattern: []`, the vendor packages are installed under forms, so each entry resolves its sources through a `createRequire` rooted at forms' `package.json`. Build order between workspaces is not involved: `pnpm -r` runs support after actions, notifications, panels and schemas, and the sheets are both written and compiled inside support's own `build:css`.
+`scope-vendor-css.mjs` lives in support and writes into another workspace for two reasons: postcss is a support dev dependency, and support's `index.css`, raw-importing every package's `src/styles/index.css`, is the only stylesheet the repository's build compiles with them. Because of `hoistPattern: []`, the vendor packages are installed under forms, so each entry resolves its sources through a `createRequire` rooted at forms' `package.json`. Build order between workspaces is not involved: `pnpm -r` runs support after actions, notifications, panels and schemas, and the sheets are both written and compiled inside support's own `build:css`.
+
+## How is the source entry checked?
+
+Panels' `scripts/check-theme-entry.mjs` compiles `src/styles/theme.css` the way an application's own Tailwind does from a Composer install. It lays out `vendor/sylament/<pkg>` for panels and every Sylament package it requires, with only the files a dist archive would carry (what git tracks or would commit, minus every path `.gitattributes` export-ignores) and no `node_modules`, so a source the entry needs but the archive leaves out fails the compile. It then checks that a theme importing the entry carries exactly the `sy-` classes of `dist/styles/index.css`, and that an application entry importing support's `tailwind-bridge.css` compiles `bg-primary-600` onto `var(--sy-primary-600)` and `dark:` onto the `.dark` class. It needs only node, git and a Tailwind CLI, which it takes as its argument; CI's `theme-entry` job runs it with the standalone CLI 4.1.11 and 4.3.5. On macOS 27 the published 4.1.11 binary is killed until it is re-signed (`codesign --force -s - <binary>`), and 4.3.4 and later run as shipped.
 
 ## How does `watch` differ from `build`?
 
@@ -71,4 +76,8 @@ Tailwind's `--watch` also exits as soon as its stdin closes (only `--watch=alway
 
 ## Why is `dist/` committed?
 
-The split publishes only `dist/`, and a consuming app installs no Node toolchain, so the built files have to be in the repository. CI's `assets` job installs with `pnpm install --frozen-lockfile`, runs `pnpm test:lint`, `pnpm test:types` and `pnpm build`, and fails when the rebuilt tree differs from the committed one. The committed `pnpm-lock.yaml` is what makes that rebuild reproducible byte for byte (`docs/internals/monorepo.md`).
+A consuming app installs no Node toolchain, so the built files have to be in the repository. CI's `assets` job installs with `pnpm install --frozen-lockfile`, runs `pnpm test:lint`, `pnpm test:types` and `pnpm build`, and fails when the rebuilt tree differs from the committed one. The committed `pnpm-lock.yaml` is what makes that rebuild reproducible byte for byte (`docs/internals/monorepo.md`).
+
+## Is Webpack Encore supported?
+
+Not for now. The bundles map `assets/dist` into AssetMapper, the `core` controller's stylesheet `autoimport` key is an AssetMapper logical path that a webpack request cannot resolve, and the panels Document calls `importmap()`, which only AssetMapper provides. Nothing in the asset workspaces assumes Encore never comes: the controllers are plain Stimulus controllers and the stylesheets plain CSS, so supporting it later is a matter of the entry points, not of the sources.

@@ -157,44 +157,57 @@ Each is a Stable name (rows T10 and T11), because every copied partial calls sev
 | **S3** | element type, nesting, combinators and sibling order around a `sy-` class; a role a redesign removes | Evolving | change; retire a role with its class | an `UPGRADE` entry when a role retires; the retired class's rules stay in the stylesheet until the next major wherever they still match the old markup | Primer guarantees only that a hook exists on the most relevant element (https://github.com/primer/react/blob/main/contributor-docs/adrs/adr-023-stable-selectors-api.md) |
 | **S4** | the bare `sy` scope marker, and the dark-mode contract (`.dark` on `<html>`, `:root.dark { color-scheme: dark }`) | Stable | nothing | n/a | a plugin's standalone markup without `sy` gets no scoped preflight, and an application's dark styles key on `.dark` ([styling.md](styling.md#why-is-dark-mode-class-based)) |
 | **S5** | structural and visual CSS: layout, `display`, `position`, `z-index`, colours, spacing, radius, shadows, typography | Internal | anything | one release-level `CHANGELOG` line per minor that syncs CSS with Filament, with the list of changed stylesheets; an `UPGRADE` entry only when a role changes (S3) | MUI: "small CSS changes" are not breaking (https://mui.com/versions/); Filament changed 86 of 124 stylesheets in twelve minors, and an application's unlayered CSS still beats ours (S9) |
-| **S6** | the `--sy-<palette>-<shade>` palette tokens, and a short list of layout and font tokens, today `--sy-font` and `--sy-sidebar-width` | Stable | add tokens; rename only with an alias | the alias by double emission or by a default read from the old name; a generated `UPGRADE` table | Spectrum deprecates a token for at least two minors and records its replacement (https://opensource.adobe.com/spectrum-design-data/spec/evolution) |
+| **S6** | the `--sy-<palette>-<shade>` palette tokens, and the spacing, radius, type, font and shell tokens listed [below](#tokens-and-knobs) | Stable | add tokens; rename only with an alias | the alias by double emission or by a default read from the old name; a generated `UPGRADE` table | Spectrum deprecates a token for at least two minors and records its replacement (https://opensource.adobe.com/spectrum-design-data/spec/evolution) |
 | **S7** | the colour contract: the eight policy slot keys, the `sy-color` and `sy-color-<name>` marker classes, the `--sy-<slot>` variables and the per-instance `--sy-color-<shade>` palette | Stable | add slots or shades; never rename | `ColorManager` emits both names on a rename | replacing a colour policy is an application-level extension point ([color-policies.md](../progress/support/color-policies.md#a-policy-is-a-public-container-service-resolved-by-class-string)), and component CSS reads the slots (`text-(--sy-text)`); no outside precedent found |
-| **S8** | component-local knobs, the Filament-verbatim grid set (`--cols-*`), and Tailwind's own variables | Internal | anything | none | Primer: component custom properties are not public unless listed (https://github.com/primer/react/blob/main/contributor-docs/versioning.md) |
-| **S9** | cascade layer names and order, the plugin layer, and the rule that unlayered application CSS beats ours without `!important` | Stable | nothing, since a layer cannot be aliased | n/a | EasyAdmin documents its layers as its precedence contract (https://symfony.com/bundles/EasyAdminBundle/5.x/design.html); no studied project promises layer names |
+| **S8** | the component-local `--_sy-` knobs, the Filament-verbatim grid set (`--cols-*`), and Tailwind's own `@theme` variables, which a compiled theme may override | Internal | anything | none | Primer: component custom properties are not public unless listed (https://github.com/primer/react/blob/main/contributor-docs/versioning.md) |
+| **S9** | Tailwind's four flat cascade layers, `theme`, `base`, `components` and `utilities`, in that order, the `!important`s listed [below](#layers-and-the-importants-that-stay), and the rule that unlayered application CSS beats ours without `!important` | Stable | nothing, since a layer cannot be aliased | n/a | EasyAdmin documents its layers as its precedence contract (https://symfony.com/bundles/EasyAdminBundle/5.x/design.html); no studied project promises layer names |
 | **S10** | colour palette names (`primary`, `gray`, `danger`, `warning`, `success`, `info`) and shade steps | Stable | add palettes | the registry resolves an old name with a notice | the names are Filament's, kept by rule 1 of `CLAUDE.md`; no outside precedent found |
-| **S11** | the stylesheet entry paths: the precompiled `@sylament/support/styles/index.css`, and the source entry a custom theme imports | Stable | add entries; never rename or move one | the old path stays as an entry that imports the new | an application writes these paths ([below](#stylesheet-entries)); Filament's `make:filament-theme` is the precedent for a theme the application's Tailwind compiles |
+| **S11** | the stylesheet entry paths: the precompiled `@sylament/support/styles/index.css` and `@sylament/support/styles/fonts.css`, the source entry `panels/assets/src/styles/theme.css` a custom theme imports, and support's `assets/src/styles/tailwind-bridge.css` | Stable | add entries; never rename or move one | the old path stays as an entry that imports the new | an application writes these paths ([below](#stylesheet-entries)); Filament's `make:filament-theme` is the precedent for a theme the application's Tailwind compiles |
 
 ### Tokens and knobs
 
-Row S6 names today's public layout and font tokens, `--sy-font` and `--sy-sidebar-width`; the token set fixed before the first tag completes the list, and decides which `@theme` variables a custom theme may override (S11).
-A component-local knob is Internal whatever its prefix.
-Today's seven are written `--sy-dropdown-width`, `--sy-dropdown-max-height`, `--sy-dropdown-overflow`, `--sy-off-text`, `--sy-off-bg`, `--sy-off-dark-bg` and `--sy-line-clamp`, and 1.0 carries them behind the private `--_sy-` prefix, so that only the promised set reads `--sy-`.
+Row S6's tokens are what an application sets or reads, from plain CSS and with no build:
+
+- `--sy-spacing`, the density: every spacing utility compiles to a multiple of it;
+- `--sy-radius-sm`, `--sy-radius-md`, `--sy-radius-lg` and `--sy-radius-xl`;
+- `--sy-text-xs`, `--sy-text-sm`, `--sy-text-base`, `--sy-text-lg`, `--sy-text-xl`, `--sy-text-2xl` and `--sy-text-3xl`, each with its `--sy-text-<step>--line-height`;
+- `--sy-font`, the panel's face, and `--sy-font-mono` and `--sy-font-serif`;
+- `--sy-sidebar-width` and `--sy-topbar-height`, the panel shell's two dimensions;
+- the `--sy-<palette>-<shade>` palettes.
+
+Support's `core.css` declares their defaults, Tailwind's own values for the scales, on `:root` in `@layer theme`, and its `@theme inline` block maps Tailwind's `--spacing`, `--radius-*`, `--text-*` and font families onto them, so a utility compiles to a read of the token (`calc(var(--sy-spacing) * 2)`).
+Tailwind's theme is imported with `theme(inline)`, so the stylesheet declares none of Tailwind's own variables: an application's Tailwind and Sylament's never rescale each other, and the tokens are the runtime surface those variables gave by accident.
+No `@theme` variable is promised: a custom theme may override Tailwind's `@theme` values when it compiles, but they are Tailwind's names, Internal under row S8.
+
+A component-local knob is Internal and written `--_sy-<name>`: `--_sy-dropdown-width`, `--_sy-dropdown-max-height`, `--_sy-dropdown-overflow`, `--_sy-off-text`, `--_sy-off-bg`, `--_sy-off-dark-bg`, `--_sy-line-clamp`, and `--_sy-font-sans`, the family `font-sans` reads, which `.sy-pa-body` points at `--sy-font`.
+None is promoted to a token, because each has a PHP setter or a token above it, and that is the promised route.
 A new knob takes `--_sy-<name>` from the start, and a token applications set or read takes `--sy-<name>`.
-The stylesheet emits Tailwind's own variables on `:root` today (`--spacing`, `--radius-*`); they are Internal, and 1.0 stops emitting them rather than giving them a private prefix.
 
 ### Layers and the `!important`s that stay
 
-Support's `index.css` declares `theme, base, components, utilities` today, the same names a host's Tailwind declares.
-A layer cannot be aliased, because renaming or reordering one changes precedence silently, so its names are fixed before the first tag and then frozen.
-1.0 keeps Tailwind's outer order and nests all of Sylament inside `components`, as `components.sylament.base`, `components.sylament.components`, `components.sylament.utilities` and `components.sylament.plugins`.
-In a browser a host's utilities then win in either load order, a plugin beats Sylament and a host's components beat a plugin; a top-level `sylament.*` layer was rejected, because a host utility on our element loses to it when our sheet loads last.
+Support's `core.css` declares `theme, base, components, utilities`, Tailwind's own four layers, flat, as Filament's compiled theme has them, and imports every rule into one of them.
+A layer cannot be aliased, because renaming or reordering one changes precedence silently, so the names are frozen.
+Nesting Sylament inside `components` (`components.sylament.*`) renders the same, and was rejected for its side effects: a token override in an application's `@layer theme` or `base` would never win, every plugin sheet would have to open with the full layer statements, an application's components would outrank Sylament's utilities, and an `!important` in an application's `base` layer would outrank `.sy-cloak`.
 
 An application overrides Sylament with unlayered CSS and no `!important`, which a layered `!important` defeats: a layered important declaration beats every unlayered normal one.
-So in 1.0 a component stylesheet carries no `!important` and no Tailwind `!` modifier, save where it must beat an inline style a bundled library writes, and the ones 1.0 ships are these, each of which an application can override only with an `!important` of its own:
+So a component stylesheet carries no `!important` and no Tailwind `!` modifier, save where it must beat an inline style a bundled library writes, and the ones the stylesheet ships are these, each of which an application can override only with an `!important` of its own:
 
-- the FilePond drop label's `opacity` in forms' `file-upload.css`, which must beat the inline style FilePond's JavaScript writes;
+- the FilePond drop label's `opacity` in forms' `file-upload.css`, on `.filepond--drop-label` alone, which must beat the inline opacity FilePond's JavaScript writes during its fade;
 - `base.css`'s `.sy-cloak`, whose `display: none` must beat any component's `display` until a controller reveals the element;
 - `base.css`'s reduced-motion overrides, which must beat every component-layer transition without a guard on each rule;
 - the scoped preflight's `[hidden]`, copied from Tailwind's preflight so a `display` rule never reveals a hidden element;
 - the scoped FilePond and Cropper.js vendor stylesheets, which carry their vendors' own.
 
-The other hand-written `!` modifiers that `file-upload.css` and `repeater.css` carry on `sy-` hooks today are not part of what 1.0 ships.
+Where Filament forces a rule past a shared focus or state chain with `!`, the port repeats that chain instead, as forms' `fused-group.css` and the compact table repeater do.
 
 ### Stylesheet entries
 
-The precompiled stylesheet is the default: support's `core` controller entry autoimports `@sylament/support/styles/index.css`, and an application turns that off in its `assets/controllers.json` to load a stylesheet of its own.
-The source entry is for a custom theme compiled by the application's Tailwind, as `make:filament-theme` builds one for Filament.
-Every package export-ignores `/assets/src` today, so the source entry is part of what 1.0 ships rather than of what an install holds now.
+The precompiled stylesheet is the default: support's `core` controller entry autoimports `@sylament/support/styles/index.css`, which carries the Inter faces too, and an application turns that off in its `assets/controllers.json` to load a stylesheet of its own.
+Support's build also writes the faces alone to `@sylament/support/styles/fonts.css`, for a stylesheet compiled from the source entry, which carries none.
+The source entry, `panels/assets/src/styles/theme.css`, is for a custom theme compiled by the application's own Tailwind, as `make:filament-theme` builds one for Filament: a theme file imports it and adds its own `@theme` overrides, `@source` lines and rules, and always stays a file of its own, because importing Sylament's source beside the application's `@import "tailwindcss"` brings back the variable, preflight and `dark:` collisions at build time.
+It imports support's `core.css` and the packages panels requires, so every package ships `assets/src/styles/` and its three generated sheets, and export-ignores only its TypeScript sources, its build scripts and its `tsconfig.json`.
+Support's `tailwind-bridge.css` is for the application's own Tailwind entry instead: it maps the application's colour utilities onto the `--sy-` palettes and its `dark:` variant onto the `.dark` class, and nothing else.
+CI's `theme-entry` job compiles the source entry from a simulated install with the standalone Tailwind CLI 4.1.11 and 4.3.5 (`panels/assets/scripts/check-theme-entry.mjs`), because `theme(inline)` is not on Tailwind's theme documentation page and the entry is a promise.
 
 ## JavaScript and the live protocol
 
@@ -411,7 +424,7 @@ A plugin sits between Sylament and an application, and suffers most from a minor
 
 - **Seams:** a plugin builds on `<twig:>` tags, props and slots, the colour contract, render hooks and, once they ship, the controllers' lifecycle events (J6), and never copies partials; one that must copy a partial runs the override check against its own template path in its own CI.
 - **Constraint:** a plugin that touches only Stable rows declares `^1.x`; one that touches Evolving rows declares `~1.x.0` and tests every minor.
-- **CSS:** plugin CSS goes in the plugin layer (`components.sylament.plugins` in 1.0), so a plugin beats Sylament and an application beats both.
+- **CSS:** plugin CSS goes in Tailwind's `components` layer and loads after Sylament's sheet, so a plugin's rule on a `sy-` hook beats Sylament's at equal specificity and an application's unlayered CSS beats both.
 - **Reserved names:** a plugin that adds a Filament-named member Sylament has not ported matches Filament's signature, because the port may arrive in any minor.
 
 ## Dependencies the promise does not need

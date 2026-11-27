@@ -22,7 +22,7 @@ So a change runs `composer update` before it lands, not when work starts: an upg
 
 Each push to `main`, and each tag, is split into read-only per-package repositories under the `sylament` organisation by the `split-monorepo` job in `.github/workflows/ci.yml`. The job runs only after four gate jobs pass: `php`, `php-mysql` and `php-postgresql` (the suite on each platform), and `assets` (the committed `dist` against a fresh build).
 
-Every package must therefore be self-contained. It declares its own dependencies, because a split repository cannot inherit them through a sibling. Each package's `.gitattributes` export-ignores `/assets/src`, `/assets/tsconfig.json` and, where the package has one, `/assets/scripts`.
+Every package must therefore be self-contained. It declares its own dependencies, because a split repository cannot inherit them through a sibling. Each package's `.gitattributes` export-ignores `/assets/tsconfig.json` and, where the package has them, `/assets/scripts` and the TypeScript sources under `/assets/src/controllers` and `/assets/src/utils`; `/assets/src/styles` ships, because a custom theme compiles it ([stability.md](stability.md#stylesheet-entries)).
 
 ## Editing a package manifest
 

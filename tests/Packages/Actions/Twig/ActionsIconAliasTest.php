@@ -35,7 +35,7 @@ it('names no alias that another package already names', function (): void {
 
     expect($others)->not->toBeEmpty()
         ->and(array_unique($values))->toBe($values)
-        ->and(array_intersect($values, ...array_values($others)))->toBe([])
+        ->and(array_intersect($values, array_merge(...array_values($others))))->toBe([])
         ->and(array_filter($values, static fn (mixed $value): bool => !is_string($value) || str_contains($value, '::')))->toBe([]);
 });
 

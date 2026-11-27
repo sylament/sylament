@@ -63,6 +63,7 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 | [`Panel::make()`](../../../packages/panels/src/Panel.php) | [`Panel::make()`](../../../vendor/filament/filament/src/Panel.php) | done | — | [semantics](#a-panelconfigureusing-closure-runs-inside-id) · [semantics](#a-decorated-panel-replaces-every-panel) |
 | [`default()` / `isDefault()`](../../../packages/panels/src/Panel.php) | the same pair | done | — | — |
 | [`boot()` / `bootUsing()`](../../../packages/panels/src/Panel.php) | [`Panel::boot()` / `bootUsing()`](../../../vendor/filament/filament/src/Panel.php) | done | — | [semantics](#the-current-panel-boots-once-per-request-before-the-page-is-built) · [diverges](#the-panel-registers-nothing-at-runtime-and-boot-runs-only-its-callbacks) |
+| A per-panel locale, set by a `bootUsing()` callback on `LocaleSwitcher` and the main request | no Filament counterpart: a Filament panel has no locale setter | done | — | [semantics](#a-panel-takes-its-own-locale-from-a-boot-callback-on-the-switcher-and-the-main-request) |
 | `register()` | `Panel::register()` | skipped | — | [diverges](#the-panel-registers-nothing-at-runtime-and-boot-runs-only-its-callbacks) |
 | [`HasId`](../../../packages/panels/src/Panel/Concerns/HasId.php): `id()` / `getId()` | [`Panel/Concerns/HasId.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasId.php) | done | — | [semantics](#a-panelconfigureusing-closure-runs-inside-id) |
 | [`HasRoutes`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php): `path()` / `getPath()` | [`Panel/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasRoutes.php) | done | — | [routing.md](routing.md#the-route-import-carries-no-prefix-because-the-panel-path-is-authoritative) |
@@ -182,6 +183,21 @@ On a live request the page, relation manager or global search boots the panel it
 Outside a panel nothing boots, where Filament's `bootCurrentPanel()` boots the default panel.
 A callback configures components through `configureUsing()` and reads the panel; it writes no static ([where a default lives](../../internals/php.md#where-a-default-lives)) and calls no `Panel` setter, because the panel is built once per process and its list setters (`pages()`, `resources()`, `navigationGroups()`, `navigationItems()`, `renderHook()`) append, so a setter called there grows on every request of a worker.
 Nothing guards against either.
+
+### A panel takes its own locale from a boot callback on the switcher and the main request
+
+A panel has no locale setter, as Filament's has none; a provider holding `LocaleSwitcher` and `RequestStack` in its constructor sets one in two lines of a boot callback:
+
+```php
+$panel->bootUsing(function (): void {
+    $this->localeSwitcher->setLocale('sk');
+    $this->requestStack->getMainRequest()?->setLocale('sk');
+});
+```
+
+The first line sets the translator, PHP's default `\Locale` and the router context, and since [the panel boots](#the-current-panel-boots-once-per-request-before-the-page-is-built) before the page is built, on a page load and on a live re-render, every text of the page and [the document's `lang` and `dir`](routing.md#the-documents-lang-and-dir-follow-the-locale-switcher-and-dir-comes-from-icu-not-a-catalogue-key) follow it.
+The second line is for a live `_batch`: Symfony's `LocaleAwareListener` sets every locale-aware service, the switcher and the translator among them, to a sub-request's own locale when it starts and restores them when it ends, and a `_batch` sub-request duplicates the main request, so with the switcher alone an action's text inside it comes out in the request's negotiated locale.
+With the main request's locale set too, each sub-request carries the panel's, and `Request::getLocale()`, `app.request.locale` and `Content-Language` agree with the page.
 
 ### A panel's hooks render wherever it is the current panel
 
@@ -358,7 +374,7 @@ A panel built with `new` has no translator, so a message throws a `LogicExceptio
 The unported surface's keys (authentication, tenancy, widgets, database notifications, the unsaved-changes body, `create_another`, the dashboard filter and the view page) join it with their code.
 Two texts have no Filament key and take port-added keys in the catalogue's shape: `layout.actions.sidebar.toggle.label` for the one toggle button, where Filament keys an expand and a collapse label, and `global_search.result.detail_label`, which [global-search.md](global-search.md#a-result-title-or-detail-value-may-be-a-message-and-the-component-translates-it) records.
 Four texts keep the port's English under Filament's key: `layout.navigation.label` (`Navigation`, Filament `Sidebar navigation`), `layout.actions.open_user_menu.label` (`Open user menu`, Filament `User menu`), `resources.pages.edit_record.form.actions.save.label` (`Save`, Filament `Save changes`) and `global_search.field.instructions`, whose arrow sentence [global-search.md](global-search.md#the-keyboard-instructions-say-the-arrows-stop-on-result-actions) records.
-The ` — ` title separator is a literal, not a text key; the document's `lang` and `dir` are [routing.md](routing.md#the-document-is-always-english-and-left-to-right)'s.
+The ` — ` title separator is a literal, not a text key; the document's `lang` and `dir` are [routing.md](routing.md#the-documents-lang-and-dir-follow-the-locale-switcher-and-dir-comes-from-icu-not-a-catalogue-key)'s.
 
 ### `getPages()` re-indexes where Filament keeps `array_unique()`'s gapped keys
 

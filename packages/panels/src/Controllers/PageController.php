@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Controllers;
 
+use Locale;
 use LogicException;
 use Psr\Container\ContainerInterface;
 use Sylament\Panels\CurrentPanel;
@@ -13,6 +14,7 @@ use Sylament\Support\Enums\Width;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Twig\Environment;
 use Twig\Error\RuntimeError;
 
@@ -25,6 +27,7 @@ final readonly class PageController
         private CurrentPanel $currentPanel,
         private ContainerInterface $pages,
         private Environment $twig,
+        private LocaleSwitcher $localeSwitcher,
     ) {
     }
 
@@ -68,7 +71,13 @@ final readonly class PageController
 
         $renderHookScopes = $page->getRenderHookScopes();
 
-        $htmlAttributes = ['lang' => 'en', ...$page->getExtraHtmlAttributes()];
+        $locale = $this->localeSwitcher->getLocale();
+
+        $htmlAttributes = [
+            'lang' => str_replace('_', '-', $locale),
+            'dir' => Locale::isRightToLeft($locale) ? 'rtl' : 'ltr',
+            ...$page->getExtraHtmlAttributes(),
+        ];
 
         if ($panel->hasDarkMode() && $panel->isDarkModeForced()) {
             $htmlAttributes['class'] = isset($htmlAttributes['class']) ? "dark {$htmlAttributes['class']}" : 'dark';

@@ -8,7 +8,7 @@ use Sylament\Panels\Pages\SimplePage;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
 /**
- * A simple page that hands the document's `<html>` a language and an attribute, and its `<body>` an attribute, of its own.
+ * A simple page that hands the document's `<html>` a language, a direction and an attribute, and its `<body>` an attribute, of its own.
  */
 #[AsLiveComponent]
 final class AttributedSignInPage extends SimplePage
@@ -22,6 +22,6 @@ final class AttributedSignInPage extends SimplePage
 
     public function getExtraHtmlAttributes(): array
     {
-        return ['lang' => 'sk', 'data-scheme' => 'sign-in'];
+        return ['lang' => 'sk', 'dir' => 'rtl', 'data-scheme' => 'sign-in'];
     }
 }

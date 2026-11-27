@@ -2,6 +2,8 @@ brand: 'Acme (translated)'
 crumb:
     here: '{page} here (translated)'
     home: 'Home (translated)'
+locale:
+    greeting: 'Hello (translated)'
 manager:
     badge: 'Sown (translated)'
     title: 'Sprouts (translated)'

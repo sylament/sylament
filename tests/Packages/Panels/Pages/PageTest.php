@@ -197,12 +197,13 @@ describe('body', function (): void {
             ->and($this->visit('/pages/notes-page')->filter('body')->attr('data-page'))->toBeNull();
     });
 
-    it("puts the attributes it declares on the document's root, a language of its own over the shipped one", function (): void {
+    it("puts the attributes it declares on the document's root, a language and a direction of its own over the shipped ones", function (): void {
         $root = $this->visit('/panel-routing/sign-in')->filter('html');
+        $shipped = $this->visit('/pages/notes-page')->filter('html');
 
-        expect($root->attr('lang'))->toBe('sk')
+        expect([$root->attr('lang'), $root->attr('dir')])->toBe(['sk', 'rtl'])
             ->and($root->attr('data-scheme'))->toBe('sign-in')
-            ->and($this->visit('/pages/notes-page')->filter('html')->attr('lang'))->toBe('en');
+            ->and([$shipped->attr('lang'), $shipped->attr('dir')])->toBe(['en', 'ltr']);
     });
 
     it('marks the document body as Sylament markup, so the scoped preflight resets its margin', function (): void {

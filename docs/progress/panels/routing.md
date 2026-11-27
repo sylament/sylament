@@ -37,7 +37,7 @@ The page chrome the page's own component renders is [custom-pages.md](custom-pag
 | The document's CSP nonce on its script and style sinks | `Vite::cspNonce()` on the scripts of `base.blade.php`; its `<style>` sinks carry no nonce there | done | — | [semantics](#a-panel-page-runs-under-a-nonce-policy-with-strict-dynamic-and-inline-style-attributes) |
 | The document's notifications outlet | `@livewire(Notifications::class)` in `base.blade.php` | done | — | [semantics](#the-notifications-outlet-is-the-documents-and-the-actions-outlet-is-not) |
 | The document `<title>` reduces a `Markup` page title and brand name to their text | [`base.blade.php:37-38`](../../../vendor/filament/filament/resources/views/components/layout/base.blade.php)'s `trim(strip_tags(…))` | todo | — | [detail](#the-document-title-prints-a-markup-page-title-or-brand-name-raw) |
-| The document's `lang` from the request's locale and `dir` from `layout.direction` | [`base.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/base.blade.php)'s `<html lang dir>` | todo | — | [detail](#the-document-is-always-english-and-left-to-right) |
+| The document's `lang` and `dir` from the locale switcher's locale | [`base.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/base.blade.php)'s `<html lang dir>` | done | — | [diverges](#the-documents-lang-and-dir-follow-the-locale-switcher-and-dir-comes-from-icu-not-a-catalogue-key) |
 | Access control on a panel's live requests | [`Panel/Concerns/HasMiddleware.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasMiddleware.php)'s `authMiddleware()` and persistent middleware | blocked | authorization | [detail](#a-panels-access-rules-do-not-reach-its-live-requests) |
 | _rest not audited yet_ | — | — | — | — |
 
@@ -61,12 +61,6 @@ An application overrides a block from `templates/bundles/SylamentPanelsBundle/pa
 Filament builds the document `<title>` from `trim(strip_tags($livewire->getTitle()))` and `trim(strip_tags(filament()->getBrandName()))` (`base.blade.php:37-38`), so a title or brand name given as `Htmlable` reads as its text in the browser tab.
 The port's [`Document`](../../../packages/panels/templates/partials/Document/index.html.twig) prints `pageTitle` and `panel.getBrandName` with `{{ }}` in its `document_title` block, which renders a `Markup` raw, and a `<title>` shows its tags as text.
 Next step: pass both through `sy_plain_text` (support's `MarkupExtension`) and trim them, and pin a `Markup` title with an entity.
-
-### The document is always English and left to right
-
-Filament's layout renders `<html lang>` from the application's locale and `dir` from the `filament-panels::layout.direction` message ([`base.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/base.blade.php) at `:18-19`), so a right-to-left locale flips the panel.
-The port's `PageController` hands the [Document template](../../../packages/panels/templates/partials/Document/index.html.twig) `lang` `en` and no `dir` whatever the request's locale, and the panels catalogue has no `layout.direction` key.
-**Next step:** render `lang` from the request's locale and `dir` from a `layout.direction` message, as Filament's layout does.
 
 ### The document carries the panel's head but not its CSRF meta or broadcasting
 
@@ -116,7 +110,7 @@ A third refusal has the same shape: [every `{placeholder}` in a mounted path mus
 ### The controller reads the document values off the un-mounted page
 
 `PageController` resolves the panel through `CurrentPanel`, [boots it](panel.md#the-current-panel-boots-once-per-request-before-the-page-is-built), resolves the page **service** from the class-keyed `ServiceLocator` [`PageComponentPass`](../../../packages/panels/src/DependencyInjection/Compiler/PageComponentPass.php) builds, and renders the Document template with `panel`, `pageTitle`, `htmlAttributes`, `bodyAttributes`, `renderHookScopes`, `layout`, `layoutProps`, `componentName` and `componentProps`.
-`htmlAttributes` is `lang` `en` merged with the page's `getExtraHtmlAttributes()`, and `layoutProps` is [the layout contract](custom-pages.md#every-layout-takes-one-five-prop-contract): `panel`, `maxContentWidthClass`, `hasTopbar`, `renderHookScopes` and `layoutData`.
+`htmlAttributes` is `lang` and `dir` from [the locale switcher](#the-documents-lang-and-dir-follow-the-locale-switcher-and-dir-comes-from-icu-not-a-catalogue-key) merged with the page's `getExtraHtmlAttributes()`, and `layoutProps` is [the layout contract](custom-pages.md#every-layout-takes-one-five-prop-contract): `panel`, `maxContentWidthClass`, `hasTopbar`, `renderHookScopes` and `layoutData`.
 Everything but the component props is read off the **un-mounted** locator instance, so none of the page methods behind them may depend on mounted state.
 A page that is not a registered service fails in a `LogicException` naming the registration to add, since a page reached through `new` would have no dependencies injected.
 
@@ -181,6 +175,15 @@ An application's own pages are never tracked by Sylament: it calls `sylament_sty
 A `<meta name="turbo-root">` that would make leaving a panel one request instead of two is left to the application, with Turbo support as a whole.
 
 ## Divergences
+
+### The document's `lang` and `dir` follow the locale switcher, and `dir` comes from ICU, not a catalogue key
+
+`PageController` takes Symfony's `LocaleSwitcher` and gives the Document's `htmlAttributes` `lang`, the switcher's locale with `_` replaced by `-` as Filament's `str_replace('_', '-', app()->getLocale())` does, and `dir`, `rtl` when `Locale::isRightToLeft()` says so and `ltr` otherwise.
+The switcher's locale is the one the translator renders the page's texts in, which a route's `_locale`, `set_locale_from_accept_language` and a call to `LocaleSwitcher::setLocale()` all set, so `pt_BR` gives `pt-BR` and `ar` gives `rtl`.
+`Request::getLocale()` is not read: a `LocaleSwitcher::setLocale()` alone, which a [per-panel locale](panel.md#a-panel-takes-its-own-locale-from-a-boot-callback-on-the-switcher-and-the-main-request) also makes, changes the translator and leaves the request's locale as it was.
+Filament reads `dir` from the `filament-panels::layout.direction` message, which each of its catalogues sets; the port has no such key, because ICU knows every locale's direction and an application translating into a new locale would otherwise also have to remember the key.
+The two agree on every locale Filament translates but `ku`, which Filament's catalogue makes right to left and ICU, whose `ku` is Kurmanji in Latin script, makes left to right; a page that needs the other direction returns its own `dir` from [`getExtraHtmlAttributes()`](page.md#getextrahtmlattributes-sets-the-documents-root-attributes-beside-its-lang), which overrides either value.
+The `Content-Language` header that `set_content_language_from_locale` sends follows the request's locale, not the switcher's, so a locale set through the switcher alone sends the old language in that header while `<html lang>` carries the new one.
 
 ### A panel page is rendered by a controller, not routed to directly
 

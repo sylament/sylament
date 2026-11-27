@@ -155,6 +155,37 @@ describe('document', function (): void {
         expect($this->visit('/admin/articles', client: $client))->toContainElement('body > ' . NotificationsSelectors::STACK . ' ' . NotificationsSelectors::TITLE, 'Saved')
             ->and($this->visit('/admin/articles', client: $client)->filter(NotificationsSelectors::TOAST)->count())->toBe(0);
     });
+
+    it("writes the request's locale on the document's root as a language tag, and its direction", function (string $locale, string $lang, string $dir): void {
+        $root = $this->visit('/panel-routing?locale=' . $locale)->filter('html');
+
+        expect([$root->attr('lang'), $root->attr('dir')])->toBe([$lang, $dir]);
+    })->with([
+        'the default' => ['en', 'en', 'ltr'],
+        'a language' => ['sk', 'sk', 'ltr'],
+        'a language and a region' => ['pt_BR', 'pt-BR', 'ltr'],
+        'a right-to-left language' => ['ar', 'ar', 'rtl'],
+    ]);
+
+    it("writes the locale Accept-Language negotiates on the document's root", function (string $header, string $lang, string $dir): void {
+        $this::bootKernel(['environment' => 'accept_language']);
+        $client = $this::getContainer()->get('test.client');
+        $client->setServerParameter('HTTP_ACCEPT_LANGUAGE', $header);
+
+        $root = $this->visit('/panel-routing', client: $client)->filter('html');
+
+        expect([$root->attr('lang'), $root->attr('dir')])->toBe([$lang, $dir]);
+    })->with([
+        'a regional tag of an enabled locale' => ['pt-BR,pt;q=0.9', 'pt-BR', 'ltr'],
+        'a right-to-left region falling back to its language' => ['ar-EG,ar;q=0.9', 'ar', 'rtl'],
+    ]);
+
+    it("writes the locale switcher's language on the document's root, the one its texts are translated in, where the request keeps its own", function (): void {
+        $page = $this->visit('/panel-routing?switch_locale=sk');
+
+        expect($page->filter('html')->attr('lang'))->toBe('sk')
+            ->and($page->filter(Selectors::PAGE_HEADING)->text())->toBe('Nástenka');
+    });
 });
 
 describe('boot', function (): void {

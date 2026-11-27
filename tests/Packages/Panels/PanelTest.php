@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Panel;
+use Sylament\Tests\Fixtures\Panels\Pages\LocalisedPage;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
+use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 
 it('runs a panel configureUsing() closure after the id is set', function (): void {
     $seen = null;
@@ -31,4 +34,35 @@ it('runs boot callbacks in order with the panel, and ignores a null one', functi
     $panel->boot();
 
     expect($calls)->toBe([['first', $panel], ['second', $panel]]);
+});
+
+describe('a per-panel locale', function (): void {
+    it("serves the page in the locale its boot switches to, on the document's root and in its texts", function (): void {
+        $page = $this->visit('/localised/localised-page');
+
+        expect([$page->filter('html')->attr('lang'), $page->filter('html')->attr('dir')])->toBe(['sk', 'ltr'])
+            ->and($page)->toContainElement(SchemasSelectors::TEXT, 'Ahoj (preložené)');
+    });
+
+    it('keeps the locale its boot switches to on a live re-render', function (): void {
+        $page = $this->createLiveComponent(LocalisedPage::class, ['panelId' => 'localised'])->refresh()->render()->crawler();
+
+        expect($page)->toContainElement(SchemasSelectors::TEXT, 'Ahoj (preložené)');
+    });
+
+    it('keeps the locale its boot switches to inside every action of a batch, and on the re-render after it', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->catchExceptions(false);
+        $client->disableReboot();
+
+        $this->visit('/palette-a/palette-page', client: $client);
+        $props = $this->renderedLiveProps($this->visit('/localised/localised-page', client: $client));
+        $greet = ['name' => 'mountAction', 'args' => ['name' => 'greet']];
+
+        $client->request('POST', '/_components/' . str_replace('\\', ':', LocalisedPage::class) . '/_batch', ['data' => json_encode(['props' => $props, 'actions' => [$greet, $greet]], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html']);
+
+        expect($client->getResponse()->getStatusCode())->toBe(200)
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe(['Ahoj (preložené)', 'Ahoj (preložené)'])
+            ->and($client->getCrawler())->toContainElement(SchemasSelectors::TEXT, 'Ahoj (preložené)');
+    });
 });

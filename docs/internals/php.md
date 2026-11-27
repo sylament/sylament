@@ -31,7 +31,7 @@ The trait's resolver asks `resolveDefaultClosureDependencyForEvaluationByName()`
 Setters take native `Closure` unions and assign directly, with no `@param`, exactly as Filament writes them:
 
 ```php
-public function heading(string|Markup|Closure|null $heading): static
+public function heading(string|Markup|Template|TranslatableInterface|Closure|null $heading = null): static
 {
     $this->heading = $heading;
 

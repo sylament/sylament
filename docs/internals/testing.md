@@ -93,7 +93,7 @@ A fix that brings Sylament closer to Filament is a bug fix like any other when a
 Each item on the list is checkable against a diff:
 
 - **A setter read back through its getter** passes as long as the property is stored, even when nothing renders it; rendering it once tests what the user sees, and the getter along with it.
-- **A closure or `Markup` variant of a property** goes through `evaluate()` or `Markup` rendering, each tested once where it lives; repeating it per property tests the same code again.
+- **A closure, `Markup` or `Template` variant of a property** goes through `evaluate()`, `Markup` rendering or `renderTemplate()`, each tested once where it lives; repeating it per property tests the same code again.
 - **A default nobody sees** is an implementation detail; a default a user sees, such as the gray icon, is behaviour and gets its case.
 - **What PHPStan or PHP's types enforce**, such as return types and implemented interfaces, is already checked on every run at level max. A divergence whose only mechanism is a declared type, such as a toast's duration closure returning `null` where Filament falls back to persistent and Sylament's `int|string` getter raises a `TypeError`, is a different outcome a user can trigger, but PHP produces it, not Sylament: a case would pin the language's check, so this item outranks "a case per different outcome".
 - **Symfony, Doctrine, Twig, UX and Pest behaviour** is tested by those projects; a test here would pin their release, not ours.

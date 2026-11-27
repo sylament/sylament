@@ -26,7 +26,7 @@ There is no size limit per feature: a change whose test lines exceed its `src/` 
 ## What never gets a test
 
 1. **Reading a setter back through its getter** (`prefix('€')` then `getPrefixLabel()`), at any level; render it instead, once.
-2. **A closure or `Markup` variant of a property:** `evaluate()` and `Markup` rendering are each tested once, where they live.
+2. **A closure, `Markup` or `Template` variant of a property:** `evaluate()`, `Markup` rendering and `renderTemplate()` are each tested once, where they live.
 3. **A default nobody sees** (`getPrefixIconColor()` is `null`); a default a user sees (the gray icon) is behaviour.
 4. **What PHPStan or PHP's types enforce:** return types, a contract's method list, that a class implements an interface, and a divergence a declared type alone makes (PHP's `TypeError` where Filament falls back), even one a user triggers.
 5. **Symfony, Doctrine, Twig, UX or Pest behaviour** (that Twig escapes, that Doctrine flushes).

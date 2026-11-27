@@ -19,3 +19,7 @@ owns:
 | [`alias` → a registered override](../../../packages/support/templates/components/Icon/index.html.twig) | [`'alias'`](../../../vendor/filament/support/resources/views/components/icon.blade.php) | done | — | [icon-manager.md](icon-manager.md) |
 | [`size` → `sy-size-*`](../../../packages/support/templates/components/Icon/index.html.twig) | [`'size'`](../../../vendor/filament/support/resources/views/components/icon.blade.php) | done | — | — |
 | [The caller's attributes, forwarded](../../../packages/support/templates/components/Icon/index.html.twig) | [`generate_icon_html($icon, $alias, $attributes, $size)`](../../../vendor/filament/support/resources/views/components/icon.blade.php) | done | — | — |
+
+## Blocks
+
+`Icon` declares no block: the icon is the whole template, so a file override replaces it.

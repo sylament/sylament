@@ -27,6 +27,10 @@ The port's SVG is the template's own body rather than something a consumer can s
 | `LoadingIndicator` contract | [`Contracts/LoadingIndicator.php`](../../../vendor/filament/support/src/Contracts/LoadingIndicator.php) | todo | — | [detail](#the-override-seam-is-unported) |
 | `DefaultLoadingIndicator` | [`View/DefaultLoadingIndicator.php`](../../../vendor/filament/support/src/View/DefaultLoadingIndicator.php) | todo | — | [detail](#the-override-seam-is-unported) |
 
+## Blocks
+
+`LoadingIndicator` declares no block: the spinner is the whole template, so its one region is the template.
+
 ## Details
 
 ### The spinner is drawn by inline paths, where Filament masks an empty SVG

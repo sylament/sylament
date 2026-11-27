@@ -33,6 +33,16 @@ That split is Filament's, and it is why `role` is the caller's attribute rather 
 | `spaMode` | [`generate_href_html($href, …, $spaMode)`](../../../vendor/filament/support/resources/views/components/tabs/item.blade.php) | skipped | — | [diverges](#the-anchor-arm-emits-href-and-target-directly-instead-of-generate_href_html) |
 | [`tabs.css`](../../../packages/support/assets/src/styles/components/tabs.css) | [`components/tabs.css`](../../../vendor/filament/support/resources/css/components/tabs.css) | done | — | [diverges](#the-inactive-label-rule-is-written-as-notsy-active-vendors-selector-is-dead) |
 
+## Blocks
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `tabs_item_label` | the item's label, the `content` slot | the `<span class="sy-tabs-item-label">`, always rendered | no |
+| `tabs_item_badge` | the item's badge: the `badge` slot, or `badge` with `badgeColor`, `badgeIcon`, `badgeIconPosition` and `badgeTooltip` | the `badge` slot's print or the `<twig:SylamentSupport:Badge>` call, both arms in one block, inside a filled `badge` slot or `badge` | no |
+
+`Tabs` declares only `content`, the slot its caller fills with the items, which keeps its slot name.
+The item's icon gets no block, because it prints before or after the label by `iconPosition` and one block cannot sit at both positions.
+
 ## Semantics
 
 ### The Blade slot test is two props here: `badge` and the `badge` block

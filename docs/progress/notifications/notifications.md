@@ -34,6 +34,10 @@ Toast HTML has one renderer (Twig), the DOM is the only client-side state, and a
 | `pushNotificationFromEvent()` (`#[On('notificationSent')]`) | [`Livewire/Notifications.php`](../../../vendor/filament/notifications/src/Livewire/Notifications.php) | todo | — | [detail](#the-client-side-builders-entry-point-waits-on-the-builder) |
 | `handleBroadcastNotification()` / `handleBroadcastNotifications()` / `getBroadcastChannel()` / `getUser()` / `authGuard()` + the Echo `<script>` | [`Livewire/Notifications.php`](../../../vendor/filament/notifications/src/Livewire/Notifications.php), [`notifications.blade.php`](../../../vendor/filament/notifications/resources/views/notifications.blade.php) | blocked | the broadcast delivery arm | [detail](#the-broadcast-channel-arrives-with-the-broadcast-arm) |
 
+## Blocks
+
+`Notifications` declares no block: the stack of flashed notifications is its one region, and each notification's blocks are the `Notification` partial's, listed in [notification.md](notification.md).
+
 ## Details
 
 ### The client-side builder's entry point waits on the builder

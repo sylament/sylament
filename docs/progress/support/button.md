@@ -35,6 +35,14 @@ It has no Sylament PHP class: it ports Filament's Blade `button/index.blade.php`
 | [`.sy-btn-group`: the joined row of buttons](../../../packages/support/assets/src/styles/components/button.css) | [`.fi-btn-group`](../../../vendor/filament/support/resources/css/components/button.css) | done | — | [semantics](#the-button-group-arm-is-vendors-group-rule-set) |
 | [`input:checked + label.sy-btn`: the selected state of a label button](../../../packages/support/assets/src/styles/components/button.css) | [`input:checked + label&`](../../../vendor/filament/support/resources/css/components/button.css) | done | — | [diverges](#the-label-buttons-paint-their-colour-only-while-checked) |
 
+## Blocks
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `button_label` | the label, the `content` slot | the bare `content` print, which has no element of its own | no |
+
+The icon gets no block, because it prints before or after the label by `iconPosition` and one block cannot sit at both positions.
+
 ## Details
 
 ### The icon takes no size from the button's size

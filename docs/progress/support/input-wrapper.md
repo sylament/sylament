@@ -36,6 +36,14 @@ Inside it, `.sy-fo-input` / `.sy-fo-select` are transparent ([field.md](../forms
 | Click-to-focus relay (`x-on:click="$dispatch('focus-input')"`) | [`$canClickPrefixAffix` / `$canClickSuffixAffix`](../../../vendor/filament/support/resources/views/components/input/wrapper.blade.php) | todo | — | [detail](#the-click-to-focus-relay-is-not-ported) |
 | `alpineDisabled` / `alpineValid` | [the `x-bind:class` pair](../../../vendor/filament/support/resources/views/components/input/wrapper.blade.php) | skipped | — | [diverges](#alpinedisabled-and-alpinevalid-are-not-ported) |
 
+## Blocks
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `input_wrapper_prefix` | the prefix: `prefix`, `prefixActions`, `prefixIcon` and `inlinePrefix` | the `<div class="sy-input-wrp-prefix">`, inside `hasPrefix` | no |
+| `input_wrapper_content` | the control, the `content` slot | the `<div class="sy-input-wrp-content-ctn">`, always rendered | no |
+| `input_wrapper_suffix` | the suffix: `suffix`, `suffixActions`, `suffixIcon` and `inlineSuffix` | the `<div class="sy-input-wrp-suffix">`, inside `hasSuffix` | no |
+
 ## Details
 
 ### No loading indicator, and three CSS hooks go with it

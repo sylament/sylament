@@ -33,6 +33,15 @@ Filament splits it between the Blade view and the `BadgeComponent` colour map; t
 | SPA-mode href | [`generate_href_html($href, …, $spaMode)`](../../../vendor/filament/support/resources/views/components/badge.blade.php) | blocked | panels SPA navigation | [icon-button.md](icon-button.md#spa-mode-href-waits-on-panels-spa-navigation) |
 | `tag: 'form'` POST-to-URL | [`CanGenerateBadgeHtml`](../../../vendor/filament/support/src/View/Concerns/CanGenerateBadgeHtml.php) | skipped | — | [can-open-url.md](../actions/can-open-url.md#post-to-url-support-is-not-ported) |
 
+## Blocks
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `badge_label` | the label, the `content` slot | the `<span class="sy-badge-label-ctn">`, inside `not labelSrOnly` | no |
+| `badge_delete_button` | the delete button, with `deleteLabel` and `deleteAttributes` | the `<button class="sy-badge-delete-btn">`, inside `deletable` | no |
+
+The icon gets no block, because it prints before or after the label by `iconPosition` and one block cannot sit at both positions.
+
 ## Semantics
 
 ### The outer label span is what pins the badge's baseline

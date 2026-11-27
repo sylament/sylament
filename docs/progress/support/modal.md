@@ -49,6 +49,14 @@ It is template-only: there is no Sylament PHP `ModalComponent` class.
 | Per-region `wire:key` equivalent | [`index.blade.php`](../../../vendor/filament/support/resources/views/components/modal/index.blade.php) `wire:key` on header/content/footer | blocked | schemas partial rendering ([schema.md](../schemas/schema.md#partial-rendering-waits-on-a-ux-livecomponent-partial-render-equivalent)) | [detail](#the-per-region-morph-keys-are-not-ported) |
 | [`modal.css`](../../../packages/support/assets/src/styles/components/modal.css) | [`components/modal.css`](../../../vendor/filament/support/resources/css/components/modal.css) | done | — | [diverges](#transitions-are-css-native-not-js-driven) · [diverges](#alignment-strings-pass-through-verbatim-where-filament-drops-them) · [diverges](#the-modal-is-a-fixed-positioning-context) |
 
+## Blocks
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `modal_header` | the header: the close button, `icon`, `heading` and `description` | the `<header class="sy-modal-header">`, inside `hasHeader` | no |
+| `modal_content` | the content, the `content` slot | the `<div class="sy-modal-content">`, inside `hasContent` | no |
+| `modal_footer` | the footer: the `footer` slot, or `footerActions` with `footerActionsAlignment` | the `<footer class="sy-modal-footer">`, inside `hasFooter` | no |
+
 ## Details
 
 ### `ModalComponent`'s global defaults wait on its statics

@@ -29,6 +29,14 @@ The schemas [`Section`](../schemas/section.md) component wraps it, embedding `<t
 | [Live-state reset wiring](../../../packages/support/templates/components/Section/index.html.twig) | — | in progress | — | [detail](#the-live-state-reset-branch-has-no-caller) · [diverges](#the-live-component-state-reset-wiring-is-a-sylament-addition) |
 | [`section.css`](../../../packages/support/assets/src/styles/components/section.css) | [`components/section.css`](../../../vendor/filament/support/resources/css/components/section.css) | done | — | [diverges](#section-css-adds-a-dark-mode-text-color-to-the-content-container) · [diverges](#the-after-header-text-leading-rule-is-written-in-supports-stylesheet) |
 
+## Blocks
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `section_header` | the header: `icon`, `heading`, `description`, `afterHeader` and the collapse button | the `<header class="sy-section-header">`, inside `hasHeader` | no |
+| `section_content` | the content, the `content` slot | the `<div class="sy-section-content">`, or the bare `content` print when `hasContentEl` is false, both arms in one block, inside `hasBody` | no |
+| `section_footer` | the footer, the `footer` slot | the `<footer class="sy-section-footer">`, inside `hasFooter` | no |
+
 ## Details
 
 ### The live-state reset branch has no caller

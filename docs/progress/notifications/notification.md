@@ -65,6 +65,17 @@ Filament's toast markup lives in `toEmbeddedHtml()` rather than in a Blade view,
 | `Arrayable` / `HasEmbeddedView` | [`Notification.php`](../../../vendor/filament/notifications/src/Notification.php) (the `implements` list) | skipped | — | [diverges](#the-laravel-array-and-embedded-view-contracts-have-no-counterpart) |
 | The toast's focus pause and Escape dismissal, with focus restored | [`resources/js/components/notification.js`](../../../vendor/filament/notifications/resources/js/components/notification.js) | todo | — | [detail](#the-toast-does-not-pause-on-focus-or-close-on-escape) |
 
+## Blocks
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `notification_title` | the title, `title()` | the `<h3 class="sy-no-notification-title">`, inside a non-empty `title` | no |
+| `notification_body` | the body, `body()` | the `<div class="sy-no-notification-body">`, inside a non-empty `body` | no |
+| `notification_actions` | the actions, `actions()` | the `<div class="sy-no-notification-actions">`, inside a non-empty `actions` | no |
+
+The icon gets no block: it is one element `sy_generate_icon_html()` generates, replaced through `icon()` or its status's icon alias.
+The close button gets no block, because no setter configures it.
+
 ## Details
 
 ### The toast markup is missing the date and inline arms

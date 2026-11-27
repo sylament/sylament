@@ -35,6 +35,14 @@ There is no Sylament PHP class, matching the other trigger primitives: the colou
 | SPA-mode href | [`generate_href_html($href, …, $spaMode)`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | blocked | panels SPA navigation | — |
 | `tag: 'form'` POST-to-URL | [`($tag === 'form') ? '<form …>'`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | todo | — | [detail](#key-bindings-loading-indicators-and-the-form-wrapper-are-not-built) |
 
+## Blocks
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `dropdown_item_label` | the label, the `content` slot | the `<span class="sy-dropdown-item-label">`, always rendered | no |
+
+The icon gets no block: it is one element `sy_generate_icon_html()` generates, replaced through its icon or its icon alias.
+
 ## Details
 
 ### There is no `iconColor` prop, so the icon inherits the row's colour

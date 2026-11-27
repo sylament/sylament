@@ -34,6 +34,14 @@ The rows it shares with [`IconButton`](icon-button.md) link that file's entries.
 | SPA-mode href | [`generate_href_html($href, …, $spaMode)`](../../../vendor/filament/support/resources/views/components/link.blade.php) | blocked | panels SPA navigation | [icon-button.md](icon-button.md#spa-mode-href-waits-on-panels-spa-navigation) |
 | `tag: 'form'` POST-to-URL | [`CanGenerateLinkHtml`](../../../vendor/filament/support/src/View/Concerns/CanGenerateLinkHtml.php) | skipped | — | [can-open-url.md](../actions/can-open-url.md#post-to-url-support-is-not-ported) |
 
+## Blocks
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `link_label` | the label, the `content` slot | the `<span class="sy-link-label">`, inside `not labelSrOnly` | no |
+
+The icon gets no block, because it prints before or after the label by `iconPosition` and one block cannot sit at both positions.
+
 ## Details
 
 ### The focus outline never paints, because `outline-solid` is missing

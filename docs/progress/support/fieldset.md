@@ -21,3 +21,10 @@ owns:
 | [`required` → `sy-fieldset-label-required-mark`](../../../packages/support/templates/components/Fieldset/index.html.twig) | [`'required'`](../../../vendor/filament/support/resources/views/components/fieldset.blade.php) | done | — | — |
 | [`contained` → `sy-fieldset-not-contained`](../../../packages/support/templates/components/Fieldset/index.html.twig) | [`'contained'`](../../../vendor/filament/support/resources/views/components/fieldset.blade.php) | done | — | — |
 | [`content` block](../../../packages/support/templates/components/Fieldset/index.html.twig) | [`$slot`](../../../vendor/filament/support/resources/views/components/fieldset.blade.php) | done | — | — |
+
+## Blocks
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `fieldset_label` | the label with its required mark, `label` and `required` | the `<legend>`, inside `hasLabel` | no |
+| `fieldset_content` | the content, the `content` slot | the bare `content` print, which has no element of its own | no |

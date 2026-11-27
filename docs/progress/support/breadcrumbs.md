@@ -27,6 +27,10 @@ It receives text: a page's crumb may be a message, which the page partial transl
 | [`aria-current="page"` on the last crumb](../../../packages/support/templates/components/Breadcrumbs/index.html.twig) | [`@if ($loop->last)`](../../../vendor/filament/support/resources/views/components/breadcrumbs.blade.php) | done | — | — |
 | [`breadcrumbs.css`](../../../packages/support/assets/src/styles/components/breadcrumbs.css) | [`components/breadcrumbs.css`](../../../vendor/filament/support/resources/css/components/breadcrumbs.css) | done | — | — |
 
+## Blocks
+
+`Breadcrumbs` declares no block: its one prop, `breadcrumbs`, configures the whole list, so the template is its one region and a file override replaces it.
+
 ## Semantics
 
 ### A digits-only key is the Twig-side spelling of `is_int()`

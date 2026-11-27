@@ -33,6 +33,10 @@ The `## Details` entries below also serve the same rows on [`Badge`](badge.md) a
 | Tooltip | [`x-tooltip` block + disabled-tooltip filter](../../../vendor/filament/support/resources/views/components/icon-button.blade.php) | blocked | Stimulus tooltip controller | [detail](#the-tooltip-waits-on-a-stimulus-tooltip-controller-and-callers-pass-a-native-title-instead) |
 | SPA-mode href | [`generate_href_html($href, …, $spaMode)`](../../../vendor/filament/support/resources/views/components/icon-button.blade.php) | blocked | panels SPA navigation | [detail](#spa-mode-href-waits-on-panels-spa-navigation) |
 
+## Blocks
+
+`IconButton` declares no block: the icon is the root's only child and `label` renders as the root's attributes, so the template is its one region and a file override replaces it.
+
 ## Details
 
 ### The loading indicator is unwritten though its Live equivalent ships

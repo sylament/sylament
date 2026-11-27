@@ -41,6 +41,13 @@ The rows inside those sections are `<twig:SylamentSupport:DropdownItem>`, tracke
 | `shift` prop | [`dropdown/index.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/index.blade.php) `shift` prop, default `false` | todo | — | [detail](#the-controller-always-shifts-where-filaments-shift-is-opt-in) |
 | Panel enter/leave fade | [`dropdown/index.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/index.blade.php) `x-transition:enter-start` / `x-transition:leave-end` + `fi-opacity-0` | todo | — | — |
 
+## Blocks
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `dropdown_trigger` | the trigger, the `trigger` slot | the `<div class="sy-dropdown-trigger">`, always rendered | no |
+| `dropdown_content` | the panel's content, the `content` slot, with `width` and `maxHeight` | the `<div class="sy-dropdown-panel">`, always rendered | no |
+
 ## Details
 
 ### The placement is always explicit, so there is no automatic mode

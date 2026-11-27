@@ -39,6 +39,14 @@ Filament's carrier is Laravel's `LengthAwarePaginator`, a framework class Sylame
 | [Styles: the per-page select and its label](../../../packages/support/assets/src/styles/components/pagination.css) | [`.fi-pagination-records-per-page-select*`](../../../vendor/filament/support/resources/css/components/pagination.css) + input wrapper and select | in progress | — | [detail](#the-selects-compact-twin-is-the-last-unported-arm) · [diverges](#the-per-page-select-carries-the-input-wrappers-chrome-because-it-has-no-wrapper) |
 | Vendor's responsive layout arms (`hidden` bases, `@4xl:`/`md:` swaps, `@container`, both `@supports` blocks) | [`pagination.css`](../../../vendor/filament/support/resources/css/components/pagination.css) | skipped | — | [diverges](#the-responsive-arms-are-dropped-with-the-mobile-layout-they-serve) |
 
+## Blocks
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `pagination_overview` | the record overview, from `paginator` | the `<span class="sy-pagination-overview">` of both arms of the `firstRecordNumber` test, in one block, always rendered | no |
+| `pagination_per_page` | the records-per-page select: `pageOptions`, `currentPerPage` and `currentPageOptionProperty` | the `<label class="sy-pagination-per-page">`, inside the test for more than one page option | no |
+| `pagination_items` | the page links: `paginator` and `extremeLinks` | the `<ol class="sy-pagination-items">`, inside `paginator.hasPages` | no |
+
 ## Details
 
 ### The page buttons print raw digits

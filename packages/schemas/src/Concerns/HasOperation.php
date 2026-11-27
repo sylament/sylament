@@ -19,14 +19,26 @@ trait HasOperation
 
     public function getOperation(): string
     {
+        return $this->getOperationOrNull() ?? $this->getLiveComponent()::class;
+    }
+
+    /**
+     * The operation {@see getOperation()} resolves, or `null` where its chain ends at no host.
+     *
+     * @internal
+     */
+    public function getOperationOrNull(): ?string
+    {
         if (filled($this->operation)) {
             return $this->operation;
         }
 
         if (($parentComponent = $this->getParentComponent()) !== null) {
-            return $parentComponent->getContainer()->getOperation();
+            return $parentComponent->getContainer()->getOperationOrNull();
         }
 
-        return $this->getLiveComponent()::class;
+        $liveComponent = $this->getLiveComponentOrNull();
+
+        return ($liveComponent !== null) ? $liveComponent::class : null;
     }
 }

@@ -84,11 +84,13 @@ describe('template context', function (): void {
             ->toContainElement('[data-variable="record"]', 'Minutes');
     });
 
-    it('hands its template no operation in a schema no host holds, and the record it is given', function (): void {
+    it('hands its template the operation a schema no host holds names, none where it names none, and the record it is given', function (): void {
         $view = View::make('@Fixtures/schemas/view-host-context.html.twig')->record(new Memo('Minutes'));
 
         expect($this->renderViewComponent(Schema::make()->components([$view])))
             ->toContainElement('[data-variable="operation"]', 'none')
-            ->toContainElement('[data-variable="record"]', 'Minutes');
+            ->toContainElement('[data-variable="record"]', 'Minutes')
+            ->and($this->renderViewComponent(Schema::make()->operation('edit')->components([View::make('@Fixtures/schemas/view-host-context.html.twig')])))
+            ->toContainElement('[data-variable="operation"]', 'edit');
     });
 });

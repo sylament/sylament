@@ -18,6 +18,7 @@ The record half of the host context lives in [`belongs-to-record.md`](belongs-to
 | --- | --- | --- | --- | --- |
 | [`operation()`](../../../packages/schemas/src/Concerns/HasOperation.php) | [`operation()`](../../../vendor/filament/schemas/src/Concerns/HasOperation.php) | done | — | — |
 | [`getOperation()` — own value, parent-component chain, host class](../../../packages/schemas/src/Concerns/HasOperation.php) | [`getOperation()`](../../../vendor/filament/schemas/src/Concerns/HasOperation.php) | done | — | [diverges](#an-unhosted-operation-less-schema-throws-a-runtimeexception-where-filament-raises-a-typeerror) |
+| [`getOperationOrNull()`](../../../packages/schemas/src/Concerns/HasOperation.php), `@internal`: the same chain, `null` where it ends at no host | — | done | — | [component.md](component.md#a-components-template-receives-get-operation-and-record-and-every-override-merges-them) |
 | [`$operation` / `$context` closure injection (component tier)](../../../packages/schemas/src/Components/Component.php) | [`Components\Component`](../../../vendor/filament/schemas/src/Components/Component.php) | done | — | [diverges](#the-injection-arm-is-guarded-so-a-detached-component-still-evaluates) |
 | `context()` setter | [`context()`](../../../vendor/filament/schemas/src/Concerns/HasOperation.php) | skipped | — | [diverges](#the-deprecated-context-setter-is-not-ported) |
 

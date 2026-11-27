@@ -22,7 +22,6 @@ use Sylament\Schemas\Components\Concerns\HasKey;
 use Sylament\Schemas\Components\Concerns\HasNullableBranch;
 use Sylament\Schemas\Components\Concerns\HasState;
 use Sylament\Schemas\Components\Concerns\HasStateBindingModifiers;
-use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Schemas\State\Get;
 use Sylament\Schemas\State\Set;
 use Sylament\Support\Components\Concerns\CanGrow;
@@ -67,7 +66,7 @@ class Component extends ViewComponent
         return [
             ...parent::getExtraTemplateData(),
             'get' => $this->makeGetUtility(),
-            'operation' => ($this->getLiveComponentOrNull() instanceof InteractsWithSchemas) ? $this->getContainer()->getOperation() : null,
+            'operation' => isset($this->container) ? $this->container->getOperationOrNull() : null,
             'record' => $this->getRecord(),
         ];
     }

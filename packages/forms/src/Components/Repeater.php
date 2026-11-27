@@ -1438,6 +1438,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
         }
 
         return [
+            ...parent::getExtraTemplateData(),
             'itemRows' => $itemRows,
             'addAction' => ($isAddable && $addAction?->isVisible()) ? $addAction : null,
             'hasController' => $isCollapsible || $hasMoveActions,

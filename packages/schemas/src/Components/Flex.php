@@ -41,7 +41,7 @@ class Flex extends Component implements CanEntangleWithSingularRelationships
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     public function getExtraTemplateData(): array
     {
@@ -57,6 +57,7 @@ class Flex extends Component implements CanEntangleWithSingularRelationships
         }
 
         return [
+            ...parent::getExtraTemplateData(),
             'children' => $children,
             'fromBreakpoint' => $this->getFromBreakpoint() ?? 'default',
             'verticalAlignmentClass' => $verticalAlignment instanceof VerticalAlignment

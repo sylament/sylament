@@ -1,0 +1,10 @@
+<dl data-template="view-context">
+    <dt>title</dt>
+    <dd data-variable="title">{{ get.value('title') }}</dd>
+    <dt>count</dt>
+    <dd data-variable="count">{{ get.string('count') }}</dd>
+    <dt>operation</dt>
+    <dd data-variable="operation">{{ operation ?? 'none' }}</dd>
+    <dt>record</dt>
+    <dd data-variable="record">{{ record.subject ?? 'none' }}</dd>
+</dl>

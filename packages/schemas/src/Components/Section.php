@@ -207,7 +207,7 @@ class Section extends Component implements CanEntangleWithSingularRelationships
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     public function getExtraTemplateData(): array
     {
@@ -226,6 +226,7 @@ class Section extends Component implements CanEntangleWithSingularRelationships
         $contentId = $id !== null ? "{$id}-content" : null;
 
         return [
+            ...parent::getExtraTemplateData(),
             'id' => $id,
             'collapsible' => $this->isCollapsible() && !$this->isAside(),
             'labelId' => $labelId,

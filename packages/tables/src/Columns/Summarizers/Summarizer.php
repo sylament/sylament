@@ -179,8 +179,19 @@ class Summarizer extends ViewComponent
     public function getExtraTemplateData(): array
     {
         return [
-            'state' => $this->formatState($this->getState()),
+            ...parent::getExtraTemplateData(),
+            'state' => $this->getTemplateState(),
         ];
+    }
+
+    /**
+     * The state the template prints, formatted whole.
+     *
+     * @internal
+     */
+    protected function getTemplateState(): mixed
+    {
+        return $this->formatState($this->getState());
     }
 
     /**

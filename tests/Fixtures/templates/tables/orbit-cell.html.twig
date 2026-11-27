@@ -8,7 +8,7 @@
     <dt>alignment</dt>
     <dd data-variable="alignment">{{ component.getAlignmentClass }}</dd>
     <dt>record variable</dt>
-    <dd data-variable="record-variable">{{ record is defined ? 'defined' : 'undefined' }}</dd>
+    <dd data-variable="record-variable">{{ record is defined ? record.name : 'undefined' }}</dd>
     <dt>state variable</dt>
     <dd data-variable="state-variable">{{ state is defined ? 'defined' : 'undefined' }}</dd>
 </dl>

@@ -164,7 +164,7 @@ class Tab extends Component
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     public function getExtraTemplateData(): array
     {
@@ -179,6 +179,7 @@ class Tab extends Component
         $contentSchema = $this->getChildSchema();
 
         return [
+            ...parent::getExtraTemplateData(),
             'tabKey' => $key,
             'tabId' => $this->getId(),
             'isActive' => filled($liveComponentProperty)

@@ -7,13 +7,13 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Sylament\Tests\Fixtures\Tables\TemplatedCellTable;
 
-it('renders its cell from its template, handed the column, its template data and nothing named record or state', function (): void {
+it("renders its cell from its template, handed the column, its row's record, its template data and nothing named state", function (): void {
     $cell = $this->createLiveComponent(TemplatedCellTable::class)->render()->crawler()->filter(Selectors::cell('io', 'orbit'));
 
     expect($cell)->toContainElement('[data-variable="record"]', 'Io')
         ->toContainElement('[data-variable="state"]', '1.77 days')
         ->toContainElement('[data-variable="planet"]', 'Jupiter')
-        ->toContainElement('[data-variable="record-variable"]', 'undefined')
+        ->toContainElement('[data-variable="record-variable"]', 'Io')
         ->toContainElement('[data-variable="state-variable"]', 'undefined');
 });
 

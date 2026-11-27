@@ -70,5 +70,5 @@ Attribute assembly is a template-side concern handled by the `sy_attrs()` Twig f
 Filament exposes the instance under a per-subclass `$viewIdentifier`: a schemas component's view sees `$schemaComponent`, a schema's `$schema`.
 Sylament fixes the key to `component` for every subclass.
 The schemas base sets the closure-evaluation identifier to `component` too, so the template variable and the `fn ($component) => …` injection name agree.
-A template reads `component.getRecord`, `component.getState` and the other getters instead of a sprayed `$record`, `$get` or `$operation`.
+A template reads `component.getState` and the other getters instead of Filament's sprayed public methods; only Filament's `getExtraViewData()` keys arrive as variables of their own, `get`, `operation` and `record` for a [schema component](../schemas/component.md#a-components-template-receives-get-operation-and-record-and-every-override-merges-them) and `record` for a [column](../tables/view-column.md#the-template-receives-the-rows-record-as-record-and-no-state).
 A new context variable is an addition the [Twig promise](../../internals/stability.md#twig) allows (row T5).

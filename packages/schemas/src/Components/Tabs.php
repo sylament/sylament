@@ -353,13 +353,14 @@ class Tabs extends Component
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     public function getExtraTemplateData(): array
     {
         $liveComponent = $this->getLiveComponentOrNull();
 
         return [
+            ...parent::getExtraTemplateData(),
             'tabs' => $this->getTabs(),
             'activeTab' => $this->getActiveTab(),
             'activeTabKey' => $this->getActiveTabKey(),

@@ -71,6 +71,7 @@ class DateTimePicker extends Field implements Contracts\HasAffixes
     public function getExtraTemplateData(): array
     {
         return [
+            ...parent::getExtraTemplateData(),
             'minAttribute' => $this->getBoundaryAttribute($this->getMinDate()),
             'maxAttribute' => $this->getBoundaryAttribute($this->getMaxDate()),
         ];

@@ -83,7 +83,6 @@ Ports [`filament/schemas`](../../../vendor/filament/schemas) into [`packages/sch
 | [`Components/Image.php`](../../../vendor/filament/schemas/src/Components/Image.php) | todo | — | — |
 | [`Components/JsComponent.php`](../../../vendor/filament/schemas/src/Components/JsComponent.php) | todo | — | — |
 | [`Components/UnorderedList.php`](../../../vendor/filament/schemas/src/Components/UnorderedList.php) | todo | — | — |
-| [`Components/View.php`](../../../vendor/filament/schemas/src/Components/View.php) | todo | — | — |
 | [`Components/Concerns/CanBeGridContainer.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanBeGridContainer.php) | todo | — | — |
 | [`Components/Concerns/CanBeLiberatedFromContainerGrid.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanBeLiberatedFromContainerGrid.php) | todo | — | — |
 | [`Components/Concerns/CanGetStateFromRelationships.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanGetStateFromRelationships.php) | todo | — | — |

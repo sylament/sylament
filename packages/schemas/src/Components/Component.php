@@ -22,6 +22,7 @@ use Sylament\Schemas\Components\Concerns\HasKey;
 use Sylament\Schemas\Components\Concerns\HasNullableBranch;
 use Sylament\Schemas\Components\Concerns\HasState;
 use Sylament\Schemas\Components\Concerns\HasStateBindingModifiers;
+use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Schemas\State\Get;
 use Sylament\Schemas\State\Set;
 use Sylament\Support\Components\Concerns\CanGrow;
@@ -57,6 +58,19 @@ class Component extends ViewComponent
     use HasStateBindingModifiers;
 
     protected string $evaluationIdentifier = 'component';
+
+    /**
+     * @return array<array-key, mixed>
+     */
+    public function getExtraTemplateData(): array
+    {
+        return [
+            ...parent::getExtraTemplateData(),
+            'get' => $this->makeGetUtility(),
+            'operation' => ($this->getLiveComponentOrNull() instanceof InteractsWithSchemas) ? $this->getContainer()->getOperation() : null,
+            'record' => $this->getRecord(),
+        ];
+    }
 
     protected function resolveDefaultClosureDependencyForEvaluationByName(string $parameterName): ?ClosureParameter
     {

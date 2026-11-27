@@ -40,7 +40,7 @@ The cross-component schema concerns it composes have their own files: the record
 | [`$evaluationIdentifier = 'component'`](../../../packages/schemas/src/Components/Component.php) | [`Component.php`](../../../vendor/filament/schemas/src/Components/Component.php) | done | — | — |
 | [`resolveDefaultClosureDependencyForEvaluationByName()`](../../../packages/schemas/src/Components/Component.php) (get/set/state/rawState/liveComponent/parentRepeaterItemIndex/record/operation/context) | [`Component.php`](../../../vendor/filament/schemas/src/Components/Component.php) | done | — | [diverges](#the-model-key-is-absent-from-the-by-name-closure-dependency-map) |
 | [`resolveDefaultClosureDependencyForEvaluationByType()`](../../../packages/schemas/src/Components/Component.php) (Get/Set/record) | [`Component.php`](../../../vendor/filament/schemas/src/Components/Component.php) | done | — | [diverges](#type-based-closure-resolution-probes-the-record-instead-of-gating-on-model) |
-| `getExtraTemplateData()` override | [`getExtraViewData()`](../../../vendor/filament/schemas/src/Components/Component.php) | todo | — | [detail](#getextratemplatedata-is-not-overridden) |
+| [`getExtraTemplateData()`: `get`, `operation`, `record`](../../../packages/schemas/src/Components/Component.php) | [`getExtraViewData()`](../../../vendor/filament/schemas/src/Components/Component.php) | done | — | [semantics](#a-components-template-receives-get-operation-and-record-and-every-override-merges-them) |
 | `toSchemaHtml()` render wrapper | [`toSchemaHtml()`](../../../vendor/filament/schemas/src/Components/Component.php) | blocked | live-component-state | [detail](#the-render-wrappers-client-half-waits-on-the-live-component-state-runtime) |
 | `renderWrapperBladeComponent()` | [`renderWrapperBladeComponent()`](../../../vendor/filament/schemas/src/Components/Component.php) | skipped | — | [diverges](#renderwrapperbladecomponent-is-a-blade-shim-with-no-twig-counterpart) |
 | `$viewIdentifier = 'schemaComponent'` | [`Component.php`](../../../vendor/filament/schemas/src/Components/Component.php) | skipped | — | [diverges](../support/view-component.md#the-instance-is-always-exposed-as-component) |
@@ -64,12 +64,6 @@ The cross-component schema concerns it composes have their own files: the record
 
 The base composes container membership, child schemas, identity, visibility, headings and state, plus the record binding, actions, the shared column and gap concerns, `CanBeRepeated` and `Cloneable` — enough to drive Section and the forms `Field` slots.
 Filament's traits not on it are `CanBeGridContainer`, `CanBeLiberatedFromContainerGrid`, `CanPartiallyRender`, `CanPoll`, `HasEntryWrapper`, `HasInlineLabel`, `HasMaxWidth` and `HasMeta`; each is an Unported row in the [schemas README](README.md#unported), and nothing in the composed set waits on them.
-
-### `getExtraTemplateData()` is not overridden
-
-Filament's `getExtraViewData()` seeds every component template with `get`, `operation` and `record`.
-The base does not override `getExtraTemplateData()`, because the hook [stays minimal](../support/view-component.md): only values a template cannot get from a single getter call belong in it, and `component.getRecord` / `component.getContainer.getOperation` are single getter calls.
-`get`, which no getter on the component answers, is the entry a shipped template would need first.
 
 ### The render wrapper's client half waits on the live-component-state runtime
 
@@ -165,6 +159,15 @@ Why `Field` does not force `mutatesStateForValidation()` to `true` is recorded [
 
 Filament's schemas components emit their HTML from a PHP `toEmbeddedHtml()` method, and each Twig template under [`packages/schemas/templates/partials/`](../../../packages/schemas/templates/partials) translates that method, rendered through support's [`ViewComponent`](../support/view-component.md).
 Filament's `resources/views/components/` holds only `fieldset.blade.php` and `grid.blade.php`, which back the `publishedViewOverrideCheckPath` of `Fieldset`, `Grid` and `Group` and `MorphToSelect`'s view; those three render from `toEmbeddedHtml()` too, and their templates port that method, not the Blade beside it.
+
+### A component's template receives `get`, `operation` and `record`, and every override merges them
+
+`getExtraTemplateData()` hands every schema component's template Filament's three `getExtraViewData()` keys: `get`, the component's [`Get`](get.md), `operation`, its container's [operation](has-operation.md), and `record`, its [record](component-belongs-to-record.md), the container's when it binds none.
+A template reads them as Filament's views do, `get.value('email')` where a closure writes `$get('email')`, since Twig cannot call an object it holds.
+Every component that adds keys of its own spreads `parent::getExtraTemplateData()` first, so `Select`'s or `Tabs`' template keeps all three, and its own keys win a collision; `ExtraTemplateDataTest` fails a shipped override that does not.
+The context stops at Filament's keys, because each is a promised context name computed on every render; anything else a template needs is a getter on `component`.
+`operation` is `null` for a component no live host holds, where Filament's `getOperation()` would fall through to the host's class and fail, so a component outside a schema, or in a schema rendered on its own, still renders; this is the guard [the injection arm](has-operation.md#the-injection-arm-is-guarded-so-a-detached-component-still-evaluates) carries, widened to the hostless schema, because the context is computed on every render while a closure asks for `$operation` only when it needs it.
+`get` reads the host's state, so a template calling it in a hostless schema fails as a `$get` closure there does.
 
 ### A component's field wrapper resolves its own view, then its container's, then forms' default
 

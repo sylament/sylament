@@ -1144,6 +1144,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
         $isNative = ! ($this->isSearchable() || $this->isMultiple() || $this->isHtmlAllowed()) && $this->isNative();
 
         return [
+            ...parent::getExtraTemplateData(),
             'options' => $options,
             'optionsForJs' => $isNative ? [] : $this->transformOptionsForJs($options),
             'selectedOptions' => $isNative ? [] : $this->getSelectedOptions($options),

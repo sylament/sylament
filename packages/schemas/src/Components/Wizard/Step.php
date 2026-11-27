@@ -142,7 +142,7 @@ class Step extends Component
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     public function getExtraTemplateData(): array
     {
@@ -153,6 +153,7 @@ class Step extends Component
         $hasHeaderReference = filled($id) && !$wizard->isHeaderHidden();
 
         return [
+            ...parent::getExtraTemplateData(),
             'stepKey' => $this->getKey(),
             'stepId' => $id,
             'isActive' => $wizard->getStartStepKey() === $this->getKey(),

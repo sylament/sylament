@@ -337,7 +337,7 @@ class Wizard extends Component
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     public function getExtraTemplateData(): array
     {
@@ -345,6 +345,7 @@ class Wizard extends Component
         $submitAction = $this->getSubmitAction();
 
         return [
+            ...parent::getExtraTemplateData(),
             'steps' => $this->getSteps(),
             'startStep' => $this->getStartStep(),
             'wizardKey' => $this->getKey(),

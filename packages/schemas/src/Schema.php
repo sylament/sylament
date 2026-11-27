@@ -193,11 +193,12 @@ class Schema extends ViewComponent
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     public function getExtraTemplateData(): array
     {
         return [
+            ...parent::getExtraTemplateData(),
             'visibleChildren' => array_map(
                 static fn (Component|Action|ActionGroup $childComponent): array => [
                     'component' => $childComponent,

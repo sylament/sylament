@@ -637,11 +637,12 @@ class FileUpload extends BaseFileUpload
      * a non-scalar value, Stimulus's `Object` reader throws on an array, and the controller's
      * `Object` values want one shape whether or not the field holds a file.
      *
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     public function getExtraTemplateData(): array
     {
         return [
+            ...parent::getExtraTemplateData(),
             'uploadedFiles' => (object) ($this->getUploadedFiles() ?? []),
             'stateMap' => (object) wrap($this->getRawState()),
             'mimeTypeMap' => (object) $this->getMimeTypeMap(),

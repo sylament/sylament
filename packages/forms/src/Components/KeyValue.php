@@ -450,6 +450,7 @@ class KeyValue extends Field
         }
 
         return [
+            ...parent::getExtraTemplateData(),
             'rows' => $rows,
             'addAction' => $this->getAction($this->getAddActionName()),
             'reorderAction' => $reorderAction,

@@ -57,7 +57,7 @@ Services reach a component through a `#[Required]` setter rather than its constr
 
 ### The template context
 
-`ViewComponent::render()` passes `component`, then `getExtraTemplateData()`, then the user's `templateData()`, which wins on a key collision. `getExtraTemplateData()` is the Twig-side port of the local-variable preamble in Filament's `toEmbeddedHtml()`. It holds only what a template cannot get from one getter call: generated ids, fallback chains, cross-trait policy such as `Section`'s `collapsible`, and child schemas that need constants or mutations. A plain getter is read in the template as `component.x` and never mirrored into it.
+`ViewComponent::render()` passes `component`, then `getExtraTemplateData()`, then the user's `templateData()`, which wins on a key collision. `getExtraTemplateData()` is the Twig-side port of the local-variable preamble in Filament's `toEmbeddedHtml()`. It holds only what a template cannot get from one getter call: generated ids, fallback chains, cross-trait policy such as `Section`'s `collapsible`, and child schemas that need constants or mutations. A plain getter is read in the template as `component.x` and never mirrored into it. The one exception is Filament's own `getExtraViewData()` keys, `get`, `operation` and `record` on a schema component and `record` on a column, which every override merges from its parent because each is a promised context name.
 
 ### A `LiveProp`'s getter shadows it
 

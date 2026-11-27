@@ -468,13 +468,14 @@ class ImageColumn extends Column
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     public function getExtraTemplateData(): array
     {
         $height = $this->getImageHeight() ?? ($this->isStacked() ? '2rem' : '2.5rem');
 
         return [
+            ...parent::getExtraTemplateData(),
             'height' => $height,
             'width' => $this->getImageWidth() ?? (($this->isCircular() || $this->isSquare()) ? $height : null),
         ];

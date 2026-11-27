@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 use Sylament\Schemas\Components\Fieldset;
 use Sylament\Schemas\Components\Text;
+use Sylament\Schemas\Components\View;
 use Sylament\Schemas\Schema;
 use Sylament\Tests\Fixtures\Schemas\ClosureForm;
 use Sylament\Tests\Fixtures\Schemas\InjectedRepeaterForm;
+use Sylament\Tests\Fixtures\Schemas\Record\Memo;
 use Sylament\Tests\Fixtures\Schemas\Selectors;
+use Sylament\Tests\Fixtures\Schemas\TemplateContextForm;
 
 describe('closure injection', function (): void {
     it('hands a closure the component itself, by name or by its class', function (): void {
@@ -69,5 +72,23 @@ describe('closure injection by type', function (): void {
         $this->createLiveComponent(ClosureForm::class)
             ->fillForm(['subtitle' => 'Second'])
             ->assertFormSet(['summary' => 'Second summary']);
+    });
+});
+
+describe('template context', function (): void {
+    it("hands its template a reader of its schema's state, the operation and the record", function (): void {
+        expect($this->createLiveComponent(TemplateContextForm::class)->render()->crawler())
+            ->toContainElement('[data-variable="title"]', 'Draft')
+            ->toContainElement('[data-variable="count"]', '3')
+            ->toContainElement('[data-variable="operation"]', 'edit')
+            ->toContainElement('[data-variable="record"]', 'Minutes');
+    });
+
+    it('hands its template no operation in a schema no host holds, and the record it is given', function (): void {
+        $view = View::make('@Fixtures/schemas/view-host-context.html.twig')->record(new Memo('Minutes'));
+
+        expect($this->renderViewComponent(Schema::make()->components([$view])))
+            ->toContainElement('[data-variable="operation"]', 'none')
+            ->toContainElement('[data-variable="record"]', 'Minutes');
     });
 });

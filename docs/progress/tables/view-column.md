@@ -21,7 +21,7 @@ Filament's class is `class ViewColumn extends Column {}`; the port adds the fail
 | The template receives the column as `component` | [`$viewIdentifier = 'column'`](../../../vendor/filament/tables/src/Columns/Column.php) | done | — | [diverges](../support/view-component.md#the-instance-is-always-exposed-as-component) |
 | [Fail-fast on a missing template](../../../packages/tables/src/Columns/ViewColumn.php) | [`ViewComponent::getView()`](../../../vendor/filament/support/src/Components/ViewComponent.php) | done | — | [diverges](../forms/view-field.md#the-missing-template-throw-lives-on-viewfield-rather-than-the-base) |
 | The cell wrapper is the table partial's, not the template's | [`Column.php`](../../../vendor/filament/tables/src/Columns/Column.php) `fi-ta-col` | done | — | [semantics](#the-cell-wrapper-is-served-around-the-template-not-by-it) |
-| `$record` in template scope | [`support/Components/ViewComponent.php`](../../../vendor/filament/support/src/Components/ViewComponent.php) | skipped | — | [diverges](#no-record-variable-is-exposed--the-getter-is-the-api) |
+| [`record` in template scope](../../../packages/tables/src/Columns/Column.php) | [`Column::getExtraViewData()`](../../../vendor/filament/tables/src/Columns/Column.php) | done | — | [semantics](#the-template-receives-the-rows-record-as-record-and-no-state) |
 
 ## Semantics
 
@@ -32,11 +32,8 @@ A column's chrome is the **table's**: the `<td class="sy-ta-cell">` and the `<di
 So the two escape hatches read the same and behave differently at their edges: a `ViewField` template that opens nothing renders naked on the page, while a `ViewColumn` template that opens nothing still lands in an aligned, padded, responsive cell.
 What the template does *not* get for free is the per-column presentation the other columns' partials each apply themselves: `getAlignmentClass`, `isInline`, `getExtraAttributes`, the placeholder branch and the tooltips are all readable off `component`, and all the template's to honour or ignore.
 
-## Divergences
+### The template receives the row's record as `record`, and no `state`
 
-### No `record` variable is exposed — the getter is the API
-
-Filament's `ViewComponent::extractPublicMethods()` sprays every public method of the component into the view's scope as a closure, which is how a Blade custom column reaches `$record` and friends without asking for them.
-That mechanism is [not ported](../support/view-component.md#extractpublicmethods-is-not-ported), so a `ViewColumn` template gets `component`, whatever `templateData()` supplied, and nothing else.
-The record is one getter away, `component.getRecord`, and `getExtraTemplateData()` carries only what a single getter cannot answer, so a `record` variable would be a second name for the same value.
-The state is the same story: `component.getState`, not `state`.
+`Column::getExtraTemplateData()` hands every column template Filament's one `getExtraViewData()` key, `record`, the row the cell renders, so a `ViewColumn` template reads `record.name` as a Blade one reads `$record->name`; `component.getRecord` answers the same value.
+Every column that adds keys of its own spreads `parent::getExtraTemplateData()` first, so `ImageColumn`'s template keeps it, as `ExtraTemplateDataTest` checks.
+The state has no variable of its own, as in Filament, whose views read `$getState()`, the public method [`extractPublicMethods()`](../support/view-component.md#extractpublicmethods-is-not-ported) sprays into scope: a template reads `component.getState`.

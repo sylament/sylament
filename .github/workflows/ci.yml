@@ -142,6 +142,33 @@ jobs:
           git add -A
           git diff --cached --exit-code
 
+  theme-entry:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        tailwind:
+          - 4.1.11
+          - 4.3.5
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download the standalone Tailwind CLI ${{ matrix.tailwind }}
+        run: |
+          base=https://github.com/tailwindlabs/tailwindcss/releases/download/v${{ matrix.tailwind }}
+          curl -sSLf -o "$RUNNER_TEMP/tailwindcss-linux-x64" "$base/tailwindcss-linux-x64"
+          curl -sSLf -o "$RUNNER_TEMP/sha256sums.txt" "$base/sha256sums.txt"
+          (cd "$RUNNER_TEMP" && grep ' ./tailwindcss-linux-x64$' sha256sums.txt | sha256sum --check --strict)
+          chmod +x "$RUNNER_TEMP/tailwindcss-linux-x64"
+
+      - name: Compile the source entry from a simulated install
+        run: node packages/panels/assets/scripts/check-theme-entry.mjs "$RUNNER_TEMP/tailwindcss-linux-x64"
+
   split-monorepo:
     if: github.event_name == 'push'
 

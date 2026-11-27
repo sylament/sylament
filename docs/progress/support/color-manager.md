@@ -186,7 +186,7 @@ Palette *names* are stripped separately with `[^a-zA-Z0-9_-]`; shade keys are no
 
 ### `sylament_styles()` carries a nonce it is handed
 
-`sylament_styles(nonce: …)` writes the nonce, escaped, on the `<style>` element it emits, so the palette applies under a `style-src` that allows only nonced inline styles; with no nonce the element carries none, with nothing to emit there is no element to carry it, and the `<link>`s carry none, since a `style-src` nonce never governs a linked sheet.
+`sylament_styles(nonce: …)` writes the nonce, escaped, on the `<style>` element it emits, so the palette applies under a `style-src` that allows only nonced inline styles; with no nonce the element carries none, with nothing to emit there is no element to carry it, and the `<link>`s carry none: a nonce on a `<link rel="stylesheet">` would satisfy `style-src` too, but the links pass the documented policy through its `'self'` source, so they rely on it.
 Filament's `renderStyles()` nonces only the `<script>` that carries `window.filamentData`, never its `<style>`; the nonce on the `<style>` is a Sylament addition, because under `style-src 'self' 'nonce-…'` an un-nonced `<style>` does not apply, so the palette would silently not paint.
 The function generates no nonce: the panels Document passes the one a CSP bundle's `csp_nonce('style')` answers ([routing.md](../panels/routing.md#a-panel-page-runs-under-a-nonce-policy-with-strict-dynamic-and-inline-style-attributes)), and an application's own base template passes it the same way.
 

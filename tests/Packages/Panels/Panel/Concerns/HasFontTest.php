@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\FontProviders\Contracts\FontProvider;
+use Sylament\Panels\Panel;
 use Symfony\Component\DomCrawler\Crawler;
+use Twig\Markup;
 
 it("preloads Sylament's latin Inter file only while the panel names no family of its own", function (): void {
     $preload = $this->visit('/panel-compact')->filter('head link[rel="preload"]');
@@ -26,4 +29,13 @@ it("links each family through its provider and sets it on the panel's font token
 
 it('leaves the font tokens to the stylesheet while the panel names no family', function (): void {
     expect($this->visit('/panel-compact')->filter('head style')->last()->text())->not->toContain('--sy-font');
+});
+
+it('refuses a font provider that is no FontProvider class when the head asks for its HTML', function (): void {
+    $panel = Panel::make()->id('panel-font-provider')->font('Inter', provider: stdClass::class);
+
+    expect(fn (): Markup => $panel->getFontHtml())->toThrow(
+        LogicException::class,
+        sprintf('The font provider "stdClass" is no class implementing %s.', FontProvider::class),
+    );
 });

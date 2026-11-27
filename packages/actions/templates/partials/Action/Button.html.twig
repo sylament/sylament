@@ -41,6 +41,14 @@
 {% set rootClasses = sy_classes('sy-ac', extraAttributes.class ?? null) %}
 {% set extraAttributes = extraAttributes|filter((value, name) => name != 'class') %}
 
+{% set label %}
+    {%- if not component.isLabelHidden -%}
+        {%- block action_label -%}
+            {{- component.getLabel ?? component.getName -}}
+        {%- endblock action_label -%}
+    {%- endif -%}
+{% endset %}
+
 <twig:SylamentSupport:Button
     :class="rootClasses"
     :icon="component.getIcon"
@@ -62,7 +70,5 @@
     {{ ...closeAttributes }}
     {{ ...dispatchAttributes }}
 >
-    {%- if not component.isLabelHidden -%}
-        {{ component.getLabel ?? component.getName }}
-    {%- endif -%}
+    {{- label -}}
 </twig:SylamentSupport:Button>

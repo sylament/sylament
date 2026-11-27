@@ -1,0 +1,6 @@
+{% extends '@!SylamentActions/partials/ActionGroup/index.html.twig' %}
+
+{% block action_group_actions %}
+    {{ parent() }}
+    {% if component.getLabel == 'Overridden' %}<span data-fixture-override="action_group_actions"></span>{% endif %}
+{% endblock action_group_actions %}

@@ -51,6 +51,15 @@ describe('trigger rendering', function (): void {
         'a link' => [fn (): Action => Action::make('save')->link(), SupportSelectors::LINK],
     ]);
 
+    it("renders an application's override of a trigger's label around the shipped label", function (): void {
+        $this::bootKernel(['environment' => 'template_overrides']);
+
+        $button = $this->renderViewComponent(Action::make('overridden')->label('Publish'))->filter(Selectors::TRIGGER . SupportSelectors::BUTTON);
+
+        expect($button->text())->toBe('Publish')
+            ->and($button->filter('[data-fixture-override="action_label"]'))->toHaveCount(1);
+    });
+
     it('keeps the look it was given inside a group, which turns its other actions into dropdown items', function (): void {
         $render = $this->renderViewComponent(ActionGroup::make([Action::make('save')->link(), Action::make('drop')]));
 

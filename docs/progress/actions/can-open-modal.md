@@ -4,10 +4,12 @@ ports:
   - vendor/filament/actions/src/Concerns/CanOpenModal.php
   - vendor/filament/actions/src/Concerns/CanRequireConfirmation.php
   - vendor/filament/actions/resources/views/action-modal.blade.php
+  - vendor/filament/actions/src/View/ActionsRenderHook.php
 owns:
   - packages/actions/assets/src/styles/components/action-modal.css
   - packages/actions/src/Concerns/CanOpenModal.php
   - packages/actions/src/Concerns/CanRequireConfirmation.php
+  - packages/actions/src/Twig/ActionsRenderHook.php
   - packages/actions/templates/components/ActionModal/
 ---
 # CanOpenModal (actions)
@@ -16,17 +18,19 @@ owns:
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| Modal rendering ([`ActionModal/index.html.twig`](../../../packages/actions/templates/components/ActionModal/index.html.twig)) | [`action-modal.blade.php`](../../../vendor/filament/actions/resources/views/action-modal.blade.php) | in progress | — | [detail](#the-action-modal-template-only-renders-part-of-the-full-action-modal) · [diverges](#the-action-modal-is-an-anonymous-twig-component-not-an-included-view) · [diverges](#a-client-side-close-unmounts-the-frame-through-a-wrapper-element) · [diverges](#the-modal-footer-renders-real-action-instances) · [diverges](#the-action-modal-renders-the-record-errors-that-name-no-field) · [diverges](../support/modal.md#returnsfocus-stays-true-where-filaments-action-modal-hardcodes-false) · [diverges](../support/modal.md#the-form-wrapper-carries-live_action-not-wiresubmit) |
+| Modal rendering ([`ActionModal/index.html.twig`](../../../packages/actions/templates/components/ActionModal/index.html.twig)) | [`action-modal.blade.php`](../../../vendor/filament/actions/resources/views/action-modal.blade.php) | in progress | — | [detail](#the-action-modal-template-only-renders-part-of-the-full-action-modal) · [semantics](#the-action-modal-renders-filaments-six-render-hook-positions-under-its-hosts-class) · [diverges](#the-action-modal-is-an-anonymous-twig-component-not-an-included-view) · [diverges](#a-client-side-close-unmounts-the-frame-through-a-wrapper-element) · [diverges](#the-modal-footer-renders-real-action-instances) · [diverges](#the-action-modal-renders-the-record-errors-that-name-no-field) · [diverges](../support/modal.md#returnsfocus-stays-true-where-filaments-action-modal-hardcodes-false) · [diverges](../support/modal.md#the-form-wrapper-carries-live_action-not-wiresubmit) |
 | [`CanOpenModal`](../../../packages/actions/src/Concerns/CanOpenModal.php) (the members not rowed below) | [`Concerns/CanOpenModal.php`](../../../vendor/filament/actions/src/Concerns/CanOpenModal.php) | done | — | [diverges](#getmodalicons-confirmation-fallback-bypasses-icon-alias-resolution) · [diverges](#modalicon-and-modalwidth-take-strings-where-filament-also-takes-enums) · [diverges](../support/modal.md#the-chrome-defaults-are-literal-constants-not-modalcomponent-statics) · [semantics](#the-heading-the-description-and-the-two-button-labels-are-translated-in-their-getters) · [semantics](#a-modals-content-is-markup-and-is-never-translated) |
 | `unsavedChangesAlert()` / `hasUnsavedChangesAlert()` | [`Concerns/CanOpenModal.php`](../../../vendor/filament/actions/src/Concerns/CanOpenModal.php) | todo | — | — |
 | The `->table()` binding in [`prepareModalAction()`](../../../packages/actions/src/Concerns/CanOpenModal.php) / `prepareModalActionGroup()` | [`Concerns/CanOpenModal.php`](../../../vendor/filament/actions/src/Concerns/CanOpenModal.php) | todo | — | [detail](#preparemodalaction-drops-filaments-table-binding) |
 | `centerModal()` / `modalActions()` / `extraModalActions()` / `modalButton()` / `modalFooter()` / `modalSubheading()` / `makeExtraModalAction()` (deprecated) | [`Concerns/CanOpenModal.php`](../../../vendor/filament/actions/src/Concerns/CanOpenModal.php) | skipped | — | [diverges](#the-deprecated-modal-aliases-are-not-ported) |
 | [`CanRequireConfirmation`](../../../packages/actions/src/Concerns/CanRequireConfirmation.php) | [`Concerns/CanRequireConfirmation.php`](../../../vendor/filament/actions/src/Concerns/CanRequireConfirmation.php) | done | — | — |
+| [`ActionsRenderHook`](../../../packages/actions/src/Twig/ActionsRenderHook.php), the action modal's six positions | [`View/ActionsRenderHook.php`](../../../vendor/filament/actions/src/View/ActionsRenderHook.php) | done | — | [semantics](#the-action-modal-renders-filaments-six-render-hook-positions-under-its-hosts-class) |
 
 ## Blocks
 
 An application overrides a block from `templates/components/SylamentActions/ActionModal.html.twig` or `templates/bundles/SylamentActionsBundle/components/ActionModal/index.html.twig`, extending `@!SylamentActions/components/ActionModal/index.html.twig` and declaring no `{% props %}` of its own.
 Every block fills the support `Modal`'s `content` slot, in this order, so each is captured before `<twig:SylamentSupport:Modal>`.
+The render-hook pairs sit outside the blocks they bracket, so an override of a block keeps them, and `recordErrors` is set before `action_modal_schema`, so an override of it or of `action_modal_error_messages` reads it.
 
 | Block | Region | Wraps | Captured |
 | --- | --- | --- | --- |
@@ -39,11 +43,10 @@ Every block fills the support `Modal`'s `content` slot, in this order, so each i
 
 ### The action-modal template only renders part of the full action modal
 
-The template passes Filament's whole binding list to `<twig:SylamentSupport:Modal>` except two parts.
+The template passes Filament's whole binding list to `<twig:SylamentSupport:Modal>` except `alert`.
 Filament threads `alert` (`$action->isConfirmationRequired()`, `action-modal.blade.php:6,38`) through to the modal's `role="alertdialog"`; neither `CanOpenModal`'s template nor [`Modal/index.html.twig`](../../../packages/support/templates/components/Modal/index.html.twig) carries it (support's [`alert` row](../support/modal.md#the-remaining-filament-props-wait-on-their-first-consumer)).
-And Filament brackets the custom content, the schema and the content footer in four `FilamentView::renderHook()` pairs (`MODAL_CUSTOM_CONTENT_{BEFORE,AFTER}`, `MODAL_SCHEMA_{BEFORE,AFTER}`, `MODAL_CUSTOM_CONTENT_FOOTER_{BEFORE,AFTER}`, `action-modal.blade.php:65-83`); Sylament has no render-hook facility.
-The three slots themselves render in Filament's order, with the schema arriving as a `schema` prop from [`Modals`](modals.md) rather than being resolved in-template.
-Each missing part lands with the facility named beside it, and the support `Modal` component takes its matching prop in the same change.
+The three slots render in Filament's order between their [render-hook positions](#the-action-modal-renders-filaments-six-render-hook-positions-under-its-hosts-class), with the schema arriving as a `schema` prop from [`Modals`](modals.md) rather than being resolved in-template.
+**Next step:** the support `Modal` takes an `alert` prop, and the template passes `isConfirmationRequired()` to it.
 
 ### `prepareModalAction()` drops Filament's table binding
 
@@ -60,6 +63,14 @@ Each getter evaluates the value and translates it through the action's translato
 The two label getters keep returning a `string`, since they feed another action's `label()`, which treats a string as a literal.
 A message names its own domain, so the built-in texts and a developer's own translate alike.
 The built-in texts are catalogue messages: with no text of its own, `getModalDescription()` answers `modal.confirmation` on a confirmation modal, `getModalSubmitActionLabel()` answers `modal.actions.confirm.label` there and `modal.actions.submit.label` otherwise, and the cancel label falls back to `modal.actions.cancel.label`.
+
+### The action modal renders Filament's six render-hook positions under its host's class
+
+[`ActionModal/index.html.twig`](../../../packages/actions/templates/components/ActionModal/index.html.twig) renders `actions::modal.custom-content.before` and `.after` around the custom content, `actions::modal.schema.before` and `.after` around the schema, and `actions::modal.custom-content-footer.before` and `.after` around the content footer, in Filament's order (`action-modal.blade.php:65-83`).
+The schema pair renders only when the modal has a schema, as Filament's renders only inside `mountedActionHasSchema()`.
+Each hook receives Filament's data, `['action' => $action]`, and the host's class as its scope, as Filament's modal view passes `static::class` from inside the host's Livewire view.
+A Twig component has no `static::class`, so [`Modals`](modals.md) reads the host's class through its `@internal` `getLiveComponentClass()` and hands it to `ActionModal` as the `renderHookScopes` prop, whose default `[]` leaves a modal rendered on its own with only the app-wide and panel hooks of the global scope.
+A hook registered under the host's class therefore renders in that host's action modals only.
 
 ### A modal's content is markup and is never translated
 
@@ -100,7 +111,7 @@ It is not a `{% block %}`, so a caller cannot replace it by name the way a page 
 
 Filament's `action-modal.blade.php` is a plain view: `Action::renderModal()` calls `view('filament-actions::action-modal', ['action' => $this])`, and `components/modals.blade.php` renders the result.
 The port's [`ActionModal/index.html.twig`](../../../packages/actions/templates/components/ActionModal/index.html.twig) is a component, invoked from [`Modals`](../../../packages/actions/templates/components/Modals/index.html.twig) as `<twig:SylamentActions:ActionModal :action="action" :id="…" />`.
-Every other rendered surface a template invokes is a `<twig:>` component, and `{% props action, id, schema = null, open = true, overlaid = false %}` states the contract an include's `with {}` could only imply, so a missing prop fails by name.
+Every other rendered surface a template invokes is a `<twig:>` component, and `{% props action, id, schema = null, open = true, overlaid = false, renderHookScopes = [] %}` states the contract an include's `with {}` could only imply, so a missing prop fails by name.
 
 One thing is lost: `only`.
 ux-twig-component's `{% component %}` tag accepts it, but the `<twig:>` HTML syntax has no equivalent, so the component inherits the caller's render context where an include can be strictly isolated.

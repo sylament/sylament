@@ -1,5 +1,11 @@
 {% set extraAttributes = group.getExtraAttributeBag.toScalarAttributes %}
 
+{% set label %}
+    {%- block action_group_label -%}
+        {{- group.getLabel -}}
+    {%- endblock action_group_label -%}
+{% endset %}
+
 <twig:SylamentSupport:Link
     tag="button"
     :icon="group.getIcon"
@@ -10,5 +16,5 @@
     {{ ...(group.getTooltip ? {title: group.getTooltip} : {}) }}
     {{ ...extraAttributes }}
 >
-    {{- group.getLabel -}}
+    {{- label -}}
 </twig:SylamentSupport:Link>

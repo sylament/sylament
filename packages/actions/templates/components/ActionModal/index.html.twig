@@ -4,10 +4,45 @@
     schema = null,
 
     open = true,
-    overlaid = false
+    overlaid = false,
+
+    renderHookScopes = []
 %}
 
 {% set submitHandler = action.hasFormWrapper ? action.getLiveComponentCallMountedActionName : null %}
+
+{# Whitespace control is load-bearing: it keeps this capture empty when every slot and
+   hook is, so Modal's `content is sy_filled` test still suppresses .sy-modal-content
+   for a bare confirmation modal. #}
+{% set modalContent %}
+    {{- sy_render_hook('actions::modal.custom-content.before', scopes: renderHookScopes, data: {action: action}) -}}
+    {%- block action_modal_content -%}
+        {{- action.getModalContent -}}
+    {%- endblock action_modal_content -%}
+    {{- sy_render_hook('actions::modal.custom-content.after', scopes: renderHookScopes, data: {action: action}) -}}
+    {%- if schema is not null -%}
+        {%- set recordErrors = schema.getLiveComponent.getErrorsForSchemaStatePath(schema.getStatePath) -%}
+        {{- sy_render_hook('actions::modal.schema.before', scopes: renderHookScopes, data: {action: action}) -}}
+        {%- block action_modal_schema -%}
+            {%- if recordErrors is not empty -%}
+                {%- block action_modal_error_messages -%}
+                    <ul class="sy-ac-modal-errors" data-record-errors>
+                        {%- for message in recordErrors -%}
+                            <li>{{ message }}</li>
+                        {%- endfor -%}
+                    </ul>
+                {%- endblock action_modal_error_messages -%}
+            {%- endif -%}
+            {{- sy_render_component(schema) -}}
+        {%- endblock action_modal_schema -%}
+        {{- sy_render_hook('actions::modal.schema.after', scopes: renderHookScopes, data: {action: action}) -}}
+    {%- endif -%}
+    {{- sy_render_hook('actions::modal.custom-content-footer.before', scopes: renderHookScopes, data: {action: action}) -}}
+    {%- block action_modal_content_footer -%}
+        {{- action.getModalContentFooter -}}
+    {%- endblock action_modal_content_footer -%}
+    {{- sy_render_hook('actions::modal.custom-content-footer.after', scopes: renderHookScopes, data: {action: action}) -}}
+{% endset %}
 
 <div
         id="{{ id }}-w-{{ action.getName }}"
@@ -38,21 +73,6 @@
         :footerActionsAlignment="action.getModalFooterActionsAlignment"
         :submitHandler="submitHandler"
     >
-        {# Whitespace control is load-bearing: it keeps this block empty when every slot
-           is, so Modal's `content is sy_filled` test still suppresses .sy-modal-content
-           for a bare confirmation modal. #}
-        {{- action.getModalContent -}}
-        {%- if schema is not null -%}
-            {%- set recordErrors = schema.getLiveComponent.getErrorsForSchemaStatePath(schema.getStatePath) -%}
-            {%- if recordErrors is not empty -%}
-                <ul class="sy-ac-modal-errors" data-record-errors>
-                    {%- for message in recordErrors -%}
-                        <li>{{ message }}</li>
-                    {%- endfor -%}
-                </ul>
-            {%- endif -%}
-            {{- sy_render_component(schema) -}}
-        {%- endif -%}
-        {{- action.getModalContentFooter -}}
+        {{- modalContent -}}
     </twig:SylamentSupport:Modal>
 </div>

@@ -8,6 +8,7 @@ use Sylament\Tests\Fixtures\Actions\Selectors;
 use Sylament\Tests\Fixtures\Entity\CappedHeadline;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Symfony\Component\DomCrawler\Crawler;
+use Twig\Markup;
 
 it('renders its content, its form and its content footer in that order', function (): void {
     $modal = $this->createLiveComponent(SchemaDeclarationHost::class)->mountAction('layered')->render()->crawler()->filter(Selectors::mountedModal(0) . Selectors::OPEN);
@@ -38,4 +39,15 @@ it('lists above its form the violations that name none of its fields, keeping th
     expect($modal->filter(Selectors::RECORD_ERROR)->each(static fn (Crawler $error): string => $error->text()))->toBe(['This value is already used.'])
         ->and($modal->filter(Selectors::RECORD_ERRORS . ', input')->each(static fn (Crawler $part): string => $part->nodeName()))->toBe(['ul', 'input', 'input'])
         ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+});
+
+it("renders an application's override of its content footer around the shipped footer", function (): void {
+    $this::bootKernel(['environment' => 'template_overrides']);
+
+    $modal = $this->renderTwigComponent('SylamentActions:ActionModal', [
+        'action' => Action::make('overridden')->modalContentFooter(new Markup('<p data-slot="footer">After the form</p>', 'UTF-8')),
+        'id' => 'overridden-modal',
+    ])->crawler()->filter('dialog#overridden-modal');
+
+    expect($modal->filter('[data-slot], [data-fixture-override]')->each(static fn (Crawler $part): ?string => $part->attr('data-slot') ?? $part->attr('data-fixture-override')))->toBe(['footer', 'action_modal_content_footer']);
 });

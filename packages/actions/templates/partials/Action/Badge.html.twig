@@ -41,6 +41,12 @@
 {% set rootClasses = sy_classes('sy-ac', extraAttributes.class ?? null) %}
 {% set extraAttributes = extraAttributes|filter((value, name) => name != 'class') %}
 
+{% set label %}
+    {%- block action_label -%}
+        {{- component.getLabel ?? component.getName -}}
+    {%- endblock action_label -%}
+{% endset %}
+
 <twig:SylamentSupport:Badge
     :class="rootClasses"
     :icon="component.getIcon"
@@ -60,4 +66,4 @@
     {{ ...mountAttributes }}
     {{ ...closeAttributes }}
     {{ ...dispatchAttributes }}
->{{- component.getLabel ?? component.getName -}}</twig:SylamentSupport:Badge>
+>{{- label -}}</twig:SylamentSupport:Badge>

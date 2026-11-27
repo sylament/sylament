@@ -305,6 +305,15 @@ describe('members', function (): void {
             ->toContainButtons(Selectors::INLINE_GROUP . ' ' . SupportSelectors::ICON_BUTTON, ['View']);
     });
 
+    it("renders an application's override of an inline group's actions around the shipped row", function (): void {
+        $this::bootKernel(['environment' => 'template_overrides']);
+
+        $row = $this->renderViewComponent(ActionGroup::make([Action::make('edit'), Action::make('copy')])->label('Overridden')->dropdown(false))->filter(Selectors::INLINE_GROUP);
+
+        expect($row)->toContainButtons(SupportSelectors::BUTTON, ['Edit', 'Copy'])
+            ->and($row->filter(SupportSelectors::BUTTON . ', [data-fixture-override]')->each(static fn (Crawler $part): string => $part->attr('data-fixture-override') ?? $part->text()))->toBe(['Edit', 'Copy', 'action_group_actions']);
+    });
+
     it("splits its dropdown into a section per run of visible members, a nested group's own dropdown one member of a run, and a nested group without one a section of its visible members as rows", function (): void {
         $render = $this->renderViewComponent(ActionGroup::make([
             Action::make('edit'),

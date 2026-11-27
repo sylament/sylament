@@ -1,4 +1,22 @@
 {% if component.hasDropdown %}
+    {% set groupTrigger %}
+        {% block action_group_trigger %}
+            {% include component.getTriggerTemplate with {group: component} only %}
+        {% endblock action_group_trigger %}
+    {% endset %}
+
+    {% set dropdownActions %}
+        {% block action_group_dropdown_actions %}
+            {% for actionList in component.getDropdownActionLists %}
+                <div class="sy-dropdown-list">
+                    {% for action in actionList %}
+                        {{ sy_render_component(action) }}
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        {% endblock action_group_dropdown_actions %}
+    {% endset %}
+
     <twig:SylamentSupport:Dropdown
         :placement="component.getDropdownPlacement ?? 'bottom-start'"
         :offset="component.getDropdownOffset ?? 8"
@@ -8,23 +26,15 @@
         :maxHeight="component.getDropdownMaxHeight"
         {{ ...component.getExtraDropdownAttributeBag.toScalarAttributes }}
     >
-        <twig:block name="trigger">
-            {% include component.getTriggerTemplate with {group: component} only %}
-        </twig:block>
-        <twig:block name="content">
-            {% for actionList in component.getDropdownActionLists %}
-                <div class="sy-dropdown-list">
-                    {% for action in actionList %}
-                        {{ sy_render_component(action) }}
-                    {% endfor %}
-                </div>
-            {% endfor %}
-        </twig:block>
+        <twig:block name="trigger">{{ groupTrigger }}</twig:block>
+        <twig:block name="content">{{ dropdownActions }}</twig:block>
     </twig:SylamentSupport:Dropdown>
 {% else %}
     <div class="sy sy-ac-group">
-        {% for action in component.getActions|filter(action => action.isVisible) %}
-            {{ sy_render_component(action) }}
-        {% endfor %}
+        {% block action_group_actions %}
+            {% for action in component.getActions|filter(action => action.isVisible) %}
+                {{ sy_render_component(action) }}
+            {% endfor %}
+        {% endblock action_group_actions %}
     </div>
 {% endif %}

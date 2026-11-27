@@ -95,6 +95,5 @@ Ports [`filament/actions`](../../../vendor/filament/actions) into [`packages/act
 | [`Testing/TestableExport.php`](../../../vendor/filament/actions/src/Testing/TestableExport.php) | todo | — | — |
 | [`Testing/TestableImport.php`](../../../vendor/filament/actions/src/Testing/TestableImport.php) | todo | — | — |
 | [`View/ActionsIconAlias.php`](../../../vendor/filament/actions/src/View/ActionsIconAlias.php) | todo | — | — |
-| [`View/ActionsRenderHook.php`](../../../vendor/filament/actions/src/View/ActionsRenderHook.php) | todo | — | — |
 | [`views/components/group.blade.php`](../../../vendor/filament/actions/resources/views/components/group.blade.php) | todo | — | — |
 | [`resources/lang/`](../../../vendor/filament/actions/resources/lang) | todo | — | — |

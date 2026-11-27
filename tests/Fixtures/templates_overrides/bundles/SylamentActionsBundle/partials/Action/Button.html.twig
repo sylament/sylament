@@ -1,0 +1,6 @@
+{% extends '@!SylamentActions/partials/Action/Button.html.twig' %}
+
+{% block action_label %}
+    {{- parent() -}}
+    {%- if component.getName == 'overridden' %}<span data-fixture-override="action_label"></span>{% endif -%}
+{% endblock action_label %}

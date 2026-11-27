@@ -158,7 +158,7 @@ The marker is what lets the scoped preflight reset the body's margin, because th
 ### Every layout takes one five-prop contract
 
 `getLayout()` returns a **Twig component name**, where Filament's `$layout` is a Blade view name, and the Document renders it with `<twig:component :is="layout" {{ ...layoutProps }}>`, the page's live component in its `content` block, so any registered Twig component is a layout and a name no component registers fails in ux-twig-component's `Unknown component` error.
-`PageController` hands every layout the same five props:
+`PageController` hands every layout the same five props, which [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) declares as below and `SimpleLayout` declares with `maxContentWidthClass = 'sy-width-lg'`:
 
 ```twig
 {% props

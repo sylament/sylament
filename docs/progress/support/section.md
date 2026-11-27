@@ -37,6 +37,8 @@ The schemas [`Section`](../schemas/section.md) component wraps it, embedding `<t
 | `section_content` | [`Section`](../../../packages/support/templates/components/Section/index.html.twig) | the content, the `content` slot | the `<div class="sy-section-content">`, or the bare `content` print when `hasContentEl` is false, both arms in one block, inside `hasBody` | no |
 | `section_footer` | [`Section`](../../../packages/support/templates/components/Section/index.html.twig) | the footer, the `footer` slot | the `<footer class="sy-section-footer">`, inside `hasFooter` | no |
 
+The header is the unit here and the icon has no block of its own, because the icon sits in the header's one layout beside the heading and description, and the icon itself is the `icon` prop its caller sets (a schema `Section`'s `icon()`), so an override that rearranges it takes `section_header` whole.
+
 ## Details
 
 ### The live-state reset branch has no caller

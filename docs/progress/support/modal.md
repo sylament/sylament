@@ -57,6 +57,8 @@ It is template-only: there is no Sylament PHP `ModalComponent` class.
 | `modal_content` | [`Modal`](../../../packages/support/templates/components/Modal/index.html.twig) | the content, the `content` slot | the `<div class="sy-modal-content">`, inside `hasContent` | no |
 | `modal_footer` | [`Modal`](../../../packages/support/templates/components/Modal/index.html.twig) | the footer: the `footer` slot, or `footerActions` with `footerActionsAlignment` | the `<footer class="sy-modal-footer">`, inside `hasFooter` | no |
 
+The header is the unit here and the icon has no block of its own, because the icon sits in the header's one layout beside the heading and description, and the icon itself is the `icon` prop its caller sets (an action's `modalIcon()`), so an override that rearranges it takes `modal_header` whole.
+
 ## Details
 
 ### `ModalComponent`'s global defaults wait on its statics

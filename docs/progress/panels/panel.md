@@ -152,7 +152,7 @@ On a page load, `PageController` boots the panel right after it resolves it and 
 Resolving the panel builds every panel once per process first, with its providers' navigation items, as Filament registers every panel before any boots.
 On a live request the page, relation manager or global search boots the panel it was rendered in while [its panel prop hydrates](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates), before any component is built.
 Outside a panel nothing boots, where Filament's `bootCurrentPanel()` boots the default panel.
-A callback configures components through `configureUsing()` and reads the panel; it writes no static ([where a default lives](../../internals/php.md#where-a-default-lives)) and calls no `Panel` setter, because the panel is built once per process and its list setters (`pages()`, `resources()`, `navigationGroups()`, `navigationItems()`) append, so a setter called there grows on every request of a worker.
+A callback configures components through `configureUsing()` and reads the panel; it writes no static ([where a default lives](../../internals/php.md#where-a-default-lives)) and calls no `Panel` setter, because the panel is built once per process and its list setters (`pages()`, `resources()`, `navigationGroups()`, `navigationItems()`, `renderHook()`) append, so a setter called there grows on every request of a worker.
 Nothing guards against either.
 
 ### A panel's hooks render wherever it is the current panel

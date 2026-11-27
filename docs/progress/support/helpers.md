@@ -69,6 +69,7 @@ Every setter that takes a `Markup` takes a `Template` too, as Filament's take a 
 The template sees only its own context, never the variables of the shipped template that prints the result, because it renders on its own through `Environment::render()`.
 [`TemplateRenderer`](../../../packages/support/src/Twig/TemplateRenderer.php), an internal support service, does the rendering and remembers each instance's `Markup` in a `WeakMap` until `kernel.reset`.
 So one instance renders once in a request however often its getter is read, and one held by an object that lives for the process, a `Panel`'s `brandLogo()`, renders afresh on the next request of a worker, reading what changed in between.
+The memo keeps the first read's output until `kernel.reset`, so a slot that must reflect a change made later in the same request takes a closure returning `template(…)`.
 A closure returning `template(…)` builds a new instance on every read, so it renders on every read, as the closure runs on every read.
 A render given extra context, merged over the template's own, is never remembered, because its context differs from render to render.
 

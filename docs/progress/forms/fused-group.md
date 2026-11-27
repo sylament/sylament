@@ -40,6 +40,15 @@ The seam that switches the children off is schemas' [`Schema::fieldWrapperView()
 | `EntanglesStateWithSingularRelationship` / `CanEntangleWithSingularRelationships` | [`FusedGroup implements CanEntangleWithSingularRelationships`](../../../vendor/filament/schemas/src/Components/FusedGroup.php) | todo | — | [entangles-state-with-singular-relationship.md](../schemas/entangles-state-with-singular-relationship.md) |
 | `HasNestedRecursiveValidationRules` arm of the error collection | [the `{$statePath}.*` branch](../../../vendor/filament/schemas/src/Components/FusedGroup.php) | skipped | — | [diverges](#the-error-collection-keeps-the-first-failing-field-and-nothing-else) |
 
+## Blocks
+
+An application overrides `PlainFieldWrapper`'s block in `templates/components/SylamentForms/PlainFieldWrapper.html.twig`, which extends `@!SylamentForms/components/PlainFieldWrapper/index.html.twig` and declares no `{% props %}`, and `FusedGroup`'s in `templates/bundles/SylamentFormsBundle/partials/FusedGroup/index.html.twig`, which extends the same path under `@!SylamentForms/partials/FusedGroup/`.
+
+| Template | Block | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `components/PlainFieldWrapper` | `plain_field_wrapper_label` | a child field's screen-reader-only label (`label()`) | `<div class="sy-fo-field-label sy-sr-only">` or `<label class="sy-fo-field-label sy-sr-only">`, the alternatives of one `{% if labelAsHeading %}`, inside `{% if field.getLabel is not null %}` | no |
+| `partials/FusedGroup` | `fused_group_control` | the group with its child schema | the `role="group"` root `<div class="sy-fo-fused-group">` | yes, before the wrapper tag |
+
 ## Details
 
 ### A one-column fused group renders the side-by-side dividers

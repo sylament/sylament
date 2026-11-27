@@ -66,7 +66,8 @@ class SylamentNotificationsBundle extends SylamentBundle
                 ->autowire()
                 ->autoconfigure()
             ->set(SessionNotifications::class)
-            ->set(LiveDeliverySubscriber::class);
+            ->set(LiveDeliverySubscriber::class)
+                ->tag('ux.twig_component.scoped_listener', ['metadata' => 'live']);
     }
 
     private function configureTwigComponents(ContainerConfigurator $configurator): void

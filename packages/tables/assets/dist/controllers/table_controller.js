@@ -44,6 +44,7 @@ class table_controller_default extends Controller {
     pollInterval: Number,
     groupsCollapsedByDefault: { type: Boolean, default: false },
     countMessages: Object,
+    locale: String,
     movedMessage: String
   };
   #component = null;
@@ -70,7 +71,8 @@ class table_controller_default extends Controller {
     this.#announcer = new ReorderAnnouncer(component, {
       descriptions: () => this.reorderDescriptionTargets,
       status: () => this.hasReorderStatusTarget ? this.reorderStatusTarget : null,
-      movedMessage: () => this.movedMessageValue
+      movedMessage: () => this.movedMessageValue,
+      locale: () => this.localeValue
     });
     const onRender = () => this.#repaint();
     component.on("render:finished", onRender);
@@ -376,10 +378,7 @@ class table_controller_default extends Controller {
     return this.allSelectableCountValue !== this.#selectedCount(state);
   }
   #countLabel(count) {
-    const messages = this.countMessagesValue;
-    const category = new Intl.PluralRules(document.documentElement.lang || void 0).select(count);
-    const template = messages[category] ?? messages.other ?? "";
-    return template.replaceAll(COUNT_TOKEN, new Intl.NumberFormat().format(count));
+    return countLabel(this.countMessagesValue, this.localeValue, count);
   }
   #repaint() {
     if (this.#component === null) {
@@ -477,6 +476,12 @@ function safeParse(value) {
   } catch {
     return null;
   }
+}
+function countLabel(messages, locale, count) {
+  const category = new Intl.PluralRules(locale).select(count);
+  const template = messages[category] ?? messages.other ?? "";
+  const shown = new Intl.NumberFormat(locale, { useGrouping: "always" }).format(count);
+  return template.replaceAll(COUNT_TOKEN, () => shown);
 }
 export {
   table_controller_default as default

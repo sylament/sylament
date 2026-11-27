@@ -12,7 +12,7 @@ description: TypeScript, the asset workspaces, the JS build script and how Stimu
 - **Declare every import in the importing workspace's own `package.json`;** `hoistPattern: []` blocks parent-walking, so "Module not found" means that manifest lacks it.
 - **Ship JavaScript only as a Stimulus controller, never as an entry module;** a panel page imports the application's own `sylament` entry, so a module of ours has no page to load on.
 - **Reach PHP only through AssetMapper,** which maps each bundle's `assets/dist` as `@sylament/<pkg>`; the two dependency graphs share nothing else.
-- **Keep `tsconfig.base.json` the only compiler config** (strict, ES2022, ESM, bundler resolution); every workspace `tsconfig.json` just extends it.
+- **Keep `tsconfig.base.json` the only compiler config** (strict, ES2022 plus `ES2023.Intl`'s types, ESM, bundler resolution); every workspace `tsconfig.json` just extends it.
 - **Write relative imports with the compiled `.js` extension;** the per-file build ships specifiers verbatim, so an extensionless import type-checks and then 404s.
 - **Never write `any` or a non-null `!`, and use `import type` and `const`;** Biome fails on all four.
 - **Biome checks only `packages/*/assets/src/**/*.{ts,js}`,** so `scripts/*.mjs` keep their existing style by hand.
@@ -24,7 +24,7 @@ description: TypeScript, the asset workspaces, the JS build script and how Stimu
 - **Import `@sylament/schemas/utils/*.js` only from a bundled entry** (over a `workspace:*` dev dependency); esbuild inlines that TypeScript source, which a per-file build cannot.
 - **No English default in TS:** a controller reads every string from a Stimulus value the template fills from the catalogue, because no catalogue reaches the browser and a default would ship untranslated.
 - **Replace a token with a function (`.replace(TOKEN, () => value)`), never a string,** because a `$&` in a tag, file name or label would otherwise expand into the match.
-- **No ICU in the browser:** a count text reaches a controller as a JSON map from `Intl.PluralRules` category to text holding a token (`__COUNT__`), and the controller picks the category for the document's locale and replaces the token with the formatted number, because only the server can format an ICU message (the message shape is in `catalogues.md`).
+- **No ICU in the browser:** a count text reaches a controller as a JSON map from `Intl.PluralRules` category to text holding a token (`__COUNT__`), one entry per category of the page's locale plus `other`, and a `locale` value the template fills from `app.locale` (`_` turned into `-`); the controller picks the category in that locale and replaces the token with the number `Intl.NumberFormat(locale, {useGrouping: 'always'})` formats, never reading `<html lang>`, because only the server can format an ICU message (the message shape is in `catalogues.md`).
 - **After a new controller lands, add it to the demo's `assets/controllers.json`;** StimulusBundle registers only what that file lists and skips the rest without an error.
 - **Declare a new controller `fetch: eager`;** a lazy one registers only when its element appears, which an element-less one like `dispatch` never has.
 - **Make a controller `lazy` only when its bundle is heavy and its element rare,** as `file-upload` (FilePond) is; everything else loads up front.

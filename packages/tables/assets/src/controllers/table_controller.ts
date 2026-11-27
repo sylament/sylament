@@ -1,5 +1,3 @@
-/// <reference lib="es2023.intl" />
-
 import { Controller } from "@hotwired/stimulus";
 import type { Component } from "@symfony/ux-live-component";
 

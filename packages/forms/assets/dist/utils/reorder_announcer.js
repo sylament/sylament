@@ -71,7 +71,7 @@ class ReorderAnnouncer {
     if (description === void 0 || status === null || message === "" || beforePeers.indexOf(operation.item) === afterPeers.indexOf(operation.item)) {
       return;
     }
-    const format = new Intl.NumberFormat();
+    const format = new Intl.NumberFormat(this.#options.locale());
     const values = {
       __LABEL__: description.getAttribute(LABEL_ATTRIBUTE) ?? "",
       __POSITION__: format.format(after.indexOf(operation.item) + 1),

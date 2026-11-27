@@ -9,7 +9,8 @@ class key_value_controller_default extends Controller {
   static targets = ["reorderStatus", "reorderDescription"];
   static values = {
     key: String,
-    movedMessage: String
+    movedMessage: String,
+    locale: String
   };
   #component = null;
   #announcer = null;
@@ -33,7 +34,8 @@ class key_value_controller_default extends Controller {
     this.#announcer = new ReorderAnnouncer(component, {
       descriptions: () => this.reorderDescriptionTargets,
       status: () => this.hasReorderStatusTarget ? this.reorderStatusTarget : null,
-      movedMessage: () => this.movedMessageValue
+      movedMessage: () => this.movedMessageValue,
+      locale: () => this.localeValue
     });
   }
   disconnect() {

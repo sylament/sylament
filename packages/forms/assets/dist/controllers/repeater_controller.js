@@ -16,7 +16,8 @@ class repeater_controller_default extends Controller {
   static values = {
     key: String,
     persist: Boolean,
-    movedMessage: String
+    movedMessage: String,
+    locale: String
   };
   #component = null;
   #announcer = null;
@@ -46,6 +47,7 @@ class repeater_controller_default extends Controller {
       descriptions: () => this.reorderDescriptionTargets,
       status: () => this.hasReorderStatusTarget ? this.reorderStatusTarget : null,
       movedMessage: () => this.movedMessageValue,
+      locale: () => this.localeValue,
       restoreFocus: true
     });
   }

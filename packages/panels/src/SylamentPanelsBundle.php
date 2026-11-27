@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Panels;
 
+use Sylament\Panels\Commands\InstallCommand;
 use Sylament\Panels\Controllers\PageController;
 use Sylament\Panels\DependencyInjection\Compiler\GlobalSearchProviderPass;
 use Sylament\Panels\DependencyInjection\Compiler\PageComponentPass;
@@ -25,6 +26,7 @@ use Sylament\Support\SylamentBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 
@@ -111,6 +113,15 @@ class SylamentPanelsBundle extends SylamentBundle
             ->set('sylament_panels.route_loader', PanelRouteLoader::class)
                 ->autowire()
                 ->tag('routing.route_loader')
+            ->set('sylament_panels.install_command', InstallCommand::class)
+                ->args([
+                    '$projectDirectory' => param('kernel.project_dir'),
+                    '$importMapManager' => service('asset_mapper.importmap.manager'),
+                    '$importMapConfigReader' => service('asset_mapper.importmap.config_reader'),
+                    '$router' => service('router'),
+                    '$panelRegistry' => service(PanelRegistry::class),
+                ])
+                ->tag('console.command')
             ->load(__NAMESPACE__ . '\\Twig\\Components\\', __DIR__ . '/Twig/Components/')
                 ->autowire()
                 ->autoconfigure();

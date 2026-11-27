@@ -5,10 +5,25 @@ declare(strict_types=1);
 namespace Sylament\Tests\Fixtures\Panels;
 
 use LogicException;
+use Sylament\Panels\Commands\InstallCommand;
 use Sylament\Panels\GlobalSearch\GlobalSearchResult;
 use Sylament\Panels\GlobalSearch\GlobalSearchResults;
+use Sylament\Panels\PanelRegistry;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
+use Symfony\Component\AssetMapper\AssetMapper;
+use Symfony\Component\AssetMapper\AssetMapperCompiler;
+use Symfony\Component\AssetMapper\AssetMapperRepository;
+use Symfony\Component\AssetMapper\CompiledAssetMapperConfigReader;
+use Symfony\Component\AssetMapper\Factory\MappedAssetFactory;
+use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
+use Symfony\Component\AssetMapper\ImportMap\ImportMapManager;
+use Symfony\Component\AssetMapper\ImportMap\RemotePackageDownloader;
+use Symfony\Component\AssetMapper\ImportMap\RemotePackageStorage;
+use Symfony\Component\AssetMapper\ImportMap\Resolver\PackageResolverInterface;
+use Symfony\Component\AssetMapper\Path\PublicAssetsPathResolver;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 trait PanelsHelpers
@@ -96,5 +111,47 @@ trait PanelsHelpers
     protected static function globalSearchUrls(GlobalSearchResults $results): array
     {
         return array_map(static fn (array $category): array => array_values(array_map(static fn (GlobalSearchResult $result): string => $result->url, $category)), $results->getCategories());
+    }
+
+    /**
+     * `sylament:install` over a project directory of the test's own, its import map read, written and mapped there,
+     * never in the kernel's project directory, whose `importmap.php` is a committed fixture; its package resolver
+     * throws, so a run that reaches for a remote package fails instead of downloading one.
+     */
+    protected static function installCommand(string $projectDirectory, ?RouterInterface $router = null, ?PanelRegistry $panelRegistry = null): CommandTester
+    {
+        $storage = new RemotePackageStorage($projectDirectory . '/assets/vendor');
+        $reader = new ImportMapConfigReader($projectDirectory . '/importmap.php', $storage);
+        $resolver = new class implements PackageResolverInterface {
+            public function resolvePackages(array $packagesToRequire): array
+            {
+                throw new LogicException('The install command reached for a remote package.');
+            }
+
+            public function downloadPackages(array $importMapEntries, ?callable $progressCallback = null): array
+            {
+                throw new LogicException('The install command reached for a remote package.');
+            }
+        };
+        $assetMapper = new AssetMapper(
+            new AssetMapperRepository(['assets' => ''], $projectDirectory),
+            new MappedAssetFactory(new PublicAssetsPathResolver(), new AssetMapperCompiler([], static fn (): never => throw new LogicException('The install command compiled an asset.')), $projectDirectory . '/assets/vendor'),
+            new CompiledAssetMapperConfigReader($projectDirectory . '/public/assets'),
+        );
+        $container = static::getContainer();
+        $router ??= $container->get('router');
+        $panelRegistry ??= $container->get(PanelRegistry::class);
+
+        if ((! $router instanceof RouterInterface) || (! $panelRegistry instanceof PanelRegistry)) {
+            throw new LogicException('The kernel holds no router or no panel registry.');
+        }
+
+        return new CommandTester(new InstallCommand(
+            projectDirectory: $projectDirectory,
+            importMapManager: new ImportMapManager($assetMapper, $reader, new RemotePackageDownloader($storage, $reader, $resolver), $resolver),
+            importMapConfigReader: $reader,
+            router: $router,
+            panelRegistry: $panelRegistry,
+        ));
     }
 }

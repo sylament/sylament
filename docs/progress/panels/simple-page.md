@@ -40,6 +40,7 @@ Filament's page-tier `HasMaxWidth` trait (`$maxWidth`, `getMaxWidth()`) is `@dep
 | [`Pages\Concerns\HasTopbar`](../../../packages/panels/src/Pages/Concerns/HasTopbar.php) — `$hasTopbar` + `hasTopbar()` | [`Pages/Concerns/HasTopbar.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasTopbar.php) | done | — | — |
 | [`SimpleLayout`](../../../packages/panels/templates/components/SimpleLayout/index.html.twig) | [`layout/simple.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/simple.blade.php) | done | — | [diverges](#the-simple-layouts-auth-gates-are-absent-and-the-strip-holds-the-ordinary-user-menu) |
 | [`SimpleHeader`](../../../packages/panels/templates/components/SimpleHeader/index.html.twig) | [`header/simple.blade.php`](../../../vendor/filament/filament/resources/views/components/header/simple.blade.php) | done | — | — |
+| The simple page's render-hook positions (`panels::simple-page.start`, `.end`) | `page/simple.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-simple-page-renders-filaments-positions-at-its-roots-edges) |
 | [`Support\Enums\Width`](../../../packages/support/src/Enums/Width.php) | [`support/Enums/Width.php`](../../../vendor/filament/support/src/Enums/Width.php) | done | — | — |
 | [`Page::$maxContentWidth`](../../../packages/panels/src/Pages/Page.php) + `getMaxContentWidth()` | [`BasePage`](../../../vendor/filament/filament/src/Pages/BasePage.php)'s pair | done | — | [semantics](#the-width-resolution-is-one-ladder-in-the-controller) |
 | [`Panel\Concerns\HasMaxContentWidth`](../../../packages/panels/src/Panel/Concerns/HasMaxContentWidth.php) — `maxContentWidth()` / `simplePageMaxContentWidth()` and their getters | [`Panel/Concerns/HasMaxContentWidth.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasMaxContentWidth.php) | done | — | [semantics](#the-width-resolution-is-one-ladder-in-the-controller) |
@@ -91,6 +92,10 @@ What they genuinely share is the guard, and the alternative — a third partial 
 
 The copy is verbatim on purpose: the two must agree, and a *reworded* copy is what would let them drift.
 If the guard grows a fourth value, both templates change together.
+
+### The simple page renders Filament's positions at its root's edges
+
+The simple page partial renders `panels::simple-page.start` first in its root and `panels::simple-page.end` after the modals outlet, before the unsaved-changes marker, each passing `this.getRenderHookScopes`, where `page/simple.blade.php` renders them.
 
 ## Divergences
 

@@ -13,9 +13,10 @@ use Sylament\Tests\Fixtures\Panels\Resources\GardenResource;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
- * A panel whose own hooks mark every position the document, the two layouts and the shell render, one more
- * at the body's start for its hooked page and one at the content's start for the garden
- * resource, and a `fixture::panel` hook its pages and relation manager render from partials.
+ * A panel whose own hooks mark every position the document, the two layouts and the shell render, the page
+ * chrome's for its hooked page and the simple page's for its hooked simple page, one more at the body's start for
+ * its hooked page and one at the content's start for the garden resource, and a `fixture::panel` hook its pages and
+ * relation manager render from partials.
  */
 final class RenderHooksPanelProvider extends PanelProvider
 {
@@ -60,6 +61,30 @@ final class RenderHooksPanelProvider extends PanelProvider
         PanelsRenderHook::BODY_END,
     ];
 
+    /**
+     * The page chrome's positions, marked for the hooked page alone.
+     *
+     * @var list<string>
+     */
+    public const array PAGE_POSITIONS = [
+        PanelsRenderHook::PAGE_START,
+        PanelsRenderHook::PAGE_HEADER_HEADING_BEFORE,
+        PanelsRenderHook::PAGE_HEADER_HEADING_AFTER,
+        PanelsRenderHook::PAGE_HEADER_ACTIONS_BEFORE,
+        PanelsRenderHook::PAGE_HEADER_ACTIONS_AFTER,
+        PanelsRenderHook::PAGE_END,
+    ];
+
+    /**
+     * The simple page's positions, marked for the hooked simple page alone.
+     *
+     * @var list<string>
+     */
+    public const array SIMPLE_PAGE_POSITIONS = [
+        PanelsRenderHook::SIMPLE_PAGE_START,
+        PanelsRenderHook::SIMPLE_PAGE_END,
+    ];
+
     public function panel(Panel $panel): Panel
     {
         $panel
@@ -73,6 +98,14 @@ final class RenderHooksPanelProvider extends PanelProvider
 
         foreach (self::POSITIONS as $position) {
             $panel->renderHook($position, static fn (): string => self::marker($position));
+        }
+
+        foreach (self::PAGE_POSITIONS as $position) {
+            $panel->renderHook($position, static fn (): string => self::marker($position), scopes: HookedPage::class);
+        }
+
+        foreach (self::SIMPLE_PAGE_POSITIONS as $position) {
+            $panel->renderHook($position, static fn (): string => self::marker($position), scopes: HookedSimplePage::class);
         }
 
         return $panel;

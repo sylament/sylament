@@ -19,10 +19,12 @@
         }],
     }, attributes.all) }}
 >
+    {{ sy_render_hook('panels::page.start', scopes: this.getRenderHookScopes) }}
+
     <div class="sy-pa-page-header-main-ctn">
         {% block page_header %}
             {% if headerActions is not empty or breadcrumbs is not empty or heading is sy_filled or subheading is sy_filled %}
-                <twig:SylamentPanels:Header :breadcrumbs="breadcrumbs" :heading="heading" :subheading="subheading" :actionsAlignment="headerActionsAlignment">
+                <twig:SylamentPanels:Header :breadcrumbs="breadcrumbs" :heading="heading" :subheading="subheading" :actionsAlignment="headerActionsAlignment" :renderHookScopes="this.getRenderHookScopes">
                     <twig:block name="actions">
                         {% for action in headerActions %}
                             {{ sy_render_component(action) }}
@@ -34,7 +36,7 @@
 
         <div class="sy-pa-page-main">
             {% if subNavigation is not empty %}
-                <twig:SylamentPanels:SubNavigation :navigation="subNavigation" :position="subNavigationPosition" />
+                <twig:SylamentPanels:SubNavigation :navigation="subNavigation" :position="subNavigationPosition" :renderHookScopes="this.getRenderHookScopes" />
             {% endif %}
 
             <div class="sy-pa-page-content">
@@ -42,7 +44,7 @@
             </div>
 
             {% if subNavigation is not empty %}
-                <twig:SylamentPanels:SubNavigation :navigation="subNavigation" :position="subNavigationPosition" :end="true" />
+                <twig:SylamentPanels:SubNavigation :navigation="subNavigation" :position="subNavigationPosition" :end="true" :renderHookScopes="this.getRenderHookScopes" />
             {% endif %}
         </div>
 
@@ -50,6 +52,8 @@
     </div>
 
     <twig:SylamentActions:Modals />
+
+    {{ sy_render_hook('panels::page.end', scopes: this.getRenderHookScopes) }}
 
     {% if hasUnsavedDataChangesAlert or guardsActionChanges %}
         <div class="sy-pa-unsaved-changes" {{ stimulus_controller('sylament--panels--unsaved-changes', {

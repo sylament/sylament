@@ -2,21 +2,39 @@
     navigation = [],
     position = null,
 
-    end = false
+    end = false,
+
+    renderHookScopes = []
 %}
 
 {% set positionValue = position.value ?? null %}
 
 {% if end %}
     {% if positionValue == 'end' %}
-        {% block sub_navigation_end %}<twig:SylamentPanels:SubNavigationSidebar :navigation="navigation" />{% endblock sub_navigation_end %}
+        {{ sy_render_hook('panels::page.sub-navigation.end.before', scopes: renderHookScopes) }}
+
+        {% block sub_navigation_end %}<twig:SylamentPanels:SubNavigationSidebar :navigation="navigation" :renderHookScopes="renderHookScopes" />{% endblock sub_navigation_end %}
+
+        {{ sy_render_hook('panels::page.sub-navigation.end.after', scopes: renderHookScopes) }}
     {% endif %}
 {% else %}
+    {{ sy_render_hook('panels::page.sub-navigation.module-menu.before', scopes: renderHookScopes) }}
+
     {% block sub_navigation_mobile %}<twig:SylamentPanels:SubNavigationMobileMenu :navigation="navigation" />{% endblock sub_navigation_mobile %}
 
+    {{ sy_render_hook('panels::page.sub-navigation.module-menu.after', scopes: renderHookScopes) }}
+
     {% if positionValue == 'start' %}
-        {% block sub_navigation_start %}<twig:SylamentPanels:SubNavigationSidebar :navigation="navigation" />{% endblock sub_navigation_start %}
+        {{ sy_render_hook('panels::page.sub-navigation.start.before', scopes: renderHookScopes) }}
+
+        {% block sub_navigation_start %}<twig:SylamentPanels:SubNavigationSidebar :navigation="navigation" :renderHookScopes="renderHookScopes" />{% endblock sub_navigation_start %}
+
+        {{ sy_render_hook('panels::page.sub-navigation.start.after', scopes: renderHookScopes) }}
     {% elseif positionValue == 'top' %}
+        {{ sy_render_hook('panels::page.sub-navigation.top.before', scopes: renderHookScopes) }}
+
         {% block sub_navigation_top %}<twig:SylamentPanels:SubNavigationTabs :navigation="navigation" />{% endblock sub_navigation_top %}
+
+        {{ sy_render_hook('panels::page.sub-navigation.top.after', scopes: renderHookScopes) }}
     {% endif %}
 {% endif %}

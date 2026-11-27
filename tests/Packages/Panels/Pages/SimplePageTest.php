@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Panels\Pages\CardSimplePage;
+use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -75,4 +76,10 @@ describe('unsaved changes', function (): void {
             ->and($unguarded->filter(Selectors::SIMPLE_PAGE))->toHaveCount(1)
             ->and($this->unsavedChangesGuard($unguarded))->toBeNull();
     });
+});
+
+it("renders Filament's simple-page positions at its root's edges, around its content", function (): void {
+    $page = $this->visit('/render-hooks/hooked-simple-page')->filter(Selectors::SIMPLE_PAGE);
+
+    expect(RenderHooksPanelProvider::markersAround($page, '.sy-pa-simple-page-content'))->toBe(['panels::simple-page.start', '.sy-pa-simple-page-content', 'panels::simple-page.end']);
 });

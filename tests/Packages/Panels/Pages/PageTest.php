@@ -13,6 +13,7 @@ use Sylament\Tests\Fixtures\Panels\Pages\NotesPage;
 use Sylament\Tests\Fixtures\Panels\Pages\OrphanPage;
 use Sylament\Tests\Fixtures\Panels\Pages\SettingsFirstPage;
 use Sylament\Tests\Fixtures\Panels\Pages\SettingsPage;
+use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListModalArticles;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
@@ -243,6 +244,16 @@ describe('render hooks', function (): void {
 
         expect($scoped($this->visit('/render-hooks/hooked-page')))->toBe(2)
             ->and($scoped($this->visit('/render-hooks/hooked-simple-page')))->toBe(0);
+    });
+
+    it("renders Filament's page positions at its root's edges and hands its scopes to its header's, for its own hooks alone", function (): void {
+        $page = $this->visit('/render-hooks/hooked-page')->filter(Selectors::PAGE);
+        $elsewhere = $this->visit('/render-hooks/gardens')->filter(Selectors::PAGE);
+
+        expect(RenderHooksPanelProvider::markersAround($page, '.sy-pa-page-header-main-ctn', '[data-fixture-hook^="panels::page."]'))->toBe([
+            'panels::page.start', '.sy-pa-page-header-main-ctn', 'panels::page.header.heading.before', 'panels::page.header.heading.after', 'panels::page.header.actions.before', 'panels::page.header.actions.after', 'panels::page.end',
+        ])
+            ->and(RenderHooksPanelProvider::markers($elsewhere->filter('[data-fixture-hook^="panels::page."]')))->toBe([]);
     });
 });
 

@@ -51,7 +51,7 @@ Every member this file describes is inherited by the resource base and by every 
 | `HasErrorNotifications` / `onValidationError()` / `$reportValidationErrorUsing` | [`Pages/Concerns/HasErrorNotifications.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasErrorNotifications.php) | todo | — | [assets.md](assets.md#surface) · [detail](#reportvalidationerrorusing-waits-as-filaments-static-closure) |
 | `CanAuthorizeAccess` | [`Pages/Concerns/CanAuthorizeAccess.php`](../../../vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php) | blocked | authorization | — |
 | [`getRenderHookScopes()`](../../../packages/panels/src/Pages/Page.php), through [`HasRenderHookScopes`](../../../packages/schemas/src/Contracts/HasRenderHookScopes.php) | [`BasePage::getRenderHookScopes()`](../../../vendor/filament/filament/src/Pages/BasePage.php) | done | — | [semantics](#a-page-scopes-its-render-hooks-to-its-class) |
-| The page chrome's render-hook positions (`panels::page.*`) | `page/index.blade.php`'s `FilamentView::renderHook()` calls | todo | — | — |
+| The page chrome's render-hook positions (`panels::page.*`) | `page/index.blade.php`'s and `header/index.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-page-chrome-renders-filaments-page-positions-with-the-pages-scopes) · [has-sub-navigation.md](has-sub-navigation.md#the-band-renders-filaments-positions-with-the-pages-scopes) |
 | Clusters (`getCluster()`, the cluster breadcrumb and navigation arms) | [`Clusters/`](../../../vendor/filament/filament/src/Clusters) | blocked | clusters | — |
 | Widgets on a page (`getHeaderWidgets()`, `getFooterWidgets()`, `getWidgetData()`) | `BasePage`'s widget arms | blocked | `sylament/widgets` | — |
 | _rest not audited yet_ | — | — | — | — |
@@ -186,6 +186,15 @@ The `content` block holds the page, as both shipped layouts read it.
 
 `Page::getRenderHookScopes()` returns `[static::class]`, a resource page adds its resource class, and a relation manager returns its own class and the class of the page embedding it, as Filament's do; `Page` and `RelationManager` implement schemas' `HasRenderHookScopes`.
 `PageController` reads the page's scopes and passes them to the Document and its layout as `renderHookScopes`, so a hook registered with `scopes: EditPost::class` renders in that page's document and shell and nowhere else, and one scoped to a resource renders on each of its pages.
+
+### The page chrome renders Filament's page positions with the page's scopes
+
+The base partial renders `panels::page.start` first in the page root and `panels::page.end` after the modals outlet, before the unsaved-changes marker, where `page/index.blade.php` renders them, each passing `this.getRenderHookScopes`.
+`Header` renders `panels::page.header.heading.before` and `.after` around the heading, after the breadcrumbs and before the subheading, and `panels::page.header.actions.before` and `.after` inside the actions container around the actions row, outside the `header_heading` and `header_actions` blocks, where `header/index.blade.php` renders them.
+`Header` is an anonymous component with no `this` of the page, so the page hands it its scopes as the `renderHookScopes` prop, which defaults to none.
+Each pair renders once, and the headings wrapper and the actions container open for a hook's output alone, as Filament's keep theirs when the captured content is not empty; a hook's output counts as content by its markup, not its text, so a hook rendering only an icon opens them too.
+The header itself renders only when the page has something to head, as Filament's does, so a page with no heading, breadcrumbs or actions renders none of the header's four positions.
+The positions render on a page GET and on every live re-render of the page, since the chrome is the page's live root.
 
 ### `refresh` is a listener, and therefore also a no-op action any client can call
 

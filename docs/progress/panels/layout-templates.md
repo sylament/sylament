@@ -83,8 +83,8 @@ The account half lands with auth; the theme toggles are panel settings that need
 
 ### The other hosts' render-hook positions arrive with their hosts
 
-`PanelsRenderHook` carries the constants of the positions the Document, the two layouts, the topbar, the sidebar, global search and the user menu render, and `RenderHookNamesTest` fails a constant no template renders.
-The positions of the page chrome, the sub-navigation band and the resource pages' tables, which Sylament's templates also render, are not rendered yet, so their constants are not in the class.
+`PanelsRenderHook` carries the constants of the positions the Document, the two layouts, the topbar, the sidebar, global search, the user menu, the page chrome, the simple page and the sub-navigation band render, and `RenderHookNamesTest` fails a constant no template renders.
+The positions of the resource pages' and the relation managers' tables, which Sylament's templates also render, are not rendered yet, so their constants are not in the class; the page chrome's are [custom-pages.md](custom-pages.md#the-page-chrome-renders-filaments-page-positions-with-the-pages-scopes)'s and the band's [has-sub-navigation.md](has-sub-navigation.md#the-band-renders-filaments-positions-with-the-pages-scopes)'s.
 **Next step:** render each of those hosts' Filament positions and add its constants in the same change; the auth, tenancy and widget positions follow their hosts.
 
 ## Semantics

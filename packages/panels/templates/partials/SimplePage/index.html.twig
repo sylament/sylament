@@ -8,6 +8,8 @@
 {% set savedDataHash = hasUnsavedDataChangesAlert ? this.savedDataHash : null %}
 
 <div {{ sy_attrs({class: ['sy sy-pa-simple-page', this.getPageClasses]}, attributes.all) }}>
+    {{ sy_render_hook('panels::simple-page.start', scopes: this.getRenderHookScopes) }}
+
     <div class="sy-pa-simple-page-content">
         {% if heading is sy_filled or hasLogo or subheading is sy_filled %}
             {% block simple_page_header %}
@@ -27,6 +29,8 @@
     </div>
 
     <twig:SylamentActions:Modals />
+
+    {{ sy_render_hook('panels::simple-page.end', scopes: this.getRenderHookScopes) }}
 
     {% if hasUnsavedDataChangesAlert or guardsActionChanges %}
         <div class="sy-pa-unsaved-changes" {{ stimulus_controller('sylament--panels--unsaved-changes', {

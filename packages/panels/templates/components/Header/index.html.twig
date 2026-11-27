@@ -4,14 +4,22 @@
     subheading = null,
 
     actions = sy_markup(block('actions') ?? null),
-    actionsAlignment = null
+    actionsAlignment = null,
+
+    renderHookScopes = []
 %}
+
+{% set beforeHeading = sy_render_hook('panels::page.header.heading.before', scopes: renderHookScopes) %}
+{% set afterHeading = sy_render_hook('panels::page.header.heading.after', scopes: renderHookScopes) %}
+{% set beforeActions = sy_render_hook('panels::page.header.actions.before', scopes: renderHookScopes) %}
+{% set afterActions = sy_render_hook('panels::page.header.actions.after', scopes: renderHookScopes) %}
 
 {% set hasBreadcrumbs = breadcrumbs is not empty %}
 {% set hasHeading = heading is sy_filled %}
 {% set hasSubheading = subheading is sy_filled %}
-{% set hasHeadings = hasHeading or hasSubheading %}
+{% set hasHeadings = hasHeading or hasSubheading or (beforeHeading ~ afterHeading)|trim is not empty %}
 {% set hasActions = actions is sy_filled %}
+{% set hasActionsContent = hasActions or (beforeActions ~ afterActions)|trim is not empty %}
 {% set actionsAlignmentClass = actionsAlignment is not null ? 'sy-align-' ~ (actionsAlignment.value ?? actionsAlignment) : null %}
 
 <header {{ sy_attrs({class: ['sy sy-pa-header', {'sy-pa-header-has-breadcrumbs': hasBreadcrumbs}]}, attributes.all) }}>
@@ -21,9 +29,13 @@
                 {% block header_breadcrumbs %}<twig:SylamentSupport:Breadcrumbs :breadcrumbs="breadcrumbs" />{% endblock header_breadcrumbs %}
             {% endif %}
 
+            {{ beforeHeading }}
+
             {% if hasHeading %}
                 {% block header_heading %}<h1 class="sy-pa-header-heading">{{ heading }}</h1>{% endblock header_heading %}
             {% endif %}
+
+            {{ afterHeading }}
 
             {% if hasSubheading %}
                 {% block header_subheading %}<p class="sy-pa-header-subheading">{{ subheading }}</p>{% endblock header_subheading %}
@@ -31,13 +43,19 @@
         </div>
     {% endif %}
 
-    {% if hasActions %}
+    {% if hasActionsContent %}
         <div class="sy-pa-header-actions-ctn">
-            {% block header_actions %}
-                <div {{ sy_attrs({class: ['sy-pa-header-actions', actionsAlignmentClass]}) }}>
-                    {{ actions }}
-                </div>
-            {% endblock header_actions %}
+            {{ beforeActions }}
+
+            {% if hasActions %}
+                {% block header_actions %}
+                    <div {{ sy_attrs({class: ['sy-pa-header-actions', actionsAlignmentClass]}) }}>
+                        {{ actions }}
+                    </div>
+                {% endblock header_actions %}
+            {% endif %}
+
+            {{ afterActions }}
         </div>
     {% endif %}
 </header>

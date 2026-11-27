@@ -1,6 +1,12 @@
-{% props navigation = [] %}
+{% props
+    navigation = [],
+
+    renderHookScopes = []
+%}
 
 <div {{ sy_attrs({class: 'sy sy-pa-sub-navigation-sidebar-ctn'}, attributes.all) }}>
+    {{ sy_render_hook('panels::page.sub-navigation.sidebar.before', scopes: renderHookScopes) }}
+
     {% block sub_navigation_sidebar_groups %}
         <ul class="sy-pa-sub-navigation-sidebar">
             {% for group in navigation %}
@@ -8,4 +14,6 @@
             {% endfor %}
         </ul>
     {% endblock sub_navigation_sidebar_groups %}
+
+    {{ sy_render_hook('panels::page.sub-navigation.sidebar.after', scopes: renderHookScopes) }}
 </div>

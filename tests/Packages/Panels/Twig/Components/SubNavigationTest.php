@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -20,4 +21,16 @@ it('mounts the narrow-screen menu ahead of the content, and the band once at the
     'start' => ['/navigation-start/banded', ['menu', 'sidebar', 'content']],
     'end' => ['/navigation-band/banded', ['menu', 'content', 'sidebar']],
     'top' => ['/navigation-band/top-banded', ['menu', 'tabs', 'content']],
+]);
+
+it("renders Filament's band positions around the narrow-screen menu and around the band at its position, with the page's scopes", function (string $uri, array $positions): void {
+    $page = $this->visit($uri)->filter(Selectors::PAGE);
+
+    expect(RenderHooksPanelProvider::markers($page))->toBe(['panels::page.sub-navigation.module-menu.before', 'panels::page.sub-navigation.module-menu.after', ...$positions])
+        ->and(RenderHooksPanelProvider::markersAround($page, Selectors::SUB_NAVIGATION_MENU, '[data-fixture-hook*=".module-menu."]'))->toBe(['panels::page.sub-navigation.module-menu.before', Selectors::SUB_NAVIGATION_MENU, 'panels::page.sub-navigation.module-menu.after'])
+        ->and(RenderHooksPanelProvider::markers($page->filter(Selectors::SUB_NAVIGATION)))->toBe(array_values(array_filter($positions, static fn (string $position): bool => str_contains($position, '.sidebar.'))));
+})->with([
+    'at the start' => ['/navigation-start/banded', ['panels::page.sub-navigation.start.before', 'panels::page.sub-navigation.sidebar.before', 'panels::page.sub-navigation.sidebar.after', 'panels::page.sub-navigation.start.after']],
+    'on top' => ['/navigation-start/top-banded', ['panels::page.sub-navigation.top.before', 'panels::page.sub-navigation.top.after']],
+    'at the end' => ['/navigation-band/banded', ['panels::page.sub-navigation.end.before', 'panels::page.sub-navigation.sidebar.before', 'panels::page.sub-navigation.sidebar.after', 'panels::page.sub-navigation.end.after']],
 ]);

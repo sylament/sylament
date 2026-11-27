@@ -49,7 +49,7 @@ The band of sibling pages a page draws beside its own content — Edit ↔ Manag
 | `badgeTooltip` on a band item | `NavigationItem::badgeTooltip()` on the plain-page item | blocked | [`HasBadgeTooltip` on `NavigationItem`](navigation-item.md#the-badge-tooltip-and-extra-attributes-wait-on-a-sidebar-template-that-renders-them) | [detail](#a-band-item-carries-no-badge-tooltip-until-navigationitem-has-one) |
 | The `canAccess()` filter in `generateNavigationItems()` | the `$isResourcePage ? canAccess($parameters) : canAccess()` pair | blocked | authorization | [detail](#a-band-lists-every-sibling-page-whether-or-not-the-viewer-may-open-it) |
 | The cluster arms — `getSubNavigation()`'s cluster branch, the position's cluster tier | same | skipped | — | [diverges](#the-cluster-arms-are-not-ported-so-the-resource-page-hard-override-is-moot) |
-| Render hooks around the band | `PanelsRenderHook::PAGE_SUB_NAVIGATION_*` | blocked | render hooks | — |
+| Render hooks around the band | `PanelsRenderHook::PAGE_SUB_NAVIGATION_*` | done | — | [semantics](#the-band-renders-filaments-positions-with-the-pages-scopes) · [diverges](#the-mobile-menus-positions-sit-after-the-header-with-no-container-of-their-own) |
 
 ## Blocks
 
@@ -128,6 +128,13 @@ A labelled group becomes a dropdown-triggering tab over support's `Dropdown`, wh
 
 `TabsItem` emits `aria-current="page"` on an active anchor and `aria-current="true"` on an active button, and the trigger tab of the group holding the active item is a button.
 So an assertion on the active tab targets `[aria-current="page"]` and never a bare `[aria-current]`, which also matches that group trigger.
+
+### The band renders Filament's positions with the page's scopes
+
+`SubNavigation` renders `panels::page.sub-navigation.start.before` and `.after` around the band at the start, `.top.before` and `.after` around the tab strip, and `.end.before` and `.after` around the band at the end, each outside the block of the band it brackets, where `page/index.blade.php` renders them.
+`SubNavigationSidebar` renders `panels::page.sub-navigation.sidebar.before` and `.after` inside its container around the group list, for the start and the end band alike, as `page/sub-navigation/sidebar.blade.php` does.
+The page passes `this.getRenderHookScopes` to the dispatcher as its `renderHookScopes` prop, which the dispatcher hands the sidebar, since neither anonymous component has the page's `this`; both default to no scopes.
+The constants are Filament's, `PAGE_SUB_NAVIGATION_MOBILE_MENU_BEFORE` and `_AFTER` included, whose values Filament spells `panels::page.sub-navigation.module-menu.before` and `.after`; the port keeps that spelling, since a hook registered by the constant or by Filament's value then renders alike.
 
 ## Divergences
 
@@ -212,3 +219,9 @@ The sub-navigation half of that gate behaves identically — the band renders be
 Filament's `getSubNavigation()` returns a cluster's components when the page belongs to one, and its `Resources\Pages\Page` overrides the method back to `[]` so a resource page never picks up its cluster's band by accident.
 Clusters are not ported, so the base hook is a plain `[]` and the resource-page override has nothing to guard against — it is not ported either.
 [`InteractsWithRecord::getSubNavigation()`](interacts-with-record.md) is what fills the hook on a **record** page, bridging to the resource, which is Filament's arrangement exactly once the cluster arm is gone.
+
+### The mobile menu's positions sit after the header, with no container of their own
+
+`panels::page.sub-navigation.module-menu.before` and `.after` sit around the narrow-screen menu on the dispatcher's pre-content pass, inside `.sy-pa-page-main` after the page header, where Filament mounts the menu and its two positions before the header.
+Filament also wraps each position in its own `fi-page-main-sub-navigation-mobile-menu-render-hook-ctn`, styled `contents md:hidden`, so a hook there shows on a narrow screen only; the port renders the two positions bare, so a hook there shows at every width, until the band's stylesheet gains the container's rule.
+

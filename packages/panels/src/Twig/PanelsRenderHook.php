@@ -36,6 +36,38 @@ class PanelsRenderHook
 
     public const string LAYOUT_START = 'panels::layout.start';
 
+    public const string PAGE_END = 'panels::page.end';
+
+    public const string PAGE_HEADER_ACTIONS_AFTER = 'panels::page.header.actions.after';
+
+    public const string PAGE_HEADER_ACTIONS_BEFORE = 'panels::page.header.actions.before';
+
+    public const string PAGE_HEADER_HEADING_AFTER = 'panels::page.header.heading.after';
+
+    public const string PAGE_HEADER_HEADING_BEFORE = 'panels::page.header.heading.before';
+
+    public const string PAGE_START = 'panels::page.start';
+
+    public const string PAGE_SUB_NAVIGATION_MOBILE_MENU_AFTER = 'panels::page.sub-navigation.module-menu.after';
+
+    public const string PAGE_SUB_NAVIGATION_MOBILE_MENU_BEFORE = 'panels::page.sub-navigation.module-menu.before';
+
+    public const string PAGE_SUB_NAVIGATION_SIDEBAR_AFTER = 'panels::page.sub-navigation.sidebar.after';
+
+    public const string PAGE_SUB_NAVIGATION_SIDEBAR_BEFORE = 'panels::page.sub-navigation.sidebar.before';
+
+    public const string PAGE_SUB_NAVIGATION_START_AFTER = 'panels::page.sub-navigation.start.after';
+
+    public const string PAGE_SUB_NAVIGATION_START_BEFORE = 'panels::page.sub-navigation.start.before';
+
+    public const string PAGE_SUB_NAVIGATION_TOP_AFTER = 'panels::page.sub-navigation.top.after';
+
+    public const string PAGE_SUB_NAVIGATION_TOP_BEFORE = 'panels::page.sub-navigation.top.before';
+
+    public const string PAGE_SUB_NAVIGATION_END_AFTER = 'panels::page.sub-navigation.end.after';
+
+    public const string PAGE_SUB_NAVIGATION_END_BEFORE = 'panels::page.sub-navigation.end.before';
+
     public const string SCRIPTS_AFTER = 'panels::scripts.after';
 
     public const string SCRIPTS_BEFORE = 'panels::scripts.before';
@@ -55,6 +87,10 @@ class PanelsRenderHook
     public const string SIMPLE_LAYOUT_END = 'panels::simple-layout.end';
 
     public const string SIMPLE_LAYOUT_START = 'panels::simple-layout.start';
+
+    public const string SIMPLE_PAGE_END = 'panels::simple-page.end';
+
+    public const string SIMPLE_PAGE_START = 'panels::simple-page.start';
 
     public const string STYLES_AFTER = 'panels::styles.after';
 

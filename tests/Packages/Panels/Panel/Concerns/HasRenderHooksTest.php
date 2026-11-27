@@ -8,6 +8,7 @@ use Sylament\Tests\Fixtures\Panels\Pages\HookedPage;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\HookedSeedlingsRelationManager;
+use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 
 describe('document', function (): void {
@@ -22,18 +23,21 @@ describe('document', function (): void {
             'panels::topbar.after',
             'panels::layout.start',
             'panels::sidebar.start', 'panels::sidebar.logo.before', 'panels::sidebar.logo.after', 'panels::sidebar.nav.start', 'panels::sidebar.nav.end', 'panels::sidebar.footer',
-            'panels::content.before', 'panels::content.start', 'panels::content.end', 'panels::content.after', 'panels::footer', 'panels::layout.end',
+            'panels::content.before', 'panels::content.start',
+            'panels::page.start', 'panels::page.header.heading.before', 'panels::page.header.heading.after', 'panels::page.header.actions.before', 'panels::page.header.actions.after', 'panels::page.end',
+            'panels::content.end', 'panels::content.after', 'panels::footer', 'panels::layout.end',
             'panels::body.end',
         ])
             ->and(RenderHooksPanelProvider::markers($page->filter('head')))->toHaveCount(6)
-            ->and(RenderHooksPanelProvider::markers($page->filter('main')))->toBe(['panels::content.start', 'panels::content.end']);
+            ->and(RenderHooksPanelProvider::markers($page->filter('main')))->toHaveCount(8)
+            ->and(RenderHooksPanelProvider::markers($page->filter('main ' . Selectors::PAGE)))->toHaveCount(6);
     });
 
     it("renders the panel's hooks at every position of the simple shell", function (): void {
         $page = $this->visit('/render-hooks/hooked-simple-page');
 
         expect(RenderHooksPanelProvider::markers($page->filter('body')))->toBe([
-            'panels::body.start', 'panels::simple-layout.start', 'panels::user-menu.before', 'panels::user-menu.after', 'panels::footer', 'panels::simple-layout.end', 'panels::body.end',
+            'panels::body.start', 'panels::simple-layout.start', 'panels::user-menu.before', 'panels::user-menu.after', 'panels::simple-page.start', 'panels::simple-page.end', 'panels::footer', 'panels::simple-layout.end', 'panels::body.end',
         ]);
     });
 

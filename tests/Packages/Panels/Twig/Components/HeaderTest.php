@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Sylament\Support\Enums\Alignment;
+use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
+use Sylament\Tests\Fixtures\Panels\ScopedRenderHooks;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
@@ -46,4 +48,22 @@ it("renders an application's override of its heading block beside the heading, o
 
     expect($headed->filter('.sy-pa-header-headings > *')->each(static fn (Crawler $element): string => $element->text()))->toBe(['Orders', 'Updated daily.'])
         ->and($unheaded->filter('.fixture-heading-override'))->toHaveCount(0);
+});
+
+it("renders Filament's positions around the heading and the actions with the scopes it is handed, a hook alone opening their containers", function (): void {
+    $scoped = $this->renderTwigComponent('SylamentPanels:Header', ['renderHookScopes' => [ScopedRenderHooks::HEADER_SCOPE]])->crawler();
+    $unscoped = $this->renderTwigComponent('SylamentPanels:Header')->crawler();
+
+    expect(RenderHooksPanelProvider::markers($scoped->filter('.sy-pa-header-headings')))->toBe(['panels::page.header.heading.before', 'panels::page.header.heading.after'])
+        ->and(RenderHooksPanelProvider::markers($scoped->filter(Selectors::HEADER_ACTIONS_CONTAINER)))->toBe(['panels::page.header.actions.before', 'panels::page.header.actions.after'])
+        ->and($scoped->filter(Selectors::HEADER_ACTIONS))->toHaveCount(0)
+        ->and($unscoped->filter('.sy-pa-header-headings, ' . Selectors::HEADER_ACTIONS_CONTAINER))->toHaveCount(0);
+});
+
+it('renders the positions around the heading between the breadcrumbs and the subheading, and those around the actions around their row', function (): void {
+    $header = $this->renderTwigComponent('SylamentPanels:Header', ['breadcrumbs' => ['Orders'], 'heading' => 'Orders', 'subheading' => 'Every order', 'renderHookScopes' => [ScopedRenderHooks::HEADER_SCOPE]], blocks: ['actions' => '<button type="button">Export</button>'])->crawler();
+    $regions = [SupportSelectors::BREADCRUMBS => 'breadcrumbs', Selectors::PAGE_HEADING => 'heading', 'p.sy-pa-header-subheading' => 'subheading', Selectors::HEADER_ACTIONS => 'actions'];
+
+    expect($header->filter('[data-fixture-hook], ' . implode(', ', array_keys($regions)))->each(static fn (Crawler $node): string => $node->attr('data-fixture-hook') ?? (string) array_find($regions, static fn (string $region, string $selector): bool => $node->matches($selector))))
+        ->toBe(['breadcrumbs', 'panels::page.header.heading.before', 'heading', 'panels::page.header.heading.after', 'subheading', 'panels::page.header.actions.before', 'actions', 'panels::page.header.actions.after']);
 });

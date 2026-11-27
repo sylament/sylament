@@ -80,7 +80,7 @@ The same deferral is recorded on [the modal's own ladder](../support/modal.md#th
 ### The resets are hand-built because `getFiltersResetAction()` is not ported
 
 Filament renders both resets from one action object: `getFiltersResetAction()` builds a `resetFilters` action (`->action('resetTableFiltersForm')`, colour `danger`) behind a `filtersResetAction(?Closure)` seam, and `HasFilters::generateFiltersHtml()` takes it as `resetAction`, rendering it as a link in the header and as a button in the footer, each only when it `isVisible()` ([`HasFilters.php`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) at `:731` and `:747`), as the published-override copy `filters.blade.php` does.
-The port has neither method: the panel's header `Link`, its footer `Button` and the modal footer's `Button` are each wired by hand to `stimulus_action('live', 'action', parameters: {action: 'resetTableFiltersForm'})` ([`Filters/index.html.twig:15`](../../../packages/tables/templates/components/Filters/index.html.twig), [`partials/Table/index.html.twig:359`](../../../packages/tables/templates/partials/Table/index.html.twig)).
+The port has neither method: the panel's header `Link`, its footer `Button` and the modal footer's `Button` are each wired by hand to `stimulus_action('live', 'action', parameters: {action: 'resetTableFiltersForm'})` ([`Filters/index.html.twig:15`](../../../packages/tables/templates/components/Filters/index.html.twig), [`partials/Table/index.html.twig:427`](../../../packages/tables/templates/partials/Table/index.html.twig)).
 So a caller cannot relabel, recolour or hide the reset: it renders wherever `getFiltersResetActionPosition()` puts it.
 
 ### `withAppliedFiltersFormState()` waits on the `QueryBuilder` filter

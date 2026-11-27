@@ -23,6 +23,18 @@ owns:
 | `centerModal()` / `modalActions()` / `extraModalActions()` / `modalButton()` / `modalFooter()` / `modalSubheading()` / `makeExtraModalAction()` (deprecated) | [`Concerns/CanOpenModal.php`](../../../vendor/filament/actions/src/Concerns/CanOpenModal.php) | skipped | — | [diverges](#the-deprecated-modal-aliases-are-not-ported) |
 | [`CanRequireConfirmation`](../../../packages/actions/src/Concerns/CanRequireConfirmation.php) | [`Concerns/CanRequireConfirmation.php`](../../../vendor/filament/actions/src/Concerns/CanRequireConfirmation.php) | done | — | — |
 
+## Blocks
+
+An application overrides a block from `templates/components/SylamentActions/ActionModal.html.twig` or `templates/bundles/SylamentActionsBundle/components/ActionModal/index.html.twig`, extending `@!SylamentActions/components/ActionModal/index.html.twig` and declaring no `{% props %}` of its own.
+Every block fills the support `Modal`'s `content` slot, in this order, so each is captured before `<twig:SylamentSupport:Modal>`.
+
+| Block | Region | Wraps | Captured |
+| --- | --- | --- | --- |
+| `action_modal_content` | the custom content, `modalContent()` | `getModalContent()`'s markup | yes |
+| `action_modal_schema` | the schema, inside `{% if schema is not null %}` | `action_modal_error_messages` and the rendered schema | yes |
+| `action_modal_error_messages` | the record errors that name no field, inside `action_modal_schema` and `{% if recordErrors is not empty %}` | the `.sy-ac-modal-errors` list | yes, within `action_modal_schema` |
+| `action_modal_content_footer` | the custom content footer, `modalContentFooter()` | `getModalContentFooter()`'s markup | yes |
+
 ## Details
 
 ### The action-modal template only renders part of the full action modal

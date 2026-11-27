@@ -60,6 +60,20 @@ owns:
 | [`BulkActionGroup::getExtraDropdownAttributes()`](../../../packages/actions/src/BulkActionGroup.php), the bulk-only marker | [`BulkActionGroup.php`](../../../vendor/filament/actions/src/BulkActionGroup.php) | done | — | [diverges](bulk-action.md#bulk-only-visibility-is-a-data-marker-the-table-controller-flips-not-an-alpine-expression) |
 | `labeledFrom()` on the group, and `labeledFrom('sm')` in the bulk preset | [`Concerns/CanBeLabeledFromBreakpoint.php`](../../../vendor/filament/actions/src/Concerns/CanBeLabeledFromBreakpoint.php) | blocked | `CanBeLabeledFromBreakpoint` | — |
 
+## Blocks
+
+An application overrides a block from `templates/bundles/SylamentActionsBundle/partials/ActionGroup/<Template>.html.twig`, extending `@!SylamentActions/partials/ActionGroup/<Template>.html.twig`.
+`IconButtonTrigger.html.twig` declares no block, because its label is the support `IconButton`'s `label` prop rather than a region the trigger template renders.
+
+| Template | Block | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `index.html.twig` | `action_group_trigger` | the dropdown trigger, inside `{% if component.hasDropdown %}` | the `{% include %}` of `getTriggerTemplate()`, which fills the support `Dropdown`'s `trigger` slot | yes, before `<twig:SylamentSupport:Dropdown>` |
+| `index.html.twig` | `action_group_dropdown_actions` | the dropdown's actions, inside `{% if component.hasDropdown %}` | every `.sy-dropdown-list` of `getDropdownActionLists()`, which fill the support `Dropdown`'s `content` slot | yes, before `<twig:SylamentSupport:Dropdown>` |
+| `index.html.twig` | `action_group_actions` | the inline actions, in the `{% else %}` branch | every visible action inside the `.sy-ac-group` row | no |
+| `ButtonTrigger.html.twig` | `action_group_label` | the trigger's label | the support `Button`'s slot content | yes, before `<twig:SylamentSupport:Button>` |
+| `GroupedTrigger.html.twig` | `action_group_label` | the trigger's label | the support `DropdownItem`'s slot content, which it prints in `.sy-dropdown-item-label` | yes, before `<twig:SylamentSupport:DropdownItem>` |
+| `LinkTrigger.html.twig` | `action_group_label` | the trigger's label | the support `Link`'s slot content, which it prints in `.sy-link-label` | yes, before `<twig:SylamentSupport:Link>` |
+
 ## Details
 
 ### The grouped trigger drops the badge and Filament's default ellipsis icon

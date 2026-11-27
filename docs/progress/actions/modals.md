@@ -26,6 +26,10 @@ The host-side rows below live in [`HasActions`](has-actions.md), and are documen
 | [`isMountedActionModalOpen(int $actionNestingIndex)`](../../../packages/actions/src/Concerns/HasActions.php) | — | done | — | [diverges](#the-stack-is-choreographed-declaratively-not-by-client-events) · [diverges](#the-parent-overlay-flag-is-server-stamped-not-a-sibling-css-selector) |
 | [`<twig:SylamentActions:Modals />`](../../../packages/actions/src/Twig/Components/Modals.php) | [`components/modals.blade.php`](../../../vendor/filament/actions/resources/views/components/modals.blade.php) | done | — | [diverges](#the-modals-renderer-resolves-its-host-from-the-render-stack-not-from-template-scope) · [diverges](#the-modal-is-opened-by-rendered-state-not-by-the-dispatched-event) · [diverges](#the-modals-renderer-emits-no-wrapper-element) · [diverges](#there-is-no-single-render-guard) · [diverges](#an-unresolvable-host-throws-instead-of-rendering-nothing) |
 
+## Blocks
+
+`Modals/index.html.twig` declares no block, because its one region is the loop over the mounted frames and each frame's regions are [`ActionModal`'s](can-open-modal.md#blocks).
+
 ## Divergences
 
 ### The modal-open gate is null-safe

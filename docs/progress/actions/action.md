@@ -117,6 +117,18 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 | [`HasSize`](../../../packages/actions/src/Concerns/HasSize.php) | [`Concerns/HasSize.php`](../../../vendor/filament/actions/src/Concerns/HasSize.php) | done | — | — |
 | `hasSmallSizeDefault()` | [`Concerns/HasSize.php`](../../../vendor/filament/actions/src/Concerns/HasSize.php) | skipped | — | [diverges](#hassize-drops-the-optimized-render-fast-path-helper) |
 
+## Blocks
+
+An application overrides a block of one trigger shape from `templates/bundles/SylamentActionsBundle/partials/Action/<Shape>.html.twig`, extending `@!SylamentActions/partials/Action/<Shape>.html.twig`.
+`IconButton.html.twig` declares no block, because its label is the support `IconButton`'s `label` prop rather than a region the trigger template renders.
+
+| Template | Block | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `Badge.html.twig` | `action_label` | the label, `getLabel()` falling back to the name | the support `Badge`'s slot content, which it prints in `.sy-badge-label` | yes, before `<twig:SylamentSupport:Badge>` |
+| `Button.html.twig` | `action_label` | the label, inside `{% if not component.isLabelHidden %}` | the support `Button`'s slot content | yes, before `<twig:SylamentSupport:Button>` |
+| `Grouped.html.twig` | `action_label` | the label, `getLabel()` falling back to the name | the support `DropdownItem`'s slot content, which it prints in `.sy-dropdown-item-label` | yes, before `<twig:SylamentSupport:DropdownItem>` |
+| `Link.html.twig` | `action_label` | the label, `getLabel()` falling back to the name | the support `Link`'s slot content, which it prints in `.sy-link-label` | yes, before `<twig:SylamentSupport:Link>` |
+
 ## Details
 
 ### The by-name resolver lacks `parentAction`

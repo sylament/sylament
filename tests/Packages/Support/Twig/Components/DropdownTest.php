@@ -29,3 +29,11 @@ it('scrolls its panel once capped at a height, and never without one', function 
         ->and($this->renderTwigComponent('SylamentSupport:Dropdown', ['width' => '12rem'], content: 'Edit', blocks: ['trigger' => 'Actions'])->crawler())
         ->toContainElement(SupportSelectors::DROPDOWN_PANEL . SupportSelectors::dropdownPanelStyle('width', '12rem') . ':not(' . SupportSelectors::dropdownPanelStyle('max-height') . '):not(' . SupportSelectors::dropdownPanelStyle('overflow') . ')', 'Edit');
 });
+
+it("renders an application's override of its trigger after the shipped trigger", function (): void {
+    $this::bootKernel(['environment' => 'template_overrides']);
+
+    expect($this->renderTwigComponent('SylamentSupport:Dropdown', content: 'Edit', blocks: ['trigger' => '<button type="button">Actions</button>'])->crawler())
+        ->toContainElement(SupportSelectors::DROPDOWN . ' ' . SupportSelectors::DROPDOWN_TRIGGER . ' button', 'Actions')
+        ->toContainElement(SupportSelectors::DROPDOWN . ' [data-fixture-override="dropdown_trigger"]');
+});

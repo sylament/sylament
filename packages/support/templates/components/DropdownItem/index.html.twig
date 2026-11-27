@@ -16,7 +16,6 @@
 %}
 
 {% set colorAttrs = sy_color_attributes('Sylament\\Support\\Colors\\Components\\DropdownComponent\\ItemComponent', color) %}
-{% set iconHtml = icon ? sy_generate_icon_html(icon, iconAlias, size: iconSize) : null %}
 
 <{{ tag }}
     {{ attributes.without('style').defaults({
@@ -32,6 +31,12 @@
         type: tag == 'button' ? type : false,
     }) }}
 >
-    {{- iconHtml -}}
-    <span class="sy-dropdown-item-label">{{- content -}}</span>
+    {%- if icon -%}
+        {%- block dropdown_item_icon -%}
+            {{ sy_generate_icon_html(icon, iconAlias, size: iconSize) }}
+        {%- endblock dropdown_item_icon -%}
+    {%- endif -%}
+    {% block dropdown_item_label -%}
+        <span class="sy-dropdown-item-label">{{- content -}}</span>
+    {%- endblock dropdown_item_label %}
 </{{ tag }}>

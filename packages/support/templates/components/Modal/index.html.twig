@@ -130,54 +130,60 @@
         {% endif %}
     >
         {% if hasHeader %}
-            <header {{ sy_attrs({class: sy_classes('sy-modal-header', {'sy-vertical-align-center': verticalAlignCenter})}) }}>
-                {% if hasCloseButton %}
-                    <twig:SylamentSupport:IconButton
-                        class="sy-modal-close-btn"
-                        color="gray"
-                        icon="heroicons:x-mark"
-                        :iconAlias="constant('Sylament\\Support\\Twig\\SupportIconAlias::MODAL_CLOSE_BUTTON')"
-                        iconSize="lg"
-                        :label="'components.modal.actions.close.label'|trans(domain: 'sylament')"
-                        :tabindex="closeByEscaping ? '-1' : false"
-                        data-action="sylament--support--modal#dismiss"
-                    />
-                {% endif %}
+            {% block modal_header %}
+                <header {{ sy_attrs({class: sy_classes('sy-modal-header', {'sy-vertical-align-center': verticalAlignCenter})}) }}>
+                    {% if hasCloseButton %}
+                        <twig:SylamentSupport:IconButton
+                            class="sy-modal-close-btn"
+                            color="gray"
+                            icon="heroicons:x-mark"
+                            :iconAlias="constant('Sylament\\Support\\Twig\\SupportIconAlias::MODAL_CLOSE_BUTTON')"
+                            iconSize="lg"
+                            :label="'components.modal.actions.close.label'|trans(domain: 'sylament')"
+                            :tabindex="closeByEscaping ? '-1' : false"
+                            data-action="sylament--support--modal#dismiss"
+                        />
+                    {% endif %}
 
-                {% if hasIcon %}
-                    <div class="sy-modal-icon-ctn">{{ iconHtml }}</div>
-                {% endif %}
+                    {% if hasIcon %}
+                        <div class="sy-modal-icon-ctn">{{ iconHtml }}</div>
+                    {% endif %}
 
-                {% if hasHeading or hasDescription %}
-                    <div class="sy-modal-header-text-ctn">
-                        {% if hasHeading %}
-                            <h2 {{ sy_attrs({id: headingId, class: ['sy-modal-heading']}) }}>{{ heading }}</h2>
-                        {% endif %}
+                    {% if hasHeading or hasDescription %}
+                        <div class="sy-modal-header-text-ctn">
+                            {% if hasHeading %}
+                                <h2 {{ sy_attrs({id: headingId, class: ['sy-modal-heading']}) }}>{{ heading }}</h2>
+                            {% endif %}
 
-                        {% if hasDescription %}
-                            <p {{ sy_attrs({id: descriptionId, class: ['sy-modal-description']}) }}>{{ description }}</p>
-                        {% endif %}
-                    </div>
-                {% endif %}
-            </header>
+                            {% if hasDescription %}
+                                <p {{ sy_attrs({id: descriptionId, class: ['sy-modal-description']}) }}>{{ description }}</p>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </header>
+            {% endblock modal_header %}
         {% endif %}
 
         {% if hasContent %}
-            <div class="sy-modal-content">{{ content }}</div>
+            {% block modal_content %}
+                <div class="sy-modal-content">{{ content }}</div>
+            {% endblock modal_content %}
         {% endif %}
 
         {% if hasFooter %}
-            <footer {{ sy_attrs({class: sy_classes('sy-modal-footer', {(footerAlignmentClass ?? ''): footerAlignmentClass is not empty})}) }}>
-                {% if hasFooterSlot %}
-                    {{ footer }}
-                {% else %}
-                    <div class="sy-modal-footer-actions">
-                        {% for footerAction in footerActions %}
-                            {{- sy_render_component(footerAction) -}}
-                        {% endfor %}
-                    </div>
-                {% endif %}
-            </footer>
+            {% block modal_footer %}
+                <footer {{ sy_attrs({class: sy_classes('sy-modal-footer', {(footerAlignmentClass ?? ''): footerAlignmentClass is not empty})}) }}>
+                    {% if hasFooterSlot %}
+                        {{ footer }}
+                    {% else %}
+                        <div class="sy-modal-footer-actions">
+                            {% for footerAction in footerActions %}
+                                {{- sy_render_component(footerAction) -}}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </footer>
+            {% endblock modal_footer %}
         {% endif %}
     </{{ hasSubmitHandler ? 'form' : 'div' }}>
 </dialog>

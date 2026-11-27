@@ -119,3 +119,14 @@ it('closes from a medium button named "Close notification" that shows the mini x
         ->toContainElement(Selectors::CLOSING_BUTTON . SupportSelectors::MEDIUM)
         ->toContainElement(Selectors::CLOSE_BUTTON . ' svg', 'x-mark-20-solid');
 });
+
+it("renders an application's override of its title after the shipped title, and neither without a title", function (): void {
+    $this::bootKernel(['environment' => 'template_overrides']);
+
+    expect($this->renderViewComponent(Notification::make()->title('Saved')))
+        ->toContainElement(Selectors::TITLE, 'Saved')
+        ->toContainElement(Selectors::TOAST . ' [data-fixture-override="notification_title"]')
+        ->and($this->renderViewComponent(Notification::make()->body('Your order shipped.')))
+        ->toContainElement(Selectors::BODY, 'Your order shipped.')
+        ->not->toContainElement('[data-fixture-override="notification_title"]');
+});

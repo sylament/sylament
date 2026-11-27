@@ -47,54 +47,60 @@
     }) }}
 >
     {% if hasPrefix %}
-        <div
-            {{ sy_attrs({
-                class: ['sy-input-wrp-prefix', {
-                    'sy-inline': inlinePrefix,
-                    'sy-input-wrp-prefix-has-label': hasPrefixLabel,
-                }],
-            }) }}
-        >
-            {% if visiblePrefixActions|length > 0 %}
-                <div class="sy-input-wrp-actions">
-                    {% for action in visiblePrefixActions %}
-                        {{ sy_render_component(action) }}
-                    {% endfor %}
-                </div>
-            {% endif %}
+        {% block input_wrapper_prefix %}
+            <div
+                {{ sy_attrs({
+                    class: ['sy-input-wrp-prefix', {
+                        'sy-inline': inlinePrefix,
+                        'sy-input-wrp-prefix-has-label': hasPrefixLabel,
+                    }],
+                }) }}
+            >
+                {% if visiblePrefixActions|length > 0 %}
+                    <div class="sy-input-wrp-actions">
+                        {% for action in visiblePrefixActions %}
+                            {{ sy_render_component(action) }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
 
-            {{ prefixIconHtml }}
+                {{ prefixIconHtml }}
 
-            {% if hasPrefixLabel %}
-                <span class="sy-input-wrp-label">{{ prefix }}</span>
-            {% endif %}
-        </div>
+                {% if hasPrefixLabel %}
+                    <span class="sy-input-wrp-label">{{ prefix }}</span>
+                {% endif %}
+            </div>
+        {% endblock input_wrapper_prefix %}
     {% endif %}
 
-    <div class="sy-input-wrp-content-ctn">{{ content }}</div>
+    {% block input_wrapper_content %}
+        <div class="sy-input-wrp-content-ctn">{{ content }}</div>
+    {% endblock input_wrapper_content %}
 
     {% if hasSuffix %}
-        <div
-            {{ sy_attrs({
-                class: ['sy-input-wrp-suffix', {
-                    'sy-inline': inlineSuffix,
-                    'sy-input-wrp-suffix-has-label': hasSuffixLabel,
-                }],
-            }) }}
-        >
-            {% if hasSuffixLabel %}
-                <span class="sy-input-wrp-label">{{ suffix }}</span>
-            {% endif %}
+        {% block input_wrapper_suffix %}
+            <div
+                {{ sy_attrs({
+                    class: ['sy-input-wrp-suffix', {
+                        'sy-inline': inlineSuffix,
+                        'sy-input-wrp-suffix-has-label': hasSuffixLabel,
+                    }],
+                }) }}
+            >
+                {% if hasSuffixLabel %}
+                    <span class="sy-input-wrp-label">{{ suffix }}</span>
+                {% endif %}
 
-            {{ suffixIconHtml }}
+                {{ suffixIconHtml }}
 
-            {% if visibleSuffixActions|length > 0 %}
-                <div class="sy-input-wrp-actions">
-                    {% for action in visibleSuffixActions %}
-                        {{ sy_render_component(action) }}
-                    {% endfor %}
-                </div>
-            {% endif %}
-        </div>
+                {% if visibleSuffixActions|length > 0 %}
+                    <div class="sy-input-wrp-actions">
+                        {% for action in visibleSuffixActions %}
+                            {{ sy_render_component(action) }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endblock input_wrapper_suffix %}
     {% endif %}
 </div>

@@ -26,7 +26,13 @@
 {% set sizeValue = size.value ?? size %}
 {% set colorAttrs = sy_color_attributes('Sylament\\Support\\Colors\\Components\\BadgeComponent', color) %}
 {% set iconPositionValue = iconPosition.value ?? iconPosition %}
-{% set iconHtml = icon ? sy_generate_icon_html(icon, iconAlias, size: iconSize ?? 'sm') : null %}
+{% set iconHtml -%}
+    {%- if icon -%}
+        {%- block badge_icon -%}
+            {{ sy_generate_icon_html(icon, iconAlias, size: iconSize ?? 'sm') }}
+        {%- endblock badge_icon -%}
+    {%- endif -%}
+{%- endset %}
 {% set ariaLabel = labelSrOnly ? (content is sy_markup ? content|sy_plain_text : (content ?? '')|striptags)|trim : null %}
 {% set deleteAriaLabel = (deleteLabel is sy_markup ? deleteLabel|sy_plain_text : (deleteLabel ?? '')|striptags)|trim %}
 
@@ -51,15 +57,19 @@
         {{ iconHtml }}
     {%- endif -%}
     {%- if not labelSrOnly -%}
-        <span class="sy-badge-label-ctn"><span class="sy-badge-label">{{- content -}}</span></span>
+        {%- block badge_label -%}
+            <span class="sy-badge-label-ctn"><span class="sy-badge-label">{{- content -}}</span></span>
+        {%- endblock badge_label -%}
     {%- endif -%}
     {%- if deletable -%}
-        <button type="button" {{ sy_attrs({
-            class: 'sy-badge-delete-btn',
-            'aria-label': deleteAriaLabel ?: null,
-        }, deleteAttributes) }}>
-            <span aria-hidden="true" class="sy-badge-delete-btn-icon"></span>
-        </button>
+        {%- block badge_delete_button -%}
+            <button type="button" {{ sy_attrs({
+                class: 'sy-badge-delete-btn',
+                'aria-label': deleteAriaLabel ?: null,
+            }, deleteAttributes) }}>
+                <span aria-hidden="true" class="sy-badge-delete-btn-icon"></span>
+            </button>
+        {%- endblock badge_delete_button -%}
     {%- elseif iconHtml and iconPositionValue == 'after' -%}
         {{ iconHtml }}
     {%- endif -%}

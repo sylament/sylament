@@ -148,3 +148,14 @@ it('resets its collapsed state with the live component it belongs to, unless it 
         ->and($this->renderTwigComponent('SylamentSupport:Section', ['heading' => 'Orders', 'collapsible' => true, 'persistCollapsed' => true, 'liveComponentId' => 'orders-page', 'schemaKey' => 'form.orders'])->crawler())
         ->toContainElement('section.sy-section' . SupportSelectors::SECTION_CONTROLLER . ':not(' . $reset . ')');
 });
+
+it("renders an application's override of its header after the shipped header, and neither without a header", function (): void {
+    $this::bootKernel(['environment' => 'template_overrides']);
+
+    expect($this->renderTwigComponent('SylamentSupport:Section', ['heading' => 'Orders'], content: 'Ten orders.')->crawler())
+        ->toContainElement('section.sy-section header.sy-section-header h2', 'Orders')
+        ->toContainElement('section.sy-section [data-fixture-override="section_header"]')
+        ->and($this->renderTwigComponent('SylamentSupport:Section', content: 'Ten orders.')->crawler())
+        ->toContainElement('section.sy-section .sy-section-content', 'Ten orders.')
+        ->not->toContainElement('[data-fixture-override="section_header"]');
+});

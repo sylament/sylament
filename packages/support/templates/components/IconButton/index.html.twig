@@ -40,5 +40,7 @@
         type: tag == 'button' ? type : false,
     }) }}
 >
-    {{ sy_generate_icon_html(icon, iconAlias, size: iconSize) }}
+    {% block icon_button_icon %}
+        {{ sy_generate_icon_html(icon, iconAlias, size: iconSize) }}
+    {% endblock icon_button_icon %}
 </{{ tag }}>

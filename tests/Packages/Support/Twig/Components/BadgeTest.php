@@ -6,6 +6,7 @@ use Sylament\Support\Colors\Color;
 use Sylament\Support\Enums\IconPosition;
 use Sylament\Support\Enums\Size;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Symfony\Component\DomCrawler\Crawler;
 
 it('renders a span, a link to its href in a new tab only when asked for one, and a button with neither', function (): void {
     expect($this->renderTwigComponent('SylamentSupport:Badge', content: 'Urgent')->crawler())
@@ -100,4 +101,14 @@ it('shows its remove button in place of an icon positioned after its label', fun
     expect($badge)->toContainElement(SupportSelectors::BADGE, 'Urgent')
         ->toContainElement(SupportSelectors::BADGE_DELETE_BUTTON . ' > span.sy-badge-delete-btn-icon')
         ->and($badge->filter('svg'))->toHaveCount(0);
+});
+
+it("renders an application's override of its icon wherever the icon sits, and none without an icon", function (): void {
+    $this::bootKernel(['environment' => 'template_overrides']);
+    $order = static fn (Crawler $badge): array => $badge->filter(SupportSelectors::BADGE_LABEL_CONTAINER . ', [data-fixture-override="badge_icon"]')
+        ->each(static fn (Crawler $element): string => $element->attr('data-fixture-override') ?? 'label');
+
+    expect($order($this->renderTwigComponent('SylamentSupport:Badge', ['icon' => 'support:star'], content: 'Urgent')->crawler()))->toBe(['badge_icon', 'label'])
+        ->and($order($this->renderTwigComponent('SylamentSupport:Badge', ['icon' => 'support:star', 'iconPosition' => IconPosition::After], content: 'Urgent')->crawler()))->toBe(['label', 'badge_icon'])
+        ->and($order($this->renderTwigComponent('SylamentSupport:Badge', content: 'Urgent')->crawler()))->toBe(['label']);
 });

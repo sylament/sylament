@@ -89,71 +89,73 @@
         }) }}
 >
     {% if hasHeader %}
-        <header
-                {{ sy_attrs({
-                    class: ['sy-section-header'],
-                    ...(collapsible ? stimulus_action(sectionController, 'toggleFromHeader', 'click') : {}),
-                }) }}
-        >
-            {% if hasIcon %}
-                {{ iconHtml }}
-            {% endif %}
+        {% block section_header %}
+            <header
+                    {{ sy_attrs({
+                        class: ['sy-section-header'],
+                        ...(collapsible ? stimulus_action(sectionController, 'toggleFromHeader', 'click') : {}),
+                    }) }}
+            >
+                {% if hasIcon %}
+                    {{ iconHtml }}
+                {% endif %}
 
-            {% if hasHeading or hasDescription or hasAfterHeader %}
-                <div
-                        {{ sy_attrs({
-                            class: ['sy-section-header-content', {
-                                'sy-section-header-content-has-heading': hasHeading or hasDescription,
-                            }],
-                        }) }}
-                >
-                    {% if hasHeading or hasDescription %}
-                        <div class="sy-section-header-text-ctn">
-                            {% if hasHeading %}
-                                <{{ headingTag }}
-                                    {{ sy_attrs({
-                                        id: headingId,
-                                        class: ['sy-section-header-heading'],
-                                    }) }}
-                                >
-                                    {{ heading }}
-                                </{{ headingTag }}>
-                            {% endif %}
+                {% if hasHeading or hasDescription or hasAfterHeader %}
+                    <div
+                            {{ sy_attrs({
+                                class: ['sy-section-header-content', {
+                                    'sy-section-header-content-has-heading': hasHeading or hasDescription,
+                                }],
+                            }) }}
+                    >
+                        {% if hasHeading or hasDescription %}
+                            <div class="sy-section-header-text-ctn">
+                                {% if hasHeading %}
+                                    <{{ headingTag }}
+                                        {{ sy_attrs({
+                                            id: headingId,
+                                            class: ['sy-section-header-heading'],
+                                        }) }}
+                                    >
+                                        {{ heading }}
+                                    </{{ headingTag }}>
+                                {% endif %}
 
-                            {% if hasDescription %}
-                                <p
-                                    {{ sy_attrs({
-                                        id: descriptionId,
-                                        class: ['sy-section-header-description'],
-                                    }) }}
-                                >
-                                    {{ description }}
-                                </p>
-                            {% endif %}
-                        </div>
-                    {% endif %}
+                                {% if hasDescription %}
+                                    <p
+                                        {{ sy_attrs({
+                                            id: descriptionId,
+                                            class: ['sy-section-header-description'],
+                                        }) }}
+                                    >
+                                        {{ description }}
+                                    </p>
+                                {% endif %}
+                            </div>
+                        {% endif %}
 
-                    {% if hasAfterHeader %}
-                        <div class="sy-section-header-after-ctn">
-                            {{ afterHeader }}
-                        </div>
-                    {% endif %}
-                </div>
-            {% endif %}
+                        {% if hasAfterHeader %}
+                            <div class="sy-section-header-after-ctn">
+                                {{ afterHeader }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
 
-            {% if collapsible %}
-                <twig:SylamentSupport:IconButton
-                        color="gray"
-                        icon="heroicons:chevron-up-20-solid"
-                        iconAlias="section.collapse-button"
-                        class="sy-section-collapse-btn"
-                        {{ ...(stimulus_action(sectionController, 'toggleFromButton', 'click')|stimulus_target(sectionController, 'button')) }}
-                        :aria-label="collapsed ? expandLabel : collapseLabel"
-                        :aria-expanded="collapsed ? 'false' : 'true'"
-                        :aria-controls="hasBody and contentId ? contentId : null"
-                />
-            {% endif %}
-        </header>
+                {% if collapsible %}
+                    <twig:SylamentSupport:IconButton
+                            color="gray"
+                            icon="heroicons:chevron-up-20-solid"
+                            iconAlias="section.collapse-button"
+                            class="sy-section-collapse-btn"
+                            {{ ...(stimulus_action(sectionController, 'toggleFromButton', 'click')|stimulus_target(sectionController, 'button')) }}
+                            :aria-label="collapsed ? expandLabel : collapseLabel"
+                            :aria-expanded="collapsed ? 'false' : 'true'"
+                            :aria-controls="hasBody and contentId ? contentId : null"
+                    />
+                {% endif %}
+            </header>
+        {% endblock section_header %}
     {% endif %}
 
     {% if hasBody %}
@@ -166,18 +168,22 @@
                     ...(collapsible ? stimulus_target(sectionController, 'content') : {}),
                 }) }}
         >
-            {% if hasContentEl %}
-                <div class="sy-section-content">
+            {% block section_content %}
+                {% if hasContentEl %}
+                    <div class="sy-section-content">
+                        {{ content }}
+                    </div>
+                {% else %}
                     {{ content }}
-                </div>
-            {% else %}
-                {{ content }}
-            {% endif %}
+                {% endif %}
+            {% endblock section_content %}
 
             {% if hasFooter %}
-                <footer class="sy-section-footer">
-                    {{ footer }}
-                </footer>
+                {% block section_footer %}
+                    <footer class="sy-section-footer">
+                        {{ footer }}
+                    </footer>
+                {% endblock section_footer %}
             {% endif %}
         </div>
     {% endif %}

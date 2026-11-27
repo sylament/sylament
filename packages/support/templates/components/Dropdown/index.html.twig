@@ -24,26 +24,30 @@
         teleport: teleport,
     }) }}
 >
-    <div
-        class="sy-dropdown-trigger"
-        {{ stimulus_target(dropdownController, 'trigger') }}
-        {{ stimulus_action(dropdownController, 'toggle', 'click') }}
-    >
-        {{ trigger }}
-    </div>
+    {% block dropdown_trigger %}
+        <div
+            class="sy-dropdown-trigger"
+            {{ stimulus_target(dropdownController, 'trigger') }}
+            {{ stimulus_action(dropdownController, 'toggle', 'click') }}
+        >
+            {{ trigger }}
+        </div>
+    {% endblock dropdown_trigger %}
 
-    <div
-        class="sy-dropdown-panel"
-        hidden
-        {{ stimulus_target(dropdownController, 'panel') }}
-        {{ sy_attrs({
-            style: {
-                '--sy-dropdown-width': width,
-                '--sy-dropdown-max-height': maxHeight,
-                '--sy-dropdown-overflow': maxHeight ? 'auto' : null,
-            },
-        }) }}
-    >
-        {{ content }}
-    </div>
+    {% block dropdown_content %}
+        <div
+            class="sy-dropdown-panel"
+            hidden
+            {{ stimulus_target(dropdownController, 'panel') }}
+            {{ sy_attrs({
+                style: {
+                    '--sy-dropdown-width': width,
+                    '--sy-dropdown-max-height': maxHeight,
+                    '--sy-dropdown-overflow': maxHeight ? 'auto' : null,
+                },
+            }) }}
+        >
+            {{ content }}
+        </div>
+    {% endblock dropdown_content %}
 </div>

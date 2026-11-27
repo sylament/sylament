@@ -26,7 +26,13 @@
 {% set colorAttrs = sy_color_attributes('Sylament\\Support\\Colors\\Components\\LinkComponent', color) %}
 {% set iconPositionValue = iconPosition.value ?? iconPosition %}
 {% set iconSize = iconSize ?? (sizeValue in ['xs', 'sm'] ? 'sm' : null) %}
-{% set iconHtml = icon ? sy_generate_icon_html(icon, iconAlias, size: iconSize) : null %}
+{% set iconHtml -%}
+    {%- if icon -%}
+        {%- block link_icon -%}
+            {{ sy_generate_icon_html(icon, iconAlias, size: iconSize) }}
+        {%- endblock link_icon -%}
+    {%- endif -%}
+{%- endset %}
 {% set ariaLabel = labelSrOnly ? (content is sy_markup ? content|sy_plain_text : (content ?? '')|striptags)|trim : null %}
 
 <{{ tag }}
@@ -52,7 +58,9 @@
         {{ iconHtml }}
     {%- endif -%}
     {%- if not labelSrOnly -%}
-        <span class="sy-link-label">{{- content -}}</span>
+        {%- block link_label -%}
+            <span class="sy-link-label">{{- content -}}</span>
+        {%- endblock link_label -%}
     {%- endif -%}
     {%- if iconHtml and iconPositionValue == 'after' -%}
         {{ iconHtml }}

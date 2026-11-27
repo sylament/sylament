@@ -21,15 +21,6 @@
     warning: constant('Sylament\\Notifications\\Twig\\NotificationsIconAlias::NOTIFICATION_WARNING'),
 } %}
 {% set icon = component.getIcon ?? statusIcons[status] ?? null %}
-{% set iconHtml = sy_generate_icon_html(
-    icon,
-    component.getIcon ? null : statusAliases[status] ?? null,
-    {
-        class: ['sy-no-notification-icon']|merge(iconColorAttrs ? iconColorAttrs.class : []),
-        style: iconColorAttrs ? iconColorAttrs.style : [],
-    },
-    component.getIconSize,
-) %}
 {% set toastStimulus = stimulus_controller(toastController, {
     duration: duration == 'persistent' ? 0 : duration,
 })
@@ -45,27 +36,45 @@
         ...toastStimulus,
     }) }}
 >
-    {{ iconHtml }}
+    {% if icon %}
+        {% block notification_icon %}
+            {{ sy_generate_icon_html(
+                icon,
+                component.getIcon ? null : statusAliases[status] ?? null,
+                {
+                    class: ['sy-no-notification-icon']|merge(iconColorAttrs ? iconColorAttrs.class : []),
+                    style: iconColorAttrs ? iconColorAttrs.style : [],
+                },
+                component.getIconSize,
+            ) }}
+        {% endblock notification_icon %}
+    {% endif %}
 
     <div class="sy-no-notification-main">
         {% if title is not empty or body is not empty %}
             <div class="sy-no-notification-text">
                 {% if title is not empty %}
-                    <h3 class="sy-no-notification-title">{{ title|sanitize_html }}</h3>
+                    {% block notification_title %}
+                        <h3 class="sy-no-notification-title">{{ title|sanitize_html }}</h3>
+                    {% endblock notification_title %}
                 {% endif %}
 
                 {% if body is not empty %}
-                    <div class="sy-no-notification-body">{{ body|sanitize_html }}</div>
+                    {% block notification_body %}
+                        <div class="sy-no-notification-body">{{ body|sanitize_html }}</div>
+                    {% endblock notification_body %}
                 {% endif %}
             </div>
         {% endif %}
 
         {% if actions is not empty %}
-            <div class="sy-no-notification-actions">
-                {% for action in actions %}
-                    {{ sy_render_component(action) }}
-                {% endfor %}
-            </div>
+            {% block notification_actions %}
+                <div class="sy-no-notification-actions">
+                    {% for action in actions %}
+                        {{ sy_render_component(action) }}
+                    {% endfor %}
+                </div>
+            {% endblock notification_actions %}
         {% endif %}
     </div>
 

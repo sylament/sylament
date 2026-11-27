@@ -64,7 +64,7 @@ The `makeTable` alias is Filament's, and it is what lets the page's `makeTable()
 `$template` points at [`@SylamentPanels/partials/Page/table.html.twig`](../../../packages/panels/templates/partials/Page/table.html.twig), which `ManageRelatedRecords` names too.
 It is **required**: `Page::getTemplate()` otherwise falls back to the base chrome, whose `page_content` block renders `sy_render_schema('content')` — empty on a list page — so the page would render a heading with no table and no error anywhere.
 The variant `{% extends %}` the chrome and fills only `{% block page_content %}`, with the tabs strip and `{{ sy_render_table() }}` in [their own blocks](#blocks), so the page root, the header and the actions outlet are [the chrome's](custom-pages.md#the-block-contract-is-the-page-bodys-public-api).
-It [presumes a tabs host, a table host and the `managesRelatedRecords()` getter](form-actions.md#the-table-variant-presumes-three-things-of-its-page-and-guards-none-of-them).
+It [presumes a tabs host and a table host](form-actions.md#the-table-variant-presumes-two-things-of-its-page-and-guards-neither).
 
 ### `sy_render_table()` reads `this`, so the variant extends the chrome rather than wrapping it
 
@@ -77,8 +77,8 @@ The template is a `partials/` file, not a `components/` one: it is rendered from
 ### The table variant renders its page's table positions around the table
 
 The table variant renders `panels::resource.pages.list-records.table.before` and `.after` around the `page_table` block on a list page, and `panels::resource.pages.manage-related-records.table.before` and `.after` on a [related-records page](manage-related-records.md), after the tabs strip, each passing `this.getRenderHookScopes`, where Filament's two pages place their `RenderHook` pairs in `content()`.
-Both pages render the one variant, and the scan of render-hook names reads only string literals, so the variant holds all four names and picks the pair through `managesRelatedRecords()`, an `@internal` getter each of the two pages answers.
-A custom page pointing `$template` at the variant [answers it too](form-actions.md#the-table-variant-presumes-three-things-of-its-page-and-guards-none-of-them).
+Both pages render the one variant, and the scan of render-hook names reads only string literals, so the variant holds all four names and picks the pair through [`HasTabs`](has-tabs.md)' `managesRelatedRecords()`, which answers `false` and which `ManageRelatedRecords` overrides to answer `true`.
+A custom page pointing `$template` at the variant [is a tabs host](form-actions.md#the-table-variant-presumes-two-things-of-its-page-and-guards-neither), so it renders the list page's pair unless it overrides the getter.
 
 ### `getTitle()` runs before the page mounts
 

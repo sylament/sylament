@@ -149,6 +149,15 @@ trait HasTabs
     }
 
     /**
+     * Which pair of table positions the table variant renders around the table: a related-records page answers `true`,
+     * every other host of the variant the list page's pair.
+     */
+    public function managesRelatedRecords(): bool
+    {
+        return false;
+    }
+
+    /**
      * A blank tab and a key the host no longer declares are both no-ops — the
      * mount hook and the strip's own update heal the second one before it
      * reaches here, so this is the fence for a query that runs ahead of either.

@@ -9,6 +9,7 @@ use Sylament\Panels\PanelProvider;
 use Sylament\Panels\Twig\PanelsRenderHook;
 use Sylament\Tests\Fixtures\Panels\Pages\HookedPage;
 use Sylament\Tests\Fixtures\Panels\Pages\HookedSimplePage;
+use Sylament\Tests\Fixtures\Panels\Pages\TabledGardensPage;
 use Sylament\Tests\Fixtures\Panels\Resources\GardenResource;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -90,7 +91,7 @@ final class RenderHooksPanelProvider extends PanelProvider
         $panel
             ->id('render-hooks')
             ->path('render-hooks')
-            ->pages([HookedPage::class, HookedSimplePage::class])
+            ->pages([HookedPage::class, HookedSimplePage::class, TabledGardensPage::class])
             ->resources([GardenResource::class])
             ->renderHook(PanelsRenderHook::BODY_START, static fn (): string => self::marker('panel scoped'), scopes: HookedPage::class)
             ->renderHook(PanelsRenderHook::CONTENT_START, static fn (): string => self::marker('garden resource'), scopes: GardenResource::class)

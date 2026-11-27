@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Entity\Garden;
+use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListTabbedArticles;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
@@ -89,4 +91,14 @@ it("keeps a record outside the active tab's scope out of a row action's reach, u
         ->callAction(TestAction::make('delete')->table($apple));
 
     expect(array_map(static fn (Article $article): string => $article->title, $this->entityManager()->getRepository(Article::class)->findAll()))->toBe(['Draft Bean']);
+});
+
+it("renders the list page's table positions around the table of a custom page on the table variant, which manages no related records", function (): void {
+    $this->seed(new Garden('Kitchen'));
+
+    $page = $this->visit('/render-hooks/tabled-gardens-page');
+
+    expect($page)->toContainElement(TablesSelectors::ROW . ' ' . TablesSelectors::TEXT_COLUMN, 'Kitchen')
+        ->and(RenderHooksPanelProvider::markersAround($page->filter(Selectors::PAGE_CONTENT), TablesSelectors::TABLE))
+        ->toBe(['panels::resource.pages.list-records.table.before', TablesSelectors::TABLE, 'panels::resource.pages.list-records.table.after']);
 });

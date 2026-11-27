@@ -183,11 +183,6 @@ abstract class ManageRelatedRecords extends Page implements InteractsWithTable
         ];
     }
 
-    /**
-     * Which of the two pages sharing the table variant renders it, so the variant renders that page's table positions.
-     *
-     * @internal
-     */
     public function managesRelatedRecords(): bool
     {
         return true;

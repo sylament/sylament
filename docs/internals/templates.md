@@ -24,7 +24,7 @@ The macro file exists because `_self` inside a `<twig:>` block resolves to the e
 
 A directory may have no `index.html.twig`. Actions' `partials/Action/` holds five variants and no index, because `Action::$defaultTemplate` is itself one of them (`BUTTON_TEMPLATE`).
 
-Panels' `Page/form.html.twig` and `Page/table.html.twig` `{% extends %}` `Page/index.html.twig` and fill its `content` block, and `EditRecord/index.html.twig` extends the form variant. They are the only templates that inherit from another; that is the variant freedom `partials/` exists to give.
+Panels' `Page/form.html.twig` and `Page/table.html.twig` `{% extends %}` `Page/index.html.twig` and fill its `page_content` block, and `EditRecord/index.html.twig` extends the form variant. They are the only templates that inherit from another; that is the variant freedom `partials/` exists to give.
 
 ## Why must a class-backed component declare `template:` and `name:`?
 

@@ -57,7 +57,7 @@ Grouping — which record starts a group, which one ends it, and the collapse th
 | [`Sum`](../../../packages/tables/src/Columns/Summarizers/Sum.php) / [`Average`](../../../packages/tables/src/Columns/Summarizers/Average.php) | [`Sum`](../../../vendor/filament/tables/src/Columns/Summarizers/Sum.php), [`Average`](../../../vendor/filament/tables/src/Columns/Summarizers/Average.php) | done | — | [semantics](#every-numeric-figure-is-normalised-once-at-the-summarizer-boundary) |
 | [`Count`](../../../packages/tables/src/Columns/Summarizers/Count.php) | [`Count`](../../../vendor/filament/tables/src/Columns/Summarizers/Count.php) | done | — | [diverges](#count-counts-the-column-on-both-paths-where-vendors-single-query-counts-rows) |
 | [`Range` — `summarize()`, `excludeNull()` / `shouldExcludeNull()`, `minimalDateTimeDifference()`, `minimalTextualDifference()`](../../../packages/tables/src/Columns/Summarizers/Range.php) | [`Range`](../../../vendor/filament/tables/src/Columns/Summarizers/Range.php) | done | — | [semantics](#the-list-summary-formats-per-entry-where-the-range-formats-its-pair-whole) · [has-default-data-formatting-settings.md](../support/has-default-data-formatting-settings.md) |
-| [`Values` — `summarize()`, `bulleted()` / `isBulleted()`](../../../packages/tables/src/Columns/Summarizers/Values.php) | [`Values`](../../../vendor/filament/tables/src/Columns/Summarizers/Values.php) | done | — | [semantics](#a-list-summary-shows-the-drivers-own-values) |
+| [`Values` — `summarize()`, `bulleted()` / `isBulleted()`](../../../packages/tables/src/Columns/Summarizers/Values.php) | [`Values`](../../../vendor/filament/tables/src/Columns/Summarizers/Values.php) | done | — | [semantics](#a-list-summary-shows-the-drivers-own-values) · [diverges](#values-overrides-the-template-state-step-not-the-template-data) |
 | [`Concerns\BelongsToColumn` — `column()` / `getColumn()` / `getTable()` / `getLiveComponent()`](../../../packages/tables/src/Columns/Summarizers/Concerns/BelongsToColumn.php) | [`Summarizers\Concerns\BelongsToColumn`](../../../vendor/filament/tables/src/Columns/Summarizers/Concerns/BelongsToColumn.php) | done | — | — |
 | [`Concerns\CanBeHidden` — `hidden()` / `visible()` / `hiddenOn()` / `visibleOn()` / `isHidden()` / `isVisible()`](../../../packages/tables/src/Columns/Summarizers/Concerns/CanBeHidden.php) | [`Summarizers\Concerns\CanBeHidden`](../../../vendor/filament/tables/src/Columns/Summarizers/Concerns/CanBeHidden.php) | done | — | [semantics](#the-visibility-cache-is-keyed-by-the-query-with-a-doctrine-key) |
 | [`Concerns\CanFormatState` — `formatStateUsing()`, `limit()`, `prefix()` / `suffix()`, `placeholder()`, `money()`, `numeric()`, `html()`, `markdown()`, `formatState()` and their getters](../../../packages/tables/src/Columns/Summarizers/Concerns/CanFormatState.php) | [`Summarizers\Concerns\CanFormatState`](../../../vendor/filament/tables/src/Columns/Summarizers/Concerns/CanFormatState.php) | done | — | [diverges](#the-formatting-trait-is-a-copy-of-the-columns-and-the-hoist-is-owed) · [text-column.md](text-column.md#markdown-throws-for-the-package-it-suggests-rather-than-falling-through) |
@@ -218,7 +218,7 @@ The decimal-string path belongs to [`money()`](text-column.md), which formats th
 ### The list summary formats per entry where the range formats its pair whole
 
 `Summarizer::getExtraTemplateData()` hands the template `formatState(getState())`, and two of the three bodies read exactly that: the text one prints the formatted scalar, and the range one prints `state[0]` and `state[1]` — the pair after `formatState()` ran over it **whole**, because `minimalDateTimeDifference()` and `minimalTextualDifference()` are themselves `formatStateUsing()` closures typed `array $state`.
-`Values` overrides the template data to the **raw** list and the values body calls `component.formatState(value)` per entry.
+`Values` hands the template the **raw** list through [its `getTemplateState()` override](#values-overrides-the-template-state-step-not-the-template-data) and the values body calls `component.formatState(value)` per entry.
 
 That split is vendor's, verified in both views, and it is what keeps a user's `formatStateUsing(fn (string $state) => …)` — the demo's status card — looking at one value rather than at a list.
 The other half of the same fact: a scalar-typed closure on a `Range` is a `TypeError` here exactly as it is upstream, because a range's closure is handed the pair.
@@ -332,6 +332,12 @@ The resolution is deliberately **lazy** — it runs only once a summarizer on th
 
 Filament's third answer to the same question, `Column::inverseRelationship()`, re-roots the query on the related record to weight to-many rows once.
 It is [not ported](column.md#relationship-traversal-ships-as-a-value-walk-a-side-store-and-one-kept-member), and refusing the to-many case is why: the summarizer is its only consumer in either codebase.
+
+### `Values` overrides the template-state step, not the template data
+
+Filament's `Values` builds its markup in `toEmbeddedHtml()` from `getState()`, so it has no template data to override.
+The port's `Summarizer::getExtraTemplateData()` spreads `parent::getExtraTemplateData()` and adds `state` from the protected, `@internal` step `getTemplateState()`, which answers `formatState(getState())`, and `Values` overrides that step alone to answer the unformatted `getState()`.
+An override of `getExtraTemplateData()` would have to spread its parent's, as [`php.md`](../../../.claude/rules/php.md) requires and `ExtraTemplateDataTest` checks, and the parent's runs `formatState()` over the whole list, which a scalar-typed `formatStateUsing()` closure refuses with a `TypeError`; overriding the step keeps every key the parent passes and never formats the list whole.
 
 ### The alias trio is one trait behind a marker interface where Filament copies it three times
 

@@ -42,7 +42,6 @@ There is no Sylament PHP class, matching the other trigger primitives: the colou
 | `dropdown_item_icon` | the icon: `icon`, `iconAlias` and `iconSize` | the icon `sy_generate_icon_html()` emits before the label, inside `icon` | no |
 | `dropdown_item_label` | the label, the `content` slot | the `<span class="sy-dropdown-item-label">`, always rendered | no |
 
-
 ## Details
 
 ### There is no `iconColor` prop, so the icon inherits the row's colour

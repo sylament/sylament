@@ -54,23 +54,7 @@ describe('labelAsHeading', function (): void {
     });
 });
 
-describe('plain wrapper', function (): void {
-    it('wraps a field a fused group holds in its label, out of view, and its control alone', function (): void {
-        $render = $this->renderSchemaComponent(FusedGroup::make([
-            TextInput::make('first')->required()->helperText('Your given name.')->aboveLabel('Above label'),
-        ])->key('name'));
-
-        expect($render)
-            ->toContainElement(Selectors::FUSED_GROUP . ' ' . Selectors::FIELD_WRAPPER . ' ' . Selectors::HIDDEN_LABEL, 'First')
-            ->toContainElement(Selectors::FUSED_GROUP . ' ' . Selectors::FIELD_WRAPPER . ' input[name="first"]')
-            ->and($render->filter(Selectors::FUSED_GROUP . ' ' . Selectors::LABEL_COLUMN . ', ' . Selectors::FUSED_GROUP . ' ' . Selectors::REQUIRED_MARK))->toHaveCount(0)
-            ->and($render->filter(Selectors::FUSED_GROUP)->text())->toBe('First');
-    });
-});
-
-it('marks the root of both wrapper branches as the target a validation error scrolls to', function (): void {
+it('marks its root as the target a validation error scrolls to', function (): void {
     expect($this->renderSchemaComponent(TextInput::make('first')))
-        ->toContainElement(Selectors::FIELD_WRAPPER . ' input[name="first"]')
-        ->and($this->renderSchemaComponent(FusedGroup::make([TextInput::make('first')])->key('name')))
-        ->toContainElement(Selectors::FUSED_GROUP . ' ' . Selectors::FIELD_WRAPPER . ' input[name="first"]');
+        ->toContainElement(Selectors::FIELD_WRAPPER . ' input[name="first"]');
 });

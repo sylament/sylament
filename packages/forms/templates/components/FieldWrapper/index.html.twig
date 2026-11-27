@@ -8,136 +8,111 @@
     content = sy_markup(block('content') ?? '')
 %}
 
-{% set isPlain = field.getContainer.getFieldWrapperView == constant('Sylament\\Forms\\Components\\FusedGroup::PLAIN_FIELD_WRAPPER_VIEW') %}
+{% set aboveLabelSchema = field.getChildSchema('above_label') %}
+{% set belowLabelSchema = field.getChildSchema('below_label') %}
+{% set beforeLabelSchema = field.getChildSchema('before_label') %}
+{% set afterLabelSchema = field.getChildSchema('after_label') %}
+{% set aboveContentSchema = field.getChildSchema('above_content') %}
+{% set belowContentSchema = field.getChildSchema('below_content') %}
+{% set beforeContentSchema = field.getChildSchema('before_content') %}
+{% set afterContentSchema = field.getChildSchema('after_content') %}
+{% set aboveErrorMessageSchema = field.getChildSchema('above_error_message') %}
+{% set belowErrorMessageSchema = field.getChildSchema('below_error_message') %}
 
+{% set showVisibleLabel = field.getLabel is not null and not field.isLabelHidden %}
+{% set hasLabelAffix = labelPrefix is not empty or labelSuffix is not empty %}
+{% set hasErrors = field.getErrorMessages is not empty %}
+{% set requiredDescription = field.getRequiredDescription ?? null %}
 {% set labelId = (labelAsHeading and field.getId is not empty) ? field.getId ~ '-label' : null %}
 
-{% if isPlain %}
-    <div
-            {{ sy_attrs({
-                class: ['sy', 'sy-fo-field'],
-                'data-field-wrapper': true,
-            }, field.getExtraFieldWrapperAttributes, field.getExtraAttributes) }}
-    >
-        {% if field.getLabel is not null %}
-            {% if labelAsHeading %}
-                <div {{ sy_attrs({
-                    id: labelId,
-                    class: ['sy-fo-field-label', 'sy-sr-only'],
-                }) }}>{{ field.getLabel }}</div>
-            {% else %}
-                <label for="{{ field.getId }}" class="sy-fo-field-label sy-sr-only">{{ field.getLabel }}</label>
-            {% endif %}
+<div
+        {{ sy_attrs({
+            class: ['sy', 'sy-fo-field'],
+            'data-field-wrapper': true,
+        }, field.getExtraFieldWrapperAttributes, field.getExtraAttributes) }}
+>
+    {% if field.getLabel is not null and field.isLabelHidden %}
+        {% if labelAsHeading %}
+            <div {{ sy_attrs({
+                id: labelId,
+                class: ['sy-fo-field-label', 'sy-sr-only'],
+            }) }}>{{ field.getLabel }}</div>
+        {% else %}
+            <label for="{{ field.getId }}" class="sy-fo-field-label sy-sr-only">{{ field.getLabel }}</label>
         {% endif %}
+    {% endif %}
 
-        {{ content }}
-    </div>
-{% else %}
-    {% set aboveLabelSchema = field.getChildSchema('above_label') %}
-    {% set belowLabelSchema = field.getChildSchema('below_label') %}
-    {% set beforeLabelSchema = field.getChildSchema('before_label') %}
-    {% set afterLabelSchema = field.getChildSchema('after_label') %}
-    {% set aboveContentSchema = field.getChildSchema('above_content') %}
-    {% set belowContentSchema = field.getChildSchema('below_content') %}
-    {% set beforeContentSchema = field.getChildSchema('before_content') %}
-    {% set afterContentSchema = field.getChildSchema('after_content') %}
-    {% set aboveErrorMessageSchema = field.getChildSchema('above_error_message') %}
-    {% set belowErrorMessageSchema = field.getChildSchema('below_error_message') %}
+    {% if showVisibleLabel or hasLabelAffix or aboveLabelSchema or belowLabelSchema or beforeLabelSchema or afterLabelSchema %}
+        <div class="sy-fo-field-label-col">
+            {{ sy_render_component(aboveLabelSchema) }}
 
-    {% set showVisibleLabel = field.getLabel is not null and not field.isLabelHidden %}
-    {% set hasLabelAffix = labelPrefix is not empty or labelSuffix is not empty %}
-    {% set hasErrors = field.getErrorMessages is not empty %}
-    {% set requiredDescription = field.getRequiredDescription ?? null %}
+            <div class="sy-fo-field-label-ctn">
+                {{ sy_render_component(beforeLabelSchema) }}
 
-    <div
-            {{ sy_attrs({
-                class: ['sy', 'sy-fo-field'],
-                'data-field-wrapper': true,
-            }, field.getExtraFieldWrapperAttributes, field.getExtraAttributes) }}
-    >
-        {% if field.getLabel is not null and field.isLabelHidden %}
-            {% if labelAsHeading %}
-                <div {{ sy_attrs({
-                    id: labelId,
-                    class: ['sy-fo-field-label', 'sy-sr-only'],
-                }) }}>{{ field.getLabel }}</div>
-            {% else %}
-                <label for="{{ field.getId }}" class="sy-fo-field-label sy-sr-only">{{ field.getLabel }}</label>
-            {% endif %}
-        {% endif %}
+                {% if showVisibleLabel or hasLabelAffix %}
+                    {% set labelBody %}
+                        {{ labelPrefix }}
 
-        {% if showVisibleLabel or hasLabelAffix or aboveLabelSchema or belowLabelSchema or beforeLabelSchema or afterLabelSchema %}
-            <div class="sy-fo-field-label-col">
-                {{ sy_render_component(aboveLabelSchema) }}
-
-                <div class="sy-fo-field-label-ctn">
-                    {{ sy_render_component(beforeLabelSchema) }}
-
-                    {% if showVisibleLabel or hasLabelAffix %}
-                        {% set labelBody %}
-                            {{ labelPrefix }}
-
-                            {% if showVisibleLabel %}
-                                <span class="sy-fo-field-label-content">{{ field.getLabel }}{% if field.isMarkedAsRequired %}<sup class="sy-fo-field-label-required-mark">*</sup>{% endif %}</span>
-                            {% endif %}
-
-                            {{ labelSuffix }}
-                        {% endset %}
-
-                        {% if labelAsHeading %}
-                            <div {{ sy_attrs({
-                                id: showVisibleLabel ? labelId : null,
-                                class: ['sy-fo-field-label', {'sy-fo-field-label-inline-control': hasLabelAffix}],
-                            }) }}>{{ labelBody }}</div>
-                        {% else %}
-                            <label {{ sy_attrs({
-                                for: field.getId,
-                                class: ['sy-fo-field-label', {'sy-fo-field-label-inline-control': hasLabelAffix}],
-                            }) }}>{{ labelBody }}</label>
+                        {% if showVisibleLabel %}
+                            <span class="sy-fo-field-label-content">{{ field.getLabel }}{% if field.isMarkedAsRequired %}<sup class="sy-fo-field-label-required-mark">*</sup>{% endif %}</span>
                         {% endif %}
+
+                        {{ labelSuffix }}
+                    {% endset %}
+
+                    {% if labelAsHeading %}
+                        <div {{ sy_attrs({
+                            id: showVisibleLabel ? labelId : null,
+                            class: ['sy-fo-field-label', {'sy-fo-field-label-inline-control': hasLabelAffix}],
+                        }) }}>{{ labelBody }}</div>
+                    {% else %}
+                        <label {{ sy_attrs({
+                            for: field.getId,
+                            class: ['sy-fo-field-label', {'sy-fo-field-label-inline-control': hasLabelAffix}],
+                        }) }}>{{ labelBody }}</label>
                     {% endif %}
+                {% endif %}
 
-                    {{ sy_render_component(afterLabelSchema) }}
+                {{ sy_render_component(afterLabelSchema) }}
+            </div>
+
+            {{ sy_render_component(belowLabelSchema) }}
+        </div>
+    {% endif %}
+
+    {% if content is not empty or hasErrors or aboveContentSchema or belowContentSchema or beforeContentSchema or afterContentSchema or aboveErrorMessageSchema or belowErrorMessageSchema %}
+        <div class="sy-fo-field-content-col">
+            {{ sy_render_component(aboveContentSchema) }}
+
+            {% if beforeContentSchema or afterContentSchema %}
+                <div class="sy-fo-field-content-ctn">
+                    {{ sy_render_component(beforeContentSchema) }}
+
+                    <div class="sy-fo-field-content">{{ content }}</div>
+
+                    {{ sy_render_component(afterContentSchema) }}
                 </div>
+            {% else %}
+                {{ content }}
+            {% endif %}
 
-                {{ sy_render_component(belowLabelSchema) }}
-            </div>
-        {% endif %}
+            {{ sy_render_component(belowContentSchema) }}
 
-        {% if content is not empty or hasErrors or aboveContentSchema or belowContentSchema or beforeContentSchema or afterContentSchema or aboveErrorMessageSchema or belowErrorMessageSchema %}
-            <div class="sy-fo-field-content-col">
-                {{ sy_render_component(aboveContentSchema) }}
+            {% if hasErrors %}
+                {{ sy_render_component(aboveErrorMessageSchema) }}
 
-                {% if beforeContentSchema or afterContentSchema %}
-                    <div class="sy-fo-field-content-ctn">
-                        {{ sy_render_component(beforeContentSchema) }}
+                <ul {{ sy_attrs({id: field.getId is not empty ? field.getId ~ '-error' : null}) }} data-validation-error class="sy-fo-field-error-list">
+                    {% for message in field.getErrorMessages %}
+                        <li class="sy-fo-field-error-message">{{ message }}</li>
+                    {% endfor %}
+                </ul>
 
-                        <div class="sy-fo-field-content">{{ content }}</div>
+                {{ sy_render_component(belowErrorMessageSchema) }}
+            {% endif %}
+        </div>
+    {% endif %}
 
-                        {{ sy_render_component(afterContentSchema) }}
-                    </div>
-                {% else %}
-                    {{ content }}
-                {% endif %}
-
-                {{ sy_render_component(belowContentSchema) }}
-
-                {% if hasErrors %}
-                    {{ sy_render_component(aboveErrorMessageSchema) }}
-
-                    <ul {{ sy_attrs({id: field.getId is not empty ? field.getId ~ '-error' : null}) }} data-validation-error class="sy-fo-field-error-list">
-                        {% for message in field.getErrorMessages %}
-                            <li class="sy-fo-field-error-message">{{ message }}</li>
-                        {% endfor %}
-                    </ul>
-
-                    {{ sy_render_component(belowErrorMessageSchema) }}
-                {% endif %}
-            </div>
-        {% endif %}
-
-        {% if requiredDescription is not empty %}
-            <span id="{{ field.getId }}-required" class="sy-sr-only">{{ requiredDescription }}</span>
-        {% endif %}
-    </div>
-{% endif %}
+    {% if requiredDescription is not empty %}
+        <span id="{{ field.getId }}-required" class="sy-sr-only">{{ requiredDescription }}</span>
+    {% endif %}
+</div>

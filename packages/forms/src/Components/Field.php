@@ -141,7 +141,7 @@ abstract class Field extends Component implements HasValidationConstraints
      */
     public function getDescriptionIds(): array
     {
-        if ($this->getContainer()->getFieldWrapperView() === FusedGroup::PLAIN_FIELD_WRAPPER_VIEW) {
+        if ($this->getFieldWrapperView() === FusedGroup::PLAIN_FIELD_WRAPPER_VIEW) {
             return [];
         }
 

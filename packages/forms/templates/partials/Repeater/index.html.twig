@@ -12,7 +12,7 @@
 {% set headerStimulus = isCollapsible ? stimulus_action(repeaterController, 'toggleItemFromHeader', 'click') : null %}
 {% set moveActionClass = component.isReorderableWithButtons ? null : 'sy-sr-only' %}
 
-<twig:SylamentForms:FieldWrapper :field="component" :labelAsHeading="true">
+<twig:component :is="component.getFieldWrapperView" :field="component" :labelAsHeading="true">
     <div
             {{ sy_attrs({
                 class: ['sy', 'sy-fo-repeater', {
@@ -143,4 +143,4 @@
             {{ reordering.descriptions(itemRows) }}
         {% endif %}
     </div>
-</twig:SylamentForms:FieldWrapper>
+</twig:component>

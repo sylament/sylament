@@ -18,7 +18,8 @@ namespace Sylament\Tests\Fixtures\Schemas;
  * selection state the Tabs and Tab partials give them, and the targets of the tabs controller;
  * a wizard step's header button and panel, by the step key the Wizard and Step partials put on
  * both, its header entry and its cancel and submit slots, by their controller targets, and the
- * values its controller reads.
+ * values its controller reads; the frame of the fixture field wrapper an application names through
+ * `fieldWrapperView()`, by the key of the field it wraps.
  */
 final class Selectors
 {
@@ -87,6 +88,11 @@ final class Selectors
     public const string WIZARD_CANCEL_SLOT = '[data-sylament--schemas--wizard-target="cancelSlot"]';
 
     public const string WIZARD_SUBMIT_SLOT = '[data-sylament--schemas--wizard-target="submitSlot"]';
+
+    public static function framedFieldWrapper(string $key): string
+    {
+        return "[data-framed-field-wrapper=\"{$key}\"]";
+    }
 
     /**
      * A value the wizard controller reads, or, without one, the value's presence.

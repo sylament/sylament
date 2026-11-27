@@ -50,7 +50,7 @@ trait HasHelperText
             (!$this->helperTextSchema instanceof Closure)
             || (($this->childComponents[static::BELOW_CONTENT_SCHEMA_KEY] ?? null) !== $this->helperTextSchema)
             || blank($this->getId())
-            || ($this->getContainer()->getFieldWrapperView() === FusedGroup::PLAIN_FIELD_WRAPPER_VIEW)
+            || ($this->getFieldWrapperView() === FusedGroup::PLAIN_FIELD_WRAPPER_VIEW)
         ) {
             return null;
         }

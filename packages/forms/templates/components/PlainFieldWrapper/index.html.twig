@@ -1,0 +1,29 @@
+{% props
+    field,
+
+    labelAsHeading = false,
+
+    content = sy_markup(block('content') ?? '')
+%}
+
+{% set labelId = (labelAsHeading and field.getId is not empty) ? field.getId ~ '-label' : null %}
+
+<div
+        {{ sy_attrs({
+            class: ['sy', 'sy-fo-field'],
+            'data-field-wrapper': true,
+        }, field.getExtraFieldWrapperAttributes, field.getExtraAttributes) }}
+>
+    {% if field.getLabel is not null %}
+        {% if labelAsHeading %}
+            <div {{ sy_attrs({
+                id: labelId,
+                class: ['sy-fo-field-label', 'sy-sr-only'],
+            }) }}>{{ field.getLabel }}</div>
+        {% else %}
+            <label for="{{ field.getId }}" class="sy-fo-field-label sy-sr-only">{{ field.getLabel }}</label>
+        {% endif %}
+    {% endif %}
+
+    {{ content }}
+</div>

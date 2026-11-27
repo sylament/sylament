@@ -37,7 +37,7 @@
     </{{ controlTag }}>
 {% endset %}
 
-<twig:SylamentForms:FieldWrapper :field="component">
+<twig:component :is="component.getFieldWrapperView" :field="component">
     <twig:block name="labelPrefix">{% if component.isInline %}{{ control }}{% endif %}</twig:block>
     <twig:block name="content">{% if not component.isInline %}{{ control }}{% endif %}</twig:block>
-</twig:SylamentForms:FieldWrapper>
+</twig:component>

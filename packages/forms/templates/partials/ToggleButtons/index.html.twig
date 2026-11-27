@@ -10,7 +10,7 @@
     ? null
     : sy_grid(component.getColumns, component.getGridDirection ?? constant('Sylament\\Support\\Enums\\GridDirection::Column')) %}
 
-<twig:SylamentForms:FieldWrapper :field="component" :labelAsHeading="true">
+<twig:component :is="component.getFieldWrapperView" :field="component" :labelAsHeading="true">
     <div
             {{ sy_attrs({
                 class: ['sy', 'sy-fo-toggle-buttons', {'sy-inline': component.isInline}],
@@ -63,4 +63,4 @@
             </div>
         {% endfor %}
     </div>
-</twig:SylamentForms:FieldWrapper>
+</twig:component>

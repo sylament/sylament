@@ -56,9 +56,8 @@ The fixture is the shape to copy:
 The [input wrapper](../support/input-wrapper.md) is the template's to open too, and for the same reason — it is what paints the ring, background and focus state a text control does not carry itself, so a `sy-fo-input` outside one renders as bare text on the page background.
 The second fixture, [`UnwrappedViewField`](../../../tests/Fixtures/templates/forms/UnwrappedViewField.html.twig), opens neither wrapper on purpose: a custom field that wants no chrome at all is a valid thing to want, and it is the case that proves nothing is inherited.
 
-The tag names the wrapper directly where Filament's example resolves it through `$getFieldWrapperView()`.
-Schemas' [`HasFieldWrapper`](../schemas/schema.md) ships as an opaque marker forms reads for exactly one value — the plain branch a [`FusedGroup`](fused-group.md#only-the-plain-wrapper-view-is-honored) puts on its children — not as a template name a custom field could point anywhere.
-Swapping a wrapper means writing a different tag in the template, which is what the indirection buys anyway.
+The fixture names the wrapper directly where Filament's example resolves it through `$getFieldWrapperView()`.
+The shipped fields open it as `<twig:component :is="component.getFieldWrapperView" :field="component">`, which is that resolution ([semantics](../schemas/component.md#a-components-field-wrapper-resolves-its-own-view-then-its-containers-then-forms-default)), so a custom field opening it that way takes the wrapper its schema, a [`FusedGroup`](fused-group.md#the-plain-wrapper-view-names-a-real-component) or its own `fieldWrapperView()` names.
 
 Both halves matter.
 `:field="component"` is how the wrapper reaches the label, the hint, the error messages and the ten slots — the field is in scope as `component`, never as `field` ([why](../support/view-component.md#the-instance-is-always-exposed-as-component)) — and `data-model` is what binds the control to the host's state bag, the same attribute [`TextInput`](../../../packages/forms/templates/partials/TextInput/index.html.twig) emits.

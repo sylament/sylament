@@ -4,19 +4,22 @@ declare(strict_types=1);
 
 namespace Sylament\Schemas\Concerns;
 
+use Closure;
+
 trait HasFieldWrapper
 {
-    protected ?string $fieldWrapperView = null;
+    protected string|Closure|null $fieldWrapperView = null;
 
-    public function fieldWrapperView(?string $view): static
+    public function fieldWrapperView(string|Closure|null $view): static
     {
         $this->fieldWrapperView = $view;
 
         return $this;
     }
 
-    public function getFieldWrapperView(): ?string
+    public function getCustomFieldWrapperView(): ?string
     {
-        return $this->fieldWrapperView;
+        return $this->evaluate($this->fieldWrapperView)
+            ?? $this->getParentComponent()?->getCustomFieldWrapperView();
     }
 }

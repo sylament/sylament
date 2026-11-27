@@ -6,7 +6,7 @@
 {% set isNativelyRequired = not isMultiple and component.isMarkedAsRequired %}
 {% set accessibilityAttributes = component.getAccessibilityAttributes %}
 
-<twig:SylamentForms:FieldWrapper :field="component" :labelAsHeading="true">
+<twig:component :is="component.getFieldWrapperView" :field="component" :labelAsHeading="true">
     <div
             {{ sy_attrs({
                 class: ['sy', 'sy-fo-toggle-buttons', 'sy-btn-group'],
@@ -57,4 +57,4 @@
             </label>
         {% endfor %}
     </div>
-</twig:SylamentForms:FieldWrapper>
+</twig:component>

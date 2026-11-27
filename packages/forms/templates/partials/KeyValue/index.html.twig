@@ -24,7 +24,7 @@
 })|stimulus_action(keyValueController, 'reorder', sortableController ~ ':end') : null %}
 {% set moveStimulus = hasReorderColumn ? stimulus_action(keyValueController, 'move', 'click') : null %}
 
-<twig:SylamentForms:FieldWrapper :field="component" :labelAsHeading="true">
+<twig:component :is="component.getFieldWrapperView" :field="component" :labelAsHeading="true">
     <twig:SylamentSupport:InputWrapper
         class="sy-fo-key-value"
         role="group"
@@ -142,4 +142,4 @@
             {% endif %}
         </div>
     </twig:SylamentSupport:InputWrapper>
-</twig:SylamentForms:FieldWrapper>
+</twig:component>

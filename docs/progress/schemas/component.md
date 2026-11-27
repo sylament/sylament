@@ -6,6 +6,7 @@ ports:
   - vendor/filament/schemas/src/Components/Concerns/CanBeRepeated.php
   - vendor/filament/schemas/src/Components/Concerns/Cloneable.php
   - vendor/filament/schemas/src/Components/Concerns/HasChildComponents.php
+  - vendor/filament/schemas/src/Components/Concerns/HasFieldWrapper.php
   - vendor/filament/schemas/src/Components/Concerns/HasHeadings.php
   - vendor/filament/schemas/src/Components/Concerns/HasId.php
   - vendor/filament/schemas/src/Components/Concerns/HasKey.php
@@ -16,6 +17,7 @@ owns:
   - packages/schemas/src/Components/Concerns/CanBeRepeated.php
   - packages/schemas/src/Components/Concerns/Cloneable.php
   - packages/schemas/src/Components/Concerns/HasChildComponents.php
+  - packages/schemas/src/Components/Concerns/HasFieldWrapper.php
   - packages/schemas/src/Components/Concerns/HasHeadings.php
   - packages/schemas/src/Components/Concerns/HasId.php
   - packages/schemas/src/Components/Concerns/HasKey.php
@@ -46,6 +48,7 @@ The cross-component schema concerns it composes have their own files: the record
 | [`HasChildComponents`](../../../packages/schemas/src/Components/Concerns/HasChildComponents.php) | [`Concerns/HasChildComponents.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasChildComponents.php) | in progress | — | [detail](#haschildcomponents-only-the-materialization-core-is-ported) · [schema.md](schema.md#a-message-child-is-an-escaped-text) · [semantics](#childcomponents-replaces-a-keys-contents-instead-of-appending) · [diverges](#only-the-default-child-schema-cache-is-ported) · [diverges](#componentschildcomponents-accept-a-single-component-not-just-an-array) · [diverges](#getchildschemas-drops-the-withhidden-parameter) |
 | `schema()` alias of `components()` | [`Concerns/HasChildComponents.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasChildComponents.php) | skipped | — | [diverges](#the-schema-alias-is-not-ported) |
 | `getChildComponentContainer()` / `getChildComponentContainers()` / `clearCachedDefaultChildSchemas()`, deprecated for `getChildSchema()` / `getChildSchemas()` / `clearCachedChildSchemas()` | [`Concerns/HasChildComponents.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasChildComponents.php) | skipped | — | [renames.md](../renames.md#a-deprecated-filament-member-is-not-ported) |
+| [`HasFieldWrapper`](../../../packages/schemas/src/Components/Concerns/HasFieldWrapper.php) (`fieldWrapperView()`, `getFieldWrapperView()`, `getCustomFieldWrapperView()`) | [`Concerns/HasFieldWrapper.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasFieldWrapper.php) | done | — | [semantics](#a-components-field-wrapper-resolves-its-own-view-then-its-containers-then-forms-default) · [schema.md](schema.md#a-schemas-field-wrapper-view-reaches-one-component-up) |
 | [`HasId`](../../../packages/schemas/src/Components/Concerns/HasId.php) | [`Concerns/HasId.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasId.php) | done | — | — |
 | [`HasState`](../../../packages/schemas/src/Components/Concerns/HasState.php) | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php) | in progress | — | [detail](#hasstate-lacks-hydratestatepartially) · [detail](#afterstateupdated-runs-are-keyed-by-the-hook-object-not-by-its-registration) · [semantics](#a-defaults-fill-nulls-a-defaultless-component-and-the-shared-record-is-what-protects-a-containers-default) · [semantics](#dehydration-prunes-around-shared-state-paths-and-pathless-components) · [semantics](#the-mutatestateforvalidation-members-mutate-the-runners-copy-of-one-path) · [diverges](#relationship-derived-and-constant-state-are-dropped-from-the-component-trait) · [diverges](#afterstateupdated-firing-and-bubbling-move-out-of-the-trait-to-the-livecomponent-host) · [diverges](#child-schema-recursion-moves-from-the-component-trait-up-to-the-schema-trait) · [diverges](#getrawstate-returns-null-not--for-a-pathless-component-and-skips-blank-to-null-coercion) · [diverges](#cachedabsolutestatepath-uses-an-explicit-has-flag-instead-of-an-unset-typed-property) |
 | `getGetCallback()` / `getSetCallback()`, deprecated for `makeGetUtility()` / `makeSetUtility()` | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php) | skipped | — | [renames.md](../renames.md#a-deprecated-filament-member-is-not-ported) |
@@ -60,7 +63,7 @@ The cross-component schema concerns it composes have their own files: the record
 ### Trait composition ports a subset of Filament's
 
 The base composes container membership, child schemas, identity, visibility, headings and state, plus the record binding, actions, the shared column and gap concerns, `CanBeRepeated` and `Cloneable` — enough to drive Section and the forms `Field` slots.
-Filament's traits not on it are `CanBeGridContainer`, `CanBeLiberatedFromContainerGrid`, `CanPartiallyRender`, `CanPoll`, `HasEntryWrapper`, `HasFieldWrapper`, `HasInlineLabel`, `HasMaxWidth` and `HasMeta`; each is an Unported row in the [schemas README](README.md#unported), and nothing in the composed set waits on them.
+Filament's traits not on it are `CanBeGridContainer`, `CanBeLiberatedFromContainerGrid`, `CanPartiallyRender`, `CanPoll`, `HasEntryWrapper`, `HasInlineLabel`, `HasMaxWidth` and `HasMeta`; each is an Unported row in the [schemas README](README.md#unported), and nothing in the composed set waits on them.
 
 ### `getExtraTemplateData()` is not overridden
 
@@ -163,6 +166,13 @@ Why `Field` does not force `mutatesStateForValidation()` to `true` is recorded [
 Filament's schemas components emit their HTML from a PHP `toEmbeddedHtml()` method, and each Twig template under [`packages/schemas/templates/partials/`](../../../packages/schemas/templates/partials) translates that method, rendered through support's [`ViewComponent`](../support/view-component.md).
 Filament's `resources/views/components/` holds only `fieldset.blade.php` and `grid.blade.php`, which back the `publishedViewOverrideCheckPath` of `Fieldset`, `Grid` and `Group` and `MorphToSelect`'s view; those three render from `toEmbeddedHtml()` too, and their templates port that method, not the Blade beside it.
 
+### A component's field wrapper resolves its own view, then its container's, then forms' default
+
+`getFieldWrapperView()` returns the Twig component every field template renders its wrapper through, `<twig:component :is="component.getFieldWrapperView" :field="component">`: the component's own `fieldWrapperView()`, else its container's [`getCustomFieldWrapperView()`](schema.md#a-schemas-field-wrapper-view-reaches-one-component-up), else `SylamentForms:FieldWrapper`, Filament's order with its `filament-forms::field-wrapper` default swapped for the forms component's name.
+The value is a Twig component name, not a template path, because the templates dispatch through UX's dynamic tag, so a name no component carries fails with UX's "Unknown component" rather than rendering nothing.
+A wrapper takes the [wrapper contract](../forms/field.md#a-field-wrapper-takes-field-labelasheading-and-three-slots) forms' two wrappers take.
+Schemas names the forms default by string, as Filament's schemas does, since schemas imports nothing from forms.
+
 ## Divergences
 
 ### The schema() alias is not ported
@@ -183,7 +193,7 @@ An action bound to a schema component reaches its host through it, which a case 
 ### renderWrapperBladeComponent() is a Blade shim with no Twig counterpart
 
 Filament's protected `renderWrapperBladeComponent()` renders a field or entry wrapper named as any Blade component through `<x-dynamic-component>`, kept for wrappers written before wrapper views existed.
-The port has no Blade and no such wrapper names to honour — its field wrapper is a Twig template ([schema.md](schema.md#the-field-wrapper-view-is-opaque-data-with-no-closure-arm-and-no-parent-walk)) — so the method has nothing to render.
+The port has no Blade and no such wrapper names to honour — its field wrapper is a Twig component the field templates dispatch on by name ([semantics](#a-components-field-wrapper-resolves-its-own-view-then-its-containers-then-forms-default)) — so the method has nothing to render.
 
 ### The `model` key is absent from the by-name closure-dependency map
 

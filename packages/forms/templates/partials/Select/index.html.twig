@@ -42,7 +42,7 @@
     badgeClass: badgeClass,
 }) %}
 
-<twig:SylamentForms:FieldWrapper :field="component">
+<twig:component :is="component.getFieldWrapperView" :field="component">
     <twig:SylamentSupport:InputWrapper
         :disabled="component.isDisabled"
         :valid="component.getErrorMessages is empty"
@@ -98,4 +98,4 @@
             {%- endfor %}
         </select>
     </twig:SylamentSupport:InputWrapper>
-</twig:SylamentForms:FieldWrapper>
+</twig:component>

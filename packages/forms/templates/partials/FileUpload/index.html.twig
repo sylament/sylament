@@ -19,7 +19,7 @@
       imageResizeUpscale, orientImagesFromExif and editableSvgs are declared `default: true`, so
       `x ? null : false` renders the attribute only to turn that default off
 #}
-<twig:SylamentForms:FieldWrapper :field="component" :labelAsHeading="true">
+<twig:component :is="component.getFieldWrapperView" :field="component" :labelAsHeading="true">
     <div {{ sy_attrs({
         class: ['sy', 'sy-fo-file-upload', {'sy-fo-file-upload-avatar': component.isAvatar}, component.getAlignmentClass],
         id: component.getId,
@@ -171,4 +171,4 @@
             </dialog>
         {% endif %}
     </div>
-</twig:SylamentForms:FieldWrapper>
+</twig:component>

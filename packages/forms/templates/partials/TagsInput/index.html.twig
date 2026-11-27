@@ -19,7 +19,7 @@
 {% set hasInlinePrefix = component.isPrefixInline and (prefixActions|length > 0 or component.getPrefixIcon or component.getPrefixLabel is sy_filled) %}
 {% set hasInlineSuffix = component.isSuffixInline and (suffixActions|length > 0 or component.getSuffixIcon or component.getSuffixLabel is sy_filled) %}
 
-<twig:SylamentForms:FieldWrapper :field="component">
+<twig:component :is="component.getFieldWrapperView" :field="component">
     <twig:SylamentSupport:InputWrapper
         class="sy-fo-tags-input"
         role="group"
@@ -89,4 +89,4 @@
 
         <template {{ stimulus_target(controller, 'chipTemplate') }}>{{ tagsInput.chip('', color, tagPrefix, tagSuffix, isReorderable, deleteAttributes, tagToken) }}</template>
     </twig:SylamentSupport:InputWrapper>
-</twig:SylamentForms:FieldWrapper>
+</twig:component>

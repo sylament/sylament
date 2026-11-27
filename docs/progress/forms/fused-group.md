@@ -8,6 +8,7 @@ ports:
 owns:
   - packages/forms/assets/src/styles/components/fused-group.css
   - packages/forms/src/Components/FusedGroup.php
+  - packages/forms/templates/components/PlainFieldWrapper/
   - packages/forms/templates/partials/FusedGroup/
 ---
 # FusedGroup (forms)
@@ -17,7 +18,7 @@ It extends the schemas [`Component`](../schemas/component.md) rather than [`Fiel
 
 It lives in **forms**, not schemas, which is the one structural departure from Filament — see [below](#fusedgroup-lives-in-forms-not-schemas).
 
-The seam that switches the children off is schemas' [`Schema::fieldWrapperView()`](../schemas/schema.md), pure data there; forms honors exactly one value, the `PLAIN_FIELD_WRAPPER_VIEW` constant this class declares, and `FieldWrapper` branches on it.
+The seam that switches the children off is schemas' [`Schema::fieldWrapperView()`](../schemas/schema.md#a-schemas-field-wrapper-view-reaches-one-component-up): every child schema names `PLAIN_FIELD_WRAPPER_VIEW`, forms' `PlainFieldWrapper` component, and each child field renders the wrapper its [`getFieldWrapperView()`](../schemas/component.md#a-components-field-wrapper-resolves-its-own-view-then-its-containers-then-forms-default) resolves.
 
 ## Surface
 
@@ -33,21 +34,14 @@ The seam that switches the children off is schemas' [`Schema::fieldWrapperView()
 | [`configureChildSchema()` — inline + embedded + small actions on the six inline slots](../../../packages/forms/src/Components/FusedGroup.php) | [`FusedGroup::configureChildSchema()`](../../../vendor/filament/schemas/src/Components/FusedGroup.php) | done | — | — |
 | [`isRequired()` — any default-slot child field is required-marked](../../../packages/forms/src/Components/FusedGroup.php) | [`FusedGroup::isRequired()`](../../../vendor/filament/schemas/src/Components/FusedGroup.php) | done | — | — |
 | [`getErrorMessages()` — the first path-bearing child field carrying any](../../../packages/forms/src/Components/FusedGroup.php) | [the collection loop in `toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/FusedGroup.php) | done | — | [diverges](#the-error-collection-keeps-the-first-failing-field-and-nothing-else) |
-| [`FusedGroup/index.html.twig` — the group root inside `FieldWrapper`](../../../packages/forms/templates/partials/FusedGroup/index.html.twig) | [the wrapper rendering in `toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/FusedGroup.php) | done | — | [semantics](#the-plain-branch-drops-the-label-affixes-so-an-inline-checkbox-fuses-to-nothing) · [diverges](#the-group-renders-through-fieldwrapper-instead-of-a-second-copy-of-it) · [diverges](#extraattributes-lands-on-the-field-wrapper-not-on-the-group-root) · [diverges](#the-group-root-carries-aria-invalid-while-a-child-field-has-an-error) · [semantics](#a-keyless-group-emits-no-label-id-and-no-aria-labelledby) |
+| [`FusedGroup/index.html.twig` — the group root inside its field wrapper](../../../packages/forms/templates/partials/FusedGroup/index.html.twig) | [the wrapper rendering in `toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/FusedGroup.php) | done | — | [semantics](#the-plain-wrapper-drops-the-label-affixes-so-an-inline-checkbox-fuses-to-nothing) · [diverges](#the-group-renders-through-fieldwrapper-instead-of-a-second-copy-of-it) · [diverges](#extraattributes-lands-on-the-field-wrapper-not-on-the-group-root) · [diverges](#the-group-root-carries-aria-invalid-while-a-child-field-has-an-error) · [semantics](#a-keyless-group-emits-no-label-id-and-no-aria-labelledby) |
 | [`fused-group.css` — the ring, the dividers and the corner rules](../../../packages/forms/assets/src/styles/components/fused-group.css) | [`components/fused-group.css`](../../../vendor/filament/schemas/resources/css/components/fused-group.css) | done | — | [semantics](#the-corner-rules-reach-through-two-elements-the-schema-partial-nests) |
-| [`Schema::fieldWrapperView()` (the seam) + `PLAIN_FIELD_WRAPPER_VIEW`](../../../packages/schemas/src/Concerns/HasFieldWrapper.php) | [`Concerns\HasFieldWrapper`](../../../vendor/filament/schemas/src/Concerns/HasFieldWrapper.php) | done | — | [diverges](#only-the-plain-wrapper-view-is-honored) |
+| [`PLAIN_FIELD_WRAPPER_VIEW`](../../../packages/forms/src/Components/FusedGroup.php) naming the [`PlainFieldWrapper` component](../../../packages/forms/templates/components/PlainFieldWrapper/index.html.twig) | [`plain-field-wrapper.blade.php`](../../../vendor/filament/forms/resources/views/components/plain-field-wrapper.blade.php) · [`FusedGroup::makeChildSchema()`](../../../vendor/filament/schemas/src/Components/FusedGroup.php) | done | — | [semantics](#the-plain-wrapper-view-names-a-real-component) |
 | [the one-column group's stacked dividers](../../../packages/forms/assets/src/styles/components/fused-group.css) | [`ComponentAttributeBag::grid()`'s `fi-grid-cols` gate](../../../vendor/filament/support/src/View/ComponentAttributeBag.php) | todo | — | [detail](#a-one-column-fused-group-renders-the-side-by-side-dividers) |
-| Component-tier `HasFieldWrapper` (own → container → default) | [`Components\Concerns\HasFieldWrapper`](../../../vendor/filament/schemas/src/Components/Concerns/HasFieldWrapper.php) | todo | — | [detail](#the-component-tier-hasfieldwrapper-twin-is-not-ported) |
 | `EntanglesStateWithSingularRelationship` / `CanEntangleWithSingularRelationships` | [`FusedGroup implements CanEntangleWithSingularRelationships`](../../../vendor/filament/schemas/src/Components/FusedGroup.php) | todo | — | [entangles-state-with-singular-relationship.md](../schemas/entangles-state-with-singular-relationship.md) |
 | `HasNestedRecursiveValidationRules` arm of the error collection | [the `{$statePath}.*` branch](../../../vendor/filament/schemas/src/Components/FusedGroup.php) | skipped | — | [diverges](#the-error-collection-keeps-the-first-failing-field-and-nothing-else) |
 
 ## Details
-
-### The Component-tier `HasFieldWrapper` twin is not ported
-
-Filament carries the same trait twice: on the container (`Concerns\`), where a schema declares the view its fields use, and on the component (`Components\Concerns\`), whose `getFieldWrapperView()` resolves own → container → the framework default.
-Only the container tier ships here, because that is the tier `FusedGroup` writes to and the only one anything reads: our wrapper, `Field::getDescriptionIds()` and `getHelperTextId()` ask `getContainer().getFieldWrapperView()` directly, so a per-**component** override has no consumer.
-Porting the twin is a small addition once one exists — the resolution order is the whole of it.
 
 ### A one-column fused group renders the side-by-side dividers
 
@@ -59,18 +53,18 @@ Filament emits `fi-grid-cols` only above one default column, so its one-column g
 
 ### A pre-built `Schema` handed in as a component never meets the plain-view hook
 
-`makeChildSchema()` is what stamps `PLAIN_FIELD_WRAPPER_VIEW` onto a child schema, and [`HasChildComponents::getChildSchema()`](../../../packages/schemas/src/Components/Concerns/HasChildComponents.php) only calls it when it is **building** the schema — for the `default` key too, which is why a direct child's `getContainer()` carries the flag at all.
+`makeChildSchema()` is what stamps `PLAIN_FIELD_WRAPPER_VIEW` onto a child schema, and [`HasChildComponents::getChildSchema()`](../../../packages/schemas/src/Components/Concerns/HasChildComponents.php) only calls it when it is **building** the schema — for the `default` key too, which is why a direct child's `getContainer()` names the plain wrapper at all.
 Hand a slot an already-built `Schema` instance rather than a component array and that branch is skipped: the instance is re-parented and configured, never made, so it keeps whatever wrapper view it already had (normally none) and its fields render full chrome inside the box.
 Filament behaves identically — its `makeChildSchema()` sits in the same position — so this is faithful rather than a gap, and the fix if it ever bites is the same in both codebases: pass components, not a `Schema`.
 
-### The plain branch drops the label affixes, so an inline checkbox fuses to nothing
+### The plain wrapper drops the label affixes, so an inline checkbox fuses to nothing
 
 `Checkbox` and `Toggle` are inline by default ([`CanBeInline`](../../../packages/forms/src/Components/Concerns/CanBeInline.php) starts `true` in forms) and an inline one puts its control into `FieldWrapper`'s `labelPrefix` block, leaving `content` empty.
-The plain branch renders `content` and the screen-reader label and nothing else, so either field dropped into a `FusedGroup` renders **no control at all** — no error, no empty box, just a label.
+`PlainFieldWrapper` renders `content` and the screen-reader label and nothing else, so either field dropped into a `FusedGroup` renders **no control at all** — no error, no empty box, just a label.
 
 That is parity, not a gap opened here.
 Filament's [`plain-field-wrapper.blade.php`](../../../vendor/filament/forms/resources/views/components/plain-field-wrapper.blade.php) declares four props — `field`, `id`, `label`, `labelTag` — so the `label-prefix` `Field::wrapEmbeddedHtml()` passes it lands in `$attributes` and is never emitted, and vendor's inline checkbox disappears the same way.
-Fusing a checkbox is unsupported on both sides; supporting it means rendering the affixes in the plain branch, which would be an invention rather than a port.
+Fusing a checkbox is unsupported on both sides; supporting it means rendering the affixes in the plain wrapper, which would be an invention rather than a port.
 
 ### The corner rules reach through two elements the schema partial nests
 
@@ -83,6 +77,13 @@ Nothing had to be re-selected, which is the only reason the stylesheet could be 
 
 The group root sets `aria-labelledby` to `<id>-label` only when the group has an id and a label, and `FieldWrapper` gives its heading label an id only when `field.getId is not empty`.
 A group without a key therefore emits neither `id="-label"` nor an `aria-labelledby` pointing at it, as Filament guards both on `filled($groupId)` and `filled($id)`, and for the same reason its error list carries no `-error` id and its `aria-describedby` names no error.
+
+### The plain wrapper view names a real component
+
+`PLAIN_FIELD_WRAPPER_VIEW` is `SylamentForms:PlainFieldWrapper`, Filament's `filament-forms::plain-field-wrapper` under forms' component name, and `makeChildSchema()` names it on every child schema, as Filament's does.
+A field in one of those schemas renders through it because the field templates dispatch on [`getFieldWrapperView()`](../schemas/component.md#a-components-field-wrapper-resolves-its-own-view-then-its-containers-then-forms-default), so the constant must name a registered component: the dispatch fails with UX's "Unknown component" on a name none carries.
+`PlainFieldWrapper` renders the root `FieldWrapper` renders, with `data-field-wrapper` and both extra-attribute bags, a screen-reader label, a heading `div` under `labelAsHeading`, and `content`, and nothing else; it is a component of its own, as Filament's is a view of its own, so an application overrides the fused look without touching the full wrapper.
+`Field::getDescriptionIds()` and `getHelperTextId()` return nothing for a field whose wrapper is this one, since it renders neither a helper text nor an error list.
 
 ## Divergences
 
@@ -98,7 +99,7 @@ Every class the stylesheet's rules reach into keeps the code of the package that
 ### The group renders through `FieldWrapper` instead of a second copy of it
 
 Filament's `toEmbeddedHtml()` inlines the whole field-wrapper markup a second time — label column, content column, error list — because it needs to pass its own error variables in, and only falls back to rendering the actual wrapper view when a custom one is set.
-Ours renders the group root inside `<twig:SylamentForms:FieldWrapper :field="component">` and stops: our wrapper already reads everything a group supplies (`getLabel`, `isLabelHidden`, `getId`, `isMarkedAsRequired`, `getErrorMessages`, `getExtraFieldWrapperAttributes` and the ten slot schemas) off the `field` it is handed, so the errors arrive through `getErrorMessages()` like any field's and no second copy is needed.
+Ours renders the group root inside the wrapper its `getFieldWrapperView()` names, forms' `FieldWrapper` unless the group names another, and stops: our wrapper already reads everything a group supplies (`getLabel`, `isLabelHidden`, `getId`, `isMarkedAsRequired`, `getErrorMessages`, `getExtraFieldWrapperAttributes` and the ten slot schemas) off the `field` it is handed, so the errors arrive through `getErrorMessages()` like any field's and no second copy is needed.
 The visible consequence is that the group's chrome cannot drift from a field's — one template renders both — and the cost is that the group inherits the wrapper's error-list shape rather than Filament's message/messages split, which the next note covers.
 
 ### The error collection keeps the first failing field and nothing else
@@ -121,11 +122,3 @@ Filament's group root carries `id`, `role`, `aria-labelledby` and an `aria-descr
 Ours carries the same `aria-describedby`, the error id landing on the list `FieldWrapper` renders, and adds `aria-invalid="true"` while [`getErrorMessages()`](#the-error-collection-keeps-the-first-failing-field-and-nothing-else) holds a message, marking the group itself invalid where Filament marks only the control that failed.
 The child controls carry their own `aria-invalid` as well, and no `aria-describedby`, since their plain wrappers render no description.
 It reverses by dropping the attribute from the [partial](../../../packages/forms/templates/partials/FusedGroup/index.html.twig).
-
-### Only the plain wrapper view is honored
-
-Filament's seam is a view **name**: any Blade view a user publishes can be named through `fieldWrapperView()`, and `toEmbeddedHtml()` resolves it at render time.
-Ours stores the string and interprets exactly one value — `FusedGroup::PLAIN_FIELD_WRAPPER_VIEW` — which forms' [`FieldWrapper`](../../../packages/forms/templates/components/FieldWrapper/index.html.twig) branches on.
-The value is Filament's `filament-forms::plain-field-wrapper` with the vendor prefix swapped, and it is an opaque token: nothing resolves it as a template path, so a user template name put there does nothing rather than half-working.
-Schemas stores it and interprets nothing, which is what keeps the seam legal across the package boundary.
-A real custom-wrapper capability wants a Twig component name and a resolution step in `FieldWrapper`; it is wanted for parity and unbuilt.

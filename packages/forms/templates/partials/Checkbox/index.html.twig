@@ -12,7 +12,7 @@
     }, component.getAccessibilityAttributes, component.getExtraInputAttributes) }}>
 {% endset %}
 
-<twig:SylamentForms:FieldWrapper :field="component">
+<twig:component :is="component.getFieldWrapperView" :field="component">
     <twig:block name="labelPrefix">{% if component.isInline %}{{ input }}{% endif %}</twig:block>
     <twig:block name="content">{% if not component.isInline %}{{ input }}{% endif %}</twig:block>
-</twig:SylamentForms:FieldWrapper>
+</twig:component>

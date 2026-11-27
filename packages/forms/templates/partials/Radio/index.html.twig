@@ -8,7 +8,7 @@
     ? null
     : sy_grid(component.getColumns, component.getGridDirection ?? constant('Sylament\\Support\\Enums\\GridDirection::Column')) %}
 
-<twig:SylamentForms:FieldWrapper :field="component" :labelAsHeading="true">
+<twig:component :is="component.getFieldWrapperView" :field="component" :labelAsHeading="true">
     <div
             {{ sy_attrs({
                 class: ['sy', 'sy-fo-radio', {'sy-inline': isInline}],
@@ -44,4 +44,4 @@
             </label>
         {% endfor %}
     </div>
-</twig:SylamentForms:FieldWrapper>
+</twig:component>

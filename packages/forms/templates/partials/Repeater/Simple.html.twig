@@ -9,7 +9,7 @@
 })|stimulus_action(repeaterController, 'reorder', sortableController ~ ':end') : null %}
 {% set moveActionClass = component.isReorderableWithButtons ? null : 'sy-sr-only' %}
 
-<twig:SylamentForms:FieldWrapper :field="component" :labelAsHeading="true">
+<twig:component :is="component.getFieldWrapperView" :field="component" :labelAsHeading="true">
     <div
             {{ sy_attrs({
                 class: ['sy', 'sy-fo-simple-repeater'],
@@ -82,4 +82,4 @@
             {{ reordering.descriptions(itemRows) }}
         {% endif %}
     </div>
-</twig:SylamentForms:FieldWrapper>
+</twig:component>

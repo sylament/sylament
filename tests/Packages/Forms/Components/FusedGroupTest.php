@@ -7,7 +7,6 @@ use Sylament\Actions\ActionGroup;
 use Sylament\Forms\Components\Checkbox;
 use Sylament\Forms\Components\FusedGroup;
 use Sylament\Forms\Components\TextInput;
-use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\Schema;
 use Sylament\Tests\Fixtures\Forms\FusedGroupForm;
@@ -125,15 +124,16 @@ describe('child schemas', function (): void {
 });
 
 describe('plain wrapper', function (): void {
-    it('renders a field plain in any schema carrying the plain wrapper view, and in full under any other view', function (): void {
-        $grouped = static fn (string $view): Group => Group::make(Schema::make()->fieldWrapperView($view)->components([TextInput::make('first')->required()]));
+    it('wraps the fields it holds in the plain wrapper its child schemas name, save a field naming its own', function (): void {
+        $render = $this->renderSchemaComponent(FusedGroup::make([
+            TextInput::make('first')->required(),
+            TextInput::make('second')->fieldWrapperView('Schemas:FramedFieldWrapper'),
+        ]));
 
-        expect($this->renderSchemaComponent($grouped(FusedGroup::PLAIN_FIELD_WRAPPER_VIEW)))
-            ->toContainElement(Selectors::HIDDEN_LABEL . '[for="schema.first"]', 'First')
-            ->toContainElement('input[name="first"]')
-            ->not->toContainElement(Selectors::LABEL_COLUMN)
-            ->and($this->renderSchemaComponent($grouped('my-app::field-wrapper')))
-            ->toContainElement(Selectors::LABEL_COLUMN . ' label[for="schema.first"]' . ':not(' . SupportSelectors::SCREEN_READER_ONLY . ')' . ' ' . Selectors::REQUIRED_MARK, '*');
+        expect($render)
+            ->toContainElement(Selectors::FUSED_GROUP . ' ' . Selectors::HIDDEN_LABEL . '[for="schema.first"]', 'First')
+            ->toContainElement(Selectors::FUSED_GROUP . ' ' . SchemasSelectors::framedFieldWrapper('schema.second') . ' input[name="second"]')
+            ->and($render->filter(Selectors::FUSED_GROUP . ' ' . Selectors::LABEL_COLUMN . ', ' . Selectors::FUSED_GROUP . ' ' . Selectors::REQUIRED_MARK))->toHaveCount(0);
     });
 
     it('renders an inline checkbox it holds as its label alone, and a checkbox told not to be inline as its control', function (): void {

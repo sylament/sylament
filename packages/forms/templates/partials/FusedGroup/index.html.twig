@@ -2,7 +2,7 @@
 {% set hasErrors = component.getErrorMessages is not empty %}
 {% set descriptionIds = [component.getHelperTextId, (groupId is not empty and hasErrors) ? groupId ~ '-error' : null]|filter(id => id is not empty) %}
 
-<twig:SylamentForms:FieldWrapper :field="component" :labelAsHeading="true">
+<twig:component :is="component.getFieldWrapperView" :field="component" :labelAsHeading="true">
     <div
             {{ sy_attrs({
                 class: ['sy', 'sy-fo-fused-group'],
@@ -13,4 +13,4 @@
                 'aria-invalid': hasErrors ? true : null,
             }) }}
     >{{ sy_render_component(component.getChildSchema()) }}</div>
-</twig:SylamentForms:FieldWrapper>
+</twig:component>

@@ -81,7 +81,7 @@ The host contract it binds to is [`InteractsWithSchemas`](interacts-with-schemas
 | `name()` / `getName()` (deprecated for `key()` / `getKey()`) | [`Concerns/HasKey.php`](../../../vendor/filament/schemas/src/Concerns/HasKey.php) | skipped | — | [diverges](#the-deprecated-name-getname-and-clearcacheddefaultchildschemas-aliases-are-not-ported) |
 | [`HasHeadings`](../../../packages/schemas/src/Concerns/HasHeadings.php) | [`Concerns/HasHeadings.php`](../../../vendor/filament/schemas/src/Concerns/HasHeadings.php) | done | — | — |
 | [`CanModifyActions`](../../../packages/schemas/src/Concerns/CanModifyActions.php) | [`Concerns/CanModifyActions.php`](../../../vendor/filament/schemas/src/Concerns/CanModifyActions.php) | done | — | [diverges](#modifyaction-and-modifyactiongroup-guard-a-callbacks-return-type-at-runtime) |
-| [`HasFieldWrapper`](../../../packages/schemas/src/Concerns/HasFieldWrapper.php) | [`Concerns/HasFieldWrapper.php`](../../../vendor/filament/schemas/src/Concerns/HasFieldWrapper.php) | done | — | [diverges](#the-field-wrapper-view-is-opaque-data-with-no-closure-arm-and-no-parent-walk) |
+| [`HasFieldWrapper`](../../../packages/schemas/src/Concerns/HasFieldWrapper.php) | [`Concerns/HasFieldWrapper.php`](../../../vendor/filament/schemas/src/Concerns/HasFieldWrapper.php) | done | — | [semantics](#a-schemas-field-wrapper-view-reaches-one-component-up) |
 
 ## Details
 
@@ -145,6 +145,12 @@ Filament hydrates recursively, firing each component's `afterStateHydrated` hook
 `fill()` fires the hooks **before** `fillStateWithNull()`, because the null-fill pass writes null at every unset leaf path, which would clobber a value a hook is about to read (a simple `Repeater`'s scalar item, `tags.0`, against the leaf `tags.0.value`).
 `callAfterStateHydrated()` descends **children-first**, re-reading `getChildSchemas()` at each step, so a component that re-keys its own child state (a nested `Repeater`) never writes at a path its parent has just renamed.
 The [Repeater](../forms/repeater.md#the-item-pipeline-runs-children-first-and-before-the-null-fill-pass) makes both observable, and the forms repeater record round-trip pins them.
+
+### A schema's field-wrapper view reaches one component up
+
+`fieldWrapperView()` names the Twig component the schema's fields render their wrapper through, and `getCustomFieldWrapperView()` returns it, or, when the schema names none, the view its parent component names on itself, as Filament's does.
+The walk stops there, because a component's own `getCustomFieldWrapperView()` reads only its own view: a field directly in a schema naming a view, or in the child schema of a component naming one, takes it, while a field in a `Group` inside that schema renders forms' `FieldWrapper`.
+A field resolves its wrapper in the [component tier](component.md#a-components-field-wrapper-resolves-its-own-view-then-its-containers-then-forms-default), and a [`FusedGroup`](../forms/fused-group.md#the-plain-wrapper-view-names-a-real-component) names the plain wrapper on its child schemas through this seam.
 
 ## Divergences
 
@@ -270,13 +276,6 @@ Sylament instead narrows explicitly: it holds the coalesced result in a local va
 A conforming callback or a `null` return works exactly as Filament's; a non-conforming one still throws `TypeError`, raised explicitly rather than by implicit return-type coercion.
 `modifyActionGroup()` carries the identical guard.
 Reverses only if PHPStan gains inference for arbitrary closure invocations.
-
-### The field-wrapper view is opaque data, with no closure arm and no parent walk
-
-`fieldWrapperView(?string)` takes a plain string here where Filament's takes `string|Closure|null`, and `getFieldWrapperView()` returns what was set where Filament's `getCustomFieldWrapperView()` falls back to the parent component's.
-Both narrowings follow from what schemas does with the value, which is nothing: it stores an opaque token that only forms' `FieldWrapper` interprets ([fused-group.md](../forms/fused-group.md#only-the-plain-wrapper-view-is-honored)), so there is no render-time moment for a closure to be evaluated in and no resolution order for the walk to feed.
-The getter carries Filament's component-tier name rather than its container-tier `getCustomFieldWrapperView()`, because "custom" only distinguishes anything once a default and a walk exist, and neither ships.
-Widen the property and reinstate the walk in the same change as the [Component-tier twin](../forms/fused-group.md#the-component-tier-hasfieldwrapper-twin-is-not-ported), which is where the resolution order belongs.
 
 ### The record type probe is `instanceof`, not a `Model` gate
 

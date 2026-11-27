@@ -27,12 +27,7 @@ class FusedGroup extends Component
     use HasHelperText;
     use HasLabel;
 
-    /**
-     * The one {@see Schema::fieldWrapperView()} value forms honors: an opaque token
-     * switching `FieldWrapper` to its plain branch — root plus screen-reader label,
-     * no chrome.
-     */
-    public const string PLAIN_FIELD_WRAPPER_VIEW = 'sylament-forms::plain-field-wrapper';
+    public const string PLAIN_FIELD_WRAPPER_VIEW = 'SylamentForms:PlainFieldWrapper';
 
     public const string ABOVE_LABEL_SCHEMA_KEY = 'above_label';
 

@@ -13,5 +13,6 @@ it("renders the panel's dark-mode arms: forced dark on <html> beside the page's 
     'the defaults' => ['/panel-routing', null, 1, 1],
     'forced dark' => ['/dark-forced/html-class-page', 'dark fixture-root', 0, 0],
     'dark mode off' => ['/dark-disabled', null, 0, 0],
+    'dark mode off, on a simple page' => ['/dark-disabled/sign-in', null, 0, 0],
     'the switcher off' => ['/dark-switcherless', null, 1, 0],
 ]);

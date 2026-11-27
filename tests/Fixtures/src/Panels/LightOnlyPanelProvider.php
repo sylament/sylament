@@ -7,9 +7,10 @@ namespace Sylament\Tests\Fixtures\Panels;
 use Sylament\Panels\Pages\Dashboard;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
+use Sylament\Tests\Fixtures\Panels\Pages\AttributedSignInPage;
 
 /**
- * A panel that turns dark mode off.
+ * A panel that turns dark mode off, with a dashboard and a simple page.
  */
 final class LightOnlyPanelProvider extends PanelProvider
 {
@@ -19,6 +20,6 @@ final class LightOnlyPanelProvider extends PanelProvider
             ->id('dark-disabled')
             ->path('dark-disabled')
             ->darkMode(false)
-            ->pages([Dashboard::class]);
+            ->pages([Dashboard::class, AttributedSignInPage::class]);
     }
 }

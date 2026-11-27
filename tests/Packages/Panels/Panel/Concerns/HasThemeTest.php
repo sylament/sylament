@@ -24,5 +24,6 @@ it("seeds the first-paint script and the theme switcher with the panel's default
     };
 
     expect($modes('/dark-default'))->toBe(['dark', 'dark'])
+        ->and($modes('/dark-default/sign-in'))->toBe(['dark', 'dark'])
         ->and($modes('/panel-routing'))->toBe(['system', 'system']);
 });

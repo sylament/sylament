@@ -128,6 +128,7 @@ The switcher's three glyphs read `SupportIconAlias`, and `PanelsIconAlias` keeps
 `UserMenu` renders its switcher list only when its `hasThemeSwitcher` prop is true, and hands the switcher its `defaultThemeMode` prop, Filament's `hasDarkMode() && ! isDarkModeForced() && hasThemeSwitcher()` and `getDefaultThemeMode()`.
 `Layout` computes both from its `panel` prop and passes them through `Topbar`'s props of the same names, and `SimpleLayout` passes them to its strip's menu, the way [the brand settings thread down](#the-brand-settings-thread-down-as-props-where-filaments-blades-read-the-facade); a layout handed no panel, and a `UserMenu` rendered alone, show the switcher on the `system` default, Filament's defaults.
 So the switcher follows the panel the layout was handed, which is also the panel a card builds for the demo's `PanelShellCard`, not merely the panel of the request.
+A custom layout that renders `Topbar` or `UserMenu` itself passes both props from its `panel`, or the switcher renders on those defaults whatever the panel sets.
 
 ## Divergences
 

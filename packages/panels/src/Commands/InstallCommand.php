@@ -147,6 +147,7 @@ class InstallCommand extends Command
                 return $value;
             },
         );
+
         if (! is_string($id)) {
             throw new LogicException('The panel ID question answered with no string.');
         }
@@ -195,7 +196,13 @@ class InstallCommand extends Command
 
     private function read(string $path): string
     {
-        return file_get_contents($path) ?: throw new RuntimeException(sprintf('Could not read %s.', $path));
+        $contents = file_get_contents($path);
+
+        if ($contents === false) {
+            throw new RuntimeException(sprintf('Could not read %s.', $path));
+        }
+
+        return $contents;
     }
 
     private function path(string $relativePath): string

@@ -1,5 +1,5 @@
 ---
-description: 'The panel shell''s Twig components (layout, topbar, sidebar, logo, theme switcher, user menu) and the panel icon aliases.'
+description: 'The panel shell''s Twig components (layout, topbar, sidebar, logo, theme switcher, user menu), the panel icon aliases and the PanelsRenderHook positions the shell renders.'
 ports:
   - vendor/filament/filament/resources/views/components/layout/index.blade.php
   - vendor/filament/filament/src/View/PanelsRenderHook.php
@@ -94,9 +94,9 @@ Four of Filament's constants are not shipped at all, because no Filament templat
 ### The shell renders Filament's layout positions
 
 `Layout` renders `panels::topbar.before` and `.after` around the topbar, `panels::layout.start` and `.end` at the edges of `.sy-pa-layout`, `panels::content.before` and `.after` around `<main>`, `panels::content.start` and `.end` inside it around the page, and `panels::footer` after `panels::content.after`, each where `layout/index.blade.php` renders it.
-`SimpleLayout` renders `panels::simple-layout.start` after its skip link and before its header strip, outside the `hasTopbar` condition as Filament's does, and `panels::footer` then `panels::simple-layout.end` at its end.
-Every position passes the `renderHookScopes` prop, the page's scopes, as Filament's layouts pass `$livewire?->getRenderHookScopes()`, and the topbar's are rendered unconditionally, since the port has no `topbar(false)`.
+Every `Layout` position passes the `renderHookScopes` prop, the page's scopes, as `layout/index.blade.php` passes `$livewire?->getRenderHookScopes()`, and the topbar's are rendered unconditionally, since the port has no `topbar(false)`.
 The Document's own positions are [routing.md](routing.md#the-document-is-six-region-blocks-around-its-render-hook-positions)'s.
+The simple layout's positions are [simple-page.md](simple-page.md#the-simple-layout-renders-filaments-positions-around-its-strip-and-main)'s.
 
 ### The topbar, the sidebar and the user menu render Filament's positions unscoped
 

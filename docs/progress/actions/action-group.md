@@ -205,7 +205,7 @@ Every caller that passes a value is unaffected.
 ### `getLabel()` falls back to a catalogue message, not a literal
 
 Filament's `getLabel()` is `$this->evaluate($this->label) ?? __('filament-actions::group.trigger.label')`, then runs a string result through `__()` again when `$shouldTranslateLabel` is set.
-The port's [`getLabel()`](../../../packages/actions/src/ActionGroup.php) falls back to the `group.trigger.label` message (`Actions`) in the `sylament-actions` catalogue, then translates a message label, or a string one under `translateLabel()`, as [`Action`'s label](action.md#a-label-is-a-string-a-markup-or-a-message-translated-in-the-getter) does.
+The port's [`getLabel()`](../../../packages/actions/src/ActionGroup.php) falls back to the `group.trigger.label` message (`Actions`) in the `sylament-actions` catalogue, then renders a `Template` label through `renderTemplate()` and translates a message label, or a string one under `translateLabel()`, as [`Action`'s label](action.md#a-label-is-a-string-a-markup-or-a-message-translated-in-the-getter) does.
 The fallback is translated once: Filament's second `__()` would look the already-translated text up as a key, which the port does not.
 The override also means `ActionGroup` never runs the `HasLabel` trait's own `getLabel()`, which derives a default from `getName()`: PHP resolves the class-defined method over the trait's, and a group has no name for that default to derive from anyway.
 

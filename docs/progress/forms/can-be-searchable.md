@@ -61,7 +61,8 @@ One trait over two declarations is what keeps the shared members' signatures and
 The four defaults are keys of the **`select`** family, not `checkbox_list`: `components.select.search_prompt`, `components.select.no_search_results_message`, `components.select.no_options_message` and `components.select.searching_message` in `sylament-forms`.
 Filament's `CheckboxList` reads the same `select` keys for its two inline messages, so a `CheckboxList` speaks `Select`'s strings on both sides, and both fields share the one catalogue entry.
 Our `search_prompt` is `Start typing to search...`, with the ellipsis, where Filament's English has none.
-Each setter takes a string or a message and its getter translates it, falling back to the catalogue message when none was set.
+`searchPrompt()`, `noSearchResultsMessage()` and `noOptionsMessage()` take a string, a message, a `Markup` or a [`Template`](../support/helpers.md#template-names-a-template-that-a-getter-renders-once-per-request), and `searchingMessage()` takes a string or a message only.
+Each getter translates what was set and falls back to the catalogue message when none was set.
 
 ### The label and value switches take `null`
 

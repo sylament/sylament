@@ -11,7 +11,7 @@ owns:
 # Icon (schemas)
 
 [`Sylament\Schemas\Components\Icon`](../../../packages/schemas/src/Components/Icon.php) is the schema content component that renders a single icon.
-It ports Filament's [`Schemas\Components\Icon`](../../../vendor/filament/schemas/src/Components/Icon.php): an `icon()` value (name / `BackedEnum` / `Markup` / closure), a `size()` that normalizes a known string to an [`IconSize`](../../../packages/support/src/Enums/IconSize.php) case, plus color, tooltip, and visibility folded in from support concerns.
+It ports Filament's [`Schemas\Components\Icon`](../../../vendor/filament/schemas/src/Components/Icon.php): an `icon()` value (name / `BackedEnum` / `Markup` / `Template` / closure, with a `Template` rendered to `Markup` by `getIcon()`), a `size()` that normalizes a known string to an [`IconSize`](../../../packages/support/src/Enums/IconSize.php) case, plus color, tooltip, and visibility folded in from support concerns.
 Its template is [`partials/Icon/index.html.twig`](../../../packages/schemas/templates/partials/Icon/index.html.twig).
 
 ## Surface

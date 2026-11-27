@@ -242,7 +242,7 @@ The splice does not run `prepareAction()` over the merged map, so the concern ru
 
 ### The items grid is support's `sy_grid()`
 
-`sy_grid()` comes from schemas' `HasContainerGridLayout` and the item list carries whatever support's `sy_grid()` Twig function emits for it — `sy-grid`, the per-breakpoint `sy-grid-cols` classes, and the `--cols-*` custom properties.
+`grid()` comes from schemas' `HasContainerGridLayout` and the item list carries whatever support's `sy_grid()` Twig function emits for it — `sy-grid`, the per-breakpoint `sy-grid-cols` classes, and the `--cols-*` custom properties.
 The repeater's own stylesheet therefore declares no `display: grid` on either item list; it only adds the spacing and alignment the grid does not carry.
 An ungridded repeater still gets `--cols-default: repeat(1, …)`, which is why the default rendering is a single column without a special case.
 

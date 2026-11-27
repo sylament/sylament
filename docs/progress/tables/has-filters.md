@@ -86,7 +86,7 @@ So a caller cannot relabel, recolour or hide the reset: it renders wherever `get
 ### `withAppliedFiltersFormState()` waits on the `QueryBuilder` filter
 
 Filament's host applies the filters inside `withAppliedFiltersFormState()`, which points the filters form at the applied bag for the length of a callback.
-The port's host reads each filter's applied slice directly through `getTableFilterState()` ([`Concerns/HasFilters.php:54`](../../../packages/tables/src/Concerns/HasFilters.php), called at `:308` and `:316`), so nothing it does needs the switch.
+The port's host reads each filter's applied slice directly through `getTableFilterState()` ([`Concerns/HasFilters.php:54`](../../../packages/tables/src/Concerns/HasFilters.php), called at `:304` and `:312`), so nothing it does needs the switch.
 Filament's other caller is the `QueryBuilder` filter ([`QueryBuilder.php:83`](../../../vendor/filament/tables/src/Filters/QueryBuilder.php), `:163`), which reads its rule summaries through the form and is not ported.
 
 ### The indicator chips are not a list

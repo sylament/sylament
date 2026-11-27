@@ -74,7 +74,7 @@ A lazy or disabled entry, or a moved autoimport path, drops every package's styl
 
 ### The colour policies are registered public
 
-`loadExtension()` registers the `Components/*.php` glob, the class-backed Twig components' `Twig\Components\` load, the two registries, the loading indicator's `sylament_support.loading_indicator` service (`DefaultLoadingIndicator`, aliased by the `LoadingIndicator` contract), the Twig extensions, the template renderer, the view and colour managers, the null current render hooks and the invoker, and the colour-policy glob under `Colors/Components/` stays public, because `ColorManager` resolves a policy from the container by class-string and a private service is not reachable through `Container::get()`.
+`loadExtension()` registers the colour-policy globs under `Colors/Components/` public, because `ColorManager` resolves a policy from the container by class-string and a private service is not reachable through `Container::get()`.
 
 ### A test-only service is removed unless `framework.test` is on
 

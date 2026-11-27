@@ -39,6 +39,19 @@ The page chrome the page's own component renders is [custom-pages.md](custom-pag
 | Access control on a panel's live requests | [`Panel/Concerns/HasMiddleware.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasMiddleware.php)'s `authMiddleware()` and persistent middleware | blocked | authorization | [detail](#a-panels-access-rules-do-not-reach-its-live-requests) |
 | _rest not audited yet_ | — | — | — | — |
 
+## Blocks
+
+An application overrides a block from `templates/bundles/SylamentPanelsBundle/partials/Document/index.html.twig` with `{% extends '@!SylamentPanels/partials/Document/index.html.twig' %}`, and `{{ parent() }}` keeps what the block holds.
+
+| Block | Template | Region | Wraps | Captured |
+| --- | --- | --- | --- | --- |
+| `document_head` | [`partials/Document/index.html.twig`](../../../packages/panels/templates/partials/Document/index.html.twig) | the `<head>` | everything inside `<head>`, from `panels::head.start` to `panels::head.end` | no |
+| `document_title` | [`partials/Document/index.html.twig`](../../../packages/panels/templates/partials/Document/index.html.twig) | the document title | the text of `<title>`: the page title, then the brand name when the panel has one | no |
+| `document_stylesheets` | [`partials/Document/index.html.twig`](../../../packages/panels/templates/partials/Document/index.html.twig) | the stylesheets | `sylament_styles()`, with the style nonce under `{% guard function csp_nonce %}`, between `panels::styles.before` and `panels::styles.after` | no |
+| `document_javascripts` | [`partials/Document/index.html.twig`](../../../packages/panels/templates/partials/Document/index.html.twig) | the scripts | `document_importmap`, between `panels::scripts.before` and `panels::scripts.after` | no |
+| `document_importmap` | [`partials/Document/index.html.twig`](../../../packages/panels/templates/partials/Document/index.html.twig) | the importmap | `importmap('app')`, with the script nonce under `{% guard function csp_nonce %}` | no |
+| `document_body` | [`partials/Document/index.html.twig`](../../../packages/panels/templates/partials/Document/index.html.twig) | the `<body>` content | `panels::body.start`, the layout dispatch, the notifications outlet and `panels::body.end` | no |
+
 ## Details
 
 ### The document title prints a `Markup` page title or brand name raw
@@ -56,7 +69,7 @@ The port's `PageController` hands the [Document template](../../../packages/pane
 ### The document carries the shell and none of the panel's appearance settings
 
 `Document/index.html.twig` renders the title (the page title, then the brand name when the panel has one), the theme head script, `sylament_styles()`, the importmap, a `<body>` carrying the `sy` marker and whatever [`getExtraBodyAttributes()`](custom-pages.md#the-document-body-always-carries-the-sy-marker) answered, the page's layout with the page's live component in its content block, and the notifications outlet, in the regions [the region table](#the-document-is-six-region-blocks-around-its-render-hook-positions) lists.
-The layout is `<twig:component :is="layout" {{ ...layoutProps }}>`, so any registered Twig component the page's [`getLayout()`](custom-pages.md#every-layout-takes-one-five-prop-contract) names renders the shell, handed the `maxContentWidthClass` the controller [resolved for this request](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller) among its five props.
+The layout is the component the page's [`getLayout()`](custom-pages.md#every-layout-takes-one-five-prop-contract) names, handed the `maxContentWidthClass` the controller [resolved for this request](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller) among its five props.
 
 Filament's `base.blade.php` also carries what the unported panel traits configure: the CSRF meta tag, the favicon, the theme and font links, the sidebar-width and font custom properties, the dark-mode configuration arms, the `fi-panel-<id>` body class and broadcasting.
 Each lands with the `Panel/Concerns` trait that configures it, in the region the table names.
@@ -103,7 +116,7 @@ A third refusal has the same shape: [every `{placeholder}` in a mounted path mus
 `PageController` resolves the panel through `CurrentPanel`, [boots it](panel.md#the-current-panel-boots-once-per-request-before-the-page-is-built), resolves the page **service** from the class-keyed `ServiceLocator` [`PageComponentPass`](../../../packages/panels/src/DependencyInjection/Compiler/PageComponentPass.php) builds, and renders the Document template with `panel`, `pageTitle`, `htmlAttributes`, `bodyAttributes`, `renderHookScopes`, `layout`, `layoutProps`, `componentName` and `componentProps`.
 `htmlAttributes` is `lang` `en` merged with the page's `getExtraHtmlAttributes()`, and `layoutProps` is [the layout contract](custom-pages.md#every-layout-takes-one-five-prop-contract): `panel`, `maxContentWidthClass`, `hasTopbar`, `renderHookScopes` and `layoutData`.
 Everything but the component props is read off the **un-mounted** locator instance, so none of the page methods behind them may depend on mounted state.
-Each failure mode is its own `LogicException` naming the missing piece — a page that is not a registered service names the registration to add, since a page reached through `new` would have no dependencies injected; a layout no Twig component registers fails in ux-twig-component's `Unknown component` error.
+A page that is not a registered service fails in a `LogicException` naming the registration to add, since a page reached through `new` would have no dependencies injected.
 
 ### `componentProps` hands the page every route parameter not starting with `_`
 
@@ -114,8 +127,8 @@ A prop must be a `#[LiveProp]` to survive past the first render: only live props
 
 ### The document is six region blocks around its render-hook positions
 
-The Document's two regions are blocks an application overrides from `templates/bundles/SylamentPanelsBundle/partials/Document/index.html.twig` with `{% extends '@!SylamentPanels/partials/Document/index.html.twig' %}`, and `{{ parent() }}` in either keeps what it holds, so an override prepends or appends; four inner blocks replace one piece each.
-The four points an application adds to without replacing anything are render-hook positions, each rendered with the page's `renderHookScopes`, the scopes the controller read off [`getRenderHookScopes()`](custom-pages.md#a-page-scopes-its-render-hooks-to-its-class):
+The Document's two regions, `document_head` and `document_body`, hold four inner blocks ([the block table](#blocks)), and `{{ parent() }}` in a region keeps what it holds, so an override prepends or appends.
+The points an application adds to without replacing anything are render-hook positions, each rendered with the page's `renderHookScopes`, the scopes the controller read off [`getRenderHookScopes()`](custom-pages.md#a-page-scopes-its-render-hooks-to-its-class):
 
 | Region | Holds, in order |
 | --- | --- |

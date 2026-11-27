@@ -30,7 +30,7 @@ owns:
 | [`getDefaultActionRecordTitle()`](../../../packages/panels/src/Resources/Pages/ListRecords.php) | `InteractsWithActions::getDefaultActionRecordTitle()`, which `ListRecords` leaves at `null` | done | — | [diverges](#a-header-actions-record-title-comes-from-the-resource) |
 | [`getPageClasses()`](../../../packages/panels/src/Resources/Pages/ListRecords.php) | `ListRecords::getPageClasses()` | done | — | [custom-pages.md](custom-pages.md#getpageclasses-is-the-only-source-of-a-per-page-root-class) |
 | `getSubNavigation()`, the cluster arm | `ListRecords::getSubNavigation()` | skipped | — | [diverges](has-sub-navigation.md#the-cluster-arms-are-not-ported-so-the-resource-page-hard-override-is-moot) |
-| `content()`: the tabs, the table render hooks and the `EmbeddedTable` | `ListRecords::content()` | blocked | schemas' `EmbeddedTable` | [detail](#content-waits-on-embeddedtable) |
+| `content()`: the tabs and the `EmbeddedTable` | `ListRecords::content()` | blocked | schemas' `EmbeddedTable` | [detail](#content-waits-on-embeddedtable) |
 | The table's render-hook positions (`RESOURCE_PAGES_LIST_RECORDS_TABLE_BEFORE`, `_AFTER`) | the `RenderHook` pair in `ListRecords::content()` | done | — | [semantics](#the-table-variant-renders-its-pages-table-positions-around-the-table) |
 | `getTableQuery()` / `getPluralModelLabel()` | the two deprecated seeding hooks | skipped | — | [diverges](#the-deprecated-seeding-hooks-are-not-ported) |
 
@@ -76,7 +76,7 @@ The template is a `partials/` file, not a `components/` one: it is rendered from
 
 ### The table variant renders its page's table positions around the table
 
-The table variant renders `panels::resource.pages.list-records.table.before` and `.after` around the `page_table` block on a list page, and `panels::resource.pages.manage-related-records.table.before` and `.after` on a [related-records page](manage-related-records.md), after the tabs strip, each passing `this.getRenderHookScopes`, where the two pages' `content()` place their `RenderHook` pairs.
+The table variant renders `panels::resource.pages.list-records.table.before` and `.after` around the `page_table` block on a list page, and `panels::resource.pages.manage-related-records.table.before` and `.after` on a [related-records page](manage-related-records.md), after the tabs strip, each passing `this.getRenderHookScopes`, where Filament's two pages place their `RenderHook` pairs in `content()`.
 Both pages render the one variant, and the scan of render-hook names reads only string literals, so the variant holds all four names and picks the pair through `managesRelatedRecords()`, an `@internal` getter each of the two pages answers.
 A custom page pointing `$template` at the variant [answers it too](form-actions.md#the-table-variant-presumes-three-things-of-its-page-and-guards-none-of-them).
 

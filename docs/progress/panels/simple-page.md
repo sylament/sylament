@@ -41,6 +41,7 @@ Filament's page-tier `HasMaxWidth` trait (`$maxWidth`, `getMaxWidth()`) is `@dep
 | [`SimpleLayout`](../../../packages/panels/templates/components/SimpleLayout/index.html.twig) | [`layout/simple.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/simple.blade.php) | done | — | [diverges](#the-simple-layouts-auth-gates-are-absent-and-the-strip-holds-the-ordinary-user-menu) |
 | [`SimpleHeader`](../../../packages/panels/templates/components/SimpleHeader/index.html.twig) | [`header/simple.blade.php`](../../../vendor/filament/filament/resources/views/components/header/simple.blade.php) | done | — | — |
 | The simple page's render-hook positions (`panels::simple-page.start`, `.end`) | `page/simple.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-simple-page-renders-filaments-positions-at-its-roots-edges) |
+| The simple layout's render-hook positions (`panels::simple-layout.start`, `panels::footer`, `panels::simple-layout.end`) | `layout/simple.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-simple-layout-renders-filaments-positions-around-its-strip-and-main) |
 | [`Support\Enums\Width`](../../../packages/support/src/Enums/Width.php) | [`support/Enums/Width.php`](../../../vendor/filament/support/src/Enums/Width.php) | done | — | — |
 | [`Page::$maxContentWidth`](../../../packages/panels/src/Pages/Page.php) + `getMaxContentWidth()` | [`BasePage`](../../../vendor/filament/filament/src/Pages/BasePage.php)'s pair | done | — | [semantics](#the-width-resolution-is-one-ladder-in-the-controller) |
 | [`Panel\Concerns\HasMaxContentWidth`](../../../packages/panels/src/Panel/Concerns/HasMaxContentWidth.php) — `maxContentWidth()` / `simplePageMaxContentWidth()` and their getters | [`Panel/Concerns/HasMaxContentWidth.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasMaxContentWidth.php) | done | — | [semantics](#the-width-resolution-is-one-ladder-in-the-controller) |
@@ -97,6 +98,11 @@ If the guard grows a fourth value, both templates change together.
 ### The simple page renders Filament's positions at its root's edges
 
 The simple page partial renders `panels::simple-page.start` first in its root and `panels::simple-page.end` after the modals outlet, before the unsaved-changes marker, each passing `this.getRenderHookScopes`, where `page/simple.blade.php` renders them.
+
+### The simple layout renders Filament's positions around its strip and main
+
+`SimpleLayout` renders `panels::simple-layout.start` after its skip link and before its header strip, outside the `hasTopbar` condition as Filament's does, and `panels::footer` then `panels::simple-layout.end` at its end.
+Each position passes the `renderHookScopes` prop, the page's scopes, as `layout/simple.blade.php` passes `$renderHookScopes`.
 
 ## Divergences
 

@@ -35,7 +35,7 @@ Ours carries one method, a fail-fast `getTemplate()` override, for a reason reco
 
 A `ViewField` renders **only** what its template renders.
 Nothing wraps it: no label, no error message, no `sy-fo-field` div appears unless the template opens [`FieldWrapper`](../../../packages/forms/templates/components/FieldWrapper/index.html.twig) itself.
-That is Filament's contract translated a tag at a time — its custom-field docs open every example with the wrapper component precisely because the field does not — and it is why the shipped fields' templates all open their wrapper themselves rather than inheriting one.
+That is Filament's contract translated a tag at a time — its custom-field docs open every example with the wrapper component precisely because the field does not — and it is why every shipped field's template that renders a label or errors opens its wrapper itself rather than inheriting one, while `Hidden`'s renders a bare input and opens none.
 
 The fixture is the shape to copy:
 

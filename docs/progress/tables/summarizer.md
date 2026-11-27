@@ -406,7 +406,8 @@ It is the same shape as the six placeholder booleans: the partial resolves which
 
 ### A label is a string, a Markup or a message, translated in the getter
 
-`label()`, `prefix()`, `suffix()` and `placeholder()` take a message: the label, prefix and suffix getters translate through the summarizer's translator, and the placeholder, which has no getter here as in Filament, is translated where `formatState()` falls back to it.
+`label()`, `prefix()` and `suffix()` take `string|Markup|Template|TranslatableInterface|Closure|null`, and their getters evaluate the value, render a `Template` through `renderTemplate()` and then translate it through the summarizer's translator, so a template or a PHP reader always receives a string, a `Markup` or `null`.
+`placeholder()` takes a message too, and the placeholder, which has no getter here as in Filament, is translated where `formatState()` falls back to it.
 A plain string stays a literal unless `translateLabel()` is on: then a string label is handed to the translator as a key in the default `messages` domain, as Filament does, and the default label is never passed through the flag.
 The blank test that drops a label reads the translated text, so a message resolving to blank drops the label as a blank string does.
 `getDefaultLabel()` may answer a message, which the getter translates: `Sum`, `Average` and `Count` answer the `table.summary.summarizers.*.label` messages, and `Count` answers `null` under `icons()`, each declared with the trait's `string|Markup|TranslatableInterface|null`, so a subclass overriding one with Filament's `?string` stays compatible.

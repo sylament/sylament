@@ -68,7 +68,8 @@ Neither `Text::js()` nor `JsContent` exists in the port.
 
 ### A message is translated and escaped like any text
 
-`make()` and `content()` take a `TranslatableInterface` beside a string or a `Markup`, and `getContent()` translates it into a string the template escapes, so a message parameter carrying user data reaches the page as text.
+`make()` and `content()` take a `TranslatableInterface` beside a string, a `Markup` or a `Template`, and `getContent()` translates it into a string the template escapes, so a message parameter carrying user data reaches the page as text.
+`getContent()` renders a `Template` to a `Markup` through `HasTemplateRenderer::renderTemplate()` before it translates, so a `Template` reaches the page unescaped, as a `Markup` does.
 A message child of a schema becomes a `Text` for the same reason ([schema.md](schema.md#a-message-child-is-an-escaped-text)).
 
 ## Divergences

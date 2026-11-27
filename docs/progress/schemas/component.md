@@ -62,13 +62,13 @@ The cross-component schema concerns it composes have their own files: the record
 
 ### Trait composition ports a subset of Filament's
 
-The base composes container membership, child schemas, identity, visibility, headings and state, plus the record binding, actions, the shared column and gap concerns, `CanBeRepeated` and `Cloneable` — enough to drive Section and the forms `Field` slots.
+The base composes container membership, child schemas, identity, visibility, headings, the field wrapper and state, plus the record binding, actions, the shared column and gap concerns, `CanBeRepeated` and `Cloneable` — enough to drive Section and the forms `Field` slots.
 Filament's traits not on it are `CanBeGridContainer`, `CanBeLiberatedFromContainerGrid`, `CanPartiallyRender`, `CanPoll`, `HasEntryWrapper`, `HasInlineLabel`, `HasMaxWidth` and `HasMeta`; each is an Unported row in the [schemas README](README.md#unported), and nothing in the composed set waits on them.
 
 ### The render wrapper's client half waits on the live-component-state runtime
 
 Filament's `toSchemaHtml()` wraps each component in an outer element carrying grid-column attributes, `wire:key`, `wire:poll`, `wire:partial`, an `x-data="filamentSchemaComponent"` binding with `x-bind:class` visibility toggling, a `<fieldset disabled>` swap for a client-side visibility condition and max-width and growable classes, around an inner `fi-sc-component` div.
-The port renders the server half from the parent schema's template instead: [`Schema/index.html.twig`](../../../packages/schemas/templates/partials/Schema/index.html.twig) wraps every visible child in a `div` carrying `sy_grid_column()` and the `sy-growable` class, around an inner `sy-sc-component` div, and [renders no hidden placeholders](schema.md#the-schema-renders-visible-children-only-without-hidden-placeholders).
+The port renders the server half from the parent schema's template instead: [`Schema/index.html.twig`](../../../packages/schemas/templates/partials/Schema/index.html.twig) wraps every visible child in a `div` around an inner `sy-sc-component` div, carrying `sy_grid_column()` in a grid schema and the `sy-growable` class on a growable child of an inline schema, and [renders no hidden placeholders](schema.md#the-schema-renders-visible-children-only-without-hidden-placeholders).
 Missing is everything the client reads: the polling and partial-render attributes (`CanPoll` and `CanPartiallyRender` are unported), the visibility expressions ([`visibleJs()` / `hiddenJs()`](can-be-hidden.md#the-js-visibility-variants-wait-on-the-live-component-state-runtime), blocked on the same runtime), the fieldset swap that keeps a client-hidden control out of native validation, the `fi-width-*` class (`HasMaxWidth`) and the grid-container class (`CanBeGridContainer`).
 The client scope Filament builds there, `getAlpineScopeConfiguration()`, is the one reader of a schema's `isEmbeddedInParentComponent()`: it points an embedded schema's components at their parent component's state path, so the flag `Field`, `FusedGroup` and `Section` set on their inline slots waits with it.
 

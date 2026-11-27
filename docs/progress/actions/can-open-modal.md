@@ -51,7 +51,7 @@ The three slots render in Filament's order between their [render-hook positions]
 ### `prepareModalAction()` drops Filament's table binding
 
 Filament's `prepareModalAction()` and `prepareModalActionGroup()` end with `->table($this->getTable())` (`vendor/filament/actions/src/Concerns/CanOpenModal.php:484`, `:497`), so a footer or modal action inherits its parent's table.
-The port's two methods bind the schema container, schema component, live component and record (and `prepareModalAction()` the parent action), but not the table (`packages/actions/src/Concerns/CanOpenModal.php:548-585`).
+The port's two methods bind the schema container, schema component, live component and record (and `prepareModalAction()` the parent action), but not the table (`packages/actions/src/Concerns/CanOpenModal.php:549-586`).
 Nothing blocks it: `BelongsToTable` gives `Action` its `table()` / `getTable()` pair ([`BelongsToTable.php`](../../../packages/actions/src/Concerns/BelongsToTable.php)), and tables already bind their record and toolbar actions to themselves ([`HasRecordActions.php:49`](../../../packages/tables/src/Table/Concerns/HasRecordActions.php)).
 
 ## Semantics

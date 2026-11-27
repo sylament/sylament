@@ -7,7 +7,7 @@ owns:
 ---
 # HasPlaceholder (support)
 
-`Sylament\Support\Components\Concerns\HasPlaceholder` ports Filament's support-tier trait of the same name, typed `string | Markup | TranslatableInterface | Closure | null`.
+`Sylament\Support\Components\Concerns\HasPlaceholder` ports Filament's support-tier trait of the same name, typed `string | Markup | Template | TranslatableInterface | Closure | null`.
 Tables' [`Column`](../tables/column.md) composes it, and its partials render `<p class="sy-ta-placeholder">` in place of an empty cell.
 
 ## Surface
@@ -27,4 +27,4 @@ The two lower copies are also narrower, taking no `Markup`, because an input's `
 
 ### A message is translated by the getter, so a reader still gets a string or `Markup`
 
-`placeholder()` accepts a `TranslatableInterface` beside a string, a `Markup` and a closure, and `getPlaceholder()` translates it, a closure's message included, as [every text getter does](../../internals/i18n.md#a-setter-takes-a-message-and-its-getter-translates-it).
+`placeholder()` accepts a `TranslatableInterface` and a `Template` beside a string, a `Markup` and a closure, and `getPlaceholder()` returns `$this->translateText($this->renderTemplate($this->evaluate($this->placeholder)))`, so a closure that answers a message or a template is rendered and translated too, as [every text getter does](../../internals/i18n.md#a-setter-takes-a-message-and-its-getter-translates-it).

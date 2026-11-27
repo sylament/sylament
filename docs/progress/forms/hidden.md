@@ -32,7 +32,7 @@ Its whole API is `Hidden::make('token')` — everything else it exposes is `Fiel
 
 ### Nothing wraps the input, and nothing should
 
-Every other field's template opens [`FieldWrapper`](../../../packages/forms/templates/components/FieldWrapper/index.html.twig); this one does not, so a `Hidden` renders no `sy-fo-field` div, no `<label>` and no error message — `label()`, `helperText()`, `hint()` and the ten wrapper slots are inherited from `Field` and silently render nothing.
+Every other field's template opens the wrapper its [`getFieldWrapperView()`](field.md#a-field-wrapper-takes-field-labelasheading-and-three-slots) names, [`FieldWrapper`](../../../packages/forms/templates/components/FieldWrapper/index.html.twig) or [`PlainFieldWrapper`](../../../packages/forms/templates/components/PlainFieldWrapper/index.html.twig); this one opens neither, so a `Hidden` renders no `sy-fo-field` div, no `<label>` and no error message — `label()`, `helperText()`, `hint()` and the ten wrapper slots are inherited from `Field` and silently render nothing.
 That is Filament-exact: `Hidden::toEmbeddedHtml()` returns `'<input ' . … . ' />'` and never calls `wrapEmbeddedHtml()`, the base helper that wraps every other embedded field.
 
 The reason it is not an oversight in either codebase: the wrapper exists to show a label and an error, and a field the user cannot see has nothing to show.

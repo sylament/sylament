@@ -15,7 +15,7 @@ Its template, [`Html/index.html.twig`](../../../packages/schemas/templates/parti
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`make(string\|Markup\|TranslatableInterface\|Closure\|null $content)`](../../../packages/schemas/src/Components/Html.php) | [`Html::make()`](../../../vendor/filament/schemas/src/Components/Html.php) | done | — | — |
+| [`make(string\|Markup\|Template\|TranslatableInterface\|Closure\|null $content)`](../../../packages/schemas/src/Components/Html.php) | [`Html::make()`](../../../vendor/filament/schemas/src/Components/Html.php) | done | — | — |
 | [`content()` / `getContent()`](../../../packages/schemas/src/Components/Html.php) | [`Components/Html.php`](../../../vendor/filament/schemas/src/Components/Html.php) | done | — | [semantics](#a-message-prints-as-the-markup-it-translates-to) |
 | [`Html/index.html.twig`](../../../packages/schemas/templates/partials/Html/index.html.twig) | [`Html::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Html.php) | done | — | [component.md](component.md#each-template-ports-a-php-toembeddedhtml-not-a-blade-view) |
 | `HasEmbeddedView` contract / `toEmbeddedHtml()` | [`Html::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Html.php) | skipped | — | [diverges](../support/view-component.md#render-returns-a-string-the-htmlable--embedded-view-machinery-is-dropped) |
@@ -25,4 +25,5 @@ Its template, [`Html/index.html.twig`](../../../packages/schemas/templates/parti
 ### A message prints as the markup it translates to
 
 `content()` takes a message, and `getContent()` translates it into a string that the template prints raw, exactly as it prints a plain string.
+`content()` also takes a [`Template`](../support/helpers.md#template-names-a-template-that-a-getter-renders-once-per-request), which `getContent()` renders to a `Markup` before it translates, as every human-text getter does ([component.md](../support/component.md#a-template-renders-in-the-getter-through-an-injected-renderer-which-a-new-built-component-lacks)).
 A message parameter carrying markup therefore stays markup here, and the application owns what it interpolates, with a message as with a string; the toolkit's own catalogue messages are plain text.

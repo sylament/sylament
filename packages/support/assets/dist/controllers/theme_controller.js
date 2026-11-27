@@ -10,7 +10,7 @@ class theme_controller_default extends Controller {
   connect() {
     this.#mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     this.#mediaQuery.addEventListener("change", this.#onSystemChange);
-    this.#render(this.#currentMode());
+    this.#press(this.#currentMode());
   }
   disconnect() {
     this.#mediaQuery?.removeEventListener("change", this.#onSystemChange);
@@ -21,12 +21,15 @@ class theme_controller_default extends Controller {
     if (!this.#isMode(mode)) {
       return;
     }
+    const changed = mode !== this.#currentMode();
     try {
       window.localStorage.setItem(STORAGE_KEY, mode);
     } catch {
     }
     this.#render(mode);
-    this.dispatch("changed", { detail: { mode } });
+    if (changed) {
+      this.dispatch("changed", { detail: { mode } });
+    }
   }
   #onSystemChange = () => {
     if (this.#currentMode() === "system") {
@@ -52,9 +55,17 @@ class theme_controller_default extends Controller {
   #isMode(value) {
     return typeof value === "string" && MODES.includes(value);
   }
+  /**
+   * Applies the mode to `<html>` and the buttons. Only a pick and an operating-system change in `system` mode call it,
+   * because at connect the class on `<html>` is the server's or the first-paint script's, which a forced or disabled
+   * panel never lets the stored choice override.
+   */
   #render(mode) {
     const dark = mode === "dark" || mode === "system" && (this.#mediaQuery?.matches ?? false);
     document.documentElement.classList.toggle(DARK_CLASS, dark);
+    this.#press(mode);
+  }
+  #press(mode) {
     for (const button of this.buttonTargets) {
       const active = button.dataset.theme === mode;
       button.classList.toggle(ACTIVE_CLASS, active);

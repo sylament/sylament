@@ -16,17 +16,19 @@ owns:
 A panel renders all three from its own settings ([panel.md](../panels/panel.md#a-panels-dark-mode-settings-reach-html-the-first-paint-script-and-the-switcher)); an application's own page renders them from its base template:
 
 ```twig
-{{ include('@SylamentSupport/partials/ThemeScript/index.html.twig', {defaultMode: 'system'}) }}
+{{ include('@SylamentSupport/partials/ThemeScript/index.html.twig', {defaultMode: 'system'}, withContext: false) }}
 {{ sylament_styles() }}
 …
 <twig:SylamentSupport:ThemeSwitcher />
 ```
 
+The include passes `withContext: false`, as the Document's does, so a base template's own `isEnabled`, `isForced` or `defaultMode` variable never reaches the partial in place of its default.
+
 ## Surface
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`ThemeSwitcher`](../../../packages/support/templates/components/ThemeSwitcher/index.html.twig), with its `defaultMode` prop | [`theme-switcher/`](../../../vendor/filament/filament/resources/views/components/theme-switcher/index.blade.php) | done | — | [semantics](#the-switchers-three-buttons-are-written-out-not-looped) · [semantics](#the-switchers-pressed-state-is-client-only-and-survives-only-outside-a-live-root) · [diverges](#the-switcher-lives-in-support-under-code-less-classes) |
+| [`ThemeSwitcher`](../../../packages/support/templates/components/ThemeSwitcher/index.html.twig), with its `defaultMode` prop | [`theme-switcher/`](../../../vendor/filament/filament/resources/views/components/theme-switcher/index.blade.php) | done | — | [semantics](#the-switchers-three-buttons-are-written-out-not-looped) · [semantics](#the-switchers-pressed-state-is-client-only-and-survives-only-outside-a-live-root) · [diverges](#the-switcher-lives-in-support-under-code-less-classes) · [diverges](#the-buttons-are-pressed-toggles-in-a-group-with-no-tooltip) |
 | The switcher's texts, `layout.actions.theme_switcher.*` in the `sylament` domain | `filament-panels::layout.actions.theme_switcher.*` | done | — | [diverges](#the-switcher-lives-in-support-under-code-less-classes) |
 | [`theme-switcher.css`](../../../packages/support/assets/src/styles/components/theme-switcher.css) | [`components/theme-switcher.css`](../../../vendor/filament/filament/resources/css/components/theme-switcher.css) | done | — | [diverges](#the-switcher-lives-in-support-under-code-less-classes) |
 | [The `ThemeScript` partial](../../../packages/support/templates/partials/ThemeScript/index.html.twig), with its `defaultMode`, `isEnabled` and `isForced` context | [`base.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/base.blade.php)'s dark-mode scripts | done | — | [semantics](#the-first-paint-is-one-script-and-it-agrees-with-the-controller) · [diverges](#nothing-writes-the-stored-choice-at-load) |
@@ -42,7 +44,7 @@ What an application writes and listens to; anything not listed is Internal ([sta
 | Identifier | `sylament--support--theme`, on the switcher's `role="group"` root (J1) |
 | Value | `defaultMode` (String, default `system`): the mode the controller falls back to when no valid choice is stored, which the switcher fills from its `defaultMode` prop (J2) |
 | Action | `select` on each button, reading the button's `data-theme` (`light`, `dark` or `system`); a button with any other value does nothing (J4) |
-| Event | `sylament--support--theme:changed`, dispatched on the switcher root after every `select`, bubbling, with `detail: { mode }`, the mode picked; nothing dispatches it at connect or when the operating system's preference changes (J5) |
+| Event | `sylament--support--theme:changed`, dispatched on the switcher root after a `select` that changes the mode, bubbling, with `detail: { mode }`, the mode picked; re-picking the current mode, connecting and an operating-system preference change dispatch nothing (J5) |
 
 The `button` target is written only by the template (row J10), and the stored choice, `localStorage['sylament.theme']`, is Internal under row J12.
 
@@ -54,14 +56,15 @@ The `ThemeScript` partial prints the one inline `<script>` the port writes, and 
 It carries a `nonce` from `csp_nonce('script')` inside `{% guard function csp_nonce %}`, so a page under a CSP bundle runs it and a page without one prints it plain.
 Its context is `defaultMode` (a `ThemeMode` value, `system` when absent), `isEnabled` (`true` when absent) and `isForced` (`false` when absent), so an application's page passes only what it changes.
 With `isEnabled` false or `isForced` true it prints nothing: a page without dark mode never gets `.dark`, and a forced page carries `class="dark"` from the server, which the panels Document writes through its `htmlAttributes`.
-Otherwise the stored choice wins, then `defaultMode`, which the script reads from its own `data-default-mode` attribute, and `system` follows `prefers-color-scheme`.
+Otherwise the stored choice wins, then `defaultMode`, which the script reads from its own `data-default-mode` attribute, then `system` when `defaultMode` is no mode either, and `system` follows `prefers-color-scheme`.
 
-The controller applies the same rule: a stored `light`, `dark` or `system` wins, and an absent key, unreadable storage or an unrecognised value falls to its `defaultMode` value, so the two never disagree about a page and the page never flips when Stimulus boots.
+The controller resolves the mode by the same rule, a stored `light`, `dark` or `system` winning and an absent key, unreadable storage or an unrecognised value falling to its `defaultMode` value, then to `system`, so the two never disagree about which button is pressed.
 Both storage reads are `try`-guarded, so a browser refusing storage falls to the default rather than throwing before the stylesheet loads.
 
 ### The theme controller owns neither the dark variant nor the first paint
 
-The `theme` controller reads the stored choice under [a Sylament key](#the-stored-choice-is-under-a-sylament-key), toggles the `dark` class on `document.documentElement`, keeps each button's `aria-pressed` and `sy-active` in sync, and re-renders when the operating system's preference changes only while the choice is `system`.
+The `theme` controller reads the stored choice under [a Sylament key](#the-stored-choice-is-under-a-sylament-key) and on connect only presses its button, `aria-pressed` and `sy-active`, leaving the `dark` class on `document.documentElement` as the server and the first-paint script set it, so a switcher on a page whose panel forces dark mode or turns it off changes nothing until the visitor picks.
+A pick stores the mode, sets the `dark` class from it and presses its button, and while the choice is `system` an operating-system preference change sets the class again; that change is the one path by which a stray switcher on a forced or disabled panel moves the class without a pick, which [the layout contract](../panels/custom-pages.md#every-layout-takes-one-five-prop-contract) avoids by keeping the switcher off such a panel.
 The `dark` variant is support's (`@variant dark (&:where(.dark, .dark *))`), and so is `:root.dark { color-scheme: dark }` in support's `base.css`, which is correct on any page.
 The first paint is [the partial's](#the-first-paint-is-one-script-and-it-agrees-with-the-controller).
 Filament keeps the resolved mode in an Alpine `$store.theme` that its tooltips read for their own theme; the port has no Alpine store, and the class on `<html>` is the one state.
@@ -105,3 +108,10 @@ Here only a pick writes the key, and a panel's own setting reaches its own pages
 
 Filament's switcher dispatches a window `theme-changed` event whose `detail` is the mode, and `dark-mode.js` listens for it to store and apply the choice.
 The controller stores and applies the choice itself, then dispatches `sylament--support--theme:changed` through Stimulus's `dispatch()`, with `detail: { mode }`, the house shape the sortable controller's `:end` follows, so an application listens on `document` for the namespaced name.
+As Filament's `$watch` fires only when the mode changes, re-picking the current mode stores and applies it again and dispatches nothing.
+
+### The buttons are pressed toggles in a group, with no tooltip
+
+Filament's buttons are `role="menuitemradio"` items with `tabindex="-1"` and an `aria-checked` Alpine binds, inside a `role="group"`, and each carries an `x-tooltip` with its label.
+Ours are plain buttons in the tab order inside the `role="group"`, each with its `aria-label` and an `aria-pressed` the controller keeps, because the switcher also renders outside a menu on an application's own page, where a `menuitemradio` without a `menu` is invalid ARIA and a `tabindex="-1"` button is unreachable by keyboard.
+The port has no tooltip component, so the label is the accessible name only.

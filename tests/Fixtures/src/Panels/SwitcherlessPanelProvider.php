@@ -7,9 +7,10 @@ namespace Sylament\Tests\Fixtures\Panels;
 use Sylament\Panels\Pages\Dashboard;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
+use Sylament\Tests\Fixtures\Panels\Pages\AttributedSignInPage;
 
 /**
- * A panel that keeps dark mode and turns the theme switcher off.
+ * A panel that keeps dark mode and turns the theme switcher off, with a dashboard and a simple page.
  */
 final class SwitcherlessPanelProvider extends PanelProvider
 {
@@ -19,6 +20,6 @@ final class SwitcherlessPanelProvider extends PanelProvider
             ->id('dark-switcherless')
             ->path('dark-switcherless')
             ->themeSwitcher(false)
-            ->pages([Dashboard::class]);
+            ->pages([Dashboard::class, AttributedSignInPage::class]);
     }
 }

@@ -32,12 +32,12 @@ trait HasAssets
                 throw new LogicException(sprintf('Panel::assets() takes only stylesheets (%s): the asset "%s" is a %s, a kind Sylament does not register.', Css::class, $asset->getId(), $asset::class));
             }
 
-            $stylesheets[] = $asset->package($package);
+            $stylesheets[] = $asset;
         }
 
         $this->assets[$package] = [
             ...($this->assets[$package] ?? []),
-            ...$stylesheets,
+            ...array_map(static fn (Css $stylesheet): Css => $stylesheet->package($package), $stylesheets),
         ];
 
         return $this;

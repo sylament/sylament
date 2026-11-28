@@ -48,18 +48,19 @@ window.addEventListener('sy:theme-changed', (event) => console.log(event.detail.
 ## Contract
 
 What an application writes and listens to; anything not listed is Internal ([stability.md](../../internals/stability.md#javascript-and-the-live-protocol)).
-The identifier, the value and the action serve an application's override of the `ThemeSwitcher` tag's template, which keeps the shipped markup's `button` targets; the event and the command serve application JavaScript.
+The identifier, the value, the target and the action serve an application's override of the `ThemeSwitcher` tag's template; the event and the command serve application JavaScript.
 
 | Piece | Value |
 | --- | --- |
 | Identifier | `sylament--support--theme`, on the switcher's `role="group"` root (J1) |
 | Value | `defaultMode` (String, default `system`): the mode the controller presses when no valid choice is stored, which the switcher fills from its `defaultMode` prop (J2) |
+| Target | `button` on each button, the element the controller presses (`aria-pressed`) for the current mode (J3) |
 | Action | `select` on each button, reading the button's `data-theme` (`light`, `dark` or `system`); a button with any other value, or the mode already pressed, does nothing (J4) |
 | Event | `sy:theme-changed` on `window`, with `detail: { mode }`, `mode` being `light`, `dark` or `system`; the switcher dispatches it after a `select` that changes the mode, never at load, at connect or on an operating-system preference change (J5) |
 | Command | the same `sy:theme-changed`, dispatched on `window` by application code, switches the theme on any page that prints the `ThemeScript` partial, and every switcher on the page presses the mode it carries (J7) |
 | Requirement | the switcher needs the `ThemeScript` partial on its page, since the partial stores and applies the mode and the switcher only presses; without it the controller warns once in debug |
 
-The `button` target is written only by the template (row J10), the stored choice, `localStorage['sylament.theme']`, is Internal under row J12, and the partial's per-window state is Internal under row J11.
+The stored choice, `localStorage['sylament.theme']`, is Internal under row J12, and the partial's per-window state is Internal under row J11.
 
 ## Semantics
 

@@ -108,6 +108,34 @@ describe('document', function (): void {
             ->and(array_count_values($labels)['font'])->toBe(3);
     });
 
+    it("prints Sylament's sheet, the fonts sheet, the app-wide sheets, the panel's sheets, then the palette, each sheet tracked for Turbo", function (): void {
+        $this::bootKernel(['environment' => 'registered_stylesheets']);
+
+        $head = $this->visit('/panel-stylesheets')->filter('head > link[rel="stylesheet"], head > style');
+        $labels = $head->each(fn (Crawler $element): string => match (true) {
+            $element->nodeName() === 'style' => str_contains($element->text(), '@layer theme') ? 'root' : 'palette',
+            str_contains((string) $element->attr('href'), 'support/styles/index') => 'sylament',
+            str_contains((string) $element->attr('href'), 'support/styles/fonts') => 'fonts',
+            str_contains((string) $element->attr('href'), 'app-wide-zeta') => 'app-wide zeta',
+            str_contains((string) $element->attr('href'), 'app-wide-alpha') => 'app-wide alpha',
+            str_contains((string) $element->attr('href'), 'styles/stylesheets/') => 'panel',
+            default => 'other',
+        });
+
+        expect($labels)->toBe(['sylament', 'fonts', 'app-wide zeta', 'app-wide alpha', 'panel', 'panel', 'panel', 'palette', 'root'])
+            ->and($head->filter('link')->each(fn (Crawler $link): ?string => $link->attr('data-turbo-track')))->toBe(array_fill(0, 7, 'reload'));
+    });
+
+    it("nonces the panel's two styles under a CSP bundle and none of its sheets", function (): void {
+        $this::bootKernel(['environment' => 'csp']);
+
+        $head = $this->visit('/panel-stylesheets')->filter('head');
+
+        expect($head->filter('link[rel="stylesheet"]'))->toHaveCount(5)
+            ->and($head->filter('link[nonce]'))->toHaveCount(0)
+            ->and($head->filter('style[nonce="fixture-style-nonce"]'))->toHaveCount(2);
+    });
+
     it("tracks the panel's sheets, styles and marker for Turbo, identically on every page of the panel and apart from another panel's", function (): void {
         $tracked = fn (string $uri): array => $this->visit($uri)->filter('head [data-turbo-track]')->each(
             fn (Crawler $element): array => [$element->attr('data-turbo-track'), $element->outerHtml()],

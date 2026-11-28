@@ -1,0 +1,4 @@
+/* Stands in for an app-wide sheet a plugin bundle prepends under sylament.stylesheets, listed first. */
+.fixture-app-wide-zeta {
+    color: inherit;
+}

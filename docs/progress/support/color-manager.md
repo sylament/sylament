@@ -18,7 +18,8 @@ The palette data and the maths it measures with are [`color.md`](color.md).
 [`utilities.css`](../../../packages/support/assets/src/styles/utilities.css) holds the `.sy-color-<palette>` swap classes and the per-shade `sy-bg-color-*` / `sy-text-color-*` utilities the emitted classes name.
 
 Templates reach the manager through two functions on [`ColorExtension`](../../../packages/support/src/Twig/Extension/ColorExtension.php).
-`sylament_styles()` has rows below: its Filament counterpart is `AssetManager::renderStyles()`, the stylesheet links and the colour half, and nothing else here ports the asset manager.
+`sylament_styles()` has rows below: its Filament counterpart is `AssetManager::renderStyles()`, the stylesheet links and the colour half.
+The asset classes a sheet is named with and the `sylament.stylesheets` configuration that ports `FilamentAsset::register()` are [assets.md](assets.md)'s.
 `sy_color_attributes()` has its row in [`component-attribute-bag.md`](component-attribute-bag.md#surface), because it ports `ComponentAttributeBag::color()`.
 
 ## Surface
@@ -35,8 +36,9 @@ Templates reach the manager through two functions on [`ColorExtension`](../../..
 | [The current scope's colours and `reset()`](../../../packages/support/src/Colors/ColorManager.php) | [`FilamentColor::register()` in `Panel::boot()`](../../../vendor/filament/filament/src/Panel.php) | done | — | [semantics](#a-scopes-colours-layer-over-the-registered-ones-under-its-own-cache-key) |
 | [`sylament.colors` config node](../../../packages/support/src/SylamentSupportBundle.php) | [`FilamentColor::register()` in a service provider](../../../vendor/filament/support/src/Facades/FilamentColor.php) | done | — | [semantics](#the-config-node-is-a-variable-prototype-with-key-normalisation-off) |
 | [`sylament_styles()`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | [`AssetManager::renderStyles()`, colour half](../../../vendor/filament/support/src/Assets/AssetManager.php) | done | — | [diverges](#sylament_styles-emits-only-the-delta-over-the-shipped-css-floor) |
-| [`sylament_styles()`'s stylesheet links, through `@SylamentSupport/partials/Styles/index.html.twig`](../../../packages/support/templates/partials/Styles/index.html.twig) | [`AssetManager::renderStyles()`, the stylesheet half](../../../vendor/filament/support/src/Assets/AssetManager.php) | done | — | [semantics](#sylament_styles-links-every-stylesheet-in-a-fixed-order) · [semantics](#an-unknown-stylesheet-path-fails-loudly) |
+| [`sylament_styles()`'s stylesheet links, through `@SylamentSupport/partials/Styles/index.html.twig`](../../../packages/support/templates/partials/Styles/index.html.twig) | [`AssetManager::renderStyles()`, the stylesheet half](../../../vendor/filament/support/src/Assets/AssetManager.php) | done | — | [semantics](#sylament_styles-links-every-stylesheet-in-a-fixed-order) · [semantics](#a-stylesheet-path-assetmapper-does-not-know-fails-loudly-and-a-remote-url-prints-unchanged) · [assets.md](assets.md#app-wide-sheets-merge-in-reverse-bundle-order-and-the-applications-entries-come-last) |
 | [`sylament_styles(theme: …)`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | the theme link Filament's panel layout prints after `@filamentStyles` | done | — | [diverges](#the-theme-is-an-argument-where-filaments-panel-layout-links-its-own) |
+| [`sylament_styles(assets: …)`](../../../packages/support/src/Twig/Extension/ColorExtension.php), the `Css` sheets a caller hands in, a panel's from the Document | the panel sheets Filament's `renderStyles()` prints from `FilamentAsset`'s registry | done | — | [semantics](#sylament_styles-links-every-stylesheet-in-a-fixed-order) · [panel.md](../panels/panel.md#a-plugins-sheet-prints-after-the-theme-where-filament-prints-plugin-styles-before-it) |
 | [`sylament_styles(attributes: …)`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | — (Sylament addition, the shape of `importmap()`'s attributes) | done | — | [semantics](#sylament_styles-links-every-stylesheet-in-a-fixed-order) |
 | [`sylament_styles(nonce: …)`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | the `nonce` Filament's `renderStyles()` reads from `Vite::cspNonce()` for its `<script>` only | done | — | [diverges](#sylament_styles-carries-a-nonce-it-is-handed) |
 | `overrideShades()` / `getOverridingShades()` / `addShades()` / `getAddedShades()` / `removeShades()` / `getRemovedShades()` | [same names](../../../vendor/filament/support/src/Colors/ColorManager.php) | todo | — | [detail](#the-six-shade-mutation-methods-are-not-ported) |
@@ -101,17 +103,28 @@ PHP-side registration stays available by injecting the service: `$colorManager->
 
 ### `sylament_styles()` links every stylesheet in a fixed order
 
-`sylament_styles(nonce, theme, attributes)` prints, in this order, a `<link rel="stylesheet">` to `theme` or, without one, to `@sylament/support/styles/index.css`, a `<link rel="stylesheet">` to `@sylament/support/styles/fonts.css`, and the palette `<style>`.
-It renders [`@SylamentSupport/partials/Styles/index.html.twig`](../../../packages/support/templates/partials/Styles/index.html.twig) with the context `stylesheet` and `fontsStylesheet` (the two URLs), `palette` (the CSS, empty when nothing is registered), `nonce` and `attributes`, so an application overrides the markup under `templates/bundles/SylamentSupportBundle/partials/Styles/` instead of the function.
+`sylament_styles(nonce, theme, attributes, assets)` prints, in this order:
+1. a `<link rel="stylesheet">` to `theme`, a path or a `Theme`, or, without one, to `@sylament/support/styles/index.css`;
+2. a `<link rel="stylesheet">` to `@sylament/support/styles/fonts.css`;
+3. one `<link rel="stylesheet">` per app-wide sheet of `sylament.stylesheets`, in configuration order ([assets.md](assets.md#app-wide-sheets-merge-in-reverse-bundle-order-and-the-applications-entries-come-last));
+4. one `<link rel="stylesheet">` per `Css` of `assets`, in order, which the panels Document fills with the panel's sheets ([panel.md](../panels/panel.md#a-panels-sheets-are-a-panel-value-the-document-reads-at-render)) and an application's own page leaves empty;
+5. the palette `<style>`.
+
+So a plugin's sheet loads after Sylament's sheet or the theme that replaces it, and an application's own CSS after every plugin's (row S9 in [stability.md](../../internals/stability.md#layers-and-the-importants-that-stay)).
+It renders [`@SylamentSupport/partials/Styles/index.html.twig`](../../../packages/support/templates/partials/Styles/index.html.twig) with the context `stylesheet` and `fontsStylesheet` (the first two URLs), `stylesheets` (the URLs of the app-wide and handed-in sheets, in order), `palette` (the CSS, empty when nothing is registered), `nonce` and `attributes`, so an application overrides the markup under `templates/bundles/SylamentSupportBundle/partials/Styles/` instead of the function.
 Each URL comes from symfony/asset's `Packages`, as `importmap()` resolves its own, so a CDN, a base path or AssetMapper's dev server applies to both alike, and the font files the fonts sheet names resolve relative to it.
-`attributes` goes on every `<link>` and `<style>` it prints, the shape of `importmap()`'s own second argument; the panels Document passes `{'data-turbo-track': 'reload'}` ([routing.md](../panels/routing.md#a-panel-head-is-tracked-for-turbo-and-an-application-page-is-not)), and an application's own page passes none.
+`attributes` goes on every `<link>` and `<style>` it prints, the shape of `importmap()`'s own second argument; the panels Document passes `{'data-turbo-track': 'reload'}` ([routing.md](../panels/routing.md#a-panel-head-is-tracked-for-turbo-and-an-application-page-is-not)), and an application's own page passes none, so a plugin's `<link>` carries exactly what Sylament's own carries.
 The call is required on an application's own page, before its own CSS, because the stylesheet arrives through no `autoimport` ([support-bundle.md](support-bundle.md#the-eager-core-controller-loads-the-package-and-no-stylesheet)): printed first, Sylament's sheet loses every tie to the application's CSS in the same layer ([stability.md](../../internals/stability.md#layers-and-the-importants-that-stay)).
-`nonce` stays the first argument and `theme` and `attributes` follow it, so a positional call of the one-argument form keeps working.
+`nonce` stays the first argument and `theme`, `attributes` and `assets` follow it, so a positional call of the one-argument form keeps working.
 
-### An unknown stylesheet path fails loudly
+### A stylesheet path AssetMapper does not know fails loudly, and a remote URL prints unchanged
 
-Before resolving a URL, the function asks `AssetMapperInterface::getPublicPath()` for the path, which reads the compiled manifest first, so a production page builds no asset to check it, and throws a `LogicException` naming the path when AssetMapper knows no such asset, which Twig surfaces as the render's `RuntimeError`.
-`Packages` alone would print `/styles/nope.css` for a mistyped theme, a page that renders unstyled with no error anywhere.
+One rule covers every sheet the function prints, the theme included.
+A path starting `http://`, `https://` or `//`, Filament's `isRemote()` prefixes, prints unchanged.
+Any other path must be a logical path AssetMapper knows: before resolving a URL, the function asks `AssetMapperInterface::getPublicPath()` for it, which reads the compiled manifest first, so a production page builds no asset to check it, and throws a `LogicException` naming the sheet (`The stylesheet "<id>" of package "<package>"` for a `Css`, `The theme "<path>"` for a theme) and `debug:asset-map` when AssetMapper knows no such asset, which Twig surfaces as the render's `RuntimeError`.
+A `Css` with no path throws `The stylesheet "<id>" of package "<package>" has no path.`
+`Packages` alone would print `/styles/nope.css` for a mistyped sheet, a page that renders unstyled with no error anywhere.
+A remote URL is no such mistake, and Filament admits it for every asset, so a remote theme prints too; it needs its host in the page's `style-src`.
 
 ## Divergences
 
@@ -187,7 +200,7 @@ Palette *names* are stripped separately with `[^a-zA-Z0-9_-]`; shade keys are no
 
 ### `sylament_styles()` carries a nonce it is handed
 
-`sylament_styles(nonce: …)` writes the nonce, escaped, on the `<style>` element it emits, so the palette applies under a `style-src` that allows only nonced inline styles; with no nonce the element carries none, with nothing to emit there is no element to carry it, and the `<link>`s carry none: a nonce on a `<link rel="stylesheet">` would satisfy `style-src` too, but the links pass the documented policy through its `'self'` source, so they rely on it.
+`sylament_styles(nonce: …)` writes the nonce, escaped, on the `<style>` element it emits, so the palette applies under a `style-src` that allows only nonced inline styles; with no nonce the element carries none, with nothing to emit there is no element to carry it, and the `<link>`s carry none, a plugin's included: a nonce on a `<link rel="stylesheet">` would satisfy `style-src` too, but the links pass the documented policy through its `'self'` source, so they rely on it.
 Filament's `renderStyles()` nonces only the `<script>` that carries `window.filamentData`, never its `<style>`; the nonce on the `<style>` is a Sylament addition, because under `style-src 'self' 'nonce-…'` an un-nonced `<style>` does not apply, so the palette would silently not paint.
 The function generates no nonce: the panels Document passes the one a CSP bundle's `csp_nonce('style')` answers ([routing.md](../panels/routing.md#a-panel-page-runs-under-a-nonce-policy-with-strict-dynamic-and-inline-style-attributes)), and an application's own base template passes it the same way.
 
@@ -209,5 +222,5 @@ The cost is that the six palettes exist twice, once in `ColorManager::DEFAULT_CO
 ### The theme is an argument, where Filament's panel layout links its own
 
 Filament's `@filamentStyles` prints the registered stylesheets and the palette, and the panel layout links the panel's theme itself, from `filament()->getTheme()`.
-Here the stylesheet is `sylament_styles()`'s `theme` argument, which replaces Sylament's sheet and keeps the fonts sheet and palette beside it, so the panels Document passes `panel.getTheme` ([panel.md](../panels/panel.md#a-panels-theme-replaces-sylaments-sheet)) and an application's own page passes the path of its own compiled theme.
+Here the stylesheet is `sylament_styles()`'s `theme` argument, a path or a `Theme`, which replaces Sylament's sheet and keeps the fonts sheet and palette beside it, so the panels Document passes `panel.getTheme` ([panel.md](../panels/panel.md#a-panels-theme-replaces-sylaments-sheet)) and an application's own page passes the path of its own compiled theme.
 The function reads no panel state, so support needs neither a panel nor a configuration key to know which sheet a page wants.

@@ -108,6 +108,23 @@ class SylamentSupportBundle extends SylamentBundle
                     ->normalizeKeys(false)
                     ->scalarPrototype()->end()
                 ->end()
+                ->arrayNode('stylesheets')
+                    ->info('App-wide stylesheets keyed by package, then by id, each an AssetMapper logical path or a URL, e.g. "acme/blog: { blog: \'@acme/blog/styles/blog.css\' }"; false drops the sheet a plugin registered under that id.')
+                    ->normalizeKeys(false)
+                    ->arrayPrototype()
+                        ->normalizeKeys(false)
+                        ->scalarPrototype()
+                            ->validate()
+                                ->ifTrue(static fn (mixed $path): bool => $path === false)
+                                ->thenUnset()
+                            ->end()
+                            ->validate()
+                                ->ifTrue(static fn (mixed $path): bool => !is_string($path))
+                                ->thenInvalid('A stylesheet is an AssetMapper logical path or a URL, or false to drop the one a plugin registered under that id, not %s.')
+                            ->end()
+                        ->end()
+                    ->end()
+                ->end()
                 ->scalarNode('default_filesystem_disk')
                     ->info('The flysystem storage name file uploads and image columns use when a component names none, e.g. "public.storage".')
                     ->defaultNull()
@@ -121,7 +138,7 @@ class SylamentSupportBundle extends SylamentBundle
     }
 
     /**
-     * @param array{colors?: array<string, array<int, string>|string>, icons?: array<string, string>, default_filesystem_disk: string|null, temporary_file_url_expiry_minutes: int} $config
+     * @param array{colors?: array<string, array<int, string>|string>, icons?: array<string, string>, stylesheets?: array<string, array<string, string>>, default_filesystem_disk: string|null, temporary_file_url_expiry_minutes: int} $config
      */
     public function loadExtension(array $config, ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
@@ -129,6 +146,7 @@ class SylamentSupportBundle extends SylamentBundle
             $configurator,
             $config['colors'] ?? [],
             $config['icons'] ?? [],
+            $config['stylesheets'] ?? [],
             $config['default_filesystem_disk'],
             $config['temporary_file_url_expiry_minutes'],
         );
@@ -172,11 +190,13 @@ class SylamentSupportBundle extends SylamentBundle
     /**
      * @param array<string, array<int, string>|string> $colors
      * @param array<string, string> $icons
+     * @param array<string, array<string, string>> $stylesheets
      */
     private function configureServices(
         ContainerConfigurator $configurator,
         array $colors,
         array $icons,
+        array $stylesheets,
         ?string $defaultFilesystemDisk,
         int $temporaryFileUrlExpiryMinutes,
     ): void {
@@ -236,6 +256,7 @@ class SylamentSupportBundle extends SylamentBundle
         $services
             ->set('sylament_support.color_extension', ColorExtension::class)
             ->autowire()
+            ->arg('$stylesheets', $stylesheets)
             ->tag('twig.extension')
             ->alias(ColorExtension::class, 'sylament_support.color_extension');
 

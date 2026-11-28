@@ -1,5 +1,8 @@
 <link {{ sy_attrs({rel: 'stylesheet', href: stylesheet}, attributes) }}>
 <link {{ sy_attrs({rel: 'stylesheet', href: fontsStylesheet}, attributes) }}>
+{% for href in stylesheets %}
+    <link {{ sy_attrs({rel: 'stylesheet', href: href}, attributes) }}>
+{% endfor %}
 {% if palette|length > 0 %}
     <style{% if nonce is not null or attributes is not empty %} {{ sy_attrs({nonce: nonce}, attributes) }}{% endif %}>
 {{ palette }}

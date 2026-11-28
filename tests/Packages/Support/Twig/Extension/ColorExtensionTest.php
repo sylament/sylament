@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Support\Assets\Css;
 use Sylament\Support\Colors\Color;
 use Sylament\Support\Colors\ColorManager;
 use Sylament\Support\Colors\Components\BadgeComponent;
@@ -44,8 +45,49 @@ it("links the theme it is handed in place of Sylament's sheet, still beside the 
 
 it('refuses a theme path AssetMapper does not know, naming it', function (): void {
     expect(fn (): string => $this::getContainer()->get('twig')->createTemplate("{{ sylament_styles(theme: 'styles/nope.css') }}")->render())
-        ->toThrow(RuntimeError::class, 'The stylesheet "styles/nope.css" is no asset AssetMapper knows');
+        ->toThrow(RuntimeError::class, 'The theme "styles/nope.css" is no asset AssetMapper knows: `debug:asset-map` lists the logical paths it serves');
 });
+
+it("links the app-wide sheets after Sylament's fonts sheet in configuration order, then the palette, ahead of the application's own CSS", function (): void {
+    $this::bootKernel(['environment' => 'registered_stylesheets']);
+    $this::getContainer()->get(ColorManager::class)->register(['brand' => Color::Teal]);
+    $packages = $this::getContainer()->get('assets.packages');
+
+    $head = new Crawler($this::getContainer()->get('twig')->render('@Fixtures/support/application-page.html.twig'))->filter('head > link[rel="stylesheet"], head > style');
+
+    expect($head->each(fn (Crawler $element): string => $element->nodeName() === 'style' ? 'palette' : (string) $element->attr('href')))->toBe([
+        $packages->getUrl('@sylament/support/styles/index.css'),
+        $packages->getUrl('@sylament/support/styles/fonts.css'),
+        $packages->getUrl('styles/stylesheets/app-wide-zeta.css'),
+        $packages->getUrl('styles/stylesheets/app-wide-alpha.css'),
+        'palette',
+        $packages->getUrl('styles/application.css'),
+    ])
+        ->and($head->filter('[data-turbo-track]'))->toHaveCount(0);
+});
+
+it('links the sheets it is handed after the fonts sheet, a remote one and a remote theme unchanged', function (): void {
+    $packages = $this::getContainer()->get('assets.packages');
+
+    $links = new Crawler($this::getContainer()->get('twig')->createTemplate("<head>{{ sylament_styles(theme: 'https://cdn.example.com/theme.css', assets: assets) }}</head>")->render([
+        'assets' => [Css::make('local', 'styles/stylesheets/plugin.css'), Css::make('remote', 'https://cdn.example.com/sheet.css')],
+    ]))->filter('link[rel="stylesheet"]');
+
+    expect($links->each(fn (Crawler $link): string => (string) $link->attr('href')))->toBe([
+        'https://cdn.example.com/theme.css',
+        $packages->getUrl('@sylament/support/styles/fonts.css'),
+        $packages->getUrl('styles/stylesheets/plugin.css'),
+        'https://cdn.example.com/sheet.css',
+    ]);
+});
+
+it('refuses a sheet whose path AssetMapper does not know, or that has no path, naming it', function (Css $sheet, string $message): void {
+    expect(fn (): string => $this::getContainer()->get('twig')->createTemplate('{{ sylament_styles(assets: [sheet]) }}')->render(['sheet' => $sheet]))
+        ->toThrow(RuntimeError::class, $message);
+})->with([
+    'an unknown path' => [fn (): Css => Css::make('blog', 'styles/nope.css')->package('acme/blog'), 'The stylesheet "blog" of package "acme/blog" names "styles/nope.css", which is no asset AssetMapper knows: `debug:asset-map` lists the logical paths it serves'],
+    'no path' => [fn (): Css => Css::make('blog')->package('acme/blog'), 'The stylesheet "blog" of package "acme/blog" has no path.'],
+]);
 
 it('writes the attributes it is handed on every link and style it prints', function (): void {
     $this::getContainer()->get(ColorManager::class)->register(['brand' => Color::Teal]);

@@ -8,6 +8,7 @@ Ports [`filament/support`](../../../vendor/filament/support) into [`packages/sup
 | File | Status | Open | Ports | Description |
 | --- | --- | --- | --- | --- |
 | [array-record.md](array-record.md) | done | — | `ArrayRecord.php` | The global name of the entry that identifies an array record, `__key` unless an application overrides it. |
+| [assets.md](assets.md) | in progress | 1 todo | `Assets/Asset.php`, `Assets/Css.php`, `Assets/Theme.php`, `Assets/Js.php`, `Assets/AlpineComponent.php`, `Assets/Font.php` | The asset classes a plugin or panel names a stylesheet with, `Asset`, `Css` and `Theme`, and the `sylament.stylesheets` configuration that registers a sheet on every page. |
 | [badge.md](badge.md) | in progress | 3 blocked · 1 todo | `resources/views/components/badge.blade.php`, `View/Components/BadgeComponent.php`, `resources/css/components/badge.css` | The `<twig:SylamentSupport:Badge>` anonymous component, Filament's status pill with its icon, colour map and delete button. |
 | [breadcrumbs.md](breadcrumbs.md) | done | — | `resources/views/components/breadcrumbs.blade.php`, `resources/css/components/breadcrumbs.css` | The anonymous `<twig:SylamentSupport:Breadcrumbs>` Twig component and its stylesheet, the port of Filament's `<x-filament::breadcrumbs>`. |
 | [button.md](button.md) | in progress | 1 in progress · 1 blocked · 6 todo | `resources/views/components/button/index.blade.php`, `resources/css/components/button.css` | The anonymous `<twig:SylamentSupport:Button>` text-button template and the `button.css` chrome beside it, including the button group and label-button arms. |
@@ -110,12 +111,6 @@ Ports [`filament/support`](../../../vendor/filament/support) into [`packages/sup
 | [`Contracts/Collapsible.php`](../../../vendor/filament/support/src/Contracts/Collapsible.php) | todo | — | — |
 | [`Contracts/TranslatableContentDriver.php`](../../../vendor/filament/support/src/Contracts/TranslatableContentDriver.php) | todo | — | — |
 | [`Icons/Heroicon.php`](../../../vendor/filament/support/src/Icons/Heroicon.php) | todo | — | — |
-| [`Assets/Asset.php`](../../../vendor/filament/support/src/Assets/Asset.php) | todo | — | — |
-| [`Assets/AlpineComponent.php`](../../../vendor/filament/support/src/Assets/AlpineComponent.php) | todo | — | — |
-| [`Assets/Css.php`](../../../vendor/filament/support/src/Assets/Css.php) | todo | — | — |
-| [`Assets/Font.php`](../../../vendor/filament/support/src/Assets/Font.php) | todo | — | — |
-| [`Assets/Js.php`](../../../vendor/filament/support/src/Assets/Js.php) | todo | — | — |
-| [`Assets/Theme.php`](../../../vendor/filament/support/src/Assets/Theme.php) | todo | — | — |
 | [`views/assets.blade.php`](../../../vendor/filament/support/resources/views/assets.blade.php) | todo | — | — |
 | [`View/Concerns/`](../../../vendor/filament/support/src/View/Concerns) | todo | — | — |
 | [`views/anonymous-partial.blade.php`](../../../vendor/filament/support/resources/views/anonymous-partial.blade.php) | todo | — | — |

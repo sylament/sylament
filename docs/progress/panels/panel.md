@@ -2,6 +2,7 @@
 description: 'The panel definition a provider configures, the provider contract, the registry that collects panels, the current-panel lookup and the bundle wiring.'
 ports:
   - vendor/filament/filament/src/Panel.php
+  - vendor/filament/filament/src/Panel/Concerns/HasAssets.php
   - vendor/filament/filament/src/Panel/Concerns/HasBrandLogo.php
   - vendor/filament/filament/src/Panel/Concerns/HasBrandName.php
   - vendor/filament/filament/src/Panel/Concerns/HasColors.php
@@ -31,6 +32,7 @@ owns:
   - packages/panels/src/FontProviders/
   - packages/panels/src/Icons/PanelIconFinder.php
   - packages/panels/src/Panel.php
+  - packages/panels/src/Panel/Concerns/HasAssets.php
   - packages/panels/src/Panel/Concerns/HasBrandLogo.php
   - packages/panels/src/Panel/Concerns/HasBrandName.php
   - packages/panels/src/Panel/Concerns/HasColors.php
@@ -81,8 +83,10 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 | [`HasBrandName`](../../../packages/panels/src/Panel/Concerns/HasBrandName.php) | [`Panel/Concerns/HasBrandName.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBrandName.php) | done | — | [diverges](#getbrandname-returns-null-where-filament-falls-back-to-the-app-name) · [diverges](#the-brand-name-and-a-registered-navigation-group-may-be-messages) |
 | [`HasBrandLogo`](../../../packages/panels/src/Panel/Concerns/HasBrandLogo.php) | [`Panel/Concerns/HasBrandLogo.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBrandLogo.php) | done | — | [layout-templates.md](layout-templates.md) |
 | [`HasDarkMode`](../../../packages/panels/src/Panel/Concerns/HasDarkMode.php): `darkMode()` / `themeSwitcher()` / `hasDarkMode()` / `isDarkModeForced()` / `hasThemeSwitcher()`; [`HasTheme`](../../../packages/panels/src/Panel/Concerns/HasTheme.php): `defaultThemeMode()` / `getDefaultThemeMode()`, over the [`ThemeMode`](../../../packages/panels/src/Enums/ThemeMode.php) enum | [`Panel/Concerns/HasDarkMode.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasDarkMode.php), [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php), [`Enums/ThemeMode.php`](../../../vendor/filament/filament/src/Enums/ThemeMode.php) | done | — | [semantics](#a-panels-dark-mode-settings-reach-html-the-first-paint-script-and-the-switcher) · [theme-switcher.md](../support/theme-switcher.md#nothing-writes-the-stored-choice-at-load) |
-| [`HasTheme`](../../../packages/panels/src/Panel/Concerns/HasTheme.php): `theme()` / `getTheme()` | [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php) | done | — | [diverges](#a-panels-theme-replaces-sylaments-sheet) |
-| `getDefaultTheme()` | [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php) | blocked | the plugin asset classes | [diverges](#a-panels-theme-replaces-sylaments-sheet) |
+| [`HasTheme`](../../../packages/panels/src/Panel/Concerns/HasTheme.php): `theme(string\|Theme $theme)` / `getTheme(): Theme` | [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php) | done | — | [diverges](#a-panels-theme-replaces-sylaments-sheet) |
+| [`getDefaultTheme()`](../../../packages/panels/src/Panel/Concerns/HasTheme.php) | [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php) | done | — | [diverges](#a-panels-theme-replaces-sylaments-sheet) |
+| [`HasAssets`](../../../packages/panels/src/Panel/Concerns/HasAssets.php): `assets(array $assets, string $package = 'app')` / `getAssets()` | [`Panel/Concerns/HasAssets.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasAssets.php) | done | — | [semantics](#getassets-groups-the-sheets-by-package-each-package-where-it-first-registered-one) · [diverges](#assets-refuses-a-theme-and-any-asset-that-is-no-stylesheet) · [diverges](#a-plugins-sheet-prints-after-the-theme-where-filament-prints-plugin-styles-before-it) · [assets.md](../support/assets.md) |
+| `HasAssets`: `registerAssets()` | [`Panel/Concerns/HasAssets.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasAssets.php) | skipped | — | [diverges](#a-panels-sheets-are-a-panel-value-the-document-reads-at-render) |
 | `viteTheme()` / `getViteTheme()` | [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php) | skipped | — | [diverges](#a-panels-theme-replaces-sylaments-sheet) |
 | [`HasImportmap`](../../../packages/panels/src/Panel/Concerns/HasImportmap.php): `importmap()` / `getImportmapEntrypoints()` | — (Sylament addition) | done | — | [semantics](#a-panel-page-loads-the-panels-own-entries-never-the-applications-app) |
 | [`HasFavicon`](../../../packages/panels/src/Panel/Concerns/HasFavicon.php): `favicon()` / `getFavicon()` | [`Panel/Concerns/HasFavicon.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasFavicon.php) | done | — | [semantics](#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) |
@@ -93,7 +97,7 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 | [`HasColors`](../../../packages/panels/src/Panel/Concerns/HasColors.php): `colors()` / `getColors()` | [`Panel/Concerns/HasColors.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasColors.php) | done | — | [semantics](#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests) · [semantics](#an-applications-own-live-component-in-a-panel-page-reads-the-app-wide-colours-icons-and-locale-on-its-live-requests) |
 | [`HasIcons`](../../../packages/panels/src/Panel/Concerns/HasIcons.php): `icons()` / `getIcons()` | [`Panel/Concerns/HasIcons.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasIcons.php) | done | — | [semantics](#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests) · [semantics](#an-applications-own-live-component-in-a-panel-page-reads-the-app-wide-colours-icons-and-locale-on-its-live-requests) · [diverges](#icons-keeps-an-alias-as-written) |
 | [`PanelIconFinder`](../../../packages/panels/src/Icons/PanelIconFinder.php): every panel's `icons()` values for `ux:icons:lock` | no Filament counterpart | done | — | [icon-manager.md](../support/icon-manager.md#the-icon-lock-sees-every-icon-sylament-names) |
-| The other `Panel/Concerns` traits no Sylament code composes: auth, tenancy, assets, middleware and the rest | [`Panel/Concerns/`](../../../vendor/filament/filament/src/Panel/Concerns) | todo | — | — |
+| The other `Panel/Concerns` traits no Sylament code composes: auth, tenancy, middleware and the rest | [`Panel/Concerns/`](../../../vendor/filament/filament/src/Panel/Concerns) | todo | — | — |
 
 ## Surface — PanelProvider
 
@@ -252,6 +256,12 @@ The Document includes support's [`ThemeScript` partial](../support/theme-switche
 The shell renders the switcher only behind Filament's `hasDarkMode() && ! isDarkModeForced() && hasThemeSwitcher()`, seeded with the default mode ([layout-templates.md](layout-templates.md#the-switcher-renders-behind-filaments-gate-which-the-layouts-hand-down-as-props)).
 Filament's deprecated `hasDarkModeForced()` is not ported.
 
+### `getAssets()` groups the sheets by package, each package where it first registered one
+
+`assets()` keeps Filament's storage, a list per package, and sets each sheet's package, so a sheet registered with `assets([$sheet], 'acme/blog')` answers `getPackage()` with `acme/blog`.
+`getAssets()`, a Sylament addition because Filament reads the property only in `registerAssets()`, flattens that storage in the order `renderStyles()` flattens Filament's registry: package by package, each where it first registered a sheet.
+So `assets([$a], 'x')`, `assets([$b], 'y')`, `assets([$c], 'x')` print `a`, `c`, `b`: a plugin that registers under its own package keeps its sheets together, and plugins print in `plugins()` order.
+
 ### A decorated `Panel` replaces every panel
 
 `#[AsDecorator(decorates: Panel::class)]` on a `Panel` subclass makes every provider's panel an instance of it, because `PanelRegistry` hands each provider `Panel::make()`, which resolves through the class-keyed component locator, and support's resolver pass makes the decorator non-shared, so each provider gets its own object.
@@ -261,11 +271,28 @@ A provider sees the parameter typed `Panel`, so it reaches a method only the sub
 
 ### A panel's theme replaces Sylament's sheet
 
-`theme()` takes an AssetMapper path, the compiled theme an application builds from Sylament's source entry ([assets.md](assets.md#a-custom-theme-is-its-own-compiled-sheet-that-replaces-sylaments)), and the Document passes it to `sylament_styles(theme:)`, which links it in place of Sylament's sheet, as Filament's panel links its theme instead of the default one.
-Filament's signature is `theme(string|Htmlable|Theme $theme)` with `getTheme(): Theme`; the `Htmlable` and `Theme` arms wait for the plugin asset classes, and `getTheme()` answers `?string`, `null` for Sylament's own sheet, until they land.
-Filament's public `getDefaultTheme(): Theme`, the `Theme` asset for its own stylesheet that `getTheme()` falls back to, waits for the same classes; until then `null` from `getTheme()` stands for it.
-A runtime theme, plain CSS with no build, is never named here: it loads after Sylament's sheet through the panel's entry, because `theme()` would replace the sheet it overrides.
+`theme()` takes an AssetMapper path or a `Theme`, the compiled theme an application builds from Sylament's source entry ([assets.md](assets.md#a-custom-theme-is-its-own-compiled-sheet-that-replaces-sylaments)), and the Document passes `getTheme()` to `sylament_styles(theme:)`, which links it in place of Sylament's sheet, as Filament's panel links its theme instead of the default one.
+`getTheme()` answers the `Theme` the panel was given, a path wrapped as `Theme::make('app', path: $theme)`, Filament's fallback arm, or `getDefaultTheme()`, the `Theme` for `@sylament/support/styles/index.css`.
+Filament's signature is `theme(string|Htmlable|Theme $theme)`; the `Htmlable` arm, which carries Vite output, is not ported, and neither is the lookup of a string as the id of a theme `FilamentAsset` registered, since no registry holds themes here, so a string is always a path.
+A remote URL prints unchanged, by [the path rule](../support/color-manager.md#a-stylesheet-path-assetmapper-does-not-know-fails-loudly-and-a-remote-url-prints-unchanged) every sheet follows.
+A runtime theme, plain CSS with no build, is never named here: it loads after Sylament's sheet through the panel's entry or through `assets()`, because `theme()` would replace the sheet it overrides.
 `viteTheme()` is not ported, because Vite has no counterpart: an AssetMapper path is what `theme()` already takes.
+
+### A panel's sheets are a panel value the Document reads at render
+
+Filament's `registerAssets()` pushes a panel's sheets into the `FilamentAsset` registry when the panel registers, and `@filamentStyles` prints them from there.
+Here a panel's sheets stay on the panel, and the Document passes them to `sylament_styles(assets: panel.getAssets)` when it renders the head, so nothing registers them and support's function reads no panel state.
+The sheets are a static value of the panel, set while the provider builds it, so every page of one panel prints the same tracked `<link>`s, which [the Turbo rule](routing.md#a-panel-head-is-tracked-for-turbo-and-an-application-page-is-not) needs, and a plugin calls `assets()` from `register()`, never from `boot()`.
+
+### `assets()` refuses a theme and any asset that is no stylesheet
+
+Filament's `assets()` stores whatever `Asset` it is handed, and `FilamentAsset::register()` files a `Theme` among the themes.
+Here a theme replaces Sylament's sheet through `theme()`, so `assets()` throws a `LogicException` for a `Theme` naming `Panel::theme()`, and for any asset that is no `Css`, since Sylament registers no other kind.
+
+### A plugin's sheet prints after the theme, where Filament prints plugin styles before it
+
+Filament's panel layout prints `@filamentStyles`, the plugin sheets, before `getTheme()->getHtml()`.
+Sylament's order is Sylament's sheet or the theme that replaces it, then the plugin sheets, then the application's CSS (row S9 in [stability.md](../../internals/stability.md#layers-and-the-importants-that-stay)), so a plugin's layered rule beats the theme's at equal specificity, as it beats Sylament's own sheet.
 
 ### The default font preload is an AssetMapper path
 
@@ -358,7 +385,7 @@ Filament's `boot()` also installs per-request global state before it boots the p
 Ours boots the plugins and calls the callbacks alone, in Filament's order.
 Pushing a request's panel colours and icons into process-wide registries is the mutable global state [the shell is worker-safe](layout-templates.md#the-shell-is-turbo-indifferent-and-worker-safe) forbids, undebuggable once two panels share a worker.
 Ours are container configuration instead — [`sylament.colors` and `sylament.icons`](../support/icon-manager.md) are read into `ColorManager`/`IconManager` at container build and never rewritten — and a panel's own colours and icons stay `Panel` values, which the managers read at render through support's `CurrentOverrides` contract ([semantics](#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests)).
-Middleware and assets are unported surface that will answer the same question when it lands: *configure at build, do not install at boot*, as [render hooks already do](#panel-hooks-stay-on-the-panel-not-pushed-at-boot).
+Middleware is unported surface that will answer the same question when it lands: *configure at build, do not install at boot*, as [render hooks](#panel-hooks-stay-on-the-panel-not-pushed-at-boot) and [stylesheets](#a-panels-sheets-are-a-panel-value-the-document-reads-at-render) already do.
 
 ### `icons()` keeps an alias as written
 

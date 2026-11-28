@@ -37,7 +37,7 @@ The theme controller and `theme-switcher.css`, Filament's `dark-mode.js` and swi
 | The broadcast client | [`echo.js`](../../../vendor/filament/filament/resources/js/echo.js) | blocked | the broadcast delivery arm | [notification.md](../notifications/notification.md#the-broadcast-and-database-delivery-arms-are-deferred-whole) |
 | The restored create-page reset | [`reset-restored-resource-create-record-pages.js`](../../../vendor/filament/filament/resources/js/reset-restored-resource-create-record-pages.js) | skipped | — | [diverges](#the-restored-create-page-reset-has-nothing-to-reset) |
 | [`layout.css`](../../../packages/panels/assets/src/styles/components/layout.css) — the shell root, its custom properties and the panel font | [`components/layout.css`](../../../vendor/filament/filament/resources/css/components/layout.css) | done | — | [semantics](#the-panels-font-is-inter-and-it-is-scoped-to-the-shell-root) |
-| [`theme.css`](../../../packages/panels/assets/src/styles/theme.css) — the source entry a custom theme compiles | Filament's [`theme.css`](../../../vendor/filament/filament/resources/css/theme.css) | done | — | [semantics](#the-source-entry-compiles-core-and-the-packages-panels-requires) · [semantics](#a-custom-theme-is-its-own-compiled-sheet-that-replaces-sylaments) · [semantics](#a-runtime-theme-is-plain-layered-css-a-panels-entry-loads) |
+| [`theme.css`](../../../packages/panels/assets/src/styles/theme.css) — the source entry a custom theme compiles | Filament's [`theme.css`](../../../vendor/filament/filament/resources/css/theme.css) | done | — | [semantics](#the-source-entry-compiles-core-and-the-packages-panels-requires) · [semantics](#a-custom-theme-is-its-own-compiled-sheet-that-replaces-sylaments) · [semantics](#a-runtime-theme-is-plain-layered-css-a-panels-entry-loads) · [semantics](#a-plugins-tailwind-sources-compile-into-the-applications-custom-theme) · [semantics](#an-application-loads-a-plugins-sheet-through-an-entry-of-its-own) |
 | The skip link (`.sy-pa-skip-link` in `layout.css`) | [`utilities.css`](../../../vendor/filament/filament/resources/css/utilities.css) | done | — | — |
 | [`sidebar.css`](../../../packages/panels/assets/src/styles/components/sidebar.css) | [`components/sidebar.css`](../../../vendor/filament/filament/resources/css/components/sidebar.css) | done | — | [semantics](#opening-the-drawer-dims-the-topbar-too) · [semantics](#the-active-sidebar-item-paints-a-fixed-primary-shade-as-filaments-does) |
 | [`page.css`](../../../packages/panels/assets/src/styles/components/page.css) | [`components/page.css`](../../../vendor/filament/filament/resources/css/components/page.css) | done | — | [diverges](#the-pages-main-container-is-a-flex-column-where-v5-gates-that-on-a-full-height-page) |
@@ -97,7 +97,27 @@ A runtime theme needs no build: tokens on `:root` (`--sy-spacing`, `--sy-radius-
 `importmap()` prints that sheet after the ones `sylament_styles()` prints, so its layered rules beat Sylament's at equal specificity, its `:root` tokens beat both Sylament's defaults and the Document's `@layer theme` values, and an application's unlayered CSS still beats it.
 It never goes through `Panel::theme()`, which replaces Sylament's sheet instead of overriding it.
 Palettes stay configuration (`colors()` on the panel or `sylament.colors`), because the contrast policies pick shades from the palette `ColorManager` holds, which a CSS palette never reaches ([color-policies.md](../support/color-policies.md)).
-This is the shape a theme bundle packages.
+This is the shape a theme bundle packages, which delivers its sheet through `Panel::assets()` instead of an entry ([plugins.md](plugins.md#a-theme-is-a-plugin)).
+
+### A plugin's Tailwind sources compile into the application's custom theme
+
+A plugin that styles with Tailwind ships its raw CSS and its templates and no compiled sheet for this route, as Filament's plugin docs ask of a plugin that uses Tailwind.
+The application adds two lines to [its custom theme](#a-custom-theme-is-its-own-compiled-sheet-that-replaces-sylaments), after the `theme.css` import: `@import '../../vendor/acme/theme/assets/src/theme.css';` and `@source '../../vendor/acme/theme/templates';`, unless the plugin's CSS carries its own `@source`, relative to itself.
+It then names the compiled file in `Panel::theme()`, and the plugin's rules compile with Sylament's tokens: an `@apply bg-primary-600 dark:bg-gray-900` reads `var(--sy-primary-600)` under the class-based dark variant, and its templates' utilities generate.
+Four mistakes pass silently:
+- a plugin imported before `theme.css` loses every override of equal specificity to the Sylament rule that follows it;
+- without the `@source`, the utilities its templates name are absent;
+- a plugin's own `@import "tailwindcss"` adds Tailwind's global preflight and 39 unprefixed `:root` variables to the theme, and un-inlines Sylament's values, so a plugin never writes it;
+- a plain `@theme` in the plugin puts its variables on `:root`, where `@theme inline` keeps them off.
+
+A plugin that offers both this route and a compiled sheet through `assets()` says in its README which one the application uses, so the sheet does not load twice.
+
+### An application loads a plugin's sheet through an entry of its own
+
+The application may load a plugin's compiled sheet through a panel entry of its own instead of the plugin's `assets()`: an `assets/<name>.js` holding `import '../vendor/acme/theme/assets/dist/theme.css';`, declared an entrypoint in `importmap.php`, and `->importmap(['sylament', '<name>'])` on the panel ([panel.md](panel.md#a-panel-page-loads-the-panels-own-entries-never-the-applications-app)).
+The sheet then prints after every sheet `sylament_styles()` prints, at the application's own position, untracked for Turbo.
+An import by logical path (`import '@acme/theme/theme.css';`) needs an `importmap.php` entry of `type: css`, which the plugin's `package.json` can make Flex write (`symfony.importmap`); without it AssetMapper drops the import with only a warning under its default `missing_import_mode`, and with it every page breaks once the bundle is removed, because `importmap()` resolves every entry on every render, so the relative path is the route to take.
+A plugin's author offers `assets()` as the default and leaves this route to the application.
 
 ### The active sidebar item paints a fixed `primary` shade, as Filament's does
 

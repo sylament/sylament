@@ -18,9 +18,10 @@ A plugin bundle is the other side of the same test. It extends Symfony's `Abstra
 
 Settings the whole toolkit shares need one root, and `support` is the package whose services back them. `SylamentSupportBundle` sets `protected string $extensionAlias = 'sylament'`. Without it, `Symfony\Component\DependencyInjection\Kernel\AbstractBundle::getContainerExtension()` derives the alias from the class name minus `Bundle`, underscored: `sylament_support`.
 
-The four nodes split into two kinds:
+The five nodes split into three kinds:
 
 - `colors` and `icons` are maps registered onto a manager with `->call('register', [$config])`: `ColorManager::register()` and `IconManager::register()`. `colors` is a `variablePrototype()`, because a value is either a colour string to generate a palette from or an explicit shade map; `icons` is a `scalarPrototype()`.
+- `stylesheets` is a map keyed by package, then by id, of a path or `false`, handed to `ColorExtension` as a constructor argument, since `sylament_styles()` prints it; a `false` entry is unset while the node is processed and any other non-string fails the build. See `docs/progress/support/assets.md`.
 - `default_filesystem_disk` (default null) and `temporary_file_url_expiry_minutes` (integer, at least 1, default 30) are scalars passed straight into `FilesystemRegistry`'s constructor. See `docs/progress/support/filesystem-registry.md`.
 
 A higher package cannot add nodes under `sylament`, because a bundle cannot extend another bundle's config tree. So anything `forms` owns lives under `sylament_forms`, and so on.
@@ -37,7 +38,7 @@ The realistic claimant is our own: a concrete bundle named `SylamentBundle` deri
 
 ## Why `normalizeKeys(false)`?
 
-`ArrayNode::preNormalize()` rewrites any key that contains a dash and no underscore, unless the underscored form is already present. An icon alias such as `modal.close-button` would become `modal.close_button` and match nothing, with no error anywhere. `SylamentSupportBundleTest` configures a dashed palette name and a dashed icon alias and finds each as written, and the palette under its underscored form nowhere. The colour node's reasoning is also in `docs/progress/support/color-manager.md`, section "The config node is a variable prototype with key normalisation off".
+`ArrayNode::preNormalize()` rewrites any key that contains a dash and no underscore, unless the underscored form is already present. An icon alias such as `modal.close-button` would become `modal.close_button` and match nothing, with no error anywhere, and a stylesheet package such as `acme/studio-theme` would never meet the application's entry that replaces or drops its sheet. `SylamentSupportBundleTest` configures a dashed palette name, a dashed icon alias and a dashed stylesheet package and id, and finds each as written, and the palette under its underscored form nowhere. The colour node's reasoning is also in `docs/progress/support/color-manager.md`, section "The config node is a variable prototype with key normalisation off".
 
 ## How do components reach the container?
 

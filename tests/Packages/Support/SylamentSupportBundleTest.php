@@ -44,6 +44,35 @@ it('registers the icon overrides under sylament.icons, a dashed alias kept as wr
     expect($modal())->toContainElement(SupportSelectors::MODAL_CLOSE_BUTTON . ' svg', 'Star');
 });
 
+it('merges sylament.stylesheets plugin layer first, the application replacing a path by key and dropping one with false, dashed names kept as written', function (): void {
+    $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test']));
+    new SylamentSupportBundle()->getContainerExtension()?->load([
+        ['stylesheets' => ['acme/studio-theme' => [
+            'studio-theme' => '@acme/studio-theme/theme.css',
+            'studio-print' => '@acme/studio-theme/print.css',
+            'studio-extra' => '@acme/studio-theme/extra.css',
+        ]]],
+        ['stylesheets' => [
+            'app' => ['app-sheet' => 'styles/app.css'],
+            'acme/studio-theme' => ['studio-print' => 'styles/print.css', 'studio-extra' => false],
+        ]],
+    ], $container);
+
+    expect($container->getDefinition('sylament_support.color_extension')->getArgument('$stylesheets'))->toBe([
+        'acme/studio-theme' => ['studio-theme' => '@acme/studio-theme/theme.css', 'studio-print' => 'styles/print.css'],
+        'app' => ['app-sheet' => 'styles/app.css'],
+    ]);
+});
+
+it('refuses a stylesheet that is neither a path nor false', function (): void {
+    $extension = new SylamentSupportBundle()->getContainerExtension();
+
+    expect(fn () => $extension?->load([['stylesheets' => ['acme/blog' => ['blog' => null]]]], new ContainerBuilder()))->toThrow(
+        InvalidConfigurationException::class,
+        'Invalid configuration for path "sylament.stylesheets.acme/blog.blog": A stylesheet is an AssetMapper logical path or a URL, or false to drop the one a plugin registered under that id, not null.',
+    );
+});
+
 it("wires its icon manager's renderer null-on-invalid", function (): void {
     $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test']));
     new SylamentSupportBundle()->getContainerExtension()?->load([], $container);

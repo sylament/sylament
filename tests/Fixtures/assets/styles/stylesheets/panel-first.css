@@ -1,0 +1,4 @@
+/* Stands in for a sheet a panel registers through Panel::assets(), first under its package. */
+.fixture-panel-first {
+    color: inherit;
+}

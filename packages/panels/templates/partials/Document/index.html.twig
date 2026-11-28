@@ -27,7 +27,7 @@
                     {% set styleNonce = csp_nonce('style') %}
                 {% endguard %}
 
-                {{ sylament_styles(theme: panel.getTheme, nonce: styleNonce, attributes: {'data-turbo-track': 'reload'}) }}
+                {{ sylament_styles(theme: panel.getTheme, nonce: styleNonce, attributes: {'data-turbo-track': 'reload'}, assets: panel.getAssets) }}
 
                 {% for preload in [...panel.getFontPreload, ...panel.getMonoFontPreload, ...panel.getSerifFontPreload] %}
                     <link rel="preload" href="{{ asset(preload) }}" as="font" type="font/woff2" crossorigin>

@@ -13,7 +13,7 @@ owns:
 # Plugins (panels)
 
 A plugin extends [`Sylament\Panels\Plugin`](../../../packages/panels/src/Plugin.php), which implements Filament's interface as [`Sylament\Panels\Contracts\Plugin`](../../../packages/panels/src/Contracts/Plugin.php).
-An application registers it on one panel with `->plugin(BlogPlugin::make())` and configures it fluently per panel; the plugin brings its resources, pages, render hooks, colours and fonts into that panel and boots once per request in it.
+An application registers it on one panel with `->plugin(BlogPlugin::make())` and configures it fluently per panel; the plugin brings its resources, pages, render hooks, colours, fonts and stylesheets into that panel and boots once per request in it.
 
 ## Surface
 
@@ -29,6 +29,7 @@ An application registers it on one panel with `->plugin(BlogPlugin::make())` and
 | The boot order: each plugin's `boot()`, then the panel's `bootUsing()` callbacks, once per request | [`Panel::boot()`](../../../vendor/filament/filament/src/Panel.php) | done | — | [semantics](#plugins-boot-before-the-panels-callbacks-once-per-request) |
 | `register()`'s timing: inside `plugin()`, while the provider builds the panel | [`HasPlugins::plugin()`](../../../vendor/filament/filament/src/Panel/Concerns/HasPlugins.php) | done | — | [semantics](#register-runs-while-the-provider-builds-the-panel) · [semantics](#the-panels-refuse-to-be-read-while-they-are-built) |
 | Packaging a plugin as a Symfony bundle | Filament's plugin packages, a `PackageServiceProvider` | done | — | [semantics](#a-plugin-ships-as-a-symfony-bundle-flex-registers) · [semantics](#a-plugin-ported-from-filament-deletes-its-make-and-get) |
+| A theme, shipped as a plugin | Filament's theme plugins | done | — | [semantics](#a-theme-is-a-plugin) · [assets.md](assets.md#a-plugins-tailwind-sources-compile-into-the-applications-custom-theme) · [assets.md](assets.md#an-application-loads-a-plugins-sheet-through-an-entry-of-its-own) |
 | What a plugin can reach | — | done | — | [semantics](#what-a-plugin-can-reach) |
 | The mistakes that fail silently | — | done | — | [semantics](#these-mistakes-fail-silently) |
 | Testing a plugin | — | done | — | [semantics](#a-plugin-is-tested-through-a-fixture-page-and-the-applications-tester) |
@@ -146,6 +147,9 @@ A ported plugin also changes `implements Plugin` to `extends Plugin` ([the diver
 | add render hooks through a `RenderHookProvider`, or one panel's through `Panel::renderHook()` in `register()` | [view-manager.md](../support/view-manager.md#app-wide-hooks-come-from-provider-services-not-the-facade) |
 | set app-wide defaults through a `ConfiguresDefaults` service | [contracts.md](../support/contracts.md#app-wide-defaults-run-from-a-configuresdefaults-service-not-a-service-provider) |
 | ship its own components, templates, translations, Stimulus controllers and prepended configuration | [the packaging recipe](#a-plugin-ships-as-a-symfony-bundle-flex-registers) |
+| add its stylesheets to one panel through `Panel::assets()` in `register()`, after Sylament's sheet or the theme | [panel.md](panel.md#a-panels-sheets-are-a-panel-value-the-document-reads-at-render) |
+| add a stylesheet to every page, application pages included, through `sylament.stylesheets`, which its bundle prepends | [assets.md](../support/assets.md#app-wide-sheets-merge-in-reverse-bundle-order-and-the-applications-entries-come-last) |
+| restyle a panel as a theme: its sheet, palettes, fonts and template swaps | [the theme entry](#a-theme-is-a-plugin) |
 
 It cannot, by design, register a macro ([component.md](../support/component.md#macroable-is-not-ported)), reach a service through a facade, keep per-request state in its properties, call a `Panel` setter in `boot()`, add a hook except through a provider or `Panel::renderHook()`, have an unregistered class built by `make()`, or replace templates wholesale.
 It cannot yet reach what Sylament has not ported: widgets, the user menu and authentication, per-panel middleware, routes and domains, tenancy, database notifications, the [navigation builder](panel.md#the-navigation-builder-escape-hatch-is-deferred-not-rejected) and a public JavaScript surface.
@@ -159,6 +163,22 @@ Each passes every check Sylament runs today and shows only as the symptom named;
 - A bundle extending `SylamentBundle` is never registered by Flex.
 - A forgotten override of the application tester's class (`getTestableClass()`) passes the application's PHPStan, which does not analyse `vendor/`, and fails on the first plugin helper the test calls.
 - A bundle that feeds the `sylament` configuration through the non-prepending `extension()` call puts its entries after the application's, where they beat the application's own override, so a plugin bundle prepends with `prependExtensionConfig()`.
+- A plugin's Tailwind sources imported before `theme.css` in the application's theme lose every override of equal specificity, a missing `@source` leaves its templates' utilities out, a plugin's own `@import "tailwindcss"` brings Tailwind's global preflight and unprefixed `:root` variables, and a plain `@theme` leaks its variables onto `:root` ([assets.md](assets.md#a-plugins-tailwind-sources-compile-into-the-applications-custom-theme)).
+
+### A theme is a plugin
+
+A theme restyles a panel as a plugin does, with nothing a plugin lacks, and the application registers it with `->plugin(StudioTheme::make())`.
+Its sheet is plain CSS against the `--sy-` tokens and `sy-` hooks, in `@layer components`, which its `register()` adds with `$panel->assets([Css::make('theme', '@acme/theme/theme.css')], 'acme/theme')`, or which its bundle prepends under `sylament.stylesheets` when the theme also styles the application's own pages.
+Its palettes and fonts go through `colors()` and `font()` in `register()`, because a palette written in CSS moves the colour but not the shade a contrast policy picks ([assets.md](assets.md#a-runtime-theme-is-plain-layered-css-a-panels-entry-loads)).
+Its template swaps go through one `X::configureUsing(fn (X $x) => $x->template('@AcmeTheme/…'))` per class it restyles, in `boot()`, so they apply to that panel's requests alone, match an application's subclass of `X` and run after `X`'s own `setUp()`.
+A single `ViewComponent::configureUsing()` map is the compact form only for a theme that knows it restyles no subclassed component, because it loses to a subclass's `setUp()` and misses a subclass unless it tests `instanceof`.
+The application's own `->template()` on a component still wins, because `make()` runs `configureUsing()` before the application's chained calls.
+One swap of a component with several templates replaces every mode: Repeater's simple and table modes, ToggleButtons' grouped mode, and every `Action` without an explicit `link()` or `button()`.
+A theme never swaps `View`, `ViewField` or `ViewColumn`, whose template is what the application passed to `make()`, and `template(null)` changes nothing.
+The `<twig:>` components, the Document, the page partials and the layouts render no swappable template: they stay the application's overrides under `templates/bundles/`, and a panel's layout stays `Page::$layout`.
+Several themes stack in `plugins()` order: the later sheet wins a tie and the last `colors()` wins, as in Filament.
+A theme compiled with Tailwind, or loaded through an entry of the application's own, takes one of the two routes in [assets.md](assets.md#a-plugins-tailwind-sources-compile-into-the-applications-custom-theme); `Panel::theme()` stays the application's, for a compiled sheet that replaces Sylament's.
+A precompiled full replacement sheet shipped as the theme is discouraged: a theme overrides tokens and hooks, or compiles from Sylament's source entry.
 
 ### A plugin is tested through a fixture page and the application's tester
 

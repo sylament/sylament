@@ -1,0 +1,4 @@
+/* Stands in for a sheet a plugin registers through Panel::assets() from its register(). */
+.fixture-plugin {
+    color: inherit;
+}

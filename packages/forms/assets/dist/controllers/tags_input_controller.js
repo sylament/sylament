@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { resolveLiveHost } from "../utils/live_host.js";
+import { resolveLiveHost } from "@sylament/support";
 const VALUE_ATTRIBUTE = "data-value";
 const SORTABLE_ITEM_ATTRIBUTE = "data-sortable-item";
 const CHIP_SELECTOR = `[${VALUE_ATTRIBUTE}]`;

@@ -1,4 +1,4 @@
-const RESULT_EVENT = "sylament:schema-component-method-result";
+const RESULT_EVENT = "sy:schema-component-method-result";
 const ACTION = "callSchemaComponentMethod";
 const UPLOAD_ACTION = "uploadSchemaComponentFile";
 const queues = /* @__PURE__ */ new WeakMap();

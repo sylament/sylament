@@ -27,7 +27,7 @@ document.addEventListener(
     isRetryingConcealedValidation = true;
     let elementToExpand = control;
     while (elementToExpand !== null) {
-      elementToExpand.dispatchEvent(new CustomEvent("expand"));
+      elementToExpand.dispatchEvent(new CustomEvent("sy:expand"));
       elementToExpand = elementToExpand.parentNode;
     }
     requestAnimationFrame(
@@ -54,7 +54,7 @@ class schema_controller_default extends Controller {
       }
       let elementToExpand = error;
       while (elementToExpand !== null) {
-        elementToExpand.dispatchEvent(new CustomEvent("expand"));
+        elementToExpand.dispatchEvent(new CustomEvent("sy:expand"));
         elementToExpand = elementToExpand.parentNode;
       }
       window.setTimeout(() => {

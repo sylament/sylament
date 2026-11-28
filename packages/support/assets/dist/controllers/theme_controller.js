@@ -2,38 +2,39 @@ import { Controller } from "@hotwired/stimulus";
 const STORAGE_KEY = "sylament.theme";
 const MODES = ["light", "dark", "system"];
 const ACTIVE_CLASS = "sy-active";
-const DARK_CLASS = "dark";
+const CHANGED_EVENT = "sy:theme-changed";
+const SCRIPT_STATE = /* @__PURE__ */ Symbol.for("sylament.theme");
+let warnedMissingScript = false;
 class theme_controller_default extends Controller {
   static targets = ["button"];
   static values = { defaultMode: { type: String, default: "system" } };
-  #mediaQuery = null;
+  #mode = "system";
   connect() {
-    this.#mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    this.#mediaQuery.addEventListener("change", this.#onSystemChange);
-    this.#press(this.#currentMode());
+    if (!Reflect.has(window, SCRIPT_STATE) && this.application.debug && !warnedMissingScript) {
+      warnedMissingScript = true;
+      console.warn(
+        "The theme switcher needs the ThemeScript partial (@SylamentSupport/partials/ThemeScript/index.html.twig) on its page: without it no sy:theme-changed is applied. A page whose dark mode is forced or disabled prints no partial, so a switcher there does nothing."
+      );
+    }
+    window.addEventListener(CHANGED_EVENT, this.#onChanged);
+    this.#mode = this.#currentMode();
+    this.#press();
   }
   disconnect() {
-    this.#mediaQuery?.removeEventListener("change", this.#onSystemChange);
-    this.#mediaQuery = null;
+    window.removeEventListener(CHANGED_EVENT, this.#onChanged);
   }
   select(event) {
     const mode = event.currentTarget.dataset.theme;
-    if (!this.#isMode(mode)) {
+    if (!this.#isMode(mode) || mode === this.#mode) {
       return;
     }
-    const changed = mode !== this.#currentMode();
-    try {
-      window.localStorage.setItem(STORAGE_KEY, mode);
-    } catch {
-    }
-    this.#render(mode);
-    if (changed) {
-      this.dispatch("changed", { detail: { mode } });
-    }
+    this.dispatch("theme-changed", { target: window, prefix: "sy", detail: { mode } });
   }
-  #onSystemChange = () => {
-    if (this.#currentMode() === "system") {
-      this.#render("system");
+  #onChanged = (event) => {
+    const mode = event instanceof CustomEvent ? event.detail?.mode : void 0;
+    if (this.#isMode(mode)) {
+      this.#mode = mode;
+      this.#press();
     }
   };
   /**
@@ -55,19 +56,9 @@ class theme_controller_default extends Controller {
   #isMode(value) {
     return typeof value === "string" && MODES.includes(value);
   }
-  /**
-   * Applies the mode to `<html>` and the buttons. Only a pick and an operating-system change in `system` mode call it,
-   * because at connect the class on `<html>` is the server's or the first-paint script's, which a forced or disabled
-   * panel never lets the stored choice override.
-   */
-  #render(mode) {
-    const dark = mode === "dark" || mode === "system" && (this.#mediaQuery?.matches ?? false);
-    document.documentElement.classList.toggle(DARK_CLASS, dark);
-    this.#press(mode);
-  }
-  #press(mode) {
+  #press() {
     for (const button of this.buttonTargets) {
-      const active = button.dataset.theme === mode;
+      const active = button.dataset.theme === this.#mode;
       button.classList.toggle(ACTIVE_CLASS, active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     }

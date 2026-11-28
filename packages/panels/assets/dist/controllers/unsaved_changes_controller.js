@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { resolveLiveHost } from "../utils/live_host.js";
+import { resolveLiveHost } from "@sylament/support";
 const MOUNTED_ACTIONS_MODEL = "mountedActions";
 const toArray = (value) => Array.isArray(value) ? value : [];
 class unsaved_changes_controller_default extends Controller {

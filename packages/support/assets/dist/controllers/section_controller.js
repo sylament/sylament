@@ -8,9 +8,7 @@ class section_controller_default extends Controller {
     collapsed: Boolean,
     persist: Boolean,
     expandLabel: String,
-    collapseLabel: String,
-    liveComponentId: String,
-    schemaKey: String
+    collapseLabel: String
   };
   connect() {
     if (this.persistValue) {
@@ -47,15 +45,6 @@ class section_controller_default extends Controller {
   toggleFromButton(event) {
     event.stopPropagation();
     this.#setCollapsed(!this.#collapsed);
-  }
-  resetState(event) {
-    if (this.liveComponentIdValue === "" || this.schemaKeyValue === "") {
-      return;
-    }
-    if (event.detail?.liveComponentId !== this.liveComponentIdValue || event.detail?.schemaKey !== this.schemaKeyValue) {
-      return;
-    }
-    this.#setCollapsed(this.collapsedValue);
   }
   get #collapsed() {
     return this.element.classList.contains(COLLAPSED_CLASS);

@@ -1,6 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { resolveLiveHost } from "../utils/live_host.js";
-import { callSchemaComponentMethod } from "../utils/schema_component_method.js";
+import { callSchemaComponentMethod, resolveLiveHost } from "@sylament/support";
 const ACTIVE_CLASS = "sy-active";
 const COMPLETED_CLASS = "sy-completed";
 const HIDDEN_CLASS = "sy-hidden";
@@ -54,7 +53,7 @@ class wizard_controller_default extends Controller {
   }
   /**
    * Ask the host to validate the current step and advance: it answers with the
-   * `next-wizard-step` browser event this controller listens for, or with a validation error —
+   * `sy:next-wizard-step` browser event this controller listens for, or with a validation error —
    * which rejects the call and leaves the wizard where it is.
    */
   async requestNextStep() {

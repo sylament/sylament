@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { resolveLiveHost } from "../utils/live_host.js";
+import { resolveLiveHost } from "@sylament/support";
 const APPLE_PLATFORM = /Mac|iPhone|iPad|iPod/;
 const OPEN_MODAL_SELECTOR = 'dialog:modal, [aria-modal="true"]';
 const FOCUSABLE_RESULT_SELECTOR = "a[href], button:not([disabled])";

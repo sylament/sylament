@@ -1,6 +1,10 @@
 import { Controller } from "@hotwired/stimulus";
-import { resolveLiveHost } from "../utils/live_host.js";
-import { orderBeforeDrag, ReorderAnnouncer, readMoveControl } from "../utils/reorder_announcer.js";
+import {
+  orderBeforeDrag,
+  ReorderAnnouncer,
+  readMoveControl,
+  resolveLiveHost
+} from "@sylament/support";
 const SELECTED_MODEL = "selectedTableRecords";
 const DESELECTED_MODEL = "deselectedTableRecords";
 const TRACKING_MODEL = "isTrackingDeselectedTableRecords";

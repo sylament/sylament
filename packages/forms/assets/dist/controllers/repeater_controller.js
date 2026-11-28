@@ -1,8 +1,11 @@
 import { Controller } from "@hotwired/stimulus";
-import { getComponent } from "@symfony/ux-live-component";
-import { uncloak } from "../utils/cloak.js";
-import { resolveLiveHost } from "../utils/live_host.js";
-import { orderBeforeDrag, ReorderAnnouncer, readMoveControl } from "../utils/reorder_announcer.js";
+import {
+  orderBeforeDrag,
+  ReorderAnnouncer,
+  readMoveControl,
+  resolveLiveHost,
+  uncloak
+} from "@sylament/support";
 const IDENTIFIER = "sylament--forms--repeater";
 const COLLAPSED_CLASS = "sy-collapsed";
 const COLLAPSED_ATTRIBUTE = "data-collapsed";
@@ -94,7 +97,7 @@ class repeater_controller_default extends Controller {
     if (!Array.isArray(items)) {
       return;
     }
-    const component = this.#component ?? await this.#host();
+    const component = this.#component ?? await resolveLiveHost(this.element);
     const request = () => component.action("mountAction", {
       name: "reorder",
       arguments: { items },
@@ -114,15 +117,6 @@ class repeater_controller_default extends Controller {
       },
       request
     );
-  }
-  async #host() {
-    const root = this.element.closest('[data-controller~="live"]');
-    if (root === null) {
-      throw new Error(
-        "The sylament--forms--repeater controller needs a live component host to reorder."
-      );
-    }
-    return getComponent(root);
   }
   /**
    * `reordering.js`'s take-over of a plain move control: a click on one of this repeater's move

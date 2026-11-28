@@ -1,7 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { uncloak } from "../utils/cloak.js";
-import { resolveLiveHost } from "../utils/live_host.js";
-import { callSchemaComponentMethod } from "../utils/schema_component_method.js";
+import { callSchemaComponentMethod, resolveLiveHost, uncloak } from "@sylament/support";
 const ACTIVE_CLASS = "sy-active";
 const SELECTED_CLASS = "sy-selected";
 const INVISIBLE_CLASS = "sy-invisible";

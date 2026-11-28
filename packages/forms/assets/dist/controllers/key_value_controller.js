@@ -1,10 +1,10 @@
 import { Controller } from "@hotwired/stimulus";
-import { resolveLiveHost } from "../utils/live_host.js";
 import {
   orderBeforeDrag,
   ReorderAnnouncer,
-  readMoveControl
-} from "../utils/reorder_announcer.js";
+  readMoveControl,
+  resolveLiveHost
+} from "@sylament/support";
 class key_value_controller_default extends Controller {
   static targets = ["reorderStatus", "reorderDescription"];
   static values = {

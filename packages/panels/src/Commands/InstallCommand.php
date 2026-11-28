@@ -262,7 +262,7 @@ class InstallCommand extends Command
         $config = is_file($path) ? (static fn (string $path): mixed => include $path)($path) : [];
 
         if (! is_array($config)) {
-            return [];
+            throw new RuntimeException(sprintf('%s returns no array.', $path));
         }
 
         return array_map(strval(...), array_keys(array_filter($config, static fn (mixed $entry): bool => is_array($entry) && (($entry['esm'] ?? true) === false))));

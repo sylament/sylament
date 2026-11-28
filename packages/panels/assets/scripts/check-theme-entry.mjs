@@ -1,6 +1,6 @@
 /**
- * Compiles the promised source entry, src/styles/theme.css, the way an application's own Tailwind
- * does from a Composer install, and checks the result:
+ * Compiles the promised source entry, support's src/styles/index.css, the way an application's own
+ * Tailwind does from a Composer install of panels, and checks the result:
  *   - a theme importing the entry carries exactly the `sy-` classes of support's precompiled
  *     dist/styles/index.css;
  *   - an application Tailwind entry importing support's tailwind-bridge.css compiles its colour
@@ -138,7 +138,7 @@ try {
     fs.mkdirSync(path.join(appDir, 'assets/styles'), { recursive: true });
     fs.writeFileSync(
         path.join(appDir, 'assets/styles/admin-theme.css'),
-        "@import '../../vendor/sylament/panels/assets/src/styles/theme.css';\n",
+        "@import '../../vendor/sylament/support/assets/src/styles/index.css';\n",
     );
     fs.writeFileSync(
         path.join(appDir, 'assets/styles/app.css'),

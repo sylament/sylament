@@ -7,7 +7,6 @@ ports:
   - vendor/filament/filament/resources/js/echo.js
   - vendor/filament/filament/resources/js/reset-restored-resource-create-record-pages.js
   - vendor/filament/filament/resources/css/base.css
-  - vendor/filament/filament/resources/css/theme.css
   - vendor/filament/filament/resources/css/utilities.css
   - vendor/filament/filament/resources/css/components/layout.css
   - vendor/filament/filament/resources/css/components/logo.css
@@ -37,7 +36,7 @@ The theme controller and `theme-switcher.css`, Filament's `dark-mode.js` and swi
 | The broadcast client | [`echo.js`](../../../vendor/filament/filament/resources/js/echo.js) | blocked | the broadcast delivery arm | [notification.md](../notifications/notification.md#the-broadcast-and-database-delivery-arms-are-deferred-whole) |
 | The restored create-page reset | [`reset-restored-resource-create-record-pages.js`](../../../vendor/filament/filament/resources/js/reset-restored-resource-create-record-pages.js) | skipped | — | [diverges](#the-restored-create-page-reset-has-nothing-to-reset) |
 | [`layout.css`](../../../packages/panels/assets/src/styles/components/layout.css) — the shell root, its custom properties and the panel font | [`components/layout.css`](../../../vendor/filament/filament/resources/css/components/layout.css) | done | — | [semantics](#the-panels-font-is-inter-and-it-is-scoped-to-the-shell-root) |
-| [`theme.css`](../../../packages/panels/assets/src/styles/theme.css) — the source entry a custom theme compiles | Filament's [`theme.css`](../../../vendor/filament/filament/resources/css/theme.css) | done | — | [semantics](#the-source-entry-compiles-core-and-the-packages-panels-requires) · [semantics](#a-custom-theme-is-its-own-compiled-sheet-that-replaces-sylaments) · [semantics](#a-runtime-theme-is-plain-layered-css-a-panels-entry-loads) · [semantics](#a-plugins-tailwind-sources-compile-into-the-applications-custom-theme) · [semantics](#an-application-loads-a-plugins-sheet-through-an-entry-of-its-own) |
+| A panel's custom theme, compiled from support's source entry or loaded at runtime through the panel's entry | Filament's [`theme.css`](../../../vendor/filament/filament/resources/css/theme.css) | done | — | [support-bundle.md](../support/support-bundle.md#the-source-entry-is-the-precompiled-sheets-entry-and-compiles-from-a-panels-install) · [semantics](#a-custom-theme-is-its-own-compiled-sheet-that-replaces-sylaments) · [semantics](#a-runtime-theme-is-plain-layered-css-a-panels-entry-loads) · [semantics](#a-plugins-tailwind-sources-compile-into-the-applications-custom-theme) · [semantics](#an-application-loads-a-plugins-sheet-through-an-entry-of-its-own) |
 | The skip link (`.sy-pa-skip-link` in `layout.css`) | [`utilities.css`](../../../vendor/filament/filament/resources/css/utilities.css) | done | — | — |
 | [`sidebar.css`](../../../packages/panels/assets/src/styles/components/sidebar.css) | [`components/sidebar.css`](../../../vendor/filament/filament/resources/css/components/sidebar.css) | done | — | [semantics](#opening-the-drawer-dims-the-topbar-too) · [semantics](#the-active-sidebar-item-paints-a-fixed-primary-shade-as-filaments-does) |
 | [`page.css`](../../../packages/panels/assets/src/styles/components/page.css) | [`components/page.css`](../../../vendor/filament/filament/resources/css/components/page.css) | done | — | [diverges](#the-pages-main-container-is-a-flex-column-where-v5-gates-that-on-a-full-height-page) |
@@ -73,16 +72,9 @@ The same rule sets `--_sy-font-sans` to `var(--sy-font)` on that element: `font-
 Filament closes the same gap by folding the panel font into `--font-sans` in its theme; ours is that fold, scoped to the shell root instead of the document.
 The drawer's width, `--sy-sidebar-width` (`18rem`, which the Document sets from [`sidebarWidth()`](panel.md#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head)), and the topbar's height, `--sy-topbar-height` (`4rem`, Filament's `--topbar-height`), are tokens on `:root`, which the topbar, the sidebar's sticky offset and height, and the simple layout's header read, so a value set on `:root` or on `.sy-pa-body` reaches the whole shell.
 
-### The source entry compiles core and the packages panels requires
-
-[`theme.css`](../../../packages/panels/assets/src/styles/theme.css) is the stylesheet entry an application's own Tailwind compiles into a custom theme, as Filament's `theme.css` is the file `make:filament-theme` imports.
-It imports support's [`core.css`](../../../packages/support/assets/src/styles/core.css), then actions, forms, notifications, panels, schemas and tables, in the order the precompiled stylesheet imports them, and nothing panels does not require, so an install without infolists or widgets compiles.
-It imports neither Tailwind's preflight nor the Inter faces: support's scoped preflight comes with `core.css`, and the faces load from their own sheet.
-Its path is a promised entry ([stability.md](../../internals/stability.md#stylesheet-entries)), so each package's `.gitattributes` ships `assets/src/styles/` while the TypeScript sources stay export-ignored, and `packages/panels/assets/scripts/check-theme-entry.mjs` compiles it from a simulated install in CI.
-
 ### A custom theme is its own compiled sheet that replaces Sylament's
 
-A custom theme is a file of the application's own, `assets/styles/admin-theme.css`, holding `@import '../../vendor/sylament/panels/assets/src/styles/theme.css';`, its `@theme` overrides (`@theme inline` keeps every overridden value off `:root`), its `@source` lines and its rules.
+A custom theme is a file of the application's own, `assets/styles/admin-theme.css`, holding an import of support's [source entry](../support/support-bundle.md#the-source-entry-is-the-precompiled-sheets-entry-and-compiles-from-a-panels-install), `@import '../../vendor/sylament/support/assets/src/styles/index.css';`, then its `@theme` overrides (`@theme inline` keeps every overridden value off `:root`), its `@source` lines and its rules.
 A token it sets, `--sy-sidebar-width` among them, goes unlayered or in `@layer components`, never in `@layer theme`: the Document prints the panel's own `:root` tokens in `@layer theme` after the theme, so a theme's `@layer theme` value loses to them.
 The application compiles it with its own Tailwind, any CLI from 4.1 on, and names the compiled file to `Panel::theme('styles/admin-theme.css')` or, on its own pages, to `sylament_styles(theme: 'styles/admin-theme.css')`; either links it in place of Sylament's precompiled sheet ([panel.md](panel.md#a-panels-theme-replaces-sylaments-sheet)).
 A theme reaches a panel in one of two ways: this compiled sheet named through `theme`, or [a runtime theme](#a-runtime-theme-is-plain-layered-css-a-panels-entry-loads) loaded after Sylament's sheet through the panel's entry or through `Panel::assets()`.
@@ -102,10 +94,10 @@ This is the shape a theme bundle packages, which delivers its sheet through `Pan
 ### A plugin's Tailwind sources compile into the application's custom theme
 
 A plugin that styles with Tailwind ships its raw CSS and its templates and no compiled sheet for this route, as Filament's plugin docs ask of a plugin that uses Tailwind.
-The application adds two lines to [its custom theme](#a-custom-theme-is-its-own-compiled-sheet-that-replaces-sylaments), after the `theme.css` import: `@import '../../vendor/acme/theme/assets/src/theme.css';` and `@source '../../vendor/acme/theme/templates';`, unless the plugin's CSS carries its own `@source`, relative to itself.
+The application adds two lines to [its custom theme](#a-custom-theme-is-its-own-compiled-sheet-that-replaces-sylaments), after the source entry's import: `@import '../../vendor/acme/theme/assets/src/theme.css';` and `@source '../../vendor/acme/theme/templates';`, unless the plugin's CSS carries its own `@source`, relative to itself.
 It then names the compiled file in `Panel::theme()`, and the plugin's rules compile with Sylament's tokens: an `@apply bg-primary-600 dark:bg-gray-900` reads `var(--sy-primary-600)` under the class-based dark variant, and its templates' utilities generate.
 Four mistakes pass silently:
-- a plugin imported before `theme.css` loses every override of equal specificity to the Sylament rule that follows it;
+- a plugin imported before the source entry loses every override of equal specificity to the Sylament rule that follows it;
 - without the `@source`, the utilities its templates name are absent;
 - a plugin's own `@import "tailwindcss"` adds Tailwind's global preflight and 39 unprefixed `:root` variables to the theme, and un-inlines Sylament's values, so a plugin never writes it;
 - a plain `@theme` in the plugin puts its variables on `:root`, where `@theme inline` keeps them off.

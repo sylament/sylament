@@ -160,7 +160,7 @@ Enabling `@sylament/notifications` alone buys auto-dismiss, hover-pause and clos
 What the entry looks like, how Flex writes it, and why the failure is silent: [actions-bundle.md](../actions/actions-bundle.md#the-dispatch-controller-is-page-wide-and-filament-has-no-counterpart-for-it).
 
 Its stylesheet is *not* built here: support's `assets/src/styles/index.css` imports this package's [`src/styles/index.css`](../../../packages/notifications/assets/src/styles/index.css), which imports `components/notification.css` into `layer(components)`, so the `sy-no-*` rules compile into support's single built stylesheet, which `sylament_styles()` links.
-Panels' `theme.css` imports the same aggregator, so a custom theme an application compiles carries the toast rules too ([assets.md](../panels/assets.md#the-source-entry-compiles-core-and-the-packages-panels-requires)).
+The same `index.css` is the source entry a custom theme compiles, so a theme an application compiles carries the toast rules too ([support-bundle.md](../support/support-bundle.md#the-source-entry-is-the-precompiled-sheets-entry-and-compiles-from-a-panels-install)).
 One stylesheet for the toolkit, one build to keep byte-stable, and notifications ships no CSS dist of its own.
 
 ### The stack is registered as a Twig component, not a live one

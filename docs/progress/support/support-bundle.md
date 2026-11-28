@@ -5,6 +5,7 @@ ports:
   - vendor/filament/support/resources/lang/en/
   - vendor/filament/support/resources/css/index.css
   - vendor/filament/support/resources/css/base.css
+  - vendor/filament/filament/resources/css/theme.css
 owns:
   - packages/support/assets/src/controllers/core_controller.ts
   - packages/support/assets/src/styles/base.css
@@ -39,7 +40,7 @@ The file also tracks the package's asset entry points: the stylesheet every pack
 | [`TwigComponentDecoratorPass`, dropping the `twig.component` tag a decorator of a Twig component carries](../../../packages/support/src/DependencyInjection/Compiler/TwigComponentDecoratorPass.php) | — (no Filament source) | done | — | [component.md](component.md#asdecorator-replaces-a-component-everywhere) |
 | [`RemoveTestOnlyServicesPass`, removing every `sylament.test_only` service unless `framework.test` is on](../../../packages/support/src/DependencyInjection/Compiler/RemoveTestOnlyServicesPass.php) | — (no Filament source) | done | — | [semantics](#a-test-only-service-is-removed-unless-frameworktest-is-on) |
 | [Asset registration](../../../packages/support/src/SylamentSupportBundle.php) | [`FilamentAsset::register([Js::make('support', …)])`](../../../vendor/filament/support/src/SupportServiceProvider.php) | done | — | [semantics](#the-asset-prepend-is-unconditional-and-the-built-directory-imports-every-library-through-the-importmap) |
-| [Stylesheet entry (`index.css`, `core.css`, `components.css`, `preflight.generated.css`)](../../../packages/support/assets/src/styles/index.css) | [`css/index.css`](../../../vendor/filament/support/resources/css/index.css) | done | — | [semantics](#the-stylesheet-reads-tailwinds-scales-through-sylaments-tokens) · [semantics](#the-generated-sheets-are-committed-so-the-scoped-preflight-is-frozen-at-sylaments-tailwind) · [color-manager.md](color-manager.md) |
+| [Stylesheet entry, precompiled and the source a custom theme compiles (`index.css`, `core.css`, `components.css`, `preflight.generated.css`)](../../../packages/support/assets/src/styles/index.css) | [`css/index.css`](../../../vendor/filament/support/resources/css/index.css), Filament's [`theme.css`](../../../vendor/filament/filament/resources/css/theme.css) | done | — | [semantics](#the-stylesheet-reads-tailwinds-scales-through-sylaments-tokens) · [semantics](#the-source-entry-is-the-precompiled-sheets-entry-and-compiles-from-a-panels-install) · [semantics](#the-generated-sheets-are-committed-so-the-scoped-preflight-is-frozen-at-sylaments-tailwind) · [color-manager.md](color-manager.md) |
 | [The Inter faces (`fonts.css`)](../../../packages/support/assets/src/styles/fonts.css) | [`dist/fonts/inter/index.css`](../../../vendor/filament/filament/dist/fonts/inter/index.css) | done | — | [semantics](#inter-ships-in-the-seven-subsets-filament-ships) |
 | [Token bridge for an application's own Tailwind (`tailwind-bridge.css`)](../../../packages/support/assets/src/styles/tailwind-bridge.css) | — (no Filament source) | done | — | [semantics](#the-token-bridge-maps-colours-and-the-dark-variant-only) |
 | [Base layer (`base.css`)](../../../packages/support/assets/src/styles/base.css) | [`css/base.css`](../../../vendor/filament/support/resources/css/base.css) | done | — | [diverges](#the-base-layer-is-scoped-to-sy-and-adds-the-cloak-and-colour-scheme-rules) |
@@ -84,7 +85,15 @@ An application's own Tailwind therefore never rescales Sylament's components, an
 Its `@theme inline` block maps spacing, the `sm` to `xl` radii, the `xs` to `3xl` type steps with their line heights, and the sans, mono and serif families onto `--sy-` tokens, whose defaults are Tailwind's own values on `:root` in `@layer theme`, so `p-2` compiles to `calc(var(--sy-spacing) * 2)` and one `:root { --sy-spacing: … }` retunes every component with no build.
 `font-sans` reads the private `--_sy-font-sans`, which holds Tailwind's sans stack and becomes the panel font inside `.sy-pa-body` ([assets.md](../panels/assets.md#the-panels-font-is-inter-and-it-is-scoped-to-the-shell-root)).
 Which tokens are promised, and which variables are knobs, is in [stability.md](../../internals/stability.md#tokens-and-knobs).
-`core.css` holds the layer statement, both Tailwind imports, the scoped preflight, the base and utility layers, the components, the dark variant, the bridge and the `:root` tokens; [`index.css`](../../../packages/support/assets/src/styles/index.css) imports it and every package's aggregator, and is what the precompiled `dist/styles/index.css` is built from, while panels' source entry imports `core.css` and only the packages panels requires ([assets.md](../panels/assets.md#the-source-entry-compiles-core-and-the-packages-panels-requires)).
+`core.css` holds the layer statement, both Tailwind imports, the scoped preflight, the base and utility layers, the components, the dark variant, the bridge and the `:root` tokens; [`index.css`](../../../packages/support/assets/src/styles/index.css) imports it and every package's aggregator, and is both what the precompiled `dist/styles/index.css` is built from and the source entry a custom theme compiles ([semantics](#the-source-entry-is-the-precompiled-sheets-entry-and-compiles-from-a-panels-install)).
+
+### The source entry is the precompiled sheet's entry, and compiles from a panels install
+
+[`index.css`](../../../packages/support/assets/src/styles/index.css) is also the stylesheet entry an application's own Tailwind compiles into a custom theme, as Filament's `theme.css` is the file `make:filament-theme` imports, so one list of package stylesheets feeds both the precompiled sheet and every theme.
+It imports every package's aggregator, so it compiles whenever `sylament/panels` is installed: panels requires every Sylament package, infolists and widgets included although its own `src/` imports neither, as Filament's `filament/filament` requires `filament/infolists` and `filament/widgets`.
+It imports neither Tailwind's preflight nor the Inter faces: support's scoped preflight comes with `core.css`, and the faces load from their own sheet.
+Its path is a promised entry ([stability.md](../../internals/stability.md#stylesheet-entries)), so each package's `.gitattributes` ships `assets/src/styles/` while the TypeScript sources stay export-ignored, and panels' [`check-theme-entry.mjs`](../../../packages/panels/assets/scripts/check-theme-entry.mjs) compiles it from a simulated install of panels in CI.
+How a theme file imports it, and how a panel links the compiled sheet, is in [assets.md](../panels/assets.md#a-custom-theme-is-its-own-compiled-sheet-that-replaces-sylaments).
 
 ### The generated sheets are committed, so the scoped preflight is frozen at Sylament's Tailwind
 

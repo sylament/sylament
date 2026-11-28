@@ -1,3 +1,8 @@
+/* The precompiled stylesheet's build entry, and the source entry a custom theme compiles with the
+   application's own Tailwind: support's core, then every package's aggregator, which compiles
+   whenever `sylament/panels` is installed, since panels requires every package.
+   A theme file imports this, then adds its own `@theme` overrides, `@source` lines and rules. */
+
 @import './core.css';
 
 @import '../../../../actions/assets/src/styles/index.css';

@@ -81,7 +81,7 @@ A plugin's fluent setters configure it in the provider, before `plugin()` hands 
 While the registry runs the providers, `PanelRegistry::all()`, and through it `get()`, `getDefault()` and every reader of a panel (`CurrentPanel::get()`, `Page::getPanel()`, `Resource::getPanel()`, `Resource::getUrl()` without a panel), throws a `LogicException` naming the provider whose `panel()` runs and saying to use the `Panel` that `panel()` or `register()` receives.
 Without the guard, such a read builds every panel again from inside the build, recursing until PHP segfaults (with pcov loaded) or exhausts its memory, uncatchable either way, on a warm and a cold route cache alike; on a cold cache the first read comes from the route loader, so `cache:warmup` and a deploy break.
 The guard turns that into one exception at the first re-entry, wrapped in the route loader's `LoaderLoadException` when the route cache is cold.
-Nothing reads the panels from inside a provider legitimately: the panels suite runs unchanged with the guard in place.
+Nothing reads the panels from inside a provider legitimately, because a provider's `panel()` and a plugin's `register()` receive the `Panel` they build.
 `CurrentPanelOverrides` keeps its own `isBuilding()` check, so the app-wide colours, icons and hooks answer while a panel builds, instead of reaching the guard.
 
 ### Plugins boot before the panel's callbacks, once per request
@@ -120,7 +120,7 @@ A plugin that ships templates, translations, assets or services is a Symfony bun
 - `composer.json` declares `"type": "symfony-bundle"` and `"keywords": ["symfony-ux"]`, the keyword that makes Flex add its Stimulus controllers to the application's `assets/controllers.json`;
 - the bundle class extends Symfony's `AbstractBundle` directly, never `Sylament\Support\SylamentBundle`, because Flex registers only a class whose file names `AbstractBundle` or `Bundle` ([bundles.md](../../internals/bundles.md#why-does-an-application-register-the-bundles-by-hand));
 - `prependExtension()` prepends `framework.asset_mapper.paths` with `<path>/assets/dist` as `@vendor/name`, Symfony's convention of the Composer name;
-- `loadExtension()` loads the plugin class, its components and its Twig components with `autowire()->autoconfigure()`;
+- `loadExtension()` loads the plugin class, its pages and resources, its components and its Twig components with `autowire()->autoconfigure()`, because the panels' passes see a page or resource only as a tagged service;
 - templates sit under `templates/`, in the `@VendorName` namespace FrameworkBundle derives from the bundle's name, and a class-backed Twig component names its `name:` and `template:` explicitly;
 - catalogues are `translations/<domain>+intl-icu.<locale>.yaml` in a domain of the plugin's own, never a `sylament-*` one, with `symfony/translation`, `symfony/translation-contracts`, `symfony/yaml` and `ext-intl` in its requirements;
 - `assets/package.json` declares each controller under `symfony.controllers.<name>` with `main`, `fetch` and `enabled`, which Flex copies into `controllers.json`, and a template writes the identifier `vendor--name--<name>`.

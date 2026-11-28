@@ -209,7 +209,7 @@ The function generates no nonce: the panels Document passes the one a CSP bundle
 Filament's `AssetManager::renderStyles()` emits a `:root` block for **every** palette in the registry and a swap class for every non-default name, because its compiled `theme.css` defines no palette values at all.
 A Filament page that omits `@filamentStyles` has no colours.
 
-Sylament keeps the six default palettes in the shipped stylesheet ([styling.md on the CSS floor](../../internals/styling.md#why-are-the-default-palettes-defined-twice)), so `sylament_styles()` emits only what a consumer added on top: a `:root` override for a palette redefined or newly named, a `.sy-color-<name>` swap class for a name the stylesheet has none for, and **no `<style>` element**, only the two links, when nothing is registered.
+Sylament keeps the six default palettes in the shipped stylesheet ([styling.md on the CSS floor](../../internals/styling.md#why-are-the-default-palettes-defined-twice)), so `sylament_styles()` emits only what a consumer added on top: a `:root` override for a palette redefined or newly named, a `.sy-color-<name>` swap class for a name the stylesheet has none for, and **no `<style>` element**, only the stylesheet links, when no palette differs from the floor.
 
 Two consequences follow from the floor and the registry being separate.
 Overriding a `--sy-<palette>-<shade>` token in an application's own CSS changes the value painted but not the shade a policy picks, because the policies measure the palette `ColorManager` holds, so anything beyond a nudge is registered instead.

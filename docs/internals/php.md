@@ -78,13 +78,13 @@ The mechanism:
 - `StaticInstancePass` tags every definition whose class implements it.
 - `StaticInstanceRegistry` takes the tagged services, and `SylamentSupportBundle::boot()` calls `setInstance()` on each.
 
-Two classes use it, each pinned by a static call site: `ComponentManager`, by `Configurable::configureUsing()`, and `ComponentResolver`, by `Component::newInstance()`.
+Three classes use it, each pinned by a static call site: `ComponentManager`, by `Configurable::configureUsing()`, `ComponentResolver`, by `Component::newInstance()`, and panels' `PluginResolver`, by `Plugin::make()` and `Plugin::get()` ([semantics](../progress/panels/plugins.md#the-plugin-pass-mirrors-supports-component-pass-without-sharing-it)).
 
 Before accepting a free function as the reason, check whether it should be a free function at all: `IconManager` is a plain service that every consumer takes by injection, `IconExtension` through its constructor and a component through a `#[Required]` setter (`HasIconManager`'s on most), so no static call site reaches it ([icon-manager.md](../progress/support/icon-manager.md#the-facade-is-replaced-by-plain-injection)).
 
-The two services are defined differently on purpose:
+The three services are defined in two ways, on purpose:
 - `ComponentManager` is `factory(ComponentManager::resolve(...))`, so the booted service and the lazily created outside-DI instance are the same object.
-- `ComponentResolver` is a plain `set()` whose `$components` defaults to `null`, and `ComponentResolverPass` replaces that argument with the locator. Only the container-built instance carries the locator, and `resolve()` is purely the fallback for code running outside a kernel.
+- `ComponentResolver` and panels' `PluginResolver` are each a plain `set()` whose locator argument (`$components`, `$plugins`) defaults to `null`, and `ComponentResolverPass` or `PluginResolverPass` replaces that argument with the locator. Only the container-built instance carries the locator, and `resolve()` is purely the fallback for code running outside a kernel.
 
 Tests reset the instances between cases. The root suite's `TestCase::tearDown()` unsets every loaded class implementing `StaticInstance` after every test, booted or not, so a new static instance needs no test wiring ([test-infrastructure.md](test-infrastructure.md#why-does-teardown-reset-every-static-instance)). Why the pattern replaces Laravel's scoped container is in [support-bundle.md](../progress/support/support-bundle.md#static-instance-boot-replaces-laravels-container-scoping).
 

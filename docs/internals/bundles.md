@@ -21,7 +21,7 @@ Settings the whole toolkit shares need one root, and `support` is the package wh
 The five nodes split into three kinds:
 
 - `colors` and `icons` are maps registered onto a manager with `->call('register', [$config])`: `ColorManager::register()` and `IconManager::register()`. `colors` is a `variablePrototype()`, because a value is either a colour string to generate a palette from or an explicit shade map; `icons` is a `scalarPrototype()`.
-- `stylesheets` is a map keyed by package, then by id, of a path or `false`, handed to `ColorExtension` as a constructor argument, since `sylament_styles()` prints it; a `false` entry is unset while the node is processed and any other non-string fails the build. See `docs/progress/support/assets.md`.
+- `stylesheets` is a map keyed by package, then by id, of a path or `false`, handed to `ColorExtension` as a constructor argument, since `sylament_styles()` prints it; a `false` entry is unset while the node is processed, and any other non-string value or a numeric key fails the build. See `docs/progress/support/assets.md`.
 - `default_filesystem_disk` (default null) and `temporary_file_url_expiry_minutes` (integer, at least 1, default 30) are scalars passed straight into `FilesystemRegistry`'s constructor. See `docs/progress/support/filesystem-registry.md`.
 
 A higher package cannot add nodes under `sylament`, because a bundle cannot extend another bundle's config tree. So anything `forms` owns lives under `sylament_forms`, and so on.
@@ -50,6 +50,11 @@ Two independent mechanisms meet in `ComponentResolver`:
 Classes at `src/` root sit outside every component glob, so they are `set()` one by one: actions' `Action`, `ActionGroup` and every prebuilt action, and notifications' `Notification`.
 
 Abstract bases need no exclusion. Symfony's `FileLoader` registers an abstract class it meets in a glob as an abstract definition tagged `container.excluded`, and `ContainerBuilder::findTaggedServiceIds()` skips anything carrying that tag. `ComponentResolverPass` asks with `$throwOnAbstract` on, so this skip is what keeps it from throwing.
+
+## How do plugins reach the container?
+
+Panels repeats the component mechanism for `Contracts\Plugin` without sharing code with it: `SylamentPanelsBundle::build()` autoconfigures every plugin with the `sylament.panels.plugin` tag (`SylamentPanelsBundle::PLUGIN_TAG`), and `PluginResolverPass` collects the tagged plugins into the locator of the `@internal` `PluginResolver` that `make()` and `get()` reach.
+What the pass tags, which replacements it refuses, and why it shares no helper with `ComponentResolverPass` are in [the plugin pass](../progress/panels/plugins.md#the-plugin-pass-mirrors-supports-component-pass-without-sharing-it).
 
 ## Why are forms' validators a glob of their own?
 

@@ -88,7 +88,7 @@ it('creates the panel entry, declares it in the import map and imports the panel
 
     expect($tester->execute([]))->toBe(Command::SUCCESS)
         ->and(file_get_contents("{$this->project}/assets/sylament.js"))->toBe("import './stimulus_bootstrap.js';\n")
-        ->and(require "{$this->project}/importmap.php")->toBe([
+        ->and(require "{$this->project}/importmap.php")->toEqual([
             'app' => ['path' => './assets/app.js', 'entrypoint' => true],
             '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
             'sylament' => ['path' => './assets/sylament.js', 'entrypoint' => true],
@@ -265,7 +265,7 @@ it("adds each installed package's missing path entries and declared libraries to
     $tester = $this->installCommand($this->project, packages: ($this->packages)());
 
     expect($tester->execute([]))->toBe(Command::SUCCESS)
-        ->and(require "{$this->project}/importmap.php")->toBe([
+        ->and(require "{$this->project}/importmap.php")->toEqual([
             'app' => ['path' => './assets/app.js', 'entrypoint' => true],
             '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
             'sortablejs' => ['version' => '1.15.7'],

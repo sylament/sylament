@@ -9,7 +9,7 @@ description: What each package manifest and ignore file declares, when a depende
 # Manifest rules
 
 - **A dependency inherited through a sibling counts as undeclared.** The one root `vendor/` autoloads the class whether or not the manifest names it, so no gate here fails and the break shows only in the split repository.
-- **"Uses" means** a PHP symbol `src/` imports, a Twig tag a shipped template cannot parse without (`{% props %}` needs `symfony/ux-twig-component`), or a PHP extension a call needs (`ext-intl` for `NumberFormatter`), declared in the package that makes the call, since inheriting it is the same split hazard.
+- **"Uses" means** a PHP symbol `src/` imports, a Twig tag a shipped template cannot parse without (`{% props %}` needs `symfony/ux-twig-component`), a PHP extension a call needs (`ext-intl` for `NumberFormatter`), or a Composer package whose JavaScript a shipped dist file imports (`@symfony/ux-live-component` needs `symfony/ux-live-component`, which serves it to the importmap), declared in the package that makes the call, since inheriting it is the same split hazard.
 - **Unconditional use is a `require`.** An import that some code path always reaches fatals without the package.
 - **A guarded optional is a `suggest`.** It is code that is dead without the package (a `class_exists`/`interface_exists`/`instanceof` branch, or a service nothing instantiates without it), so the symbol is never resolved.
 - **A guarded optional throws where the user opts in.** Throw a `LogicException` that names the package to install, and never fall through to degraded output, which reads as a working feature.

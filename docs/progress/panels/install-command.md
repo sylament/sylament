@@ -91,6 +91,7 @@ A library a UX package and a Sylament package both declare (`@hotwired/stimulus`
 A controller a package declares and `assets/controllers.json` lacks is added under `@<package>` with its declared `enabled`, its `fetch` (`eager` when it declares none) and its `autoimport` paths, as Flex adds it, so a re-added `live` controller keeps the `@symfony/ux-live-component/dist/live.min.css` stylesheet.
 A controller the file already holds keeps whatever the application set, an `enabled: false` or a `fetch` it changed included, and nothing is removed.
 When it adds one, the command rewrites the file as indented JSON, keeping every other key and every empty object; when it adds none, it leaves the file as it is.
+A file whose JSON is no object fails with a `RuntimeException`, and one whose `controllers` key, or a package's key under it, holds anything but an object fails with one naming that key, before the file is written; a missing key or an empty list reads as an empty object.
 When `assets/controllers.json` is missing, it warns that no controller was registered and points at StimulusBundle's recipe, which creates the file.
 
 ### A library that cannot be resolved or downloaded ends the command with one error

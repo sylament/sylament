@@ -188,7 +188,7 @@ The buttons reach the description through `aria-describedby` either way, but a s
 `key-value.js` is the whole field in Filament: it owns the row list, adds, deletes and reorders it client-side, prunes blank keys out of the state, and re-derives its rows from a `$watch` on the entangled value.
 None of that has anywhere to live here, because the server owns the rows, so [`key_value_controller.ts`](../../../packages/forms/assets/src/controllers/key_value_controller.ts) keeps two behaviours.
 
-`reorder(event)` turns support's drag control's `end` event into the host's `reorder` action, as the repeater's controller does; the binding rides the same element as the sortable controller because that event does not bubble.
+`reorder(event)` turns support's `sy:sortable-end` event into the host's `reorder` action, as the repeater's controller does; the binding rides the same element as the sortable controller because that event does not bubble.
 `move(event)` does the same for a hidden move button, and both announce the landed move ([above](#a-move-button-mounts-the-reorder-action-and-names-the-moved-row-by-the-index-it-lands-at)).
 
 The capture-phase `mousedown` listener is the subtle one.

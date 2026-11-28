@@ -159,7 +159,7 @@ The row is blocked on that channel rather than on anything about file uploads.
 
 ### The lazy controller adds no preload step, because FilePond's graph is flat
 
-The controller is `fetch: lazy` and statically imports FilePond, its eight plugins and Cropper.js, none of which imports further, so the browser fetches the controller and then the ten libraries in parallel, two levels deep.
+The controller is `fetch: lazy` and statically imports FilePond, its eight plugins, Cropper.js and `@sylament/support`; none of the ten libraries imports further, and the shared module is already in the page through the eager controllers that import it, so the browser fetches the controller and then the ten libraries in parallel, two levels deep.
 A `modulepreload` the controller adds before its `import()` starts no request earlier than those static imports already do.
 Only a preload printed in the page before the controller loads saves a round trip: at 100 ms of latency over HTTP/1.1, the first pond connected a median 331 ms after the controller's request without one and 224 ms with one.
 Printing it from the FileUpload partial would need the importmap URLs resolved in PHP, so the controller keeps its static imports and nothing preloads them.
@@ -267,7 +267,7 @@ Filament's `file-upload.js` is an Alpine component over FilePond that reaches Li
 Ours is [`file_upload_controller.ts`](../../../packages/forms/assets/src/controllers/file_upload_controller.ts), and its shape differs in these ways.
 
 - **`fetch: lazy`, the only one in the toolkit.**
-  The controller statically imports FilePond core, eight of its plugins and Cropper.js, about eleven modules the importmap serves from the libraries' own packages, and a field appears on few pages; every other Sylament controller is `eager`.
+  The controller statically imports FilePond core, eight of its plugins and Cropper.js, ten modules the importmap serves from the libraries' own packages, and a field appears on few pages; every other Sylament controller is `eager`.
   StimulusBundle therefore fetches it, and with it those imports, only when a `data-controller="sylament--forms--file-upload"` element appears, which is exactly the trade that weight justifies.
   It adds no `modulepreload` step before its `import()` ([semantics](#the-lazy-controller-adds-no-preload-step-because-fileponds-graph-is-flat)).
   FilePond's and Cropper's scoped CSS is regenerated from the installed packages, while the application loads the latest JavaScript in each declared range, so a minor's CSS and JavaScript may differ by patch releases.

@@ -5,7 +5,7 @@ paths:
   - "/pnpm-workspace.yaml"
   - "/tsconfig.base.json"
   - "/biome.json"
-description: TypeScript, the asset workspaces, the JS build script and how Stimulus controllers ship.
+description: TypeScript, the asset workspaces, the JS build script, how Stimulus controllers and support's `@sylament/support` module ship, and how third-party libraries reach the browser.
 ---
 # Frontend rules
 
@@ -21,6 +21,7 @@ description: TypeScript, the asset workspaces, the JS build script and how Stimu
 - **Import a shared utility from `@sylament/support`, and from `../utils/<file>.js` in support's own controllers;** a copy is a second module instance, and the workspace resolves the bare name to support's source through a `workspace:*` dev dependency and the `sylament-source` export condition.
 - **Export a shared utility from support's `utils/index.ts`, marking an internal one `@internal` on its declaration and on its re-export;** one mark alone leaks the name into the declarations or leaves a dangling re-export there.
 - **Type a library object in a public declaration by a Sylament-owned structural type, never by an `import type` from the library;** an AssetMapper application has no `node_modules` to resolve it.
+- **Declare each promised browser event's detail type in support's `types/events.ts` and add the event to the event map of the target it is heard on (`BubblingEvents` for one that bubbles from an element),** because `addEventListener()` infers a listener's `CustomEvent` detail only from that map, and the file is re-exported as part of `@sylament/support`'s declarations.
 - **Change `scripts/build-js.mjs` in all seven workspaces at once;** the copies are identical, and it emits declarations only for a workspace whose `package.json` declares `types`.
 - **No English default in TS:** a controller reads every string from a Stimulus value the template fills from the catalogue, because no catalogue reaches the browser and a default would ship untranslated.
 - **Replace a token with a function (`.replace(TOKEN, () => value)`), never a string,** because a `$&` in a tag, file name or label would otherwise expand into the match.

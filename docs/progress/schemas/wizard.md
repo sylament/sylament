@@ -108,7 +108,8 @@ Each wizard's step keys are left as they are, so two wizards with same-labelled 
 ### A wizard step event moves only the wizards of the host that dispatched it
 
 Filament's wizard matches `next-wizard-step` and `go-to-wizard-step` on `$event.detail.key` alone at the window, so two live components on one page whose wizards share a key advance together, and a `goToStep()` in one moves both.
-UX Live dispatches a browser event on the host's own element, so the controller's `onNextStepEvent` and `onGoToStepEvent` each first require the event's target to be its closest live root, then match the key; the events' names and details stay Filament's.
+UX Live dispatches a browser event on the host's own element, so the controller's `onNextStepEvent` and `onGoToStepEvent` each first require the event's target to be its closest live root, then match the key.
+The events' names are Filament's behind the `sy:` prefix; `sy:go-to-wizard-step` keeps Filament's `key` and `step` details, and `sy:next-wizard-step` carries only `key`, without Filament's `step` and `currentStep`, because the controller advances from its own step index.
 
 ### The footer actions are inert triggers, clicked through their wrapper
 

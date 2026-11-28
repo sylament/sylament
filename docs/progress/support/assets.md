@@ -89,7 +89,7 @@ A plugin's JavaScript is a Stimulus controller its `assets/package.json` declare
 ### Script data reaches a controller through its own markup, so `registerScriptData()` is not ported
 
 Filament's `registerScriptData()` merges an array per package into `window.filamentData`, which `renderScripts()` prints in an inline script before Filament's own.
-Sylament ships no window global and no script of its own on the page, so there is nothing for the data to merge into.
+Sylament ships no `window.filamentData`-style registry, and its one inline script, the [`ThemeScript` partial](../../../packages/support/templates/partials/ThemeScript/index.html.twig), carries only the theme ([theme-switcher.md](theme-switcher.md#the-first-paint-is-one-script-and-it-agrees-with-the-controller)), so there is nothing for the data to merge into.
 Data that belongs to an element reaches its controller as a Stimulus value the controller's own template renders, as every Sylament controller reads its texts and settings.
 Page-wide data goes in a `<script type="application/json" id="…">` that a render hook prints, `panels::body.end` on a panel page, and the controller reads it with `JSON.parse()`; a data block executes nothing, so it needs no CSP nonce.
 

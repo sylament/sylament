@@ -30,7 +30,7 @@ Given a record class and a dotted path it answers three things from one `symfony
 
 ### Nullability is the mutator's, even when the getter disagrees
 
-`ReflectionExtractor::getType()` resolves the **setter's first parameter** first and only falls back to the accessor's return type, then the constructor, then the property (`vendor/symfony/property-info/Extractor/ReflectionExtractor.php:165-197`).
+`ReflectionExtractor::getType()` resolves the **setter's first parameter** first and only falls back to the accessor's return type, then the constructor, then the property (`vendor/symfony/property-info/Extractor/ReflectionExtractor.php:185-265`).
 That ordering is the reason this extractor was chosen rather than an incidental detail: mapping *writes*, so the write side is the only side whose answer is correct.
 Measured over four shapes:
 
@@ -82,11 +82,11 @@ Without a declaring-class field, the dotted-path walk is pinned through the **le
 ### The extractor is pinned to reflection and must not be autowired
 
 The service is registered with its `$extractor` argument **unset**, so the constructor's `?? new ReflectionExtractor()` decides.
-This looks like a missing `->autowire()` and is not: autowiring would inject `PropertyTypeExtractorInterface`, which `framework.property_info` aliases to the chained `property_info` service — and in that chain `ReflectionExtractor` sits **last**, at priority −1002, under `ConstructorExtractor` (−999), `PhpStanExtractor` (−1000) and `PhpDocExtractor` (−1001).
+This looks like a missing `->autowire()` and is not: autowiring would inject `PropertyTypeExtractorInterface`, which `PropertyInfoBundle` aliases to the chained `property_info` service — and in that chain `ReflectionExtractor` sits **last**, at priority −1002, under `ConstructorExtractor` (−999), `PhpStanExtractor` (−1000) and `PhpDocExtractor` (−1001).
 The chain returns the first non-null answer, so an autowired reader would read the constructor and PHPDoc **ahead** of the mutator, and the write-side contract above would quietly stop being true — for records that carry docblocks or a promoted constructor, and only for those.
 
 Two further costs ride on that.
-`PropertyTypeExtractorInterface` is a service only while `framework.property_info` is enabled — normally it is, since `enableIfStandalone('symfony/property-info', …)` turns the node on whenever the package is installed and `schemas` requires it, so this bites only under `symfony/symfony` or an explicit `enabled: false`, where autowiring would fail the container build outright.
+`PropertyTypeExtractorInterface` is a service only while `PropertyInfoBundle` is enabled — normally it is, since FrameworkBundle registers that bundle through `#[RequiredBundle]` whenever `symfony/property-info` is installed and `schemas` requires it, and its config node is `canBeDisabled()`, so this bites only under an explicit `property_info: { enabled: false }` (or `framework.property_info: false`, which FrameworkBundle forwards there), where autowiring would fail the container build outright.
 And a PHPDoc-reading chain surfaces `GenericType`, which is neither `ObjectType` nor `CollectionType`, so `Collection<int, Tag>` would slip past the collection check that [`setOnRecord()`](property-accessor.md) refuses on.
 The constructor keeps the `?PropertyTypeExtractorInterface` seam so a consumer *can* hand in a different extractor deliberately; nothing in the codebase does.
 

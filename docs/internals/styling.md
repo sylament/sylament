@@ -22,7 +22,7 @@ The scoped preflight has to tell Sylament markup from the host's, and it matches
 
 ## Where does a utility class live?
 
-The stylesheet is page-wide, so a utility sits at the narrowest tier that serves every component using it. One a single component needs nests under that component's class (support's `fieldset.css`, schemas' `section.css`). One several components of one package need becomes a package-prefixed class: panels' `.sy-pa-skip-link`, emitted by both `Layout` and `SimpleLayout`, is the only class in that tier today. One two packages need is support's, code-less, in `utilities.css` (`sy-sr-only`). A package-local twin is tolerated until a second package needs it: forms' `.sy-fo-sr-only` held that tier until one did and then moved down to support, and tables' `.sy-ta-sr-only`, nested under the table root, is such a twin today.
+The stylesheet is page-wide, so a utility sits at the narrowest tier that serves every component using it. One a single component needs nests under that component's class (support's `fieldset.css`, schemas' `section.css`). One several components of one package need becomes a package-prefixed class: panels' `.sy-pa-skip-link`, emitted by both `Layout` and `SimpleLayout`, is the only class in that tier today. One two packages need is support's, code-less, in `utilities.css` (`sy-sr-only`). A package-local twin is tolerated until a second package needs it: tables' `.sy-ta-sr-only`, nested under the table root, is such a twin.
 
 ## Why are per-instance values inline variables?
 

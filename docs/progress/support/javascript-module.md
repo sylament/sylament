@@ -79,7 +79,7 @@ Moving one into the public list is a minor; nothing in an application should rea
 `build-js.mjs` emits `dist/utils/*.d.ts` and `dist/types/events.d.ts` for the one entry `package.json`'s `types` names ([how](../../internals/assets.md#how-is-a-workspaces-javascript-built)).
 `events.ts` imports no library: an AssetMapper application has no `node_modules`, so a declaration importing `sortablejs` or `filepond` types fails under `skipLibCheck: false` and silently types `any` under `true`.
 The library objects are the structural `SortableLibrary`, `SortableInstance`, `FilePondLibrary` and `FilePondInstance`, which hold the members an extender needs (`create()`, `mount()` or `registerPlugin()`, the instance's element and options) and accept the real objects; options are `Record<string, unknown>`.
-`index.d.ts` imports `Component` from `@symfony/ux-live-component`, whose own declaration imports `@hotwired/stimulus`, so a consumer that imports the module installs Stimulus's types, while the import-free `events.d.ts` included alone needs nothing.
+`live_host.d.ts` and `schema_component_method.d.ts`, which `index.d.ts` re-exports, import `Component` from `@symfony/ux-live-component`, whose own declaration imports `@hotwired/stimulus`, so a consumer that imports the module installs Stimulus's types, while the import-free `events.d.ts` included alone needs nothing.
 
 ### The event types augment the three DOM event maps
 

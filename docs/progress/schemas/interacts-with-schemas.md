@@ -77,7 +77,7 @@ The promotion rationale is the same as for `schemas()`/`makeSchema()` above: `Sc
 Composing [`HasSchemas`](../../../packages/schemas/src/Concerns/HasSchemas.php) is the supported way to satisfy them all — `validateSchemaRecord()` included, since a host implementing it by hand has to reproduce the translator, the bag section and the sticky-key bookkeeping that [`getErrorsForSchemaStatePath()`](#the-contract-declares-a-schema-scoped-validation-surface-livewire-owns-in-filament) reads back.
 The machinery, semantics, and per-member divergences live in [`can-be-validated.md`](can-be-validated.md).
 
-The record tail reads one schema flag, `Schema::isRecordKeyValidated()`, which switches its blank-key and taken-key passes off ([the switch](can-be-validated.md#the-key-rules-switch-off-per-schema-never-the-changed-key-one)); the contract itself did not change, so a host implementing `validateSchemaRecord()` by hand reads the flag off the schema it is handed.
+The record tail reads one schema flag, `Schema::isRecordKeyValidated()`, which switches its blank-key and taken-key passes off ([the switch](can-be-validated.md#the-key-rules-switch-off-per-schema-never-the-changed-key-one)); a host implementing `validateSchemaRecord()` by hand reads the flag off the schema it is handed.
 
 ### clearSchemaValidation() is scoped where Filament resets the whole Livewire error bag
 
@@ -156,7 +156,7 @@ Ours is a **second `#[LiveAction]` beside the seam**, closed by construction rat
 - **The result is FIFO per `(componentKey, method, fileKey)`.**
   The action answers on the seam's own event, so the browser helper's matcher is reused unchanged — but the payload carries `fileKey`, because several uploads to **one** component are legitimately in flight at once.
   Action order alone would usually match them correctly; keying makes it true by construction, so a mixed outcome (one file accepted, one refused) cannot paint the refusal on the wrong item.
-  Within one key the queue is still FIFO, in action order — the browser helper ([`utils/schema_component_method.ts`](../../../packages/support/assets/src/utils/schema_component_method.ts), [support's shared module](../support/javascript-module.md#the-schema-component-method-helpers-live-in-supports-shared-module)) keys it `(componentKey, method, fileKey)`, so a `callSchemaComponentMethod()` call, which passes no file key, lands in exactly the queue it used before.
+  Within one key the queue is still FIFO, in action order — the browser helper ([`utils/schema_component_method.ts`](../../../packages/support/assets/src/utils/schema_component_method.ts), [support's shared module](../support/javascript-module.md#the-schema-component-method-helpers-live-in-supports-shared-module)) keys it `(componentKey, method, fileKey)`, and a `callSchemaComponentMethod()` call, which passes no file key, lands in the queue keyed with an empty file key.
 - **A `_batch` request hands the same `FileBag` to every action in it.**
   Written down rather than prevented, because it is inherent to UX Live's batching: `[upload(A), upload(B)]` in one batch sees the same files, and a batch mixing an upload with an unrelated action runs both with a multipart body present.
   The file is still gated per component and per part name, so B only ever receives the part B's own `fileKey` names.

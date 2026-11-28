@@ -124,12 +124,12 @@ The bundle's case makes that call against the compiled container, asking the rea
 
 `packages/actions/assets` joins the pnpm workspace through [`pnpm-workspace.yaml`](../../../pnpm-workspace.yaml)'s `packages/*/assets` glob; its `tsconfig.json` and `scripts/build-js.mjs` are copies of notifications', identical to every workspace's, so every entry ships per file with its import specifiers verbatim ([how a workspace's JavaScript is built](../../internals/assets.md#how-is-a-workspaces-javascript-built)).
 Keeping the copies in lockstep is manual.
-`@symfony/ux-live-component` is declared dev **and** peer at `^3.2.0`, a floor written in the **npm** half's version numbers, which the PHP package's bundled copy versions independently of (the installed v3.5.1 bundles JS 3.5.1, which the floor admits), and it stays a bare specifier in the built file, resolved by the consuming app's importmap.
+`@symfony/ux-live-component` is declared dev **and** peer at `^3.2.0`, a floor written in the **npm** half's version numbers, which the PHP package's bundled copy versions independently of (the installed v3.5.1 bundles JS 3.5.1, which the floor admits); the built file does not import it itself, because `resolveLiveHost()` from `@sylament/support` does, so the built file's bare specifiers are `@hotwired/stimulus` and `@sylament/support`, resolved by the consuming app's importmap.
 Actions, forms, schemas, tables and panels declare the same dev-and-peer pair; notifications' workspace declares neither, because its toast controller [hands the emit to this one](#the-dispatch-controller-is-page-wide-and-filament-has-no-counterpart-for-it).
 
 No `symfony.importmap` entry is declared for it, and that is a decision rather than an omission.
 The block names what a consumer's importmap must hold and might not otherwise get; here this package's own composer manifest requires `symfony/ux-live-component`, whose recipe installs the entry as a **path** to the vendored `live_controller.js`, and a version constraint beside it would name the CDN copy, a second artifact registering a second `live` controller.
-The blast radius if the path entry is missing anyway is the whole controller, not one arm: `@symfony/ux-live-component` is a **top-level** import in the built `dispatch_controller.js`, so an importmap without it 404s the module before `afterLoad()` ever runs, and every dispatch on the page dies with it.
+The blast radius if the path entry is missing anyway is the whole controller, not one arm: `@sylament/support` is a **top-level** import in the built `dispatch_controller.js` and `@symfony/ux-live-component` a top-level import in support's `dist/utils/live_host.js`, so an importmap without either 404s the module before `afterLoad()` ever runs, and every dispatch on the page dies with it.
 
 Its stylesheet is *not* built here either.
 Support's `assets/src/styles/index.css` imports this package's [`src/styles/index.css`](../../../packages/actions/assets/src/styles/index.css) directly, so the `sy-ac-*` rules compile into support's single built stylesheet; `build` only emits the JS, and actions ships no CSS dist of its own.
@@ -177,7 +177,7 @@ It then reads the trigger's *nearest* live root once, `closest('[data-controller
    The read is a **presence** test, matching a marker that carries no value.
 2. Anything else (no self marker, or a self marker with no live ancestor to be self of) → `emit(name, data, to)`, with `data-sy-action-dispatch-to` passed as `emit()`'s third argument and `null` when absent or empty.
    The emitter is the nearest root when there is one and the page's **first** `[data-controller~="live"]` element otherwise; with neither, the dispatch is dropped.
-3. Anything that throws or rejects, malformed JSON in `data-sy-action-event-data` or `getComponent()` on an element the live application never registers, is **silent**.
+3. Anything that throws or rejects, malformed JSON in `data-sy-action-event-data` or `resolveLiveHost()` on an element the live application never registers, is **silent**.
    That matches a dispatch nobody listens to, and it is why the `catch` is empty but for its why-swallow comment; the parse sits inside the `try` so a malformed payload ends in that one caught error rather than an unhandled rejection from the click listener.
 
 Each root resolves through support's [`resolveLiveHost()`](../support/javascript-module.md#resolvelivehost-throws-at-once-without-a-live-root-and-waits-at-most-2000-ms-for-its-connect), imported from `@sylament/support`: UX Live's registry, retried once after that element's `live:connect` when the registry is not ready.

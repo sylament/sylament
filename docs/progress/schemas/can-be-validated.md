@@ -103,7 +103,7 @@ The cases asserting the event's payload on a container-built host keep the guard
 
 ### The throwing branch announces `sy:form-validation-error`, carrying the schema identity
 
-`validateSchema()`'s throwing branch dispatches Filament's `sy:form-validation-error` as a browser event with `['schemaKey' => $identity]` in place of Filament's `livewireId` ([why the id goes](../translations.md#a-browser-event-needs-no-livewireid-because-its-target-is-the-host)).
+`validateSchema()`'s throwing branch dispatches `sy:form-validation-error` (Filament's `form-validation-error` behind the prefix) as a browser event with `['schemaKey' => $identity]` in place of Filament's `livewireId` ([why the id goes](../translations.md#a-browser-event-needs-no-livewireid-because-its-target-is-the-host)).
 The schema root's client handler ([`schema_controller.ts`](../../../packages/schemas/assets/src/controllers/schema_controller.ts)) recognises its host by the event's target and reads no payload, so no toolkit listener reads the identity.
 The silent path (`shouldThrow: false`) dispatches nothing — the sticky pass runs it on every request and an announcement per request would re-scroll the page.
 

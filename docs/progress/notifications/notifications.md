@@ -103,6 +103,7 @@ Sylament's [subscriber](notifications-bundle.md#the-live-delivery-decision-point
 
 One response instead of two, and no client-side renderer — the toast is Twig's output either way, so there is no second implementation to drift.
 The trust level is the one a live morph already has (server-rendered markup written into the page by the framework's own transport), and the payload is type-checked before it is written: a `detail.html` that is not a string is ignored.
+The `sy:notification` event is Internal, as a controller with no Contract is under the [JavaScript promise](../../internals/stability.md#javascript-and-the-live-protocol), because it inserts any HTML string a dispatcher gives it; an application shows a toast by sending a notification.
 
 ### A toast closes client-side and is never re-rendered
 

@@ -106,7 +106,7 @@ The [toast controller](../../../packages/notifications/assets/src/controllers/no
 Nothing waits on this, which is why it is **todo** rather than **blocked**: the id is on the object (`getId()`), the event is a plain `CustomEvent`, and `close()` is the method the close button calls.
 
 **Next step:** emit the id as a Stimulus value on the toast root and add a `sy:close-notification@window` action that closes when the detail id matches.
-The event name takes the [`sylament:` prefix](../translations.md#names-with-no-filament-source) the delivery event uses, so the pair reads as one namespace.
+The event keeps Filament's name `close-notification` behind the [`sy:` prefix](../translations.md#a-browser-event-takes-the-sy-prefix-not-the-controller-identifier), as the delivery event `sy:notification` does.
 
 ### `markAsRead()` and `markAsUnread()` belong to the database panel
 

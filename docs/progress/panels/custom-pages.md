@@ -182,7 +182,7 @@ The marker is what lets the scoped preflight reset the body's margin, because th
 
 A layout declares all five with a default, as both shipped ones do, so none of them lands on its root as an HTML attribute; a class-backed layout declares them as public properties.
 A layout that renders `Topbar` or `UserMenu` itself, or a `topbar_user_menu` or `simple_layout_header` override, passes their `hasThemeSwitcher` and `defaultThemeMode` props from `panel`, Filament's gate `panel.hasDarkMode and not panel.isDarkModeForced and panel.hasThemeSwitcher` and `panel.getDefaultThemeMode.value`, because both components default to showing the switcher on `system`, so an omitted prop shows it on a panel that turns dark mode off or forces it ([layout-templates.md](layout-templates.md#the-switcher-renders-behind-filaments-gate-which-the-layouts-hand-down-as-props)).
-A stray switcher there changes nothing until the visitor picks, since the theme controller leaves `<html>`'s `dark` class to the server and the first-paint script on connect ([theme-switcher.md](../support/theme-switcher.md#the-theme-controller-owns-neither-the-dark-variant-nor-the-first-paint)).
+A stray switcher there never changes `<html>`'s `dark` class, through picks and operating-system changes alike, since the theme controller only presses its buttons and such a page prints no `ThemeScript` partial to apply a choice ([theme-switcher.md](../support/theme-switcher.md#the-theme-controller-owns-neither-the-dark-variant-nor-the-first-paint)).
 The `content` block holds the page, as both shipped layouts read it.
 
 ### A page scopes its render hooks to its class

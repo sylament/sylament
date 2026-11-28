@@ -15,7 +15,7 @@ export async function resolveLiveHost(element: Element): Promise<Component> {
   const root = element.closest<HTMLElement>(LIVE_ROOT_SELECTOR);
 
   if (root === null) {
-    throw new Error("No live component host above the element.");
+    throw new Error(`No live component host above ${describeElement(element)}.`);
   }
 
   try {
@@ -45,6 +45,12 @@ export async function resolveLiveHost(element: Element): Promise<Component> {
 
     return getComponent(root);
   }
+}
+
+function describeElement(element: Element): string {
+  const controller = element.getAttribute("data-controller");
+
+  return `<${element.tagName.toLowerCase()}${controller === null ? "" : ` data-controller="${controller}"`}>`;
 }
 
 function describe(root: HTMLElement): string {

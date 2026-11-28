@@ -13,7 +13,7 @@ class theme_controller_default extends Controller {
     if (!Reflect.has(window, SCRIPT_STATE) && this.application.debug && !warnedMissingScript) {
       warnedMissingScript = true;
       console.warn(
-        "The theme switcher needs the ThemeScript partial (@SylamentSupport/partials/ThemeScript/index.html.twig) on its page: without it no sy:theme-changed is applied. A page whose dark mode is forced or disabled prints no partial, so a switcher there does nothing."
+        "The theme switcher needs the ThemeScript partial (@SylamentSupport/partials/ThemeScript/index.html.twig) on its page: without it no sy:theme-changed is applied. A page whose dark mode is forced or disabled prints no partial, so a switcher there presses its buttons, but nothing applies or stores the mode."
       );
     }
     window.addEventListener(CHANGED_EVENT, this.#onChanged);

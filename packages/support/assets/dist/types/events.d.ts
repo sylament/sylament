@@ -26,7 +26,6 @@ export interface SortableInstance {
     readonly el: HTMLElement;
     option(name: string, value?: unknown): unknown;
     toArray(): string[];
-    destroy(): void;
 }
 /** The FilePond module namespace, as far as a listener needs it: plugins register on it. */
 export interface FilePondLibrary {
@@ -37,7 +36,6 @@ export interface FilePondLibrary {
 export interface FilePondInstance {
     readonly element: Element | null;
     setOptions(options: Record<string, unknown>): void;
-    destroy(): void;
 }
 /** `sy:sortable-init`, once per page, before the first SortableJS instance is created. */
 export type SortableInitDetail = {

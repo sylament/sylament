@@ -4,7 +4,7 @@ const LIVE_CONNECT_TIMEOUT_MS = 2e3;
 async function resolveLiveHost(element) {
   const root = element.closest(LIVE_ROOT_SELECTOR);
   if (root === null) {
-    throw new Error("No live component host above the element.");
+    throw new Error(`No live component host above ${describeElement(element)}.`);
   }
   try {
     return await getComponent(root);
@@ -30,6 +30,10 @@ async function resolveLiveHost(element) {
     });
     return getComponent(root);
   }
+}
+function describeElement(element) {
+  const controller = element.getAttribute("data-controller");
+  return `<${element.tagName.toLowerCase()}${controller === null ? "" : ` data-controller="${controller}"`}>`;
 }
 function describe(root) {
   const name = root.dataset.liveNameValue;

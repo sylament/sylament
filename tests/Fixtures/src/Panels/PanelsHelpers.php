@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Sylament\Tests\Fixtures\Panels;
 
+use ArrayObject;
+use Closure;
 use LogicException;
 use Sylament\Panels\Commands\InstallCommand;
+use Sylament\Panels\Commands\InstalledPackageReader;
 use Sylament\Panels\GlobalSearch\GlobalSearchResult;
 use Sylament\Panels\GlobalSearch\GlobalSearchResults;
 use Sylament\Panels\PanelRegistry;
@@ -16,15 +19,20 @@ use Symfony\Component\AssetMapper\AssetMapperRepository;
 use Symfony\Component\AssetMapper\CompiledAssetMapperConfigReader;
 use Symfony\Component\AssetMapper\Factory\MappedAssetFactory;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
+use Symfony\Component\AssetMapper\ImportMap\ImportMapEntry;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapManager;
+use Symfony\Component\AssetMapper\ImportMap\ImportMapType;
+use Symfony\Component\AssetMapper\ImportMap\PackageRequireOptions;
 use Symfony\Component\AssetMapper\ImportMap\RemotePackageDownloader;
 use Symfony\Component\AssetMapper\ImportMap\RemotePackageStorage;
 use Symfony\Component\AssetMapper\ImportMap\Resolver\PackageResolverInterface;
+use Symfony\Component\AssetMapper\ImportMap\Resolver\ResolvedImportMapPackage;
 use Symfony\Component\AssetMapper\Path\PublicAssetsPathResolver;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
+use Throwable;
 
 trait PanelsHelpers
 {
@@ -115,26 +123,72 @@ trait PanelsHelpers
 
     /**
      * `sylament:install` over a project directory of the test's own, its import map read, written and mapped there,
-     * never in the kernel's project directory, whose `importmap.php` is a committed fixture; its package resolver
-     * throws, so a run that reaches for a remote package fails instead of downloading one.
+     * never in the kernel's project directory, whose `importmap.php` is a committed fixture.
+     *
+     * The installed packages are `$packages`, each at `vendor/<name>` under the project, where the test writes its
+     * `assets/package.json`; each one's `assets/dist` is mapped as `@<name>`, as its bundle maps it.
+     * The package resolver never reaches the network: it answers each versioned name with its range's floor and an
+     * empty module, appends one line per resolution (`resolve name@range …`) and per download (`download name …`) to
+     * `$calls`, and throws `$resolveFailure` or `$downloadFailure` in place of the call they name.
+     *
+     * @param list<string>               $packages
+     * @param ArrayObject<int, string>|null $calls
      */
-    protected static function installCommand(string $projectDirectory, ?RouterInterface $router = null, ?PanelRegistry $panelRegistry = null): CommandTester
-    {
+    protected static function installCommand(
+        string $projectDirectory,
+        ?RouterInterface $router = null,
+        ?PanelRegistry $panelRegistry = null,
+        array $packages = [],
+        ?ArrayObject $calls = null,
+        ?Throwable $resolveFailure = null,
+        ?Throwable $downloadFailure = null,
+    ): CommandTester {
         $storage = new RemotePackageStorage($projectDirectory . '/assets/vendor');
         $reader = new ImportMapConfigReader($projectDirectory . '/importmap.php', $storage);
-        $resolver = new class implements PackageResolverInterface {
+        $calls ??= new ArrayObject();
+        $record = static function (string $call) use ($calls): void {
+            $calls->append($call);
+        };
+        $resolver = new readonly class ($record, $resolveFailure, $downloadFailure) implements PackageResolverInterface {
+            public function __construct(
+                private Closure $record,
+                private ?Throwable $resolveFailure,
+                private ?Throwable $downloadFailure,
+            ) {
+            }
+
             public function resolvePackages(array $packagesToRequire): array
             {
-                throw new LogicException('The install command reached for a remote package.');
+                ($this->record)('resolve ' . implode(' ', array_map(static fn (PackageRequireOptions $options): string => "{$options->importName}@{$options->versionConstraint}", $packagesToRequire)));
+
+                if ($this->resolveFailure instanceof Throwable) {
+                    throw $this->resolveFailure;
+                }
+
+                return array_values(array_map(static fn (PackageRequireOptions $options): ResolvedImportMapPackage => new ResolvedImportMapPackage($options, (string) preg_replace('/^[\^~]/', '', (string) $options->versionConstraint), ImportMapType::JS), $packagesToRequire));
             }
 
             public function downloadPackages(array $importMapEntries, ?callable $progressCallback = null): array
             {
-                throw new LogicException('The install command reached for a remote package.');
+                ($this->record)('download ' . implode(' ', array_keys($importMapEntries)));
+
+                if ($this->downloadFailure instanceof Throwable) {
+                    throw $this->downloadFailure;
+                }
+
+                return array_map(static fn (ImportMapEntry $entry): array => ['content' => "export default '{$entry->importName}@{$entry->version}';\n", 'dependencies' => [], 'extraFiles' => []], $importMapEntries);
             }
         };
+        $mappedDirectories = ['assets' => ''];
+
+        foreach ($packages as $package) {
+            if (is_dir("{$projectDirectory}/vendor/{$package}/assets/dist")) {
+                $mappedDirectories["vendor/{$package}/assets/dist"] = "@{$package}";
+            }
+        }
+
         $assetMapper = new AssetMapper(
-            new AssetMapperRepository(['assets' => ''], $projectDirectory),
+            new AssetMapperRepository($mappedDirectories, $projectDirectory),
             new MappedAssetFactory(new PublicAssetsPathResolver(), new AssetMapperCompiler([], static fn (): never => throw new LogicException('The install command compiled an asset.')), $projectDirectory . '/assets/vendor'),
             new CompiledAssetMapperConfigReader($projectDirectory . '/public/assets'),
         );
@@ -152,6 +206,29 @@ trait PanelsHelpers
             importMapConfigReader: $reader,
             router: $router,
             panelRegistry: $panelRegistry,
+            installedPackageReader: new class ($projectDirectory, ...$packages) extends InstalledPackageReader {
+                /**
+                 * @var list<string>
+                 */
+                private readonly array $packages;
+
+                public function __construct(
+                    private readonly string $projectDirectory,
+                    string ...$packages,
+                ) {
+                    $this->packages = array_values($packages);
+                }
+
+                public function getInstalledPackages(): array
+                {
+                    return $this->packages;
+                }
+
+                public function getInstallPath(string $packageName): ?string
+                {
+                    return in_array($packageName, $this->packages, true) ? "{$this->projectDirectory}/vendor/{$packageName}" : null;
+                }
+            },
         ));
     }
 }

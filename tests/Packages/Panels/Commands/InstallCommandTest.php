@@ -8,9 +8,11 @@ use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Symfony\Component\AssetMapper\Exception\RuntimeException as AssetMapperRuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\Routing\Loader\ClosureLoader;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\Router;
@@ -40,6 +42,34 @@ beforeEach(function (): void {
     $filesystem->dumpFile("{$this->project}/assets/controllers.json", "{\n    \"controllers\": {},\n    \"entrypoints\": []\n}\n");
 
     $this->display = static fn (CommandTester $tester): string => (string) preg_replace('/\s+/', ' ', $tester->getDisplay());
+    $this->package = function (string $name, array $symfony, array $files = []) use ($filesystem): void {
+        $filesystem->dumpFile("{$this->project}/vendor/{$name}/assets/package.json", json_encode(['name' => "@{$name}", 'symfony' => $symfony], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+        foreach ($files as $path => $contents) {
+            $filesystem->dumpFile("{$this->project}/vendor/{$name}/assets/{$path}", $contents);
+        }
+    };
+    $this->packages = function (): array {
+        ($this->package)('acme/widgets', ['importmap' => ['left-pad' => '^1.3.0'], 'controllers' => ['chart' => ['enabled' => true, 'fetch' => 'eager']]]);
+        ($this->package)('sylament/forms', [
+            'controllers' => [
+                'file-upload' => ['main' => 'dist/controllers/file_upload_controller.js', 'fetch' => 'lazy', 'enabled' => true],
+                'select' => ['main' => 'dist/controllers/select_controller.js', 'fetch' => 'eager', 'enabled' => true],
+            ],
+            'importmap' => ['@hotwired/stimulus' => '^3.0.0', 'sortablejs' => '^1.15.7', 'filepond' => '^4.32.12'],
+        ]);
+        ($this->package)('sylament/support', [
+            'controllers' => ['modal' => ['main' => 'dist/controllers/modal_controller.js', 'fetch' => 'eager', 'enabled' => true]],
+            'importmap' => ['@hotwired/stimulus' => '^3.0.0', '@sylament/support' => 'path:%PACKAGE%/dist/utils/index.js', 'sortablejs' => '^1.15.7'],
+        ], ['dist/utils/index.js' => "export {};\n"]);
+        ($this->package)('symfony/stimulus-bundle', ['importmap' => ['@hotwired/stimulus' => '^3.0.0', '@symfony/stimulus-bundle' => 'path:%PACKAGE%/dist/loader.js']], ['dist/loader.js' => "export {};\n"]);
+        ($this->package)('symfony/ux-live-component', [
+            'controllers' => ['live' => ['main' => 'dist/live_controller.js', 'fetch' => 'eager', 'enabled' => true, 'autoimport' => ['@symfony/ux-live-component/dist/live.min.css' => true]]],
+            'importmap' => ['@hotwired/stimulus' => '^3.0.0', '@symfony/ux-live-component' => 'path:%PACKAGE%/dist/live_controller.js'],
+        ], ['dist/live_controller.js' => "export {};\n"]);
+
+        return ['acme/widgets', 'sylament/forms', 'sylament/support', 'symfony/stimulus-bundle', 'symfony/ux-live-component'];
+    };
     $this->files = function (): array {
         $files = [];
 
@@ -69,16 +99,23 @@ it('creates the panel entry, declares it in the import map and imports the panel
         ->not->toContain('controllers.json');
 });
 
-it('changes nothing on a second run, leaving an import map that declares the entry as it is written', function (): void {
-    $this->installCommand($this->project, panelRegistry: new PanelRegistry([]))->execute(['--panels' => true], ['interactive' => false]);
-    new Filesystem()->appendToFile("{$this->project}/importmap.php", "// kept as written\n");
+it('changes no file on a second run, though it resolves the declared libraries again', function (): void {
+    $packages = ($this->packages)();
+    $calls = new ArrayObject();
+    $this->installCommand($this->project, panelRegistry: new PanelRegistry([]), packages: $packages, calls: $calls)->execute(['--panels' => true], ['interactive' => false]);
     $before = ($this->files)();
 
-    $tester = $this->installCommand($this->project, panelRegistry: new PanelRegistry([]));
+    $tester = $this->installCommand($this->project, panelRegistry: new PanelRegistry([]), packages: $packages, calls: $calls);
 
     expect($tester->execute(['--panels' => true], ['interactive' => false]))->toBe(Command::SUCCESS)
         ->and(($this->files)())->toBe($before)
-        ->and(($this->display)($tester))->not->toContain('regenerated');
+        ->and($calls->getArrayCopy())->toBe([
+            'resolve @hotwired/stimulus@^3.0.0 sortablejs@^1.15.7 filepond@^4.32.12',
+            'download @hotwired/stimulus sortablejs filepond',
+            'resolve @hotwired/stimulus@^3.0.0 sortablejs@^1.15.7 filepond@^4.32.12',
+        ])
+        ->and(($this->display)($tester))->toContain('Skipped the "sylament" entrypoint')
+        ->not->toContain('Added to assets/controllers.json');
 });
 
 it('fails naming each missing piece of the Stimulus setup and advising the recipe once, before it writes anything', function (array $missing): void {
@@ -216,6 +253,180 @@ it('overwrites what it creates only under --force', function (): void {
         ->and($this->installCommand($this->project, panelRegistry: new PanelRegistry([]))->execute(['--panels' => true, '--force' => true], ['interactive' => false]))->toBe(Command::SUCCESS)
         ->and(($this->files)())->toBe($installed);
 });
+
+it("adds each installed package's missing path entries and declared libraries to the import map, leaving every other entry as it is", function (): void {
+    file_put_contents("{$this->project}/importmap.php", "<?php\n\nreturn " . var_export([
+        'app' => ['path' => './assets/app.js', 'entrypoint' => true],
+        '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
+        'sortablejs' => ['version' => '1.14.0'],
+        'my-lib' => ['path' => './assets/my-lib.js'],
+    ], true) . ";\n");
+
+    $tester = $this->installCommand($this->project, packages: ($this->packages)());
+
+    expect($tester->execute([]))->toBe(Command::SUCCESS)
+        ->and(require "{$this->project}/importmap.php")->toBe([
+            'app' => ['path' => './assets/app.js', 'entrypoint' => true],
+            '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
+            'sortablejs' => ['version' => '1.15.7'],
+            'my-lib' => ['path' => './assets/my-lib.js'],
+            'sylament' => ['path' => './assets/sylament.js', 'entrypoint' => true],
+            '@sylament/support' => ['path' => './vendor/sylament/support/assets/dist/utils/index.js'],
+            '@symfony/ux-live-component' => ['path' => './vendor/symfony/ux-live-component/assets/dist/live_controller.js'],
+            '@hotwired/stimulus' => ['version' => '3.0.0'],
+            'filepond' => ['version' => '4.32.12'],
+        ])
+        ->and(file_get_contents("{$this->project}/assets/vendor/filepond/filepond.index.js"))->toBe("export default 'filepond@4.32.12';\n");
+});
+
+it('resolves every declared library in one call at its declared range, sending no path entry and no library of a package it does not synchronize', function (): void {
+    $calls = new ArrayObject();
+    $tester = $this->installCommand($this->project, packages: ($this->packages)(), calls: $calls);
+
+    expect($tester->execute([]))->toBe(Command::SUCCESS)
+        ->and($calls->getArrayCopy())->toBe([
+            'resolve @hotwired/stimulus@^3.0.0 sortablejs@^1.15.7 filepond@^4.32.12',
+            'download @hotwired/stimulus sortablejs filepond',
+        ])
+        ->and(require "{$this->project}/importmap.php")->not->toHaveKey('left-pad');
+});
+
+it('leaves a declared library the application holds as a path entry to the application', function (): void {
+    file_put_contents("{$this->project}/importmap.php", str_replace('];', "    'sortablejs' => [\n        'path' => './assets/local/sortable.js',\n    ],\n];", $this->importmap));
+    $calls = new ArrayObject();
+
+    $tester = $this->installCommand($this->project, packages: ($this->packages)(), calls: $calls);
+
+    expect($tester->execute([]))->toBe(Command::SUCCESS)
+        ->and($calls->getArrayCopy())->toBe([
+            'resolve @hotwired/stimulus@^3.0.0 filepond@^4.32.12',
+            'download @hotwired/stimulus filepond',
+        ])
+        ->and((require "{$this->project}/importmap.php")['sortablejs'])->toBe(['path' => './assets/local/sortable.js']);
+});
+
+it('adds each missing controller to controllers.json as its package declares it, autoimport included, and changes no entry the file holds', function (): void {
+    file_put_contents("{$this->project}/assets/controllers.json", <<<'JSON'
+        {
+            "controllers": {
+                "@sylament/forms": {
+                    "select": {
+                        "enabled": false,
+                        "fetch": "lazy"
+                    }
+                },
+                "@acme/widgets": {
+                    "chart": {
+                        "enabled": true,
+                        "fetch": "eager",
+                        "autoimport": {}
+                    }
+                }
+            },
+            "entrypoints": []
+        }
+
+        JSON);
+
+    $tester = $this->installCommand($this->project, packages: ($this->packages)());
+
+    expect($tester->execute([]))->toBe(Command::SUCCESS)
+        ->and(file_get_contents("{$this->project}/assets/controllers.json"))->toBe(<<<'JSON'
+            {
+                "controllers": {
+                    "@sylament/forms": {
+                        "select": {
+                            "enabled": false,
+                            "fetch": "lazy"
+                        },
+                        "file-upload": {
+                            "enabled": true,
+                            "fetch": "lazy"
+                        }
+                    },
+                    "@acme/widgets": {
+                        "chart": {
+                            "enabled": true,
+                            "fetch": "eager",
+                            "autoimport": {}
+                        }
+                    },
+                    "@sylament/support": {
+                        "modal": {
+                            "enabled": true,
+                            "fetch": "eager"
+                        }
+                    },
+                    "@symfony/ux-live-component": {
+                        "live": {
+                            "enabled": true,
+                            "fetch": "eager",
+                            "autoimport": {
+                                "@symfony/ux-live-component/dist/live.min.css": true
+                            }
+                        }
+                    }
+                },
+                "entrypoints": []
+            }
+
+            JSON)
+        ->and(($this->display)($tester))->toContain('Added to assets/controllers.json: @sylament/forms/file-upload, @sylament/support/modal, @symfony/ux-live-component/live.');
+});
+
+it('warns that no controller was added when the application has no controllers.json', function (): void {
+    unlink("{$this->project}/assets/controllers.json");
+
+    $tester = $this->installCommand($this->project, packages: ($this->packages)());
+
+    expect($tester->execute([]))->toBe(Command::SUCCESS)
+        ->and(($this->display)($tester))->toContain('assets/controllers.json is missing')
+        ->and(file_exists("{$this->project}/assets/controllers.json"))->toBeFalse();
+});
+
+it('refuses two Sylament packages that declare one library at different ranges, before it requires anything', function (): void {
+    ($this->package)('sylament/forms', ['importmap' => ['sortablejs' => '^1.14.0']]);
+    ($this->package)('sylament/support', ['importmap' => ['sortablejs' => '^1.15.7']]);
+    $calls = new ArrayObject();
+
+    expect(fn (): int => $this->installCommand($this->project, packages: ['sylament/forms', 'sylament/support'], calls: $calls)->execute([]))->toThrow(RuntimeException::class, 'sylament/support declares "sortablejs" at "^1.15.7" and sylament/forms at "^1.14.0"')
+        ->and($calls->getArrayCopy())->toBe([])
+        ->and(require "{$this->project}/importmap.php")->not->toHaveKey('sortablejs');
+});
+
+it("requires a library a UX package and a Sylament package both declare at the UX package's range", function (array $packages): void {
+    ($this->package)('sylament/support', ['importmap' => ['@hotwired/stimulus' => '^3.0.0']]);
+    ($this->package)('symfony/ux-live-component', ['importmap' => ['@hotwired/stimulus' => '^3.2.0']]);
+    $calls = new ArrayObject();
+
+    expect($this->installCommand($this->project, packages: $packages, calls: $calls)->execute([]))->toBe(Command::SUCCESS)
+        ->and($calls->getArrayCopy())->toBe(['resolve @hotwired/stimulus@^3.2.0', 'download @hotwired/stimulus']);
+})->with([
+    'the Sylament package first' => [['sylament/support', 'symfony/ux-live-component']],
+    'the UX package first' => [['symfony/ux-live-component', 'sylament/support']],
+]);
+
+it('refuses an import map declaration in a form it does not synchronize, naming the form', function (mixed $declaration, string $form): void {
+    ($this->package)('sylament/support', ['importmap' => ['@sylament/support' => $declaration]]);
+
+    expect(fn (): int => $this->installCommand($this->project, packages: ['sylament/support'])->execute([]))->toThrow(RuntimeException::class, $form);
+})->with([
+    'an entrypoint' => ['entrypoint:%PACKAGE%/dist/utils/index.js', 'the "entrypoint:" form'],
+    'an array' => [['version' => '^1.0.0', 'package' => 'sortablejs'], 'the array form'],
+]);
+
+it('ends with one error naming the cause and the repair when a library cannot be resolved or downloaded, keeping the files it wrote', function (string $step, Throwable $failure): void {
+    $tester = $this->installCommand(...[$this->project], ...['packages' => ($this->packages)(), $step => $failure]);
+
+    expect($tester->execute([]))->toBe(Command::FAILURE)
+        ->and(mb_substr_count(($this->display)($tester), $failure->getMessage()))->toBe(1)
+        ->and(($this->display)($tester))->toContain('run sylament:install again')
+        ->and(file_get_contents("{$this->project}/assets/sylament.js"))->toBe("import './stimulus_bootstrap.js';\n")
+        ->and(require "{$this->project}/importmap.php")->toHaveKey('sylament');
+})->with([
+    'a resolution' => ['resolveFailure', new TransportException('Failed to connect to data.jsdelivr.com port 443 after 3 ms: Could not connect to server.')],
+    'a download' => ['downloadFailure', new AssetMapperRuntimeException('Error 404 downloading packages from jsDelivr for "filepond". Check your package names.')],
+]);
 
 it('is registered as sylament:install', function (): void {
     expect($this::getContainer()->get('console.command_loader')->get('sylament:install')->getCommand())->toBeInstanceOf(InstallCommand::class);

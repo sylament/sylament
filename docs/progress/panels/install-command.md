@@ -1,5 +1,5 @@
 ---
-description: The sylament:install console command, which prepares an application's panel entry, panel routes and first panel provider, and checks what other recipes own.
+description: The sylament:install console command, which prepares an application's panel entry, panel routes and first panel provider, synchronizes the installed packages' JavaScript for an application without Flex, and checks what other recipes own.
 ports:
   - vendor/filament/support/src/Commands/InstallCommand.php
   - vendor/filament/support/src/Commands/Concerns/CanGeneratePanels.php
@@ -10,18 +10,21 @@ owns:
 # The install command (panels)
 
 [`Commands\InstallCommand`](../../../packages/panels/src/Commands/InstallCommand.php) is `bin/console sylament:install [--panels] [--scaffold] [--force]`, the counterpart of Filament's `filament:install`, and prepares a first install until a Flex recipe does.
-It writes only what is missing, so a second run changes nothing, and it overwrites a file it writes only under `--force`.
+It writes only what is missing, so a second run changes no entry and no file it wrote, and it overwrites a file it writes only under `--force`.
 It and its class are Internal: no row of [stability.md](../../internals/stability.md) lists a console command yet, so the name may change until the tooling rows do.
 
 ## Surface
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| `sylament:install`, idempotent, with `--force` | `filament:install` and its `--force` | done | — | [semantics](#a-second-run-changes-nothing-and-only---force-overwrites) |
+| `sylament:install`, idempotent, with `--force` | `filament:install` and its `--force` | done | — | [semantics](#a-second-run-changes-no-entry-and-only---force-overwrites) |
 | The Stimulus check: `assets/stimulus_bootstrap.js` and the `@symfony/stimulus-bundle` import map entry | no counterpart | done | — | [semantics](#a-missing-stimulus-setup-fails-before-anything-is-written) |
 | `assets/sylament.js` and its `sylament` entrypoint in `importmap.php` | no counterpart: Filament publishes its own compiled scripts | done | — | [semantics](#the-entrypoint-is-declared-through-importmaprequires-writer) |
 | `config/routes/sylament_panels.yaml`, and the warning for a missing live-component route | no counterpart: a Laravel package registers its own routes | done | — | [semantics](#the-command-checks-what-other-recipes-own-and-warns-instead-of-writing-it) |
 | The warning for a stale stylesheet `autoimport` in `assets/controllers.json` | no counterpart | done | — | [semantics](#the-command-checks-what-other-recipes-own-and-warns-instead-of-writing-it) |
+| The import map sync: every installed package's missing `path:` entries and declared libraries in `importmap.php`, in one require | no counterpart: Filament publishes its own compiled scripts | done | — | [semantics](#the-sync-writes-what-flexs-would-for-an-application-without-flex) · [semantics](#a-declared-name-the-application-holds-as-a-path-entry-stays-the-applications) · [semantics](#every-run-requires-the-declared-libraries-again-in-one-resolution) · [semantics](#two-sylament-packages-at-different-ranges-fail-and-a-ux-packages-range-wins) |
+| The controller sync: every installed package's missing controllers in `assets/controllers.json` | no counterpart | done | — | [semantics](#a-missing-controller-is-added-as-its-package-declares-it-and-an-existing-one-is-never-changed) |
+| One error for a library that cannot be resolved or downloaded | no counterpart | done | — | [semantics](#a-library-that-cannot-be-resolved-or-downloaded-ends-the-command-with-one-error) |
 | `--panels`: a provider for the panel id it asks for | `installAdminPanel()`, `CanGeneratePanels::generatePanel()` and `PanelProviderClassGenerator` | done | — | [diverges](#the-panel-provider-is-written-from-a-stub-into-srcpanels-and-an-existing-one-is-skipped) · [diverges](#the-steps-keep-filaments-names-and-take-the-console-style-and-the-options-as-arguments) |
 | `--scaffold`: the `sylament_styles()` line a base template lacks | `installScaffolding()` | done | — | [diverges](#--scaffold-prints-the-stylesheet-line-and-never-edits-a-template) · [diverges](#the-steps-keep-filaments-names-and-take-the-console-style-and-the-options-as-arguments) |
 | `--notifications` | the option and the layout edit it makes | skipped | — | [diverges](#--scaffold-prints-the-stylesheet-line-and-never-edits-a-template) |
@@ -31,9 +34,10 @@ It and its class are Internal: no row of [stability.md](../../internals/stabilit
 
 ## Semantics
 
-### A second run changes nothing, and only `--force` overwrites
+### A second run changes no entry, and only `--force` overwrites
 
-Every file the command writes is skipped when it exists, and the `sylament` entrypoint is skipped when `importmap.php` already declares it, so a second run leaves every byte of the project as it found it and says what it skipped.
+Every file the command writes is skipped when it exists, and the `sylament` entrypoint is skipped when `importmap.php` already declares it, so a second run says what it skipped and changes no file it wrote.
+The sync requires the declared libraries again on every run ([semantics](#every-run-requires-the-declared-libraries-again-in-one-resolution)), which rewrites `importmap.php` in `importmap:require`'s format: with no entry changed, a file that writer last wrote keeps every byte, and a hand-formatted one loses its formatting and comments.
 `--force` (`-F`, Filament's shortcut) writes each file again and declares the entrypoint again, from what the command would write for the application as it stands when it runs, and says `Overwrote` for a file it replaced where it says `Created` for a new one.
 An edited entry, route import or provider therefore gets the command's content back.
 
@@ -54,6 +58,45 @@ That writer regenerates the whole `importmap.php` from its entries, dropping han
 It writes `config/routes/sylament_panels.yaml`, which imports the `sylament_panels.route_loader` service, and warns when the router loads no `ux_live_component` route, because UX LiveComponent's recipe owns `config/routes/ux_live_component.yaml` and every live request of a panel page needs it.
 It warns when the application's `assets/controllers.json` still autoimports `@sylament/support/styles/index.css`, because StimulusBundle reads the application's copy only, so the line survives the package's own removal and loads the sheet a second time beside `sylament_styles()`.
 An empty or whitespace-only `assets/controllers.json` reads as one that autoimports nothing, so the command passes over it silently; any other content that is no JSON fails with a `RuntimeException` naming the file and carrying the decoder's message, after the entry and the route import are written.
+The controller sync adds a missing controller to that file but never edits one it holds ([semantics](#a-missing-controller-is-added-as-its-package-declares-it-and-an-existing-one-is-never-changed)), so the stale line stays the application's to remove.
+
+### The sync writes what Flex's would, for an application without Flex
+
+Flex adds each package's `symfony.importmap` and `symfony.controllers` to the application's `importmap.php` and `assets/controllers.json` on `composer require` and `composer update`, never on `composer install`; the command does the same on every run, after it writes `assets/sylament.js`, the `sylament` entrypoint and the route import, so an application without Flex gets what Flex's would have written.
+It reads the `assets/package.json` of every installed `sylament/*` package and of `symfony/stimulus-bundle` and `symfony/ux-live-component`, the two UX packages Sylament builds on, finding each through `Composer\InstalledVersions` as StimulusBundle does, which is why panels requires `composer-runtime-api` `^2.2`.
+A `path:%PACKAGE%/…` name `importmap.php` lacks is added with its path, stored as `importmap:require` stores it: relative to the project (`./vendor/sylament/support/assets/dist/utils/index.js`) under a mirrored install, logical (`@sylament/support/utils/index.js`) under a symlinked one, both the forms Flex writes.
+Every other declared name is a version range, required as the next entry says; nothing else in either file is touched, and nothing is removed, so a package uninstalled without Flex leaves its entries for the application to remove with `importmap:remove`.
+A declaration in Flex's `entrypoint:` or array form, which no package the command reads uses, fails naming the form, rather than being guessed at.
+Run it after every `composer update` in an application without Flex, as Flex's own sync runs then, and after an `importmap:require` or `importmap:update` that may have moved a declared library out of its range.
+
+### A declared name the application holds as a path entry stays the application's
+
+A declared library the application already maps to a file of its own (`'@floating-ui/dom' => ['path' => './assets/local/floating-ui-dom.js']`) is skipped, as Flex skips a path entry, because a self-hosted copy is the application's choice.
+The skip covers only the declared names: `ImportMapManager::require()` writes every name the resolver returns for the declared set, so an application's path entry under a name a declared library imports (`@floating-ui/utils`, which `@floating-ui/dom` imports) is replaced by a remote one, which the command cannot prevent.
+
+### Every run requires the declared libraries again, in one resolution
+
+Every declared range the application does not hold as a path entry goes into one `ImportMapManager::require()` call, the writer `importmap:require` calls, which resolves the whole set together and writes the latest release in each range.
+One call keeps the set coherent and repairs a drifted one: an entry pinned below its package's floor (`sortablejs` 1.14.0 under `^1.15.7`) moves into the range, as Flex's `composer update` moves it.
+The cost is that every run resolves the set over jsDelivr, even with nothing to change: a rerun moves an in-range pin to the latest release in its range, and fails offline.
+A `path:` name never reaches the resolver, so no `@sylament/*` name is sent to jsDelivr.
+
+### Two Sylament packages at different ranges fail, and a UX package's range wins
+
+Two `sylament/*` packages declaring one library at different ranges fail with a `RuntimeException` naming both packages and ranges before anything is required, because Sylament's packages are released together and must agree; two UX packages that disagree fail the same way.
+A library a UX package and a Sylament package both declare (`@hotwired/stimulus`) takes the UX package's range, since the UX package owns that library and the application owns neither manifest; Flex instead lets the last package in lock order win, with no check in importmap mode.
+
+### A missing controller is added as its package declares it, and an existing one is never changed
+
+A controller a package declares and `assets/controllers.json` lacks is added under `@<package>` with its declared `enabled`, its `fetch` (`eager` when it declares none) and its `autoimport` paths, as Flex adds it, so a re-added `live` controller keeps the `@symfony/ux-live-component/dist/live.min.css` stylesheet.
+A controller the file already holds keeps whatever the application set, an `enabled: false` or a `fetch` it changed included, and nothing is removed.
+When it adds one, the command rewrites the file as indented JSON, keeping every other key and every empty object; when it adds none, it leaves the file as it is.
+When `assets/controllers.json` is missing, it warns that no controller was registered and points at StimulusBundle's recipe, which creates the file.
+
+### A library that cannot be resolved or downloaded ends the command with one error
+
+When the resolver or the download fails (no network, a refused proxy, an unknown version), the command prints one error carrying the cause's message, that every file written before the step stays, and the repair: fix the cause, then run `sylament:install` again; it exits with a failure, never with the HTTP client's raw exceptions, which a failed batch repeats once per request.
+A failed resolution writes nothing; a failed download comes after `importmap.php` is written, so the file names a package `assets/vendor` lacks and every page fails until the rerun downloads it.
 
 ## Divergences
 
@@ -64,7 +107,7 @@ Each takes the `SymfonyStyle` and the options it reads as arguments, because a S
 `generatePanel()` is `generatePanel(SymfonyStyle $io, ?string $id = null, string $defaultId = '', bool $isForced = false)`: the style comes first, and Filament's `$placeholderId` is dropped, because a Symfony question has no placeholder.
 It sits on the command itself rather than in a `CanGeneratePanels` trait, since no second command generates a panel yet.
 `writeFile()` takes the path relative to the project, the contents and the force flag, and skips an existing file without `--force`, where Filament's writes unconditionally after its caller's `checkForCollision()`.
-The Stimulus check, the entrypoint declaration, the live-component route check and the stale autoimport check have no Filament counterpart and stay private.
+The Stimulus check, the entrypoint declaration, the sync, the live-component route check and the stale autoimport check have no Filament counterpart and stay private, and the sync reads the installed packages through the `@internal` [`InstalledPackageReader`](../../../packages/panels/src/Commands/InstalledPackageReader.php), a seam over `Composer\InstalledVersions` a test replaces with fixture packages.
 
 ### The panel provider is written from a stub into `src/Panels/`, and an existing one is skipped
 
@@ -84,5 +127,5 @@ An empty template is one without the call, so the line is printed for it.
 ### Nothing is published, so nothing is upgraded, ignored or starred
 
 Filament adds `filament:upgrade` to Composer's `post-autoload-dump` and its published asset directories to `.gitignore`, because it copies compiled assets into `public/`.
-Sylament's assets reach the application through AssetMapper's bundle paths, so there is nothing to republish after an update and nothing to ignore.
+Sylament's assets reach the application through AssetMapper's bundle paths, so there is nothing to republish after an update and nothing to ignore; what an update can change is the libraries and controllers the packages declare, which Flex syncs on `composer update` and an application without Flex syncs by running this command again ([semantics](#the-sync-writes-what-flexs-would-for-an-application-without-flex)).
 The prompt to star the repository and the `install:filament` alias are not ported either.

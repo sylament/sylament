@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Panels;
 
 use Sylament\Panels\Commands\InstallCommand;
+use Sylament\Panels\Commands\InstalledPackageReader;
 use Sylament\Panels\Contracts\Plugin;
 use Sylament\Panels\Controllers\PageController;
 use Sylament\Panels\DependencyInjection\Compiler\GlobalSearchProviderPass;
@@ -29,6 +30,7 @@ use Sylament\Support\SylamentBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
@@ -135,6 +137,7 @@ class SylamentPanelsBundle extends SylamentBundle
                     '$importMapConfigReader' => service('asset_mapper.importmap.config_reader'),
                     '$router' => service('router'),
                     '$panelRegistry' => service(PanelRegistry::class),
+                    '$installedPackageReader' => inline_service(InstalledPackageReader::class),
                 ])
                 ->tag('console.command')
             ->load(__NAMESPACE__ . '\\Twig\\Components\\', __DIR__ . '/Twig/Components/')

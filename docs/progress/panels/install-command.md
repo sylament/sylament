@@ -22,7 +22,7 @@ It and its class are Internal: no row of [stability.md](../../internals/stabilit
 | `assets/sylament.js` and its `sylament` entrypoint in `importmap.php` | no counterpart: Filament publishes its own compiled scripts | done | — | [semantics](#the-entrypoint-is-declared-through-importmaprequires-writer) |
 | `config/routes/sylament_panels.yaml`, and the warning for a missing live-component route | no counterpart: a Laravel package registers its own routes | done | — | [semantics](#the-command-checks-what-other-recipes-own-and-warns-instead-of-writing-it) |
 | The warning for a stale stylesheet `autoimport` in `assets/controllers.json` | no counterpart | done | — | [semantics](#the-command-checks-what-other-recipes-own-and-warns-instead-of-writing-it) |
-| The import map sync: every installed package's missing `path:` entries and declared libraries in `importmap.php`, in one require | no counterpart: Filament publishes its own compiled scripts | done | — | [semantics](#the-sync-writes-what-flexs-would-for-an-application-without-flex) · [semantics](#a-declared-name-the-application-holds-as-a-path-entry-stays-the-applications) · [semantics](#every-run-requires-the-declared-libraries-again-in-one-resolution) · [semantics](#two-sylament-packages-at-different-ranges-fail-and-a-ux-packages-range-wins) |
+| The import map sync: every installed package's missing `path:` entries and declared libraries in `importmap.php`, in one require | no counterpart: Filament publishes its own compiled scripts | done | — | [semantics](#the-sync-writes-what-flexs-would-for-an-application-without-flex) · [semantics](#a-declared-name-the-application-holds-as-a-path-entry-or-outside-jsdelivrs-esm-build-stays-the-applications) · [semantics](#every-run-requires-the-declared-libraries-again-in-one-resolution) · [semantics](#two-sylament-packages-at-different-ranges-fail-and-a-ux-packages-range-wins) |
 | The controller sync: every installed package's missing controllers in `assets/controllers.json` | no counterpart | done | — | [semantics](#a-missing-controller-is-added-as-its-package-declares-it-and-an-existing-one-is-never-changed) |
 | One error for a library that cannot be resolved or downloaded | no counterpart | done | — | [semantics](#a-library-that-cannot-be-resolved-or-downloaded-ends-the-command-with-one-error) |
 | `--panels`: a provider for the panel id it asks for | `installAdminPanel()`, `CanGeneratePanels::generatePanel()` and `PanelProviderClassGenerator` | done | — | [diverges](#the-panel-provider-is-written-from-a-stub-into-srcpanels-and-an-existing-one-is-skipped) · [diverges](#the-steps-keep-filaments-names-and-take-the-console-style-and-the-options-as-arguments) |
@@ -37,7 +37,7 @@ It and its class are Internal: no row of [stability.md](../../internals/stabilit
 ### A second run skips every file it wrote, and only `--force` overwrites
 
 Every file the command writes is skipped when it exists, and the `sylament` entrypoint is skipped when `importmap.php` already declares it, so a second run says what it skipped and changes no file it wrote.
-The sync requires the declared libraries again on every run ([semantics](#every-run-requires-the-declared-libraries-again-in-one-resolution)), which rewrites `importmap.php` in `importmap:require`'s format: with no entry changed, a file that writer last wrote keeps every byte, and a hand-formatted one loses its formatting and comments.
+The sync requires the declared libraries again on every run ([semantics](#every-run-requires-the-declared-libraries-again-in-one-resolution)), which rewrites `importmap.php` in `importmap:require`'s format: with no entry changed, a file that writer last wrote keeps every byte, and a hand-formatted one loses its formatting, its comments and, from AssetMapper 8.2, its key order.
 `--force` (`-F`, Filament's shortcut) writes each file again and declares the entrypoint again, from what the command would write for the application as it stands when it runs, and says `Overwrote` for a file it replaced where it says `Created` for a new one.
 An edited entry, route import or provider therefore gets the command's content back.
 
@@ -52,12 +52,13 @@ It checks both before it writes anything, because without them a panel page stil
 
 `assets/sylament.js` holds `import './stimulus_bootstrap.js';`, and the command declares it with `ImportMapManager::require()`, the public writer `importmap:require` calls, as `'sylament' => ['path' => './assets/sylament.js', 'entrypoint' => true]`.
 That writer regenerates the whole `importmap.php` from its entries, dropping hand formatting and comments, and downloads any remote package the file lists that is not downloaded yet, so the command's output says both whenever it declares the entry.
+A download that fails there, on a first run or under `--force`, ends the command with the sync's one error ([semantics](#a-library-that-cannot-be-resolved-or-downloaded-ends-the-command-with-one-error)), before the route import is written.
 
 ### The command checks what other recipes own and warns instead of writing it
 
 It writes `config/routes/sylament_panels.yaml`, which imports the `sylament_panels.route_loader` service, and warns when the router loads no `ux_live_component` route, because UX LiveComponent's recipe owns `config/routes/ux_live_component.yaml` and every live request of a panel page needs it.
 It warns when the application's `assets/controllers.json` still autoimports `@sylament/support/styles/index.css`, because StimulusBundle reads the application's copy only, so the line survives the package's own removal and loads the sheet a second time beside `sylament_styles()`.
-An empty or whitespace-only `assets/controllers.json` reads as one that autoimports nothing, so the command passes over it silently; any other content that is no JSON fails with a `RuntimeException` naming the file and carrying the decoder's message, after the entry and the route import are written.
+An empty or whitespace-only `assets/controllers.json` reads as one that autoimports nothing, so the stale-autoimport check passes over it silently, and the controller sync fills it as a file holding no controller; any other content that is no JSON fails with a `RuntimeException` naming the file and carrying the decoder's message, after the entry and the route import are written.
 The controller sync adds a missing controller to that file but never edits one it holds ([semantics](#a-missing-controller-is-added-as-its-package-declares-it-and-an-existing-one-is-never-changed)), so the stale line stays the application's to remove.
 
 ### The sync writes what Flex's would, for an application without Flex
@@ -67,23 +68,27 @@ It reads the `assets/package.json` of every installed `sylament/*` package and o
 A `path:%PACKAGE%/…` name `importmap.php` lacks is added with its path, stored as `importmap:require` stores it: relative to the project (`./vendor/sylament/support/assets/dist/utils/index.js`) under a mirrored install, logical (`@sylament/support/utils/index.js`) under a symlinked one, both the forms Flex writes.
 Every other declared name is a version range, required as the next entry says; nothing else in either file is touched, and nothing is removed, so a package uninstalled without Flex leaves its entries for the application to remove with `importmap:remove`.
 A declaration in Flex's `entrypoint:` or array form, which no package the command reads uses, fails naming the form, rather than being guessed at.
+A `symfony` section, a `symfony.importmap` or `symfony.controllers`, or a controller's `autoimport` that is present and no object fails with a `RuntimeException` naming it and the `package.json`, rather than being read as empty, which would silently drop what the package declares.
 Run it after every `composer update` in an application without Flex, as Flex's own sync runs then, and after an `importmap:require` or `importmap:update` that may have moved a declared library out of its range.
 
-### A declared name the application holds as a path entry stays the application's
+### A declared name the application holds as a path entry or outside jsDelivr's ESM build stays the application's
 
 A declared library the application already maps to a file of its own (`'@floating-ui/dom' => ['path' => './assets/local/floating-ui-dom.js']`) is skipped, as Flex skips a path entry, because a self-hosted copy is the application's choice.
+A declared library the application holds as a remote entry marked `esm: false`, AssetMapper 8.2's form for a package's raw files, is skipped too, because re-requiring it would rebuild the entry on jsDelivr's ESM build.
+The command reads that key from the array `importmap.php` at the project root returns, the default `framework.asset_mapper.importmap_path`, rather than from AssetMapper's entry, which has no such property below 8.2, so it keeps running on AssetMapper 8.1, whose reader rejects the key; an application that moves the file elsewhere has such an entry re-required on the ESM build.
 The skip covers only the declared names: `ImportMapManager::require()` writes every name the resolver returns for the declared set, so an application's path entry under a name a declared library imports (`@floating-ui/utils`, which `@floating-ui/dom` imports) is replaced by a remote one, which the command cannot prevent.
 
 ### Every run requires the declared libraries again, in one resolution
 
 Every declared range the application does not hold as a path entry goes into one `ImportMapManager::require()` call, the writer `importmap:require` calls, which resolves the whole set together and writes the latest release in each range.
+A declared name the application already holds as a remote entry is required again with the entry's `package_specifier` alias and its `entrypoint` flag, as `importmap:update` requires it, so neither is lost on a rerun.
 One call keeps the set coherent and repairs a drifted one: an entry pinned below its package's floor (`sortablejs` 1.14.0 under `^1.15.7`) moves into the range, as Flex's `composer update` moves it.
 The cost is that every run resolves the set over jsDelivr, even with nothing to change: a rerun moves an in-range pin to the latest release in its range, and fails offline.
 A `path:` name never reaches the resolver, so no `@sylament/*` name is sent to jsDelivr.
 
 ### Two Sylament packages at different ranges fail, and a UX package's range wins
 
-Two `sylament/*` packages declaring one library at different ranges fail with a `RuntimeException` naming both packages and ranges before anything is required, because Sylament's packages are released together and must agree; two UX packages that disagree fail the same way.
+Two `sylament/*` packages declaring one library at different ranges fail with a `RuntimeException` naming both packages and ranges before anything is required, because Sylament's packages are released together and must agree; two UX packages that disagree fail the same way, with the repair to update `symfony/stimulus-bundle` and `symfony/ux-live-component` to one release, since the application edits neither manifest.
 A library a UX package and a Sylament package both declare (`@hotwired/stimulus`) takes the UX package's range, since the UX package owns that library and the application owns neither manifest; Flex instead lets the last package in lock order win, with no check in importmap mode.
 
 ### A missing controller is added as its package declares it, and an existing one is never changed
@@ -96,7 +101,7 @@ When `assets/controllers.json` is missing, it warns that no controller was regis
 
 ### A library that cannot be resolved or downloaded ends the command with one error
 
-When the resolver or the download fails (no network, a refused proxy, an unknown version), the command prints one error carrying the cause's message, that every file written before the step stays, and the repair: fix the cause, then run `sylament:install` again; it exits with a failure, never with the HTTP client's raw exceptions, which a failed batch repeats once per request.
+When the resolver or the download fails (no network, a refused proxy, an unknown version), in the sync or in the download that declaring the entrypoint starts, the command prints one error carrying the cause's message, that every file written before the step stays, and the repair: fix the cause, then run `sylament:install` again; it exits with a failure, never with the HTTP client's raw exceptions, which a failed batch repeats once per request.
 A failed resolution writes nothing; a failed download comes after `importmap.php` is written, so the file names a package `assets/vendor` lacks and every page fails until the rerun downloads it.
 
 ## Divergences

@@ -69,7 +69,11 @@ class InstallCommand extends Command
         }
 
         $this->writeFile($io, 'assets/sylament.js', "import './stimulus_bootstrap.js';\n", $force);
-        $this->requireEntrypoint($io, $force);
+
+        if (! $this->requireEntrypoint($io, $force)) {
+            return self::FAILURE;
+        }
+
         $this->writeFile($io, 'config/routes/sylament_panels.yaml', "sylament_panels:\n    resource: sylament_panels.route_loader\n    type: service\n", $force);
 
         if (! $this->synchronizePackages($io)) {
@@ -206,7 +210,7 @@ class InstallCommand extends Command
                 $previous = $declarations[$kind][$importName] ?? null;
 
                 if (($previous !== null) && ($previous['declaration'] !== $declaration)) {
-                    throw new RuntimeException(sprintf('%s declares "%s" at "%s" and %s at "%s", so the command cannot tell which range to require: the two packages must declare one range.', $package, $importName, $declaration, $previous['package'], $previous['declaration']));
+                    throw new RuntimeException(sprintf('%s declares "%s" at "%s" and %s at "%s", so the command cannot tell which range to require: %s.', $package, $importName, $declaration, $previous['package'], $previous['declaration'], ($kind === 'ux') ? 'update symfony/stimulus-bundle and symfony/ux-live-component to one release' : 'the two packages must declare one range'));
                 }
 
                 $declarations[$kind][$importName] = ['package' => $package, 'declaration' => $declaration];
@@ -218,6 +222,7 @@ class InstallCommand extends Command
         }
 
         $entries = $this->importMapConfigReader->getEntries();
+        $outsideEsm = $this->findEntriesOutsideEsm();
         $requires = [];
 
         foreach ([...$declarations['sylament'], ...$declarations['ux']] as $importName => ['declaration' => $declaration]) {
@@ -225,20 +230,15 @@ class InstallCommand extends Command
                 if (! $entries->has($importName)) {
                     $requires[] = new PackageRequireOptions($importName, path: mb_substr($declaration, mb_strlen(self::PATH_PREFIX)));
                 }
-            } elseif ((! $entries->has($importName)) || $entries->get($importName)->isRemotePackage()) {
+            } elseif (! $entries->has($importName)) {
                 $requires[] = new PackageRequireOptions($importName, versionConstraint: $declaration);
+            } elseif ((($specifier = $entries->get($importName)->packageModuleSpecifier) !== null) && (! in_array($importName, $outsideEsm, true))) {
+                $requires[] = new PackageRequireOptions($specifier, versionConstraint: $declaration, importName: $importName, entrypoint: $entries->get($importName)->isEntrypoint);
             }
         }
 
         if ($requires !== []) {
-            try {
-                $this->importMapManager->require($requires);
-            } catch (RuntimeException|LogicException $exception) {
-                $io->error([
-                    "The installed packages' JavaScript could not be added to importmap.php: {$exception->getMessage()}",
-                    'Every file written before this step stays, and a failed download leaves importmap.php naming a package assets/vendor lacks: fix the cause, then run sylament:install again.',
-                ]);
-
+            if (! $this->requirePackages($io, $requires, "The installed packages' JavaScript could not be added to importmap.php")) {
                 return false;
             }
 
@@ -246,6 +246,47 @@ class InstallCommand extends Command
         }
 
         $this->addMissingControllers($io, $controllers);
+
+        return true;
+    }
+
+    /**
+     * The import names `importmap.php` marks `esm: false`, read from the file itself, since AssetMapper below 8.2 has
+     * no such key on its entries.
+     *
+     * @return list<string>
+     */
+    private function findEntriesOutsideEsm(): array
+    {
+        $path = $this->path('importmap.php');
+        $config = is_file($path) ? (static fn (string $path): mixed => include $path)($path) : [];
+
+        if (! is_array($config)) {
+            return [];
+        }
+
+        return array_map(strval(...), array_keys(array_filter($config, static fn (mixed $entry): bool => is_array($entry) && (($entry['esm'] ?? true) === false))));
+    }
+
+    /**
+     * `ImportMapManager::require()`, reporting a library that could not be resolved or downloaded as one error.
+     *
+     * @param list<PackageRequireOptions> $requires
+     *
+     * @return bool false when the require failed, which it reports
+     */
+    private function requirePackages(SymfonyStyle $io, array $requires, string $subject): bool
+    {
+        try {
+            $this->importMapManager->require($requires);
+        } catch (RuntimeException|LogicException $exception) {
+            $io->error([
+                "{$subject}: {$exception->getMessage()}",
+                'Every file written before this step stays, and a failed download leaves importmap.php naming a package assets/vendor lacks: fix the cause, then run sylament:install again.',
+            ]);
+
+            return false;
+        }
 
         return true;
     }
@@ -284,11 +325,11 @@ class InstallCommand extends Command
             throw new RuntimeException(sprintf('%s is no valid JSON (%s).', $path, $jsonException->getMessage()), previous: $jsonException);
         }
 
-        $symfony = (is_array($package) && is_array($package['symfony'] ?? null)) ? $package['symfony'] : [];
+        $symfony = is_array($package) ? $this->readArray($path, $package, 'symfony', 'a "symfony"') : [];
         $importmap = [];
         $controllers = [];
 
-        foreach (is_array($symfony['importmap'] ?? null) ? $symfony['importmap'] : [] as $name => $declaration) {
+        foreach ($this->readArray($path, $symfony, 'importmap', 'a "symfony.importmap"') as $name => $declaration) {
             if (is_array($declaration)) {
                 throw new RuntimeException(sprintf('%s declares "%s" in the array form, which this command does not synchronize: declare a version range or a "path:" entry.', $path, $name));
             }
@@ -304,7 +345,7 @@ class InstallCommand extends Command
             $importmap[$name] = $declaration;
         }
 
-        foreach (is_array($symfony['controllers'] ?? null) ? $symfony['controllers'] : [] as $name => $controller) {
+        foreach ($this->readArray($path, $symfony, 'controllers', 'a "symfony.controllers"') as $name => $controller) {
             if ((! is_string($name)) || (! is_array($controller)) || (! is_bool($controller['enabled'] ?? null))) {
                 throw new RuntimeException(sprintf('%s declares a controller without a boolean "enabled".', $path));
             }
@@ -317,10 +358,10 @@ class InstallCommand extends Command
 
             $config = ['enabled' => $controller['enabled'], 'fetch' => $fetch];
 
-            if (is_array($controller['autoimport'] ?? null)) {
+            if (isset($controller['autoimport'])) {
                 $config['autoimport'] = [];
 
-                foreach ($controller['autoimport'] as $autoimport => $enabled) {
+                foreach ($this->readArray($path, $controller, 'autoimport', "the \"{$name}\" controller with an \"autoimport\"") as $autoimport => $enabled) {
                     if ((! is_string($autoimport)) || (! is_bool($enabled))) {
                         throw new RuntimeException(sprintf('%s declares an autoimport of the "%s" controller that is not a path and a boolean.', $path, $name));
                     }
@@ -333,6 +374,24 @@ class InstallCommand extends Command
         }
 
         return ['importmap' => $importmap, 'controllers' => $controllers];
+    }
+
+    /**
+     * The array under the key, empty when the key is missing.
+     *
+     * @param array<mixed> $parent
+     *
+     * @return array<mixed>
+     */
+    private function readArray(string $path, array $parent, string $key, string $description): array
+    {
+        $value = $parent[$key] ?? [];
+
+        if (! is_array($value)) {
+            throw new RuntimeException(sprintf('%s declares %s that is no object.', $path, $description));
+        }
+
+        return $value;
     }
 
     /**
@@ -408,17 +467,24 @@ class InstallCommand extends Command
         return $value;
     }
 
-    private function requireEntrypoint(SymfonyStyle $io, bool $force): void
+    /**
+     * @return bool false when a package the import map lists could not be downloaded, which it reports
+     */
+    private function requireEntrypoint(SymfonyStyle $io, bool $force): bool
     {
         if ((! $force) && $this->importMapConfigReader->getEntries()->has(self::ENTRYPOINT)) {
             $io->writeln('Skipped the "' . self::ENTRYPOINT . '" entrypoint: importmap.php already declares it.');
 
-            return;
+            return true;
         }
 
-        $this->importMapManager->require([new PackageRequireOptions(self::ENTRYPOINT, path: './assets/sylament.js', entrypoint: true)]);
+        if (! $this->requirePackages($io, [new PackageRequireOptions(self::ENTRYPOINT, path: './assets/sylament.js', entrypoint: true)], 'The "' . self::ENTRYPOINT . '" entrypoint could not be declared in importmap.php')) {
+            return false;
+        }
 
         $io->writeln('Declared the "' . self::ENTRYPOINT . '" entrypoint: importmap.php was regenerated as `importmap:require` writes it, and any package it lists that was not downloaded yet was downloaded.');
+
+        return true;
     }
 
     private function checkLiveComponentRoute(SymfonyStyle $io): void

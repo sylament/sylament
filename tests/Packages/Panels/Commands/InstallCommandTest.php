@@ -305,33 +305,55 @@ it('leaves a declared library the application holds as a path entry to the appli
         ->and((require "{$this->project}/importmap.php")['sortablejs'])->toBe(['path' => './assets/local/sortable.js']);
 });
 
-it('adds each missing controller to controllers.json as its package declares it, autoimport included, and changes no entry the file holds', function (): void {
-    file_put_contents("{$this->project}/assets/controllers.json", <<<'JSON'
-        {
-            "controllers": {
-                "@sylament/forms": {
-                    "select": {
-                        "enabled": false,
-                        "fetch": "lazy"
-                    }
-                },
-                "@acme/widgets": {
-                    "chart": {
-                        "enabled": true,
-                        "fetch": "eager",
-                        "autoimport": {}
-                    }
-                }
-            },
-            "entrypoints": []
-        }
+it("keeps a remote entry's package alias and entrypoint, and leaves an entry outside jsDelivr's ESM build to the application", function (): void {
+    file_put_contents("{$this->project}/importmap.php", "<?php\n\nreturn " . var_export([
+        'app' => ['path' => './assets/app.js', 'entrypoint' => true],
+        '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
+        'sortablejs' => ['version' => '1.15.6', 'package_specifier' => 'sortablejs/modular/sortable.core.esm.js', 'entrypoint' => true],
+        'filepond' => ['version' => '4.30.0', 'esm' => false],
+    ], true) . ";\n");
+    $calls = new ArrayObject();
 
-        JSON);
+    $tester = $this->installCommand($this->project, packages: ($this->packages)(), calls: $calls);
+
+    expect($tester->execute([]))->toBe(Command::SUCCESS)
+        ->and($calls->getArrayCopy())->toContain('resolve @hotwired/stimulus@^3.0.0 sortablejs@^1.15.7')
+        ->and((require "{$this->project}/importmap.php")['sortablejs'])->toEqual(['version' => '1.15.7', 'package_specifier' => 'sortablejs/modular/sortable.core.esm.js', 'entrypoint' => true])
+        ->and((require "{$this->project}/importmap.php")['filepond'])->toEqual(['version' => '4.30.0', 'esm' => false]);
+});
+
+it('adds each missing controller to controllers.json as its package declares it, autoimport included, and changes no entry the file holds', function (string $file, string $expected, string $added): void {
+    file_put_contents("{$this->project}/assets/controllers.json", $file);
 
     $tester = $this->installCommand($this->project, packages: ($this->packages)());
 
     expect($tester->execute([]))->toBe(Command::SUCCESS)
-        ->and(file_get_contents("{$this->project}/assets/controllers.json"))->toBe(<<<'JSON'
+        ->and(file_get_contents("{$this->project}/assets/controllers.json"))->toBe($expected)
+        ->and(($this->display)($tester))->toContain("Added to assets/controllers.json: {$added}.");
+})->with([
+    'a file holding entries' => [
+        <<<'JSON'
+            {
+                "controllers": {
+                    "@sylament/forms": {
+                        "select": {
+                            "enabled": false,
+                            "fetch": "lazy"
+                        }
+                    },
+                    "@acme/widgets": {
+                        "chart": {
+                            "enabled": true,
+                            "fetch": "eager",
+                            "autoimport": {}
+                        }
+                    }
+                },
+                "entrypoints": []
+            }
+
+            JSON,
+        <<<'JSON'
             {
                 "controllers": {
                     "@sylament/forms": {
@@ -370,9 +392,94 @@ it('adds each missing controller to controllers.json as its package declares it,
                 "entrypoints": []
             }
 
-            JSON)
-        ->and(($this->display)($tester))->toContain('Added to assets/controllers.json: @sylament/forms/file-upload, @sylament/support/modal, @symfony/ux-live-component/live.');
-});
+            JSON,
+        '@sylament/forms/file-upload, @sylament/support/modal, @symfony/ux-live-component/live',
+    ],
+    "the recipe's empty list" => [
+        "{\n    \"controllers\": [],\n    \"entrypoints\": []\n}\n",
+        <<<'JSON'
+            {
+                "controllers": {
+                    "@sylament/forms": {
+                        "file-upload": {
+                            "enabled": true,
+                            "fetch": "lazy"
+                        },
+                        "select": {
+                            "enabled": true,
+                            "fetch": "eager"
+                        }
+                    },
+                    "@sylament/support": {
+                        "modal": {
+                            "enabled": true,
+                            "fetch": "eager"
+                        }
+                    },
+                    "@symfony/ux-live-component": {
+                        "live": {
+                            "enabled": true,
+                            "fetch": "eager",
+                            "autoimport": {
+                                "@symfony/ux-live-component/dist/live.min.css": true
+                            }
+                        }
+                    }
+                },
+                "entrypoints": []
+            }
+
+            JSON,
+        '@sylament/forms/file-upload, @sylament/forms/select, @sylament/support/modal, @symfony/ux-live-component/live',
+    ],
+    'an empty file' => [
+        '',
+        <<<'JSON'
+            {
+                "controllers": {
+                    "@sylament/forms": {
+                        "file-upload": {
+                            "enabled": true,
+                            "fetch": "lazy"
+                        },
+                        "select": {
+                            "enabled": true,
+                            "fetch": "eager"
+                        }
+                    },
+                    "@sylament/support": {
+                        "modal": {
+                            "enabled": true,
+                            "fetch": "eager"
+                        }
+                    },
+                    "@symfony/ux-live-component": {
+                        "live": {
+                            "enabled": true,
+                            "fetch": "eager",
+                            "autoimport": {
+                                "@symfony/ux-live-component/dist/live.min.css": true
+                            }
+                        }
+                    }
+                }
+            }
+
+            JSON,
+        '@sylament/forms/file-upload, @sylament/forms/select, @sylament/support/modal, @symfony/ux-live-component/live',
+    ],
+]);
+
+it('fails naming the part of controllers.json that holds no object, before it writes the file', function (string $file, string $message): void {
+    file_put_contents("{$this->project}/assets/controllers.json", $file);
+
+    expect(fn (): int => $this->installCommand($this->project, packages: ($this->packages)())->execute([]))->toThrow(RuntimeException::class, $message)
+        ->and(file_get_contents("{$this->project}/assets/controllers.json"))->toBe($file);
+})->with([
+    'the file' => ["[\"@sylament/forms\"]\n", 'assets/controllers.json holds no object, so'],
+    'the controllers key' => ["{\"controllers\": \"@sylament/forms\"}\n", 'assets/controllers.json holds no object under "controllers"'],
+    "a package's key" => ["{\"controllers\": {\"@sylament/forms\": [\"select\"]}}\n", 'assets/controllers.json holds no object under "@sylament/forms"'],
+]);
 
 it('warns that no controller was added when the application has no controllers.json', function (): void {
     unlink("{$this->project}/assets/controllers.json");
@@ -426,6 +533,29 @@ it('ends with one error naming the cause and the repair when a library cannot be
 })->with([
     'a resolution' => ['resolveFailure', new TransportException('Failed to connect to data.jsdelivr.com port 443 after 3 ms: Could not connect to server.')],
     'a download' => ['downloadFailure', new AssetMapperRuntimeException('Error 404 downloading packages from jsDelivr for "filepond". Check your package names.')],
+]);
+
+it("ends with one error naming the cause and the repair when declaring the entrypoint fails to download the import map's packages", function (): void {
+    file_put_contents("{$this->project}/importmap.php", str_replace('];', "    'sortablejs' => [\n        'version' => '1.15.7',\n    ],\n];", $this->importmap));
+    $failure = new TransportException('Failed to connect to cdn.jsdelivr.net port 443 after 3 ms: Could not connect to server.');
+
+    $tester = $this->installCommand($this->project, downloadFailure: $failure);
+
+    expect($tester->execute([]))->toBe(Command::FAILURE)
+        ->and(mb_substr_count(($this->display)($tester), $failure->getMessage()))->toBe(1)
+        ->and(($this->display)($tester))->toContain('run sylament:install again')
+        ->and(file_get_contents("{$this->project}/assets/sylament.js"))->toBe("import './stimulus_bootstrap.js';\n");
+});
+
+it("refuses a package.json whose symfony section, or a part of it, is no object, naming it", function (mixed $symfony, string $part): void {
+    new Filesystem()->dumpFile("{$this->project}/vendor/sylament/support/assets/package.json", json_encode(['name' => '@sylament/support', 'symfony' => $symfony], JSON_THROW_ON_ERROR));
+
+    expect(fn (): int => $this->installCommand($this->project, packages: ['sylament/support'])->execute([]))->toThrow(RuntimeException::class, $part);
+})->with([
+    'the section' => ['@sylament/support', 'declares a "symfony" that is no object'],
+    'its importmap' => [['importmap' => '@sylament/support'], 'declares a "symfony.importmap" that is no object'],
+    'its controllers' => [['controllers' => 'modal'], 'declares a "symfony.controllers" that is no object'],
+    "a controller's autoimport" => [['controllers' => ['modal' => ['enabled' => true, 'autoimport' => 'styles/index.css']]], 'declares the "modal" controller with an "autoimport" that is no object'],
 ]);
 
 it('is registered as sylament:install', function (): void {

@@ -84,7 +84,7 @@ The storage seam itself is support's [`FilesystemRegistry`](../support/filesyste
 | [`panelAspectRatio()` / `getPanelAspectRatio()`](../../../packages/forms/src/Components/FileUpload.php) | [`panelAspectRatio()`](../../../vendor/filament/forms/src/Components/FileUpload.php) | done | — | — |
 | [`panelLayout()` / `getPanelLayout()`](../../../packages/forms/src/Components/FileUpload.php) | [`panelLayout()`](../../../vendor/filament/forms/src/Components/FileUpload.php) | done | — | — |
 | [`loadingIndicatorPosition()` / `removeUploadedFileButtonPosition()` / `uploadButtonPosition()` / `uploadProgressIndicatorPosition()` and their getters](../../../packages/forms/src/Components/FileUpload.php) | [`FileUpload`](../../../vendor/filament/forms/src/Components/FileUpload.php) | done | — | — |
-| [`mimeTypeMap()` / `getMimeTypeMap()`](../../../packages/forms/src/Components/FileUpload.php) | [`mimeTypeMap()`](../../../vendor/filament/forms/src/Components/FileUpload.php) | done | — | [diverges](#the-bundle-drops-fileponds-mime-database) |
+| [`mimeTypeMap()` / `getMimeTypeMap()`](../../../packages/forms/src/Components/FileUpload.php) | [`mimeTypeMap()`](../../../vendor/filament/forms/src/Components/FileUpload.php) | done | — | [diverges](#the-controller-carries-no-mime-database) |
 | `automaticallyCropImagesToAspectRatio()` / `automaticallyResizeImagesMode()` / `automaticallyResizeImagesToHeight()` / `automaticallyResizeImagesToWidth()` / `automaticallyUpscaleImagesWhenResizing()` and their getters | [`FileUpload`](../../../vendor/filament/forms/src/Components/FileUpload.php) | done | — | [semantics](#imageaspectratio-validates-and-automaticallycropimagestoaspectratio-crops) · [semantics](#a-strict-csp-needs-worker-src-blob) |
 | `orientImagesFromExif()` / `shouldOrientImagesFromExif()` | [`FileUpload`](../../../vendor/filament/forms/src/Components/FileUpload.php) | done | — | [semantics](#exif-orientation-is-the-browsers-on-current-engines) |
 | `imageEditor()` / `circleCropper()` / `editableSvgs()` / `confirmSvgEditing()` / `shouldConfirmSvgEditing()` / `automaticallyOpenImageEditorForAspectRatio()` / `imageEditorViewportWidth()` / `imageEditorViewportHeight()` / `imageEditorMode()` / `imageEditorEmptyFillColor()` / `imageEditorAspectRatioOptions()` / `getImageEditorActions()` and their getters | [`FileUpload`](../../../vendor/filament/forms/src/Components/FileUpload.php) | done | — | [diverges](#getimageeditoractions-carries-methods-and-params-not-alpine) · [diverges](#the-user-facing-text-is-catalogue-messages) · [semantics](#the-auto-open-tolerance-and-the-validators-rounding) · [semantics](#the-editor-re-adds-the-edited-file-as-a-new-upload) · [diverges](#imageeditoremptyfillcolor-takes-no-array) · [diverges](#the-circle-cropper-refuses-an-accept-list-without-png-at-render) · [diverges](#the-editor-is-a-dialog-island-not-an-overlay) · [diverges](#the-edited-files-extension-follows-its-type) · [diverges](#the-editor-reads-the-dimension-fixed-svg-not-the-original) |
@@ -115,7 +115,7 @@ An application overrides a block in `templates/bundles/SylamentFormsBundle/parti
 
 Filament spreads FilePond's locale file for the application's locale, falling back to English, into `FilePond.create()` ([`file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) at `:193`), so FilePond's own labels, progress and error texts follow the locale.
 The port configures no FilePond locale ([controller](../../../packages/forms/assets/src/controllers/file_upload_controller.ts)), so FilePond's built-in interface stays English unless a placeholder replaces its idle label.
-**Next step:** bundle FilePond's locale files with the controller and pass the one for the request's locale, falling back to English, as Filament's `locales[locale] ?? locales['en']` does.
+**Next step:** import FilePond's locale files in the controller and pass the one for the request's locale, falling back to English, as Filament's `locales[locale] ?? locales['en']` does.
 
 ### A disabled field still stores its uploads at dehydration
 
@@ -187,7 +187,7 @@ An aspect-ratio rule also buys a MIME rule: the `Image` constraint carries Symfo
 
 ### The editor re-adds the edited file as a new upload
 
-The image-edit plugin is bundled for its chrome, not for its contract.
+The image-edit plugin is loaded for its chrome, not for its contract.
 It supplies the per-item edit button and the `EDIT_ITEM` route, and the `imageEditEditor` bridge hangs off that route — `open` calls the controller's `#loadEditor()`, `onconfirm` is a **no-op** (Filament's, verbatim), and `oncancel`/`onclose` both close the dialog.
 The confirm-and-metadata contract a commercial editor would answer with `markup`/`filter`/`colors` metadata goes unused here exactly as it does in Filament.
 
@@ -349,9 +349,9 @@ Opening is ordered against the platform rather than against a timer.
 The dialog is `showModal()`ed first and Cropper constructed on the image it contains, and `replace()` runs one `requestAnimationFrame` after the image is read — by which point the dialog has been laid out and the image container has a size to measure.
 Filament reaches that point with a 200 ms `setTimeout` instead, which the port does not need: the crop box binds to real dimensions on the first open.
 
-### The bundle drops FilePond's mime database
+### The controller carries no mime database
 
-`mimeTypeMap()` ships as the extension→MIME override it is, and it is the only thing standing in for the `mime` database Filament bundles.
+`mimeTypeMap()` ships as the extension→MIME override it is, and it is the only thing standing in for the `mime` database Filament's controller imports.
 One case degrades: a file the browser reports no type for, whose extension is not in the map, is handed to `fileValidateTypeDetectType` with nothing to go on.
 The server-side `File(mimeTypes:)` constraint still refuses it, so the failure mode is a server-side refusal rather than a client-side one.
 
@@ -460,7 +460,7 @@ The function itself ports verbatim, its `pt` unit and its three-spelling `viewBo
 
 Filament imports `filepond/dist/filepond.min.css` and the image-preview plugin's CSS through a JS entry, so its compiled `dist/index.css` carries bare top-level `.filepond--*` selectors and three global `@keyframes` (`spin`, `shake`, `fall`) — only a cascade layer scopes them.
 Sylament's stylesheet is page-wide in a host application, so shipping that verbatim would style a host app's own `filepond--*` markup and — worse — steal `@keyframes spin`, which support's loading indicator declares.
-[The bundled-library rule](../../internals/styling.md#why-is-a-bundled-library-styled-under-a-sylament-class) forbids it, and FilePond exposes no class-prefix option (its `className` only adds a class to the root), so the base sheet is **regenerated** instead of imported.
+[The third-party-library rule](../../internals/styling.md#why-is-a-third-party-library-styled-under-a-sylament-class) forbids it, and FilePond exposes no class-prefix option (its `className` only adds a class to the root), so the base sheet is **regenerated** instead of imported.
 
 `packages/support/assets/scripts/scope-vendor-css.mjs` runs in support's `build:css` chain — between `scope-preflight.mjs` and Tailwind — and writes `packages/forms/assets/src/styles/filepond.generated.css` from FilePond's base sheet and its image-preview and image-edit plugins' sheets, which forms' [`index.css`](../../../packages/forms/assets/src/styles/index.css) imports **first** so our skin, in the same layer, wins on order.
 About the script:
@@ -482,7 +482,7 @@ Cropper.js's stylesheet is the second generated vendor sheet: `scope-vendor-css.
 
 ### The download and open action anchors are the port's own
 
-The two action anchors are ours (`sy-fo-file-upload-download-action` / `-open-action` with an inner `-icon` span) rather than vendor's `filepond--download-icon` / `filepond--open-icon`: our JS builds those anchors, so there is no vendor class to select at all — [the bundled-library rule](../../internals/styling.md#why-is-a-bundled-library-styled-under-a-sylament-class)'s second branch has nothing to reach here.
+The two action anchors are ours (`sy-fo-file-upload-download-action` / `-open-action` with an inner `-icon` span) rather than vendor's `filepond--download-icon` / `filepond--open-icon`: our JS builds those anchors, so there is no vendor class to select at all — [the third-party-library rule](../../internals/styling.md#why-is-a-third-party-library-styled-under-a-sylament-class)'s second branch has nothing to reach here.
 Their mask-image payloads are copied verbatim from vendor (`file-upload.css:96-97, 106-107`), which is why the download glyph is a Feather arrow and the open glyph a Heroicons external-link rather than a matched pair; both are MIT and the layout/mask split onto two elements is the port's own, so the anchor carries the box and the span carries the mask.
 
 ### The drop label keeps one `!important`, the opacity FilePond writes inline

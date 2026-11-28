@@ -98,7 +98,7 @@ A host template's `{{ sy_render_action('delete') }}` renders the host's resolved
 ### Asset registration is an AssetMapper prepend
 
 Filament's `packageBooted()` calls `FilamentAsset::register([...], 'filament/actions')` with a single `Js::make('actions', __DIR__ . '/../dist/index.js')`.
-Sylament's translation is a [`prependExtension()`](../../../packages/actions/src/SylamentActionsBundle.php) calling the inherited [`SylamentBundle::prependAssetMapper()`](../../../packages/support/src/SylamentBundle.php), which maps `packages/actions/assets/dist` to `@sylament/actions` ([support-bundle.md](../support/support-bundle.md#the-asset-prepend-is-unconditional-and-the-built-directory-needs-only-stimulus-from-the-importmap)).
+Sylament's translation is a [`prependExtension()`](../../../packages/actions/src/SylamentActionsBundle.php) calling the inherited [`SylamentBundle::prependAssetMapper()`](../../../packages/support/src/SylamentBundle.php), which maps `packages/actions/assets/dist` to `@sylament/actions` ([support-bundle.md](../support/support-bundle.md#the-asset-prepend-is-unconditional-and-the-built-directory-imports-every-library-through-the-importmap)).
 
 Without it the failure is loud rather than silent, which is worth knowing because it lands nowhere near a click.
 StimulusBundle resolves a `controllers.json` entry by reading the PHP package's `assets/package.json` ([`UxPackageReader`](../../../vendor/symfony/stimulus-bundle/src/Ux/UxPackageReader.php) turns `@sylament/actions` back into the `sylament/actions` install path), then calls `assetMapper->getAssetFromSourcePath()` on `<packageDirectory>/` plus the controller's `main` and **throws** `Could not find an asset mapper path that points to the "…" controller` when the path sits outside every registered one ([`ControllersMapGenerator`](../../../vendor/symfony/stimulus-bundle/src/AssetMapper/ControllersMapGenerator.php)).
@@ -107,7 +107,7 @@ The bundle's case makes that call against the compiled container, asking the rea
 
 ### The asset workspace is JS-only, and its importmap block names only Stimulus
 
-`packages/actions/assets` joins the pnpm workspace through [`pnpm-workspace.yaml`](../../../pnpm-workspace.yaml)'s `packages/*/assets` glob; its `tsconfig.json` and `scripts/build-js.mjs` are copies of notifications', identical **modulo each copy's own `BUNDLED_ENTRIES` table**, which is empty here, so every entry ships per-file and unbundled with its import specifiers verbatim.
+`packages/actions/assets` joins the pnpm workspace through [`pnpm-workspace.yaml`](../../../pnpm-workspace.yaml)'s `packages/*/assets` glob; its `tsconfig.json` and `scripts/build-js.mjs` are copies of notifications', identical to every workspace's, so every entry ships per file with its import specifiers verbatim ([how a workspace's JavaScript is built](../../internals/assets.md#how-is-a-workspaces-javascript-built)).
 Keeping the copies in lockstep is manual.
 `@symfony/ux-live-component` is declared dev **and** peer at `^3.2.0`, a floor written in the **npm** half's version numbers, which the PHP package's bundled copy versions independently of (the installed v3.5.1 bundles JS 3.5.1, which the floor admits), and it stays a bare specifier in the built file, resolved by the consuming app's importmap.
 Actions, forms, schemas, tables and panels declare the same dev-and-peer pair; notifications' workspace declares neither, because its toast controller [hands the emit to this one](#the-dispatch-controller-is-page-wide-and-filament-has-no-counterpart-for-it).
@@ -165,10 +165,8 @@ It then reads the trigger's *nearest* live root once, `closest('[data-controller
 3. Anything that rejects, such as `getComponent()` on an element the live application never registers, is **silent**.
    That matches a dispatch nobody listens to, and it is why the `catch` is empty but for its why-swallow comment.
 
-Each root resolves through `resolveComponent()`: UX Live's registry, retried once after that element's `live:connect` when the registry is not ready.
-That is the piece of schemas' [`utils/live_host.ts`](../../../packages/support/assets/src/utils/live_host.ts) this controller carries, minus the `closest()` half the arms need separately, inlined rather than imported, the same per-file-build trade [tables' copy](../tables/tables-bundle.md#the-assets-register-through-assetmapper-as-stimulus-controllers-not-as-alpine-components) records.
-It diverges from both copies in one way, and the reason is where it runs: those two resolve once per controller connect, this one runs from a page-wide click listener, so an unbounded wait would leave one pending promise and one `live:connect` listener behind per click on a root that never connects.
-The wait is bounded by a timeout that rejects into arm 3.
+Each root resolves through support's [`resolveLiveHost()`](../support/javascript-module.md#resolvelivehost-throws-at-once-without-a-live-root-and-waits-at-most-2000-ms-for-its-connect), imported from `@sylament/support`: UX Live's registry, retried once after that element's `live:connect` when the registry is not ready.
+The wait is bounded, because this controller runs from a page-wide click listener, so an unbounded wait would leave one pending promise and one `live:connect` listener behind per click on a root that never connects; the rejection lands in arm 3.
 
 **What the nearest-root preference in arm 2 does and does not buy.**
 It does not change delivery: `Component.emit()` routes through `performEmit(…, emitUp: false, …)` → `findComponents(this, false, matchingName)`, which iterates the whole component registry and skips the current-component filter entirely unless `onlyParents` is true (`findComponents()` in `vendor/symfony/ux-live-component/assets/dist/live_controller.js`), so a listener on a nested relation manager hears a `dispatch()` emitted from the outer page exactly as it hears one emitted from itself.

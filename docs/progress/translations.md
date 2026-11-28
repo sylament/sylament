@@ -73,7 +73,7 @@ A `translateLabel()` key is the generated label, so for these names a catalogue 
 ### CSS class names insert a package code
 
 CSS class names are not a flat prefix swap: bundles above support insert a package code (`sy-fo-input`, `sy-sc-grid`), support-level classes carry none (`sy-icon-btn`), and every template root also gets the bare `sy` marker class.
-A class handed to a bundled library, such as `sy-sortable-ghost` through SortableJS's `ghostClass`, follows [the bundled-library rule](../internals/styling.md#why-is-a-bundled-library-styled-under-a-sylament-class).
+A class handed to a third-party library, such as `sy-sortable-ghost` through SortableJS's `ghostClass`, follows [the third-party-library rule](../internals/styling.md#why-is-a-third-party-library-styled-under-a-sylament-class).
 Why: [`docs/internals/styling.md`](../internals/styling.md#why-do-templates-carry-only-semantic-classes).
 
 ### Custom properties carry the `--sy-` prefix

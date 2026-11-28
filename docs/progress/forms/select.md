@@ -363,7 +363,7 @@ Its two option labels are `components.select.boolean.true` and `.false`, and `tr
 ### `native(false)` switches to the JS control
 
 Filament's `native(false)` switches `Select` from a real `<select>` to its own first-party JavaScript control — `support/resources/js/utilities/select.js`, some 2 400 lines on `@floating-ui/dom` + `sortablejs`.
-The port switches to **that same control**, ported to TypeScript as `packages/forms/assets/src/utils/select.ts` and driven by the thin first-party Stimulus controller `sylament--forms--select`, both bundled into forms' `dist` with `@floating-ui/dom` and `sortablejs`.
+The port switches to **that same control**, ported to TypeScript as `packages/forms/assets/src/utils/select.ts` and driven by the thin first-party Stimulus controller `sylament--forms--select`, the engine shipping as forms' `dist/utils/select.js` beside `@floating-ui/dom` and `sortablejs`, which the application's importmap resolves.
 
 A thin integration around **Tom Select** is the alternative to porting the control, rejected for the friction it carries, every item of it the cost of an engine that does not share the server's contract: an own delete button rendered beside Tom Select's, the dropdown settled by hand, a membership score written to keep the server's option order, `$order` and `$id` kept in sync per option, a duplicate `<option selected>` for the value the map did not carry, the selected label re-targeted after a refresh, and the local filter's throttle zeroed.
 The port's costs (a 2 400-line hand-port with no JS test rig — the engine's verification is a method-by-method vendor diff plus the browser pass) were accepted against exact DOM/CSS parity, `reorderable()`, Floating UI positioning and one shared vocabulary with Filament.

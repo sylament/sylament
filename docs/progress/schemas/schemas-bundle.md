@@ -61,7 +61,7 @@ The Section collapse and expand labels, and the Tabs navigation label, are suppo
 ### The asset prepend needs the built `dist` to exist
 
 Filament's `packageBooted()` calls `FilamentAsset::register([...])` with the schemas `index.js` plus the `actions`/`tabs`/`wizard` `AlpineComponent`s.
-Sylament's translation is a [`prependExtension()`](../../../packages/schemas/src/SylamentSchemasBundle.php) calling the inherited [`SylamentBundle::prependAssetMapper()`](../../../packages/support/src/SylamentBundle.php), which registers `packages/schemas/assets/dist` as `@sylament/schemas` ([support-bundle.md](../support/support-bundle.md#the-asset-prepend-is-unconditional-and-the-built-directory-needs-only-stimulus-from-the-importmap)).
+Sylament's translation is a [`prependExtension()`](../../../packages/schemas/src/SylamentSchemasBundle.php) calling the inherited [`SylamentBundle::prependAssetMapper()`](../../../packages/support/src/SylamentBundle.php), which registers `packages/schemas/assets/dist` as `@sylament/schemas` ([support-bundle.md](../support/support-bundle.md#the-asset-prepend-is-unconditional-and-the-built-directory-imports-every-library-through-the-importmap)).
 The hook and the built `dist` must stay together: `AssetMapperRepository::getDirectories()` throws `InvalidArgumentException` in debug for an absolute path that does not exist, and in prod registers a bogus `0 => '@sylament/schemas'` entry — there is no skip-if-missing branch, and git cannot track an empty directory.
 
 ### The `expand` walk, and the two window events either side of it
@@ -131,16 +131,13 @@ There are no `_startUpload` / `_finishUpload` / `_uploadErrored` / `_removeUploa
 ### The schemas package has a JS workspace of its own
 
 `packages/schemas/assets/` is a pnpm workspace (`@sylament/schemas`, `private`), and it is where the schemas Stimulus controllers live.
-Filament's equivalent JS ships from `filament/schemas` too, so the placement is parity — and the split follows the seams: support ships the chrome (`Tabs`/`TabsItem`/`LoadingIndicator` + `tabs.css`), and the *switching* controller has to be here, because lazy-loaded badges go through the schemas seam and support must not import schemas' helper.
+Filament's equivalent JS ships from `filament/schemas` too, so the placement is parity — and the split follows the seams: support ships the chrome (`Tabs`/`TabsItem`/`LoadingIndicator` + `tabs.css`), and the *switching* controller is here, beside the schemas seam its lazy-loaded badges call through support's [shared module](../support/javascript-module.md#the-schema-component-method-helpers-live-in-supports-shared-module).
 
-- **`scripts/build-js.mjs` is a byte-for-byte copy of actions' with an empty `BUNDLED_ENTRIES`** — the package bundles no third-party library, so every `src/**/*.ts` builds per-file and unbundled, import specifiers shipping verbatim to the browser.
+- **`scripts/build-js.mjs` is a byte-for-byte copy of every other workspace's**, so every `src/**/*.ts` builds per file and unbundled, import specifiers shipping verbatim to the browser ([how a workspace's JavaScript is built](../../internals/assets.md#how-is-a-workspaces-javascript-built)).
   `@hotwired/stimulus` and `@symfony/ux-live-component` are peer **and** dev dependencies (the actions/forms shape: `autoInstallPeers: false` and `strictPeerDependencies: true` mean `tsc` only sees a peer that is also a dev dependency), and both stay bare specifiers the consuming app's importmap resolves.
-- **`package.json` declares an `exports` map.**
-  `{"./utils/*.js": "./src/utils/*.ts"}` is what lets forms import `@sylament/schemas/utils/schema_component_method.js`: under `moduleResolution: "Bundler"` TypeScript resolves the subpath through `exports` and lands on the `.ts` source, and esbuild does the same, so **schemas' `dist` need not exist for forms to typecheck or bundle**.
-  The specifier keeps the house `.js` extension even though `useImportExtensions` governs only relative imports.
-- **`.gitattributes` export-ignores `/assets/scripts`** beside the `/assets/src/controllers`, `/assets/src/utils` and `/assets/tsconfig.json` lines, mirroring forms'.
+  The package imports `@sylament/support` bare for the shared helpers (live host, schema-component-method, cloak), through a `"@sylament/support": "workspace:*"` dev dependency and support's `sylament-source` export condition ([why one module](../../internals/assets.md#why-is-every-shared-utility-one-module-in-support)); the package declares no `exports` map of its own.
+- **`.gitattributes` export-ignores `/assets/scripts`** beside the `/assets/src/controllers` and `/assets/tsconfig.json` lines, mirroring actions'.
   `assets/package.json` is deliberately **not** export-ignored — StimulusBundle's `UxPackageReader` reads its `symfony` key out of the installed composer package.
-  The `"@sylament/schemas": "workspace:*"` devDependency that reaches the split `sylament/forms` archive is inert: nobody `npm install`s a Sylament package, the reader only `json_decode`s and reads `symfony`, and both packages are `private`.
 - **A consuming app opts the controllers in** through its `assets/controllers.json`:
 
   ```json
@@ -176,7 +173,7 @@ The systematic translations:
 Three details worth naming:
 
 - **The lazy-loaded badge DOM is built by hand, then frozen.**
-  The tabs controller calls `getLazyLoadedTabBadges` once on connect through [`callSchemaComponentMethod`](#the-schema-component-method-helper-and-two-utilities-live-in-schemas-assets), and for each `badgePlaceholder` target replaces the loading indicator with support's Badge markup (`sy sy-badge sy-size-sm` + the server's colour classes and inline styles, `sy-badge-label-ctn`/`sy-badge-label` inside) — the badge text through `textContent`, only the server-generated `badgeIconHtml` through `insertAdjacentHTML`.
+  The tabs controller calls `getLazyLoadedTabBadges` once on connect through [`callSchemaComponentMethod`](../support/javascript-module.md#the-schema-component-method-helpers-live-in-supports-shared-module), and for each `badgePlaceholder` target replaces the loading indicator with support's Badge markup (`sy sy-badge sy-size-sm` + the server's colour classes and inline styles, `sy-badge-label-ctn`/`sy-badge-label` inside) — the badge text through `textContent`, only the server-generated `badgeIconHtml` through `insertAdjacentHTML`.
   The placeholder is then stamped `data-live-ignore` so later morphs leave the client-built DOM alone; an appended sibling would be duplicated instead, since UX Live inserts the server's node *after* a client-added one.
   A placeholder the morph replaces re-applies from the cached map through `badgePlaceholderTargetConnected`, and a rejected call empties every placeholder instead of leaving it spinning, which is what the `finally` in vendor's inline `x-data` does.
   `disconnect()` bumps a `#generation` counter so an in-flight answer to a disconnected controller is dropped.
@@ -199,17 +196,6 @@ The controllers are otherwise method-by-method ports, so the places where the be
 2. **`#goToStep()` on an unknown key is a no-op.**
    Vendor guards with `getStepIndex(stepKey) <= -1`, which can never be true, because its own `getStepIndex()` maps a miss to `0` — so vendor silently jumps to the first step.
    Ours compares the key against `#stepKeys()` with `indexOf` and returns.
-
-### The schema-component-method helper and two utilities live in schemas' assets
-
-[`utils/schema_component_method.ts`](../../../packages/support/assets/src/utils/schema_component_method.ts) is the browser half of the [schemas host seam](has-schemas.md), so it ships from schemas; Wizard's `nextStep` and Tabs' `getLazyLoadedTabBadges` call it, and so do forms' `select` and `file-upload` controllers.
-Forms imports it as `@sylament/schemas/utils/schema_component_method.js` through the `exports` map and a `workspace:*` devDependency; esbuild inlines it into forms' bundled controllers, and the standalone copy ships from schemas' `dist`.
-
-Two more utilities sit beside it.
-[`utils/live_host.ts`](../../../packages/support/assets/src/utils/live_host.ts) exports `resolveLiveHost(element)` — the closest `[data-controller~="live"]` ancestor resolved through UX Live's registry, retried once after that root's `live:connect` because `getComponent()` polls for only ~55 ms and the live controller may connect after ours.
-It is the select controller's private `resolveHost()` lifted and generalised (that controller keeps a private copy, the same logic as forms' own `utils/live_host.ts` beside it; [forms-bundle.md](../forms/forms-bundle.md#the-select-controller-binds-a-port-of-filaments-select-utility-to-the-live-host)).
-[`utils/cloak.ts`](../../../packages/support/assets/src/utils/cloak.ts) is a duplicate of support's: the per-file build ships specifiers verbatim, so a cross-package import would have to be a bare specifier every consumer's importmap resolves.
-The duplicate is deliberate and cheap; it collapses if a shared `@sylament/support` importmap entry is ever introduced.
 
 ### The icon alias values drop Filament's `schema::` prefix
 

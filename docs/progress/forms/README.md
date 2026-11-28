@@ -78,8 +78,8 @@ Ports [`filament/forms`](../../../vendor/filament/forms) into [`packages/forms`]
 | [`Components/OneTimeCodeInput.php`](../../../vendor/filament/forms/src/Components/OneTimeCodeInput.php) | todo | — | — |
 | [`Components/Placeholder.php`](../../../vendor/filament/forms/src/Components/Placeholder.php) | skipped | — | [deprecated for `TextEntry::state()`](../README.md#statuses) |
 | [`Components/RelationshipRepeater.php`](../../../vendor/filament/forms/src/Components/RelationshipRepeater.php) | skipped | — | [deprecated for `Repeater::relationship()`](../README.md#statuses) |
-| [`Components/RichEditor.php`](../../../vendor/filament/forms/src/Components/RichEditor.php) | todo | — | — |
-| [`Components/RichEditor/`](../../../vendor/filament/forms/src/Components/RichEditor) | todo | — | — |
+| [`Components/RichEditor.php`](../../../vendor/filament/forms/src/Components/RichEditor.php) | todo | — | [the editor's libraries](../../internals/assets.md#the-rich-editors-libraries) |
+| [`Components/RichEditor/`](../../../vendor/filament/forms/src/Components/RichEditor) | todo | — | [the editor's libraries](../../internals/assets.md#the-rich-editors-libraries) |
 | [`Components/Slider.php`](../../../vendor/filament/forms/src/Components/Slider.php) | todo | — | — |
 | [`Components/Slider/Enums/Behavior.php`](../../../vendor/filament/forms/src/Components/Slider/Enums/Behavior.php) | todo | — | — |
 | [`Components/Slider/Enums/PipsMode.php`](../../../vendor/filament/forms/src/Components/Slider/Enums/PipsMode.php) | todo | — | — |
@@ -105,7 +105,7 @@ Ports [`filament/forms`](../../../vendor/filament/forms) into [`packages/forms`]
 | [`resources/js/components/js-field.js`](../../../vendor/filament/forms/resources/js/components/js-field.js) | todo | — | — |
 | [`resources/js/components/markdown-editor.js`](../../../vendor/filament/forms/resources/js/components/markdown-editor.js) | todo | — | — |
 | [`resources/js/components/markdown-editor/`](../../../vendor/filament/forms/resources/js/components/markdown-editor) | todo | — | — |
-| [`resources/js/components/rich-editor.js`](../../../vendor/filament/forms/resources/js/components/rich-editor.js) | todo | — | — |
-| [`resources/js/components/rich-editor/`](../../../vendor/filament/forms/resources/js/components/rich-editor) | todo | — | — |
+| [`resources/js/components/rich-editor.js`](../../../vendor/filament/forms/resources/js/components/rich-editor.js) | todo | — | [the editor's libraries](../../internals/assets.md#the-rich-editors-libraries) |
+| [`resources/js/components/rich-editor/`](../../../vendor/filament/forms/resources/js/components/rich-editor) | todo | — | [the editor's libraries](../../internals/assets.md#the-rich-editors-libraries) |
 | [`resources/js/components/slider.js`](../../../vendor/filament/forms/resources/js/components/slider.js) | todo | — | — |
 | [`resources/lang/`](../../../vendor/filament/forms/resources/lang) | todo | — | — |

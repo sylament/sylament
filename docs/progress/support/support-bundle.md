@@ -38,7 +38,7 @@ The file also tracks the package's asset entry points: the stylesheet every pack
 | [`PrivateServiceIdsPass`, handing the `Invoker` the ids of the private aliases and of the private services the compiled container builds](../../../packages/support/src/DependencyInjection/Compiler/PrivateServiceIdsPass.php) | — (no Filament source) | done | — | [component.md](component.md#closure-resolution-lives-in-a-service) |
 | [`TwigComponentDecoratorPass`, dropping the `twig.component` tag a decorator of a Twig component carries](../../../packages/support/src/DependencyInjection/Compiler/TwigComponentDecoratorPass.php) | — (no Filament source) | done | — | [component.md](component.md#asdecorator-replaces-a-component-everywhere) |
 | [`RemoveTestOnlyServicesPass`, removing every `sylament.test_only` service unless `framework.test` is on](../../../packages/support/src/DependencyInjection/Compiler/RemoveTestOnlyServicesPass.php) | — (no Filament source) | done | — | [semantics](#a-test-only-service-is-removed-unless-frameworktest-is-on) |
-| [Asset registration](../../../packages/support/src/SylamentSupportBundle.php) | [`FilamentAsset::register([Js::make('support', …)])`](../../../vendor/filament/support/src/SupportServiceProvider.php) | done | — | [semantics](#the-asset-prepend-is-unconditional-and-the-built-directory-needs-only-stimulus-from-the-importmap) |
+| [Asset registration](../../../packages/support/src/SylamentSupportBundle.php) | [`FilamentAsset::register([Js::make('support', …)])`](../../../vendor/filament/support/src/SupportServiceProvider.php) | done | — | [semantics](#the-asset-prepend-is-unconditional-and-the-built-directory-imports-every-library-through-the-importmap) |
 | [Stylesheet entry (`index.css`, `core.css`, `components.css`, `preflight.generated.css`)](../../../packages/support/assets/src/styles/index.css) | [`css/index.css`](../../../vendor/filament/support/resources/css/index.css) | done | — | [semantics](#the-stylesheet-reads-tailwinds-scales-through-sylaments-tokens) · [semantics](#the-generated-sheets-are-committed-so-the-scoped-preflight-is-frozen-at-sylaments-tailwind) · [color-manager.md](color-manager.md) |
 | [The Inter faces (`fonts.css`)](../../../packages/support/assets/src/styles/fonts.css) | [`dist/fonts/inter/index.css`](../../../vendor/filament/filament/dist/fonts/inter/index.css) | done | — | [semantics](#inter-ships-in-the-seven-subsets-filament-ships) |
 | [Token bridge for an application's own Tailwind (`tailwind-bridge.css`)](../../../packages/support/assets/src/styles/tailwind-bridge.css) | — (no Filament source) | done | — | [semantics](#the-token-bridge-maps-colours-and-the-dark-variant-only) |
@@ -60,7 +60,7 @@ Livewire → UX LiveComponent is a systematic [translation](../translations.md#i
 
 ## Semantics
 
-### The asset prepend is unconditional, and the built directory needs only Stimulus from the importmap
+### The asset prepend is unconditional, and the built directory imports every library through the importmap
 
 [`SylamentBundle::prependAssetMapper()`](../../../packages/support/src/SylamentBundle.php), which `prependExtension()` calls here and in every bundle with an `assets/` workspace, registers `packages/support/assets/dist` into `framework.asset_mapper.paths` under the alias `@sylament/support`.
 It is the Symfony analog of Filament registering `Js::make('support', …)` with `FilamentAsset`.
@@ -68,8 +68,8 @@ It is the Symfony analog of Filament registering `Js::make('support', …)` with
 The prepend lives on [`SylamentBundle`](../../../packages/support/src/SylamentBundle.php), so it is one behaviour for every bundle that prepends, and its pin is one case derived over every `SylamentBundle` the kernel registers.
 The prepend is checked where StimulusBundle's controllers-map generator checks it, by asking `AssetMapperInterface` for a built controller by source path and requiring the `@sylament/support` logical path back, so a prepend that is present but misaliased fails where an assertion on the compiled `framework.asset_mapper.paths` array would pass.
 
-What lands in that directory is [`assets/scripts/build-js.mjs`](../../../packages/support/assets/scripts/build-js.mjs)'s business: every `src/**/*.ts` builds per file and unbundled, its import specifiers shipped verbatim for the consuming app's importmap to resolve, except the entries in that script's `BUNDLED_ENTRIES` table, the `dropdown` controller bundling `@floating-ui/dom` and the `sortable` controller bundling `sortablejs` ([sortable.md](sortable.md#sortablejs-is-bundled-twice-pinned-to-one-version)), which inline their library behind a licence banner composed from the installed package and keep `@hotwired/stimulus` external.
-So the prepended directory needs no importmap entry beyond Stimulus itself.
+What lands in that directory is [`assets/scripts/build-js.mjs`](../../../packages/support/assets/scripts/build-js.mjs)'s business: every `src/**/*.ts` builds per file, its import specifiers shipped verbatim for the consuming app's importmap to resolve, and nothing is bundled.
+So the prepended directory needs importmap entries beyond Stimulus: `@symfony/ux-live-component` (UX's own), `@sylament/support` for [the shared module](javascript-module.md) every other package imports, and the `@floating-ui/dom` the `dropdown` controller and the `sortablejs` the `sortable` controller import, both declared under support's `symfony.importmap`, as is the module's own entry ([how a library reaches the application](../../internals/assets.md#how-does-a-library-reach-the-application)).
 
 ### The eager `core` controller loads the package and no stylesheet
 

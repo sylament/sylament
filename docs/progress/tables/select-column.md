@@ -58,7 +58,7 @@ Each block wraps its region inside the region's condition.
 
 The cell ships Filament's native branch only: a plain `<select>` over the whole option map, with no JS control of its own.
 Every blocked row configures or feeds the searchable control Filament renders when `native(false)` is set: search and its debounce, preloading, the dropdown's limit, position, wrapping and HTML labels, the copy for dropdown states a native `<select>` never enters, the label seams that name an option the client holds but the map does not, the Eloquent relationship traversal that feeds search, and the option payload and live methods the control calls.
-That control is forms' [select engine](../forms/forms-bundle.md#the-select-controller-binds-a-port-of-filaments-select-utility-to-the-live-host), whose `utils/select.ts` ships inlined into forms' bundled entry and moves to a shared workspace when a second package consumes it, which this column's JS arms would be.
+That control is forms' [select engine](../forms/forms-bundle.md#the-select-controller-binds-a-port-of-filaments-select-utility-to-the-live-host), whose `utils/select.ts` ships as forms' `dist/utils/select.js` and moves into support's shared module when a second package consumes it ([the promotion rule](../../internals/assets.md#why-is-every-shared-utility-one-module-in-support)), which this column's JS arms would be.
 The relationship family also needs a Doctrine translation of Filament's Eloquent relation walk.
 
 ## Semantics

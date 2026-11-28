@@ -22,7 +22,7 @@ Tables' [`reorderable()`](../tables/table.md#the-drag-control-mounts-per-mode-wh
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [The directive → a Stimulus controller](../../../packages/support/assets/src/controllers/sortable_controller.ts) | [`sortable.js`](../../../vendor/filament/support/resources/js/sortable.js) `Alpine.directive('sortable', …)` | done | — | [diverges](#the-control-attaches-only-where-a-consumer-asks-for-drag) · [diverges](#sortablejs-is-bundled-twice-pinned-to-one-version) |
+| [The directive → a Stimulus controller](../../../packages/support/assets/src/controllers/sortable_controller.ts) | [`sortable.js`](../../../vendor/filament/support/resources/js/sortable.js) `Alpine.directive('sortable', …)` | done | — | [diverges](#the-control-attaches-only-where-a-consumer-asks-for-drag) |
 | [Item marker `x-sortable-item` → `data-sortable-item`](../../../packages/support/assets/src/controllers/sortable_controller.ts) | [`sortable.js`](../../../vendor/filament/support/resources/js/sortable.js) `draggable` + `dataIdAttr` | done | — | — |
 | [Handle marker `x-sortable-handle` → `data-sortable-handle`](../../../packages/support/assets/src/controllers/sortable_controller.ts) | [`sortable.js`](../../../vendor/filament/support/resources/js/sortable.js) `handle` | done | — | — |
 | [`x-sortable-group` → the `group` value](../../../packages/support/assets/src/controllers/sortable_controller.ts) | [`sortable.js`](../../../vendor/filament/support/resources/js/sortable.js) `group: el.getAttribute('x-sortable-group')` | done | — | [semantics](#an-empty-group-value-means-no-group) |
@@ -45,7 +45,7 @@ What a consumer writes, and what it gets back; every consumer builds against thi
 | Options | `{ group, draggable: "[data-sortable-item]", handle: "[data-sortable-handle]", dataIdAttr: "data-sortable-item", animation, ghostClass: "sy-sortable-ghost", onEnd }` — nothing else |
 | Event | `sylament--support--sortable:end`, dispatched on the list element with `bubbles: false`, so nested sortables never hear each other and a consumer binds it on the same element it put the controller on |
 | Event detail | `{ items: string[], item: string \| null, oldDraggableIndex: number, newDraggableIndex: number }` — `items` is `toArray()` (every draggable child's key in the new DOM order), `item` the dragged child's key, and the index pair counts **draggable children only** (a chrome-free list's draggable index is its absolute index); every shipped consumer reads only `items` |
-| Lifecycle | `connect()` calls `Sortable.create(this.element, …)`; `disconnect()` destroys the instance and nulls the field. The instance is a private field — never `Sortable.get()`, which cannot see across two bundled copies (each carries its own expando key) |
+| Lifecycle | `connect()` calls `Sortable.create(this.element, …)`; `disconnect()` destroys the instance and nulls the field. The instance is a private field — never `Sortable.get()`, because the instance is the controller's own state |
 | Touch | native HTML5 drag-and-drop where the browser has it; iOS and Android Chrome take SortableJS' fallback, whose cloned ghost is appended inside the list (`fallbackOnBody` left at `false`) |
 
 Both values are read once, at `connect()`: a consumer that changes `animationDuration` after connect gets the old value until the controller reconnects.
@@ -125,7 +125,7 @@ That follows the `CheckboxList` precedent of attaching a controller only when th
 
 `ghostClass` is handed `sy-sortable-ghost` and [`sortable.css`](../../../packages/support/assets/src/styles/components/sortable.css) styles it (`@apply opacity-30`, Filament's rule for `fi-sortable-ghost`).
 `chosenClass`, `dragClass` and `fallbackClass` are left at SortableJS' defaults (`sortable-chosen`, `sortable-drag`, `sortable-fallback`) and are **not** styled.
-This is [the bundled-library rule](../../internals/styling.md#why-is-a-bundled-library-styled-under-a-sylament-class) at work: the toolkit's stylesheet is page-wide, so selecting `.sortable-ghost` bare would style a host app's own widget of the same name — a class a bundled library emits is reachable only under a `sy-` name we hand the library ourselves, which is what `ghostClass` lets us do and what leaving the other three unstyled avoids needing.
+This is [the third-party-library rule](../../internals/styling.md#why-is-a-third-party-library-styled-under-a-sylament-class) at work: the toolkit's stylesheet is page-wide, so selecting `.sortable-ghost` bare would style a host app's own widget of the same name — a class a third-party library emits is reachable only under a `sy-` name we hand the library ourselves, which is what `ghostClass` lets us do and what leaving the other three unstyled avoids needing.
 
 `fallbackOnBody` is likewise left at `false` deliberately.
 Setting it `true` would append the touch-mode ghost to `<body>`, outside the `.sy` scope the toolkit's preflight and the `.dark` theme class both live under, and the ghost would render unstyled.
@@ -134,10 +134,4 @@ Setting it `true` would append the touch-mode ghost to `<body>`, outside the `.s
 
 Filament's `sortable.js` does `window.Sortable = Sortable` so Blade expressions can reach `$event.target.sortable`.
 The house assigns no globals anywhere, so the instance is a private class field and the only way out of the controller is the event.
-`Sortable.get(element)` is not an escape hatch either: it reads an expando key minted per bundle, and a page carrying both this control and forms' select control has two independently bundled copies of SortableJS whose expandos differ, so a lookup from the wrong copy silently returns `undefined`.
-
-### SortableJS is bundled, twice, pinned to one version
-
-The controller is a `BUNDLED_ENTRIES` build in [`packages/support/assets/scripts/build-js.mjs`](../../../packages/support/assets/scripts/build-js.mjs) (`external: ['@hotwired/stimulus']`, `license: 'sortablejs'`), so `sortablejs` is inlined into `dist/controllers/sortable_controller.js` behind the banner the build composes from the installed package, and consumers need no importmap entry for it.
-Forms' `select` controller bundles its own copy the same way, so a page using both carries the library twice — the shape the [SortableJS grant](../../internals/dependencies.md#third-party-grants) sets, each dist inlining its own copy as Filament's own builds do.
-The two copies are kept from drifting into different **versions** by a `sortablejs: "^1.15.7"` override in [`pnpm-workspace.yaml`](../../../pnpm-workspace.yaml); nothing keeps them from being two objects at runtime, which is the point of the private-instance rule above.
+`Sortable.get(element)` is not an escape hatch either: the instance is the controller's own state, which an application has no reason to read back out of the element.

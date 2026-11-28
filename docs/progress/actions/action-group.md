@@ -309,7 +309,7 @@ That call writes only the *default* slot, so an explicit `template()` / `trigger
 ### Nested groups default to `right-start` where Filament writes `right-top`
 
 Filament's `actions()` stamps `$action->defaultDropdownPlacement('right-top')` on every nested `ActionGroup`, so a submenu opens to the side rather than below.
-The port stamps `'right-start'` in the same place, and the difference is a **correction, not a preference**: the value is passed straight through to Floating UI, whose `Placement` type is `Side | AlignedPlacement`, where `AlignedPlacement` is the template literal `${Side}-${Alignment}` and `Alignment = 'start' | 'end'` (`@floating-ui/utils`'s `floating-ui.utils.d.ts`, the bundled copy this repo ships).
+The port stamps `'right-start'` in the same place, and the difference is a **correction, not a preference**: the value is passed straight through to Floating UI, whose `Placement` type is `Side | AlignedPlacement`, where `AlignedPlacement` is the template literal `${Side}-${Alignment}` and `Alignment = 'start' | 'end'` (`@floating-ui/utils`'s `floating-ui.utils.d.ts`, which the installed `@floating-ui/dom` depends on).
 `right-top` is not a member of that union, because `top` is not an alignment, so Floating UI does not resolve it as "right, top-aligned"; `right-start` is the typed spelling of what Filament visibly means.
 Only the default is stamped, so an explicit `dropdownPlacement()` on the child still wins.
 Revisit only if Floating UI adds `-top` / `-bottom` aliases.

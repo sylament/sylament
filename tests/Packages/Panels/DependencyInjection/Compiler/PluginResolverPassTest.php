@@ -52,6 +52,16 @@ it('refuses an alias over a plugin id, naming the decorator to write', function 
         ->and(fn () => new PluginResolverPass()->process($this->builder))->toThrow(LogicException::class, '#[AsDecorator(decorates: ' . GreetingPlugin::class . '::class)]');
 });
 
+it('refuses an alias of a plugin class onto a service of that class, naming its class id', function (): void {
+    $this->builder->register('greeting', GreetingPlugin::class);
+    $this->builder->setAlias(GreetingPlugin::class, 'greeting');
+
+    expect(fn () => new PluginResolverPass()->process($this->builder))->toThrow(
+        LogicException::class,
+        sprintf('The plugin service "%1$s" is an alias of "greeting", which defines %1$s itself: register the plugin under its class id,', GreetingPlugin::class),
+    );
+});
+
 it('refuses a decorator of a plugin whose class does not extend the plugin, naming both', function (): void {
     $this->builder->register(GreetingPlugin::class, GreetingPlugin::class);
     $this->builder->register('swap', TemplateSwapPlugin::class)

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Support\Assets\Css;
+use Sylament\Support\Assets\Theme;
 use Sylament\Support\Colors\Color;
 use Sylament\Support\Colors\ColorManager;
 use Sylament\Support\Colors\Components\BadgeComponent;
@@ -81,12 +82,13 @@ it('links the sheets it is handed after the fonts sheet, a remote one and a remo
     ]);
 });
 
-it('refuses a sheet whose path AssetMapper does not know, or that has no path, naming it', function (Css $sheet, string $message): void {
-    expect(fn (): string => $this::getContainer()->get('twig')->createTemplate('{{ sylament_styles(assets: [sheet]) }}')->render(['sheet' => $sheet]))
+it('refuses a sheet whose path AssetMapper does not know, or that has no path, naming it', function (?Theme $theme, ?Css $sheet, string $message): void {
+    expect(fn (): string => $this::getContainer()->get('twig')->createTemplate('{{ sylament_styles(theme: theme, assets: assets) }}')->render(['theme' => $theme, 'assets' => $sheet instanceof Css ? [$sheet] : []]))
         ->toThrow(RuntimeError::class, $message);
 })->with([
-    'an unknown path' => [fn (): Css => Css::make('blog', 'styles/nope.css')->package('acme/blog'), 'The stylesheet "blog" of package "acme/blog" names "styles/nope.css", which is no asset AssetMapper knows: `debug:asset-map` lists the logical paths it serves'],
-    'no path' => [fn (): Css => Css::make('blog')->package('acme/blog'), 'The stylesheet "blog" of package "acme/blog" has no path.'],
+    'an unknown path' => [null, fn (): Css => Css::make('blog', 'styles/nope.css')->package('acme/blog'), 'The stylesheet "blog" of package "acme/blog" names "styles/nope.css", which is no asset AssetMapper knows: `debug:asset-map` lists the logical paths it serves'],
+    'no path' => [null, fn (): Css => Css::make('blog')->package('acme/blog'), 'The stylesheet "blog" of package "acme/blog" has no path.'],
+    'a theme with no path' => [fn (): Theme => Theme::make('studio'), null, 'The theme "studio" has no path.'],
 ]);
 
 it('writes the attributes it is handed on every link and style it prints', function (): void {

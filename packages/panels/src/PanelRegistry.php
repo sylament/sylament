@@ -81,7 +81,7 @@ class PanelRegistry
     }
 
     /**
-     * Whether a provider's `panel()` is running, so a reader of the current panel answers for no panel instead of building the panels again.
+     * Whether a provider's `panel()` is running, so a reader of the current panel answers for no panel instead of reaching `all()`'s re-entry guard.
      *
      * @internal
      */

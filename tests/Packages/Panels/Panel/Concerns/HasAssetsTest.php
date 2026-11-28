@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Panels\Panel;
 use Sylament\Support\Assets\Asset;
+use Sylament\Support\Assets\Css;
 use Sylament\Support\Assets\Theme;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -27,5 +28,18 @@ it('refuses a theme, naming theme(), and any asset that is no stylesheet', funct
         ->and(fn (): Panel => Panel::make()->assets([new class ('font') extends Asset {}]))->toThrow(
             LogicException::class,
             'Panel::assets() takes only stylesheets (Sylament\Support\Assets\Css): the asset "font" is a ',
+        )
+        ->and(fn (): Panel => Panel::make()->assets(['styles/x.css']))->toThrow(
+            LogicException::class,
+            'Panel::assets() takes only stylesheets (Sylament\Support\Assets\Css): it was handed a string, so wrap a sheet\'s path as Css::make(\'<id>\', \'<path>\').',
         );
+});
+
+it('refuses a whole call before it files any sheet it was handed under the package', function (): void {
+    $panel = Panel::make();
+    $sheet = Css::make('a', 'styles/stylesheets/panel-first.css');
+
+    expect(fn (): Panel => $panel->assets([$sheet, Theme::make('studio', 'styles/panel-theme.css')], 'fixtures/panel'))->toThrow(LogicException::class, 'Panel::assets() takes no theme')
+        ->and($sheet->getPackage())->toBeNull()
+        ->and($panel->getAssets())->toBe([]);
 });

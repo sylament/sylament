@@ -108,9 +108,10 @@ describe('document', function (): void {
             ->and(array_count_values($labels)['font'])->toBe(3);
     });
 
-    it("prints Sylament's sheet, the fonts sheet, the app-wide sheets, the panel's sheets, then the palette, each sheet tracked for Turbo", function (): void {
+    it("prints Sylament's sheet, the fonts sheet, the app-wide sheets, the panel's sheets, then the palette, each sheet tracked for Turbo, identically on every page of the panel", function (): void {
         $this::bootKernel(['environment' => 'registered_stylesheets']);
 
+        $tracked = fn (string $uri): array => $this->visit($uri)->filter('head [data-turbo-track]')->each(fn (Crawler $element): string => $element->outerHtml());
         $head = $this->visit('/panel-stylesheets')->filter('head > link[rel="stylesheet"], head > style');
         $labels = $head->each(fn (Crawler $element): string => match (true) {
             $element->nodeName() === 'style' => str_contains($element->text(), '@layer theme') ? 'root' : 'palette',
@@ -123,7 +124,8 @@ describe('document', function (): void {
         });
 
         expect($labels)->toBe(['sylament', 'fonts', 'app-wide zeta', 'app-wide alpha', 'panel', 'panel', 'panel', 'palette', 'root'])
-            ->and($head->filter('link')->each(fn (Crawler $link): ?string => $link->attr('data-turbo-track')))->toBe(array_fill(0, 7, 'reload'));
+            ->and($head->filter('link')->each(fn (Crawler $link): ?string => $link->attr('data-turbo-track')))->toBe(array_fill(0, 7, 'reload'))
+            ->and($tracked('/panel-stylesheets/notes-page'))->toBe($tracked('/panel-stylesheets'));
     });
 
     it("nonces the panel's two styles under a CSP bundle and none of its sheets", function (): void {

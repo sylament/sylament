@@ -9,6 +9,7 @@ use LogicException;
 use Sylament\Tables\Columns\Summarizers\Summarizer;
 use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tables\Table;
+use Sylament\Tables\Testing\Testable;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -23,6 +24,17 @@ trait TablesHelpers
         TextColumn::make($column)->table(Table::make(new SummarizerMountHost()))->summarize($summarizer);
 
         return $this->renderViewComponent($summarizer->query($query ?? $this->entityManager()->createQueryBuilder()->select('jar')->from(LarderJar::class, 'jar')));
+    }
+
+    /**
+     * The table host's tester once it has asserted that the table shows `$records`: PHPStan analyses this call site,
+     * so a tester seam whose template no longer reaches the call fails `composer test:static` here.
+     *
+     * @param iterable<object|array<string, mixed>|string|int> $records
+     */
+    protected function createTableShowing(string $name, iterable $records): Testable
+    {
+        return $this->createLiveComponent($name)->assertCanSeeTableRecords($records);
     }
 
     /**

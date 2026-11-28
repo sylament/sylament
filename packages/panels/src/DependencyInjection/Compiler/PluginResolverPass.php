@@ -154,6 +154,14 @@ final class PluginResolverPass implements CompilerPassInterface
             $target = (string) $alias;
             $class = $container->hasDefinition($target) ? $container->getDefinition($target)->getClass() ?? $target : $target;
 
+            if ($class === $id) {
+                throw new LogicException(sprintf(
+                    'The plugin service "%1$s" is an alias of "%2$s", which defines %1$s itself: register the plugin under its class id, with $services->set(%1$s::class) or a load() glob, and give it no alias, so a decorator of %1$s is checked against the plugin it replaces.',
+                    $id,
+                    $target,
+                ));
+            }
+
             throw new LogicException(sprintf(
                 'The plugin service "%1$s" is an alias of "%2$s", so %1$s::make() never reaches "%3$s". A plugin is replaced only by decorating it: put #[AsDecorator(decorates: %1$s::class)] on "%3$s".',
                 $id,

@@ -29,7 +29,7 @@ trait HasAssets
             }
 
             if (!$asset instanceof Css) {
-                throw new LogicException(sprintf('Panel::assets() takes only stylesheets (%s): the asset "%s" is a %s, a kind Sylament does not register.', Css::class, $asset->getId(), $asset::class));
+                throw new LogicException(sprintf('Panel::assets() takes only stylesheets (%s): %s', Css::class, self::describeNonStylesheet($asset)));
             }
 
             $stylesheets[] = $asset;
@@ -41,6 +41,18 @@ trait HasAssets
         ];
 
         return $this;
+    }
+
+    /**
+     * Takes any value, since a caller that ignores the documented type hands in a bare path as `theme()` takes one.
+     */
+    private static function describeNonStylesheet(mixed $asset): string
+    {
+        if ($asset instanceof Asset) {
+            return sprintf('the asset "%s" is a %s, a kind Sylament does not register.', $asset->getId(), $asset::class);
+        }
+
+        return sprintf("it was handed a %s, so wrap a sheet's path as Css::make('<id>', '<path>').", get_debug_type($asset));
     }
 
     /**

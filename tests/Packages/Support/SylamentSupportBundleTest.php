@@ -73,14 +73,17 @@ it('refuses a stylesheet that is neither a path nor false', function (): void {
     );
 });
 
-it('refuses a stylesheet keyed by a number, naming it, since each sheet is keyed by package then by id', function (): void {
+it('refuses a stylesheet keyed by a number, naming it, since each sheet is keyed by package then by id', function (array $stylesheets): void {
     $extension = new SylamentSupportBundle()->getContainerExtension();
 
-    expect(fn () => $extension?->load([['stylesheets' => ['acme/blog' => ['@acme/blog/blog.css']]]], new ContainerBuilder()))->toThrow(
+    expect(fn () => $extension?->load([['stylesheets' => $stylesheets]], new ContainerBuilder()))->toThrow(
         InvalidConfigurationException::class,
         'Invalid configuration for path "sylament.stylesheets": The stylesheet key 0 is a number: each sheet is keyed by package, then by id',
     );
-});
+})->with([
+    'a numeric id' => [['acme/blog' => ['@acme/blog/blog.css']]],
+    'a numeric package' => [[['blog' => '@acme/blog/blog.css']]],
+]);
 
 it("wires its icon manager's renderer null-on-invalid", function (): void {
     $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test']));

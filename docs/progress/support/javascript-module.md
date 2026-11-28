@@ -35,12 +35,12 @@ Their tier is row J13 of [stability.md](../../internals/stability.md#javascript-
 | the detail types | types | `ThemeMode`, `ThemeChangedDetail`, `ModalDetail`, `SortableInitDetail`, `SortablePreConnectDetail`, `SortableConnectDetail`, `SortableEndDetail`, `FileUploadInitDetail`, `FileUploadPreConnectDetail`, `FileUploadConnectDetail` |
 | the library types | types | `SortableLibrary`, `SortableInstance`, `FilePondLibrary`, `FilePondInstance`: Sylament-owned structural types holding only the members an extender needs |
 
-The entry reaches an application's importmap by one of three routes, and a page that imports `@sylament/support` without it fails to resolve the specifier:
+The entry reaches an application's importmap by these routes, and a page that imports `@sylament/support` without it fails to resolve the specifier:
 
 | Route | When | What it writes |
 | --- | --- | --- |
-| Flex | `composer require` and `composer update` of `sylament/support` | the entry `'@sylament/support' => ['path' => '@sylament/support/utils/index.js']` (a mirrored install writes `./vendor/sylament/support/assets/dist/utils/index.js`), once, never rewritten |
-| `sylament:install` | an application without Flex, or Flex 2.11 before the bundles are registered ([bundles.md](../../internals/bundles.md#why-does-an-application-register-the-bundles-by-hand)) | every declared entry the importmap lacks, as Flex would |
+| Flex | `composer require` and `composer update` of `sylament/support` | the entry `'@sylament/support' => ['path' => './vendor/sylament/support/assets/dist/utils/index.js']` (a symlinked path-repository install writes the logical path `@sylament/support/utils/index.js`), once, never rewritten |
+| `sylament:install` | an application without Flex, or on Flex 2.11 once its bundles are listed in `config/bundles.php` ([bundles.md](../../internals/bundles.md#why-does-an-application-register-the-bundles-by-hand)) | every declared entry the importmap lacks, as Flex would |
 | by hand | neither of the above | the same `path` entry in `importmap.php` |
 
 ## Semantics
@@ -62,7 +62,7 @@ The reasoning and the monorepo's resolution of the bare name are in [assets.md](
 [`resolveLiveHost()`](../../../packages/support/assets/src/utils/live_host.ts) is one policy for every caller, in actions, forms, panels, schemas and tables.
 It throws at once when neither the element nor an ancestor is a `[data-controller~="live"]` root.
 Otherwise it returns `getComponent(root)`, and when that rejects, because UX Live's registry polls for about 55 ms and the live controller may connect after the caller, it waits for that root's own `live:connect` at most 2000 ms, then rejects naming the root that never connected.
-The bound is the reason it is one function: an unbounded wait leaves a listener and a pending promise behind for every call on a root whose live controller never connects, the failure `dispatch` already bounded for itself.
+The bound is the reason it is one function: an unbounded wait leaves a listener and a pending promise behind for every call on a root whose live controller never connects, which `dispatch`'s page-wide click listener would repeat per click.
 `live:connect` is matched by `event.target`, because a nested host's event bubbles through the same element.
 A caller that needs a host throws on the rejection (`select`), and one that tolerates its absence catches it (`dispatch`).
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Tests\Architecture;
 
+use Sylament\Tests\Architecture\Manifests\ImportedLibraries;
 use Sylament\Tests\Architecture\Manifests\PackageManifest;
 
 /**
@@ -120,4 +121,23 @@ it('export-ignores every assets/src directory of each package but styles', funct
     }
 
     expect($leaks)->toBe([]);
+});
+
+it('requires the Composer package that serves each Sylament or UX module a dist file imports', function (): void {
+    $servedBy = ['@symfony/ux-live-component' => 'symfony/ux-live-component', '@sylament/support' => 'sylament/support'];
+    $checked = [];
+    $missing = [];
+
+    foreach (ImportedLibraries::importedSpecifiers(dirname(__DIR__, 2) . '/packages') as $package => $specifiers) {
+        foreach (array_intersect_key($servedBy, array_flip($specifiers)) as $specifier => $composerPackage) {
+            $checked[] = "{$package} {$composerPackage}";
+
+            if (!array_key_exists($composerPackage, PackageManifest::of($package)['require'])) {
+                $missing[] = "{$package}'s dist imports {$specifier}, which its composer.json does not require as {$composerPackage}";
+            }
+        }
+    }
+
+    expect($checked)->toContain('support symfony/ux-live-component', 'forms sylament/support')
+        ->and($missing)->toBe([], implode("\n", $missing));
 });

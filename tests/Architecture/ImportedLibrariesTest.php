@@ -32,8 +32,8 @@ it('reports each clause a planted workspace breaks', function (): void {
     try {
         $filesystem->dumpFile("{$packages}/alpha/assets/package.json", $manifest(['@hotwired/stimulus' => '^3.0.0', 'lib-declared' => '^1.0.0', 'lib-shared' => '^2.0.0', 'lib-local' => 'path:%PACKAGE%/vendor/lib.js']));
         $filesystem->dumpFile("{$packages}/alpha/assets/dist/controllers/a_controller.js", "import { Controller } from \"@hotwired/stimulus\";\nimport \"lib-undeclared\";\nimport s from \"lib-shared\";\n");
-        $filesystem->dumpFile("{$packages}/beta/assets/package.json", $manifest(['@hotwired/stimulus' => '^3.0.0', 'lib-shared' => '^2.1.0', '@sylament/beta' => 'path:%PACKAGE%/dist/index.js']));
-        $filesystem->dumpFile("{$packages}/beta/assets/dist/controllers/b_controller.js", "/*! lib-shared 2.1.0 | MIT License */\nimport { resolveLiveHost } from \"@sylament/support\";\nimport s from \"lib-shared\";\n");
+        $filesystem->dumpFile("{$packages}/beta/assets/package.json", $manifest(['@hotwired/stimulus' => '^3.0.0', 'lib-shared' => '^2.1.0', 'lib-exact' => '1.4.0', '@sylament/beta' => 'path:%PACKAGE%/dist/index.js']));
+        $filesystem->dumpFile("{$packages}/beta/assets/dist/controllers/b_controller.js", "/*! lib-shared 2.1.0 | MIT License */\nimport { resolveLiveHost } from \"@sylament/support\";\nimport s from \"lib-shared\";\nimport e from \"lib-exact\";\n");
         $filesystem->dumpFile("{$packages}/gamma/assets/src/styles/index.css", '');
 
         expect(ImportedLibraries::importmapMismatches($packages))->toBe([
@@ -41,6 +41,7 @@ it('reports each clause a planted workspace breaks', function (): void {
             'alpha imports lib-undeclared, which its symfony.importmap declares at no range',
         ])
             ->and(ImportedLibraries::conflictingRanges($packages))->toBe(['lib-shared: alpha ^2.0.0, beta ^2.1.0'])
+            ->and(ImportedLibraries::nonCaretRanges($packages))->toBe(['beta declares lib-exact at 1.4.0'])
             ->and(ImportedLibraries::thirdPartyPathEntries($packages))->toBe(['alpha declares lib-local as path:%PACKAGE%/vendor/lib.js'])
             ->and(ImportedLibraries::bannerCarriers($packages))->toBe(['beta/assets/dist/controllers/b_controller.js']);
     } finally {
@@ -48,7 +49,7 @@ it('reports each clause a planted workspace breaks', function (): void {
     }
 });
 
-it('refuses a scan with no workspace or a workspace without built JavaScript', function (): void {
+it('refuses a scan with no workspace or a TypeScript workspace without built JavaScript, and scans a stylesheet-only one', function (): void {
     $packages = WorkerDirectory::path() . '/' . uniqid('imported-libraries-', true);
     $filesystem = new Filesystem();
 
@@ -58,7 +59,12 @@ it('refuses a scan with no workspace or a workspace without built JavaScript', f
         expect(static fn (): array => ImportedLibraries::importmapMismatches($packages))->toThrow(UnexpectedValueException::class, 'has an assets/package.json');
 
         $filesystem->dumpFile("{$packages}/alpha/assets/package.json", json_encode(['name' => 'planted'], JSON_THROW_ON_ERROR));
+        $filesystem->dumpFile("{$packages}/alpha/assets/src/styles/index.css", '');
         $filesystem->dumpFile("{$packages}/alpha/assets/dist/styles/index.css", '');
+
+        expect(ImportedLibraries::importmapMismatches($packages))->toBe([]);
+
+        $filesystem->dumpFile("{$packages}/alpha/assets/src/controllers/a_controller.ts", '');
 
         expect(static fn (): array => ImportedLibraries::importmapMismatches($packages))->toThrow(UnexpectedValueException::class, 'has no built JavaScript in dist/');
     } finally {
@@ -79,6 +85,12 @@ describe('the built dist of every asset workspace', function (): void {
         $conflicts = ImportedLibraries::conflictingRanges($packages);
 
         expect($conflicts)->toBe([], "Two packages declare one library at different ranges, and the application's importmap holds one entry for it:\n" . implode("\n", $conflicts));
+    });
+
+    it('declares every library at a caret floor', function () use ($packages): void {
+        $ranges = ImportedLibraries::nonCaretRanges($packages);
+
+        expect($ranges)->toBe([], "A package declares a library at a range that is no caret floor (.claude/rules/frontend.md):\n" . implode("\n", $ranges));
     });
 
     it('declares no third-party library as a path entry', function () use ($packages): void {

@@ -31,9 +31,26 @@ final class ImportedLibraries
      */
     public static function specifiersIn(string $source): array
     {
-        preg_match_all('/\b(?:import\s*\(\s*|import\s*|from\s*)(["\'])([^"\'\s]+)\1/', $source, $matches);
+        return array_values(array_filter(self::allSpecifiersIn($source), static fn (string $specifier): bool => 1 !== preg_match('#^(?:\.|/|[a-z][a-z0-9+.-]*:)#i', $specifier)));
+    }
 
-        return array_values(array_unique(array_filter($matches[2], static fn (string $specifier): bool => 1 !== preg_match('#^(?:\.|/|[a-z][a-z0-9+.-]*:)#i', $specifier))));
+    /**
+     * @return list<string> the relative specifiers the module imports, in the order they first appear
+     */
+    public static function relativeSpecifiersIn(string $source): array
+    {
+        return array_values(array_filter(self::allSpecifiersIn($source), static fn (string $specifier): bool => str_starts_with($specifier, '.')));
+    }
+
+    /**
+     * @return array<string, list<string>> each package that has an asset workspace => the bare specifiers its dist
+     *                                     imports
+     *
+     * @throws JsonException
+     */
+    public static function importedSpecifiers(string $packages): array
+    {
+        return array_map(self::importedBy(...), self::workspaces($packages));
     }
 
     /**
@@ -63,6 +80,29 @@ final class ImportedLibraries
         sort($mismatches);
 
         return $mismatches;
+    }
+
+    /**
+     * @return list<string> each versioned constraint a package declares under `symfony.importmap` that is no caret
+     *                      floor
+     *
+     * @throws JsonException
+     */
+    public static function nonCaretRanges(string $packages): array
+    {
+        $ranges = [];
+
+        foreach (self::workspaces($packages) as $package => $assets) {
+            foreach (self::importmap($assets) as $name => $constraint) {
+                if (!str_starts_with($constraint, self::PATH_PREFIX) && !str_starts_with($constraint, '^')) {
+                    $ranges[] = "{$package} declares {$name} at {$constraint}";
+                }
+            }
+        }
+
+        sort($ranges);
+
+        return $ranges;
     }
 
     /**
@@ -140,7 +180,7 @@ final class ImportedLibraries
      *
      * @throws UnexpectedValueException when no package has an asset workspace, so every scan would pass vacuously
      */
-    private static function workspaces(string $packages): array
+    public static function workspaces(string $packages): array
     {
         $workspaces = [];
 
@@ -174,9 +214,10 @@ final class ImportedLibraries
     /**
      * @return array<string, string> each dist JavaScript file's path => its source
      *
-     * @throws UnexpectedValueException when the workspace has no built JavaScript, which would compare nothing
+     * @throws UnexpectedValueException when the workspace's src/ holds TypeScript but its dist/ no JavaScript, which
+     *                                  would compare nothing
      */
-    private static function distFiles(string $assets): array
+    public static function distFiles(string $assets): array
     {
         $files = [];
 
@@ -186,11 +227,22 @@ final class ImportedLibraries
             }
         }
 
-        if ([] === $files) {
+        if ([] === $files && is_dir("{$assets}/src") && Finder::create()->files()->in("{$assets}/src")->name('*.ts')->hasResults()) {
             throw new UnexpectedValueException("{$assets} has no built JavaScript in dist/: run pnpm build.");
         }
 
         return $files;
+    }
+
+    /**
+     * @return list<string> every specifier the module imports, statically, as a re-export, for its side effect or
+     *                      dynamically, in the order they first appear
+     */
+    private static function allSpecifiersIn(string $source): array
+    {
+        preg_match_all('/\b(?:import\s*\(\s*|import\s*|from\s*)(["\'])([^"\'\s]+)\1/', $source, $matches);
+
+        return array_values(array_unique($matches[2]));
     }
 
     /**

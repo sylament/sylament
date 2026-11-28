@@ -24,9 +24,9 @@ it('offers a button per theme, each picking its theme and closing the menu it si
         ]);
 });
 
-it("themes an application's own page through the head script partial and the switcher, both on the default mode it passes", function (): void {
+it("themes an application's own page through the head script partial, which listens for the theme event, and the switcher, both on the default mode it passes", function (): void {
     $page = new Crawler($this::getContainer()->get('twig')->render('@Fixtures/support/application-page.html.twig'));
 
-    expect($page->filter(Selectors::THEME_SCRIPT)->each(fn (Crawler $script): ?string => $script->attr('data-default-mode')))->toBe(['light'])
+    expect($page->filter(Selectors::THEME_SCRIPT)->each(fn (Crawler $script): array => [$script->attr('data-default-mode'), str_contains($script->text(), "addEventListener('sy:theme-changed'")]))->toBe([['light', true]])
         ->and($page->filter('body ' . Selectors::THEME_SWITCHER)->attr(Selectors::THEME_SWITCHER_DEFAULT_MODE))->toBe('light');
 });

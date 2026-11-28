@@ -6,17 +6,36 @@
     <script{% guard function csp_nonce %} nonce="{{ csp_nonce('script') }}"{% endguard %} data-default-mode="{{ defaultMode }}">
         (() => {
             const modes = ['light', 'dark', 'system'];
-            let mode = null;
-            try { mode = window.localStorage.getItem('sylament.theme'); } catch {}
-            if (!modes.includes(mode)) {
-                mode = document.currentScript.dataset.defaultMode;
+            const key = 'sylament.theme';
+            const media = window.matchMedia('(prefers-color-scheme: dark)');
+            const state = (window[Symbol.for('sylament.theme')] ??= { listening: false, defaultMode: 'system' });
+            state.defaultMode = modes.includes(document.currentScript.dataset.defaultMode) ? document.currentScript.dataset.defaultMode : 'system';
+            const current = () => {
+                let mode = null;
+                try { mode = window.localStorage.getItem(key); } catch {}
+                return modes.includes(mode) ? mode : state.defaultMode;
+            };
+            const apply = (mode) => {
+                document.documentElement.classList.toggle('dark', mode === 'dark' || (mode === 'system' && media.matches));
+            };
+            apply(current());
+            if (state.listening) {
+                return;
             }
-            if (!modes.includes(mode)) {
-                mode = 'system';
-            }
-            if (mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.classList.add('dark');
-            }
+            state.listening = true;
+            window.addEventListener('sy:theme-changed', (event) => {
+                const mode = event.detail?.mode;
+                if (!modes.includes(mode)) {
+                    return;
+                }
+                try { window.localStorage.setItem(key, mode); } catch {}
+                apply(mode);
+            });
+            media.addEventListener('change', () => {
+                if (current() === 'system') {
+                    apply('system');
+                }
+            });
         })();
     </script>
 {% endif %}

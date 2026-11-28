@@ -136,19 +136,6 @@ it('labels the section toggle from the catalogue, in the locale the translator a
         ->toContainElement('section.sy-section' . SupportSelectors::sectionValue('expand-label', 'Rozbaliť sekciu') . SupportSelectors::sectionValue('collapse-label', 'Zbaliť sekciu'));
 });
 
-it('resets its collapsed state with the live component it belongs to, unless it persists the state or either id is missing', function (): void {
-    $reset = '[data-action~="sy:reset-schema-component-state@window->sylament--support--section#resetState"]';
-
-    expect($this->renderTwigComponent('SylamentSupport:Section', ['heading' => 'Orders', 'collapsible' => true, 'liveComponentId' => 'orders-page', 'schemaKey' => 'form.orders'])->crawler())
-        ->toContainElement('section.sy-section' . $reset . SupportSelectors::sectionValue('live-component-id', 'orders-page') . SupportSelectors::sectionValue('schema-key', 'form.orders'))
-        ->and($this->renderTwigComponent('SylamentSupport:Section', ['heading' => 'Orders', 'collapsible' => true, 'liveComponentId' => 'orders-page'])->crawler())
-        ->toContainElement('section.sy-section' . SupportSelectors::SECTION_CONTROLLER . ':not(' . $reset . ')')
-        ->and($this->renderTwigComponent('SylamentSupport:Section', ['heading' => 'Orders', 'collapsible' => true, 'schemaKey' => 'form.orders'])->crawler())
-        ->toContainElement('section.sy-section' . SupportSelectors::SECTION_CONTROLLER . ':not(' . $reset . ')')
-        ->and($this->renderTwigComponent('SylamentSupport:Section', ['heading' => 'Orders', 'collapsible' => true, 'persistCollapsed' => true, 'liveComponentId' => 'orders-page', 'schemaKey' => 'form.orders'])->crawler())
-        ->toContainElement('section.sy-section' . SupportSelectors::SECTION_CONTROLLER . ':not(' . $reset . ')');
-});
-
 it("renders an application's override of its header after the shipped header, and neither without a header", function (): void {
     $this::bootKernel(['environment' => 'template_overrides']);
 

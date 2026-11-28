@@ -26,7 +26,6 @@ The schemas [`Section`](../schemas/section.md) component wraps it, embedding `<t
 | [Collapsible disclosure](../../../packages/support/assets/src/controllers/section_controller.ts) | [`section/index.blade.php`](../../../vendor/filament/support/resources/views/components/section/index.blade.php) | done | — | [diverges](#the-collapsed-state-is-rendered-server-side-not-bound-client-side) |
 | [Element ids + ARIA landmark](../../../packages/support/templates/components/Section/index.html.twig) | [`section/index.blade.php`](../../../vendor/filament/support/resources/views/components/section/index.blade.php) | done | — | [diverges](#element-ids-and-aria-landmark-wiring-are-rendered-from-server-computed-props) |
 | [Disclosure labels](../../../packages/support/templates/components/Section/index.html.twig) | [`section/index.blade.php`](../../../vendor/filament/support/resources/views/components/section/index.blade.php) | done | — | [diverges](#the-expand-and-collapse-labels-are-props-defaulting-to-the-catalogue-and-the-controller-holds-no-text) |
-| [Live-state reset wiring](../../../packages/support/templates/components/Section/index.html.twig) | — | in progress | — | [detail](#the-live-state-reset-branch-has-no-caller) · [diverges](#the-live-component-state-reset-wiring-is-a-sylament-addition) |
 | [`section.css`](../../../packages/support/assets/src/styles/components/section.css) | [`components/section.css`](../../../vendor/filament/support/resources/css/components/section.css) | done | — | [diverges](#section-css-adds-a-dark-mode-text-color-to-the-content-container) · [diverges](#the-after-header-text-leading-rule-is-written-in-supports-stylesheet) |
 
 ## Blocks
@@ -39,22 +38,19 @@ The schemas [`Section`](../schemas/section.md) component wraps it, embedding `<t
 
 The header is the unit here and the icon has no block of its own, because the icon sits in the header's one layout beside the heading and description, and the icon itself is the `icon` prop its caller sets (a schema `Section`'s `icon()`), so an override that rearranges it takes `section_header` whole.
 
-## Details
+## Contract
 
-### The live-state reset branch has no caller
+What application JavaScript touches; the Stimulus values, targets and actions are written by the template alone and are Internal.
 
-The template carries `liveComponentId` and `schemaKey` props, both defaulting to `null`, and, when a collapsible section is not persisting its state and both are set, appends a `resetState` Stimulus action bound to `sy:reset-schema-component-state@window`:
+| Piece | Value |
+| --- | --- |
+| Identifier | `sylament--support--section`, on the `<section>` of a collapsible section only (the `collapsible` prop, a schemas Section's `collapsible()`) |
+| `sy:collapse-section` | `{ id }`, dispatched on `window`: the matching section collapses |
+| `sy:expand-section`, `sy:open-section` | `{ id }`, dispatched on `window`: the matching section expands; the two names are Filament's pair for one behaviour |
+| `sy:toggle-section` | `{ id }`, dispatched on `window`: the matching section flips its state |
+| Matching | `id` is compared as a string with the `collapseId` prop, or with the element's own `id` when that prop is empty; a schemas Section passes the DOM id its key gives it, which `->key()` pins ([section.md](../schemas/section.md#a-translated-heading-keys-the-component-as-in-filament)) |
 
-```twig
-{% if sectionStimulus and not persistCollapsed and liveComponentId and schemaKey %}
-    {% set sectionStimulus = sectionStimulus|stimulus_action(sectionController, 'resetState', 'sy:reset-schema-component-state@window') %}
-{% endif %}
-```
-
-**In:** the branch, the two props and the controller's `resetState()` exist.
-**Missing:** nothing supplies the props: the schemas `Section` template ([`Section/index.html.twig`](../../../packages/schemas/templates/partials/Section/index.html.twig)) threads `collapseId`, ids and flags but no `liveComponentId` or `schemaKey`, so the branch is never taken.
-Until then a section renders no reset action.
-**Next step:** land it with the first live-component-state consumer that populates the two props, or drop the forward stub if live-component state reshapes the contract.
+A section that persists its state writes what an event sets, as a click would.
 
 ## Divergences
 
@@ -79,11 +75,6 @@ The template exposes `expandLabel` / `collapseLabel` props whose defaults transl
 A caller can pass either prop to replace the catalogue's text.
 Filament keys the pair twice, under `filament-schemas::components.section.actions.*` and `filament::components/section.actions.*`, and the port reads only the `sylament` pair, so a Filament locale's `filament-schemas` pair is imported onto the `sylament` key, and an override in `sylament-schemas` never reaches the widget.
 The button's `aria-label` and the controller's `expandLabel` / `collapseLabel` Stimulus values are rendered from the same two props, so the controller, which rewrites the `aria-label` on every toggle, reads both texts from them ([i18n.md](../../internals/i18n.md#a-count-the-browser-updates-reaches-it-as-a-map-of-plural-forms)): the server's locale at render time fixes both texts, and a client-side locale change needs a re-render.
-
-### The live-component-state reset wiring is a Sylament addition
-
-The `liveComponentId` / `schemaKey` props and the `sy:reset-schema-component-state@window → resetState` Stimulus action have no counterpart in Filament's section view: they are forward wiring for a live-component-state consumer.
-The branch has no caller, which is why the row is in progress rather than done; see its [detail](#the-live-state-reset-branch-has-no-caller).
 
 ### Section CSS adds a dark-mode text color to the content container
 

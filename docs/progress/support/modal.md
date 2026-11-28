@@ -59,6 +59,20 @@ It is template-only: there is no Sylament PHP `ModalComponent` class.
 
 The header is the unit here and the icon has no block of its own, because the icon sits in the header's one layout beside the heading and description, and the icon itself is the `icon` prop its caller sets (an action's `modalIcon()`), so an override that rearranges it takes `modal_header` whole.
 
+## Contract
+
+What application markup and JavaScript touch; the other Stimulus values and actions are written by the template alone and are Internal.
+
+| Piece | Value |
+| --- | --- |
+| Identifier | `sylament--support--modal`, on the `<dialog>` of `<twig:SylamentSupport:Modal>`, whose `id` prop is both the element's `id` and the id the events match |
+| `sy:open-modal` | `{ id }`, dispatched on `window`: the modal whose id equals `String(id)` opens, modally or, under `clickThrough`, non-modally |
+| `sy:close-modal` | `{ id }`, dispatched on `window`: the matching modal closes |
+| `sy:modal-dismissed` | `{}`, bubbling from the dialog when it closes in the browser (Escape, click-away, the close button, `dismiss`) while its `open` prop is still true, so only a server-opened modal announces it ([diverges](#the-client-side-close-reports-itself-with-a-dismissed-event)) |
+| `dismiss` | the action a button in a custom body writes as `data-action="sylament--support--modal#dismiss"` to close the dialog it sits in |
+
+A modal rendered by the same response that asks it to open is opened through its `open` prop, because an event dispatched then reaches no listener yet ([diverges](#the-open-state-is-a-stimulus-value-not-only-an-event)).
+
 ## Details
 
 ### `ModalComponent`'s global defaults wait on its statics

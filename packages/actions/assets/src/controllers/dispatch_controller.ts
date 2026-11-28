@@ -33,11 +33,12 @@ async function handleDispatchClick(event: Event): Promise<void> {
   }
 
   const raw = trigger.dataset.syActionEventData;
-  const data = raw === undefined ? {} : (JSON.parse(raw) as Record<string, unknown>);
   const to = trigger.dataset.syActionDispatchTo;
   const nearest = trigger.closest<HTMLElement>('[data-controller~="live"]');
 
   try {
+    const data = raw === undefined ? {} : (JSON.parse(raw) as Record<string, unknown>);
+
     if (trigger.dataset.syActionDispatchSelf !== undefined && nearest !== null) {
       (await resolveLiveHost(nearest)).emitSelf(name, data);
 
@@ -51,7 +52,7 @@ async function handleDispatchClick(event: Event): Promise<void> {
 
     (await resolveLiveHost(host)).emit(name, data, to === undefined || to === "" ? null : to);
   } catch {
-    // resolveLiveHost rejects for an element the live application never registers (a lazy or
-    // boot race); a dispatch with no reachable live component is silent, matching Livewire.
+    // Malformed event data, or resolveLiveHost rejecting for an element the live application never
+    // registers (a lazy or boot race): a dispatch nothing can deliver is silent, matching Livewire.
   }
 }

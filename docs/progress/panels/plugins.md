@@ -119,12 +119,13 @@ Support's `StaticInstancePass` tags `sylament_panels.plugin_resolver` and suppor
 
 A plugin that ships templates, translations, assets or services is a Symfony bundle, and Flex registers it on `composer require`:
 - `composer.json` declares `"type": "symfony-bundle"` and `"keywords": ["symfony-ux"]`, the keyword that makes Flex add its Stimulus controllers to the application's `assets/controllers.json`;
-- the bundle class extends Symfony's `AbstractBundle` directly, never `Sylament\Support\SylamentBundle`, because Flex registers only a class whose file names `AbstractBundle` or `Bundle` ([bundles.md](../../internals/bundles.md#why-does-an-application-register-the-bundles-by-hand));
+- the bundle class extends Symfony's `AbstractBundle` directly, never `Sylament\Support\SylamentBundle`, because Flex 2.11 registers only a class whose file names `AbstractBundle` or `Bundle`, while 2.12 registers any class of a `symfony-bundle` package, so only the direct parent is registered on both ([bundles.md](../../internals/bundles.md#why-does-an-application-register-the-bundles-by-hand));
 - `prependExtension()` prepends `framework.asset_mapper.paths` with `<path>/assets/dist` as `@vendor/name`, Symfony's convention of the Composer name;
 - `loadExtension()` loads the plugin class, its pages and resources, its components and its Twig components with `autowire()->autoconfigure()`, because the panels' passes see a page or resource only as a tagged service, and registers the plugin under its class id, which a `load()` glob gives it, with no alias, because `PluginResolverPass` refuses an alias of a plugin class;
 - templates sit under `templates/`, in the `@VendorName` namespace TwigBundle derives from the bundle's name, and a class-backed Twig component names its `name:` and `template:` explicitly;
 - catalogues are `translations/<domain>+intl-icu.<locale>.yaml` in a domain of the plugin's own, never a `sylament-*` one, with `symfony/translation`, `symfony/translation-contracts`, `symfony/yaml` and `ext-intl` in its requirements;
-- `assets/package.json` declares each controller under `symfony.controllers.<name>` with `main`, `fetch` and `enabled`, which Flex copies into `controllers.json`, and a template writes the identifier `vendor--name--<name>`.
+- `assets/package.json` declares each controller under `symfony.controllers.<name>` with `main`, `fetch` and `enabled`, which Flex copies into `controllers.json`, and a template writes the identifier `vendor--name--<name>`;
+- a controller imports Sylament's shared utilities and the Contract events' detail types from the bare `@sylament/support` ([javascript-module.md](../support/javascript-module.md#exports)), never from another package's `dist/` path, and declares under `symfony.importmap` only the libraries it imports itself, because support's own declaration writes the `@sylament/support` entry.
 
 A field plugin's tests boot a kernel of FrameworkBundle, TwigBundle, TwigComponentBundle, StimulusBundle, LiveComponentBundle and Sylament's support, schemas, actions and forms bundles, configured with `framework.secret`, `framework.test`, a Twig path, `twig_component`'s `anonymous_template_directory` and `defaults`, and the live route import; it needs no Doctrine.
 A page plugin's tests boot FrameworkBundle, TwigBundle, TwigComponentBundle, UXIconsBundle, StimulusBundle, LiveComponentBundle and Sylament's support, schemas, actions, notifications and panels bundles, configured with `framework.secret`, `framework.test`, a mock session, an `asset_mapper` path, `twig_component`'s `anonymous_template_directory` and `defaults`, the live route import and the panel route loader (`sylament_panels.route_loader`, type `service`).
@@ -151,9 +152,10 @@ A ported plugin also changes `implements Plugin` to `extends Plugin` ([the diver
 | add its stylesheets to one panel through `Panel::assets()` in `register()`, after Sylament's sheet or the theme | [panel.md](panel.md#a-panels-sheets-are-a-panel-value-the-document-reads-at-render) |
 | add a stylesheet to every page, application pages included, through `sylament.stylesheets`, which its bundle prepends | [assets.md](../support/assets.md#app-wide-sheets-merge-in-reverse-bundle-order-and-the-application-replaces-a-plugins-sheet-in-place-and-appends-its-own) |
 | restyle a panel as a theme: its sheet, palettes, fonts and template swaps | [the theme entry](#a-theme-is-a-plugin) |
+| build on Sylament's browser behaviour: the `@sylament/support` exports, the events a controller's Contract lists and the lifecycle events of the controllers that wrap a library | [javascript-module.md](../support/javascript-module.md#application-code-extends-a-wrapped-library-through-a-document-listener-in-its-entry) |
 
 It cannot, by design, register a macro ([component.md](../support/component.md#macroable-is-not-ported)), reach a service through a facade, keep per-request state in its properties, call a `Panel` setter in `boot()`, add a hook except through a provider or `Panel::renderHook()`, have an unregistered class built by `make()`, or replace templates wholesale.
-It cannot yet reach what Sylament has not ported: widgets, the user menu and authentication, per-panel middleware, routes and domains, tenancy, database notifications, the [navigation builder](panel.md#the-navigation-builder-escape-hatch-is-deferred-not-rejected) and a public JavaScript surface.
+It cannot yet reach what Sylament has not ported: widgets, the user menu and authentication, per-panel middleware, routes and domains, tenancy, database notifications and the [navigation builder](panel.md#the-navigation-builder-escape-hatch-is-deferred-not-rejected).
 
 ### These mistakes fail silently
 
@@ -161,7 +163,7 @@ Each passes every check Sylament runs today and shows only as the symptom named;
 - A catalogue named without `+intl-icu` prints the raw ICU pattern, braces and all.
 - A Stimulus controller missing from `controllers.json` is absent from the compiled controller map, while the page still renders its `data-controller`.
 - A package without the `symfony-ux` keyword is still registered by Flex, which then syncs none of its controllers.
-- A bundle extending `SylamentBundle` is never registered by Flex.
+- A bundle extending `SylamentBundle` is never registered by Flex 2.11.
 - A forgotten override of the application tester's class (`getTestableClass()`) passes the application's PHPStan, which does not analyse `vendor/`, and fails on the first plugin helper the test calls.
 - A plugin's testing helper that shares a name and a compatible signature with a helper the application's tester inherits replaces that helper for every test, and so does a plugin helper whose name a later Sylament helper takes, so a plugin prefixes its helpers with its own name ([actions/testable.md](../actions/testable.md#an-application-names-its-own-tester-class-through-gettestableclass)).
 - A bundle that feeds the `sylament` configuration through the non-prepending `extension()` call puts its entries after the application's, where they beat the application's own override, so a plugin bundle prepends with `prependExtensionConfig()`.

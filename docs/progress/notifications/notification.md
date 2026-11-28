@@ -76,6 +76,17 @@ Filament's toast markup lives in `toEmbeddedHtml()` rather than in a Blade view,
 
 The close button gets no block, because no setter configures it.
 
+## Contract
+
+What application markup touches; the `duration` value and the root's click action are written by the template alone and are Internal.
+
+| Piece | Value |
+| --- | --- |
+| Identifier | `sylament--notifications--notification`, on each toast's root |
+| `data-sy-action-close` | a valueless marker of the `data-sy-action-*` protocol ([actions-bundle.md](../actions/actions-bundle.md#contract)): a click on an element inside the toast that carries it, or on a descendant of one, closes the toast, after the dispatch listener has read the same element's payload ([diverges](#the-toast-root-owns-the-click-and-the-dispatch-arm-carries-only-payload)) |
+
+Closing a toast by id from JavaScript, Filament's `close-notification` window event, is the Surface's `close-notification` row, under the name `sy:close-notification` with `{ id }` ([detail](#closing-a-toast-by-id-needs-the-id-in-the-markup)).
+
 ## Details
 
 ### The toast markup is missing the date and inline arms

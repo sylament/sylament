@@ -1,7 +1,4 @@
 {% props
-    schemaKey = null,
-    liveComponentId = null,
-
     heading = sy_markup(block('heading') ?? null),
     headingTag = 'h2',
     description = sy_markup(block('description') ?? null),
@@ -57,18 +54,12 @@
     persist: persistCollapsed ? true : null,
     expandLabel: expandLabel,
     collapseLabel: collapseLabel,
-    liveComponentId: liveComponentId ?: null,
-    schemaKey: schemaKey ?: null,
 })
     |stimulus_action(sectionController, 'collapse', 'sy:collapse-section@window')
     |stimulus_action(sectionController, 'expand', 'sy:expand-section@window')
     |stimulus_action(sectionController, 'expand', 'sy:open-section@window')
     |stimulus_action(sectionController, 'toggle', 'sy:toggle-section@window')
     |stimulus_action(sectionController, 'reveal', 'sy:expand') : null %}
-
-{% if sectionStimulus and not persistCollapsed and liveComponentId and schemaKey %}
-    {% set sectionStimulus = sectionStimulus|stimulus_action(sectionController, 'resetState', 'sy:reset-schema-component-state@window') %}
-{% endif %}
 
 <section
         {{ attributes.defaults({

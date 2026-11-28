@@ -29,6 +29,8 @@ A panel takes `Css` sheets through [`Panel::assets()`](../panels/panel.md#a-pane
 | `Css::html()` / `getHtml()` | [`Assets/Css.php`](../../../vendor/filament/support/src/Assets/Css.php) | skipped | — | [diverges](#sylament_styles-prints-the-tag-so-a-sheet-carries-no-html) |
 | `Js` | [`Assets/Js.php`](../../../vendor/filament/support/src/Assets/Js.php) | skipped | — | [diverges](#plugin-javascript-is-a-stimulus-controller-so-js-and-alpinecomponent-are-not-ported) |
 | `AlpineComponent` | [`Assets/AlpineComponent.php`](../../../vendor/filament/support/src/Assets/AlpineComponent.php) | skipped | — | [diverges](#plugin-javascript-is-a-stimulus-controller-so-js-and-alpinecomponent-are-not-ported) |
+| `FilamentAsset::registerScriptData()` | [`AssetManager::registerScriptData()`](../../../vendor/filament/support/src/Assets/AssetManager.php), printed by `renderScripts()` | skipped | — | [diverges](#script-data-reaches-a-controller-through-its-own-markup-so-registerscriptdata-is-not-ported) |
+| `FilamentAsset::registerCssVariables()` | [`AssetManager::registerCssVariables()`](../../../vendor/filament/support/src/Assets/AssetManager.php), printed by `renderStyles()` | skipped | — | [diverges](#css-variables-come-from-the-plugins-stylesheet-so-registercssvariables-is-not-ported) |
 | `Font` | [`Assets/Font.php`](../../../vendor/filament/support/src/Assets/Font.php) | todo | — | [detail](#font-waits-for-a-consumer) |
 | [`sylament.stylesheets`](../../../packages/support/src/SylamentSupportBundle.php): app-wide sheets keyed by package, then by id | [`FilamentAsset::register()`](../../../vendor/filament/support/src/Assets/AssetManager.php) in a service provider | done | — | [semantics](#app-wide-sheets-merge-in-reverse-bundle-order-and-the-application-replaces-a-plugins-sheet-in-place-and-appends-its-own) · [semantics](#false-drops-a-sheet-and-any-other-non-path-fails-the-build) |
 
@@ -83,3 +85,17 @@ Here the tag is the [`Styles` partial](../../../packages/support/templates/parti
 
 Filament's `Js` registers a script tag and `AlpineComponent` a lazily loaded Alpine component.
 A plugin's JavaScript is a Stimulus controller its `assets/package.json` declares, which Flex adds to the application's `controllers.json` ([plugins.md](../panels/plugins.md#a-plugin-ships-as-a-symfony-bundle-flex-registers)), and Sylament has no Alpine.
+
+### Script data reaches a controller through its own markup, so `registerScriptData()` is not ported
+
+Filament's `registerScriptData()` merges an array per package into `window.filamentData`, which `renderScripts()` prints in an inline script before Filament's own.
+Sylament ships no window global and no script of its own on the page, so there is nothing for the data to merge into.
+Data that belongs to an element reaches its controller as a Stimulus value the controller's own template renders, as every Sylament controller reads its texts and settings.
+Page-wide data goes in a `<script type="application/json" id="…">` that a render hook prints, `panels::body.end` on a panel page, and the controller reads it with `JSON.parse()`; a data block executes nothing, so it needs no CSP nonce.
+
+### CSS variables come from the plugin's stylesheet, so `registerCssVariables()` is not ported
+
+Filament's `registerCssVariables()` merges variables per package, which `renderStyles()` prints as `:root` declarations in an inline `<style>` beside the colour palettes.
+Sylament's palettes already reach the page through `sylament_styles()` ([color-manager.md](color-manager.md#sylament_styles-links-every-stylesheet-in-a-fixed-order)), so a plugin writes only its own variables.
+A static one goes in the plugin's own stylesheet, under a prefix of its own, since only `--sy-` tokens are Sylament's.
+One computed per request goes in a `<style>` that a render hook prints, `panels::styles.after` on a panel page, carrying `csp_nonce('style')` where the application has the function, as the panel's own document guards it.

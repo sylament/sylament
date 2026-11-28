@@ -39,6 +39,8 @@ Consumers build against this.
 | Accessible name | the consuming template's, never the controller's ([semantics](#a-contentless-copy-control-owes-its-own-aria-label)) |
 | While confirming or failing | the element carries `data-copied` and `data-copy-message="<message>"` (the confirmation, or the failure message when the write is refused) for `duration` ms, and one `div.sy-copyable-live-region` at the end of `<body>` carries the same message as its text |
 
+The controller dispatches no event and listens to none but the three its `copy` action is bound to.
+
 ## Semantics
 
 ### A non-secure context and a refused write both show the failure message

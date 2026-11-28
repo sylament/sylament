@@ -12,8 +12,6 @@ export default class extends Controller<HTMLElement> {
     persist: Boolean,
     expandLabel: String,
     collapseLabel: String,
-    liveComponentId: String,
-    schemaKey: String,
   };
 
   declare readonly buttonTarget: HTMLElement;
@@ -25,8 +23,6 @@ export default class extends Controller<HTMLElement> {
   declare readonly persistValue: boolean;
   declare readonly expandLabelValue: string;
   declare readonly collapseLabelValue: string;
-  declare readonly liveComponentIdValue: string;
-  declare readonly schemaKeyValue: string;
 
   connect(): void {
     if (this.persistValue) {
@@ -72,21 +68,6 @@ export default class extends Controller<HTMLElement> {
     // Stimulus' `:stop` action option needs 3.2+; the peer range allows 3.0.
     event.stopPropagation();
     this.#setCollapsed(!this.#collapsed);
-  }
-
-  resetState(event: CustomEvent<{ liveComponentId?: unknown; schemaKey?: unknown }>): void {
-    if (this.liveComponentIdValue === "" || this.schemaKeyValue === "") {
-      return;
-    }
-
-    if (
-      event.detail?.liveComponentId !== this.liveComponentIdValue ||
-      event.detail?.schemaKey !== this.schemaKeyValue
-    ) {
-      return;
-    }
-
-    this.#setCollapsed(this.collapsedValue);
   }
 
   get #collapsed(): boolean {

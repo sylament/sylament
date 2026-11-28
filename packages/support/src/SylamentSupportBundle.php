@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Support;
 
+use InvalidArgumentException;
 use RuntimeException;
 use Sylament\Support\Colors\ColorManager;
 use Sylament\Support\Components\Component;
@@ -111,6 +112,9 @@ class SylamentSupportBundle extends SylamentBundle
                 ->arrayNode('stylesheets')
                     ->info('App-wide stylesheets keyed by package, then by id, each an AssetMapper logical path or a URL, e.g. "acme/blog: { blog: \'@acme/blog/styles/blog.css\' }"; false drops the sheet a plugin registered under that id.')
                     ->normalizeKeys(false)
+                    ->validate()
+                        ->always($this->assertStylesheetKeysAreStrings(...))
+                    ->end()
                     ->arrayPrototype()
                         ->normalizeKeys(false)
                         ->scalarPrototype()
@@ -135,6 +139,24 @@ class SylamentSupportBundle extends SylamentBundle
                     ->min(1)
                 ->end()
             ->end();
+    }
+
+    /**
+     * @param array<array-key, array<array-key, mixed>> $packages
+     *
+     * @return array<array-key, array<array-key, mixed>>
+     */
+    private function assertStylesheetKeysAreStrings(array $packages): array
+    {
+        foreach ($packages as $package => $sheets) {
+            foreach ([$package, ...array_keys($sheets)] as $key) {
+                if (is_int($key)) {
+                    throw new InvalidArgumentException(sprintf('The stylesheet key %d is a number: each sheet is keyed by package, then by id, both strings (e.g. "acme/blog: { blog: \'@acme/blog/blog.css\' }"), so a list or a numeric key names neither.', $key));
+                }
+            }
+        }
+
+        return $packages;
     }
 
     /**

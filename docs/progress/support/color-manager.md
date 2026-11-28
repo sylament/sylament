@@ -121,7 +121,7 @@ The call is required on an application's own page, before its own CSS, because t
 
 One rule covers every sheet the function prints, the theme included.
 A path starting `http://`, `https://` or `//`, Filament's `isRemote()` prefixes, prints unchanged.
-Any other path must be a logical path AssetMapper knows: before resolving a URL, the function asks `AssetMapperInterface::getPublicPath()` for it, which reads the compiled manifest first, so a production page builds no asset to check it, and throws a `LogicException` naming the sheet (`The stylesheet "<id>" of package "<package>"` for a `Css`, `The theme "<path>"` for a theme) and `debug:asset-map` when AssetMapper knows no such asset, which Twig surfaces as the render's `RuntimeError`.
+Any other path must be a logical path AssetMapper knows: before resolving a URL, the function asks `AssetMapperInterface::getPublicPath()` for it, which reads the compiled manifest first, so a production page builds no asset to check it, and throws a `LogicException` naming the sheet (`The stylesheet "<id>" of package "<package>"` for a `Css`, `The theme "<path>"` for a theme an application or panel passed, `The stylesheet "sylament" names "@sylament/support/styles/index.css"` for Sylament's own sheet, which an unbuilt `assets/dist` leaves unmapped) and `debug:asset-map` when AssetMapper knows no such asset, which Twig surfaces as the render's `RuntimeError`.
 A `Css` with no path throws `The stylesheet "<id>" of package "<package>" has no path.`
 `Packages` alone would print `/styles/nope.css` for a mistyped sheet, a page that renders unstyled with no error anywhere.
 A remote URL is no such mistake, and Filament admits it for every asset, so a remote theme prints too; it needs its host in the page's `style-src`.

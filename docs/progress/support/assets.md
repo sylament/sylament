@@ -54,6 +54,7 @@ True registration order is unreachable without breaking "the application wins": 
 
 An application removes a plugin's sheet with `false` under its package and id; the node unsets the entry during processing, so the sheet never reaches the page.
 Any other value that is no string, `null` included, fails the container build with `A stylesheet is an AssetMapper logical path or a URL, or false to drop the one a plugin registered under that id`, because it would otherwise survive the merge and break the render of every page.
+A package or an id that is a number, which an id-less list or a numeric id becomes in PHP, fails the build too, naming the key and saying each sheet is keyed by package, then by id, because `Asset::make()` takes a string id.
 A path string is checked when the page renders, by [the path rule](color-manager.md#a-stylesheet-path-assetmapper-does-not-know-fails-loudly-and-a-remote-url-prints-unchanged), because the compiled asset map is not known while the container builds.
 
 ## Divergences

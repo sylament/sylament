@@ -44,7 +44,7 @@ trait HasAssets
     }
 
     /**
-     * The sheets grouped by package, each package where its first sheet was registered.
+     * The sheets grouped by package, the packages in the order `assets()` first named them, even with no sheet, and each package's sheets in the order registered.
      *
      * @return list<Css>
      */

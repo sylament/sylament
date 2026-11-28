@@ -82,8 +82,10 @@ class ColorExtension extends AbstractExtension
      */
     public function sylamentStyles(Environment $twig, ?string $nonce = null, string|Theme|null $theme = null, array $attributes = [], array $assets = []): Markup
     {
-        if (!$theme instanceof Theme) {
-            $theme = Theme::make('app', $theme ?? '@sylament/support/styles/index.css');
+        if ($theme === null) {
+            $theme = Css::make('sylament', '@sylament/support/styles/index.css');
+        } elseif (!$theme instanceof Theme) {
+            $theme = Theme::make('app', $theme);
         }
 
         return new Markup($twig->render('@SylamentSupport/partials/Styles/index.html.twig', [

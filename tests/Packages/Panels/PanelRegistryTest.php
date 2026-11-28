@@ -95,3 +95,13 @@ it('refuses to be read while a provider builds its panel, naming the provider an
     )
         ->and(fn (): array => $this::getContainer()->get(PanelRegistry::class)->all())->toThrow(LogicException::class, 'Use the Panel that panel() or register() receives instead.');
 });
+
+it('refuses to be read while a provider is built, before its panel() runs, naming a panel provider', function (): void {
+    $this::bootKernel(['environment' => 'constructor_reading_provider']);
+    $this::getContainer()->get(BuildTimeRead::class)->reads = BuildTimeRead::PROVIDER_CONSTRUCTOR;
+
+    expect(fn (): array => $this::getContainer()->get(PanelRegistry::class)->all())->toThrow(
+        LogicException::class,
+        'The panels were asked for while a panel provider builds a panel, so none exists yet',
+    );
+});

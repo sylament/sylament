@@ -25,9 +25,16 @@ A test case creates one through [`InteractsWithLiveComponents::createLiveCompone
 | [`assertRedirect()` / `assertNoRedirect()`](../../../packages/actions/src/Testing/Testable.php) | — (Livewire's `TestsRedirects`) | done | — | [semantics](#a-redirect-is-a-3xx-response-and-its-location-is-compared-as-a-full-url) · [diverges](#assertnoredirect-names-the-location-it-failed-on) |
 | [`assertNotified()` / `assertNotNotified()`, a guarded optional over `sylament/notifications`](../../../packages/actions/src/Testing/Testable.php) | [`TestsNotifications.php`](../../../vendor/filament/notifications/src/Testing/TestsNotifications.php) | done | — | [semantics](#the-notification-assertions-read-what-the-testers-requests-sent) · [tests-notifications.md](../notifications/tests-notifications.md#a-title-matches-the-sent-title-and-a-notification-everything-but-the-id) |
 | [`InteractsWithLiveComponents::createLiveComponent()`](../../../packages/actions/src/Testing/InteractsWithLiveComponents.php) | — (no Filament source) | done | — | [semantics](#createlivecomponent-builds-uxs-tester-through-uxs-own-method) · [diverges](#the-tester-mounts-its-component-outside-any-request) |
-| [`InteractsWithLiveComponents::getTestableClass()`, the tester class `createLiveComponent()` builds, and the trait's `TTestable` template](../../../packages/actions/src/Testing/InteractsWithLiveComponents.php) | — (no Filament source) | done | — | [semantics](#an-application-names-its-own-tester-class-through-gettestableclass) |
+| [`InteractsWithLiveComponents::getTestableClass()`, the tester class `createLiveComponent()` builds, and the trait's `TTestable` template](../../../packages/actions/src/Testing/InteractsWithLiveComponents.php) | — (no Filament source) | in progress | — | [detail](#actions-default-tester-class-has-no-case) · [semantics](#an-application-names-its-own-tester-class-through-gettestableclass) |
 | [`ExceptionRecorder`](../../../packages/actions/src/Testing/ExceptionRecorder.php), a public `kernel.exception` listener | — (no Filament source) | done | — | [semantics](#the-recorder-exists-only-when-frameworktest-is-on) |
 | [`getRespondingComponent()`](../../../packages/actions/src/Testing/Testable.php), the host that answered the last request | — (Livewire's `Testable::instance()`) | done | — | [semantics](#the-error-assertions-read-the-component-that-answered-the-last-request) |
+
+## Details
+
+### Actions' default tester class has no case
+
+`getTestableClass()` returns actions' `Testable` by default, an arm only an application whose test case uses actions' trait without tables' reaches.
+The suite's own `TestCase` uses tables' trait, which overrides the method, so no committed case builds actions' tester through the default, and the suite's one base class leaves no test case that uses actions' trait alone to build it with.
 
 ## Semantics
 

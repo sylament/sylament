@@ -80,7 +80,7 @@ The skip covers only the declared names: `ImportMapManager::require()` writes ev
 
 ### Every run requires the declared libraries again, in one resolution
 
-Every declared range the application does not hold as a path entry goes into one `ImportMapManager::require()` call, the writer `importmap:require` calls, which resolves the whole set together and writes the latest release in each range.
+Every declared range the application holds neither as a path entry nor outside jsDelivr's ESM build goes into one `ImportMapManager::require()` call, the writer `importmap:require` calls, which resolves the whole set together and writes the latest release in each range.
 A declared name the application already holds as a remote entry is required again with the entry's `package_specifier` alias and its `entrypoint` flag, as `importmap:update` requires it, so neither is lost on a rerun.
 One call keeps the set coherent and repairs a drifted one: an entry pinned below its package's floor (`sortablejs` 1.14.0 under `^1.15.7`) moves into the range, as Flex's `composer update` moves it.
 The cost is that every run resolves the set over jsDelivr, even with nothing to change: a rerun moves an in-range pin to the latest release in its range, and fails offline.

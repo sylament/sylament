@@ -66,7 +66,10 @@ describe('the shared module of the asset workspaces', function (): void {
                 'named' => ['resolveLiveHost', 'callSchemaComponentMethod', 'uploadSchemaComponentFile'],
                 'star' => ['../types/events.js'],
             ])
-            ->and((string) $declaration)->not->toContain('uncloak', 'ReorderAnnouncer', 'readMoveControl', 'orderBeforeDrag');
+            ->and((string) $declaration)->not->toContain('uncloak')
+            ->and((string) $declaration)->not->toContain('ReorderAnnouncer')
+            ->and((string) $declaration)->not->toContain('readMoveControl')
+            ->and((string) $declaration)->not->toContain('orderBeforeDrag');
     });
 
     it('builds every workspace with one build script', function () use ($packages): void {

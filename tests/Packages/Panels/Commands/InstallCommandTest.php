@@ -544,7 +544,8 @@ it("ends with one error naming the cause and the repair when declaring the entry
     expect($tester->execute([]))->toBe(Command::FAILURE)
         ->and(mb_substr_count(($this->display)($tester), $failure->getMessage()))->toBe(1)
         ->and(($this->display)($tester))->toContain('run sylament:install again')
-        ->and(file_get_contents("{$this->project}/assets/sylament.js"))->toBe("import './stimulus_bootstrap.js';\n");
+        ->and(file_get_contents("{$this->project}/assets/sylament.js"))->toBe("import './stimulus_bootstrap.js';\n")
+        ->and("{$this->project}/config/routes/sylament_panels.yaml")->not->toBeFile();
 });
 
 it("refuses a package.json whose symfony section, or a part of it, is no object, naming it", function (mixed $symfony, string $part): void {

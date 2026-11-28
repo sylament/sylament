@@ -478,7 +478,7 @@ class InstallCommand extends Command
             return true;
         }
 
-        if (! $this->requirePackages($io, [new PackageRequireOptions(self::ENTRYPOINT, path: './assets/sylament.js', entrypoint: true)], 'The "' . self::ENTRYPOINT . '" entrypoint could not be declared in importmap.php')) {
+        if (! $this->requirePackages($io, [new PackageRequireOptions(self::ENTRYPOINT, path: './assets/sylament.js', entrypoint: true)], 'Declaring the "' . self::ENTRYPOINT . '" entrypoint in importmap.php failed')) {
             return false;
         }
 

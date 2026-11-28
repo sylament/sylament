@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
+import { callSchemaComponentMethod, resolveLiveHost } from "@sylament/support";
 import type { Component } from "@symfony/ux-live-component";
-import { resolveLiveHost } from "../utils/live_host.js";
-import { callSchemaComponentMethod } from "../utils/schema_component_method.js";
 
 const ACTIVE_CLASS = "sy-active";
 const COMPLETED_CLASS = "sy-completed";

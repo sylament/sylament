@@ -73,10 +73,9 @@ it("wires its association reader's manager registry null-on-invalid", function (
         ->and($registry->getInvalidBehavior())->toBe(ContainerInterface::NULL_ON_INVALID_REFERENCE);
 });
 
-it('serves its built controllers and the utilities forms imports through AssetMapper as @sylament/schemas', function (): void {
+it('serves its built controllers through AssetMapper as @sylament/schemas', function (): void {
     $assets = $this::getContainer()->get(AssetMapperInterface::class);
     $dist = dirname(__DIR__, 3) . '/packages/schemas/assets/dist';
 
-    expect($assets->getAssetFromSourcePath("{$dist}/controllers/tabs_controller.js")?->logicalPath)->toBe('@sylament/schemas/controllers/tabs_controller.js')
-        ->and($assets->getAssetFromSourcePath("{$dist}/utils/schema_component_method.js")?->logicalPath)->toBe('@sylament/schemas/utils/schema_component_method.js');
+    expect($assets->getAssetFromSourcePath("{$dist}/controllers/tabs_controller.js")?->logicalPath)->toBe('@sylament/schemas/controllers/tabs_controller.js');
 });

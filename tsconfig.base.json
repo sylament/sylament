@@ -4,6 +4,7 @@
     "lib": ["ES2022", "ES2023.Intl", "DOM", "DOM.Iterable", "DOM.AsyncIterable", "WebWorker.ImportScripts", "ScriptHost"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "customConditions": ["sylament-source"],
     "strict": true,
     "noEmit": true,
     "esModuleInterop": true,

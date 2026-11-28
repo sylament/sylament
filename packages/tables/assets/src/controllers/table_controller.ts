@@ -1,8 +1,11 @@
 import { Controller } from "@hotwired/stimulus";
+import {
+  orderBeforeDrag,
+  ReorderAnnouncer,
+  readMoveControl,
+  resolveLiveHost,
+} from "@sylament/support";
 import type { Component } from "@symfony/ux-live-component";
-
-import { resolveLiveHost } from "../utils/live_host.js";
-import { orderBeforeDrag, ReorderAnnouncer, readMoveControl } from "../utils/reorder_announcer.js";
 
 const SELECTED_MODEL = "selectedTableRecords";
 const DESELECTED_MODEL = "deselectedTableRecords";

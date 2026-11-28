@@ -22,7 +22,7 @@ it('registers the panel, the dashboard, the relation group, every navigation obj
         ->and(array_values(array_filter($classes, fn (string $class): bool => !$this::getContainer()->has($class))))->toBe([]);
 });
 
-it('serves every controller its manifest names and the live-host helper they import through AssetMapper as @sylament/panels', function (): void {
+it('serves every controller its manifest names through AssetMapper as @sylament/panels', function (): void {
     $workspace = dirname(__DIR__, 3) . '/packages/panels/assets';
     $manifest = json_decode((string) file_get_contents("{$workspace}/package.json"), true, flags: JSON_THROW_ON_ERROR);
     $assets = $this::getContainer()->get(AssetMapperInterface::class);
@@ -34,8 +34,7 @@ it('serves every controller its manifest names and the live-host helper they imp
         'global-search' => '@sylament/panels/controllers/global_search_controller.js',
         'sidebar' => '@sylament/panels/controllers/sidebar_controller.js',
         'unsaved-changes' => '@sylament/panels/controllers/unsaved_changes_controller.js',
-    ])
-        ->and($assets->getAssetFromSourcePath("{$workspace}/dist/utils/live_host.js")?->logicalPath)->toBe('@sylament/panels/utils/live_host.js');
+    ]);
 });
 
 it("names the tags an application's classes carry by the values row C2 promises", function (): void {

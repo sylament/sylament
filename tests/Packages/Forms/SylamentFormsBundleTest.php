@@ -86,11 +86,12 @@ describe('temporary upload store', function (): void {
 });
 
 describe('asset registration', function (): void {
-    it('serves its built controllers, a per-file one and a bundled one, through AssetMapper as @sylament/forms', function (): void {
+    it('serves its built controllers and the select engine one imports through AssetMapper as @sylament/forms', function (): void {
         $assets = $this::getContainer()->get(AssetMapperInterface::class);
         $dist = dirname(__DIR__, 3) . '/packages/forms/assets/dist';
 
         expect($assets->getAssetFromSourcePath("{$dist}/controllers/checkbox_list_controller.js")?->logicalPath)->toBe('@sylament/forms/controllers/checkbox_list_controller.js')
-            ->and($assets->getAssetFromSourcePath("{$dist}/controllers/select_controller.js")?->logicalPath)->toBe('@sylament/forms/controllers/select_controller.js');
+            ->and($assets->getAssetFromSourcePath("{$dist}/controllers/select_controller.js")?->logicalPath)->toBe('@sylament/forms/controllers/select_controller.js')
+            ->and($assets->getAssetFromSourcePath("{$dist}/utils/select.js")?->logicalPath)->toBe('@sylament/forms/utils/select.js');
     });
 });

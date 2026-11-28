@@ -167,7 +167,7 @@ it('resets the request layer between requests', function (): void {
     expect($this->renderViewComponent(Html::make('made'))->text())->toBe('made base');
 });
 
-it('serves every controller its manifest names through AssetMapper as @sylament/support', function (): void {
+it('serves every controller its manifest names and the shared module its importmap entry names through AssetMapper as @sylament/support', function (): void {
     $workspace = dirname(__DIR__, 3) . '/packages/support/assets';
     $manifest = json_decode((string) file_get_contents("{$workspace}/package.json"), true, flags: JSON_THROW_ON_ERROR);
     $assets = $this::getContainer()->get(AssetMapperInterface::class);
@@ -183,5 +183,6 @@ it('serves every controller its manifest names through AssetMapper as @sylament/
         'dropdown' => '@sylament/support/controllers/dropdown_controller.js',
         'clipboard' => '@sylament/support/controllers/clipboard_controller.js',
         'theme' => '@sylament/support/controllers/theme_controller.js',
-    ]);
+    ])
+        ->and($assets->getAssetFromSourcePath(str_replace('path:%PACKAGE%', $workspace, $manifest['symfony']['importmap']['@sylament/support']))?->logicalPath)->toBe('@sylament/support/utils/index.js');
 });

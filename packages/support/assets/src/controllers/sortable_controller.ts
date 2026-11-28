@@ -1,21 +1,11 @@
 import { Controller } from "@hotwired/stimulus";
 import Sortable from "sortablejs";
+import type { SortableEndDetail } from "../types/events.js";
 
 const ITEM_SELECTOR = "[data-sortable-item]";
 const HANDLE_SELECTOR = "[data-sortable-handle]";
 const ITEM_KEY_ATTRIBUTE = "data-sortable-item";
 const GHOST_CLASS = "sy-sortable-ghost";
-
-/** The detail of the `sylament--support--sortable:end` event. */
-export type SortableEndDetail = {
-  /** Every draggable child's key, in the new DOM order. */
-  items: string[];
-  /** The dragged child's key. */
-  item: string | null;
-  /** Positions among the draggable children only (the list may interleave chrome). */
-  oldDraggableIndex: number;
-  newDraggableIndex: number;
-};
 
 /**
  * Filament's `x-sortable` directive as a Stimulus controller: one SortableJS instance on the

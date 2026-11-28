@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
-import { callSchemaComponentMethod } from "@sylament/schemas/utils/schema_component_method.js";
-import { type Component, getComponent } from "@symfony/ux-live-component";
+import { callSchemaComponentMethod, resolveLiveHost } from "@sylament/support";
+import type { Component } from "@symfony/ux-live-component";
 import {
   Select,
   type SelectLabel,
@@ -133,13 +133,7 @@ export default class extends Controller<HTMLSelectElement> {
   }
 
   async #connect(generation: number): Promise<void> {
-    const root = this.element.closest('[data-controller~="live"]');
-
-    if (!(root instanceof HTMLElement)) {
-      throw new Error("The sylament--forms--select controller needs a live component host.");
-    }
-
-    const component = await resolveHost(root);
+    const component = await resolveLiveHost(this.element);
 
     if (generation !== this.#generation) {
       return;
@@ -308,27 +302,6 @@ export default class extends Controller<HTMLSelectElement> {
     }
 
     return isBlank(raw) ? "" : String(raw);
-  }
-}
-
-async function resolveHost(root: HTMLElement): Promise<Component> {
-  try {
-    return await getComponent(root);
-  } catch {
-    await new Promise<void>((resolve) => {
-      const onConnect = (event: Event): void => {
-        if (event.target !== root) {
-          return;
-        }
-
-        root.removeEventListener("live:connect", onConnect);
-        resolve();
-      };
-
-      root.addEventListener("live:connect", onConnect);
-    });
-
-    return getComponent(root);
   }
 }
 

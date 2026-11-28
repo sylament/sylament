@@ -9,9 +9,6 @@ ports:
   - vendor/filament/schemas/resources/js/components/wizard.js
 owns:
   - packages/schemas/assets/src/controllers/
-  - packages/schemas/assets/src/utils/cloak.ts
-  - packages/schemas/assets/src/utils/live_host.ts
-  - packages/schemas/assets/src/utils/schema_component_method.ts
   - packages/schemas/src/SylamentSchemasBundle.php
   - packages/schemas/src/Twig/SchemasIconAlias.php
 ---
@@ -35,7 +32,6 @@ The reader rows live in their own files.
 | [The document `invalid` listener](../../../packages/schemas/assets/src/controllers/schema_controller.ts) — a hidden invalid control reveals its containers | [`resources/js/index.js`](../../../vendor/filament/schemas/resources/js/index.js) (the capture-phase `invalid` listener) | done | — | [semantics](#a-hidden-invalid-control-reveals-its-containers-before-the-browser-reports-it) · [semantics](#no-test-in-this-repo-runs-the-controllers) |
 | [`sylament--schemas--tabs`](../../../packages/schemas/assets/src/controllers/tabs_controller.ts) — the active tab, the overflow dropdown, the lazy-loaded badges | [`resources/js/components/tabs.js`](../../../vendor/filament/schemas/resources/js/components/tabs.js) | done | — | [diverges](#the-controllers-are-the-alpine-data-objects-rewritten-as-stimulus) · [semantics](#no-test-in-this-repo-runs-the-controllers) · [contract](#contract) |
 | [`sylament--schemas--wizard`](../../../packages/schemas/assets/src/controllers/wizard_controller.ts) — the active step, per-step validation on next | [`resources/js/components/wizard.js`](../../../vendor/filament/schemas/resources/js/components/wizard.js) | done | — | [diverges](#the-controllers-are-the-alpine-data-objects-rewritten-as-stimulus) · [diverges](#two-deliberate-deltas-from-vendors-runtime-behaviour) · [semantics](#no-test-in-this-repo-runs-the-controllers) · [contract](#contract) · [semantics](#a-morph-reverts-the-wizards-per-step-status-text) |
-| [`utils/schema_component_method.ts`, `utils/live_host.ts`, `utils/cloak.ts`](../../../packages/schemas/assets/src/utils/schema_component_method.ts) | — | done | — | [diverges](#the-schema-component-method-helper-and-two-utilities-live-in-schemas-assets) |
 | `actions` AlpineComponent (the sticky actions row) | [`resources/js/components/actions.js`](../../../vendor/filament/schemas/resources/js/components/actions.js) | todo | — | [actions.md](actions.md#sticky-mode-is-not-ported) |
 | [`SchemasIconAlias`](../../../packages/schemas/src/Twig/SchemasIconAlias.php): `COMPONENTS_TABS_DROPDOWN_TRIGGER_BUTTON`, `COMPONENTS_TABS_MORE_TABS_BUTTON`, `COMPONENTS_WIZARD_COMPLETED_STEP` | [`View/SchemasIconAlias.php`](../../../vendor/filament/schemas/src/View/SchemasIconAlias.php) | done | — | [diverges](#the-icon-alias-values-drop-filaments-schema-prefix) |
 | `SchemasIconAlias::COMPONENTS_CALLOUT_DANGER` / `_INFO` / `_SUCCESS` / `_WARNING` | [`View/SchemasIconAlias.php`](../../../vendor/filament/schemas/src/View/SchemasIconAlias.php) | blocked | the unported `Callout` component | — |
@@ -206,13 +202,13 @@ The controllers are otherwise method-by-method ports, so the places where the be
 
 ### The schema-component-method helper and two utilities live in schemas' assets
 
-[`utils/schema_component_method.ts`](../../../packages/schemas/assets/src/utils/schema_component_method.ts) is the browser half of the [schemas host seam](has-schemas.md), so it ships from schemas; Wizard's `nextStep` and Tabs' `getLazyLoadedTabBadges` call it, and so do forms' `select` and `file-upload` controllers.
+[`utils/schema_component_method.ts`](../../../packages/support/assets/src/utils/schema_component_method.ts) is the browser half of the [schemas host seam](has-schemas.md), so it ships from schemas; Wizard's `nextStep` and Tabs' `getLazyLoadedTabBadges` call it, and so do forms' `select` and `file-upload` controllers.
 Forms imports it as `@sylament/schemas/utils/schema_component_method.js` through the `exports` map and a `workspace:*` devDependency; esbuild inlines it into forms' bundled controllers, and the standalone copy ships from schemas' `dist`.
 
 Two more utilities sit beside it.
-[`utils/live_host.ts`](../../../packages/schemas/assets/src/utils/live_host.ts) exports `resolveLiveHost(element)` — the closest `[data-controller~="live"]` ancestor resolved through UX Live's registry, retried once after that root's `live:connect` because `getComponent()` polls for only ~55 ms and the live controller may connect after ours.
+[`utils/live_host.ts`](../../../packages/support/assets/src/utils/live_host.ts) exports `resolveLiveHost(element)` — the closest `[data-controller~="live"]` ancestor resolved through UX Live's registry, retried once after that root's `live:connect` because `getComponent()` polls for only ~55 ms and the live controller may connect after ours.
 It is the select controller's private `resolveHost()` lifted and generalised (that controller keeps a private copy, the same logic as forms' own `utils/live_host.ts` beside it; [forms-bundle.md](../forms/forms-bundle.md#the-select-controller-binds-a-port-of-filaments-select-utility-to-the-live-host)).
-[`utils/cloak.ts`](../../../packages/schemas/assets/src/utils/cloak.ts) is a duplicate of support's: the per-file build ships specifiers verbatim, so a cross-package import would have to be a bare specifier every consumer's importmap resolves.
+[`utils/cloak.ts`](../../../packages/support/assets/src/utils/cloak.ts) is a duplicate of support's: the per-file build ships specifiers verbatim, so a cross-package import would have to be a bare specifier every consumer's importmap resolves.
 The duplicate is deliberate and cheap; it collapses if a shared `@sylament/support` importmap entry is ever introduced.
 
 ### The icon alias values drop Filament's `schema::` prefix

@@ -14,7 +14,6 @@ owns:
   - packages/support/assets/src/styles/index.css
   - packages/support/assets/src/styles/preflight.generated.css
   - packages/support/assets/src/styles/tailwind-bridge.css
-  - packages/support/assets/src/utils/cloak.ts
   - packages/support/src/DependencyInjection/
   - packages/support/src/SylamentBundle.php
   - packages/support/src/SylamentSupportBundle.php
@@ -44,7 +43,6 @@ The file also tracks the package's asset entry points: the stylesheet every pack
 | [The Inter faces (`fonts.css`)](../../../packages/support/assets/src/styles/fonts.css) | [`dist/fonts/inter/index.css`](../../../vendor/filament/filament/dist/fonts/inter/index.css) | done | — | [semantics](#inter-ships-in-the-seven-subsets-filament-ships) |
 | [Token bridge for an application's own Tailwind (`tailwind-bridge.css`)](../../../packages/support/assets/src/styles/tailwind-bridge.css) | — (no Filament source) | done | — | [semantics](#the-token-bridge-maps-colours-and-the-dark-variant-only) |
 | [Base layer (`base.css`)](../../../packages/support/assets/src/styles/base.css) | [`css/base.css`](../../../vendor/filament/support/resources/css/base.css) | done | — | [diverges](#the-base-layer-is-scoped-to-sy-and-adds-the-cloak-and-colour-scheme-rules) |
-| [`uncloak()` helper](../../../packages/support/assets/src/utils/cloak.ts) | Alpine's `x-cloak` | done | — | [diverges](#the-base-layer-is-scoped-to-sy-and-adds-the-cloak-and-colour-scheme-rules) |
 | [Eager `core` controller, autoimporting no stylesheet](../../../packages/support/assets/src/controllers/core_controller.ts) | — | done | — | [semantics](#the-eager-core-controller-loads-the-package-and-no-stylesheet) |
 | [Translations (`hasTranslations`)](../../../packages/support/translations) | [`configurePackage()`](../../../vendor/filament/support/src/SupportServiceProvider.php), [`resources/lang/en/`](../../../vendor/filament/support/resources/lang/en) | done | — | [semantics](#the-catalogue-holds-the-keys-supports-code-reads) |
 | Livewire request / component wiring | [`packageRegistered()`/`packageBooted()`](../../../vendor/filament/support/src/SupportServiceProvider.php) | blocked | live-component-state work | [detail](#livewire-request-and-component-wiring-is-not-ported) |

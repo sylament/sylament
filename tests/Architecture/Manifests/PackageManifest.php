@@ -37,7 +37,7 @@ final class PackageManifest
      *
      * @throws JsonException
      */
-    private static function read(string $path): array
+    public static function read(string $path): array
     {
         $contents = file_get_contents($path);
 

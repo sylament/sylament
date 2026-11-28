@@ -1,5 +1,6 @@
 /assets/scripts         export-ignore
 /assets/src/controllers export-ignore
+/assets/src/types       export-ignore
 /assets/src/utils       export-ignore
 /assets/tsconfig.json   export-ignore
 /.gitattributes         export-ignore

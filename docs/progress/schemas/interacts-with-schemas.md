@@ -155,7 +155,7 @@ Ours is a **second `#[LiveAction]` beside the seam**, closed by construction rat
 - **The result is FIFO per `(componentKey, method, fileKey)`.**
   The action answers on the seam's own event, so the browser helper's matcher is reused unchanged — but the payload carries `fileKey`, because several uploads to **one** component are legitimately in flight at once.
   Action order alone would usually match them correctly; keying makes it true by construction, so a mixed outcome (one file accepted, one refused) cannot paint the refusal on the wrong item.
-  Within one key the queue is still FIFO, in action order — the browser helper ([`utils/schema_component_method.ts`](../../../packages/schemas/assets/src/utils/schema_component_method.ts)) keys it `(componentKey, method, fileKey)`, so a `callSchemaComponentMethod()` call, which passes no file key, lands in exactly the queue it used before.
+  Within one key the queue is still FIFO, in action order — the browser helper ([`utils/schema_component_method.ts`](../../../packages/support/assets/src/utils/schema_component_method.ts)) keys it `(componentKey, method, fileKey)`, so a `callSchemaComponentMethod()` call, which passes no file key, lands in exactly the queue it used before.
 - **A `_batch` request hands the same `FileBag` to every action in it.**
   Written down rather than prevented, because it is inherent to UX Live's batching: `[upload(A), upload(B)]` in one batch sees the same files, and a batch mixing an upload with an unrelated action runs both with a multipart body present.
   The file is still gated per component and per part name, so B only ever receives the part B's own `fileKey` names.

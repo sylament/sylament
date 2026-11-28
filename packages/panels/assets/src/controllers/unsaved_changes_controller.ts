@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
+import { resolveLiveHost } from "@sylament/support";
 import type { Component } from "@symfony/ux-live-component";
-
-import { resolveLiveHost } from "../utils/live_host.js";
 
 const MOUNTED_ACTIONS_MODEL = "mountedActions";
 

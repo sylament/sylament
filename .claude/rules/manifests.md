@@ -20,6 +20,7 @@ description: What each package manifest and ignore file declares, when a depende
 - **Never push a dependency into `support` that support's own code does not use**; every other package would inherit it.
 - **Record a non-`symfony/*` grant in the third-party grants table of `docs/internals/dependencies.md`**, naming which manifests take it as `require`, `suggest` or root `require-dev`; that table is where the next change checks whether a vendor is already signed off.
 - **Keep every ignore a package's own files need in its `.gitignore`** (`/assets/node_modules`), never only in the root one: the split publishes each package with its own `.gitignore`, and a standalone checkout of it never sees the root's.
+- **Declare a third-party library a dist file imports as a `devDependencies` entry (its types, the CSS build) plus a `symfony.importmap` range, never a `dependencies` entry;** the application's importmap supplies the copy the browser runs, never `node_modules`.
 - **Put a JS peer in both `peerDependencies` and `devDependencies`.** The workspace sets `autoInstallPeers: false` and `strictPeerDependencies: true`, so a peer nobody installs fails the build.
 
 ## Deliberate omissions

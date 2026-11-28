@@ -1,9 +1,9 @@
 import { Controller } from "@hotwired/stimulus";
-import { resolveLiveHost } from "@sylament/schemas/utils/live_host.js";
 import {
   callSchemaComponentMethod,
+  resolveLiveHost,
   uploadSchemaComponentFile,
-} from "@sylament/schemas/utils/schema_component_method.js";
+} from "@sylament/support";
 import type { Component } from "@symfony/ux-live-component";
 import Cropper from "cropperjs";
 import * as FilePond from "filepond";

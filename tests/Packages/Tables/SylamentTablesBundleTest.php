@@ -55,7 +55,7 @@ it('registers every colour policy public at both levels they nest to, so ColorMa
         ->and(array_values(array_filter($policies, fn (string $policy): bool => !$container->has($policy))))->toBe([]);
 });
 
-it('serves every controller its manifest names and the live-host helper they import through AssetMapper as @sylament/tables', function (): void {
+it('serves every controller its manifest names through AssetMapper as @sylament/tables', function (): void {
     $workspace = dirname(__DIR__, 3) . '/packages/tables/assets';
     $manifest = json_decode((string) file_get_contents("{$workspace}/package.json"), true, flags: JSON_THROW_ON_ERROR);
     $assets = $this::getContainer()->get(AssetMapperInterface::class);
@@ -68,6 +68,5 @@ it('serves every controller its manifest names and the live-host helper they imp
         'editable-cell' => '@sylament/tables/controllers/editable_cell_controller.js',
         'limited-list' => '@sylament/tables/controllers/limited_list_controller.js',
         'table' => '@sylament/tables/controllers/table_controller.js',
-    ])
-        ->and($assets->getAssetFromSourcePath("{$workspace}/dist/utils/live_host.js")?->logicalPath)->toBe('@sylament/tables/utils/live_host.js');
+    ]);
 });

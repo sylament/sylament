@@ -7,7 +7,6 @@ ports:
   - vendor/filament/tables/resources/js/index.js
 owns:
   - packages/tables/assets/src/styles/index.css
-  - packages/tables/assets/src/utils/live_host.ts
   - packages/tables/src/SylamentTablesBundle.php
   - packages/tables/src/Twig/Extension/TableExtension.php
   - packages/tables/src/Twig/TablesIconAlias.php
@@ -176,8 +175,8 @@ Sylament's translation is a [`prependExtension()`](../../../packages/tables/src/
 
 Each Alpine registration becomes a Stimulus controller: [`table`](table.md) for `filamentTable`, [`column-manager`](column-manager.md) for `filamentTableColumnManager`, [`editable-cell`](has-columns.md#one-editable-cell-controller-stands-in-for-filaments-four-column-components) for the four column components, and [`limited-list`](text-column.md#the-expand-toggles-render-only-where-there-is-something-to-expand) for the inline `x-data` a `TextColumn` list carries, whose state has to survive a morph an Alpine scope minted per render does not.
 
-`BUNDLED_ENTRIES` in [`build-js.mjs`](../../../packages/tables/assets/scripts/build-js.mjs) is empty: every file builds per-file and unbundled, and the only third-party import in the tree — `@symfony/ux-live-component`, reached by [`utils/live_host.ts`](../../../packages/tables/assets/src/utils/live_host.ts), which `table`, `editable-cell` and `column-manager` import — stays a bare specifier the consuming app's importmap resolves, exactly as schemas' does.
-That helper is a deliberate verbatim copy of [schemas'](../../../packages/schemas/assets/src/utils/live_host.ts), the same trade `cloak.ts` carries ([schemas-bundle.md](../schemas/schemas-bundle.md#the-schemas-package-has-a-js-workspace-of-its-own)): a per-file build ships its specifiers verbatim, so importing across workspaces would mean a bare specifier every consumer's importmap has to know.
+`BUNDLED_ENTRIES` in [`build-js.mjs`](../../../packages/tables/assets/scripts/build-js.mjs) is empty: every file builds per-file and unbundled, and the only third-party import in the tree — `@symfony/ux-live-component`, reached by [`utils/live_host.ts`](../../../packages/support/assets/src/utils/live_host.ts), which `table`, `editable-cell` and `column-manager` import — stays a bare specifier the consuming app's importmap resolves, exactly as schemas' does.
+That helper is a deliberate verbatim copy of [schemas'](../../../packages/support/assets/src/utils/live_host.ts), the same trade `cloak.ts` carries ([schemas-bundle.md](../schemas/schemas-bundle.md#the-schemas-package-has-a-js-workspace-of-its-own)): a per-file build ships its specifiers verbatim, so importing across workspaces would mean a bare specifier every consumer's importmap has to know.
 
 ### The catalogue is Filament's table lang file under the `sylament-tables` domain
 

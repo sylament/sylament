@@ -10,7 +10,6 @@ overrides:
   tailwindcss: ^4.3.0
   '@tailwindcss/cli': ^4.3.0
   typescript: ^6.0.3
-  sortablejs: ^1.15.7
 
 importers:
 
@@ -28,6 +27,9 @@ importers:
       '@hotwired/stimulus':
         specifier: ^3.0.0
         version: 3.2.2
+      '@sylament/support':
+        specifier: workspace:*
+        version: link:../../support/assets
       '@symfony/ux-live-component':
         specifier: ^3.2.0
         version: 3.2.0(@hotwired/stimulus@3.2.2)
@@ -39,13 +41,28 @@ importers:
         version: 6.0.3
 
   packages/forms/assets:
-    dependencies:
+    devDependencies:
       '@floating-ui/dom':
         specifier: ^1.8.0
         version: 1.8.0
+      '@hotwired/stimulus':
+        specifier: ^3.0.0
+        version: 3.2.2
+      '@sylament/support':
+        specifier: workspace:*
+        version: link:../../support/assets
+      '@symfony/ux-live-component':
+        specifier: ^3.2.0
+        version: 3.2.0(@hotwired/stimulus@3.2.2)
+      '@types/sortablejs':
+        specifier: ^1.15.9
+        version: 1.15.9
       cropperjs:
         specifier: ^1.5.13
         version: 1.6.3
+      esbuild:
+        specifier: ^0.28.0
+        version: 0.28.0
       filepond:
         specifier: ^4.32.12
         version: 4.32.12
@@ -76,22 +93,6 @@ importers:
       sortablejs:
         specifier: ^1.15.7
         version: 1.15.7
-    devDependencies:
-      '@hotwired/stimulus':
-        specifier: ^3.0.0
-        version: 3.2.2
-      '@sylament/schemas':
-        specifier: workspace:*
-        version: link:../../schemas/assets
-      '@symfony/ux-live-component':
-        specifier: ^3.2.0
-        version: 3.2.0(@hotwired/stimulus@3.2.2)
-      '@types/sortablejs':
-        specifier: ^1.15.9
-        version: 1.15.9
-      esbuild:
-        specifier: ^0.28.0
-        version: 0.28.0
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -113,6 +114,9 @@ importers:
       '@hotwired/stimulus':
         specifier: ^3.0.0
         version: 3.2.2
+      '@sylament/support':
+        specifier: workspace:*
+        version: link:../../support/assets
       '@symfony/ux-live-component':
         specifier: ^3.2.0
         version: 3.2.0(@hotwired/stimulus@3.2.2)
@@ -128,6 +132,9 @@ importers:
       '@hotwired/stimulus':
         specifier: ^3.0.0
         version: 3.2.2
+      '@sylament/support':
+        specifier: workspace:*
+        version: link:../../support/assets
       '@symfony/ux-live-component':
         specifier: ^3.2.0
         version: 3.2.0(@hotwired/stimulus@3.2.2)
@@ -140,19 +147,19 @@ importers:
 
   packages/support/assets:
     dependencies:
-      '@floating-ui/dom':
-        specifier: ^1.8.0
-        version: 1.8.0
       '@fontsource-variable/inter':
         specifier: ^5.3.0
         version: 5.3.0
-      sortablejs:
-        specifier: ^1.15.7
-        version: 1.15.7
     devDependencies:
+      '@floating-ui/dom':
+        specifier: ^1.8.0
+        version: 1.8.0
       '@hotwired/stimulus':
         specifier: ^3.0.0
         version: 3.2.2
+      '@symfony/ux-live-component':
+        specifier: ^3.2.0
+        version: 3.2.0(@hotwired/stimulus@3.2.2)
       '@tailwindcss/cli':
         specifier: ^4.3.0
         version: 4.3.0
@@ -168,6 +175,9 @@ importers:
       postcss:
         specifier: ^8.5.15
         version: 8.5.15
+      sortablejs:
+        specifier: ^1.15.7
+        version: 1.15.7
       tailwindcss:
         specifier: ^4.3.0
         version: 4.3.0
@@ -180,6 +190,9 @@ importers:
       '@hotwired/stimulus':
         specifier: ^3.0.0
         version: 3.2.2
+      '@sylament/support':
+        specifier: workspace:*
+        version: link:../../support/assets
       '@symfony/ux-live-component':
         specifier: ^3.2.0
         version: 3.2.0(@hotwired/stimulus@3.2.2)

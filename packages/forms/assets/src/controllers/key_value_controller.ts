@@ -1,12 +1,12 @@
 import { Controller } from "@hotwired/stimulus";
-import type { Component } from "@symfony/ux-live-component";
-import { resolveLiveHost } from "../utils/live_host.js";
 import {
   orderBeforeDrag,
   ReorderAnnouncer,
   type ReorderDirection,
   readMoveControl,
-} from "../utils/reorder_announcer.js";
+  resolveLiveHost,
+} from "@sylament/support";
+import type { Component } from "@symfony/ux-live-component";
 
 type SortableEndDetail = {
   items?: unknown;

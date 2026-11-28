@@ -7,9 +7,13 @@ const TOKENS = /__LABEL__|__POSITION__|__COUNT__/g;
 
 type BackendResponse = Awaited<ReturnType<Component["action"]>>;
 
+/** @internal */
 export type ReorderDirection = "up" | "down" | "drag";
 
-/** One move of one item: the key its description names, how it moved, and the order before it. */
+/**
+ * One move of one item: the key its description names, how it moved, and the order before it.
+ * @internal
+ */
 export type ReorderMove = {
   item: string;
   direction: ReorderDirection;
@@ -19,6 +23,7 @@ export type ReorderMove = {
   control?: HTMLElement;
 };
 
+/** @internal */
 export type ReorderAnnouncerOptions = {
   /** The list's own item descriptions, in document order: the peers a move is counted among. */
   descriptions: () => HTMLElement[];
@@ -45,6 +50,7 @@ type Operation = {
  * and `reordering.js`'s `reconcile()`: the move's request resolves once its re-render is morphed
  * in, and only when the item's index among the keys both orders share changed is the moved
  * message written. A request UX answers with an error is never announced.
+ * @internal
  */
 export class ReorderAnnouncer {
   readonly #component: Component;
@@ -185,6 +191,7 @@ export class ReorderAnnouncer {
 /**
  * The move a control asks for: the item its `aria-describedby` description names, and the
  * direction it carries; `null` for anything else.
+ * @internal
  */
 export function readMoveControl(
   control: Element,
@@ -212,6 +219,7 @@ export function readMoveControl(
 /**
  * The order a drag started from, rebuilt from the order it ended in: support's sortable control
  * announces only the end of a drag, once the list already shows the new order.
+ * @internal
  */
 export function orderBeforeDrag(
   after: string[],

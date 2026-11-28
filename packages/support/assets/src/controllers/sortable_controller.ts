@@ -1,18 +1,28 @@
 import { Controller } from "@hotwired/stimulus";
 import Sortable from "sortablejs";
-import type { SortableEndDetail } from "../types/events.js";
+import type {
+  SortableConnectDetail,
+  SortableEndDetail,
+  SortableInitDetail,
+  SortablePreConnectDetail,
+} from "../types/events.js";
 
 const ITEM_SELECTOR = "[data-sortable-item]";
 const HANDLE_SELECTOR = "[data-sortable-handle]";
 const ITEM_KEY_ATTRIBUTE = "data-sortable-item";
 const GHOST_CLASS = "sy-sortable-ghost";
 
+let initialized = false;
+
 /**
  * Filament's `x-sortable` directive as a Stimulus controller: one SortableJS instance on the
  * list element, children marked `data-sortable-item="<key>"` dragged from their
  * `[data-sortable-handle]`, and every real move announced as a non-bubbling
  * `sy:sortable-end` event the consumer binds on this same element. The control
- * never talks to a live component — the consumer owns the write.
+ * never talks to a live component — the consumer owns the write. Its lifecycle bubbles from the
+ * list element: `sy:sortable-init` with SortableJS once per page before the first instance,
+ * `sy:sortable-pre-connect` with the options `Sortable.create()` then receives, and
+ * `sy:sortable-connect` with the instance.
  */
 export default class extends Controller<HTMLElement> {
   static values = {
@@ -26,7 +36,15 @@ export default class extends Controller<HTMLElement> {
   #sortable: Sortable | null = null;
 
   connect(): void {
-    this.#sortable = Sortable.create(this.element, {
+    if (!initialized) {
+      initialized = true;
+      this.dispatch("sortable-init", {
+        prefix: "sy",
+        detail: { Sortable } satisfies SortableInitDetail,
+      });
+    }
+
+    const options: Sortable.Options & Record<string, unknown> = {
       group: this.groupValue === "" ? undefined : this.groupValue,
       draggable: ITEM_SELECTOR,
       handle: HANDLE_SELECTOR,
@@ -34,6 +52,19 @@ export default class extends Controller<HTMLElement> {
       animation: this.animationDurationValue,
       ghostClass: GHOST_CLASS,
       onEnd: this.#onEnd,
+    };
+
+    this.dispatch("sortable-pre-connect", {
+      prefix: "sy",
+      detail: { options } satisfies SortablePreConnectDetail,
+    });
+
+    const instance = Sortable.create(this.element, options);
+    this.#sortable = instance;
+
+    this.dispatch("sortable-connect", {
+      prefix: "sy",
+      detail: { instance } satisfies SortableConnectDetail,
     });
   }
 

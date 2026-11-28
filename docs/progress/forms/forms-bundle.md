@@ -8,7 +8,6 @@ ports:
   - vendor/filament/forms/resources/js/components/file-upload.js
   - vendor/filament/forms/resources/js/utilities/reordering.js
 owns:
-  - packages/forms/assets/src/controllers/file_upload_controller.ts
   - packages/forms/assets/src/controllers/repeater_controller.ts
   - packages/forms/assets/src/controllers/select_controller.ts
   - packages/forms/assets/src/utils/select.ts
@@ -32,7 +31,7 @@ owns:
 | [`sylament--forms--select`](../../../packages/forms/assets/src/controllers/select_controller.ts) over [`utils/select.ts`](../../../packages/forms/assets/src/utils/select.ts) | [`components/select.js`](../../../vendor/filament/forms/resources/js/components/select.js) + [`utilities/select.js`](../../../vendor/filament/support/resources/js/utilities/select.js) | done | — | [diverges](#the-select-controller-binds-a-port-of-filaments-select-utility-to-the-live-host) |
 | [`sylament--forms--repeater`](../../../packages/forms/assets/src/controllers/repeater_controller.ts) | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) — the embedded view's Alpine object · [`utilities/reordering.js`](../../../vendor/filament/forms/resources/js/utilities/reordering.js) | done | — | [diverges](#the-repeater-controller-owns-the-items-collapse-state-and-bridges-the-drag-control-to-the-reorder-action) · [diverges](#the-repeater-controller-takes-over-a-plain-move-controls-click-to-announce-the-landed-move) |
 | The `repeater` controller's sorting pause and failed-move recovery | [`utilities/reordering.js`](../../../vendor/filament/forms/resources/js/utilities/reordering.js) — `setSortingDisabled()`, `resynchronize()` | todo | — | [detail](#sorting-stays-live-through-a-repeater-move-and-a-failed-drag-keeps-its-order) |
-| [`sylament--forms--file-upload`](../../../packages/forms/assets/src/controllers/file_upload_controller.ts) | [`components/file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) | in progress | — | [detail](#the-browse-input-filepond-builds-is-not-labelled-by-the-field) · [diverges](#the-file-upload-controller-imports-filepond-and-is-the-only-lazy-controller) |
+| [`sylament--forms--file-upload`](../../../packages/forms/assets/src/controllers/file_upload_controller.ts) | [`components/file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) | in progress | — | [detail](#the-browse-input-filepond-builds-is-not-labelled-by-the-field) · [diverges](#the-file-upload-controller-imports-filepond-and-is-the-only-lazy-controller) · [semantics](file-upload.md#the-lazy-controller-adds-no-preload-step-because-fileponds-graph-is-flat) |
 | `FakerProvider` and its registration | [`packageRegistered()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) + [`FakerProvider.php`](../../../vendor/filament/forms/src/FakerProvider.php) | blocked | the MarkdownEditor and RichEditor fakers | [detail](#the-faker-provider-returns-the-markdown-and-rich-content-fakers) |
 | `Make*` commands + stub publishing | [`configurePackage()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) | todo | — | — |
 | [Translations (`hasTranslations`)](../../../packages/forms/translations) | [`configurePackage()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) | done | — | [diverges](#the-catalogue-holds-the-keys-forms-code-reads) |
@@ -212,8 +211,7 @@ Ours is [`file_upload_controller.ts`](../../../packages/forms/assets/src/control
 - **`fetch: lazy`, the only one in the toolkit.**
   The controller statically imports FilePond core, eight of its plugins and Cropper.js, about eleven modules the importmap serves from the libraries' own packages, and a field appears on few pages; every other Sylament controller is `eager`.
   StimulusBundle therefore fetches it, and with it those imports, only when a `data-controller="sylament--forms--file-upload"` element appears, which is exactly the trade that weight justifies.
-  It adds no `modulepreload` step before its `import()`: FilePond's graph is flat (the controller imports ten libraries and none imports further), so a preload the lazy controller adds starts no request earlier than its static imports already do, and only one printed before the controller loads would save a round trip, which would need this package's template to resolve importmap URLs in PHP.
-  The editor's lazy controller keeps its preload step, because its graph is seven modules deep ([the editor's route](../../internals/assets.md#the-rich-editors-libraries)).
+  It adds no `modulepreload` step before its `import()` ([semantics](file-upload.md#the-lazy-controller-adds-no-preload-step-because-fileponds-graph-is-flat)).
   FilePond's and Cropper's scoped CSS is regenerated from the installed packages, while the application loads the latest JavaScript in each declared range, so a minor's CSS and JavaScript may differ by patch releases.
   A consuming app that copies another controller's `controllers.json` entry will make it eager by accident.
   Leaving the entry out fails total rather than partial: what remains is the bare `<input type="file">` the template renders under the label, with no `name` and no `data-model`, and nothing listening to it, so there is no drop zone, no preview, and a picked file never leaves the page.

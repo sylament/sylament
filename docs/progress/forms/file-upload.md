@@ -1,5 +1,5 @@
 ---
-description: 'BaseFileUpload, the upload lifecycle from browser upload to stored path, and FileUpload, its FilePond field, image editor and stylesheet'
+description: 'BaseFileUpload, the upload lifecycle from browser upload to stored path, and FileUpload, its FilePond field and controller, image editor and stylesheet'
 ports:
   - vendor/filament/forms/resources/css/components/file-upload.css
   - vendor/filament/forms/src/Components/BaseFileUpload.php
@@ -7,6 +7,7 @@ ports:
   - vendor/filament/forms/src/Components/FileUpload.php
   - vendor/filament/schemas/src/Concerns/RestrictsFileUploadsToSchemaComponents.php
 owns:
+  - packages/forms/assets/src/controllers/file_upload_controller.ts
   - packages/forms/assets/src/styles/components/file-upload.css
   - packages/forms/assets/src/styles/cropper.generated.css
   - packages/forms/assets/src/styles/filepond.generated.css
@@ -98,6 +99,7 @@ The storage seam itself is support's [`FilesystemRegistry`](../support/filesyste
 | [`file-upload.css`](../../../packages/forms/assets/src/styles/components/file-upload.css) — the field and editor-dialog skin | [`components/file-upload.css`](../../../vendor/filament/forms/resources/css/components/file-upload.css) | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) · [diverges](#filepond--label-action-takes-the-link-colour-policy-not-vendors-hardcoded-shade) · [diverges](#the-download-and-open-action-anchors-are-the-ports-own) · [diverges](#the-dark-backdrop-arm-sits-in-an-variant-dark-block) · [diverges](#the-drop-label-keeps-one-important-the-opacity-filepond-writes-inline) |
 | [`filepond.generated.css`](../../../packages/forms/assets/src/styles/filepond.generated.css) — FilePond's sheets, scoped by the build | — | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) |
 | [`cropper.generated.css`](../../../packages/forms/assets/src/styles/cropper.generated.css) — Cropper.js's sheet, scoped by the build | — | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) |
+| [The lifecycle events `sy:file-upload-init`, `sy:file-upload-pre-connect` and `sy:file-upload-connect`](../../../packages/forms/assets/src/controllers/file_upload_controller.ts) | — (Filament's component has none; Symfony UX Chart.js's `chartjs:pre-connect` and `chartjs:connect`) | done | — | [semantics](../support/javascript-module.md#application-code-extends-a-wrapped-library-through-a-document-listener-in-its-entry) · [semantics](#the-lazy-controller-adds-no-preload-step-because-fileponds-graph-is-flat) |
 | FilePond's interface text in the request's locale | [`file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) (`locales[locale]`) | todo | — | [detail](#filepond-speaks-english-in-every-locale) |
 
 ## Blocks
@@ -108,6 +110,21 @@ An application overrides a block in `templates/bundles/SylamentFormsBundle/parti
 | --- | --- | --- | --- | --- |
 | `file_upload_control` | [`partials/FileUpload/index.html.twig`](../../../packages/forms/templates/partials/FileUpload/index.html.twig) | the upload group, with FilePond's input and its error message | `<div class="sy sy-fo-file-upload" role="group">` | yes; before the wrapper tag |
 | `file_upload_editor` | [`partials/FileUpload/index.html.twig`](../../../packages/forms/templates/partials/FileUpload/index.html.twig) | the image editor (`imageEditor()`, `imageEditorMode()`, `imageEditorAspectRatioOptions()`, `circleCropper()`) | `<dialog class="sy-fo-file-upload-editor">`, inside `{% if hasImageEditor and not component.isDisabled %}` | yes; within `file_upload_control` |
+
+## Contract
+
+What application JavaScript touches; the Stimulus values are written by the partial alone and are Internal.
+
+| Piece | Value |
+| --- | --- |
+| Identifier | `sylament--forms--file-upload`, on the upload group `<div class="sy sy-fo-file-upload">`, whose `id` is the field's |
+| `sy:file-upload-init` | `{ FilePond }`, FilePond's module namespace, once per page before the first `FilePond.create()` and after the controller's own `registerPlugin()` of its eight plugins, so a plugin a listener registers reaches every pond |
+| `sy:file-upload-pre-connect` | `{ options }`, the object `FilePond.create()` receives right after, so a listener mutates it in place; dispatched each time a pond is built, which is once the element is visible and again after a reconnect |
+| `sy:file-upload-connect` | `{ instance }`, the pond just created on the field's input |
+| Dispatch | all three bubble from the controller's element, so `event.target` identifies the field, and the documented route is a document listener in the application's entry ([semantics](../support/javascript-module.md#application-code-extends-a-wrapped-library-through-a-document-listener-in-its-entry)) |
+| Options a listener keeps | `server`, `files`, `beforeAddFile`, `oninit`, `imageEditEditor` and `fileValidateTypeDetectType`, the upload seam, the server's file list and the controller's callbacks; a listener adds or changes any other option and never replaces these |
+
+FilePond's own `FilePond:loaded` event is not part of the Contract.
 
 ## Details
 
@@ -130,6 +147,14 @@ The port's hook calls `saveUploadedFiles()` unconditionally ([`BaseFileUpload.ph
 The row is blocked on that channel rather than on anything about file uploads.
 
 ## Semantics
+
+### The lazy controller adds no preload step, because FilePond's graph is flat
+
+The controller is `fetch: lazy` and statically imports FilePond, its eight plugins and Cropper.js, none of which imports further, so the browser fetches the controller and then the ten libraries in parallel, two levels deep.
+A `modulepreload` the controller adds before its `import()` starts no request earlier than those static imports already do.
+Only a preload printed in the page before the controller loads saves a round trip: at 100 ms of latency over HTTP/1.1, the first pond connected a median 331 ms after the controller's request without one and 224 ms with one.
+Printing it from the FileUpload partial would need the importmap URLs resolved in PHP, so the controller keeps its static imports and nothing preloads them.
+The rich editor's lazy controller keeps its preload step, because its graph is seven modules deep ([the editor's route](../../internals/assets.md#the-rich-editors-libraries)).
 
 ### The ceiling on browser-driven writes
 

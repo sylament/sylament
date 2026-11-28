@@ -21,6 +21,7 @@ Support's own controllers import its files relatively, so the browser holds one 
 | [The declarations, `dist/utils/index.d.ts` and `dist/types/events.d.ts`, emitted by `build-js.mjs`](../../../packages/support/assets/scripts/build-js.mjs) | — (no Filament source) | done | — | [semantics](#the-declarations-hold-only-sylament-owned-types-and-import-nothing) |
 | [The event types on `WindowEventMap`, `DocumentEventMap` and `ElementEventMap`](../../../packages/support/assets/src/types/events.ts) | — (no Filament source) | in progress | — | [semantics](#the-event-types-augment-the-three-dom-event-maps) |
 | [The application's typing recipe](../../../packages/support/assets/src/types/events.ts) | — (no Filament source) | done | — | [semantics](#an-application-types-the-module-through-paths-entries-into-vendor) |
+| [The lifecycle-event recipe: a document listener in the application's entry](../../../packages/support/assets/src/types/events.ts) | — (Symfony UX Chart.js's `chartjs:pre-connect` and `chartjs:connect`) | done | — | [semantics](#application-code-extends-a-wrapped-library-through-a-document-listener-in-its-entry) |
 
 ## Exports
 
@@ -105,6 +106,32 @@ An application's `tsconfig.json` points the specifier at the shipped declaration
 `@hotwired/stimulus` is a dev dependency, because UX Live's declarations import its types.
 An application that only listens to the events includes `events.d.ts` and needs neither alias.
 Controller classes are Internal and ship no declarations.
+
+### Application code extends a wrapped library through a document listener in its entry
+
+The [`sortable`](sortable.md#contract) and [`file-upload`](../forms/file-upload.md#contract) controllers wrap a library an application may configure, and each dispatches three bubbling events from its own element, the shape of Chart.js's `chartjs:pre-connect` and `chartjs:connect`.
+`sy:<key>-init` carries the library (`{ Sortable }`, `{ FilePond }`) once per page, before its first instance; `sy:<key>-pre-connect` carries `{ options }`, the object the controller passes to the library's `create()` right after, so a listener mutates it in place; `sy:<key>-connect` carries `{ instance }`, the object just built.
+The documented route is a document listener registered in the application's entry, before or right after `import './stimulus_bootstrap.js'`: `assets/sylament.js` for panel pages and the entry an application page loads (`assets/app.js` by default) for its own pages, so a module both entries import covers both.
+A listener selects one field through `event.target`, for example a FileUpload given `extraAttributes(['data-my-upload' => true])`, whose wrapper is an ancestor of the controller's element:
+
+```js
+import MyPlugin from './my_filepond_plugin.js';
+
+document.addEventListener('sy:file-upload-init', (event) => {
+    event.detail.FilePond.registerPlugin(MyPlugin);
+});
+
+document.addEventListener('sy:file-upload-pre-connect', (event) => {
+    if (event.target.closest('[data-my-upload]') !== null) {
+        event.detail.options.labelIdle = 'Drop the contract here';
+    }
+});
+```
+
+A listener adds or changes options and never replaces one the controller relies on, which each Contract lists, as Chart.js leaves its config to the extender in `pre-connect`.
+An extending controller on the same element is not the route: it hears the events only when it connects before the core, and a lazy `file-upload` makes that order a race.
+In a probe of 242 load orders the document listener caught every event, while an element-scoped listener missed in the eager-core and lazy-extension, core-first synchronous and lazy-on-both cases.
+`sy:sortable-end` does not bubble and is no lifecycle event; `select` and `dropdown` dispatch none, and FilePond's own `FilePond:loaded` is not promised.
 
 ## Divergences
 

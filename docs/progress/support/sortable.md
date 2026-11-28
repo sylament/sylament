@@ -11,6 +11,7 @@ owns:
 
 [`sortable_controller.ts`](../../../packages/support/assets/src/controllers/sortable_controller.ts) is the shared drag-and-drop control, the port of Filament's `x-sortable` Alpine directive, and [`sortable.css`](../../../packages/support/assets/src/styles/components/sortable.css) holds the one rule its ghost class needs.
 It creates one SortableJS instance on the element carrying `sylament--support--sortable`, drags the children marked `data-sortable-item` from their `[data-sortable-handle]`, and announces every real move as a non-bubbling `sy:sortable-end` event on that same element.
+Its lifecycle bubbles from the list element, so application code reaches SortableJS and each instance through a document listener: `sy:sortable-init`, `sy:sortable-pre-connect` and `sy:sortable-connect`.
 
 It is deliberately **live-host-agnostic**: it never calls a live action, never imports `@symfony/ux-live-component`, and holds no opinion about what an order means.
 Support's `resolveLiveHost()` is available to a consumer, but the controller stays live-agnostic by design: an order means something different to each consumer, so the write lives in the consumer, which binds the event and decides what to do with the keys.
@@ -29,7 +30,8 @@ Tables' [`reorderable()`](../tables/table.md#the-drag-control-mounts-per-mode-wh
 | [`data-sortable-animation-duration` → the `animationDuration` value](../../../packages/support/assets/src/controllers/sortable_controller.ts) | [`sortable.js`](../../../vendor/filament/support/resources/js/sortable.js) `parseInt(el.dataset?.sortableAnimationDuration)` | done | — | [semantics](#the-animation-duration-is-a-stimulus-number-value) |
 | [Ghost class `fi-sortable-ghost` → `sy-sortable-ghost`](../../../packages/support/assets/src/styles/components/sortable.css) | [`sortable.css`](../../../vendor/filament/support/resources/css/sortable.css) | done | — | [diverges](#only-the-ghost-class-is-ours-the-other-three-stay-vendor-defaults) |
 | [The #17402 `onEnd` re-insert workaround](../../../packages/support/assets/src/controllers/sortable_controller.ts) | [`sortable.js`](../../../vendor/filament/support/resources/js/sortable.js) `onEnd` | done | — | [semantics](#the-17402-workaround-and-why-a-chrome-carrying-list-needs-it) |
-| `window.Sortable` | [`sortable.js`](../../../vendor/filament/support/resources/js/sortable.js) line 3 | skipped | — | [diverges](#the-instance-is-private-and-nothing-is-assigned-to-window) |
+| `window.Sortable` | [`sortable.js`](../../../vendor/filament/support/resources/js/sortable.js) line 3 | skipped | — | [diverges](#nothing-is-assigned-to-window-and-the-lifecycle-events-hand-out-the-library-and-the-instance) |
+| [The lifecycle events `sy:sortable-init`, `sy:sortable-pre-connect` and `sy:sortable-connect`](../../../packages/support/assets/src/controllers/sortable_controller.ts) | — (Filament's directive has none; Symfony UX Chart.js's `chartjs:pre-connect` and `chartjs:connect`) | done | — | [semantics](javascript-module.md#application-code-extends-a-wrapped-library-through-a-document-listener-in-its-entry) |
 | [The `end` answer](../../../packages/support/assets/src/controllers/sortable_controller.ts) | — (Filament's consumers bind SortableJS' own bubbling `end` with `.stop`) | done | — | [diverges](#the-answer-is-a-namespaced-non-bubbling-event-dispatched-only-on-a-real-move) · [semantics](#the-morph-round-trip-and-why-the-consumer-must-accept-the-clients-order) |
 
 ## Contract
@@ -42,10 +44,11 @@ What a consumer writes, and what it gets back; every consumer builds against thi
 | Values | `animationDuration` (Number, default `300`); `group` (String, default `""`) |
 | Item marker | `data-sortable-item="<key>"` on each draggable child — it is Sortable's `draggable` selector **and** its `dataIdAttr`, so a child without it is neither draggable nor enumerated, which is exactly how a list may interleave chrome (the repeater's between-items `<li>`s) that stays put |
 | Handle marker | `data-sortable-handle` on the element a drag starts from; a list whose items carry no handle is undraggable |
-| Options | `{ group, draggable: "[data-sortable-item]", handle: "[data-sortable-handle]", dataIdAttr: "data-sortable-item", animation, ghostClass: "sy-sortable-ghost", onEnd }` — nothing else |
+| Options | `{ group, draggable: "[data-sortable-item]", handle: "[data-sortable-handle]", dataIdAttr: "data-sortable-item", animation, ghostClass: "sy-sortable-ghost", onEnd }`, the bag `sy:sortable-pre-connect` hands a listener; a listener adds or changes options and never replaces `onEnd`, `draggable`, `handle` or `dataIdAttr`, which the answer and every consumer rely on |
 | Event | `sy:sortable-end`, dispatched on the list element with `bubbles: false`, so nested sortables never hear each other and a consumer binds it on the same element it put the controller on |
-| Event detail | `{ items: string[], item: string \| null, oldDraggableIndex: number, newDraggableIndex: number }` — `items` is `toArray()` (every draggable child's key in the new DOM order), `item` the dragged child's key, and the index pair counts **draggable children only** (a chrome-free list's draggable index is its absolute index); every shipped consumer reads only `items` |
-| Lifecycle | `connect()` calls `Sortable.create(this.element, …)`; `disconnect()` destroys the instance and nulls the field. The instance is a private field — never `Sortable.get()`, because the instance is the controller's own state |
+| Event detail | `{ items: string[], item: string \| null, oldDraggableIndex: number, newDraggableIndex: number }` — `items` is `toArray()` (every draggable child's key in the new DOM order), `item` the dragged child's key, and the index pair counts **draggable children only** (a chrome-free list's draggable index is its absolute index); the repeater and the table read all four keys, the key-value field reads `items` and the index pair, and the tags input and the column manager read `items` alone |
+| Lifecycle events | `sy:sortable-init` with `{ Sortable }`, SortableJS' default export, once per page at the first `connect()`; `sy:sortable-pre-connect` with `{ options }` just before `Sortable.create()`, which receives that same object, so a listener mutates it in place; `sy:sortable-connect` with `{ instance }` just after. All three bubble from the list element, so `event.target` identifies the list, and the documented route is a document listener in the application's entry ([semantics](javascript-module.md#application-code-extends-a-wrapped-library-through-a-document-listener-in-its-entry)) |
+| Lifecycle | `connect()` dispatches the pre-connect and connect events around `Sortable.create(this.element, options)` at every connect; `disconnect()` destroys the instance and nulls the field. The instance is the controller's own field, never read back with `Sortable.get()`; a listener may configure the one `sy:sortable-connect` hands it, and never destroys it |
 | Touch | native HTML5 drag-and-drop where the browser has it; iOS and Android Chrome take SortableJS' fallback, whose cloned ghost is appended inside the list (`fallbackOnBody` left at `false`) |
 
 Both values are read once, at `connect()`: a consumer that changes `animationDuration` after connect gets the old value until the controller reconnects.
@@ -130,8 +133,8 @@ This is [the third-party-library rule](../../internals/styling.md#why-is-a-third
 `fallbackOnBody` is likewise left at `false` deliberately.
 Setting it `true` would append the touch-mode ghost to `<body>`, outside the `.sy` scope the toolkit's preflight and the `.dark` theme class both live under, and the ghost would render unstyled.
 
-### The instance is private, and nothing is assigned to `window`
+### Nothing is assigned to `window`, and the lifecycle events hand out the library and the instance
 
 Filament's `sortable.js` does `window.Sortable = Sortable` so Blade expressions can reach `$event.target.sortable`.
-The house assigns no globals anywhere, so the instance is a private class field and the only way out of the controller is the event.
-`Sortable.get(element)` is not an escape hatch either: the instance is the controller's own state, which an application has no reason to read back out of the element.
+The house assigns no globals anywhere, so the instance is a class field, and application code reaches SortableJS through `sy:sortable-init` (to `mount()` a plugin) and each instance through `sy:sortable-connect`.
+`Sortable.get(element)` is not the route: the instance is the controller's own state, and the connect event hands it over at the one moment it is built.

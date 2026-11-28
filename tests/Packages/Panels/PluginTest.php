@@ -36,7 +36,7 @@ describe('get()', function (): void {
             ->and($this->createLiveComponent(GreetingPage::class, ['panelId' => 'greeting-b'])->refresh()->render()->crawler())->toContainElement(SchemasSelectors::TEXT, 'Hello from B');
     });
 
-    it("answers the plugin of the panel it is given", function (): void {
+    it('answers the plugin of the panel it is given', function (): void {
         $panel = $this::getContainer()->get(PanelRegistry::class)->get('greeting-b') ?? throw new LogicException('No greeting-b panel.');
 
         expect(GreetingPlugin::get($panel))->toBe($panel->getPlugin('greeting'))
@@ -53,7 +53,7 @@ describe('get()', function (): void {
     });
 });
 
-it("swaps a template from its boot() in its own panel only, request by request on one kernel", function (): void {
+it('swaps a template from its boot() in its own panel only, request by request on one kernel', function (): void {
     $client = $this::getContainer()->get('test.client');
     $client->disableReboot();
 

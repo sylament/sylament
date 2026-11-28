@@ -10,6 +10,7 @@ use Sylament\Panels\SylamentPanelsBundle;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 use Throwable;
 
@@ -30,6 +31,7 @@ final class PluginResolverPass implements CompilerPassInterface
             ->replaceArgument('$plugins', ServiceLocatorTagPass::register($container, $this->collectPlugins($container)));
 
         $this->unshareDecorators($container);
+        $this->refuseForeignDecorators($container);
         $this->refuseRedefinitions($container);
         $this->refuseAliases($container);
     }
@@ -82,27 +84,46 @@ final class PluginResolverPass implements CompilerPassInterface
 
     private function unshareDecorators(ContainerBuilder $container): void
     {
-        foreach ($container->getDefinitions() as $id => $definition) {
-            $decorated = $definition->getDecoratedService()[0] ?? null;
+        foreach ($this->pluginDecorators($container) as [, $definition]) {
+            $definition->setShared(false);
+        }
+    }
 
-            if (!is_string($decorated) || !$container->hasDefinition($decorated) || !$container->getDefinition($decorated)->hasTag(SylamentPanelsBundle::PLUGIN_TAG)) {
-                continue;
-            }
-
+    private function refuseForeignDecorators(ContainerBuilder $container): void
+    {
+        foreach ($this->pluginDecorators($container) as $id => [$decorated, $definition]) {
             $original = $container->getDefinition($decorated)->getClass() ?? $decorated;
             $class = $definition->getClass() ?? $id;
 
-            if (!$this->extends($class, $original)) {
-                throw new LogicException(sprintf(
-                    'The plugin service "%1$s" is decorated by "%2$s", whose class "%3$s" does not extend it, so %1$s::make() would return an object that is no %1$s and %1$s::get() could never find it. A plugin is replaced only by decorating it with a subclass: put #[AsDecorator(decorates: %1$s::class)] on a class that extends %1$s.',
-                    $decorated,
-                    $id,
-                    $class,
-                ));
+            if ($this->extends($class, $original)) {
+                continue;
             }
 
-            $definition->setShared(false);
+            throw new LogicException(sprintf(
+                'The plugin service "%1$s" is decorated by "%2$s", whose class "%3$s" does not extend it, so %1$s::make() would return an object that is no %1$s and %1$s::get() could never find it. A plugin is replaced only by decorating it with a subclass: put #[AsDecorator(decorates: %1$s::class)] on a class that extends %1$s.',
+                $decorated,
+                $id,
+                $class,
+            ));
         }
+    }
+
+    /**
+     * @return array<string, array{string, Definition}> each decorator of a plugin id, keyed by its own id, with the id it decorates
+     */
+    private function pluginDecorators(ContainerBuilder $container): array
+    {
+        $decorators = [];
+
+        foreach ($container->getDefinitions() as $id => $definition) {
+            $decorated = $definition->getDecoratedService()[0] ?? null;
+
+            if (is_string($decorated) && $container->hasDefinition($decorated) && $container->getDefinition($decorated)->hasTag(SylamentPanelsBundle::PLUGIN_TAG)) {
+                $decorators[$id] = [$decorated, $definition];
+            }
+        }
+
+        return $decorators;
     }
 
     private function refuseRedefinitions(ContainerBuilder $container): void

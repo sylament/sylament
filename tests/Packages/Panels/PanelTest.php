@@ -37,7 +37,7 @@ it('runs boot callbacks in order with the panel, and ignores a null one', functi
     expect($calls)->toBe([['first', $panel], ['second', $panel]]);
 });
 
-it("boots its plugins before its boot callbacks, once per main request", function (): void {
+it('boots its plugins before its boot callbacks, once per main request', function (): void {
     $this->visit('/greeting-a/greeting-page');
     $get = $this::getContainer()->get(HookLog::class)->hooks;
 

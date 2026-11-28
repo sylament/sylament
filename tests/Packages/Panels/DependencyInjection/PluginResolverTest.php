@@ -2,11 +2,19 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\DependencyInjection\PluginResolver;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Tests\Fixtures\Panels\Plugins\BuildTimeRead;
 use Sylament\Tests\Fixtures\Panels\Plugins\GreetingPlugin;
 use Sylament\Tests\Fixtures\Panels\Plugins\UnregisteredPlugin;
 use Symfony\Component\Console\Tester\CommandTester;
+
+it('builds with new before boot', function (): void {
+    $resolver = new PluginResolver();
+
+    expect($resolver->instantiate(UnregisteredPlugin::class))->toBeInstanceOf(UnregisteredPlugin::class)
+        ->and(fn (): GreetingPlugin => $resolver->instantiate(GreetingPlugin::class))->toThrow(ArgumentCountError::class, 'Too few arguments');
+});
 
 it('refuses to make a plugin no service registers, naming how to register it', function (): void {
     expect(fn (): UnregisteredPlugin => UnregisteredPlugin::make())->toThrow(

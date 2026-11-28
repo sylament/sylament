@@ -106,7 +106,7 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`all()`](../../../packages/panels/src/PanelRegistry.php) | [`PanelRegistry::all()`](../../../vendor/filament/filament/src/PanelRegistry.php) | done | — | [diverges](#panels-are-collected-from-tagged-providers-not-registered-imperatively) · [diverges](#panelregistrypanels-is-a-private-memo-where-filaments-is-a-public-array) |
+| [`all()`](../../../packages/panels/src/PanelRegistry.php) | [`PanelRegistry::all()`](../../../vendor/filament/filament/src/PanelRegistry.php) | done | — | [diverges](#panels-are-collected-from-tagged-providers-not-registered-imperatively) · [diverges](#panelregistrypanels-is-a-private-memo-where-filaments-is-a-public-array) · [plugins.md](plugins.md#the-panels-refuse-to-be-read-while-they-are-built) |
 | [`get()`](../../../packages/panels/src/PanelRegistry.php) | `PanelRegistry::get()` | done | — | [diverges](#panelregistryget-has-no-fuzzy-arm) |
 | [`getDefault()`](../../../packages/panels/src/PanelRegistry.php) | `PanelRegistry::getDefault()` | done | — | — |
 | [`getProviderClass()`](../../../packages/panels/src/PanelRegistry.php) | no Filament counterpart | done | — | [routing.md](routing.md#panelrouteloader-mounts-the-whole-panel-surface-in-one-pass-over-the-panel-registry) |

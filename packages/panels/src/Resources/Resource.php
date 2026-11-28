@@ -385,6 +385,11 @@ abstract class Resource
         return sprintf('sylament.%s.resources.%s', $panel->getId(), str_replace('/', '.', $this->getSlug()));
     }
 
+    public function getPanel(): Panel
+    {
+        return $this->resolvePanel(null);
+    }
+
     /**
      * @param array<string, mixed> $parameters
      */
@@ -598,11 +603,6 @@ abstract class Resource
     protected function getResourceRegistry(): ResourceRegistry
     {
         return $this->resources ?? throw $this->missingServices();
-    }
-
-    public function getPanel(): Panel
-    {
-        return $this->resolvePanel(null);
     }
 
     private function resolvePanel(Panel|string|null $panel): Panel

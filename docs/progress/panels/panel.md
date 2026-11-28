@@ -280,7 +280,7 @@ A runtime theme, plain CSS with no build, is never named here: it loads after Sy
 
 ### A panel's sheets are a panel value the Document reads at render
 
-Filament's `registerAssets()` pushes a panel's sheets into the `FilamentAsset` registry when the panel registers, and `@filamentStyles` prints them from there.
+Filament's `registerAssets()` pushes a panel's sheets into the `FilamentAsset` registry from `boot()` on every request, before the plugins boot, and from `register()` only in the console, and `@filamentStyles` prints them from there.
 Here a panel's sheets stay on the panel, and the Document passes them to `sylament_styles(assets: panel.getAssets)` when it renders the head, so nothing registers them and support's function reads no panel state.
 The sheets are a static value of the panel, set while the provider builds it, so every page of one panel prints the same tracked `<link>`s, which [the Turbo rule](routing.md#a-panel-head-is-tracked-for-turbo-and-an-application-page-is-not) needs, and a plugin calls `assets()` from `register()`, never from `boot()`.
 
@@ -381,7 +381,7 @@ Filament's `Panel::register()` queues the panel's Livewire components, registers
 Component registration is a **container** concern, done once at compile time by [`PageComponentPass`](page.md#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute), so a panel has nothing to register at runtime.
 What registers at runtime is a plugin: its `register()` runs inside `plugin()`, while the provider builds the panel ([plugins.md](plugins.md#register-runs-while-the-provider-builds-the-panel)).
 
-Filament's `boot()` also installs per-request global state before it boots the plugins and runs its callbacks: `FilamentColor::register()`, `FilamentIcon::register()`, `FilamentView::spa()`, the render hooks, and an `Action::configureUsing()` for database transactions.
+Filament's `boot()` also installs per-request global state before it boots the plugins and runs its callbacks: `bootTenancy()`, `registerAssets()`, `FilamentColor::register()`, `FilamentIcon::register()`, `FilamentView::spa()`, the render hooks, and an `Action::configureUsing()` for database transactions.
 Ours boots the plugins and calls the callbacks alone, in Filament's order.
 Pushing a request's panel colours and icons into process-wide registries is the mutable global state [the shell is worker-safe](layout-templates.md#the-shell-is-turbo-indifferent-and-worker-safe) forbids, undebuggable once two panels share a worker.
 Ours are container configuration instead — [`sylament.colors` and `sylament.icons`](../support/icon-manager.md) are read into `ColorManager`/`IconManager` at container build and never rewritten — and a panel's own colours and icons stay `Panel` values, which the managers read at render through support's `CurrentOverrides` contract ([semantics](#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests)).

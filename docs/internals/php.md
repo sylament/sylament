@@ -78,7 +78,7 @@ The mechanism:
 - `StaticInstancePass` tags every definition whose class implements it.
 - `StaticInstanceRegistry` takes the tagged services, and `SylamentSupportBundle::boot()` calls `setInstance()` on each.
 
-Three classes use it, each pinned by a static call site: `ComponentManager`, by `Configurable::configureUsing()`, `ComponentResolver`, by `Component::newInstance()`, and panels' `PluginResolver`, by `Plugin::make()` and `Plugin::get()` ([semantics](../progress/panels/plugins.md#the-plugin-pass-mirrors-supports-component-pass-without-sharing-it)).
+Three classes use it, each pinned by a static call site: `ComponentManager`, by `Configurable::configureUsing()`, `ComponentResolver`, by `Component::newInstance()`, and panels' `PluginResolver`, by `Plugin::make()` and `Plugin::get()` ([semantics](../progress/panels/plugins.md#make-builds-a-new-plugin-per-call-through-the-container)).
 
 Before accepting a free function as the reason, check whether it should be a free function at all: `IconManager` is a plain service that every consumer takes by injection, `IconExtension` through its constructor and a component through a `#[Required]` setter (`HasIconManager`'s on most), so no static call site reaches it ([icon-manager.md](../progress/support/icon-manager.md#the-facade-is-replaced-by-plain-injection)).
 

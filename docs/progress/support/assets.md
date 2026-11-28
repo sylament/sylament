@@ -30,7 +30,7 @@ A panel takes `Css` sheets through [`Panel::assets()`](../panels/panel.md#a-pane
 | `Js` | [`Assets/Js.php`](../../../vendor/filament/support/src/Assets/Js.php) | skipped | — | [diverges](#plugin-javascript-is-a-stimulus-controller-so-js-and-alpinecomponent-are-not-ported) |
 | `AlpineComponent` | [`Assets/AlpineComponent.php`](../../../vendor/filament/support/src/Assets/AlpineComponent.php) | skipped | — | [diverges](#plugin-javascript-is-a-stimulus-controller-so-js-and-alpinecomponent-are-not-ported) |
 | `Font` | [`Assets/Font.php`](../../../vendor/filament/support/src/Assets/Font.php) | todo | — | [detail](#font-waits-for-a-consumer) |
-| [`sylament.stylesheets`](../../../packages/support/src/SylamentSupportBundle.php): app-wide sheets keyed by package, then by id | [`FilamentAsset::register()`](../../../vendor/filament/support/src/Assets/AssetManager.php) in a service provider | done | — | [semantics](#app-wide-sheets-merge-in-reverse-bundle-order-and-the-applications-entries-come-last) · [semantics](#false-drops-a-sheet-and-any-other-non-path-fails-the-build) |
+| [`sylament.stylesheets`](../../../packages/support/src/SylamentSupportBundle.php): app-wide sheets keyed by package, then by id | [`FilamentAsset::register()`](../../../vendor/filament/support/src/Assets/AssetManager.php) in a service provider | done | — | [semantics](#app-wide-sheets-merge-in-reverse-bundle-order-and-the-application-replaces-a-plugins-sheet-in-place-and-appends-its-own) · [semantics](#false-drops-a-sheet-and-any-other-non-path-fails-the-build) |
 
 ## Details
 
@@ -41,7 +41,7 @@ A panel's fonts already arrive through `Panel::font()`, `monoFont()` and `serifF
 
 ## Semantics
 
-### App-wide sheets merge in reverse bundle order, and the application's entries come last
+### App-wide sheets merge in reverse bundle order, and the application replaces a plugin's sheet in place and appends its own
 
 A plugin bundle registers a sheet for every page by prepending configuration from its `prependExtension()`: `$container->prependExtensionConfig('sylament', ['stylesheets' => ['acme/blog' => ['blog' => '@acme/blog/styles/blog.css']]])`.
 The node is keyed by package, then by id, as `FilamentAsset::register($assets, $package)` keys Filament's registry, and both levels keep a key as written (`normalizeKeys(false)`), so `acme/studio-theme` and `studio-theme` stay dashed.

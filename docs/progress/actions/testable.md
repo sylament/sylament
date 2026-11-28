@@ -33,8 +33,8 @@ A test case creates one through [`InteractsWithLiveComponents::createLiveCompone
 
 ### Actions' default tester class has no case
 
-`getTestableClass()` returns actions' `Testable` by default, an arm only an application whose test case uses actions' trait without tables' reaches.
-The suite's own `TestCase` uses tables' trait, which overrides the method, so no committed case builds actions' tester through the default, and the suite's one base class leaves no test case that uses actions' trait alone to build it with.
+`getTestableClass()` returns actions' `Testable` by default, an arm only a test case that uses actions' trait without tables' reaches.
+The suite's `TestCase` composes tables' trait, which overrides the method, so actions' default arm runs only for an application whose test case composes actions' trait alone, and no committed case does.
 
 ## Semantics
 
@@ -68,9 +68,12 @@ final class AppTestable extends \Sylament\Tables\Testing\Testable
 
 abstract class AppTestCase extends KernelTestCase
 {
-    /** @use InteractsWithLiveComponents<AppTestable> */
-    use InteractsWithLiveComponents;
+    /** @use \Sylament\Tables\Testing\InteractsWithLiveComponents<AppTestable> */
+    use \Sylament\Tables\Testing\InteractsWithLiveComponents;
 
+    /**
+     * @return class-string<AppTestable>
+     */
     protected function getTestableClass(): string
     {
         return AppTestable::class;
@@ -79,10 +82,11 @@ abstract class AppTestCase extends KernelTestCase
 ```
 
 PHPStan then types `$this->createLiveComponent(…)` as `AppTestable`, so both plugins' helpers and the shipped ones chain at the call site, and a method none of them declares is reported there.
-A project whose PHPStan also analyses Sylament's trait files, as this repository's does, documents the override `@return class-string<AppTestable>`, because PHPStan reads the override's native `string` when it checks the trait's body in the test case's context.
+The override is documented `@return class-string<AppTestable>` in every project: without it an application's PHPStan passes an override that names the wrong tester, and a project whose PHPStan also analyses Sylament's trait files, as this repository's does, needs it besides, because PHPStan reads the override's native `string` when it checks the trait's body in the test case's context.
 A forgotten `@use` tag falls back to the `= Testable` default, which keeps a test case without the tag clean, as the suite's own `TestCase` is, so the mistake shows as an undefined method at the first plugin helper's call site rather than at the `use`.
 A forgotten `getTestableClass()` override is silent in an application's PHPStan, which does not analyse the trait in `vendor/`, and the test fails at runtime on the first plugin helper it calls, because the shipped tester lacks it.
-Two plugins' traits combine on one tester unless both declare a method of one name, which PHP reports when the tester class loads, so a plugin prefixes its helpers with its own name (`assertStarRatingSet()`, never `assertSet()`).
+An application's tester keeps `Testable`'s constructor, because the trait builds the class it names as `new $class($testLiveComponent, $client)`.
+Two plugins' traits combine on one tester unless both declare a method of one name, which PHP reports when the tester class loads, and a plugin helper that shares a name and a compatible signature with a helper the tester inherits silently replaces that helper for every test, as a later Sylament helper that takes a plugin helper's name would be replaced, so a plugin prefixes its helpers with its own name (`assertStarRatingSet()`, never `assertSet()`).
 The application names a class rather than overriding `createLiveComponent()`, because a copy of its body repeats the client lookup and depends on `createTestLiveComponent()`, the trait's alias of UX's method, and a factory hook returning `Testable` would narrow nothing at the call site.
 Tables' trait is the [first override](../tables/testable.md): it names tables' tester and nothing else.
 

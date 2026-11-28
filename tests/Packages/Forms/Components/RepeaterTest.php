@@ -492,17 +492,21 @@ describe('screen-reader reordering', function (): void {
 });
 
 describe('the reorder action', function (): void {
-    it('marks the drag handle, the items and the controllers that reorder them', function (): void {
-        $crawler = $this->renderSchemaComponent(Repeater::make('lines')->components([TextInput::make('name')]), ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]]);
-        $list = $crawler->filter('ul.sy-fo-repeater-items');
+    it('marks the drag handle, the items and the controllers that reorder them', function (Closure $repeater, string $root, string $list, string $item): void {
+        $crawler = $this->renderSchemaComponent($repeater(), ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]]);
+        $list = $crawler->filter("{$root} {$list}");
 
-        expect($crawler->filter(FormsSelectors::REPEATER_ITEM . ' button' . SupportSelectors::SORTABLE_HANDLE)->each(static fn (Crawler $handle): string => $handle->attr('aria-label') ?? ''))->toBe(['Move', 'Move'])
+        expect($crawler->filter("{$item} button" . SupportSelectors::SORTABLE_HANDLE)->each(static fn (Crawler $handle): string => $handle->attr('aria-label') ?? ''))->toBe(['Move', 'Move'])
             ->and($crawler->filter('button' . SupportSelectors::SORTABLE_HANDLE . '[data-live-action-param]'))->toHaveCount(0)
-            ->and($crawler->filter('li' . SupportSelectors::SORTABLE_ITEM)->each(static fn (Crawler $item): string => $item->attr('data-sortable-item') ?? ''))->toBe(['a', 'b'])
+            ->and($crawler->filter($item . SupportSelectors::SORTABLE_ITEM)->each(static fn (Crawler $row): string => $row->attr('data-sortable-item') ?? ''))->toBe(['a', 'b'])
             ->and($list->matches(SupportSelectors::SORTABLE_CONTROLLER))->toBeTrue()
             ->and($list->attr('data-action'))->toBe('sy:sortable-end->sylament--forms--repeater#reorder')
-            ->and($crawler->filter('.sy-fo-repeater')->attr('data-controller'))->toBe('sylament--forms--repeater');
-    });
+            ->and($crawler->filter($root)->attr('data-controller'))->toBe('sylament--forms--repeater');
+    })->with([
+        'default' => [fn (): Repeater => Repeater::make('lines')->components([TextInput::make('name')]), '.sy-fo-repeater', 'ul.sy-fo-repeater-items', FormsSelectors::REPEATER_ITEM],
+        'simple' => [fn (): Repeater => Repeater::make('lines')->simple(TextInput::make('name')), '.sy-fo-simple-repeater', 'ul.sy-fo-simple-repeater-items', FormsSelectors::SIMPLE_REPEATER_ITEM],
+        'table' => [fn (): Repeater => Repeater::make('lines')->table([TableColumn::make('Name')])->components([TextInput::make('name')]), '.sy-fo-table-repeater', 'tbody', FormsSelectors::TABLE_REPEATER_ROW],
+    ]);
 
     it('hands the animation duration to the sortable controller', function (): void {
         $crawler = $this->renderSchemaComponent(Repeater::make('lines')->reorderAnimationDuration(150)->components([TextInput::make('name')]), ['lines' => ['a' => ['name' => 'Ada']]]);
@@ -627,6 +631,7 @@ describe('collapsing', function (): void {
 
         expect($collapsible)->toContainButtons('.sy-fo-repeater-item-header-collapsible-actions button', ['Collapse', 'Expand', 'Collapse', 'Expand'])
             ->and($collapsible->filter('.sy-fo-repeater')->attr('data-controller'))->toBe('sylament--forms--repeater')
+            ->and($collapsible->filter(FormsSelectors::REPEATER_ITEM . '[data-action~="sy:expand->sylament--forms--repeater#expandItem"]'))->toHaveCount(2)
             ->and($collapsible->filter('[data-sylament--forms--repeater-persist-value]'))->toHaveCount(0)
             ->and($collapsible->filter('li' . SupportSelectors::COLLAPSED))->toHaveCount(0)
             ->and($plain->filter('.sy-fo-repeater-item-header'))->toHaveCount(2)

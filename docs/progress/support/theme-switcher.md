@@ -48,6 +48,7 @@ window.addEventListener('sy:theme-changed', (event) => console.log(event.detail.
 ## Contract
 
 What an application writes and listens to; anything not listed is Internal ([stability.md](../../internals/stability.md#javascript-and-the-live-protocol)).
+The identifier, the value and the action serve an application's override of the `ThemeSwitcher` tag's template, which keeps the shipped markup's `button` targets; the event and the command serve application JavaScript.
 
 | Piece | Value |
 | --- | --- |
@@ -150,7 +151,7 @@ The partial's listener returns without storing or applying anything unless `deta
 
 Filament's `dark-mode.js` loads on every panel page, so a `theme-changed` dispatched on a panel that forces dark mode or turns it off still stores and applies the mode.
 Here the listener lives in the partial, which prints nothing on such a page, so nothing hears the event there: the server's class stands and nothing is stored, the page's own setting winning over application code as it wins over the stored choice.
-The partial's listeners are registered on `window`, so after a Turbo Drive visit from a page that printed the partial to a forced or disabled application page they still apply an application-dispatched command there; a panel page forces a full reload through its `data-turbo-track` assets, so this concerns only an application's own pages under Turbo, and the partial carries no guard for it.
+The partial's listeners are registered on `window`, so after a Turbo Drive visit from a page that printed the partial to a forced or disabled application page they still apply an application-dispatched command or a stray switcher's pick there, and with `system` stored the partial's `prefers-color-scheme` handler still toggles `dark` there on an OS change, with no event dispatched; a panel page forces a full reload through its `data-turbo-track` assets, so this concerns only an application's own pages under Turbo, and the partial carries no guard for it.
 
 ### The buttons are pressed toggles in a group, with no tooltip
 

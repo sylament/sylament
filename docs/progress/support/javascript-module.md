@@ -18,7 +18,7 @@ Support's own controllers import its files relatively, so the browser holds one 
 | [`resolveLiveHost()`](../../../packages/support/assets/src/utils/live_host.ts) | — (no Filament source) | done | — | [semantics](#resolvelivehost-throws-at-once-without-a-live-root-and-waits-at-most-2000-ms-for-its-connect) |
 | [`callSchemaComponentMethod()` and `uploadSchemaComponentFile()`](../../../packages/support/assets/src/utils/schema_component_method.ts) | — (no Filament source) | done | — | [diverges](#the-schema-component-method-helpers-live-in-supports-shared-module) |
 | [The internal exports: `uncloak()`](../../../packages/support/assets/src/utils/cloak.ts), [`ReorderAnnouncer`, `readMoveControl()` and `orderBeforeDrag()`](../../../packages/support/assets/src/utils/reorder_announcer.ts) | Alpine's `x-cloak` | done | — | [diverges](support-bundle.md#the-base-layer-is-scoped-to-sy-and-adds-the-cloak-and-colour-scheme-rules) · [semantics](#the-internal-exports-stay-importable-and-leave-the-declarations) |
-| [The declarations, `dist/utils/index.d.ts` and `dist/types/events.d.ts`, emitted by `build-js.mjs`](../../../packages/support/assets/scripts/build-js.mjs) | — (no Filament source) | done | — | [semantics](#the-declarations-hold-only-sylament-owned-types-and-import-nothing) |
+| [The declarations, `dist/utils/index.d.ts` and `dist/types/events.d.ts`, emitted by `build-js.mjs`](../../../packages/support/assets/scripts/build-js.mjs) | — (no Filament source) | done | — | [semantics](#the-declarations-type-every-library-object-by-a-sylament-owned-type-and-import-only-ux-lives-component) |
 | [The event types on `WindowEventMap`, `DocumentEventMap` and `ElementEventMap`](../../../packages/support/assets/src/types/events.ts) | — (no Filament source) | done | — | [semantics](#the-event-types-augment-the-three-dom-event-maps) |
 | [The application's typing recipe](../../../packages/support/assets/src/types/events.ts) | — (no Filament source) | done | — | [semantics](#an-application-types-the-module-through-paths-entries-into-vendor) |
 | [The lifecycle-event recipe: a document listener in the application's entry](../../../packages/support/assets/src/types/events.ts) | — (Symfony UX Chart.js's `chartjs:pre-connect` and `chartjs:connect`) | done | — | [semantics](#application-code-extends-a-wrapped-library-through-a-document-listener-in-its-entry) |
@@ -74,7 +74,7 @@ One mark alone is not enough: `stripInternal` on the declaration alone leaves a 
 They stay importable at runtime, since the module is one file set, and a consumer that imports one fails its type check, which is the point.
 Moving one into the public list is a minor; nothing in an application should reach for them.
 
-### The declarations hold only Sylament-owned types and import nothing
+### The declarations type every library object by a Sylament-owned type, and import only UX Live's `Component`
 
 `build-js.mjs` emits `dist/utils/*.d.ts` and `dist/types/events.d.ts` for the one entry `package.json`'s `types` names ([how](../../internals/assets.md#how-is-a-workspaces-javascript-built)).
 `events.ts` imports no library: an AssetMapper application has no `node_modules`, so a declaration importing `sortablejs` or `filepond` types fails under `skipLibCheck: false` and silently types `any` under `true`.

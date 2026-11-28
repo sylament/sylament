@@ -20,8 +20,8 @@ description: What each shipped surface promises extenders, how a new name is mar
 - **Keep the type of a protected property an application redeclares** (a resource's or page's statics such as `$recordClass`, `$navigationIcon` and `$slug`; `ViewComponent`'s `$template`) **as it is from the first tag on,** because PHP property types are invariant and every application resource redeclares them; `RedeclarablePropertiesTest` pins each.
 - **Name a new global Twig function, filter or test `sy_<snake_case>`,** because an unprefixed name collides with a host application's own.
 - **Name a new component-local CSS custom property `--_sy-<name>` and a new token applications set or read `--sy-<name>`,** because only the `--sy-` set is promised.
-- **List a controller's public values, targets, actions and events in its trail file's `## Contract` section,** because anything not listed is Internal.
-- **Name a browser event `sy:<kebab-case name>`,** Filament's name verbatim behind the prefix where Filament has the event and a controller's own `sy:<controller key>-<event>` through `this.dispatch(name, { prefix: 'sy' })`, because the identifier prefix follows the file path and an application's own registration.
+- **List in a controller's trail-file `## Contract` only what application markup or JavaScript touches,** because a controller without one is Internal whole and what only Sylament's templates write is Internal (J10), so `## Contract` always means public.
+- **Name a browser event `sy:<kebab-case name>`, native DOM events and UX Live's `live:*` excepted,** Filament's name verbatim behind the prefix where Filament has the event and a controller's own `sy:<controller key>-<event>` through `this.dispatch(name, { prefix: 'sy' })`, because the identifier prefix follows the file path and an application's own registration.
 - **Deprecate with both halves:**
   - `@deprecated since sylament/<pkg> <version>, use <new> instead` in the docblock;
   - `trigger_deprecation('sylament/<pkg>', '<version>', …)` as the body's first statement;

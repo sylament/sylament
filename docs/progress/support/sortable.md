@@ -36,7 +36,7 @@ Tables' [`reorderable()`](../tables/table.md#the-drag-control-mounts-per-mode-wh
 
 ## Contract
 
-What a consumer writes, and what it gets back; every consumer builds against this table.
+What a consumer writes, and what it gets back; every consumer builds against this table, and application markup may carry the controller on an element of its own by writing the same pieces.
 
 | Piece | Value |
 | --- | --- |

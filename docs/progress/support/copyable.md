@@ -28,7 +28,7 @@ It is host-agnostic, with no live action, no `@symfony/ux-live-component` import
 ## Contract
 
 What a template writes, and what the element does.
-Consumers build against this.
+Consumers build against this, and application markup may carry the controller on an element of its own by writing the same pieces.
 
 | Piece | Value |
 | --- | --- |

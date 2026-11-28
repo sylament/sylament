@@ -61,8 +61,8 @@ class SylamentSchemasBundle extends SylamentBundle
             ->autowire()
             ->alias(PropertyAccessor::class, 'sylament_schemas.property_accessor');
 
-        // Not autowired: `PropertyTypeExtractorInterface` is only a service once the application
-        // enables `framework.property_info`, and the chained extractor it aliases reads PHPDoc
+        // Not autowired: `PropertyTypeExtractorInterface` is only a service while the application's
+        // `PropertyInfoBundle` is enabled, and the chained extractor it aliases reads PHPDoc
         // ahead of the mutator. Leaving the argument unset pins the reflection-only extractor.
         $services
             ->set('sylament_schemas.record_type_reader', RecordTypeReader::class)

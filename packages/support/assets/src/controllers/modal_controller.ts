@@ -194,7 +194,7 @@ export default class extends Controller<HTMLDialogElement> {
   /**
    * The `open` attribute can change without any Stimulus callback firing: after a
    * client-side dismissal the open value is still true in the DOM, so a live re-render
-   * landing before the `dismissed` round-trip completes morphs the attribute back onto
+   * landing before the `sy:modal-dismissed` round-trip completes morphs the attribute back onto
    * this same element — no connect(), no openValueChanged(), and the dialog reappears
    * open but not modal (no top layer, no backdrop, no focus trap, no `cancel`, and a
    * dead closeOnClickAway — there is no backdrop for its target check to match). An

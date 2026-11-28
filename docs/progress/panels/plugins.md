@@ -163,7 +163,7 @@ Each passes every check Sylament runs today and shows only as the symptom named;
 - A catalogue named without `+intl-icu` prints the raw ICU pattern, braces and all.
 - A Stimulus controller missing from `controllers.json` is absent from the compiled controller map, while the page still renders its `data-controller`.
 - A package without the `symfony-ux` keyword is still registered by Flex, which then syncs none of its controllers.
-- A bundle extending `SylamentBundle` is never registered by Flex 2.11.
+- A bundle extending `SylamentBundle` is registered by Flex 2.12 and never by Flex 2.11, so it is missing from `config/bundles.php` in an application on 2.11 ([bundles.md](../../internals/bundles.md#why-does-an-application-register-the-bundles-by-hand)).
 - A forgotten override of the application tester's class (`getTestableClass()`) passes the application's PHPStan, which does not analyse `vendor/`, and fails on the first plugin helper the test calls.
 - A plugin's testing helper that shares a name and a compatible signature with a helper the application's tester inherits replaces that helper for every test, and so does a plugin helper whose name a later Sylament helper takes, so a plugin prefixes its helpers with its own name ([actions/testable.md](../actions/testable.md#an-application-names-its-own-tester-class-through-gettestableclass)).
 - A bundle that feeds the `sylament` configuration through the non-prepending `extension()` call puts its entries after the application's, where they beat the application's own override, so a plugin bundle prepends with `prependExtensionConfig()`.

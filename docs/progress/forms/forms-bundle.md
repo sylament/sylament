@@ -1,11 +1,10 @@
 ---
-description: The forms bundle class and its service and asset wiring, plus the select, repeater and file-upload controllers and the shared scripts of the forms workspace.
+description: The forms bundle class and its service and asset wiring, plus the select and repeater controllers and the shared scripts of the forms workspace.
 ports:
   - vendor/filament/forms/src/FormsServiceProvider.php
   - vendor/filament/forms/src/FakerProvider.php
   - vendor/filament/forms/resources/js/components/select.js
   - vendor/filament/support/resources/js/utilities/select.js
-  - vendor/filament/forms/resources/js/components/file-upload.js
   - vendor/filament/forms/resources/js/utilities/reordering.js
 owns:
   - packages/forms/assets/src/controllers/repeater_controller.ts
@@ -31,7 +30,6 @@ owns:
 | [`sylament--forms--select`](../../../packages/forms/assets/src/controllers/select_controller.ts) over [`utils/select.ts`](../../../packages/forms/assets/src/utils/select.ts) | [`components/select.js`](../../../vendor/filament/forms/resources/js/components/select.js) + [`utilities/select.js`](../../../vendor/filament/support/resources/js/utilities/select.js) | done | — | [diverges](#the-select-controller-binds-a-port-of-filaments-select-utility-to-the-live-host) |
 | [`sylament--forms--repeater`](../../../packages/forms/assets/src/controllers/repeater_controller.ts) | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) — the embedded view's Alpine object · [`utilities/reordering.js`](../../../vendor/filament/forms/resources/js/utilities/reordering.js) | done | — | [diverges](#the-repeater-controller-owns-the-items-collapse-state-and-bridges-the-drag-control-to-the-reorder-action) · [diverges](#the-repeater-controller-takes-over-a-plain-move-controls-click-to-announce-the-landed-move) |
 | The `repeater` controller's sorting pause and failed-move recovery | [`utilities/reordering.js`](../../../vendor/filament/forms/resources/js/utilities/reordering.js) — `setSortingDisabled()`, `resynchronize()` | todo | — | [detail](#sorting-stays-live-through-a-repeater-move-and-a-failed-drag-keeps-its-order) |
-| [`sylament--forms--file-upload`](../../../packages/forms/assets/src/controllers/file_upload_controller.ts) | [`components/file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) | in progress | — | [detail](#the-browse-input-filepond-builds-is-not-labelled-by-the-field) · [diverges](#the-file-upload-controller-imports-filepond-and-is-the-only-lazy-controller) · [semantics](file-upload.md#the-lazy-controller-adds-no-preload-step-because-fileponds-graph-is-flat) |
 | `FakerProvider` and its registration | [`packageRegistered()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) + [`FakerProvider.php`](../../../vendor/filament/forms/src/FakerProvider.php) | blocked | the MarkdownEditor and RichEditor fakers | [detail](#the-faker-provider-returns-the-markdown-and-rich-content-fakers) |
 | `Make*` commands + stub publishing | [`configurePackage()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) | todo | — | — |
 | [Translations (`hasTranslations`)](../../../packages/forms/translations) | [`configurePackage()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) | done | — | [diverges](#the-catalogue-holds-the-keys-forms-code-reads) |
@@ -44,13 +42,6 @@ owns:
 
 `packageRegistered()` adds [`FakerProvider`](../../../vendor/filament/forms/src/FakerProvider.php) to every resolved Faker `Generator`.
 Its two methods return `MarkdownFaker` and `RichContentFaker`, which live in the `MarkdownEditor` and `RichEditor` subtrees, and neither field has a port.
-
-### The browse input FilePond builds is not labelled by the field
-
-Filament's `file-upload.js` reads the field input's `aria-labelledby` before `FilePond.create()` replaces it, and once FilePond has built its browse input it copies that value onto `.filepond--browser` ([`file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) at `:190`, `:248-256`), so the input is named by the field's label.
-The port's template renders `aria-labelledby` on the field's input ([FileUpload partial](../../../packages/forms/templates/partials/FileUpload/index.html.twig)), and the controller's `#applyAccessibility()` writes only `aria-describedby` and `aria-invalid` onto `.filepond--browser` ([controller](../../../packages/forms/assets/src/controllers/file_upload_controller.ts)), so a screen reader names the browse input by FilePond's drop label instead of the field's.
-
-**Next step:** read the field input's `aria-labelledby` before FilePond is created and set it on `.filepond--browser` in `#applyAccessibility()`, beside the two attributes it already writes.
 
 ### Sorting stays live through a repeater move, and a failed drag keeps its order
 
@@ -70,7 +61,7 @@ It is wanted for parity once the TableSelect field exists: the field, its `Modal
 Filament's `packageBooted()` registers one `AlpineComponent` per field script with `FilamentAsset::register([...], 'filament/forms')`: `builder`, `checkbox-list`, `code-editor`, `color-picker`, `date-time-picker`, `file-upload`, `key-value`, `markdown-editor`, `rich-editor`, `select`, `slider`, `tags-input` and `textarea`.
 The port's translation is one [`prependExtension()`](../../../packages/forms/src/SylamentFormsBundle.php) calling the inherited [`SylamentBundle::prependAssetMapper()`](../../../packages/support/src/SylamentBundle.php), which registers `packages/forms/assets/dist` as `@sylament/forms` in AssetMapper ([support-bundle.md](../support/support-bundle.md#the-asset-prepend-is-unconditional-and-the-built-directory-imports-every-library-through-the-importmap)).
 Each script is a Stimulus controller that ships with its field and needs no further wiring.
-The ported ones are `checkbox-list` ([checkbox-list.md](checkbox-list.md#the-controller-is-the-only-behaviour-and-no-test-in-this-repo-runs-it)), [`file-upload`](#the-file-upload-controller-imports-filepond-and-is-the-only-lazy-controller), `key-value` ([key-value.md](key-value.md#the-controller-is-a-reorder-bridge-and-a-focus-guard-not-a-row-store)), [`select`](#the-select-controller-binds-a-port-of-filaments-select-utility-to-the-live-host), `tags-input` ([tags-input.md](tags-input.md#the-chip-list-is-client-owned-after-the-first-paint)) and `textarea` ([textarea.md](textarea.md#the-sizer-grows-on-input-floors-at-the-initial-height-and-never-measures-a-hidden-control)).
+The ported ones are `checkbox-list` ([checkbox-list.md](checkbox-list.md#the-controller-is-the-only-behaviour-and-no-test-in-this-repo-runs-it)), [`file-upload`](file-upload.md#the-file-upload-controller-imports-filepond-and-is-the-only-lazy-controller), `key-value` ([key-value.md](key-value.md#the-controller-is-a-reorder-bridge-and-a-focus-guard-not-a-row-store)), [`select`](#the-select-controller-binds-a-port-of-filaments-select-utility-to-the-live-host), `tags-input` ([tags-input.md](tags-input.md#the-chip-list-is-client-owned-after-the-first-paint)) and `textarea` ([textarea.md](textarea.md#the-sizer-grows-on-input-floors-at-the-initial-height-and-never-measures-a-hidden-control)).
 `date-time-picker` belongs to a field that exists and waits with [the JS calendar](can-be-native.md#nativefalse-throws-rather-than-falling-back-to-the-native-control); the rest belong to fields with no port.
 The `repeater` and `text-input` controllers have no entry in that list: Filament embeds the repeater's Alpine object in the component's own view, and its reveal and copy are `x-data` on the field plus an `alpineClickHandler()` per action.
 
@@ -202,46 +193,6 @@ Filament's hand-on falls back to the item itself, labelled by its description, a
 Filament drops the hand-on as soon as a pointer goes down elsewhere, Tab is pressed or focus moves (`:31-42`); the announcer reads where focus is once the move lands instead.
 While a move waits, the announcer drops a further take-over, as Filament's script refuses it; a control the server left unmarked keeps its own click even then, where Filament's refuses every move control.
 **No test in this repo runs the take-over or the announcement** (`no harness`): the render tests pin the hooks it reads, and the rest is the reviewer's read against `reordering.js` plus the demo's browser pass.
-
-### The file-upload controller imports FilePond and is the only lazy controller
-
-Filament's `file-upload.js` is an Alpine component over FilePond that reaches Livewire's temporary-upload pipeline (`$wire.upload()`, `$wire.cancelUpload()`) and entangles the field's state.
-Ours is [`file_upload_controller.ts`](../../../packages/forms/assets/src/controllers/file_upload_controller.ts), and its shape differs in these ways.
-
-- **`fetch: lazy`, the only one in the toolkit.**
-  The controller statically imports FilePond core, eight of its plugins and Cropper.js, about eleven modules the importmap serves from the libraries' own packages, and a field appears on few pages; every other Sylament controller is `eager`.
-  StimulusBundle therefore fetches it, and with it those imports, only when a `data-controller="sylament--forms--file-upload"` element appears, which is exactly the trade that weight justifies.
-  It adds no `modulepreload` step before its `import()` ([semantics](file-upload.md#the-lazy-controller-adds-no-preload-step-because-fileponds-graph-is-flat)).
-  FilePond's and Cropper's scoped CSS is regenerated from the installed packages, while the application loads the latest JavaScript in each declared range, so a minor's CSS and JavaScript may differ by patch releases.
-  A consuming app that copies another controller's `controllers.json` entry will make it eager by accident.
-  Leaving the entry out fails total rather than partial: what remains is the bare `<input type="file">` the template renders under the label, with no `name` and no `data-model`, and nothing listening to it, so there is no drop zone, no preview, and a picked file never leaves the page.
-- **Filament's own media-preview plugin is not ported**, and its stylesheet waits on it ([styles.md](styles.md#the-unported-stylesheets-wait-on-what-they-style)).
-- **No `mime` package.**
-  Ours resolves `mimeTypeMap[extension] || detectedType` and stops there; the degraded case is [file-upload.md's](file-upload.md#the-controller-carries-no-mime-database).
-- **Upload is one live round trip, so there is no byte progress and no true abort.**
-  `uploadSchemaComponentFile()` posts the file as a multipart part of a live action; `fetch()` reports no upload progress, so `progress(false, 0, 0)` puts FilePond's indicator in indeterminate mode, and FilePond's abort can only mark the key cancelled: when the request lands, the controller calls `removeUploadedFile` and *then* aborts the item.
-- **The state is reconciled by hand.**
-  Filament entangles `state` through Alpine and re-reads the server on every change; our pond subtree is `data-live-ignore`, so the controller re-reads the `state` and `uploadedFiles` Stimulus values after each morph and rebuilds `pond.files` only when the state JSON changed and holds no `sylament-file:` token.
-  That is the twin of Filament's `$watch('state')`, keeping its token and last-state guards and adding two of its own: no upload in flight and no editor swap pending.
-  The gate is keyed on **state** alone: `uploadedFiles` carries temporary URLs that can regenerate on every render, and keying on those would rebuild the pond continuously.
-- **`disabled()` flows through an option, not a key bust.**
-  Filament hashes `isDisabled()` into its `wire:key` so Livewire destroys and rebuilds the whole subtree; `disabledValueChanged()` calls `pond.setOptions({disabled})` instead.
-- **The field's description reaches FilePond's browse input through a value.**
-  FilePond's `oninit` and `accessibilityValueChanged()` write the `accessibility` value's `aria-describedby` and `aria-invalid` onto `.filepond--browser` and the description onto `.filepond--label-action`, where Filament's component observes a hidden `data-field-accessibility` element ([file-upload.md](file-upload.md#the-fields-description-reaches-fileponds-browse-input-through-a-stimulus-value)).
-- **The `<input>` is captured once.**
-  `FilePond.create()` detaches the element it replaces, so `this.inputTarget` throws afterwards while `FilePond.destroy()` needs that same element (and restores it, which is what lets a later `connect()` find the target again).
-  Everything downstream reads the captured reference.
-- **The controller's texts are Stimulus values**, filled from the catalogue as [file-upload.md](file-upload.md#the-user-facing-text-is-catalogue-messages) lists them.
-  `The file could not be uploaded.` is Filament's; `The file could not be removed.`, `The file could not be loaded.` and `The files could not be reordered.` are ours, because Filament's `revert`/`remove` never call FilePond's `error` at all, its `load` hands FilePond whatever body a failed response carries, and its `reorderfiles` handler `await`s the server inside an event listener nothing catches, a silent failure every time.
-
-Two shipped-type gaps are worked around in the file and will bite anyone upgrading FilePond: `initfile` is a real event (`filepond.esm.js:8842`) missing from the `FilePondEvent` union, and `maxFileSize`/`minFileSize` are `Type.INT` options declared `string`, so the controller passes the byte ceiling as a decimal string, which FilePond parses back to exactly that integer.
-The `error` event's first argument is `{main, sub}` for a validation failure and `{type, code, body}` for a transport one, so the message is composed defensively rather than rendered as Filament's `undefined: undefined`.
-
-The following details in the same file are worth reading as a set, because each is a shape that reappears whenever a seam call or a FilePond option is added.
-A cancelled upload's key is consumed on **both** settle arms and the item is `abort()`ed rather than `error()`ed, so the cancelled set cannot leak and a cancelled item leaves no error chrome behind.
-The two `void` seam calls carry rejection arms: a failed `reorderUploadedFiles` surfaces `The files could not be reordered.` and clears `#lastState`, the reconcile memo, so the next morph rebuilds the list in the server's order, and the cancel-time `removeUploadedFile` surfaces `The file could not be removed.`.
-`FilePond.create()` runs inside `try/finally` so the `#initializing` re-entrance flag cannot stick after a throw, `maxFileSize` is passed only under `hasMaxFileSizeValue` (an absent value is not a zero ceiling), and `resolveLiveHost()`'s rejection surfaces through the error banner instead of an unhandled promise rejection.
-`#detectType` resolves `mimeTypeMap[extension] || detectedType` with `||`, not `??`, so a map entry deliberately set to the empty string falls through to the browser's detected type: that is Filament's operator, and the reason an empty entry is a "let the browser decide" instruction rather than a hard "no type".
 
 ### Livewire-specific provider responsibilities are dropped, not ported
 

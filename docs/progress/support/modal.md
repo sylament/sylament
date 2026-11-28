@@ -20,7 +20,7 @@ It is template-only: there is no Sylament PHP `ModalComponent` class.
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | Native `<dialog>` + Stimulus open/close/restore | [`index.blade.php`](../../../vendor/filament/support/resources/views/components/modal/index.blade.php) `filamentModal` | done | — | [diverges](#the-modal-is-re-architected-onto-native-dialog) |
-| Dismissal: ESC (`closeByEscaping`), click-away (`closeByClickingAway`), close button | [`index.blade.php`](../../../vendor/filament/support/resources/views/components/modal/index.blade.php) + [`modal.js`](../../../vendor/filament/support/resources/js/components/modal.js) `isTopmost()` | done | — | [diverges](#esc-closes-through-the-native-cancel-event) · [diverges](#click-away-closes-on-a-pointerdown-and-click-origin-pair) · [diverges](#the-client-side-close-reports-itself-with-a-dismissed-event) |
+| Dismissal: ESC (`closeByEscaping`), click-away (`closeByClickingAway`), close button | [`index.blade.php`](../../../vendor/filament/support/resources/views/components/modal/index.blade.php) + [`modal.js`](../../../vendor/filament/support/resources/js/components/modal.js) `isTopmost()` | done | — | [diverges](#esc-closes-through-the-native-cancel-event) · [diverges](#click-away-closes-on-a-pointerdown-and-click-origin-pair) · [diverges](#the-client-side-close-reports-itself-with-a-symodal-dismissed-event) |
 | Open/close transitions | [`index.blade.php`](../../../vendor/filament/support/resources/views/components/modal/index.blade.php) `x-transition` | done | — | [diverges](#transitions-are-css-native-not-js-driven) |
 | `open` state value, mirrored into the native `open` attribute | [`index.blade.php`](../../../vendor/filament/support/resources/views/components/modal/index.blade.php) `isOpen` | done | — | [diverges](#the-open-state-is-a-stimulus-value-not-only-an-event) · [diverges](#the-open-attribute-is-rendered-too-and-the-controller-re-normalizes-a-morphed-in-dialog) |
 | Stacking (a modal opened over another) | [`modal.js`](../../../vendor/filament/support/resources/js/components/modal.js) `isTopmost()` + the `fi-modal-open` sibling rules | done | — | [diverges](#stacking-is-the-native-top-layer-and-the-overlaid-scrim-is-server-stamped) |
@@ -68,7 +68,7 @@ What application markup and JavaScript touch; the other Stimulus values and acti
 | Identifier | `sylament--support--modal`, on the `<dialog>` of `<twig:SylamentSupport:Modal>`, whose `id` prop is both the element's `id` and the id the events match |
 | `sy:open-modal` | `{ id }`, dispatched on `window`: the modal whose id equals `String(id)` opens, modally or, under `clickThrough`, non-modally |
 | `sy:close-modal` | `{ id }`, dispatched on `window`: the matching modal closes |
-| `sy:modal-dismissed` | `{}`, bubbling from the dialog when it closes in the browser (Escape, click-away, the close button, `dismiss`) while its `open` prop is still true, so only a server-opened modal announces it ([diverges](#the-client-side-close-reports-itself-with-a-dismissed-event)) |
+| `sy:modal-dismissed` | `{}`, bubbling from the dialog when it closes in the browser (Escape, click-away, the close button, `dismiss`) while its `open` prop is still true, so only a server-opened modal announces it ([diverges](#the-client-side-close-reports-itself-with-a-symodal-dismissed-event)) |
 | `dismiss` | the action a button in a custom body writes as `data-action="sylament--support--modal#dismiss"` to close the dialog it sits in |
 
 A modal rendered by the same response that asks it to open is opened through its `open` prop, because an event dispatched then reaches no listener yet ([diverges](#the-open-state-is-a-stimulus-value-not-only-an-event)).
@@ -175,7 +175,7 @@ The stylesheet works around these `<dialog>`-plus-Tailwind-v4 traps, none of whi
   The open states end at `scale-none` / `translate-none`, not at `scale-100` / `translate-x-0`, which are real transform values rather than the absence of one and would make the window the containing block of any fixed-positioned dropdown inside it, where the window's own `overflow-y: auto` then clips it.
   `scale-none` / `translate-none` interpolate from the closed `scale-95` / `-translate-x-full` frames and settle with no containing block, so the modal can be a [fixed positioning context](#the-modal-is-a-fixed-positioning-context) for what it contains.
 
-### The client-side close reports itself with a `dismissed` event
+### The client-side close reports itself with a `sy:modal-dismissed` event
 
 Filament's modal dispatches `modal-closed` and the action layer listens for it to unmount the mounted action.
 Sylament's controller listens to the dialog's native `close` event and dispatches `sy:modal-dismissed` (bubbling) **only when the `open` Stimulus value is still `true`**: a server-driven close flips that value to `false` before calling `close()`, so a still-true value is precisely the signal that the close originated in the browser and the server does not know yet.

@@ -7,6 +7,7 @@ namespace Sylament\Tests\Architecture;
 use Sylament\Tests\Architecture\Manifests\ImportedLibraries;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\Filesystem\Filesystem;
+use UnexpectedValueException;
 
 use function dirname;
 
@@ -42,6 +43,24 @@ it('reports each clause a planted workspace breaks', function (): void {
             ->and(ImportedLibraries::conflictingRanges($packages))->toBe(['lib-shared: alpha ^2.0.0, beta ^2.1.0'])
             ->and(ImportedLibraries::thirdPartyPathEntries($packages))->toBe(['alpha declares lib-local as path:%PACKAGE%/vendor/lib.js'])
             ->and(ImportedLibraries::bannerCarriers($packages))->toBe(['beta/assets/dist/controllers/b_controller.js']);
+    } finally {
+        $filesystem->remove($packages);
+    }
+});
+
+it('refuses a scan with no workspace or a workspace without built JavaScript', function (): void {
+    $packages = WorkerDirectory::path() . '/' . uniqid('imported-libraries-', true);
+    $filesystem = new Filesystem();
+
+    try {
+        $filesystem->mkdir("{$packages}/alpha/assets/dist");
+
+        expect(static fn (): array => ImportedLibraries::importmapMismatches($packages))->toThrow(UnexpectedValueException::class, 'has an assets/package.json');
+
+        $filesystem->dumpFile("{$packages}/alpha/assets/package.json", json_encode(['name' => 'planted'], JSON_THROW_ON_ERROR));
+        $filesystem->dumpFile("{$packages}/alpha/assets/dist/styles/index.css", '');
+
+        expect(static fn (): array => ImportedLibraries::importmapMismatches($packages))->toThrow(UnexpectedValueException::class, 'has no built JavaScript in dist/');
     } finally {
         $filesystem->remove($packages);
     }

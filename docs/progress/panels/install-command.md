@@ -10,14 +10,14 @@ owns:
 # The install command (panels)
 
 [`Commands\InstallCommand`](../../../packages/panels/src/Commands/InstallCommand.php) is `bin/console sylament:install [--panels] [--scaffold] [--force]`, the counterpart of Filament's `filament:install`, and prepares a first install until a Flex recipe does.
-It writes only what is missing, so a second run changes no entry and no file it wrote, and it overwrites a file it writes only under `--force`.
+It writes only what is missing, so a second run skips every file it wrote and changes no entry but the pin of a declared library a newer release in its range has reached, and it overwrites a file it writes only under `--force`.
 It and its class are Internal: no row of [stability.md](../../internals/stability.md) lists a console command yet, so the name may change until the tooling rows do.
 
 ## Surface
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| `sylament:install`, idempotent, with `--force` | `filament:install` and its `--force` | done | — | [semantics](#a-second-run-changes-no-entry-and-only---force-overwrites) |
+| `sylament:install`, rerunnable, with `--force` | `filament:install` and its `--force` | done | — | [semantics](#a-second-run-skips-every-file-it-wrote-and-only---force-overwrites) |
 | The Stimulus check: `assets/stimulus_bootstrap.js` and the `@symfony/stimulus-bundle` import map entry | no counterpart | done | — | [semantics](#a-missing-stimulus-setup-fails-before-anything-is-written) |
 | `assets/sylament.js` and its `sylament` entrypoint in `importmap.php` | no counterpart: Filament publishes its own compiled scripts | done | — | [semantics](#the-entrypoint-is-declared-through-importmaprequires-writer) |
 | `config/routes/sylament_panels.yaml`, and the warning for a missing live-component route | no counterpart: a Laravel package registers its own routes | done | — | [semantics](#the-command-checks-what-other-recipes-own-and-warns-instead-of-writing-it) |
@@ -34,7 +34,7 @@ It and its class are Internal: no row of [stability.md](../../internals/stabilit
 
 ## Semantics
 
-### A second run changes no entry, and only `--force` overwrites
+### A second run skips every file it wrote, and only `--force` overwrites
 
 Every file the command writes is skipped when it exists, and the `sylament` entrypoint is skipped when `importmap.php` already declares it, so a second run says what it skipped and changes no file it wrote.
 The sync requires the declared libraries again on every run ([semantics](#every-run-requires-the-declared-libraries-again-in-one-resolution)), which rewrites `importmap.php` in `importmap:require`'s format: with no entry changed, a file that writer last wrote keeps every byte, and a hand-formatted one loses its formatting and comments.

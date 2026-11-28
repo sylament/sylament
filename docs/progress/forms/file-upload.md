@@ -2,6 +2,7 @@
 description: 'BaseFileUpload, the upload lifecycle from browser upload to stored path, and FileUpload, its FilePond field and controller, image editor and stylesheet'
 ports:
   - vendor/filament/forms/resources/css/components/file-upload.css
+  - vendor/filament/forms/resources/js/components/file-upload.js
   - vendor/filament/forms/src/Components/BaseFileUpload.php
   - vendor/filament/forms/src/Components/Concerns/HasUploadingMessage.php
   - vendor/filament/forms/src/Components/FileUpload.php
@@ -99,6 +100,7 @@ The storage seam itself is support's [`FilesystemRegistry`](../support/filesyste
 | [`file-upload.css`](../../../packages/forms/assets/src/styles/components/file-upload.css) — the field and editor-dialog skin | [`components/file-upload.css`](../../../vendor/filament/forms/resources/css/components/file-upload.css) | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) · [diverges](#filepond--label-action-takes-the-link-colour-policy-not-vendors-hardcoded-shade) · [diverges](#the-download-and-open-action-anchors-are-the-ports-own) · [diverges](#the-dark-backdrop-arm-sits-in-an-variant-dark-block) · [diverges](#the-drop-label-keeps-one-important-the-opacity-filepond-writes-inline) |
 | [`filepond.generated.css`](../../../packages/forms/assets/src/styles/filepond.generated.css) — FilePond's sheets, scoped by the build | — | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) |
 | [`cropper.generated.css`](../../../packages/forms/assets/src/styles/cropper.generated.css) — Cropper.js's sheet, scoped by the build | — | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) |
+| [`sylament--forms--file-upload`](../../../packages/forms/assets/src/controllers/file_upload_controller.ts) | [`components/file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) | in progress | — | [detail](#the-browse-input-filepond-builds-is-not-labelled-by-the-field) · [diverges](#the-file-upload-controller-imports-filepond-and-is-the-only-lazy-controller) · [semantics](#the-lazy-controller-adds-no-preload-step-because-fileponds-graph-is-flat) |
 | [The lifecycle events `sy:file-upload-init`, `sy:file-upload-pre-connect` and `sy:file-upload-connect`](../../../packages/forms/assets/src/controllers/file_upload_controller.ts) | — (Filament's component has none; Symfony UX Chart.js's `chartjs:pre-connect` and `chartjs:connect`) | done | — | [semantics](../support/javascript-module.md#application-code-extends-a-wrapped-library-through-a-document-listener-in-its-entry) · [semantics](#the-lazy-controller-adds-no-preload-step-because-fileponds-graph-is-flat) |
 | FilePond's interface text in the request's locale | [`file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) (`locales[locale]`) | todo | — | [detail](#filepond-speaks-english-in-every-locale) |
 
@@ -122,7 +124,7 @@ What application JavaScript touches; the Stimulus values are written by the part
 | `sy:file-upload-pre-connect` | `{ options }`, the object `FilePond.create()` receives right after, so a listener mutates it in place; dispatched each time a pond is built, which is once the element is visible and again after a reconnect |
 | `sy:file-upload-connect` | `{ instance }`, the pond just created on the field's input |
 | Dispatch | all three bubble from the controller's element, so `event.target` identifies the field, and the documented route is a document listener in the application's entry ([semantics](../support/javascript-module.md#application-code-extends-a-wrapped-library-through-a-document-listener-in-its-entry)) |
-| Options a listener keeps | `server`, `files`, `beforeAddFile`, `oninit`, `imageEditEditor` and `fileValidateTypeDetectType`, the upload seam, the server's file list and the controller's callbacks; a listener adds or changes any other option and never replaces these |
+| Options a listener keeps | `server`, `files`, `beforeAddFile`, `oninit`, `imageEditEditor`, `fileValidateTypeDetectType` and `disabled`, the upload seam, the server's file list, the controller's callbacks and the field's disabled state, which the controller re-applies through `setOptions()` whenever its `disabled` value changes; a listener adds or changes any other option and never replaces these |
 
 FilePond's own `FilePond:loaded` event is not part of the Contract.
 
@@ -133,6 +135,13 @@ FilePond's own `FilePond:loaded` event is not part of the Contract.
 Filament spreads FilePond's locale file for the application's locale, falling back to English, into `FilePond.create()` ([`file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) at `:193`), so FilePond's own labels, progress and error texts follow the locale.
 The port configures no FilePond locale ([controller](../../../packages/forms/assets/src/controllers/file_upload_controller.ts)), so FilePond's built-in interface stays English unless a placeholder replaces its idle label.
 **Next step:** import FilePond's locale files in the controller and pass the one for the request's locale, falling back to English, as Filament's `locales[locale] ?? locales['en']` does.
+
+### The browse input FilePond builds is not labelled by the field
+
+Filament's `file-upload.js` reads the field input's `aria-labelledby` before `FilePond.create()` replaces it, and once FilePond has built its browse input it copies that value onto `.filepond--browser` ([`file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) at `:190`, `:248-256`), so the input is named by the field's label.
+The port's template renders `aria-labelledby` on the field's input ([FileUpload partial](../../../packages/forms/templates/partials/FileUpload/index.html.twig)), and the controller's `#applyAccessibility()` writes only `aria-describedby` and `aria-invalid` onto `.filepond--browser` ([controller](../../../packages/forms/assets/src/controllers/file_upload_controller.ts)), so a screen reader names the browse input by FilePond's drop label instead of the field's.
+
+**Next step:** read the field input's `aria-labelledby` before FilePond is created and set it on `.filepond--browser` in `#applyAccessibility()`, beside the two attributes it already writes.
 
 ### A disabled field still stores its uploads at dehydration
 
@@ -251,6 +260,46 @@ The worker path is taken only when a resize or a filter is configured — a crop
 This is upstream's shape, not a Sylament choice, and it is recorded beside the field's other platform requirements because the alternative is not shipping the transform at all.
 
 ## Divergences
+
+### The file-upload controller imports FilePond and is the only lazy controller
+
+Filament's `file-upload.js` is an Alpine component over FilePond that reaches Livewire's temporary-upload pipeline (`$wire.upload()`, `$wire.cancelUpload()`) and entangles the field's state.
+Ours is [`file_upload_controller.ts`](../../../packages/forms/assets/src/controllers/file_upload_controller.ts), and its shape differs in these ways.
+
+- **`fetch: lazy`, the only one in the toolkit.**
+  The controller statically imports FilePond core, eight of its plugins and Cropper.js, about eleven modules the importmap serves from the libraries' own packages, and a field appears on few pages; every other Sylament controller is `eager`.
+  StimulusBundle therefore fetches it, and with it those imports, only when a `data-controller="sylament--forms--file-upload"` element appears, which is exactly the trade that weight justifies.
+  It adds no `modulepreload` step before its `import()` ([semantics](#the-lazy-controller-adds-no-preload-step-because-fileponds-graph-is-flat)).
+  FilePond's and Cropper's scoped CSS is regenerated from the installed packages, while the application loads the latest JavaScript in each declared range, so a minor's CSS and JavaScript may differ by patch releases.
+  A consuming app that copies another controller's `controllers.json` entry will make it eager by accident.
+  Leaving the entry out fails total rather than partial: what remains is the bare `<input type="file">` the template renders under the label, with no `name` and no `data-model`, and nothing listening to it, so there is no drop zone, no preview, and a picked file never leaves the page.
+- **Filament's own media-preview plugin is not ported**, and its stylesheet waits on it ([styles.md](styles.md#the-unported-stylesheets-wait-on-what-they-style)).
+- **No `mime` package.**
+  Ours resolves `mimeTypeMap[extension] || detectedType` and stops there ([diverges](#the-controller-carries-no-mime-database)).
+- **Upload is one live round trip, so there is no byte progress and no true abort.**
+  `uploadSchemaComponentFile()` posts the file as a multipart part of a live action; `fetch()` reports no upload progress, so `progress(false, 0, 0)` puts FilePond's indicator in indeterminate mode, and FilePond's abort can only mark the key cancelled: when the request lands, the controller calls `removeUploadedFile` and *then* aborts the item.
+- **The state is reconciled by hand.**
+  Filament entangles `state` through Alpine and re-reads the server on every change; our pond subtree is `data-live-ignore`, so the controller re-reads the `state` and `uploadedFiles` Stimulus values after each morph and rebuilds `pond.files` only when the state JSON changed and holds no `sylament-file:` token.
+  That is the twin of Filament's `$watch('state')`, keeping its token and last-state guards and adding two of its own: no upload in flight and no editor swap pending.
+  The gate is keyed on **state** alone: `uploadedFiles` carries temporary URLs that can regenerate on every render, and keying on those would rebuild the pond continuously.
+- **`disabled()` flows through an option, not a key bust.**
+  Filament hashes `isDisabled()` into its `wire:key` so Livewire destroys and rebuilds the whole subtree; `disabledValueChanged()` calls `pond.setOptions({disabled})` instead.
+- **The field's description reaches FilePond's browse input through a value.**
+  FilePond's `oninit` and `accessibilityValueChanged()` write the `accessibility` value's `aria-describedby` and `aria-invalid` onto `.filepond--browser` and the description onto `.filepond--label-action`, where Filament's component observes a hidden `data-field-accessibility` element ([diverges](#the-fields-description-reaches-fileponds-browse-input-through-a-stimulus-value)).
+- **The `<input>` is captured once.**
+  `FilePond.create()` detaches the element it replaces, so `this.inputTarget` throws afterwards while `FilePond.destroy()` needs that same element (and restores it, which is what lets a later `connect()` find the target again).
+  Everything downstream reads the captured reference.
+- **The controller's texts are Stimulus values**, filled from the catalogue as its entry lists them ([diverges](#the-user-facing-text-is-catalogue-messages)).
+  `The file could not be uploaded.` is Filament's; `The file could not be removed.`, `The file could not be loaded.` and `The files could not be reordered.` are ours, because Filament's `revert`/`remove` never call FilePond's `error` at all, its `load` hands FilePond whatever body a failed response carries, and its `reorderfiles` handler `await`s the server inside an event listener nothing catches, a silent failure every time.
+
+Two shipped-type gaps are worked around in the file and will bite anyone upgrading FilePond: `initfile` is a real event (`filepond.esm.js:8842`) missing from the `FilePondEvent` union, and `maxFileSize`/`minFileSize` are `Type.INT` options declared `string`, so the controller passes the byte ceiling as a decimal string, which FilePond parses back to exactly that integer.
+The `error` event's first argument is `{main, sub}` for a validation failure and `{type, code, body}` for a transport one, so the message is composed defensively rather than rendered as Filament's `undefined: undefined`.
+
+The following details in the same file are worth reading as a set, because each is a shape that reappears whenever a seam call or a FilePond option is added.
+A cancelled upload's key is consumed on **both** settle arms and the item is `abort()`ed rather than `error()`ed, so the cancelled set cannot leak and a cancelled item leaves no error chrome behind.
+The two `void` seam calls carry rejection arms: a failed `reorderUploadedFiles` surfaces `The files could not be reordered.` and clears `#lastState`, the reconcile memo, so the next morph rebuilds the list in the server's order, and the cancel-time `removeUploadedFile` surfaces `The file could not be removed.`.
+`FilePond.create()` runs inside `try/finally` so the `#initializing` re-entrance flag cannot stick after a throw, `maxFileSize` is passed only under `hasMaxFileSizeValue` (an absent value is not a zero ceiling), and `resolveLiveHost()`'s rejection surfaces through the error banner instead of an unhandled promise rejection.
+`#detectType` resolves `mimeTypeMap[extension] || detectedType` with `||`, not `??`, so a map entry deliberately set to the empty string falls through to the browser's detected type: that is Filament's operator, and the reason an empty entry is a "let the browser decide" instruction rather than a hard "no type".
 
 ### The field's description reaches FilePond's browse input through a Stimulus value
 
@@ -494,7 +543,7 @@ About the script:
 - Every rule takes the **descendant** variant only (`:where(.sy-fo-file-upload) .filepond--root`), not preflight's self+descendant pair: FilePond builds inside the wrapper we render, so the wrapper is always an ancestor and the self variant would double the output for nothing.
 - The `@keyframes` (prefixed and unprefixed) are renamed `sy-fo-file-upload-*`, and the shorthand `animation:` / `-webkit-animation:` declarations that reference them are rewritten to match.
   Rules *inside* a `@keyframes` are left alone — a percentage selector is not an element selector, and scoping one produces invalid CSS the browser drops silently.
-- The file is committed beside the stylesheets that import it, because a custom theme compiles forms' source from an install that has no `node_modules` to regenerate it from, and it carries a generated-file banner plus one MIT notice per source package, composed from the installed `package.json` the way `build-js.mjs`'s `licenseBanner()` composes its.
+- The file is committed beside the stylesheets that import it, because a custom theme compiles forms' source from an install that has no `node_modules` to regenerate it from, and it carries a generated-file banner plus one MIT notice per source package, composed by the script's own `licenseBanner()` from each installed package's `package.json` and licence file.
   CI's byte-stable build gate rebuilds it with support's committed `dist/styles/index.css` and fails on any difference.
 
 The selector walker is a shared `scope-css.mjs` that `scope-preflight.mjs` uses too; preflight's two adaptations (map the `html, :host` rule onto the scope root with its `font-*` declarations dropped, drop `body`) are options to it rather than a second copy.

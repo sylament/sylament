@@ -137,6 +137,8 @@ final class ImportedLibraries
 
     /**
      * @return array<string, string> each package that has an asset workspace => that workspace's directory
+     *
+     * @throws UnexpectedValueException when no package has an asset workspace, so every scan would pass vacuously
      */
     private static function workspaces(string $packages): array
     {
@@ -144,6 +146,10 @@ final class ImportedLibraries
 
         foreach (glob("{$packages}/*/assets/package.json") ?: [] as $manifest) {
             $workspaces[basename(dirname($manifest, 2))] = dirname($manifest);
+        }
+
+        if ([] === $workspaces) {
+            throw new UnexpectedValueException("No package under {$packages} has an assets/package.json.");
         }
 
         ksort($workspaces);
@@ -167,17 +173,21 @@ final class ImportedLibraries
 
     /**
      * @return array<string, string> each dist JavaScript file's path => its source
+     *
+     * @throws UnexpectedValueException when the workspace has no built JavaScript, which would compare nothing
      */
     private static function distFiles(string $assets): array
     {
-        if (!is_dir("{$assets}/dist")) {
-            return [];
-        }
-
         $files = [];
 
-        foreach (Finder::create()->files()->in("{$assets}/dist")->name('*.js')->sortByName() as $file) {
-            $files[$file->getPathname()] = $file->getContents();
+        if (is_dir("{$assets}/dist")) {
+            foreach (Finder::create()->files()->in("{$assets}/dist")->name('*.js')->sortByName() as $file) {
+                $files[$file->getPathname()] = $file->getContents();
+            }
+        }
+
+        if ([] === $files) {
+            throw new UnexpectedValueException("{$assets} has no built JavaScript in dist/: run pnpm build.");
         }
 
         return $files;

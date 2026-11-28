@@ -63,7 +63,7 @@ One sharp edge: on an **empty** stack the default index is `0`, so the bare call
 That is what `unmountAction()` wants — it reads the id *before* popping, so the close event names the frame being closed — but a future caller that asks for "the current modal id" while nothing is mounted gets a plausible-looking string, not a miss.
 
 Sylament adds a **second** id that Filament has no need for.
-[`ActionModal`](../../../packages/actions/templates/components/ActionModal/index.html.twig) wraps each dialog in a `<div id="{{ id }}-w-{{ action.getName }}">` that carries the frame's `dismissed → unmountAction` binding, because the binding cannot sit on the component tag itself (a caller `data-action` would replace the dialog's own Stimulus wiring inside `attributes.defaults()`) and the event bubbles.
+[`ActionModal`](../../../packages/actions/templates/components/ActionModal/index.html.twig) wraps each dialog in a `<div id="{{ id }}-w-{{ action.getName }}">` that carries the frame's `sy:modal-dismissed → unmountAction` binding, because the binding cannot sit on the component tag itself (a caller `data-action` would replace the dialog's own Stimulus wiring inside `attributes.defaults()`) and the event bubbles.
 
 The **index**-scoped dialog id is the load-bearing one: an unchanged frame keeps the same id across re-renders, so Idiomorph matches it and it morphs in place, keeping its native `open` state instead of being replaced and re-animated.
 The wrapper's **name**-scoped id is a per-frame unique id and nothing more — it is explicitly *not* a subtree-swap trigger, because Idiomorph matches by id-set **intersection** and the unchanged dialog id inside keeps the wrapper matched even when the action name changes.
@@ -98,7 +98,7 @@ Consequences, each of which is why a Filament mechanism has no port here:
   `unmountAction()` dispatches one `sy:close-modal` for the frame it started on, and `mountAction()` one `sy:open-modal`, but neither is authoritative — they are kept for imperative callers, and the controller guards make value and event idempotent (see [support/modal.md](../support/modal.md#the-open-state-is-a-stimulus-value-not-only-an-event)).
 - **`isMountedActionModalOpen()` is Sylament-only** and sits on the [`InteractsWithActions`](../../../packages/actions/src/Contracts/InteractsWithActions.php) contract, the same way `getMountedModalId()` is a Sylament-only host obligation.
 - **Client dismissal is the one client→server edge that remains.**
-  A close button, ESC, click-away, or a `close()` action closes the dialog in the browser; the controller's `dismissed` event round-trips `unmountAction` with that frame's `cancelParentActions` value baked into the markup.
+  A close button, ESC, click-away, or a `close()` action closes the dialog in the browser; the controller's `sy:modal-dismissed` event round-trips `unmountAction` with that frame's `cancelParentActions` value baked into the markup.
 
 Nothing reverses this.
 Event-driven opening cannot work for a dialog created by the response that asks it to open, which is every freshly mounted frame.

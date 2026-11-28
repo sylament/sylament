@@ -310,7 +310,12 @@ class InstallCommand extends Command
             }
 
             $fetch = $controller['fetch'] ?? 'eager';
-            $config = ['enabled' => $controller['enabled'], 'fetch' => is_string($fetch) ? $fetch : 'eager'];
+
+            if (! is_string($fetch)) {
+                throw new RuntimeException(sprintf('%s declares the "%s" controller with a "fetch" that is not a string.', $path, $name));
+            }
+
+            $config = ['enabled' => $controller['enabled'], 'fetch' => $fetch];
 
             if (is_array($controller['autoimport'] ?? null)) {
                 $config['autoimport'] = [];

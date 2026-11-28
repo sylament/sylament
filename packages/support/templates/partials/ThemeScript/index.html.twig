@@ -8,7 +8,7 @@
             const modes = ['light', 'dark', 'system'];
             const key = 'sylament.theme';
             const media = window.matchMedia('(prefers-color-scheme: dark)');
-            const state = (window[Symbol.for('sylament.theme')] ??= { listening: false, defaultMode: 'system' });
+            const state = (window[Symbol.for('sylament.theme')] ??= { listening: false, defaultMode: 'system', mode: null });
             state.defaultMode = modes.includes(document.currentScript.dataset.defaultMode) ? document.currentScript.dataset.defaultMode : 'system';
             const current = () => {
                 let mode = null;
@@ -28,11 +28,12 @@
                 if (!modes.includes(mode)) {
                     return;
                 }
+                state.mode = mode;
                 try { window.localStorage.setItem(key, mode); } catch {}
                 apply(mode);
             });
             media.addEventListener('change', () => {
-                if (current() === 'system') {
+                if ((state.mode ?? current()) === 'system') {
                     apply('system');
                 }
             });

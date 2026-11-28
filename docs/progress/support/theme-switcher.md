@@ -58,7 +58,7 @@ What an application writes and listens to; anything not listed is Internal ([sta
 | Command | the same `sy:theme-changed`, dispatched on `window` by application code, switches the theme on any page that prints the `ThemeScript` partial, and every switcher on the page presses the mode it carries (J7) |
 | Requirement | the switcher needs the `ThemeScript` partial on its page, since the partial stores and applies the mode and the switcher only presses; without it the controller warns once in debug |
 
-The `button` target is written only by the template (row J10), the stored choice, `localStorage['sylament.theme']`, is Internal under row J12, and so is the partial's per-window state.
+The `button` target is written only by the template (row J10), the stored choice, `localStorage['sylament.theme']`, is Internal under row J12, and the partial's per-window state is Internal under row J11.
 
 ## Semantics
 
@@ -81,10 +81,11 @@ Beside the first paint, the partial's script registers a `sy:theme-changed` list
 It is Filament's `dark-mode.js` listener, and it hears the switcher's pick and an application's own dispatch alike, since both are the one event.
 The script keeps its state on `window` under `Symbol.for('sylament.theme')`: each run refreshes the default mode the listeners fall back to and re-applies the class, and only the first run registers the listeners.
 A second run, such as Turbo can make on a visit to another page that prints the partial, therefore leaves one listener of each kind, and moves the class to the new page's default when nothing is stored.
+The state also keeps the last mode the listener applied, which the operating-system handler reads before storage, so a browser refusing storage keeps a picked `dark` through a preference change instead of falling back to a `system` default while the switcher stays on dark.
 
 ### An operating-system change re-applies `system` and dispatches nothing
 
-The partial also listens to `prefers-color-scheme`'s `change`, and while the stored or default mode is `system` it sets the class again from the new preference, as `dark-mode.js` does.
+The partial also listens to `prefers-color-scheme`'s `change`, and while the mode the listener last applied, else the stored or default mode, is `system` it sets the class again from the new preference, as `dark-mode.js` does.
 That change dispatches no `sy:theme-changed`, in Filament as here, because the choice is still `system`; an application following the resolved appearance rather than the choice listens to `matchMedia('(prefers-color-scheme: dark)')` itself.
 
 ### The theme controller owns neither the dark variant nor the first paint
@@ -149,6 +150,7 @@ The partial's listener returns without storing or applying anything unless `deta
 
 Filament's `dark-mode.js` loads on every panel page, so a `theme-changed` dispatched on a panel that forces dark mode or turns it off still stores and applies the mode.
 Here the listener lives in the partial, which prints nothing on such a page, so nothing hears the event there: the server's class stands and nothing is stored, the page's own setting winning over application code as it wins over the stored choice.
+The partial's listeners are registered on `window`, so after a Turbo Drive visit from a page that printed the partial to a forced or disabled application page they still apply an application-dispatched command there; a panel page forces a full reload through its `data-turbo-track` assets, so this concerns only an application's own pages under Turbo, and the partial carries no guard for it.
 
 ### The buttons are pressed toggles in a group, with no tooltip
 

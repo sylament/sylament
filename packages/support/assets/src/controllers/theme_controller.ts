@@ -1,12 +1,11 @@
 import { Controller } from "@hotwired/stimulus";
+import type { ThemeMode } from "../types/events.js";
 
 const STORAGE_KEY = "sylament.theme";
-const MODES = ["light", "dark", "system"] as const;
+const MODES = ["light", "dark", "system"] as const satisfies readonly ThemeMode[];
 const ACTIVE_CLASS = "sy-active";
 const CHANGED_EVENT = "sy:theme-changed";
 const SCRIPT_STATE = Symbol.for("sylament.theme");
-
-type Mode = (typeof MODES)[number];
 
 let warnedMissingScript = false;
 
@@ -17,13 +16,13 @@ export default class extends Controller<HTMLElement> {
   declare readonly buttonTargets: HTMLElement[];
   declare readonly defaultModeValue: string;
 
-  #mode: Mode = "system";
+  #mode: ThemeMode = "system";
 
   connect(): void {
     if (!Reflect.has(window, SCRIPT_STATE) && this.application.debug && !warnedMissingScript) {
       warnedMissingScript = true;
       console.warn(
-        "The theme switcher needs the ThemeScript partial (@SylamentSupport/partials/ThemeScript/index.html.twig) on its page: without it no sy:theme-changed is applied.",
+        "The theme switcher needs the ThemeScript partial (@SylamentSupport/partials/ThemeScript/index.html.twig) on its page: without it no sy:theme-changed is applied. A page whose dark mode is forced or disabled prints no partial, so a switcher there does nothing.",
       );
     }
 
@@ -59,7 +58,7 @@ export default class extends Controller<HTMLElement> {
    * The stored choice wins, then the default mode, the same fallback the ThemeScript partial applies;
    * an absent key, an unavailable storage and an unrecognised value all fall to the default.
    */
-  #currentMode(): Mode {
+  #currentMode(): ThemeMode {
     let stored: string | null = null;
 
     try {
@@ -75,7 +74,7 @@ export default class extends Controller<HTMLElement> {
     return this.#isMode(this.defaultModeValue) ? this.defaultModeValue : "system";
   }
 
-  #isMode(value: unknown): value is Mode {
+  #isMode(value: unknown): value is ThemeMode {
     return typeof value === "string" && (MODES as readonly string[]).includes(value);
   }
 

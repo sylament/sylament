@@ -410,7 +410,7 @@ Filament's `filamentTable` Alpine data ([`table.js`](../../../vendor/filament/ta
 None of those has a UX LiveComponent counterpart that reads a **table** rather than a page, so each lands in the one controller the table already mounts.
 
 The **selected-row tint**: `#repaint()` toggles `sy-selected` on each checkbox's closest `.sy-ta-row`, the same class Filament's Alpine binds, because the server cannot keep it in step once a tick costs no request.
-The **reorder bridge** binds support's non-bubbling `sylament--support--sortable:end` event and turns the new order into the `reorderTable` action, which is the whole drag bridge, because [the drag control never talks to a live component](../support/sortable.md); the move buttons' `move` action sends `moveTableRecord` the same way.
+The **reorder bridge** binds support's non-bubbling `sy:sortable-end` event and turns the new order into the `reorderTable` action, which is the whole drag bridge, because [the drag control never talks to a live component](../support/sortable.md); the move buttons' `move` action sends `moveTableRecord` the same way.
 The **poll timer** is started and restarted from `pollIntervalValueChanged()` rather than only at connect, because a morph never re-runs `connect()` and [the attribute is dropped while reordering](can-be-lazy-loaded.md#the-poll-interval-parses-strictly-and-carries-no-livewire-modifiers).
 The **lazy-loaded kick** binds no event at all: it fires `loadTable` once on connect, whether or not the table is in view, where Filament's waits for the table to scroll into view, guarded by the flag it reads back out of the store rather than by a field of its own, so a reconnect after the load fires nothing.
 

@@ -117,7 +117,7 @@ class Wizard extends Component
             }
         }
 
-        $this->getLiveComponent()->dispatchBrowserEvent('next-wizard-step', ['key' => $this->getKey()]);
+        $this->getLiveComponent()->dispatchBrowserEvent('sy:next-wizard-step', ['key' => $this->getKey()]);
     }
 
     #[Exposed]
@@ -139,7 +139,7 @@ class Wizard extends Component
 
             $this->currentStepIndex($index);
 
-            $this->getLiveComponent()->dispatchBrowserEvent('go-to-wizard-step', [
+            $this->getLiveComponent()->dispatchBrowserEvent('sy:go-to-wizard-step', [
                 'key' => $this->getKey(),
                 'step' => $step,
             ]);

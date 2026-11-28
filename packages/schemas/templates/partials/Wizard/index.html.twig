@@ -12,9 +12,9 @@
     skippable: isSkippable ? true : null,
     queryStringKey: stepQueryStringKey,
 })
-    |stimulus_action(controller, 'onNextStepEvent', 'next-wizard-step@window')
-    |stimulus_action(controller, 'onGoToStepEvent', 'go-to-wizard-step@window')
-    |stimulus_action(controller, 'resetState', 'reset-schema-component-state@window')
+    |stimulus_action(controller, 'onNextStepEvent', 'sy:next-wizard-step@window')
+    |stimulus_action(controller, 'onGoToStepEvent', 'sy:go-to-wizard-step@window')
+    |stimulus_action(controller, 'resetState', 'sy:reset-schema-component-state@window')
     |stimulus_action(controller, 'onKeydown', 'keydown') %}
 
 {% set stepCount = steps|length %}

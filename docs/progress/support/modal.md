@@ -96,7 +96,7 @@ That element's **tag** is not fixed: it renders as a `<div>` normally and as a `
 Filament's separate root and overlay elements therefore **collapse into the dialog**: caller `attributes` and `extraOverlayAttributes` both target it (later scalars win, class and style tokens append, per `sy_attrs()` semantics), while `extraWindowAttributes` target the window element.
 That collapse is what makes click-away detection exact, since `event.target === dialog` means the backdrop area and nothing else, and it is why `clickThrough` can be a container variant rather than a JS mode.
 
-The controller drives `showModal()` / `show()` / `close()` from an `open` Stimulus value (see [the open state is a value, not only an event](#the-open-state-is-a-stimulus-value-not-only-an-event)), bridges id-matched `sylament-open-modal` / `sylament-close-modal` window events to the same calls, gates ESC and click-away, and restores opener focus on close.
+The controller drives `showModal()` / `show()` / `close()` from an `open` Stimulus value (see [the open state is a value, not only an event](#the-open-state-is-a-stimulus-value-not-only-an-event)), bridges id-matched `sy:open-modal` / `sy:close-modal` window events to the same calls, gates ESC and click-away, and restores opener focus on close.
 What stays dropped from Filament's object: the body **scroll-lock** (the top layer plus the container's own `overflow-y` covers the modal case, and a click-through panel must not lock scrolling anyway) and the Alpine stacking model.
 It is a structural rewrite, beyond the systematic Alpine → Stimulus and Blade → Twig translations.
 
@@ -164,7 +164,7 @@ The stylesheet works around these `<dialog>`-plus-Tailwind-v4 traps, none of whi
 ### The client-side close reports itself with a `dismissed` event
 
 Filament's modal dispatches `modal-closed` and the action layer listens for it to unmount the mounted action.
-Sylament's controller listens to the dialog's native `close` event and dispatches `sylament--support--modal:dismissed` (bubbling) **only when the `open` Stimulus value is still `true`**: a server-driven close flips that value to `false` before calling `close()`, so a still-true value is precisely the signal that the close originated in the browser and the server does not know yet.
+Sylament's controller listens to the dialog's native `close` event and dispatches `sy:modal-dismissed` (bubbling) **only when the `open` Stimulus value is still `true`**: a server-driven close flips that value to `false` before calling `close()`, so a still-true value is precisely the signal that the close originated in the browser and the server does not know yet.
 Actions' [`ActionModal`](../actions/action.md) binds that event to `unmountAction` on the host live component, which is the same server sync Filament gets from `modal-closed`; support itself only emits, and never assumes a listener.
 
 ### The chrome defaults are literal constants, not `ModalComponent` statics
@@ -268,7 +268,7 @@ Actions' `Modals` renderer is what computes the flag; see [modals.md](../actions
 ### Event names are fixed, and there is no quiet-close
 
 Filament lets each modal name its `openEventName` / `closeEventName` / `closeQuietlyEventName` and dispatches them with the modal `id` in the detail.
-Sylament hard-codes `sylament-open-modal` / `sylament-close-modal` (id-matched in the controller) and has no quiet-close variant: the quiet path exists in Filament to suppress a Livewire re-render round-trip that the native dialog does not incur.
+Sylament hard-codes `sy:open-modal` / `sy:close-modal` (id-matched in the controller) and has no quiet-close variant: the quiet path exists in Filament to suppress a Livewire re-render round-trip that the native dialog does not incur.
 
 ### The modal is a fixed positioning context
 

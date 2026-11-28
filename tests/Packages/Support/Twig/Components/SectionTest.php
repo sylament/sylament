@@ -65,11 +65,11 @@ it('is a disclosure toggled from its header and from a chevron button controllin
         . SupportSelectors::sectionValue('id', 'orders')
         . SupportSelectors::sectionValue('collapsed', 'false')
         . ':not(' . SupportSelectors::sectionValue('persist') . ')'
-        . '[data-action~="collapse-section@window->sylament--support--section#collapse"]'
-        . '[data-action~="expand-section@window->sylament--support--section#expand"]'
-        . '[data-action~="open-section@window->sylament--support--section#expand"]'
-        . '[data-action~="toggle-section@window->sylament--support--section#toggle"]'
-        . '[data-action~="expand->sylament--support--section#reveal"]';
+        . '[data-action~="sy:collapse-section@window->sylament--support--section#collapse"]'
+        . '[data-action~="sy:expand-section@window->sylament--support--section#expand"]'
+        . '[data-action~="sy:open-section@window->sylament--support--section#expand"]'
+        . '[data-action~="sy:toggle-section@window->sylament--support--section#toggle"]'
+        . '[data-action~="sy:expand->sylament--support--section#reveal"]';
     $button = SupportSelectors::SECTION_COLLAPSE_BUTTON . '[data-action="click->sylament--support--section#toggleFromButton"][data-sylament--support--section-target="button"]';
 
     expect($this->renderTwigComponent('SylamentSupport:Section', ['heading' => 'Orders', 'collapsible' => true, 'collapseId' => 'orders', 'contentId' => 'orders-content'], content: 'Ten orders.')->crawler())
@@ -137,7 +137,7 @@ it('labels the section toggle from the catalogue, in the locale the translator a
 });
 
 it('resets its collapsed state with the live component it belongs to, unless it persists the state or either id is missing', function (): void {
-    $reset = '[data-action~="reset-schema-component-state@window->sylament--support--section#resetState"]';
+    $reset = '[data-action~="sy:reset-schema-component-state@window->sylament--support--section#resetState"]';
 
     expect($this->renderTwigComponent('SylamentSupport:Section', ['heading' => 'Orders', 'collapsible' => true, 'liveComponentId' => 'orders-page', 'schemaKey' => 'form.orders'])->crawler())
         ->toContainElement('section.sy-section' . $reset . SupportSelectors::sectionValue('live-component-id', 'orders-page') . SupportSelectors::sectionValue('schema-key', 'form.orders'))

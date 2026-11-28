@@ -99,7 +99,7 @@ It says nothing about the **database-notifications panel**, which is a separate 
 ### Live delivery appends server-rendered HTML instead of re-requesting the stack
 
 Filament's live path is: the publishing middleware tags the Livewire response with a batch; the stack's client sees it and fires a **second** request, `pullNotifications()`, which takes that batch from the mailbox and re-renders the stack.
-Sylament's [subscriber](notifications-bundle.md#the-live-delivery-decision-point-is-a-prerenderevent-subscriber-not-a-publishing-middleware) renders each toast server-side and queues a `sylament:notification` browser event carrying the HTML on the response already in flight; the [stack controller](../../../packages/notifications/assets/src/controllers/notifications_controller.ts) listens on `window` and appends it with `insertAdjacentHTML`.
+Sylament's [subscriber](notifications-bundle.md#the-live-delivery-decision-point-is-a-prerenderevent-subscriber-not-a-publishing-middleware) renders each toast server-side and queues a `sy:notification` browser event carrying the HTML on the response already in flight; the [stack controller](../../../packages/notifications/assets/src/controllers/notifications_controller.ts) listens on `window` and appends it with `insertAdjacentHTML`.
 
 One response instead of two, and no client-side renderer — the toast is Twig's output either way, so there is no second implementation to drift.
 The trust level is the one a live morph already has (server-rendered markup written into the page by the framework's own transport), and the payload is type-checked before it is written: a `detail.html` that is not a string is ignored.

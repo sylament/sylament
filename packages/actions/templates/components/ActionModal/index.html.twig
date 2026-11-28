@@ -43,7 +43,7 @@
 
 <div
         id="{{ id }}-w-{{ action.getName }}"
-        {{ live_action('unmountAction', {cancelParentActions: action.getParentActionsToCancelOnClose}, event: 'sylament--support--modal:dismissed') }}
+        {{ live_action('unmountAction', {cancelParentActions: action.getParentActionsToCancelOnClose}, event: 'sy:modal-dismissed') }}
 >
     <twig:SylamentSupport:Modal
         :id="id"

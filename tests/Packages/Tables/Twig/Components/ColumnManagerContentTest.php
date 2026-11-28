@@ -40,7 +40,7 @@ it('gives each item a drag handle named for its column, its end handed to the re
     $fixed = $this->renderTwigComponent('SylamentTables:ColumnManagerContent', ['items' => $items])->crawler();
     $list = $reorderable->filter(SupportSelectors::SORTABLE_CONTROLLER . SupportSelectors::sortableAnimationDuration('150'));
 
-    expect($list->attr('data-action'))->toBe('sylament--support--sortable:end->sylament--tables--column-manager#reorder')
+    expect($list->attr('data-action'))->toBe('sy:sortable-end->sylament--tables--column-manager#reorder')
         ->and($list)->toContainElement(SupportSelectors::SORTABLE_ITEM . '[data-sortable-item="column::code"] ' . Selectors::columnManagerReorderHandle('code') . ' title', 'bars-2')
         ->and($fixed)->toContainElement(Selectors::COLUMN_MANAGER_ITEM_LABEL, 'Code')
         ->and($fixed->filter(SupportSelectors::SORTABLE_CONTROLLER . ', ' . SupportSelectors::SORTABLE_ITEM . ', ' . SupportSelectors::SORTABLE_HANDLE))->toHaveCount(0);

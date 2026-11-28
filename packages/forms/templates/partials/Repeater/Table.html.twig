@@ -7,7 +7,7 @@
 }) : null %}
 {% set sortableStimulus = isDragReorderable ? stimulus_controller(sortableController, {
     animationDuration: animationDuration,
-})|stimulus_action(repeaterController, 'reorder', sortableController ~ ':end') : null %}
+})|stimulus_action(repeaterController, 'reorder', 'sy:sortable-end') : null %}
 {% set moveActionClass = component.isReorderableWithButtons ? null : 'sy-sr-only' %}
 
 {% import '@SylamentForms/partials/Repeater/Reordering.html.twig' as reordering %}

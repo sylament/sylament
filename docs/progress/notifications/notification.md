@@ -105,7 +105,7 @@ The [toast controller](../../../packages/notifications/assets/src/controllers/no
 
 Nothing waits on this, which is why it is **todo** rather than **blocked**: the id is on the object (`getId()`), the event is a plain `CustomEvent`, and `close()` is the method the close button calls.
 
-**Next step:** emit the id as a Stimulus value on the toast root and add a `sylament:close-notification@window` action that closes when the detail id matches.
+**Next step:** emit the id as a Stimulus value on the toast root and add a `sy:close-notification@window` action that closes when the detail id matches.
 The event name takes the [`sylament:` prefix](../translations.md#names-with-no-filament-source) the delivery event uses, so the pair reads as one namespace.
 
 ### `markAsRead()` and `markAsUnread()` belong to the database panel
@@ -309,14 +309,14 @@ That is the same read-time-then-serialize order the template and size take.
 ### The toast root owns the click, and the dispatch arm carries only payload
 
 Filament wires each toast action's behaviour onto the trigger itself: [`getAlpineClickHandler()`](../../../vendor/filament/actions/src/Action.php) emits one `x-on:click` per action (`$dispatch(…)`, or `close()` when the action closes), so the handler and its data sit on the same element.
-Sylament splits them on the arm a toast action takes: a dispatching action's trigger carries the `data-sylament-action-*` payload attributes and no handler ([can-dispatch-event.md](../actions/can-dispatch-event.md#a-dispatch-action-renders-payload-attributes-not-a-click-binding), which also lists every arm of the trigger's click wiring), and the toast root carries the one delegated click action, written by the same `stimulus_controller(…)|stimulus_action(…)` hash that carries the duration value, so the root keeps exactly one `data-action` writer.
+Sylament splits them on the arm a toast action takes: a dispatching action's trigger carries the `data-sy-action-*` payload attributes and no handler ([can-dispatch-event.md](../actions/can-dispatch-event.md#a-dispatch-action-renders-payload-attributes-not-a-click-binding), which also lists every arm of the trigger's click wiring), and the toast root carries the one delegated click action, written by the same `stimulus_controller(…)|stimulus_action(…)` hash that carries the duration value, so the root keeps exactly one `data-action` writer.
 
 Delegation follows from where the trigger templates ship.
-An action renders inside modals, tables and schemas as well as inside a toast, and a Stimulus action attribute names its controller at write time, so the trigger cannot know which controller surrounds it, whereas a `data-sylament-action-*` attribute means the same thing everywhere and the surrounding context decides what to do with it.
+An action renders inside modals, tables and schemas as well as inside a toast, and a Stimulus action attribute names its controller at write time, so the trigger cannot know which controller surrounds it, whereas a `data-sy-action-*` attribute means the same thing everywhere and the surrounding context decides what to do with it.
 It also puts the handler on the element that **is** the toast controller's scope, so `close()` needs no lookup, and it leaves the close button alone: that `IconButton` carries no payload attribute, so a delegated click cannot double-fire it.
 
 The receiving half is [`handleActionClick()`](../../../packages/notifications/assets/src/controllers/notification_controller.ts), and it handles **only the close**.
-It walks `closest('[data-sylament-action-close]')` from `event.target` rather than reading `currentTarget`, which on a delegated action is always the root.
+It walks `closest('[data-sy-action-close]')` from `event.target` rather than reading `currentTarget`, which on a delegated action is always the root.
 It then re-checks `this.element.contains(trigger)`, because `closest()` does not stop at the toast: a click on the toast's own chrome would otherwise walk past the root and claim a close marker on some enclosing element.
 Then it calls `close()`, synchronously.
 

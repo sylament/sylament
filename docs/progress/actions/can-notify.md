@@ -54,7 +54,7 @@ A `null` return from the override keeps the built notification, and any other re
 The failure override also receives the failure injections beside `notification`, so a `failureNotification()` closure reads the same counts its title closure does ([above](#the-failure-notification-carries-four-injections-of-filaments-nine)).
 Because the title is read after the override runs, an override may title an untitled notification into a send, and a closure returning `$notification->title(null)` suppresses it.
 `successNotification(null)` and `failureNotification(null)` are the other way to say *not this one*: they set the disable flag and skip the build outright.
-The flash-to-browser step is the notifications package's: [`LiveDeliverySubscriber`](../../../packages/notifications/src/Delivery/LiveDeliverySubscriber.php) turns each flashed entry into a `sylament:notification` browser event on a live request, so nothing here dispatches.
+The flash-to-browser step is the notifications package's: [`LiveDeliverySubscriber`](../../../packages/notifications/src/Delivery/LiveDeliverySubscriber.php) turns each flashed entry into a `sy:notification` browser event on a live request, so nothing here dispatches.
 
 ### The titles are translated in their getters
 

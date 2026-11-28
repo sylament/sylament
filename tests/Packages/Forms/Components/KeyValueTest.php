@@ -90,7 +90,7 @@ describe('rendering', function (): void {
 
         expect($container->attr('data-sylament--forms--key-value-key-value'))->toBe('schema.pairs')
             ->and($container->filter('table.sy-fo-key-value-table'))->toHaveCount(1)
-            ->and($container->filter('tbody')->attr('data-action'))->toBe('sylament--support--sortable:end->sylament--forms--key-value#reorder')
+            ->and($container->filter('tbody')->attr('data-action'))->toBe('sy:sortable-end->sylament--forms--key-value#reorder')
             ->and($container->filter('tbody tr')->each(static fn (Crawler $row): string => $row->attr('data-sortable-item') ?? ''))->toBe(['0', '1'])
             ->and($container->filter('tbody button' . SupportSelectors::SORTABLE_HANDLE))->toHaveCount(2)
             ->and($container->filter('tbody button' . SupportSelectors::SORTABLE_HANDLE . '[data-action]'))->toHaveCount(0);

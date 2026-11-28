@@ -73,7 +73,7 @@
                 'data-live-ignore': true,
             }, stimulus_target(controller, 'chips'), isReorderable
                 ? stimulus_controller('sylament--support--sortable', {animationDuration: component.getReorderAnimationDuration})
-                    |stimulus_action(controller, 'reorder', 'sylament--support--sortable:end')
+                    |stimulus_action(controller, 'reorder', 'sy:sortable-end')
                 : null) }}>
                 <div class="sy-sr-only" aria-live="polite" {{ stimulus_target(controller, 'liveRegion') }}></div>
 

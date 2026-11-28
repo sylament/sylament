@@ -60,14 +60,14 @@
     liveComponentId: liveComponentId ?: null,
     schemaKey: schemaKey ?: null,
 })
-    |stimulus_action(sectionController, 'collapse', 'collapse-section@window')
-    |stimulus_action(sectionController, 'expand', 'expand-section@window')
-    |stimulus_action(sectionController, 'expand', 'open-section@window')
-    |stimulus_action(sectionController, 'toggle', 'toggle-section@window')
-    |stimulus_action(sectionController, 'reveal', 'expand') : null %}
+    |stimulus_action(sectionController, 'collapse', 'sy:collapse-section@window')
+    |stimulus_action(sectionController, 'expand', 'sy:expand-section@window')
+    |stimulus_action(sectionController, 'expand', 'sy:open-section@window')
+    |stimulus_action(sectionController, 'toggle', 'sy:toggle-section@window')
+    |stimulus_action(sectionController, 'reveal', 'sy:expand') : null %}
 
 {% if sectionStimulus and not persistCollapsed and liveComponentId and schemaKey %}
-    {% set sectionStimulus = sectionStimulus|stimulus_action(sectionController, 'resetState', 'reset-schema-component-state@window') %}
+    {% set sectionStimulus = sectionStimulus|stimulus_action(sectionController, 'resetState', 'sy:reset-schema-component-state@window') %}
 {% endif %}
 
 <section

@@ -28,7 +28,7 @@ final class Selectors
 
     public const string LIVE_CLICK = '[data-action~="live#action"]';
 
-    public const string CLOSE_MARKER = '[data-sylament-action-close]';
+    public const string CLOSE_MARKER = '[data-sy-action-close]';
 
     public const string MOUNTED_MODAL = 'dialog[id^="sy-"][id*="-action-"]';
 
@@ -57,7 +57,7 @@ final class Selectors
 
     public static function dispatchedEvent(string $event): string
     {
-        return "[data-sylament-action-event=\"{$event}\"]";
+        return "[data-sy-action-event=\"{$event}\"]";
     }
 
     /**
@@ -65,7 +65,7 @@ final class Selectors
      */
     public static function dispatchedTo(?string $component = null): string
     {
-        return $component === null ? '[data-sylament-action-dispatch-to]' : "[data-sylament-action-dispatch-to=\"{$component}\"]";
+        return $component === null ? '[data-sy-action-dispatch-to]' : "[data-sy-action-dispatch-to=\"{$component}\"]";
     }
 
     public static function mountedModal(int $index): string

@@ -9,7 +9,7 @@
             tabindex: '0',
             class: ['sy', 'sy-sc-wizard-step', {'sy-active': isActive}],
             'data-step-key': stepKey,
-        }, component.getExtraAttributes, stimulus_target(controller, 'step')|stimulus_action(controller, 'expand', 'expand')) }}
+        }, component.getExtraAttributes, stimulus_target(controller, 'step')|stimulus_action(controller, 'expand', 'sy:expand')) }}
 >
     {{ sy_render_component(contentSchema) }}
 </div>

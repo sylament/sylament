@@ -28,7 +28,7 @@ it('opens a reordering mode from its toolbar trigger, where rows drag by a handl
         ->and($browsing->filter(Selectors::LINKED_CELL_WRAPPER))->toHaveCount(2)
         ->and($reordering->filter(Selectors::FINISH_REORDERING_TRIGGER . '[data-opens="browsing"] title')->text())->toBe('check')
         ->and($reordering)->toContainElement('[role="status"]', 'Drag and drop the records into order.')
-        ->and($reordering)->toContainElement(SupportSelectors::SORTABLE_CONTROLLER . SupportSelectors::sortableAnimationDuration('300') . '[data-action="sylament--support--sortable:end->sylament--tables--table#reorder"]')
+        ->and($reordering)->toContainElement(SupportSelectors::SORTABLE_CONTROLLER . SupportSelectors::sortableAnimationDuration('300') . '[data-action="sy:sortable-end->sylament--tables--table#reorder"]')
         ->and($reordering->filter(Selectors::ROW . SupportSelectors::SORTABLE_ITEM)->each(static fn (Crawler $row): ?string => $row->attr('data-sortable-item')))->toBe($keys)
         ->and($reordering->filter(Selectors::reorderHandle($keys[0])))->toHaveCount(1)
         ->and($reordering->filter(Selectors::reorderHandle($keys[1])))->toHaveCount(1)

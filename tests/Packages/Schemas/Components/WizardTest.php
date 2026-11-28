@@ -82,9 +82,9 @@ describe('render', function (): void {
             . Selectors::wizardValue('schema-key', 'schema') . Selectors::wizardValue('start-step', '1')
             . Selectors::wizardValue('completed-text', 'Completed') . Selectors::wizardValue('not-completed-text', 'Not completed')
             . ':not(' . Selectors::wizardValue('skippable') . '):not(' . Selectors::wizardValue('query-string-key') . ')'
-            . '[data-action~="next-wizard-step@window->sylament--schemas--wizard#onNextStepEvent"]'
-            . '[data-action~="go-to-wizard-step@window->sylament--schemas--wizard#onGoToStepEvent"]'
-            . '[data-action~="reset-schema-component-state@window->sylament--schemas--wizard#resetState"]'
+            . '[data-action~="sy:next-wizard-step@window->sylament--schemas--wizard#onNextStepEvent"]'
+            . '[data-action~="sy:go-to-wizard-step@window->sylament--schemas--wizard#onGoToStepEvent"]'
+            . '[data-action~="sy:reset-schema-component-state@window->sylament--schemas--wizard#resetState"]'
             . '[data-action~="keydown->sylament--schemas--wizard#onKeydown"]';
 
         expect($wizard)->toContainElement($controller)
@@ -206,7 +206,7 @@ describe('moving between steps', function (): void {
             ->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0]])
             ->assertHasNoFormErrors();
 
-        expect($this->dispatchedBrowserEvents($tester, 'next-wizard-step'))->toBe([['key' => 'form.data::wizard']])
+        expect($this->dispatchedBrowserEvents($tester, 'sy:next-wizard-step'))->toBe([['key' => 'form.data::wizard']])
             ->and($tester->component()->data)->toBe(['name' => 'Ada', 'email' => null, 'city' => null]);
     });
 
@@ -216,8 +216,8 @@ describe('moving between steps', function (): void {
             ->assertHasFormErrors(['email', 'city'])
             ->assertHasNoFormErrors(['name', 'referrer']);
 
-        expect($this->dispatchedBrowserEvents($tester, 'form-validation-error'))->toBe([['schemaKey' => 'form.address::data::wizard-step']])
-            ->and($this->dispatchedBrowserEvents($tester, 'next-wizard-step'))->toBe([])
+        expect($this->dispatchedBrowserEvents($tester, 'sy:form-validation-error'))->toBe([['schemaKey' => 'form.address::data::wizard-step']])
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:next-wizard-step'))->toBe([])
             ->and($tester->component()->data)->toBe(['name' => 'Ada']);
     });
 
@@ -230,13 +230,13 @@ describe('moving between steps', function (): void {
         $tester->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0]])
             ->assertHasNoFormErrors();
 
-        expect($this->dispatchedBrowserEvents($tester, 'next-wizard-step'))->toBe([['key' => 'form.data::wizard']]);
+        expect($this->dispatchedBrowserEvents($tester, 'sy:next-wizard-step'))->toBe([['key' => 'form.data::wizard']]);
 
         $tester->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard-2', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0]])
             ->assertHasFormErrors(['phone'])
             ->assertHasNoFormErrors(['email', 'city']);
 
-        expect($this->dispatchedBrowserEvents($tester, 'next-wizard-step'))->toBe([]);
+        expect($this->dispatchedBrowserEvents($tester, 'sy:next-wizard-step'))->toBe([]);
     })->with([
         'beside it in its schema' => [false],
         'inside a keyless grid beside it' => [true],
@@ -251,7 +251,7 @@ describe('moving between steps', function (): void {
         $tester->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard-2', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0]])
             ->assertHasFormErrors(['phone']);
 
-        expect($this->dispatchedBrowserEvents($tester, 'next-wizard-step'))->toBe([]);
+        expect($this->dispatchedBrowserEvents($tester, 'sy:next-wizard-step'))->toBe([]);
     });
 
     it('advances a skippable wizard without validating the step it leaves', function (): void {
@@ -259,7 +259,7 @@ describe('moving between steps', function (): void {
             ->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0]])
             ->assertHasNoFormErrors();
 
-        expect($this->dispatchedBrowserEvents($tester, 'next-wizard-step'))->toBe([['key' => 'form.data::wizard']])
+        expect($this->dispatchedBrowserEvents($tester, 'sy:next-wizard-step'))->toBe([['key' => 'form.data::wizard']])
             ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
             ->and($tester->component()->data)->toBe([]);
     });
@@ -269,10 +269,10 @@ describe('moving between steps', function (): void {
             ->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 3]])
             ->assertHasNoFormErrors();
 
-        expect($this->dispatchedBrowserEvents($tester, 'sylament:schema-component-method-result'))->toBe([
+        expect($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'))->toBe([
             ['componentKey' => 'form.data::wizard', 'method' => 'nextStep', 'fileKey' => null, 'result' => null],
         ])
-            ->and($this->dispatchedBrowserEvents($tester, 'next-wizard-step'))->toBe([])
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:next-wizard-step'))->toBe([])
             ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
     });
 
@@ -281,7 +281,7 @@ describe('moving between steps', function (): void {
             ->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0]]);
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe($hooks)
-            ->and($this->dispatchedBrowserEvents($tester, 'next-wizard-step'))->toBe([])
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:next-wizard-step'))->toBe([])
             ->and($tester->component()->data)->toBe(['name' => 'Ada']);
     })->with([
         'before validation' => ['beforeValidation', ['beforeValidation: Ada']],
@@ -291,7 +291,7 @@ describe('moving between steps', function (): void {
     it('goes to a step it has reached and tells the browser, and ignores a later step unless skippable, or a step it does not show', function (array $props, string $step, bool $goes): void {
         $tester = $this->createLiveComponent(WizardForm::class, $props)->call('goToWizardStep', ['step' => $step]);
 
-        expect($this->dispatchedBrowserEvents($tester, 'go-to-wizard-step'))->toBe($goes ? [['key' => 'form.data::wizard', 'step' => $step]] : []);
+        expect($this->dispatchedBrowserEvents($tester, 'sy:go-to-wizard-step'))->toBe($goes ? [['key' => 'form.data::wizard', 'step' => $step]] : []);
     })->with([
         'an earlier step' => [['startStep' => 3], 'form.address::data::wizard-step', true],
         'the current step' => [[], 'form.account::data::wizard-step', true],
@@ -304,41 +304,41 @@ describe('moving between steps', function (): void {
         $tester = $this->createLiveComponent(WizardForm::class, ['startStep' => 3])
             ->call('stepBackThenGoTo', ['from' => 2, 'step' => 'form.review::data::wizard-step']);
 
-        expect($this->dispatchedBrowserEvents($tester, 'go-to-wizard-step'))->toBe([])
-            ->and($this->dispatchedBrowserEvents($tester->call('stepBackThenGoTo', ['from' => 2, 'step' => 'form.address::data::wizard-step']), 'go-to-wizard-step'))
+        expect($this->dispatchedBrowserEvents($tester, 'sy:go-to-wizard-step'))->toBe([])
+            ->and($this->dispatchedBrowserEvents($tester->call('stepBackThenGoTo', ['from' => 2, 'step' => 'form.address::data::wizard-step']), 'sy:go-to-wizard-step'))
             ->toBe([['key' => 'form.data::wizard', 'step' => 'form.address::data::wizard-step']])
-            ->and($this->dispatchedBrowserEvents($this->createLiveComponent(WizardForm::class)->call('stepBackThenGoTo', ['from' => 0, 'step' => 'form.account::data::wizard-step']), 'go-to-wizard-step'))
+            ->and($this->dispatchedBrowserEvents($this->createLiveComponent(WizardForm::class)->call('stepBackThenGoTo', ['from' => 0, 'step' => 'form.account::data::wizard-step']), 'sy:go-to-wizard-step'))
             ->toBe([['key' => 'form.data::wizard', 'step' => 'form.account::data::wizard-step']]);
 
         $previous = $this->createLiveComponent(WizardForm::class, ['startStep' => 2])
             ->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'previousStep', 'arguments' => ['currentStepIndex' => 1]]);
 
-        expect($this->dispatchedBrowserEvents($previous, 'sylament:schema-component-method-result'))->toBe([
+        expect($this->dispatchedBrowserEvents($previous, 'sy:schema-component-method-result'))->toBe([
             ['componentKey' => 'form.data::wizard', 'method' => 'previousStep', 'fileKey' => null, 'result' => null],
         ])
-            ->and($this->dispatchedBrowserEvents($previous, 'next-wizard-step'))->toBe([])
-            ->and($this->dispatchedBrowserEvents($previous, 'go-to-wizard-step'))->toBe([]);
+            ->and($this->dispatchedBrowserEvents($previous, 'sy:next-wizard-step'))->toBe([])
+            ->and($this->dispatchedBrowserEvents($previous, 'sy:go-to-wizard-step'))->toBe([]);
     });
 
     it('moves the step it has reached to the step it goes to, so a later step is refused for the rest of the request', function (): void {
         $tester = $this->createLiveComponent(WizardForm::class, ['startStep' => 3])
             ->call('goToThenGoTo', ['first' => 'form.account::data::wizard-step', 'step' => 'form.address::data::wizard-step']);
 
-        expect($this->dispatchedBrowserEvents($tester, 'go-to-wizard-step'))->toBe([['key' => 'form.data::wizard', 'step' => 'form.account::data::wizard-step']]);
+        expect($this->dispatchedBrowserEvents($tester, 'sy:go-to-wizard-step'))->toBe([['key' => 'form.data::wizard', 'step' => 'form.account::data::wizard-step']]);
     });
 
     it('moves the step it has reached on as it advances, and a failing step aborts the request before anything reads it', function (): void {
         $passing = $this->createLiveComponent(WizardForm::class, ['data' => ['name' => 'Ada']])
             ->call('advanceThenGoTo', ['from' => 0, 'step' => 'form.address::data::wizard-step']);
 
-        expect($this->dispatchedBrowserEvents($passing, 'next-wizard-step'))->toBe([['key' => 'form.data::wizard']])
-            ->and($this->dispatchedBrowserEvents($passing, 'go-to-wizard-step'))->toBe([['key' => 'form.data::wizard', 'step' => 'form.address::data::wizard-step']]);
+        expect($this->dispatchedBrowserEvents($passing, 'sy:next-wizard-step'))->toBe([['key' => 'form.data::wizard']])
+            ->and($this->dispatchedBrowserEvents($passing, 'sy:go-to-wizard-step'))->toBe([['key' => 'form.data::wizard', 'step' => 'form.address::data::wizard-step']]);
 
         $failing = $this->createLiveComponent(WizardForm::class)
             ->call('advanceThenGoTo', ['from' => 0, 'step' => 'form.address::data::wizard-step'])
             ->assertHasFormErrors(['name']);
 
-        expect($this->dispatchedBrowserEvents($failing, 'go-to-wizard-step'))->toBe([]);
+        expect($this->dispatchedBrowserEvents($failing, 'sy:go-to-wizard-step'))->toBe([]);
     });
 });
 

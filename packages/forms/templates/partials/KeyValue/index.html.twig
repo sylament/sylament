@@ -22,7 +22,7 @@
 }) %}
 {% set sortableStimulus = hasReorderColumn ? stimulus_controller(sortableController, {
     animationDuration: animationDuration,
-})|stimulus_action(keyValueController, 'reorder', sortableController ~ ':end') : null %}
+})|stimulus_action(keyValueController, 'reorder', 'sy:sortable-end') : null %}
 {% set moveStimulus = hasReorderColumn ? stimulus_action(keyValueController, 'move', 'click') : null %}
 
 {% set table %}

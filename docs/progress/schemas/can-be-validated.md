@@ -33,7 +33,7 @@ The host contract declarations these rows implement are tracked in [`interacts-w
 | [`HasSchemas::getErrorConstraintsForSchemaStatePath()`](../../../packages/schemas/src/Concerns/HasSchemas.php) — each state error's constraint class | [`TestsValidation::failedRules()`](../../../vendor/livewire/livewire/src/Features/SupportValidation/TestsValidation.php) (Livewire) | done | — | [diverges](#the-bag-keeps-each-errors-constraint-class-beside-its-message) · [semantics](#the-read-across-identities-de-duplicates) |
 | [The constraint class a record violation leaves, filed by `validateSchemaRecord()`](../../../packages/schemas/src/Concerns/HasSchemas.php) | [`TestsValidation::failedRules()`](../../../vendor/livewire/livewire/src/Features/SupportValidation/TestsValidation.php) (Livewire) | done | — | [diverges](#the-bag-keeps-each-errors-constraint-class-beside-its-message) |
 | [The validation identity (`getSchemaValidationKey()` + `clearNestedSchemaValidation()`)](../../../packages/schemas/src/Concerns/HasSchemas.php) | — | done | — | [diverges](#a-components-child-schema-is-keyed-by-that-component-not-by-the-root) |
-| [`form-validation-error` dispatch on the throwing branch](../../../packages/schemas/src/Concerns/HasSchemas.php) | [`InteractsWithSchemas::validate()`](../../../vendor/filament/schemas/src/Concerns/InteractsWithSchemas.php) | done | — | [semantics](#the-throwing-branch-announces-form-validation-error-carrying-the-schema-identity) · [semantics](#a-host-built-outside-the-container-announces-nothing) |
+| [`sy:form-validation-error` dispatch on the throwing branch](../../../packages/schemas/src/Concerns/HasSchemas.php) | [`InteractsWithSchemas::validate()`](../../../vendor/filament/schemas/src/Concerns/InteractsWithSchemas.php) | done | — | [semantics](#the-throwing-branch-announces-syform-validation-error-carrying-the-schema-identity) · [semantics](#a-host-built-outside-the-container-announces-nothing) |
 | [`HasSchemas::clearSchemaValidation()`](../../../packages/schemas/src/Concerns/HasSchemas.php) | — | done | — | [diverges](interacts-with-schemas.md#clearschemavalidation-is-scoped-where-filament-resets-the-whole-livewire-error-bag) |
 | [`$validatedSchemas` `#[LiveProp]` + `#[PostHydrate(priority: -20)]` sticky re-validation](../../../packages/schemas/src/Concerns/HasSchemas.php) | — | done | — | [diverges](#sticky-re-validation-replaces-filaments-submit-only-model) · [semantics](#a-clean-silent-re-validation-keeps-the-schema-sticky) |
 | [`setSchemaStateValidator()` `#[Required]` injection](../../../packages/schemas/src/Concerns/HasSchemas.php) | — | done | — | — |
@@ -97,13 +97,13 @@ The de-duplication is on read rather than on write because each bag section is s
 
 ### A host built outside the container announces nothing
 
-The `form-validation-error` dispatch is guarded on the `LiveResponder` that UX LiveComponent's `ComponentToolsTrait` injects through a `#[Required]` setter: a host built with `new` (every schemas/forms render fixture that never boots a live request) never received one, and there is no browser to announce to.
+The `sy:form-validation-error` dispatch is guarded on the `LiveResponder` that UX LiveComponent's `ComponentToolsTrait` injects through a `#[Required]` setter: a host built with `new` (every schemas/forms render fixture that never boots a live request) never received one, and there is no browser to announce to.
 The bag, the stickiness and the throw are unchanged for such a host — only the announcement is skipped.
 The cases asserting the event's payload on a container-built host keep the guard from silently becoming always-false if the vendor property is renamed.
 
-### The throwing branch announces form-validation-error, carrying the schema identity
+### The throwing branch announces `sy:form-validation-error`, carrying the schema identity
 
-`validateSchema()`'s throwing branch dispatches Filament's `form-validation-error` as a browser event with `['schemaKey' => $identity]` in place of Filament's `livewireId` ([why the id goes](../translations.md#a-browser-event-needs-no-livewireid-because-its-target-is-the-host)).
+`validateSchema()`'s throwing branch dispatches Filament's `sy:form-validation-error` as a browser event with `['schemaKey' => $identity]` in place of Filament's `livewireId` ([why the id goes](../translations.md#a-browser-event-needs-no-livewireid-because-its-target-is-the-host)).
 The schema root's client handler ([`schema_controller.ts`](../../../packages/schemas/assets/src/controllers/schema_controller.ts)) recognises its host by the event's target and reads no payload, so no toolkit listener reads the identity.
 The silent path (`shouldThrow: false`) dispatches nothing — the sticky pass runs it on every request and an announcement per request would re-scroll the page.
 

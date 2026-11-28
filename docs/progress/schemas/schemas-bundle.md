@@ -28,7 +28,7 @@ The reader rows live in their own files.
 | [`Colors/Components/` policies as public services](../../../packages/schemas/src/SylamentSchemasBundle.php) | — | done | — | — |
 | [`@SylamentSchemas` view namespace](../../../packages/schemas/src/SylamentSchemasBundle.php) | [`->hasViews()`](../../../vendor/filament/schemas/src/SchemasServiceProvider.php) | done | — | [diverges](#the-view-namespace-is-registered-by-symfony-convention-not-by-an-explicit-provider-call) |
 | [Asset registration](../../../packages/schemas/src/SylamentSchemasBundle.php) (the `@sylament/schemas` workspace + `prependExtension()`) | [`packageBooted()`](../../../vendor/filament/schemas/src/SchemasServiceProvider.php) | done | — | [semantics](#the-asset-prepend-needs-the-built-dist-to-exist) · [diverges](#the-schemas-package-has-a-js-workspace-of-its-own) |
-| [`sylament--schemas--schema`](../../../packages/schemas/assets/src/controllers/schema_controller.ts) — the root schema's validation-error reveal and client-state reset | [`resources/js/index.js`](../../../vendor/filament/schemas/resources/js/index.js) (`filamentSchema`) | done | — | [diverges](#the-controllers-are-the-alpine-data-objects-rewritten-as-stimulus) · [semantics](#no-test-in-this-repo-runs-the-controllers) · [contract](#contract) · [semantics](#the-expand-walk-and-the-two-window-events-either-side-of-it) |
+| [`sylament--schemas--schema`](../../../packages/schemas/assets/src/controllers/schema_controller.ts) — the root schema's validation-error reveal and client-state reset | [`resources/js/index.js`](../../../vendor/filament/schemas/resources/js/index.js) (`filamentSchema`) | done | — | [diverges](#the-controllers-are-the-alpine-data-objects-rewritten-as-stimulus) · [semantics](#no-test-in-this-repo-runs-the-controllers) · [contract](#contract) · [semantics](#the-syexpand-walk-and-the-two-window-events-either-side-of-it) |
 | [The document `invalid` listener](../../../packages/schemas/assets/src/controllers/schema_controller.ts) — a hidden invalid control reveals its containers | [`resources/js/index.js`](../../../vendor/filament/schemas/resources/js/index.js) (the capture-phase `invalid` listener) | done | — | [semantics](#a-hidden-invalid-control-reveals-its-containers-before-the-browser-reports-it) · [semantics](#no-test-in-this-repo-runs-the-controllers) |
 | [`sylament--schemas--tabs`](../../../packages/schemas/assets/src/controllers/tabs_controller.ts) — the active tab, the overflow dropdown, the lazy-loaded badges | [`resources/js/components/tabs.js`](../../../vendor/filament/schemas/resources/js/components/tabs.js) | done | — | [diverges](#the-controllers-are-the-alpine-data-objects-rewritten-as-stimulus) · [semantics](#no-test-in-this-repo-runs-the-controllers) · [contract](#contract) |
 | [`sylament--schemas--wizard`](../../../packages/schemas/assets/src/controllers/wizard_controller.ts) — the active step, per-step validation on next | [`resources/js/components/wizard.js`](../../../vendor/filament/schemas/resources/js/components/wizard.js) | done | — | [diverges](#the-controllers-are-the-alpine-data-objects-rewritten-as-stimulus) · [diverges](#two-deliberate-deltas-from-vendors-runtime-behaviour) · [semantics](#no-test-in-this-repo-runs-the-controllers) · [contract](#contract) · [semantics](#a-morph-reverts-the-wizards-per-step-status-text) |
@@ -64,18 +64,18 @@ Filament's `packageBooted()` calls `FilamentAsset::register([...])` with the sch
 Sylament's translation is a [`prependExtension()`](../../../packages/schemas/src/SylamentSchemasBundle.php) calling the inherited [`SylamentBundle::prependAssetMapper()`](../../../packages/support/src/SylamentBundle.php), which registers `packages/schemas/assets/dist` as `@sylament/schemas` ([support-bundle.md](../support/support-bundle.md#the-asset-prepend-is-unconditional-and-the-built-directory-imports-every-library-through-the-importmap)).
 The hook and the built `dist` must stay together: `AssetMapperRepository::getDirectories()` throws `InvalidArgumentException` in debug for an absolute path that does not exist, and in prod registers a bogus `0 => '@sylament/schemas'` entry — there is no skip-if-missing branch, and git cannot track an empty directory.
 
-### The `expand` walk, and the two window events either side of it
+### The `sy:expand` walk, and the two window events either side of it
 
 Three event names cross the PHP/JS boundary here, and only one of them is a `@window` event in both directions.
 
-- **`form-validation-error@window`** — dispatched by the host after a failed `validateSchema()`, with no payload the controller reads.
-  The root controller checks that `event.target` is its own `[data-controller~="live"]` root, then `queueMicrotask`s (the 422 re-render has to land first) and works on the first `[data-validation-error]` in its subtree: the `expand` walk, then a 200 ms `setTimeout` scrolling `error.closest('[data-field-wrapper]') ?? error` into view.
+- **`sy:form-validation-error@window`** — dispatched by the host after a failed `validateSchema()`, with no payload the controller reads.
+  The root controller checks that `event.target` is its own `[data-controller~="live"]` root, then `queueMicrotask`s (the 422 re-render has to land first) and works on the first `[data-validation-error]` in its subtree: the `sy:expand` walk, then a 200 ms `setTimeout` scrolling `error.closest('[data-field-wrapper]') ?? error` into view.
   The `?? error` is ours — vendor calls `.scrollIntoView()` straight off a `closest()` that can be `null`.
-- **`expand`** — the reveal itself, and the one that is neither a `@window` event nor a bubbling one.
-  The root controller walks `error.parentNode` to the top of the document and dispatches a **fresh, non-bubbling** `CustomEvent('expand')` on every node on the way (vendor's shape in `index.js`).
-  Every ancestor that can conceal answers it on its own element with a `data-action` of its own — a Tab panel with `expand->sylament--schemas--tabs#expand`, a Wizard step panel with `expand->sylament--schemas--wizard#expand`, support's Section with `expand->sylament--support--section#reveal`, and forms' collapsible Repeater item with `expand->sylament--forms--repeater#expandItem`.
-  Per-node dispatch rather than one bubbling event is what keeps the listener on the concealing element itself: a bubbling `expand` would also fire those same handlers for any *other* descendant that dispatched one.
-- **`reset-schema-component-state@window`** — dispatched by the host after a client-side state reset, carrying `{schemaKey}`.
+- **`sy:expand`** — the reveal itself, and the one that is neither a `@window` event nor a bubbling one.
+  The root controller walks `error.parentNode` to the top of the document and dispatches a **fresh, non-bubbling** `CustomEvent('sy:expand')` on every node on the way (vendor's shape in `index.js`).
+  Every ancestor that can conceal answers it on its own element with a `data-action` of its own — a Tab panel with `sy:expand->sylament--schemas--tabs#expand`, a Wizard step panel with `sy:expand->sylament--schemas--wizard#expand`, support's Section with `sy:expand->sylament--support--section#reveal`, and forms' collapsible Repeater item with `sy:expand->sylament--forms--repeater#expandItem`.
+  Per-node dispatch rather than one bubbling event is what keeps the listener on the concealing element itself: a bubbling `sy:expand` would also fire those same handlers for any *other* descendant that dispatched one.
+- **`sy:reset-schema-component-state@window`** — dispatched by the host after a client-side state reset, carrying `{schemaKey}`.
   The root, tabs and wizard controllers listen, each with the same two-part guard (`event.target` is its own live root, and `detail.schemaKey` equals its `schemaKey` value): the root controller refocuses the first visible `[autofocus]` field, the tabs controller returns to `activeTab` (unless the tab is persisted or in the query string), and the wizard controller returns to `startStep` (unless it is in the query string).
 
 ### A hidden invalid control reveals its containers before the browser reports it
@@ -87,10 +87,10 @@ The listener ports Filament's line by line, save that it first reads the target 
 - it handles only a control inside a `[data-field-wrapper]`, so other forms on the page keep their own validation;
 - it leaves a visible control to the browser's own bubble, reading a control as hidden when its `offsetParent` is `null` (a collapsed Section's content, a Wizard step and a collapsed repeater item are `display: none`) or its computed `visibility` is `hidden` (an inactive Tab panel);
 - it suppresses the browser's report for a hidden one, and reveals nothing while any visible control of the form is still invalid, reading `validity` so no further `invalid` event fires;
-- it dispatches the [`expand` walk](#the-expand-walk-and-the-two-window-events-either-side-of-it) from the control up to the document, then calls `form.reportValidity()` once, two animation frames later, so the browser focuses the revealed control and shows its bubble;
+- it dispatches the [`sy:expand` walk](#the-syexpand-walk-and-the-two-window-events-either-side-of-it) from the control up to the document, then calls `form.reportValidity()` once, two animation frames later, so the browser focuses the revealed control and shows its bubble;
 - a flag stands down every further `invalid` event of that burst, and clears 100 ms after the retry, so a control that stays hidden cannot loop.
 
-A Wizard step answers `expand` only while it is accessible, as Filament's does: the wizard is `skippable()`, or the step comes before the current one, so a required field in a later step of a wizard that is not skippable stays hidden and blocks the submit with no visible report.
+A Wizard step answers `sy:expand` only while it is accessible, as Filament's does: the wizard is `skippable()`, or the step comes before the current one, so a required field in a later step of a wizard that is not skippable stays hidden and blocks the submit with no visible report.
 
 It is Filament's replacement for `Component::isConcealed()` and the `CanConcealComponents` contract, which it deprecates and the port does not ship ([renames.md](../renames.md#a-deprecated-filament-member-is-not-ported)): they identified the containers inside which fields dropped those attributes; server-side validation runs either way.
 A component hidden on the client by `visibleJs()` or `hiddenJs()` cannot be revealed on demand, so Filament bars its controls from native validation with a `disabled` `<fieldset>` instead, which waits on those methods ([can-be-hidden.md](can-be-hidden.md#the-js-visibility-variants-wait-on-the-live-component-state-runtime)).
@@ -167,7 +167,7 @@ The systematic translations:
   All four are inert until `connect()` has run, because Stimulus fires them for pre-existing targets *before* `connect()`.
 - **`this.$refs.tabsData` / `stepsData` (a hidden input holding a JSON blob) is dropped.**
   The keys are read off the `tab`/`step` targets' `data-tab-key` / `data-step-key` in DOM order, so there is no second copy of the key list to keep in sync.
-- **The `livewireId` half of every guard is dropped**, because no producer of a live component id exists on this side: `reset-schema-component-state` and `form-validation-error` are matched by `event.target === this.element.closest('[data-controller~="live"]')` — the host that dispatched is the host that owns this schema — plus, for `reset-schema-component-state`, the `schemaKey` payload it carries; `form-validation-error` is matched by the target alone.
+- **The `livewireId` half of every guard is dropped**, because no producer of a live component id exists on this side: `sy:reset-schema-component-state` and `sy:form-validation-error` are matched by `event.target === this.element.closest('[data-controller~="live"]')` — the host that dispatched is the host that owns this schema — plus, for `sy:reset-schema-component-state`, the `schemaKey` payload it carries; `sy:form-validation-error` is matched by the target alone.
 - **`window.tippy` is dropped**: a lazy-loaded badge's `badgeTooltip` renders as a native `title`, the house tooltip shape.
 
 Three details worth naming:
@@ -211,12 +211,12 @@ Names below are the Stimulus spellings; the markup carries them kebab-cased unde
 
 | Kind | Name | Meaning |
 | --- | --- | --- |
-| value | `schemaKey` (String) | this schema's key, matched against the `schemaKey` payload of `reset-schema-component-state` |
-| action | `form-validation-error@window` → `onValidationError` | reveal + scroll to the first `[data-validation-error]` |
-| action | `reset-schema-component-state@window` → `onStateReset` | refocus the first *visible* `[autofocus]` field |
+| value | `schemaKey` (String) | this schema's key, matched against the `schemaKey` payload of `sy:reset-schema-component-state` |
+| action | `sy:form-validation-error@window` → `onValidationError` | reveal + scroll to the first `[data-validation-error]` |
+| action | `sy:reset-schema-component-state@window` → `onStateReset` | refocus the first *visible* `[autofocus]` field |
 
 It declares no targets: both handlers `querySelector` over their own subtree.
-Its module also registers the [document `invalid` listener](#a-hidden-invalid-control-reveals-its-containers-before-the-browser-reports-it) when it loads, whether or not any element carries the controller, and dispatches `expand` on each ancestor of the hidden control it reveals.
+Its module also registers the [document `invalid` listener](#a-hidden-invalid-control-reveals-its-containers-before-the-browser-reports-it) when it loads, whether or not any element carries the controller, and dispatches `sy:expand` on each ancestor of the hidden control it reveals.
 
 **`sylament--schemas--tabs`** — on the Tabs component's root, in client mode only.
 
@@ -224,7 +224,7 @@ Its module also registers the [document `invalid` listener](#a-hidden-invalid-co
 | --- | --- | --- |
 | `activeTab` | Number, default `1` | the server's active tab, 1-based; the fallback on connect and on every revalidation |
 | `key` | String | the Tabs component's key — the second argument to `callSchemaComponentMethod` |
-| `schemaKey` | String | the owning schema's key — the `reset-schema-component-state` guard |
+| `schemaKey` | String | the owning schema's key — the `sy:reset-schema-component-state` guard |
 | `persist` | Boolean | `persistTab()`: read on connect, written on every change |
 | `persistId` | String | the `localStorage` key's suffix (`tabs-<persistId>`) |
 | `queryStringKey` | String | non-empty ⇒ read on connect (highest priority) and `history.replaceState`d on change |
@@ -246,8 +246,8 @@ Its module also registers the [document `invalid` listener](#a-hidden-invalid-co
 | --- | --- | --- |
 | `click` → `select` | each inline tab button | `#setTab(dataset.tabKey)` |
 | `click` → `selectFromDropdown` | each dropdown item (paired with `click->sylament--support--dropdown#close`) | the same, then the dropdown closes itself |
-| `expand` → `expand` | each panel | the root controller's reveal walk |
-| `reset-schema-component-state@window` → `resetState` | the root | back to `activeTab`, unless persisted or in the query string |
+| `sy:expand` → `expand` | each panel | the root controller's reveal walk |
+| `sy:reset-schema-component-state@window` → `resetState` | the root | back to `activeTab`, unless persisted or in the query string |
 | `resize@window` → `resize` | the root, emitted only under `scrollable(false)` | the 150 ms-debounced re-measurement |
 
 **`sylament--schemas--wizard`** — on the Wizard component's root.
@@ -255,7 +255,7 @@ Its module also registers the [document `invalid` listener](#a-hidden-invalid-co
 | Value | Type | Meaning |
 | --- | --- | --- |
 | `key` | String | the Wizard component's key — the second argument to `callSchemaComponentMethod`, and the match for both window events' `key` payload |
-| `schemaKey` | String | the owning schema's key — the `reset-schema-component-state` guard |
+| `schemaKey` | String | the owning schema's key — the `sy:reset-schema-component-state` guard |
 | `startStep` | Number, default `1` | the server's active step, 1-based; the server has already resolved the query string into it, so the controller never reads the URL on connect |
 | `skippable` | Boolean | `true` ⇒ every step is reachable from the header; otherwise only steps before the current one are |
 | `queryStringKey` | String | non-empty ⇒ `history.replaceState`d on change (and the reset handler stands down) |
@@ -278,9 +278,9 @@ Its module also registers the [document `invalid` listener](#a-hidden-invalid-co
 | --- | --- | --- |
 | `click` → `goToStepFromHeader` | each header button | `#goToStep(dataset.stepKey)` |
 | `click` → `goToPreviousStep` | `previousSlot`, unless the action is disabled | one step back |
-| `click` → `requestNextStep` | `nextSlot`, unless the action is disabled | `nextStep` through the seam; the advance itself arrives as `next-wizard-step` |
-| `expand` → `expand` | each step panel | the reveal walk, guarded by `#isStepAccessible()` |
-| `next-wizard-step@window` → `onNextStepEvent` | the root | dispatched on its own live root and `key` match ⇒ advance ([wizard.md](wizard.md#a-wizard-step-event-moves-only-the-wizards-of-the-host-that-dispatched-it)) |
-| `go-to-wizard-step@window` → `onGoToStepEvent` | the root | dispatched on its own live root and `key` match ⇒ go to `detail.step` ([wizard.md](wizard.md#a-wizard-step-event-moves-only-the-wizards-of-the-host-that-dispatched-it)) |
-| `reset-schema-component-state@window` → `resetState` | the root | back to `startStep`, unless in the query string |
+| `click` → `requestNextStep` | `nextSlot`, unless the action is disabled | `nextStep` through the seam; the advance itself arrives as `sy:next-wizard-step` |
+| `sy:expand` → `expand` | each step panel | the reveal walk, guarded by `#isStepAccessible()` |
+| `sy:next-wizard-step@window` → `onNextStepEvent` | the root | dispatched on its own live root and `key` match ⇒ advance ([wizard.md](wizard.md#a-wizard-step-event-moves-only-the-wizards-of-the-host-that-dispatched-it)) |
+| `sy:go-to-wizard-step@window` → `onGoToStepEvent` | the root | dispatched on its own live root and `key` match ⇒ go to `detail.step` ([wizard.md](wizard.md#a-wizard-step-event-moves-only-the-wizards-of-the-host-that-dispatched-it)) |
+| `sy:reset-schema-component-state@window` → `resetState` | the root | back to `startStep`, unless in the query string |
 | `keydown` → `onKeydown` | the root | the Enter rule above |

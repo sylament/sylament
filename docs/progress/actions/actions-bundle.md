@@ -154,13 +154,13 @@ Capture runs top-down before all of them.
 It also fixes the ordering `dispatch()->close()` depends on: the toast root's `handleActionClick` is a plain bubble-phase Stimulus action, so the emit is guaranteed to happen before the toast takes itself out of the DOM.
 
 **The arms, in order.**
-From `event.target` the handler walks `closest('[data-sylament-action-event]')`; a trigger with no event name is not a dispatch and is dropped.
+From `event.target` the handler walks `closest('[data-sy-action-event]')`; a trigger with no event name is not a dispatch and is dropped.
 It then reads the trigger's *nearest* live root once, `closest('[data-controller~="live"]')`, `null` when the trigger sits outside every live component, and, inside one `try`, takes exactly one of these:
 
-1. `data-sylament-action-dispatch-self` present **and** a nearest root exists → `emitSelf(name, data)` on that root's component.
+1. `data-sy-action-dispatch-self` present **and** a nearest root exists → `emitSelf(name, data)` on that root's component.
    This is what gives `dispatchSelf()` real self semantics: all five trigger templates [emit the marker](can-dispatch-event.md#a-dispatch-action-renders-payload-attributes-not-a-click-binding) whenever the direction is `'self'`.
    The read is a **presence** test, matching a marker that carries no value.
-2. Anything else (no self marker, or a self marker with no live ancestor to be self of) → `emit(name, data, to)`, with `data-sylament-action-dispatch-to` passed as `emit()`'s third argument and `null` when absent or empty.
+2. Anything else (no self marker, or a self marker with no live ancestor to be self of) → `emit(name, data, to)`, with `data-sy-action-dispatch-to` passed as `emit()`'s third argument and `null` when absent or empty.
    The emitter is the nearest root when there is one and the page's **first** `[data-controller~="live"]` element otherwise; with neither, the dispatch is dropped.
 3. Anything that rejects, such as `getComponent()` on an element the live application never registers, is **silent**.
    That matches a dispatch nobody listens to, and it is why the `catch` is empty but for its why-swallow comment.
@@ -185,7 +185,7 @@ Either way the listener runs once per click, which is what Livewire does with a 
 A listener that must not run twice guards itself; the controller does not try to tell a double-click from two intended clicks.
 
 **Close is deliberately not handled here.**
-`data-sylament-action-close` is a neutral marker meaning *this action closes its context*, and only the context knows what closing means: a toast removes itself, a modal dismisses.
+`data-sy-action-close` is a neutral marker meaning *this action closes its context*, and only the context knows what closing means: a toast removes itself, a modal dismisses.
 So the close arm stays with whoever owns the click context, and this controller reads the attribute nowhere.
 The split is the one the [payload attributes](can-dispatch-event.md#a-dispatch-action-renders-payload-attributes-not-a-click-binding) were designed around: templates stamp payload, context owners deliver behaviour, and dispatch is the one behaviour that has no context.
 

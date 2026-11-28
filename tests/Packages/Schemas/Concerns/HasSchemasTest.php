@@ -309,7 +309,7 @@ describe('callSchemaComponentMethod()', function (): void {
             ->call('callSchemaComponentMethod', ['componentKey' => 'form.greeter', 'method' => 'greet', 'arguments' => ['name' => 'Ada']]);
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['greet: Ada'])
-            ->and($this->dispatchedBrowserEvents($tester, 'sylament:schema-component-method-result'))->toBe([
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'))->toBe([
                 ['componentKey' => 'form.greeter', 'method' => 'greet', 'fileKey' => null, 'result' => 'Hello, Ada'],
             ]);
     });
@@ -319,7 +319,7 @@ describe('callSchemaComponentMethod()', function (): void {
             ->call('callSchemaComponentMethod', ['componentKey' => $componentKey, 'method' => $method, 'arguments' => $arguments]);
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
-            ->and($this->dispatchedBrowserEvents($tester, 'sylament:schema-component-method-result'))->toBe([
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'))->toBe([
                 ['componentKey' => $componentKey, 'method' => $method, 'fileKey' => null, 'result' => null],
             ]);
     })->with([
@@ -351,7 +351,7 @@ describe('uploadSchemaComponentFile()', function (): void {
         );
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['upload: second second.txt'])
-            ->and($this->dispatchedBrowserEvents($tester, 'sylament:schema-component-method-result'))->toBe([
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'))->toBe([
                 ['componentKey' => 'form.attachment', 'method' => 'uploadSchemaComponentFile', 'fileKey' => 'second', 'result' => ['ok' => true, 'fileKey' => 'second', 'name' => 'second.txt']],
             ]);
     });
@@ -364,7 +364,7 @@ describe('uploadSchemaComponentFile()', function (): void {
         );
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
-            ->and($this->dispatchedBrowserEvents($tester, 'sylament:schema-component-method-result'))->toBe([
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'))->toBe([
                 ['componentKey' => $componentKey, 'method' => 'uploadSchemaComponentFile', 'fileKey' => $fileKey, 'result' => null],
             ]);
     })->with([
@@ -387,7 +387,7 @@ describe('validateSchema()', function (): void {
             ->call('save')
             ->assertHasFormErrors(['code' => 'This value should not be blank.', 'city']);
 
-        expect($this->dispatchedBrowserEvents($tester, 'form-validation-error'))->toBe([['schemaKey' => 'form']]);
+        expect($this->dispatchedBrowserEvents($tester, 'sy:form-validation-error'))->toBe([['schemaKey' => 'form']]);
 
         $tester->fillForm(['city' => 'Prague'])
             ->assertHasFormErrors(['code'])
@@ -459,14 +459,14 @@ describe('validateSchema()', function (): void {
     it('brings an error back when a fixed field breaks again before any submit, announcing only the submit', function (): void {
         $tester = $this->createLiveComponent(CodeForm::class)->call('save');
 
-        expect($this->dispatchedBrowserEvents($tester, 'form-validation-error'))->toBe([['schemaKey' => 'form']]);
+        expect($this->dispatchedBrowserEvents($tester, 'sy:form-validation-error'))->toBe([['schemaKey' => 'form']]);
 
         $tester->fillForm(['code' => 'X1'])
             ->assertHasNoFormErrors()
             ->fillForm(['code' => ''])
             ->assertHasFormErrors(['code' => RequiredValue::class]);
 
-        expect($this->dispatchedBrowserEvents($tester, 'form-validation-error'))->toBe([]);
+        expect($this->dispatchedBrowserEvents($tester, 'sy:form-validation-error'))->toBe([]);
     });
 
     it('validates the value an afterStateUpdated hook wrote in the same request', function (): void {

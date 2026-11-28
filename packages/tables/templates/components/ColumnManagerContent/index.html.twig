@@ -15,7 +15,7 @@
 {% set listAttributes = reorderable
     ? stimulus_controller(sortableController, {
         animationDuration: reorderAnimationDuration,
-    })|stimulus_action(controller, 'reorder', sortableController ~ ':end')
+    })|stimulus_action(controller, 'reorder', 'sy:sortable-end')
     : null %}
 
 <div {{ sy_attrs({class: 'sy sy-ta-col-manager-content'}, stimulus_controller(controller, {live: live})) }}>

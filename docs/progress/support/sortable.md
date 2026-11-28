@@ -10,7 +10,7 @@ owns:
 # Sortable (support)
 
 [`sortable_controller.ts`](../../../packages/support/assets/src/controllers/sortable_controller.ts) is the shared drag-and-drop control, the port of Filament's `x-sortable` Alpine directive, and [`sortable.css`](../../../packages/support/assets/src/styles/components/sortable.css) holds the one rule its ghost class needs.
-It creates one SortableJS instance on the element carrying `sylament--support--sortable`, drags the children marked `data-sortable-item` from their `[data-sortable-handle]`, and announces every real move as a non-bubbling `sylament--support--sortable:end` event on that same element.
+It creates one SortableJS instance on the element carrying `sylament--support--sortable`, drags the children marked `data-sortable-item` from their `[data-sortable-handle]`, and announces every real move as a non-bubbling `sy:sortable-end` event on that same element.
 
 It is deliberately **live-host-agnostic**: it never calls a live action, never imports `@symfony/ux-live-component`, and holds no opinion about what an order means.
 Support's `resolveLiveHost()` is available to a consumer, but the controller stays live-agnostic by design: an order means something different to each consumer, so the write lives in the consumer, which binds the event and decides what to do with the keys.
@@ -43,7 +43,7 @@ What a consumer writes, and what it gets back; every consumer builds against thi
 | Item marker | `data-sortable-item="<key>"` on each draggable child — it is Sortable's `draggable` selector **and** its `dataIdAttr`, so a child without it is neither draggable nor enumerated, which is exactly how a list may interleave chrome (the repeater's between-items `<li>`s) that stays put |
 | Handle marker | `data-sortable-handle` on the element a drag starts from; a list whose items carry no handle is undraggable |
 | Options | `{ group, draggable: "[data-sortable-item]", handle: "[data-sortable-handle]", dataIdAttr: "data-sortable-item", animation, ghostClass: "sy-sortable-ghost", onEnd }` — nothing else |
-| Event | `sylament--support--sortable:end`, dispatched on the list element with `bubbles: false`, so nested sortables never hear each other and a consumer binds it on the same element it put the controller on |
+| Event | `sy:sortable-end`, dispatched on the list element with `bubbles: false`, so nested sortables never hear each other and a consumer binds it on the same element it put the controller on |
 | Event detail | `{ items: string[], item: string \| null, oldDraggableIndex: number, newDraggableIndex: number }` — `items` is `toArray()` (every draggable child's key in the new DOM order), `item` the dragged child's key, and the index pair counts **draggable children only** (a chrome-free list's draggable index is its absolute index); every shipped consumer reads only `items` |
 | Lifecycle | `connect()` calls `Sortable.create(this.element, …)`; `disconnect()` destroys the instance and nulls the field. The instance is a private field — never `Sortable.get()`, because the instance is the controller's own state |
 | Touch | native HTML5 drag-and-drop where the browser has it; iOS and Android Chrome take SortableJS' fallback, whose cloned ghost is appended inside the list (`fallbackOnBody` left at `false`) |
@@ -106,10 +106,10 @@ A handler that silently no-ops (disabled, a failed validation, a lost race) snap
 ### The answer is a namespaced, non-bubbling event dispatched only on a real move
 
 Filament's directive dispatches nothing of its own: its consumers bind SortableJS' own `end` event, which is bare-named and bubbling, and therefore have to write `x-on:end.stop` so a nested list's drop is not also heard by its ancestor.
-The port answers on `this.dispatch("end", { detail, bubbles: false })` instead, i.e. `sylament--support--sortable:end` on the list element only.
+The port answers on `this.dispatch("sortable-end", { detail, bubbles: false, prefix: "sy" })` instead, i.e. `sy:sortable-end` on the list element only.
 Three things follow.
 The name cannot collide with another library's `end`.
-Nested sortables are isolated by construction rather than by every consumer remembering to add Stimulus's `:stop` action option (or an `event.stopPropagation()` call in a method body) to each `sylament--support--sortable:end` action.
+Nested sortables are isolated by construction rather than by every consumer remembering to add Stimulus's `:stop` action option (or an `event.stopPropagation()` call in a method body) to each `sy:sortable-end` action.
 And the event carries a typed `detail` (the key list, the dragged key and the draggable-index pair), where SortableJS sets its payload as own properties on the event object and leaves `detail` unused.
 
 The port also **only** dispatches on a real move — `from !== to` or a changed draggable index — where SortableJS' `end` fires on every drop, including one that put the item back where it started.

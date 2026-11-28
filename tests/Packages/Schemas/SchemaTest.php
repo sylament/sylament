@@ -93,7 +93,7 @@ describe('render', function (): void {
         $render = $this->renderSchemaComponent(Section::make('Billing')->components([Text::make('a')]));
 
         expect($render)
-            ->toContainElement(Selectors::ROOT_SCHEMA . Selectors::schemaKeyed('schema') . '[data-action~="form-validation-error@window->sylament--schemas--schema#onValidationError"][data-action~="reset-schema-component-state@window->sylament--schemas--schema#onStateReset"]')
+            ->toContainElement(Selectors::ROOT_SCHEMA . Selectors::schemaKeyed('schema') . '[data-action~="sy:form-validation-error@window->sylament--schemas--schema#onValidationError"][data-action~="sy:reset-schema-component-state@window->sylament--schemas--schema#onStateReset"]')
             ->toContainElement(Selectors::SECTION_CONTENT . Selectors::UNCONTROLLED)
             ->and($this->renderViewComponent(Schema::make()->components([Text::make('a')])))
             ->toContainElement(Selectors::SCHEMA . Selectors::UNCONTROLLED);
@@ -114,6 +114,6 @@ describe('client state reset', function (): void {
             ->render()->crawler()->filter('[data-live-events-to-dispatch-value]');
 
         expect(json_decode((string) $root->attr('data-live-events-to-dispatch-value'), true, flags: JSON_THROW_ON_ERROR))
-            ->toBe([['event' => 'reset-schema-component-state', 'payload' => ['schemaKey' => 'form']]]);
+            ->toBe([['event' => 'sy:reset-schema-component-state', 'payload' => ['schemaKey' => 'form']]]);
     });
 });

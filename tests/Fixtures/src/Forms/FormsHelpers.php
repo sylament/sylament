@@ -53,7 +53,7 @@ trait FormsHelpers
      */
     protected function fileUploadMethodResult(Testable $tester): mixed
     {
-        $events = $this->dispatchedBrowserEvents($tester, 'sylament:schema-component-method-result');
+        $events = $this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result');
 
         if (!is_array($events[0] ?? null) || !array_key_exists('result', $events[0])) {
             throw new LogicException('The request dispatched no schema component method result.');

@@ -178,7 +178,7 @@ class Schema extends ViewComponent
      */
     public function dispatchClientSideStateReset(): void
     {
-        $this->getLiveComponent()->dispatchBrowserEvent('reset-schema-component-state', [
+        $this->getLiveComponent()->dispatchBrowserEvent('sy:reset-schema-component-state', [
             'schemaKey' => $this->getKey(),
         ]);
     }

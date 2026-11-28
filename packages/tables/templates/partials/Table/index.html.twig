@@ -762,7 +762,7 @@
                             </thead>
                             <tbody {{ sy_attrs(isReordering ? stimulus_controller('sylament--support--sortable', {
                                 animationDuration: component.getReorderAnimationDuration,
-                            })|stimulus_action('sylament--tables--table', 'reorder', 'sylament--support--sortable:end') : null) }}>
+                            })|stimulus_action('sylament--tables--table', 'reorder', 'sy:sortable-end') : null) }}>
                                 {% if isSearchableByColumn %}
                                     {% block table_column_searches %}
                                         <tr class="sy-ta-column-search-row">

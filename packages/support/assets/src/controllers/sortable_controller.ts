@@ -11,7 +11,7 @@ const GHOST_CLASS = "sy-sortable-ghost";
  * Filament's `x-sortable` directive as a Stimulus controller: one SortableJS instance on the
  * list element, children marked `data-sortable-item="<key>"` dragged from their
  * `[data-sortable-handle]`, and every real move announced as a non-bubbling
- * `sylament--support--sortable:end` event the consumer binds on this same element. The control
+ * `sy:sortable-end` event the consumer binds on this same element. The control
  * never talks to a live component — the consumer owns the write.
  */
 export default class extends Controller<HTMLElement> {
@@ -68,6 +68,6 @@ export default class extends Controller<HTMLElement> {
       newDraggableIndex: newDraggableIndex ?? 0,
     };
 
-    this.dispatch("end", { detail, bubbles: false });
+    this.dispatch("sortable-end", { detail, bubbles: false, prefix: "sy" });
   };
 }

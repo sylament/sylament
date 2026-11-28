@@ -44,7 +44,7 @@ export default class extends Controller<HTMLElement> {
       return;
     }
 
-    const trigger = origin.closest("[data-sylament-action-close]");
+    const trigger = origin.closest("[data-sy-action-close]");
     if (!(trigger instanceof HTMLElement) || !this.element.contains(trigger)) {
       return;
     }

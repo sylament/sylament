@@ -8,7 +8,7 @@
                 'aria-labelledby': tabId ? tabId ~ '-tab' : null,
                 class: ['sy', 'sy-sc-tabs-tab', {'sy-active': isActive}],
                 'data-tab-key': tabKey,
-            }, component.getExtraAttributes, isLiveComponentProperty ? null : stimulus_target(controller, 'panel')|stimulus_action(controller, 'expand', 'expand')) }}
+            }, component.getExtraAttributes, isLiveComponentProperty ? null : stimulus_target(controller, 'panel')|stimulus_action(controller, 'expand', 'sy:expand')) }}
     >
         {{ sy_render_component(contentSchema) }}
     </div>

@@ -81,8 +81,8 @@
     closeByClickingAway: closeByClickingAway ? null : false,
     clickThrough: clickThrough ?: null,
 })
-    |stimulus_action(modalController, 'open', 'sylament-open-modal@window')
-    |stimulus_action(modalController, 'close', 'sylament-close-modal@window')
+    |stimulus_action(modalController, 'open', 'sy:open-modal@window')
+    |stimulus_action(modalController, 'close', 'sy:close-modal@window')
     |stimulus_action(modalController, 'handleCancel', 'cancel')
     |stimulus_action(modalController, 'trackPointerDown', 'pointerdown')
     |stimulus_action(modalController, 'closeOnClickAway', 'click')

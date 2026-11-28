@@ -42,7 +42,7 @@ Their consumer is panels: [panels' `HasTabs`](../panels/has-tabs.md) calls `modi
 ### An inactive panel is hidden, not removed
 
 In client mode every tab's panel is in the DOM and the inactive ones are hidden by CSS (`invisible absolute h-0`), so their inputs still post with the form, and a `required` one blocks native submission from a tab the user cannot see.
-That `visibility: hidden` is what the [document `invalid` listener](schemas-bundle.md#a-hidden-invalid-control-reveals-its-containers-before-the-browser-reports-it) reads as hidden, so the panel's `expand` action activates the tab before the browser reports the control; server-side validation runs either way.
+That `visibility: hidden` is what the [document `invalid` listener](schemas-bundle.md#a-hidden-invalid-control-reveals-its-containers-before-the-browser-reports-it) reads as hidden, so the panel's `expand` action, bound to `sy:expand`, activates the tab before the browser reports the control; server-side validation runs either way.
 
 ### The column fallback is what makes a tab transparent to the grid
 

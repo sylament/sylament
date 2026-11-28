@@ -267,7 +267,7 @@ trait HasSchemas
 
     /**
      * The one exit both browser-callable seams take: the result rides back as the
-     * `sylament:schema-component-method-result` event, carrying the file key that tells
+     * `sy:schema-component-method-result` event, carrying the file key that tells
      * concurrent uploads to one component apart (`null` for every non-upload call).
      */
     private function dispatchSchemaComponentMethodResult(
@@ -282,7 +282,7 @@ trait HasSchemas
             throw new LogicException(sprintf('The method "%s" on schema component "%s" returned a value that is not JSON-serialisable; a browser-callable method must.', $method, $componentKey), $jsonException->getCode(), previous: $jsonException);
         }
 
-        $this->dispatchBrowserEvent('sylament:schema-component-method-result', [
+        $this->dispatchBrowserEvent('sy:schema-component-method-result', [
             'componentKey' => $componentKey, 'method' => $method, 'fileKey' => $fileKey, 'result' => $result,
         ]);
     }
@@ -536,7 +536,7 @@ trait HasSchemas
         }
 
         if (isset($this->liveResponder)) {
-            $this->dispatchBrowserEvent('form-validation-error', ['schemaKey' => $schemaKey]);
+            $this->dispatchBrowserEvent('sy:form-validation-error', ['schemaKey' => $schemaKey]);
         }
 
         throw new ValidationException($errors);

@@ -1,6 +1,6 @@
 import type { Component } from "@symfony/ux-live-component";
 
-const RESULT_EVENT = "sylament:schema-component-method-result";
+const RESULT_EVENT = "sy:schema-component-method-result";
 const ACTION = "callSchemaComponentMethod";
 const UPLOAD_ACTION = "uploadSchemaComponentFile";
 
@@ -24,7 +24,7 @@ const queues = new WeakMap<Component, Map<string, Pending[]>>();
 /**
  * Call an `#[Exposed]` on the schema component `componentKey` names, through
  * the host's `callSchemaComponentMethod` live action, and resolve with the result the host hands
- * back in the `sylament:schema-component-method-result` browser event.
+ * back in the `sy:schema-component-method-result` browser event.
  *
  * Results arrive in call order — a live component sends one request at a time and the server
  * dispatches its events in action order — so a FIFO per component/method pair is the whole

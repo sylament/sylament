@@ -331,7 +331,7 @@ describe('getOptionLabel()', function (): void {
             ->fillForm([$field => $state])
             ->call('callSchemaComponentMethod', ['componentKey' => "form.{$field}", 'method' => 'getOptionLabel', 'arguments' => ['withDefault' => $withDefault]]);
 
-        expect(array_column($this->dispatchedBrowserEvents($tester, 'sylament:schema-component-method-result'), 'result', 'method'))->toBe(['getOptionLabel' => $label]);
+        expect(array_column($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'), 'result', 'method'))->toBe(['getOptionLabel' => $label]);
     })->with([
         'a numeric-string state on an int key' => ['single', '2', true, 'Two'],
         'an enum state' => ['enum', 'c', true, 'C'],
@@ -592,7 +592,7 @@ describe('search', function (): void {
             ->call('callSchemaComponentMethod', ['componentKey' => 'form.searchable', 'method' => 'getSearchResultsForJs', 'arguments' => ['search' => 'fe']]);
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['search: fe fe fe'])
-            ->and($this->dispatchedBrowserEvents($tester, 'sylament:schema-component-method-result'))->toBe([
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'))->toBe([
                 ['componentKey' => 'form.searchable', 'method' => 'getSearchResultsForJs', 'fileKey' => null, 'result' => [['label' => 'Fern (fe)', 'value' => 'fern', 'isDisabled' => false]]],
             ]);
     });
@@ -623,7 +623,7 @@ describe('searchable()', function (): void {
             $tester = $this->createLiveComponent(SelectBerthForm::class)
                 ->call('callSchemaComponentMethod', ['componentKey' => "form.{$field}", 'method' => 'getSearchResultsForJs', 'arguments' => ['search' => 'North']]);
 
-            return array_column($this->dispatchedBrowserEvents($tester, 'sylament:schema-component-method-result')[0]['result'] ?? [], 'label');
+            return array_column($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result')[0]['result'] ?? [], 'label');
         };
 
         expect($found('byPier'))->toBe(['Quiet'])
@@ -672,7 +672,7 @@ describe('dynamic options', function (): void {
         $tester = $this->createLiveComponent(SelectForm::class)
             ->call('callSchemaComponentMethod', ['componentKey' => 'form.single', 'method' => 'getSearchResultsForJs', 'arguments' => ['search' => 'On']]);
 
-        expect($this->dispatchedBrowserEvents($tester, 'sylament:schema-component-method-result'))->toBe([
+        expect($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'))->toBe([
             ['componentKey' => 'form.single', 'method' => 'getSearchResultsForJs', 'fileKey' => null, 'result' => []],
         ]);
     });
@@ -718,7 +718,7 @@ describe('option actions', function (): void {
 
         expect($rose)->toBeInstanceOf(Garden::class)
             ->and($tester->component()->data['garden'] ?? null)->toBe((string) $rose?->id)
-            ->and($this->dispatchedBrowserEvents($tester, 'sylament:select-refresh-selected-option-label'))->toBe([['statePath' => 'data.garden']]);
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:select-refresh-selected-option-label'))->toBe([['statePath' => 'data.garden']]);
 
         $tester->call('save')->assertHasNoFormErrors(['garden']);
     });
@@ -767,7 +767,7 @@ describe('option actions', function (): void {
         $tester->fillForm(['name' => 'Fernery'])->callMountedAction();
 
         expect($this->reload($fern)->name)->toBe('Fernery')
-            ->and($this->dispatchedBrowserEvents($tester, 'sylament:select-refresh-selected-option-label'))->toBe([['statePath' => 'data.garden']]);
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:select-refresh-selected-option-label'))->toBe([['statePath' => 'data.garden']]);
     });
 
     it('fills the edit modal from the array a fillEditOptionActionFormUsing() closure answers', function (): void {

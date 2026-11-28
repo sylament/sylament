@@ -694,7 +694,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
      */
     public function refreshSelectedOptionLabel(): void
     {
-        $this->getLiveComponent()->dispatchBrowserEvent('sylament:select-refresh-selected-option-label', [
+        $this->getLiveComponent()->dispatchBrowserEvent('sy:select-refresh-selected-option-label', [
             'statePath' => $this->getStatePath(),
         ]);
     }

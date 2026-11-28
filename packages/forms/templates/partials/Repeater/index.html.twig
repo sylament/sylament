@@ -8,8 +8,8 @@
 }) : null %}
 {% set sortableStimulus = isDragReorderable ? stimulus_controller(sortableController, {
     animationDuration: animationDuration,
-})|stimulus_action(repeaterController, 'reorder', sortableController ~ ':end') : null %}
-{% set itemStimulus = isCollapsible ? stimulus_target(repeaterController, 'item')|stimulus_action(repeaterController, 'expandItem', 'expand') : null %}
+})|stimulus_action(repeaterController, 'reorder', 'sy:sortable-end') : null %}
+{% set itemStimulus = isCollapsible ? stimulus_target(repeaterController, 'item')|stimulus_action(repeaterController, 'expandItem', 'sy:expand') : null %}
 {% set headerStimulus = isCollapsible ? stimulus_action(repeaterController, 'toggleItemFromHeader', 'click') : null %}
 {% set moveActionClass = component.isReorderableWithButtons ? null : 'sy-sr-only' %}
 

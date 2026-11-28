@@ -91,7 +91,7 @@ it('keeps a hidden label as screen-reader text, so its header button and its pan
 
 it('renders as a focusable group its header button names, active on the start step only, and named by its own label when the header is hidden', function (): void {
     $wizard = $this->renderSchemaComponent(Wizard::make([Step::make('Account'), Step::make('Review')])->startOnStep(2));
-    $panel = 'div' . Selectors::WIZARD_STEP . '[tabindex="0"][data-sylament--schemas--wizard-target="step"][data-action="expand->sylament--schemas--wizard#expand"]';
+    $panel = 'div' . Selectors::WIZARD_STEP . '[tabindex="0"][data-sylament--schemas--wizard-target="step"][data-action="sy:expand->sylament--schemas--wizard#expand"]';
 
     expect($wizard)->toContainElement(Selectors::WIZARD_STEP_BUTTON . '[id="schema.review::data::wizard-step-tab"]', 'check 02 Review')
         ->toContainElement($panel . SupportSelectors::ACTIVE . '[id="schema.review::data::wizard-step"][aria-labelledby="schema.review::data::wizard-step-tab"]:not([aria-label])')

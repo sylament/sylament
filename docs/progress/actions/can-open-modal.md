@@ -113,7 +113,7 @@ It is inert here, because the template declares every prop it reads, and it is t
 ### A client-side close unmounts the frame through a wrapper element
 
 Filament's modal carries `x-on:modal-closed`, which calls `$wire.unmountAction(…)` with `getParentActionsToCancelOnClose()` when the event's id is the modal's (`action-modal.blade.php:30-34,63`).
-The port wraps the support `Modal` in a `<div>` that binds the support controller's `sylament--support--modal:dismissed` event to `live_action('unmountAction', { cancelParentActions: action.getParentActionsToCancelOnClose })`, so a client-side close (ESC, click-away, the close button, a `close()` action) unmounts that frame server-side, cancelling as far up the stack as the action asked, and the next live re-render does not resurrect a modal the user already closed.
+The port wraps the support `Modal` in a `<div>` that binds the support controller's `sy:modal-dismissed` event to `live_action('unmountAction', { cancelParentActions: action.getParentActionsToCancelOnClose })`, so a client-side close (ESC, click-away, the close button, a `close()` action) unmounts that frame server-side, cancelling as far up the stack as the action asked, and the next live re-render does not resurrect a modal the user already closed.
 It is a wrapper rather than a binding on the component tag because a caller `data-action` would replace the dialog's own Stimulus wiring inside `attributes.defaults()`; the event bubbles from the dialog, so the wrapper catches it.
 Its id is name-scoped where the dialog's is index-scoped ([why](modals.md#a-frame-carries-two-identities-an-index-scoped-dialog-and-a-name-scoped-wrapper)).
 

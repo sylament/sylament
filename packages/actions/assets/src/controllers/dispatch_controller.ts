@@ -22,23 +22,23 @@ async function handleDispatchClick(event: Event): Promise<void> {
     return;
   }
 
-  const trigger = origin.closest("[data-sylament-action-event]");
+  const trigger = origin.closest("[data-sy-action-event]");
   if (!(trigger instanceof HTMLElement)) {
     return;
   }
 
-  const name = trigger.dataset.sylamentActionEvent;
+  const name = trigger.dataset.syActionEvent;
   if (name === undefined || name === "") {
     return;
   }
 
-  const raw = trigger.dataset.sylamentActionEventData;
+  const raw = trigger.dataset.syActionEventData;
   const data = raw === undefined ? {} : (JSON.parse(raw) as Record<string, unknown>);
-  const to = trigger.dataset.sylamentActionDispatchTo;
+  const to = trigger.dataset.syActionDispatchTo;
   const nearest = trigger.closest<HTMLElement>('[data-controller~="live"]');
 
   try {
-    if (trigger.dataset.sylamentActionDispatchSelf !== undefined && nearest !== null) {
+    if (trigger.dataset.syActionDispatchSelf !== undefined && nearest !== null) {
       (await resolveLiveHost(nearest)).emitSelf(name, data);
 
       return;

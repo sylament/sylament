@@ -16,7 +16,7 @@ final class Selectors
 {
     public const string STACK = '[role="status"]';
 
-    public const string STACK_RECEIVING_TOASTS = self::STACK . '[aria-atomic="false"][data-action~="sylament:notification@window->sylament--notifications--notifications#receive"]';
+    public const string STACK_RECEIVING_TOASTS = self::STACK . '[aria-atomic="false"][data-action~="sy:notification@window->sylament--notifications--notifications#receive"]';
 
     public const string TOAST = '[data-controller~="sylament--notifications--notification"]';
 

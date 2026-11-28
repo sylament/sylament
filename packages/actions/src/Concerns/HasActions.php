@@ -181,7 +181,7 @@ trait HasActions
             $this->clearSchemaValidation('mountedActionSchema' . array_key_last($this->mountedActions));
         }
 
-        $this->dispatchBrowserEvent('sylament-open-modal', ['id' => $this->getMountedModalId()]);
+        $this->dispatchBrowserEvent('sy:open-modal', ['id' => $this->getMountedModalId()]);
 
         return null;
     }
@@ -416,7 +416,7 @@ trait HasActions
             $action?->clearRecordAfter();
         }
 
-        $this->dispatchBrowserEvent('sylament-close-modal', ['id' => $id]);
+        $this->dispatchBrowserEvent('sy:close-modal', ['id' => $id]);
     }
 
     public function getMountedAction(?int $actionNestingIndex = null): ?Action

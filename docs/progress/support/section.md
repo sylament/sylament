@@ -43,11 +43,11 @@ The header is the unit here and the icon has no block of its own, because the ic
 
 ### The live-state reset branch has no caller
 
-The template carries `liveComponentId` and `schemaKey` props, both defaulting to `null`, and, when a collapsible section is not persisting its state and both are set, appends a `resetState` Stimulus action bound to `reset-schema-component-state@window`:
+The template carries `liveComponentId` and `schemaKey` props, both defaulting to `null`, and, when a collapsible section is not persisting its state and both are set, appends a `resetState` Stimulus action bound to `sy:reset-schema-component-state@window`:
 
 ```twig
 {% if sectionStimulus and not persistCollapsed and liveComponentId and schemaKey %}
-    {% set sectionStimulus = sectionStimulus|stimulus_action(sectionController, 'resetState', 'reset-schema-component-state@window') %}
+    {% set sectionStimulus = sectionStimulus|stimulus_action(sectionController, 'resetState', 'sy:reset-schema-component-state@window') %}
 {% endif %}
 ```
 
@@ -82,7 +82,7 @@ The button's `aria-label` and the controller's `expandLabel` / `collapseLabel` S
 
 ### The live-component-state reset wiring is a Sylament addition
 
-The `liveComponentId` / `schemaKey` props and the `reset-schema-component-state@window → resetState` Stimulus action have no counterpart in Filament's section view: they are forward wiring for a live-component-state consumer.
+The `liveComponentId` / `schemaKey` props and the `sy:reset-schema-component-state@window → resetState` Stimulus action have no counterpart in Filament's section view: they are forward wiring for a live-component-state consumer.
 The branch has no caller, which is why the row is in progress rather than done; see its [detail](#the-live-state-reset-branch-has-no-caller).
 
 ### Section CSS adds a dark-mode text color to the content container

@@ -50,7 +50,7 @@ class LiveDeliverySubscriber implements EventSubscriberInterface
             $html = Notification::fromArray($notification)->render($this->twig)
                 ?? throw new LogicException('The notification template rendered to null.');
 
-            $this->liveResponder->dispatchBrowserEvent('sylament:notification', ['html' => $html]);
+            $this->liveResponder->dispatchBrowserEvent('sy:notification', ['html' => $html]);
         }
     }
 }

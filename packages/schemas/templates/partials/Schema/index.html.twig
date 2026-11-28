@@ -3,8 +3,8 @@
 
 {% set rootController = 'sylament--schemas--schema' %}
 {% set rootStimulus = component.isRoot and component.getLiveComponentOrNull ? stimulus_controller(rootController, {schemaKey: component.getKey})
-    |stimulus_action(rootController, 'onValidationError', 'form-validation-error@window')
-    |stimulus_action(rootController, 'onStateReset', 'reset-schema-component-state@window') : null %}
+    |stimulus_action(rootController, 'onValidationError', 'sy:form-validation-error@window')
+    |stimulus_action(rootController, 'onStateReset', 'sy:reset-schema-component-state@window') : null %}
 
 <div
         {{ sy_attrs({

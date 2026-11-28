@@ -15,7 +15,7 @@ It declares its own state as `#[LiveProp(writable: true)]` properties — a `dat
 Because the trait presumes no state shape, one host can carry several independently-bound schemas without them colliding.
 
 The label is swapped as part of the interface⇄trait switch: Filament's *trait* `InteractsWithSchemas` becomes Sylament's *trait* `HasSchemas`, while Filament's *interface* `HasSchemas` becomes Sylament's *interface* [`InteractsWithSchemas`](interacts-with-schemas.md) — recorded in the [rename table](../renames.md).
-The trait's validation members (`validateSchema()`, the error bag, `clearSchemaValidation()`, the `$validatedSchemas` sticky loop, `validateSchemaRecord()` and the `form-validation-error` event) are tracked in [`can-be-validated.md`](can-be-validated.md) with the rest of the validation subsystem.
+The trait's validation members (`validateSchema()`, the error bag, `clearSchemaValidation()`, the `$validatedSchemas` sticky loop, `validateSchemaRecord()` and the `sy:form-validation-error` event) are tracked in [`can-be-validated.md`](can-be-validated.md) with the rest of the validation subsystem.
 
 ## Surface
 

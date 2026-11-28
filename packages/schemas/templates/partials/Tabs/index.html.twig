@@ -20,7 +20,7 @@
     queryStringKey: tabQueryStringKey,
     scrollable: isScrollable ? null : false,
     lazyLoadedBadges: hasLazyLoadedBadges ? true : null,
-})|stimulus_action(controller, 'resetState', 'reset-schema-component-state@window') %}
+})|stimulus_action(controller, 'resetState', 'sy:reset-schema-component-state@window') %}
 
 {% if stimulus and not isScrollable %}
     {% set stimulus = stimulus|stimulus_action(controller, 'resize', 'resize@window') %}

@@ -95,7 +95,7 @@ Consequences, each of which is why a Filament mechanism has no port here:
 - **No `sync-action-modals` dispatch, and no `syncActionModals()` method.**
   The state it carries is already in the render.
 - **No `open-modal` / `close-modal-quietly` chain.**
-  `unmountAction()` dispatches one `sylament-close-modal` for the frame it started on, and `mountAction()` one `sylament-open-modal`, but neither is authoritative — they are kept for imperative callers, and the controller guards make value and event idempotent (see [support/modal.md](../support/modal.md#the-open-state-is-a-stimulus-value-not-only-an-event)).
+  `unmountAction()` dispatches one `sy:close-modal` for the frame it started on, and `mountAction()` one `sy:open-modal`, but neither is authoritative — they are kept for imperative callers, and the controller guards make value and event idempotent (see [support/modal.md](../support/modal.md#the-open-state-is-a-stimulus-value-not-only-an-event)).
 - **`isMountedActionModalOpen()` is Sylament-only** and sits on the [`InteractsWithActions`](../../../packages/actions/src/Contracts/InteractsWithActions.php) contract, the same way `getMountedModalId()` is a Sylament-only host obligation.
 - **Client dismissal is the one client→server edge that remains.**
   A close button, ESC, click-away, or a `close()` action closes the dialog in the browser; the controller's `dismissed` event round-trips `unmountAction` with that frame's `cancelParentActions` value baked into the markup.
@@ -119,7 +119,7 @@ It is contained: the walk is a single method, so a vendor change has a single re
 
 ### The modal is opened by rendered state, not by the dispatched event
 
-`mountAction()` dispatches `sylament-open-modal`, but that event alone cannot open a modal the same response is rendering for the first time: UX LiveComponent's `processRerender()` morphs the DOM and dispatches queued browser events synchronously in one task, while Stimulus binds `data-action` listeners from a `MutationObserver` microtask that runs after it — so the new `<dialog>` is not yet listening.
+`mountAction()` dispatches `sy:open-modal`, but that event alone cannot open a modal the same response is rendering for the first time: UX LiveComponent's `processRerender()` morphs the DOM and dispatches queued browser events synchronously in one task, while Stimulus binds `data-action` listeners from a `MutationObserver` microtask that runs after it — so the new `<dialog>` is not yet listening.
 The authoritative signal is therefore the markup: the renderer passes each frame's server-computed [`isMountedActionModalOpen()`](#the-stack-is-choreographed-declaratively-not-by-client-events) through `ActionModal` into `<twig:SylamentSupport:Modal>`, which renders it as both the Stimulus `open` value and the native `open` attribute, and the controller opens itself from that value.
 The dispatch stays for imperative callers and is harmless — the controller guards on `element.open`, so value and event are idempotent.
 Full reasoning in [support/modal.md](../support/modal.md#the-open-state-is-a-stimulus-value-not-only-an-event).

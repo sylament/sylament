@@ -164,14 +164,14 @@ That keeps the whole layout inside this lane's templates with no controller of i
 Vendor's body is the **raw** filters form rather than the `Filters` component, and ours follows it: the component would put a second "Filters" heading and a second reset under the modal's own, so apply and reset sit in the modal footer instead.
 
 **`command`/`commandfor` is Baseline newly-available** — Chrome 135, Firefox 141, Safari 26, September 2025 — and it degrades **silently**: on anything older the trigger is an ordinary `<button>` that does nothing, with no error and no fallback path.
-That is the price of a layout with no JavaScript of its own; the alternative is one line in the table controller dispatching support's `sylament-open-modal` window event, which is where this goes if the supported floor ever has to drop below that.
+That is the price of a layout with no JavaScript of its own; the alternative is one line in the table controller dispatching support's `sy:open-modal` window event, which is where this goes if the supported floor ever has to drop below that.
 
 The dialog itself is rendered **inside** the morphed tree, so its open state rides the same `ExternalMutationTracker` replay the `<details>` above does: `showModal()` sets the `open` content attribute, that write is recorded, and the morph re-applies it — the dialog is never de-rendered mid-edit, which is what a `deferFilters(false)` modal (a live request per field change) and the Reset button (a live action fired from inside the open dialog) both depend on.
 It does **not** inherit the `<details>`' replacement gap: `getFiltersModalId()` gives it a stable `id`, and idiomorph matches on the id set first, so the dialog is always morphed in place.
 
 Were the attribute ever lost anyway, the controller's own attribute observer could not put it back: it fires on any change to `open` and calls `#normalizeModality()`, which returns on `!this.element.open` — the observer **promotes** a dialog that is already open into the top layer, it does not open a closed one.
 That is the half-closed state [that controller's docblock](../support/modal.md) describes.
-Two paths would reopen it, and neither is wired here: the `open` `LiveProp`, which this template never sets, and the `sylament-open-modal` window event — the same one-line escape the Baseline paragraph above names, which is why that escape covers both failure modes rather than only the old-browser one.
+Two paths would reopen it, and neither is wired here: the `open` `LiveProp`, which this template never sets, and the `sy:open-modal` window event — the same one-line escape the Baseline paragraph above names, which is why that escape covers both failure modes rather than only the old-browser one.
 
 ### The filters panel teleports, because the scroll container wraps the toolbar too
 

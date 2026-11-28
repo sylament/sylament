@@ -29,7 +29,7 @@ const isVisibleControl = (control: FormControl): boolean =>
 // `invalid` events do not bubble, so they are only observable at the document level in the
 // capture phase. A control inside a collapsed section, an inactive tab, a step not yet shown or
 // a collapsed repeater item cannot be focused or carry the browser's validation bubble, so its
-// containers are revealed through the same `expand` walk as `onValidationError()`.
+// containers are revealed through the same `sy:expand` walk as `onValidationError()`.
 document.addEventListener(
   "invalid",
   (event: Event): void => {
@@ -74,7 +74,7 @@ document.addEventListener(
     let elementToExpand: Node | null = control;
 
     while (elementToExpand !== null) {
-      elementToExpand.dispatchEvent(new CustomEvent("expand"));
+      elementToExpand.dispatchEvent(new CustomEvent("sy:expand"));
 
       elementToExpand = elementToExpand.parentNode;
     }
@@ -119,7 +119,7 @@ export default class extends Controller<HTMLElement> {
       let elementToExpand: Node | null = error;
 
       while (elementToExpand !== null) {
-        elementToExpand.dispatchEvent(new CustomEvent("expand"));
+        elementToExpand.dispatchEvent(new CustomEvent("sy:expand"));
 
         elementToExpand = elementToExpand.parentNode;
       }

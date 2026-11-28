@@ -29,7 +29,7 @@ type SortableEndDetail = {
  * The repeater's client-side chrome: each item's collapse state, owned by the item once this
  * controller has stamped it (`data-collapsed` — a recorded attribute the live morph replays, where
  * the server's `sy-collapsed` class is first paint only), collapse-all/expand-all over this
- * repeater's own items, the `expand` reveal the schema root dispatches after a validation failure,
+ * repeater's own items, the `sy:expand` reveal the schema root dispatches after a validation failure,
  * the drag-and-drop bridge that turns the sortable control's new order into the host's `reorder`
  * action, and the announcement of a landed move, `reordering.js`'s screen-reader half.
  */

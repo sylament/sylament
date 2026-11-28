@@ -31,7 +31,7 @@ describe('mounting', function (): void {
 
         expect($tester->component()->mountedActions)->toBe([['name' => 'confirm', 'arguments' => ['tone' => 'loud'], 'context' => []]])
             ->and($dialog->text())->toContain('Confirm the run')
-            ->and($this->dispatchedBrowserEvents($tester, 'sylament-open-modal'))->toBe([['id' => $dialog->attr('id')]]);
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:open-modal'))->toBe([['id' => $dialog->attr('id')]]);
     });
 
     it('pushes a second frame for a nested mount under one host id, closing the parent behind a child that does not overlay it', function (): void {
@@ -71,7 +71,7 @@ describe('mounting', function (): void {
         $tester = $this->createLiveComponent(ActionStackHost::class)->mountAction($name)->assertActionNotMounted();
 
         expect($tester->render()->crawler()->filter(Selectors::MOUNTED_MODAL)->count())->toBe(0)
-            ->and($this->dispatchedBrowserEvents($tester, 'sylament-open-modal'))->toBe([])
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:open-modal'))->toBe([])
             ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
 
         expect($tester->mountAction('confirm')->render()->crawler()->filter(Selectors::MOUNTED_MODAL . Selectors::OPEN)->count())->toBe(1);
@@ -112,7 +112,7 @@ describe('unmounting', function (): void {
         expect(array_column($tester->component()->mountedActions, 'name'))->toBe($remaining)
             ->and(array_keys($tester->component()->mountedActionsData))->toBe(array_keys($remaining))
             ->and($tester->render()->crawler()->filter(Selectors::MOUNTED_MODAL)->count())->toBe(count($remaining))
-            ->and($this->dispatchedBrowserEvents($tester, 'sylament-close-modal'))->toBe([['id' => $topId]]);
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:close-modal'))->toBe([['id' => $topId]]);
     })->with([
         'false pops the top frame' => ['discardAll', false, ['confirm', 'details']],
         'true clears the stack' => ['notes', true, []],

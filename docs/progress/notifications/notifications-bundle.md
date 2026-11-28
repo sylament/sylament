@@ -141,7 +141,7 @@ The port cannot follow, because the [priority-20 `PreRenderEvent`](#the-live-del
 Filament publishes the pending notifications into its mailbox under a batch id, marks the Livewire payload with it (and an `X-Filament-Notifications` header), and lets the stack's client call `pullNotifications()` with the batch in a second request, which takes that batch's entries and leaves the others for their own requests.
 
 The port has no second request to coordinate.
-The subscriber renders each notification to HTML and queues it as a `sylament:notification` browser event on the response already in flight, so the content never waits in the session for a second request to come and fetch it.
+The subscriber renders each notification to HTML and queues it as a `sy:notification` browser event on the response already in flight, so the content never waits in the session for a second request to come and fetch it.
 A notification whose template resolves to nothing fails that request with a `LogicException` rather than dispatching an event with no toast in it, since the pull has already drained the flash.
 One key, one response, and the "multiple sends in one request" case is simply multiple events.
 This is [the same decision](notifications.md#live-delivery-appends-server-rendered-html-instead-of-re-requesting-the-stack) seen from the delivery side rather than the stack's.

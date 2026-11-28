@@ -84,7 +84,7 @@ interface InteractsWithSchemas
      * key names a parameter, every parameter without a default is present) —
      * otherwise the result is `null`, never a throw or a 500, including when
      * a resolved argument is of the wrong type. The result always travels
-     * back as the browser event `sylament:schema-component-method-result`
+     * back as the browser event `sy:schema-component-method-result`
      * with payload `{componentKey, method, fileKey, result}` — `fileKey` is
      * `null` for everything but {@see uploadSchemaComponentFile()} — never as
      * this method's own return value. A result that is not JSON-serialisable
@@ -140,7 +140,7 @@ interface InteractsWithSchemas
      * Run the validator over the schema's collected constraints against the raw
      * live state. Failures fill the error bag; on the submit path (default) a
      * failure also records the schema identity sticky, announces
-     * `form-validation-error` to the browser and throws, while success clears
+     * `sy:form-validation-error` to the browser and throws, while success clears
      * both. The silent path only rewrites the bag section. The identity is the
      * schema's own key for a root schema and the owning component's absolute
      * key for a component's child schema, so validating one step of a wizard

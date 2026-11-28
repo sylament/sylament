@@ -37,7 +37,7 @@ trait NotificationsHelpers
 
     /**
      * The toasts the tester's last response hands the stack, read from the
-     * `sylament:notification` browser events UX writes onto the host's root.
+     * `sy:notification` browser events UX writes onto the host's root.
      */
     protected function deliveredToasts(Testable $tester): Crawler
     {
@@ -56,14 +56,14 @@ trait NotificationsHelpers
         $html = '';
 
         foreach ($events as $event) {
-            if (!is_array($event) || ($event['event'] ?? null) !== 'sylament:notification') {
+            if (!is_array($event) || ($event['event'] ?? null) !== 'sy:notification') {
                 continue;
             }
 
             $payload = $event['payload'] ?? null;
 
             if (!is_array($payload) || !is_string($payload['html'] ?? null)) {
-                throw new LogicException('A [sylament:notification] event carries no toast markup.');
+                throw new LogicException('A [sy:notification] event carries no toast markup.');
             }
 
             $html .= $payload['html'];

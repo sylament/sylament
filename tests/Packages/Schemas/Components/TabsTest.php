@@ -62,10 +62,10 @@ describe('client mode', function (): void {
 
     it('wires the tabs controller to its nav, its tabs and its panels', function (): void {
         expect($this->renderSchemaComponent(Tabs::make('Orders')->tabs([Tab::make('Open')->components([Text::make('Awaiting dispatch')])])))
-            ->toContainElement(Selectors::TABS . SupportSelectors::CONTAINED . '[data-controller="sylament--schemas--tabs"][data-sylament--schemas--tabs-schema-key-value="schema"][data-action~="reset-schema-component-state@window->sylament--schemas--tabs#resetState"]')
+            ->toContainElement(Selectors::TABS . SupportSelectors::CONTAINED . '[data-controller="sylament--schemas--tabs"][data-sylament--schemas--tabs-schema-key-value="schema"][data-action~="sy:reset-schema-component-state@window->sylament--schemas--tabs#resetState"]')
             ->toContainElement('nav[role="tablist"]' . Selectors::tabsTarget('nav'))
             ->toContainElement(Selectors::TAB . Selectors::tabsTarget('tab') . '[data-action="click->sylament--schemas--tabs#select"][data-tab-key="open::data::tab"][aria-controls="schema.open::data::tab"]', 'Open')
-            ->toContainElement(Selectors::TAB_PANEL . Selectors::tabsTarget('panel') . '[data-action="expand->sylament--schemas--tabs#expand"]', 'Awaiting dispatch');
+            ->toContainElement(Selectors::TAB_PANEL . Selectors::tabsTarget('panel') . '[data-action="sy:expand->sylament--schemas--tabs#expand"]', 'Awaiting dispatch');
     });
 
     it('points a tab at no panel when the tab has no id', function (): void {
@@ -170,7 +170,7 @@ describe('lazy-loaded badges', function (): void {
         $tester = $this->createLiveComponent(PropertyDrivenTabsHost::class)
             ->call('callSchemaComponentMethod', ['componentKey' => 'schema.orders::tabs', 'method' => 'getLazyLoadedTabBadges']);
 
-        $events = $this->dispatchedBrowserEvents($tester, 'sylament:schema-component-method-result');
+        $events = $this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result');
 
         expect($events)->toHaveCount(1)
             ->and($events[0]['method'])->toBe('getLazyLoadedTabBadges')

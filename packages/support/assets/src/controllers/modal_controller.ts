@@ -32,7 +32,7 @@ export default class extends Controller<HTMLDialogElement> {
 
   /**
    * Server-driven open state, and the only path that works for a modal rendered by the
-   * same response that asks it to open. A `sylament-open-modal` event dispatched then is
+   * same response that asks it to open. A `sy:open-modal` event dispatched then is
    * lost: the live controller morphs the DOM and dispatches synchronously, while Stimulus
    * binds listeners from a MutationObserver callback, so this element is not listening
    * yet. Stimulus invokes this callback on connect and on every later attribute change,
@@ -118,7 +118,7 @@ export default class extends Controller<HTMLDialogElement> {
     this.#teardownEscapeListener();
 
     if (this.openValue) {
-      this.dispatch("dismissed");
+      this.dispatch("modal-dismissed", { prefix: "sy" });
     }
   }
 

@@ -12,10 +12,10 @@ describe('payload attributes', function (): void {
         $bare = $this->renderViewComponent($look(Action::make('refresh')->dispatch('refreshed')));
         $closing = $this->renderViewComponent($look(Action::make('refresh')->dispatch('refreshed')->close()));
 
-        expect($withPayload->filter($selector . Selectors::dispatchedEvent('refreshed'))->attr('data-sylament-action-event-data'))->toBe('{"id":7}')
+        expect($withPayload->filter($selector . Selectors::dispatchedEvent('refreshed'))->attr('data-sy-action-event-data'))->toBe('{"id":7}')
             ->and($withPayload->filter(Selectors::LIVE_CLICK))->toHaveCount(0)
             ->and($withPayload->filter(Selectors::CLOSE_MARKER))->toHaveCount(0)
-            ->and($bare)->toContainElement($selector . Selectors::dispatchedEvent('refreshed') . ':not([data-sylament-action-event-data])')
+            ->and($bare)->toContainElement($selector . Selectors::dispatchedEvent('refreshed') . ':not([data-sy-action-event-data])')
             ->and($closing)->toContainElement($selector . Selectors::dispatchedEvent('refreshed') . Selectors::CLOSE_MARKER)
             ->and($closing->filter(SupportSelectors::MODAL_DISMISS))->toHaveCount(0);
     })->with('trigger looks');
@@ -24,11 +24,11 @@ describe('payload attributes', function (): void {
         $event = $selector . Selectors::dispatchedEvent('refreshed');
 
         expect($this->renderViewComponent($look(Action::make('refresh')->dispatchSelf('refreshed'))))
-            ->toContainElement($event . '[data-sylament-action-dispatch-self]:not(' . Selectors::dispatchedTo() . ')')
+            ->toContainElement($event . '[data-sy-action-dispatch-self]:not(' . Selectors::dispatchedTo() . ')')
             ->and($this->renderViewComponent($look(Action::make('refresh')->dispatchTo('Cart', 'refreshed'))))
-            ->toContainElement($event . Selectors::dispatchedTo('Cart') . ':not([data-sylament-action-dispatch-self])')
+            ->toContainElement($event . Selectors::dispatchedTo('Cart') . ':not([data-sy-action-dispatch-self])')
             ->and($this->renderViewComponent($look(Action::make('refresh')->dispatchTo('Cart', 'refreshed')->dispatch('refreshed'))))
-            ->toContainElement($event . ':not(' . Selectors::dispatchedTo() . '):not([data-sylament-action-dispatch-self])');
+            ->toContainElement($event . ':not(' . Selectors::dispatchedTo() . '):not([data-sy-action-dispatch-self])');
     })->with('trigger looks');
 
     it('dispatches nothing from a disabled icon button', function (): void {

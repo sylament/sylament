@@ -120,7 +120,7 @@ Its `{value, text}` payload shape is not adopted either: the results never leave
   The controller passes `hasDynamicOptions: false` and `getOptionsUsing` / `getOptionLabelUsing` / `getOptionLabelsUsing` all `null`, so the engine's own fetch fallbacks are never reached; only `getSearchResultsUsing` leaves the browser.
   Labels arrive through the render instead: `selectedOptions` seeds `initialOptionLabel` (single) or `initialOptionLabels` (multiple) at construction and is written into the engine's `labelRepository`, its value→label memo, by `rememberLabels()` at construction and again on every re-sync.
   That is also why [`loadingMessage()` has no render site](select.md#loadingmessage-has-no-render-site): the dynamic-options open fetch it accompanies in Filament does not exist here.
-- **Every host render re-syncs the control** (`component.on('render:finished')`, plus the `sylament:select-refresh-selected-option-label` browser event, accepted only when `event.target` is the host root and `detail.statePath` matches).
+- **Every host render re-syncs the control** (`component.on('render:finished')`, plus the `sy:select-refresh-selected-option-label` browser event, accepted only when `event.target` is the host root and `detail.statePath` matches).
   The re-sync is four steps.
   `replaceOptions()` hands the engine the freshly rendered pool: it always becomes `originalOptions` and refills the label repository, but the visible list is re-rendered only when the pool actually changed *and* no search query is typed; under an active query the results on screen are left alone and the new pool waits for the next clear, and the changed-pool guard is what stops an unrelated render from dropping keyboard focus out of an open list.
   `rememberLabels()` then refills the repository from `selectedOptions`.
@@ -159,7 +159,7 @@ These methods carry the behaviour:
   The [Section controller's `toggleFromHeader()`](../../../packages/support/assets/src/controllers/section_controller.ts) is the precedent.
 - `toggleItemFromButton`, bound on the collapse/expand button pair's `click`, calls `event.stopPropagation()` **by hand** rather than taking the action option: `:stop` needs Stimulus 3.2 and the workspace's peer range is `^3.0`.
   Its comment is kept for parity with the Section controller, which carries the same line for the same reason.
-- `expandItem`, bound on the item's own `expand` event, is the non-bubbling per-ancestor reveal the [schema root dispatches after a validation failure](../schemas/schemas-bundle.md#the-expand-walk-and-the-two-window-events-either-side-of-it).
+- `expandItem`, bound on the item's own `sy:expand` event, is the non-bubbling per-ancestor reveal the [schema root dispatches after a validation failure](../schemas/schemas-bundle.md#the-syexpand-walk-and-the-two-window-events-either-side-of-it).
   `event.currentTarget` is the element carrying the `data-action`, so the item resolves without a detail payload.
 - `collapseAll` / `expandAll`, bound on the two actions-bar buttons, walk `this.itemTargets`.
   Stimulus scopes targets and actions to the nearest controller of the same identifier, so a nested repeater collapses only its own rows.
@@ -182,7 +182,7 @@ Persistence is `window.localStorage` under `repeater-<key>-<itemKey>-isCollapsed
 Both accessors are the Section controller's `try`/`catch` helpers verbatim, including their two comments: a browser with storage disabled falls back to the server's default and still collapses, it just does not remember.
 
 **Reorder goes through the host, not through the DOM.**
-The `<ul>` / `<tbody>` carries `data-action="sylament--support--sortable:end->sylament--forms--repeater#reorder"`, so [support's drag control](../support/sortable.md) hands this controller the new key order in the event's `detail.items`.
+The `<ul>` / `<tbody>` carries `data-action="sy:sortable-end->sylament--forms--repeater#reorder"`, so [support's drag control](../support/sortable.md) hands this controller the new key order in the event's `detail.items`.
 A non-array detail returns silently; otherwise the controller takes the host `connect()` resolved, or resolves it through `resolveLiveHost()`, which throws when there is no live root above the list, and calls `component.action("mountAction", { name: "reorder", arguments: { items }, context: { schemaComponent: this.keyValue } })`, the repeater's own `reorder` action mounted against its schema component, tracked by the announcer when the detail names the dragged item and its two indices.
 Every list that drags also announces its moves, so it resolves the host at connect through [`resolveLiveHost()`](../../../packages/support/assets/src/utils/live_host.ts), which waits out the `live:connect` race, because the announcer listens for the host's errors before any request; a drag that lands before that resolve is sent without being announced.
 

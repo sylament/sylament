@@ -20,7 +20,7 @@ trait ActionsHelpers
 
         $options = [];
 
-        foreach ($this->dispatchedBrowserEvents($tester, 'sylament:schema-component-method-result') as $payload) {
+        foreach ($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result') as $payload) {
             foreach (is_array($payload['result'] ?? null) ? $payload['result'] : [] as $option) {
                 if (is_array($option) && is_scalar($option['value'] ?? null) && is_scalar($option['label'] ?? null)) {
                     $options[(string) $option['value']] = (string) $option['label'];

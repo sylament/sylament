@@ -10,7 +10,7 @@ import {
   type SelectState,
 } from "../utils/select.js";
 
-const REFRESH_EVENT = "sylament:select-refresh-selected-option-label";
+const REFRESH_EVENT = "sy:select-refresh-selected-option-label";
 const SEARCH_METHOD = "getSearchResultsForJs";
 const INLINE_PREFIX_CLASS = "sy-fo-select-has-inline-prefix";
 const CONTAINER_INLINE_PREFIX_CLASS = "sy-fo-select-ctn-has-inline-prefix";

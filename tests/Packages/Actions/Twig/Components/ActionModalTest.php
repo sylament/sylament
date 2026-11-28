@@ -27,7 +27,7 @@ it('renders no content region for a modal with no content, schema, content foote
 
 it('unmounts its frame when the browser dismisses its dialog, cancelling the parents its action names', function (): void {
     $wrapper = fn (Action $action): Crawler => $this->renderTwigComponent('SylamentActions:ActionModal', ['action' => $action, 'id' => 'archive-modal'])->crawler()->filter('[id="archive-modal-w-archive"]');
-    $dismissal = '[data-action="sylament--support--modal:dismissed->live#action"]' . Selectors::liveParameter('action', 'unmountAction');
+    $dismissal = '[data-action="sy:modal-dismissed->live#action"]' . Selectors::liveParameter('action', 'unmountAction');
 
     expect($wrapper(Action::make('archive')))->toContainElement($dismissal . Selectors::liveParameter('cancel-parent-actions', 'false') . ' dialog#archive-modal')
         ->and($wrapper(Action::make('archive')->cancelParentActionsOnClose('details')))->toContainElement($dismissal . Selectors::liveParameter('cancel-parent-actions', 'details') . ' dialog#archive-modal');

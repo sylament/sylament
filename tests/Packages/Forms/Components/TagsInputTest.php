@@ -101,7 +101,7 @@ describe('rendering', function (): void {
         }
 
         expect($chips->matches(SupportSelectors::SORTABLE_CONTROLLER . SupportSelectors::sortableAnimationDuration('100')))->toBeTrue()
-            ->and($chips->attr('data-action'))->toBe('sylament--support--sortable:end->sylament--forms--tags-input#reorder')
+            ->and($chips->attr('data-action'))->toBe('sy:sortable-end->sylament--forms--tags-input#reorder')
             ->and($chips->filter(SupportSelectors::BADGE . SupportSelectors::SORTABLE_HANDLE)->each(static fn (Crawler $chip): string => $chip->attr('data-sortable-item') ?? ''))->toBe(['php', 'twig']);
     })->with([
         'reorderable()' => [fn (): TagsInput => TagsInput::make('tags')->reorderable(), true],

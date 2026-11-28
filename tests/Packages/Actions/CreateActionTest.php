@@ -113,7 +113,7 @@ describe('the modal', function (): void {
             ->assertActionMounted('create')
             ->assertSchemaStateSet(['code' => null, 'title' => 'Moon', 'slug' => null]);
 
-        expect($this->dispatchedBrowserEvents($tester, 'reset-schema-component-state'))->toBe([['schemaKey' => 'mountedActionSchema0']])
+        expect($this->dispatchedBrowserEvents($tester, 'sy:reset-schema-component-state'))->toBe([['schemaKey' => 'mountedActionSchema0']])
             ->and($this->reload(new CappedHeadline('MOON')))->toBeRecord(title: 'Moon');
 
         $tester->fillForm(['code' => 'STAR', 'slug' => 'star'])->callMountedAction();

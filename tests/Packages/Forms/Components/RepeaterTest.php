@@ -500,7 +500,7 @@ describe('the reorder action', function (): void {
             ->and($crawler->filter('button' . SupportSelectors::SORTABLE_HANDLE . '[data-live-action-param]'))->toHaveCount(0)
             ->and($crawler->filter('li' . SupportSelectors::SORTABLE_ITEM)->each(static fn (Crawler $item): string => $item->attr('data-sortable-item') ?? ''))->toBe(['a', 'b'])
             ->and($list->matches(SupportSelectors::SORTABLE_CONTROLLER))->toBeTrue()
-            ->and($list->attr('data-action'))->toBe('sylament--support--sortable:end->sylament--forms--repeater#reorder')
+            ->and($list->attr('data-action'))->toBe('sy:sortable-end->sylament--forms--repeater#reorder')
             ->and($crawler->filter('.sy-fo-repeater')->attr('data-controller'))->toBe('sylament--forms--repeater');
     });
 

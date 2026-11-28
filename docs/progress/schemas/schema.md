@@ -174,7 +174,7 @@ Filament's `renderEmbeddedHtml()` emits `wire:partial` (`schema.{key}`), `x-data
 Sylament's `Schema/index.html.twig` emits no `wire:partial` and no client-side state object: live binding runs field-side through UX LiveComponent `data-model` attributes plus a full component re-render, so per-schema partial rendering has no port and reverses only if it becomes a goal.
 
 The two window listeners do port, as a Stimulus controller on the root schema element rather than an Alpine `x-on:` pair.
-[`validateSchema()`'s throwing branch](can-be-validated.md#the-throwing-branch-announces-form-validation-error-carrying-the-schema-identity) announces `form-validation-error`, and `dispatchClientSideStateReset()` announces `reset-schema-component-state` with `{schemaKey: getKey()}`.
+[`validateSchema()`'s throwing branch](can-be-validated.md#the-throwing-branch-announces-syform-validation-error-carrying-the-schema-identity) announces `sy:form-validation-error`, and `dispatchClientSideStateReset()` announces `sy:reset-schema-component-state` with `{schemaKey: getKey()}`.
 Filament sends `livewireId` beside the key; a browser event dispatched on the host's own root has nothing left for an id to disambiguate, and the host id that does exist, [`getSchemasHostId()`](live-component.md#the-host-id-is-minted-by-the-host-because-ux-has-no-stable-component-id), is a DOM-key prefix, not a listener filter.
 `CreateAction`'s create-another arm calls the reset, as Filament's does; the other Filament caller, `CreateRecord`'s create-another, is a todo row in [create-record.md](../panels/create-record.md).
 

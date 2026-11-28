@@ -79,7 +79,7 @@ A `Halt` thrown anywhere in the ladder returns `null` and skips every step after
 Before the mapping, `save()` binds the form's association reader to the manager the page writes through — a [`withEntityManager()`](../schemas/association-reader.md) clone of whatever reader the form holds — so the changed-, blank- and taken-key passes that end `getData()` read the unit of work and the database the flush writes to, and a resource that overrides `getEntityManager()` with another manager is checked against that manager.
 After the flush, `$schema->loadStateFromRelationships()` — Filament's post-save step, [ported as the host's](../schemas/belongs-to-record.md#loadstatefromrelationships-is-the-hosts-reload-after-its-flush-and-takes-no-parameter) — keys a relationship repeater's added items by the identifiers the flush gave them, so the next save updates what this one created.
 
-A save that stays on the page answers `null` from the live action, so the response is the re-rendered component: notifications' `LiveDeliverySubscriber` drains the flash bag during that re-render and dispatches `sylament:notification` as a browser event, which the document outlet's controller shows.
+A save that stays on the page answers `null` from the live action, so the response is the re-rendered component: notifications' `LiveDeliverySubscriber` drains the flash bag during that re-render and dispatches `sy:notification` as a browser event, which the document outlet's controller shows.
 
 ### `getData()` writes onto the managed entity before it can refuse
 

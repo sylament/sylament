@@ -14,8 +14,8 @@ it('is a dialog around one window, wired to its controller and to the open and c
     $dialog = 'dialog#delete-order' . SupportSelectors::STANDALONE_ROOT . '.sy-modal.sy-fixed-positioning-context.danger-zone'
         . '[data-controller="sylament--support--modal"]'
         . SupportSelectors::modalValue('id', 'delete-order')
-        . '[data-action~="sylament-open-modal@window->sylament--support--modal#open"]'
-        . '[data-action~="sylament-close-modal@window->sylament--support--modal#close"]'
+        . '[data-action~="sy:open-modal@window->sylament--support--modal#open"]'
+        . '[data-action~="sy:close-modal@window->sylament--support--modal#close"]'
         . '[data-action~="cancel->sylament--support--modal#handleCancel"]'
         . '[data-action~="pointerdown->sylament--support--modal#trackPointerDown"]'
         . '[data-action~="click->sylament--support--modal#closeOnClickAway"]'

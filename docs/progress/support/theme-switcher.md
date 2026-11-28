@@ -81,7 +81,7 @@ Beside the first paint, the partial's script registers a `sy:theme-changed` list
 It is Filament's `dark-mode.js` listener, and it hears the switcher's pick and an application's own dispatch alike, since both are the one event.
 The script keeps its state on `window` under `Symbol.for('sylament.theme')`: each run refreshes the default mode the listeners fall back to and re-applies the class, and only the first run registers the listeners.
 A second run, such as Turbo can make on a visit to another page that prints the partial, therefore leaves one listener of each kind, and moves the class to the new page's default when nothing is stored.
-The state also keeps the last mode the listener applied, which the operating-system handler reads before storage, so a browser refusing storage keeps a picked `dark` through a preference change instead of falling back to a `system` default while the switcher stays on dark.
+The state also keeps the last mode the listener applied since the script's last run, which the operating-system handler reads before storage, so a browser refusing storage keeps a picked `dark` through a preference change instead of falling back to a `system` default while the switcher stays on dark; each run clears it, so after a re-run the handler follows the mode that run applied, as the switcher a new page connects presses it.
 
 ### An operating-system change re-applies `system` and dispatches nothing
 

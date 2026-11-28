@@ -62,9 +62,9 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 | --- | --- | --- | --- | --- |
 | [`Panel::make()`](../../../packages/panels/src/Panel.php) | [`Panel::make()`](../../../vendor/filament/filament/src/Panel.php) | done | — | [semantics](#a-panelconfigureusing-closure-runs-inside-id) · [semantics](#a-decorated-panel-replaces-every-panel) |
 | [`default()` / `isDefault()`](../../../packages/panels/src/Panel.php) | the same pair | done | — | — |
-| [`boot()` / `bootUsing()`](../../../packages/panels/src/Panel.php) | [`Panel::boot()` / `bootUsing()`](../../../vendor/filament/filament/src/Panel.php) | done | — | [semantics](#the-current-panel-boots-once-per-request-before-the-page-is-built) · [diverges](#the-panel-registers-nothing-at-runtime-and-boot-runs-only-its-callbacks) |
+| [`boot()` / `bootUsing()`](../../../packages/panels/src/Panel.php) | [`Panel::boot()` / `bootUsing()`](../../../vendor/filament/filament/src/Panel.php) | done | — | [semantics](#the-current-panel-boots-once-per-request-before-the-page-is-built) · [diverges](#only-plugins-register-at-runtime-and-boot-runs-the-plugins-boot-then-its-callbacks) · [plugins.md](plugins.md#plugins-boot-before-the-panels-callbacks-once-per-request) |
 | A per-panel locale, set by a `bootUsing()` callback on `LocaleSwitcher` and the main request | no Filament counterpart: a Filament panel has no locale setter | done | — | [semantics](#a-panel-takes-its-own-locale-from-a-boot-callback-on-the-switcher-and-the-main-request) · [semantics](#an-applications-own-live-component-in-a-panel-page-reads-the-app-wide-colours-icons-and-locale-on-its-live-requests) |
-| `register()` | `Panel::register()` | skipped | — | [diverges](#the-panel-registers-nothing-at-runtime-and-boot-runs-only-its-callbacks) |
+| `register()` | `Panel::register()` | skipped | — | [diverges](#only-plugins-register-at-runtime-and-boot-runs-the-plugins-boot-then-its-callbacks) |
 | [`HasId`](../../../packages/panels/src/Panel/Concerns/HasId.php): `id()` / `getId()` | [`Panel/Concerns/HasId.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasId.php) | done | — | [semantics](#a-panelconfigureusing-closure-runs-inside-id) |
 | [`HasRoutes`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php): `path()` / `getPath()` | [`Panel/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasRoutes.php) | done | — | [routing.md](routing.md#the-route-import-carries-no-prefix-because-the-panel-path-is-authoritative) |
 | `HasRoutes`: domains, the home URL, the route closures, `getUrl()` and `getRedirectUrl()` | the rest of `HasRoutes.php` | todo | — | — |
@@ -93,7 +93,7 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 | [`HasColors`](../../../packages/panels/src/Panel/Concerns/HasColors.php): `colors()` / `getColors()` | [`Panel/Concerns/HasColors.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasColors.php) | done | — | [semantics](#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests) · [semantics](#an-applications-own-live-component-in-a-panel-page-reads-the-app-wide-colours-icons-and-locale-on-its-live-requests) |
 | [`HasIcons`](../../../packages/panels/src/Panel/Concerns/HasIcons.php): `icons()` / `getIcons()` | [`Panel/Concerns/HasIcons.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasIcons.php) | done | — | [semantics](#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests) · [semantics](#an-applications-own-live-component-in-a-panel-page-reads-the-app-wide-colours-icons-and-locale-on-its-live-requests) · [diverges](#icons-keeps-an-alias-as-written) |
 | [`PanelIconFinder`](../../../packages/panels/src/Icons/PanelIconFinder.php): every panel's `icons()` values for `ux:icons:lock` | no Filament counterpart | done | — | [icon-manager.md](../support/icon-manager.md#the-icon-lock-sees-every-icon-sylament-names) |
-| The other `Panel/Concerns` traits no Sylament code composes: auth, tenancy, assets, middleware, plugins and the rest | [`Panel/Concerns/`](../../../vendor/filament/filament/src/Panel/Concerns) | todo | — | — |
+| The other `Panel/Concerns` traits no Sylament code composes: auth, tenancy, assets, middleware and the rest | [`Panel/Concerns/`](../../../vendor/filament/filament/src/Panel/Concerns) | todo | — | — |
 
 ## Surface — PanelProvider
 
@@ -175,7 +175,7 @@ A panel whose provider never calls `id()` is never configured, and the registry 
 
 ### The current panel boots once per request, before the page is built
 
-`Panel::bootUsing()` appends a callback, ignoring a `null` one, which Filament appends and would fail calling; `Panel::boot()` calls each callback with the panel, in registration order.
+`Panel::bootUsing()` appends a callback, ignoring a `null` one, which Filament appends and would fail calling; `Panel::boot()` calls each plugin's `boot()` ([plugins.md](plugins.md#plugins-boot-before-the-panels-callbacks-once-per-request)), then each callback with the panel, in registration order.
 `CurrentPanel::boot()` boots the current panel at most once per main request: it records the booted panel's id as the main request's `_sylament_booted_panel` attribute, and runs `boot()` inside the component manager's `withinRequest()`.
 So a `configureUsing()` a callback makes lands in [the request layer](../support/component-manager.md#a-per-request-layer-replaces-the-scoped-clone), applies to every component built for the rest of the request, and is gone when a worker's next main request starts.
 On a page load, `PageController` boots the panel right after it resolves it and before it fetches the page from the locator, so every component the page builds sees the defaults.
@@ -326,7 +326,7 @@ Nothing calls the fuzzy arm with `$isStrict: false` except Filament's own artisa
 
 Filament's `Panel::getNavigation()` resolves a `NavigationManager` out of the container, hands itself to it via a `$navigationManager` property the registration setters then redirect to, and reads the result back — a round trip that buys a per-request scratch object (it clones the panel's groups and items in its constructor) which `navigationGroups()`/`navigationItems()` can still be called on *while* the navigation is being built, the seam plugins register through.
 Ours does the assembly in `HasNavigation::getNavigation()` directly.
-The panel already holds every input (its pages, groups and items), the method needs no service beyond the resource registry, and the manager's mid-build registration arm has no caller here until plugins land.
+The panel already holds every input (its pages, groups and items), the method needs no service beyond the resource registry, and the manager's mid-build registration arm has no caller here: a plugin adds its groups and items through `navigationGroups()` and `navigationItems()` in its `register()`, while the provider builds the panel, before any navigation is assembled.
 The piece worth keeping from it is the cloning discipline, which ours has: groups and items are cloned on the way out, so repeated calls neither accumulate items on a registered group nor let one render's mutation reach the next.
 
 That discipline covers `getNavigation()` and nothing else.
@@ -342,19 +342,20 @@ Both halves of that are forced by the same thing: a Filament resource is a stati
 Ours pulls.
 `getNavigation()` resolves each registered class-string through [`ResourceRegistry`](resource.md) and calls `getNavigationItems($this)` on the instance — the panel is handed over, not looked up, the same inversion [`Page::getNavigationItems(Panel)`](page.md#getnavigationitems-takes-the-panel-rather-than-reaching-a-facade) uses — and merges the returned array locally.
 Nothing mutates the panel, so there is no accumulation to clone away and no scratch object to own the result.
-The one thing the push model buys that this does not is a third party queueing items into a build already under way; that is the plugin seam, deferred with the rest of plugins.
+The one thing the push model buys that this does not is a third party queueing items into a build already under way; a plugin needs none of it, because its `register()` calls `navigationItems()` on the panel while the provider builds it, like any provider.
 
 So `registerNavigationItems()` has no port, and its four early returns are distributed rather than dropped: `shouldRegisterNavigation()` is ported and consulted by the panel-side loop, in Filament's own position, and so is `getParentResourceRegistration()` — a [nested resource](nested-resources.md) is skipped there and nowhere else, so it still answers `getNavigationItems()` when something asks it directly.
 `getCluster()` guards an unported subsystem; `canAccess()` waits on authorization.
 Each of those lands in the loop when its subsystem does, not back inside the resource — a resource that answers `getNavigationItems()` with an array cannot also decide it should not have been asked.
 
-### The panel registers nothing at runtime, and `boot()` runs only its callbacks
+### Only plugins register at runtime, and `boot()` runs the plugins' `boot()` then its callbacks
 
 Filament's `Panel::register()` queues the panel's Livewire components, registers persistent middleware, sets a tenant route pattern and registers assets when running in console; it is not ported.
-Component registration is a **container** concern, done once at compile time by [`PageComponentPass`](page.md#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute), so a panel has nothing to register at runtime; plugins' `register()` lands with plugins.
+Component registration is a **container** concern, done once at compile time by [`PageComponentPass`](page.md#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute), so a panel has nothing to register at runtime.
+What registers at runtime is a plugin: its `register()` runs inside `plugin()`, while the provider builds the panel ([plugins.md](plugins.md#register-runs-while-the-provider-builds-the-panel)).
 
-Filament's `boot()` also installs per-request global state before its callbacks: `FilamentColor::register()`, `FilamentIcon::register()`, `FilamentView::spa()`, the render hooks, and an `Action::configureUsing()` for database transactions.
-Ours calls the callbacks alone.
+Filament's `boot()` also installs per-request global state before it boots the plugins and runs its callbacks: `FilamentColor::register()`, `FilamentIcon::register()`, `FilamentView::spa()`, the render hooks, and an `Action::configureUsing()` for database transactions.
+Ours boots the plugins and calls the callbacks alone, in Filament's order.
 Pushing a request's panel colours and icons into process-wide registries is the mutable global state [the shell is worker-safe](layout-templates.md#the-shell-is-turbo-indifferent-and-worker-safe) forbids, undebuggable once two panels share a worker.
 Ours are container configuration instead — [`sylament.colors` and `sylament.icons`](../support/icon-manager.md) are read into `ColorManager`/`IconManager` at container build and never rewritten — and a panel's own colours and icons stay `Panel` values, which the managers read at render through support's `CurrentOverrides` contract ([semantics](#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests)).
 Middleware and assets are unported surface that will answer the same question when it lands: *configure at build, do not install at boot*, as [render hooks already do](#panel-hooks-stay-on-the-panel-not-pushed-at-boot).

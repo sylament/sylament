@@ -18,6 +18,7 @@ use Sylament\Panels\Panel\Concerns\HasId;
 use Sylament\Panels\Panel\Concerns\HasImportmap;
 use Sylament\Panels\Panel\Concerns\HasMaxContentWidth;
 use Sylament\Panels\Panel\Concerns\HasNavigation;
+use Sylament\Panels\Panel\Concerns\HasPlugins;
 use Sylament\Panels\Panel\Concerns\HasRenderHooks;
 use Sylament\Panels\Panel\Concerns\HasRoutes;
 use Sylament\Panels\Panel\Concerns\HasSidebar;
@@ -41,6 +42,7 @@ class Panel extends Component
     use HasImportmap;
     use HasMaxContentWidth;
     use HasNavigation;
+    use HasPlugins;
     use HasRenderHooks;
     use HasRoutes;
     use HasSidebar;
@@ -69,6 +71,10 @@ class Panel extends Component
 
     public function boot(): void
     {
+        foreach ($this->getPlugins() as $plugin) {
+            $plugin->boot($this);
+        }
+
         foreach ($this->bootCallbacks as $callback) {
             $callback($this);
         }

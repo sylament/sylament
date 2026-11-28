@@ -600,6 +600,11 @@ abstract class Resource
         return $this->resources ?? throw $this->missingServices();
     }
 
+    public function getPanel(): Panel
+    {
+        return $this->resolvePanel(null);
+    }
+
     private function resolvePanel(Panel|string|null $panel): Panel
     {
         if ($panel instanceof Panel) {

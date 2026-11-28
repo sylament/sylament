@@ -44,6 +44,7 @@ Its global search is [global-search.md](global-search.md), its parent nesting an
 | `routes()` / `registerRoutes()` / `getRelativeRouteName()` / `getRoutePrefix()` | [`HasRoutes.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php) | skipped | — | [diverges](#the-route-base-name-is-composed-in-one-place) · [routing.md](routing.md) |
 | `$routeMiddleware` / `$withoutRouteMiddleware` and their getters, `getEmailVerifiedMiddleware()` / `isEmailVerificationRequired()` | [`HasRoutes.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php) | blocked | authorization (firewall and access control) | [resource-pages.md](resource-pages.md#route-returns-a-registration-rather-than-registering-a-route) |
 | [`getUrl()`](../../../packages/panels/src/Resources/Resource.php) | [`CanGenerateUrls.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/CanGenerateUrls.php) | done | — | [diverges](#geturl-drops-two-parameters-and-widens-a-third) · [diverges](#url-generation-inside-a-live-action-resolves-the-panel-the-page-was-opened-in) |
+| [`getPanel()`](../../../packages/panels/src/Resources/Resource.php) | `Filament::getCurrentOrDefaultPanel()` through the facade | done | — | [semantics](#getpanel-answers-the-current-panel-else-the-default-one) |
 | [`getIndexUrl()`](../../../packages/panels/src/Resources/Resource.php) | [`CanGenerateUrls.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/CanGenerateUrls.php) | done | — | [semantics](#a-parentless-resource-with-no-index-page-throws-from-its-first-breadcrumb) · [nested-resources.md](nested-resources.md#the-parent-arms-carry-no-relation-parameter) |
 | [`getNavigationItems(Panel)`](../../../packages/panels/src/Resources/Resource.php) with the label, icon, active-icon, group, sort, badge and badge-colour getters and `shouldRegisterNavigation()` | [`HasNavigation.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasNavigation.php) | done | — | [diverges](#active-state-is-a-route-name-prefix-match) · [diverges](#a-resources-navigation-getters-return-messages-and-its-labels-stay-strings) · [panel.md](panel.md#resource-navigation-is-pulled-through-the-registry-not-pushed-by-the-resource) · [navigation-item.md](navigation-item.md#group-and-getgroup-carry-no-unitenum-arm) |
 | `getNavigationItemActiveRoutePattern()` | [`HasNavigation.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasNavigation.php) | skipped | — | [diverges](#active-state-is-a-route-name-prefix-match) |
@@ -79,6 +80,13 @@ Here `getTitleCaseRecordLabel()` and `getTitleCasePluralRecordLabel()` title-cas
 The toggle's setter, a static, can return with the flag the two getters read, called from a [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service as every static setter is ([where a default lives](../../internals/php.md#where-a-default-lives)).
 
 ## Semantics
+
+### `getPanel()` answers the current panel, else the default one
+
+`getPanel()` is a Sylament addition beside [`Page::getPanel()`](custom-pages.md#getpanel-reads-the-sub-navigation-traits-private-context), the replacement for Filament's `Filament::getCurrentOrDefaultPanel()`, which a static resource reaches through the facade.
+It answers the panel the request carries, as `getUrl()` does without a panel, else the default panel: in a console command that is the default panel even for a resource the default panel does not register, because nothing there names another.
+A resource hands it to code that needs its panel explicitly, such as `BlogPlugin::get($this->getPanel())` ([plugins.md](plugins.md#get-without-a-panel-finds-one-only-in-a-panels-own-requests)).
+It reads the panels, so a provider's `panel()` or a plugin's `register()` calling it throws ([plugins.md](plugins.md#the-panels-refuse-to-be-read-while-they-are-built)).
 
 ### A parentless resource with no `index` page throws from its first breadcrumb
 

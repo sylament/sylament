@@ -39,6 +39,7 @@ use Sylament\Tests\Fixtures\SecondaryEntity\Observatory;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Sylament\Tests\Infrastructure\Doctrine\TestPlatform;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\PropertyAccess\Exception\UninitializedPropertyException;
 use Symfony\Component\Routing\RouterInterface;
@@ -410,6 +411,14 @@ describe('urls', function (): void {
             ->and(fn (): mixed => $this->createLiveComponent(ListScopedArticles::class)->render())
             ->toThrow(RuntimeError::class, 'Unable to generate a URL for the named route "sylament.admin.resources.scoped-articles.index"');
     });
+});
+
+it('answers the panel its page is opened in, and the default panel in the console even where that panel does not register it', function (): void {
+    $command = new CommandTester($this::getContainer()->get('console.command_loader')->get('fixtures:panels:greeting'));
+    $command->execute(['subject' => 'resource-panel']);
+
+    expect($this->visit('/greeting-b/panel-naming-articles'))->toContainElement(TablesSelectors::HEADER . ' h2', 'Listed in greeting-b')
+        ->and(mb_trim($command->getDisplay()))->toBe('admin');
 });
 
 describe('navigation', function (): void {

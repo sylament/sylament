@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Panel;
+use Sylament\Tests\Fixtures\Panels\Pages\GreetingPage;
 use Sylament\Tests\Fixtures\Panels\Pages\LocalisedPage;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
@@ -34,6 +35,16 @@ it('runs boot callbacks in order with the panel, and ignores a null one', functi
     $panel->boot();
 
     expect($calls)->toBe([['first', $panel], ['second', $panel]]);
+});
+
+it("boots its plugins before its boot callbacks, once per main request", function (): void {
+    $this->visit('/greeting-a/greeting-page');
+    $get = $this::getContainer()->get(HookLog::class)->hooks;
+
+    $this->createLiveComponent(GreetingPage::class, ['panelId' => 'greeting-a'])->refresh();
+
+    expect($get)->toBe(['greeting-a: plugin boot', 'greeting-a: boot callback'])
+        ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe(['greeting-a: plugin boot', 'greeting-a: boot callback']);
 });
 
 describe('a per-panel locale', function (): void {

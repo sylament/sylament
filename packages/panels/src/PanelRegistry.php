@@ -22,6 +22,11 @@ class PanelRegistry
     private bool $building = false;
 
     /**
+     * @var class-string<PanelProvider>|null
+     */
+    private ?string $buildingProvider = null;
+
+    /**
      * @param iterable<PanelProvider> $providers
      */
     public function __construct(
@@ -38,11 +43,19 @@ class PanelRegistry
             return $this->panels;
         }
 
+        if ($this->building) {
+            throw new LogicException(sprintf(
+                "The panels were asked for while %s builds a panel, so none exists yet: a provider's panel() and a plugin's register() it runs must not read the panels, as Resource::getPanel(), Resource::getUrl() without a panel, Page::getPanel() and CurrentPanel::get() do. Use the Panel that panel() or register() receives instead.",
+                $this->buildingProvider !== null ? $this->buildingProvider . '::panel()' : 'a panel provider',
+            ));
+        }
+
         $panels = [];
         $this->building = true;
 
         try {
             foreach ($this->providers as $provider) {
+                $this->buildingProvider = $provider::class;
                 $panel = $provider->panel(Panel::make());
                 $id = $panel->getId();
 
@@ -57,9 +70,11 @@ class PanelRegistry
 
                 $panels[$id] = $panel;
                 $this->providerClasses[$id] = $provider::class;
+                $this->buildingProvider = null;
             }
         } finally {
             $this->building = false;
+            $this->buildingProvider = null;
         }
 
         return $this->panels = $panels;

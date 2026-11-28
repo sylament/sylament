@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Sylament\Panels;
 
 use Sylament\Panels\Commands\InstallCommand;
+use Sylament\Panels\Contracts\Plugin;
 use Sylament\Panels\Controllers\PageController;
 use Sylament\Panels\DependencyInjection\Compiler\GlobalSearchProviderPass;
 use Sylament\Panels\DependencyInjection\Compiler\PageComponentPass;
+use Sylament\Panels\DependencyInjection\Compiler\PluginResolverPass;
 use Sylament\Panels\DependencyInjection\Compiler\RelationManagerComponentPass;
 use Sylament\Panels\DependencyInjection\Compiler\ResourcePass;
+use Sylament\Panels\DependencyInjection\PluginResolver;
 use Sylament\Panels\GlobalSearch\GlobalSearchProviderRegistry;
 use Sylament\Panels\GlobalSearch\Providers\Contracts\GlobalSearchProvider;
 use Sylament\Panels\GlobalSearch\Providers\DefaultGlobalSearchProvider;
@@ -42,6 +45,8 @@ class SylamentPanelsBundle extends SylamentBundle
 
     public const string GLOBAL_SEARCH_PROVIDER_TAG = 'sylament.panels.global_search_provider';
 
+    public const string PLUGIN_TAG = 'sylament.panels.plugin';
+
     public function build(ContainerBuilder $container): void
     {
         parent::build($container);
@@ -61,10 +66,14 @@ class SylamentPanelsBundle extends SylamentBundle
         $container->registerForAutoconfiguration(RelationManager::class)
             ->addTag(self::RELATION_MANAGER_TAG);
 
+        $container->registerForAutoconfiguration(Plugin::class)
+            ->addTag(self::PLUGIN_TAG);
+
         $container->addCompilerPass(new PageComponentPass(), priority: 10);
         $container->addCompilerPass(new RelationManagerComponentPass(), priority: 10);
         $container->addCompilerPass(new ResourcePass(), priority: 10);
         $container->addCompilerPass(new GlobalSearchProviderPass(), priority: 10);
+        $container->addCompilerPass(new PluginResolverPass());
     }
 
     /**
@@ -91,6 +100,12 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->autoconfigure()
             ->set(CurrentPanel::class)
                 ->autowire()
+            ->set('sylament_panels.plugin_resolver', PluginResolver::class)
+                ->args([
+                    '$plugins' => null,
+                    '$currentPanel' => service(CurrentPanel::class),
+                    '$registry' => service(PanelRegistry::class),
+                ])
             ->set('sylament_panels.current_overrides', CurrentPanelOverrides::class)
                 ->decorate('sylament_support.null_current_overrides')
                 ->args([

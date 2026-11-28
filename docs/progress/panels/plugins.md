@@ -1,0 +1,192 @@
+---
+description: 'The plugin contract a package implements to extend a panel, the base class whose make() and get() reach the container and the current panel, the panel methods that register plugins, and how a plugin is packaged, what it reaches and how it is tested.'
+ports:
+  - vendor/filament/filament/src/Contracts/Plugin.php
+  - vendor/filament/filament/src/Panel/Concerns/HasPlugins.php
+owns:
+  - packages/panels/src/Contracts/Plugin.php
+  - packages/panels/src/DependencyInjection/Compiler/PluginResolverPass.php
+  - packages/panels/src/DependencyInjection/PluginResolver.php
+  - packages/panels/src/Panel/Concerns/HasPlugins.php
+  - packages/panels/src/Plugin.php
+---
+# Plugins (panels)
+
+A plugin extends [`Sylament\Panels\Plugin`](../../../packages/panels/src/Plugin.php), which implements Filament's interface as [`Sylament\Panels\Contracts\Plugin`](../../../packages/panels/src/Contracts/Plugin.php).
+An application registers it on one panel with `->plugin(BlogPlugin::make())` and configures it fluently per panel; the plugin brings its resources, pages, render hooks, colours and fonts into that panel and boots once per request in it.
+
+## Surface
+
+| Feature | Ports | Status | Blocked by | Detail |
+| --- | --- | --- | --- | --- |
+| [`Contracts\Plugin`](../../../packages/panels/src/Contracts/Plugin.php): `getId()`, `register()`, `boot()` | [`Contracts/Plugin.php`](../../../vendor/filament/filament/src/Contracts/Plugin.php) | done | — | [diverges](#a-plugin-extends-plugin-where-a-filament-plugin-implements-the-interface) |
+| [`Plugin::make()`](../../../packages/panels/src/Plugin.php) | the `make()` Filament's plugin docs have every plugin write, `app(static::class)` | done | — | [semantics](#make-builds-a-new-plugin-per-call-through-the-container) · [diverges](#make-and-get-go-through-a-resolver-not-the-container-global) |
+| [`Plugin::get(?Panel $panel = null)`](../../../packages/panels/src/Plugin.php) | the `get()` Filament's plugin docs have every plugin write, `filament(app(static::class)->getId())` | done | — | [semantics](#get-without-a-panel-finds-one-only-in-a-panels-own-requests) · [diverges](#get-looks-up-by-class-and-never-falls-back-to-the-default-panel) · [diverges](#make-and-get-go-through-a-resolver-not-the-container-global) |
+| [`Plugin::boot()`](../../../packages/panels/src/Plugin.php), empty | no Filament counterpart: Filament's interface makes every plugin write it | done | — | — |
+| [`PluginResolver`](../../../packages/panels/src/DependencyInjection/PluginResolver.php), [`PluginResolverPass`](../../../packages/panels/src/DependencyInjection/Compiler/PluginResolverPass.php) and `SylamentPanelsBundle::PLUGIN_TAG` | `app()` | done | — | [semantics](#the-plugin-pass-mirrors-supports-component-pass-without-sharing-it) |
+| [`HasPlugins`](../../../packages/panels/src/Panel/Concerns/HasPlugins.php): `plugin()` / `plugins()` | [`Panel/Concerns/HasPlugins.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasPlugins.php) | done | — | [diverges](#a-duplicate-plugin-id-throws-before-register-runs) |
+| [`HasPlugins`](../../../packages/panels/src/Panel/Concerns/HasPlugins.php): `getPlugins()` / `getPlugin()` / `hasPlugin()` | [`Panel/Concerns/HasPlugins.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasPlugins.php) | done | — | [semantics](#a-plugin-that-needs-another-checks-hasplugin-in-boot) |
+| The boot order: each plugin's `boot()`, then the panel's `bootUsing()` callbacks, once per request | [`Panel::boot()`](../../../vendor/filament/filament/src/Panel.php) | done | — | [semantics](#plugins-boot-before-the-panels-callbacks-once-per-request) |
+| `register()`'s timing: inside `plugin()`, while the provider builds the panel | [`HasPlugins::plugin()`](../../../vendor/filament/filament/src/Panel/Concerns/HasPlugins.php) | done | — | [semantics](#register-runs-while-the-provider-builds-the-panel) · [semantics](#the-panels-refuse-to-be-read-while-they-are-built) |
+| Packaging a plugin as a Symfony bundle | Filament's plugin packages, a `PackageServiceProvider` | done | — | [semantics](#a-plugin-ships-as-a-symfony-bundle-flex-registers) · [semantics](#a-plugin-ported-from-filament-deletes-its-make-and-get) |
+| What a plugin can reach | — | done | — | [semantics](#what-a-plugin-can-reach) |
+| The mistakes that fail silently | — | done | — | [semantics](#these-mistakes-fail-silently) |
+| Testing a plugin | — | done | — | [semantics](#a-plugin-is-tested-through-a-fixture-page-and-the-applications-tester) |
+
+## Semantics
+
+### `make()` builds a new plugin per call through the container
+
+`make()` returns `PluginResolver::resolve()->instantiate(static::class)`, the sanctioned static-instance exception `Component::newInstance()` also is, so a plugin takes its services through its own constructor.
+Every plugin definition is non-shared: each call builds a new plugin with its constructor services, the services stay shared, and two panels that each call `make()` hold distinct instances, each configured by its own fluent calls.
+An `#[AsDecorator(decorates: BlogPlugin::class)]` subclass is what `BlogPlugin::make()` returns, a new one per call, and `get()` and `getPlugin()` find it, because it is the object the panel holds.
+After the kernel boots, a plugin class no service registers throws `The plugin class "<class>" is not a registered service, so make() cannot build it with its services.`, naming a `load()` glob in `config/services.php` and a `set()` in a bundle's `loadExtension()` as the fix.
+Before the kernel boots, `make()` falls back to `new`, as `ComponentResolver` does for a test without a kernel, so a plugin with constructor services fails there with PHP's own `ArgumentCountError`.
+
+### `get()` without a panel finds one only in a panel's own requests
+
+`BlogPlugin::get($panel)` returns the plugin of the panel it is given, and `BlogPlugin::get()` the current panel's, read through `CurrentPanel` from the request.
+Either form throws Filament's `Plugin [<class>] is not registered for panel [<id>].` when the panel holds no such plugin.
+Without a panel, it resolves or throws by the shape of the request:
+
+| Request | `get()` |
+| --- | --- |
+| a panel page's GET | resolves the panel |
+| a live action or re-render of a page, whose `panelId` is on the wire | resolves the panel |
+| each sub-request of a `_batch` action | resolves the panel |
+| a relation manager's live request | resolves the panel |
+| global search, whose `mount()` fills in the default panel | resolves the panel |
+| an application's own live component rendered inside a panel page's GET | resolves the panel |
+| that component's own live request, which carries no `panelId` | throws |
+| a console command | throws |
+| the tester's mount, with or without `panelId`, since UX mounts outside any request | throws |
+| a tester-mounted page or relation manager without `panelId` | throws, and the panel never boots there either |
+
+Outside a panel request it throws `<class>::get() found no current panel: it runs outside a panel request here (a console command, a live component of the application's own, a test's mount): pass the panel, <class>::get($panel).`
+While the panels are being built, in a provider's `panel()` or a plugin's `register()`, it throws its own `<class>::get() was called without a panel while the panels are being built …` before it reads the current panel, so the message names its fix rather than the registry's.
+So the no-argument form serves code that runs in a panel's own requests: templates, closures, and a page's or resource's actions.
+`get($panel)` serves everything else: a console command, an application's own live component, a test's mount, code working on another panel than the request's, and a page or resource, as `BlogPlugin::get($this->getPanel())` with [`Resource::getPanel()`](resource.md#getpanel-answers-the-current-panel-else-the-default-one) or `Page::getPanel()`.
+Under the tester a page's `mount()` has no current panel, so a page calls `get()` from a render or an action, and a test mounts a page with its `panelId` ([testing a plugin](#a-plugin-is-tested-through-a-fixture-page-and-the-applications-tester)).
+
+### `register()` runs while the provider builds the panel
+
+`plugin()` calls the plugin's `register($panel)` at once, inside the provider's `panel()`, so `register()` runs once per process when the registry builds the panels.
+It may call any `Panel` setter: `resources()`, `pages()`, `renderHook()`, `colors()`, `font()`, `icons()`, `navigationItems()`, as the provider itself does.
+It reads no panel through the registry, neither `get()` without a panel, nor `Resource::getPanel()`, `Page::getPanel()` or `getUrl()` without a panel, since [the panels refuse to be read while they are built](#the-panels-refuse-to-be-read-while-they-are-built).
+A plugin's fluent setters configure it in the provider, before `plugin()` hands it over, and it keeps no per-request state in its properties: the panel and its plugins live for the process in a worker.
+
+### The panels refuse to be read while they are built
+
+While the registry runs the providers, `PanelRegistry::all()`, and through it `get()`, `getDefault()` and every reader of a panel (`CurrentPanel::get()`, `Page::getPanel()`, `Resource::getPanel()`, `Resource::getUrl()` without a panel), throws a `LogicException` naming the provider whose `panel()` runs and saying to use the `Panel` that `panel()` or `register()` receives.
+Without the guard, such a read builds every panel again from inside the build, recursing until PHP segfaults (with pcov loaded) or exhausts its memory, uncatchable either way, on a warm and a cold route cache alike; on a cold cache the first read comes from the route loader, so `cache:warmup` and a deploy break.
+The guard turns that into one exception at the first re-entry, wrapped in the route loader's `LoaderLoadException` when the route cache is cold.
+Nothing reads the panels from inside a provider legitimately: the panels suite runs unchanged with the guard in place.
+`CurrentPanelOverrides` keeps its own `isBuilding()` check, so the app-wide colours, icons and hooks answer while a panel builds, instead of reaching the guard.
+
+### Plugins boot before the panel's callbacks, once per request
+
+`Panel::boot()` calls each plugin's `boot($panel)` in `getPlugins()` order, then the panel's `bootUsing()` callbacks, as Filament's `Panel::boot()` orders them.
+[`CurrentPanel::boot()`](panel.md#the-current-panel-boots-once-per-request-before-the-page-is-built) runs it once per main request, on a GET and on each live request alike, inside the component manager's request layer, so a `configureUsing()` a plugin makes there applies to that panel's request alone and is gone when a worker's next main request starts, whichever panel that request serves.
+A plugin's `boot()` configures components through `configureUsing()` and reads its panel and its own configuration.
+It writes no static and calls no `Panel` setter, because the panel is built once per process and its list setters append, so a setter called there grows on every request of a worker; nothing enforces this, as nothing enforces it for a `bootUsing()` callback.
+
+### A plugin that needs another checks `hasPlugin()` in `boot()`
+
+A plugin never registers a plugin it depends on, because [a duplicate id throws](#a-duplicate-plugin-id-throws-before-register-runs) and the application could not configure the dependency itself then.
+It checks in `boot()`, when every plugin of the panel is registered:
+
+```php
+public function boot(Panel $panel): void
+{
+    $panel->hasPlugin('comments') || throw new LogicException('BlogPlugin needs CommentsPlugin on this panel: ->plugin(CommentsPlugin::make()).');
+}
+```
+
+`getPlugin()` throws Filament's `Plugin [<id>] is not registered for panel [<panel id>].` for an id the panel does not hold.
+
+### The plugin pass mirrors support's component pass without sharing it
+
+Support's `build()` has no counterpart for plugins: `SylamentPanelsBundle::build()` autoconfigures every `Contracts\Plugin` with the `sylament.panels.plugin` tag (`PLUGIN_TAG`), and `PluginResolverPass` does for plugins what [`ComponentResolverPass`](../support/component.md#newinstance-routes-every-make-through-a-locator) does for components.
+It tags and autowires every other plugin definition, so a hand-written `->set(BlogPlugin::class)` works, skipping abstract and excluded ones; it makes every tagged one non-shared and collects it into the class-keyed locator the `@internal` `PluginResolver` holds, a decorator under its own class while the decorated class keeps its key, so the decorated service resolves to the decorator.
+It refuses, naming `#[AsDecorator]` as the fix, a plugin id redefined with another class, an alias of a plugin id, and a decorator whose class does not extend the plugin it decorates, because `make(): static` would hand back an object that is no `static` and `get()` could never find it.
+The two passes share no helper: support's is `final`, `@internal` and typed to `Component`, and a shared helper would make support serve one consumer in panels.
+The resolver holds only the plugin locator, `CurrentPanel` and `PanelRegistry`, so it can never become a locator of arbitrary services.
+Support's `StaticInstancePass` tags `sylament_panels.plugin_resolver` and support's boot sets its instance, with no wiring in support.
+
+### A plugin ships as a Symfony bundle Flex registers
+
+A plugin that ships templates, translations, assets or services is a Symfony bundle, and Flex registers it on `composer require`:
+- `composer.json` declares `"type": "symfony-bundle"` and `"keywords": ["symfony-ux"]`, the keyword that makes Flex add its Stimulus controllers to the application's `assets/controllers.json`;
+- the bundle class extends Symfony's `AbstractBundle` directly, never `Sylament\Support\SylamentBundle`, because Flex registers only a class whose file names `AbstractBundle` or `Bundle` ([bundles.md](../../internals/bundles.md#why-does-an-application-register-the-bundles-by-hand));
+- `prependExtension()` prepends `framework.asset_mapper.paths` with `<path>/assets/dist` as `@vendor/name`, Symfony's convention of the Composer name;
+- `loadExtension()` loads the plugin class, its components and its Twig components with `autowire()->autoconfigure()`;
+- templates sit under `templates/`, in the `@VendorName` namespace FrameworkBundle derives from the bundle's name, and a class-backed Twig component names its `name:` and `template:` explicitly;
+- catalogues are `translations/<domain>+intl-icu.<locale>.yaml` in a domain of the plugin's own, never a `sylament-*` one, with `symfony/translation`, `symfony/translation-contracts`, `symfony/yaml` and `ext-intl` in its requirements;
+- `assets/package.json` declares each controller under `symfony.controllers.<name>` with `main`, `fetch` and `enabled`, which Flex copies into `controllers.json`, and a template writes the identifier `vendor--name--<name>`.
+
+A field plugin's tests boot a kernel of FrameworkBundle, TwigBundle, TwigComponentBundle, StimulusBundle, LiveComponentBundle and Sylament's support, schemas, actions and forms bundles, configured with `framework.secret`, `framework.test`, a Twig path, `twig_component`'s `anonymous_template_directory` and `defaults`, and the live route import; it needs no Doctrine.
+A page plugin's tests boot FrameworkBundle, TwigBundle, TwigComponentBundle, UXIconsBundle, StimulusBundle, LiveComponentBundle and Sylament's support, schemas, actions, notifications and panels bundles, configured with `framework.secret`, `framework.test`, a mock session, an `asset_mapper` path, `twig_component`'s `anonymous_template_directory` and `defaults`, the live route import and the panel route loader (`sylament_panels.route_loader`, type `service`).
+That kernel needs an `importmap.php` `sylament` entrypoint over an `assets/sylament.js`, which may be empty, or `->importmap([])` on the test panel, and the local icons the shell draws, or iconify.
+A plugin's resource adds SylamentTablesBundle, DoctrineBundle, `doctrine.dbal.url`, `doctrine.orm` with an attribute mapping and `use_schema_editor_api: true`, and the table's chevron icons; without DoctrineBundle its resource classes stay out of service loading, or the container fails to compile.
+An in-memory SQLite database loses its schema when the client reboots the kernel, so such a test hands the tester a `disableReboot()` client.
+
+### A plugin ported from Filament deletes its `make()` and `get()`
+
+Filament's plugin docs have every plugin write `make()` as `return app(static::class);` and `get()` as `return filament(app(static::class)->getId());`.
+The base class provides both, so a ported plugin deletes them; a leftover `get(): static` with no parameter does not match the base's `get(?Panel $panel = null)` and fails at load.
+A ported plugin also changes `implements Plugin` to `extends Plugin` ([the divergence](#a-plugin-extends-plugin-where-a-filament-plugin-implements-the-interface)).
+
+### What a plugin can reach
+
+| A plugin can | Where |
+| --- | --- |
+| call every `Panel` setter in `register()` | [panel.md](panel.md) |
+| configure components per request through `configureUsing()` in `boot()` | [component-manager.md](../support/component-manager.md#a-per-request-layer-replaces-the-scoped-clone) |
+| replace a component through `#[AsDecorator]` | [component.md](../support/component.md#asdecorator-replaces-a-component-everywhere) |
+| add render hooks through a `RenderHookProvider`, or one panel's through `Panel::renderHook()` in `register()` | [view-manager.md](../support/view-manager.md#app-wide-hooks-come-from-provider-services-not-the-facade) |
+| set app-wide defaults through a `ConfiguresDefaults` service | [contracts.md](../support/contracts.md#app-wide-defaults-run-from-a-configuresdefaults-service-not-a-service-provider) |
+| ship its own components, templates, translations, Stimulus controllers and prepended configuration | [the packaging recipe](#a-plugin-ships-as-a-symfony-bundle-flex-registers) |
+
+It cannot, by design, register a macro ([component.md](../support/component.md#macroable-is-not-ported)), reach a service through a facade, keep per-request state in its properties, call a `Panel` setter in `boot()`, add a hook except through a provider or `Panel::renderHook()`, have an unregistered class built by `make()`, or replace templates wholesale.
+It cannot yet reach what Sylament has not ported: widgets, the user menu and authentication, per-panel middleware, routes and domains, tenancy, database notifications, the [navigation builder](panel.md#the-navigation-builder-escape-hatch-is-deferred-not-rejected) and a public JavaScript surface.
+
+### These mistakes fail silently
+
+Each passes every check Sylament runs today and shows only as the symptom named; no console check reports them yet.
+- A catalogue named without `+intl-icu` prints the raw ICU pattern, braces and all.
+- A Stimulus controller missing from `controllers.json` is absent from the compiled controller map, while the page still renders its `data-controller`.
+- A package without the `symfony-ux` keyword is still registered by Flex, which then syncs none of its controllers.
+- A bundle extending `SylamentBundle` is never registered by Flex.
+- A forgotten override of the application tester's class (`getTestableClass()`) passes the application's PHPStan, which does not analyse `vendor/`, and fails on the first plugin helper the test calls.
+- A bundle that feeds the `sylament` configuration through the non-prepending `extension()` call puts its entries after the application's, where they beat the application's own override, so a plugin bundle prepends with `prependExtensionConfig()`.
+
+### A plugin is tested through a fixture page and the application's tester
+
+A plugin ships its testing helpers as `Tests*` traits, which the application composes into its own tester class; how the application names that class to `createLiveComponent()` is the tester seam, `getTestableClass()`, in `docs/progress/actions/testable.md`, and the plugin's README names the trait to add.
+A field plugin tests its field through a fixture page and `createLiveComponent()`, as a Filament plugin author tests through a Livewire component of their own.
+A test whose case depends on the panel booting (a plugin's `boot()`, a `bootUsing()` callback, `get()`) passes `panelId` in the tester's data, on the default panel too: a tester-mounted page or relation manager without it names no panel on its live requests, so nothing boots there, while `getPanel()` still answers the default panel.
+`get()` throws in a tested `mount()` either way, because the tester mounts outside any request.
+
+## Divergences
+
+### A plugin extends `Plugin` where a Filament plugin implements the interface
+
+A Filament plugin implements `Filament\Contracts\Plugin` and writes its own `make()` as `app(static::class)`, a container reach no Sylament class makes.
+Sylament's plugin extends the abstract `Plugin`, which provides `make()` and `get()` through the resolver and an empty `boot()`, and implements the interface for whatever reads a plugin through its contract.
+`Plugin` declares no constructor, so a plugin takes its services through its own, and `Contracts\Plugin` never gains a method, since an application may implement it by hand ([stability.md](../../internals/stability.md#php)).
+
+### `make()` and `get()` go through a resolver, not the container global
+
+Filament's `make()` and `get()` reach `app()` and the `filament()` helper, a global container and a global manager.
+Sylament's reach an `@internal` static instance, `PluginResolver`, holding the plugin locator, `CurrentPanel` and `PanelRegistry`: the one sanctioned static reach, as `ComponentResolver` is for components, and no locator of any other class.
+
+### `get()` looks up by class and never falls back to the default panel
+
+Filament's `get()` builds an instance to learn the plugin's id and asks the current panel for that id.
+Sylament's returns the first plugin of the panel that is `instanceof static`, so no instance is built to learn an id, a decorator that extends the plugin is found even if it changes the id, and the result is typed `static`; the "not registered" message names the class where Filament's names the id.
+Without a panel and outside a panel request it throws, never answering the default panel, because code working on another panel than the request's would silently get the wrong plugin; the explicit `get($panel)` form, a Sylament addition, serves such code.
+
+### A duplicate plugin id throws before `register()` runs
+
+Filament's `plugin()` replaces a plugin of the same id silently, after the second plugin's `register()` ran, so both `register()` calls' effects stay on the panel, two render hooks among them, while `getPlugins()` shows only the second plugin.
+Sylament's throws `A plugin with the id [<id>] is already registered for panel [<panel id>] (<the held class>); register each plugin once.` before the second `register()` runs, so the panel keeps exactly what the first plugin registered.

@@ -8,6 +8,8 @@ use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Tests\Fixtures\Panels\AdminPanelProvider;
 use Sylament\Tests\Fixtures\Panels\DecoratedPanel;
+use Sylament\Tests\Fixtures\Panels\Plugins\BuildTimeRead;
+use Sylament\Tests\Fixtures\Panels\Plugins\GreetingAPanelProvider;
 
 it("builds each tagged provider's panel once, keyed by its id", function (): void {
     $registry = $this::getContainer()->get(PanelRegistry::class);
@@ -82,4 +84,14 @@ it('answers the provider class that built a panel, and refuses an unknown id', f
 
     expect($registry->getProviderClass('admin'))->toBe(AdminPanelProvider::class)
         ->and(fn (): string => $registry->getProviderClass('missing'))->toThrow(LogicException::class, 'No panel with the ID "missing" is registered.');
+});
+
+it('refuses to be read while a provider builds its panel, naming the provider and the panel to use', function (): void {
+    $this::getContainer()->get(BuildTimeRead::class)->reads = BuildTimeRead::RESOURCE_PANEL;
+
+    expect(fn (): array => $this::getContainer()->get(PanelRegistry::class)->all())->toThrow(
+        LogicException::class,
+        sprintf('The panels were asked for while %s::panel() builds a panel, so none exists yet', GreetingAPanelProvider::class),
+    )
+        ->and(fn (): array => $this::getContainer()->get(PanelRegistry::class)->all())->toThrow(LogicException::class, 'Use the Panel that panel() or register() receives instead.');
 });

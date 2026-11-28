@@ -46,7 +46,7 @@ Every member this file describes is inherited by the resource base and by every 
 | `mount()` on the base | `BasePage` declares none either | skipped | — | [semantics](#a-custom-resource-page-is-a-mount-a-static-and-a-body) |
 | `getHeader()` / `getFooter()` | the two `View`-returning hooks | skipped | — | [renamed](../renames.md#renames) · [semantics](#the-block-contract-is-the-page-bodys-public-api) |
 | `getView()` / `getViewData()` | the same two | skipped | — | [diverges](#getview-and-getviewdata-have-no-counterpart-because-a-page-names-a-template) |
-| `PageConfiguration`, `Page::make()`, `withConfiguration()` | [`Pages/PageConfiguration.php`](../../../vendor/filament/filament/src/Pages/PageConfiguration.php) | blocked | clusters or plugins | [detail](#the-configuration-object-is-not-ported) |
+| `PageConfiguration`, `Page::make()`, `withConfiguration()` | [`Pages/PageConfiguration.php`](../../../vendor/filament/filament/src/Pages/PageConfiguration.php) | blocked | clusters | [detail](#the-configuration-object-is-not-ported) |
 | Page-level `CanUseDatabaseTransactions` | [`Pages/Concerns/CanUseDatabaseTransactions.php`](../../../vendor/filament/filament/src/Pages/Concerns/CanUseDatabaseTransactions.php) | todo | — | [diverges](#halts-rollback-flag-is-carried-and-ignored) |
 | `HasErrorNotifications` / `onValidationError()` / `$reportValidationErrorUsing` | [`Pages/Concerns/HasErrorNotifications.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasErrorNotifications.php) | todo | — | [assets.md](assets.md#surface) · [detail](#reportvalidationerrorusing-waits-as-filaments-static-closure) |
 | `CanAuthorizeAccess` | [`Pages/Concerns/CanAuthorizeAccess.php`](../../../vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php) | blocked | authorization | — |
@@ -78,7 +78,7 @@ The page's sub-navigation regions are [has-sub-navigation.md](has-sub-navigation
 
 Filament's `Page::make()` returns a `PageConfiguration`, and `withConfiguration()` lets a cluster or a plugin adjust a page's registration without subclassing it.
 Neither ships here: a page is a **container service** reached by class-string through the [page locator](page.md#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute), and a panel registers it by naming the class in `pages()`, so there is no registration object to configure.
-The consumers that force the indirection over there, clusters and plugins, are both unported, and the row waits on whichever lands first.
+Of the consumers that force the indirection over there, plugins work without it, because a plugin registers a page by naming its class in `pages()` from its `register()` ([plugins.md](plugins.md#register-runs-while-the-provider-builds-the-panel)), and a configurable page is a feature of its own; clusters are unported, and the row waits on them.
 
 ### `$reportValidationErrorUsing` waits as Filament's static closure
 

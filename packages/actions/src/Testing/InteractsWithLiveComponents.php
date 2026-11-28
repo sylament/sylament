@@ -10,6 +10,8 @@ use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents as BaseInteractsWi
 
 /**
  * For a `KernelTestCase`, as UX's trait is.
+ *
+ * @template TTestable of Testable = Testable
  */
 trait InteractsWithLiveComponents
 {
@@ -19,6 +21,8 @@ trait InteractsWithLiveComponents
 
     /**
      * @param array<string, mixed> $data
+     *
+     * @return TTestable
      */
     protected function createLiveComponent(string $name, array $data = [], ?KernelBrowser $client = null): Testable
     {
@@ -28,6 +32,14 @@ trait InteractsWithLiveComponents
             throw new LogicException('The kernel has no [test.client]: turn framework.test on.');
         }
 
-        return new Testable($this->createTestLiveComponent($name, $data, $client), $client);
+        return new ($this->getTestableClass())($this->createTestLiveComponent($name, $data, $client), $client);
+    }
+
+    /**
+     * @return class-string<TTestable>
+     */
+    protected function getTestableClass(): string
+    {
+        return Testable::class;
     }
 }

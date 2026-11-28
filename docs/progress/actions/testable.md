@@ -25,6 +25,7 @@ A test case creates one through [`InteractsWithLiveComponents::createLiveCompone
 | [`assertRedirect()` / `assertNoRedirect()`](../../../packages/actions/src/Testing/Testable.php) | — (Livewire's `TestsRedirects`) | done | — | [semantics](#a-redirect-is-a-3xx-response-and-its-location-is-compared-as-a-full-url) · [diverges](#assertnoredirect-names-the-location-it-failed-on) |
 | [`assertNotified()` / `assertNotNotified()`, a guarded optional over `sylament/notifications`](../../../packages/actions/src/Testing/Testable.php) | [`TestsNotifications.php`](../../../vendor/filament/notifications/src/Testing/TestsNotifications.php) | done | — | [semantics](#the-notification-assertions-read-what-the-testers-requests-sent) · [tests-notifications.md](../notifications/tests-notifications.md#a-title-matches-the-sent-title-and-a-notification-everything-but-the-id) |
 | [`InteractsWithLiveComponents::createLiveComponent()`](../../../packages/actions/src/Testing/InteractsWithLiveComponents.php) | — (no Filament source) | done | — | [semantics](#createlivecomponent-builds-uxs-tester-through-uxs-own-method) · [diverges](#the-tester-mounts-its-component-outside-any-request) |
+| [`InteractsWithLiveComponents::getTestableClass()`, the tester class `createLiveComponent()` builds, and the trait's `TTestable` template](../../../packages/actions/src/Testing/InteractsWithLiveComponents.php) | — (no Filament source) | done | — | [semantics](#an-application-names-its-own-tester-class-through-gettestableclass) |
 | [`ExceptionRecorder`](../../../packages/actions/src/Testing/ExceptionRecorder.php), a public `kernel.exception` listener | — (no Filament source) | done | — | [semantics](#the-recorder-exists-only-when-frameworktest-is-on) |
 | [`getRespondingComponent()`](../../../packages/actions/src/Testing/Testable.php), the host that answered the last request | — (Livewire's `Testable::instance()`) | done | — | [semantics](#the-error-assertions-read-the-component-that-answered-the-last-request) |
 
@@ -43,7 +44,40 @@ UX sends the mount request on the tester's first use, so the tester makes it bef
 ### `createLiveComponent()` builds UX's tester through UX's own method
 
 The trait uses UX's `InteractsWithLiveComponents` with its `createLiveComponent()` aliased as `createTestLiveComponent()`, and defines its own `createLiveComponent()` returning the tester, so UX's construction is reused rather than copied.
+The tester it returns is an instance of the class [`getTestableClass()`](#an-application-names-its-own-tester-class-through-gettestableclass) names, actions' `Testable` unless a trait or test case overrides it.
 It resolves `test.client` itself and hands the same client to UX and to the tester, because the service is not shared and the tester must turn catching back on for the client UX's tester sends through.
+
+### An application names its own tester class through `getTestableClass()`
+
+The trait is generic over the tester it builds, `@template TTestable of Testable = Testable`: `createLiveComponent()` is documented `@return TTestable` and keeps actions' `Testable` as its native return type, and the protected `getTestableClass()`, documented `@return class-string<TTestable>`, names the class it builds.
+An application whose tests drive its plugins' helpers composes their `Tests*` traits into a tester of its own and names that tester in its base test case, with two lines and one method:
+
+```php
+final class AppTestable extends \Sylament\Tables\Testing\Testable
+{
+    use \Acme\Blog\Testing\TestsBlog;
+    use \Acme\Charts\Testing\TestsCharts;
+}
+
+abstract class AppTestCase extends KernelTestCase
+{
+    /** @use InteractsWithLiveComponents<AppTestable> */
+    use InteractsWithLiveComponents;
+
+    protected function getTestableClass(): string
+    {
+        return AppTestable::class;
+    }
+}
+```
+
+PHPStan then types `$this->createLiveComponent(…)` as `AppTestable`, so both plugins' helpers and the shipped ones chain at the call site, and a method none of them declares is reported there.
+A project whose PHPStan also analyses Sylament's trait files, as this repository's does, documents the override `@return class-string<AppTestable>`, because PHPStan reads the override's native `string` when it checks the trait's body in the test case's context.
+A forgotten `@use` tag falls back to the `= Testable` default, which keeps a test case without the tag clean, as the suite's own `TestCase` is, so the mistake shows as an undefined method at the first plugin helper's call site rather than at the `use`.
+A forgotten `getTestableClass()` override is silent in an application's PHPStan, which does not analyse the trait in `vendor/`, and the test fails at runtime on the first plugin helper it calls, because the shipped tester lacks it.
+Two plugins' traits combine on one tester unless both declare a method of one name, which PHP reports when the tester class loads, so a plugin prefixes its helpers with its own name (`assertStarRatingSet()`, never `assertSet()`).
+The application names a class rather than overriding `createLiveComponent()`, because a copy of its body repeats the client lookup and depends on `createTestLiveComponent()`, the trait's alias of UX's method, and a factory hook returning `Testable` would narrow nothing at the call site.
+Tables' trait is the [first override](../tables/testable.md): it names tables' tester and nothing else.
 
 ### The recorder exists only when `framework.test` is on
 

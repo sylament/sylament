@@ -269,7 +269,7 @@ Render hooks register through one registry (`ViewManager`) and render through `s
 
 | Row | Surface | Tier | A minor may | Announced by | Reason or precedent |
 | --- | --- | --- | --- | --- | --- |
-| **X1** | `src/Testing` helpers and traits | Experimental during 0.x; Evolving after 1.0; Stable per helper once its trail row is done and it has gone one minor unchanged | while Evolving, change with an `UPGRADE` entry | the `UPGRADE` entry; no `@experimental` docblock during 0.x, because every surface is Experimental then | a helper is ported only when a test first uses it (`.claude/rules/testing-api.md`), so the API is incomplete by design at 1.0; Symfony UX tags single test methods `@experimental` inside a stable class (`setRouteLocale()` in `vendor/symfony/ux-live-component/src/Test/TestLiveComponent.php`) |
+| **X1** | `src/Testing` helpers and traits, the tester seam among them (`getTestableClass()` and the `TTestable` template on both `InteractsWithLiveComponents` traits) | Experimental during 0.x; Evolving after 1.0; Stable per helper once its trail row is done and it has gone one minor unchanged | while Evolving, change with an `UPGRADE` entry | the `UPGRADE` entry; no `@experimental` docblock during 0.x, because every surface is Experimental then | a helper is ported only when a test first uses it (`.claude/rules/testing-api.md`), so the API is incomplete by design at 1.0; Symfony UX tags single test methods `@experimental` inside a stable class (`setRouteLocale()` in `vendor/symfony/ux-live-component/src/Test/TestLiveComponent.php`) |
 | **X2** | selectors into rendered markup | not shipped | n/a | n/a | shipping one would freeze Sylament's markup as public API (`.claude/rules/testing-api.md`) |
 
 ## Finding the surface

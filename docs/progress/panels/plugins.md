@@ -182,7 +182,7 @@ A precompiled full replacement sheet shipped as the theme is discouraged: a them
 
 ### A plugin is tested through a fixture page and the application's tester
 
-A plugin ships its testing helpers as `Tests*` traits, which the application composes into its own tester class; how the application names that class to `createLiveComponent()` is the tester seam, `getTestableClass()`, in `docs/progress/actions/testable.md`, and the plugin's README names the trait to add.
+A plugin ships its testing helpers as `Tests*` traits, which the application composes into its own tester class; how the application names that class to `createLiveComponent()` is the tester seam, `getTestableClass()`, whose two lines and one method are the [semantics](../actions/testable.md#an-application-names-its-own-tester-class-through-gettestableclass) entry of actions' testable.md, and the plugin's README names the trait to add and prefixes its helpers' names with its own.
 A field plugin tests its field through a fixture page and `createLiveComponent()`, as a Filament plugin author tests through a Livewire component of their own.
 A test whose case depends on the panel booting (a plugin's `boot()`, a `bootUsing()` callback, `get()`) passes `panelId` in the tester's data, on the default panel too: a tester-mounted page or relation manager without it names no panel on its live requests, so nothing boots there, while `getPanel()` still answers the default panel.
 `get()` throws in a tested `mount()` either way, because the tester mounts outside any request.

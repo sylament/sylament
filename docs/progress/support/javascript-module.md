@@ -65,7 +65,7 @@ It throws at once when neither the element nor an ancestor is a `[data-controlle
 Otherwise it returns `getComponent(root)`, and when that rejects, because UX Live's registry polls for about 55 ms and the live controller may connect after the caller, it waits for that root's own `live:connect` at most 2000 ms, then rejects naming the root that never connected.
 The bound is the reason it is one function: an unbounded wait leaves a listener and a pending promise behind for every call on a root whose live controller never connects, which `dispatch`'s page-wide click listener would repeat per click.
 `live:connect` is matched by `event.target`, because a nested host's event bubbles through the same element.
-A caller that needs a host throws on the rejection (`select`), and one that tolerates its absence catches it (`dispatch`).
+A caller that needs a host lets the rejection surface (`select`, `dispatch`), and one that tolerates its absence catches it (`tags-input`'s `connect()`).
 
 ### The internal exports stay importable and leave the declarations
 

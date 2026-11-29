@@ -32,27 +32,37 @@ async function handleDispatchClick(event: Event): Promise<void> {
     return;
   }
 
-  const raw = trigger.dataset.syActionEventData;
+  const data = parseEventData(name, trigger.dataset.syActionEventData);
   const to = trigger.dataset.syActionDispatchTo;
   const nearest = trigger.closest<HTMLElement>('[data-controller~="live"]');
 
+  if (trigger.dataset.syActionDispatchSelf !== undefined && nearest !== null) {
+    (await resolveLiveHost(nearest)).emitSelf(name, data);
+
+    return;
+  }
+
+  const host = nearest ?? document.querySelector<HTMLElement>('[data-controller~="live"]');
+  if (host === null) {
+    return;
+  }
+
+  (await resolveLiveHost(host)).emit(name, data, to === undefined || to === "" ? null : to);
+}
+
+function parseEventData(name: string, raw: string | undefined): Record<string, unknown> {
+  if (raw === undefined) {
+    return {};
+  }
+
   try {
-    const data = raw === undefined ? {} : (JSON.parse(raw) as Record<string, unknown>);
-
-    if (trigger.dataset.syActionDispatchSelf !== undefined && nearest !== null) {
-      (await resolveLiveHost(nearest)).emitSelf(name, data);
-
-      return;
-    }
-
-    const host = nearest ?? document.querySelector<HTMLElement>('[data-controller~="live"]');
-    if (host === null) {
-      return;
-    }
-
-    (await resolveLiveHost(host)).emit(name, data, to === undefined || to === "" ? null : to);
-  } catch {
-    // Malformed event data, or resolveLiveHost rejecting for an element the live application never
-    // registers (a lazy or boot race): a dispatch nothing can deliver is silent, matching Livewire.
+    return JSON.parse(raw) as Record<string, unknown>;
+  } catch (error) {
+    throw new SyntaxError(
+      `data-sy-action-event-data of the "${name}" dispatch is not JSON: ${raw}`,
+      {
+        cause: error,
+      },
+    );
   }
 }

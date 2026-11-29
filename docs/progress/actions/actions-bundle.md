@@ -40,10 +40,10 @@ The declarative action protocol the [`dispatch` controller](#the-dispatch-contro
 | --- | --- |
 | Identifier | `sylament--actions--dispatch`, on no element: registered eagerly, it listens to every click on the document in the capture phase |
 | `data-sy-action-event` | the event name; the nearest element carrying it, from the clicked one up, is the trigger, and an empty name dispatches nothing |
-| `data-sy-action-event-data` | the payload, a JSON object; absent means `{}`, and malformed JSON drops the dispatch |
+| `data-sy-action-event-data` | the payload, a JSON object; absent means `{}`, and malformed JSON throws an uncaught `SyntaxError` naming the event, so the click delivers nothing |
 | `data-sy-action-dispatch-to` | the name of the live component to deliver to, `emit()`'s third argument; absent or empty means every listener |
 | `data-sy-action-dispatch-self` | a valueless marker, read by presence: `emitSelf()` on the trigger's nearest live component, or a plain `emit()` when it has none |
-| Delivery | `emit()` from the trigger's nearest live component, else from the page's first one; with none, or one that never connects, the click dispatches nothing and raises nothing |
+| Delivery | `emit()` from the trigger's nearest live component, else from the page's first one; with none on the page the click dispatches nothing and raises nothing, and one that does not connect within 2000 ms leaves an uncaught error naming it and nothing delivered |
 
 `data-sy-action-close` belongs to the same protocol and is read by the context that closes, a toast ([notification.md](../notifications/notification.md#contract)), never by this controller.
 
@@ -170,18 +170,22 @@ It also fixes the ordering `dispatch()->close()` depends on: the toast root's `h
 
 **The arms, in order.**
 From `event.target` the handler walks `closest('[data-sy-action-event]')`; a trigger with no event name is not a dispatch and is dropped.
-It then reads the trigger's *nearest* live root once, `closest('[data-controller~="live"]')`, `null` when the trigger sits outside every live component, and, inside one `try`, parses `data-sy-action-event-data` (`{}` when absent) and takes exactly one of these:
+It then parses `data-sy-action-event-data` (`{}` when absent), before any host lookup, reads the trigger's *nearest* live root once, `closest('[data-controller~="live"]')`, `null` when the trigger sits outside every live component, and takes exactly one of these:
 
 1. `data-sy-action-dispatch-self` present **and** a nearest root exists → `emitSelf(name, data)` on that root's component.
    This is what gives `dispatchSelf()` real self semantics: all five trigger templates [emit the marker](can-dispatch-event.md#a-dispatch-action-renders-payload-attributes-not-a-click-binding) whenever the direction is `'self'`.
    The read is a **presence** test, matching a marker that carries no value.
 2. Anything else (no self marker, or a self marker with no live ancestor to be self of) → `emit(name, data, to)`, with `data-sy-action-dispatch-to` passed as `emit()`'s third argument and `null` when absent or empty.
    The emitter is the nearest root when there is one and the page's **first** `[data-controller~="live"]` element otherwise; with neither, the dispatch is dropped.
-3. Anything that throws or rejects, malformed JSON in `data-sy-action-event-data` or `resolveLiveHost()` on an element the live application never registers, is **silent**.
-   That matches a dispatch nobody listens to, and it is why the `catch` is empty but for its why-swallow comment; the parse sits inside the `try` so a malformed payload ends in that one caught error rather than an unhandled rejection from the click listener.
+
+**Only a page with nothing to deliver to is silent.**
+With no live component on the page at all, the click returns without a word, as Livewire is silent when nothing listens.
+Malformed JSON in `data-sy-action-event-data` throws a `SyntaxError` naming the event and quoting the raw value, with the parse error as its `cause`; the parse comes first, so it surfaces on a page without a live component too.
+A live root that does not connect within 2000 ms makes `resolveLiveHost()` reject with an error naming that root, which the controller does not catch.
+The click listener runs the handler as `void handleDispatchClick(event)`, so both errors reach the console as `Uncaught (in promise)` and the click delivers nothing: each is a defect in the page that silence would hide.
 
 Each root resolves through support's [`resolveLiveHost()`](../support/javascript-module.md#resolvelivehost-throws-at-once-without-a-live-root-and-waits-at-most-2000-ms-for-its-connect), imported from `@sylament/support`: UX Live's registry, retried once after that element's `live:connect` when the registry is not ready.
-The wait is bounded, because this controller runs from a page-wide click listener, so an unbounded wait would leave one pending promise and one `live:connect` listener behind per click on a root that never connects; the rejection lands in arm 3.
+The wait is bounded, because this controller runs from a page-wide click listener, so an unbounded wait would leave one pending promise and one `live:connect` listener behind per click on a root that never connects; the rejection stays uncaught.
 
 **What the nearest-root preference in arm 2 does and does not buy.**
 It does not change delivery: `Component.emit()` routes through `performEmit(…, emitUp: false, …)` → `findComponents(this, false, matchingName)`, which iterates the whole component registry and skips the current-component filter entirely unless `onlyParents` is true (`findComponents()` in `vendor/symfony/ux-live-component/assets/dist/live_controller.js`), so a listener on a nested relation manager hears a `dispatch()` emitted from the outer page exactly as it hears one emitted from itself.

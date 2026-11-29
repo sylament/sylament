@@ -85,7 +85,7 @@ It is Filament's `dark-mode.js` listener, and it hears the switcher's pick and a
 The script keeps its state on `window` under `Symbol.for('sylament.theme')`: each run refreshes the default mode and re-applies the class, and only the first run registers the listeners.
 A second run, such as Turbo can make on a visit to another page that prints the partial, therefore leaves one listener of each kind, and moves the class to the new page's default when nothing is stored.
 The state also keeps the tab's last applied mode: each run seeds the kept mode with the mode it applies, the stored choice or the default mode, and the listener replaces it with every mode it applies.
-The operating-system handler and a connecting switcher read the tab's last applied mode, so a tab with storage refused stays consistent: a picked `dark` survives a preference change, and a switcher that connects after a pick, on a Turbo Drive visit or a re-render, presses what the page shows.
+The operating-system handler and a connecting switcher read the tab's last applied mode, storage refused or not: a picked `dark` survives a preference change, and a switcher that connects after a pick, on a Turbo Drive visit or a re-render, presses what the page shows.
 
 ### An operating-system change re-applies `system` and dispatches nothing
 
@@ -161,7 +161,7 @@ A switcher that connects there presses the mode the partial last applied, since 
 
 Filament's [`dark-mode.js`](../../../vendor/filament/filament/resources/js/dark-mode.js) reads `localStorage['filament:theme:mode']` again on each `prefers-color-scheme` change, so a pick made in another tab decides whether this tab follows the preference.
 The partial's handler reads the tab's last applied mode and no storage: a tab showing `system` keeps following the preference after another tab stores `dark`, and a tab showing a picked `dark` keeps it after another tab stores `system`, until the script next runs.
-The class on `<html>`, the pressed button and the handler then describe one mode, in a browser refusing storage too.
+The class on `<html>`, the handler and a connecting switcher's pressed button then describe one mode, in a browser refusing storage too.
 
 ### The buttons are pressed toggles in a group, with no tooltip
 

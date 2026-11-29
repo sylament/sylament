@@ -25,21 +25,32 @@ async function handleDispatchClick(event) {
   if (name === void 0 || name === "") {
     return;
   }
-  const raw = trigger.dataset.syActionEventData;
+  const data = parseEventData(name, trigger.dataset.syActionEventData);
   const to = trigger.dataset.syActionDispatchTo;
   const nearest = trigger.closest('[data-controller~="live"]');
+  if (trigger.dataset.syActionDispatchSelf !== void 0 && nearest !== null) {
+    (await resolveLiveHost(nearest)).emitSelf(name, data);
+    return;
+  }
+  const host = nearest ?? document.querySelector('[data-controller~="live"]');
+  if (host === null) {
+    return;
+  }
+  (await resolveLiveHost(host)).emit(name, data, to === void 0 || to === "" ? null : to);
+}
+function parseEventData(name, raw) {
+  if (raw === void 0) {
+    return {};
+  }
   try {
-    const data = raw === void 0 ? {} : JSON.parse(raw);
-    if (trigger.dataset.syActionDispatchSelf !== void 0 && nearest !== null) {
-      (await resolveLiveHost(nearest)).emitSelf(name, data);
-      return;
-    }
-    const host = nearest ?? document.querySelector('[data-controller~="live"]');
-    if (host === null) {
-      return;
-    }
-    (await resolveLiveHost(host)).emit(name, data, to === void 0 || to === "" ? null : to);
-  } catch {
+    return JSON.parse(raw);
+  } catch (error) {
+    throw new SyntaxError(
+      `data-sy-action-event-data of the "${name}" dispatch is not JSON: ${raw}`,
+      {
+        cause: error
+      }
+    );
   }
 }
 export {

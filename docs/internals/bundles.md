@@ -28,7 +28,7 @@ A higher package cannot add nodes under `sylament`, because a bundle cannot exte
 
 ## What happens if two bundles claim `sylament`?
 
-Nothing loud. `ContainerBuilder::registerExtension()` is a plain assignment into an array keyed by alias, and the kernel's `prepareContainer()` (in `Symfony\Component\DependencyInjection\Kernel\KernelTrait` on Symfony 8.1) registers each bundle's extension in turn without checking for a collision. The second claimant replaces the first, the replaced extension's `loadExtension()` never runs, and the symptom is a missing service much later, never a duplicate-alias error.
+Nothing loud. `ContainerBuilder::registerExtension()` is a plain assignment into an array keyed by alias, and the kernel's `prepareContainer()` (in `Symfony\Component\DependencyInjection\Kernel\KernelTrait` on Symfony 8.2) registers each bundle's extension in turn without checking for a collision. The second claimant replaces the first, the replaced extension's `loadExtension()` never runs, and the symptom is a missing service much later, never a duplicate-alias error.
 
 The realistic claimant is our own: a concrete bundle named `SylamentBundle` derives exactly `sylament`. Today's `SylamentBundle` is the abstract base and is never registered, so it cannot collide. A real meta-bundle would have to set its own `$extensionAlias`.
 

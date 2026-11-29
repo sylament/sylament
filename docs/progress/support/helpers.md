@@ -162,7 +162,7 @@ It has to be `kebab()` rather than a regex.
 `Resource::getRecordLabel()` delegates here, leaving one definition.
 
 The consequence is a manifest line: support requires `symfony/string`, for this function and for [`plural()`](../../../packages/support/src/helpers.php), its second consumer through `EnglishInflector`.
-It is the placement-by-source rule doing its job: this is Filament-**support**'s helper, and both `actions` and `panels` read it, so it cannot move up into either; the constraint is the `^8.1` the other packages declaring it carry, under the blanket `symfony/*` approval.
+It is the placement-by-source rule doing its job: this is Filament-**support**'s helper, and both `actions` and `panels` read it, so it cannot move up into either; the constraint is the `^8.2` the other packages declaring it carry, under the blanket `symfony/*` approval.
 
 ### `wrap()` and the Laravel globals are reimplemented, not forwarded
 

@@ -20,15 +20,15 @@
         "sylament/schemas": "self.version",
         "sylament/support": "self.version",
         "symfony/event-dispatcher-contracts": "^3.6",
-        "symfony/http-foundation": "^8.1",
-        "symfony/property-access": "^8.1",
+        "symfony/http-foundation": "^8.2",
+        "symfony/property-access": "^8.2",
         "symfony/service-contracts": "^3.6",
-        "symfony/string": "^8.1",
-        "symfony/translation": "^8.1",
+        "symfony/string": "^8.2",
+        "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.6",
         "symfony/ux-live-component": "^3.5",
         "symfony/ux-twig-component": "^3.5",
-        "symfony/yaml": "^8.1"
+        "symfony/yaml": "^8.2"
     },
     "suggest": {
         "sylament/notifications": "Turns an action's success and failure notification titles into rendered toasts.",

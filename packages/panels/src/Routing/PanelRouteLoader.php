@@ -14,7 +14,6 @@ use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\ParentResourceRegistration;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
-use Symfony\Bundle\FrameworkBundle\Routing\RouteLoaderInterface;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
@@ -23,7 +22,7 @@ use Symfony\Component\Routing\RouteCompiler;
 /**
  * @internal
  */
-final readonly class PanelRouteLoader implements RouteLoaderInterface
+final readonly class PanelRouteLoader
 {
     public function __construct(
         private PanelRegistry $registry,

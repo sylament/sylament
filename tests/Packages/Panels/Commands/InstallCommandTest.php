@@ -305,7 +305,7 @@ it('leaves a declared library the application holds as a path entry to the appli
         ->and((require "{$this->project}/importmap.php")['sortablejs'])->toBe(['path' => './assets/local/sortable.js']);
 });
 
-it("keeps a remote entry's package alias and entrypoint, and leaves an entry outside jsDelivr's ESM build to the application", function (): void {
+it("keeps a remote entry's package alias, entrypoint and esm flag when it requires the entry again", function (): void {
     file_put_contents("{$this->project}/importmap.php", "<?php\n\nreturn " . var_export([
         'app' => ['path' => './assets/app.js', 'entrypoint' => true],
         '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
@@ -317,9 +317,9 @@ it("keeps a remote entry's package alias and entrypoint, and leaves an entry out
     $tester = $this->installCommand($this->project, packages: ($this->packages)(), calls: $calls);
 
     expect($tester->execute([]))->toBe(Command::SUCCESS)
-        ->and($calls->getArrayCopy())->toContain('resolve @hotwired/stimulus@^3.0.0 sortablejs@^1.15.7')
+        ->and($calls->getArrayCopy())->toContain('resolve @hotwired/stimulus@^3.0.0 sortablejs@^1.15.7 filepond@^4.32.12')
         ->and((require "{$this->project}/importmap.php")['sortablejs'])->toEqual(['version' => '1.15.7', 'package_specifier' => 'sortablejs/modular/sortable.core.esm.js', 'entrypoint' => true])
-        ->and((require "{$this->project}/importmap.php")['filepond'])->toEqual(['version' => '4.30.0', 'esm' => false]);
+        ->and((require "{$this->project}/importmap.php")['filepond'])->toEqual(['version' => '4.32.12', 'esm' => false]);
 });
 
 it('adds each missing controller to controllers.json as its package declares it, autoimport included, and changes no entry the file holds', function (string $file, string $expected, string $added): void {

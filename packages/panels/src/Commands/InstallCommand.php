@@ -222,7 +222,6 @@ class InstallCommand extends Command
         }
 
         $entries = $this->importMapConfigReader->getEntries();
-        $outsideEsm = $this->findEntriesOutsideEsm();
         $requires = [];
 
         foreach ([...$declarations['sylament'], ...$declarations['ux']] as $importName => ['declaration' => $declaration]) {
@@ -232,8 +231,8 @@ class InstallCommand extends Command
                 }
             } elseif (! $entries->has($importName)) {
                 $requires[] = new PackageRequireOptions($importName, versionConstraint: $declaration);
-            } elseif ((($specifier = $entries->get($importName)->packageModuleSpecifier) !== null) && (! in_array($importName, $outsideEsm, true))) {
-                $requires[] = new PackageRequireOptions($specifier, versionConstraint: $declaration, importName: $importName, entrypoint: $entries->get($importName)->isEntrypoint);
+            } elseif (($specifier = $entries->get($importName)->packageModuleSpecifier) !== null) {
+                $requires[] = new PackageRequireOptions($specifier, versionConstraint: $declaration, importName: $importName, entrypoint: $entries->get($importName)->isEntrypoint, useEsm: $entries->get($importName)->useEsm);
             }
         }
 
@@ -248,24 +247,6 @@ class InstallCommand extends Command
         $this->addMissingControllers($io, $controllers);
 
         return true;
-    }
-
-    /**
-     * The import names `importmap.php` marks `esm: false`, read from the file itself, since AssetMapper below 8.2 has
-     * no such key on its entries.
-     *
-     * @return list<string>
-     */
-    private function findEntriesOutsideEsm(): array
-    {
-        $path = $this->path('importmap.php');
-        $config = is_file($path) ? (static fn (string $path): mixed => include $path)($path) : [];
-
-        if (! is_array($config)) {
-            throw new RuntimeException(sprintf('%s returns no array.', $path));
-        }
-
-        return array_map(strval(...), array_keys(array_filter($config, static fn (mixed $entry): bool => is_array($entry) && (($entry['esm'] ?? true) === false))));
     }
 
     /**

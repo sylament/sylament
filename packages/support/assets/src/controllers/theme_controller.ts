@@ -55,10 +55,19 @@ export default class extends Controller<HTMLElement> {
   };
 
   /**
-   * The stored choice wins, then the default mode, the same fallback the ThemeScript partial applies;
-   * an absent key, an unavailable storage and an unrecognised value all fall to the default.
+   * The mode the ThemeScript partial last applied in this tab wins, so the switcher presses what the
+   * page shows even with storage refused. Without the partial: the stored choice, then the default
+   * mode; an absent key, an unavailable storage and an unrecognised value all fall to the default.
    */
   #currentMode(): ThemeMode {
+    const state: unknown = Reflect.get(window, SCRIPT_STATE);
+    const applied: unknown =
+      typeof state === "object" && state !== null ? Reflect.get(state, "mode") : undefined;
+
+    if (this.#isMode(applied)) {
+      return applied;
+    }
+
     let stored: string | null = null;
 
     try {

@@ -40,7 +40,7 @@ window.addEventListener('sy:theme-changed', (event) => console.log(event.detail.
 | The switcher's texts, `layout.actions.theme_switcher.*` in the `sylament` domain | `filament-panels::layout.actions.theme_switcher.*` | done | — | [diverges](#the-switcher-lives-in-support-under-code-less-classes) |
 | [`theme-switcher.css`](../../../packages/support/assets/src/styles/components/theme-switcher.css) | [`components/theme-switcher.css`](../../../vendor/filament/filament/resources/css/components/theme-switcher.css) | done | — | [diverges](#the-switcher-lives-in-support-under-code-less-classes) |
 | [The `ThemeScript` partial](../../../packages/support/templates/partials/ThemeScript/index.html.twig), with its `defaultMode`, `isEnabled` and `isForced` context | [`base.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/base.blade.php)'s dark-mode scripts | done | — | [semantics](#the-first-paint-is-one-script-and-it-agrees-with-the-controller) · [diverges](#nothing-writes-the-stored-choice-at-load) |
-| The partial's `sy:theme-changed` listener and its operating-system handler | [`dark-mode.js`](../../../vendor/filament/filament/resources/js/dark-mode.js) | done | — | [semantics](#the-partial-applies-every-valid-theme-event-and-registers-once-per-window) · [semantics](#an-operating-system-change-re-applies-system-and-dispatches-nothing) · [diverges](#the-listener-ignores-a-mode-that-is-not-light-dark-or-system) · [diverges](#a-page-whose-dark-mode-is-forced-or-off-ignores-the-theme-event) |
+| The partial's `sy:theme-changed` listener and its operating-system handler | [`dark-mode.js`](../../../vendor/filament/filament/resources/js/dark-mode.js) | done | — | [semantics](#the-partial-applies-every-valid-theme-event-and-registers-once-per-window) · [semantics](#an-operating-system-change-re-applies-system-and-dispatches-nothing) · [diverges](#the-listener-ignores-a-mode-that-is-not-light-dark-or-system) · [diverges](#a-page-whose-dark-mode-is-forced-or-off-ignores-the-theme-event) · [diverges](#another-tabs-pick-does-not-change-how-this-tab-follows-the-operating-system) |
 | [The `theme` controller](../../../packages/support/assets/src/controllers/theme_controller.ts) | [`theme-switcher/`](../../../vendor/filament/filament/resources/views/components/theme-switcher/index.blade.php)'s `x-data` | done | — | [semantics](#the-theme-controller-owns-neither-the-dark-variant-nor-the-first-paint) · [diverges](#the-stored-choice-is-under-a-sylament-key) · [assets.md](../panels/assets.md#a-consuming-app-that-omits-a-controller-block-degrades-silently) |
 | `sy:theme-changed` on `window`, with `detail: { mode }`, the command and the notification | `theme-changed`, dispatched by [`theme-switcher/`](../../../vendor/filament/filament/resources/views/components/theme-switcher/index.blade.php) and heard by [`dark-mode.js`](../../../vendor/filament/filament/resources/js/dark-mode.js) | done | — | [diverges](#the-theme-event-is-filaments-behind-the-sy-prefix-with-an-object-detail) · [diverges](#a-page-whose-dark-mode-is-forced-or-off-ignores-the-theme-event) |
 | `$store.theme`, the resolved `light` or `dark` Alpine store tooltips read | [`dark-mode.js`](../../../vendor/filament/filament/resources/js/dark-mode.js) | skipped | — | [semantics](#the-theme-controller-owns-neither-the-dark-variant-nor-the-first-paint) |
@@ -53,7 +53,7 @@ The identifier, the value, the target and the action serve an application's over
 | Piece | Value |
 | --- | --- |
 | Identifier | `sylament--support--theme`, on the switcher's `role="group"` root (J1) |
-| Value | `defaultMode` (String, default `system`): the mode the controller presses when no valid choice is stored, which the switcher fills from its `defaultMode` prop (J2) |
+| Value | `defaultMode` (String, default `system`): the mode the controller presses on a page without the `ThemeScript` partial when no valid choice is stored, which the switcher fills from its `defaultMode` prop (J2) |
 | Target | `button` on each button, the element the controller presses (`aria-pressed`) for the current mode (J3) |
 | Action | `select` on each button, reading the button's `data-theme` (`light`, `dark` or `system`); a button with any other value, or the mode already pressed, does nothing (J4) |
 | Event | `sy:theme-changed` on `window`, with `detail: { mode }`, `mode` being `light`, `dark` or `system`; the switcher dispatches it after a `select` that changes the mode, never at load, at connect or on an operating-system preference change (J5) |
@@ -73,7 +73,8 @@ With `isEnabled` false or `isForced` true it prints nothing: a page without dark
 Otherwise the stored choice wins, then `defaultMode`, which the script reads from its own `data-default-mode` attribute, then `system` when `defaultMode` is no mode either, and `system` follows `prefers-color-scheme`.
 The script sets the class with `classList.toggle('dark', …)`, so it removes a `dark` the resolved mode does not call for as well as adding one.
 
-The controller resolves the mode by the same rule, a stored `light`, `dark` or `system` winning and an absent key, unreadable storage or an unrecognised value falling to its `defaultMode` value, then to `system`, so the two never disagree about which button is pressed.
+On a page with the partial a connecting controller takes [the mode the partial last applied](#the-partial-applies-every-valid-theme-event-and-registers-once-per-window), so the two never disagree about which button is pressed.
+On a page without it the controller resolves the mode by the same rule, a stored `light`, `dark` or `system` winning and an absent key, unreadable storage or an unrecognised value falling to its `defaultMode` value, then to `system`.
 Both storage reads are `try`-guarded, so a browser refusing storage falls to the default rather than throwing before the stylesheet loads.
 The partial is the only code that applies a choice, at load and on [every theme event](#the-partial-applies-every-valid-theme-event-and-registers-once-per-window), so a page that renders the switcher includes the partial too: without it a visitor who stored `dark` gets a light page with the dark button pressed, and a pick presses its button while the page stays as it is.
 
@@ -83,16 +84,17 @@ Beside the first paint, the partial's script registers a `sy:theme-changed` list
 It is Filament's `dark-mode.js` listener, and it hears the switcher's pick and an application's own dispatch alike, since both are the one event.
 The script keeps its state on `window` under `Symbol.for('sylament.theme')`: each run refreshes the default mode the listeners fall back to and re-applies the class, and only the first run registers the listeners.
 A second run, such as Turbo can make on a visit to another page that prints the partial, therefore leaves one listener of each kind, and moves the class to the new page's default when nothing is stored.
-The state also keeps the last mode the listener applied since the script's last run, which the operating-system handler reads before storage, so a browser refusing storage keeps a picked `dark` through a preference change instead of falling back to a `system` default while the switcher stays on dark; each run clears it, so after a re-run the handler follows the mode that run applied, as the switcher a new page connects presses it.
+The state also keeps the tab's last applied mode: each run seeds the kept mode with the mode it applies, the stored choice or the default mode, and the listener replaces it with every mode it applies.
+The operating-system handler and a connecting switcher read the tab's last applied mode, so a tab with storage refused stays consistent: a picked `dark` survives a preference change, and a switcher that connects after the pick, on a Turbo Drive visit or a re-render, presses it.
 
 ### An operating-system change re-applies `system` and dispatches nothing
 
-The partial also listens to `prefers-color-scheme`'s `change`, and while the mode the listener last applied, else the stored or default mode, is `system` it sets the class again from the new preference, as `dark-mode.js` does.
+The partial also listens to `prefers-color-scheme`'s `change`, and while [the tab's last applied mode](#the-partial-applies-every-valid-theme-event-and-registers-once-per-window) is `system` it sets the class again from the new preference, as `dark-mode.js` does for a stored `system`.
 That change dispatches no `sy:theme-changed`, in Filament as here, because the choice is still `system`; an application following the resolved appearance rather than the choice listens to `matchMedia('(prefers-color-scheme: dark)')` itself.
 
 ### The theme controller owns neither the dark variant nor the first paint
 
-The `theme` controller reads the stored choice under [a Sylament key](#the-stored-choice-is-under-a-sylament-key) at connect into the mode it keeps in memory, and presses that mode's button, `aria-pressed` and `sy-active`.
+At connect the `theme` controller takes into memory the tab's last applied mode from the partial's state, or, on a page without the partial, the stored choice under [a Sylament key](#the-stored-choice-is-under-a-sylament-key) and then its `defaultMode` value, and presses that mode's button, `aria-pressed` and `sy-active`.
 It never writes the key, never sets the `dark` class and never watches the operating-system preference: a pick dispatches [`sy:theme-changed`](#the-theme-event-is-filaments-behind-the-sy-prefix-with-an-object-detail), and the controller presses from every valid `sy:theme-changed` it hears on `window`, its own included.
 So every switcher on a page presses together, whichever was clicked and whether application code dispatched the event, and the re-pick check compares with the pressed mode rather than with storage, so a browser refusing storage still dispatches once per real change.
 On a panel that forces dark mode or turns it off the partial prints nothing, so a stray switcher there, which [the layout contract](../panels/custom-pages.md#every-layout-takes-one-five-prop-contract) keeps off such a panel, presses its buttons and leaves the class on `<html>` as the server set it, through picks and operating-system changes alike.
@@ -153,6 +155,12 @@ The partial's listener returns without storing or applying anything unless `deta
 Filament's `dark-mode.js` loads on every panel page, so a `theme-changed` dispatched on a panel that forces dark mode or turns it off still stores and applies the mode.
 Here the listener lives in the partial, which prints nothing on such a page, so nothing hears the event there: the server's class stands and nothing is stored, the page's own setting winning over application code as it wins over the stored choice.
 The partial's listeners are registered on `window`, so after a Turbo Drive visit from a page that printed the partial to a forced or disabled application page they still apply an application-dispatched command or a stray switcher's pick there, and with `system` stored the partial's `prefers-color-scheme` handler still toggles `dark` there on an OS change, with no event dispatched; a panel page forces a full reload through its `data-turbo-track` assets, so this concerns only an application's own pages under Turbo, and the partial carries no guard for it.
+
+### Another tab's pick does not change how this tab follows the operating system
+
+Filament's [`dark-mode.js`](../../../vendor/filament/filament/resources/js/dark-mode.js) reads `localStorage['filament:theme:mode']` again on each `prefers-color-scheme` change, so a pick made in another tab decides whether this tab follows the preference.
+The partial's handler reads the tab's last applied mode and no storage: a tab showing `system` keeps following the preference after another tab stores `dark`, and a tab showing a picked `dark` keeps it after another tab stores `system`, until the script next runs.
+The class on `<html>`, the pressed button and the handler then describe one mode, in a browser refusing storage too.
 
 ### The buttons are pressed toggles in a group, with no tooltip
 

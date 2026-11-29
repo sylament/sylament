@@ -10,7 +10,6 @@
             const media = window.matchMedia('(prefers-color-scheme: dark)');
             const state = (window[Symbol.for('sylament.theme')] ??= { listening: false, defaultMode: 'system', mode: null });
             state.defaultMode = modes.includes(document.currentScript.dataset.defaultMode) ? document.currentScript.dataset.defaultMode : 'system';
-            state.mode = null;
             const current = () => {
                 let mode = null;
                 try { mode = window.localStorage.getItem(key); } catch {}
@@ -19,7 +18,8 @@
             const apply = (mode) => {
                 document.documentElement.classList.toggle('dark', mode === 'dark' || (mode === 'system' && media.matches));
             };
-            apply(current());
+            state.mode = current();
+            apply(state.mode);
             if (state.listening) {
                 return;
             }
@@ -34,7 +34,7 @@
                 apply(mode);
             });
             media.addEventListener('change', () => {
-                if ((state.mode ?? current()) === 'system') {
+                if (state.mode === 'system') {
                     apply('system');
                 }
             });

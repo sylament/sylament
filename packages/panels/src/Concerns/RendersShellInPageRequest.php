@@ -8,6 +8,7 @@ use Dom\Element;
 use Dom\HTMLDocument;
 use Dom\Text;
 use LogicException;
+use Sylament\Panels\CurrentPanel;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -226,6 +227,8 @@ trait RendersShellInPageRequest
             $source->getPath() !== '' ? $source->getPath() : $template,
         ), 1, $source);
     }
+
+    abstract private function getBelongingPanel(): CurrentPanel;
 
     private function getShellRequests(): RequestStack
     {

@@ -14,7 +14,7 @@ namespace Sylament\Tests\Fixtures\Support;
  * variants and collapsibility, the active tab or step and a tab's label, the screen-reader-only
  * text and the cloak a persisted state hides behind; the grid, its column counts, spans, starts
  * and orders, and a column-wise grid's counts and direction; the modal's dialog and its parts,
- * width, slide-over and sticky looks; a dropdown with its trigger, panel, items and their
+ * width, slide-over and sticky looks; a dropdown with its trigger, panel, header, items and their
  * labels, targets and placement values; the pagination, its overview, page buttons and per-page
  * select; the input wrapper with its sides, their label, icons and actions; and the copyable
  * look with its clipboard controller, its copy bindings and the values it reads; the theme
@@ -241,6 +241,16 @@ final class Selectors
      * The label inside a dropdown item (`DropdownItem`), read as the item's text; its class is its one hook.
      */
     public const string DROPDOWN_ITEM_LABEL = '.sy-dropdown-item-label';
+
+    /**
+     * The header heading a dropdown panel (`DropdownHeader`); its class is its one hook.
+     */
+    public const string DROPDOWN_HEADER = '.sy-dropdown-header';
+
+    /**
+     * The label inside a dropdown header (`DropdownHeader`), read as the header's text; its class is its one hook.
+     */
+    public const string DROPDOWN_HEADER_LABEL = '.sy-dropdown-header-label';
 
     public const string TELEPORTED_DROPDOWN = '[data-sylament--support--dropdown-teleport-value="true"]';
 

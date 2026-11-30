@@ -12,20 +12,23 @@ owns:
   - packages/support/assets/src/controllers/dropdown_controller.ts
   - packages/support/assets/src/styles/components/dropdown.css
   - packages/support/templates/components/Dropdown/
+  - packages/support/templates/components/DropdownHeader/
 ---
 # Dropdown (support)
 
 [`Dropdown/index.html.twig`](../../../packages/support/templates/components/Dropdown/index.html.twig) is the shared `<twig:SylamentSupport:Dropdown>` primitive, the port of Filament's Alpine and Floating UI driven `<x-filament::dropdown>`.
 It is template-only: there is no Sylament PHP class behind it, mirroring Filament, whose Blade view has no static-config class either.
 `actions`' `ActionGroup` composes it, and its panel carries divider-separated `.sy-dropdown-list` sections and nests one level down as a submenu.
-The rows inside those sections are `<twig:SylamentSupport:DropdownItem>`, tracked in [dropdown-item.md](dropdown-item.md).
+The rows inside those sections are `<twig:SylamentSupport:DropdownItem>`, tracked in [dropdown-item.md](dropdown-item.md), and a panel may open with a `<twig:SylamentSupport:DropdownHeader>`, Filament's `dropdown/header`, which the panels shell's rail and top navigation use.
 
 ## Surface
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [Root/trigger/panel shell + `placement`/`offset`/`flip`/`width`/`maxHeight` props](../../../packages/support/templates/components/Dropdown/index.html.twig) | [`dropdown/index.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/index.blade.php) props, `$trigger`, `$slot` | done | — | [diverges](#the-root-is-a-positioned-shrink-to-fit-box-where-filaments-carries-no-rule-at-all) · [width](../actions/action-group.md#dropdownwidth-takes-a-css-length-not-a-width-enum-or-a-class) |
-| [Positioning controller: toggle, floating placement, `aria-haspopup`/`aria-expanded`, Escape](../../../packages/support/assets/src/controllers/dropdown_controller.ts) | [`dropdown.js`](../../../vendor/filament/support/resources/js/components/dropdown.js) + `x-float` | done | — | [diverges](#a-prevented-escape-does-not-close-the-panel) |
+| [Positioning controller: toggle, floating placement, `aria-haspopup`/`aria-expanded`, Escape](../../../packages/support/assets/src/controllers/dropdown_controller.ts) | [`dropdown.js`](../../../vendor/filament/support/resources/js/components/dropdown.js) + `x-float` | done | — | [diverges](#a-prevented-escape-does-not-close-the-panel) · [diverges](#escape-closes-one-dropdown-and-is-consumed) |
+| [Close when focus leaves the dropdown](../../../packages/support/assets/src/controllers/dropdown_controller.ts) | [`dropdown.js`](../../../vendor/filament/support/resources/js/components/dropdown.js) `handleMenuFocusout()` | done | — | [semantics](#focus-leaving-the-dropdown-closes-it) |
+| [A freshly connected closed dropdown hides its panel](../../../packages/support/assets/src/controllers/dropdown_controller.ts) | — (Alpine's `x-show` hides a closed panel on init) | done | — | [semantics](#a-closed-dropdown-hides-its-panel-whenever-the-panel-connects) |
 | [`teleport` prop (escape a clipping ancestor)](../../../packages/support/assets/src/controllers/dropdown_controller.ts) | [`dropdown/index.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/index.blade.php) `teleport` prop | done | — | [semantics](../actions/action-group.md#dropdownteleport-is-a-positioning-strategy-not-a-dom-move-in-either-codebase) · [semantics](#the-inline-position-fixed-write-precedes-the-compute-and-the-strategy-option-does-not-substitute-for-it) |
 | Auto-placement when no explicit placement is given | [`dropdown/index.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/index.blade.php) `placement` default `null` | todo | — | [detail](#the-placement-is-always-explicit-so-there-is-no-automatic-mode) |
 | Size middleware (`size` / `availableHeight` / `availableWidth` / `sizePadding`) | [`dropdown/index.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/index.blade.php) `size`, `sizePadding`, `availableHeight`, `availableWidth` | todo | — | [detail](#maxheight-is-a-static-value-and-no-middleware-fits-the-panel-to-the-viewport) |
@@ -37,7 +40,8 @@ The rows inside those sections are `<twig:SylamentSupport:DropdownItem>`, tracke
 | Focus on open (`data-dropdown-autofocus`) | [`dropdown.js`](../../../vendor/filament/support/resources/js/components/dropdown.js) `syncAria()` | todo | — | — |
 | Staged Escape (`data-dropdown-escape`, cancelable `dropdown-escape` event) | [`dropdown.js`](../../../vendor/filament/support/resources/js/components/dropdown.js) `handleEscape()` | todo | — | [diverges](#a-prevented-escape-does-not-close-the-panel) |
 | Close on SPA navigation | [`dropdown.js`](../../../vendor/filament/support/resources/js/components/dropdown.js) `livewire:navigate` listener | todo | — | — |
-| Dropdown header | [`dropdown/header.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/header.blade.php) + `header.css` | todo | — | — |
+| [Dropdown header: `tag`, `icon`, `iconSize` and its label](../../../packages/support/templates/components/DropdownHeader/index.html.twig) | [`dropdown/header.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/header.blade.php) + `header.css` | done | — | — |
+| The dropdown header's `color` | [`->color(HeaderComponent::class, $color)`](../../../vendor/filament/support/src/View/Components/DropdownComponent/HeaderComponent.php) and `header.css`'s `.fi-color` arm | todo | — | [detail](#the-dropdown-header-has-no-colour-until-a-caller-asks-for-one) |
 | `shift` prop | [`dropdown/index.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/index.blade.php) `shift` prop, default `false` | todo | — | [detail](#the-controller-always-shifts-where-filaments-shift-is-opt-in) |
 | Panel enter/leave fade | [`dropdown/index.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/index.blade.php) `x-transition:enter-start` / `x-transition:leave-end` + `fi-opacity-0` | todo | — | — |
 
@@ -47,6 +51,8 @@ The rows inside those sections are `<twig:SylamentSupport:DropdownItem>`, tracke
 | --- | --- | --- | --- | --- |
 | `dropdown_trigger` | [`Dropdown`](../../../packages/support/templates/components/Dropdown/index.html.twig) | the trigger, the `trigger` slot | the `<div class="sy-dropdown-trigger">`, always rendered | no |
 | `dropdown_content` | [`Dropdown`](../../../packages/support/templates/components/Dropdown/index.html.twig) | the panel's content, the `content` slot, with `width` and `maxHeight` | the `<div class="sy-dropdown-panel">`, always rendered | no |
+| `dropdown_header_icon` | [`DropdownHeader`](../../../packages/support/templates/components/DropdownHeader/index.html.twig) | the icon: `icon` and `iconSize` | the icon `sy_generate_icon_html()` emits before the label, inside `icon` | no |
+| `dropdown_header_label` | [`DropdownHeader`](../../../packages/support/templates/components/DropdownHeader/index.html.twig) | the label, the `content` slot | the `<span class="sy-dropdown-header-label">`, always rendered | no |
 
 ## Details
 
@@ -68,7 +74,23 @@ Filament's `shift` prop defaults to `false` and adds `x-float`'s `.shift` modifi
 [`dropdown_controller.ts`](../../../packages/support/assets/src/controllers/dropdown_controller.ts) passes `shift({ padding: 8 })` to every `computePosition()` call, and the template has no `shift` prop to turn it off.
 What is missing is the prop and the conditional around the middleware.
 
+### The dropdown header has no colour until a caller asks for one
+
+Filament's header takes a `color`, resolved through its own `HeaderComponent` colour map, and `header.css` paints a coloured header's icon and label from it.
+Sylament's header draws Filament's gray arm only: the shell's rail and top navigation, its only callers, head a panel with a group's label in gray, and the colour policy lands with the first caller that colours one.
+
 ## Semantics
+
+### Focus leaving the dropdown closes it
+
+While a panel is open, a `focusout` on the dropdown's root whose `relatedTarget` lies outside the root closes it, without moving focus back to the trigger, so tabbing past the last item of a menu does not leave it hanging open over the page.
+A `focusout` with no `relatedTarget` (the window losing focus, a click on something unfocusable inside the panel) leaves it open, since the pointer-down listener already closes it on a press outside.
+A teleported panel stays inside the root in the DOM ([semantics](../actions/action-group.md#dropdownteleport-is-a-positioning-strategy-not-a-dom-move-in-either-codebase)), so focus moving into it never counts as leaving.
+
+### A closed dropdown hides its panel whenever the panel connects
+
+`panelTargetConnected` sets `hidden` on a panel the controller does not hold open, so a panel captured visible, by a page snapshot Turbo took after a delayed render or by a morph that lost the attribute, never paints open beside a closed trigger.
+Filament's `x-show` does the same on Alpine's init.
 
 ### The inline `position: fixed` write precedes the compute, and the `strategy` option does not substitute for it
 
@@ -167,3 +189,9 @@ The controller's document-level `keydown` listener closes the panel on Escape an
 Filament routes Escape differently: `handleEscape()` in `dropdown.js` intercepts only for panel content marked `[data-dropdown-escape]`, which may cancel a `dropdown-escape` event to keep the panel open, and lets every other keydown, such as a searchable select's, reach its own listeners before the floating plugin closes the panel.
 The port has no opt-in marker; tables' filter form puts a `multiple()` or `searchable()` [select](../forms/select.md) inside the panel, whose engine consumes Escape to close its own listbox (`preventDefault()`, no `stopPropagation()`), and the gate keeps one keypress from closing the listbox and the filters panel together.
 Support's [modal](modal.md) carries the same gate on its click-through Escape listener, for the same control.
+
+### Escape closes one dropdown and is consumed
+
+The Escape that closes a panel is prevented, so a listener behind it that honours `defaultPrevented` leaves its own layer alone: panels' sidebar drawer stays open when Escape closes a user menu inside it, and a modal stays open when Escape closes a dropdown in it.
+A dropdown whose panel holds an open nested dropdown leaves the key to the nested one, whose listener runs after it, so one Escape closes one layer.
+Filament reaches both halves from a capturing `window` listener that walks from the key's target to the innermost open dropdown holding it and stops the key there (`handleEscape()`'s `stopImmediatePropagation()`); the port prevents rather than stops, so every listener still hears the key and the ones that honour `defaultPrevented` stand down.

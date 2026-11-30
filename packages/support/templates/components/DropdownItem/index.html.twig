@@ -12,6 +12,10 @@
     iconAlias = null,
     iconSize = null,
 
+    badge = null,
+    badgeColor = 'primary',
+    badgeTooltip = null,
+
     content = sy_markup(block('content') ?? null)
 %}
 
@@ -39,4 +43,9 @@
     {% block dropdown_item_label -%}
         <span class="sy-dropdown-item-label">{{- content -}}</span>
     {%- endblock dropdown_item_label %}
+    {%- if badge is sy_filled -%}
+        {%- block dropdown_item_badge -%}
+            <twig:SylamentSupport:Badge :color="badgeColor ?? 'primary'" {{ ...(badgeTooltip is sy_filled ? {title: badgeTooltip is sy_markup ? badgeTooltip|sy_plain_text : badgeTooltip} : {}) }}>{{ badge }}</twig:SylamentSupport:Badge>
+        {%- endblock dropdown_item_badge -%}
+    {%- endif -%}
 </{{ tag }}>

@@ -35,3 +35,15 @@
         @apply mt-1 border-t border-gray-100 pt-1 dark:border-white/5;
     }
 }
+
+.sy-dropdown-header {
+    @apply flex w-full gap-2 p-3 text-sm font-medium;
+
+    & .sy-icon {
+        @apply text-gray-400 dark:text-gray-500;
+    }
+}
+
+.sy-dropdown-header-label {
+    @apply flex-1 truncate text-start text-gray-700 dark:text-gray-200;
+}

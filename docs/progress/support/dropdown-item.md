@@ -26,8 +26,8 @@ There is no Sylament PHP class, matching the other trigger primitives: the colou
 | [Label span](../../../packages/support/templates/components/DropdownItem/index.html.twig) | [`fi-dropdown-list-item-label`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | done | — | — |
 | `iconColor` | [`->color(IconComponent::class, $iconColor)`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | todo | — | [detail](#there-is-no-iconcolor-prop-so-the-icon-inherits-the-rows-colour) |
 | `image` | [`fi-dropdown-list-item-image`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | todo | — | [detail](#no-consumer-passes-an-image) |
-| `badge` / `badgeColor` / `badgeTooltip` | [badge block + `BadgeComponent`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | todo | — | [detail](#the-badge-has-no-consumer-until-action-composes-hasbadge) |
-| Lazy-loaded Alpine badge (`alpineDeferredBadgeData`/`Loading`) | [`x-if` deferred-badge block](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | blocked | the `badge` row | [detail](#the-lazy-loaded-badge-is-an-alpine-expression-contract) |
+| [`badge` / `badgeColor` / `badgeTooltip`](../../../packages/support/templates/components/DropdownItem/index.html.twig) | [badge block + `BadgeComponent`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | done | — | [semantics](#the-badge-is-a-badge-component-after-the-label-its-tooltip-a-native-title) |
+| Lazy-loaded Alpine badge (`alpineDeferredBadgeData`/`Loading`) | [`x-if` deferred-badge block](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | todo | — | [detail](#the-lazy-loaded-badge-is-an-alpine-expression-contract) |
 | [`sy-selected` selected state](../../../packages/support/assets/src/styles/components/dropdown-item.css) | [`&.fi-selected` rules](../../../vendor/filament/support/resources/css/components/dropdown/list/item.css) | done | — | [semantics](#the-selected-state-is-a-class-callers-add) |
 | `tooltip` | [`x-tooltip` block + disabled-tooltip filter](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | todo | — | [detail](#a-tooltip-arrives-as-a-native-title-and-the-disabled-tooltip-handling-is-unported) |
 | Key bindings | [`x-mousetrap` block](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | todo | — | [detail](#key-bindings-loading-indicators-and-the-form-wrapper-are-not-built) |
@@ -41,6 +41,7 @@ There is no Sylament PHP class, matching the other trigger primitives: the colou
 | --- | --- | --- | --- | --- |
 | `dropdown_item_icon` | [`DropdownItem`](../../../packages/support/templates/components/DropdownItem/index.html.twig) | the icon: `icon`, `iconAlias` and `iconSize` | the icon `sy_generate_icon_html()` emits before the label, inside `icon` | no |
 | `dropdown_item_label` | [`DropdownItem`](../../../packages/support/templates/components/DropdownItem/index.html.twig) | the label, the `content` slot | the `<span class="sy-dropdown-item-label">`, always rendered | no |
+| `dropdown_item_badge` | [`DropdownItem`](../../../packages/support/templates/components/DropdownItem/index.html.twig) | the badge: `badge`, `badgeColor` and `badgeTooltip` | the `Badge` call after the label, inside a filled `badge` | no |
 
 ## Details
 
@@ -56,15 +57,10 @@ They land with the prop.
 Filament's `image` is an avatar-style leading `<div>` with a `background-image`, used for user-picker-shaped menus.
 Nothing in the port passes an image to a dropdown item, and no `actions` API exposes one.
 
-### The badge has no consumer until `Action` composes `HasBadge`
-
-Filament renders a trailing `fi-badge` span, optionally tooltipped.
-`Action` does not compose support's `HasBadge`, so the Grouped template has nothing to pass, and building the badge now would be speculative provisioning.
-
 ### The lazy-loaded badge is an Alpine-expression contract
 
 The `alpineDeferredBadgeData`/`alpineDeferredBadgeLoading` pair renders a placeholder loading indicator and then swaps in an `x-if`-gated badge once the data arrives, an Alpine-expression contract between the item and whatever resolves the badge asynchronously.
-It needs the plain badge first, and a Stimulus-shaped contract in place of the Alpine expressions.
+It needs a Stimulus-shaped contract in place of the Alpine expressions, and a caller that loads a badge late.
 
 ### A tooltip arrives as a native `title`, and the disabled-tooltip handling is unported
 
@@ -84,6 +80,12 @@ The ported template sets `disabled` on any disabled button, and `item.css`'s `&:
   No caller can ask for it: the port has no `shouldPostToUrl()`, so `tag` is only ever `'a'` or `'button'`, and it lands with that `Action` concern.
 
 ## Semantics
+
+### The badge is a `Badge` component after the label, its tooltip a native title
+
+A filled `badge` renders support's [`Badge`](badge.md) after the label, in `badgeColor` (`primary` unless given), with `badgeTooltip` as its `title`, a `Markup` tooltip flattened through `sy_plain_text`, since the port has [no tooltip control](has-tooltip.md#a-tooltip-renders-as-a-native-title-attribute); `dropdown-item.css` tightens it inside the row as `item.css` tightens `.fi-badge`.
+Filament renders a bare `fi-badge` span with the badge's colour map, which `Badge` already is; a `0` badge renders, as `filled('0')` does.
+The panels shell's rail and top navigation pass their items' navigation badges; `Action` does not compose support's `HasBadge` yet, so a grouped action passes none.
 
 ### `type` is passed in, not derived from the tag
 

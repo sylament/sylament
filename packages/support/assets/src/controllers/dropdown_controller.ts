@@ -176,12 +176,16 @@ export default class extends Controller<HTMLElement> {
 
   /**
    * A nested dropdown's panel sits inside this one's, and this listener, registered first, hears
-   * its Escape first: leaving it to the nested one closes one layer per key.
+   * its Escape first: leaving it to the nested one closes one layer per key. Only a dropdown
+   * controller's own panel target counts, since forms' select listbox shares the panel class and
+   * hides by `display` instead.
    */
   #holdsOpenDropdown(): boolean {
     return (
       this.hasPanelTarget &&
-      this.panelTarget.querySelector(".sy-dropdown-panel:not([hidden])") !== null
+      this.panelTarget.querySelector(
+        `[${this.context.schema.targetAttributeForScope(this.identifier)}="panel"]:not([hidden])`,
+      ) !== null
     );
   }
 

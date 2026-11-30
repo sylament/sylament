@@ -193,5 +193,5 @@ Support's [modal](modal.md) carries the same gate on its click-through Escape li
 ### Escape closes one dropdown and is consumed
 
 The Escape that closes a panel is prevented, so a listener behind it that honours `defaultPrevented` leaves its own layer alone: panels' sidebar drawer stays open when Escape closes a user menu inside it, and a modal stays open when Escape closes a dropdown in it.
-A dropdown whose panel holds an open nested dropdown leaves the key to the nested one, whose listener runs after it, so one Escape closes one layer.
+A dropdown whose panel holds an open nested dropdown's panel target leaves the key to the nested one, whose listener runs after it, so one Escape closes one layer; forms' select listbox shares the panel class but is no panel target, so an open select is closed by its own Escape handler and the next Escape closes the dropdown.
 Filament reaches both halves from a capturing `window` listener that walks from the key's target to the innermost open dropdown holding it and stops the key there (`handleEscape()`'s `stopImmediatePropagation()`); the port prevents rather than stops, so every listener still hears the key and the ones that honour `defaultPrevented` stand down.

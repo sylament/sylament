@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Controllers\PageController;
+use Sylament\Panels\Controllers\RedirectToHomeController;
 use Sylament\Panels\Pages\Dashboard;
 use Sylament\Panels\Pages\Page;
 use Sylament\Panels\Panel;
@@ -21,9 +22,14 @@ use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditArticle;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListArticles;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\PreviewSeparatedPath;
 use Sylament\Tests\Fixtures\Panels\Resources\SeparatedPathResource;
+use Sylament\Tests\Fixtures\Panels\RoutingHostPanelProvider;
 use Sylament\Tests\Fixtures\Panels\RoutingPanelProvider;
+use Sylament\Tests\Fixtures\Panels\RoutingReportController;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Symfony\Component\Routing\Matcher\UrlMatcher;
+use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\RouteCollection;
 
 /*
@@ -310,4 +316,134 @@ it('refuses a placeholder the page can mount through neither a mount() parameter
             sprintf('Page "%s" is mounted at "/panel-placeholders/{ghost}" with the route parameter "{ghost}" its mount() does not declare and no public property of that name accepts.', $ghost::class),
         )
         ->and(fn (): RouteCollection => $mount($inline::class))->toThrow(LogicException::class, 'with the route parameter "{record<\d+>}" its mount() does not declare');
+});
+
+describe('domains', function (): void {
+    it('binds the routes of a panel on one domain to its host under unchanged names, and mounts one set per domain, each named after it, for a panel on two', function (): void {
+        $routes = $this::getContainer()->get('router')->getRouteCollection();
+
+        expect($routes->get('sylament.routing-host.pages.dashboard')?->getHost())->toBe('host.routing.test')
+            ->and($routes->get('sylament.routing-domains.a.routing.test.pages.dashboard')?->getHost())->toBe('a.routing.test')
+            ->and($routes->get('sylament.routing-domains.b.routing.test.pages.dashboard')?->getHost())->toBe('b.routing.test')
+            ->and($routes->get('sylament.routing-domains.b.routing.test.resources.articles.edit')?->getPath())->toBe('/routing-domains/articles/{record}/edit')
+            ->and($routes->get('sylament.routing-domains.pages.dashboard'))->toBeNull()
+            ->and($routes->get('sylament.panel-routing.pages.settings')?->getHost())->toBe('');
+    });
+
+    it('mounts a panel on a domain before a panel on none, so a domainless panel registered first never shadows it', function (): void {
+        $domainless = new class extends PanelProvider {
+            public function panel(Panel $panel): Panel
+            {
+                return $panel->id('routing-anywhere')->pages([Dashboard::class]);
+            }
+        };
+        $hosted = new class extends PanelProvider {
+            public function panel(Panel $panel): Panel
+            {
+                return $panel->id('routing-hosted')->domain('a.routing.test')->pages([Dashboard::class]);
+            }
+        };
+
+        $routes = new PanelRouteLoader(new PanelRegistry([$domainless, $hosted]), new ResourceRegistry(new ServiceLocator([])))();
+
+        expect(new UrlMatcher($routes, new RequestContext(host: 'a.routing.test'))->match('/')['_sylament_panel'])->toBe('routing-hosted')
+            ->and(new UrlMatcher($routes, new RequestContext(host: 'localhost'))->match('/')['_sylament_panel'])->toBe('routing-anywhere');
+    });
+
+    it('refuses two panels on one host and path', function (?string $first, ?string $second): void {
+        $twin = static fn (string $id, ?string $domain): PanelProvider => new class ($id, $domain) extends PanelProvider {
+            public function __construct(private readonly string $id, private readonly ?string $domain)
+            {
+            }
+
+            public function panel(Panel $panel): Panel
+            {
+                return $panel->id($this->id)->path('routing-twins/')->domain($this->domain)->pages([Dashboard::class]);
+            }
+        };
+
+        expect(fn (): RouteCollection => new PanelRouteLoader(new PanelRegistry([$twin('routing-first', $first), $twin('routing-second', $second)]), new ResourceRegistry(new ServiceLocator([])))())->toThrow(
+            LogicException::class,
+            sprintf('Panels "routing-first" and "routing-second" both mount at "/routing-twins" on %s: give one of them another path() or domain().', $first === null ? 'every host' : 'host "a.routing.test"'),
+        );
+    })->with([
+        'on no domain' => [null, null],
+        'on one domain, spelled in another case' => ['a.routing.test', 'A.routing.test'],
+    ]);
+});
+
+describe('routes of its own', function (): void {
+    it("mounts a panel's own routes before its pages, under its name, path, domains and panel, a root route of its own at the panel's root ahead of the home route", function (): void {
+        $routes = new PanelRouteLoader(new PanelRegistry([new class extends PanelProvider {
+            public function panel(Panel $panel): Panel
+            {
+                return $panel->id('routing-own')->path('routing-own')->domains(['a.routing.test', 'b.routing.test'])->pages([SluggedSettingsPage::class])->routes(static function (RoutingConfigurator $routes, Panel $panel): void {
+                    $routes->add('export', '/export')->controller('export')->methods(['POST'])
+                        ->add('overview', '/')->controller('overview')->defaults(['_sylament_panel' => 'another']);
+                });
+            }
+        }]), new ResourceRegistry(new ServiceLocator([])), $this::getContainer()->get('routing.loader.php'))();
+
+        expect(array_keys($routes->all()))->toBe([
+            'sylament.routing-own.a.routing.test.export',
+            'sylament.routing-own.a.routing.test.overview',
+            'sylament.routing-own.a.routing.test.pages.settings',
+            'sylament.routing-own.a.routing.test.home',
+            'sylament.routing-own.b.routing.test.export',
+            'sylament.routing-own.b.routing.test.overview',
+            'sylament.routing-own.b.routing.test.pages.settings',
+            'sylament.routing-own.b.routing.test.home',
+        ])
+            ->and($routes->get('sylament.routing-own.b.routing.test.export')?->getPath())->toBe('/routing-own/export')
+            ->and($routes->get('sylament.routing-own.b.routing.test.export')?->getHost())->toBe('b.routing.test')
+            ->and($routes->get('sylament.routing-own.b.routing.test.export')?->getDefaults())->toBe(['_controller' => 'export', '_sylament_panel' => 'routing-own'])
+            ->and($routes->get('sylament.routing-own.a.routing.test.overview')?->getPath())->toBe('/routing-own')
+            ->and($routes->get('sylament.routing-own.a.routing.test.overview')?->getDefault('_sylament_panel'))->toBe('routing-own');
+    });
+
+    it("refuses a route of its own sharing a page's name, or its path and method", function (string $message, Closure $routes): void {
+        expect(fn (): RouteCollection => new PanelRouteLoader(new PanelRegistry([new class ($routes) extends PanelProvider {
+            public function __construct(private readonly Closure $routes)
+            {
+            }
+
+            public function panel(Panel $panel): Panel
+            {
+                return $panel->id('routing-clash')->path('routing-clash')->pages([SluggedSettingsPage::class])->routes($this->routes);
+            }
+        }]), new ResourceRegistry(new ServiceLocator([])), $this::getContainer()->get('routing.loader.php'))())->toThrow(LogicException::class, $message);
+    })->with([
+        "a page's name" => [
+            sprintf('The route name "sylament.routing-clash.pages.settings" is already mounted by a routes() closure of panel "routing-clash" — page %s derives the same name.', SluggedSettingsPage::class),
+            static function (RoutingConfigurator $routes): void {
+                $routes->add('pages.settings', '/settings-report')->controller('report');
+            },
+        ],
+        "a page's path and method" => [
+            sprintf('The route "sylament.routing-clash.report" a routes() closure of panel "routing-clash" mounts answers GET at "/routing-clash/settings", where page %s is mounted: give it another path or method.', SluggedSettingsPage::class),
+            static function (RoutingConfigurator $routes): void {
+                $routes->add('report', '/settings')->controller('report');
+            },
+        ],
+    ]);
+
+    it('tracks the file of every routes() closure, since the routes derive from its body', function (): void {
+        $routes = new PanelRouteLoader(new PanelRegistry([new RoutingHostPanelProvider()]), new ResourceRegistry(new ServiceLocator([])), $this::getContainer()->get('routing.loader.php'))();
+
+        expect(array_map(static fn (FileResource $file): string => $file->getResource(), array_filter($routes->getResources(), static fn (object $resource): bool => $resource instanceof FileResource)))
+            ->toContain(new ReflectionClass(RoutingReportController::class)->getFileName());
+    });
+});
+
+describe('the home route', function (): void {
+    it("mounts the home route at a panel's root, after its pages, only when no page sits there", function (): void {
+        $routes = $this::getContainer()->get('router')->getRouteCollection();
+        $names = array_keys($routes->all());
+
+        expect($routes->get('sylament.routing-home.home')?->getPath())->toBe('/routing-home')
+            ->and($routes->get('sylament.routing-home.home')?->getDefaults())->toBe(['_controller' => RedirectToHomeController::class, '_sylament_panel' => 'routing-home'])
+            ->and(array_search('sylament.routing-home.home', $names, true))->toBe(array_search('sylament.routing-home.pages.notes-page', $names, true) + 1)
+            ->and($routes->get('sylament.routing-domains.b.routing.test.home'))->toBeNull()
+            ->and($routes->get('sylament.panel-routing.home'))->toBeNull();
+    });
 });

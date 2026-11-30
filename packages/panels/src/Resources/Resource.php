@@ -387,7 +387,7 @@ abstract class Resource
             return $this->getParentResourceInstance()->getRouteBaseName($panel) . '.' . u($this->getParentRelationshipName())->kebab()->toString();
         }
 
-        return sprintf('sylament.%s.resources.%s', $panel->getId(), str_replace('/', '.', $this->getSlug()));
+        return $panel->generateRouteName('resources.' . str_replace('/', '.', $this->getSlug()));
     }
 
     public function getPanel(): Panel

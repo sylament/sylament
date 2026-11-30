@@ -6,8 +6,10 @@ namespace Sylament\Panels\Routing;
 
 use LogicException;
 use ReflectionClass;
+use ReflectionFunction;
 use ReflectionParameter;
 use Sylament\Panels\Controllers\PageController;
+use Sylament\Panels\Controllers\RedirectToHomeController;
 use Sylament\Panels\Pages\Page;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
@@ -15,6 +17,8 @@ use Sylament\Panels\Resources\ParentResourceRegistration;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Symfony\Component\Config\Resource\FileResource;
+use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Symfony\Component\Routing\Loader\PhpFileLoader;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\RouteCompiler;
@@ -27,75 +31,198 @@ final readonly class PanelRouteLoader
     public function __construct(
         private PanelRegistry $registry,
         private ResourceRegistry $resources,
+        private ?PhpFileLoader $routeFileLoader = null,
+        private ?string $environment = null,
     ) {
     }
 
     public function __invoke(): RouteCollection
     {
-        $routes = new RouteCollection();
+        $hosted = [];
+        $hostless = [];
         $owners = [];
+        $mounts = [];
+        $routes = new RouteCollection();
 
         foreach ($this->registry->all() as $panel) {
+            $domains = $panel->getDomains();
             $panelPath = '/' . mb_trim($panel->getPath(), '/');
 
-            foreach ($panel->getPages() as $pageClass) {
-                if (! is_subclass_of($pageClass, Page::class)) {
-                    throw new LogicException(sprintf('The pages() entry "%s" on panel "%s" is not a %s subclass.', $pageClass, $panel->getId(), Page::class));
+            foreach ($domains === [] ? [null] : $domains as $domain) {
+                $mount = sprintf('"%s" on %s', $panelPath, $domain === null ? 'every host' : sprintf('host "%s"', mb_strtolower($domain)));
+
+                if (isset($mounts[$mount])) {
+                    throw new LogicException(sprintf('Panels "%s" and "%s" both mount at %s: give one of them another path() or domain().', $mounts[$mount], $panel->getId(), $mount));
                 }
 
-                $path = '/' . mb_trim($panelPath . $pageClass::getRoutePath(), '/');
+                $mounts[$mount] = $panel->getId();
+                $collection = new RouteCollection();
 
-                $this->addRoute($routes, $owners, $pageClass::getRouteName($panel), $path, $panel, $pageClass, sprintf('page %s', $pageClass));
-                $this->trackClassFile($routes, $pageClass);
-            }
+                $panel->registerRoutesForDomain($domain, function () use ($panel, $panelPath, $collection, &$owners): void {
+                    $this->loadPanel($panel, $panelPath, $collection, $owners);
+                });
 
-            foreach ($panel->getResources() as $resourceClass) {
-                if (! is_subclass_of($resourceClass, Resource::class)) {
-                    throw new LogicException(sprintf('The resources() entry "%s" on panel "%s" is not a %s subclass.', $resourceClass, $panel->getId(), Resource::class));
+                if ($domain === null) {
+                    $hostless[] = $collection;
+
+                    continue;
                 }
 
-                $resource = $this->resources->get($resourceClass);
-                $routeBaseName = $resource->getRouteBaseName($panel);
-
-                $prefix = $panelPath;
-                $parentParams = [];
-
-                foreach ($this->getAncestorLinks($resource) as [$parentResource, $childResource]) {
-                    if (! in_array($parentResource::class, $panel->getResources(), true)) {
-                        throw new LogicException(sprintf('Resource "%s" nests under "%s", which panel "%s" does not register — register the parent on the panel.', $childResource::class, $parentResource::class, $panel->getId()));
-                    }
-
-                    $param = $childResource->getParentRouteParameterName();
-
-                    if ($param === 'record' || in_array($param, $parentParams, true)) {
-                        throw new LogicException(sprintf('Nested resource "%s" derives the route parameter "{%s}", which collides with %s.', $childResource::class, $param, $param === 'record' ? 'the record parameter' : 'an ancestor parameter'));
-                    }
-
-                    $parentParams[] = $param;
-                    $prefix .= '/' . mb_trim($parentResource->getSlug(), '/') . '/{' . $param . '}';
-                }
-
-                $resourcePath = $prefix . '/' . mb_trim($resource->getSlug(), '/');
-                $extraDefaults = $parentParams === [] ? [] : ['_sylament_parent_params' => $parentParams];
-
-                foreach ($resource->getPages() as $key => $registration) {
-                    if (! is_subclass_of($registration->page, Page::class)) {
-                        throw new LogicException(sprintf('The getPages() entry "%s" on resource "%s" is not a %s subclass.', $registration->page, $resourceClass, Page::class));
-                    }
-
-                    $path = '/' . mb_trim($resourcePath . '/' . mb_ltrim($registration->path, '/'), '/');
-
-                    $this->addRoute($routes, $owners, $routeBaseName . '.' . $key, $path, $panel, $registration->page, sprintf('resource page %s (%s)', $registration->page, $resourceClass), $extraDefaults);
-                    $this->trackClassFile($routes, $registration->page);
-                }
-
-                $this->trackClassFile($routes, $resourceClass);
+                $collection->setHost($domain);
+                $hosted[] = $collection;
             }
 
             $this->trackClassFile($routes, $this->registry->getProviderClass($panel->getId()));
         }
 
+        foreach ([...$hosted, ...$hostless] as $collection) {
+            $routes->addCollection($collection);
+        }
+
         return $routes;
+    }
+
+    /**
+     * Mounts one panel for the domain it registers routes for: its own routes first, so a static
+     * path of theirs wins over a page's placeholder, then its pages and resources, then the home
+     * route when no page sits at its root.
+     *
+     * @param array<string, string> $owners route name => the mount that claimed it, accumulated across panels
+     */
+    private function loadPanel(Panel $panel, string $panelPath, RouteCollection $routes, array &$owners): void
+    {
+        $own = $this->loadOwnRoutes($panel, $panelPath, $owners);
+        $routes->addCollection($own);
+
+        foreach ($panel->getPages() as $pageClass) {
+            if (! is_subclass_of($pageClass, Page::class)) {
+                throw new LogicException(sprintf('The pages() entry "%s" on panel "%s" is not a %s subclass.', $pageClass, $panel->getId(), Page::class));
+            }
+
+            $path = '/' . mb_trim($panelPath . $pageClass::getRoutePath(), '/');
+
+            $this->assertOwnRoutesLeavePathFree($own, $panel, $path, sprintf('page %s', $pageClass));
+            $this->addRoute($routes, $owners, $pageClass::getRouteName($panel), $path, $panel, $pageClass, sprintf('page %s', $pageClass));
+            $this->trackClassFile($routes, $pageClass);
+        }
+
+        foreach ($panel->getResources() as $resourceClass) {
+            if (! is_subclass_of($resourceClass, Resource::class)) {
+                throw new LogicException(sprintf('The resources() entry "%s" on panel "%s" is not a %s subclass.', $resourceClass, $panel->getId(), Resource::class));
+            }
+
+            $resource = $this->resources->get($resourceClass);
+            $routeBaseName = $resource->getRouteBaseName($panel);
+
+            $prefix = $panelPath;
+            $parentParams = [];
+
+            foreach ($this->getAncestorLinks($resource) as [$parentResource, $childResource]) {
+                if (! in_array($parentResource::class, $panel->getResources(), true)) {
+                    throw new LogicException(sprintf('Resource "%s" nests under "%s", which panel "%s" does not register — register the parent on the panel.', $childResource::class, $parentResource::class, $panel->getId()));
+                }
+
+                $param = $childResource->getParentRouteParameterName();
+
+                if ($param === 'record' || in_array($param, $parentParams, true)) {
+                    throw new LogicException(sprintf('Nested resource "%s" derives the route parameter "{%s}", which collides with %s.', $childResource::class, $param, $param === 'record' ? 'the record parameter' : 'an ancestor parameter'));
+                }
+
+                $parentParams[] = $param;
+                $prefix .= '/' . mb_trim($parentResource->getSlug(), '/') . '/{' . $param . '}';
+            }
+
+            $resourcePath = $prefix . '/' . mb_trim($resource->getSlug(), '/');
+            $extraDefaults = $parentParams === [] ? [] : ['_sylament_parent_params' => $parentParams];
+
+            foreach ($resource->getPages() as $key => $registration) {
+                if (! is_subclass_of($registration->page, Page::class)) {
+                    throw new LogicException(sprintf('The getPages() entry "%s" on resource "%s" is not a %s subclass.', $registration->page, $resourceClass, Page::class));
+                }
+
+                $path = '/' . mb_trim($resourcePath . '/' . mb_ltrim($registration->path, '/'), '/');
+                $owner = sprintf('resource page %s (%s)', $registration->page, $resourceClass);
+
+                $this->assertOwnRoutesLeavePathFree($own, $panel, $path, $owner);
+                $this->addRoute($routes, $owners, $routeBaseName . '.' . $key, $path, $panel, $registration->page, $owner, $extraDefaults);
+                $this->trackClassFile($routes, $registration->page);
+            }
+
+            $this->trackClassFile($routes, $resourceClass);
+        }
+
+        if ($panel->getRootPage() === null) {
+            $this->claimRouteName($owners, $panel->generateRouteName('home'), sprintf('the home route of panel "%s"', $panel->getId()));
+
+            $routes->add($panel->generateRouteName('home'), new Route($panelPath, [
+                '_controller' => RedirectToHomeController::class,
+                '_sylament_panel' => $panel->getId(),
+            ], methods: ['GET']));
+        }
+    }
+
+    /**
+     * The routes the panel's `routes()` closures add, each handed a `RoutingConfigurator` over the
+     * panel's own collection, then named, mounted and marked as the panel's.
+     *
+     * @param array<string, string> $owners
+     */
+    private function loadOwnRoutes(Panel $panel, string $panelPath, array &$owners): RouteCollection
+    {
+        $routes = new RouteCollection();
+
+        foreach ($panel->getRoutes() as $closure) {
+            $file = new ReflectionFunction($closure)->getFileName();
+
+            if ($file === false) {
+                throw new LogicException(sprintf('A routes() closure of panel "%s" is declared in no file, so its routes could not be tracked for the router cache.', $panel->getId()));
+            }
+
+            $loader = $this->routeFileLoader ?? throw new LogicException('The panel route loader was built without the routing PHP file loader, so it cannot hand a routes() closure its RoutingConfigurator: get the loader from the container.');
+
+            $panel->evaluate($closure, typedInjections: [
+                RoutingConfigurator::class => new RoutingConfigurator($routes, $loader, $file, $file, $this->environment),
+            ]);
+
+            $routes->addResource(new FileResource($file));
+        }
+
+        $routes->addNamePrefix($panel->generateRouteName(''));
+        $routes->addDefaults(['_sylament_panel' => $panel->getId()]);
+
+        foreach ($routes->all() as $name => $route) {
+            $path = $route->getPath();
+            $route->setPath($path === '/' ? $panelPath : '/' . mb_ltrim(mb_rtrim($panelPath, '/') . $path, '/'));
+
+            $this->claimRouteName($owners, $name, sprintf('a routes() closure of panel "%s"', $panel->getId()));
+        }
+
+        return $routes;
+    }
+
+    /**
+     * A route of the panel's own and a page answering one method at one path leave one of them
+     * unreachable, whichever the router meets first, so the pair is refused.
+     */
+    private function assertOwnRoutesLeavePathFree(RouteCollection $own, Panel $panel, string $path, string $ownerDescription): void
+    {
+        foreach ($own->all() as $name => $route) {
+            if ($route->getPath() === $path && ($route->getMethods() === [] || in_array('GET', $route->getMethods(), true))) {
+                throw new LogicException(sprintf('The route "%s" a routes() closure of panel "%s" mounts answers GET at "%s", where %s is mounted: give it another path or method.', $name, $panel->getId(), $path, $ownerDescription));
+            }
+        }
+    }
+
+    /**
+     * @param array<string, string> $owners
+     */
+    private function claimRouteName(array &$owners, string $name, string $ownerDescription): void
+    {
+        if (isset($owners[$name])) {
+            throw new LogicException(sprintf('The route name "%s" is already mounted by %s — %s derives the same name.', $name, $owners[$name], $ownerDescription));
+        }
+
+        $owners[$name] = $ownerDescription;
     }
 
     /**
@@ -127,11 +254,7 @@ final readonly class PanelRouteLoader
      */
     private function addRoute(RouteCollection $routes, array &$owners, string $name, string $path, Panel $panel, string $pageClass, string $ownerDescription, array $extraDefaults = []): void
     {
-        if (isset($owners[$name])) {
-            throw new LogicException(sprintf('The route name "%s" is already mounted by %s — %s derives the same name.', $name, $owners[$name], $ownerDescription));
-        }
-
-        $owners[$name] = $ownerDescription;
+        $this->claimRouteName($owners, $name, $ownerDescription);
 
         $this->assertPagePlaceholdersMount($path, $pageClass, $extraDefaults['_sylament_parent_params'] ?? []);
 

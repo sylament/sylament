@@ -8,12 +8,14 @@ use Sylament\Panels\Commands\InstallCommand;
 use Sylament\Panels\Commands\InstalledPackageReader;
 use Sylament\Panels\Contracts\Plugin;
 use Sylament\Panels\Controllers\PageController;
+use Sylament\Panels\Controllers\RedirectToHomeController;
 use Sylament\Panels\DependencyInjection\Compiler\GlobalSearchProviderPass;
 use Sylament\Panels\DependencyInjection\Compiler\PageComponentPass;
 use Sylament\Panels\DependencyInjection\Compiler\PluginResolverPass;
 use Sylament\Panels\DependencyInjection\Compiler\RelationManagerComponentPass;
 use Sylament\Panels\DependencyInjection\Compiler\ResourcePass;
 use Sylament\Panels\DependencyInjection\PluginResolver;
+use Sylament\Panels\EventListener\BootCurrentPanelListener;
 use Sylament\Panels\GlobalSearch\GlobalSearchProviderRegistry;
 use Sylament\Panels\GlobalSearch\Providers\Contracts\GlobalSearchProvider;
 use Sylament\Panels\GlobalSearch\Providers\DefaultGlobalSearchProvider;
@@ -29,6 +31,7 @@ use Sylament\Panels\Twig\Extension\PanelExtension;
 use Sylament\Support\SylamentBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\HttpKernel\KernelEvents;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
@@ -128,8 +131,18 @@ class SylamentPanelsBundle extends SylamentBundle
             ->set(PageController::class)
                 ->autowire()
                 ->tag('controller.service_arguments')
+            ->set(RedirectToHomeController::class)
+                ->autowire()
+                ->tag('controller.service_arguments')
+            ->set('sylament_panels.boot_current_panel_listener', BootCurrentPanelListener::class)
+                ->autowire()
+                ->tag('kernel.event_listener', ['event' => KernelEvents::CONTROLLER])
             ->set('sylament_panels.route_loader', PanelRouteLoader::class)
                 ->autowire()
+                ->args([
+                    '$routeFileLoader' => service('routing.loader.php'),
+                    '$environment' => param('kernel.environment'),
+                ])
                 ->tag('routing.route_loader')
             ->set('sylament_panels.install_command', InstallCommand::class)
                 ->args([

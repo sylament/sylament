@@ -409,6 +409,12 @@ describe('urls', function (): void {
             ->and($this::getContainer()->get(RouterInterface::class)->getRouteCollection()->get("{$baseName}.index")?->getPath())->toBe('/admin/articles');
     });
 
+    it("composes the route base name after its panel's domain too when the panel has two", function (): void {
+        $domains = $this::getContainer()->get(PanelRegistry::class)->get('routing-domains');
+
+        expect($this::getContainer()->get(ArticleResource::class)->getRouteBaseName($domains))->toBe('sylament.routing-domains.a.routing.test.resources.articles');
+    });
+
     it('answers for the panel its page was opened in when a live request mints the URL', function (): void {
         $this->seed($alpha = new Article('Alpha'));
 

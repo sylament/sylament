@@ -1,13 +1,17 @@
 ---
-description: 'The panel route loader, the page controller every panel route points at, and the document template it renders.'
+description: 'The panel route loader, the page controller every panel route points at, the home route, the listener that boots a panel route''s panel, and the document template the controller renders.'
 ports:
   - vendor/filament/filament/routes/web.php
   - vendor/filament/filament/src/Panel/Concerns/HasRoutes.php
   - vendor/filament/filament/src/Pages/Concerns/HasRoutes.php
   - vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php
+  - vendor/filament/filament/src/Http/Controllers/RedirectToHomeController.php
+  - vendor/filament/filament/src/Http/Middleware/SetUpPanel.php
   - vendor/filament/filament/resources/views/components/layout/base.blade.php
 owns:
   - packages/panels/src/Controllers/PageController.php
+  - packages/panels/src/Controllers/RedirectToHomeController.php
+  - packages/panels/src/EventListener/
   - packages/panels/src/Panel/Concerns/HasRoutes.php
   - packages/panels/src/Routing/
   - packages/panels/templates/partials/Document/index.html.twig
@@ -22,7 +26,13 @@ The page chrome the page's own component renders is [custom-pages.md](custom-pag
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`HasRoutes`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php): `path()` / `getPath()` | [`Panel/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasRoutes.php) | done | — | [diverges](#the-route-import-carries-no-prefix-because-the-panel-path-is-authoritative) |
-| `HasRoutes`: domains, the home URL, the route closures, `getUrl()` and `getRedirectUrl()` | the rest of `HasRoutes.php` | todo | — | — |
+| [`HasRoutes`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php): `domain()` / `domains()` / `getDomains()` | [`Panel/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasRoutes.php) | done | — | [diverges](#a-domain-is-a-literal-host-and-the-routes-keep-the-one-they-were-built-with) · [semantics](#a-panel-on-a-domain-mounts-before-a-panel-on-none-and-two-panels-on-one-host-and-path-throw) |
+| [`HasRoutes`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php): `generateRouteName()` / `route()` / `registerRoutesForDomain()` | [`Panel/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasRoutes.php) and `FilamentManager::getCurrentDomain()` | done | — | [semantics](#a-panel-on-two-or-more-domains-mounts-one-route-set-per-domain-named-after-it) · [diverges](#the-current-domain-is-the-first-wherever-the-host-is-none-of-the-panels-domains) |
+| [`HasRoutes`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php): `routes()` / `getRoutes()` | [`Panel/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasRoutes.php) and [`routes/web.php`](../../../vendor/filament/filament/routes/web.php)'s `getRoutes()` loop | done | — | [diverges](#a-routes-closure-builds-on-symfonys-routingconfigurator-and-mounts-before-the-pages) |
+| [`HasRoutes`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php): `homeUrl()` / `getHomeUrl()`, `getUrl()` and `getRedirectUrl()` | [`Panel/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasRoutes.php) | done | — | [semantics](#geturl-is-the-home-route-or-the-root-page-and-gethomeurl-only-the-panels-own-value) |
+| [`RedirectToHomeController`](../../../packages/panels/src/Controllers/RedirectToHomeController.php) and the `home` route | [`Http/Controllers/RedirectToHomeController.php`](../../../vendor/filament/filament/src/Http/Controllers/RedirectToHomeController.php) and [`routes/web.php`](../../../vendor/filament/filament/routes/web.php)'s `home` route | done | — | [diverges](#the-home-route-answers-404-where-filament-would-redirect-it-to-itself) |
+| [`BootCurrentPanelListener`](../../../packages/panels/src/EventListener/BootCurrentPanelListener.php): every panel route boots its panel | [`Http/Middleware/SetUpPanel.php`](../../../vendor/filament/filament/src/Http/Middleware/SetUpPanel.php) on the panel's route group | done | — | [semantics](#every-panel-route-boots-its-panel-before-its-controller-runs) |
+| A test reaching a panel on domains | no Filament counterpart: Laravel's test client takes its host from `APP_URL` | done | — | [semantics](#a-test-reaches-a-panel-on-domains-through-a-client-given-one-of-them) |
 | [`PanelRouteLoader`](../../../packages/panels/src/Routing/PanelRouteLoader.php), the page family | [`routes/web.php`](../../../vendor/filament/filament/routes/web.php)'s page loop and [`Pages/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasRoutes.php)' `registerRoutes()` / `routes()` | done | — | [semantics](#panelrouteloader-mounts-the-whole-panel-surface-in-one-pass-over-the-panel-registry) · [diverges](#the-route-import-carries-no-prefix-because-the-panel-path-is-authoritative) |
 | [`PanelRouteLoader`](../../../packages/panels/src/Routing/PanelRouteLoader.php), the resource family and its nesting | [`Resources/Resource/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php)' `registerRoutes()` / `routes()` | done | — | [semantics](#panelrouteloader-mounts-the-whole-panel-surface-in-one-pass-over-the-panel-registry) · [nested-resources.md](nested-resources.md) |
 | [`PanelRouteLoader`](../../../packages/panels/src/Routing/PanelRouteLoader.php), the route-name collision guard | no Filament counterpart | done | — | [diverges](#two-mounts-deriving-one-route-name-throw-and-a-path-collision-stays-unguarded) |
@@ -42,7 +52,7 @@ The page chrome the page's own component renders is [custom-pages.md](custom-pag
 | The document's notifications outlet | `@livewire(Notifications::class)` in `base.blade.php` | done | — | [semantics](#the-notifications-outlet-is-the-documents-and-the-actions-outlet-is-not) |
 | The document `<title>` reduces a `Markup` page title and brand name to their text | [`base.blade.php:37-38`](../../../vendor/filament/filament/resources/views/components/layout/base.blade.php)'s `trim(strip_tags(…))` | todo | — | [detail](#the-document-title-prints-a-markup-page-title-or-brand-name-raw) |
 | The document's `lang` and `dir` from the locale switcher's locale | [`base.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/base.blade.php)'s `<html lang dir>` | done | — | [diverges](#the-documents-lang-and-dir-follow-the-locale-switcher-and-dir-comes-from-icu-not-a-catalogue-key) |
-| Access control on a panel's live requests | [`Panel/Concerns/HasMiddleware.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasMiddleware.php)'s `authMiddleware()` and persistent middleware | blocked | authorization | [detail](#a-panels-access-rules-do-not-reach-its-live-requests) |
+| Access control on a panel's live requests | [`Panel/Concerns/HasMiddleware.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasMiddleware.php)'s `authMiddleware()` and persistent middleware | blocked | authorization | [detail](#a-panels-access-rules-do-not-reach-its-live-requests) · [page.md](page.md#a-live-request-is-refused-on-a-host-that-is-none-of-its-panels-domains) |
 | _rest not audited yet_ | — | — | — | — |
 
 ## Blocks
@@ -80,6 +90,7 @@ Every action, save, delete and re-render of a panel page reaches the server thro
 So an `access_control` rule on the panel's path, or a listener keyed on its route names, guards the page load and none of its live requests, while `#[IsGranted]` on a page class guards its live requests and not the page load.
 A live request knows its panel only once the page's panel prop hydrates ([semantics](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates)), which is after the firewall and every `kernel.request` listener have run.
 No Sylament code checks access on a live request.
+The [host check](page.md#a-live-request-is-refused-on-a-host-that-is-none-of-its-panels-domains) a panel on domains applies to its live requests is no authorization: it refuses a host the panel is not served on and nothing else.
 UX's props checksum binds the props to the component name and `framework.secret` (`LiveComponentHydrator::calculateChecksum()`), not to a user, a session or a time, so a live request carrying props one user received is accepted from anyone who sends it.
 A table action's record key travels in the action's arguments, which the checksum does not cover, so authorization has to check the record itself on every call.
 Filament applies a panel's `authMiddleware()` to every Livewire update as persistent middleware ([`HasMiddleware.php:50-60`](../../../vendor/filament/filament/src/Panel/Concerns/HasMiddleware.php)), and `CanAuthorizeAccess` checks access again on hydrate ([custom-pages.md](custom-pages.md)).
@@ -107,9 +118,45 @@ A flat route carries neither.
 The loader refuses two shapes Filament builds silently: a chain naming a resource the panel does not register, and a parent parameter colliding with `record` or with an ancestor's.
 
 Two things beyond mounting.
-Every page class file, every resource class file and every provider class file is added to the collection as a `FileResource`: the routes are derived from method bodies (`getSlug()`, `$routePath`, `getPages()`, `panel()`) that Symfony's `ObjectLoader` cannot see — it tracks only the loader class and its parents — so without them a dev-mode route cache would survive a renamed slug.
+Every page class file, every resource class file, every provider class file and the file of every [`routes()` closure](#a-routes-closure-builds-on-symfonys-routingconfigurator-and-mounts-before-the-pages) is added to the collection as a `FileResource`: the routes are derived from method bodies (`getSlug()`, `$routePath`, `getPages()`, `panel()`) that Symfony's `ObjectLoader` cannot see — it tracks only the loader class and its parents — so without them a dev-mode route cache would survive a renamed slug.
 And an entry that is not the subclass it claims to be throws a `LogicException` naming the class, at route-build time rather than at the request that finally hits it: `pages()` entries against `Page`, `resources()` entries against `Resource`, and a resource's own `getPages()` entries against `Page`.
 A third refusal has the same shape: [every `{placeholder}` in a mounted path must reach the page](#the-loader-refuses-a-placeholder-the-page-cannot-mount-which-filament-does-not) — through a parent key the loader folds itself, a `mount()` parameter, or a public property — else ux paints the leftover onto the live root as a stray HTML attribute and nothing reports it.
+
+### A panel on two or more domains mounts one route set per domain, named after it
+
+[`PanelRouteLoader`](../../../packages/panels/src/Routing/PanelRouteLoader.php) builds a panel once per domain, inside [`registerRoutesForDomain()`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php), and binds each set to its domain with `setHost()`, so a domain panel's routes match on that host alone, in any letter case.
+[`generateRouteName()`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php) is `sylament.<panel>.<name>` for a panel on no domain or one, and `sylament.<panel>.<domain>.<name>` for a panel on two or more, as Filament's `filament.<panel>.<domain>.<name>`.
+[`Page::getRouteName()`](page.md#getnavigationitems-takes-the-panel-rather-than-reaching-a-facade) and [`Resource::getRouteBaseName()`](resource.md#the-route-base-name-is-composed-in-one-place) compose through it, so every name is unchanged for zero or one domain, and adding a panel's second domain renames each of its routes; `$panel->route('pages.settings')` is the spelling that survives it.
+While the loader builds a domain's set, the name carries that domain; anywhere else it carries the current domain: the router context's host when it is one of the panel's domains, compared in lower case and named as the panel spells it, else [the first domain](#the-current-domain-is-the-first-wherever-the-host-is-none-of-the-panels-domains).
+The context's host is the current request's, or `framework.router.default_uri`'s in the console, whose scheme, port and base path a domain route keeps.
+A link from one host to a route on another is generated as `//host/path` where Laravel would answer `/path`, because Symfony's `UrlGenerator` keeps the host whenever it differs from the context's, and `route(absolute: false)` and a navigation item's URL do so too.
+
+### A panel on a domain mounts before a panel on none, and two panels on one host and path throw
+
+The loader adds every panel's routes bound to a domain before every panel's routes bound to none, keeping each group in registration order, so a panel on no domain at `''` never answers a domain panel's host first, as Laravel's router prefers a domain route whatever its order.
+Two panels that would mount at one path on one host, or two panels on no domain at one path, throw a `LogicException` naming both, where Filament lets the first registered answer.
+The host is compared in lower case and the path after the loader's trim, so `path('admin/')` and `path('admin')` are one mount.
+
+### Every panel route boots its panel before its controller runs
+
+[`BootCurrentPanelListener`](../../../packages/panels/src/EventListener/BootCurrentPanelListener.php), an `@internal` `kernel.controller` listener, calls `CurrentPanel::boot()` for every request whose attributes carry `_sylament_panel`: a page, the home route and every [route of the panel's own](#a-routes-closure-builds-on-symfonys-routingconfigurator-and-mounts-before-the-pages).
+So a controller of a `routes()` route sees the plugins' `boot()`, the `bootUsing()` callbacks and `sy_current_panel()` as a page does, as Filament's `SetUpPanel` middleware boots the panel for its whole route group.
+`CurrentPanel::boot()` boots at most once per main request, so `PageController`'s own call finds the panel booted.
+The bundle tags the listener `kernel.event_listener`, so panels needs no `symfony/event-dispatcher` require.
+
+### `getUrl()` is the home route or the root page, and `getHomeUrl()` only the panel's own value
+
+[`getUrl()`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php) answers the absolute URL of the panel's root: the root page's route when a page sits there, else the `home` route, both through the router, so a domain panel's URL names its host.
+Filament answers `url($this->getPath())` when no `home` route exists, on the current host; a page at the root is what removes the `home` route here, so its route is the one generated.
+[`getRedirectUrl()`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php) is Filament's arm for a panel without login or tenancy: the URL of the first item of the first navigation group, else `getUrl()`, where Filament answers `url($this->getPath())`.
+It reads [`getNavigation()`](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets), so a navigation item's URL comes back as its path, or `//host/path` across hosts.
+`getHomeUrl()` evaluates what `homeUrl()` was given, `null` by default, as Filament's; the fallback to `getUrl()` the logo links to is the shell's, as Filament's `FilamentManager::getHomeUrl()` adds it.
+
+### A test reaches a panel on domains through a client given one of them
+
+The test client's host is `localhost`, so a GET to a domain panel's path finds no route and a live request to one of its pages answers 404.
+A test gives the client one of the panel's domains with `$client->setServerParameter('HTTP_HOST', 'admin.example.test')` and passes it as `client:` to `visit()` and `createLiveComponent()`, or visits an absolute URL on that host; FrameworkBundle's `test.client.parameters` sets it for a whole suite.
+The testing API's calls in the test process run outside any request, so they [skip the host check](page.md#a-live-request-is-refused-on-a-host-that-is-none-of-its-panels-domains) and name a two-domain panel's routes after its first domain, or after the host of the request the client last sent, which the test process's router context keeps.
 
 ### The controller reads the document values off the un-mounted page
 
@@ -180,6 +227,39 @@ A `<meta name="turbo-root">` that would make leaving a panel one request instead
 
 ## Divergences
 
+### A domain is a literal host, and the routes keep the one they were built with
+
+[`domains()`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php) throws a `LogicException` for a domain that is no hostname (`FILTER_VALIDATE_DOMAIN` with `FILTER_FLAG_HOSTNAME`): one carrying a scheme, a port, a path, a `%param%` container placeholder or a `{placeholder}` of a route host, where Filament takes any string into a route domain.
+The router resolves a `%param%` when it loads the routes, but `getDomains()`, the route names and the live host check read the raw placeholder, so a panel would generate and check against a host nobody sends; `%env()%` the router refuses outright.
+A domain that differs per environment reaches the provider through its constructor, `#[Autowire(param: 'app.admin_domain')]` or `#[Autowire(env: 'ADMIN_DOMAIN')]`, and is passed to `domains()` as a literal.
+A panel's path and domains are read when the routes are built and are then part of the router cache: in debug a change to a provider's file or to the compiled container rebuilds it, but an environment variable read through `#[Autowire(env:)]` or an env-backed parameter keeps the value it had when the cache was built until `cache:clear`, and a production cache never rebuilds by itself.
+`getDomains()` returns the domains as given, as Filament's.
+
+### The current domain is the first wherever the host is none of the panel's domains
+
+Filament's `FilamentManager::getCurrentDomain()` answers the domain `setCurrentDomain()` set, the first domain in unit tests, throws a `LogicException` in the console, and answers the request's host otherwise, even a host that is none of the panel's.
+The port answers the router context's host when it is one of the panel's domains and the first domain everywhere else: with no request, in the console without a matching `default_uri`, in the tester's mount, and from a page of another panel on another host.
+Filament's console exception would make every link from such a page to a two-domain panel a 500, and its foreign-host arm a name no route has.
+There is no `setCurrentDomain()`: the context's host is what a request or `default_uri` sets.
+
+### A `routes()` closure builds on Symfony's `RoutingConfigurator`, and mounts before the pages
+
+[`routes()`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php) appends a closure, ignoring `null` where Filament appends it; the loader evaluates each through the panel's `evaluate()` with a `RoutingConfigurator` over the panel's own collection injected by type and the panel by type, where Filament calls it with the panel alone inside Laravel's route group.
+The configurator is Symfony's own over the router's PHP file loader, with the closure's file as its path and the kernel's environment as its `env()`, so `$routes->add('reports', '/reports/{year}')->controller(ReportController::class)` and an `import()` relative to that file work as in `config/routes.php`.
+The loader then prefixes every name with `generateRouteName('')`, mounts every path under the panel's path (`/` at the panel's root, as an import's `trailing_slash_on_root: false`), binds the set to the domain it is building and sets `_sylament_panel` to the panel's id, overwriting a host or `_sylament_panel` the closure gave.
+So `$panel->route('reports', ['year' => 2026])` generates it, and [the panel boots](#every-panel-route-boots-its-panel-before-its-controller-runs) before its controller runs.
+The panel's own routes are added before its pages and resources, as Filament registers them before the page loop, so a static `/articles/export` of its own wins over `/articles/{record}`.
+A route of its own that takes a page's or a resource page's route name, or answers `GET` on the exact path one is mounted at, throws a `LogicException` naming both, where Laravel lets one silently replace the other.
+A route of its own at the panel's root sits ahead of the `home` route there, which then only generates the root's URL.
+The closure's file is tracked for the router cache; a collaborator it calls is not.
+
+### The home route answers 404 where Filament would redirect it to itself
+
+The loader mounts `sylament.<panel>.home` at the panel's path, after the pages and resources, pointing at the `@internal` [`RedirectToHomeController`](../../../packages/panels/src/Controllers/RedirectToHomeController.php), only when no page sits at the panel's root.
+Filament from Laravel 13 leaves `home` out when any `GET` route claims the root, a route of the panel's own included; here such a route sits ahead of `home`, which keeps `getUrl()` generating the root's URL.
+It redirects to [`getRedirectUrl()`](#geturl-is-the-home-route-or-the-root-page-and-gethomeurl-only-the-panels-own-value), and answers 404 when that is `null`, as Filament's, or is the `home` route's own URL, absolute or as a path.
+Filament's non-auth arm sends a panel with no root page and no navigation item back to `url($this->getPath())`, which is the `home` route again: a redirect loop there.
+
 ### The document's `lang` and `dir` follow the locale switcher, and `dir` comes from ICU, not a catalogue key
 
 `PageController` takes Symfony's `LocaleSwitcher` and gives the Document's `htmlAttributes` `lang`, the switcher's locale with `_` replaced by `-` as Filament's `str_replace('_', '-', app()->getLocale())` does, and `dir`, `rtl` when `Locale::isRightToLeft()` says so and `ltr` otherwise.
@@ -248,9 +328,10 @@ Every mount goes through one `addRoute()` that records the name's owner and thro
 The compile-time [component-name check](page.md#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute) does not cover this and cannot: it keys on the FQCN, which is exactly what differs when two classes derive one slug.
 Two of the three collision kinds are pinned; the third, a resource page landing on a panel page's name, runs through the same `$owners` map with no per-kind branch.
 
-The guard covers **names**, not **paths**.
-Two mounts that derive one path under two different names both reach the collection, and the router answers one of them — first-wins, silently.
+The guard covers **names**, and paths only where a route is not one of the panel's derived mounts.
+Two pages or resource pages that derive one path under two different names both reach the collection, and the router answers one of them — first-wins, silently.
 That stays unguarded on purpose.
+A [route of the panel's own](#a-routes-closure-builds-on-symfonys-routingconfigurator-and-mounts-before-the-pages) on a page's exact path and method, and [two panels on one host and path](#a-panel-on-a-domain-mounts-before-a-panel-on-none-and-two-panels-on-one-host-and-path-throw), are refused, because each compares the literal paths the loader mounts.
 A path collision is at least *visible*: both routes are listed in `debug:router`, with their paths, where a name collision shows up nowhere at all.
 And a useful path guard would have to reason about placeholder equivalence (`/{record}/edit` and `/{id}/edit` are the same path) and about matcher precedence between a static and a dynamic segment — router work, not loader work, and duplicating it would only add a second opinion that can disagree with the real matcher.
 Revisit if a real panel hits it.

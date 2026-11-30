@@ -248,7 +248,7 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
 
     public static function getRouteName(Panel $panel): string
     {
-        return sprintf('sylament.%s.pages.%s', $panel->getId(), str_replace('/', '.', static::getSlug()));
+        return $panel->generateRouteName('pages.' . str_replace('/', '.', static::getSlug()));
     }
 
     public static function getComponentName(): string

@@ -171,6 +171,12 @@ describe('routes', function (): void {
             ->and($router->generate(MonthlyReportPage::getRouteName($panels->get('pages'))))->toBe('/pages/reports/monthly')
             ->and($router->generate(NotesPage::getRouteName($panels->get('pages-shared'))))->toBe('/pages-shared/notes-page');
     });
+
+    it("names a page's route after its panel's domain too when the panel has two", function (): void {
+        $domains = $this::getContainer()->get(PanelRegistry::class)->get('routing-domains');
+
+        expect(NotesPage::getRouteName($domains))->toBe('sylament.routing-domains.a.routing.test.pages.notes-page');
+    });
 });
 
 describe('body', function (): void {

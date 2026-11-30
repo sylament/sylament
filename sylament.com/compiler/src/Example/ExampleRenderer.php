@@ -87,13 +87,18 @@ final readonly class ExampleRenderer
      */
     private function renderSchema(Example $example, string $key): string
     {
-        $components = is_array($example->value) ? $example->value : [$example->value];
+        // The file's components are memoised for the whole compile, so each render binds clones:
+        // a component caches the key of the first schema it renders in.
+        $components = [];
 
-        if (! array_all($components, static fn (mixed $component): bool => $component instanceof Component)) {
-            throw new LogicException(sprintf('The schema example %s returns no schema components.', $example->name));
+        foreach (is_array($example->value) ? $example->value : [$example->value] as $component) {
+            if (! $component instanceof Component) {
+                throw new LogicException(sprintf('The schema example %s returns no schema components.', $example->name));
+            }
+
+            $components[] = $component->getClone();
         }
 
-        /** @var list<Component> $components */
         $host = new class implements InteractsWithSchemas {
             use HasSchemas;
 

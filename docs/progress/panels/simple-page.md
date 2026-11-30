@@ -37,7 +37,7 @@ Filament's page-tier `HasMaxWidth` trait (`$maxWidth`, `getMaxWidth()`) is `@dep
 | [`hasLogo()`](../../../packages/panels/src/Pages/SimplePage.php) | the same | done | — | — |
 | [`getLayoutData()`](../../../packages/panels/src/Pages/SimplePage.php) | the same | done | — | [diverges](#getlayoutdata-answers-two-keys-where-filaments-answers-three) |
 | [`$shouldRegisterNavigation = false`](../../../packages/panels/src/Pages/SimplePage.php) | no counterpart — Filament's `SimplePage` is unroutable | done | — | [diverges](#simplepage-extends-page-so-it-is-routable-and-hides-itself-from-navigation) |
-| [`Pages\Concerns\HasTopbar`](../../../packages/panels/src/Pages/Concerns/HasTopbar.php) — `$hasTopbar` + `hasTopbar()` | [`Pages/Concerns/HasTopbar.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasTopbar.php) | done | — | — |
+| [`Pages\Concerns\HasTopbar`](../../../packages/panels/src/Pages/Concerns/HasTopbar.php) — `$hasTopbar` + `hasTopbar()` | [`Pages/Concerns/HasTopbar.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasTopbar.php) | done | — | [semantics](#a-simple-pages-hastopbar-is-the-simple-layouts-and-the-panels-topbar-the-shells) |
 | [`SimpleLayout`](../../../packages/panels/templates/components/SimpleLayout/index.html.twig) | [`layout/simple.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/simple.blade.php) | done | — | [diverges](#the-simple-layouts-auth-gates-are-absent-and-the-strip-holds-the-ordinary-user-menu) |
 | [`SimpleHeader`](../../../packages/panels/templates/components/SimpleHeader/index.html.twig) | [`header/simple.blade.php`](../../../vendor/filament/filament/resources/views/components/header/simple.blade.php) | done | — | — |
 | The simple page's render-hook positions (`panels::simple-page.start`, `.end`) | `page/simple.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-simple-page-renders-filaments-positions-at-its-roots-edges) |
@@ -66,6 +66,11 @@ Filament's page-tier `HasMaxWidth` trait (`$maxWidth`, `getMaxWidth()`) is `@dep
 | `simple_layout_content` | [`SimpleLayout`](../../../packages/panels/templates/components/SimpleLayout/index.html.twig) | the page's content | `<main id="sy-pa-main">` | no |
 
 ## Semantics
+
+### A simple page's `hasTopbar` is the simple layout's, and the panel's `topbar()` the shell's
+
+`Pages\Concerns\HasTopbar` gives a simple page its own `$hasTopbar`, which reaches `SimpleLayout` through `getLayoutData()` and decides its header strip alone.
+The panel's `topbar()` ([panel.md](panel.md)) is another trait of the same name in `Panel\Concerns`, read only by the full shell's [layout variant](layout-templates.md#the-layout-variant-is-one-reading-of-the-panels-flags), so a panel without a topbar leaves its simple pages' strip as they set it, as Filament's two traits do.
 
 ### The width resolution is one ladder in the controller
 

@@ -8,6 +8,7 @@ use Closure;
 use Sylament\Panels\Panel\Concerns\HasAssets;
 use Sylament\Panels\Panel\Concerns\HasBrandLogo;
 use Sylament\Panels\Panel\Concerns\HasBrandName;
+use Sylament\Panels\Panel\Concerns\HasBreadcrumbs;
 use Sylament\Panels\Panel\Concerns\HasColors;
 use Sylament\Panels\Panel\Concerns\HasComponents;
 use Sylament\Panels\Panel\Concerns\HasDarkMode;
@@ -25,7 +26,10 @@ use Sylament\Panels\Panel\Concerns\HasRoutes;
 use Sylament\Panels\Panel\Concerns\HasSidebar;
 use Sylament\Panels\Panel\Concerns\HasSubNavigation;
 use Sylament\Panels\Panel\Concerns\HasTheme;
+use Sylament\Panels\Panel\Concerns\HasTopbar;
+use Sylament\Panels\Panel\Concerns\HasTopNavigation;
 use Sylament\Panels\Panel\Concerns\HasUnsavedChangesAlerts;
+use Sylament\Panels\Panel\LayoutVariant;
 use Sylament\Support\Components\Component;
 
 class Panel extends Component
@@ -33,6 +37,7 @@ class Panel extends Component
     use HasAssets;
     use HasBrandLogo;
     use HasBrandName;
+    use HasBreadcrumbs;
     use HasColors;
     use HasComponents;
     use HasDarkMode;
@@ -50,6 +55,8 @@ class Panel extends Component
     use HasSidebar;
     use HasSubNavigation;
     use HasTheme;
+    use HasTopbar;
+    use HasTopNavigation;
     use HasUnsavedChangesAlerts;
 
     protected bool|Closure $isDefault = false;
@@ -94,5 +101,13 @@ class Panel extends Component
     public function isDefault(): bool
     {
         return (bool) $this->evaluate($this->isDefault);
+    }
+
+    /**
+     * @internal the shell's variant, read from the panel's flags on each call
+     */
+    public function getLayoutVariant(): LayoutVariant
+    {
+        return new LayoutVariant($this);
     }
 }

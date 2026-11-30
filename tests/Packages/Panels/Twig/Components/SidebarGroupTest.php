@@ -81,3 +81,12 @@ it('draws its icon over items that carry none, and refuses an item icon beside i
         ->and(fn (): Crawler => $render(NavigationItem::make('Outline')->activeIcon('support:heart')))
         ->toThrow(RuntimeError::class, 'Navigation group [Drafts] has an icon but one or more of its items also have icons. Either the group or its items can have icons, but not both.');
 });
+
+it("marks an item without an icon in a labelled group with Filament's grouped dot, and a loose one with nothing", function (): void {
+    $render = fn (?string $label): Crawler => $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
+        'group' => NavigationGroup::make($label)->items([NavigationItem::make('Outline')->url('/outline')]),
+    ])->crawler();
+
+    expect($render('Drafts')->filter('.sy-pa-sidebar-item a .sy-pa-sidebar-item-grouped-border[aria-hidden="true"]')->count())->toBe(1)
+        ->and($render(null)->filter('.sy-pa-sidebar-item-grouped-border')->count())->toBe(0);
+});

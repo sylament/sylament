@@ -34,22 +34,33 @@ describe('document', function (): void {
         expect($this->visit('/panel-routing/sign-in')->filter('body')->attr('data-screen'))->toBe('sign-in');
     });
 
-    it('stamps the theme from storage in a head script, the one script the document writes', function (): void {
+    it("stamps the theme and the sidebar's stored state from storage in a head script each, and writes no script in the body", function (): void {
         $page = $this->visit('/panel-routing');
+        $count = fn (string $key): int => $page->filter('head script')->reduce(fn (Crawler $script): bool => str_contains($script->text(), $key))->count();
 
-        expect($page->filter('head script')->reduce(fn ($script): bool => str_contains($script->text(), 'sylament.theme'))->count())->toBe(1)
+        expect([$count('sylament.theme'), $count('sylament.panels.sidebar.desktopOpen')])->toBe([1, 1])
             ->and($page->filter('body script')->count())->toBe(0);
     });
 
-    it('writes the theme script ahead of the stylesheet, so the first paint is already themed', function (): void {
+    it('writes the theme script, then the sidebar script, ahead of the stylesheet, so the first paint is already themed and collapsed', function (): void {
         $this::bootKernel(['environment' => 'registered_colors']);
 
         $head = $this->visit('/panel-routing')->filter('head > script, head > style')->each(
-            fn (Crawler $element): string => $element->nodeName() === 'style' ? 'style' : (str_contains($element->text(), 'sylament.theme') ? 'theme' : 'other script'),
+            fn (Crawler $element): string => match (true) {
+                $element->nodeName() === 'style' => 'style',
+                str_contains($element->text(), 'sylament.theme') => 'theme',
+                str_contains($element->text(), 'sylament.panels.sidebar.desktopOpen') => 'sidebar',
+                default => 'other script',
+            },
         );
 
-        expect($head)->toContain('theme', 'style')
-            ->and(array_search('theme', $head, true))->toBeLessThan(array_search('style', $head, true));
+        expect(array_slice(array_values(array_unique($head)), 0, 3))->toBe(['theme', 'sidebar', 'style']);
+    });
+
+    it('tells the sidebar script whether the panel collapses its sidebar on a wide screen', function (): void {
+        $collapsible = fn (string $uri): ?string => $this->visit($uri)->filter('head script[data-collapsible]')->attr('data-collapsible');
+
+        expect([$collapsible('/panel-routing'), $collapsible('/panel-rail/notes-page'), $collapsible('/panel-topbarless')])->toBe(['false', 'true', 'true']);
     });
 
     it('hands the page to a layout component it names, with the layout contract', function (): void {
@@ -65,13 +76,14 @@ describe('document', function (): void {
         expect(fn (): mixed => $this->visit('/panel-routing/missing-layout'))->toThrow(RuntimeError::class, 'Unknown component "App:MissingLayout"');
     });
 
-    it('nonces the head script, the importmap and the palette styles under a CSP bundle', function (): void {
+    it('nonces the two head scripts, the importmap and the palette styles under a CSP bundle', function (): void {
         $this::bootKernel(['environment' => 'csp']);
 
         $head = $this->visit('/panel-routing')->filter('head');
         $script = '[nonce="fixture-script-nonce"]';
 
         expect($head->filter('script' . $script)->reduce(fn (Crawler $script): bool => str_contains($script->text(), 'sylament.theme')))->toHaveCount(1)
+            ->and($head->filter('script' . $script)->reduce(fn (Crawler $script): bool => str_contains($script->text(), 'sylament.panels.sidebar.desktopOpen')))->toHaveCount(1)
             ->and($head->filter('script[type="importmap"]' . $script))->toHaveCount(1)
             ->and($head->filter('script[type="module"]' . $script))->toHaveCount(1)
             ->and($head->filter('style[nonce="fixture-style-nonce"]'))->toHaveCount(2)

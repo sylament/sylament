@@ -22,14 +22,7 @@ owns:
 | [`isActive()`](../../../packages/panels/src/Navigation/NavigationGroup.php) | [`NavigationGroup.php`](../../../vendor/filament/filament/src/Navigation/NavigationGroup.php) | done | — | [diverges](#isactive-skips-hidden-items) |
 | [`fromEnum()`](../../../packages/panels/src/Navigation/NavigationGroup.php) | [`NavigationGroup.php`](../../../vendor/filament/filament/src/Navigation/NavigationGroup.php) | done | — | [semantics](#fromenum-reads-a-cases-label-icon-and-collapsed-state-off-its-contracts) · [diverges](#an-enum-case-that-is-a-message-labels-its-group-by-its-translation) |
 | [`extraSidebarAttributes()` / `getExtraSidebarAttributes()` / `getExtraSidebarAttributeBag()`](../../../packages/panels/src/Navigation/Concerns/HasExtraSidebarAttributes.php) | [`HasExtraSidebarAttributes.php`](../../../vendor/filament/filament/src/Navigation/Concerns/HasExtraSidebarAttributes.php) | done | — | [semantics](#a-groups-sidebar-attributes-print-on-its-entry-under-its-own-group-label) |
-| [`extraTopbarAttributes()` / `getExtraTopbarAttributes()` / `getExtraTopbarAttributeBag()`](../../../packages/panels/src/Navigation/Concerns/HasExtraTopbarAttributes.php) | [`HasExtraTopbarAttributes.php`](../../../vendor/filament/filament/src/Navigation/Concerns/HasExtraTopbarAttributes.php) | in progress | — | [detail](#the-topbar-attributes-render-once-the-topbar-draws-the-navigation) |
-
-## Details
-
-### The topbar attributes render once the topbar draws the navigation
-
-The group composes Filament's `HasExtraTopbarAttributes` beside `HasExtraSidebarAttributes`, so a group carries both sets from one definition.
-Filament prints the topbar set only on a group of its top navigation, and the topbar here draws no navigation yet ([layout-templates.md](layout-templates.md)), so the setter's attributes reach no markup until it does.
+| [`extraTopbarAttributes()` / `getExtraTopbarAttributes()` / `getExtraTopbarAttributeBag()`](../../../packages/panels/src/Navigation/Concerns/HasExtraTopbarAttributes.php) | [`HasExtraTopbarAttributes.php`](../../../vendor/filament/filament/src/Navigation/Concerns/HasExtraTopbarAttributes.php) | done | — | [semantics](#a-groups-topbar-attributes-print-on-its-top-navigation-entry) |
 
 ## Semantics
 
@@ -49,11 +42,16 @@ Both read the label and icon through the group's `@internal` `labelAndIconFromEn
 `extraSidebarAttributes()` replaces the set, or adds to it with `merge: true` (an identical array once), and [`SidebarGroup`](../../../packages/panels/templates/components/SidebarGroup/index.html.twig) prints the result on the group's `<li>` beside the attributes its caller passes, a class or a controller appended.
 `data-group-label` is written after them, so a set naming it never replaces the label the sidebar keys the group's collapsed state by.
 
+### A group's topbar attributes print on its top-navigation entry
+
+The group composes Filament's `HasExtraTopbarAttributes` beside `HasExtraSidebarAttributes`, so a group carries both sets from one definition.
+[`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) prints the topbar set on the `<li>` that holds a labelled group's dropdown under [top navigation](layout-templates.md#top-navigation-draws-labelled-groups-as-dropdowns-and-loose-items-as-links), where Filament hands it to the dropdown's root; a label-less group renders its items as links and prints none, as Filament's does.
+
 ### A group with an icon refuses items with icons of their own
 
 Filament's sidebar group template throws when a group has an icon and one of its visible items has an icon or an active icon, since the two columns of icons would misalign.
 `SidebarGroup` asks the group through an `@internal` `assertItemsHaveNoIcons()` before it draws, which throws Filament's `LogicException` (*"Navigation group [Library] has an icon but one or more of its items also have icons."*); a group with an icon over iconless items draws its icon in its label.
-Filament also nulls the item icons of a group shown as a dropdown on a collapsed rail, an arm that arrives with the collapsible sidebar.
+Where the group opens as a dropdown, on a collapsible rail or under top navigation, its items draw no icons instead, in the sidebar and in the dropdown alike ([diverges](layout-templates.md#a-group-with-an-icon-draws-its-items-without-icons-wherever-it-opens-as-a-dropdown)).
 
 ## Divergences
 

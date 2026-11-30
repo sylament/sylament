@@ -7,6 +7,12 @@
     hasThemeSwitcher = true,
     defaultThemeMode = 'system',
 
+    navigation = [],
+    hasNavigation = true,
+    hasTopNavigation = false,
+    isSidebarCollapsibleOnDesktop = false,
+    isSidebarFullyCollapsibleOnDesktop = false,
+
     end = sy_markup(block('end') ?? null)
 %}
 
@@ -18,19 +24,65 @@
     <nav id="sy-pa-topbar" class="sy-pa-topbar" aria-label="{{ 'layout.topbar.label'|trans(domain: 'sylament-panels') }}">
         {{ sy_render_hook('panels::topbar.start') }}
 
-        <button
-            {{ sy_attrs({
-                type: 'button',
-                class: 'sy-pa-topbar-open-sidebar-btn',
-                'aria-controls': 'sy-pa-sidebar',
-                'aria-expanded': 'false',
-                'aria-label': 'layout.actions.sidebar.toggle.label'|trans(domain: 'sylament-panels'),
-            }, stimulus_action(sidebarController, 'toggle')|stimulus_target(sidebarController, 'toggleButton')) }}
-        >
-            <twig:SylamentSupport:Icon icon="heroicons:bars-3" :alias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::TOPBAR_OPEN_SIDEBAR_BUTTON')" />
-        </button>
+        {% if hasNavigation %}
+            <button
+                {{ sy_attrs({
+                    type: 'button',
+                    class: 'sy-pa-topbar-open-sidebar-btn',
+                    'aria-controls': 'sy-pa-sidebar',
+                    'aria-expanded': 'false',
+                    'aria-label': 'layout.actions.sidebar.toggle.label'|trans(domain: 'sylament-panels'),
+                }, stimulus_action(sidebarController, 'toggle')|stimulus_target(sidebarController, 'toggleButton')) }}
+            >
+                <twig:SylamentSupport:Icon icon="heroicons:bars-3" :alias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::TOPBAR_OPEN_SIDEBAR_BUTTON')" />
+            </button>
+        {% endif %}
+
+        {% if isSidebarFullyCollapsibleOnDesktop %}
+            <twig:SylamentSupport:IconButton
+                class="sy-pa-topbar-expand-sidebar-btn"
+                color="gray"
+                size="lg"
+                icon="heroicons:bars-3"
+                :iconAlias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::TOPBAR_OPEN_SIDEBAR_BUTTON')"
+                :label="'layout.actions.sidebar.expand.label'|trans(domain: 'sylament-panels')"
+                aria-controls="sy-pa-sidebar"
+                aria-expanded="false"
+                {{ ...(stimulus_action(sidebarController, 'expand')|stimulus_target(sidebarController, 'expandButton')) }}
+            />
+        {% endif %}
 
         <div class="sy-pa-topbar-start">
+            {% if isSidebarCollapsibleOnDesktop or isSidebarFullyCollapsibleOnDesktop %}
+                <div class="sy-pa-topbar-collapse-sidebar-btn-ctn">
+                    {% if isSidebarCollapsibleOnDesktop %}
+                        <twig:SylamentSupport:IconButton
+                            class="sy-pa-topbar-open-collapse-sidebar-btn"
+                            color="gray"
+                            size="lg"
+                            icon="heroicons:chevron-right"
+                            :iconAlias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::SIDEBAR_EXPAND_BUTTON')"
+                            :label="'layout.actions.sidebar.expand.label'|trans(domain: 'sylament-panels')"
+                            aria-controls="sy-pa-sidebar"
+                            aria-expanded="false"
+                            {{ ...(stimulus_action(sidebarController, 'expand')|stimulus_target(sidebarController, 'expandButton')) }}
+                        />
+                    {% endif %}
+
+                    <twig:SylamentSupport:IconButton
+                        class="sy-pa-topbar-close-collapse-sidebar-btn"
+                        color="gray"
+                        size="lg"
+                        icon="heroicons:chevron-left"
+                        :iconAlias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON')"
+                        :label="'layout.actions.sidebar.collapse.label'|trans(domain: 'sylament-panels')"
+                        aria-controls="sy-pa-sidebar"
+                        aria-expanded="true"
+                        {{ ...(stimulus_action(sidebarController, 'collapse')|stimulus_target(sidebarController, 'collapseButton')) }}
+                    />
+                </div>
+            {% endif %}
+
             {{ sy_render_hook('panels::topbar.logo.before') }}
 
             {% block topbar_logo %}
@@ -44,6 +96,83 @@
 
             {{ sy_render_hook('panels::topbar.logo.after') }}
         </div>
+
+        {% if hasTopNavigation and hasNavigation %}
+            {% block topbar_navigation %}
+                <ul class="sy-pa-topbar-nav-groups">
+                    {% for group in navigation %}
+                        {% set groupLabel = group.getLabel %}
+                        {% set groupItems = group.getItems|filter(item => item.isVisible) %}
+
+                        {% if groupLabel %}
+                            {% set groupHasIcon = group.getIcon is sy_filled %}
+
+                            {% set groupTrigger %}
+                                <twig:SylamentPanels:TopbarItem tag="div" :active="group.isActive" :icon="group.getIcon" :label="groupLabel" />
+                            {% endset %}
+
+                            {% set groupLists = [[]] %}
+                            {% for item in groupItems %}
+                                {% set childItems = item.getChildItems %}
+                                {% if childItems is not empty %}
+                                    {% set groupLists = (groupLists|last is empty ? groupLists|slice(0, -1) : groupLists)|merge([[item, ...childItems], []]) %}
+                                {% else %}
+                                    {% set groupLists = groupLists|slice(0, -1)|merge([groupLists|last|merge([item])]) %}
+                                {% endif %}
+                            {% endfor %}
+
+                            {% set groupContent %}
+                                {% for list in groupLists|filter(list => list is not empty) %}
+                                    <div class="sy-dropdown-list">
+                                        {% for item in list %}
+                                            {% set itemActive = item.isActive %}
+                                            {% set itemBadge = item.getBadge %}
+                                            <twig:SylamentSupport:DropdownItem
+                                                tag="a"
+                                                :href="item.getUrl"
+                                                :target="item.shouldOpenUrlInNewTab ? '_blank' : null"
+                                                :color="itemActive ? 'primary' : 'gray'"
+                                                :icon="groupHasIcon ? null : (itemActive ? (item.getActiveIcon ?? item.getIcon) : item.getIcon)"
+                                                :badge="itemBadge"
+                                                :badgeColor="item.getBadgeColor(itemBadge) ?? 'primary'"
+                                                :badgeTooltip="itemBadge is not null ? item.getBadgeTooltip(itemBadge) : null"
+                                                :aria-current="itemActive ? 'page' : null"
+                                                :content="item.getLabel"
+                                                {{ ...item.getExtraAttributes }}
+                                            />
+                                        {% endfor %}
+                                    </div>
+                                {% endfor %}
+                            {% endset %}
+
+                            <li {{ sy_attrs({class: 'sy-pa-topbar-nav-group'}, group.getExtraTopbarAttributes) }}>
+                                <twig:SylamentSupport:Dropdown placement="bottom-start" :teleport="true" class="sy-pa-topbar-group-dropdown">
+                                    <twig:block name="trigger">{{ groupTrigger }}</twig:block>
+
+                                    <twig:block name="content">{{ groupContent }}</twig:block>
+                                </twig:SylamentSupport:Dropdown>
+                            </li>
+                        {% else %}
+                            {% for item in groupItems %}
+                                {% set itemBadge = item.getBadge %}
+                                <twig:SylamentPanels:TopbarItem
+                                    :url="item.getUrl"
+                                    :shouldOpenUrlInNewTab="item.shouldOpenUrlInNewTab"
+                                    :active="item.isActive"
+                                    :icon="item.getIcon"
+                                    :activeIcon="item.getActiveIcon"
+                                    :label="item.getLabel"
+                                    :badge="itemBadge"
+                                    :badgeColor="item.getBadgeColor(itemBadge) ?? 'primary'"
+                                    :badgeTooltip="itemBadge is not null ? item.getBadgeTooltip(itemBadge) : null"
+                                    {{ ...item.getExtraAttributes }}
+                                />
+                            {% endfor %}
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            {% endblock topbar_navigation %}
+        {% endif %}
 
         <div class="sy-pa-topbar-end">
             {{ sy_render_hook('panels::global-search.before') }}

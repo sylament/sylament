@@ -19,6 +19,10 @@
                 isForced: panel.isDarkModeForced,
             }, withContext: false) }}
 
+            {{ include('@SylamentPanels/partials/SidebarScript/index.html.twig', {
+                isCollapsible: panel.getLayoutVariant.isSidebarCollapsibleOnDesktop,
+            }, withContext: false) }}
+
             {{ sy_render_hook('panels::styles.before', scopes: renderHookScopes) }}
 
             {% block document_stylesheets %}
@@ -41,6 +45,7 @@
                     @layer theme {
                         :root {
                             --sy-sidebar-width: {{ panel.getSidebarWidth }};
+                            --sy-sidebar-collapsed-width: {{ panel.getCollapsedSidebarWidth }};
                             {% if panel.hasCustomFontFamily %}
                                 --sy-font: '{{ panel.getFontFamily|e('css') }}', ui-sans-serif, system-ui, sans-serif;
                             {% endif %}

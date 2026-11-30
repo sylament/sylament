@@ -1,0 +1,31 @@
+{% set isCollapsible = isCollapsible ?? false %}
+
+<script{% guard function csp_nonce %} nonce="{{ csp_nonce('script') }}"{% endguard %} data-collapsible="{{ isCollapsible ? 'true' : 'false' }}">
+    (() => {
+        const root = document.documentElement;
+        const read = (key) => {
+            try { return JSON.parse(window.localStorage.getItem(key)); } catch { return null; }
+        };
+        root.classList.toggle('sy-pa-sidebar-collapsed', document.currentScript.dataset.collapsible === 'true' && read('sylament.panels.sidebar.desktopOpen') === false);
+        const groups = read('sylament.panels.sidebar.collapsedGroups');
+        if (!Array.isArray(groups) || document.readyState !== 'loading') {
+            return;
+        }
+        const selector = '#sy-pa-sidebar .sy-pa-sidebar-group.sy-collapsible';
+        const apply = (group) => group.classList.toggle('sy-collapsed', groups.includes(group.dataset.groupLabel));
+        const observer = new MutationObserver((records) => {
+            for (const record of records) {
+                for (const node of record.addedNodes) {
+                    if (node instanceof Element) {
+                        if (node.matches(selector)) {
+                            apply(node);
+                        }
+                        node.querySelectorAll(selector).forEach(apply);
+                    }
+                }
+            }
+        });
+        observer.observe(root, { childList: true, subtree: true });
+        document.addEventListener('DOMContentLoaded', () => observer.disconnect(), { once: true });
+    })();
+</script>

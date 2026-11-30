@@ -66,7 +66,8 @@ The stored choice, `localStorage['sylament.theme']`, is Internal under row J12, 
 
 ### The first paint is one script, and it agrees with the controller
 
-The `ThemeScript` partial prints the one inline `<script>` the port writes, and it is there because nothing else can be: it sets `dark` on `<html>` before the stylesheet is requested, which is the only placement that avoids a light flash on every dark page load, and a Stimulus controller connects far too late.
+The `ThemeScript` partial prints the one inline `<script>` support writes, and it is there because nothing else can be: it sets `dark` on `<html>` before the stylesheet is requested, which is the only placement that avoids a light flash on every dark page load, and a Stimulus controller connects far too late.
+The panels Document prints a second one after it, panels' sidebar script, for the same reason and under the same nonce ([layout-templates.md](../panels/layout-templates.md#the-sidebars-stored-state-is-applied-by-a-head-script-before-the-first-paint)).
 It carries a `nonce` from `csp_nonce('script')` inside `{% guard function csp_nonce %}`, so a page under a CSP bundle runs it and a page without one prints it plain.
 Its context is `defaultMode` (a `ThemeMode` value, `system` when absent), `isEnabled` (`true` when absent) and `isForced` (`false` when absent), so an application's page passes only what it changes.
 With `isEnabled` false or `isForced` true it prints nothing: a page without dark mode never gets `.dark`, and a forced page carries `class="dark"` from the server, which the panels Document writes through its `htmlAttributes`.

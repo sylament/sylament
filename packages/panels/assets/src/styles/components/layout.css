@@ -46,6 +46,28 @@
     &.sy-width-screen { @apply fixed inset-0; }
 }
 
+/* Without a topbar, the drawer's hamburger floats above the page below lg, and a fully collapsed sidebar's expand button
+   takes its place at lg. */
+.sy-pa-layout-sidebar-toggle-btn-ctn {
+    @apply flex ps-5 pt-5 lg:hidden;
+
+    & .sy-pa-layout-expand-sidebar-btn {
+        @apply hidden;
+    }
+}
+
+.sy-pa-sidebar-collapsed .sy-pa-body-has-sidebar-fully-collapsible-on-desktop .sy-pa-layout-sidebar-toggle-btn-ctn {
+    @apply lg:flex;
+
+    & .sy-pa-layout-sidebar-toggle-btn {
+        @apply lg:hidden;
+    }
+
+    & .sy-pa-layout-expand-sidebar-btn {
+        @apply lg:flex;
+    }
+}
+
 .sy-pa-skip-link {
     @apply sr-only;
 

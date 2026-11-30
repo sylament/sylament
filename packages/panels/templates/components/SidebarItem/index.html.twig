@@ -1,9 +1,14 @@
-{% props item %}
+{% props
+    item,
+
+    grouped = false,
+    hasIcon = true
+%}
 
 {% set activeChildItems = item.hasActiveChildItems %}
 {% set active = not activeChildItems and item.isActive %}
-{% set itemIcon = item.getIcon %}
-{% set icon = active ? (item.getActiveIcon ?? itemIcon) : itemIcon %}
+{% set itemIcon = hasIcon ? item.getIcon : null %}
+{% set icon = hasIcon and active ? (item.getActiveIcon ?? itemIcon) : itemIcon %}
 {% set url = item.getUrl %}
 {% set badge = item.getBadge %}
 {% set badgeTooltip = badge is not null ? item.getBadgeTooltip(badge) : null %}
@@ -27,6 +32,8 @@
     >
         {% if icon %}
             <twig:SylamentSupport:Icon :icon="icon" class="sy-pa-sidebar-item-icon" />
+        {% elseif grouped %}
+            <span class="sy-pa-sidebar-item-grouped-border" aria-hidden="true"><span class="sy-pa-sidebar-item-grouped-border-part"></span></span>
         {% endif %}
 
         <span class="sy-pa-sidebar-item-label">{{ item.getLabel }}</span>
@@ -43,7 +50,7 @@
     {% if childItems and (url is empty or active or activeChildItems) %}
         <ul class="sy-pa-sidebar-sub-group-items">
             {% for childItem in childItems %}
-                <twig:SylamentPanels:SidebarItem :item="childItem" />
+                <twig:SylamentPanels:SidebarItem :item="childItem" :grouped="true" />
             {% endfor %}
         </ul>
     {% endif %}

@@ -1,6 +1,9 @@
 {% props
     hasThemeSwitcher = true,
-    defaultThemeMode = 'system'
+    defaultThemeMode = 'system',
+
+    placement = 'bottom-end',
+    teleport = false
 %}
 
 {% set userMenuTrigger %}
@@ -28,7 +31,7 @@
 {{ sy_render_hook('panels::user-menu.before') }}
 
 {% block user_menu_dropdown %}
-    <twig:SylamentSupport:Dropdown placement="bottom-end" class="sy-pa-user-menu">
+    <twig:SylamentSupport:Dropdown :placement="placement" :teleport="teleport" class="sy-pa-user-menu">
         <twig:block name="trigger">{{ userMenuTrigger }}</twig:block>
 
         <twig:block name="content">{{ userMenuThemeSwitcher }}</twig:block>

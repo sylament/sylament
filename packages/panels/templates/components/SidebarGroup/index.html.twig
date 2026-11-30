@@ -1,24 +1,39 @@
-{% props group, groupIndex = 0 %}
+{% props
+    group,
+    groupIndex = 0,
+
+    sidebarCollapsible = false,
+    hasTopNavigation = false
+%}
 
 {% set items = group.getItems|filter(item => item.isVisible) %}
 {% set itemsId = 'sy-pa-sidebar-group-items-' ~ groupIndex %}
 
+{% set label = group.getLabel %}
+{% set labelText = label is sy_markup ? label|sy_plain_text : label %}
+{% set icon = group.getIcon %}
 {% set collapsible = group.isCollapsible %}
 {% set labelTag = collapsible ? 'button' : 'div' %}
+{% set hasDropdown = sidebarCollapsible and label is sy_filled and icon is sy_filled %}
+{% set hasItemIcons = icon is not sy_filled %}
+
+{% if not hasItemIcons and not hasDropdown and not hasTopNavigation %}
+    {% do group.assertItemsHaveNoIcons %}
+{% endif %}
 
 {% set sidebarController = 'sylament--panels--sidebar' %}
-
-{% do group.assertItemsHaveNoIcons %}
 
 <li
     {{ sy_attrs({
         class: ['sy sy-pa-sidebar-group', {
             'sy-collapsed': group.isCollapsed,
+            'sy-collapsible': collapsible and label is sy_filled,
             'sy-active': group.isActive,
+            'sy-pa-sidebar-group-has-dropdown': hasDropdown,
         }],
-    }, attributes.all, group.getExtraSidebarAttributes, {'data-group-label': group.getLabel}) }}
+    }, attributes.all, group.getExtraSidebarAttributes, {'data-group-label': label}) }}
 >
-    {% if group.getLabel %}
+    {% if label %}
         {% block sidebar_group_label %}
             <{{ labelTag }}
                 {{ sy_attrs({
@@ -28,11 +43,11 @@
                     'aria-controls': collapsible ? itemsId : null,
                 }, collapsible ? stimulus_action(sidebarController, 'toggleGroup') : null) }}
             >
-                {% if group.getIcon %}
-                    <twig:SylamentSupport:Icon :icon="group.getIcon" class="sy-pa-sidebar-group-icon" />
+                {% if icon %}
+                    <twig:SylamentSupport:Icon :icon="icon" class="sy-pa-sidebar-group-icon" />
                 {% endif %}
 
-                <span class="sy-pa-sidebar-group-label">{{ group.getLabel }}</span>
+                <span class="sy-pa-sidebar-group-label">{{ label }}</span>
 
                 {% if collapsible %}
                     <twig:SylamentSupport:Icon
@@ -45,10 +60,59 @@
         {% endblock sidebar_group_label %}
     {% endif %}
 
+    {% if hasDropdown %}
+        {% set dropdownTrigger %}
+            <button type="button" class="sy-pa-sidebar-group-dropdown-trigger-btn" aria-label="{{ labelText }}" title="{{ labelText }}">
+                <twig:SylamentSupport:Icon :icon="icon" size="lg" />
+            </button>
+        {% endset %}
+
+        {% set dropdownLists = [[]] %}
+        {% for item in items %}
+            {% set childItems = item.getChildItems %}
+            {% if childItems is not empty %}
+                {% set dropdownLists = (dropdownLists|last is empty ? dropdownLists|slice(0, -1) : dropdownLists)|merge([[item, ...childItems], []]) %}
+            {% else %}
+                {% set dropdownLists = dropdownLists|slice(0, -1)|merge([dropdownLists|last|merge([item])]) %}
+            {% endif %}
+        {% endfor %}
+
+        {% set dropdownContent %}
+            <twig:SylamentSupport:DropdownHeader :content="label" />
+
+            {% for list in dropdownLists|filter(list => list is not empty) %}
+                <div class="sy-dropdown-list">
+                    {% for item in list %}
+                        {% set itemActive = item.isActive %}
+                        {% set itemBadge = item.getBadge %}
+                        <twig:SylamentSupport:DropdownItem
+                            tag="a"
+                            :href="item.getUrl"
+                            :target="item.shouldOpenUrlInNewTab ? '_blank' : null"
+                            :color="itemActive ? 'primary' : 'gray'"
+                            :badge="itemBadge"
+                            :badgeColor="item.getBadgeColor(itemBadge) ?? 'primary'"
+                            :badgeTooltip="itemBadge is not null ? item.getBadgeTooltip(itemBadge) : null"
+                            :aria-current="itemActive ? 'page' : null"
+                            :content="item.getLabel"
+                            {{ ...item.getExtraAttributes }}
+                        />
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        {% endset %}
+
+        <twig:SylamentSupport:Dropdown placement="right-start" :teleport="true" class="sy-pa-sidebar-group-dropdown">
+            <twig:block name="trigger">{{ dropdownTrigger }}</twig:block>
+
+            <twig:block name="content">{{ dropdownContent }}</twig:block>
+        </twig:SylamentSupport:Dropdown>
+    {% endif %}
+
     {% block sidebar_group_items %}
         <ul id="{{ itemsId }}" class="sy-pa-sidebar-group-items">
             {% for item in items %}
-                <twig:SylamentPanels:SidebarItem :item="item" />
+                <twig:SylamentPanels:SidebarItem :item="item" :grouped="label is sy_filled" :hasIcon="hasItemIcons" />
             {% endfor %}
         </ul>
     {% endblock sidebar_group_items %}

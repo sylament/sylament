@@ -1,4 +1,5 @@
-.sy-pa-topbar .sy-pa-user-menu-trigger {
+.sy-pa-topbar .sy-pa-user-menu-trigger,
+.sy-pa-sidebar-footer .sy-pa-user-menu-trigger {
     @apply shrink-0;
 
     & .sy-icon {

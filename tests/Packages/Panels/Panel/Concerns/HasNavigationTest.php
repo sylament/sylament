@@ -164,4 +164,11 @@ describe('builder', function (): void {
         expect(Panel::make()->id('shell')->navigation(fn (): bool => false)->hasNavigation())->toBeFalse()
             ->and([$derived->hasNavigation(), $derived->hasNavigationBuilder(), (string) $derived->getNavigation()[0]->getItems()[0]->getLabel()])->toBe([true, false, 'Slugged Settings Page']);
     });
+
+    it('draws no sidebar, no drawer toggle and no sidebar controller for a panel with its navigation off', function (): void {
+        $shell = $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => Panel::make()->id('panel-navless')->navigation(false)->sidebarCollapsibleOnDesktop()])->crawler();
+
+        expect($shell->filter(Selectors::SIDEBAR . ', ' . Selectors::TOPBAR . ' button[aria-controls="' . Selectors::SIDEBAR_ID . '"], [data-controller~="sylament--panels--sidebar"]')->count())->toBe(0)
+            ->and($shell->filter(Selectors::TOPBAR . ' ' . Selectors::USER_MENU_TRIGGER)->count())->toBe(1);
+    });
 });

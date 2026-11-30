@@ -1,19 +1,52 @@
 import { Controller } from "@hotwired/stimulus";
 
 const STORAGE_KEY = "sylament.panels.sidebar.collapsedGroups";
+const DESKTOP_OPEN_KEY = "sylament.panels.sidebar.desktopOpen";
 const OPEN_CLASS = "sy-pa-sidebar-open";
 const COLLAPSED_CLASS = "sy-collapsed";
+const DESKTOP_COLLAPSED_CLASS = "sy-pa-sidebar-collapsed";
+const RAIL_CLASS = "sy-pa-body-has-sidebar-collapsible-on-desktop";
+const FULLY_COLLAPSIBLE_CLASS = "sy-pa-body-has-sidebar-fully-collapsible-on-desktop";
 const GROUP_BUTTON_SELECTOR = ".sy-pa-sidebar-group-btn[aria-expanded]";
+const ITEM_BUTTON_SELECTOR = ".sy-pa-sidebar-item-btn";
+const ITEM_LABEL_SELECTOR = ".sy-pa-sidebar-item-label";
 
 export default class extends Controller<HTMLElement> {
-  static targets = ["sidebar", "toggleButton"];
+  static targets = ["sidebar", "toggleButton", "expandButton", "collapseButton"];
 
   declare readonly sidebarTarget: HTMLElement;
+  declare readonly hasSidebarTarget: boolean;
   declare readonly toggleButtonTarget: HTMLElement;
   declare readonly hasToggleButtonTarget: boolean;
+  declare readonly expandButtonTargets: HTMLElement[];
+  declare readonly collapseButtonTargets: HTMLElement[];
+
+  #closeBeforeCache = (): void => {
+    this.close();
+  };
+
+  #closeOnItemClick = (event: MouseEvent): void => {
+    if (
+      event.target instanceof Element &&
+      this.hasSidebarTarget &&
+      this.sidebarTarget.contains(event.target) &&
+      event.target.closest(ITEM_BUTTON_SELECTOR) !== null
+    ) {
+      this.close();
+    }
+  };
 
   connect(): void {
+    this.element.addEventListener("click", this.#closeOnItemClick);
+    document.addEventListener("turbo:before-cache", this.#closeBeforeCache);
+
     this.#applyCollapsedGroups();
+    this.#applyDesktopState();
+  }
+
+  disconnect(): void {
+    this.element.removeEventListener("click", this.#closeOnItemClick);
+    document.removeEventListener("turbo:before-cache", this.#closeBeforeCache);
   }
 
   toggle(): void {
@@ -25,10 +58,23 @@ export default class extends Controller<HTMLElement> {
     this.#syncToggleButton(false);
   }
 
+  /**
+   * An Escape a dropdown or a modal inside the shell already consumed closes that layer only.
+   */
   closeOnEscape(event: KeyboardEvent): void {
-    if (event.key === "Escape") {
+    if (event.key === "Escape" && !event.defaultPrevented) {
       this.close();
     }
+  }
+
+  expand(): void {
+    this.#setDesktopOpen(true);
+    this.#focusFirstRendered(this.collapseButtonTargets);
+  }
+
+  collapse(): void {
+    this.#setDesktopOpen(false);
+    this.#focusFirstRendered(this.expandButtonTargets);
   }
 
   toggleGroup(event: Event): void {
@@ -43,6 +89,63 @@ export default class extends Controller<HTMLElement> {
     this.#persistCollapsedGroups();
   }
 
+  #setDesktopOpen(open: boolean): void {
+    try {
+      window.localStorage.setItem(DESKTOP_OPEN_KEY, JSON.stringify(open));
+    } catch {
+      // Storage unavailable: collapsing still works, it just won't persist.
+    }
+
+    document.documentElement.classList.toggle(DESKTOP_COLLAPSED_CLASS, !open);
+    this.#syncItemTitles();
+  }
+
+  /**
+   * The head script applied the same state before the first paint; this re-applies it after a
+   * Turbo visit, which swaps the body and keeps `<html>`, and clears it on a panel that cannot collapse.
+   */
+  #applyDesktopState(): void {
+    const isCollapsible =
+      this.element.classList.contains(RAIL_CLASS) ||
+      this.element.classList.contains(FULLY_COLLAPSIBLE_CLASS);
+
+    document.documentElement.classList.toggle(
+      DESKTOP_COLLAPSED_CLASS,
+      isCollapsible && this.#readStored(DESKTOP_OPEN_KEY) === false,
+    );
+    this.#syncItemTitles();
+  }
+
+  /**
+   * A rail item shows its icon alone, so its label becomes its native title while the rail is collapsed;
+   * an attribute is written only when it changes.
+   */
+  #syncItemTitles(): void {
+    if (!this.hasSidebarTarget) {
+      return;
+    }
+
+    const isRail =
+      this.element.classList.contains(RAIL_CLASS) &&
+      document.documentElement.classList.contains(DESKTOP_COLLAPSED_CLASS);
+
+    for (const item of this.sidebarTarget.querySelectorAll<HTMLElement>(ITEM_BUTTON_SELECTOR)) {
+      const label = item.querySelector(ITEM_LABEL_SELECTOR)?.textContent?.trim() ?? "";
+
+      if (isRail && label !== "") {
+        if (item.getAttribute("title") !== label) {
+          item.setAttribute("title", label);
+        }
+      } else if (item.hasAttribute("title")) {
+        item.removeAttribute("title");
+      }
+    }
+  }
+
+  #focusFirstRendered(buttons: HTMLElement[]): void {
+    buttons.find((button) => button.getClientRects().length > 0)?.focus();
+  }
+
   #applyCollapsedGroups(): void {
     const collapsed = this.#readCollapsedGroups();
 
@@ -55,7 +158,11 @@ export default class extends Controller<HTMLElement> {
     for (const group of this.#collapsibleGroupElements()) {
       const label = group.dataset.groupLabel ?? "";
       const isCollapsed = collapsed.includes(label);
-      group.classList.toggle(COLLAPSED_CLASS, isCollapsed);
+
+      if (group.classList.contains(COLLAPSED_CLASS) !== isCollapsed) {
+        group.classList.toggle(COLLAPSED_CLASS, isCollapsed);
+      }
+
       this.#syncGroupButton(group, isCollapsed);
     }
   }
@@ -77,10 +184,18 @@ export default class extends Controller<HTMLElement> {
    * value — and the caller seeds the key from the server-rendered state instead of applying one.
    */
   #readCollapsedGroups(): string[] | null {
+    const parsed = this.#readStored(STORAGE_KEY);
+
+    return Array.isArray(parsed)
+      ? parsed.filter((label): label is string => typeof label === "string")
+      : null;
+  }
+
+  #readStored(key: string): unknown {
     let raw: string | null = null;
 
     try {
-      raw = window.localStorage.getItem(STORAGE_KEY);
+      raw = window.localStorage.getItem(key);
     } catch {
       return null;
     }
@@ -89,17 +204,11 @@ export default class extends Controller<HTMLElement> {
       return null;
     }
 
-    let parsed: unknown = null;
-
     try {
-      parsed = JSON.parse(raw);
+      return JSON.parse(raw);
     } catch {
       return null;
     }
-
-    return Array.isArray(parsed)
-      ? parsed.filter((label): label is string => typeof label === "string")
-      : null;
   }
 
   /**
@@ -108,6 +217,10 @@ export default class extends Controller<HTMLElement> {
    * items with no affordance to reopen them.
    */
   #collapsibleGroupElements(): HTMLElement[] {
+    if (!this.hasSidebarTarget) {
+      return [];
+    }
+
     return Array.from(
       this.sidebarTarget.querySelectorAll<HTMLElement>("[data-group-label]"),
     ).filter((group) => this.#groupButton(group) !== null);
@@ -118,7 +231,12 @@ export default class extends Controller<HTMLElement> {
   }
 
   #syncGroupButton(group: HTMLElement, collapsed: boolean): void {
-    this.#groupButton(group)?.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    const button = this.#groupButton(group);
+    const expanded = collapsed ? "false" : "true";
+
+    if (button !== null && button.getAttribute("aria-expanded") !== expanded) {
+      button.setAttribute("aria-expanded", expanded);
+    }
   }
 
   #syncToggleButton(open: boolean): void {

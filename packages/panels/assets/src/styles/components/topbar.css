@@ -21,3 +21,75 @@
 .sy-pa-topbar-end {
     @apply ms-auto flex items-center gap-x-4;
 }
+
+.sy-pa-topbar-collapse-sidebar-btn-ctn {
+    @apply me-2 flex w-9 shrink-0;
+}
+
+.sy-pa-topbar .sy-pa-topbar-open-collapse-sidebar-btn {
+    @apply m-0 hidden;
+}
+
+.sy-pa-topbar .sy-pa-topbar-close-collapse-sidebar-btn {
+    @apply m-0;
+}
+
+/* The chevrons point the way the sidebar moves, so a right-to-left page mirrors them. */
+.sy-pa-topbar-open-collapse-sidebar-btn,
+.sy-pa-topbar-close-collapse-sidebar-btn {
+    & .sy-icon {
+        @apply rtl:-scale-x-100;
+    }
+}
+
+.sy-pa-topbar .sy-pa-topbar-expand-sidebar-btn {
+    @apply ms-0 me-2 hidden;
+}
+
+.sy-pa-sidebar-collapsed .sy-pa-body-has-sidebar-collapsible-on-desktop .sy-pa-topbar {
+    & .sy-pa-topbar-open-collapse-sidebar-btn {
+        @apply flex;
+    }
+
+    & .sy-pa-topbar-close-collapse-sidebar-btn {
+        @apply hidden;
+    }
+}
+
+.sy-pa-sidebar-collapsed .sy-pa-body-has-sidebar-fully-collapsible-on-desktop .sy-pa-topbar {
+    & .sy-pa-topbar-expand-sidebar-btn {
+        @apply lg:flex;
+    }
+
+    & .sy-pa-topbar-collapse-sidebar-btn-ctn {
+        @apply lg:hidden;
+    }
+}
+
+.sy-pa-topbar-nav-groups {
+    @apply me-4 hidden items-center gap-x-4 lg:my-2 lg:flex lg:flex-wrap lg:gap-y-1;
+}
+
+.sy-pa-topbar-item-btn {
+    @apply flex cursor-pointer items-center justify-center gap-x-2 rounded-lg px-3 py-2 outline-hidden transition duration-75 hover:bg-gray-50 focus-visible:bg-gray-50 dark:hover:bg-white/5 dark:focus-visible:bg-white/5;
+}
+
+.sy-pa-topbar-item-icon,
+.sy-pa-topbar-group-toggle-icon {
+    @apply text-gray-400 dark:text-gray-500;
+}
+
+.sy-pa-topbar-item-label {
+    @apply text-sm font-medium text-gray-700 dark:text-gray-200;
+}
+
+.sy-pa-topbar-item.sy-active {
+    & .sy-pa-topbar-item-btn {
+        @apply bg-gray-50 dark:bg-white/5;
+    }
+
+    & .sy-pa-topbar-item-icon,
+    & .sy-pa-topbar-item-label {
+        @apply text-primary-600 dark:text-primary-400;
+    }
+}

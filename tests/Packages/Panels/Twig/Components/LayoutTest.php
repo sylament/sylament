@@ -54,14 +54,21 @@ it("carries on its root only the shell's own attributes, none named after a layo
 });
 
 it("assembles the panel's navigation once for the sidebar it draws", function (): void {
-    $calls = 0;
-    $panel = Panel::make()->id('panel-counted')->navigation(function (NavigationBuilder $builder) use (&$calls): NavigationBuilder {
-        $calls++;
+    $assembled = new class extends NavigationBuilder {
+        public int $calls = 0;
 
-        return $builder->items([NavigationItem::make('Home')->url('/home')]);
-    });
+        public function getNavigation(): array
+        {
+            $this->calls++;
+
+            return parent::getNavigation();
+        }
+    };
+    $assembled->items([NavigationItem::make('Home')->url('/home')]);
+
+    $panel = Panel::make()->id('panel-counted')->navigation(fn (): NavigationBuilder => $assembled);
 
     $sidebar = $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => $panel])->crawler()->filter(Selectors::NAVIGATION);
 
-    expect([$sidebar->filter(Selectors::NAVIGATION_ITEM_LABEL)->text(), $calls])->toBe(['Home', 1]);
+    expect([$sidebar->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text()), $assembled->calls])->toBe([['Home'], 1]);
 });

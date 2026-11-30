@@ -30,7 +30,8 @@ The theme controller and `theme-switcher.css`, Filament's `dark-mode.js` and swi
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`sidebar` controller](../../../packages/panels/assets/src/controllers/sidebar_controller.ts) — the mobile drawer, the group collapse and its persistence | [`stores/sidebar.js`](../../../vendor/filament/filament/resources/js/stores/sidebar.js) | done | — | [semantics](#the-sidebar-controller-restores-only-groups-that-have-a-control-to-reopen-them) · [semantics](#a-consuming-app-that-omits-a-controller-block-degrades-silently) |
-| The desktop collapse (the icon-only rail) and its width and tooltip state | [`stores/sidebar.js`](../../../vendor/filament/filament/resources/js/stores/sidebar.js) | todo | — | — |
+| [The desktop collapse](../../../packages/panels/assets/src/controllers/sidebar_controller.ts): `expand()`, `collapse()`, the stored desktop state and the rail's item titles | [`stores/sidebar.js`](../../../vendor/filament/filament/resources/js/stores/sidebar.js) and `components/sidebar.js`'s tooltip | done | — | [semantics](#the-sidebar-controller-stores-the-desktop-state-apart-from-the-drawer) · [layout-templates.md](layout-templates.md#the-collapse-and-expand-buttons-are-a-pair-with-static-aria-expanded-and-focus-moves-to-the-counterpart) |
+| [The drawer's closing](../../../packages/panels/assets/src/controllers/sidebar_controller.ts) on an item click, an unconsumed Escape and `turbo:before-cache` | `sidebar/item.blade.php`'s `isMobile && close()` and the store's `livewire:navigating` close | done | — | [layout-templates.md](layout-templates.md#the-drawer-closes-on-an-item-on-an-unconsumed-escape-and-before-turbo-caches-the-page) |
 | Restoring the sidebar scroll position | [`scroll-sidebar.js`](../../../vendor/filament/filament/resources/js/scroll-sidebar.js) | todo | — | — |
 | Scrolling a validation error below the fold into view | [`error-notifications.js`](../../../vendor/filament/filament/resources/js/error-notifications.js) | todo | — | — |
 | The broadcast client | [`echo.js`](../../../vendor/filament/filament/resources/js/echo.js) | blocked | the broadcast delivery arm | [notification.md](../notifications/notification.md#the-broadcast-and-database-delivery-arms-are-deferred-whole) |
@@ -55,10 +56,17 @@ The `unsaved-changes` block's omission is [its own entry](unsaved-changes-alert.
 
 ### The sidebar controller restores only groups that have a control to reopen them
 
-The controller owns the drawer pair (`toggle`, `close`, `closeOnEscape`), the per-group collapse toggle, and persistence under the localStorage key `sylament.panels.sidebar.collapsedGroups`, a JSON array of group labels read from `data-group-label`.
+The controller owns the drawer pair (`toggle`, `close`, `closeOnEscape`), the desktop pair (`expand`, `collapse`), the per-group collapse toggle, and persistence under the localStorage key `sylament.panels.sidebar.collapsedGroups`, a JSON array of group labels read from `data-group-label`.
 Every storage read and write is guarded, and an absent key, unavailable storage or an unparseable value all collapse to the same "no usable state" signal, in which case the server-rendered classes stand and the key is seeded from them, so a user who has never touched a group gets the markup's defaults instead of everything force-expanded.
 The controller keeps `aria-expanded` in sync with the class it toggles, because the markup is static and nothing else updates it.
 The whole restore and persist pass walks only groups holding a `.sy-pa-sidebar-group-btn[aria-expanded]`, so a non-collapsible group (same label class, no disclosure attributes; see [Layout templates](layout-templates.md)) is skipped everywhere: a stale localStorage entry can never collapse a group that has no control to reopen it.
+
+### The sidebar controller stores the desktop state apart from the drawer
+
+`collapse()` and `expand()` store `sylament.panels.sidebar.desktopOpen` as a JSON boolean, toggle `sy-pa-sidebar-collapsed` on `<html>` and focus the first rendered counterpart button; the drawer's `sy-pa-sidebar-open` on the shell root is never stored, so a stored collapsed state never reaches a narrow screen, where Filament's one store needs `isMobile` and a remembered desktop value to keep them apart.
+`connect()` re-applies the stored state on every Turbo visit, after the [head script](layout-templates.md#the-sidebars-stored-state-is-applied-by-a-head-script-before-the-first-paint) applied it on a full load, and clears it on a shell whose root carries neither collapsible class.
+While the rail is collapsed it writes each item's label into the item's `title`, and every write it makes, titles, group classes and `aria-expanded`, happens only when the value differs, so an observer of the sidebar sees no change from a pass that changed nothing.
+The key carries no panel id, as Filament's keys carry none, so panels on one origin share it.
 
 ### Opening the drawer dims the topbar too
 
@@ -70,7 +78,7 @@ That is what makes the close-on-click and close-on-Escape arms the only ways out
 `.sy-pa-body` sets `font-(family-name:--sy-font)`, where `--sy-font` is a support-level token defaulting to `'Inter Variable', ui-sans-serif, system-ui, sans-serif`, so the face reaches every component inside the panel through inheritance; the scoped preflight drops `font-*` from its `html` rule for that reason ([styling.md](../../internals/styling.md#why-is-preflight-scoped-to-sylament-markup)), and nothing outside a panel is touched.
 The same rule sets `--_sy-font-sans` to `var(--sy-font)` on that element: `font-sans` compiles to `var(--_sy-font-sans)`, Tailwind's sans stack on `:root` ([support-bundle.md](../support/support-bundle.md#the-stylesheet-reads-tailwinds-scales-through-sylaments-tokens)), so without the scoped override a component asking for the sans family inside a panel would opt out of the panel's face and back onto the system stack.
 Filament closes the same gap by folding the panel font into `--font-sans` in its theme; ours is that fold, scoped to the shell root instead of the document.
-The drawer's width, `--sy-sidebar-width` (`18rem`, which the Document sets from [`sidebarWidth()`](panel.md#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head)), and the topbar's height, `--sy-topbar-height` (`4rem`, Filament's `--topbar-height`), are tokens on `:root`, which the topbar, the sidebar's sticky offset and height, and the simple layout's header read, so a value set on `:root` or on `.sy-pa-body` reaches the whole shell.
+The drawer's width, `--sy-sidebar-width` (`18rem`, which the Document sets from [`sidebarWidth()`](panel.md#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head)), the rail's, `--sy-sidebar-collapsed-width` (`4.5rem`, from `collapsedSidebarWidth()`), and the topbar's height, `--sy-topbar-height` (`4rem`, Filament's `--topbar-height`), are tokens on `:root`, which the topbar, the sidebar's sticky offset and height, and the simple layout's header read, so a value set on `:root` or on `.sy-pa-body` reaches the whole shell.
 
 ### A custom theme is its own compiled sheet that replaces Sylament's
 

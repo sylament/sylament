@@ -3,7 +3,16 @@
     brandName = null,
     brandLogo = null,
     darkModeBrandLogo = null,
-    brandLogoHeight = null
+    brandLogoHeight = null,
+
+    hasTopbar = true,
+    hasTopNavigation = false,
+    isSidebarCollapsibleOnDesktop = false,
+    isSidebarFullyCollapsibleOnDesktop = false,
+
+    hasGlobalSearch = false,
+    hasThemeSwitcher = true,
+    defaultThemeMode = 'system'
 %}
 
 {% set sidebarController = 'sylament--panels--sidebar' %}
@@ -18,6 +27,34 @@
 
     <div class="sy-pa-sidebar-header-ctn">
         <header class="sy-pa-sidebar-header">
+            {% if not hasTopbar and isSidebarCollapsibleOnDesktop %}
+                <twig:SylamentSupport:IconButton
+                    class="sy-pa-sidebar-open-collapse-sidebar-btn"
+                    color="gray"
+                    size="lg"
+                    icon="heroicons:chevron-right"
+                    :iconAlias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::SIDEBAR_EXPAND_BUTTON')"
+                    :label="'layout.actions.sidebar.expand.label'|trans(domain: 'sylament-panels')"
+                    aria-controls="sy-pa-sidebar"
+                    aria-expanded="false"
+                    {{ ...(stimulus_action(sidebarController, 'expand')|stimulus_target(sidebarController, 'expandButton')) }}
+                />
+            {% endif %}
+
+            {% if not hasTopbar and (isSidebarCollapsibleOnDesktop or isSidebarFullyCollapsibleOnDesktop) %}
+                <twig:SylamentSupport:IconButton
+                    class="sy-pa-sidebar-close-collapse-sidebar-btn"
+                    color="gray"
+                    size="lg"
+                    icon="heroicons:chevron-left"
+                    :iconAlias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON')"
+                    :label="'layout.actions.sidebar.collapse.label'|trans(domain: 'sylament-panels')"
+                    aria-controls="sy-pa-sidebar"
+                    aria-expanded="true"
+                    {{ ...(stimulus_action(sidebarController, 'collapse')|stimulus_target(sidebarController, 'collapseButton')) }}
+                />
+            {% endif %}
+
             {{ sy_render_hook('panels::sidebar.logo.before') }}
 
             {% block sidebar_logo %}
@@ -35,19 +72,35 @@
         </header>
     </div>
 
+    {% if hasGlobalSearch %}
+        {% block sidebar_header_controls %}
+            <div class="sy-pa-sidebar-header-controls">
+                <twig:SylamentPanels:GlobalSearch />
+            </div>
+        {% endblock sidebar_header_controls %}
+    {% endif %}
+
     {% block sidebar_nav %}
         <nav class="sy-pa-sidebar-nav" aria-label="{{ 'layout.navigation.label'|trans(domain: 'sylament-panels') }}">
             {{ sy_render_hook('panels::sidebar.nav.start') }}
 
             <ul class="sy-pa-sidebar-nav-groups">
                 {% for group in navigation %}
-                    <twig:SylamentPanels:SidebarGroup :group="group" :groupIndex="loop.index0" />
+                    <twig:SylamentPanels:SidebarGroup :group="group" :groupIndex="loop.index0" :sidebarCollapsible="isSidebarCollapsibleOnDesktop" :hasTopNavigation="hasTopNavigation" />
                 {% endfor %}
             </ul>
 
             {{ sy_render_hook('panels::sidebar.nav.end') }}
         </nav>
     {% endblock sidebar_nav %}
+
+    {% if not hasTopbar %}
+        {% block sidebar_footer %}
+            <div class="sy-pa-sidebar-footer">
+                <twig:SylamentPanels:UserMenu placement="top-start" :teleport="true" :hasThemeSwitcher="hasThemeSwitcher" :defaultThemeMode="defaultThemeMode" />
+            </div>
+        {% endblock sidebar_footer %}
+    {% endif %}
 
     {{ sy_render_hook('panels::sidebar.footer') }}
 </aside>

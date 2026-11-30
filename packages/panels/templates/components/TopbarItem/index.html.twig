@@ -1,0 +1,51 @@
+{% props
+    tag = 'li',
+    url = null,
+    shouldOpenUrlInNewTab = false,
+
+    active = false,
+
+    icon = null,
+    activeIcon = null,
+    label = null,
+
+    badge = null,
+    badgeColor = 'primary',
+    badgeTooltip = null
+%}
+
+{% set itemIcon = active and activeIcon ? activeIcon : icon %}
+
+<{{ tag }} {{ sy_attrs({class: ['sy sy-pa-topbar-item', {'sy-active': active}]}, attributes.all) }}>
+    <{{ url ? 'a' : 'button' }}
+        {{ sy_attrs({
+            class: 'sy-pa-topbar-item-btn',
+            type: url ? null : 'button',
+            href: url,
+            target: url and shouldOpenUrlInNewTab ? '_blank' : null,
+            'aria-current': url and active ? 'page' : null,
+        }) }}
+    >
+        {% if itemIcon %}
+            <twig:SylamentSupport:Icon :icon="itemIcon" class="sy-pa-topbar-item-icon" />
+        {% endif %}
+
+        <span class="sy-pa-topbar-item-label">{{ label }}</span>
+
+        {% if badge is sy_filled %}
+            <twig:SylamentSupport:Badge
+                :color="badgeColor ?? 'primary'"
+                size="sm"
+                {{ ...(badgeTooltip is sy_filled ? {title: badgeTooltip is sy_markup ? badgeTooltip|sy_plain_text : badgeTooltip} : {}) }}
+            >{{ badge }}</twig:SylamentSupport:Badge>
+        {% endif %}
+
+        {% if not url %}
+            <twig:SylamentSupport:Icon
+                icon="heroicons:chevron-down-20-solid"
+                :alias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::TOPBAR_GROUP_TOGGLE_BUTTON')"
+                class="sy-pa-topbar-group-toggle-icon"
+            />
+        {% endif %}
+    </{{ url ? 'a' : 'button' }}>
+</{{ tag }}>

@@ -61,12 +61,13 @@ The `Topbar` template that mounts it is [layout-templates.md](layout-templates.m
 | [`globalSearchFieldSuffix()`](../../../packages/panels/src/Panel/Concerns/HasGlobalSearch.php) | `Panel\Concerns\HasGlobalSearch::globalSearchFieldSuffix()` | done | — | — |
 | [`getGlobalSearchFieldSuffix()`](../../../packages/panels/src/Panel/Concerns/HasGlobalSearch.php) | `Panel\Concerns\HasGlobalSearch::getGlobalSearchFieldSuffix()` | done | — | [diverges](panel.md#the-brand-name-and-a-registered-navigation-group-may-be-messages) |
 | [`isGlobalSearchEnabled()`](../../../packages/panels/src/Panel/Concerns/HasGlobalSearch.php) | `FilamentManager::isGlobalSearchEnabled()` | done | — | [diverges](#isglobalsearchenabled-sits-on-the-panel-not-on-a-manager) |
-| `globalSearchPosition` | `HasGlobalSearch::globalSearch()`'s `$position` | skipped | — | [diverges](#the-panels-position-platform-suffix-and-opt-in-arms-are-not-ported) |
+| `globalSearchPosition` | `HasGlobalSearch::globalSearch()`'s `$position` | todo | — | [detail](#the-search-sits-in-the-topbar-or-without-one-in-the-sidebar-and-takes-no-position) |
 | `globalSearchFieldKeyBindingSuffix()` | `Panel\Concerns\HasGlobalSearch::globalSearchFieldKeyBindingSuffix()` | skipped | — | [diverges](#the-panels-position-platform-suffix-and-opt-in-arms-are-not-ported) |
 | `globalSearchResourceOptIn()` | `Panel\Concerns\HasGlobalSearch::globalSearchResourceOptIn()` | skipped | — | [diverges](#the-panels-position-platform-suffix-and-opt-in-arms-are-not-ported) |
 | [`GlobalSearch` component](../../../packages/panels/src/Twig/Components/GlobalSearch.php) | [`Livewire/GlobalSearch.php`](../../../vendor/filament/filament/src/Livewire/GlobalSearch.php) | done | — | [semantics](#the-component-restores-its-panel-onto-a-live-request) · [diverges](#nothing-dispatches-an-open-event-the-response-to-a-keystroke-reopens-the-panel) · [diverges](#the-searched-term-is-trimmed) |
 | [Search template](../../../packages/panels/templates/components/GlobalSearch/index.html.twig) | [`livewire/global-search.blade.php`](../../../vendor/filament/filament/resources/views/livewire/global-search.blade.php) | done | — | [semantics](#the-stimulus-controller-rides-the-inner-element-not-the-live-root) |
 | [Topbar mount](../../../packages/panels/templates/components/Topbar/index.html.twig) | [`livewire/topbar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/topbar.blade.php)'s `fi-topbar-end` | done | — | [semantics](#the-topbar-mount-is-a-threaded-flag-rather-than-a-facade-call) |
+| [Sidebar mount](../../../packages/panels/templates/components/Sidebar/index.html.twig) on a panel without a topbar | [`livewire/sidebar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/sidebar.blade.php)'s `fi-sidebar-header-controls` | done | — | [layout-templates.md](layout-templates.md#without-a-topbar-the-sidebar-carries-the-logo-global-search-and-the-user-menu) |
 | [`PanelsIconAlias::GLOBAL_SEARCH_FIELD`](../../../packages/panels/src/Twig/PanelsIconAlias.php) | `PanelsIconAlias::GLOBAL_SEARCH_FIELD` | done | — | — |
 | The `sylament--panels--global-search` Stimulus controller | the field's `x-mousetrap.global` binding and the results container's inline Alpine `x-data` | in progress | — | [detail](#focus-leaving-the-search-does-not-close-the-results-panel) · [detail](#escape-inside-the-results-drops-focus-to-the-page) · [detail](#down-arrow-on-a-closed-panel-does-not-reopen-it) · [diverges](#the-key-binding-is-suppressed-while-a-modal-is-open) · [diverges](#nothing-dispatches-an-open-event-the-response-to-a-keystroke-reopens-the-panel) |
 | Render hooks around the field | `PanelsRenderHook::GLOBAL_SEARCH_*` | done | — | [semantics](#the-fields-render-hooks-sit-inside-the-live-root-and-around-the-topbar-mount) |
@@ -87,6 +88,12 @@ A result's link and actions sit inside `global_search_results` and declare no bl
 | `global_search_results` | [`GlobalSearch`](../../../packages/panels/templates/components/GlobalSearch/index.html.twig) | the results panel | `<div class="sy-pa-global-search-results-ctn">` inside `{% if results is not null %}` | no |
 
 ## Details
+
+### The search sits in the topbar, or without one in the sidebar, and takes no position
+
+Filament's `globalSearch(position:)` takes a `GlobalSearchPosition` that defaults to the topbar when the panel has one and to the sidebar otherwise.
+The port renders that default and nothing else: `Topbar` mounts the field in its end group, and on a panel with `topbar(false)` `Sidebar` mounts it under its header, in the `sidebar_header_controls` block, without the topbar's `panels::global-search.before` and `.after`, as Filament's sidebar renders it.
+The parameter and the enum, which would put the field in the sidebar beside a topbar, wait as a todo.
 
 ### A result action is not described by its headings
 
@@ -173,7 +180,7 @@ The search controller still sits on the inner `.sy-pa-global-search` element, be
 ### The topbar mount is a threaded flag rather than a facade call
 
 Filament's topbar blade asks the `filament()` facade (`isGlobalSearchEnabled()`) mid-template.
-There is no facade here, and the shell receives its panel as `Layout`'s `panel` prop, so the answer is computed once where the panel already is — `Layout` — and threaded down as `hasGlobalSearch` into `Topbar`, defaulting to `false` so a shell rendered outside a panel — a `Layout` handed no panel or a `Topbar` invoked as a bare tag — carries no field.
+There is no facade here, and the shell receives its panel as `Layout`'s `panel` prop, so the answer is computed once where the panel already is — `Layout` — and threaded down as `hasGlobalSearch` into `Topbar`, or into `Sidebar` on a panel without a topbar, defaulting to `false` so a shell rendered outside a panel — a `Layout` handed no panel or a `Topbar` invoked as a bare tag — carries no field.
 The position inside `.sy-pa-topbar-end` is Filament's: the search opens the group, ahead of the end slot and the user menu.
 
 ### The field's render hooks sit inside the live root and around the topbar mount
@@ -256,8 +263,7 @@ The contract keeps Filament's `?GlobalSearchResults`: `null` is a custom provide
 
 ### The panel's position, platform-suffix and opt-in arms are not ported
 
-Three arms of Filament's panel concern stay out, so `globalSearch()` takes the provider alone.
-`GlobalSearchPosition` and the `$position` parameter buy a sidebar mount for a shell that may have no topbar; ours always has one, so there is nothing to choose between.
+Three arms of Filament's panel concern stay out, so `globalSearch()` takes the provider alone; the first, `$position`, [waits](#the-search-sits-in-the-topbar-or-without-one-in-the-sidebar-and-takes-no-position).
 `globalSearchFieldKeyBindingSuffix()` — which renders the first key binding as a platform glyph (`⌘K` on a Mac, `CTRL+K` elsewhere) — rides on `Support\Enums\Platform`, a User-Agent sniff with no port; `globalSearchFieldSuffix()` **is** ported, so a panel spells the hint out itself.
 And `globalSearchResourceOptIn()` is the panel half of the resource opt-in mode dropped [below](#the-resource-opt-in-mode-and-the-globalsearchsort-setter-are-not-ported) — with no `ReflectionProperty` dance on the resource side there is no switch for it to flip.
 

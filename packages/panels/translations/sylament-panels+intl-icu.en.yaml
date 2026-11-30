@@ -15,6 +15,10 @@ layout:
         open_user_menu:
             label: 'Open user menu'
         sidebar:
+            collapse:
+                label: 'Collapse sidebar'
+            expand:
+                label: 'Expand sidebar'
             toggle:
                 label: 'Toggle sidebar'
     logo:

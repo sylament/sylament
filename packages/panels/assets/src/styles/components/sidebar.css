@@ -99,6 +99,155 @@ button.sy-pa-sidebar-group-btn {
     }
 }
 
+/* An item without an icon in a labelled group, and a child item, draw Filament's grouped dot. */
+.sy-pa-sidebar-item-grouped-border {
+    @apply relative flex size-6 shrink-0 items-center justify-center;
+}
+
+.sy-pa-sidebar-item-grouped-border-part {
+    @apply relative size-1.5 rounded-full bg-gray-400 dark:bg-gray-500;
+}
+
+.sy-pa-sidebar-item.sy-active .sy-pa-sidebar-item-grouped-border-part {
+    @apply bg-primary-700 dark:bg-primary-400;
+}
+
+.sy-pa-sidebar-sub-group-items {
+    @apply mt-1 flex flex-col gap-y-1;
+}
+
+.sy-pa-sidebar-group > .sy-pa-sidebar-group-dropdown {
+    @apply hidden;
+}
+
+.sy-pa-sidebar-group-dropdown-trigger-btn {
+    @apply relative flex flex-1 cursor-pointer items-center justify-center rounded-lg p-2 text-gray-400 outline-hidden transition duration-75 hover:bg-gray-100 focus-visible:bg-gray-100 dark:text-gray-500 dark:hover:bg-white/5 dark:focus-visible:bg-white/5;
+}
+
+.sy-pa-sidebar-group.sy-active .sy-pa-sidebar-group-dropdown-trigger-btn {
+    @apply text-primary-600 dark:text-primary-400;
+}
+
+.sy-pa-sidebar-header .sy-pa-sidebar-open-collapse-sidebar-btn,
+.sy-pa-sidebar-header .sy-pa-sidebar-close-collapse-sidebar-btn {
+    @apply m-0 hidden shrink-0;
+}
+
+.sy-pa-sidebar-header .sy-pa-sidebar-close-collapse-sidebar-btn {
+    @apply lg:flex;
+}
+
+/* The chevrons point the way the sidebar moves, so a right-to-left page mirrors them. */
+.sy-pa-sidebar-open-collapse-sidebar-btn,
+.sy-pa-sidebar-close-collapse-sidebar-btn {
+    & .sy-icon {
+        @apply rtl:-scale-x-100;
+    }
+}
+
+.sy-pa-sidebar-header-controls {
+    @apply flex shrink-0 flex-col px-3 pt-3 after:mx-1 after:mt-3 after:border-t after:border-gray-950/5 after:content-[''] dark:after:border-white/10;
+}
+
+.sy-pa-sidebar-footer {
+    @apply mx-4 mb-3 flex border-t border-gray-950/5 pt-3 dark:border-white/10;
+}
+
+.sy-pa-sidebar .sy-pa-global-search-results-ctn {
+    @apply sm:start-0 sm:w-full;
+}
+
+/* Without a topbar the sidebar runs the full height and keeps its header, the logo and the collapse buttons. */
+.sy-pa-body:not(.sy-pa-body-has-topbar) {
+    & .sy-pa-sidebar {
+        @apply lg:top-0 lg:h-dvh;
+    }
+
+    & .sy-pa-sidebar-header {
+        @apply gap-x-2 lg:flex lg:bg-transparent lg:px-4 lg:ring-0 dark:lg:bg-transparent;
+    }
+}
+
+/* Top navigation: the sidebar is the mobile drawer only. */
+.sy-pa-body-has-top-navigation .sy-pa-sidebar {
+    @apply lg:hidden;
+}
+
+/* The stored desktop state is a class on <html>, so the head script sets it before the body exists. */
+.sy-pa-sidebar-collapsed .sy-pa-body-has-sidebar-fully-collapsible-on-desktop .sy-pa-sidebar {
+    @apply lg:hidden;
+}
+
+.sy-pa-sidebar-collapsed .sy-pa-body-has-sidebar-collapsible-on-desktop {
+    & .sy-pa-sidebar {
+        @apply lg:w-(--sy-sidebar-collapsed-width);
+    }
+
+    & .sy-pa-sidebar-header {
+        @apply lg:justify-center lg:px-0;
+    }
+
+    & .sy-pa-sidebar-header .sy-pa-sidebar-close-collapse-sidebar-btn {
+        @apply lg:hidden;
+    }
+
+    & .sy-pa-sidebar-header .sy-pa-sidebar-open-collapse-sidebar-btn {
+        @apply lg:flex;
+    }
+
+    & .sy-pa-sidebar-header-logo-ctn,
+    & .sy-pa-sidebar-header-controls,
+    & .sy-pa-sidebar-group-btn,
+    & .sy-pa-sidebar-item .sy-badge {
+        @apply lg:hidden;
+    }
+
+    & .sy-pa-sidebar-nav {
+        @apply lg:px-0 lg:[scrollbar-gutter:stable_both-edges];
+    }
+
+    & .sy-pa-sidebar-nav-groups {
+        @apply lg:mx-auto lg:w-full lg:max-w-10;
+    }
+
+    & .sy-pa-sidebar-item-btn {
+        @apply lg:justify-center lg:px-0;
+    }
+
+    & .sy-pa-sidebar-item-label {
+        @apply lg:sr-only;
+    }
+
+    & .sy-pa-sidebar-group .sy-pa-sidebar-group-items {
+        @apply lg:flex;
+    }
+
+    & .sy-pa-sidebar-group.sy-pa-sidebar-group-has-dropdown .sy-pa-sidebar-group-items {
+        @apply lg:hidden;
+    }
+
+    & .sy-pa-sidebar-group > .sy-pa-sidebar-group-dropdown {
+        @apply lg:flex;
+
+        & .sy-dropdown-trigger {
+            @apply flex-1;
+        }
+    }
+
+    & .sy-pa-sidebar-footer {
+        @apply lg:mx-0 lg:justify-center;
+    }
+}
+
+/* A closed drawer is off-canvas: keep it out of the tab order and the accessibility tree. */
+.sy-pa-sidebar {
+    @apply max-lg:invisible;
+}
+
+.sy-pa-sidebar-open .sy-pa-sidebar {
+    @apply max-lg:visible;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .sy-pa-sidebar,
     .sy-pa-sidebar-group-chevron {

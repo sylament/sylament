@@ -1,19 +1,22 @@
 ---
-description: 'The panel shell''s Twig components (layout, topbar, sidebar, logo, user menu), the panel icon aliases and the PanelsRenderHook positions the shell renders.'
+description: 'The panel shell''s Twig components (layout, topbar, sidebar, logo, user menu), its layout variants and their head script, the panel icon aliases and the PanelsRenderHook positions the shell renders.'
 ports:
   - vendor/filament/filament/resources/views/components/layout/index.blade.php
   - vendor/filament/filament/src/View/PanelsRenderHook.php
   - vendor/filament/filament/resources/views/components/logo.blade.php
   - vendor/filament/filament/resources/views/components/sidebar/group.blade.php
   - vendor/filament/filament/resources/views/components/sidebar/item.blade.php
+  - vendor/filament/filament/resources/views/components/topbar/item.blade.php
   - vendor/filament/filament/resources/views/components/user-menu.blade.php
   - vendor/filament/filament/resources/views/livewire/sidebar.blade.php
   - vendor/filament/filament/resources/views/livewire/topbar.blade.php
   - vendor/filament/filament/src/View/PanelsIconAlias.php
 owns:
+  - packages/panels/src/Panel/LayoutVariant.php
   - packages/panels/src/Twig/PanelsIconAlias.php
   - packages/panels/src/Twig/PanelsRenderHook.php
   - packages/panels/templates/components/
+  - packages/panels/templates/partials/SidebarScript/
 ---
 # Layout templates (panels)
 
@@ -25,29 +28,38 @@ The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-pag
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) — the shell root, skip link, overlay and `<main>` | [`layout/index.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/index.blade.php) | done | — | [simple-page.md](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller) · [custom-pages.md](custom-pages.md#every-layout-takes-one-five-prop-contract) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) · [diverges](#the-shell-is-turbo-indifferent-and-worker-safe) · [semantics](#layout-assembles-the-panels-navigation-once-per-render) |
+| [The layout variant](../../../packages/panels/src/Panel/LayoutVariant.php), read once from the panel's flags, and the body classes it writes | the flags `layout/index.blade.php` reads and its `fi-body-has-*` classes | done | — | [semantics](#the-layout-variant-is-one-reading-of-the-panels-flags) · [diverges](#top-navigation-without-a-topbar-is-refused) · [semantics](#the-variant-classes-are-filaments-and-two-are-sylaments-own) |
+| The shell without a topbar, its sidebar carrying the logo, global search and the user menu | `layout/index.blade.php`'s and `livewire/sidebar.blade.php`'s topbar-less arms | done | — | [semantics](#without-a-topbar-the-sidebar-carries-the-logo-global-search-and-the-user-menu) |
+| Top navigation in the topbar, with [`TopbarItem`](../../../packages/panels/templates/components/TopbarItem/index.html.twig) | `livewire/topbar.blade.php`'s navigation and [`topbar/item.blade.php`](../../../vendor/filament/filament/resources/views/components/topbar/item.blade.php) | done | — | [semantics](#top-navigation-draws-labelled-groups-as-dropdowns-and-loose-items-as-links) · [diverges](#a-group-with-an-icon-draws-its-items-without-icons-wherever-it-opens-as-a-dropdown) |
+| The icon rail (`sidebarCollapsibleOnDesktop()`), its group dropdowns and its item titles | `sidebar/group.blade.php`'s and `sidebar/item.blade.php`'s collapsible arms | done | — | [semantics](#the-rail-shows-icons-titled-by-their-labels-and-a-group-with-an-icon-as-a-dropdown) · [diverges](#a-group-with-an-icon-draws-its-items-without-icons-wherever-it-opens-as-a-dropdown) · [diverges](#the-rails-group-dropdown-opens-to-the-end-and-flips-to-the-start-by-collision) |
+| The fully collapsible sidebar (`sidebarFullyCollapsibleOnDesktop()`) | `livewire/topbar.blade.php`'s and `layout/index.blade.php`'s fully collapsible arms | done | — | [diverges](#a-fully-collapsed-sidebar-reopens-through-its-own-expand-button) |
+| The collapse and expand buttons, `aria-expanded` and focus | `livewire/topbar.blade.php`'s and `livewire/sidebar.blade.php`'s button pairs | done | — | [semantics](#the-collapse-and-expand-buttons-are-a-pair-with-static-aria-expanded-and-focus-moves-to-the-counterpart) |
+| [The sidebar's head script](../../../packages/panels/templates/partials/SidebarScript/index.html.twig) | the inline script after `livewire/sidebar.blade.php`'s navigation and the `x-cloak` arms of `layout/index.blade.php` | done | — | [semantics](#the-sidebars-stored-state-is-applied-by-a-head-script-before-the-first-paint) |
+| The shell without navigation (`navigation(false)`) | `layout/index.blade.php`'s `hasNavigation()` arms | done | — | [semantics](#the-layout-variant-is-one-reading-of-the-panels-flags) |
 | [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | [`livewire/sidebar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/sidebar.blade.php) | done | — | [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [diverges](#the-shell-is-not-live) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
 | [`SidebarGroup`](../../../packages/panels/templates/components/SidebarGroup/index.html.twig) | [`sidebar/group.blade.php`](../../../vendor/filament/filament/resources/views/components/sidebar/group.blade.php) | done | — | [semantics](#a-sidebar-groups-label-is-a-disclosure-only-when-the-group-is-collapsible) · [diverges](#sidebar-group-ids-are-positional-not-derived-from-the-label) |
 | [`SidebarItem`](../../../packages/panels/templates/components/SidebarItem/index.html.twig) | [`sidebar/item.blade.php`](../../../vendor/filament/filament/resources/views/components/sidebar/item.blade.php) | done | — | [semantics](#a-navigation-badge-tooltip-is-the-badges-native-title) · [semantics](#a-sidebar-item-prints-its-own-attributes-on-its-entry) |
 | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | [`livewire/topbar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/topbar.blade.php) | done | — | [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [semantics](#the-topbars-end-slot-sits-inside-its-end-group-and-panelstopbarend-after-it) · [diverges](#the-shell-is-not-live) · [diverges](#one-toggle-button-replaces-v5s-shownhidden-pair) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
-| The mobile drawer's open state | `$store.sidebar` and `fi-sidebar-open` | done | — | [diverges](#the-drawer-state-class-sits-on-the-shell-root-not-on-the-sidebar) |
+| The mobile drawer's open state | `$store.sidebar` and `fi-sidebar-open` | done | — | [diverges](#the-drawer-state-class-sits-on-the-shell-root-not-on-the-sidebar) · [semantics](#the-drawer-closes-on-an-item-on-an-unconsumed-escape-and-before-turbo-caches-the-page) |
+| The mobile drawer's focus trap, its `inert` background and focus restored on close | `sidebar.js`, `sidebar-background.js` and `stores/sidebar.js` | todo | — | [detail](#the-drawer-does-not-trap-focus) |
 | [`Logo`](../../../packages/panels/templates/components/Logo/index.html.twig) | [`logo.blade.php`](../../../vendor/filament/filament/resources/views/components/logo.blade.php) | done | — | [diverges](#the-brand-settings-thread-down-as-props-where-filaments-blades-read-the-facade) |
 | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) — the dropdown holding the theme switcher | [`user-menu.blade.php`](../../../vendor/filament/filament/resources/views/components/user-menu.blade.php) | done | — | [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [diverges](#the-theme-switchers-dropdown-is-not-teleported) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
+| `userMenu(position:)` and `UserMenuPosition` | [`Panel/Concerns/HasUserMenu.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasUserMenu.php) | todo | — | [detail](#the-user-menu-follows-the-topbar-and-takes-no-position) |
 | The user menu's account half — the user name, avatar, `getUserMenuItems()` and the topbar's `auth()->check()` gate | same | blocked | auth | [detail](#the-user-menu-is-a-stub-until-auth-is-ported) |
 | The theme switcher in the user menu, support's [`ThemeSwitcher`](../../../packages/support/templates/components/ThemeSwitcher/index.html.twig), behind the panel's `hasDarkMode()`, `isDarkModeForced()` and `hasThemeSwitcher()` and seeded with `getDefaultThemeMode()` | the gate in `user-menu.blade.php` and the seed in `theme-switcher/index.blade.php` | done | — | [semantics](#the-switcher-renders-behind-filaments-gate-which-the-layouts-hand-down-as-props) · [theme-switcher.md](../support/theme-switcher.md) |
 | `hasDarkModeForced()` | the gate in `user-menu.blade.php` | skipped | — | [deprecated for `isDarkModeForced()`](../README.md#statuses) |
 | [`PanelsIconAlias`](../../../packages/panels/src/Twig/PanelsIconAlias.php) — the constants the shell, the dashboard, global search, the band and the related-records page read | [`View/PanelsIconAlias.php`](../../../vendor/filament/filament/src/View/PanelsIconAlias.php) | done | — | [semantics](#the-shells-icons-are-overridable-aliases) |
+| `SIDEBAR_COLLAPSE_BUTTON_RTL`, `SIDEBAR_EXPAND_BUTTON_RTL` | the same | todo | — | [detail](#a-right-to-left-page-mirrors-the-collapse-chevrons-and-the-rtl-aliases-wait) |
 | [`PanelsRenderHook`](../../../packages/panels/src/Twig/PanelsRenderHook.php) — the constants of every position a panels template renders | [`View/PanelsRenderHook.php`](../../../vendor/filament/filament/src/View/PanelsRenderHook.php) | done | — | [semantics](#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) · [semantics](#the-shell-renders-filaments-layout-positions) |
 | The tenant menu's render-hook positions (`TENANT_MENU_BEFORE`, `_AFTER`) | the pair around `tenant-menu.blade.php` | blocked | tenancy | [semantics](#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) |
 | The user menu's profile positions (`USER_MENU_PROFILE_BEFORE`, `_AFTER`) | the pairs around the profile item in `user-menu.blade.php` | blocked | auth | [semantics](#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) |
 | The layout contract on [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) and [`SimpleLayout`](../../../packages/panels/templates/components/SimpleLayout/index.html.twig) | the props `layout/index.blade.php` and `layout/simple.blade.php` read | done | — | [custom-pages.md](custom-pages.md#every-layout-takes-one-five-prop-contract) |
 | `PanelsIconAlias::USER_MENU_TRIGGER` | no counterpart | done | — | [diverges](#user_menu_trigger-is-an-addition-not-a-rename) |
 | `TOPBAR_CLOSE_SIDEBAR_BUTTON` | the same | skipped | — | [diverges](#one-toggle-button-replaces-v5s-shownhidden-pair) |
-| Desktop collapse — the icon-only rail and its item tooltips | `sidebarCollapsibleOnDesktop()` / `sidebarFullyCollapsibleOnDesktop()` and their templates | todo | — | — |
-| Child items under an active sidebar item | `sidebar/item.blade.php`'s `childItems` arm | in progress | — | [semantics](#a-sidebar-item-lists-its-children-while-it-has-no-link-is-current-or-holds-the-current-one) · [detail](#the-child-list-takes-the-item-styles-until-the-sidebar-stylesheet-indents-it) |
+| Child items under an active sidebar item | `sidebar/item.blade.php`'s `childItems` arm | done | — | [semantics](#a-sidebar-item-lists-its-children-while-it-has-no-link-is-current-or-holds-the-current-one) |
 | The database-notifications triggers | `sidebar/` and `topbar/database-notifications-trigger.blade.php` | blocked | database notifications | — |
 | The user and tenant avatars | `avatar/user.blade.php` / `avatar/tenant.blade.php` | blocked | auth | — |
 | The tenant menu | `tenant-menu.blade.php` | blocked | tenancy | — |
-| Top navigation | `topbar/item.blade.php` and the panel's `topNavigation()` | todo | — | — |
 | _rest not audited yet_ | — | — | — | — |
 
 ## Blocks
@@ -58,14 +70,17 @@ An application overrides a shell component's block through its own component dir
 
 | Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `layout_topbar` | [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) | the topbar | the `Topbar` call | no |
-| `layout_sidebar` | [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) | the sidebar | the `Sidebar` call, after the drawer overlay | no |
+| `layout_topbar` | [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) | the topbar | the `Topbar` call, inside the panel's `hasTopbar()` | no |
+| `layout_sidebar` | [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) | the sidebar | the `Sidebar` call, after the drawer overlay, inside the panel's `hasNavigation()` | no |
 | `layout_content` | [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) | the page's content | `<main id="sy-pa-main">` inside `.sy-pa-main-ctn` | no |
 | `topbar_logo` | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | the brand | the `Logo` call inside `.sy-pa-topbar-start` | no |
+| `topbar_navigation` | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | top navigation | `<ul class="sy-pa-topbar-nav-groups">` inside `{% if hasTopNavigation and hasNavigation %}` | no |
 | `topbar_global_search` | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | global search | the `GlobalSearch` call inside `{% if hasGlobalSearch %}` | no |
 | `topbar_user_menu` | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | the user menu | the `UserMenu` call, last in `.sy-pa-topbar-end` | no |
 | `sidebar_logo` | [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | the brand | `<div class="sy-pa-sidebar-header-logo-ctn">` inside `<header class="sy-pa-sidebar-header">` | no |
+| `sidebar_header_controls` | [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | global search in the sidebar | `<div class="sy-pa-sidebar-header-controls">` holding the `GlobalSearch` call inside `{% if hasGlobalSearch %}` | no |
 | `sidebar_nav` | [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | the navigation | `<nav class="sy-pa-sidebar-nav">` | no |
+| `sidebar_footer` | [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | the sidebar's user menu | `<div class="sy-pa-sidebar-footer">` holding the `UserMenu` call inside `{% if not hasTopbar %}` | no |
 | `sidebar_group_label` | [`SidebarGroup`](../../../packages/panels/templates/components/SidebarGroup/index.html.twig) | the group's label with its icon and chevron | the `sy-pa-sidebar-group-btn` element inside `{% if group.getLabel %}` | no |
 | `sidebar_group_items` | [`SidebarGroup`](../../../packages/panels/templates/components/SidebarGroup/index.html.twig) | the group's items | `<ul class="sy-pa-sidebar-group-items">` | no |
 | `user_menu_trigger` | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) | the trigger | the `IconButton` call, printed in the `Dropdown`'s `trigger` slot | yes |
@@ -74,10 +89,21 @@ An application overrides a shell component's block through its own component dir
 
 ## Details
 
-### The child list takes the item styles until the sidebar stylesheet indents it
+### The drawer does not trap focus
 
-`SidebarItem` renders a parent's children in a `sy-pa-sidebar-sub-group-items` list inside the parent's entry, each child a `SidebarItem` of its own, and marks a parent holding the current page `sy-pa-sidebar-item-has-active-child-items`.
-The sidebar stylesheet has no rule for either class yet, so a child draws as a sidebar item under its parent, without Filament's indent and connecting border.
+Filament's mobile drawer moves focus into itself when it opens, traps Tab inside it, makes the page behind it `inert` and returns focus to the opener when it closes.
+Sylament's drawer is out of the tab order while closed (it is `invisible` below `lg`), and Escape and the overlay close it, but focus stays on the toggle when it opens and Tab walks out of it into the page.
+
+### The user menu follows the topbar and takes no position
+
+Filament's `userMenu(position:)` and `globalSearch(position:)` default to the topbar when the panel has one and to the sidebar otherwise, and the port renders exactly those defaults: the user menu in the topbar's end group or the sidebar's footer, global search beside it or under the sidebar's header.
+The setters and the `UserMenuPosition` and `GlobalSearchPosition` enums that would move them against the topbar are not ported ([global-search.md](global-search.md#the-search-sits-in-the-topbar-or-without-one-in-the-sidebar-and-takes-no-position)).
+
+### A right-to-left page mirrors the collapse chevrons, and the RTL aliases wait
+
+Filament picks `SIDEBAR_EXPAND_BUTTON_RTL` and `SIDEBAR_COLLAPSE_BUTTON_RTL`, and a left- or right-pointing chevron, from its `layout.direction` catalogue key.
+Sylament's direction comes from ICU on the request ([routing.md](routing.md)), not from a catalogue key, so the collapse and expand buttons always draw `SIDEBAR_EXPAND_BUTTON`'s right chevron and `SIDEBAR_COLLAPSE_BUTTON`'s left one, and the stylesheet mirrors both under `rtl:`.
+The two `_RTL` aliases wait for a server-known direction the templates can read.
 
 ### The user menu is a stub until auth is ported
 
@@ -97,14 +123,14 @@ Four of Filament's constants are not shipped at all, because no Filament templat
 ### The shell renders Filament's layout positions
 
 `Layout` renders `panels::topbar.before` and `.after` around the topbar, `panels::layout.start` and `.end` at the edges of `.sy-pa-layout`, `panels::content.before` and `.after` around `<main>`, `panels::content.start` and `.end` inside it around the page, and `panels::footer` after `panels::content.after`, each where `layout/index.blade.php` renders it.
-Every `Layout` position passes the `renderHookScopes` prop, the page's scopes, as `layout/index.blade.php` passes `$livewire?->getRenderHookScopes()`, and the topbar's are rendered unconditionally, since the port has no `topbar(false)`.
+Every `Layout` position passes the `renderHookScopes` prop, the page's scopes, as `layout/index.blade.php` passes `$livewire?->getRenderHookScopes()`, and the topbar's two render only with the topbar, as Filament's do.
 The Document's own positions are [routing.md](routing.md#the-document-is-six-region-blocks-around-its-render-hook-positions)'s.
 The simple layout's positions are [simple-page.md](simple-page.md#the-simple-layout-renders-filaments-positions-around-its-strip-and-main)'s.
 
 ### The topbar, the sidebar and the user menu render Filament's positions unscoped
 
 `Topbar` renders `panels::topbar.start` first in the bar and `panels::topbar.end` last, after its end group, `panels::topbar.logo.before` and `.after` around the logo in its start group, and global search's pair around the search mount ([global-search.md](global-search.md#the-fields-render-hooks-sit-inside-the-live-root-and-around-the-topbar-mount)), where `livewire/topbar.blade.php` renders them.
-`Sidebar` renders `panels::sidebar.start` first in its `<aside>`, `panels::sidebar.logo.before` and `.after` around the logo's container inside its header, `panels::sidebar.nav.start` and `.end` at the edges of the navigation landmark, and `panels::sidebar.footer` last, where `livewire/sidebar.blade.php` renders them; Filament's sidebar footer, with its notifications trigger and its sidebar user menu, is unported, so the position follows the navigation directly.
+`Sidebar` renders `panels::sidebar.start` first in its `<aside>`, `panels::sidebar.logo.before` and `.after` around the logo's container inside its header, `panels::sidebar.nav.start` and `.end` at the edges of the navigation landmark, and `panels::sidebar.footer` last, after the footer that holds the user menu on a panel without a topbar, where `livewire/sidebar.blade.php` renders them; Filament's footer also holds the database-notifications trigger, which waits with database notifications.
 `UserMenu` renders `panels::user-menu.before` and `.after` around its dropdown, as `user-menu.blade.php` brackets its own, so they render wherever the menu does, in the topbar and in the simple shell's strip.
 Each pair sits outside the block of the region it brackets (`topbar_logo`, `sidebar_logo`, `user_menu_dropdown`), and each start or end position inside its region's block at its edge (`sidebar_nav`), so an application overriding a region keeps every hook.
 None of them passes scopes, as Filament's shell passes none, so only a hook registered without scopes renders in the shell, and the shell renders on a page GET only, since it is [not live](#the-shell-is-not-live).
@@ -124,7 +150,7 @@ A 180° turn is direction-symmetric, so the rule carries no `rtl:` arm.
 
 ### The shell's icons are overridable aliases
 
-The group chevron, the topbar hamburger and the user-menu trigger all read [`PanelsIconAlias`](../../../packages/panels/src/Twig/PanelsIconAlias.php) constants through `constant()` the way [Modal's close button](../../../packages/support/templates/components/Modal/index.html.twig) does, so an app swaps any of them under [`sylament.icons`](../support/icon-manager.md) without touching a template.
+The group chevron, the topbar hamburger, the collapse and expand chevrons (`SIDEBAR_COLLAPSE_BUTTON`, `SIDEBAR_EXPAND_BUTTON`, which also names the hamburger of a panel without a topbar, as Filament's does), top navigation's group chevron (`TOPBAR_GROUP_TOGGLE_BUTTON`) and the user-menu trigger all read [`PanelsIconAlias`](../../../packages/panels/src/Twig/PanelsIconAlias.php) constants through `constant()` the way [Modal's close button](../../../packages/support/templates/components/Modal/index.html.twig) does, so an app swaps any of them under [`sylament.icons`](../support/icon-manager.md) without touching a template.
 Every value drops Filament's `panels::` prefix ([rename](../renames.md)); the constant names are Filament's, except `USER_MENU_TRIGGER`, which Filament has no equivalent for.
 The switcher's three glyphs read `SupportIconAlias`, and `PanelsIconAlias` keeps Filament's three `THEME_SWITCHER_*` constants with the same values ([theme-switcher.md](../support/theme-switcher.md#the-switcher-lives-in-support-under-code-less-classes)).
 
@@ -137,7 +163,8 @@ A custom layout that renders `Topbar` or `UserMenu` itself passes both props fro
 
 ### Layout assembles the panel's navigation once per render
 
-`Layout` hands the sidebar `panel ? panel.getNavigation : []`, one call; a `panel?.getNavigation ?? []` compiles to two, which ran every navigation closure and badge query twice per page.
+`Layout` assembles `panel.getNavigation` once, only when the panel has navigation, and hands it to the sidebar and to top navigation; a `panel?.getNavigation ?? []` compiles to two calls, which ran every navigation closure and badge query twice per page.
+A `navigation()` builder closure is still evaluated once more for `hasNavigation()`, in the layout variant the Document and the layout each read, as Filament's `hasNavigation()` evaluates it on every call; the builder's own `getNavigation()`, which reads every item, runs once.
 
 ### A sidebar item lists its children while it has no link, is current or holds the current one
 
@@ -152,15 +179,86 @@ A child is a `SidebarItem` of its own, so its badge, attributes and active state
 
 An item's `extraAttributes()` print on its `<li>` after the attributes its caller passes, through `sy_attrs()`, so a class, a controller or an action is appended and any other attribute replaces the caller's.
 
+### The layout variant is one reading of the panel's flags
+
+An `@internal` [`LayoutVariant`](../../../packages/panels/src/Panel/LayoutVariant.php), which the panel's `@internal` `getLayoutVariant()` builds on each call, reads `hasNavigation()`, `hasTopbar()`, `hasTopNavigation()`, `isSidebarCollapsibleOnDesktop()` and `isSidebarFullyCollapsibleOnDesktop()` once and settles what they mean together, so the Document's head script and the layout's body classes cannot disagree.
+Top navigation turns both collapse flags off, since its sidebar is the mobile drawer only, and the rail wins over the fully collapsible sidebar when a panel turns both on, as in Filament; a panel with its navigation off draws no sidebar, no drawer overlay, no drawer toggle and no `sidebar` controller, and its collapse flags are off too.
+The variant reads the panel's flags only: the page's `hasTopbar` layout prop stays [`SimpleLayout`'s](custom-pages.md#every-layout-takes-one-five-prop-contract), as Filament's full layout reads only the panel.
+A layout handed no panel draws the default shell: a topbar, an empty sidebar, no collapse.
+
+### The variant classes are Filament's, and two are Sylament's own
+
+`.sy-pa-body` carries `sy-pa-body-has-navigation`, `sy-pa-body-has-topbar`, `sy-pa-body-has-top-navigation`, `sy-pa-body-has-sidebar-collapsible-on-desktop` and `sy-pa-body-has-sidebar-fully-collapsible-on-desktop`, Filament's `fi-body-has-*` set, on the shell root where Filament puts them on `<body>`, whose attributes the Document owns.
+The stored desktop state is `sy-pa-sidebar-collapsed` on `<html>`, a Sylament-own class where Filament keeps an Alpine store, because the head script writes it before `<body>` exists and a Turbo visit keeps `<html>`; every collapsed rule keys on it under `lg:`.
+`sy-pa-sidebar-group-has-dropdown` marks a group that opens as a dropdown on the rail, another Sylament-own class standing in for Filament's `x-show` expression, and `sy-collapsible` marks a collapsible labelled group, Filament's `fi-collapsible`, which the head script selects.
+The collapse buttons (`sy-pa-topbar-open-collapse-sidebar-btn`, `-close-`, their `sy-pa-sidebar-` pair), `sy-pa-topbar-nav-groups`, `sy-pa-topbar-item`, `sy-pa-sidebar-group-dropdown-trigger-btn`, `sy-pa-sidebar-item-grouped-border`, `sy-pa-sidebar-header-controls`, `sy-pa-sidebar-footer` and `sy-pa-layout-sidebar-toggle-btn` are Filament's names behind `sy-pa-`; `sy-pa-topbar-expand-sidebar-btn`, `sy-pa-layout-expand-sidebar-btn` and `sy-pa-topbar-nav-group`, the `<li>` holding a group's dropdown, are Sylament's own ([diverges](#a-fully-collapsed-sidebar-reopens-through-its-own-expand-button)).
+
+### Without a topbar the sidebar carries the logo, global search and the user menu
+
+On a panel with `topbar(false)`, `Layout` renders no topbar and none of its hooks, and a floating button opens the drawer below `lg`; the sidebar runs the full height, keeps its header with the logo on a wide screen, draws global search under the header (`sidebar_header_controls`) and the user menu in a footer (`sidebar_footer`), as Filament's sidebar does when its positions default away from the missing topbar.
+Global search there renders without `panels::global-search.before` and `.after`, which only Filament's topbar renders.
+The footer's user menu opens `top-start` and teleported, where Filament's opens `top-end` in place: the stub trigger is an icon at the footer's start rather than Filament's full-width avatar and name, so the panel aligns to it, and the fixed strategy keeps the rail and the drawer from clipping it.
+
+### Top navigation draws labelled groups as dropdowns and loose items as links
+
+Under `topNavigation()`, `Topbar` draws the navigation in a `topbar_navigation` list after the logo: a labelled group is a support `Dropdown` (`bottom-start`, teleported) whose trigger is a `TopbarItem` button with the group's icon, label and Filament's chevron, holding its items as `DropdownItem` links, one list per run of items and one per parent with its children, with each item's badge, badge tooltip, extra attributes and `aria-current`; an item of a group without a label is a `TopbarItem` link with its icon and a small badge.
+The sidebar stays rendered as the mobile drawer only, hidden from `lg`.
+`TopbarItem` is Filament's `topbar/item` with its props (`url`, `shouldOpenUrlInNewTab`, `active`, `icon`, `activeIcon`, `badge`, `badgeColor`, `badgeTooltip`), the label as a `label` prop where Filament takes the slot, and a `tag` prop (`li` by default) so a group's trigger renders inside the dropdown's trigger rather than as a second list entry; Filament nests its `<li>` trigger inside the dropdown's `<div>`.
+
+### The rail shows icons titled by their labels, and a group with an icon as a dropdown
+
+With the sidebar collapsed to the rail (`--sy-sidebar-collapsed-width`, `4.5rem` unless `collapsedSidebarWidth()` names one), an item shows its icon alone and keeps its label as screen-reader text, so the link keeps its name; group labels and badges are hidden, and an item without an icon in a labelled group shows Filament's grouped dot.
+The `sidebar` controller writes each visible item's label into its `title` while the rail is collapsed and removes it otherwise, only when the value changes, since the port has [no tooltip control](../support/has-tooltip.md#a-tooltip-renders-as-a-native-title-attribute); a title shows on hover only, never on keyboard focus or touch, where Filament's Tippy tooltip shows on both.
+A labelled group with an icon becomes a support `Dropdown` on the rail, its trigger the group's icon named and titled by the group's label by the server, its panel headed by a `DropdownHeader` with the label and listing its items as top navigation does; its own item list is hidden there, while every other group's items stay as icons, a stored-collapsed group's included.
+
+### The collapse and expand buttons are a pair with static `aria-expanded`, and focus moves to the counterpart
+
+Filament's pair, `aria-controls="sy-pa-sidebar"` on both: the collapse button carries `aria-expanded="true"` and the expand button `"false"`, written by the server, and the stylesheet shows the one that applies, so no script has to keep the attribute true.
+They sit at the topbar's start, or in the sidebar's header on a panel without a topbar; a fully collapsible sidebar has the collapse button only, and reopens through [its own expand button](#a-fully-collapsed-sidebar-reopens-through-its-own-expand-button).
+`collapse()` and `expand()` store `sylament.panels.sidebar.desktopOpen` and toggle `sy-pa-sidebar-collapsed` on `<html>`, then focus the first rendered counterpart, so a keyboard user who collapses the sidebar lands on the button that reopens it.
+The desktop state is apart from the mobile drawer's: the drawer is never stored, and a stored collapsed state never applies below `lg`.
+
+### The sidebar's stored state is applied by a head script before the first paint
+
+The Document includes [`partials/SidebarScript`](../../../packages/panels/templates/partials/SidebarScript/index.html.twig) after support's `ThemeScript`, nonced through the same `{% guard function csp_nonce %}`, with the variant's `isCollapsible` in its `data-collapsible`.
+It sets `sy-pa-sidebar-collapsed` on `<html>` when the panel collapses its sidebar on a wide screen and the stored `sylament.panels.sidebar.desktopOpen` is `false`, and, only while `document.readyState` is `loading`, collapses each collapsible group of `#sy-pa-sidebar` named in `sylament.panels.sidebar.collapsedGroups` as the parser adds it, through a `MutationObserver` it disconnects on `DOMContentLoaded`; at 300 ms latency every painted frame shows the stored rail and group state, where without it the rail painted open and jumped.
+A group's `aria-expanded` waits for the controller, which re-applies both states on every `connect()`, so a Turbo visit, which runs no head script again, shows them too.
+Turbo de-duplicates the script by its markup with the nonce blanked, so it runs once per full load; when a flag closure answers differently on a later visit Turbo runs the new copy, which then only sets the `<html>` class, since the document is no longer loading.
+Filament hides the sidebar and the content until Alpine starts instead, and seeds groups from an inline script after the navigation.
+
+### The drawer closes on an item, on an unconsumed Escape and before Turbo caches the page
+
+The mobile drawer closes when one of its items is clicked, as Filament's `isMobile && close()`, on an Escape no dropdown or modal already consumed (`defaultPrevented`), so one Escape closes the user menu inside the drawer and the next the drawer, and on `turbo:before-cache`, so neither a restored visit nor a bfcache back shows it open.
+A closed drawer is `invisible` below `lg`, so its links leave the tab order and the accessibility tree while it is off-canvas, which Filament reaches through `inert`.
+
 ## Divergences
+
+### Top navigation without a topbar is refused
+
+`topNavigation()` with `topbar(false)` throws a `LogicException` naming both setters when the variant is read, because top navigation lives in the topbar: Filament renders it there only, hides its sidebar on a wide screen, and so leaves such a panel with no navigation at all.
+
+### A group with an icon draws its items without icons wherever it opens as a dropdown
+
+A group with an icon draws its items' icons nowhere when it opens as a dropdown, on the rail or under top navigation: not in its sidebar list, the drawer's included, and not in its dropdown, so a group's icon and its items' icons never sit side by side; elsewhere it throws Filament's `LogicException` ([navigation-group.md](navigation-group.md#a-group-with-an-icon-refuses-items-with-icons-of-their-own)).
+Filament nulls them in the sidebar list only when the group opens as a rail dropdown, keeps them in both dropdowns, and throws for its top-navigation drawer.
+
+### The rail's group dropdown opens to the end and flips to the start by collision
+
+Filament places a rail group's dropdown `right-start`, or `left-start` when its `layout.direction` key reads `rtl`.
+Sylament places it `right-start` always and lets the dropdown's `flip` middleware move it: on a right-to-left page the rail sits at the viewport's right edge, so there is no room to its right and the panel opens to its left.
+
+### A fully collapsed sidebar reopens through its own expand button
+
+Filament reopens a fully collapsed sidebar with the topbar's hamburger, which its store routes to the desktop state on a wide screen.
+Sylament's hamburger toggles the mobile drawer alone, so a fully collapsible panel renders a second, `sy-pa-topbar-expand-sidebar-btn` (or `sy-pa-layout-expand-sidebar-btn` without a topbar), shown only on a wide screen while the sidebar is collapsed, and calling `expand()`.
 
 ### The shell is Turbo-indifferent and worker-safe
 
 Two constraints the shell is built under, cheap to hold while the shell is small and expensive to retrofit once pages, panels and widgets hang off them.
 
 **Turbo-indifferent.**
-Every behaviour hangs off Stimulus `connect()` — never `DOMContentLoaded`, never `turbo:load`, and never an inline `<script>`.
-A handler bound to first paint is dead in a Turbo-driven app from the second navigation on, and an inline script is both a CSP liability and unreachable from a re-rendered fragment.
+Stimulus carries the behaviour: every behaviour hangs off a controller's `connect()`, never `turbo:load`; the only head scripts are support's theme script and the [sidebar script](#the-sidebars-stored-state-is-applied-by-a-head-script-before-the-first-paint), both nonced, which apply stored state before the first paint and leave everything after it to the controllers.
+A handler bound to first paint is dead in a Turbo-driven app from the second navigation on, which is why the sidebar script's observer works only while the document loads and the controller re-applies the same state on every visit; an inline script in the body is a CSP liability and unreachable from a re-rendered fragment.
 The landmark ids the shell emits are stable — `sy-pa-sidebar`, `sy-pa-topbar`, `sy-pa-main` — so a swapped body reconnects to the same targets and the skip link keeps working.
 Sidebar collapse state is restored from `localStorage` on `connect()` rather than preserved with `data-turbo-permanent`: the markup can be replaced wholesale and the state still survives, which `data-turbo-permanent` would only manage for the exact subtree it guards.
 
@@ -213,6 +311,7 @@ That is [the same decision the dropdown primitive already carries](../support/dr
 It does not, and the distinction is exactly why that property was chosen over `hidden`: `overflow-x: hidden` beside a `visible` block axis promotes the block axis to `auto`, making the bar a scroll container that clips downward, where `clip` leaves the other axis alone.
 So the menu hangs below the bar untouched and only sideways overflow is trimmed.
 Revisit if the topbar ever gains a vertical clip of its own.
+The sidebar footer's copy, on a panel without a topbar, is teleported ([semantics](#without-a-topbar-the-sidebar-carries-the-logo-global-search-and-the-user-menu)).
 
 ### The brand settings thread down as props where Filament's blades read the facade
 
@@ -224,7 +323,7 @@ When `darkModeBrandLogo()` is set both renditions render, `sy-pa-logo-light` and
 ### The shell's fixed texts are catalogue keys
 
 Every fixed text the layout, the topbar, the sidebar, the user menu and the global search render is a `'<key>'|trans(domain: 'sylament-panels')` call, with Filament's key path in the catalogue's shape where Filament has one ([panel.md](panel.md#the-catalogue-is-found-by-the-bundles-translations-directory-and-holds-the-texts-panels-renders) lists the keys whose English differs).
-The skip link reads one key in both shells, and the topbar's one toggle button reads [a port-added key](panel.md#the-catalogue-is-found-by-the-bundles-translations-directory-and-holds-the-texts-panels-renders).
+The skip link reads one key in both shells, the drawer's one toggle button reads [a port-added key](panel.md#the-catalogue-is-found-by-the-bundles-translations-directory-and-holds-the-texts-panels-renders), and the collapse and expand buttons read Filament's `layout.actions.sidebar.collapse.label` and `.expand.label`.
 
 ### `USER_MENU_TRIGGER` is an addition, not a rename
 

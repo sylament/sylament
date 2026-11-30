@@ -131,9 +131,9 @@
 
 /* Default token values: the panel font stack (Inter Variable, declared in fonts.css), Tailwind's
    defaults for the type, spacing and radius scales and the sans, mono and serif stacks, the
-   panel's sidebar width and topbar height, then the palettes (Tailwind's amber / zinc / red /
-   indigo / green / amber). `--_sy-font-sans` is what `font-sans` reads: Tailwind's stack here,
-   `--sy-font` inside a panel (`.sy-pa-body`). */
+   panel's sidebar width, collapsed sidebar width and topbar height, then the palettes
+   (Tailwind's amber / zinc / red / indigo / green / amber). `--_sy-font-sans` is what
+   `font-sans` reads: Tailwind's stack here, `--sy-font` inside a panel (`.sy-pa-body`). */
 @layer theme {
     :root {
         --sy-font: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
@@ -164,6 +164,7 @@
         --sy-text-3xl--line-height: calc(2.25 / 1.875);
 
         --sy-sidebar-width: 18rem;
+        --sy-sidebar-collapsed-width: 4.5rem;
         --sy-topbar-height: 4rem;
 
         --sy-primary-50: oklch(98.7% 0.022 95.277);

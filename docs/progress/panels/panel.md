@@ -5,6 +5,7 @@ ports:
   - vendor/filament/filament/src/Panel/Concerns/HasAssets.php
   - vendor/filament/filament/src/Panel/Concerns/HasBrandLogo.php
   - vendor/filament/filament/src/Panel/Concerns/HasBrandName.php
+  - vendor/filament/filament/src/Panel/Concerns/HasBreadcrumbs.php
   - vendor/filament/filament/src/Panel/Concerns/HasColors.php
   - vendor/filament/filament/src/Panel/Concerns/HasComponents.php
   - vendor/filament/filament/src/Panel/Concerns/HasDarkMode.php
@@ -18,6 +19,8 @@ ports:
   - vendor/filament/filament/src/Panel/Concerns/HasRenderHooks.php
   - vendor/filament/filament/src/Panel/Concerns/HasSidebar.php
   - vendor/filament/filament/src/Panel/Concerns/HasTheme.php
+  - vendor/filament/filament/src/Panel/Concerns/HasTopbar.php
+  - vendor/filament/filament/src/Panel/Concerns/HasTopNavigation.php
   - vendor/filament/filament/src/FontProviders/
   - vendor/filament/filament/src/Enums/ThemeMode.php
   - vendor/filament/filament/src/PanelProvider.php
@@ -37,6 +40,7 @@ owns:
   - packages/panels/src/Panel/Concerns/HasAssets.php
   - packages/panels/src/Panel/Concerns/HasBrandLogo.php
   - packages/panels/src/Panel/Concerns/HasBrandName.php
+  - packages/panels/src/Panel/Concerns/HasBreadcrumbs.php
   - packages/panels/src/Panel/Concerns/HasColors.php
   - packages/panels/src/Panel/Concerns/HasComponents.php
   - packages/panels/src/Panel/Concerns/HasDarkMode.php
@@ -49,6 +53,8 @@ owns:
   - packages/panels/src/Panel/Concerns/HasRenderHooks.php
   - packages/panels/src/Panel/Concerns/HasSidebar.php
   - packages/panels/src/Panel/Concerns/HasTheme.php
+  - packages/panels/src/Panel/Concerns/HasTopNavigation.php
+  - packages/panels/src/Panel/Concerns/HasTopbar.php
   - packages/panels/src/PanelProvider.php
   - packages/panels/src/PanelRegistry.php
   - packages/panels/src/SylamentPanelsBundle.php
@@ -78,7 +84,11 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 | `NavigationBuilder::when()` / `unless()` | Laravel's `Conditionable` on [`NavigationBuilder.php`](../../../vendor/filament/filament/src/Navigation/NavigationBuilder.php) | todo | — | [detail](#navigationbuilderwhen-waits-on-a-conditionable-port) |
 | [`HasSidebar`](../../../packages/panels/src/Panel/Concerns/HasSidebar.php): `collapsibleNavigationGroups()` / `hasCollapsibleNavigationGroups()` | [`Panel/Concerns/HasSidebar.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasSidebar.php) | done | — | [navigation-group.md](navigation-group.md) |
 | [`HasSidebar`](../../../packages/panels/src/Panel/Concerns/HasSidebar.php): `sidebarWidth()` / `getSidebarWidth()` | [`Panel/Concerns/HasSidebar.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasSidebar.php) | done | — | [semantics](#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) · [diverges](#the-sidebar-is-18rem-wide-by-default-where-filaments-is-20rem) |
-| `HasSidebar`: `sidebarCollapsibleOnDesktop()` / `sidebarFullyCollapsibleOnDesktop()` / `collapsedSidebarWidth()`, their getters and `sidebarLivewireComponent()` | the rest of `HasSidebar.php` | todo | — | — |
+| [`HasSidebar`](../../../packages/panels/src/Panel/Concerns/HasSidebar.php): `sidebarCollapsibleOnDesktop()` / `sidebarFullyCollapsibleOnDesktop()` / `collapsedSidebarWidth()` / `isSidebarCollapsibleOnDesktop()` / `isSidebarFullyCollapsibleOnDesktop()` / `getCollapsedSidebarWidth()` | [`Panel/Concerns/HasSidebar.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasSidebar.php) | done | — | [layout-templates.md](layout-templates.md#the-layout-variant-is-one-reading-of-the-panels-flags) · [layout-templates.md](layout-templates.md#the-rail-shows-icons-titled-by-their-labels-and-a-group-with-an-icon-as-a-dropdown) · [semantics](#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) |
+| `sidebarLivewireComponent()` / `getSidebarLivewireComponent()` | [`Panel/Concerns/HasSidebar.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasSidebar.php) | skipped | — | [diverges](#the-live-shells-components-are-replaced-by-decoration-not-by-a-setter) |
+| [`HasTopbar`](../../../packages/panels/src/Panel/Concerns/HasTopbar.php): `topbar()` / `hasTopbar()` | [`Panel/Concerns/HasTopbar.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTopbar.php) | done | — | [layout-templates.md](layout-templates.md#without-a-topbar-the-sidebar-carries-the-logo-global-search-and-the-user-menu) · [layout-templates.md](layout-templates.md#top-navigation-without-a-topbar-is-refused) |
+| `topbarLivewireComponent()` / `getTopbarLivewireComponent()` | [`Panel/Concerns/HasTopbar.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTopbar.php) | skipped | — | [diverges](#the-live-shells-components-are-replaced-by-decoration-not-by-a-setter) |
+| [`HasTopNavigation`](../../../packages/panels/src/Panel/Concerns/HasTopNavigation.php): `topNavigation()` / `hasTopNavigation()` | [`Panel/Concerns/HasTopNavigation.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTopNavigation.php) | done | — | [layout-templates.md](layout-templates.md#top-navigation-draws-labelled-groups-as-dropdowns-and-loose-items-as-links) |
 | [`HasRenderHooks`](../../../packages/panels/src/Panel/Concerns/HasRenderHooks.php): `renderHook()` | [`Panel/Concerns/HasRenderHooks.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasRenderHooks.php) | done | — | [semantics](#a-panels-hooks-render-wherever-it-is-the-current-panel) · [diverges](#panel-hooks-stay-on-the-panel-not-pushed-at-boot) |
 | [`HasBrandName`](../../../packages/panels/src/Panel/Concerns/HasBrandName.php) | [`Panel/Concerns/HasBrandName.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBrandName.php) | done | — | [diverges](#getbrandname-returns-null-where-filament-falls-back-to-the-app-name) · [diverges](#the-brand-name-and-a-registered-navigation-group-may-be-messages) |
 | [`HasBrandLogo`](../../../packages/panels/src/Panel/Concerns/HasBrandLogo.php) | [`Panel/Concerns/HasBrandLogo.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBrandLogo.php) | done | — | [layout-templates.md](layout-templates.md) · [semantics](#a-logo-may-be-a-template-rendered-once-per-request) |
@@ -93,7 +103,8 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 | [`HasFont`](../../../packages/panels/src/Panel/Concerns/HasFont.php): `font()` / `monoFont()` / `serifFont()` and their getters | [`Panel/Concerns/HasFont.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasFont.php) | done | — | [semantics](#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) · [diverges](#the-default-font-preload-is-an-assetmapper-path) |
 | [Font providers](../../../packages/panels/src/FontProviders): `FontProvider`, `BunnyFontProvider`, `GoogleFontProvider`, `LocalFontProvider` | [`FontProviders/`](../../../vendor/filament/filament/src/FontProviders) | done | — | [semantics](#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) |
 | `hasDarkModeForced()` | [`Panel/Concerns/HasDarkMode.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasDarkMode.php) | skipped | — | [deprecated for `isDarkModeForced()`](../README.md#statuses) |
-| `breadcrumbs()` / `hasBreadcrumbs()` / `hasNavigationHierarchyInBreadcrumbs()` | [`Panel/Concerns/HasBreadcrumbs.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBreadcrumbs.php) | todo | — | [page.md](page.md#the-navigation-hierarchy-breadcrumbs-wait-on-the-panels-breadcrumb-settings) |
+| [`HasBreadcrumbs`](../../../packages/panels/src/Panel/Concerns/HasBreadcrumbs.php): `breadcrumbs(bool\|Closure $condition = true)` / `hasBreadcrumbs()` | [`Panel/Concerns/HasBreadcrumbs.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBreadcrumbs.php) | done | — | [custom-pages.md](custom-pages.md#a-panel-without-breadcrumbs-renders-none-on-its-pages) |
+| `breadcrumbs(hasNavigationHierarchy:)` / `hasNavigationHierarchyInBreadcrumbs()` | [`Panel/Concerns/HasBreadcrumbs.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBreadcrumbs.php) | todo | — | [page.md](page.md#the-navigation-hierarchy-breadcrumbs-wait-on-the-panels-breadcrumb-settings) |
 | [`HasColors`](../../../packages/panels/src/Panel/Concerns/HasColors.php): `colors()` / `getColors()` | [`Panel/Concerns/HasColors.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasColors.php) | done | — | [semantics](#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests) · [semantics](#an-applications-own-live-component-in-a-panel-page-reads-the-app-wide-colours-icons-and-locale-on-its-live-requests) |
 | [`HasIcons`](../../../packages/panels/src/Panel/Concerns/HasIcons.php): `icons()` / `getIcons()` | [`Panel/Concerns/HasIcons.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasIcons.php) | done | — | [semantics](#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests) · [semantics](#an-applications-own-live-component-in-a-panel-page-reads-the-app-wide-colours-icons-and-locale-on-its-live-requests) · [diverges](#icons-keeps-an-alias-as-written) |
 | [`PanelIconFinder`](../../../packages/panels/src/Icons/PanelIconFinder.php): every panel's `icons()` values for `ux:icons:lock` | no Filament counterpart | done | — | [icon-manager.md](../support/icon-manager.md#the-icon-lock-sees-every-icon-sylament-names) |
@@ -270,7 +281,7 @@ After `sylament_styles()`, the head prints a `<link rel="preload" as="font" type
 `getFontPreload()` answers Sylament's latin Inter file while the panel names no family, as Filament preloads its latin Inter only, since an English page fetches no other subset, and `crossorigin` is what lets the face reuse the preloaded file instead of fetching it again.
 `font()`, `monoFont()` and `serifFont()` keep Filament's signature and repeated-call semantics: a call replaces the family, URL and preload, and the provider only when given one.
 The provider is built with `new` from its class string, `BunnyFontProvider` by default for a custom family and `LocalFontProvider` otherwise, which prints a stylesheet link only when handed a URL; Bunny's and Google's providers link stylesheets on their own origins, which a CSP must allow in `style-src` and `font-src`.
-The `<style>` sets `--sy-sidebar-width` from `getSidebarWidth()` always, and `--sy-font`, `--sy-font-mono` and `--sy-font-serif` for each family the panel names, the family CSS-escaped and quoted ahead of a generic fallback; it sits in `@layer theme`, after Sylament's sheet, so it beats Sylament's own default but loses to a theme's layered `:root` override in `@layer components`, where an unlayered `<style>` would beat every layered token a theme sets.
+The `<style>` sets `--sy-sidebar-width` from `getSidebarWidth()` and `--sy-sidebar-collapsed-width` from `getCollapsedSidebarWidth()` (Filament's `4.5rem` unless `collapsedSidebarWidth()` names one) always, and `--sy-font`, `--sy-font-mono` and `--sy-font-serif` for each family the panel names, the family CSS-escaped and quoted ahead of a generic fallback; it sits in `@layer theme`, after Sylament's sheet, so it beats Sylament's own default but loses to a theme's layered `:root` override in `@layer components`, where an unlayered `<style>` would beat every layered token a theme sets.
 The palette `<style>` stays unlayered, so a configured palette still beats one written in CSS ([color-manager.md](../support/color-manager.md#sylament_styles-emits-only-the-delta-over-the-shipped-css-floor)).
 The body carries `sy-panel-<id>` beside `sy`, a hook a stylesheet shared by several panels selects one of them by.
 
@@ -342,6 +353,11 @@ Sylament's order is Sylament's sheet or the theme that replaces it, then the plu
 Filament's `getFontPreload()` answers a public URL it globs from the published font directory; Sylament's answers the logical path `@sylament/support/styles/fonts/inter-latin-wght-normal.woff2`, and the Document passes every preload entry through `asset()`, which resolves a logical path to the URL the fonts sheet references and leaves a URL a panel passes as it is.
 The font files live in support's AssetMapper directory, so no published path exists to glob.
 Filament's `@internal` `getFontPreloadHtml()`, `getMonoFontPreloadHtml()` and `getSerifFontPreloadHtml()` are not ported: the Document prints the preload links itself, where it can pass each entry through `asset()`.
+
+### The live shell's components are replaced by decoration, not by a setter
+
+Filament's `sidebarLivewireComponent()` and `topbarLivewireComponent()` name the Livewire class a panel renders its sidebar and topbar with.
+Sylament replaces a class-backed component through `#[AsDecorator]`, the one route for every shipped component ([component.md](../support/component.md)), and an application restyles the anonymous `Sidebar` and `Topbar` through their template overrides and blocks ([layout-templates.md](layout-templates.md#blocks)), so the two setters and their getters are not ported.
 
 ### The sidebar is 18rem wide by default where Filament's is 20rem
 
@@ -454,7 +470,7 @@ A panel built with `new` has no translator, so a message throws a `LogicExceptio
 
 `hasTranslations()` registers Filament's `filament-panels` namespace; the port [registers nothing](../../internals/i18n.md#every-package-ships-its-catalogue-in-translations-which-loads-with-no-wiring), and [`translations/sylament-panels+intl-icu.en.yaml`](../../../packages/panels/translations/sylament-panels+intl-icu.en.yaml) is the `sylament-panels` domain.
 The unported surface's keys (authentication, tenancy, widgets, database notifications, the unsaved-changes body, `create_another`, the dashboard filter and the view page) join it with their code.
-Two texts have no Filament key and take port-added keys in the catalogue's shape: `layout.actions.sidebar.toggle.label` for the one toggle button, where Filament keys an expand and a collapse label, and `global_search.result.detail_label`, which [global-search.md](global-search.md#a-result-title-or-detail-value-may-be-a-message-and-the-component-translates-it) records.
+Two texts have no Filament key and take port-added keys in the catalogue's shape: `layout.actions.sidebar.toggle.label` for the mobile drawer's one toggle button, where Filament's topbar labels a pair by its expand and collapse keys, which the port uses for the desktop collapse buttons, and `global_search.result.detail_label`, which [global-search.md](global-search.md#a-result-title-or-detail-value-may-be-a-message-and-the-component-translates-it) records.
 Four texts keep the port's English under Filament's key: `layout.navigation.label` (`Navigation`, Filament `Sidebar navigation`), `layout.actions.open_user_menu.label` (`Open user menu`, Filament `User menu`), `resources.pages.edit_record.form.actions.save.label` (`Save`, Filament `Save changes`) and `global_search.field.instructions`, whose arrow sentence [global-search.md](global-search.md#the-keyboard-instructions-say-the-arrows-stop-on-result-actions) records.
 The ` — ` title separator is a literal, not a text key; the document's `lang` and `dir` are [routing.md](routing.md#the-documents-lang-and-dir-follow-the-locale-switcher-and-dir-comes-from-icu-not-a-catalogue-key)'s.
 

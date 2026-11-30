@@ -32,6 +32,7 @@ Every member this file describes is inherited by the resource base and by every 
 | [`Pages\Concerns\InteractsWithHeaderActions`](../../../packages/panels/src/Pages/Concerns/InteractsWithHeaderActions.php) — `getHeaderActions()`, `getCachedHeaderActions()`, `$cachedHeaderActions` | [`Pages/Concerns/InteractsWithHeaderActions.php`](../../../vendor/filament/filament/src/Pages/Concerns/InteractsWithHeaderActions.php) | done | — | [diverges](#header-actions-are-bound-lazily-rather-than-at-boot) · [diverges](#getheaderactions-is-public-so-a-page-copying-filaments-protected-override-fatals) · [semantics](list-records.md#a-list-page-has-no-create-button-until-it-declares-one) |
 | `getActions()` (`@deprecated` for `getHeaderActions()`) | [`Pages/Concerns/InteractsWithHeaderActions.php`](../../../vendor/filament/filament/src/Pages/Concerns/InteractsWithHeaderActions.php) | skipped | — | [renames.md](../renames.md#a-deprecated-filament-member-is-not-ported) |
 | [`$headerActionsAlignment`](../../../packages/panels/src/Pages/Concerns/InteractsWithHeaderActions.php) + `getHeaderActionsAlignment()` + the two-level [`Header`](../../../packages/panels/templates/components/Header/index.html.twig) DOM | the same property and the `fi-header-actions-ctn` wrapper | done | — | [semantics](#the-alignment-class-rides-the-inner-row-and-the-container-is-what-the-breadcrumb-offset-hangs-off) |
+| [The breadcrumbs gate](../../../packages/panels/templates/partials/Page/index.html.twig): a panel's `breadcrumbs(false)` | the `filament()->hasBreadcrumbs()` gate in [`page/index.blade.php`](../../../vendor/filament/filament/resources/views/components/page/index.blade.php) | done | — | [semantics](#a-panel-without-breadcrumbs-renders-none-on-its-pages) |
 | The placement default on a placement-less header `ActionGroup` | `dropdownPlacement('bottom-end')` in the same walk | done | — | — |
 | [`getPageClasses()`](../../../packages/panels/src/Pages/Page.php) | [`Page::getPageClasses()`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [semantics](#getpageclasses-is-the-only-source-of-a-per-page-root-class) |
 | [`getExtraBodyAttributes()`](../../../packages/panels/src/Pages/Page.php) → `<body>` | [`BasePage::getExtraBodyAttributes()`](../../../vendor/filament/filament/src/Pages/BasePage.php) | done | — | [semantics](#the-document-body-always-carries-the-sy-marker) |
@@ -138,6 +139,11 @@ The alignment class, `sy-align-<value>` off `getHeaderActionsAlignment()`, is st
 The container is not decoration: the `sm:mt-7` a page with breadcrumbs needs sits on it, because the offset has to push the whole actions block down past the trail rather than push the buttons apart inside their row.
 The header's own `end` arm is `flex-row justify-end` rather than Filament's `flex-row-reverse`, so the declaration order of the actions survives the alignment.
 
+### A panel without breadcrumbs renders none on its pages
+
+The page partial's preamble reads `this.getPanel.hasBreadcrumbs` before `getBreadcrumbs()`, so a panel with `breadcrumbs(false)` hands the header no crumbs on any of its pages, and a page with no heading, subheading or actions besides renders no header at all, as Filament's page reads `filament()->hasBreadcrumbs()`.
+An override of the `page_header` block reads the same, already gated, `breadcrumbs`.
+
 ### `getPageClasses()` is the only source of a per-page root class
 
 Every per-page class on the page root comes from `getPageClasses()`, spread into the root `sy_attrs()` beside `sy sy-pa-page`.
@@ -176,7 +182,7 @@ The marker is what lets the scoped preflight reset the body's margin, because th
 ```
 
 - `panel` is the current `Panel`, from which [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) reads its navigation and brand.
-- `maxContentWidthClass` is the class [the width ladder](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller) resolved, and `hasTopbar` the page's `getLayoutData()['hasTopbar']`, which only `SimpleLayout` acts on.
+- `maxContentWidthClass` is the class [the width ladder](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller) resolved, and `hasTopbar` the page's `getLayoutData()['hasTopbar']`, which only `SimpleLayout` acts on; `Layout` reads the panel's `topbar()` instead, through its [layout variant](layout-templates.md#the-layout-variant-is-one-reading-of-the-panels-flags), as Filament's full layout reads only the panel.
 - `renderHookScopes` is the page's [`getRenderHookScopes()`](#a-page-scopes-its-render-hooks-to-its-class), passed to the layout's own render-hook positions.
 - `layoutData` is the page's whole `getLayoutData()`, Filament's name for what a page hands its layout.
 

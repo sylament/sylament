@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Sylament\Website\CompileError;
 use Sylament\Website\Example\Example;
 use Sylament\Website\Example\ExampleKind;
 use Sylament\Website\Example\ShownCode;
@@ -54,4 +55,37 @@ it('shows a twig example as its template', function (): void {
     new Filesystem()->dumpFile($file, $template);
 
     expect(new ShownCode()->of(new Example('badge', $file, ExampleKind::Twig, $template)))->toBe($template);
+});
+
+it('refuses an example with a second return', function (): void {
+    $file = $this->sourceRoot . '/two-returns.php';
+    new Filesystem()->dumpFile($file, "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('a');\n\nreturn TextInput::make('b');\n");
+
+    expect(fn (): string => new ShownCode()->of(new Example('two-returns', $file, ExampleKind::Schema, null)))
+        ->toThrow(CompileError::class, 'two-returns.php:7:');
+});
+
+it('refuses a statement above the return', function (): void {
+    $file = $this->sourceRoot . '/helper.php';
+    new Filesystem()->dumpFile($file, "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\n\$label = 'Name';\n\nreturn TextInput::make('a')->label(\$label);\n");
+
+    expect(fn (): string => new ShownCode()->of(new Example('helper', $file, ExampleKind::Schema, null)))
+        ->toThrow(CompileError::class, 'helper.php:5:');
+});
+
+it('refuses a statement after the return', function (): void {
+    $file = $this->sourceRoot . '/after.php';
+    new Filesystem()->dumpFile($file, "<?php\n\nreturn 1;\n\necho 'x';\n");
+
+    expect(fn (): string => new ShownCode()->of(new Example('after', $file, ExampleKind::Schema, null)))
+        ->toThrow(CompileError::class, 'after.php:5:');
+});
+
+it('shows an enum and the namespace an example declares', function (): void {
+    $file = $this->sourceRoot . '/enum.php';
+    $enum = "/**\n * A status.\n */\nenum ShownCodeTestStatus: string\n{\n    case Draft = 'draft';\n}";
+    new Filesystem()->dumpFile($file, "<?php\n\ndeclare(strict_types=1);\n\nnamespace App\\Docs;\n\nuse Sylament\\Forms\\Components\\TextInput;\n\n{$enum}\n\nreturn TextInput::make('a');\n");
+
+    expect(new ShownCode()->of(new Example('enum', $file, ExampleKind::Schema, null)))
+        ->toBe("namespace App\\Docs;\n\nuse Sylament\\Forms\\Components\\TextInput;\n\n{$enum}\n\nTextInput::make('a')");
 });

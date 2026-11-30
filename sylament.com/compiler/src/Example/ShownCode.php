@@ -9,10 +9,13 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\Declare_;
 use PhpParser\Node\Stmt\GroupUse;
 use PhpParser\Node\Stmt\Namespace_;
+use PhpParser\Node\Stmt\Nop;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\Stmt\Use_;
 use PhpParser\Parser;
@@ -44,23 +47,49 @@ final readonly class ShownCode
         }
 
         $uses = [];
-        $shown = [];
+        $classes = [];
+        $returned = null;
 
-        foreach ($this->topLevelStatements($this->parser->parse($source) ?? []) as $statement) {
+        $parsed = $this->parser->parse($source) ?? [];
+        $namespace = null;
+
+        foreach ($parsed as $statement) {
+            if ($statement instanceof Namespace_ && $statement->name instanceof Name) {
+                $namespace ??= $statement->name->toString();
+            }
+        }
+
+        foreach ($this->topLevelStatements($parsed) as $statement) {
+            if ($returned instanceof Return_) {
+                throw new CompileError($example->name . '.php', $statement->getStartLine(), "nothing may follow the example's return: the shown code would differ from the preview");
+            }
+
             if ($statement instanceof Use_ || $statement instanceof GroupUse) {
                 $uses[] = $this->slice($source, $statement);
-            } elseif ($example->kind === ExampleKind::Page && $statement instanceof ClassLike) {
-                $shown[] = $this->slice($source, $statement, withComments: true);
-            } elseif ($example->kind !== ExampleKind::Page && $statement instanceof Return_ && $statement->expr instanceof Expr) {
-                $shown = [$this->slice($source, $example->kind === ExampleKind::Table ? $this->closureResult($example, $statement->expr) : $statement->expr)];
+            } elseif ($statement instanceof ClassLike) {
+                $classes[] = $this->slice($source, $statement, withComments: true);
+            } elseif ($statement instanceof Return_) {
+                $returned = $statement;
+            } elseif (! $statement instanceof Declare_ && ! $statement instanceof Nop) {
+                throw new CompileError($example->name . '.php', $statement->getStartLine(), 'an example holds only declare, use, class-like declarations and one return: the shown code would differ from the preview');
             }
+        }
+
+        $shown = $classes;
+
+        if ($example->kind !== ExampleKind::Page && $returned?->expr instanceof Expr) {
+            $shown[] = $this->slice($source, $example->kind === ExampleKind::Table ? $this->closureResult($example, $returned->expr) : $returned->expr);
         }
 
         if ($shown === []) {
             throw new LogicException(sprintf('The example %s shows no code.', $example->file));
         }
 
-        return implode("\n\n", [...($uses === [] ? [] : [implode("\n", $uses)]), ...$shown]);
+        return implode("\n\n", [
+            ...($namespace === null ? [] : ["namespace {$namespace};"]),
+            ...($uses === [] ? [] : [implode("\n", $uses)]),
+            ...$shown,
+        ]);
     }
 
     /**

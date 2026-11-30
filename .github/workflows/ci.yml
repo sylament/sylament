@@ -170,6 +170,45 @@ jobs:
       - name: Compile the source entry from a simulated install
         run: node packages/panels/assets/scripts/check-theme-entry.mjs "$RUNNER_TEMP/tailwindcss-linux-x64"
 
+  website:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Resolve Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.json', 'packages/*/composer.json') }}
+          restore-keys: composer-
+
+      - run: composer install --no-interaction --no-progress
+
+      - run: composer docs:compile
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: sylament.com/pnpm-lock.yaml
+
+      - run: pnpm --dir sylament.com install --frozen-lockfile
+
+      - run: pnpm --dir sylament.com build
+
   split-monorepo:
     if: github.event_name == 'push'
 

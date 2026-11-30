@@ -84,7 +84,7 @@ The library objects are the structural `SortableLibrary`, `SortableInstance`, `F
 ### The event types augment the three DOM event maps
 
 `WindowEventMap`, `DocumentEventMap` and `ElementEventMap` are the maps that type `addEventListener()` on `window`, `document` and a plain `Element`: `GlobalEventHandlersEventMap` misses a plain `Element`, and `DocumentEventMap` alone misses `window` and elements.
-The bubbling events (the lifecycle events and `sy:modal-dismissed`) go on all three, because a document listener, the documented route, hears them from any element; the window events an application dispatches (`sy:theme-changed`, `sy:open-modal`, `sy:close-modal` and the four section events) go on `WindowEventMap` alone; `sy:sortable-end`, which does not bubble, goes on `ElementEventMap`.
+The bubbling events (the lifecycle events and `sy:modal-dismissed`) go on all three, because a document listener, the documented route, hears them from any element; the window events an application dispatches (`sy:theme-changed`, `sy:open-modal`, `sy:close-modal`, the four section events, and panels' `sy:refresh-sidebar` and `sy:refresh-topbar`) go on `WindowEventMap` alone; `sy:sortable-end`, which does not bubble, goes on `ElementEventMap`.
 `index.ts` re-exports the detail types, so `import type { SortableConnectDetail } from '@sylament/support'` works.
 
 ### An application types the module through `paths` entries into `vendor/`

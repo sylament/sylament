@@ -27,12 +27,18 @@ it("numbers each group's item list by its position, a group without a label incl
         ->toBe([[Selectors::navigationGroupItemsId(1), Selectors::navigationGroupItemsId(1)], [Selectors::navigationGroupItemsId(2), Selectors::navigationGroupItemsId(2)]]);
 });
 
-it("renders Filament's sidebar positions at its start and its foot, around the logo and at the edges of the navigation", function (): void {
+it("renders Filament's sidebar positions at its start and its foot, around the logo and at the edges of the navigation, on the page and on a refresh", function (): void {
     $sidebar = $this->visit('/render-hooks/hooked-page')->filter(Selectors::SIDEBAR);
+    $positions = ['panels::sidebar.start', 'panels::sidebar.logo.before', 'panels::sidebar.logo.after', 'panels::sidebar.nav.start', 'panels::sidebar.nav.end', 'panels::sidebar.footer'];
 
-    expect(RenderHooksPanelProvider::markers($sidebar))->toBe([
-        'panels::sidebar.start', 'panels::sidebar.logo.before', 'panels::sidebar.logo.after', 'panels::sidebar.nav.start', 'panels::sidebar.nav.end', 'panels::sidebar.footer',
-    ])
+    $request = Request::create('/render-hooks/hooked-page');
+    $request->attributes->set('_sylament_panel', 'render-hooks');
+    $this::getContainer()->get('request_stack')->push($request);
+    $live = $this->createLiveComponent('SylamentPanels:LiveSidebar');
+    $live->render();
+
+    expect(RenderHooksPanelProvider::markers($sidebar))->toBe($positions)
+        ->and(RenderHooksPanelProvider::markers($live->refresh()->render()->crawler()->filter(Selectors::SIDEBAR)))->toBe($positions)
         ->and(RenderHooksPanelProvider::markersAround($sidebar->filter('.sy-pa-sidebar-header'), '.sy-pa-sidebar-header-logo-ctn'))->toBe(['panels::sidebar.logo.before', '.sy-pa-sidebar-header-logo-ctn', 'panels::sidebar.logo.after'])
         ->and(RenderHooksPanelProvider::markersAround($sidebar->filter(Selectors::NAVIGATION), '.sy-pa-sidebar-nav-groups'))->toBe(['panels::sidebar.nav.start', '.sy-pa-sidebar-nav-groups', 'panels::sidebar.nav.end']);
 });

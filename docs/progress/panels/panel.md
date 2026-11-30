@@ -312,7 +312,6 @@ Ours sets the visible items on a clone of the group, so that group answers each 
 Filament matches a registration to an enum bucket by the case's name, so a string group `'Content'` and a case `Content` both claim the `NavigationGroup` registered as `'Content'`, and the second `items()` call replaces the first: the string's items are lost and the case's are drawn twice.
 Ours clones the registered group for each bucket, so the two are drawn as two groups of one label, each with its own items.
 
-
 ### A panel's theme replaces Sylament's sheet
 
 `theme()` takes an AssetMapper path or a `Theme`, the compiled theme an application builds from Sylament's source entry ([assets.md](assets.md#a-custom-theme-is-its-own-compiled-sheet-that-replaces-sylaments)), and the Document passes `getTheme()` to `sylament_styles(theme:)`, which links it in place of Sylament's sheet, as Filament's panel links its theme instead of the default one.

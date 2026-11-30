@@ -20,6 +20,7 @@ A component's status is its row in the port trail; what to build next is decided
 | `vendor/filament/` | Filament's source: read it before designing anything |
 | `docs/progress/` | the port trail: status and reasoning per component (rules: `.claude/rules/trail.md`) |
 | `docs/internals/` | the reasoning behind the rules, and the dev-only infrastructure |
+| `brand/` | the logo: SVGs (`*-currentcolor.svg` for code), PNG exports, favicons |
 | `../demo` | the peer demo app, its own repo (skill: `demo`) |
 
 ## Rules for every task

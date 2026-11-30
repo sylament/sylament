@@ -53,5 +53,7 @@ return new Config()
         new Finder()
             ->in(__DIR__ . '/packages/*/src')
             ->in(__DIR__ . '/tests')
+            ->in(__DIR__ . '/sylament.com/compiler/config')
             ->in(__DIR__ . '/sylament.com/compiler/src')
+            ->append([__DIR__ . '/sylament.com/bin/docs'])
     );

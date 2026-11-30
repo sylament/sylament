@@ -1,0 +1,23 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Sylament\Website\Example\ExampleClassLoader;
+use Sylament\Website\Kernel;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+
+require dirname(__DIR__, 2) . '/vendor/autoload.php';
+
+$configuredSourceRoot = getenv('SYLAMENT_DOCS_SOURCE') ?: dirname(__DIR__, 2) . '/docs/public';
+$sourceRoot = realpath($configuredSourceRoot);
+
+if ($sourceRoot === false || ! is_dir($sourceRoot)) {
+    fwrite(STDERR, sprintf("The docs source root %s is not a directory.\n", $configuredSourceRoot));
+
+    exit(1);
+}
+
+ExampleClassLoader::register($sourceRoot);
+
+exit(new Application(new Kernel($sourceRoot))->run());

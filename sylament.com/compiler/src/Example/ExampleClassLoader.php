@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sylament\Website\Example;
+
+use LogicException;
+use PhpParser\Error;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\NodeFinder;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor\NameResolver;
+use PhpParser\ParserFactory;
+use Sylament\Panels\Pages\Page;
+use Sylament\Website\CompileError;
+use Symfony\Component\Finder\Finder;
+
+/**
+ * Autoloads the classes example files declare, so a Page example is a class the kernel
+ * can register before it boots, and requires every example file once.
+ */
+final class ExampleClassLoader
+{
+    /**
+     * @var array<lowercase-string, array{class: class-string, file: string}>
+     */
+    private static array $classes = [];
+
+    /**
+     * @var array<string, mixed>
+     */
+    private static array $returned = [];
+
+    private static bool $registered = false;
+
+    public static function register(string $sourceRoot): void
+    {
+        $parser = new ParserFactory()->createForHostVersion();
+        $nodeFinder = new NodeFinder();
+
+        foreach (new Finder()->files()->in($sourceRoot)->name('*.php')->sortByName() as $file) {
+            try {
+                $statements = $parser->parse($file->getContents()) ?? [];
+            } catch (Error $error) {
+                throw new CompileError($file->getRelativePathname(), $error->getStartLine(), $error->getRawMessage());
+            }
+
+            $statements = new NodeTraverser(new NameResolver())->traverse($statements);
+
+            foreach ($nodeFinder->findInstanceOf($statements, ClassLike::class) as $classLike) {
+                if ($classLike->namespacedName === null) {
+                    continue;
+                }
+
+                /** @var class-string $class */
+                $class = $classLike->namespacedName->toString();
+                $key = mb_strtolower($class);
+
+                if (isset(self::$classes[$key]) && self::$classes[$key]['file'] !== $file->getRealPath()) {
+                    throw new CompileError($file->getRelativePathname(), $classLike->getStartLine(), sprintf('the class %s is already declared in %s', $class, self::$classes[$key]['file']));
+                }
+
+                self::$classes[$key] = ['class' => $class, 'file' => $file->getRealPath()];
+            }
+        }
+
+        if (! self::$registered) {
+            spl_autoload_register(self::autoload(...));
+            self::$registered = true;
+        }
+    }
+
+    /**
+     * @return list<class-string<Page>>
+     */
+    public static function pageClasses(): array
+    {
+        $pages = [];
+
+        foreach (self::$classes as ['class' => $class]) {
+            if (is_subclass_of($class, Page::class)) {
+                $pages[] = $class;
+            }
+        }
+
+        sort($pages);
+
+        return $pages;
+    }
+
+    /**
+     * Requires the example file the first time it is asked for, and answers what that
+     * returned every time, so a file that declares a class is never required twice.
+     */
+    public static function requireOnce(string $file): mixed
+    {
+        $path = realpath($file);
+
+        if ($path === false) {
+            throw new LogicException(sprintf('The example file %s does not exist.', $file));
+        }
+
+        if (! array_key_exists($path, self::$returned)) {
+            self::$returned[$path] = (static fn (string $path): mixed => require $path)($path);
+        }
+
+        return self::$returned[$path];
+    }
+
+    private static function autoload(string $class): void
+    {
+        $file = self::$classes[mb_strtolower($class)]['file'] ?? null;
+
+        if ($file !== null) {
+            self::requireOnce($file);
+        }
+    }
+}

@@ -217,3 +217,14 @@ it('leaves no build directory behind on --check', function (): void {
         ->and($this->build)->not->toBeDirectory()
         ->and(glob(dirname($this->build) . '/.*-*') ?: [])->toBe([]);
 });
+
+it('refuses an explicit --out holding only a VCS directory', function (): void {
+    $out = dirname($this->build) . '/vcs';
+    $this->filesystem->remove($out);
+    $this->filesystem->dumpFile("{$out}/.git/HEAD", 'ref: refs/heads/main');
+
+    $process = ($this->compile)(['index.md' => "---\ntitle: Home\n---\n\nHi.\n"], ['--out', $out]);
+
+    expect($process->getExitCode())->toBe(1)
+        ->and("{$out}/.git/HEAD")->toBeFile();
+});

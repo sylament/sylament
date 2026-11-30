@@ -69,7 +69,7 @@ final class CompileCommand extends Command
             $pages = $this->compileInto($temporary);
 
             if (! $check) {
-                if ($explicit && is_dir($out) && ! is_file($out . '/head.json') && new Finder()->in($out)->ignoreDotFiles(false)->depth(0)->hasResults()) {
+                if ($explicit && is_dir($out) && ! is_file($out . '/head.json') && new Finder()->in($out)->ignoreDotFiles(false)->ignoreVCS(false)->depth(0)->hasResults()) {
                     ($output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output)->writeln(sprintf('%s is not empty and holds no earlier build (no head.json): refusing to delete it.', $out), OutputInterface::OUTPUT_RAW);
 
                     return self::FAILURE;

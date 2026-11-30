@@ -21,6 +21,7 @@ it('refuses a domain that is no literal host, naming the provider-constructor ro
     'a port' => ['admin.routing.test:8000'],
     'a scheme' => ['https://admin.routing.test'],
     'a path' => ['admin.routing.test/admin'],
+    'a trailing newline' => ["admin.routing.test\n"],
 ]);
 
 it('takes any host a request can name, an underscore or an IP address included', function (): void {

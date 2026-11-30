@@ -1,6 +1,7 @@
 ---
-description: The state contracts a user's enum implements to give its cases a colour, description, icon or label, the ScalableIcon contract for size-aware icon sets, and the ConfiguresDefaults hook an application's app-wide defaults run from.
+description: The state contracts a user's enum implements to give its cases a colour, description, icon, label or collapsed state, the ScalableIcon contract for size-aware icon sets, and the ConfiguresDefaults hook an application's app-wide defaults run from.
 ports:
+  - vendor/filament/support/src/Contracts/Collapsible.php
   - vendor/filament/support/src/Contracts/HasColor.php
   - vendor/filament/support/src/Contracts/HasDescription.php
   - vendor/filament/support/src/Contracts/HasIcon.php
@@ -17,6 +18,7 @@ Each contract ported from Filament declares its one method, with `Twig\Markup` w
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
+| [`Collapsible::isCollapsible()` / `isCollapsed()`](../../../packages/support/src/Contracts/Collapsible.php) | [`Contracts/Collapsible.php`](../../../vendor/filament/support/src/Contracts/Collapsible.php) | done | — | [navigation-group.md](../panels/navigation-group.md) |
 | [`ConfiguresDefaults::configureDefaults()`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) | — (an application service provider's `boot()`) | done | — | [diverges](#app-wide-defaults-run-from-a-configuresdefaults-service-not-a-service-provider) |
 | [`HasColor::getColor()`](../../../packages/support/src/Contracts/HasColor.php) | [`Contracts/HasColor.php`](../../../vendor/filament/support/src/Contracts/HasColor.php) | done | — | [semantics](#three-support-symbols-are-named-hascolor-and-this-one-is-the-state-contract) |
 | [`HasDescription::getDescription()`](../../../packages/support/src/Contracts/HasDescription.php) | [`Contracts/HasDescription.php`](../../../vendor/filament/support/src/Contracts/HasDescription.php) | done | — | [diverges](#text-a-contract-answers-may-be-a-message-which-its-reader-translates) |

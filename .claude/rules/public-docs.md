@@ -64,7 +64,7 @@ The compiler picks the kind from the file, and keeps one name as either `<name>.
   4. the bootstrap module, which registers every controller a package's `symfony.controllers` declares, under its StimulusBundle identifier, and bridges Starlight's `data-theme` to Sylament's `.dark`.
 
   The compiler writes it to `head.json`, which `astro.config.mjs` hands to Starlight, and into every frame with Sylament's own layer order.
-- **Map every bare specifier a dist file imports in `config/importmap.php`, as an exact-version jsDelivr `+esm` URL;** `ImportmapTest` fails on a missing one.
+- **Map every bare specifier a dist file imports in `config/importmap.php`:** a third-party library as an exact-version jsDelivr `+esm` URL, `@symfony/ux-live-component` and `@sylament/support` as their copies under `/sylament/`; `ImportmapTest` fails on a missing one.
 - **Never add Starlight's Tailwind plugin:** its layer order reuses Sylament's Tailwind layer names; brand colours go in through CSS variables in `sylament.com/src/styles/docs.css`, with as few component overrides as possible.
 - **Pin `astro` and `@astrojs/starlight` to exact versions in `sylament.com/package.json`, and commit `sylament.com/pnpm-lock.yaml` with it;** Starlight is pre-1.0 and its minors break, and the site installs on its own (`pnpm --dir sylament.com install`), outside the root workspace, whose lockfile must not grow Astro's tree.
 - **Never edit or commit what `scripts/sync.mjs` copies in** (`src/content/docs/docs/`, `public/sylament/`, `public/docs-frames/`, `public/docs/`, `public/llms.txt`); it is regenerated from `var/docs/build/` on every build.

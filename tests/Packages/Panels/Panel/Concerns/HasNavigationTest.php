@@ -7,6 +7,7 @@ use Sylament\Panels\Navigation\NavigationGroup;
 use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
+use Sylament\Tests\Fixtures\Panels\Navigation\MessageShelf;
 use Sylament\Tests\Fixtures\Panels\Navigation\PlainShelf;
 use Sylament\Tests\Fixtures\Panels\Navigation\ShelfGroup;
 use Sylament\Tests\Fixtures\Panels\Pages\SluggedSettingsPage;
@@ -70,7 +71,7 @@ describe('enum groups', function (): void {
             ->toThrow(LogicException::class, 'Enum class [Shelves] does not exist for navigation groups.');
     });
 
-    it('orders the groups ungrouped first, then the registered ones as registered, then unregistered enum cases in case order, then the remaining names, an unregistered case taking its label and icon but not its collapsed state', function (): void {
+    it('orders the groups ungrouped first, then the registered ones as registered, then unregistered enum cases in case order, a case that is a message among them, then the remaining names, an unregistered case taking its label and icon but not its collapsed state', function (): void {
         $navigation = Panel::make()->id('panel-ordered')
             ->navigationGroups(['Reports', 'Maps' => NavigationGroup::make('Registered maps')])
             ->navigationItems([
@@ -79,13 +80,14 @@ describe('enum groups', function (): void {
                 NavigationItem::make('Almanac')->group(ShelfGroup::Books)->sort(-7)->url('/almanac'),
                 NavigationItem::make('Sagas')->group(PlainShelf::Novels)->sort(-6)->url('/sagas'),
                 NavigationItem::make('Atlas')->group(ShelfGroup::Maps)->sort(-5)->url('/atlas'),
+                NavigationItem::make('Gazette')->group(MessageShelf::Periodicals)->sort(-4)->url('/gazette'),
                 NavigationItem::make('Quarterly')->group('Reports')->url('/quarterly'),
                 NavigationItem::make('Pinned')->url('/pinned'),
             ])
             ->getNavigation();
 
         expect(array_map(static fn (NavigationGroup $group): ?string => $group->getLabel() === null ? null : (string) $group->getLabel(), $navigation))
-            ->toBe([null, 'Reports', 'Registered maps', 'Novels', 'Poems', 'Books (translated)', 'Zeta'])
+            ->toBe([null, 'Reports', 'Registered maps', 'Novels', 'Poems', 'Books (translated)', 'Periodicals (translated)', 'Zeta'])
             ->and([$navigation[5]->getIcon(), $navigation[5]->isCollapsible()])->toBe(['support:star', true]);
     });
 

@@ -109,7 +109,6 @@ Ports [`filament/support`](../../../vendor/filament/support) into [`packages/sup
 | [`Concerns/HasExtraAlpineAttributes.php`](../../../vendor/filament/support/src/Concerns/HasExtraAlpineAttributes.php) | skipped | — | [diverges](component-attribute-bag.md#extra-alpine-attributes-are-not-ported) |
 | [`Enums/Platform.php`](../../../vendor/filament/support/src/Enums/Platform.php) | todo | — | — |
 | [`Components/Attributes/Unexposed.php`](../../../vendor/filament/support/src/Components/Attributes/Unexposed.php) | todo | — | — |
-| [`Contracts/Collapsible.php`](../../../vendor/filament/support/src/Contracts/Collapsible.php) | todo | — | — |
 | [`Contracts/TranslatableContentDriver.php`](../../../vendor/filament/support/src/Contracts/TranslatableContentDriver.php) | todo | — | — |
 | [`Icons/Heroicon.php`](../../../vendor/filament/support/src/Icons/Heroicon.php) | todo | — | — |
 | [`views/assets.blade.php`](../../../vendor/filament/support/resources/views/assets.blade.php) | todo | — | — |

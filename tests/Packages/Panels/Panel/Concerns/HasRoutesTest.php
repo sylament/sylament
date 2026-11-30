@@ -23,6 +23,10 @@ it('refuses a domain that is no literal host, naming the provider-constructor ro
     'a path' => ['admin.routing.test/admin'],
 ]);
 
+it('takes any host a request can name, an underscore or an IP address included', function (): void {
+    expect(Panel::make()->id('routing-hosts')->domains(['my_app.routing.test', '127.0.0.1'])->getDomains())->toBe(['my_app.routing.test', '127.0.0.1']);
+});
+
 it('refuses a domain that is no literal host before the panel has an id', function (): void {
     expect(fn (): Panel => Panel::make()->domain('admin.routing.test:8000'))->toThrow(LogicException::class, 'The domain "admin.routing.test:8000" is no literal host: give the host alone');
 });
@@ -53,6 +57,13 @@ describe('route names and URLs', function (): void {
         'its second domain' => ['http://b.routing.test/routing-domains/reports/2026', 'sylament.routing-domains.b.routing.test.reports', '/routing-domains'],
         "another panel's host" => ['http://host.routing.test/routing-host/reports/2026', 'sylament.routing-host.reports', '//a.routing.test/routing-domains'],
     ]);
+
+    it("renders a two-domain panel's page on its second domain with its links on that domain", function (): void {
+        $articles = $this->visit('http://b.routing.test/routing-domains/articles');
+
+        expect($articles->filter(Selectors::ACTIVE_NAVIGATION_ITEM)->attr('href'))->toBe('/routing-domains/articles')
+            ->and($articles->filter(Selectors::NAVIGATION . ' a[href="/routing-domains"]'))->toHaveCount(1);
+    });
 
     it("answers a panel's URL with its home route when no page sits at its root, else with that page's", function (): void {
         $panels = $this::getContainer()->get(PanelRegistry::class);

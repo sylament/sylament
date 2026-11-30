@@ -22,7 +22,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditArticle;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListArticles;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\PreviewSeparatedPath;
 use Sylament\Tests\Fixtures\Panels\Resources\SeparatedPathResource;
-use Sylament\Tests\Fixtures\Panels\RoutingHostPanelProvider;
+use Sylament\Tests\Fixtures\Panels\RoutingImportedController;
 use Sylament\Tests\Fixtures\Panels\RoutingPanelProvider;
 use Sylament\Tests\Fixtures\Panels\RoutingReportController;
 use Symfony\Component\Config\Resource\FileResource;
@@ -427,8 +427,16 @@ describe('routes of its own', function (): void {
         ],
     ]);
 
+    it("imports a controller's attribute routes through the configurator, as the closure's own", function (): void {
+        $routes = $this::getContainer()->get('router')->getRouteCollection();
+
+        expect($routes->get('sylament.routing-host.imported')?->getPath())->toBe('/routing-host/imported')
+            ->and($routes->get('sylament.routing-host.imported')?->getHost())->toBe('host.routing.test')
+            ->and($routes->get('sylament.routing-host.imported')?->getDefaults())->toBe(['_controller' => RoutingImportedController::class, '_sylament_panel' => 'routing-host']);
+    });
+
     it('tracks the file of every routes() closure, since the routes derive from its body', function (): void {
-        $routes = new PanelRouteLoader(new PanelRegistry([new RoutingHostPanelProvider()]), new ResourceRegistry(new ServiceLocator([])), $this::getContainer()->get('routing.loader.php'))();
+        $routes = $this::getContainer()->get('router')->getRouteCollection();
 
         expect(array_map(static fn (FileResource $file): string => $file->getResource(), array_filter($routes->getResources(), static fn (object $resource): bool => $resource instanceof FileResource)))
             ->toContain(new ReflectionClass(RoutingReportController::class)->getFileName());

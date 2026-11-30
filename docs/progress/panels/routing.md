@@ -6,7 +6,6 @@ ports:
   - vendor/filament/filament/src/Pages/Concerns/HasRoutes.php
   - vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php
   - vendor/filament/filament/src/Http/Controllers/RedirectToHomeController.php
-  - vendor/filament/filament/src/Http/Middleware/SetUpPanel.php
   - vendor/filament/filament/resources/views/components/layout/base.blade.php
 owns:
   - packages/panels/src/Controllers/PageController.php
@@ -229,7 +228,7 @@ A `<meta name="turbo-root">` that would make leaving a panel one request instead
 
 ### A domain is a literal host, and the routes keep the one they were built with
 
-[`domains()`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php) throws a `LogicException` for a domain that is no hostname (`FILTER_VALIDATE_DOMAIN` with `FILTER_FLAG_HOSTNAME`): one carrying a scheme, a port, a path, a `%param%` container placeholder or a `{placeholder}` of a route host, where Filament takes any string into a route domain.
+[`domains()`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php) throws a `LogicException` for a domain holding anything but letters, digits, `.`, `-` and `_`, the characters a request's host carries: a scheme, a port, a path, a `%param%` container placeholder or a `{placeholder}` of a route host, where Filament takes any string into a route domain.
 The router resolves a `%param%` when it loads the routes, but `getDomains()`, the route names and the live host check read the raw placeholder, so a panel would generate and check against a host nobody sends; `%env()%` the router refuses outright.
 A domain that differs per environment reaches the provider through its constructor, `#[Autowire(param: 'app.admin_domain')]` or `#[Autowire(env: 'ADMIN_DOMAIN')]`, and is passed to `domains()` as a literal.
 A panel's path and domains are read when the routes are built and are then part of the router cache: in debug a change to a provider's file or to the compiled container rebuilds it, but an environment variable read through `#[Autowire(env:)]` or an env-backed parameter keeps the value it had when the cache was built until `cache:clear`, and a production cache never rebuilds by itself.
@@ -245,7 +244,7 @@ There is no `setCurrentDomain()`: the context's host is what a request or `defau
 ### A `routes()` closure builds on Symfony's `RoutingConfigurator`, and mounts before the pages
 
 [`routes()`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php) appends a closure, ignoring `null` where Filament appends it; the loader evaluates each through the panel's `evaluate()` with a `RoutingConfigurator` over the panel's own collection injected by type and the panel by type, where Filament calls it with the panel alone inside Laravel's route group.
-The configurator is Symfony's own over the router's PHP file loader, with the closure's file as its path and the kernel's environment as its `env()`, so `$routes->add('reports', '/reports/{year}')->controller(ReportController::class)` and an `import()` relative to that file work as in `config/routes.php`.
+The configurator is Symfony's own over the router's PHP file loader, with the closure's file as its path and the kernel's environment as its `env()`, so `$routes->add('reports', '/reports/{year}')->controller(ReportController::class)` and `$routes->import(ReportController::class, 'attribute')` work as in `config/routes.php`, a file path resolving against the closure's file.
 The loader then prefixes every name with `generateRouteName('')`, mounts every path under the panel's path (`/` at the panel's root, as an import's `trailing_slash_on_root: false`), binds the set to the domain it is building when the panel has one, and sets `_sylament_panel` to the panel's id, overwriting a host a domain panel's closure gave and any `_sylament_panel`.
 So `$panel->route('reports', ['year' => 2026])` generates it, and [the panel boots](#every-panel-route-boots-its-panel-before-its-controller-runs) before its controller runs.
 The panel's own routes are added before its pages and resources, as Filament registers them before the page loop, so a static `/articles/export` of its own wins over `/articles/{record}`.

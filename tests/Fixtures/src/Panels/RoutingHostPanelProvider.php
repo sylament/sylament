@@ -11,7 +11,8 @@ use Sylament\Panels\PanelProvider;
 /**
  * A panel on one domain, `host.routing.test`, which no other test sends: the dashboard at its root
  * and the report route {@see RoutingDomainsPanelProvider} also mounts, so a link to that panel is
- * minted from another panel's host.
+ * minted from another panel's host, and a route it imports from {@see RoutingImportedController}'s
+ * attributes.
  */
 final class RoutingHostPanelProvider extends PanelProvider
 {
@@ -22,6 +23,7 @@ final class RoutingHostPanelProvider extends PanelProvider
             ->path('routing-host')
             ->domain('host.routing.test')
             ->pages([Dashboard::class])
-            ->routes(RoutingReportController::routes());
+            ->routes(RoutingReportController::routes())
+            ->routes(RoutingImportedController::routes());
     }
 }

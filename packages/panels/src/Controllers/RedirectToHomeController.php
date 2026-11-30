@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 /**
  * @internal
  */
-final readonly class RedirectToHomeController
+readonly class RedirectToHomeController
 {
     public function __construct(
         private CurrentPanel $currentPanel,

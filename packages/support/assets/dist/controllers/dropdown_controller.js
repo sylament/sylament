@@ -23,9 +23,16 @@ class dropdown_controller_default extends Controller {
     }
   };
   #onKeyDown = (event) => {
-    if (event.key === "Escape" && !event.defaultPrevented) {
+    if (event.key !== "Escape" || event.defaultPrevented || this.#holdsOpenDropdown()) {
+      return;
+    }
+    event.preventDefault();
+    this.close();
+    this.#focusableTrigger()?.focus();
+  };
+  #onFocusOut = (event) => {
+    if (event.relatedTarget instanceof Node && !this.element.contains(event.relatedTarget)) {
       this.close();
-      this.#focusableTrigger()?.focus();
     }
   };
   #onPanelMutated = () => {
@@ -48,6 +55,9 @@ class dropdown_controller_default extends Controller {
     this.#panelObserver = new MutationObserver(this.#onPanelMutated);
     this.#panelObserver.observe(panel, { attributeFilter: ["hidden"] });
     if (!this.#isOpen) {
+      if (!panel.hidden) {
+        panel.hidden = true;
+      }
       return;
     }
     this.#showPanel(panel);
@@ -76,6 +86,7 @@ class dropdown_controller_default extends Controller {
     this.#showPanel(this.panelTarget);
     document.addEventListener("pointerdown", this.#onPointerDown);
     document.addEventListener("keydown", this.#onKeyDown);
+    this.element.addEventListener("focusout", this.#onFocusOut);
   }
   close() {
     if (!this.#isOpen) {
@@ -86,6 +97,7 @@ class dropdown_controller_default extends Controller {
     this.#stopPositioning = null;
     document.removeEventListener("pointerdown", this.#onPointerDown);
     document.removeEventListener("keydown", this.#onKeyDown);
+    this.element.removeEventListener("focusout", this.#onFocusOut);
     if (this.hasPanelTarget) {
       this.panelTarget.hidden = true;
     }
@@ -115,6 +127,17 @@ class dropdown_controller_default extends Controller {
     });
     panel.style.left = `${x}px`;
     panel.style.top = `${y}px`;
+  }
+  /**
+   * A nested dropdown's panel sits inside this one's, and this listener, registered first, hears
+   * its Escape first: leaving it to the nested one closes one layer per key. Only a dropdown
+   * controller's own panel target counts, since forms' select listbox shares the panel class and
+   * hides by `display` instead.
+   */
+  #holdsOpenDropdown() {
+    return this.hasPanelTarget && this.panelTarget.querySelector(
+      `[${this.context.schema.targetAttributeForScope(this.identifier)}="panel"]:not([hidden])`
+    ) !== null;
   }
   #syncExpanded(isOpen) {
     this.#focusableTrigger()?.setAttribute("aria-expanded", isOpen ? "true" : "false");

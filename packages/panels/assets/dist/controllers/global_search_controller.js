@@ -55,7 +55,15 @@ class global_search_controller_default extends Controller {
     document.addEventListener("keydown", this.#onKeydown);
     document.addEventListener("pointerdown", this.#onPointerDown);
     const generation = ++this.#generation;
-    const component = await resolveLiveHost(this.element);
+    let component;
+    try {
+      component = await resolveLiveHost(this.element);
+    } catch (error) {
+      if (generation !== this.#generation) {
+        return;
+      }
+      throw error;
+    }
     if (generation !== this.#generation) {
       return;
     }

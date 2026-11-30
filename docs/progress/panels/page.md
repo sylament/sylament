@@ -53,7 +53,7 @@ owns:
 
 Filament's `getBreadcrumbs()` prepends the page's place in the navigation (its group and parent item) when the panel's `hasNavigationHierarchyInBreadcrumbs()` is on, then appends `$breadcrumb` or the title.
 The port's `getBreadcrumbs()` returns `[]`, which is what Filament's answers for a page with no `$breadcrumb`, no cluster and the hierarchy setting off, its default.
-The hierarchy arm needs the `$hasNavigationHierarchy` flag of `Panel::breadcrumbs()`, which is unported with the rest of that panel setting, so a page that returns crumbs always renders them.
+The hierarchy arm needs the `$hasNavigationHierarchy` flag of `Panel::breadcrumbs()`, which waits as a todo row in panel.md; `breadcrumbs(false)` itself is ported, so a page renders the crumbs it returns unless its panel turns them off ([custom-pages.md](custom-pages.md#a-panel-without-breadcrumbs-renders-none-on-its-pages)).
 
 ### A page has no URL method of its own
 

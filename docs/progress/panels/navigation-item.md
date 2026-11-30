@@ -25,7 +25,7 @@ owns:
 | [`visible()` / `hidden()` / `isVisible()` / `isHidden()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the visibility pairs, hidden winning | done | — | — |
 | [`activeWhen()` / `isActive()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the memoising active-state pair | done | — | [panel.md](panel.md#navigation-is-assembled-on-the-panel-not-by-a-navigationmanager) |
 | [`setEvaluationServices()`](../../../packages/panels/src/Navigation/NavigationItem.php) and its closure seam | `app()->make()` inside Filament's closure evaluation | done | — | [diverges](#the-item-hands-its-own-services-to-evaluated-closures) · [semantics](#the-evaluation-services-are-a-container-build-requirement) |
-| [`parentItem()` / `getParentItem()` / `childItems()` / `getChildItems()` / `hasActiveChildItems()`](../../../packages/panels/src/Navigation/NavigationItem.php), and `getIcon()`'s parent-without-icon refusal | the nesting arm | done | — | [semantics](#a-parent-item-must-carry-an-icon-and-a-hidden-child-it-is-given-still-renders) · [panel.md](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets) |
+| [`parentItem()` / `getParentItem()` / `childItems()` / `getChildItems()` / `hasActiveChildItems()`](../../../packages/panels/src/Navigation/NavigationItem.php), and `getIcon()`'s parent-without-icon refusal | the nesting arm | done | — | [semantics](#a-parent-item-must-carry-an-icon-and-a-hidden-child-it-is-given-still-renders) · [diverges](#getchilditems-evaluates-a-closure-where-filament-accepts-an-arrayable) · [panel.md](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets) |
 | `isChildItemsActive()` | the nesting arm | skipped | — | [deprecated for `hasActiveChildItems()`](../README.md#statuses) |
 | `isActiveWhen()` | the active-state pair | skipped | — | [deprecated for `activeWhen()`](../README.md#statuses) |
 | [`HasBadgeTooltip`](../../../packages/support/src/Components/Concerns/HasBadgeTooltip.php): `badgeTooltip()` / `getBadgeTooltip()` | [`Support/Concerns/HasBadgeTooltip.php`](../../../vendor/filament/support/src/Concerns/HasBadgeTooltip.php) | done | — | [layout-templates.md](layout-templates.md#a-navigation-badge-tooltip-is-the-badges-native-title) |
@@ -72,6 +72,12 @@ Every item a page, a resource or a resource page builds carries `key(static::cla
 `childItems()` takes an array or a closure; children folded in by the panel's assembly are visible ones, but a hidden item passed to `childItems()` by hand is rendered, as Filament's templates render it, since nothing filters a child list.
 
 ## Divergences
+
+### `getChildItems()` evaluates a `Closure` where Filament accepts an `Arrayable`
+
+Filament types `childItems(array | Arrayable $items)` and returns the value untouched from `getChildItems(): array | Arrayable`, leaving callers to iterate either shape.
+`Arrayable` is a Laravel contract with no Symfony counterpart, so the arm is translated as [the group's `items()`](navigation-group.md#getitems-evaluates-a-closure-where-filament-accepts-an-arrayable) is: `childItems()` takes `array<NavigationItem> | Closure` and `getChildItems()` evaluates it through the `Invoker`, so a child list can be built lazily and reach container services.
+An `Arrayable` object passed here is simply an unsupported type.
 
 ### `badge()` preserves a badge colour set before it
 

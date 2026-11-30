@@ -43,12 +43,13 @@ trait BelongsToPanel
      */
     public function hydratePanelId(?string $panelId): ?string
     {
-        if ($panelId !== null) {
-            $request = $this->getBelongingPanelRequests()->getCurrentRequest();
-            $request?->attributes->set('_sylament_panel', $panelId);
+        $request = $panelId !== null ? $this->getBelongingPanelRequests()->getCurrentRequest() : null;
+
+        if ($request instanceof Request) {
+            $request->attributes->set('_sylament_panel', $panelId);
             $domains = array_map(mb_strtolower(...), $this->getBelongingPanel()->get()?->getDomains() ?? []);
 
-            if ($request instanceof Request && $domains !== [] && ! in_array($request->getHost(), $domains, true)) {
+            if ($domains !== [] && ! in_array($request->getHost(), $domains, true)) {
                 throw new NotFoundHttpException(sprintf('Panel "%s" is not served on host "%s".', $panelId, $request->getHost()));
             }
         }

@@ -51,11 +51,6 @@ export default class extends Controller<HTMLElement> {
     document.removeEventListener("turbo:before-cache", this.#closeBeforeCache);
   }
 
-  /**
-   * The live sidebar's refresh morphs the server's markup over what this controller wrote, so the stored
-   * groups and the rail's titles are re-applied after every change inside it; each write happens only when
-   * its value differs, which is what keeps the observer from feeding itself.
-   */
   sidebarTargetConnected(sidebar: HTMLElement): void {
     this.#morphObserver?.disconnect();
     this.#morphObserver = new MutationObserver(() => {

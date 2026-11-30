@@ -166,10 +166,6 @@ trait RendersShellInPageRequest
         return new Markup($html, 'UTF-8');
     }
 
-    /**
-     * The page's request as its GET matched it, so active-state closures reading the current request answer for the page;
-     * a query string the client rewrote after the page loaded is not seen.
-     */
     private function makePageRequest(Request $live, string $pageUri): Request
     {
         $queryString = (string) parse_url($pageUri, PHP_URL_QUERY);
@@ -188,10 +184,6 @@ trait RendersShellInPageRequest
         return $page;
     }
 
-    /**
-     * UX replaces the live root with the first element of a refresh's output and throws in the browser when that element
-     * is not the root, so an output of anything but one root element carrying the live attributes never refreshes.
-     */
     private function assertShellRoot(string $html, string $name, ComponentAttributes $attributes): void
     {
         $liveName = $attributes->all()['data-live-name-value'] ?? null;

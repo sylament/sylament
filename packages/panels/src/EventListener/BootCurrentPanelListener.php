@@ -13,7 +13,7 @@ use Symfony\Component\HttpKernel\Event\ControllerEvent;
  *
  * @internal
  */
-final readonly class BootCurrentPanelListener
+readonly class BootCurrentPanelListener
 {
     public function __construct(
         private CurrentPanel $currentPanel,

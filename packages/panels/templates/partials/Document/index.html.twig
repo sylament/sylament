@@ -20,7 +20,7 @@
             }, withContext: false) }}
 
             {{ include('@SylamentPanels/partials/SidebarScript/index.html.twig', {
-                isCollapsible: panel.getLayoutVariant.isSidebarCollapsibleOnDesktop,
+                isCollapsible: panel.getLayoutVariant.hasCollapsibleSidebar,
             }, withContext: false) }}
 
             {{ sy_render_hook('panels::styles.before', scopes: renderHookScopes) }}

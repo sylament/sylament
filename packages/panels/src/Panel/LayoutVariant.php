@@ -73,7 +73,7 @@ class LayoutVariant
     /**
      * Either collapse is on, so a stored collapsed state applies to the sidebar.
      */
-    public function isSidebarCollapsibleOnDesktop(): bool
+    public function hasCollapsibleSidebar(): bool
     {
         return $this->isSidebarCollapsible || $this->isSidebarFullyCollapsible;
     }

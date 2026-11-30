@@ -4,6 +4,7 @@ import {
   type FileUploadConnectDetail,
   type FileUploadInitDetail,
   type FileUploadPreConnectDetail,
+  NoLiveHostError,
   resolveLiveHost,
   uploadSchemaComponentFile,
 } from "@sylament/support";
@@ -275,7 +276,17 @@ export default class extends Controller<HTMLElement> {
         this.#host = host;
         this.#init();
       },
-      () => this.#showError(this.uploadErrorMessageValue),
+      (error: unknown) => {
+        if (error instanceof NoLiveHostError) {
+          if (generation === this.#generation) {
+            this.disconnect();
+          }
+
+          return;
+        }
+
+        this.#showError(this.uploadErrorMessageValue);
+      },
     );
   }
 

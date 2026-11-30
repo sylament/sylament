@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 import {
   callSchemaComponentMethod,
+  NoLiveHostError,
   resolveLiveHost,
   uploadSchemaComponentFile
 } from "@sylament/support";
@@ -140,7 +141,15 @@ class file_upload_controller_default extends Controller {
         this.#host = host;
         this.#init();
       },
-      () => this.#showError(this.uploadErrorMessageValue)
+      (error) => {
+        if (error instanceof NoLiveHostError) {
+          if (generation === this.#generation) {
+            this.disconnect();
+          }
+          return;
+        }
+        this.#showError(this.uploadErrorMessageValue);
+      }
     );
   }
   disconnect() {

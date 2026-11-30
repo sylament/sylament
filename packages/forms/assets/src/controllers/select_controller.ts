@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { callSchemaComponentMethod, resolveLiveHost } from "@sylament/support";
+import { callSchemaComponentMethod, NoLiveHostError, resolveLiveHost } from "@sylament/support";
 import type { Component } from "@symfony/ux-live-component";
 import {
   Select,
@@ -133,7 +133,17 @@ export default class extends Controller<HTMLSelectElement> {
   }
 
   async #connect(generation: number): Promise<void> {
-    const component = await resolveLiveHost(this.element);
+    let component: Component;
+
+    try {
+      component = await resolveLiveHost(this.element);
+    } catch (error) {
+      if (error instanceof NoLiveHostError) {
+        return;
+      }
+
+      throw error;
+    }
 
     if (generation !== this.#generation) {
       return;

@@ -3,6 +3,8 @@ export type * from "../types/events.js";
 export { uncloak } from "./cloak.js";
 export { resolveLiveHost } from "./live_host.js";
 /** @internal */
+export { NoLiveHostError } from "./no_live_host_error.js";
+/** @internal */
 export type {
   ReorderAnnouncerOptions,
   ReorderDirection,

@@ -26,7 +26,7 @@ It casts its state through schemas' [`OptionStateCast`](../schemas/option-state-
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | Native `<select>` rendering | [`Components/Select.php`](../../../vendor/filament/forms/src/Components/Select.php) | done | — | [semantics](#the-template-renders-the-selected-state-itself) · [semantics](#the-default-placeholder-is-a-catalogue-message) |
-| The JS control — [`CanBeNative`](can-be-native.md) and the `native(false)` / searchable / multiple / HTML branch | [`Components/Select.php`](../../../vendor/filament/forms/src/Components/Select.php) · [`support/…/select.js`](../../../vendor/filament/support/resources/js/utilities/select.js) | done | — | [semantics](#getextratemplatedata-makes-the-one-getoptions-read-both-branches-share) · [diverges](#nativefalse-switches-to-the-js-control) · [semantics](#the-hidden-select-lends-its-id-to-the-combobox-button) · [diverges](#the-engine-port-corrects-defects-the-vendor-engine-carries) |
+| The JS control — [`CanBeNative`](can-be-native.md) and the `native(false)` / searchable / multiple / HTML branch | [`Components/Select.php`](../../../vendor/filament/forms/src/Components/Select.php) · [`support/…/select.js`](../../../vendor/filament/support/resources/js/utilities/select.js) | done | — | [semantics](#getextratemplatedata-makes-the-one-getoptions-read-both-branches-share) · [diverges](#nativefalse-switches-to-the-js-control) · [semantics](#the-hidden-select-lends-its-id-to-the-combobox-button) · [diverges](#the-engine-port-corrects-defects-the-vendor-engine-carries) · [semantics](#without-a-live-host-the-controller-stays-inert) |
 | [`HasOptions`](../../../packages/forms/src/Components/Concerns/HasOptions.php) | [`Concerns/HasOptions.php`](../../../vendor/filament/forms/src/Components/Concerns/HasOptions.php) | done | — | [has-options.md](has-options.md) |
 | [`HasEnum`](../../../packages/forms/src/Components/Concerns/HasEnum.php) — `getEnumDefaultStateCast()` overridden for `multiple()` | [`Components/Select.php`](../../../vendor/filament/forms/src/Components/Select.php) | done | — | [has-enum.md](has-enum.md) |
 | [`CanSelectPlaceholder`](../../../packages/forms/src/Components/Concerns/CanSelectPlaceholder.php) | [`Concerns/CanSelectPlaceholder.php`](../../../vendor/filament/forms/src/Components/Concerns/CanSelectPlaceholder.php) | done | — | — |
@@ -308,6 +308,12 @@ One thing is faithful-plus rather than faithful: support's modal stamps `sy-fixe
 
 `reorderable()` rides in with the same engine: the selected chips are dragged through SortableJS inside it, and `onEnd` rebuilds the state from the badges' `[data-value]` order and reports it through the same state-change callback a click does, so the reorder is one live write like any other.
 Because the order is then part of the value, the controller's re-sync compares a reorderable multiple selection against the server's as an **ordered list**, and a server render carrying the same values in another order re-syncs the chips; a non-reorderable multiple compares as a multiset, so an unrelated render does not rebuild its chips over a mere reordering.
+
+### Without a live host the controller stays inert
+
+When no `[data-controller~="live"]` root sits above the `<select>`, [`resolveLiveHost()`](../support/javascript-module.md#resolvelivehost-throws-at-once-without-a-live-root-and-waits-at-most-2000-ms-for-its-connect) rejects with `NoLiveHostError`, and the controller returns without an engine, without a write-back and without a rejection, so the native `<select>` stays as rendered.
+That is the path a static preview takes, where the markup is rendered with its live token removed.
+Any other rejection, such as a live root that never connects, keeps surfacing as an unhandled rejection.
 
 ### The hidden select lends its id to the combobox button
 

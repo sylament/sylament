@@ -17,7 +17,7 @@ Support's own controllers import its files relatively, so the browser holds one 
 | [The `@sylament/support` importmap entry over `dist/utils/index.js`](../../../packages/support/assets/src/utils/index.ts) | — (no Filament source) | done | — | [semantics](#the-sylamentsupport-entry-is-a-path-declaration-flex-writes-and-never-rewrites) · [semantics](#every-package-imports-the-shared-module-bare-so-the-browser-holds-one-instance) |
 | [`resolveLiveHost()`](../../../packages/support/assets/src/utils/live_host.ts) | — (no Filament source) | done | — | [semantics](#resolvelivehost-throws-at-once-without-a-live-root-and-waits-at-most-2000-ms-for-its-connect) |
 | [`callSchemaComponentMethod()` and `uploadSchemaComponentFile()`](../../../packages/support/assets/src/utils/schema_component_method.ts) | — (no Filament source) | done | — | [diverges](#the-schema-component-method-helpers-live-in-supports-shared-module) |
-| [The internal exports: `uncloak()`](../../../packages/support/assets/src/utils/cloak.ts), [`ReorderAnnouncer`, `readMoveControl()` and `orderBeforeDrag()`](../../../packages/support/assets/src/utils/reorder_announcer.ts) | Alpine's `x-cloak` | done | — | [diverges](support-bundle.md#the-base-layer-is-scoped-to-sy-and-adds-the-cloak-and-colour-scheme-rules) · [semantics](#the-internal-exports-stay-importable-and-leave-the-declarations) |
+| [The internal exports: `NoLiveHostError`](../../../packages/support/assets/src/utils/no_live_host_error.ts), [`uncloak()`](../../../packages/support/assets/src/utils/cloak.ts), [`ReorderAnnouncer`, `readMoveControl()` and `orderBeforeDrag()`](../../../packages/support/assets/src/utils/reorder_announcer.ts) | Alpine's `x-cloak` | done | — | [diverges](support-bundle.md#the-base-layer-is-scoped-to-sy-and-adds-the-cloak-and-colour-scheme-rules) · [semantics](#the-internal-exports-stay-importable-and-leave-the-declarations) |
 | [The declarations, `dist/utils/index.d.ts` and `dist/types/events.d.ts`, emitted by `build-js.mjs`](../../../packages/support/assets/scripts/build-js.mjs) | — (no Filament source) | done | — | [semantics](#the-declarations-type-every-library-object-by-a-sylament-owned-type-and-import-only-ux-lives-component) |
 | [The event types on `WindowEventMap`, `DocumentEventMap` and `ElementEventMap`](../../../packages/support/assets/src/types/events.ts) | — (no Filament source) | done | — | [semantics](#the-event-types-augment-the-three-dom-event-maps) |
 | [The application's typing recipe](../../../packages/support/assets/src/types/events.ts) | — (no Filament source) | done | — | [semantics](#an-application-types-the-module-through-paths-entries-into-vendor) |
@@ -61,11 +61,12 @@ The reasoning and the monorepo's resolution of the bare name are in [assets.md](
 ### `resolveLiveHost()` throws at once without a live root and waits at most 2000 ms for its connect
 
 [`resolveLiveHost()`](../../../packages/support/assets/src/utils/live_host.ts) is one policy for every caller, in actions, forms, panels, schemas and tables.
-It throws at once when neither the element nor an ancestor is a `[data-controller~="live"]` root.
+It throws a `NoLiveHostError` (internal, with the message `No live component host above <element>.`) at once when neither the element nor an ancestor is a `[data-controller~="live"]` root.
+The class exists so a caller tells that case from a root that never connects, whose timeout stays a plain `Error`.
 Otherwise it returns `getComponent(root)`, and when that rejects, because UX Live's registry polls for about 55 ms and the live controller may connect after the caller, it waits for that root's own `live:connect` at most 2000 ms, then rejects naming the root that never connected.
 The bound is the reason it is one function: an unbounded wait leaves a listener and a pending promise behind for every call on a root whose live controller never connects, which `dispatch`'s page-wide click listener would repeat per click.
 `live:connect` is matched by `event.target`, because a nested host's event bubbles through the same element.
-A caller that needs a host lets the rejection surface (`select`, `dispatch`), and one that tolerates its absence catches it (`tags-input`'s `connect()`).
+A caller that needs a host lets the rejection surface (`dispatch`), one that tolerates its absence catches it (`tags-input`'s `connect()`), and one that stays inert without a host catches `NoLiveHostError` alone (`select` and `file-upload`: [select](../forms/select.md#without-a-live-host-the-controller-stays-inert), [file-upload](../forms/file-upload.md#without-a-live-host-the-controller-stays-inert)).
 
 ### The internal exports stay importable and leave the declarations
 

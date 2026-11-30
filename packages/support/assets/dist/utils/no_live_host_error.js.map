@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/utils/no_live_host_error.ts"],
+  "sourcesContent": ["/**\n * Thrown by `resolveLiveHost()` when no live root sits above the element, which a caller that\n * can stay inert without a host tells apart from a root that never connects.\n *\n * @internal\n */\nexport class NoLiveHostError extends Error {\n  constructor(message: string) {\n    super(message);\n    this.name = \"NoLiveHostError\";\n  }\n}\n"],
+  "mappings": "AAMO,MAAM,wBAAwB,MAAM;AAAA,EACzC,YAAY,SAAiB;AAC3B,UAAM,OAAO;AACb,SAAK,OAAO;AAAA,EACd;AACF;",
+  "names": []
+}

@@ -1,10 +1,11 @@
 import { getComponent } from "@symfony/ux-live-component";
+import { NoLiveHostError } from "./no_live_host_error.js";
 const LIVE_ROOT_SELECTOR = '[data-controller~="live"]';
 const LIVE_CONNECT_TIMEOUT_MS = 2e3;
 async function resolveLiveHost(element) {
   const root = element.closest(LIVE_ROOT_SELECTOR);
   if (root === null) {
-    throw new Error(`No live component host above ${describeElement(element)}.`);
+    throw new NoLiveHostError(`No live component host above ${describeElement(element)}.`);
   }
   try {
     return await getComponent(root);

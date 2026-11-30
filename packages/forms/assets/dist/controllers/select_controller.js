@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { callSchemaComponentMethod, resolveLiveHost } from "@sylament/support";
+import { callSchemaComponentMethod, NoLiveHostError, resolveLiveHost } from "@sylament/support";
 import {
   Select
 } from "../utils/select.js";
@@ -72,7 +72,15 @@ class select_controller_default extends Controller {
     void select.updateSelectedDisplay();
   }
   async #connect(generation) {
-    const component = await resolveLiveHost(this.element);
+    let component;
+    try {
+      component = await resolveLiveHost(this.element);
+    } catch (error) {
+      if (error instanceof NoLiveHostError) {
+        return;
+      }
+      throw error;
+    }
     if (generation !== this.#generation) {
       return;
     }

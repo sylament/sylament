@@ -1,0 +1,23 @@
+.sy-docs-example {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+
+.sy-docs-example > * {
+  margin: 0;
+}
+
+.sy-docs-preview {
+  --sy-font: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--sy-font);
+}
+
+.sy-docs-frame {
+  display: block;
+  width: 100%;
+  min-height: 12rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+}

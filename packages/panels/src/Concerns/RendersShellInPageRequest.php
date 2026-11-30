@@ -82,7 +82,7 @@ trait RendersShellInPageRequest
     protected function mountShell(): Panel
     {
         $this->panelId = $this->getPanelId() ?? throw new LogicException(sprintf('[%s] renders the live shell of the panel serving the request, and this request is served by none: render it from a panel page, or render the static shell component.', static::class));
-        $this->pageUri ??= $this->getShellRequests()->getCurrentRequest()?->getRequestUri();
+        $this->pageUri = $this->getShellRequests()->getCurrentRequest()?->getRequestUri();
 
         return $this->getShellPanel();
     }

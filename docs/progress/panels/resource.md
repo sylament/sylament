@@ -112,7 +112,7 @@ A `$recordClass` that is an interface resolved through `resolve_target_entities`
 The registry's `getManagerForClass()` asks each manager's mapping driver whether the class is transient, and an interface carries no mapping, so every manager answers yes and none claims it.
 The resolve listener's `onClassMetadataNotFound` hook fires only inside `getMetadataFor()`, which `getClassMetadata($interface)` reaches and the registry lookup never calls.
 An override of `getEntityManager()` must be declared `public`: one declared `protected` fatals when its class loads.
-Nothing visible changes for an application with one manager, so the showcase gets no card.
+Nothing visible changes for an application with one manager.
 
 ### A navigation setter is static, and writes the statics the instance getters read
 

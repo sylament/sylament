@@ -25,6 +25,6 @@ Clicking the button opens the modal through your server, so in the preview you c
 
 Cancelling closes the modal without running the closure.
 Confirming runs the closure on your server.
-In a running application this example's closure sends a "Post deleted" notification, and the place for deleting the post is there; in the preview confirming does nothing.
+In a running application this example's closure sends a "Post deleted" notification, which needs `sylament/notifications`, a separate package that `sylament/actions` only suggests, and the place for deleting the post is there; in the preview confirming does nothing.
 
 A [page](../panels/pages.md) lists the actions of its header in `getHeaderActions()`.

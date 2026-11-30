@@ -67,7 +67,7 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 
 ## Rule files
 
-Rules in `.claude/rules/` load after any tool call that touches a file their `paths:` match: Claude Code loads them for Read, Edit, Write and a plain single-file view (`cat`, `sed -n`, `grep -n`), the rule hook (`tests/Architecture/Rules/`) for other Bash commands. A rule arrives after the call that touched its files, so read it before you create a file it covers. A lane in a worktree outside the repo gets none, so its plan task names the rules it reads first.
+Rules in `.claude/rules/` load after any tool call that touches a file their `paths:` match: Claude Code loads them for Read, Edit, Write and a plain single-file view (`cat`, `sed -n`, `grep -n`), and the rule hook (`tests/Architecture/Rules/`) for other Bash commands. A rule arrives after the call that touched its files, so read it before you create a file it covers. A lane in a worktree outside the repo gets none, so its plan task names the rules it reads first.
 
 | File | Paths | Covers |
 | --- | --- | --- |

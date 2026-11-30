@@ -13,7 +13,7 @@ Give the heading to `Section::make()`, and add a line of explanation with `descr
 
 <Example name="schemas/layout/section" />
 
-`columns(2)` lays the section's components out in two columns.
+`columns(2)` lays the section's components out in two columns once the viewport reaches the `lg` breakpoint.
 
 `collapsible()` lets the reader fold the section away by its heading, and `collapsed()` starts it folded.
 Try it in the preview: folding happens in the browser, with no request to your server.

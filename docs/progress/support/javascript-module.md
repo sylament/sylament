@@ -70,7 +70,7 @@ A caller that needs a host lets the rejection surface (`dispatch`), one that tol
 
 ### The internal exports stay importable and leave the declarations
 
-`uncloak()`, `ReorderAnnouncer`, `readMoveControl()`, `orderBeforeDrag()` and their types are exported from `index.ts` so Sylament's controllers in other packages import them from `@sylament/support`, and they carry `/** @internal */` on both the declaration and the re-export.
+`uncloak()`, `NoLiveHostError`, `ReorderAnnouncer`, `readMoveControl()`, `orderBeforeDrag()` and their types are exported from `index.ts` so Sylament's controllers in other packages import them from `@sylament/support`, and they carry `/** @internal */` on both the declaration and the re-export.
 One mark alone is not enough: `stripInternal` on the declaration alone leaves a dangling re-export in `index.d.ts`, and on the re-export alone leaves the name in the per-file declarations.
 They stay importable at runtime, since the module is one file set, and a consumer that imports one fails its type check, which is the point.
 Moving one into the public list is a minor; nothing in an application should reach for them.

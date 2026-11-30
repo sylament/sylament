@@ -6,6 +6,7 @@ namespace Sylament\Website\Example;
 
 use LogicException;
 use PhpParser\Error;
+use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
@@ -22,7 +23,7 @@ use Symfony\Component\Finder\Finder;
 final class ExampleClassLoader
 {
     /**
-     * @var array<lowercase-string, array{class: class-string, file: string}>
+     * @var array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool}>
      */
     private static array $classes = [];
 
@@ -60,7 +61,12 @@ final class ExampleClassLoader
                     throw new CompileError($file->getRelativePathname(), $classLike->getStartLine(), sprintf('the class %s is already declared in %s', $class, self::$classes[$key]['file']));
                 }
 
-                self::$classes[$key] = ['class' => $class, 'file' => $file->getRealPath()];
+                self::$classes[$key] = [
+                    'class' => $class,
+                    'file' => $file->getRealPath(),
+                    'parent' => $classLike instanceof Class_ ? $classLike->extends?->toString() : null,
+                    'abstract' => $classLike instanceof Class_ && $classLike->isAbstract(),
+                ];
             }
         }
 
@@ -71,14 +77,17 @@ final class ExampleClassLoader
     }
 
     /**
+     * Read from the parsed `extends` chain, so the container can register the pages without
+     * requiring any other example file before the kernel boots.
+     *
      * @return list<class-string<Page>>
      */
     public static function pageClasses(): array
     {
         $pages = [];
 
-        foreach (self::$classes as ['class' => $class]) {
-            if (is_subclass_of($class, Page::class)) {
+        foreach (self::$classes as ['class' => $class, 'abstract' => $abstract]) {
+            if (! $abstract && self::extendsPage($class)) {
                 $pages[] = $class;
             }
         }
@@ -105,6 +114,24 @@ final class ExampleClassLoader
         }
 
         return self::$returned[$path];
+    }
+
+    /**
+     * @phpstan-assert-if-true class-string<Page> $class
+     */
+    private static function extendsPage(string $class): bool
+    {
+        $parent = self::$classes[mb_strtolower($class)]['parent'] ?? null;
+
+        if ($parent === null) {
+            return false;
+        }
+
+        if (isset(self::$classes[mb_strtolower($parent)])) {
+            return self::extendsPage($parent);
+        }
+
+        return is_a($parent, Page::class, allow_string: true);
     }
 
     private static function autoload(string $class): void

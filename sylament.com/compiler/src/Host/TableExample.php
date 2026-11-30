@@ -6,6 +6,10 @@ namespace Sylament\Website\Host;
 
 use Closure;
 use LogicException;
+use Sylament\Actions\Concerns\HasActions;
+use Sylament\Actions\Contracts\InteractsWithActions;
+use Sylament\Schemas\Concerns\HasSchemas;
+use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Tables\Concerns\HasTable;
 use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tables\Table;
@@ -16,12 +20,15 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
- * Hosts a table example: the closure its file returns configures the table.
+ * Hosts a table example, with the filters form and action modals a table needs: the closure
+ * its file returns configures the table.
  */
 #[AsLiveComponent(name: 'Docs:TableExample', template: '@Docs/host/TableExample.html.twig')]
-class TableExample implements InteractsWithTable
+final class TableExample implements InteractsWithActions, InteractsWithSchemas, InteractsWithTable
 {
     use DefaultActionTrait;
+    use HasActions;
+    use HasSchemas;
     use HasTable;
 
     /**
@@ -35,6 +42,14 @@ class TableExample implements InteractsWithTable
         #[Autowire(param: 'sylament_docs.source_root')]
         private readonly string $sourceRoot,
     ) {
+    }
+
+    /**
+     * Only the table's own forms; the host declares none.
+     */
+    public function schemas(): array
+    {
+        return [];
     }
 
     public function table(Table $table): Table

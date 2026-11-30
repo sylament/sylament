@@ -1,0 +1,25 @@
+{% props
+    navigation = [],
+    brandName = null,
+    brandLogo = null,
+    darkModeBrandLogo = null,
+    brandLogoHeight = null,
+
+    hasTopbar = true,
+    hasTopNavigation = false,
+    isSidebarCollapsibleOnDesktop = false,
+    isSidebarFullyCollapsibleOnDesktop = false,
+
+    hasGlobalSearch = false,
+    hasThemeSwitcher = true,
+    defaultThemeMode = 'system'
+%}
+
+<aside {{ attributes.defaults({id: 'sy-pa-sidebar', class: 'sy sy-pa-sidebar'}) }}>
+    <nav class="sy-pa-sidebar-nav fixture-override">
+        {% for group in navigation %}
+            <twig:SylamentPanels:SidebarGroup :group="group" :groupIndex="loop.index0" />
+        {% endfor %}
+    </nav>
+</aside>
+Shelved by the application

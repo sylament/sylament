@@ -90,6 +90,8 @@ declare global {
     "sy:expand-section": CustomEvent<ModalDetail>;
     "sy:open-section": CustomEvent<ModalDetail>;
     "sy:toggle-section": CustomEvent<ModalDetail>;
+    "sy:refresh-sidebar": CustomEvent<Record<string, never>>;
+    "sy:refresh-topbar": CustomEvent<Record<string, never>>;
   }
 
   interface DocumentEventMap extends BubblingEvents {}

@@ -11,8 +11,13 @@ ports:
   - vendor/filament/filament/resources/views/livewire/sidebar.blade.php
   - vendor/filament/filament/resources/views/livewire/topbar.blade.php
   - vendor/filament/filament/src/View/PanelsIconAlias.php
+  - vendor/filament/filament/src/Livewire/Sidebar.php
+  - vendor/filament/filament/src/Livewire/Topbar.php
 owns:
+  - packages/panels/src/Concerns/RendersShellInPageRequest.php
   - packages/panels/src/Panel/LayoutVariant.php
+  - packages/panels/src/Twig/Components/Sidebar.php
+  - packages/panels/src/Twig/Components/Topbar.php
   - packages/panels/src/Twig/PanelsIconAlias.php
   - packages/panels/src/Twig/PanelsRenderHook.php
   - packages/panels/templates/components/
@@ -20,7 +25,7 @@ owns:
 ---
 # Layout templates (panels)
 
-The shell components render the navigation model and the chrome as static Twig; the page's own live component renders inside `Layout`'s content block.
+The shell components render the navigation model and the chrome as Twig, and on a page of the panel serving it the topbar and the sidebar are live components that wrap the same templates; the page's own live component renders inside `Layout`'s content block.
 The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-page.md)'s, the page header is [custom-pages.md](custom-pages.md)'s, and the band is [has-sub-navigation.md](has-sub-navigation.md)'s.
 
 ## Surface
@@ -36,10 +41,11 @@ The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-pag
 | The collapse and expand buttons, `aria-expanded` and focus | `livewire/topbar.blade.php`'s and `livewire/sidebar.blade.php`'s button pairs | done | — | [semantics](#the-collapse-and-expand-buttons-are-a-pair-with-static-aria-expanded-and-focus-moves-to-the-counterpart) |
 | [The sidebar's head script](../../../packages/panels/templates/partials/SidebarScript/index.html.twig) | the inline script after `livewire/sidebar.blade.php`'s navigation and the `x-cloak` arms of `layout/index.blade.php` | done | — | [semantics](#the-sidebars-stored-state-is-applied-by-a-head-script-before-the-first-paint) |
 | The shell without navigation (`navigation(false)`) | `layout/index.blade.php`'s `hasNavigation()` arms | done | — | [semantics](#the-layout-variant-is-one-reading-of-the-panels-flags) |
-| [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | [`livewire/sidebar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/sidebar.blade.php) | done | — | [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [diverges](#the-shell-is-not-live) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
+| [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | [`livewire/sidebar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/sidebar.blade.php) | done | — | [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [semantics](#the-topbar-and-the-sidebar-are-live-on-a-page-of-the-panel-serving-them) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
 | [`SidebarGroup`](../../../packages/panels/templates/components/SidebarGroup/index.html.twig) | [`sidebar/group.blade.php`](../../../vendor/filament/filament/resources/views/components/sidebar/group.blade.php) | done | — | [semantics](#a-sidebar-groups-label-is-a-disclosure-only-when-the-group-is-collapsible) · [diverges](#sidebar-group-ids-are-positional-not-derived-from-the-label) |
 | [`SidebarItem`](../../../packages/panels/templates/components/SidebarItem/index.html.twig) | [`sidebar/item.blade.php`](../../../vendor/filament/filament/resources/views/components/sidebar/item.blade.php) | done | — | [semantics](#a-navigation-badge-tooltip-is-the-badges-native-title) · [semantics](#a-sidebar-item-prints-its-own-attributes-on-its-entry) |
-| [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | [`livewire/topbar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/topbar.blade.php) | done | — | [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [semantics](#the-topbars-end-slot-sits-inside-its-end-group-and-panelstopbarend-after-it) · [diverges](#the-shell-is-not-live) · [diverges](#one-toggle-button-replaces-v5s-shownhidden-pair) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
+| [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | [`livewire/topbar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/topbar.blade.php) | done | — | [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [semantics](#the-topbars-end-slot-sits-inside-its-end-group-and-panelstopbarend-after-it) · [semantics](#the-topbar-and-the-sidebar-are-live-on-a-page-of-the-panel-serving-them) · [diverges](#one-toggle-button-replaces-v5s-shownhidden-pair) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
+| The live topbar and sidebar, [`Twig\Components\Topbar`](../../../packages/panels/src/Twig/Components/Topbar.php) and [`Sidebar`](../../../packages/panels/src/Twig/Components/Sidebar.php) as `SylamentPanels:LiveTopbar` and `SylamentPanels:LiveSidebar`, their `refresh()` under `refresh-topbar` and `refresh-sidebar`, and the window's `sy:refresh-topbar` and `sy:refresh-sidebar` | [`Livewire/Topbar.php`](../../../vendor/filament/filament/src/Livewire/Topbar.php), [`Livewire/Sidebar.php`](../../../vendor/filament/filament/src/Livewire/Sidebar.php) | done | — | [semantics](#the-topbar-and-the-sidebar-are-live-on-a-page-of-the-panel-serving-them) · [semantics](#a-refresh-renders-in-the-request-of-the-page-it-was-rendered-on) · [diverges](#an-override-of-the-live-topbar-or-sidebar-prints-the-attributes-on-its-one-root) · [semantics](#a-live-component-in-a-shell-hook-takes-a-key-of-its-own) |
 | The mobile drawer's open state | `$store.sidebar` and `fi-sidebar-open` | done | — | [diverges](#the-drawer-state-class-sits-on-the-shell-root-not-on-the-sidebar) · [semantics](#the-drawer-closes-on-an-item-on-an-unconsumed-escape-and-before-turbo-caches-the-page) |
 | The mobile drawer's focus trap, its `inert` background and focus restored on close | `sidebar.js`, `sidebar-background.js` and `stores/sidebar.js` | todo | — | [detail](#the-drawer-does-not-trap-focus) |
 | [`Logo`](../../../packages/panels/templates/components/Logo/index.html.twig) | [`logo.blade.php`](../../../vendor/filament/filament/resources/views/components/logo.blade.php) | done | — | [diverges](#the-brand-settings-thread-down-as-props-where-filaments-blades-read-the-facade) |
@@ -70,8 +76,8 @@ An application overrides a shell component's block through its own component dir
 
 | Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `layout_topbar` | [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) | the topbar | the `Topbar` call, inside the panel's `hasTopbar()` | no |
-| `layout_sidebar` | [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) | the sidebar | the `Sidebar` call, after the drawer overlay, inside the panel's `hasNavigation()` | no |
+| `layout_topbar` | [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) | the topbar | the `LiveTopbar` call on a page of the panel serving it, else the `Topbar` call, inside the panel's `hasTopbar()` | no |
+| `layout_sidebar` | [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) | the sidebar | the `LiveSidebar` call on a page of the panel serving it, else the `Sidebar` call, after the drawer overlay, inside the panel's `hasNavigation()` | no |
 | `layout_content` | [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) | the page's content | `<main id="sy-pa-main">` inside `.sy-pa-main-ctn` | no |
 | `topbar_logo` | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | the brand | the `Logo` call inside `.sy-pa-topbar-start` | no |
 | `topbar_navigation` | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | top navigation | `<ul class="sy-pa-topbar-nav-groups">` inside `{% if hasTopNavigation and hasNavigation %}` | no |
@@ -86,6 +92,17 @@ An application overrides a shell component's block through its own component dir
 | `user_menu_trigger` | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) | the trigger | the `IconButton` call, printed in the `Dropdown`'s `trigger` slot | yes |
 | `user_menu_theme_switcher` | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) | the theme switcher list | `<div class="sy-dropdown-list">` holding the `ThemeSwitcher` call inside `{% if hasThemeSwitcher %}`, printed in the `Dropdown`'s `content` slot | yes |
 | `user_menu_dropdown` | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) | the menu | the `Dropdown` call, after the two captures | no |
+
+## Contract
+
+What application code touches on the live shell; its listeners and props are its PHP API, and the rest is Internal.
+
+| Piece | Value |
+| --- | --- |
+| `sy:refresh-sidebar` | no detail, dispatched on `window`: the live sidebar re-renders, as its `refresh-sidebar` listener does ([semantics](#the-topbar-and-the-sidebar-are-live-on-a-page-of-the-panel-serving-them)) |
+| `sy:refresh-topbar` | no detail, dispatched on `window`: the live topbar re-renders, as its `refresh-topbar` listener does |
+
+Only the live topbar and sidebar listen: the static shell of a hand-built panel, or of a layout rendering the anonymous tags, hears neither event.
 
 ## Details
 
@@ -133,7 +150,7 @@ The simple layout's positions are [simple-page.md](simple-page.md#the-simple-lay
 `Sidebar` renders `panels::sidebar.start` first in its `<aside>`, `panels::sidebar.logo.before` and `.after` around the logo's container inside its header, `panels::sidebar.nav.start` and `.end` at the edges of the navigation landmark, and `panels::sidebar.footer` last, after the footer that holds the user menu on a panel without a topbar, where `livewire/sidebar.blade.php` renders them; Filament's footer also holds the database-notifications trigger, which waits with database notifications.
 `UserMenu` renders `panels::user-menu.before` and `.after` around its dropdown, as `user-menu.blade.php` brackets its own, so they render wherever the menu does, in the topbar and in the simple shell's strip.
 Each pair sits outside the block of the region it brackets (`topbar_logo`, `sidebar_logo`, `user_menu_dropdown`), and each start or end position inside its region's block at its edge (`sidebar_nav`), so an application overriding a region keeps every hook.
-None of them passes scopes, as Filament's shell passes none, so only a hook registered without scopes renders in the shell, and the shell renders on a page GET only, since it is [not live](#the-shell-is-not-live).
+None of them passes scopes, as Filament's shell passes none, so only a hook registered without scopes renders in the shell, on the page GET and again on every refresh of [the live topbar or sidebar](#the-topbar-and-the-sidebar-are-live-on-a-page-of-the-panel-serving-them), whose live request boots the panel that registered it.
 
 ### The topbar's `end` slot sits inside its end group, and `panels::topbar.end` after it
 
@@ -157,13 +174,14 @@ The switcher's three glyphs read `SupportIconAlias`, and `PanelsIconAlias` keeps
 ### The switcher renders behind Filament's gate, which the layouts hand down as props
 
 `UserMenu` renders its switcher list only when its `hasThemeSwitcher` prop is true, and hands the switcher its `defaultThemeMode` prop, Filament's `hasDarkMode() && ! isDarkModeForced() && hasThemeSwitcher()` and `getDefaultThemeMode()`.
-`Layout` computes both from its `panel` prop and passes them through `Topbar`'s props of the same names, and `SimpleLayout` passes them to its strip's menu, the way [the brand settings thread down](#the-brand-settings-thread-down-as-props-where-filaments-blades-read-the-facade); a layout handed no panel, and a `UserMenu` rendered alone, show the switcher on the `system` default, Filament's defaults.
+`Layout` computes both from its `panel` prop and passes them through `Topbar`'s props of the same names, the live topbar and sidebar compute them from their panel on every render, and `SimpleLayout` passes them to its strip's menu, the way [the brand settings thread down](#the-brand-settings-thread-down-as-props-where-filaments-blades-read-the-facade); a layout handed no panel, and a `UserMenu` rendered alone, show the switcher on the `system` default, Filament's defaults.
 So the switcher follows the panel the layout was handed, which is also the panel a card builds for the demo's `PanelShellCard`, not merely the panel of the request.
 A custom layout that renders `Topbar` or `UserMenu` itself passes both props from its `panel`, or the switcher renders on those defaults whatever the panel sets; [the layout contract](custom-pages.md#every-layout-takes-one-five-prop-contract) states the obligation.
 
 ### Layout assembles the panel's navigation once per render
 
-`Layout` assembles `panel.getNavigation` once, only when the panel has navigation, and hands it to the sidebar and to top navigation; a `panel?.getNavigation ?? []` compiles to two calls, which ran every navigation closure and badge query twice per page.
+`Layout` assembles `panel.getNavigation` once for the static shell, only when the panel has navigation, and hands it to the sidebar and to top navigation; a `panel?.getNavigation ?? []` compiles to two calls, which ran every navigation closure and badge query twice per page.
+On a page of the panel serving it `Layout` assembles none: the live sidebar assembles the navigation once per render, and the live topbar once more only under top navigation, since each re-renders alone.
 A `navigation()` builder closure is still evaluated once more for `hasNavigation()`, in the layout variant the Document and the layout each read, as Filament's `hasNavigation()` evaluates it on every call; the builder's own `getNavigation()`, which reads every item, runs once.
 
 ### A sidebar item lists its children while it has no link, is current or holds the current one
@@ -224,6 +242,7 @@ The desktop state is apart from the mobile drawer's: the drawer is never stored,
 The Document includes [`partials/SidebarScript`](../../../packages/panels/templates/partials/SidebarScript/index.html.twig) after support's `ThemeScript`, nonced through the same `{% guard function csp_nonce %}`, with the variant's `isCollapsible` in its `data-collapsible`.
 It sets `sy-pa-sidebar-collapsed` on `<html>` when the panel collapses its sidebar on a wide screen and the stored `sylament.panels.sidebar.desktopOpen` is `false`, and, only while `document.readyState` is `loading`, collapses each collapsible group of `#sy-pa-sidebar` named in `sylament.panels.sidebar.collapsedGroups` as the parser adds it, through a `MutationObserver` it disconnects on `DOMContentLoaded`; at 300 ms latency every painted frame shows the stored rail and group state, where without it the rail painted open and jumped.
 A group's `aria-expanded` waits for the controller, which re-applies both states on every `connect()`, so a Turbo visit, which runs no head script again, shows them too.
+The controller re-applies the stored groups and the rail's titles after every refresh of the live sidebar too, since the refresh morphs the server's markup over them ([assets.md](assets.md#the-sidebar-controller-re-applies-what-it-writes-after-every-morph-of-the-live-sidebar)).
 Turbo de-duplicates the script by its markup with the nonce blanked, so it runs once per full load; when a flag closure answers differently on a later visit Turbo runs the new copy, which then only sets the `<html>` class, since the document is no longer loading.
 Filament hides the sidebar and the content until Alpine starts instead, and seeds groups from an inline script after the navigation.
 
@@ -232,7 +251,40 @@ Filament hides the sidebar and the content until Alpine starts instead, and seed
 The mobile drawer closes when one of its items is clicked, as Filament's `isMobile && close()`, on an Escape no dropdown or modal already consumed (`defaultPrevented`), so one Escape closes the user menu inside the drawer and the next the drawer, and on `turbo:before-cache`, so neither a restored visit nor a bfcache back shows it open.
 A closed drawer is `invisible` below `lg`, so its links leave the tab order and the accessibility tree while it is off-canvas, which Filament reaches through `inert`.
 
+### The topbar and the sidebar are live on a page of the panel serving them
+
+Filament's topbar and sidebar are the Livewire components `Livewire\Topbar` and `Livewire\Sidebar`, each with an exposed `refresh()` listening to `refresh-topbar` and `refresh-sidebar`.
+Sylament's are the class-backed live components [`Twig\Components\Topbar`](../../../packages/panels/src/Twig/Components/Topbar.php) and [`Sidebar`](../../../packages/panels/src/Twig/Components/Sidebar.php), Filament's class names in the namespace `GlobalSearch` uses, registered as `SylamentPanels:LiveTopbar` and `SylamentPanels:LiveSidebar` because the anonymous templates own `SylamentPanels:Topbar` and `SylamentPanels:Sidebar`, the names an application overrides, and a class-backed component of the same name would shadow the template.
+Each renders its anonymous template with the live root's attributes merged onto the attributes that template prints on its root, so the shell's markup on a page equals the static shell's apart from those attributes, and every block, hook and override of the anonymous template applies to the live one.
+`Layout` renders them only when its panel is the registered panel serving the request (`panel is same as(sy_current_panel())`); a hand-built panel, such as the demo's shell card, or a panel rendered outside its own routes draws the static shell, and the live components never fall back to the default panel, throwing when no panel serves the request.
+They take no required prop: each derives its panel, the [layout variant](#the-layout-variant-is-one-reading-of-the-panels-flags)'s flags and the page's URI at mount, the flags frozen for the page's life as the body classes are, and the navigation, the brand, global search and the theme switcher on every render; the sidebar keeps `sy-pa-sidebar` as its id unless the caller passes another, since the topbar's drawer toggle, the collapse buttons and the head script name it.
+A page refreshes them with `$this->emit('refresh-sidebar')` from an action or a live action, an action with `->dispatch('refresh-sidebar')`, and application JavaScript with `window.dispatchEvent(new CustomEvent('sy:refresh-sidebar'))` ([contract](#contract)), the topbar alike; each refresh is a live request of its own, and nothing re-renders without one.
+A layout of an application's own, or a `layout_topbar` or `layout_sidebar` override, renders `<twig:SylamentPanels:LiveTopbar />` and `<twig:SylamentPanels:LiveSidebar />` to keep the refresh, as a Filament custom layout renders `@livewire(filament()->getTopbarLivewireComponent())`; one rendering the anonymous tags gets the static shell, which no refresh reaches.
+`Topbar`'s `end` slot is a seam of the static topbar only, because a live component cannot carry its caller's block across a re-render; inside the live topbar, the `panels::topbar.end` and `panels::global-search.after` hooks extend the bar.
+The theme switcher's pressed state and an open dropdown survive a refresh only under an eager `live` controller, as the [theme switcher](../support/theme-switcher.md#the-switchers-pressed-state-is-client-only-and-survives-a-refresh-under-an-eager-live-controller) records.
+A page Turbo restores from its cache shows its badges as they were when it was left, until its next refresh or load, because a restore fetches nothing.
+Filament's `sidebarLivewireComponent()` and `topbarLivewireComponent()` are not ported: an application replaces either component by decorating its class, as every class-backed component is replaced ([diverges](panel.md#the-live-shells-components-are-replaced-by-decoration-not-by-a-setter)).
+
+### A refresh renders in the request of the page it was rendered on
+
+A refresh is a live request to UX's own route, so a navigation item's active-state closure would read that route and mark nothing active.
+Around the render of a refresh, the [`@internal` trait](../../../packages/panels/src/Concerns/RendersShellInPageRequest.php) re-matches the page's URI, stored at mount, through the router, pushes that request on the `RequestStack`, and stamps the main request's `_route` and `_route_params` with the page's, restoring both in a `finally`, so a closure reading the current request or the main one answers for the page.
+A query string the client rewrote after the page loaded is not seen, since the URI is the one the page was rendered with.
+Filament reaches the same end through `original_request()`, a request it rebuilds from the page's path.
+
+### A live component in a shell hook takes a key of its own
+
+A live component an application renders from a shell hook renders inside the live topbar or sidebar, so it is a live child of it, and UX matches it across a refresh by its id.
+Give it a `key` unique on the page and free of dots: one template rendered at two hook positions without a key trades ids between them on a refresh and resets its state, and UX builds a `#id` selector from the key, so a dot in it fails the refresh.
+
 ## Divergences
+
+### An override of the live topbar or sidebar prints the attributes on its one root
+
+Filament's Livewire views wrap the shell in a `<div>` of their own, so an override of the inner view cannot lose the component's root.
+Sylament adds no wrapper, which would break an application's direct-child CSS, so an override of `Topbar` or `Sidebar` must print `{{ attributes }}` on its one root element: without them the root never refreshes, and anything else at the root breaks the refresh in the browser or never updates.
+After rendering, the live component parses its output with `\Dom\HTMLDocument` (panels requires `ext-dom`) and requires exactly one root element, whitespace and comments around it allowed, carrying `live` in `data-controller` and its own `data-live-name-value`; otherwise it throws a `Twig\Error\RuntimeError` with the override's source, so the error page shows the override, and the message `The "SylamentPanels:Sidebar" component cannot be refreshed by "SylamentPanels:LiveSidebar": its root <div> does not print the component's attributes. Render one root element that prints {{ attributes }}, and nothing but whitespace or comments around it ("<path>").`, the problem reading `it renders 2 root nodes (<aside>, <script>)` or `it renders no root element` for the other shapes.
+The check runs always, at a fraction of a millisecond per render, and refuses trailing text too, which the browser would drop silently; an override that `{% extends '@!SylamentPanels/…' %}` and changes a block passes, since the shipped root keeps printing the attributes.
 
 ### Top navigation without a topbar is refused
 
@@ -268,20 +320,6 @@ No mutable static per-request state anywhere in the shell.
 A long-running worker (FrankenPHP, RoadRunner, Swoole) reuses the PHP process across requests, so anything static that remembers *this* request leaks into the next one — a class of bug that never shows up under php-fpm and is close to undebuggable in production.
 Request awareness reaches the navigation model through evaluated closures instead — `activeWhen(fn (RequestStack $requests) => …)` — whose services [the item hands in itself](navigation-item.md#the-item-hands-its-own-services-to-evaluated-closures), and the current-panel lookup is derived from the request the same way, never held in a stateful singleton ([the lookup](panel.md#the-current-panel-is-derived-from-the-request-not-stored-on-a-manager)).
 
-### The shell is not live
-
-Filament v5's sidebar and topbar are Livewire components.
-Ours are anonymous Twig components rendering a plain PHP navigation model, because the shell itself needs no server round-trip: navigation is a set of links, collapse state is client-side, and the interactive parts (the mobile drawer, per-group collapse, the theme switcher) are markup plus the sidebar and theme Stimulus controllers.
-A live shell would buy re-rendering on the server and cost a component round-trip on every page.
-
-[Global search](global-search.md) is the one part of the topbar that asks the server between navigations — a query in, matching records out — so the topbar carries one live root.
-It is a **sibling** of the static shell rather than a wrapper around it: `Topbar` stays anonymous and renders `<twig:SylamentPanels:GlobalSearch />` inside `sy-pa-topbar-end`, which is where the live boundary begins and ends.
-So the round trip is paid by the one element that needs it, and everything else in the bar renders once per page.
-That component registers through its own `#[AsLiveComponent(name:, template:)]` — panels' pages are live too, but each carries a bare attribute and is registered by [a compiler pass](page.md#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute).
-
-Revisit the rest when something else in the shell must change without a navigation — the database-backed notifications trigger is the next candidate, because an unread count in the topbar is a server fact that changes between page loads.
-Until then the divergence is a simplification, not a gap.
-
 ### Sidebar group ids are positional, not derived from the label
 
 Filament's `group.blade.php` builds `fi-sidebar-group-items-<slug>-<md5 prefix>` from the group label, so the `aria-controls` target is stable per label and unique across everything on the page.
@@ -316,7 +354,7 @@ The sidebar footer's copy, on a panel without a topbar, is teleported ([semantic
 
 ### The brand settings thread down as props where Filament's blades read the facade
 
-`Layout` reads `brandName`, `brandLogo`, `darkModeBrandLogo` and `brandLogoHeight` off its `panel` prop and hands them as props down the `Topbar`/`Sidebar` → `Logo` chain, where Filament's `logo.blade.php` reads the `filament()` facade in place; a `Layout` handed no panel renders no brand, no navigation and no search.
+`Layout`, or the live topbar and sidebar on every render, read `brandName`, `brandLogo`, `darkModeBrandLogo` and `brandLogoHeight` off the panel and hand them as props down the `Topbar`/`Sidebar` → `Logo` chain, where Filament's `logo.blade.php` reads the `filament()` facade in place; a `Layout` handed no panel renders no brand, no navigation and no search.
 `Logo` is rendered twice — in the topbar start and in the sidebar's own mobile header — and keeps `logo.blade.php`'s three arms: a `Markup` logo renders raw inside a `<div class="sy-pa-logo">` (Blade's `$logo instanceof Htmlable`, through support's `sy_markup` Twig test), a string one as an `<img>`, and with neither the brand name falls back as a `<span>`, rendering nothing at all when the panel has no brand name either.
 The `<img>` alt is the `layout.logo.alt` message, `{name} logo`, trimmed so a panel with no brand name reads `logo`, where Filament passes `:name logo` the name untrimmed; a `Markup` brand name goes in as its text (`sy_plain_text`), where Filament's stringifies to its markup.
 When `darkModeBrandLogo()` is set both renditions render, `sy-pa-logo-light` and `sy-pa-logo-dark` — Filament's `fi-logo-light`/`fi-logo-dark` pair, CSS-toggled.

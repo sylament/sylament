@@ -17,7 +17,8 @@
 {% set hasTopNavigation = variant ? variant.hasTopNavigation : false %}
 {% set isSidebarCollapsibleOnDesktop = variant ? variant.isSidebarCollapsible : false %}
 {% set isSidebarFullyCollapsibleOnDesktop = variant ? variant.isSidebarFullyCollapsible : false %}
-{% set navigation = (panel and hasNavigation) ? panel.getNavigation : [] %}
+{% set isLiveShell = panel is not null and panel is same as(sy_current_panel()) %}
+{% set navigation = (panel and hasNavigation and not isLiveShell) ? panel.getNavigation : [] %}
 {% set hasGlobalSearch = panel ? panel.isGlobalSearchEnabled : false %}
 {% set hasThemeSwitcher = panel ? (panel.hasDarkMode and not panel.isDarkModeForced and panel.hasThemeSwitcher) : true %}
 {% set defaultThemeMode = panel ? panel.getDefaultThemeMode.value : 'system' %}
@@ -42,20 +43,24 @@
         {{ sy_render_hook('panels::topbar.before', scopes: renderHookScopes) }}
 
         {% block layout_topbar %}
-            <twig:SylamentPanels:Topbar
-                :brandName="panel?.getBrandName"
-                :brandLogo="panel?.getBrandLogo"
-                :darkModeBrandLogo="panel?.getDarkModeBrandLogo"
-                :brandLogoHeight="panel?.getBrandLogoHeight"
-                :hasGlobalSearch="hasGlobalSearch"
-                :hasThemeSwitcher="hasThemeSwitcher"
-                :defaultThemeMode="defaultThemeMode"
-                :navigation="hasTopNavigation ? navigation : []"
-                :hasNavigation="hasNavigation"
-                :hasTopNavigation="hasTopNavigation"
-                :isSidebarCollapsibleOnDesktop="isSidebarCollapsibleOnDesktop"
-                :isSidebarFullyCollapsibleOnDesktop="isSidebarFullyCollapsibleOnDesktop"
-            />
+            {% if isLiveShell %}
+                <twig:SylamentPanels:LiveTopbar />
+            {% else %}
+                <twig:SylamentPanels:Topbar
+                    :brandName="panel?.getBrandName"
+                    :brandLogo="panel?.getBrandLogo"
+                    :darkModeBrandLogo="panel?.getDarkModeBrandLogo"
+                    :brandLogoHeight="panel?.getBrandLogoHeight"
+                    :hasGlobalSearch="hasGlobalSearch"
+                    :hasThemeSwitcher="hasThemeSwitcher"
+                    :defaultThemeMode="defaultThemeMode"
+                    :navigation="hasTopNavigation ? navigation : []"
+                    :hasNavigation="hasNavigation"
+                    :hasTopNavigation="hasTopNavigation"
+                    :isSidebarCollapsibleOnDesktop="isSidebarCollapsibleOnDesktop"
+                    :isSidebarFullyCollapsibleOnDesktop="isSidebarFullyCollapsibleOnDesktop"
+                />
+            {% endif %}
         {% endblock layout_topbar %}
 
         {{ sy_render_hook('panels::topbar.after', scopes: renderHookScopes) }}
@@ -96,20 +101,24 @@
             <div {{ sy_attrs({class: 'sy-pa-sidebar-overlay'}, stimulus_action(sidebarController, 'close', 'click')) }}></div>
 
             {% block layout_sidebar %}
-                <twig:SylamentPanels:Sidebar
-                    :navigation="navigation"
-                    :brandName="panel?.getBrandName"
-                    :brandLogo="panel?.getBrandLogo"
-                    :darkModeBrandLogo="panel?.getDarkModeBrandLogo"
-                    :brandLogoHeight="panel?.getBrandLogoHeight"
-                    :hasTopbar="hasPanelTopbar"
-                    :hasTopNavigation="hasTopNavigation"
-                    :isSidebarCollapsibleOnDesktop="isSidebarCollapsibleOnDesktop"
-                    :isSidebarFullyCollapsibleOnDesktop="isSidebarFullyCollapsibleOnDesktop"
-                    :hasGlobalSearch="not hasPanelTopbar and hasGlobalSearch"
-                    :hasThemeSwitcher="hasThemeSwitcher"
-                    :defaultThemeMode="defaultThemeMode"
-                />
+                {% if isLiveShell %}
+                    <twig:SylamentPanels:LiveSidebar />
+                {% else %}
+                    <twig:SylamentPanels:Sidebar
+                        :navigation="navigation"
+                        :brandName="panel?.getBrandName"
+                        :brandLogo="panel?.getBrandLogo"
+                        :darkModeBrandLogo="panel?.getDarkModeBrandLogo"
+                        :brandLogoHeight="panel?.getBrandLogoHeight"
+                        :hasTopbar="hasPanelTopbar"
+                        :hasTopNavigation="hasTopNavigation"
+                        :isSidebarCollapsibleOnDesktop="isSidebarCollapsibleOnDesktop"
+                        :isSidebarFullyCollapsibleOnDesktop="isSidebarFullyCollapsibleOnDesktop"
+                        :hasGlobalSearch="not hasPanelTopbar and hasGlobalSearch"
+                        :hasThemeSwitcher="hasThemeSwitcher"
+                        :defaultThemeMode="defaultThemeMode"
+                    />
+                {% endif %}
             {% endblock layout_sidebar %}
         {% endif %}
 

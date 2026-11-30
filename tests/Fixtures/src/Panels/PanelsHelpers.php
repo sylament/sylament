@@ -6,6 +6,7 @@ namespace Sylament\Tests\Fixtures\Panels;
 
 use ArrayObject;
 use Closure;
+use DOMElement;
 use LogicException;
 use Sylament\Panels\Commands\InstallCommand;
 use Sylament\Panels\Commands\InstalledPackageReader;
@@ -55,6 +56,49 @@ trait PanelsHelpers
         $props = static::liveProps($root);
 
         return $props;
+    }
+
+    /**
+     * The element's markup with every attribute a live root adds taken off it and off every live root inside it: the
+     * `data-live-*` values, the `live` controller, the actions it routes to the live controller and the id it mints.
+     */
+    protected static function withoutLiveAttributes(Crawler $element): string
+    {
+        $node = $element->getNode(0)?->cloneNode(true);
+
+        if (!$node instanceof DOMElement) {
+            throw new LogicException('The crawler holds no element.');
+        }
+
+        $elements = [$node, ...iterator_to_array($node->getElementsByTagName('*'), preserve_keys: false)];
+
+        foreach ($elements as $descendant) {
+            foreach (iterator_to_array($descendant->attributes, preserve_keys: false) as $attribute) {
+                if (str_starts_with($attribute->name, 'data-live-')) {
+                    $descendant->removeAttribute($attribute->name);
+                }
+            }
+
+            if (str_starts_with($descendant->getAttribute('id'), 'live-')) {
+                $descendant->removeAttribute('id');
+            }
+
+            foreach (['data-controller' => static fn (string $token): bool => $token !== 'live', 'data-action' => static fn (string $token): bool => !str_contains($token, '->live#') && !str_starts_with($token, 'live#')] as $name => $keep) {
+                if (!$descendant->hasAttribute($name)) {
+                    continue;
+                }
+
+                $tokens = array_filter(preg_split('/\s+/', $descendant->getAttribute($name), flags: PREG_SPLIT_NO_EMPTY) ?: [], $keep);
+
+                if ($tokens === []) {
+                    $descendant->removeAttribute($name);
+                } else {
+                    $descendant->setAttribute($name, implode(' ', $tokens));
+                }
+            }
+        }
+
+        return (string) $node->ownerDocument?->saveHTML($node);
     }
 
     /**

@@ -30,6 +30,7 @@ The theme controller and `theme-switcher.css`, Filament's `dark-mode.js` and swi
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`sidebar` controller](../../../packages/panels/assets/src/controllers/sidebar_controller.ts) — the mobile drawer, the group collapse and its persistence | [`stores/sidebar.js`](../../../vendor/filament/filament/resources/js/stores/sidebar.js) | done | — | [semantics](#the-sidebar-controller-restores-only-groups-that-have-a-control-to-reopen-them) · [semantics](#a-consuming-app-that-omits-a-controller-block-degrades-silently) |
+| [The stored groups and the rail's titles re-applied](../../../packages/panels/assets/src/controllers/sidebar_controller.ts) after every refresh of the live sidebar | the `x-data` state Livewire's morph keeps on Filament's sidebar | done | — | [semantics](#the-sidebar-controller-re-applies-what-it-writes-after-every-morph-of-the-live-sidebar) |
 | [The desktop collapse](../../../packages/panels/assets/src/controllers/sidebar_controller.ts): `expand()`, `collapse()`, the stored desktop state and the rail's item titles | [`stores/sidebar.js`](../../../vendor/filament/filament/resources/js/stores/sidebar.js) and `components/sidebar.js`'s tooltip | done | — | [semantics](#the-sidebar-controller-stores-the-desktop-state-apart-from-the-drawer) · [layout-templates.md](layout-templates.md#the-collapse-and-expand-buttons-are-a-pair-with-static-aria-expanded-and-focus-moves-to-the-counterpart) |
 | [The drawer's closing](../../../packages/panels/assets/src/controllers/sidebar_controller.ts) on an item click, an unconsumed Escape and `turbo:before-cache` | `sidebar/item.blade.php`'s `isMobile && close()` and the store's `livewire:navigating` close | done | — | [layout-templates.md](layout-templates.md#the-drawer-closes-on-an-item-on-an-unconsumed-escape-and-before-turbo-caches-the-page) |
 | Restoring the sidebar scroll position | [`scroll-sidebar.js`](../../../vendor/filament/filament/resources/js/scroll-sidebar.js) | todo | — | — |
@@ -67,6 +68,12 @@ The whole restore and persist pass walks only groups holding a `.sy-pa-sidebar-g
 `connect()` re-applies the stored state on every Turbo visit, after the [head script](layout-templates.md#the-sidebars-stored-state-is-applied-by-a-head-script-before-the-first-paint) applied it on a full load, and clears it on a shell whose root carries neither collapsible class.
 While the rail is collapsed it writes each item's label into the item's `title`, and every write it makes, titles, group classes and `aria-expanded`, happens only when the value differs, so an observer of the sidebar sees no change from a pass that changed nothing.
 The key carries no panel id, as Filament's keys carry none, so panels on one origin share it.
+
+### The sidebar controller re-applies what it writes after every morph of the live sidebar
+
+The controller sits on the shell root, above the [live sidebar](layout-templates.md#the-topbar-and-the-sidebar-are-live-on-a-page-of-the-panel-serving-them), and connects before it, so UX's mutation tracker never records the groups it collapses from storage or the titles it writes on the rail, and a refresh would morph the server's markup over them.
+A `MutationObserver` on the sidebar target re-applies the stored groups and the rail's titles after every change inside it, and each write happens only when its value differs, so the observer never feeds itself and an idle page sees no mutation.
+A group the user toggled after the page loaded survives a refresh through UX's tracker as well, and both agree, since the toggle stores what it shows.
 
 ### Opening the drawer dims the topbar too
 

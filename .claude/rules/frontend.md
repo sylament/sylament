@@ -30,6 +30,7 @@ description: TypeScript, the asset workspaces, the JS build script, how Stimulus
 - **Declare a new controller `fetch: eager`;** a lazy one registers only when its element appears, which an element-less one like `dispatch` never has.
 - **Make a controller `lazy` only when the libraries it imports are heavy and its element rare,** as `file-upload` (FilePond) is; everything else loads up front.
 - **Repaint a controller's controls on `connect()` and every `render:finished`,** from `component.getData()` once it writes LiveProps through `component.set(…, false)`, or from the root's authoritative value for a server-canonical control; after a morph the store, not the server-rendered attribute, wins, and UX keeps every touched input as it was, so the repaint is the only correction.
+- **Re-apply what a controller outside a live root writes inside it through a `MutationObserver` on that element, writing an attribute only when its value differs,** because a refresh morphs the server's markup over those writes, UX's mutation tracker keeps only what changed after the root connected, and an unconditional write feeds the observer forever.
 - **Rebuild `dist/` with `pnpm build` and commit it with the source;** CI's `assets` job rebuilds it and fails on any difference.
 - **Never commit `dist/` written by `pnpm watch`;** watch emits inline sourcemaps and unminified CSS, which differ from the build.
 - **Let one task own the `dist/` rebuild when work runs in parallel;** every rebuild rewrites the same tree.

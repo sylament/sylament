@@ -1,0 +1,21 @@
+{% props
+    brandName = null,
+    brandLogo = null,
+    darkModeBrandLogo = null,
+    brandLogoHeight = null,
+    hasGlobalSearch = false,
+    hasThemeSwitcher = true,
+    defaultThemeMode = 'system',
+
+    navigation = [],
+    hasNavigation = true,
+    hasTopNavigation = false,
+    isSidebarCollapsibleOnDesktop = false,
+    isSidebarFullyCollapsibleOnDesktop = false
+%}
+
+{# The bar of an application's own, behind a comment of each kind. #}
+<!-- fixture topbar -->
+<div {{ attributes.defaults({class: 'sy sy-pa-topbar-ctn fixture-override'}) }}>
+    <nav id="sy-pa-topbar" class="sy-pa-topbar"></nav>
+</div>

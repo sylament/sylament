@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sylament\Panels\Twig\Components;
+
+use Sylament\Panels\Concerns\BelongsToPanel;
+use Sylament\Panels\Concerns\RendersShellInPageRequest;
+use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
+use Symfony\UX\LiveComponent\Attribute\LiveListener;
+use Symfony\UX\LiveComponent\Attribute\LiveProp;
+use Symfony\UX\LiveComponent\DefaultActionTrait;
+use Symfony\UX\TwigComponent\Attribute\PostMount;
+use Symfony\UX\TwigComponent\ComponentAttributes;
+use Twig\Markup;
+
+#[AsLiveComponent(
+    name: 'SylamentPanels:LiveTopbar',
+    template: '@SylamentPanels/components/LiveTopbar/index.html.twig',
+)]
+class Topbar
+{
+    use BelongsToPanel;
+    use DefaultActionTrait;
+    use RendersShellInPageRequest;
+
+    /**
+     * @internal
+     */
+    #[LiveProp]
+    public bool $hasNavigation = true;
+
+    /**
+     * @internal
+     */
+    #[LiveProp]
+    public bool $hasTopNavigation = false;
+
+    /**
+     * @internal
+     */
+    #[LiveProp]
+    public bool $isSidebarCollapsibleOnDesktop = false;
+
+    /**
+     * @internal
+     */
+    #[LiveProp]
+    public bool $isSidebarFullyCollapsibleOnDesktop = false;
+
+    /**
+     * @internal
+     */
+    #[PostMount]
+    public function postMountShell(): void
+    {
+        $variant = $this->mountShell()->getLayoutVariant();
+
+        $this->hasNavigation = $variant->hasNavigation();
+        $this->hasTopNavigation = $variant->hasTopNavigation();
+        $this->isSidebarCollapsibleOnDesktop = $variant->isSidebarCollapsible();
+        $this->isSidebarFullyCollapsibleOnDesktop = $variant->isSidebarFullyCollapsible();
+    }
+
+    #[LiveListener('refresh-topbar')]
+    public function refresh(): void
+    {
+    }
+
+    /**
+     * @internal
+     */
+    public function renderShell(ComponentAttributes $attributes): Markup
+    {
+        $panel = $this->getShellPanel();
+
+        return $this->renderShellComponent('SylamentPanels:Topbar', $attributes->defaults(['data-action' => 'sy:refresh-topbar@window->live#$render']), [
+            ...$this->getShellChromeProps($panel),
+            'hasGlobalSearch' => $panel->isGlobalSearchEnabled(),
+            'navigation' => $this->hasNavigation && $this->hasTopNavigation ? $panel->getNavigation() : [],
+            'hasNavigation' => $this->hasNavigation,
+            'hasTopNavigation' => $this->hasTopNavigation,
+            'isSidebarCollapsibleOnDesktop' => $this->isSidebarCollapsibleOnDesktop,
+            'isSidebarFullyCollapsibleOnDesktop' => $this->isSidebarFullyCollapsibleOnDesktop,
+        ]);
+    }
+}

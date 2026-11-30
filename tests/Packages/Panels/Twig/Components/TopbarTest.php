@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
@@ -9,7 +10,7 @@ use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 
-it('opens the sidebar from one toggle button and ends on the user menu, static throughout on a panel with nothing to search', function (): void {
+it('opens the sidebar from one toggle button and ends on the user menu, holding no live root of its own on a panel with nothing to search', function (): void {
     $page = $this->visit('/shell/shelf');
     $toggle = $page->filter('[aria-controls="' . Selectors::SIDEBAR_ID . '"]');
 
@@ -18,14 +19,14 @@ it('opens the sidebar from one toggle button and ends on the user menu, static t
         ->and($toggle->attr('data-action'))->toBe('sylament--panels--sidebar#toggle')
         ->and($page->filter(Selectors::TOPBAR . ' .sy-pa-topbar-end ' . SupportSelectors::DROPDOWN . SupportSelectors::KEPT_DROPDOWN . ' ' . Selectors::USER_MENU_TRIGGER)->count())->toBe(1)
         ->and($page->filter(Selectors::GLOBAL_SEARCH)->count())->toBe(0)
-        ->and($page->filter(Selectors::TOPBAR . ' ' . TablesSelectors::LIVE_PROPS)->count())->toBe(0);
+        ->and($page->filter(Selectors::LIVE_TOPBAR . ' ' . TablesSelectors::LIVE_PROPS)->count())->toBe(0);
 });
 
-it("mounts the global search as the topbar's one live root, beside the user menu and ahead of it, on a panel with a searchable resource", function (): void {
+it("mounts the global search as the one live root inside the live topbar, beside the user menu and ahead of it, on a panel with a searchable resource", function (): void {
     $page = $this->visit('/admin/articles');
     $end = Selectors::TOPBAR . ' .sy-pa-topbar-end ';
 
-    expect($page->filter(Selectors::TOPBAR . ' ' . TablesSelectors::LIVE_PROPS)->each(fn (Crawler $root): bool => $root->matches($end . Selectors::GLOBAL_SEARCH)))->toBe([true])
+    expect($page->filter(Selectors::LIVE_TOPBAR . ' ' . TablesSelectors::LIVE_PROPS)->each(fn (Crawler $root): bool => $root->matches($end . Selectors::GLOBAL_SEARCH)))->toBe([true])
         ->and($page->filter(Selectors::GLOBAL_SEARCH . ' ' . Selectors::USER_MENU_TRIGGER)->count())->toBe(0)
         ->and($page->filter($end . Selectors::GLOBAL_SEARCH . ', ' . $end . Selectors::USER_MENU_TRIGGER)->each(fn (Crawler $element): string => $element->matches(Selectors::GLOBAL_SEARCH) ? 'search' : 'user menu'))->toBe(['search', 'user menu']);
 });
@@ -58,4 +59,26 @@ it("renders global search's positions on a topbar with nothing to search", funct
 
     expect(RenderHooksPanelProvider::markers($topbar->filter('.sy-pa-topbar-end')))->toBe(['panels::global-search.before', 'panels::global-search.after', 'panels::user-menu.before', 'panels::user-menu.after'])
         ->and($topbar->filter(Selectors::GLOBAL_SEARCH))->toHaveCount(0);
+});
+
+it("renders live from an application's own layout by its bare tag", function (): void {
+    expect($this->visit('/panel-live-shell/own-layout')->filter('.fixture-live-shell-layout ' . Selectors::LIVE_TOPBAR . ' ' . Selectors::TOPBAR))->toHaveCount(1);
+});
+
+it("re-renders top navigation's badges on refresh-topbar and on the window's sy:refresh-topbar", function (): void {
+    $this->seed(new Article('First'));
+    $request = Request::create('/panel-top-navigation/notes-page');
+    $request->attributes->set('_sylament_panel', 'panel-top-navigation');
+    $this::getContainer()->get('request_stack')->push($request);
+
+    $topbar = $this->createLiveComponent('SylamentPanels:LiveTopbar');
+    $root = $topbar->render()->crawler()->filter(Selectors::LIVE_TOPBAR);
+    $badge = fn (Crawler $render): string => $render->filter(Selectors::TOPBAR . ' a[href="/drafts"] ' . SupportSelectors::BADGE)->text();
+
+    $this->seed(new Article('Second'));
+
+    expect($badge($root))->toBe('1')
+        ->and(array_column(json_decode((string) $root->attr('data-live-listeners-value'), true, flags: JSON_THROW_ON_ERROR), 'event'))->toBe(['refresh-topbar'])
+        ->and(explode(' ', (string) $root->attr('data-action')))->toContain('sy:refresh-topbar@window->live#$render')
+        ->and($badge($topbar->emit('refresh-topbar')->render()->crawler()))->toBe('2');
 });

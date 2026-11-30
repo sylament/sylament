@@ -66,7 +66,7 @@ The `Topbar` template that mounts it is [layout-templates.md](layout-templates.m
 | `globalSearchResourceOptIn()` | `Panel\Concerns\HasGlobalSearch::globalSearchResourceOptIn()` | skipped | — | [diverges](#the-panels-position-platform-suffix-and-opt-in-arms-are-not-ported) |
 | [`GlobalSearch` component](../../../packages/panels/src/Twig/Components/GlobalSearch.php) | [`Livewire/GlobalSearch.php`](../../../vendor/filament/filament/src/Livewire/GlobalSearch.php) | done | — | [semantics](#the-component-restores-its-panel-onto-a-live-request) · [diverges](#nothing-dispatches-an-open-event-the-response-to-a-keystroke-reopens-the-panel) · [diverges](#the-searched-term-is-trimmed) |
 | [Search template](../../../packages/panels/templates/components/GlobalSearch/index.html.twig) | [`livewire/global-search.blade.php`](../../../vendor/filament/filament/resources/views/livewire/global-search.blade.php) | done | — | [semantics](#the-stimulus-controller-rides-the-inner-element-not-the-live-root) |
-| [Topbar mount](../../../packages/panels/templates/components/Topbar/index.html.twig) | [`livewire/topbar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/topbar.blade.php)'s `fi-topbar-end` | done | — | [semantics](#the-topbar-mount-is-a-threaded-flag-rather-than-a-facade-call) |
+| [Topbar mount](../../../packages/panels/templates/components/Topbar/index.html.twig) | [`livewire/topbar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/topbar.blade.php)'s `fi-topbar-end` | done | — | [semantics](#the-topbar-mount-is-a-threaded-flag-rather-than-a-facade-call) · [semantics](#the-field-is-a-live-child-of-the-live-topbar-or-sidebar) |
 | [Sidebar mount](../../../packages/panels/templates/components/Sidebar/index.html.twig) on a panel without a topbar | [`livewire/sidebar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/sidebar.blade.php)'s `fi-sidebar-header-controls` | done | — | [layout-templates.md](layout-templates.md#without-a-topbar-the-sidebar-carries-the-logo-global-search-and-the-user-menu) |
 | [`PanelsIconAlias::GLOBAL_SEARCH_FIELD`](../../../packages/panels/src/Twig/PanelsIconAlias.php) | `PanelsIconAlias::GLOBAL_SEARCH_FIELD` | done | — | — |
 | The `sylament--panels--global-search` Stimulus controller | the field's `x-mousetrap.global` binding and the results container's inline Alpine `x-data` | in progress | — | [detail](#focus-leaving-the-search-does-not-close-the-results-panel) · [detail](#escape-inside-the-results-drops-focus-to-the-page) · [detail](#down-arrow-on-a-closed-panel-does-not-reopen-it) · [diverges](#the-key-binding-is-suppressed-while-a-modal-is-open) · [diverges](#nothing-dispatches-an-open-event-the-response-to-a-keystroke-reopens-the-panel) |
@@ -180,8 +180,13 @@ The search controller still sits on the inner `.sy-pa-global-search` element, be
 ### The topbar mount is a threaded flag rather than a facade call
 
 Filament's topbar blade asks the `filament()` facade (`isGlobalSearchEnabled()`) mid-template.
-There is no facade here, and the shell receives its panel as `Layout`'s `panel` prop, so the answer is computed once where the panel already is — `Layout` — and threaded down as `hasGlobalSearch` into `Topbar`, or into `Sidebar` on a panel without a topbar, defaulting to `false` so a shell rendered outside a panel — a `Layout` handed no panel or a `Topbar` invoked as a bare tag — carries no field.
+There is no facade here, and the shell receives its panel as `Layout`'s `panel` prop, so the answer is computed once where the panel already is — `Layout`, or the live topbar and sidebar, which read their panel on every render — and threaded down as `hasGlobalSearch` into `Topbar`, or into `Sidebar` on a panel without a topbar, defaulting to `false` so a shell rendered outside a panel — a `Layout` handed no panel or a `Topbar` invoked as a bare tag — carries no field.
 The position inside `.sy-pa-topbar-end` is Filament's: the search opens the group, ahead of the end slot and the user menu.
+
+### The field is a live child of the live topbar or sidebar
+
+On a page of the panel serving it, the field renders inside the [live topbar](layout-templates.md#the-topbar-and-the-sidebar-are-live-on-a-page-of-the-panel-serving-them), or inside the live sidebar on a panel without a topbar, so it is that component's live child.
+A refresh of its parent leaves it as it is, the same node with its typed term, its results and its focus, and sends no request of its own, because UX re-renders a child only when the props its parent passes change, and the field takes none; a term typed while a refresh is in flight survives it too.
 
 ### The field's render hooks sit inside the live root and around the topbar mount
 
@@ -314,6 +319,6 @@ Its other two sentences, Down from the field to browse and Escape to close, are 
 ### There is no SPA navigation for the field to survive
 
 Filament wraps its whole `fi-topbar-end` in `x-persist="topbar.end.panel-{id}"`, so a Livewire SPA navigation re-uses the existing topbar DOM instead of re-rendering it and a half-typed query survives the page change.
-Our shell does full page loads — [it is not live](layout-templates.md#the-shell-is-not-live), and nothing in it teleports across a navigation — so there is no re-render for the directive to skip.
+Our shell renders with every page, a Turbo visit included, and nothing in it teleports across a navigation, so there is no re-render for the directive to skip; the [live topbar](layout-templates.md#the-topbar-and-the-sidebar-are-live-on-a-page-of-the-panel-serving-them) re-renders only on a refresh, which [leaves the field as it is](#the-field-is-a-live-child-of-the-live-topbar-or-sidebar).
 It returns only if the shell ever gains SPA navigation, and then for the whole topbar rather than for the search alone.
 

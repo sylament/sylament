@@ -36,7 +36,7 @@ window.addEventListener('sy:theme-changed', (event) => console.log(event.detail.
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`ThemeSwitcher`](../../../packages/support/templates/components/ThemeSwitcher/index.html.twig), with its `defaultMode` prop | [`theme-switcher/`](../../../vendor/filament/filament/resources/views/components/theme-switcher/index.blade.php) | done | — | [semantics](#the-switchers-three-buttons-are-written-out-not-looped) · [semantics](#the-switchers-pressed-state-is-client-only-and-survives-only-outside-a-live-root) · [diverges](#the-switcher-lives-in-support-under-code-less-classes) · [diverges](#the-buttons-are-pressed-toggles-in-a-group-with-no-tooltip) |
+| [`ThemeSwitcher`](../../../packages/support/templates/components/ThemeSwitcher/index.html.twig), with its `defaultMode` prop | [`theme-switcher/`](../../../vendor/filament/filament/resources/views/components/theme-switcher/index.blade.php) | done | — | [semantics](#the-switchers-three-buttons-are-written-out-not-looped) · [semantics](#the-switchers-pressed-state-is-client-only-and-survives-a-refresh-under-an-eager-live-controller) · [diverges](#the-switcher-lives-in-support-under-code-less-classes) · [diverges](#the-buttons-are-pressed-toggles-in-a-group-with-no-tooltip) |
 | The switcher's texts, `layout.actions.theme_switcher.*` in the `sylament` domain | `filament-panels::layout.actions.theme_switcher.*` | done | — | [diverges](#the-switcher-lives-in-support-under-code-less-classes) |
 | [`theme-switcher.css`](../../../packages/support/assets/src/styles/components/theme-switcher.css) | [`components/theme-switcher.css`](../../../vendor/filament/filament/resources/css/components/theme-switcher.css) | done | — | [diverges](#the-switcher-lives-in-support-under-code-less-classes) |
 | [The `ThemeScript` partial](../../../packages/support/templates/partials/ThemeScript/index.html.twig), with its `defaultMode`, `isEnabled` and `isForced` context | [`base.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/base.blade.php)'s dark-mode scripts | done | — | [semantics](#the-first-paint-is-one-script-and-it-agrees-with-the-controller) · [diverges](#nothing-writes-the-stored-choice-at-load) |
@@ -111,12 +111,14 @@ The buttons are written out rather than looped, because a computed `constant('�
 Each button also fires `sylament--support--dropdown#close` beside the theme action, so picking a theme dismisses the menu it sits in, Filament's `(theme = …) && close()` in one attribute.
 Rendered outside a dropdown the extra action is inert, Stimulus ignoring an action whose controller is on no ancestor.
 
-### The switcher's pressed state is client-only, and survives only outside a live root
+### The switcher's pressed state is client-only, and survives a refresh under an eager `live` controller
 
 `ThemeSwitcher` renders all three buttons with `aria-pressed="false"` and no `sy-active`; the controller stamps the real state on `connect()` and on every `sy:theme-changed`.
-The server never learns the choice, a `localStorage` value the partial and the controller both read, so the markup Twig produces is deliberately wrong until JS runs, which is fine on a page load and would not be fine inside a re-rendering fragment: ux-live-component morphs a component's subtree from freshly rendered HTML, so a switcher inside a live root would have its `aria-pressed` and `sy-active` reset on every round trip while the theme on `<html>` stayed put.
-Panel pages are safe by construction: [the shell is not live](../panels/layout-templates.md#the-shell-is-not-live), and the Document puts the page's live component inside `Layout`'s content block, so the topbar and its switcher sit outside every live root.
-The arrangement that would break it is the mirror image, `Layout` inside a live component, which is what the demo's `PanelShellCard` does to show the shell; it works there because the card does not re-render.
+The server never learns the choice, a `localStorage` value the partial and the controller both read, so the markup Twig produces is deliberately wrong until JS runs.
+Inside a live root, ux-live-component morphs the subtree from freshly rendered HTML, and its mutation tracker re-applies the attributes the controller changed after the root connected, so the pressed button stays pressed across a refresh while the theme on `<html>` stays put.
+That holds only when the application's `live` controller is eager: a lazy one connects the root after the theme controller has stamped its state, the tracker never records the stamp, and one refresh resets every `aria-pressed` and `sy-active`.
+On a panel page the switcher sits in the [live topbar](../panels/layout-templates.md#the-topbar-and-the-sidebar-are-live-on-a-page-of-the-panel-serving-them), or in the live sidebar's footer on a panel without a topbar, which is why the shell requires the `live` controller eager, as ux-live-component declares it.
+The demo's `PanelShellCard` renders `Layout` inside a live card with a hand-built panel, which draws the static shell, and works because the card does not re-render.
 
 ## Divergences
 

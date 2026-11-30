@@ -120,6 +120,16 @@ final class Selectors
     public const string TOPBAR = 'nav[aria-label="Topbar"]';
 
     /**
+     * The topbar's root, around the bar's landmark: the live root on a page of the panel serving it.
+     */
+    public const string TOPBAR_ROOT = '.sy-pa-topbar-ctn';
+
+    /**
+     * The topbar's root rendered as the live topbar.
+     */
+    public const string LIVE_TOPBAR = self::TOPBAR_ROOT . '[data-controller~="live"][data-live-name-value="SylamentPanels:LiveTopbar"]';
+
+    /**
      * The button opening the user menu (`UserMenu`), in the topbar or a simple layout's strip.
      */
     public const string USER_MENU_TRIGGER = 'button[aria-label="Open user menu"]';
@@ -180,6 +190,11 @@ final class Selectors
      * The shell's sidebar (`Sidebar`), the drawer holding the logo header and the navigation landmark, by its stable landmark id.
      */
     public const string SIDEBAR = '#' . self::SIDEBAR_ID;
+
+    /**
+     * The sidebar rendered as the live sidebar.
+     */
+    public const string LIVE_SIDEBAR = self::SIDEBAR . '[data-controller~="live"][data-live-name-value="SylamentPanels:LiveSidebar"]';
 
     /**
      * Any navigation group (`SidebarGroup`), labelled or not, in the sidebar or a band; its class is its one hook.

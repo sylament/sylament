@@ -3,6 +3,7 @@
     brandLogo = null,
     darkModeBrandLogo = null,
     brandLogoHeight = null,
+    homeUrl = null,
     hasGlobalSearch = false,
     hasThemeSwitcher = true,
     defaultThemeMode = 'system',
@@ -86,12 +87,9 @@
             {{ sy_render_hook('panels::topbar.logo.before') }}
 
             {% block topbar_logo %}
-                <twig:SylamentPanels:Logo
-                    :brandName="brandName"
-                    :brandLogo="brandLogo"
-                    :darkModeBrandLogo="darkModeBrandLogo"
-                    :brandLogoHeight="brandLogoHeight"
-                />
+                {% set logo %}<twig:SylamentPanels:Logo :brandName="brandName" :brandLogo="brandLogo" :darkModeBrandLogo="darkModeBrandLogo" :brandLogoHeight="brandLogoHeight" />{% endset %}
+
+                {% if homeUrl and logo|trim is not empty %}<a href="{{ homeUrl }}">{{ logo }}</a>{% else %}{{ logo }}{% endif %}
             {% endblock topbar_logo %}
 
             {{ sy_render_hook('panels::topbar.logo.after') }}

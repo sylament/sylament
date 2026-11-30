@@ -24,7 +24,7 @@ it("wraps the page's live root in the one main landmark the skip link targets, t
         ->and($page->filter('.sy-pa-body script')->count())->toBe(0);
 });
 
-it("renders the shell of the panel serving the page live, its markup the static shell's apart from the live roots' attributes", function (string $uri, string $panelId): void {
+it("renders the shell of the panel serving the page live, its markup the static shell's apart from the live roots' attributes and the logo's home link", function (string $uri, string $panelId): void {
     $live = $this->visit($uri);
 
     $request = Request::create($uri);
@@ -33,6 +33,18 @@ it("renders the shell of the panel serving the page live, its markup the static 
     $static = $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => $this::getContainer()->get(PanelRegistry::class)->get($panelId)])->crawler();
 
     $roots = array_values(array_filter([Selectors::TOPBAR_ROOT, Selectors::SIDEBAR], fn (string $root): bool => $live->filter($root)->count() > 0));
+
+    foreach ($live->filter(Selectors::LOGO) as $logo) {
+        $link = $logo->parentNode;
+
+        if ($link instanceof DOMElement && $link->tagName === 'a' && $link->parentNode instanceof DOMNode) {
+            while ($link->firstChild instanceof DOMNode) {
+                $link->parentNode->insertBefore($link->firstChild, $link);
+            }
+
+            $link->parentNode->removeChild($link);
+        }
+    }
 
     expect($live->filter(Selectors::LIVE_TOPBAR . ', ' . Selectors::LIVE_SIDEBAR)->count())->toBe(count($roots))
         ->and($static->filter('[data-live-name-value^="SylamentPanels:Live"]')->count())->toBe(0)
@@ -48,10 +60,11 @@ it("renders the shell of the panel serving the page live, its markup the static 
 it('renders the static shell for a panel built by hand, though the request carries its id', function (): void {
     $this::getContainer()->get('request_stack')->push(new Request(attributes: ['_sylament_panel' => 'shell']));
 
-    $layout = $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => Panel::make()->id('shell')->navigationItems([NavigationItem::make('Handmade')->url('/handmade')])])->crawler();
+    $layout = $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => Panel::make()->id('shell')->brandName('Handmade')->homeUrl('/handmade')->navigationItems([NavigationItem::make('Handmade')->url('/handmade')])])->crawler();
 
     expect($layout->filter('[data-controller~="live"]'))->toHaveCount(0)
-        ->and($layout->filter(Selectors::SIDEBAR . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text()))->toBe(['Handmade']);
+        ->and($layout->filter(Selectors::SIDEBAR . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text()))->toBe(['Handmade'])
+        ->and($layout->filter(Selectors::LOGO)->each(fn (Crawler $logo): array => [$logo->text(), $logo->closest('a')?->attr('href')]))->toBe([['Handmade', null], ['Handmade', null]]);
 });
 
 it("wires the drawer to the shell root, opened by the topbar's toggle and closed by the overlay or Escape", function (): void {
@@ -75,6 +88,15 @@ it("carries the panel's brand to the logo at the topbar's start and in the sideb
 
     expect($logos(Selectors::TOPBAR . ' .sy-pa-topbar-start'))->toBe($expected)
         ->and($logos(Selectors::SIDEBAR))->toBe($expected);
+});
+
+it("links the logo of the panel serving the page to its home URL, else to the panel's URL, and leaves a panel without a logo or a brand name without a link", function (): void {
+    $links = fn (string $uri, string $scope): array => $this->visit($uri)->filter($scope . ' ' . Selectors::LOGO)->each(fn (Crawler $logo): ?string => $logo->closest('a')?->attr('href'));
+
+    expect($links('/panel-branded', Selectors::TOPBAR))->toBe(['/welcome', '/welcome'])
+        ->and($links('/panel-branded', Selectors::SIDEBAR))->toBe(['/welcome', '/welcome'])
+        ->and($links('/panel-topbarless', Selectors::SIDEBAR))->toBe(['http://localhost/panel-topbarless'])
+        ->and($this->visit('/shell/shelf')->filter(Selectors::TOPBAR . ' a .sy-pa-logo, ' . Selectors::TOPBAR . ' .sy-pa-topbar-start a, ' . Selectors::SIDEBAR . ' .sy-pa-sidebar-header-logo-ctn a'))->toHaveCount(0);
 });
 
 it("carries on its root only the shell's own attributes, none named after a layout prop", function (): void {

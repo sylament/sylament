@@ -4,6 +4,7 @@
     brandLogo = null,
     darkModeBrandLogo = null,
     brandLogoHeight = null,
+    homeUrl = null,
 
     hasTopbar = true,
     hasTopNavigation = false,
@@ -58,13 +59,10 @@
             {{ sy_render_hook('panels::sidebar.logo.before') }}
 
             {% block sidebar_logo %}
+                {% set logo %}<twig:SylamentPanels:Logo :brandName="brandName" :brandLogo="brandLogo" :darkModeBrandLogo="darkModeBrandLogo" :brandLogoHeight="brandLogoHeight" />{% endset %}
+
                 <div class="sy-pa-sidebar-header-logo-ctn">
-                    <twig:SylamentPanels:Logo
-                        :brandName="brandName"
-                        :brandLogo="brandLogo"
-                        :darkModeBrandLogo="darkModeBrandLogo"
-                        :brandLogoHeight="brandLogoHeight"
-                    />
+                    {% if homeUrl and logo|trim is not empty %}<a href="{{ homeUrl }}">{{ logo }}</a>{% else %}{{ logo }}{% endif %}
                 </div>
             {% endblock sidebar_logo %}
 

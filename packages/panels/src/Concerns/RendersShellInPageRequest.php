@@ -99,9 +99,10 @@ trait RendersShellInPageRequest
     }
 
     /**
-     * The brand and theme switcher props `Layout` hands the static topbar and sidebar.
+     * The brand and theme switcher props `Layout` hands the static topbar and sidebar, and the URL the logo links to,
+     * evaluated on every render.
      *
-     * @return array{brandName: string|Markup|null, brandLogo: string|Markup|null, darkModeBrandLogo: string|Markup|null, brandLogoHeight: ?string, hasThemeSwitcher: bool, defaultThemeMode: string}
+     * @return array{brandName: string|Markup|null, brandLogo: string|Markup|null, darkModeBrandLogo: string|Markup|null, brandLogoHeight: ?string, homeUrl: string, hasThemeSwitcher: bool, defaultThemeMode: string}
      *
      * @internal
      */
@@ -112,6 +113,7 @@ trait RendersShellInPageRequest
             'brandLogo' => $panel->getBrandLogo(),
             'darkModeBrandLogo' => $panel->getDarkModeBrandLogo(),
             'brandLogoHeight' => $panel->getBrandLogoHeight(),
+            'homeUrl' => $panel->getHomeUrl() ?? $panel->getUrl(),
             'hasThemeSwitcher' => $panel->hasDarkMode() && ! $panel->isDarkModeForced() && $panel->hasThemeSwitcher(),
             'defaultThemeMode' => $panel->getDefaultThemeMode()->value,
         ];

@@ -55,6 +55,8 @@ it("renders the shell of the panel serving the page live, its markup the static 
     'the icon rail' => ['/panel-rail/notes-page', 'panel-rail'],
     'no topbar, a fully collapsible sidebar' => ['/panel-topbarless', 'panel-topbarless'],
     'top navigation' => ['/panel-top-navigation/notes-page', 'panel-top-navigation'],
+    'a fully collapsible sidebar under a topbar' => ['/panel-fully-collapsible/notes-page', 'panel-fully-collapsible'],
+    'no navigation' => ['/panel-navigationless/notes-page', 'panel-navigationless'],
 ]);
 
 it('renders the static shell for a panel built by hand, though the request carries its id', function (): void {

@@ -79,5 +79,6 @@ describe('the override check', function (): void {
         'the attributes on an inner element' => ['inner_attributes', "its root <div> does not print the component's attributes"],
         'a script after the root' => ['trailing_script', 'it renders 2 root nodes (<aside>, <script>)'],
         'text after the root' => ['trailing_text', 'it renders 2 root nodes (<aside>, text "Shelved by the application")'],
+        'nothing but a comment' => ['no_root', 'it renders no root element'],
     ]);
 });

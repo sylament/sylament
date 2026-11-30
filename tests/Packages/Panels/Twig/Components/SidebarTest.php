@@ -64,7 +64,7 @@ it("re-renders its badges on refresh-sidebar, which a page action emits and an a
     expect($badge($root))->toBe('1')
         ->and(array_column(json_decode((string) $root->attr('data-live-listeners-value'), true, flags: JSON_THROW_ON_ERROR), 'event'))->toBe(['refresh-sidebar'])
         ->and(explode(' ', (string) $root->attr('data-action')))->toContain('sy:refresh-sidebar@window->live#$render')
-        ->and(array_column(json_decode((string) $desk->filter(Selectors::PAGE)->attr('data-live-events-to-emit-value'), true, flags: JSON_THROW_ON_ERROR), 'event'))->toContain('refresh-sidebar')
+        ->and(array_column(json_decode((string) $desk->filter(Selectors::PAGE)->attr('data-live-events-to-emit-value'), true, flags: JSON_THROW_ON_ERROR), 'event'))->toBe(['refresh-sidebar', 'refresh-topbar'])
         ->and($desk)->toContainElement(ActionsSelectors::dispatchedEvent('refresh-sidebar'))
         ->and($badge($sidebar->emit('refresh-sidebar')->render()->crawler()))->toBe('2');
 });

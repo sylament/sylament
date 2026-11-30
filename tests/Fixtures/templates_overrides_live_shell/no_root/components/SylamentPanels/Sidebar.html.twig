@@ -1,0 +1,21 @@
+{% props
+    navigation = [],
+    brandName = null,
+    brandLogo = null,
+    darkModeBrandLogo = null,
+    brandLogoHeight = null,
+
+    hasTopbar = true,
+    hasTopNavigation = false,
+    isSidebarCollapsibleOnDesktop = false,
+    isSidebarFullyCollapsibleOnDesktop = false,
+
+    hasGlobalSearch = false,
+    hasThemeSwitcher = true,
+    defaultThemeMode = 'system'
+%}
+
+<!-- The application draws its sidebar only on a panel without navigation. -->
+{% if navigation is empty %}
+    <aside {{ attributes.defaults({id: 'sy-pa-sidebar', class: 'sy sy-pa-sidebar'}) }}></aside>
+{% endif %}

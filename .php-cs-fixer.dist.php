@@ -55,5 +55,6 @@ return new Config()
             ->in(__DIR__ . '/tests')
             ->in(__DIR__ . '/sylament.com/compiler/config')
             ->in(__DIR__ . '/sylament.com/compiler/src')
+            ->in(__DIR__ . '/docs/public')
             ->append([__DIR__ . '/sylament.com/bin/docs'])
     );

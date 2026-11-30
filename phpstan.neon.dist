@@ -4,6 +4,7 @@ parameters:
     reportUnmatchedIgnoredErrors: true
 
     paths:
+        - docs/public
         - packages/actions/src
         - packages/forms/src
         - packages/infolists/src

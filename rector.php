@@ -13,6 +13,7 @@ return RectorConfig::configure()
         __DIR__ . '/sylament.com/bin/docs',
         __DIR__ . '/sylament.com/compiler/config',
         __DIR__ . '/sylament.com/compiler/src',
+        __DIR__ . '/docs/public',
     ])
     ->withPhpSets(php85: true)
     ->withPreparedSets(

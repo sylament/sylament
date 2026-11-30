@@ -10,6 +10,7 @@ return RectorConfig::configure()
     ->withPaths([
         __DIR__ . '/packages/*/src',
         __DIR__ . '/tests',
+        __DIR__ . '/sylament.com/compiler/src',
     ])
     ->withPhpSets(php85: true)
     ->withPreparedSets(

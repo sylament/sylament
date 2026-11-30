@@ -13,6 +13,7 @@ parameters:
         - packages/support/src
         - packages/tables/src
         - packages/widgets/src
+        - sylament.com/compiler/src
         - tests
 
     excludePaths:

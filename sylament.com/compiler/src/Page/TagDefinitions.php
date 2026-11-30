@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sylament\Website\Page;
+
+use Sylament\Website\CompileError;
+
+final class TagDefinitions
+{
+    /**
+     * Each tag a page may use, with its attributes: `true` marks a required non-empty value, `false` an optional bare flag.
+     */
+    private const array TAGS = [
+        'Example' => ['name' => true, 'open' => false],
+    ];
+
+    public static function validate(Tag $tag, string $path): void
+    {
+        $attributes = self::TAGS[$tag->name] ?? throw new CompileError($path, $tag->line, "unknown tag <{$tag->name}>");
+
+        foreach ($tag->attributes as $attribute => $value) {
+            $required = $attributes[$attribute] ?? throw new CompileError($path, $tag->line, "<{$tag->name}> has no attribute {$attribute}");
+
+            if (! $required && $value !== true) {
+                throw new CompileError($path, $tag->line, "<{$tag->name}>'s {$attribute} takes no value");
+            }
+        }
+
+        foreach (array_keys(array_filter($attributes)) as $attribute) {
+            $value = $tag->attributes[$attribute] ?? '';
+
+            if (! is_string($value) || $value === '') {
+                throw new CompileError($path, $tag->line, "<{$tag->name}> needs a non-empty {$attribute}");
+            }
+        }
+    }
+}

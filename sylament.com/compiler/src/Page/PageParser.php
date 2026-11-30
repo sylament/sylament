@@ -1,0 +1,154 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sylament\Website\Page;
+
+use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\CommonMark\Node\Block\HtmlBlock;
+use League\CommonMark\Extension\CommonMark\Node\Inline\HtmlInline;
+use League\CommonMark\Extension\FrontMatter\Exception\InvalidFrontMatterException;
+use League\CommonMark\Extension\FrontMatter\FrontMatterExtension;
+use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
+use League\CommonMark\Node\Block\AbstractBlock;
+use League\CommonMark\Node\Inline\Newline;
+use League\CommonMark\Node\Node;
+use League\CommonMark\Parser\MarkdownParser;
+use LogicException;
+use Sylament\Website\CompileError;
+
+final readonly class PageParser
+{
+    private const string TAG_START = '/^<([A-Z][A-Za-z]*)\b/';
+
+    private const string SELF_CLOSING_TAG = '/^<[A-Z][A-Za-z]*((?:\s+[A-Za-z][\w-]*(?:="[^"]*")?)*)\s*\/>$/';
+
+    private const string ATTRIBUTE = '/([A-Za-z][\w-]*)(?:="([^"]*)")?/';
+
+    private FrontMatterExtension $frontMatter;
+
+    private MarkdownParser $parser;
+
+    public function __construct()
+    {
+        $this->frontMatter = new FrontMatterExtension();
+
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new GithubFlavoredMarkdownExtension());
+        $environment->addExtension($this->frontMatter);
+
+        $this->parser = new MarkdownParser($environment);
+    }
+
+    public function parse(string $sourceRoot, string $relativeFile): Page
+    {
+        if (! str_ends_with($relativeFile, '.md')) {
+            throw new LogicException(sprintf('%s is not a .md page.', $relativeFile));
+        }
+
+        $file = $sourceRoot . '/' . $relativeFile;
+        $source = file_get_contents($file);
+
+        if ($source === false) {
+            throw new LogicException(sprintf('Could not read %s.', $file));
+        }
+
+        try {
+            $document = $this->parser->parse($source);
+            $body = $this->frontMatter->getFrontMatterParser()->parse($source)->getContent();
+        } catch (InvalidFrontMatterException $invalidFrontMatterException) {
+            throw new CompileError($relativeFile, 1, 'the frontmatter is not valid YAML: ' . $invalidFrontMatterException->getMessage());
+        }
+
+        $frontMatter = $document->data->get('front_matter', []);
+        $title = is_array($frontMatter) ? $frontMatter['title'] ?? null : null;
+        $description = is_array($frontMatter) ? $frontMatter['description'] ?? null : null;
+
+        if (! is_string($title) || $title === '') {
+            throw new CompileError($relativeFile, 1, 'the frontmatter needs a non-empty title');
+        }
+
+        if ($description !== null && ! is_string($description)) {
+            throw new CompileError($relativeFile, 1, 'the frontmatter description must be a string');
+        }
+
+        $tags = [];
+
+        foreach ($document->iterator() as $node) {
+            if ($node instanceof HtmlBlock) {
+                $tag = $this->readTag($node, $relativeFile);
+
+                if ($tag instanceof Tag) {
+                    TagDefinitions::validate($tag, $relativeFile);
+                    $tags[] = $tag;
+                }
+            } elseif ($node instanceof HtmlInline && preg_match(self::TAG_START, $node->getLiteral(), $match) === 1) {
+                throw new CompileError($relativeFile, $this->inlineLine($node), "<{$match[1]}> must stand alone, with a blank line before and after it");
+            }
+        }
+
+        return new Page(
+            path: mb_substr($relativeFile, 0, -3),
+            title: $title,
+            description: $description,
+            markdown: $body,
+            tags: $tags,
+        );
+    }
+
+    private function readTag(HtmlBlock $block, string $relativeFile): ?Tag
+    {
+        $literal = mb_trim($block->getLiteral());
+
+        if (preg_match(self::TAG_START, $literal, $start) !== 1) {
+            return null;
+        }
+
+        $line = $block->getStartLine() ?? throw new LogicException('league/commonmark gave an HTML block no start line.');
+
+        if (preg_match(self::SELF_CLOSING_TAG, $literal, $tag) !== 1) {
+            throw new CompileError($relativeFile, $line, "<{$start[1]}> must be one self-closing tag on its own line");
+        }
+
+        preg_match_all(self::ATTRIBUTE, $tag[1], $matches, PREG_SET_ORDER);
+        $attributes = [];
+
+        foreach ($matches as $attribute) {
+            if (array_key_exists($attribute[1], $attributes)) {
+                throw new CompileError($relativeFile, $line, "<{$start[1]}> repeats the attribute {$attribute[1]}");
+            }
+
+            $attributes[$attribute[1]] = $attribute[2] ?? true;
+        }
+
+        return new Tag($start[1], $attributes, $line);
+    }
+
+    /**
+     * An inline node keeps no line of its own: count the line breaks before it in its block.
+     */
+    private function inlineLine(HtmlInline $inline): int
+    {
+        $block = $inline->parent();
+
+        while ($block instanceof Node && ! $block instanceof AbstractBlock) {
+            $block = $block->parent();
+        }
+
+        $line = $block?->getStartLine() ?? throw new LogicException('league/commonmark gave an inline HTML tag no block with a start line.');
+
+        foreach ($block->iterator() as $node) {
+            if ($node === $inline) {
+                return $line;
+            }
+
+            if ($node instanceof Newline) {
+                $line++;
+            }
+        }
+
+        return $line;
+    }
+}

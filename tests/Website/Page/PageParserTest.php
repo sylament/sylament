@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Sylament\Website\CompileError;
+use Sylament\Website\Page\PageParser;
+use Sylament\Website\Page\Tag;
+use Symfony\Component\Filesystem\Filesystem;
+
+beforeEach(function (): void {
+    $this->sourceRoot = WorkerDirectory::path() . '/website/page-parser';
+    $this->filesystem = new Filesystem();
+    $this->filesystem->remove($this->sourceRoot);
+});
+
+it('reads the title and description from frontmatter', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/text-input.md', "---\ntitle: Text input\ndescription: A single-line field.\n---\n\nBody.\n");
+
+    $page = new PageParser()->parse($this->sourceRoot, 'forms/text-input.md');
+
+    expect($page->path)->toBe('forms/text-input')
+        ->and($page->title)->toBe('Text input')
+        ->and($page->description)->toBe('A single-line field.')
+        ->and($page->markdown)->toBe("Body.\n")
+        ->and($page->tags)->toBe([]);
+});
+
+it('collects an Example tag with its attributes and line', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/text-input.md', "---\ntitle: Text input\n---\n\nIntro.\n\n<Example name=\"forms/text-input/simple\" open />\n\nOutro.\n");
+
+    $page = new PageParser()->parse($this->sourceRoot, 'forms/text-input.md');
+
+    expect($page->tags)->toEqual([new Tag('Example', ['name' => 'forms/text-input/simple', 'open' => true], 7)]);
+});
+
+it('refuses an unknown tag naming its line', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<Exampel name=\"x\" />\n");
+
+    expect(fn (): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:5: unknown tag <Exampel>');
+});
+
+it('refuses an Example without a name', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<Example open />\n");
+
+    expect(fn (): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:5: <Example> needs a non-empty name');
+});
+
+it('refuses a tag that does not stand alone between blank lines', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\nIntro.\n<Example name=\"forms/x/simple\" />\n");
+
+    expect(fn (): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:6: <Example> must stand alone, with a blank line before and after it');
+});
+
+it('refuses a page without a title', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ndescription: No title.\n---\n\nBody.\n");
+
+    expect(fn (): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:1: the frontmatter needs a non-empty title');
+});
+
+it('leaves tags and Twig inside a code fence alone', function (): void {
+    $fence = "```twig\n<Example name=\"nope\" />\n{% if x %}\n<twig:SylamentSupport:Button />\n{% endif %}\n```\n";
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n" . $fence);
+
+    $page = new PageParser()->parse($this->sourceRoot, 'forms/x.md');
+
+    expect($page->tags)->toBe([])
+        ->and($page->markdown)->toBe($fence);
+});

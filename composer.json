@@ -34,6 +34,7 @@
         "doctrine/orm-plugin-second-level-cache": "^1.0",
         "filament/filament": "^5.0",
         "friendsofphp/php-cs-fixer": "^3.95",
+        "league/commonmark": "^2.10",
         "league/flysystem-bundle": "^3.7",
         "nikic/php-parser": "^5.0",
         "pestphp/pest": "^5.0",
@@ -67,7 +68,8 @@
     "autoload-dev": {
         "psr-4": {
             "Sylament\\Tests\\": "tests/",
-            "Sylament\\Tests\\Fixtures\\": "tests/Fixtures/src/"
+            "Sylament\\Tests\\Fixtures\\": "tests/Fixtures/src/",
+            "Sylament\\Website\\": "sylament.com/compiler/src/"
         }
     },
     "config": {

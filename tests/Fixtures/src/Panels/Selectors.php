@@ -12,8 +12,9 @@ namespace Sylament\Tests\Fixtures\Panels;
  * submitting to a live action, the form actions row and its submit button, and a field by its
  * name; the simple layout and the simple header with its subheading; the shell's sidebar and
  * its navigation landmark, a navigation group, any, by its label or the label-less one, with
- * its label and disclosure toggle, a navigation item with its label, the list of its child items, the parent of the active item, and the active item; the
- * topbar, the user menu trigger, and the logo with its light and dark renditions; the
+ * its label and disclosure toggle, a navigation item with its label, the list of its child
+ * items, the parent of the active item, and the active item; the topbar, the user menu
+ * trigger, and the logo with its light and dark renditions; the
  * sub-navigation band beside a page and its active item, the top band's tab strip and the
  * band's narrow-screen menu; the global search's live root, its field and
  * controller, its results panel, a category and its heading, and a result's link and heading;

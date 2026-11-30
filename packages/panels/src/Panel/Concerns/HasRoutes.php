@@ -65,9 +65,9 @@ trait HasRoutes
         foreach ($domains as $domain) {
             if (filter_var($domain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
                 throw new LogicException(sprintf(
-                    'The domain "%s" of panel "%s" is no literal host: give the host alone, without a scheme, a port, a path or a placeholder. For a domain that differs per environment, inject the value into the panel provider\'s constructor (#[Autowire(param: \'…\')] or #[Autowire(env: \'…\')]) and pass it to domains(); the routes keep the value they were built with until the router cache is rebuilt.',
+                    'The domain "%s"%s is no literal host: give the host alone, without a scheme, a port, a path or a placeholder. For a domain that differs per environment, inject the value into the panel provider\'s constructor (#[Autowire(param: \'…\')] or #[Autowire(env: \'…\')]) and pass it to domains(); the routes keep the value they were built with until the router cache is rebuilt.',
                     $domain,
-                    $this->getId(),
+                    isset($this->id) ? sprintf(' of panel "%s"', $this->id) : '',
                 ));
             }
         }

@@ -23,6 +23,10 @@ it('refuses a domain that is no literal host, naming the provider-constructor ro
     'a path' => ['admin.routing.test/admin'],
 ]);
 
+it('refuses a domain that is no literal host before the panel has an id', function (): void {
+    expect(fn (): Panel => Panel::make()->domain('admin.routing.test:8000'))->toThrow(LogicException::class, 'The domain "admin.routing.test:8000" is no literal host: give the host alone');
+});
+
 describe('route names and URLs', function (): void {
     it('names a route without a domain segment for a panel on no domain or one', function (): void {
         $panels = $this::getContainer()->get(PanelRegistry::class);

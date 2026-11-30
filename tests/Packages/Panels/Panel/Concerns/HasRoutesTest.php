@@ -73,10 +73,11 @@ describe('route names and URLs', function (): void {
             ->and($panels->get('routing-root')?->getUrl())->toBe('http://localhost/routing-root');
     });
 
-    it("redirects a panel to its first navigation item's URL, else to the panel's URL", function (): void {
+    it("redirects a panel to its first navigation item's URL, else to the panel's URL, and nowhere when that item has no URL", function (): void {
         $panels = $this::getContainer()->get(PanelRegistry::class);
 
         expect($panels->get('routing-home')?->getRedirectUrl())->toBe('/routing-home/notes-page')
-            ->and($panels->get('routing-empty')?->getRedirectUrl())->toBe('http://localhost/routing-empty');
+            ->and($panels->get('routing-empty')?->getRedirectUrl())->toBe('http://localhost/routing-empty')
+            ->and($panels->get('routing-parent')?->getRedirectUrl())->toBeNull();
     });
 });

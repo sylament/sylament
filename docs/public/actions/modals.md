@@ -23,6 +23,7 @@ The preview shows that modal open.
 `modalSubmitActionLabel()` names the button that confirms.
 
 Cancelling closes the modal without running the closure.
-Confirming runs the closure on your server, so in a running application this one deletes the post and shows a notification, while in the preview it does nothing.
+Confirming runs the closure on your server.
+In a running application this example's closure sends a "Post deleted" notification, and the place for deleting the post is there; in the preview confirming does nothing.
 
 A [page](../panels/pages.md) lists the actions of its header in `getHeaderActions()`.

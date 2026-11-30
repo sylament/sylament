@@ -15,8 +15,9 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 /**
  * The action of a panel's own `reports` route, which {@see self::routes()} hands a panel's
- * `routes()` from a file other than its provider's: it prints the year, the route it was reached
- * through, the current panel and a link to the two-domain panel's dashboard.
+ * `routes()` from a file other than its provider's, and of the `overview` route
+ * {@see RoutingRootPanelProvider} mounts at its panel's root: it prints the year, the route it was
+ * reached through, the current panel and a link to the two-domain panel's dashboard.
  */
 #[AsController]
 final readonly class RoutingReportController

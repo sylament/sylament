@@ -13,11 +13,10 @@ use Sylament\Website\CompileError;
 final class LinkRewriter
 {
     /**
-     * A link carries no line, so its CompileError names line 0.
-     *
      * @param string $fromPath the linking page's path, relative to docs/public/ and without `.md`
+     * @param int    $line     the link's line in the linking page's file, for the error
      */
-    public function rewrite(string $href, string $fromPath): string
+    public function rewrite(string $href, string $fromPath, int $line): string
     {
         if (str_starts_with($href, '#') || preg_match('/^[A-Za-z][A-Za-z0-9+.-]*:/', $href) === 1) {
             return $href;
@@ -28,7 +27,7 @@ final class LinkRewriter
         $fragment = $parts[1] ?? null;
 
         if (str_starts_with($target, '/') || ! str_ends_with($target, '.md')) {
-            throw new CompileError($fromPath . '.md', 0, "the link {$href} is not a .md page in docs/public/");
+            throw new CompileError($fromPath . '.md', $line, "the link {$href} is not a .md page in docs/public/");
         }
 
         $segments = explode('/', $fromPath);
@@ -37,7 +36,7 @@ final class LinkRewriter
         foreach (explode('/', mb_substr($target, 0, -3)) as $segment) {
             if ($segment === '..') {
                 if ($segments === []) {
-                    throw new CompileError($fromPath . '.md', 0, "the link {$href} leaves docs/public/");
+                    throw new CompileError($fromPath . '.md', $line, "the link {$href} leaves docs/public/");
                 }
 
                 array_pop($segments);

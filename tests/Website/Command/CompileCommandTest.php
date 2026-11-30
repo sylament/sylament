@@ -1,0 +1,170 @@
+<?php
+
+declare(strict_types=1);
+
+use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Process\Process;
+
+beforeEach(function (): void {
+    $root = WorkerDirectory::path() . '/website/compile-command';
+    $this->source = $root . '/source';
+    $this->build = $root . '/var/build';
+    $this->filesystem = new Filesystem();
+    $this->filesystem->remove([$this->source, $this->build]);
+    $this->filesystem->mkdir($this->source);
+
+    $this->compile = function (array $files) use ($root): Process {
+        foreach ($files as $path => $contents) {
+            $this->filesystem->dumpFile("{$this->source}/{$path}", $contents);
+        }
+
+        $process = new Process([PHP_BINARY, 'sylament.com/bin/docs', 'docs:compile'], dirname(__DIR__, 3), [
+            'SYLAMENT_DOCS_SOURCE' => $this->source,
+            'SYLAMENT_DOCS_VAR' => $root . '/var',
+            'XDEBUG_MODE' => 'off',
+        ]);
+        $process->setTimeout(300);
+        $process->run();
+
+        return $process;
+    };
+
+    $this->ids = function (string $html): array {
+        preg_match_all('/\sid="([^"]*)"/', $html, $matches);
+
+        return $matches[1];
+    };
+});
+
+it('compiles one page of every kind with exit 0', function (): void {
+    $process = ($this->compile)([
+        'index.md' => "---\ntitle: Sylament\ndescription: Filament's packages for Symfony.\n---\n\nStart with [the kinds](forms/kinds.md).\n",
+        'forms/kinds.md' => "---\ntitle: Kinds\ndescription: Every kind of example.\n---\n\n"
+            . "<Example name=\"forms/kinds/schema\" />\n\n<Example name=\"forms/kinds/table\" />\n\n<Example name=\"forms/kinds/action\" />\n\n"
+            . "<Example name=\"forms/kinds/action\" open />\n\n<Example name=\"forms/kinds/settings\" />\n\n<Example name=\"forms/kinds/badge\" />\n",
+        'forms/kinds/schema.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('name')->label('Full name');\n",
+        'forms/kinds/table.php' => "<?php\n\nuse Sylament\\Tables\\Columns\\TextColumn;\nuse Sylament\\Tables\\Table;\n\nreturn fn (Table \$table): Table => \$table\n    ->records(fn (): array => [['__key' => '1', 'name' => 'Lamp']])\n    ->columns([TextColumn::make('name')]);\n",
+        'forms/kinds/action.php' => "<?php\n\nuse Sylament\\Actions\\Action;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn Action::make('compose')->schema([TextInput::make('subject')]);\n",
+        'forms/kinds/settings.php' => "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class CompileCommandTestSettings extends Page\n{\n}\n\nreturn CompileCommandTestSettings::class;\n",
+        'forms/kinds/badge.html.twig' => "<twig:SylamentSupport:Badge color=\"success\">New</twig:SylamentSupport:Badge>\n",
+    ]);
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput());
+
+    foreach ([
+        'content/docs/index.md',
+        'content/docs/forms/kinds.md',
+        'public/sylament/support/styles/index.css',
+        'public/sylament/support/styles/fonts.css',
+        'public/sylament/support/utils/index.js',
+        'public/sylament/forms/controllers/select_controller.js',
+        'public/sylament/vendor/live_controller.js',
+        'public/sylament/bootstrap.js',
+        'public/docs-frames/forms/kinds/4.html',
+        'public/docs-frames/forms/kinds/5.html',
+        'public/llms.txt',
+        'public/docs/index.md',
+        'public/docs/forms/kinds.md',
+        'head.json',
+    ] as $file) {
+        expect("{$this->build}/{$file}")->toBeFile();
+    }
+
+    $head = json_decode((string) file_get_contents("{$this->build}/head.json"), true, flags: JSON_THROW_ON_ERROR);
+    $page = (string) file_get_contents("{$this->build}/content/docs/forms/kinds.md");
+
+    expect($head[0])->toBe(['tag' => 'style', 'attrs' => [], 'content' => '@layer starlight, properties, theme, base, components, utilities;'])
+        ->and($head[1]['tag'])->toBe('script')
+        ->and($head[1]['attrs'])->toBe(['type' => 'importmap'])
+        ->and($page)->toContain('id="docs_forms_kinds_1.name"')
+        ->toContain('src="/docs-frames/forms/kinds/4.html"')
+        ->not->toContain('data-controller="live')
+        ->and((string) file_get_contents("{$this->build}/content/docs/index.md"))->toContain('[the kinds](/docs/forms/kinds/)')
+        ->and(file_get_contents("{$this->build}/public/docs-frames/forms/kinds/4.html"))->toContain('data-sylament--support--modal-open-value="true"')
+        ->and(file_get_contents("{$this->build}/public/llms.txt"))->toContain('- [Kinds](/docs/forms/kinds.md): Every kind of example.')
+        ->and(file_get_contents("{$this->build}/public/docs/forms/kinds.md"))->toContain("```php\nuse Sylament\\Forms\\Components\\TextInput;\n\nTextInput::make('name')->label('Full name')\n```")
+        ->not->toContain('sy-docs-preview');
+});
+
+it('leaves no duplicate id on a page with two same-named fields', function (): void {
+    $process = ($this->compile)([
+        'forms/two.md' => "---\ntitle: Two\n---\n\n<Example name=\"forms/two/first\" />\n\n<Example name=\"forms/two/second\" />\n",
+        'forms/two/first.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('name');\n",
+        'forms/two/second.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('name')->label('Other name');\n",
+    ]);
+
+    $ids = ($this->ids)((string) file_get_contents("{$this->build}/content/docs/forms/two.md"));
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and($ids)->toContain('docs_forms_two_1.name', 'docs_forms_two_2.name')
+        ->and(array_unique($ids))->toBe($ids);
+});
+
+it('leaves no duplicate id when one example shows twice on a page', function (): void {
+    $process = ($this->compile)([
+        'forms/twice.md' => "---\ntitle: Twice\n---\n\n<Example name=\"forms/twice/name\" />\n\n<Example name=\"forms/twice/name\" />\n",
+        'forms/twice/name.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('name');\n",
+    ]);
+
+    $ids = ($this->ids)((string) file_get_contents("{$this->build}/content/docs/forms/twice.md"));
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and($ids)->toContain('docs_forms_twice_1.name', 'docs_forms_twice_2.name')
+        ->and(array_unique($ids))->toBe($ids);
+});
+
+it('fails naming the second example when its ids are already on the page', function (): void {
+    $process = ($this->compile)([
+        'tables/filters.md' => "---\ntitle: Filters\n---\n\n<Example name=\"tables/filters/shelf\" />\n\n<Example name=\"tables/filters/shelf\" />\n",
+        'tables/filters/shelf.php' => "<?php\n\nuse Sylament\\Tables\\Columns\\TextColumn;\nuse Sylament\\Tables\\Filters\\SelectFilter;\nuse Sylament\\Tables\\Table;\n\nreturn fn (Table \$table): Table => \$table\n    ->records(fn (): array => [['__key' => '1', 'name' => 'Lamp', 'shelf' => 'top']])\n    ->columns([TextColumn::make('name')])\n    ->filters([SelectFilter::make('shelf')->options(['top' => 'Top'])]);\n",
+    ]);
+
+    expect($process->getExitCode())->toBe(1)
+        ->and($process->getErrorOutput())->toContain('tables/filters.md:7: the id "tableFiltersForm.shelf" is already on the page');
+});
+
+it('fails naming path and line for an unknown tag', function (): void {
+    $process = ($this->compile)([
+        'forms/bad.md' => "---\ntitle: Bad\n---\n\n<Exampel name=\"forms/bad/x\" />\n",
+    ]);
+
+    expect($process->getExitCode())->toBe(1)
+        ->and($process->getErrorOutput())->toContain('forms/bad.md:5: unknown tag <Exampel>')
+        ->and("{$this->build}/content/docs/forms/bad.md")->not->toBeFile();
+});
+
+it('fails naming the example file when it throws', function (): void {
+    $this->filesystem->dumpFile("{$this->build}/content/docs/kept.md", 'An earlier compile.');
+
+    $process = ($this->compile)([
+        'forms/bad.md' => "---\ntitle: Bad\n---\n\n<Example name=\"forms/bad/boom\" />\n",
+        'forms/bad/boom.php' => "<?php\n\nthrow new RuntimeException('boom in {$this->source}/forms/bad/boom.php');\n",
+    ]);
+
+    expect($process->getExitCode())->toBe(1)
+        ->and($process->getErrorOutput())->toContain('forms/bad.md:5: forms/bad/boom: boom in forms/bad/boom.php')
+        ->not->toContain($this->source)
+        ->and("{$this->build}/content/docs/forms/bad.md")->not->toBeFile()
+        ->and("{$this->build}/content/docs/kept.md")->toBeFile();
+});
+
+it('fails naming the line of an example that does not parse', function (): void {
+    $process = ($this->compile)([
+        'forms/bad.md' => "---\ntitle: Bad\n---\n\n<Example name=\"forms/bad/broken\" />\n",
+        'forms/bad/broken.php' => "<?php\n\nreturn TextInput::make('name')\n    ->label(;\n",
+    ]);
+
+    expect($process->getExitCode())->toBe(1)
+        ->and($process->getErrorOutput())->toContain('forms/bad/broken.php:4: Syntax error')
+        ->not->toContain('#0 ');
+});
+
+it('writes the output skeleton for a source with no pages', function (): void {
+    $process = ($this->compile)([]);
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and("{$this->build}/content/docs")->toBeDirectory()
+        ->and("{$this->build}/public/sylament/bootstrap.js")->toBeFile()
+        ->and("{$this->build}/head.json")->toBeFile();
+});

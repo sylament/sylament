@@ -79,6 +79,8 @@
         "sort-packages": true
     },
     "scripts": {
+        "docs:check": "@php sylament.com/bin/docs docs:compile --check",
+        "docs:compile": "@php sylament.com/bin/docs docs:compile",
         "docs:index": "@php tests/Architecture/Trail/write-index.php",
         "format": [
             "@format:rector",
@@ -90,6 +92,7 @@
         "format:twig": "twig-cs-fixer fix",
         "test": [
             "@test:pest",
+            "@docs:check",
             "@test:lint",
             "@test:rector",
             "@test:static",

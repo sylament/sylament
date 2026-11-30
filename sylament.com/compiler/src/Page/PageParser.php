@@ -57,9 +57,9 @@ final readonly class PageParser
 
         try {
             $document = $this->parser->parse($source);
-            $body = $this->frontMatter->getFrontMatterParser()->parse($source)->getContent();
+            $input = $this->frontMatter->getFrontMatterParser()->parse($source);
         } catch (InvalidFrontMatterException $invalidFrontMatterException) {
-            throw new CompileError($relativeFile, 1, 'the frontmatter is not valid YAML: ' . $invalidFrontMatterException->getMessage());
+            throw new CompileError($relativeFile, 1, 'the frontmatter is not valid YAML: ' . $invalidFrontMatterException->getMessage(), $invalidFrontMatterException);
         }
 
         $frontMatter = $document->data->get('front_matter', []);
@@ -93,8 +93,10 @@ final readonly class PageParser
             path: mb_substr($relativeFile, 0, -3),
             title: $title,
             description: $description,
-            markdown: $body,
+            markdown: $input->getContent(),
             tags: $tags,
+            // The body is the source's suffix after the frontmatter and the blank lines that follow it.
+            bodyLine: mb_substr_count($source, "\n") - mb_substr_count($input->getContent(), "\n") + 1,
         );
     }
 

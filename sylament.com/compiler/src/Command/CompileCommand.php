@@ -1,0 +1,145 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sylament\Website\Command;
+
+use LogicException;
+use Sylament\Website\CompileError;
+use Sylament\Website\Example\ExampleLoader;
+use Sylament\Website\Example\ExampleRenderer;
+use Sylament\Website\Example\RenderedExample;
+use Sylament\Website\Output\AssetWriter;
+use Sylament\Website\Output\LlmsWriter;
+use Sylament\Website\Output\PageWriter;
+use Sylament\Website\Page\Page;
+use Sylament\Website\Page\PageParser;
+use Sylament\Website\Page\Tag;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Output\ConsoleOutputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Finder\Finder;
+use Throwable;
+
+/**
+ * Compiles the docs source into what the site copies, all or nothing: a failed compile leaves the
+ * previous build in place.
+ */
+#[AsCommand(name: 'docs:compile', description: 'Compile the docs pages into the Starlight pages, preview assets and AI exports the site copies')]
+final class CompileCommand extends Command
+{
+    private readonly string $repositoryRoot;
+
+    public function __construct(
+        #[Autowire(param: 'sylament_docs.source_root')]
+        private readonly string $sourceRoot,
+        #[Autowire(param: 'sylament_docs.build_dir')]
+        private readonly string $buildDir,
+        #[Autowire('%kernel.project_dir%')]
+        string $projectDir,
+        private readonly PageParser $pageParser,
+        private readonly ExampleLoader $exampleLoader,
+        private readonly ExampleRenderer $exampleRenderer,
+        private readonly PageWriter $pageWriter,
+        private readonly AssetWriter $assetWriter,
+        private readonly LlmsWriter $llmsWriter,
+        private readonly Filesystem $filesystem = new Filesystem(),
+    ) {
+        $this->repositoryRoot = dirname($projectDir, 2);
+
+        parent::__construct();
+    }
+
+    public function __invoke(
+        OutputInterface $output,
+        #[Option('Compile into a temporary directory and keep nothing, to check every page')]
+        bool $check = false,
+        #[Option('The directory to write the build into, var/docs/build by default')]
+        ?string $out = null,
+    ): int {
+        $out ??= $this->buildDir;
+        $temporary = dirname($out) . '/.' . basename($out) . '-' . bin2hex(random_bytes(4));
+
+        try {
+            $pages = $this->compileInto($temporary);
+
+            if (! $check) {
+                $this->filesystem->remove($out);
+                $this->filesystem->rename($temporary, $out);
+            }
+        } catch (CompileError $compileError) {
+            ($output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output)->writeln($compileError->getMessage(), OutputInterface::OUTPUT_RAW);
+
+            return self::FAILURE;
+        } finally {
+            $this->filesystem->remove($temporary);
+        }
+
+        $output->writeln($check ? sprintf('Checked %d pages.', $pages) : sprintf('Compiled %d pages into %s.', $pages, $out));
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * @return int the number of pages compiled
+     */
+    private function compileInto(string $directory): int
+    {
+        $pages = [];
+
+        foreach (new Finder()->files()->in($this->sourceRoot)->name('*.md')->sortByName() as $file) {
+            $pages[] = $this->pageParser->parse($this->sourceRoot, $file->getRelativePathname());
+        }
+
+        $this->filesystem->mkdir(["{$directory}/content/docs", "{$directory}/public"]);
+        $this->assetWriter->writeAssets($directory);
+
+        foreach ($pages as $page) {
+            $examplesByLine = [];
+
+            foreach ($page->tags as $index => $tag) {
+                $example = $this->render($page, $tag, $index + 1);
+                $examplesByLine[$tag->line] = $example;
+
+                if ($example->framed) {
+                    $this->assetWriter->writeFrame($page, $index + 1, $example, $directory);
+                }
+            }
+
+            $this->pageWriter->write($page, $examplesByLine, $directory);
+            $this->llmsWriter->writePage($page, $examplesByLine, $directory);
+        }
+
+        $this->llmsWriter->writeIndex($pages, $directory);
+
+        return count($pages);
+    }
+
+    /**
+     * Anything an example throws fails the compile at its tag, naming the example.
+     */
+    private function render(Page $page, Tag $tag, int $number): RenderedExample
+    {
+        $name = $tag->attributes['name'] ?? null;
+
+        if ($tag->name !== 'Example' || ! is_string($name)) {
+            throw new LogicException(sprintf('%s.md:%d: the compile renders only an <Example> with a name.', $page->path, $tag->line));
+        }
+
+        try {
+            $example = $this->exampleLoader->load($this->sourceRoot, $name, $page->path . '.md', $tag->line);
+
+            return $this->exampleRenderer->render($example, 'docs_' . str_replace('/', '_', $page->path) . '_' . $number, open: isset($tag->attributes['open']));
+        } catch (Throwable $throwable) {
+            if ($throwable instanceof CompileError) {
+                throw $throwable;
+            }
+
+            throw new CompileError($page->path . '.md', $tag->line, $name . ': ' . str_replace([$this->sourceRoot . '/', $this->repositoryRoot . '/'], '', $throwable->getMessage()), $throwable);
+        }
+    }
+}

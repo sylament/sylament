@@ -14,6 +14,7 @@ use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 use Sylament\Panels\Pages\Page;
 use Sylament\Website\CompileError;
+use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Finder\Finder;
 
 /**
@@ -43,7 +44,7 @@ final class ExampleClassLoader
             try {
                 $statements = $parser->parse($file->getContents()) ?? [];
             } catch (Error $error) {
-                throw new CompileError($file->getRelativePathname(), $error->getStartLine(), $error->getRawMessage());
+                throw new CompileError($file->getRelativePathname(), $error->getStartLine(), $error->getRawMessage(), $error);
             }
 
             $statements = new NodeTraverser(new NameResolver())->traverse($statements);
@@ -58,7 +59,7 @@ final class ExampleClassLoader
                 $key = mb_strtolower($class);
 
                 if (isset(self::$classes[$key]) && self::$classes[$key]['file'] !== $file->getRealPath()) {
-                    throw new CompileError($file->getRelativePathname(), $classLike->getStartLine(), sprintf('the class %s is already declared in %s', $class, self::$classes[$key]['file']));
+                    throw new CompileError($file->getRelativePathname(), $classLike->getStartLine(), sprintf('the class %s is already declared in %s', $class, Path::makeRelative(self::$classes[$key]['file'], $sourceRoot)));
                 }
 
                 self::$classes[$key] = [

@@ -113,6 +113,7 @@ class Kernel extends BaseKernel
     protected function build(ContainerBuilder $container): void
     {
         $container->setParameter('sylament_docs.source_root', $this->sourceRoot);
+        $container->setParameter('sylament_docs.build_dir', $this->getVarDir() . '/build');
         $container->addResource($this->getSourceResource());
     }
 

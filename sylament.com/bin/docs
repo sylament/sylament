@@ -3,6 +3,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Website\CompileError;
 use Sylament\Website\Example\ExampleClassLoader;
 use Sylament\Website\Kernel;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -18,6 +19,12 @@ if ($sourceRoot === false || ! is_dir($sourceRoot)) {
     exit(1);
 }
 
-ExampleClassLoader::register($sourceRoot);
+try {
+    ExampleClassLoader::register($sourceRoot);
+} catch (CompileError $compileError) {
+    fwrite(STDERR, $compileError->getMessage() . "\n");
+
+    exit(1);
+}
 
 exit(new Application(new Kernel($sourceRoot))->run());

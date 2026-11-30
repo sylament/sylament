@@ -1,0 +1,194 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sylament\Website\Output;
+
+use Closure;
+use Dom\HTMLDocument;
+use LogicException;
+use Sylament\Website\CompileError;
+use Sylament\Website\Example\RenderedExample;
+use Sylament\Website\Page\AlertConverter;
+use Sylament\Website\Page\LinkRewriter;
+use Sylament\Website\Page\Page;
+use Sylament\Website\Page\Tag;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Filesystem\Path;
+use Symfony\Component\Yaml\Yaml;
+
+/**
+ * Writes a page as the plain Markdown Starlight presents: each example's preview above its code.
+ */
+final readonly class PageWriter
+{
+    public const string EDIT_URL = 'https://github.com/sylament/sylament/edit/main/docs/public/';
+
+    private const string INLINE_LINK = '/!?\[(?:[^\[\]\\\\]|\\\\.)*\]\(\s*<?(?<href>[^\s<>()]+)(?<end>)>?(?:\s+(?:"[^"]*"|\'[^\']*\'))?\s*\)/';
+
+    private const string REFERENCE_LINK = '/^ {0,3}\[(?!\^)[^\]]+\]:[ \t]*<?(?<href>[^\s<>]+)(?<end>)/m';
+
+    public function __construct(
+        #[Autowire(param: 'sylament_docs.source_root')]
+        private string $sourceRoot,
+        private LinkRewriter $linkRewriter,
+        private AlertConverter $alertConverter,
+        private Filesystem $filesystem = new Filesystem(),
+    ) {
+    }
+
+    /**
+     * @param array<int, RenderedExample> $examplesByLine each tag's example, keyed by the tag's line
+     */
+    public function write(Page $page, array $examplesByLine, string $out): void
+    {
+        $idsOnPage = [];
+
+        $markdown = self::replaceTags($page, $this->rewriteLinks($page), function (Tag $tag, int $number) use ($page, $examplesByLine, &$idsOnPage): string {
+            $example = $examplesByLine[$tag->line] ?? throw new LogicException(sprintf('No example was rendered for %s.md:%d.', $page->path, $tag->line));
+
+            if ($example->framed) {
+                $preview = sprintf('<iframe class="sy-docs-frame" src="%s" loading="lazy"></iframe>', AssetWriter::frameUrl($page, $number));
+            } else {
+                $html = mb_trim(Html::collapseBlankLines(Html::stripLiveController($example->html)));
+                $idsOnPage = $this->addIds($page, $tag, $html, $idsOnPage);
+                $preview = "<div class=\"not-content sy-docs-preview\" data-pagefind-ignore>\n{$html}\n</div>";
+            }
+
+            return "<div class=\"sy-docs-example\">\n{$preview}\n\n" . self::fence($example) . "\n\n</div>";
+        });
+
+        $frontMatter = array_filter([
+            'title' => $page->title,
+            'description' => $page->description,
+            'editUrl' => self::EDIT_URL . $page->path . '.md',
+        ], static fn (?string $value): bool => $value !== null);
+
+        $this->filesystem->dumpFile(
+            "{$out}/content/docs/{$page->path}.md",
+            "---\n" . Yaml::dump($frontMatter) . "---\n\n" . $this->alertConverter->convert($markdown),
+        );
+    }
+
+    /**
+     * Replaces each tag's line of the page body with what `$replacement` gives for it, the tag numbered
+     * by its position on the page from 1.
+     *
+     * @param Closure(Tag, int): string $replacement
+     */
+    public static function replaceTags(Page $page, string $markdown, Closure $replacement): string
+    {
+        $lines = explode("\n", $markdown);
+
+        foreach ($page->tags as $index => $tag) {
+            $line = $lines[$tag->line - $page->bodyLine] ?? '';
+
+            if (! str_contains($line, "<{$tag->name}")) {
+                throw new LogicException(sprintf('%s.md:%d holds no <%s> tag where the parser found one.', $page->path, $tag->line, $tag->name));
+            }
+
+            if (! str_starts_with($line, "<{$tag->name}")) {
+                throw new CompileError($page->path . '.md', $tag->line, "<{$tag->name}> must start its line, outside any list or quote");
+            }
+
+            $lines[$tag->line - $page->bodyLine] = $replacement($tag, $index + 1);
+        }
+
+        return implode("\n", $lines);
+    }
+
+    /**
+     * A fenced code block, its fence longer than any run of backticks in the code.
+     */
+    public static function fence(RenderedExample $example): string
+    {
+        preg_match_all('/`+/', $example->code, $runs);
+        $fence = str_repeat('`', max([3, ...array_map(static fn (string $run): int => mb_strlen($run) + 1, $runs[0])]));
+
+        return "{$fence}{$example->language}\n{$example->code}\n{$fence}";
+    }
+
+    /**
+     * Rewrites each relative page link in the body, outside code, to its site URL, once its target exists.
+     */
+    private function rewriteLinks(Page $page): string
+    {
+        $markdown = $page->markdown;
+        $masked = $this->maskCode($markdown);
+
+        preg_match_all(self::INLINE_LINK, $masked, $inline, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+        preg_match_all(self::REFERENCE_LINK, $masked, $reference, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+
+        $links = array_map(static fn (array $match): array => [$match['href'][0], $match['href'][1], $match['end'][1]], [...$inline, ...$reference]);
+        usort($links, static fn (array $first, array $second): int => $second[1] <=> $first[1]);
+
+        foreach ($links as [$href, $start, $end]) {
+            $line = $page->bodyLine + mb_substr_count(mb_strcut($markdown, 0, $start), "\n");
+            $url = $this->linkRewriter->rewrite($href, $page->path, $line);
+
+            if ($url === $href) {
+                continue;
+            }
+
+            $target = Path::canonicalize(dirname($page->path . '.md') . '/' . explode('#', $href, 2)[0]);
+
+            if (! is_file("{$this->sourceRoot}/{$target}")) {
+                throw new CompileError($page->path . '.md', $line, "the link {$href} targets {$target}, which does not exist");
+            }
+
+            $markdown = mb_strcut($markdown, 0, $start) . $url . mb_strcut($markdown, $end);
+        }
+
+        return $markdown;
+    }
+
+    /**
+     * Blanks fenced code and code spans byte for byte, newlines kept, so a link inside code is never
+     * rewritten and every offset still points into the unmasked text.
+     */
+    private function maskCode(string $markdown): string
+    {
+        $blank = static fn (string $code): string => preg_replace('/[^\n]/', ' ', $code) ?? throw new LogicException('Could not mask code.');
+        $lines = explode("\n", $markdown);
+        $fence = null;
+
+        foreach ($lines as $index => $line) {
+            if ($fence !== null) {
+                if (preg_match('/^ {0,3}' . preg_quote($fence, '/') . '+\s*$/', $line) === 1) {
+                    $fence = null;
+                }
+
+                $lines[$index] = $blank($line);
+            } elseif (preg_match('/^ {0,3}(`{3,}|~{3,})/', $line, $opening) === 1) {
+                $fence = $opening[1];
+                $lines[$index] = $blank($line);
+            }
+        }
+
+        return preg_replace_callback('/(`+)(?!`).*?(?<!`)\1(?!`)/', static fn (array $span): string => $blank($span[0]), implode("\n", $lines))
+            ?? throw new LogicException('Could not mask the code spans.');
+    }
+
+    /**
+     * Every id is unique on a page, or a label, an anchor or a script finds the wrong element.
+     *
+     * @param array<string, true> $idsOnPage
+     *
+     * @return array<string, true>
+     */
+    private function addIds(Page $page, Tag $tag, string $html, array $idsOnPage): array
+    {
+        foreach (HTMLDocument::createFromString("<!DOCTYPE html><body>{$html}</body>", LIBXML_NOERROR)->querySelectorAll('[id]') as $element) {
+            $id = (string) $element->getAttribute('id');
+
+            if (isset($idsOnPage[$id])) {
+                throw new CompileError($page->path . '.md', $tag->line, sprintf('the id "%s" is already on the page: give each example on it a distinct name or key', $id));
+            }
+
+            $idsOnPage[$id] = true;
+        }
+
+        return $idsOnPage;
+    }
+}

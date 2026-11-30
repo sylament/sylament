@@ -98,7 +98,7 @@ button.sy-pa-sidebar-group-btn {
     }
 }
 
-/* An item without an icon in a labelled group, and a child item, draw Filament's grouped dot. */
+/* An item without an icon in a labelled group, and every child item, draw Filament's grouped dot. */
 .sy-pa-sidebar-item-grouped-border {
     @apply relative flex size-6 shrink-0 items-center justify-center;
 }
@@ -113,6 +113,11 @@ button.sy-pa-sidebar-group-btn {
 
 .sy-pa-sidebar-sub-group-items {
     @apply mt-1 flex flex-col gap-y-1 ps-4;
+}
+
+/* A child's icon, rendered only in a sidebar that collapses to the rail, shows on the closed rail alone, in its dot's place. */
+.sy-pa-sidebar-sub-group-items .sy-pa-sidebar-item-icon {
+    @apply hidden;
 }
 
 .sy-pa-sidebar-group > .sy-pa-sidebar-group-dropdown {
@@ -217,6 +222,14 @@ button.sy-pa-sidebar-group-btn {
 
     & .sy-pa-sidebar-sub-group-items {
         @apply lg:ps-0;
+    }
+
+    & .sy-pa-sidebar-sub-group-items .sy-pa-sidebar-item-icon {
+        @apply lg:block;
+    }
+
+    & .sy-pa-sidebar-sub-group-items .sy-pa-sidebar-item-icon + .sy-pa-sidebar-item-grouped-border {
+        @apply lg:hidden;
     }
 
     & .sy-pa-sidebar-group .sy-pa-sidebar-group-items {

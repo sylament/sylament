@@ -189,7 +189,9 @@ A `navigation()` builder closure is still evaluated once more for `hasNavigation
 
 As in Filament's `sidebar/item.blade.php`, an item draws its children when it has no URL, when it is the current page, or when one of its children is; a parent holding the current child is not itself current (no `aria-current`, no `sy-active`) and carries `sy-pa-sidebar-item-has-active-child-items` instead.
 A child is a `SidebarItem` of its own, so its badge, attributes and active state render as a top-level item's do.
-The stylesheet indents the child list and keeps an active parent's highlight on the parent's own link; a child keeps its icon, and draws Filament's grouped dot when it has none, where Filament's expanded sidebar replaces every child's icon with the dot and shows the icon on the rail only.
+The stylesheet indents the child list and keeps an active parent's highlight on the parent's own link.
+As in Filament, every child draws the grouped dot in its icon's place in the expanded sidebar, so a group with an icon never shows an item icon beside its own.
+A child's icon renders only in a sidebar that collapses to the rail, which shows it in the dot's place on the closed rail; the sub-navigation band, top navigation's drawer and a fully collapsible sidebar draw the dot alone.
 
 ### A navigation badge tooltip is the badge's native title
 

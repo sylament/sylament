@@ -112,7 +112,7 @@
     {% block sidebar_group_items %}
         <ul id="{{ itemsId }}" class="sy-pa-sidebar-group-items">
             {% for item in items %}
-                <twig:SylamentPanels:SidebarItem :item="item" :grouped="label is sy_filled" :hasIcon="hasItemIcons" />
+                <twig:SylamentPanels:SidebarItem :item="item" :grouped="label is sy_filled" :hasIcon="hasItemIcons" :sidebarCollapsible="sidebarCollapsible" />
             {% endfor %}
         </ul>
     {% endblock sidebar_group_items %}

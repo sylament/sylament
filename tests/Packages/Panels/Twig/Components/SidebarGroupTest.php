@@ -87,6 +87,6 @@ it("marks an item without an icon in a labelled group with Filament's grouped do
         'group' => NavigationGroup::make($label)->items([NavigationItem::make('Outline')->url('/outline')]),
     ])->crawler();
 
-    expect($render('Drafts')->filter('.sy-pa-sidebar-item a .sy-pa-sidebar-item-grouped-border[aria-hidden="true"]')->count())->toBe(1)
-        ->and($render(null)->filter('.sy-pa-sidebar-item-grouped-border')->count())->toBe(0);
+    expect($render('Drafts')->filter('.sy-pa-sidebar-item a ' . Selectors::NAVIGATION_ITEM_GROUPED_DOT . '[aria-hidden="true"]')->count())->toBe(1)
+        ->and($render(null)->filter(Selectors::NAVIGATION_ITEM_GROUPED_DOT)->count())->toBe(0);
 });

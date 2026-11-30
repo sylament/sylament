@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\Navigation\NavigationGroup;
 use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
@@ -60,6 +61,25 @@ it('lists its child items while it has no link, is the page shown or holds it, m
         ->and($current->filter(Selectors::NAVIGATION_CHILD_ITEMS . ' a')->count())->toBe(2)
         ->and($holding->filter('a[aria-current="page"]')->each(fn (Crawler $link): ?string => $link->attr('href')))->toBe(['/novels'])
         ->and($holding->filter(Selectors::NAVIGATION_ITEM_WITH_ACTIVE_CHILD . ' a')->first()->attr('href'))->toBe('/shelves');
+});
+
+it("draws Filament's grouped dot for each child, and a child's own icon beside it only in a sidebar that collapses to the rail", function (): void {
+    $children = fn (bool $sidebarCollapsible): array => $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
+        'group' => NavigationGroup::make('Library')->items([
+            NavigationItem::make('Shelves')->icon('support:star')->childItems([
+                NavigationItem::make('Novels')->icon('support:heart')->url('/novels'),
+                NavigationItem::make('Poems')->url('/poems'),
+            ]),
+        ]),
+        'sidebarCollapsible' => $sidebarCollapsible,
+    ])->crawler()->filter(Selectors::NAVIGATION_CHILD_ITEMS . ' li')->each(fn (Crawler $child): array => [
+        $child->filter(Selectors::NAVIGATION_ITEM_LABEL)->text(),
+        $child->filter('svg')->each(fn (Crawler $icon): string => $icon->text()),
+        $child->filter(Selectors::NAVIGATION_ITEM_GROUPED_DOT)->count(),
+    ]);
+
+    expect($children(false))->toBe([['Novels', [], 1], ['Poems', [], 1]])
+        ->and($children(true))->toBe([['Novels', ['Heart'], 1], ['Poems', [], 1]]);
 });
 
 it("titles its badge with its tooltip, handed the badge, as plain text, and carries its own attributes on its entry", function (): void {

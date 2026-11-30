@@ -481,8 +481,8 @@ describe('navigation', function (): void {
         $poems = $this->visit('/navigation-tree/card-index')->filter(Selectors::navigationGroup('Poems'));
 
         expect($children->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(static fn ($label): string => $label->text()))->toBe(['Card Index Page', 'Shelf'])
-            ->and($children->filter('a[href="/navigation-tree/shelved-articles"] svg')->text())->toBe('Heart')
-            ->and($poems->filter(Selectors::NAVIGATION_ITEM_LABEL)->text())->toBe('Shelf');
+            ->and($poems->filter(Selectors::NAVIGATION_ITEM_LABEL)->text())->toBe('Shelf')
+            ->and($poems->filter('a[href="/navigation-tree/shelved-articles"] svg')->text())->toBe('Heart');
     });
 
     it('contributes no item for a resource with no index page', function (): void {

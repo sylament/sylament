@@ -2,7 +2,9 @@
     item,
 
     grouped = false,
-    hasIcon = true
+    subGrouped = false,
+    hasIcon = true,
+    sidebarCollapsible = false
 %}
 
 {% set activeChildItems = item.hasActiveChildItems %}
@@ -30,9 +32,11 @@
             'aria-current': active ? 'page' : null,
         }) }}
     >
-        {% if icon %}
+        {% if icon and (not subGrouped or sidebarCollapsible) %}
             <twig:SylamentSupport:Icon :icon="icon" class="sy-pa-sidebar-item-icon" />
-        {% elseif grouped %}
+        {% endif %}
+
+        {% if (not icon and grouped) or subGrouped %}
             <span class="sy-pa-sidebar-item-grouped-border" aria-hidden="true"><span class="sy-pa-sidebar-item-grouped-border-part"></span></span>
         {% endif %}
 
@@ -50,7 +54,7 @@
     {% if childItems and (url is empty or active or activeChildItems) %}
         <ul class="sy-pa-sidebar-sub-group-items">
             {% for childItem in childItems %}
-                <twig:SylamentPanels:SidebarItem :item="childItem" :grouped="true" />
+                <twig:SylamentPanels:SidebarItem :item="childItem" :grouped="true" :subGrouped="true" :sidebarCollapsible="sidebarCollapsible" />
             {% endfor %}
         </ul>
     {% endif %}

@@ -87,6 +87,12 @@ final class Selectors
     public const string NAVIGATION_ITEM_LABEL = '.sy-pa-sidebar-item-label';
 
     /**
+     * Filament's grouped dot a navigation item (`SidebarItem`) draws in its icon's place, in the sidebar or a band; hidden
+     * from assistive technology, so its class is its one hook.
+     */
+    public const string NAVIGATION_ITEM_GROUPED_DOT = '.sy-pa-sidebar-item-grouped-border';
+
+    /**
      * The list a navigation item (`SidebarItem`) draws its child items in, in the sidebar or a band; its class is its one hook.
      */
     public const string NAVIGATION_CHILD_ITEMS = '.sy-pa-sidebar-sub-group-items';

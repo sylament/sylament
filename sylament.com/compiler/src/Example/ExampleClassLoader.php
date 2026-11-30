@@ -16,6 +16,7 @@ use Sylament\Panels\Pages\Page;
 use Sylament\Website\CompileError;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Finder\Finder;
+use Throwable;
 
 /**
  * Autoloads the classes example files declare, so a Page example is a class the kernel
@@ -35,8 +36,11 @@ final class ExampleClassLoader
 
     private static bool $registered = false;
 
+    private static ?string $sourceRoot = null;
+
     public static function register(string $sourceRoot): void
     {
+        self::$sourceRoot = $sourceRoot;
         $parser = new ParserFactory()->createForHostVersion();
         $nodeFinder = new NodeFinder();
 
@@ -135,12 +139,33 @@ final class ExampleClassLoader
         return is_a($parent, Page::class, allow_string: true);
     }
 
+    /**
+     * A page class loads while the container compiles, before any page names its example, so a
+     * throw there names the example file.
+     */
     private static function autoload(string $class): void
     {
         $file = self::$classes[mb_strtolower($class)]['file'] ?? null;
 
-        if ($file !== null) {
+        if ($file === null) {
+            return;
+        }
+
+        try {
             self::requireOnce($file);
+        } catch (Throwable $throwable) {
+            if ($throwable instanceof CompileError) {
+                throw $throwable;
+            }
+
+            $sourceRoot = self::$sourceRoot ?? throw new LogicException('The example classes autoload before any source root is registered.', $throwable->getCode(), $throwable);
+
+            throw new CompileError(
+                Path::makeRelative($file, $sourceRoot),
+                $throwable->getFile() === $file ? $throwable->getLine() : 0,
+                str_replace($sourceRoot . '/', '', $throwable->getMessage()),
+                $throwable,
+            );
         }
     }
 }

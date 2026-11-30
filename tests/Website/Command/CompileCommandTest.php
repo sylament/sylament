@@ -149,6 +149,21 @@ it('fails naming the example file when it throws', function (): void {
         ->and("{$this->build}/content/docs/kept.md")->toBeFile();
 });
 
+it('fails naming the page example file when it throws as it loads', function (): void {
+    $this->filesystem->dumpFile("{$this->build}/content/docs/kept.md", 'An earlier compile.');
+
+    $process = ($this->compile)([
+        'panels/boom.md' => "---\ntitle: Boom\n---\n\n<Example name=\"panels/boom/page\" />\n",
+        'panels/boom/page.php' => "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\nthrow new RuntimeException('boom in {$this->source}/panels/boom/page.php');\n\n#[AsLiveComponent]\nfinal class CompileCommandTestBoomPage extends Page\n{\n}\n\nreturn CompileCommandTestBoomPage::class;\n",
+    ]);
+
+    expect($process->getExitCode())->toBe(1)
+        ->and($process->getErrorOutput())->toContain('panels/boom/page.php:6: boom in panels/boom/page.php')
+        ->not->toContain($this->source)
+        ->not->toContain('#0 ')
+        ->and("{$this->build}/content/docs/kept.md")->toBeFile();
+});
+
 it('fails naming the line of an example that does not parse', function (): void {
     $process = ($this->compile)([
         'forms/bad.md' => "---\ntitle: Bad\n---\n\n<Example name=\"forms/bad/broken\" />\n",

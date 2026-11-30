@@ -156,25 +156,62 @@ final class AssetWriter
     }
 
     /**
-     * Starts Stimulus with every Sylament controller, under the identifier StimulusBundle gives it, and
-     * never UX's `live` controller; then follows Starlight's theme, which a frame reads from the page
-     * that embeds it.
+     * Starts Stimulus and registers every Sylament controller under the identifier StimulusBundle gives
+     * it, never UX's `live` controller: each one loads on its own, so a library that fails to load stops
+     * only the controller importing it, and a `lazy` one loads once its element is on the page. Then it
+     * follows Starlight's theme, which a frame reads from the page that embeds it.
      */
     private function bootstrap(): string
     {
-        $imports = [];
-        $registrations = [];
+        $eager = [];
+        $lazy = [];
 
-        foreach ($this->controllers() as $index => [$identifier, $url]) {
-            $imports[] = "import controller{$index} from \"{$url}\";\n";
-            $registrations[] = "application.register(\"{$identifier}\", controller{$index});\n";
+        foreach ($this->controllers() as [$identifier, $url, $isLazy]) {
+            if ($isLazy) {
+                $lazy[] = [$identifier, $url];
+            } else {
+                $eager[] = [$identifier, $url];
+            }
         }
 
-        return 'import { Application } from "@hotwired/stimulus";' . "\n" . implode('', $imports) . <<<'JS'
+        $json = static fn (array $controllers): string => json_encode($controllers, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+
+        return <<<JS
+            import { Application } from "@hotwired/stimulus";
 
             const application = Application.start();
 
-            JS . implode('', $registrations) . <<<'JS'
+            const eager = {$json($eager)};
+
+            const lazy = {$json($lazy)};
+
+            const load = (controllers) => Promise.allSettled(
+                controllers.map(([identifier, url]) => import(url).then((module) => application.register(identifier, module.default))),
+            ).then((results) => results.forEach((result, index) => {
+                if (result.status === "rejected") {
+                    console.error(`Sylament could not load the \${controllers[index][0]} controller.`, result.reason);
+                }
+            }));
+
+            load(eager);
+
+            for (const controller of lazy) {
+                const selector = `[data-controller~="\${controller[0]}"]`;
+
+                if (document.querySelector(selector) !== null) {
+                    load([controller]);
+                    continue;
+                }
+
+                const observer = new MutationObserver(() => {
+                    if (document.querySelector(selector) !== null) {
+                        observer.disconnect();
+                        load([controller]);
+                    }
+                });
+
+                observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-controller"] });
+            }
 
             const themed = window.frameElement?.ownerDocument.documentElement ?? document.documentElement;
             const followTheme = () => {
@@ -190,16 +227,37 @@ final class AssetWriter
     }
 
     /**
-     * @return list<array{string, string}> each controller's identifier and copied URL, by identifier
+     * Read from each package's `symfony.controllers`, the list StimulusBundle registers.
+     *
+     * @return list<array{string, string, bool}> each controller's identifier, copied URL and whether it loads lazily, by identifier
      */
     private function controllers(): array
     {
         $controllers = [];
 
-        foreach ($this->distDirectories() as $package => $dist) {
-            foreach (new Finder()->files()->in("{$dist}/controllers")->depth(0)->name('*_controller.js') as $file) {
-                $name = mb_substr($file->getFilename(), 0, -mb_strlen('_controller.js'));
-                $controllers[] = ['sylament--' . $package . '--' . str_replace('_', '-', $name), "/sylament/{$package}/controllers/{$file->getFilename()}"];
+        foreach (array_keys($this->distDirectories()) as $package) {
+            $manifest = "{$this->repositoryRoot}/packages/{$package}/assets/package.json";
+            $source = file_get_contents($manifest) ?: throw new LogicException(sprintf('Could not read %s.', $manifest));
+            $manifestData = json_decode($source, true, flags: JSON_THROW_ON_ERROR);
+            $symfony = is_array($manifestData) ? $manifestData['symfony'] ?? null : null;
+            $declared = is_array($symfony) ? $symfony['controllers'] ?? null : null;
+
+            if (! is_array($declared)) {
+                throw new LogicException(sprintf('%s declares no symfony.controllers map.', $manifest));
+            }
+
+            foreach ($declared as $name => $controller) {
+                $main = is_array($controller) ? $controller['main'] ?? null : null;
+
+                if (! is_array($controller) || ! is_string($main) || ! str_starts_with($main, 'dist/') || ! is_file("{$this->repositoryRoot}/packages/{$package}/assets/{$main}")) {
+                    throw new LogicException(sprintf('%s declares the controller %s with no built dist/ file: run pnpm build.', $manifest, $name));
+                }
+
+                $controllers[] = [
+                    "sylament--{$package}--{$name}",
+                    "/sylament/{$package}/" . mb_substr($main, mb_strlen('dist/')),
+                    ($controller['fetch'] ?? 'eager') === 'lazy',
+                ];
             }
         }
 

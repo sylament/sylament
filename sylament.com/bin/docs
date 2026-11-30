@@ -19,12 +19,16 @@ if ($sourceRoot === false || ! is_dir($sourceRoot)) {
     exit(1);
 }
 
+// Booting compiles the container, which loads every page example: a compile error there ends
+// the run as one `path:line: message` line, as any other does.
 try {
     ExampleClassLoader::register($sourceRoot);
+    $kernel = new Kernel($sourceRoot);
+    $kernel->boot();
 } catch (CompileError $compileError) {
     fwrite(STDERR, $compileError->getMessage() . "\n");
 
     exit(1);
 }
 
-exit(new Application(new Kernel($sourceRoot))->run());
+exit(new Application($kernel)->run());

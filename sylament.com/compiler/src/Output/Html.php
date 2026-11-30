@@ -13,20 +13,21 @@ final class Html
 {
     /**
      * A blank line ends a Markdown HTML block and turns the rest of the preview into paragraphs, so every
-     * whitespace-only line goes; a `<textarea>` or `<pre>` keeps its newlines as `&#10;`, which renders the same.
+     * whitespace-only line goes; the content of a `<textarea>` or `<pre>` keeps its newlines as `&#10;`, which renders the same.
      */
     public static function collapseBlankLines(string $html): string
     {
-        $parts = preg_split('#(<(textarea|pre)\b[^>]*>.*?</\2\s*>)#is', $html, flags: PREG_SPLIT_DELIM_CAPTURE)
+        $parts = preg_split('#(<(textarea|pre)\b[^>]*>)(.*?)(</\2\s*>)#is', $html, flags: PREG_SPLIT_DELIM_CAPTURE)
             ?: throw new LogicException('Could not split the HTML at its <textarea> and <pre> elements.');
         $collapsed = '';
 
-        for ($index = 0, $count = count($parts); $index < $count; $index++) {
-            if ($index % 3 === 0) {
-                $collapsed .= self::withoutBlankLines($parts[$index]);
-            } elseif ($index % 3 === 1) {
-                $collapsed .= str_replace(["\r\n", "\n"], '&#10;', $parts[$index]);
-            }
+        // Each match adds its opening tag, the element's name, its content and its closing tag.
+        foreach ($parts as $index => $part) {
+            $collapsed .= match ($index % 5) {
+                2 => '',
+                3 => str_replace(["\r\n", "\n"], '&#10;', $part),
+                default => self::withoutBlankLines($part),
+            };
         }
 
         return $collapsed;

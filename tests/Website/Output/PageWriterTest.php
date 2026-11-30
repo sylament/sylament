@@ -65,8 +65,8 @@ it('frames an opened action and a page', function (): void {
     $this->writer->write($page, [5 => $framed("Action::make('compose')"), 7 => $framed('final class Settings extends Page {}')], $this->out);
 
     expect(($this->written)('actions/modal'))
-        ->toContain("<div class=\"sy-docs-example\">\n<iframe class=\"sy-docs-frame\" src=\"/docs-frames/actions/modal/1.html\" loading=\"lazy\"></iframe>\n\n```php\nAction::make('compose')\n```\n\n</div>")
-        ->toContain('<iframe class="sy-docs-frame" src="/docs-frames/actions/modal/2.html" loading="lazy"></iframe>')
+        ->toContain("<div class=\"sy-docs-example\">\n<iframe class=\"sy-docs-frame\" src=\"/docs-frames/actions/modal/1.html\" title=\"Modal preview\" loading=\"lazy\"></iframe>\n\n```php\nAction::make('compose')\n```\n\n</div>")
+        ->toContain('<iframe class="sy-docs-frame" src="/docs-frames/actions/modal/2.html" title="Modal preview" loading="lazy"></iframe>')
         ->not->toContain('<!DOCTYPE html>');
 });
 
@@ -134,4 +134,19 @@ it('refuses a tag inside a list', function (): void {
 
     expect(fn () => $this->writer->write($page, [5 => new RenderedExample(html: '<span>x</span>', framed: false, code: 'X::make()', language: 'php')], $this->out))
         ->toThrow(CompileError::class, 'forms/x.md:5: <Example> must start its line, outside any list or quote');
+});
+
+it('refuses a hand-written aside naming its line', function (): void {
+    $page = ($this->page)('forms/x', "---\ntitle: X\n---\n\nIntro.\n\n:::note\nHello.\n:::\n");
+
+    expect(fn () => $this->writer->write($page, [], $this->out))
+        ->toThrow(CompileError::class, 'forms/x.md:7: write a callout as a GitHub alert (> [!NOTE]), never as :::');
+});
+
+it('lets a ::: line stand inside a code fence', function (): void {
+    $page = ($this->page)('forms/x', "---\ntitle: X\n---\n\n```md\n:::note\n:::\n```\n");
+
+    $this->writer->write($page, [], $this->out);
+
+    expect(($this->written)('forms/x'))->toContain(":::note\n:::");
 });

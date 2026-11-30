@@ -83,9 +83,15 @@ final readonly class PageParser
                 if ($tag instanceof Tag) {
                     TagDefinitions::validate($tag, $relativeFile);
                     $tags[] = $tag;
+                } else {
+                    $this->refuseDeclaredTag($node->getLiteral(), $node->getStartLine() ?? throw new LogicException('league/commonmark gave an HTML block no start line.'), $relativeFile);
                 }
-            } elseif ($node instanceof HtmlInline && preg_match(self::TAG_START, $node->getLiteral(), $match) === 1) {
-                throw new CompileError($relativeFile, $this->inlineLine($node), "<{$match[1]}> must stand alone, with a blank line before and after it");
+            } elseif ($node instanceof HtmlInline) {
+                if (preg_match(self::TAG_START, $node->getLiteral(), $match) === 1) {
+                    throw new CompileError($relativeFile, $this->inlineLine($node), "<{$match[1]}> must stand alone, with a blank line before and after it");
+                }
+
+                $this->refuseDeclaredTag($node->getLiteral(), $this->inlineLine($node), $relativeFile);
             }
         }
 
@@ -98,6 +104,23 @@ final readonly class PageParser
             // The body is the source's suffix after the frontmatter and the blank lines that follow it.
             bodyLine: mb_substr_count($source, "\n") - mb_substr_count($input->getContent(), "\n") + 1,
         );
+    }
+
+    /**
+     * A declared tag's opening or closing form in any letter case, in HTML that is not itself the tag,
+     * would reach the page as raw HTML and vanish without a preview.
+     */
+    private function refuseDeclaredTag(string $html, int $line, string $relativeFile): void
+    {
+        $names = implode('|', array_map(preg_quote(...), TagDefinitions::names()));
+
+        if (preg_match("/<\/?({$names})\b/i", $html, $match, PREG_OFFSET_CAPTURE) !== 1) {
+            return;
+        }
+
+        $name = array_find(TagDefinitions::names(), static fn (string $declared): bool => strcasecmp($declared, $match[1][0]) === 0) ?? $match[1][0];
+
+        throw new CompileError($relativeFile, $line + mb_substr_count(mb_strcut($html, 0, $match[0][1]), "\n"), "<{$name}> must stand alone, with a blank line before and after it");
     }
 
     private function readTag(HtmlBlock $block, string $relativeFile): ?Tag

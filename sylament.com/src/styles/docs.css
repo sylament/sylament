@@ -17,7 +17,7 @@
 .sy-docs-frame {
   display: block;
   width: 100%;
-  min-height: 12rem;
+  height: 30rem;
   border: 1px solid var(--sl-color-gray-5);
   border-radius: 0.5rem;
 }

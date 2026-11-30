@@ -14,4 +14,9 @@ const content = join(site, "src", "content", "docs", "docs");
 rmSync(content, { recursive: true, force: true });
 mkdirSync(content, { recursive: true });
 cpSync(join(build, "content", "docs"), content, { recursive: true });
+for (const stale of ["sylament", "docs-frames", "docs", "llms.txt"]) {
+  rmSync(join(site, "public", stale), { recursive: true, force: true });
+}
+
 cpSync(join(build, "public"), join(site, "public"), { recursive: true });
+cpSync(join(site, "..", "brand", "favicon", "favicon.svg"), join(site, "public", "favicon.svg"));

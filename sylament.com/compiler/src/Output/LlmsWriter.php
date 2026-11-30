@@ -48,7 +48,7 @@ final readonly class LlmsWriter
 
         $this->filesystem->dumpFile(
             "{$out}/public/llms.txt",
-            "# Sylament\n\n> Sylament ports Filament's PHP packages to Symfony.\n\n" . implode('', $items),
+            "# Sylament\n\n> Sylament ports Filament's PHP packages to Symfony.\n\n## Docs\n\n" . implode('', $items),
         );
     }
 }

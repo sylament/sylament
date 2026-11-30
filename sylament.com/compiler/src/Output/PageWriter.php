@@ -45,11 +45,17 @@ final readonly class PageWriter
     {
         $idsOnPage = [];
 
+        foreach (explode("\n", $this->maskCode($page->markdown)) as $index => $line) {
+            if (str_starts_with($line, ':::')) {
+                throw new CompileError($page->path . '.md', $page->bodyLine + $index, 'write a callout as a GitHub alert (> [!NOTE]), never as :::');
+            }
+        }
+
         $markdown = self::replaceTags($page, $this->rewriteLinks($page), function (Tag $tag, int $number) use ($page, $examplesByLine, &$idsOnPage): string {
             $example = $examplesByLine[$tag->line] ?? throw new LogicException(sprintf('No example was rendered for %s.md:%d.', $page->path, $tag->line));
 
             if ($example->framed) {
-                $preview = sprintf('<iframe class="sy-docs-frame" src="%s" loading="lazy"></iframe>', AssetWriter::frameUrl($page, $number));
+                $preview = sprintf('<iframe class="sy-docs-frame" src="%s" title="%s preview" loading="lazy"></iframe>', AssetWriter::frameUrl($page, $number), htmlspecialchars($page->title, ENT_QUOTES));
             } else {
                 $html = mb_trim(Html::collapseBlankLines(Html::stripLiveController($example->html)));
                 $idsOnPage = $this->addIds($page, $tag, $html, $idsOnPage);

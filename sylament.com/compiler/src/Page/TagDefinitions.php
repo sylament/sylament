@@ -15,6 +15,14 @@ final class TagDefinitions
         'Example' => ['name' => true, 'open' => false],
     ];
 
+    /**
+     * @return list<string>
+     */
+    public static function names(): array
+    {
+        return array_keys(self::TAGS);
+    }
+
     public static function validate(Tag $tag, string $path): void
     {
         $attributes = self::TAGS[$tag->name] ?? throw new CompileError($path, $tag->line, "unknown tag <{$tag->name}>");

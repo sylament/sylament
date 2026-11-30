@@ -61,6 +61,7 @@ final class CompileCommand extends Command
         #[Option('The directory to write the build into, var/docs/build by default')]
         ?string $out = null,
     ): int {
+        $explicit = $out !== null;
         $out ??= $this->buildDir;
         $temporary = dirname($out) . '/.' . basename($out) . '-' . bin2hex(random_bytes(4));
 
@@ -68,6 +69,12 @@ final class CompileCommand extends Command
             $pages = $this->compileInto($temporary);
 
             if (! $check) {
+                if ($explicit && is_dir($out) && ! is_file($out . '/head.json') && new Finder()->in($out)->ignoreDotFiles(false)->depth(0)->hasResults()) {
+                    ($output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output)->writeln(sprintf('%s is not empty and holds no earlier build (no head.json): refusing to delete it.', $out), OutputInterface::OUTPUT_RAW);
+
+                    return self::FAILURE;
+                }
+
                 $this->filesystem->remove($out);
                 $this->filesystem->rename($temporary, $out);
             }

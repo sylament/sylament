@@ -14,12 +14,12 @@ beforeEach(function (): void {
     $this->filesystem->remove([$this->source, $this->build]);
     $this->filesystem->mkdir($this->source);
 
-    $this->compile = function (array $files) use ($root): Process {
+    $this->compile = function (array $files, array $arguments = []) use ($root): Process {
         foreach ($files as $path => $contents) {
             $this->filesystem->dumpFile("{$this->source}/{$path}", $contents);
         }
 
-        $process = new Process([PHP_BINARY, 'sylament.com/bin/docs', 'docs:compile'], dirname(__DIR__, 3), [
+        $process = new Process([PHP_BINARY, 'sylament.com/bin/docs', 'docs:compile', ...$arguments], dirname(__DIR__, 3), [
             'SYLAMENT_DOCS_SOURCE' => $this->source,
             'SYLAMENT_DOCS_VAR' => $root . '/var',
             'XDEBUG_MODE' => 'off',
@@ -82,7 +82,7 @@ it('compiles one page of every kind with exit 0', function (): void {
         ->not->toContain('data-controller="live')
         ->and((string) file_get_contents("{$this->build}/content/docs/index.md"))->toContain('[the kinds](/docs/forms/kinds/)')
         ->and(file_get_contents("{$this->build}/public/docs-frames/forms/kinds/4.html"))->toContain('data-sylament--support--modal-open-value="true"')
-        ->and(file_get_contents("{$this->build}/public/llms.txt"))->toContain('- [Kinds](/docs/forms/kinds.md): Every kind of example.')
+        ->and(file_get_contents("{$this->build}/public/llms.txt"))->toContain("## Docs\n\n- [Kinds](/docs/forms/kinds.md): Every kind of example.")
         ->and(file_get_contents("{$this->build}/public/docs/forms/kinds.md"))->toContain("```php\nuse Sylament\\Forms\\Components\\TextInput;\n\nTextInput::make('name')->label('Full name')\n```")
         ->not->toContain('sy-docs-preview');
 });
@@ -182,4 +182,38 @@ it('writes the output skeleton for a source with no pages', function (): void {
         ->and("{$this->build}/content/docs")->toBeDirectory()
         ->and("{$this->build}/public/sylament/bootstrap.js")->toBeFile()
         ->and("{$this->build}/head.json")->toBeFile();
+});
+
+it('refuses an explicit --out holding something else and deletes nothing', function (): void {
+    $out = dirname($this->build) . '/foreign';
+    $this->filesystem->remove($out);
+    $this->filesystem->dumpFile("{$out}/sentinel.txt", 'Mine.');
+
+    $process = ($this->compile)(['index.md' => "---\ntitle: Home\n---\n\nHi.\n"], ['--out', $out]);
+
+    expect($process->getExitCode())->toBe(1)
+        ->and($process->getErrorOutput())->toContain($out)
+        ->and("{$out}/sentinel.txt")->toBeFile()
+        ->and("{$out}/head.json")->not->toBeFile();
+});
+
+it('replaces an explicit --out that holds an earlier build', function (): void {
+    $out = dirname($this->build) . '/earlier';
+    $this->filesystem->remove($out);
+    $this->filesystem->dumpFile("{$out}/head.json", '[]');
+    $this->filesystem->dumpFile("{$out}/stale.txt", 'Old.');
+
+    $process = ($this->compile)(['index.md' => "---\ntitle: Home\n---\n\nHi.\n"], ['--out', $out]);
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and("{$out}/stale.txt")->not->toBeFile()
+        ->and("{$out}/content/docs/index.md")->toBeFile();
+});
+
+it('leaves no build directory behind on --check', function (): void {
+    $process = ($this->compile)(['index.md' => "---\ntitle: Home\n---\n\nHi.\n"], ['--check']);
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and($this->build)->not->toBeDirectory()
+        ->and(glob(dirname($this->build) . '/.*-*') ?: [])->toBe([]);
 });

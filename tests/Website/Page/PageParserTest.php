@@ -78,3 +78,51 @@ it('leaves tags and Twig inside a code fence alone', function (): void {
     expect($page->tags)->toBe([])
         ->and($page->markdown)->toBe($fence);
 });
+
+it('refuses a tag inside an HTML block naming its line', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<div>\n<Example name=\"forms/x/simple\" />\n</div>\n");
+
+    expect(fn (): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:6: <Example> must stand alone, with a blank line before and after it');
+});
+
+it('refuses a tag written in lowercase', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<example name=\"forms/x/simple\" />\n");
+
+    expect(fn (): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:5: <Example> must stand alone, with a blank line before and after it');
+});
+
+it('refuses a lone closing tag', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\nIntro.\n\n</Example>\n");
+
+    expect(fn (): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:7: <Example> must stand alone, with a blank line before and after it');
+});
+
+it('refuses a closing tag inside a paragraph', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\nIntro </Example> text.\n");
+
+    expect(fn (): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:5: <Example> must stand alone, with a blank line before and after it');
+});
+
+it('accepts a tag on its own between blank lines after a details element', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<details>\n<summary>More</summary>\n\n<Example name=\"forms/x/simple\" />\n\n</details>\n");
+
+    expect(new PageParser()->parse($this->sourceRoot, 'forms/x.md')->tags)->toHaveCount(1);
+});
+
+it('refuses an attribute the tag does not have', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<Example name=\"x\" foo=\"1\" />\n");
+
+    expect(fn (): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:5: <Example> has no attribute foo');
+});
+
+it('refuses a value on a bare flag', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<Example name=\"x\" open=\"yes\" />\n");
+
+    expect(fn (): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, "forms/x.md:5: <Example>'s open takes no value");
+});

@@ -85,7 +85,8 @@ final readonly class PanelRouteLoader
     /**
      * Mounts one panel for the domain it registers routes for: its own routes first, so a static
      * path of theirs wins over a page's placeholder, then its pages and resources, then the home
-     * route when no page sits at its root.
+     * route when nothing answers `GET` at its root; a route of its own there takes the home
+     * route's name as an alias, so `getUrl()` still generates the root's URL.
      *
      * @param array<string, string> $owners route name => the mount that claimed it, accumulated across panels
      */
@@ -151,14 +152,29 @@ final readonly class PanelRouteLoader
             $this->trackClassFile($routes, $resourceClass);
         }
 
-        if ($panel->getRootPage() === null) {
-            $this->claimRouteName($owners, $panel->generateRouteName('home'), sprintf('the home route of panel "%s"', $panel->getId()));
-
-            $routes->add($panel->generateRouteName('home'), new Route($panelPath, [
-                '_controller' => RedirectToHomeController::class,
-                '_sylament_panel' => $panel->getId(),
-            ], methods: ['GET']));
+        if ($panel->getRootPage() !== null) {
+            return;
         }
+
+        $home = $panel->generateRouteName('home');
+        $root = $this->findOwnGetRoute($own, $panelPath);
+
+        if ($root === $home) {
+            return;
+        }
+
+        $this->claimRouteName($owners, $home, sprintf('the home route of panel "%s"', $panel->getId()));
+
+        if ($root !== null) {
+            $routes->addAlias($home, $root);
+
+            return;
+        }
+
+        $routes->add($home, new Route($panelPath, [
+            '_controller' => RedirectToHomeController::class,
+            '_sylament_panel' => $panel->getId(),
+        ], methods: ['GET']));
     }
 
     /**
@@ -206,11 +222,25 @@ final readonly class PanelRouteLoader
      */
     private function assertOwnRoutesLeavePathFree(RouteCollection $own, Panel $panel, string $path, string $ownerDescription): void
     {
+        $name = $this->findOwnGetRoute($own, $path);
+
+        if ($name !== null) {
+            throw new LogicException(sprintf('The route "%s" a routes() closure of panel "%s" mounts answers GET at "%s", where %s is mounted: give it another path or method.', $name, $panel->getId(), $path, $ownerDescription));
+        }
+    }
+
+    /**
+     * The name of the first route of the panel's own answering `GET` at the path.
+     */
+    private function findOwnGetRoute(RouteCollection $own, string $path): ?string
+    {
         foreach ($own->all() as $name => $route) {
             if ($route->getPath() === $path && ($route->getMethods() === [] || in_array('GET', $route->getMethods(), true))) {
-                throw new LogicException(sprintf('The route "%s" a routes() closure of panel "%s" mounts answers GET at "%s", where %s is mounted: give it another path or method.', $name, $panel->getId(), $path, $ownerDescription));
+                return $name;
             }
         }
+
+        return null;
     }
 
     /**

@@ -145,7 +145,7 @@ The bundle tags the listener `kernel.event_listener`, so panels needs no `symfon
 
 ### `getUrl()` is the home route or the root page, and `getHomeUrl()` only the panel's own value
 
-[`getUrl()`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php) answers the absolute URL of the panel's root: the root page's route when a page sits there, else the `home` route, both through the router, so a domain panel's URL names its host.
+[`getUrl()`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php) answers the absolute URL of the panel's root: the root page's route when a page sits there, else the `home` route or the route of the panel's own the name aliases, all through the router, so a domain panel's URL names its host.
 Filament answers `url($this->getPath())` when no `home` route exists, on the current host; a page at the root is what removes the `home` route here, so its route is the one generated.
 [`getRedirectUrl()`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php) is Filament's arm for a panel without login or tenancy: the URL of the first item of the first navigation group, else `getUrl()`, where Filament answers `url($this->getPath())`.
 It reads [`getNavigation()`](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets), so a navigation item's URL comes back as its path, or `//host/path` across hosts.
@@ -249,13 +249,14 @@ The loader then prefixes every name with `generateRouteName('')`, mounts every p
 So `$panel->route('reports', ['year' => 2026])` generates it, and [the panel boots](#every-panel-route-boots-its-panel-before-its-controller-runs) before its controller runs.
 The panel's own routes are added before its pages and resources, as Filament registers them before the page loop, so a static `/articles/export` of its own wins over `/articles/{record}`.
 A route of its own that takes a page's or a resource page's route name, or answers `GET` on the exact path one is mounted at, throws a `LogicException` naming both, where Laravel lets one silently replace the other.
-A route of its own at the panel's root sits ahead of the `home` route there, which then only generates the root's URL.
+A route of its own answering `GET` at the panel's root takes the [`home` route](#the-home-route-answers-404-where-filament-would-redirect-it-to-itself)'s place there.
 The closure's file is tracked for the router cache; a collaborator it calls is not.
 
 ### The home route answers 404 where Filament would redirect it to itself
 
-The loader mounts `sylament.<panel>.home` at the panel's path, after the pages and resources, pointing at the `@internal` [`RedirectToHomeController`](../../../packages/panels/src/Controllers/RedirectToHomeController.php), only when no page sits at the panel's root.
-Filament from Laravel 13 leaves `home` out when any `GET` route claims the root, a route of the panel's own included; here such a route sits ahead of `home`, which keeps `getUrl()` generating the root's URL.
+The loader mounts `sylament.<panel>.home` at the panel's path, after the pages and resources, pointing at the `@internal` [`RedirectToHomeController`](../../../packages/panels/src/Controllers/RedirectToHomeController.php), only when nothing answers `GET` at the panel's root, on each of its domains.
+Filament from Laravel 13 leaves `home` out when any `GET` route claims the root, a route of the panel's own included, and so does the loader: a page there takes the root, and a route of the panel's own there takes it too, with `sylament.<panel>.home` as an alias of its name.
+The alias keeps `getUrl()` generating the root's URL, which Filament's answers through `url($this->getPath())` once its `home` route is gone; `$panel->route('home')` generates it too, where Laravel's `route()` throws on the missing name.
 It redirects to [`getRedirectUrl()`](#geturl-is-the-home-route-or-the-root-page-and-gethomeurl-only-the-panels-own-value), and answers 404 when that is `null`, as Filament's, or is the `home` route's own URL, absolute or as a path.
 Filament's non-auth arm sends a panel with no root page and no navigation item back to `url($this->getPath())`, which is the `home` route again: a redirect loop there.
 

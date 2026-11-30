@@ -65,11 +65,12 @@ describe('route names and URLs', function (): void {
             ->and($articles->filter(Selectors::NAVIGATION . ' a[href="/routing-domains"]'))->toHaveCount(1);
     });
 
-    it("answers a panel's URL with its home route when no page sits at its root, else with that page's", function (): void {
+    it("answers a panel's URL with its home route when no page sits at its root, else with that page's or its own route's there", function (): void {
         $panels = $this::getContainer()->get(PanelRegistry::class);
 
         expect($panels->get('routing-home')?->getUrl())->toBe('http://localhost/routing-home')
-            ->and($panels->get('panel-routing')?->getUrl())->toBe('http://localhost/panel-routing');
+            ->and($panels->get('panel-routing')?->getUrl())->toBe('http://localhost/panel-routing')
+            ->and($panels->get('routing-root')?->getUrl())->toBe('http://localhost/routing-root');
     });
 
     it("redirects a panel to its first navigation item's URL, else to the panel's URL", function (): void {

@@ -373,7 +373,7 @@ describe('domains', function (): void {
 });
 
 describe('routes of its own', function (): void {
-    it("mounts a panel's own routes before its pages, under its name, path, domains and panel, a root route of its own at the panel's root ahead of the home route", function (): void {
+    it("mounts a panel's own routes before its pages, under its name, path, domains and panel, a root route of its own taking the home route's place under its name", function (): void {
         $routes = new PanelRouteLoader(new PanelRegistry([new class extends PanelProvider {
             public function panel(Panel $panel): Panel
             {
@@ -388,12 +388,12 @@ describe('routes of its own', function (): void {
             'sylament.routing-own.a.routing.test.export',
             'sylament.routing-own.a.routing.test.overview',
             'sylament.routing-own.a.routing.test.pages.settings',
-            'sylament.routing-own.a.routing.test.home',
             'sylament.routing-own.b.routing.test.export',
             'sylament.routing-own.b.routing.test.overview',
             'sylament.routing-own.b.routing.test.pages.settings',
-            'sylament.routing-own.b.routing.test.home',
         ])
+            ->and(array_map(static fn (string $domain): ?string => $routes->getAlias("sylament.routing-own.{$domain}.home")?->getId(), ['a.routing.test', 'b.routing.test']))
+            ->toBe(['sylament.routing-own.a.routing.test.overview', 'sylament.routing-own.b.routing.test.overview'])
             ->and($routes->get('sylament.routing-own.b.routing.test.export')?->getPath())->toBe('/routing-own/export')
             ->and($routes->get('sylament.routing-own.b.routing.test.export')?->getHost())->toBe('b.routing.test')
             ->and($routes->get('sylament.routing-own.b.routing.test.export')?->getDefaults())->toBe(['_controller' => 'export', '_sylament_panel' => 'routing-own'])

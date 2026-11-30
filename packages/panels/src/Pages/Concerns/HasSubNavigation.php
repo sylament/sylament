@@ -122,28 +122,7 @@ trait HasSubNavigation
      */
     protected function processParentNavigationItems(array $items): array
     {
-        $itemsByParent = [];
-
-        foreach ($items as $item) {
-            $itemsByParent[$item->getParentItem() ?? ''][] = $item;
-        }
-
-        $roots = $itemsByParent[''] ?? [];
-        unset($itemsByParent['']);
-
-        foreach ($itemsByParent as $parentKey => $children) {
-            $parent = array_find($roots, static fn (NavigationItem $item): bool => $item->getKey() === (string) $parentKey || (string) $item->getLabel() === (string) $parentKey);
-
-            if ($parent === null) {
-                continue;
-            }
-
-            $mergedChildren = [...$parent->getChildItems(), ...$children];
-            usort($mergedChildren, static fn (NavigationItem $a, NavigationItem $b): int => $a->getSort() <=> $b->getSort());
-            $parent->childItems($mergedChildren);
-        }
-
-        return $roots;
+        return NavigationItem::nestUnderParentItems($items);
     }
 
     /**

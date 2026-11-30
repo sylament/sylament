@@ -63,6 +63,7 @@ Page and resource navigation reach the item through [static getters that return 
 ### An item is keyed by its label unless it names a key, and a page or resource item by its class
 
 `getKey()` answers `key()`, else the label's text, as Filament's does; a child names its parent through `parentItem()` by key or label.
+The panel's assembly and a page's protected `processParentNavigationItems()` both fold children through the item's `@internal` `nestUnderParentItems()`, so the panel and the band nest alike.
 Every item a page, a resource or a resource page builds carries `key(static::class)`, so `$navigationParentItem = ParentPage::class` names its parent in every locale, while a translated label only matches in the locale it was written in.
 
 ### A parent item must carry an icon, and a hidden child it is given still renders

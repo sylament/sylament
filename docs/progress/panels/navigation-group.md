@@ -42,6 +42,7 @@ The translated label is what the [sidebar persists a group's collapsed state und
 
 `NavigationGroup::fromEnum($case)` labels the group by support's `HasLabel::getLabel()` (a string, a `Markup` or a message), icons it by `HasIcon::getIcon()`, and sets `collapsed()` and `collapsible()` from the `Collapsible` contract, as Filament's does; a case implementing none of them is labelled by its name.
 The panel's [`navigationGroups(MyGroup::class)`](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets) registers one such group per case, keyed by the case name; an enum case an item names without that registration gets its label and icon but not its collapsed state, as in Filament.
+Both read the label and icon through the group's `@internal` `labelAndIconFromEnum()`, so the two arms cannot drift; only `fromEnum()` adds the `Collapsible` arm.
 
 ### A group's sidebar attributes print on its entry, under its own group label
 

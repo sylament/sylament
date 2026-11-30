@@ -12,8 +12,6 @@ use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Pages\Page;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
-use Sylament\Support\Contracts\HasIcon;
-use Sylament\Support\Contracts\HasLabel;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use UnitEnum;
@@ -226,7 +224,7 @@ trait HasNavigation
 
         foreach ($buckets as $bucket) {
             $bucketItems = array_values(array_filter(
-                $this->processParentNavigationItems($bucket['items']),
+                NavigationItem::nestUnderParentItems($bucket['items']),
                 static fn (NavigationItem $item): bool => $item->getChildItems() !== [] || filled($item->getUrl()),
             ));
 
@@ -261,14 +259,8 @@ trait HasNavigation
             } else {
                 $group = NavigationGroup::make($registered ?? $name);
 
-                if ($groupEnum instanceof HasLabel) {
-                    $group->label($groupEnum->getLabel());
-                } elseif ($groupEnum instanceof TranslatableInterface) {
-                    $group->label($groupEnum);
-                }
-
-                if ($groupEnum instanceof HasIcon) {
-                    $group->icon($groupEnum->getIcon());
+                if ($groupEnum instanceof UnitEnum) {
+                    $group->labelAndIconFromEnum($groupEnum);
                 }
             }
 
@@ -284,37 +276,6 @@ trait HasNavigation
         usort($groups, static fn (array $a, array $b): int => $a[0] <=> $b[0]);
 
         return array_column($groups, 1);
-    }
-
-    /**
-     * @param array<NavigationItem> $items
-     *
-     * @return array<NavigationItem>
-     */
-    private function processParentNavigationItems(array $items): array
-    {
-        $itemsByParent = [];
-
-        foreach ($items as $item) {
-            $itemsByParent[$item->getParentItem() ?? ''][] = $item;
-        }
-
-        $roots = $itemsByParent[''] ?? [];
-        unset($itemsByParent['']);
-
-        foreach ($itemsByParent as $parentKey => $children) {
-            $parent = array_find($roots, static fn (NavigationItem $item): bool => $item->getKey() === (string) $parentKey || (string) $item->getLabel() === (string) $parentKey);
-
-            if ($parent === null) {
-                continue;
-            }
-
-            $mergedChildren = [...$parent->getChildItems(), ...$children];
-            usort($mergedChildren, static fn (NavigationItem $a, NavigationItem $b): int => $a->getSort() <=> $b->getSort());
-            $parent->childItems($mergedChildren);
-        }
-
-        return $roots;
     }
 
     private function cloneNavigationGroup(NavigationGroup $group): NavigationGroup

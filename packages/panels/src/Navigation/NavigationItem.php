@@ -145,9 +145,9 @@ class NavigationItem extends Component
         return $this;
     }
 
-    public function parentItem(string|Closure|null $item): static
+    public function parentItem(string|Closure|null $group): static
     {
-        $this->parentItem = $item;
+        $this->parentItem = $group;
 
         return $this;
     }
@@ -300,6 +300,39 @@ class NavigationItem extends Component
     public function getChildItems(): array
     {
         return $this->evaluate($this->childItems);
+    }
+
+    /**
+     * @internal the nesting pass the panel's navigation and a page's sub-navigation share: each item naming a parent by key or label joins that root's children in sort order, and a child whose parent `$items` lacks is dropped
+     *
+     * @param array<NavigationItem> $items
+     *
+     * @return array<NavigationItem>
+     */
+    public static function nestUnderParentItems(array $items): array
+    {
+        $itemsByParent = [];
+
+        foreach ($items as $item) {
+            $itemsByParent[$item->getParentItem() ?? ''][] = $item;
+        }
+
+        $roots = $itemsByParent[''] ?? [];
+        unset($itemsByParent['']);
+
+        foreach ($itemsByParent as $parentKey => $children) {
+            $parent = array_find($roots, static fn (NavigationItem $item): bool => $item->getKey() === (string) $parentKey || (string) $item->getLabel() === (string) $parentKey);
+
+            if ($parent === null) {
+                continue;
+            }
+
+            $mergedChildren = [...$parent->getChildItems(), ...$children];
+            usort($mergedChildren, static fn (NavigationItem $a, NavigationItem $b): int => $a->getSort() <=> $b->getSort());
+            $parent->childItems($mergedChildren);
+        }
+
+        return $roots;
     }
 
     public function isHidden(): bool

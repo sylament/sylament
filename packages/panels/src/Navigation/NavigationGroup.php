@@ -54,17 +54,7 @@ class NavigationGroup extends Component
 
     public static function fromEnum(UnitEnum $case): static
     {
-        $group = static::make();
-
-        $group->label(match (true) {
-            $case instanceof HasLabel => $case->getLabel(),
-            $case instanceof TranslatableInterface => $case,
-            default => $case->name,
-        });
-
-        if ($case instanceof IconContract) {
-            $group->icon($case->getIcon());
-        }
+        $group = static::make()->label($case->name)->labelAndIconFromEnum($case);
 
         if ($case instanceof Collapsible) {
             $group->collapsed($case->isCollapsed());
@@ -72,6 +62,24 @@ class NavigationGroup extends Component
         }
 
         return $group;
+    }
+
+    /**
+     * @internal the label and icon a case's contracts give a group, which `fromEnum()` and the panel's group for an unregistered case share; a case implementing neither label contract keeps the label the group has
+     */
+    public function labelAndIconFromEnum(UnitEnum $case): static
+    {
+        if ($case instanceof HasLabel) {
+            $this->label($case->getLabel());
+        } elseif ($case instanceof TranslatableInterface) {
+            $this->label($case);
+        }
+
+        if ($case instanceof IconContract) {
+            $this->icon($case->getIcon());
+        }
+
+        return $this;
     }
 
     public function label(string|Markup|Template|TranslatableInterface|Closure|null $label): static

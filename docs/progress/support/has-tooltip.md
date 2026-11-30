@@ -17,6 +17,7 @@ Tables' column tier has its own [`Columns\Concerns\HasTooltip`](../../../package
 | [`tooltip()`](../../../packages/support/src/Components/Concerns/HasTooltip.php) | [`tooltip()`](../../../vendor/filament/support/src/Concerns/HasTooltip.php) | done | — | [translations.md](../translations.md#idiom) · [semantics](#a-message-is-translated-by-the-getter-so-a-reader-still-gets-a-string-or-markup) · [diverges](#a-tooltip-renders-as-a-native-title-attribute) |
 | [`getTooltip()`](../../../packages/support/src/Components/Concerns/HasTooltip.php) | [`getTooltip()`](../../../vendor/filament/support/src/Concerns/HasTooltip.php) | done | — | — |
 | [`hasTooltip()`](../../../packages/support/src/Components/Concerns/HasTooltip.php) | [`hasTooltip()`](../../../vendor/filament/support/src/Concerns/HasTooltip.php) | done | — | — |
+| A tooltip component that renders a tooltip, `Markup` included, as a popover rather than a native `title` | Filament's `x-tooltip` through `@ryangjchandler/alpine-tooltip` and its `tooltip.js` | todo | — | [diverges](#a-tooltip-renders-as-a-native-title-attribute) |
 
 ## Semantics
 

@@ -12,6 +12,7 @@ use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ArchiveDigest;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ArchiveNotice;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListArchivedArticles;
+use UnitEnum;
 
 /**
  * Mounted under a slug that starts with another resource's, configures its own navigation item, and
@@ -25,7 +26,7 @@ final class ArticleArchiveResource extends Resource
 
     protected static ?string $navigationLabel = 'Archive';
 
-    protected static ?string $navigationGroup = 'Records';
+    protected static string|UnitEnum|null $navigationGroup = 'Records';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicons:rectangle-stack';
 

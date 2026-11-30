@@ -6,6 +6,7 @@ use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
+use Twig\Markup;
 
 it("marks the item of the page shown as the current page in its active icon, every other item linking plainly under its own", function (): void {
     $shelf = fn (string $uri): Crawler => $this->visit($uri)->filter(Selectors::NAVIGATION . ' a[href="/shell/shelf"]');
@@ -40,4 +41,35 @@ it('shows a badge it is given, 0 included, in its colour or primary, and none on
         ->and($badge('/alerts', 'danger')->text())->toBe('3')
         ->and($page->filter(Selectors::NAVIGATION . ' a[href="/shell/settings"]')->count())->toBe(1)
         ->and($page->filter(Selectors::NAVIGATION . ' a[href="/shell/settings"] ' . SupportSelectors::BADGE)->count())->toBe(0);
+});
+
+it('lists its child items while it has no link, is the page shown or holds it, marking itself as holding it rather than current', function (): void {
+    $children = fn (): array => [
+        NavigationItem::make('Novels')->sort(2)->url('/novels'),
+        NavigationItem::make('Poems')->sort(1)->url('/poems')->activeWhen(fn (): bool => false),
+    ];
+    $render = fn (NavigationItem $item, ?array $childItems = null): Crawler => $this->renderTwigComponent('SylamentPanels:SidebarItem', ['item' => $item->icon('support:star')->childItems($childItems ?? $children())])->crawler();
+
+    $linkless = $render(NavigationItem::make('Shelves'));
+    $linked = $render(NavigationItem::make('Shelves')->url('/shelves'));
+    $current = $render(NavigationItem::make('Shelves')->url('/shelves')->activeWhen(fn (): bool => true));
+    $holding = $render(NavigationItem::make('Shelves')->url('/shelves')->activeWhen(fn (): bool => true), [NavigationItem::make('Novels')->url('/novels')->activeWhen(fn (): bool => true)]);
+
+    expect($linkless->filter(Selectors::NAVIGATION_CHILD_ITEMS . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text()))->toBe(['Novels', 'Poems'])
+        ->and($linked->filter(Selectors::NAVIGATION_CHILD_ITEMS))->toHaveCount(0)
+        ->and($current->filter(Selectors::NAVIGATION_CHILD_ITEMS . ' a')->count())->toBe(2)
+        ->and($holding->filter('a[aria-current="page"]')->each(fn (Crawler $link): ?string => $link->attr('href')))->toBe(['/novels'])
+        ->and($holding->filter(Selectors::NAVIGATION_ITEM_WITH_ACTIVE_CHILD . ' a')->first()->attr('href'))->toBe('/shelves');
+});
+
+it("titles its badge with its tooltip, handed the badge, as plain text, and carries its own attributes on its entry", function (): void {
+    $item = fn (mixed $tooltip): NavigationItem => NavigationItem::make('Inbox')->url('/inbox')->badge('12')->badgeTooltip($tooltip)->extraAttributes(['class' => 'inbox', 'data-inbox' => 'on']);
+    $render = fn (NavigationItem $item): Crawler => $this->renderTwigComponent('SylamentPanels:SidebarItem', ['item' => $item])->crawler();
+
+    $closure = $render($item(fn (?string $badge): string => "{$badge} unread"));
+
+    expect($closure->filter(SupportSelectors::BADGE)->attr('title'))->toBe('12 unread')
+        ->and($render($item(new Markup('<b>Unread</b> mail', 'UTF-8')))->filter(SupportSelectors::BADGE)->attr('title'))->toBe('Unread mail')
+        ->and($render($item(null))->filter(SupportSelectors::BADGE)->attr('title'))->toBeNull()
+        ->and([$closure->filter('li')->attr('data-inbox'), $closure->filter('li')->matches('.sy-pa-sidebar-item.inbox')])->toBe(['on', true]);
 });

@@ -1,5 +1,5 @@
 ---
-description: 'The sidebar navigation item: label, icon, url, badge, sort, group, visibility and active state.'
+description: 'The sidebar navigation item: key, label, icon, url, badge and its tooltip, sort, group, parent and children, attributes, visibility and active state.'
 ports:
   - vendor/filament/filament/src/Navigation/NavigationItem.php
 owns:
@@ -7,47 +7,35 @@ owns:
 ---
 # NavigationItem (panels)
 
-`Sylament\Panels\Navigation\NavigationItem` extends support's `Component` and composes its `HasIcon`.
+`Sylament\Panels\Navigation\NavigationItem` extends support's `Component` and composes its `HasIcon`, `HasBadgeTooltip` and `HasExtraAttributes`.
 
 ## Surface
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`make()`](../../../packages/panels/src/Navigation/NavigationItem.php) / `label()` / `getLabel()` | [`NavigationItem.php`](../../../vendor/filament/filament/src/Navigation/NavigationItem.php)'s constructor, `make()` and label pair | done | — | [semantics](#make-without-a-label-leaves-getlabel-fatal) · [semantics](#a-label-a-badge-or-a-group-may-be-a-message-translated-in-its-getter) |
+| [`key()` / `getKey()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the key pair | done | — | [semantics](#an-item-is-keyed-by-its-label-unless-it-names-a-key-and-a-page-or-resource-item-by-its-class) |
 | [`icon()` / `getIcon()`](../../../packages/support/src/Components/Concerns/HasIcon.php) through `HasIcon` | the icon pair | done | — | — |
 | [`activeIcon()` / `getActiveIcon()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the active-icon pair | done | — | — |
 | [`url()` / `getUrl()`](../../../packages/panels/src/Navigation/NavigationItem.php) / `openUrlInNewTab()` / `shouldOpenUrlInNewTab()` | the url and new-tab pairs | done | — | [diverges](#a-user-derived-navigation-url-must-be-validated-before-it-reaches-href) |
 | [`badge()` / `getBadge()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the badge pair | done | — | [diverges](#badge-preserves-a-badge-colour-set-before-it) · [semantics](#a-label-a-badge-or-a-group-may-be-a-message-translated-in-its-getter) |
-| [`badgeColor()` / `getBadgeColor()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the badge-colour pair | done | — | [diverges](#getbadgecolor-takes-no-badge-argument) |
-| [`group()` / `getGroup()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the group pair | done | — | [diverges](#group-and-getgroup-carry-no-unitenum-arm) · [semantics](#a-label-a-badge-or-a-group-may-be-a-message-translated-in-its-getter) |
+| [`badgeColor()` / `getBadgeColor()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the badge-colour pair | done | — | — |
+| [`group()` / `getGroup()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the group pair | done | — | [semantics](#a-label-a-badge-or-a-group-may-be-a-message-translated-in-its-getter) · [panel.md](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets) |
 | [`sort()` / `getSort()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the sort pair | done | — | — |
 | [`visible()` / `hidden()` / `isVisible()` / `isHidden()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the visibility pairs, hidden winning | done | — | — |
 | [`activeWhen()` / `isActive()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the memoising active-state pair | done | — | [panel.md](panel.md#navigation-is-assembled-on-the-panel-not-by-a-navigationmanager) |
 | [`setEvaluationServices()`](../../../packages/panels/src/Navigation/NavigationItem.php) and its closure seam | `app()->make()` inside Filament's closure evaluation | done | — | [diverges](#the-item-hands-its-own-services-to-evaluated-closures) · [semantics](#the-evaluation-services-are-a-container-build-requirement) |
-| `key()` / `getKey()` | the key pair | todo | — | [detail](#the-nesting-arm-waits-on-key) |
-| `parentItem()` / `getParentItem()` / `childItems()` / `getChildItems()` / `hasActiveChildItems()`, and `getIcon()`'s parent-without-icon refusal | the nesting arm | todo | — | [detail](#the-nesting-arm-waits-on-key) |
+| [`parentItem()` / `getParentItem()` / `childItems()` / `getChildItems()` / `hasActiveChildItems()`](../../../packages/panels/src/Navigation/NavigationItem.php), and `getIcon()`'s parent-without-icon refusal | the nesting arm | done | — | [semantics](#a-parent-item-must-carry-an-icon-and-a-hidden-child-it-is-given-still-renders) · [panel.md](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets) |
 | `isChildItemsActive()` | the nesting arm | skipped | — | [deprecated for `hasActiveChildItems()`](../README.md#statuses) |
-| `HasBadgeTooltip` | [`Support/Concerns/HasBadgeTooltip.php`](../../../vendor/filament/support/src/Concerns/HasBadgeTooltip.php) | todo | — | [detail](#the-badge-tooltip-and-extra-attributes-wait-on-a-sidebar-template-that-renders-them) |
-| `HasExtraAttributes` | [`Support/Concerns/HasExtraAttributes.php`](../../../vendor/filament/support/src/Concerns/HasExtraAttributes.php) | todo | — | [detail](#the-badge-tooltip-and-extra-attributes-wait-on-a-sidebar-template-that-renders-them) |
-
-## Details
-
-### The nesting arm waits on `key()`
-
-`key()` is the identity a nested item is addressed by, and `getKey()` falls back to the label, so it earns its keep only once items nest.
-The nesting arm lands whole with it: the parent and child pairs, `hasActiveChildItems()`, and the `LogicException` Filament's `getIcon()` throws for a parent item with no icon.
-[The band's `processParentNavigationItems()` pass](has-sub-navigation.md#item-nesting-waits-on-navigationitems-nesting-arm) waits on the same arm.
-
-### The badge tooltip and extra attributes wait on a sidebar template that renders them
-
-Support ships both concerns ([`HasBadgeTooltip`](../../../packages/support/src/Components/Concerns/HasBadgeTooltip.php) and [`HasExtraAttributes`](../../../packages/support/src/Components/Concerns/HasExtraAttributes.php)), and `NavigationItem` composes neither.
-[`SidebarItem`](../../../packages/panels/templates/components/SidebarItem/index.html.twig) renders no badge tooltip and no item attribute bag, so composing either would publish a setter with no effect.
+| `isActiveWhen()` | the active-state pair | skipped | — | [deprecated for `activeWhen()`](../README.md#statuses) |
+| [`HasBadgeTooltip`](../../../packages/support/src/Components/Concerns/HasBadgeTooltip.php): `badgeTooltip()` / `getBadgeTooltip()` | [`Support/Concerns/HasBadgeTooltip.php`](../../../vendor/filament/support/src/Concerns/HasBadgeTooltip.php) | done | — | [layout-templates.md](layout-templates.md#a-navigation-badge-tooltip-is-the-badges-native-title) |
+| [`HasExtraAttributes`](../../../packages/support/src/Components/Concerns/HasExtraAttributes.php): `extraAttributes()` / `getExtraAttributes()` / `getExtraAttributeBag()` | [`Support/Concerns/HasExtraAttributes.php`](../../../vendor/filament/support/src/Concerns/HasExtraAttributes.php) | done | — | [has-extra-attributes.md](../support/has-extra-attributes.md) |
 
 ## Semantics
 
 ### `make()` without a label leaves `getLabel()` fatal
 
-`NavigationItem::$label` is typed `string|TranslatableInterface|Closure` with no default and no constructor assignment, so it is a typed-but-uninitialised property.
+`NavigationItem::$label` is typed `string|Markup|Template|TranslatableInterface|Closure` with no default and no constructor assignment, so it is a typed-but-uninitialised property.
 `NavigationItem::make()` only calls `label()` when a label is `filled()`, which means `NavigationItem::make()->getLabel()` throws `Error: Typed property … must not be accessed before initialization` rather than returning `null`.
 That is Filament's shape exactly — its constructor guards the same `label()` call with `filled()` over the same undefaulted property — and it is deliberate: a navigation item with no label is not a valid item, and the fatal names the missing call.
 The reason it reads like a bug is the nullable parameter on `make()`, which exists so a `Closure` label can be passed positionally; nothing else about it says the label is optional.
@@ -63,12 +51,24 @@ A `new`-built item is unaffected, because the setter only fires through the cont
 
 ### A label, a badge or a group may be a message, translated in its getter
 
-`label()`, `badge()`, `group()` and `make()` take a `TranslatableInterface` beside the arms they already had, and `getLabel()`, `getBadge()` and `getGroup()` keep returning strings, translated through the item's own translator, so a template and the panel's navigation assembly never meet a message.
+`label()` and `make()` take the human-text union (`string|Markup|Template|TranslatableInterface|Closure`, where Filament types `string|Htmlable|Closure`), and `getLabel()` returns a string or a `Markup`.
+`badge()` and `group()` take a `TranslatableInterface` beside Filament's arms, and `getBadge()` and `getGroup()` return the translated string, so a template and the panel's navigation assembly never meet a message.
+`group()` also takes a `UnitEnum`, which `getGroup()` returns as it is, checked before the message arm: an enum case that is itself a `TranslatableInterface` stays the case, so the panel buckets it as an enum group and reads its label off the case.
 A message passes `make()`'s `filled()` gate, as any object does.
 The translation runs before the panel [uses the group as a key](panel.md#the-brand-name-and-a-registered-navigation-group-may-be-messages).
 An item built with `new` has no translator, so a message throws a `LogicException` naming the class, while a string renders as it is.
 A message badge is translated like a label; a numeric badge is the caller's string and is never touched.
 Page and resource navigation reach the item through [static getters that return messages](page.md#a-static-getter-returns-a-message-and-the-item-that-reads-it-translates-it).
+
+### An item is keyed by its label unless it names a key, and a page or resource item by its class
+
+`getKey()` answers `key()`, else the label's text, as Filament's does; a child names its parent through `parentItem()` by key or label.
+Every item a page, a resource or a resource page builds carries `key(static::class)`, so `$navigationParentItem = ParentPage::class` names its parent in every locale, while a translated label only matches in the locale it was written in.
+
+### A parent item must carry an icon, and a hidden child it is given still renders
+
+`getIcon()` throws Filament's `LogicException` (*"Navigation item [Shelves] has child items but no icon."*) for an item that has children and no icon, so the sidebar, the band's menu and any other reader of the icon refuses the parent rather than drawing a list with no anchor.
+`childItems()` takes an array or a closure; children folded in by the panel's assembly are visible ones, but a hidden item passed to `childItems()` by hand is rendered, as Filament's templates render it, since nothing filters a child list.
 
 ## Divergences
 
@@ -77,18 +77,6 @@ Page and resource navigation reach the item through [static getters that return 
 Filament's `badge($badge, $color = null)` assigns `$this->badgeColor = $color` unconditionally, so `->badgeColor('danger')->badge('12')` silently clears the colour back to `null`.
 Ours writes the colour only when one is passed, so the earlier `badgeColor()` survives and the two setters compose in either order.
 The cost is that `badge()` cannot clear a colour; `badgeColor(null)` does that, which is the explicit spelling anyway.
-
-### `group()` and `getGroup()` carry no `UnitEnum` arm
-
-Filament types the group `string | UnitEnum | Closure | null` and returns `string | UnitEnum | null`, so an enum case can name a group and `NavigationGroup::fromEnum()` reads its label and icon off the case.
-Ours is string-only.
-The enum arm lands with [`fromEnum()`](navigation-group.md#fromenum-waits-on-the-collapsible-enum-contract), which waits on the `Collapsible` enum contract (support ports `HasLabel` and `HasIcon`) — deferring it here keeps the two halves from disagreeing about what a group key is.
-
-### `getBadgeColor()` takes no `$badge` argument
-
-Filament's `getBadgeColor(?string $badge = null)` injects `['badge' => $badge]` into the closure evaluation, so a colour closure can branch on the badge value it is colouring (`fn ($badge) => $badge > 10 ? 'danger' : 'gray'`).
-Nothing here calls it with an argument — `SidebarItem` reads `item.getBadgeColor` — so the parameter would be dead weight that still has to be threaded through every caller.
-It returns with the first surface that passes a badge in.
 
 ### A user-derived navigation URL must be validated before it reaches `href`
 

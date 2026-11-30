@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\Navigation\NavigationBuilder;
+use Sylament\Panels\Navigation\NavigationItem;
+use Sylament\Panels\Panel;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
@@ -48,4 +51,17 @@ it("carries on its root only the shell's own attributes, none named after a layo
     $root = $this->visit('/shell/shelf')->filter('body > .sy-pa-body')->getNode(0);
 
     expect(array_map(static fn (object $attribute): string => $attribute->name, iterator_to_array($root?->attributes ?? [], preserve_keys: false)))->toBe(['class', 'data-controller', 'data-action']);
+});
+
+it("assembles the panel's navigation once for the sidebar it draws", function (): void {
+    $calls = 0;
+    $panel = Panel::make()->id('panel-counted')->navigation(function (NavigationBuilder $builder) use (&$calls): NavigationBuilder {
+        $calls++;
+
+        return $builder->items([NavigationItem::make('Home')->url('/home')]);
+    });
+
+    $sidebar = $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => $panel])->crawler()->filter(Selectors::NAVIGATION);
+
+    expect([$sidebar->filter(Selectors::NAVIGATION_ITEM_LABEL)->text(), $calls])->toBe(['Home', 1]);
 });

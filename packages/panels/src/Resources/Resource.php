@@ -38,6 +38,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
+use UnitEnum;
 
 use function Sylament\Support\blank;
 use function Sylament\Support\filled;
@@ -75,7 +76,11 @@ abstract class Resource
 
     protected static ?int $navigationSort = null;
 
-    protected static ?string $navigationGroup = null;
+    protected static string|UnitEnum|null $navigationGroup = null;
+
+    protected static ?string $navigationParentItem = null;
+
+    protected static string|Markup|null $navigationBadgeTooltip = null;
 
     protected static bool $shouldRegisterNavigation = true;
 
@@ -503,11 +508,14 @@ abstract class Resource
 
         return [
             NavigationItem::make($this->getNavigationLabel())
+                ->key(static::class)
                 ->group($this->getNavigationGroup())
+                ->parentItem($this->getNavigationParentItem())
                 ->icon($this->getNavigationIcon())
                 ->activeIcon($this->getActiveNavigationIcon())
                 ->sort($this->getNavigationSort())
                 ->badge($this->getNavigationBadge(), color: $this->getNavigationBadgeColor())
+                ->badgeTooltip($this->getNavigationBadgeTooltip())
                 ->url(fn (UrlGeneratorInterface $urlGenerator): string => $urlGenerator->generate($indexRouteName))
                 ->activeWhen(function (RequestStack $requestStack) use ($routeBaseName): bool {
                     $route = $requestStack->getCurrentRequest()?->attributes->get('_route');
@@ -537,14 +545,49 @@ abstract class Resource
         return static::$navigationSort;
     }
 
-    public function getNavigationGroup(): string|TranslatableInterface|null
+    public function getNavigationGroup(): string|UnitEnum|TranslatableInterface|null
     {
         return static::$navigationGroup;
+    }
+
+    public static function navigationGroup(string|UnitEnum|null $group): void
+    {
+        static::$navigationGroup = $group;
+    }
+
+    public function getNavigationParentItem(): ?string
+    {
+        return static::$navigationParentItem;
+    }
+
+    public static function navigationParentItem(?string $item): void
+    {
+        static::$navigationParentItem = $item;
+    }
+
+    public static function navigationIcon(string|BackedEnum $icon): void
+    {
+        static::$navigationIcon = $icon;
+    }
+
+    public static function navigationLabel(?string $label): void
+    {
+        static::$navigationLabel = $label;
+    }
+
+    public static function navigationSort(?int $sort): void
+    {
+        static::$navigationSort = $sort;
     }
 
     public function getNavigationBadge(): string|TranslatableInterface|null
     {
         return null;
+    }
+
+    public function getNavigationBadgeTooltip(): string|Markup|TranslatableInterface|null
+    {
+        return static::$navigationBadgeTooltip;
     }
 
     /**

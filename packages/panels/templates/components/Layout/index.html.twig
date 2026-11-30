@@ -41,7 +41,7 @@
 
         {% block layout_sidebar %}
             <twig:SylamentPanels:Sidebar
-                :navigation="panel?.getNavigation ?? []"
+                :navigation="panel ? panel.getNavigation : []"
                 :brandName="panel?.getBrandName"
                 :brandLogo="panel?.getBrandLogo"
                 :darkModeBrandLogo="panel?.getDarkModeBrandLogo"

@@ -11,6 +11,7 @@ use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Twig\Error\RuntimeError;
 
 it('keeps a badge colour set before its badge, takes the one given with it, and draws primary once the colour is cleared', function (): void {
     $badge = fn (NavigationItem $item): Crawler => $this->renderTwigComponent('SylamentPanels:SidebarItem', ['item' => $item->url('/inbox')])->crawler()->filter(SupportSelectors::BADGE);
@@ -55,4 +56,17 @@ it('hands its closures the router, the request stack and the icon manager when m
     expect([$link->attr('href'), $link->attr('aria-current'), $link->filter('svg')->text()])->toBe(['/admin/articles', 'page', 'Star'])
         ->and(fn (): ?string => new NavigationItem()->label('Articles')->url(fn (UrlGeneratorInterface $router): string => '/articles')->getUrl())
         ->toThrow(RuntimeException::class, 'An attempt was made to evaluate a closure for [Sylament\Panels\Navigation\NavigationItem], but [$router] was unresolvable.');
+});
+
+it('colours its badge by a closure handed the badge it colours', function (): void {
+    $item = NavigationItem::make('Inbox')->url('/inbox')->badge('12')->badgeColor(fn (?string $badge): string => (int) $badge > 10 ? 'danger' : 'gray');
+
+    expect($this->renderTwigComponent('SylamentPanels:SidebarItem', ['item' => $item])->crawler()->filter(SupportSelectors::BADGE)->matches(SupportSelectors::color('danger')))->toBeTrue();
+});
+
+it('refuses to be drawn as a parent without an icon, naming itself', function (): void {
+    $item = NavigationItem::make('Shelves')->childItems([NavigationItem::make('Novels')->url('/novels')]);
+
+    expect(fn () => $this->renderTwigComponent('SylamentPanels:SidebarItem', ['item' => $item]))
+        ->toThrow(RuntimeError::class, 'Navigation item [Shelves] has child items but no icon. Parent items must have an icon to ensure a proper user experience.');
 });

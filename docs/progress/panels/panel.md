@@ -13,8 +13,9 @@ ports:
   - vendor/filament/filament/src/Panel/Concerns/HasIcons.php
   - vendor/filament/filament/src/Panel/Concerns/HasId.php
   - vendor/filament/filament/src/Panel/Concerns/HasNavigation.php
+  - vendor/filament/filament/src/Navigation/NavigationBuilder.php
+  - vendor/filament/filament/src/Navigation/NavigationManager.php
   - vendor/filament/filament/src/Panel/Concerns/HasRenderHooks.php
-  - vendor/filament/filament/src/Panel/Concerns/HasRoutes.php
   - vendor/filament/filament/src/Panel/Concerns/HasSidebar.php
   - vendor/filament/filament/src/Panel/Concerns/HasTheme.php
   - vendor/filament/filament/src/FontProviders/
@@ -31,6 +32,7 @@ owns:
   - packages/panels/src/Exceptions/NoDefaultPanelSetException.php
   - packages/panels/src/FontProviders/
   - packages/panels/src/Icons/PanelIconFinder.php
+  - packages/panels/src/Navigation/NavigationBuilder.php
   - packages/panels/src/Panel.php
   - packages/panels/src/Panel/Concerns/HasAssets.php
   - packages/panels/src/Panel/Concerns/HasBrandLogo.php
@@ -45,7 +47,6 @@ owns:
   - packages/panels/src/Panel/Concerns/HasImportmap.php
   - packages/panels/src/Panel/Concerns/HasNavigation.php
   - packages/panels/src/Panel/Concerns/HasRenderHooks.php
-  - packages/panels/src/Panel/Concerns/HasRoutes.php
   - packages/panels/src/Panel/Concerns/HasSidebar.php
   - packages/panels/src/Panel/Concerns/HasTheme.php
   - packages/panels/src/PanelProvider.php
@@ -68,20 +69,19 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 | A per-panel locale, set by a `bootUsing()` callback on `LocaleSwitcher` and the main request | no Filament counterpart: a Filament panel has no locale setter | done | — | [semantics](#a-panel-takes-its-own-locale-from-a-boot-callback-on-the-switcher-and-the-main-request) · [semantics](#an-applications-own-live-component-in-a-panel-page-reads-the-app-wide-colours-icons-and-locale-on-its-live-requests) |
 | `register()` | `Panel::register()` | skipped | — | [diverges](#only-plugins-register-at-runtime-and-boot-runs-the-plugins-boot-then-its-callbacks) |
 | [`HasId`](../../../packages/panels/src/Panel/Concerns/HasId.php): `id()` / `getId()` | [`Panel/Concerns/HasId.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasId.php) | done | — | [semantics](#a-panelconfigureusing-closure-runs-inside-id) |
-| [`HasRoutes`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php): `path()` / `getPath()` | [`Panel/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasRoutes.php) | done | — | [routing.md](routing.md#the-route-import-carries-no-prefix-because-the-panel-path-is-authoritative) |
-| `HasRoutes`: domains, the home URL, the route closures, `getUrl()` and `getRedirectUrl()` | the rest of `HasRoutes.php` | todo | — | — |
 | [`HasComponents`](../../../packages/panels/src/Panel/Concerns/HasComponents.php): `pages()` / `resources()` / `getPages()` / `getResources()` | [`Panel/Concerns/HasComponents.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasComponents.php) | done | — | [diverges](#getpages-re-indexes-where-filament-keeps-array_uniques-gapped-keys) · [semantics](#a-registered-page-or-resource-is-validated-by-the-route-loader-not-at-registration) |
 | `HasComponents`: `discoverPages()`, `discoverResources()`, `discoverClusters()`, `discoverWidgets()`, `discoverLivewireComponents()` and the component cache | the discovery arms | todo | — | [detail](#filesystem-discovery-would-return-only-as-a-convenience-over-service-registration) |
 | `HasComponents`: `widgets()` / `getWidgets()` | the widget registration arm | blocked | a `Widget` class in `sylament/widgets` | — |
 | `HasComponents`: page and resource configurations, clusters, `getModelResource()`, the relation-manager read-only default and the create / edit page redirects | the rest of `HasComponents.php` | todo | — | [custom-pages.md](custom-pages.md#the-configuration-object-is-not-ported) |
-| [`HasNavigation`](../../../packages/panels/src/Panel/Concerns/HasNavigation.php): `navigationGroups()` / `navigationItems()` / their getters / `getNavigation()` | [`Panel/Concerns/HasNavigation.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasNavigation.php) | done | — | [semantics](#getnavigation-merges-every-source-before-it-sorts-and-buckets) · [diverges](#navigation-is-assembled-on-the-panel-not-by-a-navigationmanager) · [diverges](#the-brand-name-and-a-registered-navigation-group-may-be-messages) · [diverges](#resource-navigation-is-pulled-through-the-registry-not-pushed-by-the-resource) · [semantics](#a-new-built-panel-cannot-assemble-resource-navigation) |
-| `HasNavigation`: `navigation()`, `NavigationBuilder`, `hasNavigation()` / `hasNavigationBuilder()` | the navigation builder | todo | — | [detail](#the-navigation-builder-escape-hatch-is-deferred-not-rejected) |
+| [`HasNavigation`](../../../packages/panels/src/Panel/Concerns/HasNavigation.php): `navigationGroups()`, an enum class among them, / `navigationItems()` / their getters / `getNavigation()` | [`Panel/Concerns/HasNavigation.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasNavigation.php) and [`NavigationManager.php`](../../../vendor/filament/filament/src/Navigation/NavigationManager.php) | done | — | [semantics](#getnavigation-merges-every-source-before-it-sorts-and-buckets) · [diverges](#navigation-is-assembled-on-the-panel-not-by-a-navigationmanager) · [diverges](#the-brand-name-and-a-registered-navigation-group-may-be-messages) · [diverges](#resource-navigation-is-pulled-through-the-registry-not-pushed-by-the-resource) · [semantics](#a-new-built-panel-cannot-assemble-resource-navigation) · [diverges](#groups-follow-their-registration-then-enum-cases-in-case-order-then-the-remaining-names) · [diverges](#a-name-and-an-enum-case-of-that-name-stay-two-groups) |
+| [`HasNavigation`](../../../packages/panels/src/Panel/Concerns/HasNavigation.php): `navigation()` / `buildNavigation()` / `hasNavigation()` / `hasNavigationBuilder()`, and [`NavigationBuilder`](../../../packages/panels/src/Navigation/NavigationBuilder.php) | [`Panel/Concerns/HasNavigation.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasNavigation.php) and [`Navigation/NavigationBuilder.php`](../../../vendor/filament/filament/src/Navigation/NavigationBuilder.php) | done | — | [semantics](#the-navigation-builder-replaces-the-derived-navigation-built-once-per-assembly) · [semantics](#a-page-or-resource-you-do-not-own-is-tweaked-by-its-setters-the-builder-or-a-decorator) |
+| `NavigationBuilder::when()` / `unless()` | Laravel's `Conditionable` on [`NavigationBuilder.php`](../../../vendor/filament/filament/src/Navigation/NavigationBuilder.php) | todo | — | [detail](#navigationbuilderwhen-waits-on-a-conditionable-port) |
 | [`HasSidebar`](../../../packages/panels/src/Panel/Concerns/HasSidebar.php): `collapsibleNavigationGroups()` / `hasCollapsibleNavigationGroups()` | [`Panel/Concerns/HasSidebar.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasSidebar.php) | done | — | [navigation-group.md](navigation-group.md) |
 | [`HasSidebar`](../../../packages/panels/src/Panel/Concerns/HasSidebar.php): `sidebarWidth()` / `getSidebarWidth()` | [`Panel/Concerns/HasSidebar.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasSidebar.php) | done | — | [semantics](#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) · [diverges](#the-sidebar-is-18rem-wide-by-default-where-filaments-is-20rem) |
 | `HasSidebar`: `sidebarCollapsibleOnDesktop()` / `sidebarFullyCollapsibleOnDesktop()` / `collapsedSidebarWidth()`, their getters and `sidebarLivewireComponent()` | the rest of `HasSidebar.php` | todo | — | — |
 | [`HasRenderHooks`](../../../packages/panels/src/Panel/Concerns/HasRenderHooks.php): `renderHook()` | [`Panel/Concerns/HasRenderHooks.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasRenderHooks.php) | done | — | [semantics](#a-panels-hooks-render-wherever-it-is-the-current-panel) · [diverges](#panel-hooks-stay-on-the-panel-not-pushed-at-boot) |
 | [`HasBrandName`](../../../packages/panels/src/Panel/Concerns/HasBrandName.php) | [`Panel/Concerns/HasBrandName.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBrandName.php) | done | — | [diverges](#getbrandname-returns-null-where-filament-falls-back-to-the-app-name) · [diverges](#the-brand-name-and-a-registered-navigation-group-may-be-messages) |
-| [`HasBrandLogo`](../../../packages/panels/src/Panel/Concerns/HasBrandLogo.php) | [`Panel/Concerns/HasBrandLogo.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBrandLogo.php) | done | — | [layout-templates.md](layout-templates.md) |
+| [`HasBrandLogo`](../../../packages/panels/src/Panel/Concerns/HasBrandLogo.php) | [`Panel/Concerns/HasBrandLogo.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBrandLogo.php) | done | — | [layout-templates.md](layout-templates.md) · [semantics](#a-logo-may-be-a-template-rendered-once-per-request) |
 | [`HasDarkMode`](../../../packages/panels/src/Panel/Concerns/HasDarkMode.php): `darkMode()` / `themeSwitcher()` / `hasDarkMode()` / `isDarkModeForced()` / `hasThemeSwitcher()`; [`HasTheme`](../../../packages/panels/src/Panel/Concerns/HasTheme.php): `defaultThemeMode()` / `getDefaultThemeMode()`, over the [`ThemeMode`](../../../packages/panels/src/Enums/ThemeMode.php) enum | [`Panel/Concerns/HasDarkMode.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasDarkMode.php), [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php), [`Enums/ThemeMode.php`](../../../vendor/filament/filament/src/Enums/ThemeMode.php) | done | — | [semantics](#a-panels-dark-mode-settings-reach-html-the-first-paint-script-and-the-switcher) · [theme-switcher.md](../support/theme-switcher.md#nothing-writes-the-stored-choice-at-load) |
 | [`HasTheme`](../../../packages/panels/src/Panel/Concerns/HasTheme.php): `theme(string\|Theme $theme)` / `getTheme(): Theme` | [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php) | done | — | [diverges](#a-panels-theme-replaces-sylaments-sheet) |
 | [`getDefaultTheme()`](../../../packages/panels/src/Panel/Concerns/HasTheme.php) | [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php) | done | — | [diverges](#a-panels-theme-replaces-sylaments-sheet) |
@@ -142,21 +142,46 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 Filament's `discover*()` arms scan directories for classes to register.
 Resources and pages are [collected from a service tag](resource.md#resources-are-collected-from-a-tag-not-discovered-on-the-filesystem) here, which replaces discovery for services, so a discovery arm would return only as a convenience over the application's service configuration.
 
-### The navigation builder escape hatch is deferred, not rejected
+### `NavigationBuilder::when()` waits on a `Conditionable` port
 
-Filament's `navigation(Closure | bool)` with `NavigationBuilder`, plus `hasNavigation()` / `hasNavigationBuilder()`, replaces the derived navigation with a hand-built one.
-It needs nothing from [the assembly](#getnavigation-merges-every-source-before-it-sorts-and-buckets) and can land whole, unchanged in shape, whenever a consumer wants it.
+Filament's builder uses Laravel's `Conditionable`, so `$builder->when($condition, fn ($builder) => …)` adds items conditionally inside one fluent chain.
+No Sylament class composes a `Conditionable` port, so the builder has neither `when()` nor `unless()`; a closure branches with a plain `if` around the builder calls until the trait is ported for every class Filament gives it.
 
 ## Semantics
 
 ### `getNavigation()` merges every source before it sorts and buckets
 
-`getNavigation()` clones every item each registered page contributes, then every item each registered resource contributes, then the panel's own `navigationItems()`, drops the hidden ones, sorts by `getSort()`, and buckets what is left by `getGroup()`.
+`getNavigation()` collects every item each registered page contributes, then every item each registered resource contributes, then the panel's own `navigationItems()`, clones each with its child items, drops the hidden ones, sorts by `getSort()`, and buckets what is left by `getGroup()`: a string, an enum case, or none.
 All three sources land in one list before that pass, so a resource item sorts and groups against the page items rather than trailing them; source order decides ties alone, `usort` being stable.
-The ungrouped bucket becomes the leading label-less group; each registered group then claims its bucket by key **or** label (a clone, so the registration survives repeated calls); buckets no registration matched follow in encounter order.
-Every group that comes out is stamped with `collapsibleFallback($this->hasCollapsibleNavigationGroups())`, and a group with no items is never built, so a registration nothing matched does not render.
-Cloning at both ends is what makes the method idempotent — `items()` mutates, and the registered objects are the panel's, not the render's.
+In each bucket an item naming a parent by key or label is folded into that parent's `childItems()`, sorted, as Filament's `NavigationManager` folds it; a child whose parent its bucket does not hold (a parent in another group, a hidden one, one that does not exist, or a label written in another locale) is dropped silently, as in Filament, and `key()`, which a page or resource item fills with its class, is the [spelling that holds in every locale](navigation-item.md#an-item-is-keyed-by-its-label-unless-it-names-a-key-and-a-page-or-resource-item-by-its-class).
+An item with neither a URL nor children is then dropped, as Filament drops it, so assembly reads every root item's URL.
+The ungrouped bucket becomes the leading label-less group; a registration claims a bucket by key, by value or by label, an enum case by its name, and the group drawn is a clone of a registered `NavigationGroup`, or one made from the registered name; an enum case no `NavigationGroup` claims is labelled and iconed from its `HasLabel` and `HasIcon` (or, being a message, [by its translation](navigation-group.md#an-enum-case-that-is-a-message-labels-its-group-by-its-translation)), not collapsed from its `Collapsible`, as in Filament.
+`navigationGroups(MyGroup::class)` registers [`NavigationGroup::fromEnum()`](navigation-group.md#fromenum-reads-a-cases-label-icon-and-collapsed-state-off-its-contracts) for each case, keyed by its name, and refuses a class that is no enum with Filament's `LogicException`.
+Groups are ordered as [the divergence below](#groups-follow-their-registration-then-enum-cases-in-case-order-then-the-remaining-names) says, a group with no items is never built, and every group that comes out, a builder's too, is stamped with `collapsibleFallback($this->hasCollapsibleNavigationGroups())`.
+Cloning at both ends is what makes the method idempotent: `items()` and `childItems()` mutate, and the registered objects are the panel's, not the render's.
 A resource's items are built fresh on every call, so cloning them is not needed for that, and it is done anyway: it keeps the three loops identical to read, and a memoisation inside `getNavigationItems()` could not leak one render's [destructive `isActive()`](#navigation-is-assembled-on-the-panel-not-by-a-navigationmanager) into the next.
+
+### The navigation builder replaces the derived navigation, built once per assembly
+
+`navigation(Closure|bool)` takes Filament's builder closure: `getNavigation()` evaluates it with a fresh `NavigationBuilder` and the panel injected by type, once per call, and draws what `NavigationBuilder::getNavigation()` returns in place of the derived navigation, unsorted, with no parent folding, its hidden items and emptied groups dropped and its loose items first, as Filament's builder answers.
+The panel clones the groups and items the builder returns, child items included, so an item built outside the closure, on the provider, settles its active state afresh on every request.
+Any other service reaches the closure through the provider's constructor, since `evaluate()` hands a closure no private service; a page's items come from `MyPage::getNavigationItems($panel)` and a resource's from the registry's instance, `$this->articles->getNavigationItems($panel)`, where Filament's are parameterless statics.
+A closure answering `false`, or `navigation(false)`, makes `hasNavigation()` false, and one answering `true` keeps the derived navigation; `hasNavigation()` and `hasNavigationBuilder()` evaluate the closure each time they are asked, as Filament's do.
+`NavigationBuilder` is a plain class the panel builds with `new`, so the bundle's `Navigation/` services glob excludes it.
+
+### A page or resource you do not own is tweaked by its setters, the builder or a decorator
+
+Four routes reach a plugin's page or resource without editing it:
+- the static setters (`PluginPage::navigationGroup('Content')`, `navigationParentItem()`, `navigationIcon()`, `navigationLabel()`, `navigationSort()`), called once per boot from a `ConfiguresDefaults` service, app-wide; they are reliable for a class that [redeclares the static they write](page.md#a-navigation-setter-writes-the-nearest-class-that-declares-its-static), and move every class sharing the slot otherwise;
+- the [builder](#the-navigation-builder-replaces-the-derived-navigation-built-once-per-assembly), per panel, for anything else, removal included, at the cost of listing every item;
+- `NavigationItem::configureUsing()`, for what survives the factory's chain: it runs inside `make()`, before a page's or resource's `->group()->icon()->sort()->badge()->url()`, which overwrite whatever it set, important or not, as in Filament, so it can change the label, the visibility, the new tab and the badge colour, which [`badge()` keeps](navigation-item.md#badge-preserves-a-badge-colour-set-before-it);
+- an `#[AsDecorator]` of a resource, whose overridden getters reach the item because the panel takes resources from the registry; a decorator that declares no `$slug` of its own also changes the resource's route, since the slug derives from the class name.
+
+A page decorator changes no navigation, because the panel calls the static getters on the class `pages()` names.
+
+### A logo may be a template, rendered once per request
+
+`brandLogo()` and `darkModeBrandLogo()` take a [`Template`](../support/component.md) (`brandLogo(template('brand/logo.html.twig'))`) beside Filament's string and markup arms, and `getBrandLogo()` renders it through the panel's template renderer, once in a request and afresh on the next, so a logo that needs the container's services is a Twig file; a closure answering one is injected with the panel.
 
 ### A `new`-built panel cannot assemble resource navigation
 
@@ -164,6 +189,7 @@ A registered resource is a class-string, and turning it into the instance whose 
 `Panel` is a `sylament.component`-tagged, container-built, non-shared service, so the setter fires on every `Panel::make()`.
 A panel built with `new` holds no registry, and `getNavigation()` then throws *"Resource navigation needs the container-built panel"* the moment it reaches a registered resource — the same [fail-fast](resource.md#a-new-built-resource-fails-fast-rather-than-degrading) shape `Resource`'s own service set uses, rather than silently dropping half the navigation.
 A `new`-built panel that registers no resource still assembles normally, because the loop body is what needs the registry.
+The registry is asked before any item's URL is read, so the refusal comes first; a panel whose routes are not mounted (an id no provider registers) then fails on the router's `RouteNotFoundException` as its page items' URLs are read.
 
 ### A registered page or resource is validated by the route loader, not at registration
 
@@ -269,6 +295,19 @@ A provider sees the parameter typed `Panel`, so it reaches a method only the sub
 
 ## Divergences
 
+### Groups follow their registration, then enum cases in case order, then the remaining names
+
+Filament sorts the groups by an `array_search()` over the registered values, or over the keys and then the labels when the first registration is a `NavigationGroup`, and lets an enum case's index replace that position.
+Its index arithmetic has two quirks: with objects registered first, a group no registration names sorts before the registered ones, and with a string registered first, a group registered under a key is never found and sorts after every registered one.
+Ours keeps one walk: the ungrouped group first; then each group a registration claims, in registration order, which for `navigationGroups(MyGroup::class)` is case order; then the groups of enum cases no registration claims, enum by enum in the order their first item sorts, each enum's by case index; then the remaining named groups, in the order their first item sorts.
+A case registered under its name out of case order (`['Shop' => …, 'Content' => …]`) keeps its registration position, where Filament's case index would win.
+
+### A name and an enum case of that name stay two groups
+
+Filament matches a registration to an enum bucket by the case's name, so a string group `'Content'` and a case `Content` both claim the `NavigationGroup` registered as `'Content'`, and the second `items()` call replaces the first: the string's items are lost and the case's are drawn twice.
+Ours clones the registered group for each bucket, so the two are drawn as two groups of one label, each with its own items.
+
+
 ### A panel's theme replaces Sylament's sheet
 
 `theme()` takes an AssetMapper path or a `Theme`, the compiled theme an application builds from Sylament's source entry ([assets.md](assets.md#a-custom-theme-is-its-own-compiled-sheet-that-replaces-sylaments)), and the Document passes `getTheme()` to `sylament_styles(theme:)`, which links it in place of Sylament's sheet, as Filament's panel links its theme instead of the default one.
@@ -354,7 +393,7 @@ Nothing calls the fuzzy arm with `$isStrict: false` except Filament's own artisa
 Filament's `Panel::getNavigation()` resolves a `NavigationManager` out of the container, hands itself to it via a `$navigationManager` property the registration setters then redirect to, and reads the result back — a round trip that buys a per-request scratch object (it clones the panel's groups and items in its constructor) which `navigationGroups()`/`navigationItems()` can still be called on *while* the navigation is being built, the seam plugins register through.
 Ours does the assembly in `HasNavigation::getNavigation()` directly.
 The panel already holds every input (its pages, groups and items), the method needs no service beyond the resource registry, and the manager's mid-build registration arm has no caller here: a plugin adds its groups and items through `navigationGroups()` and `navigationItems()` in its `register()`, while the provider builds the panel, before any navigation is assembled.
-The piece worth keeping from it is the cloning discipline, which ours has: groups and items are cloned on the way out, so repeated calls neither accumulate items on a registered group nor let one render's mutation reach the next.
+The piece worth keeping from it is the cloning discipline, which ours has: groups, items and the items' children are cloned on the way out, so repeated calls neither accumulate items on a registered group nor let one render's mutation reach the next.
 
 That discipline covers `getNavigation()` and nothing else.
 `getNavigationItems()` hands back the registered items and `getNavigationGroups()` hands back each registered `NavigationGroup` itself (a bare message comes back as its translation), and `PanelRegistry` builds each panel once and memoises it — so under a long-running worker those objects are the same instances for every request the process serves.
@@ -397,6 +436,7 @@ Sylament has no deprecated alias, so `icons()` stores the alias as given.
 Filament's `getBrandName()` ends `?? config('app.name')`, so an unconfigured panel still prints *Laravel* in its `<title>` and brand slot.
 Symfony has no framework-owned application name to fall back to — there is no `framework.name`, and `kernel.project_dir`'s basename is a directory, not a product — so ours returns `null` and the [document template](routing.md) drops the title suffix entirely rather than printing a placeholder.
 A consumer who wants one calls `brandName()`, which is the call a Filament user makes anyway the first time they see the default.
+No configuration tree supplies one either: a panel is configured through its own setters, so an application-wide name is a `Panel::configureUsing()` registered from a `ConfiguresDefaults` service, which a panel's own `brandName()` after `id()` overrides.
 
 ### The brand name and a registered navigation group may be messages
 

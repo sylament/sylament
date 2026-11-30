@@ -2,11 +2,13 @@
 description: 'The panel route loader, the page controller every panel route points at, and the document template it renders.'
 ports:
   - vendor/filament/filament/routes/web.php
+  - vendor/filament/filament/src/Panel/Concerns/HasRoutes.php
   - vendor/filament/filament/src/Pages/Concerns/HasRoutes.php
   - vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php
   - vendor/filament/filament/resources/views/components/layout/base.blade.php
 owns:
   - packages/panels/src/Controllers/PageController.php
+  - packages/panels/src/Panel/Concerns/HasRoutes.php
   - packages/panels/src/Routing/
   - packages/panels/templates/partials/Document/index.html.twig
 ---
@@ -19,6 +21,8 @@ The page chrome the page's own component renders is [custom-pages.md](custom-pag
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
+| [`HasRoutes`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php): `path()` / `getPath()` | [`Panel/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasRoutes.php) | done | — | [diverges](#the-route-import-carries-no-prefix-because-the-panel-path-is-authoritative) |
+| `HasRoutes`: domains, the home URL, the route closures, `getUrl()` and `getRedirectUrl()` | the rest of `HasRoutes.php` | todo | — | — |
 | [`PanelRouteLoader`](../../../packages/panels/src/Routing/PanelRouteLoader.php), the page family | [`routes/web.php`](../../../vendor/filament/filament/routes/web.php)'s page loop and [`Pages/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasRoutes.php)' `registerRoutes()` / `routes()` | done | — | [semantics](#panelrouteloader-mounts-the-whole-panel-surface-in-one-pass-over-the-panel-registry) · [diverges](#the-route-import-carries-no-prefix-because-the-panel-path-is-authoritative) |
 | [`PanelRouteLoader`](../../../packages/panels/src/Routing/PanelRouteLoader.php), the resource family and its nesting | [`Resources/Resource/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php)' `registerRoutes()` / `routes()` | done | — | [semantics](#panelrouteloader-mounts-the-whole-panel-surface-in-one-pass-over-the-panel-registry) · [nested-resources.md](nested-resources.md) |
 | [`PanelRouteLoader`](../../../packages/panels/src/Routing/PanelRouteLoader.php), the route-name collision guard | no Filament counterpart | done | — | [diverges](#two-mounts-deriving-one-route-name-throw-and-a-path-collision-stays-unguarded) |

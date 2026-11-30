@@ -17,6 +17,7 @@ use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
+use UnitEnum;
 
 /**
  * A hand-written page that sets every page-level knob: its title, heading and subheading,
@@ -42,7 +43,7 @@ final class SettingsPage extends Page
 
     protected static string|BackedEnum|null $activeNavigationIcon = 'heroicons:rectangle-stack';
 
-    protected static ?string $navigationGroup = 'Configuration';
+    protected static string|UnitEnum|null $navigationGroup = 'Configuration';
 
     protected ?string $heading = 'Configure the site';
 

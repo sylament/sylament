@@ -8,6 +8,7 @@ use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Pages\Enums\SubNavigationPosition;
 use Sylament\Panels\Pages\Page;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
+use UnitEnum;
 
 /**
  * A plain page in the `Reports` navigation group that draws its band on top: an ungrouped
@@ -22,7 +23,7 @@ final class TopBandedPlainPage extends Page
 
     protected static ?string $navigationLabel = 'Quarterly';
 
-    protected static ?string $navigationGroup = 'Reports';
+    protected static string|UnitEnum|null $navigationGroup = 'Reports';
 
     public function getSubNavigation(): array
     {

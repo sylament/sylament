@@ -8,6 +8,9 @@ manager:
     badge: 'Sown (translated)'
     title: 'Sprouts (translated)'
     tooltip: 'Sown this season (translated)'
+navigation:
+    books: 'Books (translated)'
+    periodicals: 'Periodicals (translated)'
 page:
     badge: 'New (translated)'
     group: 'Library (translated)'

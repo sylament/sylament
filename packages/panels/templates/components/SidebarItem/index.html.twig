@@ -1,14 +1,28 @@
 {% props item %}
 
-{% set icon = item.isActive ? (item.getActiveIcon ?? item.getIcon) : item.getIcon %}
+{% set activeChildItems = item.hasActiveChildItems %}
+{% set active = not activeChildItems and item.isActive %}
+{% set itemIcon = item.getIcon %}
+{% set icon = active ? (item.getActiveIcon ?? itemIcon) : itemIcon %}
+{% set url = item.getUrl %}
+{% set badge = item.getBadge %}
+{% set badgeTooltip = badge is not null ? item.getBadgeTooltip(badge) : null %}
+{% set childItems = item.getChildItems %}
 
-<li {{ sy_attrs({class: ['sy sy-pa-sidebar-item', {'sy-active': item.isActive}]}, attributes.all) }}>
+<li
+    {{ sy_attrs({
+        class: ['sy sy-pa-sidebar-item', {
+            'sy-active': active,
+            'sy-pa-sidebar-item-has-active-child-items': activeChildItems,
+        }],
+    }, attributes.all, item.getExtraAttributes) }}
+>
     <a
         {{ sy_attrs({
             class: 'sy-pa-sidebar-item-btn',
-            href: item.getUrl,
+            href: url,
             target: item.shouldOpenUrlInNewTab ? '_blank' : null,
-            'aria-current': item.isActive ? 'page' : null,
+            'aria-current': active ? 'page' : null,
         }) }}
     >
         {% if icon %}
@@ -17,8 +31,20 @@
 
         <span class="sy-pa-sidebar-item-label">{{ item.getLabel }}</span>
 
-        {% if item.getBadge is not null %}
-            <twig:SylamentSupport:Badge :color="item.getBadgeColor ?? 'primary'" class="sy-pa-sidebar-item-badge">{{ item.getBadge }}</twig:SylamentSupport:Badge>
+        {% if badge is not null %}
+            <twig:SylamentSupport:Badge
+                :color="item.getBadgeColor(badge) ?? 'primary'"
+                class="sy-pa-sidebar-item-badge"
+                {{ ...(badgeTooltip ? {title: badgeTooltip is sy_markup ? badgeTooltip|sy_plain_text : badgeTooltip} : {}) }}
+            >{{ badge }}</twig:SylamentSupport:Badge>
         {% endif %}
     </a>
+
+    {% if childItems and (url is empty or active or activeChildItems) %}
+        <ul class="sy-pa-sidebar-sub-group-items">
+            {% for childItem in childItems %}
+                <twig:SylamentPanels:SidebarItem :item="childItem" />
+            {% endfor %}
+        </ul>
+    {% endif %}
 </li>

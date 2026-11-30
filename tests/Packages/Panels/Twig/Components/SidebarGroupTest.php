@@ -7,16 +7,17 @@ use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
+use Twig\Error\RuntimeError;
 
 describe('label', function (): void {
-    it("makes a collapsible group's label a disclosure of its item list, with the group's icon and the up chevron", function (): void {
+    it("makes a collapsible group's label a disclosure of its item list, with the up chevron", function (): void {
         $page = $this->visit('/shell/shelf');
         $toggle = $page->filter(Selectors::navigationGroup('Library') . ' ' . Selectors::NAVIGATION_GROUP_TOGGLE);
 
         expect($toggle->text())->toContain('Library')
             ->and([$toggle->attr('type'), $toggle->attr('aria-expanded'), $toggle->attr('aria-controls'), $toggle->attr('data-action')])
             ->toBe(['button', 'true', Selectors::navigationGroupItemsId(1), 'sylament--panels--sidebar#toggleGroup'])
-            ->and($toggle->filter('svg')->each(fn (Crawler $icon): string => $icon->text()))->toBe(['Star, large', 'chevron-up-20-solid']);
+            ->and($toggle->filter('svg')->each(fn (Crawler $icon): string => $icon->text()))->toBe(['chevron-up-20-solid']);
     });
 
     it("renders a static group's label as a plain labelled element, with no disclosure to operate", function (): void {
@@ -61,4 +62,22 @@ it('lists only its visible items', function (): void {
     $labels = $this->renderTwigComponent('SylamentPanels:SidebarGroup', ['group' => $group])->crawler()->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text());
 
     expect($labels)->toBe(['Outline']);
+});
+
+it('keeps the label it persists its collapsed state under over one its sidebar attributes name', function (): void {
+    $group = $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
+        'group' => NavigationGroup::make('Drafts')->extraSidebarAttributes(['data-group-label' => 'Hijacked'])->items([NavigationItem::make('Outline')->url('/outline')]),
+    ])->crawler()->filter(Selectors::NAVIGATION_GROUP);
+
+    expect($group->attr('data-group-label'))->toBe('Drafts');
+});
+
+it('draws its icon over items that carry none, and refuses an item icon beside it, naming itself', function (): void {
+    $render = fn (NavigationItem $item): Crawler => $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
+        'group' => NavigationGroup::make('Drafts')->icon('support:star')->items([$item->url('/outline')]),
+    ])->crawler();
+
+    expect($render(NavigationItem::make('Outline'))->filter('svg')->each(fn (Crawler $icon): string => $icon->text()))->toBe(['Star', 'chevron-up-20-solid'])
+        ->and(fn (): Crawler => $render(NavigationItem::make('Outline')->activeIcon('support:heart')))
+        ->toThrow(RuntimeError::class, 'Navigation group [Drafts] has an icon but one or more of its items also have icons. Either the group or its items can have icons, but not both.');
 });

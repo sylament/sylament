@@ -30,6 +30,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Attribute\LiveListener;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Twig\Markup;
+use UnitEnum;
 
 use function Symfony\Component\String\u;
 
@@ -71,7 +72,11 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
 
     protected static ?int $navigationSort = null;
 
-    protected static ?string $navigationGroup = null;
+    protected static string|UnitEnum|null $navigationGroup = null;
+
+    protected static ?string $navigationParentItem = null;
+
+    protected static string|Markup|null $navigationBadgeTooltip = null;
 
     protected static bool $shouldRegisterNavigation = true;
 
@@ -271,9 +276,39 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
         return static::$navigationSort;
     }
 
-    public static function getNavigationGroup(): string|TranslatableInterface|null
+    public static function getNavigationGroup(): string|UnitEnum|TranslatableInterface|null
     {
         return static::$navigationGroup;
+    }
+
+    public static function navigationGroup(string|UnitEnum|null $group): void
+    {
+        static::$navigationGroup = $group;
+    }
+
+    public static function getNavigationParentItem(): ?string
+    {
+        return static::$navigationParentItem;
+    }
+
+    public static function navigationParentItem(?string $item): void
+    {
+        static::$navigationParentItem = $item;
+    }
+
+    public static function navigationIcon(string|BackedEnum $icon): void
+    {
+        static::$navigationIcon = $icon;
+    }
+
+    public static function navigationLabel(?string $label): void
+    {
+        static::$navigationLabel = $label;
+    }
+
+    public static function navigationSort(?int $sort): void
+    {
+        static::$navigationSort = $sort;
     }
 
     public static function shouldRegisterNavigation(): bool
@@ -284,6 +319,11 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
     public static function getNavigationBadge(): string|TranslatableInterface|null
     {
         return null;
+    }
+
+    public static function getNavigationBadgeTooltip(): string|Markup|TranslatableInterface|null
+    {
+        return static::$navigationBadgeTooltip;
     }
 
     /**
@@ -303,11 +343,14 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
 
         return [
             NavigationItem::make(static::getNavigationLabel())
+                ->key(static::class)
                 ->group(static::getNavigationGroup())
+                ->parentItem(static::getNavigationParentItem())
                 ->icon(static::getNavigationIcon())
                 ->activeIcon(static::getActiveNavigationIcon())
                 ->sort(static::getNavigationSort())
                 ->badge(static::getNavigationBadge(), color: static::getNavigationBadgeColor())
+                ->badgeTooltip(static::getNavigationBadgeTooltip())
                 ->url(fn (UrlGeneratorInterface $urlGenerator): string => $urlGenerator->generate($routeName))
                 ->activeWhen(fn (RequestStack $requestStack): bool => $requestStack->getCurrentRequest()?->attributes->get('_route') === $routeName),
         ];

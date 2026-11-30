@@ -1,6 +1,6 @@
 {% props navigation = [] %}
 
-{% set items = navigation|reduce((carry, group) => carry|merge(group.getItems), []) %}
+{% set items = navigation|reduce((carry, group) => group.getItems|reduce((groupCarry, item) => groupCarry|merge([item])|merge(item.getChildItems), carry), []) %}
 {% set triggerItem = items|filter(item => item.isActive)|first ?: items|first %}
 
 <twig:SylamentSupport:Dropdown class="sy-pa-sub-navigation-dropdown">

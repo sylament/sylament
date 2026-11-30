@@ -1,10 +1,11 @@
 ---
-description: 'The sidebar navigation group: label, icon, items, the collapsible pair and the active state.'
+description: 'The sidebar navigation group: label, icon, items, the collapsible pair, the active state, the group built from an enum case and its sidebar and topbar attributes.'
 ports:
   - vendor/filament/filament/src/Navigation/NavigationGroup.php
   - vendor/filament/filament/src/Navigation/Concerns/HasExtraSidebarAttributes.php
   - vendor/filament/filament/src/Navigation/Concerns/HasExtraTopbarAttributes.php
 owns:
+  - packages/panels/src/Navigation/Concerns/
   - packages/panels/src/Navigation/NavigationGroup.php
 ---
 # NavigationGroup (panels)
@@ -14,34 +15,44 @@ owns:
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`make()` / `label()` / `getLabel()`](../../../packages/panels/src/Navigation/NavigationGroup.php) | [`NavigationGroup.php`](../../../vendor/filament/filament/src/Navigation/NavigationGroup.php) | done | — | [semantics](#a-label-may-be-a-message-translated-in-its-getter) |
-| `icon()` / `getIcon()`, through support's [`HasIcon`](../support/has-icon.md) | [`NavigationGroup.php`](../../../vendor/filament/filament/src/Navigation/NavigationGroup.php) | done | — | — |
+| `icon()` / `getIcon()`, through support's [`HasIcon`](../support/has-icon.md) | [`NavigationGroup.php`](../../../vendor/filament/filament/src/Navigation/NavigationGroup.php) | done | — | [semantics](#a-group-with-an-icon-refuses-items-with-icons-of-their-own) |
 | [`items()` / `getItems()`](../../../packages/panels/src/Navigation/NavigationGroup.php) | [`NavigationGroup.php`](../../../vendor/filament/filament/src/Navigation/NavigationGroup.php) | done | — | [diverges](#getitems-evaluates-a-closure-where-filament-accepts-an-arrayable) |
 | [`collapsed()` / `isCollapsed()`](../../../packages/panels/src/Navigation/NavigationGroup.php) | [`NavigationGroup.php`](../../../vendor/filament/filament/src/Navigation/NavigationGroup.php) | done | — | [diverges](#collapsed-does-not-also-make-the-group-collapsible) |
 | [`collapsible()` / `isCollapsible()`](../../../packages/panels/src/Navigation/NavigationGroup.php), with `collapsibleFallback()` | [`NavigationGroup.php`](../../../vendor/filament/filament/src/Navigation/NavigationGroup.php) | done | — | [diverges](#the-panel-collapsible-default-is-stamped-on-the-group-not-read-from-a-facade) |
 | [`isActive()`](../../../packages/panels/src/Navigation/NavigationGroup.php) | [`NavigationGroup.php`](../../../vendor/filament/filament/src/Navigation/NavigationGroup.php) | done | — | [diverges](#isactive-skips-hidden-items) |
-| `fromEnum()` | [`NavigationGroup.php`](../../../vendor/filament/filament/src/Navigation/NavigationGroup.php) | todo | — | [detail](#fromenum-waits-on-the-collapsible-enum-contract) |
-| `extraSidebarAttributes()` / `getExtraSidebarAttributes()` / `getExtraSidebarAttributeBag()` | [`HasExtraSidebarAttributes.php`](../../../vendor/filament/filament/src/Navigation/Concerns/HasExtraSidebarAttributes.php) | todo | — | [detail](#the-per-surface-attribute-traits-wait-on-a-template-that-renders-a-group-attribute-bag) |
-| `extraTopbarAttributes()` / `getExtraTopbarAttributes()` / `getExtraTopbarAttributeBag()` | [`HasExtraTopbarAttributes.php`](../../../vendor/filament/filament/src/Navigation/Concerns/HasExtraTopbarAttributes.php) | todo | — | [detail](#the-per-surface-attribute-traits-wait-on-a-template-that-renders-a-group-attribute-bag) |
+| [`fromEnum()`](../../../packages/panels/src/Navigation/NavigationGroup.php) | [`NavigationGroup.php`](../../../vendor/filament/filament/src/Navigation/NavigationGroup.php) | done | — | [semantics](#fromenum-reads-a-cases-label-icon-and-collapsed-state-off-its-contracts) · [diverges](#an-enum-case-that-is-a-message-labels-its-group-by-its-translation) |
+| [`extraSidebarAttributes()` / `getExtraSidebarAttributes()` / `getExtraSidebarAttributeBag()`](../../../packages/panels/src/Navigation/Concerns/HasExtraSidebarAttributes.php) | [`HasExtraSidebarAttributes.php`](../../../vendor/filament/filament/src/Navigation/Concerns/HasExtraSidebarAttributes.php) | done | — | [semantics](#a-groups-sidebar-attributes-print-on-its-entry-under-its-own-group-label) |
+| [`extraTopbarAttributes()` / `getExtraTopbarAttributes()` / `getExtraTopbarAttributeBag()`](../../../packages/panels/src/Navigation/Concerns/HasExtraTopbarAttributes.php) | [`HasExtraTopbarAttributes.php`](../../../vendor/filament/filament/src/Navigation/Concerns/HasExtraTopbarAttributes.php) | in progress | — | [detail](#the-topbar-attributes-render-once-the-topbar-draws-the-navigation) |
 
 ## Details
 
-### `fromEnum()` waits on the `Collapsible` enum contract
+### The topbar attributes render once the topbar draws the navigation
 
-Filament's `fromEnum()` reads a group's label, icon and collapsible pair off an enum case through the `HasLabel`, `HasIcon` and `Collapsible` contracts.
-Support ports `HasLabel` and `HasIcon` under `Sylament\Support\Contracts`, but not `Collapsible`.
-The `UnitEnum` group arm that [`NavigationItem::group()`](navigation-item.md#group-and-getgroup-carry-no-unitenum-arm) defers lands with this method, so the two halves agree about what a group key is.
-
-### The per-surface attribute traits wait on a template that renders a group attribute bag
-
-Filament composes `HasExtraSidebarAttributes` and `HasExtraTopbarAttributes` into the group only.
-Neither is ported, because no panels template renders a group attribute bag, so composing them would publish setters with no effect; [`NavigationItem`](navigation-item.md) leaves `HasExtraAttributes` out for the same reason.
+The group composes Filament's `HasExtraTopbarAttributes` beside `HasExtraSidebarAttributes`, so a group carries both sets from one definition.
+Filament prints the topbar set only on a group of its top navigation, and the topbar here draws no navigation yet ([layout-templates.md](layout-templates.md)), so the setter's attributes reach no markup until it does.
 
 ## Semantics
 
 ### A label may be a message, translated in its getter
 
-`make()` and `label()` take a `TranslatableInterface`, and `getLabel()` keeps returning `?string`, translated through the group's own translator.
+`make()` and `label()` take the human-text union (`string|Markup|Template|TranslatableInterface|Closure`, where Filament types `string|Htmlable|Closure`), and `getLabel()` returns a string, a `Markup` or `null`, a message translated through the group's own translator.
 The translated label is what the [sidebar persists a group's collapsed state under](layout-templates.md#sidebar-group-ids-are-positional-not-derived-from-the-label) and what the [panel matches a registered group by](panel.md#the-brand-name-and-a-registered-navigation-group-may-be-messages).
+
+### `fromEnum()` reads a case's label, icon and collapsed state off its contracts
+
+`NavigationGroup::fromEnum($case)` labels the group by support's `HasLabel::getLabel()` (a string, a `Markup` or a message), icons it by `HasIcon::getIcon()`, and sets `collapsed()` and `collapsible()` from the `Collapsible` contract, as Filament's does; a case implementing none of them is labelled by its name.
+The panel's [`navigationGroups(MyGroup::class)`](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets) registers one such group per case, keyed by the case name; an enum case an item names without that registration gets its label and icon but not its collapsed state, as in Filament.
+
+### A group's sidebar attributes print on its entry, under its own group label
+
+`extraSidebarAttributes()` replaces the set, or adds to it with `merge: true` (an identical array once), and [`SidebarGroup`](../../../packages/panels/templates/components/SidebarGroup/index.html.twig) prints the result on the group's `<li>` beside the attributes its caller passes, a class or a controller appended.
+`data-group-label` is written after them, so a set naming it never replaces the label the sidebar keys the group's collapsed state by.
+
+### A group with an icon refuses items with icons of their own
+
+Filament's sidebar group template throws when a group has an icon and one of its visible items has an icon or an active icon, since the two columns of icons would misalign.
+`SidebarGroup` asks the group through an `@internal` `assertItemsHaveNoIcons()` before it draws, which throws Filament's `LogicException` (*"Navigation group [Library] has an icon but one or more of its items also have icons."*); a group with an icon over iconless items draws its icon in its label.
+Filament also nulls the item icons of a group shown as a dropdown on a collapsed rail, an arm that arrives with the collapsible sidebar.
 
 ## Divergences
 
@@ -49,6 +60,11 @@ The translated label is what the [sidebar persists a group's collapsed state und
 
 Filament's `collapsed()` calls `collapsible()` as a side effect, so `collapsed(false)` — the natural way to say *start expanded* — silently turns the group non-collapsible and the user loses the toggle.
 Ours only records the state, and the gate lives in the reader instead: `isCollapsed()` returns `false` whenever `isCollapsible()` is false, which is the behaviour the coupling was reaching for without the surprise on the `false` arm.
+
+### An enum case that is a message labels its group by its translation
+
+Filament's `fromEnum()` labels a case that implements no `HasLabel` by its name.
+Ours first takes a case that implements Symfony's `TranslatableInterface` as its own label, translated in `getLabel()`, as forms' options read such a case, so an enum of messages needs no `HasLabel` to be translated; the panel's assembly labels an unregistered case the same way.
 
 ### `isActive()` skips hidden items
 

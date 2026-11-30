@@ -44,9 +44,9 @@ The band of sibling pages a page draws beside its own content — Edit ↔ Manag
 | The band on the base page chrome + the root modifiers | the same block in `page/index.blade.php` | done | — | [semantics](#an-empty-band-never-resolves-a-panel) |
 | [`sub-navigation.css`](../../../packages/panels/assets/src/styles/components/sub-navigation.css) + the two `page.css` rules | [`components/page.css`](../../../vendor/filament/filament/resources/css/components/page.css) | done | — | [diverges](#the-top-modifier-is-emitted-and-styled-by-nothing) |
 | The record pages' own `getNavigationLabel()` / `getNavigationIcon()` overrides — what labels an `EditRecord` in a band | [`Resources/Pages/EditRecord.php`](../../../vendor/filament/filament/src/Resources/Pages/EditRecord.php) and its `ViewRecord` sibling | todo | — | [edit-record.md](edit-record.md#an-editrecord-in-a-band-is-labelled-by-its-class-name) |
-| `processParentNavigationItems()` — the `key` / `parentItem` / `childItems` nesting pass | same | blocked | [`NavigationItem`'s nesting arm](navigation-item.md#the-nesting-arm-waits-on-key) | [detail](#item-nesting-waits-on-navigationitems-nesting-arm) |
+| [`processParentNavigationItems()`](../../../packages/panels/src/Pages/Concerns/HasSubNavigation.php) — the `key` / `parentItem` / `childItems` nesting pass, and an enum case as a band group | `HasSubNavigation::processParentNavigationItems()` and `getCachedSubNavigation()`'s `UnitEnum` arm | done | — | [semantics](#a-band-nests-an-item-under-its-parent-and-builds-an-enum-cases-group-from-the-case) |
 | Collapsible sub-navigation groups | the Alpine collapse key Filament namespaces per band | blocked | a storage namespace on the sidebar controller | [detail](#band-groups-never-collapse-because-sidebar-collapse-state-is-keyed-by-label) |
-| `badgeTooltip` on a band item | `NavigationItem::badgeTooltip()` on the plain-page item | blocked | [`HasBadgeTooltip` on `NavigationItem`](navigation-item.md#the-badge-tooltip-and-extra-attributes-wait-on-a-sidebar-template-that-renders-them) | [detail](#a-band-item-carries-no-badge-tooltip-until-navigationitem-has-one) |
+| [`badgeTooltip` on a band item](../../../packages/panels/src/Pages/Concerns/HasSubNavigation.php) | `NavigationItem::badgeTooltip()` on the plain-page item | done | — | [semantics](#a-plain-page-band-item-carries-its-badge-tooltip-and-a-resource-page-item-none) |
 | The `canAccess()` filter in `generateNavigationItems()` | the `$isResourcePage ? canAccess($parameters) : canAccess()` pair | blocked | authorization | [detail](#a-band-lists-every-sibling-page-whether-or-not-the-viewer-may-open-it) |
 | The cluster arms — `getSubNavigation()`'s cluster branch, the position's cluster tier | same | skipped | — | [diverges](#the-cluster-arms-are-not-ported-so-the-resource-page-hard-override-is-moot) |
 | Render hooks around the band | `PanelsRenderHook::PAGE_SUB_NAVIGATION_*` | done | — | [semantics](#the-band-renders-filaments-positions-with-the-pages-scopes) · [diverges](#the-mobile-menus-positions-sit-after-the-header) |
@@ -66,22 +66,11 @@ The dispatcher names each block by the band's position, and `SubNavigationMobile
 
 ## Details
 
-### Item nesting waits on `NavigationItem`'s nesting arm
-
-`processParentNavigationItems()` is deferred whole, with the [`NavigationItem` nesting arm](navigation-item.md#the-nesting-arm-waits-on-key) it needs: the pass groups items by `getParentItem()` and hangs them off a parent's `childItems()`, and none of `key()` / `parentItem()` / `childItems()` is ported.
-Filament's tabs variant ignores child items; its sidebar variant nests them under their parent and its mobile menu lists them after it.
-It returns with the item's nesting arm, not before.
-
 ### Band groups never collapse, because sidebar collapse state is keyed by label
 
 Every group `getCachedSubNavigation()` returns is stamped `collapsible(false)`, so a labelled band group renders as a plain labelled list.
 Filament's groups collapse, keyed by a namespaced Alpine store entry; ours would share [`SidebarGroup`'s label-keyed storage](layout-templates.md#sidebar-group-ids-are-positional-not-derived-from-the-label) with the **main** sidebar, so a band group and a sidebar group of the same label would collapse each other.
 The fix is a storage namespace on the sidebar controller, not on the band.
-
-### A band item carries no badge tooltip until `NavigationItem` has one
-
-`badgeTooltip` is not ported on `NavigationItem` at all, so neither item factory can set it.
-Filament's own resource-page item factory drops it too, and only its plain-page factory (`Pages\Page::getNavigationItems()`) sets it, so the resource-page band matches vendor and the plain-page band does not.
 
 ### A band lists every sibling page, whether or not the viewer may open it
 
@@ -143,6 +132,18 @@ Its class takes the band's `sy-pa-sub-navigation-` prefix rather than Filament's
 The page passes `this.getRenderHookScopes` to the dispatcher as its `renderHookScopes` prop, which the dispatcher hands the sidebar, since neither anonymous component has the page's `this`; both default to no scopes.
 The constants are Filament's, `PAGE_SUB_NAVIGATION_MOBILE_MENU_BEFORE` and `_AFTER` included, whose values Filament spells `panels::page.sub-navigation.module-menu.before` and `.after`; the port keeps that spelling, since a hook registered by the constant or by Filament's value then renders alike.
 
+### A band nests an item under its parent and builds an enum case's group from the case
+
+`getCachedSubNavigation()` runs Filament's protected `processParentNavigationItems()` over the ungrouped bucket and over each group, so an item naming a parent by key or label hangs off that parent's `childItems()` in sort order, and a child whose parent its bucket does not hold is dropped, as in the panel's [navigation](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets).
+A listed page's item carries `key()` of the page's class and the page's `$navigationParentItem`, so `CardIndex::$navigationParentItem = LoanDesk::class` nests the one under the other in the band as in the sidebar.
+An item grouped by an enum case is bucketed by the case's name and its group built by [`NavigationGroup::fromEnum()`](navigation-group.md#fromenum-reads-a-cases-label-icon-and-collapsed-state-off-its-contracts), as Filament's is.
+`SubNavigationSidebar` draws the children through the shared `SidebarItem`, the mobile menu lists each item followed by its children, and `SubNavigationTabs` ignores them, as Filament's three templates do.
+
+### A plain-page band item carries its badge tooltip, and a resource-page item none
+
+The plain-page item `generateNavigationItems()` builds carries the page's `getNavigationBadgeTooltip()`, as Filament's `Pages\Page::getNavigationItems()` does.
+Filament's resource-page item factory sets no tooltip, and `generateResourcePageNavigationItems()` matches it.
+
 ## Divergences
 
 ### The position is one instance method, with no static twin
@@ -166,7 +167,7 @@ It is pinned in both directions, because the difference is invisible until someo
 ### A plain page item is built here, where Filament asks the page for it
 
 Filament's `generateNavigationItems()` delegates to each component's own `getNavigationItems()`.
-Ours does that for a **resource** page, through [the seam below](#a-resource-page-item-is-built-by-the-band-because-a-page-cannot-name-its-own-route), but builds a plain panel page's item inline from the same statics (`getNavigationLabel()`, `getNavigationGroup()`, `getNavigationIcon()`, `getNavigationSort()`, `getNavigationBadge()`/`getNavigationBadgeColor()`), and mints its URL through `$component::getRouteName($panel)` plus the injected `UrlGeneratorInterface`.
+Ours does that for a **resource** page, through [the seam below](#a-resource-page-item-is-built-by-the-band-because-a-page-cannot-name-its-own-route), but builds a plain panel page's item inline from the same statics (`getNavigationLabel()`, `getNavigationGroup()`, `getNavigationParentItem()`, `getNavigationIcon()`, `getNavigationSort()`, `getNavigationBadge()`/`getNavigationBadgeColor()`, `getNavigationBadgeTooltip()`, and the class as its `key()`), and mints its URL through `$component::getRouteName($panel)` plus the injected `UrlGeneratorInterface`.
 
 The reason is one signature: `Pages\Page::getNavigationItems(Panel $panel)` [takes the panel](page.md#getnavigationitems-takes-the-panel-rather-than-reaching-a-facade) where Filament's reaches a facade, and the band has a panel — but calling it would also inherit that method's own URL and active-state closures, which are built for a *sidebar* item (active on the page's route, resolved through the `Invoker` at render time) rather than for a band item that must be active by [page-class identity](#the-active-state-is-page-class-identity-not-a-route-match).
 So the band builds what it needs.
@@ -182,6 +183,7 @@ Neither is available here: [a resource page's inherited route statics answer for
 So the band builds the item instead, in `Resources\Pages\Page::generateResourcePageNavigationItems()` — a **protected** override of a throwing seam on the trait, which is what keeps a plain page from silently building a broken resource-page item.
 It looks the page's key up by scanning its **own** resource's `getPages()` for the registration whose `page` matches, then mints `$resource->getUrl($key, $parameters, isAbsolute: false, shouldGuessMissingParameters: true)` — a path, where Filament's are absolute (`getNavigationUrl()` leaves `getUrl()`'s `$isAbsolute = true` default alone).
 A page no resource registers contributes nothing, silently — which is what Filament's `hasPage()` gates do too.
+The item carries what Filament's carries besides its URL: the page's class as its `key()`, the page's `$navigationParentItem`, its group, icons, sort and badge, and no badge tooltip.
 
 Two consequences worth naming.
 The sibling's **own** resource mints the URL, so a band may list pages of another resource.

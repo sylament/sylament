@@ -24,7 +24,7 @@ owns:
 | [`$title` / `getTitle()`](../../../packages/panels/src/Pages/Page.php) | [`BasePage.php`](../../../vendor/filament/filament/src/Pages/BasePage.php) | done | — | [diverges](#a-static-getter-returns-a-message-and-the-item-that-reads-it-translates-it) · [translations.md](../translations.md#symfonys-kebab-and-title-differ-from-laravels-on-acronyms-a-leading-separator-and-hyphens) |
 | [`$heading` / `$subheading` / `getHeading()` / `getSubheading()`](../../../packages/panels/src/Pages/Page.php) | [`BasePage.php`](../../../vendor/filament/filament/src/Pages/BasePage.php) | done | — | [diverges](#a-static-getter-returns-a-message-and-the-item-that-reads-it-translates-it) |
 | [`$navigationIcon` / `$activeNavigationIcon` / `$navigationLabel` / `$navigationSort`](../../../packages/panels/src/Pages/Page.php) and their static getters, `getNavigationBadge()` / `getNavigationBadgeColor()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [diverges](#a-static-getter-returns-a-message-and-the-item-that-reads-it-translates-it) · [translations.md](../translations.md#symfonys-kebab-and-title-differ-from-laravels-on-acronyms-a-leading-separator-and-hyphens) |
-| [`$navigationGroup` / `getNavigationGroup()`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [diverges](#navigationgroup-is-string-only-on-page-too) · [diverges](#a-static-getter-returns-a-message-and-the-item-that-reads-it-translates-it) |
+| [`$navigationGroup` / `getNavigationGroup()`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [diverges](#a-static-getter-returns-a-message-and-the-item-that-reads-it-translates-it) · [panel.md](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets) |
 | [`$shouldRegisterNavigation` / `shouldRegisterNavigation()`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [semantics](#a-page-that-opts-out-of-navigation-is-absent-from-the-sidebar-and-the-band-alike) |
 | [`getNavigationItems(Panel $panel)`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [diverges](#getnavigationitems-takes-the-panel-rather-than-reaching-a-facade) |
 | [`$slug` / `getSlug()` / `getRoutePath()`](../../../packages/panels/src/Pages/Page.php) | [`Pages/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasRoutes.php) | done | — | [diverges](#getnavigationitems-takes-the-panel-rather-than-reaching-a-facade) |
@@ -37,13 +37,13 @@ owns:
 | The per-trait hook arm (`<hook><TraitBasename>()`) | [`support/Concerns/CanCallHooks.php`](../../../vendor/filament/support/src/Concerns/CanCallHooks.php) | todo | — | [detail](#the-per-trait-hook-arm-is-not-ported) |
 | `$breadcrumb` / `getBreadcrumb()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | todo | — | — |
 | The navigation-hierarchy breadcrumbs (`getNavigationHierarchyBreadcrumbs()` and its helpers) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | todo | — | [detail](#the-navigation-hierarchy-breadcrumbs-wait-on-the-panels-breadcrumb-settings) |
-| `$navigationBadgeTooltip` / `getNavigationBadgeTooltip()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | blocked | `NavigationItem::badgeTooltip()` | — |
-| `$navigationParentItem` / `getNavigationParentItem()` / `navigationParentItem()` and the item `key()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | blocked | the `NavigationItem` nesting arm | [navigation-item.md](navigation-item.md) |
+| [`$navigationBadgeTooltip` / `getNavigationBadgeTooltip()`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [layout-templates.md](layout-templates.md#a-navigation-badge-tooltip-is-the-badges-native-title) |
+| [`$navigationParentItem` / `getNavigationParentItem()`](../../../packages/panels/src/Pages/Page.php) and the item `key()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [semantics](navigation-item.md#an-item-is-keyed-by-its-label-unless-it-names-a-key-and-a-page-or-resource-item-by-its-class) |
 | `getUrl()` / `getNavigationUrl()` / `getNavigationItemActiveRoutePattern()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | todo | — | [detail](#a-page-has-no-url-method-of-its-own) |
 | The `BasePage` split | [`BasePage.php`](../../../vendor/filament/filament/src/Pages/BasePage.php) | todo | — | [detail](#the-basepage-split-waits-on-auth) |
 | [`getExtraHtmlAttributes()`](../../../packages/panels/src/Pages/Page.php) → `<html>` | no counterpart — Filament puts its own classes on `<html>` and offers no getter | done | — | [diverges](#getextrahtmlattributes-sets-the-documents-root-attributes-beside-its-lang) |
 | [`getDefaultTestingSchemaName()`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [semantics](#a-page-tests-its-form-schema-by-default-else-its-content-whatever-it-declares) |
-| The static setters `navigationGroup()` / `navigationIcon()` / `navigationLabel()` / `navigationSort()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | todo | — | — |
+| [The static setters `navigationGroup()` / `navigationParentItem()` / `navigationIcon()` / `navigationLabel()` / `navigationSort()`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [semantics](#a-navigation-setter-writes-the-nearest-class-that-declares-its-static) · [panel.md](panel.md#a-page-or-resource-you-do-not-own-is-tweaked-by-its-setters-the-builder-or-a-decorator) |
 | `$isDiscovered` / `isDiscovered()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | skipped | — | [diverges](resource.md#resources-are-collected-from-a-tag-not-discovered-on-the-filesystem) |
 | _rest not audited yet_ | — | — | — | — |
 
@@ -137,6 +137,13 @@ The **same** rule and the same hazard apply one tier down to `HasSchemas`, which
 So the rule for this hierarchy is simply: **a page never re-`use`s a trait its base already carries.**
 It reads like tidiness and is not.
 
+### A navigation setter writes the nearest class that declares its static
+
+`navigationGroup()`, `navigationParentItem()`, `navigationIcon()`, `navigationLabel()` and `navigationSort()` take Filament's signatures and assign `static::$…`, which PHP resolves to the nearest class declaring the property, as in Filament.
+Called on a page that redeclares the static, a setter changes that page alone; called on one that does not, it writes `Pages\Page`'s slot and moves every page sharing it, `Dashboard` and the resource pages included, which is what a deliberate base-wide call such as `Page::navigationIcon()` wants.
+A plugin that wants its pages tweaked one by one redeclares each static an application may set, and an application calls the setters once per boot from a `ConfiguresDefaults` service ([php.md](../../internals/php.md#where-a-default-lives)), never from the request path, because the value outlives the request and every kernel the process boots.
+`navigationIcon()` takes no `null`, as Filament's does, so an icon is cleared only by redeclaring the static.
+
 ## Divergences
 
 ### `getExtraHtmlAttributes()` sets the document's root attributes beside its `lang`
@@ -144,15 +151,6 @@ It reads like tidiness and is not.
 `getExtraHtmlAttributes()` is a Sylament-own seam beside Filament's `getExtraBodyAttributes()`: Filament's layout writes its own `lang`, `dir` and classes on `<html>` and offers a page no getter for it.
 `PageController` reads it off the un-mounted page and merges it over the `lang` and `dir` [of the locale switcher](routing.md#the-documents-lang-and-dir-follow-the-locale-switcher-and-dir-comes-from-icu-not-a-catalogue-key) into the Document's `htmlAttributes`, so a page's own `lang` or `dir` replaces the shipped one and any other attribute is added, through `sy_attrs()`.
 On a panel that forces dark mode, `dark` leads the page's own `class` rather than being replaced by it ([panel.md](panel.md#a-panels-dark-mode-settings-reach-html-the-first-paint-script-and-the-switcher)).
-
-### `$navigationGroup` is string-only on `Page` too
-
-Filament types the static `string | UnitEnum | null` so a page can name its group with an enum case, matching `NavigationItem::group()`.
-Ours is `string|TranslatableInterface|null`, a message being the one arm ours adds, for the same reason and on the same schedule as [the item's missing arm](navigation-item.md#group-and-getgroup-carry-no-unitenum-arm) — the two have to agree about what a group key is, so they move together.
-
-The arm is deferred deliberately.
-The panel's navigation assembly buckets items by `getGroup()` and matches a registered group by key or label, all of it string-keyed; widening the page static alone would produce a group key nothing matches, and widening the whole path means answering how an enum case *names* a group and where its label and icon come from — which is [`NavigationGroup::fromEnum()`](navigation-group.md#fromenum-waits-on-the-collapsible-enum-contract) and the `Collapsible` enum contract it waits on.
-So the three move as one piece: `fromEnum()`, `NavigationItem::group()`'s enum arm, and this static.
 
 ### Pages register as live components through a compiler pass over a per-class attribute
 
@@ -191,9 +189,9 @@ It buys the only live-parent recognition UX offers, and the throw means it is ne
 
 ### A static getter returns a message, and the item that reads it translates it
 
-`getNavigationLabel()`, `getNavigationGroup()` and `getNavigationBadge()` are static, so no translator can sit on the object that calls them, and each return type widens to take a `TranslatableInterface`: the label is `string|TranslatableInterface` where Filament's is `string | Htmlable`, and the group and the badge are `string|TranslatableInterface|null` where Filament's badge is `?string`.
+`getNavigationLabel()`, `getNavigationGroup()` and `getNavigationBadge()` are static, so no translator can sit on the object that calls them, and each return type widens to take a `TranslatableInterface`: the label is `string|TranslatableInterface` where Filament's is `string | Htmlable`, the group `string|UnitEnum|TranslatableInterface|null` where Filament's is `string | UnitEnum | null`, the badge `string|TranslatableInterface|null` where Filament's is `?string`, and the badge tooltip `string|Markup|TranslatableInterface|null`.
 [`NavigationItem`](navigation-item.md#a-label-a-badge-or-a-group-may-be-a-message-translated-in-its-getter) translates at its own getters, so the sidebar, the band and every other reader still receive strings, and the translation runs before the panel keys items by group.
-The static `$title`, `$navigationLabel` and `$navigationGroup` and the instance `$heading` and `$subheading` stay `?string` ([i18n.md](../../internals/i18n.md#where-no-translator-sits-on-the-source-the-reader-translates)), and a page supplies a message by overriding the getter; the resource pages' static `$breadcrumb` stays `?string` the same way.
+The static `$title` and `$navigationLabel` and the instance `$heading` and `$subheading` stay `?string`, `$navigationGroup` is Filament's `string|UnitEnum|null`, ([i18n.md](../../internals/i18n.md#where-no-translator-sits-on-the-source-the-reader-translates)), and a page supplies a message by overriding the getter; the resource pages' static `$breadcrumb` stays `?string` the same way.
 The instance getters (`getTitle()`, `getHeading()`, `getSubheading()` and the resource pages' `getBreadcrumb()`) keep their `string|Markup` or `string` types, because a page holds a translator through `HasTranslator`: the shipped defaults translate in place, and a page override returns text, or translates a message itself with `translateText()`.
 [`Dashboard`](dashboard.md#the-dashboard-title-is-read-from-the-catalogue-and-a-title-override-still-wins) is the shipped example of both halves.
 

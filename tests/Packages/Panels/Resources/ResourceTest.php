@@ -15,6 +15,8 @@ use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
 use Sylament\Tests\Fixtures\Entity\SkuParcel;
+use Sylament\Tests\Fixtures\Panels\Navigation\PlainShelf;
+use Sylament\Tests\Fixtures\Panels\Pages\LoanDeskPage;
 use Sylament\Tests\Fixtures\Panels\Record\Placard;
 use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\BareResource;
@@ -30,6 +32,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\PlacardResource;
 use Sylament\Tests\Fixtures\Panels\Resources\ResourceStatus;
 use Sylament\Tests\Fixtures\Panels\Resources\ScopedArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\ShelfLabels\ShelfLabelResource;
+use Sylament\Tests\Fixtures\Panels\Resources\ShelvedArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\SluggedArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\TitleKeyedArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\UnmappedKeyArticleResource;
@@ -44,6 +47,14 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\PropertyAccess\Exception\UninitializedPropertyException;
 use Symfony\Component\Routing\RouterInterface;
 use Twig\Error\RuntimeError;
+
+afterEach(function (): void {
+    ShelvedArticleResource::navigationGroup(PlainShelf::Novels);
+    ShelvedArticleResource::navigationParentItem(LoanDeskPage::class);
+    ShelvedArticleResource::navigationLabel('Shelved');
+    ShelvedArticleResource::navigationSort(2);
+    ShelvedArticleResource::navigationIcon('support:star');
+});
 
 it('hands back the schema and the table it is given when the resource configures neither', function (): void {
     $resource = $this::getContainer()->get(BareResource::class);
@@ -440,6 +451,32 @@ describe('navigation', function (): void {
             ->and($item->filter('a[href]')->attr('href'))->toBe('/resource-routes/articles-archive')
             ->and($item)->toContainElement(SupportSelectors::ICON, 'rectangle-stack')
             ->and($item)->toContainElement(SupportSelectors::BADGE . SupportSelectors::color('danger'), '3');
+    });
+
+    it('nests its item under the page its parent-item static names, in the enum group it names, and titles its badge with its tooltip', function (): void {
+        $parent = $this->visit('/navigation-tree/card-index')->filter(Selectors::navigationGroup('Novels') . ' ' . Selectors::NAVIGATION_ITEM_WITH_ACTIVE_CHILD);
+        $item = $parent->filter(Selectors::NAVIGATION_CHILD_ITEMS . ' li')->first();
+
+        expect($item->filter(Selectors::NAVIGATION_ITEM_LABEL)->text())->toBe('Shelved')
+            ->and($item->filter('a')->attr('href'))->toBe('/navigation-tree/shelved-articles')
+            ->and($item->filter(SupportSelectors::BADGE)->attr('title'))->toBe('Shelved this week');
+    });
+
+    it('regroups, relabels, re-icons, reorders and unnests its item through its static setters', function (): void {
+        ShelvedArticleResource::navigationLabel('Shelf');
+        ShelvedArticleResource::navigationIcon('support:heart');
+        ShelvedArticleResource::navigationSort(9);
+
+        $children = $this->visit('/navigation-tree/card-index')->filter(Selectors::navigationGroup('Novels') . ' ' . Selectors::NAVIGATION_CHILD_ITEMS);
+
+        ShelvedArticleResource::navigationParentItem(null);
+        ShelvedArticleResource::navigationGroup(PlainShelf::Poems);
+
+        $poems = $this->visit('/navigation-tree/card-index')->filter(Selectors::navigationGroup('Poems'));
+
+        expect($children->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(static fn ($label): string => $label->text()))->toBe(['Card Index Page', 'Shelf'])
+            ->and($children->filter('a[href="/navigation-tree/shelved-articles"] svg')->text())->toBe('Heart')
+            ->and($poems->filter(Selectors::NAVIGATION_ITEM_LABEL)->text())->toBe('Shelf');
     });
 
     it('contributes no item for a resource with no index page', function (): void {

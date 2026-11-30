@@ -35,6 +35,14 @@ it('folds its band into groups, the ungrouped items first under no label and the
     ]);
 });
 
+it("nests a band item under its parent by key or label, in a group an enum case names, and titles a listed page's badge with its tooltip", function (): void {
+    $group = $this->visit('/navigation-tree/card-index')->filter(Selectors::SUB_NAVIGATION . ' ' . Selectors::NAVIGATION_GROUP);
+
+    expect([$group->attr('data-group-label'), $group->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text())])->toBe(['Novels', ['Loan desk', 'Card Index Page']])
+        ->and($group->filter(Selectors::NAVIGATION_ITEM_WITH_ACTIVE_CHILD . ' ' . Selectors::NAVIGATION_CHILD_ITEMS . ' a[aria-current="page"]')->attr('href'))->toBe('/navigation-tree/card-index')
+        ->and($group->filter(SupportSelectors::BADGE)->attr('title'))->toBe('Two on loan');
+});
+
 it("builds a listed page's item from its navigation statics, linked to the page's route in the panel shown", function (): void {
     $band = $this->visit('/navigation-band/banded')->filter(Selectors::SUB_NAVIGATION);
     $overview = $band->filter('a[href="/navigation-band/banded"]');

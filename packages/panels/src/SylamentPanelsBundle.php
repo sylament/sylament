@@ -85,6 +85,7 @@ class SylamentPanelsBundle extends SylamentBundle
     {
         $configurator->services()
             ->load(__NAMESPACE__ . '\\Navigation\\', __DIR__ . '/Navigation/*.php')
+                ->exclude([__DIR__ . '/Navigation/NavigationBuilder.php'])
                 ->autowire()
                 ->autoconfigure()
             ->set(RelationGroup::class)

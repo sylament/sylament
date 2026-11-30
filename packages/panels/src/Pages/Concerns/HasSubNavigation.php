@@ -15,6 +15,7 @@ use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\Pages\Page as ResourcePage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Service\Attribute\Required;
+use UnitEnum;
 
 use function Sylament\Support\filled;
 
@@ -72,7 +73,7 @@ trait HasSubNavigation
                 $label = $entry->getLabel();
 
                 if (filled($label)) {
-                    $groups[$label] = $entry;
+                    $groups[(string) $label] = $entry;
 
                     continue;
                 }
@@ -94,22 +95,55 @@ trait HasSubNavigation
                 continue;
             }
 
-            $groups[$group] ??= NavigationGroup::make()->label($group);
-            $groups[$group]->items([...$groups[$group]->getItems(), $item]);
+            $groupKey = $group instanceof UnitEnum ? $group->name : $group;
+
+            $groups[$groupKey] ??= $group instanceof UnitEnum ? NavigationGroup::fromEnum($group) : NavigationGroup::make()->label($group);
+            $groups[$groupKey]->items([...$groups[$groupKey]->getItems(), $item]);
         }
 
         foreach ($groups as $group) {
             $group
-                ->items($this->sortVisibleNavigationItems($group->getItems()))
+                ->items($this->processParentNavigationItems($this->sortVisibleNavigationItems($group->getItems())))
                 ->collapsible(false);
         }
 
-        $ungroupedItems = $this->sortVisibleNavigationItems($ungroupedItems);
+        $ungroupedItems = $this->processParentNavigationItems($this->sortVisibleNavigationItems($ungroupedItems));
 
         return $this->cachedSubNavigation = [
             ...($ungroupedItems === [] ? [] : [NavigationGroup::make()->items($ungroupedItems)->collapsible(false)]),
             ...array_values($groups),
         ];
+    }
+
+    /**
+     * @param array<NavigationItem> $items
+     *
+     * @return array<NavigationItem>
+     */
+    protected function processParentNavigationItems(array $items): array
+    {
+        $itemsByParent = [];
+
+        foreach ($items as $item) {
+            $itemsByParent[$item->getParentItem() ?? ''][] = $item;
+        }
+
+        $roots = $itemsByParent[''] ?? [];
+        unset($itemsByParent['']);
+
+        foreach ($itemsByParent as $parentKey => $children) {
+            $parent = array_find($roots, static fn (NavigationItem $item): bool => $item->getKey() === (string) $parentKey || (string) $item->getLabel() === (string) $parentKey);
+
+            if ($parent === null) {
+                continue;
+            }
+
+            $mergedChildren = [...$parent->getChildItems(), ...$children];
+            usort($mergedChildren, static fn (NavigationItem $a, NavigationItem $b): int => $a->getSort() <=> $b->getSort());
+            $parent->childItems($mergedChildren);
+        }
+
+        return $roots;
     }
 
     /**
@@ -146,10 +180,13 @@ trait HasSubNavigation
             }
 
             $items[] = NavigationItem::make($component::getNavigationLabel())
+                ->key($component)
                 ->group($component::getNavigationGroup())
+                ->parentItem($component::getNavigationParentItem())
                 ->icon($component::getNavigationIcon())
                 ->sort($component::getNavigationSort())
                 ->badge($component::getNavigationBadge(), color: $component::getNavigationBadgeColor())
+                ->badgeTooltip($component::getNavigationBadgeTooltip())
                 ->url($this->generatePageNavigationUrl($component))
                 ->activeWhen(fn (): bool => $component === static::class);
         }

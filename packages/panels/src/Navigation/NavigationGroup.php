@@ -5,14 +5,25 @@ declare(strict_types=1);
 namespace Sylament\Panels\Navigation;
 
 use Closure;
+use LogicException;
+use Sylament\Panels\Navigation\Concerns\HasExtraSidebarAttributes;
+use Sylament\Panels\Navigation\Concerns\HasExtraTopbarAttributes;
 use Sylament\Support\Components\Component;
 use Sylament\Support\Components\Concerns\HasIcon;
+use Sylament\Support\Contracts\Collapsible;
+use Sylament\Support\Contracts\HasIcon as IconContract;
+use Sylament\Support\Contracts\HasLabel;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
+use Twig\Markup;
+use UnitEnum;
 
 use function Sylament\Support\filled;
 
 class NavigationGroup extends Component
 {
+    use HasExtraSidebarAttributes;
+    use HasExtraTopbarAttributes;
     use HasIcon;
 
     protected bool|Closure $isCollapsed = false;
@@ -26,9 +37,9 @@ class NavigationGroup extends Component
      */
     protected array|Closure $items = [];
 
-    protected string|TranslatableInterface|Closure|null $label = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $label = null;
 
-    public static function make(string|TranslatableInterface|Closure|null $label = null): static
+    public static function make(string|Markup|Template|TranslatableInterface|Closure|null $label = null): static
     {
         $group = static::newInstance();
 
@@ -41,7 +52,29 @@ class NavigationGroup extends Component
         return $group;
     }
 
-    public function label(string|TranslatableInterface|Closure|null $label): static
+    public static function fromEnum(UnitEnum $case): static
+    {
+        $group = static::make();
+
+        $group->label(match (true) {
+            $case instanceof HasLabel => $case->getLabel(),
+            $case instanceof TranslatableInterface => $case,
+            default => $case->name,
+        });
+
+        if ($case instanceof IconContract) {
+            $group->icon($case->getIcon());
+        }
+
+        if ($case instanceof Collapsible) {
+            $group->collapsed($case->isCollapsed());
+            $group->collapsible($case->isCollapsible());
+        }
+
+        return $group;
+    }
+
+    public function label(string|Markup|Template|TranslatableInterface|Closure|null $label): static
     {
         $this->label = $label;
 
@@ -79,11 +112,9 @@ class NavigationGroup extends Component
         return $this;
     }
 
-    public function getLabel(): ?string
+    public function getLabel(): string|Markup|null
     {
-        $label = $this->evaluate($this->label);
-
-        return $this->translateText($label);
+        return $this->translateText($this->renderTemplate($this->evaluate($this->label)));
     }
 
     /**
@@ -106,6 +137,26 @@ class NavigationGroup extends Component
     public function isCollapsible(): bool
     {
         return (bool) ($this->evaluate($this->isCollapsible) ?? $this->collapsibleFallback);
+    }
+
+    /**
+     * @internal the sidebar's refusal of a group whose icon its items' icons would sit beside, which Filament's group template throws
+     */
+    public function assertItemsHaveNoIcons(): void
+    {
+        if (! filled($this->getIcon())) {
+            return;
+        }
+
+        foreach ($this->getItems() as $item) {
+            if ($item->isHidden()) {
+                continue;
+            }
+
+            if (filled($item->getIcon()) || filled($item->getActiveIcon())) {
+                throw new LogicException(sprintf('Navigation group [%s] has an icon but one or more of its items also have icons. Either the group or its items can have icons, but not both. This is to ensure a proper user experience.', $this->getLabel()));
+            }
+        }
     }
 
     public function isActive(): bool

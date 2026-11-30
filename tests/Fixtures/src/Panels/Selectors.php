@@ -12,7 +12,7 @@ namespace Sylament\Tests\Fixtures\Panels;
  * submitting to a live action, the form actions row and its submit button, and a field by its
  * name; the simple layout and the simple header with its subheading; the shell's sidebar and
  * its navigation landmark, a navigation group, any, by its label or the label-less one, with
- * its label and disclosure toggle, a navigation item with its label, and the active item; the
+ * its label and disclosure toggle, a navigation item with its label, the list of its child items, the parent of the active item, and the active item; the
  * topbar, the user menu trigger, and the logo with its light and dark renditions; the
  * sub-navigation band beside a page and its active item, the top band's tab strip and the
  * band's narrow-screen menu; the global search's live root, its field and
@@ -84,6 +84,17 @@ final class Selectors
      * The label inside a navigation item (`SidebarItem`), in the sidebar or a band, read as the item's text without its badge.
      */
     public const string NAVIGATION_ITEM_LABEL = '.sy-pa-sidebar-item-label';
+
+    /**
+     * The list a navigation item (`SidebarItem`) draws its child items in, in the sidebar or a band; its class is its one hook.
+     */
+    public const string NAVIGATION_CHILD_ITEMS = '.sy-pa-sidebar-sub-group-items';
+
+    /**
+     * A navigation item (`SidebarItem`) holding the active item among its children, in the sidebar or a band; the class is
+     * the template's one mark of it.
+     */
+    public const string NAVIGATION_ITEM_WITH_ACTIVE_CHILD = '.sy-pa-sidebar-item-has-active-child-items';
 
     /**
      * The sidebar item of the page being shown, the one link `SidebarItem` marks the current page in the sidebar.

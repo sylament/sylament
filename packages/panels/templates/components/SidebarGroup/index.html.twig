@@ -8,14 +8,15 @@
 
 {% set sidebarController = 'sylament--panels--sidebar' %}
 
+{% do group.assertItemsHaveNoIcons %}
+
 <li
     {{ sy_attrs({
         class: ['sy sy-pa-sidebar-group', {
             'sy-collapsed': group.isCollapsed,
             'sy-active': group.isActive,
         }],
-        'data-group-label': group.getLabel,
-    }, attributes.all) }}
+    }, attributes.all, group.getExtraSidebarAttributes, {'data-group-label': group.getLabel}) }}
 >
     {% if group.getLabel %}
         {% block sidebar_group_label %}

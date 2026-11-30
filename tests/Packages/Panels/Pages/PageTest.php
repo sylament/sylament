@@ -3,14 +3,18 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Panels\Pages\Page;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Panels\Pages\BootedTextPage;
+use Sylament\Tests\Fixtures\Panels\Pages\CardIndexPage;
+use Sylament\Tests\Fixtures\Panels\Pages\LoanDeskPage;
 use Sylament\Tests\Fixtures\Panels\Pages\MonthlyReportPage;
 use Sylament\Tests\Fixtures\Panels\Pages\NotesPage;
 use Sylament\Tests\Fixtures\Panels\Pages\OrphanPage;
+use Sylament\Tests\Fixtures\Panels\Pages\ReadingRoomPage;
 use Sylament\Tests\Fixtures\Panels\Pages\SettingsFirstPage;
 use Sylament\Tests\Fixtures\Panels\Pages\SettingsPage;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
@@ -20,6 +24,14 @@ use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+
+afterEach(function (): void {
+    LoanDeskPage::navigationLabel('Loan desk');
+    LoanDeskPage::navigationIcon('support:star');
+    CardIndexPage::navigationParentItem(LoanDeskPage::class);
+    CardIndexPage::navigationSort(3);
+    Page::navigationGroup(null);
+});
 
 describe('title and heading', function (): void {
     it('titles the document and heads the page with its humanised class name', function (): void {
@@ -104,6 +116,33 @@ describe('navigation', function (): void {
         expect($labels(Selectors::NAVIGATION))->toContain('Notes Page', 'Site settings')->not->toContain('Standalone Page')
             ->and($labels(Selectors::SUB_NAVIGATION))->toBe(['Notes Page'])
             ->and($this->visit('/pages/standalone-page')->filter(Selectors::PAGE))->toHaveCount(1);
+    });
+
+    it('nests a page under the page its parent-item static names, in the enum group it names, and titles its badge with its tooltip', function (): void {
+        $page = $this->visit('/navigation-tree/card-index');
+        $group = $page->filter(Selectors::navigationGroup('Novels'));
+        $parent = $group->filter(Selectors::NAVIGATION_ITEM_WITH_ACTIVE_CHILD);
+
+        expect($group->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text()))->toBe(['Loan desk', 'Shelved', 'Card Index Page'])
+            ->and($parent->filter(Selectors::NAVIGATION_CHILD_ITEMS . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text()))->toBe(['Shelved', 'Card Index Page'])
+            ->and($parent->filter(SupportSelectors::BADGE)->first()->attr('title'))->toBe('Two on loan')
+            ->and($page->filter(Selectors::ACTIVE_NAVIGATION_ITEM)->attr('href'))->toBe('/navigation-tree/card-index');
+    });
+
+    it("regroups, relabels, re-icons, reorders and unnests a page through its static setters, a setter on a page that redeclares no static moving every page sharing the base page's", function (): void {
+        LoanDeskPage::navigationLabel('Front desk');
+        LoanDeskPage::navigationIcon('support:heart');
+        CardIndexPage::navigationParentItem(null);
+        CardIndexPage::navigationSort(0);
+        ReadingRoomPage::navigationGroup('Lobby');
+
+        $page = $this->visit('/navigation-tree/reading-room-page');
+        $labels = fn (string $group): array => $page->filter(Selectors::navigationGroup($group) . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text());
+
+        expect($labels('Novels'))->toBe(['Card Index Page', 'Front desk'])
+            ->and($page->filter(Selectors::NAVIGATION . ' a[href="/navigation-tree/loan-desk"] svg')->text())->toBe('Heart')
+            ->and($labels('Lobby'))->toBe(['Reading Room Page', 'Map Room Page'])
+            ->and($page->filter(Selectors::NAVIGATION . ' ' . Selectors::UNGROUPED_NAVIGATION_GROUP))->toHaveCount(0);
     });
 
     it("links a page's item to its route in the panel showing it, marking it current only on that page", function (): void {

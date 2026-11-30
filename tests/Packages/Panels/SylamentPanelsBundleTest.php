@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\Navigation\NavigationBuilder;
 use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Pages\Dashboard;
 use Sylament\Panels\Panel;
@@ -17,6 +18,9 @@ it('registers the panel, the dashboard, the relation group, every navigation obj
     foreach ([...glob("{$root}/Navigation/*.php") ?: [], ...glob("{$root}/Twig/Components/*.php") ?: []] as $path) {
         $classes[] = 'Sylament\Panels\\' . str_replace('/', '\\', mb_substr($path, mb_strlen($root) + 1, -4));
     }
+
+    // The navigation builder is no component: the panel builds one with `new` for each evaluation of its closure.
+    $classes = array_values(array_diff($classes, [NavigationBuilder::class]));
 
     expect($classes)->toContain(NavigationItem::class, GlobalSearch::class)
         ->and(array_values(array_filter($classes, fn (string $class): bool => !$this::getContainer()->has($class))))->toBe([]);

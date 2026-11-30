@@ -24,10 +24,10 @@ The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-pag
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) — the shell root, skip link, overlay and `<main>` | [`layout/index.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/index.blade.php) | done | — | [simple-page.md](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller) · [custom-pages.md](custom-pages.md#every-layout-takes-one-five-prop-contract) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) · [diverges](#the-shell-is-turbo-indifferent-and-worker-safe) |
+| [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) — the shell root, skip link, overlay and `<main>` | [`layout/index.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/index.blade.php) | done | — | [simple-page.md](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller) · [custom-pages.md](custom-pages.md#every-layout-takes-one-five-prop-contract) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) · [diverges](#the-shell-is-turbo-indifferent-and-worker-safe) · [semantics](#layout-assembles-the-panels-navigation-once-per-render) |
 | [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | [`livewire/sidebar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/sidebar.blade.php) | done | — | [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [diverges](#the-shell-is-not-live) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
 | [`SidebarGroup`](../../../packages/panels/templates/components/SidebarGroup/index.html.twig) | [`sidebar/group.blade.php`](../../../vendor/filament/filament/resources/views/components/sidebar/group.blade.php) | done | — | [semantics](#a-sidebar-groups-label-is-a-disclosure-only-when-the-group-is-collapsible) · [diverges](#sidebar-group-ids-are-positional-not-derived-from-the-label) |
-| [`SidebarItem`](../../../packages/panels/templates/components/SidebarItem/index.html.twig) | [`sidebar/item.blade.php`](../../../vendor/filament/filament/resources/views/components/sidebar/item.blade.php) | done | — | — |
+| [`SidebarItem`](../../../packages/panels/templates/components/SidebarItem/index.html.twig) | [`sidebar/item.blade.php`](../../../vendor/filament/filament/resources/views/components/sidebar/item.blade.php) | done | — | [semantics](#a-navigation-badge-tooltip-is-the-badges-native-title) · [semantics](#a-sidebar-item-prints-its-own-attributes-on-its-entry) |
 | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | [`livewire/topbar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/topbar.blade.php) | done | — | [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [semantics](#the-topbars-end-slot-sits-inside-its-end-group-and-panelstopbarend-after-it) · [diverges](#the-shell-is-not-live) · [diverges](#one-toggle-button-replaces-v5s-shownhidden-pair) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
 | The mobile drawer's open state | `$store.sidebar` and `fi-sidebar-open` | done | — | [diverges](#the-drawer-state-class-sits-on-the-shell-root-not-on-the-sidebar) |
 | [`Logo`](../../../packages/panels/templates/components/Logo/index.html.twig) | [`logo.blade.php`](../../../vendor/filament/filament/resources/views/components/logo.blade.php) | done | — | [diverges](#the-brand-settings-thread-down-as-props-where-filaments-blades-read-the-facade) |
@@ -43,7 +43,7 @@ The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-pag
 | `PanelsIconAlias::USER_MENU_TRIGGER` | no counterpart | done | — | [diverges](#user_menu_trigger-is-an-addition-not-a-rename) |
 | `TOPBAR_CLOSE_SIDEBAR_BUTTON` | the same | skipped | — | [diverges](#one-toggle-button-replaces-v5s-shownhidden-pair) |
 | Desktop collapse — the icon-only rail and its item tooltips | `sidebarCollapsibleOnDesktop()` / `sidebarFullyCollapsibleOnDesktop()` and their templates | todo | — | — |
-| Child items under an active sidebar item | `sidebar/item.blade.php`'s `childItems` arm | blocked | [`NavigationItem`'s nesting arm](navigation-item.md#the-nesting-arm-waits-on-key) | — |
+| Child items under an active sidebar item | `sidebar/item.blade.php`'s `childItems` arm | in progress | — | [semantics](#a-sidebar-item-lists-its-children-while-it-has-no-link-is-current-or-holds-the-current-one) · [detail](#the-child-list-takes-the-item-styles-until-the-sidebar-stylesheet-indents-it) |
 | The database-notifications triggers | `sidebar/` and `topbar/database-notifications-trigger.blade.php` | blocked | database notifications | — |
 | The user and tenant avatars | `avatar/user.blade.php` / `avatar/tenant.blade.php` | blocked | auth | — |
 | The tenant menu | `tenant-menu.blade.php` | blocked | tenancy | — |
@@ -73,6 +73,11 @@ An application overrides a shell component's block through its own component dir
 | `user_menu_dropdown` | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) | the menu | the `Dropdown` call, after the two captures | no |
 
 ## Details
+
+### The child list takes the item styles until the sidebar stylesheet indents it
+
+`SidebarItem` renders a parent's children in a `sy-pa-sidebar-sub-group-items` list inside the parent's entry, each child a `SidebarItem` of its own, and marks a parent holding the current page `sy-pa-sidebar-item-has-active-child-items`.
+The sidebar stylesheet has no rule for either class yet, so a child draws as a sidebar item under its parent, without Filament's indent and connecting border.
 
 ### The user menu is a stub until auth is ported
 
@@ -129,6 +134,23 @@ The switcher's three glyphs read `SupportIconAlias`, and `PanelsIconAlias` keeps
 `Layout` computes both from its `panel` prop and passes them through `Topbar`'s props of the same names, and `SimpleLayout` passes them to its strip's menu, the way [the brand settings thread down](#the-brand-settings-thread-down-as-props-where-filaments-blades-read-the-facade); a layout handed no panel, and a `UserMenu` rendered alone, show the switcher on the `system` default, Filament's defaults.
 So the switcher follows the panel the layout was handed, which is also the panel a card builds for the demo's `PanelShellCard`, not merely the panel of the request.
 A custom layout that renders `Topbar` or `UserMenu` itself passes both props from its `panel`, or the switcher renders on those defaults whatever the panel sets; [the layout contract](custom-pages.md#every-layout-takes-one-five-prop-contract) states the obligation.
+
+### Layout assembles the panel's navigation once per render
+
+`Layout` hands the sidebar `panel ? panel.getNavigation : []`, one call; a `panel?.getNavigation ?? []` compiles to two, which ran every navigation closure and badge query twice per page.
+
+### A sidebar item lists its children while it has no link, is current or holds the current one
+
+As in Filament's `sidebar/item.blade.php`, an item draws its children when it has no URL, when it is the current page, or when one of its children is; a parent holding the current child is not itself current (no `aria-current`, no `sy-active`) and carries `sy-pa-sidebar-item-has-active-child-items` instead.
+A child is a `SidebarItem` of its own, so its badge, attributes and active state render as a top-level item's do.
+
+### A navigation badge tooltip is the badge's native title
+
+`SidebarItem` writes `getBadgeTooltip($badge)` into the badge's `title`, as support's `TabsItem` does, since the port has [no tooltip control](../support/has-tooltip.md#a-tooltip-renders-as-a-native-title-attribute); a `Markup` tooltip is flattened to its text through `sy_plain_text`, where Filament's Tippy tooltip would render the markup.
+
+### A sidebar item prints its own attributes on its entry
+
+An item's `extraAttributes()` print on its `<li>` after the attributes its caller passes, through `sy_attrs()`, so a class, a controller or an action is appended and any other attribute replaces the caller's.
 
 ## Divergences
 

@@ -286,7 +286,9 @@ abstract class Page extends BasePage
 
         return [
             NavigationItem::make($pageClass::getNavigationLabel())
+                ->key($pageClass)
                 ->group($pageClass::getNavigationGroup())
+                ->parentItem($pageClass::getNavigationParentItem())
                 ->icon($pageClass::getNavigationIcon())
                 ->activeIcon($pageClass::getActiveNavigationIcon())
                 ->sort($pageClass::getNavigationSort())

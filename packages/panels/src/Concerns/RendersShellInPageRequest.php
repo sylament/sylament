@@ -74,14 +74,14 @@ trait RendersShellInPageRequest
     }
 
     /**
-     * Names the panel the shell belongs to and the page it was rendered on; the panel is the request's, never the
-     * default one, because the shell of a panel rendered outside its own routes is static.
+     * Names the panel the shell belongs to and the page it was rendered on, both the request's whatever the mount data
+     * named; never the default panel, because the shell of a panel rendered outside its own routes is static.
      *
      * @internal
      */
     protected function mountShell(): Panel
     {
-        $this->panelId = $this->getPanelId() ?? throw new LogicException(sprintf('[%s] renders the live shell of the panel serving the request, and this request is served by none: render it from a panel page, or render the static shell component.', static::class));
+        $this->panelId = $this->getBelongingPanel()->get()?->getId() ?? throw new LogicException(sprintf('[%s] renders the live shell of the panel serving the request, and this request is served by none: render it from a panel page, or render the static shell component.', static::class));
         $this->pageUri = $this->getShellRequests()->getCurrentRequest()?->getRequestUri();
 
         return $this->getShellPanel();

@@ -25,6 +25,19 @@ describe('the page request', function (): void {
             ->and($active($sidebar->refresh()->render()->crawler()))->toBe($expected);
     });
 
+    it('draws the panel and the page of the request it renders in, whatever panel or page its mount data names', function (): void {
+        $active = function (array $data): array {
+            $request = Request::create('/panel-live-shell/publishing-desk');
+            $request->attributes->add($this::getContainer()->get('router')->matchRequest($request));
+            $this::getContainer()->get('request_stack')->push($request);
+
+            return $this->createLiveComponent('SylamentPanels:LiveSidebar', $data)->refresh()->render()->crawler()->filter(Selectors::ACTIVE_NAVIGATION_ITEM)->each(fn (Crawler $item): string => $item->text());
+        };
+
+        expect($active(['panelId' => 'shell']))->toBe(['Main desk', 'Publishing desk'])
+            ->and($active(['pageUri' => '/elsewhere']))->toBe(['Main desk', 'Publishing desk']);
+    });
+
     it('refuses to render outside a request a panel serves, rather than draw another panel', function (): void {
         expect(fn (): mixed => $this->renderTwigComponent('SylamentPanels:LiveSidebar'))
             ->toThrow(RuntimeError::class, 'renders the live shell of the panel serving the request, and this request is served by none');

@@ -127,13 +127,14 @@ final readonly class PageParser
     }
 
     /**
-     * An inline node keeps no line of its own: count the line breaks before it in its block.
+     * An inline node keeps no line of its own: count the line breaks before it in the nearest block that has one
+     * (a table cell has none, so a tag in a table names the table's first line).
      */
     private function inlineLine(HtmlInline $inline): int
     {
         $block = $inline->parent();
 
-        while ($block instanceof Node && ! $block instanceof AbstractBlock) {
+        while ($block instanceof Node && (!$block instanceof AbstractBlock || $block->getStartLine() === null)) {
             $block = $block->parent();
         }
 

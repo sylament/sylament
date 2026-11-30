@@ -55,6 +55,13 @@ it('refuses a tag that does not stand alone between blank lines', function (): v
         ->toThrow(CompileError::class, 'forms/x.md:6: <Example> must stand alone, with a blank line before and after it');
 });
 
+it('refuses a tag in a table cell naming the table line', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n| Option | Type |\n| --- | --- |\n| items | <Example name=\"x\" /> |\n");
+
+    expect(fn (): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:5: <Example> must stand alone, with a blank line before and after it');
+});
+
 it('refuses a page without a title', function (): void {
     $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ndescription: No title.\n---\n\nBody.\n");
 

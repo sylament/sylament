@@ -31,8 +31,8 @@ final readonly class PanelRouteLoader
     public function __construct(
         private PanelRegistry $registry,
         private ResourceRegistry $resources,
-        private ?PhpFileLoader $routeFileLoader = null,
-        private ?string $environment = null,
+        private PhpFileLoader $routeFileLoader,
+        private string $environment,
     ) {
     }
 
@@ -194,10 +194,8 @@ final readonly class PanelRouteLoader
                 throw new LogicException(sprintf('A routes() closure of panel "%s" is declared in no file, so its routes could not be tracked for the router cache.', $panel->getId()));
             }
 
-            $loader = $this->routeFileLoader ?? throw new LogicException('The panel route loader was built without the routing PHP file loader, so it cannot hand a routes() closure its RoutingConfigurator: get the loader from the container.');
-
             $panel->evaluate($closure, typedInjections: [
-                RoutingConfigurator::class => new RoutingConfigurator($routes, $loader, $file, $file, $this->environment),
+                RoutingConfigurator::class => new RoutingConfigurator($routes, $this->routeFileLoader, $file, $file, $this->environment),
             ]);
 
             $routes->addResource(new FileResource($file));

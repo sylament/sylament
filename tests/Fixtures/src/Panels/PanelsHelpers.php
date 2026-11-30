@@ -13,6 +13,8 @@ use Sylament\Panels\Commands\InstalledPackageReader;
 use Sylament\Panels\GlobalSearch\GlobalSearchResult;
 use Sylament\Panels\GlobalSearch\GlobalSearchResults;
 use Sylament\Panels\PanelRegistry;
+use Sylament\Panels\Resources\ResourceRegistry;
+use Sylament\Panels\Routing\PanelRouteLoader;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Component\AssetMapper\AssetMapper;
 use Symfony\Component\AssetMapper\AssetMapperCompiler;
@@ -31,12 +33,30 @@ use Symfony\Component\AssetMapper\ImportMap\Resolver\ResolvedImportMapPackage;
 use Symfony\Component\AssetMapper\Path\PublicAssetsPathResolver;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Routing\Loader\PhpFileLoader;
+use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Throwable;
 
 trait PanelsHelpers
 {
+    /**
+     * The routes the panel route loader builds for panels a test builds by hand, with the container's route file loader
+     * and environment, as the router's own loader has them.
+     */
+    protected function loadPanelRoutes(PanelRegistry $panels, ResourceRegistry $resources): RouteCollection
+    {
+        $routeFileLoader = static::getContainer()->get('routing.loader.php');
+        $environment = static::getContainer()->getParameter('kernel.environment');
+
+        if (! $routeFileLoader instanceof PhpFileLoader || ! is_string($environment)) {
+            throw new LogicException('The container holds no routing PHP file loader or no kernel environment.');
+        }
+
+        return new PanelRouteLoader($panels, $resources, $routeFileLoader, $environment)();
+    }
+
     /**
      * The props a live page rendered, decoded from its own root's `data-live-props-value`, in a
      * visited document or the page's own render alike: never another live root's on the page,

@@ -7,7 +7,6 @@ use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
-use Sylament\Panels\Routing\PanelRouteLoader;
 use Sylament\Tests\Fixtures\Entity\Dock;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Larder;
@@ -45,7 +44,7 @@ use Symfony\Component\Routing\RouteCollection;
 
 beforeEach(function (): void {
     $this->resource = fn (string $class): Resource => $this::getContainer()->get(ResourceRegistry::class)->get($class);
-    $this->routes = fn (PanelProvider $provider): RouteCollection => new PanelRouteLoader(new PanelRegistry([$provider]), $this::getContainer()->get(ResourceRegistry::class))();
+    $this->routes = fn (PanelProvider $provider): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([$provider]), $this::getContainer()->get(ResourceRegistry::class));
 });
 
 describe('the registration', function (): void {

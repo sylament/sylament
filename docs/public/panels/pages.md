@@ -18,12 +18,12 @@ The example declares it in the `App\Panels\Pages` namespace.
 `$title` is the page's title, shown as its heading and in the browser's tab.
 `$subheading` adds a line under the heading.
 
-The panel lists the page in its sidebar.
+A page appears in the panel's sidebar once the panel names it: `$panel->pages([Notes::class])`.
 `$navigationIcon` sets the icon beside its entry, and the entry's label is the page's title unless you set `$navigationLabel`.
 
 ## Content
 
 `content()` receives the page's schema and returns it with the components the page shows.
-Here it holds a [section](../schemas/layout.md) of text; form fields, tables and actions fit there as well.
+Here it holds a [section](../schemas/layout.md) of text; form fields and actions fit there as well.
 
 Actions in the page's header come from `getHeaderActions()`; see [modals](../actions/modals.md) for an action that asks before it runs.

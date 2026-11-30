@@ -7,9 +7,9 @@ use Sylament\Tables\Table;
 
 return fn (Table $table): Table => $table
     ->records(fn (): array => [
-        ['id' => 1, 'title' => 'Field notes', 'author' => 'Ada', 'status' => 'published', 'price' => 12.5],
-        ['id' => 2, 'title' => 'A short history of looms', 'author' => 'Charles', 'status' => 'draft', 'price' => 30],
-        ['id' => 3, 'title' => 'Analytical engines', 'author' => 'Ada', 'status' => 'archived', 'price' => 8.99],
+        ['title' => 'Field notes', 'author' => 'Ada', 'status' => 'published', 'price' => 12.5],
+        ['title' => 'A short history of looms', 'author' => 'Charles', 'status' => 'draft', 'price' => 30],
+        ['title' => 'Analytical engines', 'author' => 'Ada', 'status' => 'archived', 'price' => 8.99],
     ])
     ->columns([
         TextColumn::make('title'),

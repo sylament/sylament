@@ -9,6 +9,7 @@ Give the code to `action()` as a closure.
 An action that changes or deletes something should ask first.
 `requiresConfirmation()` opens a modal when the button is clicked, and the closure runs only once the reader confirms.
 The preview shows that modal open.
+Clicking the button opens the modal through your server, so in the preview you can dismiss the modal but not open it again.
 
 <Example name="actions/modals/confirm" open />
 

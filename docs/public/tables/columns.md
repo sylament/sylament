@@ -4,7 +4,8 @@ description: Show records in a table, one column per value.
 ---
 
 A table lists records, and its columns say which value of each record to show and how.
-This table reads its records from a closure given to `records()`, which returns plain arrays; each record carries an `id`, the key the table tells rows apart by.
+This table reads its records from a closure given to `records()`, which returns plain arrays.
+The table tells rows apart by the keys of that list, or by a `__key` entry in a record when it has one.
 
 <Example name="tables/columns/text-columns" />
 
@@ -26,5 +27,3 @@ Its closure can take the row's `$record`, so the line can combine several of the
 `TextColumn` also formats dates with `date()` and `dateTime()`, and plain numbers with `numeric()`.
 
 Sorting, searching and paging ask your server for the records again, so they work in a running application but not in this static preview.
-
-A row can also carry [actions](../actions/modals.md), such as a button that deletes its record after asking for confirmation.

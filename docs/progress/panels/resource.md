@@ -108,9 +108,9 @@ Filament's only caller of the parameter is the parent scope, and here it is [the
 `getRecordQuery()`, the route-key reads and the create and edit pages all go through it, so a resource over a class only a second manager maps lists, opens, creates and saves through that manager, where the container's default manager would refuse the class.
 It stays overridable for a class several managers map, where the registry's first match is not the one the resource wants.
 An override reaches the resource's list, its record binding, and its create and edit pages with both pages' form readers; relation managers, and fields and tables outside the create and edit forms, ask the registry by class and do not follow it, so the promise stays narrow rather than adding a pinning step to every panels host.
-A `$recordClass` that is an interface resolved through `resolve_target_entities` is no longer found, and the resource throws.
+A `$recordClass` that is an interface resolved through `resolve_target_entities` is not found, and the resource throws.
 The registry's `getManagerForClass()` asks each manager's mapping driver whether the class is transient, and an interface carries no mapping, so every manager answers yes and none claims it.
-The resolve listener's `onClassMetadataNotFound` hook fires only inside `getMetadataFor()`, which the old `getClassMetadata($interface)` call reached and the registry lookup never calls.
+The resolve listener's `onClassMetadataNotFound` hook fires only inside `getMetadataFor()`, which `getClassMetadata($interface)` reaches and the registry lookup never calls.
 An override of `getEntityManager()` must be declared `public`: one declared `protected` fatals when its class loads.
 Nothing visible changes for an application with one manager, so the showcase gets no card.
 

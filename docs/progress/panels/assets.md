@@ -51,7 +51,7 @@ The theme controller and `theme-switcher.css`, Filament's `dark-mode.js` and swi
 
 ### A consuming app that omits a controller block degrades silently
 
-Every panels controller is declared `fetch: eager` in `package.json`, so the shell applies stored state on the first paint rather than after lazy loading catches up.
+Every panels controller is declared `fetch: eager` in `package.json`, so the shell's controllers connect with the page rather than after lazy loading catches up, and `sidebar` re-applies the stored state on every Turbo visit; the first paint is [the sidebar's head script](layout-templates.md#the-sidebars-stored-state-is-applied-by-a-head-script-before-the-first-paint)'s.
 A consuming app that leaves a block out of its `assets/controllers.json` gets no error anywhere ([how a controller reaches an application](../../internals/assets.md#how-does-a-controller-reach-a-consuming-application)): without `sidebar` the drawer never opens and collapsed groups never restore, without support's `theme` the switcher does nothing, and without `global-search` the field renders and searches (`data-model` is what queries the server) but has no ⌘K binding, no Escape, no click-away and no arrow-key walk through the results.
 The `unsaved-changes` block's omission is [its own entry](unsaved-changes-alert.md#an-app-that-omits-the-controller-block-loses-the-guard-silently).
 

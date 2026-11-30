@@ -144,6 +144,7 @@ A ported plugin also changes `implements Plugin` to `extends Plugin` ([the diver
 | A plugin can | Where |
 | --- | --- |
 | call every `Panel` setter in `register()` | [panel.md](panel.md) |
+| add routes to one panel through `Panel::routes()` in `register()`, which its domains bind | [routing.md](routing.md#a-routes-closure-builds-on-symfonys-routingconfigurator-and-mounts-before-the-pages) |
 | configure components per request through `configureUsing()` in `boot()` | [component-manager.md](../support/component-manager.md#a-per-request-layer-replaces-the-scoped-clone) |
 | replace a component through `#[AsDecorator]` | [component.md](../support/component.md#asdecorator-replaces-a-component-everywhere) |
 | add render hooks through a `RenderHookProvider`, or one panel's through `Panel::renderHook()` in `register()` | [view-manager.md](../support/view-manager.md#app-wide-hooks-come-from-provider-services-not-the-facade) |
@@ -155,7 +156,7 @@ A ported plugin also changes `implements Plugin` to `extends Plugin` ([the diver
 | build on Sylament's browser behaviour: the `@sylament/support` exports, the events a controller's Contract lists and the lifecycle events of the controllers that wrap a library | [javascript-module.md](../support/javascript-module.md#application-code-extends-a-wrapped-library-through-a-document-listener-in-its-entry) |
 
 It cannot, by design, register a macro ([component.md](../support/component.md#macroable-is-not-ported)), reach a service through a facade, keep per-request state in its properties, call a `Panel` setter in `boot()`, add a hook except through a provider or `Panel::renderHook()`, have an unregistered class built by `make()`, or replace templates wholesale.
-It cannot yet reach what Sylament has not ported: widgets, the user menu and authentication, per-panel middleware, routes and domains, tenancy and database notifications.
+It cannot yet reach what Sylament has not ported: widgets, the user menu and authentication, per-panel middleware, tenancy and database notifications.
 
 ### These mistakes fail silently
 

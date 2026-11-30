@@ -72,7 +72,7 @@ The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-pag
 ## Blocks
 
 An application overrides a shell component's block through its own component directory or the bundle path, and these blocks are the route for attributes on the shell's children, since no setter carries them.
-`Logo`, `SidebarItem` and support's `ThemeSwitcher` declare none, because each is one region its host's block replaces: `topbar_logo`, `sidebar_logo` and `simple_header_logo` ([simple-page.md](simple-page.md)), `user_menu_theme_switcher`, and `sidebar_group_items`.
+`Logo`, `SidebarItem`, `TopbarItem` and support's `ThemeSwitcher` declare none, because each is one region its host's block replaces: `topbar_logo`, `sidebar_logo` and `simple_header_logo` ([simple-page.md](simple-page.md)), `user_menu_theme_switcher`, `sidebar_group_items` and `topbar_navigation`.
 `UserMenu`'s whole body is a `Dropdown` tag, so its trigger and its list are captured before the tag and printed in its slots.
 
 | Block | Template | Region | Wraps | Captured |
@@ -181,9 +181,10 @@ A custom layout that renders `Topbar` or `UserMenu` itself passes both props fro
 
 ### Layout assembles the panel's navigation once per render
 
-`Layout` assembles `panel.getNavigation` once for the static shell, only when the panel has navigation, and hands it to the sidebar and to top navigation; a `panel?.getNavigation ?? []` compiles to two calls, which ran every navigation closure and badge query twice per page.
+`Layout` assembles `panel.getNavigation` once for the static shell, only when the panel has navigation, and hands it to the sidebar and to top navigation; a `panel?.getNavigation ?? []` would compile to two calls and run every navigation closure and badge query twice per page.
 On a page of the panel serving it `Layout` assembles none: the live sidebar assembles the navigation once per render, and the live topbar once more only under top navigation, since each re-renders alone.
-A `navigation()` builder closure is still evaluated once more for `hasNavigation()`, in the layout variant the Document and the layout each read, as Filament's `hasNavigation()` evaluates it on every call; the builder's own `getNavigation()`, which reads every item, runs once.
+A `navigation()` builder closure runs five times for each GET of a page of the panel serving it, six under top navigation and four without a topbar: the [layout variant](#the-layout-variant-is-one-reading-of-the-panels-flags) is built once by the Document for its head script, once by `Layout` and once by each live component's mount, each evaluating the closure for `hasNavigation()`, as Filament's `hasNavigation()` evaluates it on every call, and the live sidebar's `getNavigation()` evaluates it once more, the live topbar's too under top navigation.
+Each run builds the items the closure lists afresh, so a builder that lists a resource's items computes that resource's navigation badge, and any query behind it, on every run; a refresh of the live sidebar runs the closure once, for its `getNavigation()`, since its flags are frozen at mount.
 
 ### A sidebar item lists its children while it has no link, is current or holds the current one
 
@@ -259,7 +260,7 @@ A closed drawer is `invisible` below `lg`, so its links leave the tab order and 
 
 Filament's topbar and sidebar are the Livewire components `Livewire\Topbar` and `Livewire\Sidebar`, each with an exposed `refresh()` listening to `refresh-topbar` and `refresh-sidebar`.
 Sylament's are the class-backed live components [`Twig\Components\Topbar`](../../../packages/panels/src/Twig/Components/Topbar.php) and [`Sidebar`](../../../packages/panels/src/Twig/Components/Sidebar.php), Filament's class names in the namespace `GlobalSearch` uses, registered as `SylamentPanels:LiveTopbar` and `SylamentPanels:LiveSidebar` because the anonymous templates own `SylamentPanels:Topbar` and `SylamentPanels:Sidebar`, the names an application overrides, and a class-backed component of the same name would shadow the template.
-Each renders its anonymous template with the live root's attributes merged onto the attributes that template prints on its root, so the shell's markup on a page equals the static shell's apart from those attributes, and every block, hook and override of the anonymous template applies to the live one.
+Each renders its anonymous template with the live root's attributes merged onto the attributes that template prints on its root, so the shell's markup on a page equals the static shell's apart from those attributes and the logo's home link, and every block, hook and override of the anonymous template applies to the live one.
 `Layout` renders them only when its panel is the registered panel serving the request (`panel is same as(sy_current_panel())`); a hand-built panel, such as the demo's shell card, or a panel rendered outside its own routes draws the static shell, and the live components never fall back to the default panel, throwing when no panel serves the request.
 They take no required prop: each derives its panel, the [layout variant](#the-layout-variant-is-one-reading-of-the-panels-flags)'s flags and the page's URI at mount from the request, whatever `panelId` or `pageUri` the caller passes, the flags frozen for the page's life as the body classes are, and the navigation, the brand, global search and the theme switcher on every render; the sidebar keeps `sy-pa-sidebar` as its id unless the caller passes another, since the topbar's drawer toggle, the collapse buttons and the head script name it.
 A page refreshes them with `$this->emit('refresh-sidebar')` from an action or a live action, an action with `->dispatch('refresh-sidebar')`, and application JavaScript with `window.dispatchEvent(new CustomEvent('sy:refresh-sidebar'))` ([contract](#contract)), the topbar alike; each refresh is a live request of its own, and nothing re-renders without one.

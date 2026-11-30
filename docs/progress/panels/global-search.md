@@ -113,7 +113,7 @@ Doing it that way is what makes the same indicator available to tables' search f
 ### Focus leaving the search does not close the results panel
 
 Filament's search root binds `x-on:focusout="focusLeft($event)"` ([`livewire/global-search.blade.php:32`](../../../vendor/filament/filament/resources/views/livewire/global-search.blade.php)), and `focusLeft()` dismisses the results once focus has moved to an element outside the component ([`resources/js/components/global-search.js:148-158`](../../../vendor/filament/filament/resources/js/components/global-search.js)), so tabbing out of the field or off the last result closes the panel.
-The port's [controller](../../../packages/panels/assets/src/controllers/global_search_controller.ts) closes only on a document `pointerdown` outside its element or on Escape (`connect()` at :78-91, `#onKeydown` and `#onPointerDown` at :230-249), so a keyboard user who tabs past the search leaves its results panel open over the page.
+The port's [controller](../../../packages/panels/assets/src/controllers/global_search_controller.ts) closes only on a document `pointerdown` outside its element or on Escape (`connect()` at :78-102, `#onKeydown` and `#onPointerDown` at :241-260), so a keyboard user who tabs past the search leaves its results panel open over the page.
 
 **Next step:** add a `focusout` action on the controller's element that closes the panel when the event's `relatedTarget` lies outside the element and, after a tick, `document.activeElement` does too, as `focusLeft()` checks both.
 

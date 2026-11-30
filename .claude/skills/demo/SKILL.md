@@ -8,7 +8,7 @@ description: Use when verifying a feature in a browser, or adding or updating a 
 
 ## 1. Read the map
 
-Read `../demo/CLAUDE.md` first. It holds the layout, the card bases and templates, the structure of the `/admin` and `/studio` panels, the app-owned configuration, the commands and the test buckets. It does not load by itself from a session started in this repo.
+Read `../demo/CLAUDE.md` first. It holds the layout, the card bases and templates, the structure of the `/admin`, `/studio` and `/desk` panels, the app-owned configuration, the commands and the test buckets. It does not load by itself from a session started in this repo.
 
 ## 2. Sync and start
 

@@ -12,7 +12,7 @@ owns:
 ---
 # Contracts (support)
 
-Each contract ported from Filament declares its one method, with `Twig\Markup` where Filament's declares `Htmlable` ([translations](../translations.md#idiom)), and the two text contracts also admit a `TranslatableInterface`.
+Each contract ported from Filament declares the methods Filament's does, with `Twig\Markup` where Filament's declares `Htmlable` ([translations](../translations.md#idiom)), and the two text contracts also admit a `TranslatableInterface`.
 
 ## Surface
 

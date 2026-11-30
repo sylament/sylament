@@ -210,9 +210,9 @@ One component serving both sidebar edges with the DOM order decided by the calle
 ### The mobile menu renders no group headers
 
 Filament's `< md` band (`page/sub-navigation/mobile-menu.blade.php`) is a dropdown that emits a `dropdown.header` per labelled group.
-Support ships no dropdown-header component, so ours flattens every group's items into one list under a trigger labelled by the active item (falling back to the first).
+Ours flattens every group's items, each followed by its children, into one list under a trigger labelled by the active item (falling back to the first), and draws no `<twig:SylamentSupport:DropdownHeader>` for a group's label, though support ships one.
 Groups are an affordance of the two wide variants only.
-It closes the day support grows the header component; nothing else about the menu changes with it.
+It closes when the menu renders a `DropdownHeader` per labelled group; nothing else about the menu changes with it.
 
 ### The `Top` modifier is emitted and styled by nothing
 

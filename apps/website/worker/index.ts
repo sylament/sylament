@@ -16,6 +16,9 @@ const BACKEND_PATHS = [/^\/_components\//, /^\/docs-preview(\/|$)/];
 
 export class Backend extends DurableObject<Env> {
   private starting: Promise<void> | undefined;
+  // Whether `/health` answered since the container last started, so a request probes only the
+  // first time this instance sees a container it did not confirm, not on every forward.
+  private ready = false;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -72,6 +75,7 @@ export class Backend extends DurableObject<Env> {
     // Wrangler never restarts a running container on deploy, so roll a stale image over here.
     if (info && info.image !== "" && info.image !== image) {
       await container.destroy();
+      this.ready = false;
     }
 
     if (!container.running) {
@@ -81,8 +85,11 @@ export class Backend extends DurableObject<Env> {
         enableInternet: false,
         env: { APP_SECRET: this.env.APP_SECRET },
       });
+      this.ready = false;
     }
     await container.setInactivityTimeout(INACTIVITY_TIMEOUT_MS);
+
+    if (this.ready) return;
 
     const port = container.getTcpPort(PORT);
     for (let attempt = 0; attempt < 150; attempt++) {
@@ -91,7 +98,10 @@ export class Backend extends DurableObject<Env> {
           signal: AbortSignal.timeout(1000),
         });
         await response.body?.cancel();
-        if (response.ok) return;
+        if (response.ok) {
+          this.ready = true;
+          return;
+        }
       } catch {
         // The port may not be listening yet.
       }
@@ -99,6 +109,19 @@ export class Backend extends DurableObject<Env> {
     }
     throw new Error("Container did not become ready on port 8080");
   }
+}
+
+/** Picks the pool member from the client's address, so the member `/_wake` warms is the one its clicks reach. */
+function poolIndex(request: Request): number {
+  const clientIp = request.headers.get("CF-Connecting-IP");
+  if (!clientIp) return Math.floor(Math.random() * POOL_SIZE);
+
+  // FNV-1a, 32 bits: a stable spread over the pool, with no cryptographic need.
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < clientIp.length; i++) {
+    hash = Math.imul(hash ^ clientIp.charCodeAt(i), 0x01000193) >>> 0;
+  }
+  return hash % POOL_SIZE;
 }
 
 /** Reads the body up to the cap, so an oversized one is refused before any container starts. */
@@ -139,8 +162,7 @@ async function forwardToBackend(request: Request, env: Env): Promise<Response> {
 
   // workerd has no jurisdictions, so only `wrangler dev` (through `.dev.vars`) sets LOCAL_DEV.
   const namespace = env.LOCAL_DEV ? env.BACKEND : env.BACKEND.jurisdiction("eu");
-  const index = Math.floor(Math.random() * POOL_SIZE);
-  return namespace.get(namespace.idFromName(`web-${index}`)).fetch(
+  const response = await namespace.get(namespace.idFromName(`web-${poolIndex(request)}`)).fetch(
     new Request(request.url, {
       method: request.method,
       headers: request.headers,
@@ -148,6 +170,12 @@ async function forwardToBackend(request: Request, env: Env): Promise<Response> {
       redirect: "manual",
     }),
   );
+
+  // The server is stateless and never sets a cookie; dropping it here holds that at the one place
+  // every backend response passes, whatever the container does.
+  const stateless = new Response(response.body, response);
+  stateless.headers.delete("Set-Cookie");
+  return stateless;
 }
 
 export default {

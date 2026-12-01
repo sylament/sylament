@@ -78,7 +78,7 @@ The front controller trusts those headers from any address because only the Work
 
 Any container of the pool answers any request, a cold one starts from nothing, and there is nothing to leak, back up or migrate, so the pool's size is the whole cost.
 `Notification::send()` always goes through the session's flash bag, which a live response pulls in the same request, so the served kernel gives a request-scoped session in memory that is never stored and never sent; "no session" would make every `send()` throw.
-A subscriber then strips any cookie a response still carries, and a test pins that a live action that sends a notification answers without `Set-Cookie`.
+A subscriber then strips any cookie a response still carries, the Worker deletes `Set-Cookie` from every backend response as a second guard, and a test pins that a live action that sends a notification answers without `Set-Cookie`.
 A notification therefore lives only within its request, which is the docs' case, since nothing redirects, and the notifications package keeps Filament's session delivery unchanged.
 Uploads are off, because nothing may be stored.
 
@@ -86,6 +86,8 @@ Uploads are off, because nothing may be stored.
 
 Every page is compiled to static HTML with each preview's markup in it, and a panel page is a compiled frame, so a reader sees the whole page without any container.
 Only an interaction needs the backend, and a page with a live root wakes the pool as it loads, with a cheap request the Worker answers once the container is up, so the first click rarely meets a cold start.
+The Worker picks the pool member from a hash of `CF-Connecting-IP`, for the wake request and every interaction alike, so the member a page wakes is the one its visitor's clicks reach; a request without the header picks at random.
+The Worker probes `/health` only after it started or replaced a container, or when its instance has not yet seen one answer, since each forwarded request would otherwise boot the kernel twice.
 The fixed pool bounds what a crawler waking it can cost.
 
 ## Why one shared secret

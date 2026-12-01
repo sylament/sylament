@@ -62,6 +62,11 @@ What the pass tags, which replacements it refuses, and why it shares no helper w
 
 The validators take `?AssociationReader $associationReader = null`, so a validator built with `new` constructs fine and throws a `LogicException` naming the bundle at its first probe. The full reasoning is in `docs/progress/forms/probes-records.md`, section "unique() and exists() are one DQL probe behind a container service".
 
+## Why are `sylament:check` checks tagged without autoconfiguration?
+
+`SylamentPanelsBundle` loads `Checks/*Check.php` (excluding `Check.php`) and tags each one with the private `sylament.panels.check` tag itself, with no `autoconfigure()`, so a class an application writes to implement the `@internal` `Check` interface is never collected.
+The reasoning and its pin are in [the check command](../progress/panels/check-command.md#only-the-bundles-own-definitions-tag-a-check).
+
 ## How do static instances and app-wide defaults get booted?
 
 `StaticInstancePass` walks every definition and adds the `StaticInstance` tag to any whose class implements that interface. `StaticInstanceRegistry` is constructed with `tagged_iterator(StaticInstance::class)`, and `SylamentSupportBundle::boot()` calls its `bootStaticInstances()`, which sets each service as its class's static instance. When to use the pattern at all is a PHP rule, not a wiring one.
@@ -72,6 +77,11 @@ Why app-wide defaults run from this hook and not from the kernel's `boot()` is i
 ## Why are class-backed Twig components one glob?
 
 `actions`, `notifications` and `panels` each register their `Twig/Components/` directory with one `load()` plus `autowire()` and `autoconfigure()`. A dependency autowiring cannot see, because it has no class alias, is named on the constructor parameter instead: `Modals` takes `#[Autowire(service: 'ux.twig_component.component_stack')]`. Keeping the service id on the class means adding a component never touches the bundle beyond that one line.
+
+## How does a bundle register a class that needs an optional bundle?
+
+A class that extends an optional bundle's class, as each `make:sylament-*` maker extends MakerBundle's `AbstractMaker`, is registered in the bundle's `loadExtension()` only when `SylamentBundle::hasKernelBundle($container, MakerBundle::class)` finds that bundle among the values of `kernel.bundles`.
+Why the guard reads the kernel's bundles and not `ContainerBuilder::willBeAvailable()`, and why each maker gets a dotted id, are in [the guard's reasoning](../progress/support/support-bundle.md#a-class-that-extends-an-optional-bundles-class-is-registered-only-when-the-kernel-runs-that-bundle); which bundles guard it and what pins each guard are in [the guard table](dependencies.md#the-guarded-optionals-and-their-pins).
 
 ## Why are colour policies public?
 

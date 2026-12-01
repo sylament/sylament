@@ -84,8 +84,8 @@ Notes on particular rows:
 ## Maker imports ride on the suggested MakerBundle
 
 `support`'s `Commands/` imports `Symfony\Component\Console\*` and Composer's `ClassLoader` (`Commands\Concerns\CanManipulateFiles`, `Commands\MakeViewComponentCommand`), and no manifest of `support` declares `symfony/console` or `composer-runtime-api`.
-Every class there extends or serves `AbstractMaker`, and a bundle registers a maker only when `SylamentBundle::hasKernelBundle()` finds `MakerBundle`, so none of it is instantiated or autoloaded without that suggested package, whose own manifest requires `symfony/console`; the guard table's `symfony/maker-bundle` row covers the rest.
-`ClassLoader` is the autoloader Composer generates into every install, which no package provides; `CanManipulateFiles` calls its `getRegisteredLoaders()`, a Composer 2 method that the platform package `composer-runtime-api` stands for, and `panels` requires that at `^2.2`.
+Every class there extends or serves `AbstractMaker`, and a bundle registers a maker only when `SylamentBundle::hasKernelBundle()` finds `MakerBundle`, so none of it is instantiated or autoloaded without that suggested package, whose own manifest requires `symfony/console` and `composer-runtime-api ^2.1`; the guard table's `symfony/maker-bundle` row covers the rest.
+`ClassLoader` is the autoloader Composer generates into every install, which no package provides; `CanManipulateFiles` calls its `getRegisteredLoaders()`, a Composer 2 method that MakerBundle's own `composer-runtime-api ^2.1` require covers, and `panels` requires that platform package at `^2.2`.
 `support` leaves it undeclared for the same reason as `symfony/console`: the code is dead without the suggested MakerBundle, and an application that installs MakerBundle runs Composer 2.
 `panels` declares `symfony/console` all the same, because its `InstallCommand` runs without MakerBundle.
 Were a `support` class outside `Commands/` to import console, `support` would declare it, as every package inherits what support requires.

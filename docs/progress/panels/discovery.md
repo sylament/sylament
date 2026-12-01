@@ -16,7 +16,7 @@ Discovery is a filter over the classes the container already tags as pages and r
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`pages()` / `resources()` / `getPages()` / `getResources()`](../../../packages/panels/src/Panel/Concerns/HasComponents.php) | [`Panel/Concerns/HasComponents.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasComponents.php) | done | — | [diverges](#getpages-re-indexes-where-filament-keeps-array_uniques-gapped-keys) · [semantics](#a-registered-page-or-resource-is-validated-by-the-route-loader-not-at-registration) |
-| [`discoverPages()` / `discoverResources()`](../../../packages/panels/src/Panel/Concerns/HasComponents.php) | [`Panel/Concerns/HasComponents.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasComponents.php) | done | — | [semantics](#discovery-filters-the-classes-the-container-tags-from-a-list-built-at-compile-time) · [semantics](#a-discovered-class-lists-after-the-classes-the-panel-already-lists-in-class-name-order) · [semantics](#a-namespace-is-trimmed-and-matched-as-a-case-insensitive-prefix-of-whole-segments) · [semantics](#a-blank-directory-or-namespace-discovers-nothing-and-stores-nothing) · [diverges](#a-wildcard-namespace-is-refused) |
+| [`discoverPages()` / `discoverResources()`](../../../packages/panels/src/Panel/Concerns/HasComponents.php) | [`Panel/Concerns/HasComponents.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasComponents.php) | done | — | [semantics](#discovery-filters-the-classes-the-container-tags-from-a-list-built-at-compile-time) · [semantics](#a-discovered-class-lists-after-the-classes-the-panel-already-lists-in-class-name-order) · [semantics](#a-namespace-is-trimmed-and-matched-as-a-case-insensitive-prefix-of-whole-segments) · [diverges](#a-blank-directory-or-namespace-discovers-nothing-and-stores-nothing) · [diverges](#a-wildcard-namespace-is-refused) |
 | [`getResourceDirectories()` / `getResourceNamespaces()` / `getPageDirectories()` / `getPageNamespaces()`](../../../packages/panels/src/Panel/Concerns/HasComponents.php) | [`Panel/Concerns/HasComponents.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasComponents.php) | done | — | [semantics](#the-directory-is-stored-for-the-tooling-and-never-scanned) |
 | [`setDiscoverableComponents()`](../../../packages/panels/src/Panel/Concerns/HasComponents.php) and the refusal of a panel built with `new` | no counterpart: Filament's panel scans the filesystem itself | done | — | [semantics](#a-panel-built-with-new-cannot-discover) |
 | [`DiscoverableComponents`](../../../packages/panels/src/DependencyInjection/DiscoverableComponents.php) | no counterpart | done | — | [semantics](#discovery-filters-the-classes-the-container-tags-from-a-list-built-at-compile-time) · [semantics](#an-abstract-class-an-opted-out-class-and-a-simple-page-are-left-out-of-the-list) |
@@ -34,6 +34,7 @@ Discovery is a filter over the classes the container already tags as pages and r
 `ResourcePass` and `PageComponentPass` already visit every tagged `Resource` and `Page` definition, and each also writes the discoverable ones, sorted by class name, as two literal arrays on the `@internal` `DiscoverableComponents` service.
 `discoverResources()` and `discoverPages()` ask it for the classes under their namespace while the provider builds the panel, which is plain string comparison: no directory is read, no class is autoloaded and no attribute is reflected, so a request pays one constructor call.
 A class the container does not register is never listed, where Filament registers whatever its scan finds: a resource must be a service ([resource.md](resource.md#resources-are-collected-from-a-tag-not-discovered-on-the-filesystem)), so the application's own service glob decides what exists and discovery only decides which panel lists it.
+[`sylament:check`](check-command.md#a-class-in-a-discovery-directory-that-no-service-registers-is-left-out-of-the-panel) reports a class in a discovery directory that no service registers.
 A decorator is never tagged, because Symfony adds an autoconfigured tag to the decorated service only, so only the original class is listed and the decorator renders in its place.
 
 ### The directory is stored for the tooling and never scanned
@@ -49,18 +50,13 @@ The discovered classes follow in sorted class-name order, so the navigation (whi
 
 ### A namespace is trimmed and matched as a case-insensitive prefix of whole segments
 
-`for:` is stored without its leading and trailing backslashes and whitespace, and a class is listed when its name starts with `<namespace>\`, compared as PHP compares class names, ignoring ASCII case.
+`for:` is stored without its leading and trailing backslashes and whitespace, and a class is listed when its name starts with `<namespace>\`, compared case-insensitively through `mb_strtolower()` on both sides, which folds non-ASCII letters too, where PHP's class-name comparison folds only ASCII.
 So `\App\Sylament\Resources\` and `app\sylament\resources` list the same classes, a sub-namespace is included, and `App\Sylament\ResourcesExtra` is not under `App\Sylament\Resources`.
-
-### A blank directory or namespace discovers nothing and stores nothing
-
-An `in:` or `for:` that is empty or only whitespace, or a `for:` that is only backslashes, makes the call a silent no-op, as Filament's discovery returns for a blank value, and stores neither argument, where Filament has already stored the other one by then.
-The getters therefore never hold a blank entry for a tool to trip over.
 
 ### An abstract class, an opted-out class and a simple page are left out of the list
 
 `isDiscovered()` is Filament's pair on `Resource` and `Page`: `protected static bool $isDiscovered = true` and the static getter, with `Resources\Pages\Page` redeclaring `false`, so a resource's page classes never list, whichever namespace a panel discovers.
-Only the two passes read it, once per class while the container compiles, so nothing reads it on a request, and a class that declares `false` is listed only by an explicit `pages()` or `resources()`.
+Only the two passes, once per class while the container compiles, and [`sylament:check`](check-command.md#a-class-in-a-discovery-directory-that-no-service-registers-is-left-out-of-the-panel) read it, so nothing reads it on a request, and a class that declares `false` is listed only by an explicit `pages()` or `resources()`.
 An abstract class has no service, and a `SimplePage` is never listed: Filament's `SimplePage` is no `Page`, so its discovery never finds one, and ours extends `Page` only so `pages()` can route it, so the pass leaves it out to keep the same pages discoverable.
 
 ### A panel built with `new` cannot discover
@@ -74,6 +70,11 @@ An abstract class has no service, and a `SimplePage` is never listed: Filament's
 [`PanelRouteLoader`](routing.md#panelrouteloader-mounts-the-whole-panel-surface-in-one-pass-over-the-panel-registry) is where a non-`Page` or non-`Resource` entry is refused, at route-build time.
 
 ## Divergences
+
+### A blank directory or namespace discovers nothing and stores nothing
+
+An `in:` or `for:` that is empty or only whitespace, or a `for:` that is only backslashes, makes the call a silent no-op: it discovers nothing, as Filament's `discoverComponents()` returns for a blank value, and it stores neither argument, where Filament stores both (`HasComponents.php:265-266` and `:357-358`) before it looks at either.
+The getters therefore never hold a blank entry for a tool to trip over.
 
 ### A wildcard namespace is refused
 

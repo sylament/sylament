@@ -16,7 +16,7 @@ owns:
 
 [`Sylament\Forms\SylamentFormsBundle`](../../../packages/forms/src/SylamentFormsBundle.php) ports Filament's [`FormsServiceProvider`](../../../vendor/filament/forms/src/FormsServiceProvider.php): Spatie's `PackageServiceProvider` lifecycle becomes a Symfony `AbstractBundle` through [`SylamentBundle`](../../../packages/support/src/SylamentBundle.php).
 `configure()` declares the `sylament_forms` tree that [temporary uploads](temporary-uploads.md#the-config-tree-keeps-three-of-livewires-seven-keys) read.
-`loadExtension()` loads the `Components/` classes and the `Validation/*Validator.php` constraint validators as services and wires the temporary upload store; `FormsServiceProvider` binds no container services of its own.
+`loadExtension()` loads the `Components/` classes and the `Validation/*Validator.php` constraint validators as services, wires the temporary upload store, and registers [`make:sylament-field`](makers.md) only when MakerBundle is in the kernel; `FormsServiceProvider` binds no container services of its own.
 `prependExtension()` registers the built assets under `@sylament/forms`, and the `@SylamentForms` Twig namespace arrives by AbstractBundle/TwigBundle convention with no call at all.
 
 ## Surface

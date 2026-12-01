@@ -96,6 +96,7 @@ The plural is support's `plural()`, the helper `Resource::getSlug()` uses, so th
 ### Generation reads the Doctrine mapping through ORM's class metadata
 
 `RecordSchemaGenerator` reads the entity's field and association mappings (ORM 3 objects, no array access) through `RecordManager`, so it asks the manager that maps the class.
+The resource, page and relation-manager makers take the registry as an optional service: a kernel without DoctrineBundle still compiles, and each maker throws a `RuntimeCommandException` naming `doctrine/doctrine-bundle` where it reads the mapping (the page maker only for a related-records page).
 
 | Mapping | Form | Table |
 | --- | --- | --- |
@@ -106,7 +107,7 @@ The plural is support's `plural()`, the helper `Resource::getSlug()` uses, so th
 | integer, smallint, bigint, decimal, float, smallfloat | `TextInput->numeric()` | `TextColumn->numeric()->sortable()` |
 | boolean | `Toggle` | `IconColumn->boolean()` |
 | date, datetime, datetimetz and time, each with its immutable twin | `DatePicker`, `DateTimePicker`, `TimePicker` | `->date()`, `->dateTime()`, `->time()`, with `->sortable()` |
-| any type with an `enumType` | `Select->options(Enum::class)` | `TextColumn->badge()` |
+| any type with an `enumType`, not a `simple_array` or `json`, which are skipped with the note | `Select->options(Enum::class)` | `TextColumn->badge()` |
 | many-to-one, owning one-to-one | `Select::make('<association>')->relationship('<association>', '<title>')` | `TextColumn::make('<association>.<title>')->searchable()` |
 | one-to-many, many-to-many, inverse one-to-one | skipped, with a note (the first two name `make:sylament-relation-manager`) | skipped |
 | json, simple_array, binary, blob, any other type, an embeddable | skipped, with a note | skipped |
@@ -119,6 +120,7 @@ The generated code compiles against PHPStan at level max unedited, and a column 
 ### A custom page is a class and a template named after its namespace
 
 `make:sylament-page Settings` writes `#[AsLiveComponent] final class Settings extends Page` with `protected string $template` naming a Twig template, and the template, which extends `@SylamentPanels/partials/Page/index.html.twig` and fills `page_content`.
+A name ends at the end of the string, so a trailing newline is refused.
 The template is at the class's namespace below the root namespace, kebab-cased (`App\Sylament\Pages\Settings` is `templates/sylament/pages/settings.html.twig`), never under `templates/components/`, which ux-twig-component would register as an anonymous component.
 
 ### A resource page goes in the resource's `Pages` directory, whichever layout the resource has
@@ -132,6 +134,7 @@ The page goes in `Pages/` of a resource in its plural's namespace (`Posts\PostRe
 A many-to-many gets `AttachAction`, `DetachAction` and `DetachBulkAction`, a one-to-many `AssociateAction`, `DissociateAction` and `DissociateBulkAction`, and `--attach` or `--associate` overrides the mapping (both is refused); a to-one association is refused, naming the owner's to-many associations.
 The manager's class is `<Studly relationship>RelationManager` in `RelationManagers/` of the resource, with the bare `#[AsLiveComponent]`, `$relationship`, and instance `form()` and `table()`.
 The record class is read from the resource's static `$recordClass`, and `--generate` runs the generator on the related entity, leaving out the association back to the owner.
+The title attribute must be a field of the related entity (an association is refused), since it is printed into PHP string literals; the related-records page applies the same rule.
 
 ### The owner needs an adder and a remover, and the maker notes when it lacks them
 

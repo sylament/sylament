@@ -39,6 +39,10 @@ Connected with `enabled` false it sets `Turbo.session.drive = false`, and cancel
 Drive off alone would let those visits through, and `data-turbo="false"` on `<body>` would turn the `<turbo-frame>` links and self-targeting frame forms of a custom or plugin page into full loads of a bare fragment.
 So a frame on such a page works as its author wrote it, and every page visit is a full load.
 The cost is a `data-turbo="true"` form: Turbo fetches its redirect target once as a visit, and the cancelled visit loads it again.
+Back and Forward within a page are Turbo's restoration visit, which fires `turbo:visit` with the action `restore` and no request, no dialog and no `beforeunload`, and Turbo would put its snapshot of the page back over a dirty form: the skip link then Back is the case, since the link adds a history entry on the same page.
+So the controller turns a restoration visit into `window.location.reload()` and never resumes that visit's `turbo:before-render`, so the render cannot replace a dirty form before the prompt is answered, and the [unsaved-changes alert](unsaved-changes-alert.md#the-spa-arm-guards-a-drive-visit-and-leaves-back-and-forward-to-turbo)'s `beforeunload` prompts on a dirty form: cancelling keeps the page and its edits, and accepting or a clean form reloads.
+The reload starts at `turbo:visit`, not at `turbo:before-render`, because a cancelled prompt would otherwise leave a paused render that swallows the next restoration's `turbo:before-render`, and a second Back or Forward would do nothing at all.
+A frame link with a `data-turbo-action` never reaches a restoration visit in such a panel: `turbo:before-visit` turns it into a full load first.
 
 ### An application with `ux-turbo` loses Drive in every panel until it calls `spa()`
 
@@ -52,6 +56,7 @@ An application without `ux-turbo` sees no change.
 The Document prints `sylament--panels--spa` as the last source of `<body>`'s attributes, after the page's `getExtraBodyAttributes()`.
 A page cannot undo the switch with its own `data-controller` or value attributes, since later sources win in `sy_attrs()` and a controller token is appended; printed first, a page's `enabled` value would have won and silently undone the mode.
 The controller is `fetch: eager` for a reason beyond the house rule: a visit that starts before `connect()` ran escapes the switch, and an eager controller leaves no such window.
+An application that leaves panels' block out of its `assets/controllers.json`, or disables `spa`, gets no switch: with `symfony/ux-turbo` installed, every panel keeps Turbo Drive whether or not it calls `spa()`, and its exceptions are ignored, with no error in the page or the log; [`sylament:check` names the omission](check-command.md#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behaviour).
 A page's own `data-turbo="false"` on `<body>` in a `spa()` panel turns its links into full loads, which is an explicit per-page opt-out and stays available.
 
 ### An exception is a glob matched against the absolute URL and the path with its query
@@ -76,8 +81,9 @@ A panel without a CSP bundle prints no meta.
 
 ### Tabs and the wizard keep Turbo's history state, and a fragment link opts out of Drive
 
-Schemas' tabs and wizard write the query string with `history.replaceState(history.state, …)`, so the entry keeps the restoration state Turbo stamped on it; with `null` there, Back under Drive restored the other page's body under the tabs URL ([tabs.md](../schemas/tabs.md#the-query-string-is-written-over-the-entry-with-turbos-history-state-kept), [wizard.md](../schemas/wizard.md#the-query-string-is-written-over-the-entry-with-turbos-history-state-kept)).
-A fragment link such as the skip link carries `data-turbo="false"`: Turbo 8.0.23 makes a same-page `href="#…"` link a Drive visit, which refetches the page and, on a dirty form, would prompt and then discard the edits.
+Schemas' tabs and wizard write the query string with `history.replaceState(history.state, …)`, so the entry keeps the restoration state Turbo stamped on it; with `null` there, Back under Drive would restore the other page's body under the tabs URL ([tabs.md](../schemas/tabs.md#the-query-string-is-written-over-the-entry-with-turbos-history-state-kept), [wizard.md](../schemas/wizard.md#the-query-string-is-written-over-the-entry-with-turbos-history-state-kept)).
+A fragment link such as the skip link carries `data-turbo="false"`, which stops the Drive visit: Turbo 8.0.23 makes a same-page `href="#…"` link a Drive visit, which refetches the page and, on a dirty form, prompts and then discards the edits.
+The attribute does not cover the Back that follows the link, which [is Turbo's restoration visit](#back-and-forward-are-turbos).
 Every `href="#…"` a panels template renders is marked so.
 
 ### A custom or plugin page keeps its frames, and `turbo-root` is the application's
@@ -104,6 +110,9 @@ So the components render a plain `href`, and the panel's mode is the controller'
 ### Back and Forward are Turbo's
 
 Turbo fires no cancelable event for a restoration visit, so a Back or Forward in a `spa()` panel leaves a dirty form without a prompt and restores the other page from Turbo's cache.
+A Back that stays on the page does the same: the skip link adds a history entry, and Back from it restores Turbo's snapshot of the same page, so a dirty form silently loses its edits with no request and no prompt.
+`data-turbo="false"` on the skip link stops the Drive visit the link would start, not this restoration, so the hole is part of the divergence.
 Filament's navigate event is cancelable with `history: true`.
 A guard would need a head script ahead of Turbo's `popstate` listener and Turbo's private `history.state.turbo.restorationIndex`, so the panel ships none and uses what Turbo gives.
+A panel that is not `spa()` has no such hole, because [its controller reloads the page on a restoration](#a-panel-without-spa-makes-every-page-visit-a-full-load).
 The edits a Back leaves behind are recorded with the alert ([unsaved-changes-alert.md](unsaved-changes-alert.md#the-spa-arm-guards-a-drive-visit-and-leaves-back-and-forward-to-turbo)).

@@ -31,7 +31,7 @@ The panel makers, the file writer and the guard are in [panels' makers.md](../pa
 The class lands in `<root namespace>\Sylament\Forms\Components`, mirroring Filament's `App\Filament\Forms\Components`, at the path Composer's PSR-4 map gives, and extends [`Field`](field.md).
 Its `protected string $template` names the Twig template `sylament/forms/components/<kebab>.html.twig`, written under `twig.default_path` and never under `templates/components/`, which ux-twig-component autodiscovers.
 A name with a sub-namespace (`Admin\Rating`) puts both below it, so the class is `…\Components\Admin\Rating` and the template `sylament/forms/components/admin/rating.html.twig`.
-The template wraps itself in the field wrapper the field names (`component.getFieldWrapperView`) and binds `data-model` as the shipped fields do, so the value a user types reaches the field's state; the input is a plain text `<input>` to edit.
+The template wraps itself in the field wrapper the field names (`component.getFieldWrapperView`) and binds `data-model` as the shipped fields do, so the value a user types reaches the field's state, and prints `component.getAccessibilityAttributes` before the extra attributes, so a generated field associates its error and hint as every shipped field does; the input is a plain text `<input>` to edit.
 The command prints what to do next: add `Rating::make('<property>')` to a form schema, then shape the input in the template.
 The class is a service only when the application's own `App\` glob registers it, which a Symfony application's `services.yaml` does for `src/`; the maker edits no configuration.
 
@@ -44,6 +44,6 @@ The class is a service only when the application's own `App\` glob registers it,
 
 ### The maker writes no JavaScript renderer and installs nothing
 
-Filament's `make:filament-field` also generates a framework-free, React, Vue or Svelte renderer (`--js`, `--react`, `--vue`, `--svelte`, with `--typescript`), installs its dependencies with the package manager (`--pm`, `--skip-install`) and offers to build (`--skip-build`).
+Filament's `make:filament-form-field` also generates a framework-free, React, Vue or Svelte renderer (`--js`, `--react`, `--vue`, `--svelte`, with `--typescript`), installs its dependencies with the package manager (`--pm`, `--skip-install`) and offers to build (`--skip-build`).
 None of these exists here: a field is rendered by its Twig template, the package's assets are Stimulus controllers built by the workspace, and no field renders on the client from a JavaScript renderer.
 The maker runs no package manager and no build.

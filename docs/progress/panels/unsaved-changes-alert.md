@@ -77,7 +77,7 @@ The controller reads five values: `savedHash` (the marker, or `''`), `dataModel`
    Filament arms only for a frame whose `hasUnsavedChangesAlert` flag is on; the port arms for every mounted frame, because the action-side flag is [actions' todo row](../actions/can-open-modal.md#surface).
    The prop it reads is the page host's own: a nested relation manager keeps its own `mountedActions`, so a modal opened from a manager does not arm the page guard, which is the scope of Filament's page-level alert too.
 
-The controller only ever **reads** (`getData()`, `valueStore.getDirtyProps()` and the `mountedActions` prop), never `set()`.
+The controller only ever **reads** (`getData()`, `valueStore.getDirtyProps()`, `valueStore.getOriginalProps()` and the `mountedActions` prop), never `set()`.
 `savedDataHash` is not writable, so a write would surface as a `HydrationException` on the next request rather than as anything visible in the browser.
 
 The host is resolved once in `connect()` through `resolveLiveHost()` under a `#generation` guard, with the same silent `catch { return; }` tables' column manager uses: with no live host there is no state to guard, and staying inert is better than prompting on every navigation against an empty baseline.
@@ -143,9 +143,11 @@ Ours is `public`, on the trait and on `Pages\Page`, because the page partials re
 
 `setUpSpaModeUnsavedDataChangesAlert` hooks `livewire:navigate`, which is cancelable and carries `history: true` for the history buttons, and raises a `confirm()` with configurable text.
 The port's counterpart is the `turbo:before-visit` listener, active when the panel is [`spa()`](spa-mode.md), with Filament's English under `unsaved_changes_alert.body`; in a panel that is not `spa()` every navigation is a real page load and `beforeunload` is the only hook, whose prompt text the browser owns.
+Back and Forward within a page reload it there too, because the [`spa` controller](spa-mode.md#a-panel-without-spa-makes-every-page-visit-a-full-load) turns Turbo's restoration visit into a reload, so a dirty form prompts on the skip link then Back as it does on any other way out.
 It checks the data only, as Filament's arm does: an open mounted action is guarded by `beforeunload` alone, so a Drive visit with a modal open leaves it behind without a prompt, as it does in Filament.
 
 Turbo fires no cancelable event for Back and Forward, so in a `spa()` panel they leave a dirty form without a prompt and its edits are lost.
+That includes the Back after the skip link: the link adds a history entry on the same page, and Back from it restores Turbo's snapshot of the same page with no request and no prompt, so the form silently loses its edits although the user never left the page; `data-turbo="false"` on the skip link stops the visit the link would start, not this restoration.
 A head script ahead of Turbo's `popstate` listener could stop a restore, and it would read Turbo's private `history.state.turbo.restorationIndex`; the panel uses what Turbo gives instead, and the history buttons are the one way out of a dirty form that does not ask.
 
 ### A bfcache restore keeps the guard armed rather than re-baselining

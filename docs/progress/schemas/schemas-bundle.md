@@ -15,7 +15,7 @@ owns:
 # SylamentSchemasBundle (schemas)
 
 [`Sylament\Schemas\SylamentSchemasBundle`](../../../packages/schemas/src/SylamentSchemasBundle.php) ports Filament's [`SchemasServiceProvider`](../../../vendor/filament/schemas/src/SchemasServiceProvider.php) (recorded rename `SchemasServiceProvider` → `SylamentSchemasBundle`; Spatie's `PackageServiceProvider` lifecycle becomes a Symfony `AbstractBundle` via [`SylamentBundle`](../../../packages/support/src/SylamentBundle.php)).
-It registers the components and `Schema` as autowired services, the two colour policies, the [`SchemaExtension`](schema-extension.md) Twig extension, the state [`PropertyAccessor`](property-accessor.md), the [`RecordTypeReader`](record-type-reader.md) and the [`AssociationReader`](association-reader.md), maps the built JS under `@sylament/schemas`, and inherits the `@SylamentSchemas` Twig namespace by AbstractBundle/TwigBundle convention.
+It registers the components and `Schema` as autowired services, the two colour policies, the [`SchemaExtension`](schema-extension.md) Twig extension, the state [`PropertyAccessor`](property-accessor.md), the [`RecordTypeReader`](record-type-reader.md), the [`AssociationReader`](association-reader.md) and, only when MakerBundle is in the kernel, the [`make:sylament-component`](makers.md) maker, maps the built JS under `@sylament/schemas`, and inherits the `@SylamentSchemas` Twig namespace by AbstractBundle/TwigBundle convention.
 The reader rows live in their own files.
 
 ## Surface

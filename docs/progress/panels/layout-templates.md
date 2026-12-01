@@ -321,6 +321,7 @@ The landmark ids the shell emits are stable — `sy-pa-sidebar`, `sy-pa-topbar`,
 Sidebar collapse state is restored from `localStorage` on `connect()` rather than preserved with `data-turbo-permanent`: the markup can be replaced wholesale and the state still survives, which `data-turbo-permanent` would only manage for the exact subtree it guards.
 The whole of this holds whatever the panel's mode: [`spa()`](spa-mode.md) only decides whether Turbo Drive visits happen at all, and the shell is the same in both, a body the next visit replaces wholesale.
 The skip link, and every other `href="#…"` the shell renders, carries `data-turbo="false"`: Turbo 8.0.23 makes a same-page fragment link a Drive visit, which would refetch the page and discard a dirty form's edits.
+The attribute stops that visit, not the Back after the link, which is a Turbo restoration visit with no request: in a panel that is not `spa()` the [`spa` controller](spa-mode.md#a-panel-without-spa-makes-every-page-visit-a-full-load) reloads the page there, so a dirty form prompts, and in a `spa()` panel Back restores Turbo's snapshot of the same page and a dirty form silently loses its edits, part of [the recorded divergence on Back and Forward](spa-mode.md#back-and-forward-are-turbos).
 The one `data-turbo-permanent` the shell prints is the [global search](global-search.md#the-search-field-is-permanent-under-spa-and-the-rest-of-the-topbar-end-is-not), in a `spa()` panel, because the field is the one piece of shell state that is not stored anywhere else.
 
 **Worker-safe.**

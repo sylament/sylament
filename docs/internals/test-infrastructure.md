@@ -15,7 +15,7 @@ A fixture kernel per package lets the kernels disagree: different default disks,
 - two local disks, `primary.storage` (public, with a `public_url`, so it can mint a URL) and `secondary.storage` (the no-URL and foreign-disk arms), and `primary.storage` as the default disk;
 - every bundle, Sylament's nine included, in every environment, so no test depends on a bundle being absent.
 
-`Sylament\Tests\TestCase` extends `KernelTestCase` and uses UX's `InteractsWithTwigComponents`, tables' `InteractsWithLiveComponents`, the shared `InteractsWithDatabase` and `InteractsWithRendering`, and each area's helpers (`ActionsHelpers`, `FormsHelpers`, `NotificationsHelpers`, `PanelsHelpers`, `SchemasHelpers`, `TablesHelpers`). Why one base class serves pure tests and kernel tests, and why `tests/Pest.php` boots the kernel before every package test, is in [testing.md](testing.md#why-is-there-one-kind-of-test-file).
+`Sylament\Tests\TestCase` extends `KernelTestCase` and uses UX's `InteractsWithTwigComponents`, tables' `InteractsWithLiveComponents`, the shared `InteractsWithDatabase`, `InteractsWithMakers` ([below](#how-does-a-maker-case-keep-out-of-the-fixture-project)) and `InteractsWithRendering`, and each area's helpers (`ActionsHelpers`, `FormsHelpers`, `NotificationsHelpers`, `PanelsHelpers`, `SchemasHelpers`, `TablesHelpers`). Why one base class serves pure tests and kernel tests, and why `tests/Pest.php` boots the kernel before every package test, is in [testing.md](testing.md#why-is-there-one-kind-of-test-file).
 
 ## How is the kernel configured?
 

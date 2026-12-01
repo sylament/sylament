@@ -136,7 +136,8 @@ A trait whose code another file explains is documented there: [`HasComponents`](
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`SylamentPanelsBundle`](../../../packages/panels/src/SylamentPanelsBundle.php): autoconfiguration tags, compiler passes, services and the `@sylament/panels` AssetMapper path | [`FilamentServiceProvider.php`](../../../vendor/filament/filament/src/FilamentServiceProvider.php) | done | — | [diverges](#panels-are-collected-from-tagged-providers-not-registered-imperatively) |
-| `Make*` commands (`hasCommands()`) | [`FilamentServiceProvider.php`](../../../vendor/filament/filament/src/FilamentServiceProvider.php) | todo | — | — |
+| [`make:sylament-panel`, `-resource`, `-page`, `-relation-manager` and `-theme`, registered behind `hasKernelBundle()`](../../../packages/panels/src/SylamentPanelsBundle.php) | [`FilamentServiceProvider.php`](../../../vendor/filament/filament/src/FilamentServiceProvider.php) — `hasCommands()` | done | — | [makers.md](makers.md) |
+| `MakeClusterCommand`, `MakeUserCommand`, `CacheComponentsCommand` and `ClearCachedComponentsCommand` | [`FilamentServiceProvider.php`](../../../vendor/filament/filament/src/FilamentServiceProvider.php) — `hasCommands()` | todo | — | — |
 | [Translations (`hasTranslations()`) — the `sylament-panels` catalogue](../../../packages/panels/translations/sylament-panels+intl-icu.en.yaml) | [`FilamentServiceProvider.php`](../../../vendor/filament/filament/src/FilamentServiceProvider.php), [`resources/lang/en/`](../../../vendor/filament/filament/resources/lang/en) | done | — | [diverges](#the-catalogue-is-found-by-the-bundles-translations-directory-and-holds-the-texts-panels-renders) |
 | _rest not audited yet_ | — | — | — | — |
 

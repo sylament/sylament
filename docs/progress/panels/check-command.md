@@ -59,15 +59,15 @@ A check tests that an import map entry's file exists through `AssetMapperReposit
 
 An error is something the application's owner can fix and without which the application breaks; a warning may be deliberate, degrades only part of the application, or is a third party's to fix, such as a plugin's; a note is advice.
 That rule is why a plugin's bundle, catalogue or controller is at most a warning, since a continuous integration job would otherwise fail on a defect its owner cannot repair.
-A missing `ux_live_component` route is therefore an error, which supersedes the earlier ruling that `sylament:install` warns about it, because every live request of a panel page fails without it.
+A missing `ux_live_component` route is therefore an error, because every live request of a panel page fails without it.
 
 ### A source that cannot be read is one error naming the checks it skipped
 
 The [`CheckContext`](../../../packages/panels/src/Checks/CheckContext.php) memoises each source a run reads: the panels, the routes, `importmap.php`'s entries, the installed packages, `assets/controllers.json`, a package's `symfony` section, and the kernel's bundles and debug flag.
-A source that fails (a provider whose `panel()` throws, a `controllers.json` that is no JSON, an unreadable `package.json`) is memoised as a failure: the first check to read it is told so, every later one is skipped, and the runner prints one error, `<subject>: <cause>`, whose repair names the checks that did not run.
+A source that fails (a provider whose `panel()` throws, a `controllers.json` that is no JSON; a `package.json` is the exception below) is memoised as a failure: the first check to read it is told so, every later one is skipped, and the runner prints one error, `<subject>: <cause>`, whose repair names the checks that did not run.
 A cause is therefore reported once, where reading each source in each check would report a throwing provider twice, once as the panels and again as the router's loading failure; the routes are read through the panels first for that reason.
 A check that throws for any other reason becomes an error `The check <Name> failed: <message>`, and the checks after it still run.
-A `package.json` that fails stops the checks that read it for the packages after it too, since the failure is the source's.
+A package whose `assets/package.json` fails is the one exception: the context reads it as having no `symfony` section and keeps the failure, so the checks that read it still check every other package, and the runner prints one finding for it, an error for a `sylament/*` package and a warning for any other, which is a plugin's or a Symfony UX package's to fix, whose repair says the checks of its controllers and import map entries skipped it.
 
 ### Only the bundle's own definitions tag a check
 
@@ -138,7 +138,7 @@ An empty file reads as one that autoimports nothing; the file's other failures a
 
 ### A kernel without MakerBundle is a note in debug only
 
-`MakerBundleCheck` notes that the `make:sylament-*` commands register only when MakerBundle is in the kernel, saying whether the package is installed (`installed, but the kernel does not register it`) or not, and printing `composer require --dev symfony/maker-bundle`.
+`MakerBundleCheck` notes that the `make:sylament-*` commands register only when MakerBundle is in the kernel, saying whether the package is installed (`symfony/maker-bundle is installed, but the kernel does not register MakerBundle.`) or not (`symfony/maker-bundle is not installed.`), and printing `composer require --dev symfony/maker-bundle` when the package is not installed and, when it is installed and not registered, that the kernel registers it for dev as `Symfony\Bundle\MakerBundle\MakerBundle::class => ['dev' => true]` in `config/bundles.php`.
 It reports nothing outside debug, because MakerBundle's recipe registers it for dev only and a prod run would print advice as a gap; it is never an error.
 
 ### A spa panel needs Turbo installed, registered and wired

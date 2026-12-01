@@ -30,7 +30,7 @@ It is `@internal`, as the other makers are, and is a subclass of [support's `Mak
 The class lands in `<root namespace>\Sylament\Tables\Columns`, mirroring Filament's `App\Filament\Tables\Columns`, at the path Composer's PSR-4 map gives, and extends [`Column`](column.md).
 Its `protected string $template` names the Twig template `sylament/tables/columns/<kebab>.html.twig`, written under `twig.default_path` and never under `templates/components/`, which ux-twig-component autodiscovers; a sub-namespace (`Admin\Shout`) puts both below it.
 The template is Filament's `ColumnView.stub` in Twig: a `<div>` carrying the column's extra attributes and its state.
-A backed enum prints its value, never the object, which Twig cannot convert to a string; any other state prints as it is, so a state that is a date, an array or an object with no string form is the first thing to edit.
+A backed enum prints its value, a pure enum its name and a date its date and time, never the object, which Twig cannot convert to a string; any other state prints as it is, so an array or an object with no string form is the first thing to edit.
 `Column` has no state formatting of its own, which only [`TextColumn`](text-column.md) composes, so the template prints `component.getState` rather than a formatted one.
 The command prints what to do next: add `ShoutColumn::make('<property>')` to a table's columns, then shape the cell in the template.
 The class is a service only when the application's own `App\` glob registers it, which a Symfony application's `services.yaml` does for `src/`; the maker edits no configuration.

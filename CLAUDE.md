@@ -22,7 +22,7 @@ A component's status is its row in the port trail; what to build next is decided
 | `docs/internals/` | the reasoning behind the rules, and the dev-only infrastructure |
 | `docs/public/` | the public docs: `.md` pages, their examples beside them |
 | `sylament.com/` | the website: the docs compiler (`compiler/`, `Sylament\Website\`) and its Astro + Starlight shell |
-| `brand/` | the logo: SVGs (`*-currentcolor.svg` for code), PNG exports, favicons |
+| `brand/` | the logo: SVGs (`*-currentcolor.svg` for code), PNGs, favicons; the mascot |
 
 ## Rules for every task
 

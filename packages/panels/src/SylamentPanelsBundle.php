@@ -14,6 +14,7 @@ use Sylament\Panels\DependencyInjection\Compiler\PageComponentPass;
 use Sylament\Panels\DependencyInjection\Compiler\PluginResolverPass;
 use Sylament\Panels\DependencyInjection\Compiler\RelationManagerComponentPass;
 use Sylament\Panels\DependencyInjection\Compiler\ResourcePass;
+use Sylament\Panels\DependencyInjection\DiscoverableComponents;
 use Sylament\Panels\DependencyInjection\PluginResolver;
 use Sylament\Panels\EventListener\BootCurrentPanelListener;
 use Sylament\Panels\GlobalSearch\GlobalSearchProviderRegistry;
@@ -100,6 +101,8 @@ class SylamentPanelsBundle extends SylamentBundle
             ->set(PanelRegistry::class)
                 ->args([tagged_iterator(self::PANEL_PROVIDER_TAG)])
             ->set(ResourceRegistry::class)
+            ->set(DiscoverableComponents::class)
+                ->args(['$resources' => [], '$pages' => []])
             ->set(GlobalSearchProviderRegistry::class)
             ->set(DefaultGlobalSearchProvider::class)
                 ->autowire()

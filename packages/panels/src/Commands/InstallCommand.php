@@ -37,6 +37,11 @@ class InstallCommand extends Command
 
     private const string PATH_PREFIX = 'path:';
 
+    /**
+     * The directories of the default panel's discovery, which another panel's studly ID may not name.
+     */
+    private const array DEFAULT_PANEL_DIRECTORIES = ['Resources', 'Pages'];
+
     public function __construct(
         private readonly string $projectDirectory,
         private readonly ImportMapManager $importMapManager,
@@ -89,9 +94,11 @@ class InstallCommand extends Command
     }
 
     /**
-     * @throws RuntimeException when another provider already registers a panel under the ID
+     * @throws RuntimeException when another provider already registers a panel under the ID, when a panel beside the
+     *                          default one takes an ID whose directory sits inside the default panel's, or, with
+     *                          `$failIfExists` and no `$isForced`, when the provider file exists
      */
-    public function generatePanel(SymfonyStyle $io, ?string $id = null, string $defaultId = '', bool $isForced = false): void
+    public function generatePanel(SymfonyStyle $io, ?string $id = null, string $defaultId = '', bool $isForced = false, bool $failIfExists = false): void
     {
         $id = lcfirst($this->validatePanelId($id ?? $io->ask(
             question: "What is the panel's ID?",
@@ -99,7 +106,8 @@ class InstallCommand extends Command
             validator: $this->validatePanelId(...),
         )));
 
-        $class = u($id)->camel()->title()->append('PanelProvider')->toString();
+        $studly = $this->studly($id);
+        $class = "{$studly}PanelProvider";
         $relativePath = "src/Panels/{$class}.php";
         $panels = $this->panelRegistry->all();
 
@@ -107,13 +115,20 @@ class InstallCommand extends Command
             throw new RuntimeException(sprintf('A provider other than %s already registers a panel under the ID "%s": pick another ID, since two panels under one ID fail when the application boots.', $relativePath, $id));
         }
 
-        $isDefault = array_filter($panels, static fn (Panel $panel, string $panelId): bool => ($panelId !== $id) && $panel->isDefault(), ARRAY_FILTER_USE_BOTH) === [];
+        if ($failIfExists && (! $isForced) && file_exists($this->path($relativePath))) {
+            throw new RuntimeException("{$relativePath} already exists: run the command again with --force to overwrite it.");
+        }
+
+        $isDefault = $this->isDefaultPanel($id);
+        $components = $isDefault ? '' : $studly;
 
         $this->writeFile($io, $relativePath, strtr($this->read(__DIR__ . '/PanelProvider.stub'), [
             '{{ namespace }}' => 'App\\Panels',
             '{{ class }}' => $class,
             '{{ id }}' => $id,
             '{{ default }}' => $isDefault ? "\n            ->default()" : '',
+            '{{ components_directory }}' => ($components === '') ? '' : "{$components}/",
+            '{{ components_namespace }}' => ($components === '') ? '' : "{$components}\\",
         ]), $isForced);
     }
 
@@ -170,7 +185,26 @@ class InstallCommand extends Command
             throw new RuntimeException('The ID must start with a letter, followed by letters, digits, dashes and underscores only.');
         }
 
+        $studly = $this->studly(lcfirst($value));
+
+        if (in_array($studly, self::DEFAULT_PANEL_DIRECTORIES, true) && (! $this->isDefaultPanel(lcfirst($value)))) {
+            throw new RuntimeException(sprintf('A panel beside the default one cannot take the ID "%s": its directory src/Sylament/%s would sit inside the one the default panel discovers, so its classes would list in both panels. Pick another ID.', $value, $studly));
+        }
+
         return $value;
+    }
+
+    private function studly(string $id): string
+    {
+        return u($id)->camel()->title()->toString();
+    }
+
+    /**
+     * Whether the panel under the ID is the default one: no other registered panel is.
+     */
+    private function isDefaultPanel(string $id): bool
+    {
+        return array_filter($this->panelRegistry->all(), static fn (Panel $panel, string $panelId): bool => ($panelId !== $id) && $panel->isDefault(), ARRAY_FILTER_USE_BOTH) === [];
     }
 
     /**

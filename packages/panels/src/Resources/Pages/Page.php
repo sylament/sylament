@@ -37,6 +37,8 @@ abstract class Page extends BasePage
 
     protected static ?string $breadcrumb = null;
 
+    protected static bool $isDiscovered = false;
+
     private ?ResourceRegistry $resourceRegistry = null;
 
     #[Required]

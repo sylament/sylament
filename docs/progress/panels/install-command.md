@@ -26,6 +26,8 @@ It and its class are Internal: no row of [stability.md](../../internals/stabilit
 | The controller sync: every installed package's missing controllers in `assets/controllers.json` | no counterpart | done | — | [semantics](#a-missing-controller-is-added-as-its-package-declares-it-and-an-existing-one-is-never-changed) |
 | One error for a library that cannot be resolved or downloaded | no counterpart | done | — | [semantics](#a-library-that-cannot-be-resolved-or-downloaded-ends-the-command-with-one-error) |
 | `--panels`: a provider for the panel id it asks for | `installAdminPanel()`, `CanGeneratePanels::generatePanel()` and `PanelProviderClassGenerator` | done | — | [diverges](#the-panel-provider-is-written-from-a-stub-into-srcpanels-and-an-existing-one-is-skipped) · [diverges](#the-steps-keep-filaments-names-and-take-the-console-style-and-the-options-as-arguments) |
+| The discovery calls of the generated provider, one directory pair per panel under `src/Sylament/` | the provider's `discoverResources()` and `discoverPages()` lines | done | — | [semantics](#the-provider-discovers-one-directory-pair-per-panel-under-srcsylament) |
+| `generatePanel()`'s fail mode and the refused `Resources` and `Pages` ids | no counterpart: Filament's maker fails on a collision itself | done | — | [semantics](#a-provider-that-exists-fails-in-fail-mode-and-two-ids-are-refused-beside-the-default-panel) |
 | `--scaffold`: the `sylament_styles()` line a base template lacks | `installScaffolding()` | done | — | [diverges](#--scaffold-prints-the-stylesheet-line-and-never-edits-a-template) · [diverges](#the-steps-keep-filaments-names-and-take-the-console-style-and-the-options-as-arguments) |
 | `--notifications` | the option and the layout edit it makes | skipped | — | [diverges](#--scaffold-prints-the-stylesheet-line-and-never-edits-a-template) |
 | `installUpgradeCommand()` and the `UpgradeCommand` call | the same | skipped | — | [diverges](#nothing-is-published-so-nothing-is-upgraded-ignored-or-starred) |
@@ -103,13 +105,26 @@ When `assets/controllers.json` is missing, it warns that no controller was regis
 When the resolver or the download fails (no network, a refused proxy, an unknown version), in the sync or in the download that declaring the entrypoint starts, the command prints one error carrying the cause's message, that every file written before the step stays, and the repair: fix the cause, then run `sylament:install` again; it exits with a failure, never with the HTTP client's raw exceptions, which a failed batch repeats once per request.
 A failed resolution writes nothing; a failed download comes after `importmap.php` is written, so the file names a package `assets/vendor` lacks and every page fails until the rerun downloads it.
 
+### The provider discovers one directory pair per panel under `src/Sylament/`
+
+The generated provider calls `discoverResources()` and `discoverPages()` before `->pages([Dashboard::class])`, as Filament's generated provider does, and writes the directory as `dirname(__DIR__) . '/Sylament/…'` because the provider sits in `src/Panels/` and a `%kernel.project_dir%` string would never be resolved inside a provider.
+The default panel's pair carries no panel id: `src/Sylament/Resources` and `src/Sylament/Pages`, namespaces `App\Sylament\Resources` and `App\Sylament\Pages`, since most applications have one panel; whoever wants another layout changes `in:` and `for:`.
+A panel beside the default one gets `src/Sylament/<Studly id>/Resources` and `App\Sylament\<Studly id>\Resources` (and the pages pair), so a new panel never lists the first panel's classes, and the namespace is one placeholder written as the provider reads it, unescaped in its single-quoted string.
+Filament's generated provider uses `app/Filament/{Id}/` for a panel that is not the default, which the studly id mirrors under Sylament's name.
+
+### A provider that exists fails in fail mode, and two ids are refused beside the default panel
+
+With `$failIfExists` and no `$isForced`, `generatePanel()` throws a `RuntimeException` with a maker's collision message, `src/Panels/<Class>.php already exists: run the command again with --force to overwrite it.`, in place of printing "Skipped", so a caller that must not leave an old provider in place gets the failure; `--force` still overwrites.
+`sylament:install --panels` leaves the fail mode off and keeps skipping.
+A panel beside the default one whose studly id is `Resources` or `Pages` is refused where the id is validated, before any write, because its directory `src/Sylament/Resources` would be the default panel's, and every class there would list in both panels; the default panel may take either id, since its directory carries no id.
+
 ## Divergences
 
 ### The steps keep Filament's names and take the console style and the options as arguments
 
 `installAdminPanel()` and `installScaffolding()` are protected and `generatePanel()` is public, as Filament's are, and `writeFile()` is protected, as `CanManipulateFiles`' is, so the names are in place for a later promise; the class is `@internal`, so no subclass may override a step yet.
 Each takes the `SymfonyStyle` and the options it reads as arguments, because a Symfony invokable command receives its options in `__invoke()` where Filament's steps read `$this->option()`, and `installAdminPanel()` and `installScaffolding()` each return early when their own option is unset, as Filament's do.
-`generatePanel()` is `generatePanel(SymfonyStyle $io, ?string $id = null, string $defaultId = '', bool $isForced = false)`: the style comes first, and Filament's `$placeholderId` is dropped, because a Symfony question has no placeholder.
+`generatePanel()` is `generatePanel(SymfonyStyle $io, ?string $id = null, string $defaultId = '', bool $isForced = false, bool $failIfExists = false)`: the style comes first, and Filament's `$placeholderId` is dropped, because a Symfony question has no placeholder.
 It sits on the command itself rather than in a `CanGeneratePanels` trait, since no second command generates a panel yet.
 `writeFile()` takes the path relative to the project, the contents and the force flag, and skips an existing file without `--force`, where Filament's writes unconditionally after its caller's `checkForCollision()`.
 The Stimulus check, the entrypoint declaration, the sync, the live-component route check and the stale autoimport check have no Filament counterpart and stay private, and the sync reads the installed packages through the `@internal` [`InstalledPackageReader`](../../../packages/panels/src/Commands/InstalledPackageReader.php), a seam over `Composer\InstalledVersions` a test replaces with fixture packages.
@@ -117,11 +132,11 @@ The Stimulus check, the entrypoint declaration, the sync, the live-component rou
 ### The panel provider is written from a stub into `src/Panels/`, and an existing one is skipped
 
 `--panels` asks for the panel id (default `admin`, a letter followed by letters, digits, dashes and underscores), asking again after an answer that is no id, lowercases its first letter as Filament's `Str::lcfirst()` does, and writes `src/Panels/<Id>PanelProvider.php` in the `App\Panels` namespace, Symfony's default application namespace, where Filament writes `app/Providers/Filament/` in the application's own.
-The class comes from [`PanelProvider.stub`](../../../packages/panels/src/Commands/PanelProvider.stub), beside the command that reads it, with the id as its path, Filament's amber primary palette and the `Dashboard` page; the login, the discovery calls, the widgets and the middleware of Filament's generated provider have no Sylament counterpart yet.
+The class comes from [`PanelProvider.stub`](../../../packages/panels/src/Commands/PanelProvider.stub), beside the command that reads it, with the id as its path, Filament's amber primary palette and the `Dashboard` page, and the [discovery calls](#the-provider-discovers-one-directory-pair-per-panel-under-srcsylament); the login, the widgets and the middleware of Filament's generated provider have no Sylament counterpart yet.
 It is marked `->default()` when no other registered panel is the default, where Filament's is marked only when the application has no panel at all: a provider `--force` regenerates over the application's only panel keeps `->default()`, where Filament's comes out without it and the next request fails with `NoDefaultPanelSetException`.
 An id another provider already registers fails with a `RuntimeException` before the provider is written, because two panels under one id fail when the application next boots; the provider at the target path itself is not another provider, so `--force` regenerates it.
 Nothing registers it: autoconfiguration tags every `PanelProvider` service, so the class is a panel once the application's `src/` is loaded as services, where Filament edits `bootstrap/providers.php`.
-An existing provider is skipped where Filament fails on the collision, so the command stays idempotent.
+An existing provider is skipped where Filament fails on the collision, so the command stays idempotent; [a caller that wants the failure](#a-provider-that-exists-fails-in-fail-mode-and-two-ids-are-refused-beside-the-default-panel) asks for it.
 
 ### `--scaffold` prints the stylesheet line and never edits a template
 

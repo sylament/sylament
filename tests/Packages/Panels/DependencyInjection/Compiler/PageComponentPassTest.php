@@ -3,7 +3,13 @@
 declare(strict_types=1);
 
 use Sylament\Panels\DependencyInjection\Compiler\PageComponentPass;
+use Sylament\Panels\DependencyInjection\DiscoverableComponents;
 use Sylament\Panels\Pages\Page;
+use Sylament\Tests\Fixtures\Panels\Discovery\Alpha\Pages\BasePage;
+use Sylament\Tests\Fixtures\Panels\Discovery\Alpha\Pages\DeskPage;
+use Sylament\Tests\Fixtures\Panels\Discovery\Alpha\Pages\GuestbookPage;
+use Sylament\Tests\Fixtures\Panels\Discovery\Alpha\Pages\HiddenPage;
+use Sylament\Tests\Fixtures\Panels\Discovery\Beta\Pages\BetaPage;
 use Sylament\Tests\Fixtures\Panels\Pages\NotesPage;
 use Sylament\Tests\Fixtures\Panels\Pages\OrphanPage;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
@@ -94,4 +100,17 @@ it('refuses a decorator of a panel page whose slug derives from its own class', 
 
     expect(fn () => new PageComponentPass()->process($container($derived::class)))->toThrow(LogicException::class, sprintf('Declare protected static ?string $slug = \'notes-page\'; on "%s".', $derived::class))
         ->and(new PageComponentPass()->process($container($declared::class)))->toBeNull();
+});
+
+it('hands the discoverable pages to the panels as a sorted list of class names, leaving out an abstract class, an opted-out page, a simple page and a resource page', function (): void {
+    $container = new ContainerBuilder();
+    $container->register(DiscoverableComponents::class, DiscoverableComponents::class)->setArgument('$resources', [])->setArgument('$pages', []);
+
+    foreach ([NotesPage::class, DeskPage::class, BetaPage::class, HiddenPage::class, GuestbookPage::class, BasePage::class, EditGarden::class] as $class) {
+        $container->register($class, $class)->addTag('sylament.panels.page');
+    }
+
+    new PageComponentPass()->process($container);
+
+    expect($container->getDefinition(DiscoverableComponents::class)->getArgument('$pages'))->toBe([DeskPage::class, BetaPage::class, NotesPage::class]);
 });

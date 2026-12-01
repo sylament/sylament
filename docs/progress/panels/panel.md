@@ -7,7 +7,6 @@ ports:
   - vendor/filament/filament/src/Panel/Concerns/HasBrandName.php
   - vendor/filament/filament/src/Panel/Concerns/HasBreadcrumbs.php
   - vendor/filament/filament/src/Panel/Concerns/HasColors.php
-  - vendor/filament/filament/src/Panel/Concerns/HasComponents.php
   - vendor/filament/filament/src/Panel/Concerns/HasDarkMode.php
   - vendor/filament/filament/src/Panel/Concerns/HasFavicon.php
   - vendor/filament/filament/src/Panel/Concerns/HasFont.php
@@ -42,7 +41,6 @@ owns:
   - packages/panels/src/Panel/Concerns/HasBrandName.php
   - packages/panels/src/Panel/Concerns/HasBreadcrumbs.php
   - packages/panels/src/Panel/Concerns/HasColors.php
-  - packages/panels/src/Panel/Concerns/HasComponents.php
   - packages/panels/src/Panel/Concerns/HasDarkMode.php
   - packages/panels/src/Panel/Concerns/HasFavicon.php
   - packages/panels/src/Panel/Concerns/HasFont.php
@@ -75,10 +73,6 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 | A per-panel locale, set by a `bootUsing()` callback on `LocaleSwitcher` and the main request | no Filament counterpart: a Filament panel has no locale setter | done | — | [semantics](#a-panel-takes-its-own-locale-from-a-boot-callback-on-the-switcher-and-the-main-request) · [semantics](#an-applications-own-live-component-in-a-panel-page-reads-the-app-wide-colours-icons-and-locale-on-its-live-requests) |
 | `register()` | `Panel::register()` | skipped | — | [diverges](#only-plugins-register-at-runtime-and-boot-runs-the-plugins-boot-then-its-callbacks) |
 | [`HasId`](../../../packages/panels/src/Panel/Concerns/HasId.php): `id()` / `getId()` | [`Panel/Concerns/HasId.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasId.php) | done | — | [semantics](#a-panelconfigureusing-closure-runs-inside-id) |
-| [`HasComponents`](../../../packages/panels/src/Panel/Concerns/HasComponents.php): `pages()` / `resources()` / `getPages()` / `getResources()` | [`Panel/Concerns/HasComponents.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasComponents.php) | done | — | [diverges](#getpages-re-indexes-where-filament-keeps-array_uniques-gapped-keys) · [semantics](#a-registered-page-or-resource-is-validated-by-the-route-loader-not-at-registration) |
-| `HasComponents`: `discoverPages()`, `discoverResources()`, `discoverClusters()`, `discoverWidgets()`, `discoverLivewireComponents()` and the component cache | the discovery arms | todo | — | [detail](#filesystem-discovery-would-return-only-as-a-convenience-over-service-registration) |
-| `HasComponents`: `widgets()` / `getWidgets()` | the widget registration arm | blocked | a `Widget` class in `sylament/widgets` | — |
-| `HasComponents`: page and resource configurations, clusters, `getModelResource()`, the relation-manager read-only default and the create / edit page redirects | the rest of `HasComponents.php` | todo | — | [custom-pages.md](custom-pages.md#the-configuration-object-is-not-ported) |
 | [`HasNavigation`](../../../packages/panels/src/Panel/Concerns/HasNavigation.php): `navigationGroups()`, an enum class among them, / `navigationItems()` / their getters / `getNavigation()` | [`Panel/Concerns/HasNavigation.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasNavigation.php) and [`NavigationManager.php`](../../../vendor/filament/filament/src/Navigation/NavigationManager.php) | done | — | [semantics](#getnavigation-merges-every-source-before-it-sorts-and-buckets) · [diverges](#navigation-is-assembled-on-the-panel-not-by-a-navigationmanager) · [diverges](#the-brand-name-and-a-registered-navigation-group-may-be-messages) · [diverges](#resource-navigation-is-pulled-through-the-registry-not-pushed-by-the-resource) · [semantics](#a-new-built-panel-cannot-assemble-resource-navigation) · [diverges](#groups-follow-their-registration-then-enum-cases-in-case-order-then-the-remaining-names) · [diverges](#a-name-and-an-enum-case-of-that-name-stay-two-groups) |
 | [`HasNavigation`](../../../packages/panels/src/Panel/Concerns/HasNavigation.php): `navigation()` / `buildNavigation()` / `hasNavigation()` / `hasNavigationBuilder()`, and [`NavigationBuilder`](../../../packages/panels/src/Navigation/NavigationBuilder.php) | [`Panel/Concerns/HasNavigation.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasNavigation.php) and [`Navigation/NavigationBuilder.php`](../../../vendor/filament/filament/src/Navigation/NavigationBuilder.php) | done | — | [semantics](#the-navigation-builder-replaces-the-derived-navigation-built-once-per-assembly) · [semantics](#a-page-or-resource-you-do-not-own-is-tweaked-by-its-setters-the-builder-or-a-decorator) · [diverges](#the-builder-filters-a-clone-of-each-group-it-was-given) |
 | `NavigationBuilder::when()` / `unless()` | Laravel's `Conditionable` on [`NavigationBuilder.php`](../../../vendor/filament/filament/src/Navigation/NavigationBuilder.php) | todo | — | [detail](#navigationbuilderwhen-waits-on-a-conditionable-port) |
@@ -148,11 +142,6 @@ Four of the panel's traits are documented with the code that reads them: [`HasSu
 
 ## Details
 
-### Filesystem discovery would return only as a convenience over service registration
-
-Filament's `discover*()` arms scan directories for classes to register.
-Resources and pages are [collected from a service tag](resource.md#resources-are-collected-from-a-tag-not-discovered-on-the-filesystem) here, which replaces discovery for services, so a discovery arm would return only as a convenience over the application's service configuration.
-
 ### `NavigationBuilder::when()` waits on a `Conditionable` port
 
 Filament's builder uses Laravel's `Conditionable`, so `$builder->when($condition, fn ($builder) => …)` adds items conditionally inside one fluent chain.
@@ -201,11 +190,6 @@ A registered resource is a class-string, and turning it into the instance whose 
 A panel built with `new` holds no registry, and `getNavigation()` then throws *"Resource navigation needs the container-built panel"* the moment it reaches a registered resource — the same [fail-fast](resource.md#a-new-built-resource-fails-fast-rather-than-degrading) shape `Resource`'s own service set uses, rather than silently dropping half the navigation.
 A `new`-built panel that registers no resource still assembles normally, because the loop body is what needs the registry.
 The registry is asked before any item's URL is read, so the refusal comes first; a panel whose routes are not mounted (an id no provider registers) then fails on the router's `RouteNotFoundException` as its page items' URLs are read.
-
-### A registered page or resource is validated by the route loader, not at registration
-
-`pages()` and `resources()` accumulate across calls and type their entries `class-string<Page>` and `class-string<Resource>`, but nothing checks an entry when it is registered.
-[`PanelRouteLoader`](routing.md#panelrouteloader-mounts-the-whole-panel-surface-in-one-pass-over-the-panel-registry) is where a non-`Page` or non-`Resource` entry is refused, at route-build time.
 
 ### A `Panel::configureUsing()` closure runs inside `id()`
 
@@ -473,12 +457,3 @@ The unported surface's keys (authentication, tenancy, widgets, database notifica
 Two texts have no Filament key and take port-added keys in the catalogue's shape: `layout.actions.sidebar.toggle.label` for the mobile drawer's one toggle button, where Filament's topbar labels a pair by its expand and collapse keys, which the port uses for the desktop collapse buttons, and `global_search.result.detail_label`, which [global-search.md](global-search.md#a-result-title-or-detail-value-may-be-a-message-and-the-component-translates-it) records.
 Four texts keep the port's English under Filament's key: `layout.navigation.label` (`Navigation`, Filament `Sidebar navigation`), `layout.actions.open_user_menu.label` (`Open user menu`, Filament `User menu`), `resources.pages.edit_record.form.actions.save.label` (`Save`, Filament `Save changes`) and `global_search.field.instructions`, whose arrow sentence [global-search.md](global-search.md#the-keyboard-instructions-say-the-arrows-stop-on-result-actions) records.
 The ` — ` title separator is a literal, not a text key; the document's `lang` and `dir` are [routing.md](routing.md#the-documents-lang-and-dir-follow-the-locale-switcher-and-dir-comes-from-icu-not-a-catalogue-key)'s.
-
-### `getPages()` re-indexes where Filament keeps `array_unique()`'s gapped keys
-
-Filament returns `array_unique($this->pages)` directly, which preserves the original keys and therefore leaves gaps wherever a duplicate was removed.
-Ours wraps it in `array_values()`.
-Order is unchanged and the surviving entry is still the first occurrence — the only difference is that the result is a list.
-It matters because the return is a collection every caller iterates or serialises, and a gapped integer-keyed array is the shape that silently becomes a JSON object instead of an array the first time something encodes it.
-Nothing here depends on the keys, so there is nothing to lose by dropping them.
-`getResources()` is built the same way, for the same reason.

@@ -7,7 +7,9 @@ namespace Sylament\Panels\DependencyInjection\Compiler;
 use LogicException;
 use ReflectionClass;
 use Sylament\Panels\Controllers\PageController;
+use Sylament\Panels\DependencyInjection\DiscoverableComponents;
 use Sylament\Panels\Pages\Page;
+use Sylament\Panels\Pages\SimplePage;
 use Sylament\Panels\Resources\Pages\Page as ResourcePage;
 use Sylament\Panels\SylamentPanelsBundle;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -27,6 +29,7 @@ final class PageComponentPass implements CompilerPassInterface
         $pages = [];
         $names = [];
         $decorated = [];
+        $discoverable = [];
 
         foreach (array_keys($container->findTaggedServiceIds(SylamentPanelsBundle::PAGE_TAG)) as $id) {
             $definition = $container->findDefinition($id);
@@ -72,6 +75,17 @@ final class PageComponentPass implements CompilerPassInterface
 
             $pages[$class] = new Reference($id);
             $decorated[$id] = $class;
+
+            if (! is_subclass_of($class, SimplePage::class) && ! new ReflectionClass($class)->isAbstract() && $class::isDiscovered()) {
+                $discoverable[] = $class;
+            }
+        }
+
+        if ($container->hasDefinition(DiscoverableComponents::class)) {
+            sort($discoverable, SORT_STRING);
+
+            $container->findDefinition(DiscoverableComponents::class)
+                ->setArgument('$pages', $discoverable);
         }
 
         foreach (LiveComponentDecorators::prepare($container, $decorated, 'Panel page', 'a page class of its own registered in the panel') as $decorator => $original) {

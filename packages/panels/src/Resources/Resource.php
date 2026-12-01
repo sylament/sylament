@@ -84,6 +84,8 @@ abstract class Resource
 
     protected static bool $shouldRegisterNavigation = true;
 
+    protected static bool $isDiscovered = true;
+
     protected static ?SubNavigationPosition $subNavigationPosition = null;
 
     private ?ManagerRegistry $managerRegistry = null;
@@ -601,6 +603,11 @@ abstract class Resource
     public function shouldRegisterNavigation(): bool
     {
         return static::$shouldRegisterNavigation;
+    }
+
+    public static function isDiscovered(): bool
+    {
+        return static::$isDiscovered;
     }
 
     /**

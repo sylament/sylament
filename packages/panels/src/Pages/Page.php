@@ -80,6 +80,8 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
 
     protected static bool $shouldRegisterNavigation = true;
 
+    protected static bool $isDiscovered = true;
+
     protected string $template = '@SylamentPanels/partials/Page/index.html.twig';
 
     protected ?string $heading = null;
@@ -314,6 +316,11 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
     public static function shouldRegisterNavigation(): bool
     {
         return static::$shouldRegisterNavigation;
+    }
+
+    public static function isDiscovered(): bool
+    {
+        return static::$isDiscovered;
     }
 
     public static function getNavigationBadge(): string|TranslatableInterface|null

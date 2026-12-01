@@ -56,14 +56,14 @@ Its global search is [global-search.md](global-search.md), its parent nesting an
 | [`$subNavigationPosition` / `getSubNavigationPosition()` / `getRecordSubNavigation(Page)`](../../../packages/panels/src/Resources/Resource.php) | [`HasNavigation.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasNavigation.php) | done | — | [has-sub-navigation.md](has-sub-navigation.md) |
 | [`getRelations()`](../../../packages/panels/src/Resources/Resource.php) | [`Resource.php`](../../../vendor/filament/filament/src/Resources/Resource.php) | done | — | [has-relation-managers.md](has-relation-managers.md#getrelations-is-an-instance-method-like-every-other-resource-hook) |
 | `getWidgets()` | [`Resource.php`](../../../vendor/filament/filament/src/Resources/Resource.php) | blocked | the widgets package's `Widget` | — |
-| `$isDiscovered` / `isDiscovered()` | [`Resource.php`](../../../vendor/filament/filament/src/Resources/Resource.php) | todo | — | [diverges](#resources-are-collected-from-a-tag-not-discovered-on-the-filesystem) |
+| [`$isDiscovered` / `isDiscovered()`](../../../packages/panels/src/Resources/Resource.php) | [`Resource.php`](../../../vendor/filament/filament/src/Resources/Resource.php) | done | — | [semantics](discovery.md#an-abstract-class-an-opted-out-class-and-a-simple-page-are-left-out-of-the-list) |
 | `HasAuthorization` — `canAccess()`, the `can*()`, `authorize*()` and `get*AuthorizationResponse()` statics, the policy switches | [`HasAuthorization.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasAuthorization.php) | todo | — | [detail](#no-resource-gates-anything-until-authorization-is-ported) |
 | `HasConfiguration` — `make()`, `getConfiguration()`, `withConfiguration()`, and `getDefaultSlug()` beside `getSlug()` | [`HasConfiguration.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasConfiguration.php) | todo | — | [diverges](#geturl-drops-two-parameters-and-widens-a-third) |
 | `BelongsToTenant` — the tenant scope, ownership relationship and subscription middleware | [`BelongsToTenant.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/BelongsToTenant.php) | blocked | panel tenancy | — |
 | `BelongsToCluster` — `$cluster` / `getCluster()` and the cluster arms of the route base name, sub-navigation position and navigation | [`BelongsToCluster.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/BelongsToCluster.php) | blocked | a `Cluster` page class | — |
 | [`Resources\ResourceRegistry`](../../../packages/panels/src/Resources/ResourceRegistry.php) | — | done | — | [diverges](#resource-is-a-service-not-a-static-class-string-registry) |
 | [`Resources\Pages\PageRegistration`](../../../packages/panels/src/Resources/Pages/PageRegistration.php) | [`PageRegistration.php`](../../../vendor/filament/filament/src/Resources/Pages/PageRegistration.php) | done | — | [resource-pages.md](resource-pages.md#route-returns-a-registration-rather-than-registering-a-route) |
-| [`DependencyInjection\Compiler\ResourcePass`](../../../packages/panels/src/DependencyInjection/Compiler/ResourcePass.php) | — | done | — | [diverges](#resources-are-collected-from-a-tag-not-discovered-on-the-filesystem) |
+| [`DependencyInjection\Compiler\ResourcePass`](../../../packages/panels/src/DependencyInjection/Compiler/ResourcePass.php) | — | done | — | [diverges](#resources-are-collected-from-a-tag-not-discovered-on-the-filesystem) · [semantics](discovery.md#discovery-filters-the-classes-the-container-tags-from-a-list-built-at-compile-time) |
 
 ## Details
 
@@ -255,11 +255,10 @@ Pure derivations — the slug, the labels once `$recordClass` is declared, `getP
 ### Resources are collected from a tag, not discovered on the filesystem
 
 Filament finds resources two ways: `->resources([X::class])` listed on the panel, and `->discoverResources(in: …, for: …)`, which globs a directory and reflects every class it finds, skipping one whose `$isDiscovered` is false.
-The port keeps the first and replaces the second with the tag: `SylamentPanelsBundle::build()` autoconfigures `sylament.panels.resource` onto every `Resource` service, and `ResourcePass` collects the tagged definitions that are not abstract and are `Resource` subclasses into the class-keyed `ServiceLocator` `ResourceRegistry` reads.
+The port keeps both calls and finds no class on the filesystem: `SylamentPanelsBundle::build()` autoconfigures `sylament.panels.resource` onto every `Resource` service, and `ResourcePass` collects the tagged definitions that are not abstract and are `Resource` subclasses into the class-keyed `ServiceLocator` `ResourceRegistry` reads, and writes the ones whose `isDiscovered()` is true as the list `discoverResources()` [filters by namespace](discovery.md#discovery-filters-the-classes-the-container-tags-from-a-list-built-at-compile-time).
 A resource must be a service to hold dependencies, and a Symfony application already declares its services with a PSR-4 glob, so a filesystem scan on top would be a second discovery mechanism disagreeing with the first; [pages make the same move](page.md#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute).
 The locator has no stable service id (`ServiceLocatorTagPass::register()` mints one), so `ResourceRegistry` is the only way in.
 What the pass collects is every registered `Resource` service, not the resources a panel lists: the registry can resolve a class-string no panel mentions, while the panel list stays authoritative for routing and navigation.
-`discoverResources()` and `$isDiscovered` can return as a convenience that registers services, not as a parallel registry.
 
 ### `Resource` keeps its ported concerns in one class body
 

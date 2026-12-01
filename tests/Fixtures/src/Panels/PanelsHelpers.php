@@ -207,6 +207,24 @@ trait PanelsHelpers
         ?Throwable $resolveFailure = null,
         ?Throwable $downloadFailure = null,
     ): CommandTester {
+        return new CommandTester(static::installCommandObject($projectDirectory, $router, $panelRegistry, $packages, $calls, $resolveFailure, $downloadFailure));
+    }
+
+    /**
+     * The command {@see installCommand()} tests, for a case that calls one of its methods.
+     *
+     * @param list<string>               $packages
+     * @param ArrayObject<int, string>|null $calls
+     */
+    protected static function installCommandObject(
+        string $projectDirectory,
+        ?RouterInterface $router = null,
+        ?PanelRegistry $panelRegistry = null,
+        array $packages = [],
+        ?ArrayObject $calls = null,
+        ?Throwable $resolveFailure = null,
+        ?Throwable $downloadFailure = null,
+    ): InstallCommand {
         $storage = new RemotePackageStorage($projectDirectory . '/assets/vendor');
         $reader = new ImportMapConfigReader($projectDirectory . '/importmap.php', $storage);
         $calls ??= new ArrayObject();
@@ -264,7 +282,7 @@ trait PanelsHelpers
             throw new LogicException('The kernel holds no router or no panel registry.');
         }
 
-        return new CommandTester(new InstallCommand(
+        return new InstallCommand(
             projectDirectory: $projectDirectory,
             importMapManager: new ImportMapManager($assetMapper, $reader, new RemotePackageDownloader($storage, $reader, $resolver), $resolver),
             importMapConfigReader: $reader,
@@ -293,6 +311,6 @@ trait PanelsHelpers
                     return in_array($packageName, $this->packages, true) ? "{$this->projectDirectory}/vendor/{$packageName}" : null;
                 }
             },
-        ));
+        );
     }
 }

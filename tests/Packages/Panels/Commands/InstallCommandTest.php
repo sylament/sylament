@@ -10,6 +10,9 @@ use Sylament\Panels\PanelRegistry;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\AssetMapper\Exception\RuntimeException as AssetMapperRuntimeException;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpClient\Exception\TransportException;
@@ -189,6 +192,57 @@ it('creates a panel provider under the id it is given, its first letter lowercas
     'a panel beside others' => ['back-office', 'back-office', 'BackOfficePanelProvider', false],
     'a capitalised answer' => ['Reports', 'reports', 'ReportsPanelProvider', false],
 ]);
+
+it('writes the discovery calls of the directories and namespaces its panel owns, before the pages, the default panel with no panel id in them', function (string $id, string $class, bool $first, string $directory, string $namespace): void {
+    $tester = $this->installCommand($this->project, panelRegistry: $first ? new PanelRegistry([]) : null);
+    $tester->setInputs([$id]);
+
+    expect($tester->execute(['--panels' => true]))->toBe(Command::SUCCESS);
+
+    require_once "{$this->project}/src/Panels/{$class}.php";
+    $provider = 'App\\Panels\\' . $class;
+    $panel = new $provider()->panel(Panel::make());
+    $source = (string) file_get_contents("{$this->project}/src/Panels/{$class}.php");
+
+    expect($panel->getResourceDirectories())->toBe(["{$this->project}/src/Sylament/{$directory}Resources"])
+        ->and($panel->getResourceNamespaces())->toBe(["App\\Sylament\\{$namespace}Resources"])
+        ->and($panel->getPageDirectories())->toBe(["{$this->project}/src/Sylament/{$directory}Pages"])
+        ->and($panel->getPageNamespaces())->toBe(["App\\Sylament\\{$namespace}Pages"])
+        ->and($source)->toContain("->discoverResources(in: dirname(__DIR__) . '/Sylament/{$directory}Resources', for: 'App\\Sylament\\{$namespace}Resources')")
+        ->and(mb_strpos($source, '->discoverPages('))->toBeLessThan((int) mb_strpos($source, '->pages('));
+})->with([
+    'the default panel' => ['catalogue', 'CataloguePanelProvider', true, '', ''],
+    'a panel beside others' => ['press-room', 'PressRoomPanelProvider', false, 'PressRoom/', 'PressRoom\\'],
+]);
+
+it("refuses a panel beside the default one under an id whose directory is the default panel's, before it writes the provider", function (string $id): void {
+    $command = $this->installCommandObject($this->project);
+    $io = new SymfonyStyle(new ArrayInput([]), new BufferedOutput());
+
+    expect(fn () => $command->generatePanel($io, $id))->toThrow(RuntimeException::class, 'inside the one the default panel discovers')
+        ->and(file_exists("{$this->project}/src/Panels/" . ucfirst($id) . 'PanelProvider.php'))->toBeFalse();
+})->with(['resources', 'pages']);
+
+it('accepts the default panel under an id the other panels may not use', function (): void {
+    $command = $this->installCommandObject($this->project, panelRegistry: new PanelRegistry([]));
+    $command->generatePanel(new SymfonyStyle(new ArrayInput([]), new BufferedOutput()), 'pages');
+
+    expect("{$this->project}/src/Panels/PagesPanelProvider.php")->toBeFile();
+});
+
+it('fails with the collision message when the provider exists and fail mode is on, overwriting it only when forced', function (): void {
+    $command = $this->installCommandObject($this->project);
+    $io = new SymfonyStyle(new ArrayInput([]), new BufferedOutput());
+    $command->generatePanel($io, 'archive');
+    new Filesystem()->dumpFile("{$this->project}/src/Panels/ArchivePanelProvider.php", "<?php // edited\n");
+
+    expect(fn () => $command->generatePanel($io, 'archive', failIfExists: true))->toThrow(RuntimeException::class, 'src/Panels/ArchivePanelProvider.php already exists: run the command again with --force to overwrite it.')
+        ->and(file_get_contents("{$this->project}/src/Panels/ArchivePanelProvider.php"))->toBe("<?php // edited\n");
+
+    $command->generatePanel($io, 'archive', isForced: true, failIfExists: true);
+
+    expect(file_get_contents("{$this->project}/src/Panels/ArchivePanelProvider.php"))->toContain('->discoverResources(');
+});
 
 it('asks for the panel id again after an answer that is no id', function (): void {
     $tester = $this->installCommand($this->project);

@@ -20,7 +20,7 @@ It is `@internal`, as the other makers are, and is a subclass of [support's `Mak
 | [`make:sylament-component <name>`](../../../packages/schemas/src/Commands/MakeComponentCommand.php): the component class in `App\Sylament\Schemas\Components` and its template, with a name that may hold a sub-namespace | [`MakeComponentCommand.php`](../../../vendor/filament/schemas/src/Commands/MakeComponentCommand.php), [`ComponentClassGenerator.php`](../../../vendor/filament/schemas/src/Commands/FileGenerators/ComponentClassGenerator.php) | done | — | [semantics](#a-component-writes-its-own-make-and-renders-its-child-schema) |
 | The registration behind `hasKernelBundle()` | no counterpart: Filament registers its commands unconditionally | done | — | [semantics](#the-maker-registers-only-in-a-kernel-that-runs-makerbundle) |
 | `--force` and the collision check | `--force` and `checkForCollision()` | done | — | [diverges](../support/makers.md#the-collision-check-throws-where-filaments-asks-to-overwrite) |
-| `--js`, `--pm`, `--skip-install`, `--skip-build` and the renderer stubs | the same options and [`stubs/`](../../../vendor/filament/schemas/stubs) | skipped | — | [diverges](#the-maker-writes-no-javascript-renderer-and-installs-nothing) |
+| `--js`, `--react`, `--vue`, `--svelte`, `--typescript`, `--ts`, `--pm`, `--skip-install`, `--skip-build` and the renderer stubs | the same options and [`stubs/`](../../../vendor/filament/schemas/stubs) | skipped | — | [diverges](#the-maker-writes-no-javascript-renderer-and-installs-nothing) |
 | _rest not audited yet_ | — | — | — | — |
 
 ## Semantics
@@ -43,6 +43,6 @@ The class is a service only when the application's own `App\` glob registers it,
 
 ### The maker writes no JavaScript renderer and installs nothing
 
-Filament's `make:filament-schema-component` also generates a framework-free JavaScript renderer (`--js`), installs its dependencies with the package manager (`--pm`, `--skip-install`) and offers to build (`--skip-build`).
+Filament's `make:filament-schema-component` also generates a framework-free, React, Vue or Svelte renderer (`--js`, `--react`, `--vue`, `--svelte`, with `--typescript` or `--ts`), installs its dependencies with the package manager (`--pm`, `--skip-install`) and offers to build (`--skip-build`).
 None of these exists here: a component is rendered by its Twig template, the package's assets are Stimulus controllers built by the workspace, and no component renders on the client from a JavaScript renderer.
 The maker runs no package manager and no build.

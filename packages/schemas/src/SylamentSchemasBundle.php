@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace Sylament\Schemas;
 
 use Doctrine\Persistence\ManagerRegistry;
+use Sylament\Schemas\Commands\MakeComponentCommand;
 use Sylament\Schemas\State\AssociationReader;
 use Sylament\Schemas\State\PropertyAccessor;
 use Sylament\Schemas\State\RecordTypeReader;
 use Sylament\Schemas\Twig\Extension\SchemaExtension;
 use Sylament\Support\SylamentBundle;
+use Symfony\Bundle\MakerBundle\MakerBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 class SylamentSchemasBundle extends SylamentBundle
@@ -23,6 +27,23 @@ class SylamentSchemasBundle extends SylamentBundle
     public function loadExtension(array $config, ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
         $this->configureServices($configurator);
+        $this->loadMakers($configurator->services(), $container);
+    }
+
+    /**
+     * The maker extends MakerBundle's `AbstractMaker`, so it is a service only in a kernel that runs MakerBundle, which
+     * a dev-only package leaves out of `prod`.
+     */
+    private function loadMakers(ServicesConfigurator $services, ContainerBuilder $container): void
+    {
+        if (! $this->hasKernelBundle($container, MakerBundle::class)) {
+            return;
+        }
+
+        $services
+            ->set('sylament_schemas.make_component_command', MakeComponentCommand::class)
+                ->args(['$templatesDirectory' => param('twig.default_path')])
+                ->tag('maker.command');
     }
 
     public function prependExtension(ContainerConfigurator $configurator, ContainerBuilder $container): void

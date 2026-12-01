@@ -36,7 +36,9 @@ This file also documents the Twig-side pieces beside it, [`TableExtension`](../.
 | [`league/commonmark` as a `suggest`](../../../packages/tables/composer.json) | [`Str::markdown()`, which Laravel requires outright](../../../vendor/filament/tables/src/Columns/Concerns/CanFormatState.php) | done | — | [diverges](#the-manifest-requires-ext-intl-and-two-symfony-packages-where-the-call-is-and-only-suggests-leaguecommonmark) · [text-column.md](text-column.md#markdown-throws-for-the-package-it-suggests-rather-than-falling-through) |
 | [`@SylamentTables` view namespace](../../../packages/tables/templates) | [`->hasViews()`](../../../vendor/filament/tables/src/TablesServiceProvider.php) | done | — | [diverges](../schemas/schemas-bundle.md#the-view-namespace-is-registered-by-symfony-convention-not-by-an-explicit-provider-call) |
 | [`prependExtension()` — `assets/dist` in AssetMapper as `@sylament/tables`](../../../packages/tables/src/SylamentTablesBundle.php) | [`packageBooted()`](../../../vendor/filament/tables/src/TablesServiceProvider.php) (`Js::make('tables')` + the column `AlpineComponent`s), [`resources/js/index.js`](../../../vendor/filament/tables/resources/js/index.js) | done | — | [semantics](#leaving-sylamenttables-out-of-controllersjson-disables-every-controller-without-an-error) · [diverges](#the-assets-register-through-assetmapper-as-stimulus-controllers-not-as-alpine-components) |
-| `Make*` commands + stub publishing | [`configurePackage()`](../../../vendor/filament/tables/src/TablesServiceProvider.php), [`packageBooted()`](../../../vendor/filament/tables/src/TablesServiceProvider.php) | todo | — | [detail](#the-make-commands-and-stub-publishing-are-not-ported) |
+| [`make:sylament-column`, registered behind `hasKernelBundle()`](../../../packages/tables/src/SylamentTablesBundle.php) | [`configurePackage()`](../../../vendor/filament/tables/src/TablesServiceProvider.php) — `hasCommands([MakeColumnCommand])` | done | — | [makers.md](makers.md) |
+| `MakeTableCommand`, `MakeLivewireTableCommand` | [`configurePackage()`](../../../vendor/filament/tables/src/TablesServiceProvider.php), [`packageBooted()`](../../../vendor/filament/tables/src/TablesServiceProvider.php) | todo | — | [detail](#the-remaining-make-commands-are-not-ported) |
+| The `stubs/` publishing into the app's `stubs/filament/` | [`packageBooted()`](../../../vendor/filament/tables/src/TablesServiceProvider.php) | skipped | — | [diverges](../support/makers.md#a-skeleton-is-a-stub-beside-its-maker-and-an-application-cannot-replace-it) |
 | [Translations — `translations/` holds the `sylament-tables` catalogue](../../../packages/tables/translations) | [`->hasTranslations()` in `configurePackage()`](../../../vendor/filament/tables/src/TablesServiceProvider.php) | done | — | [diverges](#the-catalogue-is-filaments-table-lang-file-under-the-sylament-tables-domain) |
 | `Testable::mixin(...)` — the tables testing mixins | [`packageBooted()`](../../../vendor/filament/tables/src/TablesServiceProvider.php) | skipped | — | [diverges](#livewire-specific-provider-responsibilities-are-dropped-not-ported) |
 
@@ -55,11 +57,10 @@ Filament's `tables::filter.indicators` replaces the active filters' indicators w
 The port's `getFilterIndicators()` yields [carriers](indicator.md) pairing each `Indicator` with the live action that removes it, so a hook ported as it is would receive data of another shape than a hook written for Filament reads, and the constant is not in the class.
 **Next step:** hand the hook the carriers' `Indicator` objects under `filterIndicators`, render it in place of `table_filter_indicators` when it fills, and add the constant.
 
-### The `Make*` commands and stub publishing are not ported
+### The remaining `Make*` commands are not ported
 
 `->hasCommands([MakeColumnCommand, MakeLivewireTableCommand, MakeTableCommand])` generates a user column class, a Livewire table component and a table class from Filament's [`stubs/`](../../../vendor/filament/tables/stubs) (`ColumnView.stub`, `LivewireTableView.stub`), which `packageBooted()` also publishes into the app's `stubs/filament/`.
-No `Commands/` subtree exists in tables, whose Filament `Commands/` is an [Unported row](README.md#unported); the port's one command is panels' `sylament:install` ([install-command.md](../panels/install-command.md)).
-A Symfony console command and a Twig-based generator have nothing package-specific about them, so the commands port with the toolkit-wide `make:` story rather than per package.
+Only [`make:sylament-column`](makers.md) is ported, and the app-level stub override is [skipped project-wide](../support/makers.md#a-skeleton-is-a-stub-beside-its-maker-and-an-application-cannot-replace-it); `MakeTableCommand` and `MakeLivewireTableCommand` are Unported rows of [the README](README.md#unported).
 
 ## Semantics
 

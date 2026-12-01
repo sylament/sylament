@@ -1,0 +1,17 @@
+<twig:component :is="component.getFieldWrapperView" :field="component">
+    <twig:SylamentSupport:InputWrapper
+        :disabled="component.isDisabled"
+        :valid="component.getErrorMessages is empty"
+    >
+        <input {{ sy_attrs({
+            class: 'sy-fo-input',
+            type: 'text',
+            id: component.getId,
+            name: component.getName,
+            'data-model': component.getDataModel,
+            value: component.getState ?? '',
+            required: component.isMarkedAsRequired,
+            disabled: component.isDisabled,
+        }, component.getExtraAttributes) }}>
+    </twig:SylamentSupport:InputWrapper>
+</twig:component>

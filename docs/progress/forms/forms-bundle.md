@@ -31,12 +31,19 @@ owns:
 | [`sylament--forms--repeater`](../../../packages/forms/assets/src/controllers/repeater_controller.ts) | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) — the embedded view's Alpine object · [`utilities/reordering.js`](../../../vendor/filament/forms/resources/js/utilities/reordering.js) | done | — | [diverges](#the-repeater-controller-owns-the-items-collapse-state-and-bridges-the-drag-control-to-the-reorder-action) · [diverges](#the-repeater-controller-takes-over-a-plain-move-controls-click-to-announce-the-landed-move) |
 | The `repeater` controller's sorting pause and failed-move recovery | [`utilities/reordering.js`](../../../vendor/filament/forms/resources/js/utilities/reordering.js) — `setSortingDisabled()`, `resynchronize()` | todo | — | [detail](#sorting-stays-live-through-a-repeater-move-and-a-failed-drag-keeps-its-order) |
 | `FakerProvider` and its registration | [`packageRegistered()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) + [`FakerProvider.php`](../../../vendor/filament/forms/src/FakerProvider.php) | blocked | the MarkdownEditor and RichEditor fakers | [detail](#the-faker-provider-returns-the-markdown-and-rich-content-fakers) |
-| `Make*` commands + stub publishing | [`configurePackage()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) | todo | — | — |
+| [`make:sylament-field`, registered behind `hasKernelBundle()`](../../../packages/forms/src/SylamentFormsBundle.php) | [`configurePackage()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) — `hasCommands([MakeFieldCommand])` | done | — | [makers.md](makers.md) |
+| `MakeFormCommand`, `MakeLivewireFormCommand`, `MakeRichContentCustomBlockCommand` | [`configurePackage()`](../../../vendor/filament/forms/src/FormsServiceProvider.php), [`packageBooted()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) | todo | — | [detail](#the-remaining-make-commands-are-not-ported) |
+| The `stubs/` publishing into the app's `stubs/filament/` | [`packageBooted()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) | skipped | — | [diverges](../support/makers.md#a-skeleton-is-a-stub-beside-its-maker-and-an-application-cannot-replace-it) |
 | [Translations (`hasTranslations`)](../../../packages/forms/translations) | [`configurePackage()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) | done | — | [diverges](#the-catalogue-holds-the-keys-forms-code-reads) |
 | `Livewire::component('table-select', …)` | [`packageBooted()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) | blocked | the TableSelect field | [detail](#the-table-select-registration-waits-on-the-tableselect-field) |
 | `Testable::mixin(new TestsForms)` / `TestsFormComponentActions` | [`packageBooted()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) | skipped | — | [diverges](#livewire-specific-provider-responsibilities-are-dropped-not-ported) |
 
 ## Details
+
+### The remaining `Make*` commands are not ported
+
+`MakeFormCommand` and `MakeLivewireFormCommand` generate a form class and a Livewire form component, and `MakeRichContentCustomBlockCommand` a rich-content block, each from Filament's [`stubs/`](../../../vendor/filament/forms/stubs), which `packageBooted()` also publishes into the app's `stubs/filament/`.
+Only [`make:sylament-field`](makers.md) is ported, and the app-level stub override is [skipped project-wide](../support/makers.md#a-skeleton-is-a-stub-beside-its-maker-and-an-application-cannot-replace-it); the rest are Unported rows of [the README](README.md#unported).
 
 ### The Faker provider returns the markdown and rich content fakers
 

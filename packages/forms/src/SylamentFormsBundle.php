@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Sylament\Forms;
 
+use Sylament\Forms\Commands\MakeFieldCommand;
 use Sylament\Forms\Uploads\TemporaryUploads;
 use Sylament\Support\Filesystem\FilesystemRegistry;
 use Sylament\Support\SylamentBundle;
+use Symfony\Bundle\MakerBundle\MakerBundle;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
@@ -67,6 +70,24 @@ class SylamentFormsBundle extends SylamentBundle
                 '$cleanup' => $config['temporary_file_upload']['cleanup'],
             ])
             ->alias(TemporaryUploads::class, 'sylament_forms.temporary_uploads');
+
+        $this->loadMakers($services, $container);
+    }
+
+    /**
+     * The maker extends MakerBundle's `AbstractMaker`, so it is a service only in a kernel that runs MakerBundle, which
+     * a dev-only package leaves out of `prod`.
+     */
+    private function loadMakers(ServicesConfigurator $services, ContainerBuilder $container): void
+    {
+        if (! $this->hasKernelBundle($container, MakerBundle::class)) {
+            return;
+        }
+
+        $services
+            ->set('sylament_forms.make_field_command', MakeFieldCommand::class)
+                ->args(['$templatesDirectory' => param('twig.default_path')])
+                ->tag('maker.command');
     }
 
     public function prependExtension(ContainerConfigurator $configurator, ContainerBuilder $container): void

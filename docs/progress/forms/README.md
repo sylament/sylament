@@ -97,7 +97,13 @@ Ports [`filament/forms`](../../../vendor/filament/forms) into [`packages/forms`]
 | [`Contracts/HasForms.php`](../../../vendor/filament/forms/src/Contracts/HasForms.php) | todo | — | — |
 | [`FormsComponent.php`](../../../vendor/filament/forms/src/FormsComponent.php) | todo | — | — |
 | [`Testing/TestsFormComponentActions.php`](../../../vendor/filament/forms/src/Testing/TestsFormComponentActions.php) | todo | — | — |
-| [`Commands/`](../../../vendor/filament/forms/src/Commands) | todo | — | — |
+| [`Commands/MakeFormCommand.php`](../../../vendor/filament/forms/src/Commands/MakeFormCommand.php) | todo | — | — |
+| [`Commands/MakeLivewireFormCommand.php`](../../../vendor/filament/forms/src/Commands/MakeLivewireFormCommand.php) | todo | — | — |
+| [`Commands/MakeRichContentCustomBlockCommand.php`](../../../vendor/filament/forms/src/Commands/MakeRichContentCustomBlockCommand.php) | todo | — | — |
+| [`Commands/FileGenerators/Concerns/CanGenerateModelForms.php`](../../../vendor/filament/forms/src/Commands/FileGenerators/Concerns/CanGenerateModelForms.php) | todo | — | — |
+| [`Commands/FileGenerators/FormSchemaClassGenerator.php`](../../../vendor/filament/forms/src/Commands/FileGenerators/FormSchemaClassGenerator.php) | todo | — | — |
+| [`Commands/FileGenerators/LivewireFormComponentClassGenerator.php`](../../../vendor/filament/forms/src/Commands/FileGenerators/LivewireFormComponentClassGenerator.php) | todo | — | — |
+| [`Commands/FileGenerators/RichContentCustomBlockClassGenerator.php`](../../../vendor/filament/forms/src/Commands/FileGenerators/RichContentCustomBlockClassGenerator.php) | todo | — | — |
 | [`views/components/builder/`](../../../vendor/filament/forms/resources/views/components/builder) | todo | — | — |
 | [`resources/js/components/builder.js`](../../../vendor/filament/forms/resources/js/components/builder.js) | todo | — | — |
 | [`resources/js/components/code-editor.js`](../../../vendor/filament/forms/resources/js/components/code-editor.js) | todo | — | — |

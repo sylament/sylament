@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use Sylament\Schemas\Components\Component;
+
+class {{ class }} extends Component
+{
+    protected string $template = '{{ template }}';
+
+    public static function make(): static
+    {
+        $static = static::newInstance();
+
+        $static->configure();
+
+        return $static;
+    }
+}

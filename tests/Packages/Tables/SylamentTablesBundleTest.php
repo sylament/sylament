@@ -7,14 +7,21 @@ use Sylament\Tables\Colors\Components\TextColumnComponent\ItemComponent;
 use Sylament\Tables\Colors\Components\TextColumnComponent\ItemComponent\IconComponent as ItemIconComponent;
 use Sylament\Tables\Columns\Summarizers\Sum;
 use Sylament\Tables\Columns\TextColumn;
+use Sylament\Tables\Commands\MakeColumnCommand;
 use Sylament\Tables\Filters\BaseFilter;
 use Sylament\Tables\Filters\FilterIndicator;
 use Sylament\Tables\Filters\Indicator;
 use Sylament\Tables\Grouping\Group;
+use Sylament\Tables\SylamentTablesBundle;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Tables\ProductTable;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
+use Symfony\Bundle\MakerBundle\MakerBundle;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 
 it('maps @SylamentTables to the package templates with no twig path configured, so a table renders its partial', function (): void {
     $this->seed($lamp = new Product('Lamp'));
@@ -69,4 +76,27 @@ it('serves every controller its manifest names through AssetMapper as @sylament/
         'limited-list' => '@sylament/tables/controllers/limited_list_controller.js',
         'table' => '@sylament/tables/controllers/table_controller.js',
     ]);
+});
+
+it('registers make:sylament-column only in a kernel that runs MakerBundle, under a dotted id with its class', function (array $bundles, array $makers): void {
+    $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.bundles' => $bundles]));
+
+    new SylamentTablesBundle()->getContainerExtension()?->load([], $container);
+
+    $registered = [];
+
+    foreach (array_keys($container->findTaggedServiceIds('maker.command')) as $id) {
+        $registered[$id] = $container->getDefinition($id)->getClass();
+    }
+
+    expect($registered)->toBe($makers);
+})->with([
+    'MakerBundle installed but not in the kernel' => [['FrameworkBundle' => FrameworkBundle::class], []],
+    'MakerBundle in the kernel' => [['FrameworkBundle' => FrameworkBundle::class, 'MakerBundle' => MakerBundle::class], ['sylament_tables.make_column_command' => MakeColumnCommand::class]],
+]);
+
+it('lists the maker as the command MakerBundle lists it, with --force', function (): void {
+    $definition = new Application($this::$kernel)->find('make:sylament-column')->getDefinition();
+
+    expect($definition->hasOption('force'))->toBeTrue();
 });

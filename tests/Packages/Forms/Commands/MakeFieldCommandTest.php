@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+use Sylament\Forms\Commands\MakeFieldCommand;
+use Sylament\Support\DependencyInjection\ComponentResolver;
+use Sylament\Tests\Fixtures\Forms\Selectors;
+use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
+
+beforeEach(function (): void {
+    $this->source = $this->mapMakerNamespace();
+    $this->templates = $this::makerProject() . '/templates';
+    $this->tester = fn () => $this->makerTester(new MakeFieldCommand($this->templates));
+});
+
+it('writes a field class in App\Sylament\Forms\Components and its template under the templates directory, and names the next step', function (): void {
+    $tester = ($this->tester)();
+
+    $tester->execute(['name' => 'RangeSlider'], ['interactive' => false]);
+
+    expect((string) file_get_contents("{$this->source}/Sylament/Forms/Components/RangeSlider.php"))->toContain(
+        'namespace App\Sylament\Forms\Components;',
+        'use Sylament\Forms\Components\Field;',
+        'class RangeSlider extends Field',
+        "protected string \$template = 'sylament/forms/components/range-slider.html.twig';",
+    )
+        ->and((string) file_get_contents("{$this->templates}/sylament/forms/components/range-slider.html.twig"))->toContain('component.getFieldWrapperView', "'data-model': component.getDataModel")
+        ->and($tester->getDisplay())->toContain('Success!', "Add RangeSlider::make('<property>') to a form schema, then shape its input in {$this->templates}/sylament/forms/components/range-slider.html.twig");
+});
+
+it('takes a class name in a sub-namespace, which the template path follows', function (): void {
+    $tester = ($this->tester)();
+
+    $tester->execute(['name' => 'Admin\\Rating'], ['interactive' => false]);
+
+    expect((string) file_get_contents("{$this->source}/Sylament/Forms/Components/Admin/Rating.php"))->toContain('namespace App\Sylament\Forms\Components\Admin;', "'sylament/forms/components/admin/rating.html.twig'")
+        ->and("{$this->templates}/sylament/forms/components/admin/rating.html.twig")->toBeFile();
+});
+
+it('refuses an existing field and its template unless --force, before it writes anything', function (): void {
+    $tester = ($this->tester)();
+    $tester->execute(['name' => 'Gauge'], ['interactive' => false]);
+
+    expect(fn () => $tester->execute(['name' => 'Gauge'], ['interactive' => false]))
+        ->toThrow(RuntimeCommandException::class, "{$this->source}/Sylament/Forms/Components/Gauge.php, {$this->templates}/sylament/forms/components/gauge.html.twig already exist: run the command again with --force to overwrite them.");
+
+    file_put_contents("{$this->templates}/sylament/forms/components/gauge.html.twig", 'edited');
+    $tester->execute(['name' => 'Gauge', '--force' => true], ['interactive' => false]);
+
+    expect((string) file_get_contents("{$this->templates}/sylament/forms/components/gauge.html.twig"))->toContain('component.getFieldWrapperView');
+});
+
+it('generates a field that renders unedited inside its wrapper, bound to its state', function (): void {
+    $this->makerTester(new MakeFieldCommand($this->templates))->execute(['name' => 'RenderedRating'], ['interactive' => false]);
+    $this::getContainer()->get('twig.loader.native_filesystem')->addPath($this->templates);
+
+    $class = 'App\Sylament\Forms\Components\RenderedRating';
+    $registered = ComponentResolver::resolve();
+    // The application's `App\` glob registers a generated class; the suite maps none.
+    ComponentResolver::setInstance(new ComponentResolver());
+
+    try {
+        $crawler = $this->renderSchemaComponent($class::make('score')->required(), ['score' => '4']);
+    } finally {
+        ComponentResolver::setInstance($registered);
+    }
+
+    expect($crawler)->toContainElement(Selectors::FIELD_WRAPPER . ' input[name="score"][value="4"][required]');
+});

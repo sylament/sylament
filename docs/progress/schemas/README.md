@@ -104,7 +104,10 @@ Ports [`filament/schemas`](../../../vendor/filament/schemas) into [`packages/sch
 | [`Components/StateCasts/SliderStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/SliderStateCast.php) | todo | — | — |
 | [`Components/Contracts/ExposesStateToActionData.php`](../../../vendor/filament/schemas/src/Components/Contracts/ExposesStateToActionData.php) | todo | — | — |
 | [`StatePathSegment.php`](../../../vendor/filament/schemas/src/StatePathSegment.php) | todo | — | — |
-| [`Commands/`](../../../vendor/filament/schemas/src/Commands) | todo | — | — |
+| [`Commands/MakeLivewireSchemaCommand.php`](../../../vendor/filament/schemas/src/Commands/MakeLivewireSchemaCommand.php) | todo | — | — |
+| [`Commands/MakeSchemaCommand.php`](../../../vendor/filament/schemas/src/Commands/MakeSchemaCommand.php) | todo | — | — |
+| [`Commands/FileGenerators/LivewireSchemaComponentClassGenerator.php`](../../../vendor/filament/schemas/src/Commands/FileGenerators/LivewireSchemaComponentClassGenerator.php) | todo | — | — |
+| [`Commands/FileGenerators/SchemaClassGenerator.php`](../../../vendor/filament/schemas/src/Commands/FileGenerators/SchemaClassGenerator.php) | todo | — | — |
 | [`stubs/`](../../../vendor/filament/schemas/stubs) | todo | — | — |
 | [`resources/js/components/js-component.js`](../../../vendor/filament/schemas/resources/js/components/js-component.js) | todo | — | — |
 | [`resources/lang/`](../../../vendor/filament/schemas/resources/lang) | todo | — | — |

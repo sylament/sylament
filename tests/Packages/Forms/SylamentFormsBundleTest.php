@@ -2,12 +2,16 @@
 
 declare(strict_types=1);
 
+use Sylament\Forms\Commands\MakeFieldCommand;
 use Sylament\Forms\Components\Repeater\TableColumn;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Forms\Components\TextInput\Actions\ShowPasswordAction;
 use Sylament\Forms\SylamentFormsBundle;
 use Sylament\Forms\Validation\UniqueValueValidator;
 use Sylament\Tests\Fixtures\Forms\Selectors;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
+use Symfony\Bundle\MakerBundle\MakerBundle;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
@@ -76,12 +80,37 @@ describe('validator services', function (): void {
 describe('temporary upload store', function (): void {
     it('hands the store the storage, directory and sweep its sylament_forms config names', function (): void {
         $extension = new SylamentFormsBundle()->getContainerExtension();
-        $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test']));
+        $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.bundles' => []]));
 
         $extension?->load([['temporary_file_upload' => ['disk' => 'secondary.storage', 'directory' => 'inbox', 'cleanup' => false]]], $container);
 
         expect($container->getDefinition('sylament_forms.temporary_uploads')->getArguments())
             ->toMatchArray(['$diskName' => 'secondary.storage', '$directory' => 'inbox', '$cleanup' => false]);
+    });
+});
+
+describe('maker', function (): void {
+    it('registers make:sylament-field only in a kernel that runs MakerBundle, under a dotted id with its class', function (array $bundles, array $makers): void {
+        $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.bundles' => $bundles]));
+
+        new SylamentFormsBundle()->getContainerExtension()?->load([], $container);
+
+        $registered = [];
+
+        foreach (array_keys($container->findTaggedServiceIds('maker.command')) as $id) {
+            $registered[$id] = $container->getDefinition($id)->getClass();
+        }
+
+        expect($registered)->toBe($makers);
+    })->with([
+        'MakerBundle installed but not in the kernel' => [['FrameworkBundle' => FrameworkBundle::class], []],
+        'MakerBundle in the kernel' => [['FrameworkBundle' => FrameworkBundle::class, 'MakerBundle' => MakerBundle::class], ['sylament_forms.make_field_command' => MakeFieldCommand::class]],
+    ]);
+
+    it('lists the maker as the command MakerBundle lists it, with --force', function (): void {
+        $definition = new Application($this::$kernel)->find('make:sylament-field')->getDefinition();
+
+        expect($definition->hasOption('force'))->toBeTrue();
     });
 });
 

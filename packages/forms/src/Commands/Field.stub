@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use Sylament\Forms\Components\Field;
+
+class {{ class }} extends Field
+{
+    protected string $template = '{{ template }}';
+}

@@ -80,7 +80,11 @@ Ports [`filament/tables`](../../../vendor/filament/tables) into [`packages/table
 | [`Columns/Concerns/CanBeCopied.php`](../../../vendor/filament/tables/src/Columns/Concerns/CanBeCopied.php) | skipped | — | [deprecated for support's `CanBeCopied`](../README.md#statuses) |
 | [`Columns/Concerns/HasSpace.php`](../../../vendor/filament/tables/src/Columns/Concerns/HasSpace.php) | todo | — | — |
 | [`TableComponent.php`](../../../vendor/filament/tables/src/TableComponent.php) | todo | — | — |
-| [`Commands/`](../../../vendor/filament/tables/src/Commands) | todo | — | — |
+| [`Commands/MakeLivewireTableCommand.php`](../../../vendor/filament/tables/src/Commands/MakeLivewireTableCommand.php) | todo | — | — |
+| [`Commands/MakeTableCommand.php`](../../../vendor/filament/tables/src/Commands/MakeTableCommand.php) | todo | — | — |
+| [`Commands/FileGenerators/Concerns/CanGenerateModelTables.php`](../../../vendor/filament/tables/src/Commands/FileGenerators/Concerns/CanGenerateModelTables.php) | todo | — | — |
+| [`Commands/FileGenerators/LivewireTableComponentClassGenerator.php`](../../../vendor/filament/tables/src/Commands/FileGenerators/LivewireTableComponentClassGenerator.php) | todo | — | — |
+| [`Commands/FileGenerators/TableClassGenerator.php`](../../../vendor/filament/tables/src/Commands/FileGenerators/TableClassGenerator.php) | todo | — | — |
 | [`Testing/TestsActions.php`](../../../vendor/filament/tables/src/Testing/TestsActions.php) | todo | — | — |
 | [`Testing/TestsSummaries.php`](../../../vendor/filament/tables/src/Testing/TestsSummaries.php) | todo | — | — |
 | [`View/Components/Columns/Summarizers/CountComponent/`](../../../vendor/filament/tables/src/View/Components/Columns/Summarizers/CountComponent) | todo | — | [`Count::icons()`](summarizer.md#counticons-ships-as-api-and-refuses-to-summarize) |

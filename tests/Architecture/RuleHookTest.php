@@ -213,6 +213,19 @@ it('never sends a pointed rule the agent has printed whole with cat', function (
         ->and($later)->toBeNull();
 });
 
+it('matches a root file named by a dot and one word', function (): void {
+    $root = RuleHookFixture::project([
+        '.claude/rules/ignore.md' => RuleHookFixture::rule(['/.dockerignore'], "# Ignore rules\n\n- ignore rule\n"),
+        '.dockerignore' => "**\n",
+    ]);
+    $context = RuleHookFixture::context(new RuleHook($root, $root . '-store'), RuleHookFixture::bash('cat .dockerignore | head', $root));
+
+    new Filesystem()->remove($root);
+    new Filesystem()->remove($root . '-store');
+
+    expect($context)->toContain('- ignore rule');
+});
+
 it('refuses a tool other than Bash', function (): void {
     $this->hook->handle(['session_id' => 'session', 'hook_event_name' => 'PostToolUse', 'tool_name' => 'Read', 'tool_input' => ['file_path' => 'composer.json'], 'cwd' => $this->root]);
 })->throws(LogicException::class);

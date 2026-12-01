@@ -300,7 +300,7 @@ final class RuleHook
                 $word = (string) preg_replace('/:\d+(?::\d+)?$/', '', $word);
                 $word = str_contains($word, ':') ? mb_substr($word, (int) mb_strrpos($word, ':') + 1) : $word;
 
-                if ('.' !== $word && !str_contains($word, '/') && 1 !== preg_match('/^[\w.-]+\.\w+$/', $word)) {
+                if ('.' !== $word && !str_contains($word, '/') && 1 !== preg_match('/^(?:[\w.-]+\.\w+|\.\w[\w-]*)$/', $word)) {
                     continue;
                 }
 

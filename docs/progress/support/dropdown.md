@@ -95,7 +95,7 @@ Filament's `x-show` does the same on Alpine's init.
 ### A Drive visit closes a dropdown by replacing it
 
 Filament's `dropdown.js` closes an open dropdown on `livewire:navigate`.
-The controller listens to no navigation event, because a Turbo Drive visit replaces `<body>`: the dropdown that was open is gone from the document and the new page's dropdown starts closed, which a visit in a [`spa()` panel](../panels/spa-mode.md) showed with the user menu open.
+The controller listens to no navigation event, because a Turbo Drive visit replaces `<body>`: the dropdown that was open is gone from the document and the new page's dropdown starts closed, in a [`spa()` panel](../panels/spa-mode.md).
 A page Turbo restores from its cache is hidden again when its panel reconnects ([the entry above](#a-closed-dropdown-hides-its-panel-whenever-the-panel-connects)).
 Nothing outside the body holds a dropdown open across a visit.
 

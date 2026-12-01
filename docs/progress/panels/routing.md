@@ -180,7 +180,7 @@ The points an application adds to without replacing anything are render-hook pos
 
 | Region | Holds, in order |
 | --- | --- |
-| `document_head` | `panels::head.start`; the charset and viewport metas; the favicon; the `sylament-panel` meta; `document_title`; the `ThemeScript` partial; the `SidebarScript` partial; `panels::styles.before`; `document_stylesheets` (`sylament_styles(theme:, assets:)`, the font preloads and provider HTML, the panel's `:root` style); `panels::styles.after`; `panels::scripts.before`; `document_javascripts` holding `document_importmap` (`importmap()` of the panel's entries); `panels::scripts.after`; `panels::head.end` |
+| `document_head` | `panels::head.start`; the charset and viewport metas; the favicon; the `sylament-panel` meta; the `csp-nonce` meta under `{% guard function csp_nonce %}`; the `turbo-prefetch` meta; `document_title`; the `ThemeScript` partial; the `SidebarScript` partial; `panels::styles.before`; `document_stylesheets` (`sylament_styles(theme:, assets:)`, the font preloads and provider HTML, the panel's `:root` style); `panels::styles.after`; `panels::scripts.before`; `document_javascripts` holding `document_importmap` (`importmap()` of the panel's entries); `panels::scripts.after`; `panels::head.end` |
 | `document_body` | `panels::body.start`; the layout dispatch, with the page's live component in its `content` block; the notifications outlet; `panels::body.end` |
 
 A start or end hook sits inside its region at its edge, and a before and after pair sits outside the block it brackets, so an override of `document_stylesheets` or `document_javascripts` keeps another package's hooks.
@@ -191,6 +191,7 @@ The Document renders on a page load only, as Filament's layout is not re-rendere
 
 The Document hands a nonce to its five sinks inside `{% guard function csp_nonce %}`: the first-paint theme script's `nonce` attribute, which the `ThemeScript` partial guards itself, the sidebar script's `nonce` attribute, which the `SidebarScript` partial guards itself, `importmap(panel.getImportmapEntrypoints, {nonce: csp_nonce('script')})`, which nonces the importmap, its polyfill loader and its module script, `sylament_styles(theme: …, nonce: …)`, which takes the `csp_nonce('style')` the Document resolves once under the guard, and the panel's `:root` `<style>`, which sets `--sy-sidebar-width`, `--sy-sidebar-collapsed-width` and the panel's font tokens.
 `csp_nonce()` is the function a CSP bundle such as NelmioSecurityBundle registers and adds to its header, as EasyAdmin's layout reads it; Twig resolves the guard when it compiles the template, so without such a bundle the Document compiles its plain markup and nothing changes.
+Under the same guard the Document prints `<meta name="csp-nonce" nonce="…">` with the style nonce, which Turbo's progress-bar `<style>` reads ([spa-mode.md](spa-mode.md#the-csp-meta-nonces-turbos-progress-bar-on-every-panel-page)).
 An application's own base template outside panels calls `sylament_styles(nonce: …)` the same way.
 
 The policy a panel page renders under with no violation, measured at the first paint of a page with a schema and of a resource listing in headless Chrome:

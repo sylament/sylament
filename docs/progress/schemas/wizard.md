@@ -63,7 +63,7 @@ An application overrides a block by extending `@!SylamentSchemas/partials/Wizard
 ### The query string is written over the entry with Turbo's history state kept
 
 The wizard controller writes the step into the URL with `history.replaceState(history.state, …)`, so the entry keeps the state Turbo Drive stamped on it ([spa-mode.md](../panels/spa-mode.md#tabs-and-the-wizard-keep-turbos-history-state-and-a-fragment-link-opts-out-of-drive)).
-Filament's script writes `history.replaceState(null, …)` there; under Turbo Drive a `null` state made Back restore the previous page's body under this URL, because Drive reads its restoration index and identifier from `history.state`.
+Filament's script writes `history.replaceState(null, …)` there; under Turbo Drive a `null` state leaves Back restoring the other page's body under this URL, because Drive reads its restoration index and identifier from `history.state`.
 
 ### The step index advances before validation runs
 

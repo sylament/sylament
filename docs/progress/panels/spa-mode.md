@@ -35,15 +35,15 @@ Drive comes from `symfony/ux-turbo`, a `suggest` of panels: the toolkit reads `w
 ### A panel without `spa()` makes every page visit a full load
 
 The controller is printed on every panel page with `enabled` set to `hasSpaMode()`.
-Connected with `enabled` false it sets `Turbo.session.drive = false`, and cancels every `turbo:before-visit` that still starts (a live redirect after a save, `Turbo.visit()`, a `data-turbo="true"` link or form) into `window.location.assign(url)`, so a dirty page leaves through one `beforeunload` prompt and a visit never skips it.
+Connected with `enabled` false it sets `Turbo.session.drive = false`, and cancels every `turbo:before-visit` that still starts (a live redirect after a save, `Turbo.visit()`, a `data-turbo="true"` link or form) into `window.location.assign(url)`, so a dirty page leaves through the one `beforeunload` prompt a full load gives, whichever way the visit started.
 Drive off alone would let those visits through, and `data-turbo="false"` on `<body>` would turn the `<turbo-frame>` links and self-targeting frame forms of a custom or plugin page into full loads of a bare fragment.
 So a frame on such a page works as its author wrote it, and every page visit is a full load.
 The cost is a `data-turbo="true"` form: Turbo fetches its redirect target once as a visit, and the cancelled visit loads it again.
 
 ### An application with `ux-turbo` loses Drive in every panel until it calls `spa()`
 
-An application that installs `symfony/ux-turbo` has had Drive in every panel, because the bundle's `turbo-core` controller imports Turbo and every link became a visit.
-The controller now ends that, and a panel gets Drive back with `spa()`.
+An application that installs `symfony/ux-turbo` gets Drive on every page, because the bundle's `turbo-core` controller imports Turbo and every link becomes a visit.
+In a panel the `spa` controller turns it off, and `spa()` turns it on for that panel.
 A plain link or form outside a frame is a full load, and `data-turbo="true"` does not opt back in.
 An application without `ux-turbo` sees no change.
 
@@ -105,5 +105,5 @@ So the components render a plain `href`, and the panel's mode is the controller'
 
 Turbo fires no cancelable event for a restoration visit, so a Back or Forward in a `spa()` panel leaves a dirty form without a prompt and restores the other page from Turbo's cache.
 Filament's navigate event is cancelable with `history: true`.
-A guard would need a head script ahead of Turbo's `popstate` listener and Turbo's private `history.state.turbo.restorationIndex`, and was not built: the panel uses what Turbo gives.
+A guard would need a head script ahead of Turbo's `popstate` listener and Turbo's private `history.state.turbo.restorationIndex`, so the panel ships none and uses what Turbo gives.
 The edits a Back leaves behind are recorded with the alert ([unsaved-changes-alert.md](unsaved-changes-alert.md#the-spa-arm-guards-a-drive-visit-and-leaves-back-and-forward-to-turbo)).

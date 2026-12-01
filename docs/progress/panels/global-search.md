@@ -323,4 +323,4 @@ A Turbo Drive visit replaces `<body>`, so the global search would come back empt
 The id is explicit because a permanent element is matched by id across the swap and a live root's generated id is derived from the template and line that render it, so it would change with the placement or an upgrade.
 The user menu and the other topbar-end content stay re-rendered with each page: only the field is persisted, where Filament persists the whole band, and nothing else in it holds state a visit would lose.
 Result links from the earlier page stay in the results panel after a visit, which is hidden while the field has no focus.
-A panel that is not `spa()` prints neither attribute, since every visit there is a full load.
+A panel that is not `spa()` prints neither attribute, since every visit there is a full load, and neither does the static shell of a panel the request is not served by, since the templates read the panel through `sy_current_panel()`.

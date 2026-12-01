@@ -100,7 +100,7 @@ That is the only hook UX fires on a redirect, because the live controller naviga
 ### A single `Select` with no option chosen is not a change
 
 UX Live writes a single native `<select data-model>`'s value onto the store when it attaches and after every render, and a `Select` with a placeholder holds `""` where its prop started as `null`, so `getDirtyProps()` lists that field on a page nobody touched.
-A dirty key whose value is `""` while the original prop at that path is `null` is therefore not a change, and a pristine create or edit page with one empty select no longer prompts.
+A dirty key whose value is `""` while the original prop at that path is `null` is therefore not a change, and a pristine create or edit page with one empty select does not prompt.
 Choosing an option and then the empty one again leaves the key at `""` over a `null`, which is no change either; choosing a real option still prompts.
 The phantom `""` is still sent to the server on every request, where the server turns it back into `null`; only the alert's false positive is fixed here, and the cause sits in UX Live's plugin.
 

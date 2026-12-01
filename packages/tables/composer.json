@@ -34,7 +34,8 @@
         "symfony/yaml": "^8.2"
     },
     "suggest": {
-        "league/commonmark": "Renders TextColumn::markdown() cells; without it the column throws when markdown() is set."
+        "league/commonmark": "Renders TextColumn::markdown() cells; without it the column throws when markdown() is set.",
+        "symfony/maker-bundle": "The make:sylament-* makers; they register only when MakerBundle is in the kernel."
     },
     "autoload": {
         "psr-4": {

@@ -64,6 +64,24 @@ it("keeps tables' markdown converter a suggestion, behind the guard markdown() t
         ->not->toHaveKey('league/commonmark');
 });
 
+it('keeps MakerBundle a suggestion of each package whose makers it runs, since the makers register only when it is in the kernel', function (string $package): void {
+    $manifest = PackageManifest::of($package);
+
+    expect($manifest['suggest'])
+        ->toHaveKey('symfony/maker-bundle')
+        ->and($manifest['require'])
+        ->not->toHaveKey('symfony/maker-bundle');
+})->with(['support', 'panels', 'forms', 'tables', 'schemas']);
+
+it("keeps ux-turbo a suggestion of panels, behind the guard spa() throws from", function (): void {
+    $manifest = PackageManifest::of('panels');
+
+    expect($manifest['suggest'])
+        ->toHaveKey('symfony/ux-turbo')
+        ->and($manifest['require'])
+        ->not->toHaveKey('symfony/ux-turbo');
+});
+
 /**
  * `sylament_styles()` links the toolkit stylesheet, so `core` autoimports nothing: an autoimport in a new install's
  * `controllers.json` would link the sheet a second time on every page, after the application's own CSS.

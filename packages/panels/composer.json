@@ -38,6 +38,10 @@
         "symfony/ux-twig-component": "^3.5",
         "symfony/yaml": "^8.2"
     },
+    "suggest": {
+        "symfony/maker-bundle": "The make:sylament-* makers; they register only when MakerBundle is in the kernel.",
+        "symfony/ux-turbo": "Turbo Drive for Panel::spa(); without it a panel that calls spa() throws."
+    },
     "autoload": {
         "psr-4": {
             "Sylament\\Panels\\": "src/"

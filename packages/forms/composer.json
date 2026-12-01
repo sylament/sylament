@@ -32,6 +32,7 @@
         "symfony/yaml": "^8.2"
     },
     "suggest": {
+        "symfony/maker-bundle": "The make:sylament-* makers; they register only when MakerBundle is in the kernel.",
         "symfony/security-bundle": "To validate a TextInput::currentPassword() field against the signed-in user, whose validator this bundle registers",
         "symfony/security-core": "To use TextInput::currentPassword(), which appends the UserPassword constraint"
     },

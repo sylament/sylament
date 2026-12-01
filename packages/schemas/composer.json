@@ -33,6 +33,9 @@
         "symfony/validator": "^8.2",
         "symfony/yaml": "^8.2"
     },
+    "suggest": {
+        "symfony/maker-bundle": "The make:sylament-* makers; they register only when MakerBundle is in the kernel."
+    },
     "autoload": {
         "psr-4": {
             "Sylament\\Schemas\\": "src/"

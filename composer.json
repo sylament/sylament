@@ -46,9 +46,11 @@
         "symfony/dom-crawler": "^8.2",
         "symfony/finder": "^8.2",
         "symfony/framework-bundle": "^8.2",
+        "symfony/maker-bundle": "^1.68",
         "symfony/security-core": "^8.2",
         "symfony/test-pack": "^1.2",
         "symfony/twig-bundle": "^8.2",
+        "symfony/ux-turbo": "^3.8",
         "symfony/yaml": "^8.2",
         "vincentlanglet/twig-cs-fixer": "^4.0"
     },

@@ -10,6 +10,9 @@
 # Frontend
 /node_modules
 
+# Claude Code's per-machine settings
+/.claude/settings.local.json
+
 # Other
 /var
 /.php-cs-fixer.cache

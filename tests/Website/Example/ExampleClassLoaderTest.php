@@ -21,3 +21,38 @@ it('lists the pages without requiring the other example files', function (): voi
         ->and(enum_exists('ExampleClassLoaderTestShelf', autoload: false))->toBeFalse()
         ->and(enum_exists('ExampleClassLoaderTestShelf'))->toBeTrue();
 });
+
+it('exports the map with source-relative files', function (): void {
+    $sourceRoot = WorkerDirectory::path() . '/website/example-class-loader-export';
+    new Filesystem()->dumpFile($sourceRoot . '/pages/export.php', "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class ExampleClassLoaderTestExportPage extends Page\n{\n}\n\nreturn ExampleClassLoaderTestExportPage::class;\n");
+
+    ExampleClassLoader::reset();
+    ExampleClassLoader::register($sourceRoot);
+
+    $map = ExampleClassLoader::exportMap();
+
+    expect($map)->toHaveKey('exampleclassloadertestexportpage')
+        ->and($map['exampleclassloadertestexportpage']['file'])->toBe('pages/export.php');
+
+    foreach ($map as $entry) {
+        expect($entry['file'])->not->toStartWith('/')->not->toContain('/Users');
+    }
+});
+
+it('serves the same page classes from an exported map', function (): void {
+    $sourceRoot = WorkerDirectory::path() . '/website/example-class-loader-map';
+    new Filesystem()->dumpFile($sourceRoot . '/pages/mapped.php', "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class ExampleClassLoaderTestMappedPage extends Page\n{\n}\n\nreturn ExampleClassLoaderTestMappedPage::class;\n");
+
+    ExampleClassLoader::reset();
+    ExampleClassLoader::register($sourceRoot);
+
+    $pages = ExampleClassLoader::pageClasses();
+    $map = ExampleClassLoader::exportMap();
+
+    ExampleClassLoader::reset();
+    ExampleClassLoader::registerMap($sourceRoot, $map);
+
+    expect(ExampleClassLoader::pageClasses())->toBe($pages)
+        ->and($pages)->toBe(['ExampleClassLoaderTestMappedPage'])
+        ->and(class_exists('ExampleClassLoaderTestMappedPage'))->toBeTrue();
+});

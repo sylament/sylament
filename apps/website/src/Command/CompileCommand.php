@@ -10,6 +10,7 @@ use Sylament\Website\Example\ExampleLoader;
 use Sylament\Website\Example\ExampleRenderer;
 use Sylament\Website\Example\RenderedExample;
 use Sylament\Website\Output\AssetWriter;
+use Sylament\Website\Output\ClassMapWriter;
 use Sylament\Website\Output\LlmsWriter;
 use Sylament\Website\Output\PageWriter;
 use Sylament\Website\Page\Page;
@@ -47,6 +48,7 @@ final class CompileCommand extends Command
         private readonly PageWriter $pageWriter,
         private readonly AssetWriter $assetWriter,
         private readonly LlmsWriter $llmsWriter,
+        private readonly ClassMapWriter $classMapWriter,
         private readonly Filesystem $filesystem = new Filesystem(),
     ) {
         $this->repositoryRoot = dirname($projectDir, 2);
@@ -122,6 +124,7 @@ final class CompileCommand extends Command
         }
 
         $this->llmsWriter->writeIndex($pages, $directory);
+        $this->classMapWriter->write($directory);
 
         return count($pages);
     }

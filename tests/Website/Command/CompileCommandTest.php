@@ -228,3 +228,20 @@ it('refuses an explicit --out holding only a VCS directory', function (): void {
     expect($process->getExitCode())->toBe(1)
         ->and("{$out}/.git/HEAD")->toBeFile();
 });
+
+it('writes the example class map', function (): void {
+    $process = ($this->compile)([
+        'index.md' => "---\ntitle: Sylament\n---\n\nHello.\n",
+        'pages/map.php' => "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class CompileCommandTestMapPage extends Page\n{\n}\n\nreturn CompileCommandTestMapPage::class;\n",
+    ]);
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput());
+
+    $map = require "{$this->build}/example-classes.php";
+
+    expect($map)->toBeArray()->toHaveKey('compilecommandtestmappage');
+
+    foreach (array_keys($map) as $key) {
+        expect($key)->toBe(mb_strtolower((string) $key));
+    }
+});

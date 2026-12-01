@@ -64,14 +64,14 @@
             "Sylament\\Schemas\\": "packages/schemas/src/",
             "Sylament\\Support\\": "packages/support/src/",
             "Sylament\\Tables\\": "packages/tables/src/",
+            "Sylament\\Website\\": "apps/website/src/",
             "Sylament\\Widgets\\": "packages/widgets/src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
             "Sylament\\Tests\\": "tests/",
-            "Sylament\\Tests\\Fixtures\\": "tests/Fixtures/src/",
-            "Sylament\\Website\\": "apps/website/src/"
+            "Sylament\\Tests\\Fixtures\\": "tests/Fixtures/src/"
         }
     },
     "config": {

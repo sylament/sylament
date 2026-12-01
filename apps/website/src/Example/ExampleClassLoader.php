@@ -75,10 +75,47 @@ final class ExampleClassLoader
             }
         }
 
-        if (! self::$registered) {
-            spl_autoload_register(self::autoload(...));
-            self::$registered = true;
+        self::registerAutoloader();
+    }
+
+    /**
+     * @return array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool}> the parsed classes, each file relative to the source root
+     */
+    public static function exportMap(): array
+    {
+        $sourceRoot = self::$sourceRoot ?? throw new LogicException('No example classes are registered to export.');
+
+        return array_map(
+            static fn (array $entry): array => [...$entry, 'file' => Path::makeRelative($entry['file'], $sourceRoot)],
+            self::$classes,
+        );
+    }
+
+    /**
+     * Registers an exported map instead of parsing, so the server never loads the parser.
+     *
+     * @param array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool}> $map
+     */
+    public static function registerMap(string $sourceRoot, array $map): void
+    {
+        self::$sourceRoot = $sourceRoot;
+
+        foreach ($map as $key => $entry) {
+            self::$classes[$key] = [...$entry, 'file' => Path::join($sourceRoot, $entry['file'])];
         }
+
+        self::registerAutoloader();
+    }
+
+    /**
+     * Forgets every registered class, for a test that registers a second source root; the
+     * autoloader stays and answers from whatever is registered next.
+     */
+    public static function reset(): void
+    {
+        self::$classes = [];
+        self::$returned = [];
+        self::$sourceRoot = null;
     }
 
     /**
@@ -119,6 +156,14 @@ final class ExampleClassLoader
         }
 
         return self::$returned[$path];
+    }
+
+    private static function registerAutoloader(): void
+    {
+        if (! self::$registered) {
+            spl_autoload_register(self::autoload(...));
+            self::$registered = true;
+        }
     }
 
     /**

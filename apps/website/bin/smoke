@@ -80,7 +80,7 @@ final class Smoke
         }
 
         // The request the live controller makes for a re-render: a multipart `data` field holding the
-        // props exactly as the page carries them (their signature covers the bytes) and no updates.
+        // props exactly as the page carries them (the raw value needs no re-encoding) and no updates.
         $boundary = '----smoke' . bin2hex(random_bytes(8));
         $body = "--{$boundary}\r\nContent-Disposition: form-data; name=\"data\"\r\n\r\n"
             . '{"props":' . $root['props'] . ',"updated":{}}'

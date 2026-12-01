@@ -82,7 +82,10 @@
     },
     "scripts": {
         "docs:check": "@php apps/website/bin/docs docs:compile --check",
-        "docs:compile": "@php apps/website/bin/docs docs:compile",
+        "docs:compile": [
+            "@php apps/website/bin/docs docs:compile",
+            "@php apps/website/bin/docs asset-map:compile"
+        ],
         "docs:index": "@php tests/Architecture/Trail/write-index.php",
         "format": [
             "@format:rector",

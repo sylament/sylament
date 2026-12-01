@@ -31,7 +31,7 @@ final class AssetWriter
      */
     private const array NATIVE_CONTROLLERS = ['sylament--forms--file-upload'];
 
-    private const string BOOTSTRAP = '/sylament/bootstrap.js';
+    public const string BOOTSTRAP = '/sylament/bootstrap.js';
 
     private readonly string $repositoryRoot;
 

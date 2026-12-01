@@ -1,8 +1,10 @@
 /node_modules
+/public/assets/
 /shell/node_modules
 /shell/dist
 /shell/.astro
 /shell/src/content/docs/docs/
+/shell/public/assets/
 /shell/public/sylament/
 /shell/public/docs-frames/
 /shell/public/docs/

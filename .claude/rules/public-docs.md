@@ -67,7 +67,7 @@ The compiler picks the kind from the file, and keeps one name as either `<name>.
 - **Map every bare specifier a dist file imports in `config/importmap.php`:** a third-party library as an exact-version jsDelivr `+esm` URL, `@symfony/ux-live-component` and `@sylament/support` as their copies under `/sylament/`; `ImportmapTest` fails on a missing one.
 - **Never add Starlight's Tailwind plugin:** its layer order reuses Sylament's Tailwind layer names; brand colours go in through CSS variables in `apps/website/shell/src/styles/docs.css`, with as few component overrides as possible.
 - **Pin `astro` and `@astrojs/starlight` to exact versions in `apps/website/package.json`, and commit `apps/website/pnpm-lock.yaml` with it;** Starlight is pre-1.0 and its minors break, and the site installs on its own (`pnpm --dir apps/website install`), outside the root workspace, whose lockfile must not grow Astro's tree.
-- **Never edit or commit what `scripts/sync.mjs` copies in** (`src/content/docs/docs/`, `public/sylament/`, `public/docs-frames/`, `public/docs/`, `public/llms.txt`, `public/favicon.svg`); it is regenerated from `var/docs/build/` on every build.
+- **Never edit or commit what `scripts/sync.mjs` copies in** (`src/content/docs/docs/`, `public/{assets,sylament,docs-frames,docs}/`, `public/llms.txt`, `public/favicon.svg`); every build regenerates it.
 - **Add no deploy job:** CI's `website` job builds the site on every pull request and publishes nothing until the brand and a real landing page exist.
 
 Background: `docs/internals/website.md`.

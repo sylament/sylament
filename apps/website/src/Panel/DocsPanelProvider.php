@@ -7,10 +7,12 @@ namespace Sylament\Website\Panel;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 use Sylament\Website\Example\ExampleClassLoader;
+use Sylament\Website\Output\AssetWriter;
 
 /**
- * Serves every page example at `/docs-preview/<slug>`, with no importmap entrypoint of its
- * own: the compile writes the frame's scripts.
+ * Serves every page example at `/docs-preview/<slug>`, with the head contract's importmap and
+ * bootstrap module, so a page PHP serves has its controllers; the compile swaps both for the
+ * frame's own head.
  */
 final class DocsPanelProvider extends PanelProvider
 {
@@ -22,6 +24,6 @@ final class DocsPanelProvider extends PanelProvider
             ->id('docs')
             ->path(self::PATH)
             ->pages(ExampleClassLoader::pageClasses())
-            ->importmap([]);
+            ->importmap([AssetWriter::BOOTSTRAP]);
     }
 }

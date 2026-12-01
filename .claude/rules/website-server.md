@@ -1,6 +1,6 @@
 ---
 paths:
-  - "/apps/website/{config,src,public,docker,worker}/**"
+  - "/apps/website/{bin,config,src,public,docker,worker}/**"
   - "/apps/website/wrangler.jsonc"
   - "/docs/public/**/*.php"
 description: What the stateless docs server may do, and what reaches it.
@@ -8,6 +8,8 @@ description: What the stateless docs server may do, and what reaches it.
 # Website server rules
 
 - **Keep the server stateless:** no database, ORM, stored session, cookie or write outside the cache directory, because any container of the pool answers any request and a cold one starts with nothing; the request-scoped in-memory session and the subscriber that strips every cookie keep `Notification::send()` working without storing anything.
+- **Use in an example only what a `--no-dev` install carries,** never a package only the root's `require-dev` holds (`league/commonmark`, `symfony/security-core`), because the image installs nothing else: such an example compiles and passes every gate in a development checkout while every interaction on its host answers 500.
+- **Check a running server with `apps/website/bin/smoke <base-url> <build-dir>`,** which re-renders every compiled live root and fetches one panel route, expecting 200 and no `Set-Cookie`; CI runs it against the image it built and against the public site after each deploy, and `--health` is for a server whose `/health` is reachable, which the public site's never is.
 - **Write an example as server code:** no I/O, network, environment, filesystem or global state, because the container loads it on every live request, so a stray read or call runs in production.
 - **Load an example file only through `ExampleClassLoader::requireOnce($file, $sourceRoot)`,** which refuses a path outside the source root with a 400, because the `example` prop of a live request names the file and a forged one must not include any other PHP file of the image.
 - **Take a secret only from the environment, never commit or log one, and give `prod` no default for it:** the container receives `APP_SECRET` alone, from the Worker, and the compile reads the same variable, so a second source would sign pages the server then refuses, and a default in the repository would let anyone sign a forged prop.

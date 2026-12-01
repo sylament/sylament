@@ -109,6 +109,16 @@ The image holds a production `vendor/` with the Symfony cache warmed at build, b
 Finding the page classes an example declares takes `nikic/php-parser`, which is a dev-only grant, and a served kernel that parsed PHP would need it in production.
 The compile therefore writes `example-classes.php`, and the front controller registers that map instead of parsing, so the image installs with `--no-dev` and holds neither the parser nor `league/commonmark`.
 
+## Why a smoke script replays the compiled pages
+
+Every gate but one runs on a development checkout, whose `vendor/` holds the require-dev packages, while the image holds a `--no-dev` install, a Caddyfile and a `php.ini` no test reads.
+An example that calls a guarded optional such as `TextColumn::markdown()` therefore compiles, passes `docs:check` and the served-kernel tests, builds into an image whose warmup never runs it, and answers 500 on every interaction of its host behind a page that looks fine.
+`apps/website/bin/smoke`, beside `bin/docs` as the app's other entry point, closes that gap: given a running server and the compiled build directory, it fetches one panel route and re-renders every live root the compile wrote, sending the request the live controller sends, and expects 200 and no `Set-Cookie` from each.
+CI's `website` job runs it against the image it built, and the deploy job runs it against the public site, where it also proves that the GitHub secret the pages were signed with is the one the Worker holds.
+It is plain PHP with stream contexts and no dependency, so it runs on a runner that has only the checkout's PHP.
+`/health` is checked only on request, because the Worker never routes it from outside.
+It paces its requests under the rate-limit rule's 30 per 10 seconds, and retries only a transport error or a 5xx, since a 4xx never changes.
+
 ## Why the image's allowlist is the root `.dockerignore`
 
 The build context is the repository root, which holds `vendor/`, `node_modules/` and every build output, so the image needs an allowlist that denies everything and names what it copies.

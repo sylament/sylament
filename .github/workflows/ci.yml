@@ -211,6 +211,21 @@ jobs:
 
       - run: docker build -f apps/website/docker/Dockerfile -t sylament-website .
 
+      # The image carries a `--no-dev` install, a Caddyfile and a php.ini the compile never sees, so
+      # the compiled pages are replayed against it, signed with the compile's development secret.
+      - name: Start the image
+        run: docker run --detach --name website --publish 8080:8080 --env APP_SECRET=sylament-docs-development sylament-website
+
+      - name: Wait for the server
+        run: curl --fail --silent --retry 30 --retry-delay 2 --retry-connrefused --retry-all-errors http://127.0.0.1:8080/health
+
+      - name: Replay the compiled live roots against the image
+        run: php apps/website/bin/smoke http://127.0.0.1:8080 var/docs/build --health
+
+      - name: Show the server's log
+        if: failure()
+        run: docker logs website
+
   website-deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 

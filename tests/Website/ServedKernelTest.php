@@ -314,6 +314,50 @@ it('writes nothing but its cache and logs to stderr', function (): void {
         ->and($server['process']->getErrorOutput())->toContain('[warning]');
 });
 
+describe('bin/smoke', function (): void {
+    beforeEach(function (): void {
+        $this->smoke = function (?string $secret, string ...$options): Process {
+            $port = ($this->server)($secret)['port'];
+
+            $process = new Process([PHP_BINARY, 'apps/website/bin/smoke', "http://127.0.0.1:{$port}", ($this->compiled)(), '--panel=/docs-preview/served-kernel-test-settings', ...$options], $this->repository, ['XDEBUG_MODE' => 'off']);
+            $process->setTimeout(120);
+            $process->run();
+
+            return $process;
+        };
+    });
+
+    it('passes against a server holding the secret the pages were compiled with, checking every live root', function (): void {
+        $process = ($this->smoke)($this->secret, '--health');
+
+        expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+            ->and($process->getOutput())->toContain('ok    GET /health')
+            ->and($process->getOutput())->toContain('ok    GET /docs-preview/served-kernel-test-settings')
+            ->and($process->getOutput())->toContain('ok    POST /_components/Docs:ActionExample (content/docs/index.md)')
+            ->and($process->getOutput())->toContain('ok    POST /_components/ServedKernelTestSettings (public/docs-frames/index/3.html)');
+    });
+
+    it('fails, naming each root, against a server holding another secret', function (): void {
+        $process = ($this->smoke)('another-secret');
+
+        expect($process->getExitCode())->toBe(1)
+            ->and($process->getErrorOutput())->toContain('FAIL  POST /_components/Docs:ActionExample (content/docs/index.md): status 400')
+            ->and($process->getErrorOutput())->toContain('checks failed');
+    });
+
+    it('fails when the build directory holds no live root', function (): void {
+        $empty = "{$this->root}/empty-build";
+        new Filesystem()->mkdir($empty);
+
+        $port = ($this->server)($this->secret)['port'];
+        $process = new Process([PHP_BINARY, 'apps/website/bin/smoke', "http://127.0.0.1:{$port}", $empty, '--panel=/docs-preview/served-kernel-test-settings'], $this->repository, ['XDEBUG_MODE' => 'off']);
+        $process->run();
+
+        expect($process->getExitCode())->toBe(1)
+            ->and($process->getErrorOutput())->toContain('FAIL  live roots: none found');
+    });
+});
+
 describe('bin/docs environment', function (): void {
     it('boots the environment the console way', function (?string $appEnv, array $arguments, string $environment, string $debug): void {
         $process = new Process([PHP_BINARY, 'apps/website/bin/docs', 'about', ...$arguments], $this->repository, [

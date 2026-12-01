@@ -15,6 +15,7 @@ parameters:
         - packages/tables/src
         - packages/widgets/src
         - apps/website/bin/docs
+        - apps/website/bin/smoke
         - apps/website/config
         - apps/website/public/index.php
         - apps/website/src

@@ -56,5 +56,5 @@ return new Config()
             ->in(__DIR__ . '/apps/website/config')
             ->in(__DIR__ . '/apps/website/src')
             ->in(__DIR__ . '/docs/public')
-            ->append([__DIR__ . '/apps/website/bin/docs', __DIR__ . '/apps/website/public/index.php'])
+            ->append([__DIR__ . '/apps/website/bin/docs', __DIR__ . '/apps/website/bin/smoke', __DIR__ . '/apps/website/public/index.php'])
     );

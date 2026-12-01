@@ -1,0 +1,265 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Replays a running docs server: the readiness route, one panel route and a re-render of every live
+ * root the compile wrote, each expecting 200 and no `Set-Cookie`.
+ *
+ *   php apps/website/bin/smoke <base-url> <build-dir> [--health] [--panel=/docs-preview/notes]
+ *
+ * It needs nothing installed: CI runs it against the built image and, after a deploy, against the
+ * public site.
+ */
+
+final class Smoke
+{
+    private const int ATTEMPTS = 3;
+
+    private const int RETRY_DELAY_SECONDS = 3;
+
+    // Operating step 4's rate limit allows 30 requests per 10 seconds per address.
+    private const int PACE_MICROSECONDS = 400_000;
+
+    /**
+     * @var list<string>
+     */
+    private array $failures = [];
+
+    private int $requests = 0;
+
+    public function __construct(
+        private readonly string $baseUrl,
+        private readonly string $buildDirectory,
+        private readonly bool $health,
+        private readonly string $panel,
+    ) {
+    }
+
+    public function run(): int
+    {
+        if ($this->health) {
+            $this->check('GET /health', $this->send('GET', $this->baseUrl . '/health'));
+        }
+
+        $this->check('GET ' . $this->panel, $this->send('GET', $this->baseUrl . $this->panel));
+
+        $roots = $this->roots();
+
+        if ($roots === []) {
+            $this->failures[] = 'live roots';
+            fwrite(STDERR, sprintf("FAIL  live roots: none found under %s, so no interaction was checked\n", $this->buildDirectory));
+        }
+
+        foreach ($roots as $root) {
+            $this->rerender($root);
+        }
+
+        if ($this->failures !== []) {
+            fwrite(STDERR, sprintf("\n%d of the checks failed against %s.\n", count($this->failures), $this->baseUrl));
+
+            return 1;
+        }
+
+        fwrite(STDOUT, sprintf("\nEvery check passed against %s.\n", $this->baseUrl));
+
+        return 0;
+    }
+
+    /**
+     * @param array{label: string, url: string, props: ?string, page: string} $root
+     */
+    private function rerender(array $root): void
+    {
+        if ($root['props'] === null || ! json_validate($root['props'])) {
+            $this->failures[] = $root['label'];
+            fwrite(STDERR, sprintf("FAIL  %s: the root's props are missing or not JSON\n", $root['label']));
+
+            return;
+        }
+
+        // The request the live controller makes for a re-render: a multipart `data` field holding the
+        // props exactly as the page carries them (their signature covers the bytes) and no updates.
+        $boundary = '----smoke' . bin2hex(random_bytes(8));
+        $body = "--{$boundary}\r\nContent-Disposition: form-data; name=\"data\"\r\n\r\n"
+            . '{"props":' . $root['props'] . ',"updated":{}}'
+            . "\r\n--{$boundary}--\r\n";
+
+        $this->check($root['label'], $this->send('POST', $this->baseUrl . $root['url'], [
+            'Accept: application/vnd.live-component+html',
+            'X-Requested-With: XMLHttpRequest',
+            'X-Live-Url: ' . $root['page'],
+            'Content-Type: multipart/form-data; boundary=' . $boundary,
+        ], $body));
+    }
+
+    /**
+     * @return list<array{label: string, url: string, props: ?string, page: string}>
+     */
+    private function roots(): array
+    {
+        $roots = [];
+        $base = mb_rtrim($this->buildDirectory, '/');
+        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS));
+
+        foreach ($files as $file) {
+            if (! $file instanceof SplFileInfo || ! in_array($file->getExtension(), ['md', 'html'], true)) {
+                continue;
+            }
+
+            $relativePath = mb_ltrim(mb_substr($file->getPathname(), mb_strlen($base)), '/');
+            $contents = (string) file_get_contents($file->getPathname());
+
+            // A live root is any tag naming the URL its controller posts to.
+            preg_match_all('/<[a-zA-Z][^>]*\sdata-live-url-value="([^"]*)"[^>]*>/s', $contents, $tags, PREG_SET_ORDER);
+
+            foreach ($tags as $tag) {
+                $url = html_entity_decode($tag[1], ENT_QUOTES | ENT_HTML5);
+                $props = preg_match('/\sdata-live-props-value="([^"]*)"/', $tag[0], $match) === 1
+                    ? html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5)
+                    : null;
+
+                $roots[] = [
+                    'label' => sprintf('POST %s (%s)', $url, $relativePath),
+                    'url' => $url,
+                    'props' => $props,
+                    'page' => $this->pageUrl($relativePath),
+                ];
+            }
+        }
+
+        usort($roots, static fn (array $a, array $b): int => [$a['page'], $a['url']] <=> [$b['page'], $b['url']]);
+
+        return $roots;
+    }
+
+    /**
+     * The address of the page a compiled file becomes, which the browser sends as `X-Live-Url`.
+     */
+    private function pageUrl(string $relativePath): string
+    {
+        if (preg_match('#^content/(.+?)(?:/index)?\.md$#', $relativePath, $match) === 1) {
+            return '/' . $match[1] . '/';
+        }
+
+        if (str_starts_with($relativePath, 'public/')) {
+            return '/' . mb_substr($relativePath, mb_strlen('public/'));
+        }
+
+        return '/';
+    }
+
+    /**
+     * @param list<string> $headers
+     *
+     * @return array{status: int, headers: list<string>, body: string}
+     */
+    private function send(string $method, string $url, array $headers = [], ?string $body = null): array
+    {
+        $response = ['status' => 0, 'headers' => [], 'body' => ''];
+
+        for ($attempt = 1; $attempt <= self::ATTEMPTS; $attempt++) {
+            if ($this->requests++ > 0) {
+                usleep(self::PACE_MICROSECONDS);
+            }
+
+            $context = stream_context_create(['http' => [
+                'method' => $method,
+                'header' => implode("\r\n", $headers),
+                'content' => $body ?? '',
+                'ignore_errors' => true,
+                'follow_location' => 0,
+                'timeout' => 90,
+            ]]);
+
+            $content = @file_get_contents($url, false, $context);
+
+            if ($content === false) {
+                $response = ['status' => 0, 'headers' => [], 'body' => error_get_last()['message'] ?? 'no response'];
+            } else {
+                $received = http_get_last_response_headers() ?? [];
+                preg_match('#^HTTP/\S+ (\d+)#', $received[0] ?? '', $status);
+                $response = ['status' => (int) ($status[1] ?? 0), 'headers' => $received, 'body' => $content];
+            }
+
+            // Only a server that is not up yet or that failed is worth another try: a 4xx never changes.
+            if ($response['status'] !== 0 && $response['status'] < 500) {
+                break;
+            }
+
+            if ($attempt < self::ATTEMPTS) {
+                sleep(self::RETRY_DELAY_SECONDS);
+            }
+        }
+
+        return $response;
+    }
+
+    /**
+     * @param array{status: int, headers: list<string>, body: string} $response
+     */
+    private function check(string $label, array $response): void
+    {
+        $problems = [];
+
+        if ($response['status'] !== 200) {
+            $problems[] = $response['status'] === 0
+                ? sprintf('no response (%s)', mb_trim($response['body']))
+                : sprintf('status %d, expected 200', $response['status']);
+        }
+
+        foreach ($response['headers'] as $header) {
+            if (mb_stripos($header, 'set-cookie:') === 0) {
+                $problems[] = sprintf('sets a cookie (%s)', mb_trim($header));
+            }
+        }
+
+        if ($problems === []) {
+            fwrite(STDOUT, sprintf("ok    %s\n", $label));
+
+            return;
+        }
+
+        $this->failures[] = $label;
+        fwrite(STDERR, sprintf("FAIL  %s: %s\n", $label, implode('; ', $problems)));
+    }
+}
+
+function usage(string $message): never
+{
+    fwrite(STDERR, $message . "\nUsage: php apps/website/bin/smoke <base-url> <build-dir> [--health] [--panel=/docs-preview/notes]\n");
+
+    exit(2);
+}
+
+$positional = [];
+$health = false;
+$panel = '/docs-preview/notes';
+
+/** @var list<string> $arguments */
+$arguments = $_SERVER['argv'] ?? [];
+
+foreach (array_slice($arguments, 1) as $argument) {
+    if ($argument === '--health') {
+        $health = true;
+    } elseif (str_starts_with($argument, '--panel=')) {
+        $panel = mb_substr($argument, mb_strlen('--panel='));
+    } elseif (str_starts_with($argument, '--')) {
+        usage(sprintf('Unknown option %s.', $argument));
+    } else {
+        $positional[] = $argument;
+    }
+}
+
+if (count($positional) !== 2) {
+    usage('Give the base URL and the compiled build directory.');
+}
+
+[$baseUrl, $buildDirectory] = $positional;
+
+if (! is_dir($buildDirectory)) {
+    usage(sprintf('The build directory %s does not exist.', $buildDirectory));
+}
+
+exit(new Smoke(mb_rtrim($baseUrl, '/'), $buildDirectory, $health, $panel)->run());

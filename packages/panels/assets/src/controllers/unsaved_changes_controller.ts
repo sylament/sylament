@@ -6,21 +6,41 @@ const MOUNTED_ACTIONS_MODEL = "mountedActions";
 
 const toArray = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
-/** Guards navigation away from a page whose live state, or whose mounted action, is unsaved. */
+const valueAt = (data: unknown, key: string): unknown =>
+  key
+    .split(".")
+    .reduce<unknown>(
+      (value, segment) =>
+        typeof value === "object" && value !== null
+          ? (value as Record<string, unknown>)[segment]
+          : undefined,
+      data,
+    );
+
+/**
+ * Guards navigation away from a page whose live state, or whose mounted action, is unsaved: a full
+ * load through `beforeunload`, and under Turbo Drive a visit through `turbo:before-visit`, which
+ * guards the data only, as Filament's SPA arm does. Back and Forward are Turbo's, unguarded.
+ */
 export default class extends Controller<HTMLElement> {
   static values = {
     savedHash: { type: String, default: "" },
     dataModel: { type: String, default: "" },
     guardActions: { type: Boolean, default: false },
+    spa: { type: Boolean, default: false },
+    message: { type: String, default: "" },
   };
 
   declare readonly savedHashValue: string;
   declare readonly dataModelValue: string;
   declare readonly guardActionsValue: boolean;
+  declare readonly spaValue: boolean;
+  declare readonly messageValue: string;
 
   #component: Component | null = null;
   #baseline: string | null = null;
   #navigating = false;
+  #leaving = false;
   #unsubscribe: (() => void) | null = null;
   #generation = 0;
 
@@ -58,6 +78,10 @@ export default class extends Controller<HTMLElement> {
     };
 
     window.addEventListener("beforeunload", this.#onBeforeUnload);
+
+    if (this.spaValue) {
+      document.addEventListener("turbo:before-visit", this.#onBeforeVisit);
+    }
   }
 
   disconnect(): void {
@@ -65,6 +89,7 @@ export default class extends Controller<HTMLElement> {
     this.#unsubscribe?.();
     this.#unsubscribe = null;
     window.removeEventListener("beforeunload", this.#onBeforeUnload);
+    document.removeEventListener("turbo:before-visit", this.#onBeforeVisit);
     this.#component = null;
     this.#baseline = null;
   }
@@ -77,7 +102,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   #onBeforeUnload = (event: BeforeUnloadEvent): void => {
-    if (this.#navigating || !this.#isDirty()) {
+    if (this.#navigating || this.#leaving || !this.#isDirty()) {
       return;
     }
 
@@ -85,27 +110,74 @@ export default class extends Controller<HTMLElement> {
     event.returnValue = true;
   };
 
+  /**
+   * Another listener that prevented the visit (an exception sent to the browser) or a live redirect
+   * is not this arm's to ask about; an accepted confirm marks the page as leaving, so a visit Turbo
+   * turns into a full load does not prompt a second time through `beforeunload`.
+   */
+  #onBeforeVisit = (event: Event): void => {
+    if (event.defaultPrevented || this.#navigating || !this.#isDataDirty()) {
+      return;
+    }
+
+    if (!confirm(this.messageValue)) {
+      event.preventDefault();
+
+      return;
+    }
+
+    let started = false;
+
+    document.addEventListener(
+      "turbo:visit",
+      () => {
+        started = true;
+      },
+      { once: true },
+    );
+    this.#leaving = true;
+    setTimeout(() => {
+      if (!started) {
+        this.#leaving = false;
+      }
+    }, 0);
+  };
+
   #isDirty(): boolean {
+    return this.#isDataDirty() || this.#hasMountedActions();
+  }
+
+  /** A single `Select` holding no option reads `""` for the `null` its prop started as, which is no change. */
+  #isDataDirty(): boolean {
     const component = this.#component;
 
-    if (component === null) {
+    if (component === null || this.dataModelValue === "") {
       return false;
     }
 
-    if (this.dataModelValue !== "") {
-      const model = this.dataModelValue;
-      const dirtyKeys = Object.keys(component.valueStore.getDirtyProps());
+    const model = this.dataModelValue;
+    const dirty: Record<string, unknown> = component.valueStore.getDirtyProps();
+    const original: unknown = component.valueStore.getOriginalProps();
+    const isChange = (key: string): boolean =>
+      !(dirty[key] === "" && (valueAt(original, key) ?? null) === null);
 
-      if (dirtyKeys.some((key) => key === model || key.startsWith(`${model}.`))) {
-        return true;
-      }
-
-      if (this.#serialise() !== this.#baseline) {
-        return true;
-      }
+    if (
+      Object.keys(dirty).some(
+        (key) => (key === model || key.startsWith(`${model}.`)) && isChange(key),
+      )
+    ) {
+      return true;
     }
 
-    return this.guardActionsValue && toArray(component.getData(MOUNTED_ACTIONS_MODEL)).length > 0;
+    return this.#serialise() !== this.#baseline;
+  }
+
+  #hasMountedActions(): boolean {
+    return (
+      this.guardActionsValue &&
+      this.#component !== null &&
+      toArray(this.#component.getData(MOUNTED_ACTIONS_MODEL)).length > 0
+    );
   }
 
   #serialise(): string | null {

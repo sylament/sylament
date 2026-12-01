@@ -13,7 +13,7 @@
 
 <div {{ sy_attrs({class: 'sy sy-pa-body sy-pa-simple-layout'}, attributes.all) }}>
     {% if hasTopbar %}
-        <a href="#sy-pa-main" class="sy-pa-skip-link">{{ 'layout.skip_to_content.label'|trans(domain: 'sylament-panels') }}</a>
+        <a href="#sy-pa-main" class="sy-pa-skip-link" data-turbo="false">{{ 'layout.skip_to_content.label'|trans(domain: 'sylament-panels') }}</a>
     {% endif %}
 
     {{ sy_render_hook('panels::simple-layout.start', scopes: renderHookScopes) }}

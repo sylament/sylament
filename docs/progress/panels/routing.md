@@ -224,7 +224,8 @@ The Document marks every `<link>` and `<style>` `sylament_styles()` prints and i
 The marker is what tells two panels apart whose sheets and palettes come out identical, which would otherwise share one signature and let a visit between them keep the first panel's entries, favicon and font HTML.
 Every tracked element is the same on every page of one panel, the nonce aside, which Turbo strips before comparing, so a visit inside one panel stays a Turbo visit.
 An application's own pages are never tracked by Sylament: it calls `sylament_styles()` with no attributes, and a tracked application page would reload on every visit between its own pages.
-A `<meta name="turbo-root">` that would make leaving a panel one request instead of two is left to the application, with Turbo support as a whole.
+A `<meta name="turbo-root">` that would make leaving a panel one request instead of two is left to the application, as [spa-mode.md](spa-mode.md#a-custom-or-plugin-page-keeps-its-frames-and-turbo-root-is-the-applications) says.
+A panel that is not [`spa()`](spa-mode.md) makes every visit that starts on its pages a full load, so the tracking there decides only a visit that starts on an application page.
 
 ## Divergences
 

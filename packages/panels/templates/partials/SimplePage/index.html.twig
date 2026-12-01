@@ -37,6 +37,8 @@
             savedHash: savedDataHash ?? '',
             dataModel: hasUnsavedDataChangesAlert ? 'data' : '',
             guardActions: guardsActionChanges,
+            spa: this.getPanel.hasSpaMode,
+            message: 'unsaved_changes_alert.body'|trans(domain: 'sylament-panels'),
         }) }}></div>
     {% endif %}
 </div>

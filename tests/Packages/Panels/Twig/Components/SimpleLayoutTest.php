@@ -10,6 +10,7 @@ it("holds the skip link and the user menu with its theme switcher in its strip, 
     $strip = $page->filter(Selectors::SIMPLE_LAYOUT . ' .sy-pa-simple-layout-header');
 
     expect($page->filter(Selectors::SIMPLE_LAYOUT . ' ' . Selectors::SKIP_LINK)->text())->toBe('Skip to content')
+        ->and($page->filter(Selectors::SKIP_LINK)->attr('data-turbo'))->toBe('false')
         ->and($strip->filter(Selectors::USER_MENU_TRIGGER))->toHaveCount(1)
         ->and($strip->filter(SupportSelectors::THEME_SWITCHER))->toHaveCount(1)
         ->and($page->filter(Selectors::contentWidth('2xl') . Selectors::SKIP_LINK_TARGET . ' ' . Selectors::SIMPLE_PAGE))->toHaveCount(1);

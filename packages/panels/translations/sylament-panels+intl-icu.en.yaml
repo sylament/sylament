@@ -62,3 +62,5 @@ resources:
             breadcrumb: 'List'
         manage_related_records:
             title: 'Manage {label} {relationship}'
+unsaved_changes_alert:
+    body: 'You have unsaved changes. Are you sure you want to leave this page?'

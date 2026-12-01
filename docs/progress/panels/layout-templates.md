@@ -319,6 +319,9 @@ Stimulus carries the behaviour: every behaviour hangs off a controller's `connec
 A handler bound to first paint is dead in a Turbo-driven app from the second navigation on, which is why the sidebar script's observer works only while the document loads and the controller re-applies the same state on every visit; an inline script in the body is a CSP liability and unreachable from a re-rendered fragment.
 The landmark ids the shell emits are stable — `sy-pa-sidebar`, `sy-pa-topbar`, `sy-pa-main` — so a swapped body reconnects to the same targets and the skip link keeps working.
 Sidebar collapse state is restored from `localStorage` on `connect()` rather than preserved with `data-turbo-permanent`: the markup can be replaced wholesale and the state still survives, which `data-turbo-permanent` would only manage for the exact subtree it guards.
+The whole of this holds whatever the panel's mode: [`spa()`](spa-mode.md) only decides whether Turbo Drive visits happen at all, and the shell is the same in both, a body the next visit replaces wholesale.
+The skip link, and every other `href="#…"` the shell renders, carries `data-turbo="false"`: Turbo 8.0.23 makes a same-page fragment link a Drive visit, which would refetch the page and discard a dirty form's edits.
+The one `data-turbo-permanent` the shell prints is the [global search](global-search.md#the-search-field-is-permanent-under-spa-and-the-rest-of-the-topbar-end-is-not), in a `spa()` panel, because the field is the one piece of shell state that is not stored anywhere else.
 
 **Worker-safe.**
 No mutable static per-request state anywhere in the shell.
@@ -363,7 +366,7 @@ The live topbar and sidebar hand the static `Topbar` and `Sidebar` a `homeUrl` p
 The live components render only for the registered panel serving the request ([semantics](#the-topbar-and-the-sidebar-are-live-on-a-page-of-the-panel-serving-them)), so only that panel's logo links: a panel built by hand has no route to link to, and the static shell `Layout` renders for it leaves `homeUrl` at its `null` default, where Filament's `getHomeUrl()` falls back to the default panel's.
 A custom layout rendering the static `Topbar` or `Sidebar` passes its own `homeUrl`.
 A logo that renders nothing, on a panel with neither a logo nor a brand name, gets no link, because an empty link is a tab stop with no name; Filament's logo always renders, falling back to the application's name, which Sylament's panel has none of ([panel.md](panel.md#getbrandname-returns-null-where-filament-falls-back-to-the-app-name)).
-The link is a plain `href`, where Filament's `generate_href_html()` adds `wire:navigate` for its SPA mode; Turbo, when an application installs it, takes the click as it takes any other link.
+The link is a plain `href`, where Filament's `generate_href_html()` adds `wire:navigate` for its SPA mode; in a `spa()` panel Turbo Drive takes the click as it takes any other link, and elsewhere it is a full load ([spa-mode.md](spa-mode.md#turbo-drive-navigates-every-link-in-a-spa-panel-so-no-component-renders-a-per-link-attribute)).
 
 ### The brand settings thread down as props where Filament's blades read the facade
 

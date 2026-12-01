@@ -24,13 +24,14 @@ The PHP surface is Filament's name for name; the JavaScript is not, because the 
 | [`hasUnsavedDataChangesAlert()`](../../../packages/panels/src/Pages/Concerns/HasUnsavedDataChangesAlert.php) + `$hasUnsavedDataChangesAlert` on the trait, and the `false` default on [`Pages\Page`](../../../packages/panels/src/Pages/Page.php) | the trait's method and property | done | — | [semantics](#a-page-overrides-the-method-never-the-property) · [diverges](#hasunsaveddatachangesalert-is-public-because-the-partials-read-it) |
 | [`Panel::unsavedChangesAlerts()`](../../../packages/panels/src/Panel/Concerns/HasUnsavedChangesAlerts.php) + `hasUnsavedChangesAlerts()` | the same pair | done | — | — |
 | The sentinel `<div class="sy-pa-unsaved-changes">` on both page partials | the data-alert `@script` blocks of `page/index.blade.php` and the `unsaved-action-changes-alert` component | done | — | [semantics](#the-sentinel-is-an-inner-element-not-a-second-controller-on-the-live-root) |
-| [`unsaved_changes_controller.ts`](../../../packages/panels/assets/src/controllers/unsaved_changes_controller.ts) — the OR-ed signals | `setUpUnsavedDataChangesAlert` + `setUpUnsavedActionChangesAlert` | done | — | [semantics](#the-guard-is-three-or-ed-client-signals-not-one-hash-comparison) · [diverges](#no-hash-is-ever-computed-in-the-browser-so-the-prop-is-a-marker) |
+| [`unsaved_changes_controller.ts`](../../../packages/panels/assets/src/controllers/unsaved_changes_controller.ts) — the OR-ed signals | `setUpUnsavedDataChangesAlert` + `setUpUnsavedActionChangesAlert` | done | — | [semantics](#the-guard-is-three-or-ed-client-signals-not-one-hash-comparison) · [semantics](#a-single-select-with-no-option-chosen-is-not-a-change) · [diverges](#no-hash-is-ever-computed-in-the-browser-so-the-prop-is-a-marker) |
 | The disarm on a redirect | `$wire.__instance.effects.redirect` | done | — | [semantics](#the-disarm-is-a-location-header-on-the-render-response) |
 | [`savedHashValueChanged()`](../../../packages/panels/assets/src/controllers/unsaved_changes_controller.ts) — the re-arm | no counterpart — Filament re-reads `$wire.savedDataHash` on every check | done | — | [semantics](#savedhash-is-a-re-arm-trigger-not-the-comparand) |
 | The `unsaved-changes` block in [`package.json`](../../../packages/panels/assets/package.json), `fetch: eager` | no counterpart — Filament ships one asset bundle | done | — | [diverges](#an-app-that-omits-the-controller-block-loses-the-guard-silently) |
 | `mountHasUnsavedDataChangesAlert()` | the trait's Livewire mount hook | skipped | — | [renames.md](../renames.md#a-livewire-hook-named-by-convention-has-no-ux-counterpart) · [semantics](#the-alert-is-armed-by-explicit-rememberdata-calls-because-ux-has-no-mounttrait-hook) |
 | `js-md5` and the client-side hash | `window.jsMd5(...)` | skipped | — | [diverges](#no-hash-is-ever-computed-in-the-browser-so-the-prop-is-a-marker) |
-| `setUpSpaModeUnsavedDataChangesAlert` and its `confirm()` body text | the same | skipped | — | [diverges](#filaments-spa-arm-has-no-counterpart) |
+| The SPA arm: a `turbo:before-visit` confirm with the configurable body text | `setUpSpaModeUnsavedDataChangesAlert` and its `confirm()` body text | done | — | [semantics](#the-spa-arm-skips-a-visit-another-listener-prevented-and-a-redirect-and-marks-an-accepted-leave) · [diverges](#the-spa-arm-guards-a-drive-visit-and-leaves-back-and-forward-to-turbo) |
+| The `unsaved_changes_alert.body` text | `filament-panels::unsaved-changes-alert.body` | done | — | — |
 | The re-baseline after a bfcache restore | Filament re-reads `$wire.data` on every check, so a restore compares fresh | skipped | — | [diverges](#a-bfcache-restore-keeps-the-guard-armed-rather-than-re-baselining) |
 
 ## Semantics
@@ -59,7 +60,7 @@ Both page partials emit `<div class="sy-pa-unsaved-changes" {{ stimulus_controll
 It is not put on the live root, as the [`GlobalSearch` controller](global-search.md#the-stimulus-controller-rides-the-inner-element-not-the-live-root) is not: the sentinel owns no target or action and reads only its values, so it needs no host, and the root's bag stays the live component's own.
 The sentinel's values are pinned, **and** the negative: the root's `data-controller` is exactly `live`.
 
-The controller reads three values: `savedHash` (the marker, or `''`), `dataModel` (`'data'` when the page arms the data half, `''` otherwise) and `guardActions` (the panel knob).
+The controller reads five values: `savedHash` (the marker, or `''`), `dataModel` (`'data'` when the page arms the data half, `''` otherwise), `guardActions` (the panel knob), `spa` (whether the panel navigates with Turbo Drive, [`hasSpaMode()`](spa-mode.md)) and `message` (the confirm text, `unsaved_changes_alert.body` in `sylament-panels`, Filament's English).
 
 ### The guard is three OR-ed client signals, not one hash comparison
 
@@ -96,6 +97,20 @@ It also means the server must change the hash whenever it saves, which is what `
 `#navigating` is set from the `render:started` hook when the backend response carries a `Location` header, and cleared on `render:finished`.
 That is the only hook UX fires on a redirect, because the live controller navigates and returns before it reaches `render:finished`, so it is the port's equivalent of Filament's `$wire.__instance.effects.redirect` probe, and it is a *response* fact rather than a submit flag: any live action that redirects disarms the guard, and one that does not leaves it armed.
 
+### A single `Select` with no option chosen is not a change
+
+UX Live writes a single native `<select data-model>`'s value onto the store when it attaches and after every render, and a `Select` with a placeholder holds `""` where its prop started as `null`, so `getDirtyProps()` lists that field on a page nobody touched.
+A dirty key whose value is `""` while the original prop at that path is `null` is therefore not a change, and a pristine create or edit page with one empty select no longer prompts.
+Choosing an option and then the empty one again leaves the key at `""` over a `null`, which is no change either; choosing a real option still prompts.
+The phantom `""` is still sent to the server on every request, where the server turns it back into `null`; only the alert's false positive is fixed here, and the cause sits in UX Live's plugin.
+
+### The SPA arm skips a visit another listener prevented and a redirect, and marks an accepted leave
+
+The `turbo:before-visit` listener runs after the [`spa` controller](spa-mode.md#a-panel-without-spa-makes-every-page-visit-a-full-load)'s, which listens in the capture phase, and does nothing for a visit that is already prevented (an excepted URL sent to the browser) or that a live redirect started (`#navigating`, set by `render:started` before UX calls `Turbo.visit()`).
+For any other visit it asks `confirm(message)` when the form data is dirty and prevents the visit on cancel, so the page, the edits and an open modal stay.
+An accepted confirm sets `#leaving`, which `beforeunload` honours: Turbo turns a visit into a full reload when the tracked head differs (a visit into another panel or out of the panel), and the browser would otherwise ask a second time.
+`#leaving` clears on the next task when no `turbo:visit` followed, so a visit some other listener cancelled after the confirm leaves `beforeunload` armed.
+
 ## Divergences
 
 ### No hash is ever computed in the browser, so the prop is a marker
@@ -124,11 +139,14 @@ There is no `#[Locked]` equivalent to port: UX props are non-writable unless dec
 Filament's trait method is `protected`, read only by the page's own Blade view.
 Ours is `public`, on the trait and on `Pages\Page`, because the page partials read `this.hasUnsavedDataChangesAlert` and Twig reaches only public members.
 
-### Filament's SPA arm has no counterpart
+### The SPA arm guards a Drive visit and leaves Back and Forward to Turbo
 
-`setUpSpaModeUnsavedDataChangesAlert` hooks `livewire:navigate` and raises a `confirm()` dialog with configurable body text before an SPA navigation.
-There is no `Livewire.navigate` here (the shell is [deliberately Turbo-indifferent](layout-templates.md#the-shell-is-turbo-indifferent-and-worker-safe) and every panel navigation is a real page load), so the only hook is `beforeunload`, whose prompt text the browser owns.
-The configurable body string goes with it: nothing can display it.
+`setUpSpaModeUnsavedDataChangesAlert` hooks `livewire:navigate`, which is cancelable and carries `history: true` for the history buttons, and raises a `confirm()` with configurable text.
+The port's counterpart is the `turbo:before-visit` listener, active when the panel is [`spa()`](spa-mode.md), with Filament's English under `unsaved_changes_alert.body`; in a panel that is not `spa()` every navigation is a real page load and `beforeunload` is the only hook, whose prompt text the browser owns.
+It checks the data only, as Filament's arm does: an open mounted action is guarded by `beforeunload` alone, so a Drive visit with a modal open leaves it behind without a prompt, as it does in Filament.
+
+Turbo fires no cancelable event for Back and Forward, so in a `spa()` panel they leave a dirty form without a prompt and its edits are lost.
+A head script ahead of Turbo's `popstate` listener could stop a restore, and it would read Turbo's private `history.state.turbo.restorationIndex`; the panel uses what Turbo gives instead, and the history buttons are the one way out of a dirty form that does not ask.
 
 ### A bfcache restore keeps the guard armed rather than re-baselining
 

@@ -30,7 +30,7 @@ That split is Filament's, and it is why `role` is the caller's attribute rather 
 | [Scalar `badge` → the Badge component](../../../packages/support/templates/components/TabsItem/index.html.twig) | [the `<x-filament::badge>` arm](../../../vendor/filament/support/resources/views/components/tabs/item.blade.php) | done | — | [diverges](#the-badge-defaults-to-primary-and-its-tooltip-renders-as-a-native-title) |
 | [`badge` block → raw badge markup](../../../packages/support/templates/components/TabsItem/index.html.twig) | [the `$badge instanceof ComponentSlot` arm](../../../vendor/filament/support/resources/views/components/tabs/item.blade.php) | done | — | [semantics](#the-blade-slot-test-is-two-props-here-badge-and-the-badge-block) |
 | Alpine props (`alpineActive`, `alpineDeferredBadgeData`, `alpineDeferredBadgeLoading`) | [the three `x-bind`/`x-if` arms](../../../vendor/filament/support/resources/views/components/tabs/item.blade.php) | skipped | — | [diverges](#the-alpine-props-have-no-twin-the-lazy-loaded-badge-arrives-through-the-badge-block) |
-| `spaMode` | [`generate_href_html($href, …, $spaMode)`](../../../vendor/filament/support/resources/views/components/tabs/item.blade.php) | skipped | — | [diverges](#the-anchor-arm-emits-href-and-target-directly-instead-of-generate_href_html) |
+| `spaMode` | [`generate_href_html($href, …, $spaMode)`](../../../vendor/filament/support/resources/views/components/tabs/item.blade.php) | done | — | [diverges](../panels/spa-mode.md#turbo-drive-navigates-every-link-in-a-spa-panel-so-no-component-renders-a-per-link-attribute) · [diverges](#the-anchor-arm-emits-href-and-target-directly-instead-of-generate_href_html) |
 | [`tabs.css`](../../../packages/support/assets/src/styles/components/tabs.css) | [`components/tabs.css`](../../../vendor/filament/support/resources/css/components/tabs.css) | done | — | [diverges](#the-inactive-label-rule-is-written-as-notsy-active-vendors-selector-is-dead) |
 
 ## Blocks
@@ -58,7 +58,7 @@ The block wins when both are present, matching Blade's branch order.
 ### The anchor arm emits `href` and `target` directly instead of `generate_href_html()`
 
 Filament routes the anchor's attributes through `generate_href_html($href, $target === '_blank', $spaMode)`, which also emits `wire:navigate` for Livewire's SPA mode.
-No SPA-navigation layer exists in the port, so the item emits `href` and `target="_blank"` itself and `spaMode` has nothing to be.
+The item emits `href` and `target="_blank"` itself, and `spaMode` has nothing to be, because [Turbo Drive decides per panel](../panels/spa-mode.md#turbo-drive-navigates-every-link-in-a-spa-panel-so-no-component-renders-a-per-link-attribute).
 For a blank url `generate_href_html()` emits nothing at all; ours drops `href` too (`tag == 'a' and href ? href : false`) but still emits `target="_blank"` when the caller asks for it, an inert attribute on an anchor with no `href`.
 
 ### The item takes an `iconAlias` prop and drops the unused `iconColor` one

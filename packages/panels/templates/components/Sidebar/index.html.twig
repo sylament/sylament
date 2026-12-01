@@ -73,7 +73,7 @@
     {% if hasGlobalSearch %}
         {% block sidebar_header_controls %}
             <div class="sy-pa-sidebar-header-controls">
-                <twig:SylamentPanels:GlobalSearch />
+                <twig:SylamentPanels:GlobalSearch {{ ...(sy_current_panel()?.hasSpaMode ? {id: 'sy-pa-global-search', 'data-turbo-permanent': ''} : {}) }} />
             </div>
         {% endblock sidebar_header_controls %}
     {% endif %}

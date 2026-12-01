@@ -75,7 +75,7 @@ The `Topbar` template that mounts it is [layout-templates.md](layout-templates.m
 | Each result action described by its category and result headings (`aria-describedby`) | the per-action `aria-describedby` in [`livewire/global-search.blade.php`](../../../vendor/filament/filament/resources/views/livewire/global-search.blade.php) | todo | — | [detail](#a-result-action-is-not-described-by-its-headings) |
 | Busy indicator on the field | the input wrapper's `wire:target="search"` in [`livewire/global-search.blade.php`](../../../vendor/filament/filament/resources/views/livewire/global-search.blade.php) | blocked | a loading branch on support's [`InputWrapper`](../../../packages/support/templates/components/InputWrapper/index.html.twig) | [detail](#the-field-carries-no-busy-indicator) |
 | Results panel enter/leave fade | `x-transition:enter-start` / `x-transition:leave-end` on `fi-global-search-results-ctn` | skipped | — | [diverges](#the-panel-opens-and-closes-with-no-fade) |
-| Topbar-end `x-persist` | [`livewire/topbar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/topbar.blade.php)'s `x-persist="topbar.end.panel-…"` | skipped | — | [diverges](#there-is-no-spa-navigation-for-the-field-to-survive) |
+| Topbar-end `x-persist` | [`livewire/topbar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/topbar.blade.php)'s `x-persist="topbar.end.panel-…"` | done | — | [diverges](#the-search-field-is-permanent-under-spa-and-the-rest-of-the-topbar-end-is-not) |
 | _rest not audited yet_ | — | — | — | — |
 
 ## Blocks
@@ -316,9 +316,11 @@ Filament's `field.instructions` reads "Use Up and Down arrows to move between re
 The port's controller moves Up and Down through every link and enabled button in the panel, a result's actions included, so our English under Filament's key says so: "Use Up and Down arrows to move between results and their actions."
 Its other two sentences, Down from the field to browse and Escape to close, are Filament's, and Tab still reaches a result's actions in document order.
 
-### There is no SPA navigation for the field to survive
+### The search field is permanent under `spa()`, and the rest of the topbar end is not
 
 Filament wraps its whole `fi-topbar-end` in `x-persist="topbar.end.panel-{id}"`, so a Livewire SPA navigation re-uses the existing topbar DOM instead of re-rendering it and a half-typed query survives the page change.
-Our shell renders with every page, a Turbo visit included, and nothing in it teleports across a navigation, so there is no re-render for the directive to skip; the [live topbar](layout-templates.md#the-topbar-and-the-sidebar-are-live-on-a-page-of-the-panel-serving-them) re-renders only on a refresh, which [leaves the field as it is](#the-field-is-a-live-child-of-the-live-topbar-or-sidebar).
-It returns only if the shell ever gains SPA navigation, and then for the whole topbar rather than for the search alone.
-
+A Turbo Drive visit replaces `<body>`, so the global search would come back empty; in a [`spa()`](spa-mode.md) panel the field's live root carries `data-turbo-permanent` and the explicit id `sy-pa-global-search`, in the topbar and in the sidebar placement alike, and Turbo keeps that node, its query and its results across the visit.
+The id is explicit because a permanent element is matched by id across the swap and a live root's generated id is derived from the template and line that render it, so it would change with the placement or an upgrade.
+The user menu and the other topbar-end content stay re-rendered with each page: only the field is persisted, where Filament persists the whole band, and nothing else in it holds state a visit would lose.
+Result links from the earlier page stay in the results panel after a visit, which is hidden while the field has no focus.
+A panel that is not `spa()` prints neither attribute, since every visit there is a full load.

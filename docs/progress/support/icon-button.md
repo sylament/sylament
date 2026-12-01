@@ -31,7 +31,7 @@ The `## Details` entries below also serve the same rows on [`Badge`](badge.md) a
 | Badge (+ the `.fi-icon-btn-badge-ctn` rule) | [badge block + `BadgeComponent`](../../../vendor/filament/support/resources/views/components/icon-button.blade.php) | todo | — | [detail](#the-badge-waits-on-a-caller-not-on-the-badge-primitive) |
 | Key bindings | [`x-mousetrap` block](../../../vendor/filament/support/resources/views/components/icon-button.blade.php) | blocked | Stimulus mousetrap controller | [detail](#key-bindings-wait-on-a-shared-key-binding-controller) |
 | Tooltip | [`x-tooltip` block + disabled-tooltip filter](../../../vendor/filament/support/resources/views/components/icon-button.blade.php) | blocked | Stimulus tooltip controller | [detail](#the-tooltip-waits-on-a-stimulus-tooltip-controller-and-callers-pass-a-native-title-instead) |
-| SPA-mode href | [`generate_href_html($href, …, $spaMode)`](../../../vendor/filament/support/resources/views/components/icon-button.blade.php) | blocked | panels SPA navigation | [detail](#spa-mode-href-waits-on-panels-spa-navigation) |
+| SPA-mode href | [`generate_href_html($href, …, $spaMode)`](../../../vendor/filament/support/resources/views/components/icon-button.blade.php) | done | — | [diverges](../panels/spa-mode.md#turbo-drive-navigates-every-link-in-a-spa-panel-so-no-component-renders-a-per-link-attribute) |
 
 ## Blocks
 
@@ -66,11 +66,6 @@ The port has no shared Stimulus controller for it; panels' [`global_search_contr
 The `x-tooltip` block and its coupled disabled-with-tooltip behaviour (an anchor gains `tabindex="0"`, and `href`, `x-on:` and `wire:click` are filtered off a disabled control that has a tooltip) need a tooltip controller the port does not have.
 Callers render a tooltip as a native `title` attribute instead: actions' trigger templates (for example [`Action/IconButton.html.twig`](../../../packages/actions/templates/partials/Action/IconButton.html.twig)) spread `{title: component.getTooltip}` onto the primitive.
 Because the primitive takes no `tooltip`, Filament's `$disabled && blank($tooltip)` reduces to `$disabled`, which is what the template assumes, and the stylesheets apply `pointer-events-none` to every disabled control where Filament's exempt one carrying `[x-tooltip]`.
-
-### SPA-mode href waits on panels SPA navigation
-
-The `spaMode` argument of `generate_href_html()` emits `wire:navigate` for Livewire's single-page navigation, and panels has no SPA navigation ([global-search.md](../panels/global-search.md#there-is-no-spa-navigation-for-the-field-to-survive)).
-The template emits `href` and `target="_blank"` itself, the half of the helper that does not depend on it.
 
 ## Divergences
 

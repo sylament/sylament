@@ -176,7 +176,7 @@
             {{ sy_render_hook('panels::global-search.before') }}
 
             {% if hasGlobalSearch %}
-                {% block topbar_global_search %}<twig:SylamentPanels:GlobalSearch />{% endblock topbar_global_search %}
+                {% block topbar_global_search %}<twig:SylamentPanels:GlobalSearch {{ ...(sy_current_panel()?.hasSpaMode ? {id: 'sy-pa-global-search', 'data-turbo-permanent': ''} : {}) }} />{% endblock topbar_global_search %}
             {% endif %}
 
             {{ sy_render_hook('panels::global-search.after') }}

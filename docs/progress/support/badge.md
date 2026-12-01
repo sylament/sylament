@@ -30,7 +30,7 @@ Filament splits it between the Blade view and the `BadgeComponent` colour map; t
 | `tooltip` | [`x-tooltip` block + disabled-tooltip filter](../../../vendor/filament/support/resources/views/components/badge.blade.php) | blocked | Stimulus tooltip controller | [icon-button.md](icon-button.md#the-tooltip-waits-on-a-stimulus-tooltip-controller-and-callers-pass-a-native-title-instead) |
 | Key bindings | [`x-mousetrap` block](../../../vendor/filament/support/resources/views/components/badge.blade.php) | blocked | Stimulus mousetrap controller | [icon-button.md](icon-button.md#key-bindings-wait-on-a-shared-key-binding-controller) |
 | Loading indicator | [`generate_loading_indicator_html(…)` + `wire:*`](../../../vendor/filament/support/resources/views/components/badge.blade.php) | todo | — | [icon-button.md](icon-button.md#the-loading-indicator-is-unwritten-though-its-live-equivalent-ships) |
-| SPA-mode href | [`generate_href_html($href, …, $spaMode)`](../../../vendor/filament/support/resources/views/components/badge.blade.php) | blocked | panels SPA navigation | [icon-button.md](icon-button.md#spa-mode-href-waits-on-panels-spa-navigation) |
+| SPA-mode href | [`generate_href_html($href, …, $spaMode)`](../../../vendor/filament/support/resources/views/components/badge.blade.php) | done | — | [diverges](../panels/spa-mode.md#turbo-drive-navigates-every-link-in-a-spa-panel-so-no-component-renders-a-per-link-attribute) |
 | `tag: 'form'` POST-to-URL | [`CanGenerateBadgeHtml`](../../../vendor/filament/support/src/View/Concerns/CanGenerateBadgeHtml.php) | skipped | — | [can-open-url.md](../actions/can-open-url.md#post-to-url-support-is-not-ported) |
 
 ## Blocks

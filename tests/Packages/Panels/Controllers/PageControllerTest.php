@@ -228,6 +228,42 @@ describe('document', function (): void {
         expect($page->filter('html')->attr('lang'))->toBe('sk')
             ->and($page->filter(Selectors::PAGE_HEADING)->text())->toBe('Nástenka');
     });
+
+    it("prints the spa controller last on the body with the panel's mode and exceptions, which a page's own body attributes cannot undo, and the switch off in a panel that never calls spa()", function (): void {
+        $values = fn (Crawler $body): array => [
+            $body->attr('data-sylament--panels--spa-enabled-value'),
+            $body->attr('data-sylament--panels--spa-url-exceptions-value'),
+        ];
+        $tokens = fn (Crawler $body): array => explode(' ', (string) $body->attr('data-controller'));
+
+        $on = $this->visit('/spa/spa-body-page')->filter('body');
+        $plain = $this->visit('/spa/notes-page')->filter('body');
+        $off = $this->visit('/panel-routing')->filter('body');
+
+        expect($tokens($on))->toBe(['fixture-body', 'sylament--panels--spa'])
+            ->and($on->attr('data-screen'))->toBe('spa-body')
+            ->and($values($on))->toBe(['true', '["\/spa\/exempt*","*\/spa\/other"]'])
+            ->and($values($plain))->toBe(['true', '["\/spa\/exempt*","*\/spa\/other"]'])
+            ->and($tokens($off))->toBe(['sylament--panels--spa'])
+            ->and($values($off))->toBe(['false', '[]']);
+    });
+
+    it('stops Turbo prefetching on hover unless the panel is spa() and asks for it', function (): void {
+        $meta = fn (string $uri): ?string => $this->visit($uri)->filter('head meta[name="turbo-prefetch"]')->extract(['content'])[0] ?? null;
+
+        expect([$meta('/panel-routing'), $meta('/spa/notes-page'), $meta('/spa-prefetching')])->toBe(['false', 'false', null]);
+    });
+
+    it("prints the style nonce on a meta Turbo's progress bar reads, as an attribute, under a CSP bundle on every panel", function (): void {
+        expect($this->visit('/spa/notes-page')->filter('head meta[name="csp-nonce"]'))->toHaveCount(0);
+
+        $this::bootKernel(['environment' => 'csp']);
+
+        $nonce = fn (string $uri): ?string => $this->visit($uri)->filter('head meta[name="csp-nonce"]')->attr('nonce');
+
+        expect([$nonce('/spa/notes-page'), $nonce('/panel-routing')])->toBe(['fixture-style-nonce', 'fixture-style-nonce'])
+            ->and($this->visit('/panel-routing')->filter('head meta[name="csp-nonce"][content]'))->toHaveCount(0);
+    });
 });
 
 describe('boot', function (): void {

@@ -34,7 +34,7 @@ Filament does the same with Alpine, from an `x-data` object plus `x-show`/`x-bin
 | [`cancelAction()` / `getCancelAction()` / `submitAction()` / `getSubmitAction()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::cancelAction()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#the-footer-slots-take-an-action-a-markup-a-template-a-message-or-a-string-and-the-split-is-resolved-in-php) |
 | [`startOnStep()` / `getStartStep()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::getStartStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#the-query-string-arm-reads-through-an-injected-requeststack-and-compares-the-absolute-step-key) |
 | [`getStartStepKey(): ?string`](../../../packages/schemas/src/Components/Wizard.php) | — | done | — | [diverges](#getstartstepkey-is-sylament-only) |
-| [`persistStepInQueryString()` / `getStepQueryStringKey()` / `isStepPersistedInQueryString()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::persistStepInQueryString()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#the-query-string-arm-reads-through-an-injected-requeststack-and-compares-the-absolute-step-key) |
+| [`persistStepInQueryString()` / `getStepQueryStringKey()` / `isStepPersistedInQueryString()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::persistStepInQueryString()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#the-query-string-arm-reads-through-an-injected-requeststack-and-compares-the-absolute-step-key) · [semantics](#the-query-string-is-written-over-the-entry-with-turbos-history-state-kept) |
 | [`skippable()` / `isSkippable()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::skippable()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
 | [`hiddenHeader()` / `isHeaderHidden()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::hiddenHeader()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
 | [`getCurrentStepIndex()` / `currentStepIndex()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::getCurrentStepIndex()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
@@ -59,6 +59,11 @@ An application overrides a block by extending `@!SylamentSchemas/partials/Wizard
 | `wizard_footer` | [`partials/Wizard/index.html.twig`](../../../packages/schemas/templates/partials/Wizard/index.html.twig) | The footer with the previous, cancel, next and submit slots | The `.sy-sc-wizard-footer` `<div>` | no |
 
 ## Semantics
+
+### The query string is written over the entry with Turbo's history state kept
+
+The wizard controller writes the step into the URL with `history.replaceState(history.state, …)`, so the entry keeps the state Turbo Drive stamped on it ([spa-mode.md](../panels/spa-mode.md#tabs-and-the-wizard-keep-turbos-history-state-and-a-fragment-link-opts-out-of-drive)).
+Filament's script writes `history.replaceState(null, …)` there; under Turbo Drive a `null` state made Back restore the previous page's body under this URL, because Drive reads its restoration index and identifier from `history.state`.
 
 ### The step index advances before validation runs
 

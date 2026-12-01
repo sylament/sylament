@@ -39,7 +39,7 @@ The rows inside those sections are `<twig:SylamentSupport:DropdownItem>`, tracke
 | `aria-controls` and a generated panel `id` | [`dropdown.js`](../../../vendor/filament/support/resources/js/components/dropdown.js) `setUpAria()` / `syncAria()` | todo | — | — |
 | Focus on open (`data-dropdown-autofocus`) | [`dropdown.js`](../../../vendor/filament/support/resources/js/components/dropdown.js) `syncAria()` | todo | — | — |
 | Staged Escape (`data-dropdown-escape`, cancelable `dropdown-escape` event) | [`dropdown.js`](../../../vendor/filament/support/resources/js/components/dropdown.js) `handleEscape()` | todo | — | [diverges](#a-prevented-escape-does-not-close-the-panel) |
-| Close on SPA navigation | [`dropdown.js`](../../../vendor/filament/support/resources/js/components/dropdown.js) `livewire:navigate` listener | todo | — | — |
+| Close on SPA navigation | [`dropdown.js`](../../../vendor/filament/support/resources/js/components/dropdown.js) `livewire:navigate` listener | done | — | [semantics](#a-drive-visit-closes-a-dropdown-by-replacing-it) |
 | [Dropdown header: `tag`, `icon`, `iconSize` and its label](../../../packages/support/templates/components/DropdownHeader/index.html.twig) | [`dropdown/header.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/header.blade.php) + `header.css` | done | — | — |
 | The dropdown header's `color` | [`->color(HeaderComponent::class, $color)`](../../../vendor/filament/support/src/View/Components/DropdownComponent/HeaderComponent.php) and `header.css`'s `.fi-color` arm | todo | — | [detail](#the-dropdown-header-has-no-colour-until-a-caller-asks-for-one) |
 | `shift` prop | [`dropdown/index.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/index.blade.php) `shift` prop, default `false` | todo | — | [detail](#the-controller-always-shifts-where-filaments-shift-is-opt-in) |
@@ -91,6 +91,13 @@ A teleported panel stays inside the root in the DOM ([semantics](../actions/acti
 
 `panelTargetConnected` sets `hidden` on a panel the controller does not hold open, so a panel captured visible, by a page snapshot Turbo took after a delayed render or by a morph that lost the attribute, never paints open beside a closed trigger.
 Filament's `x-show` does the same on Alpine's init.
+
+### A Drive visit closes a dropdown by replacing it
+
+Filament's `dropdown.js` closes an open dropdown on `livewire:navigate`.
+The controller listens to no navigation event, because a Turbo Drive visit replaces `<body>`: the dropdown that was open is gone from the document and the new page's dropdown starts closed, which a visit in a [`spa()` panel](../panels/spa-mode.md) showed with the user menu open.
+A page Turbo restores from its cache is hidden again when its panel reconnects ([the entry above](#a-closed-dropdown-hides-its-panel-whenever-the-panel-connects)).
+Nothing outside the body holds a dropdown open across a visit.
 
 ### The inline `position: fixed` write precedes the compute, and the `strategy` option does not substitute for it
 

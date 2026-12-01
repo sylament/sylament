@@ -15,6 +15,7 @@ it("wraps the page's live root in the one main landmark the skip link targets, t
     $page = $this->visit('/shell/shelf');
 
     expect($page->filter('.sy-pa-body ' . Selectors::SKIP_LINK . '.sy-pa-skip-link')->text())->toBe('Skip to content')
+        ->and($page->filter(Selectors::SKIP_LINK)->attr('data-turbo'))->toBe('false')
         ->and($page->filter(Selectors::MAIN)->count())->toBe(1)
         ->and($page->filter(Selectors::MAIN . Selectors::SKIP_LINK_TARGET . ' ' . Selectors::PAGE)->count())->toBe(1)
         ->and(array_map(fn (string $selector): int => $page->filter($selector)->count(), ['#sy-pa-topbar', Selectors::SIDEBAR, Selectors::SKIP_LINK_TARGET]))->toBe([1, 1, 1])

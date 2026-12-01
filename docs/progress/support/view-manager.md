@@ -101,4 +101,5 @@ A hook renamed after the first tag is caught at registration, as row E3 of [`doc
 
 ### The SPA members are not ported
 
-`spa()` and its three companions switch Livewire's `wire:navigate` mode, which has no counterpart here; a Turbo-driven equivalent would be a design of its own, not a port of these members.
+`spa()` and its three companions switch Livewire's `wire:navigate` mode, and Sylament's `ViewManager` keeps only the render-hook registry, so they are not members of it.
+The four live on the panel, as Filament's `Panel` has them, and drive Turbo Drive instead: [spa-mode.md](../panels/spa-mode.md) records each.

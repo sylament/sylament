@@ -1,3 +1,4 @@
+{%- set hasSpaMode = panel.hasSpaMode -%}
 <!DOCTYPE html>
 <html {{ sy_attrs(htmlAttributes) }}>
     <head>
@@ -11,6 +12,12 @@
                 <link rel="icon" href="{{ favicon starts with 'data:' ? favicon : asset(favicon) }}">
             {% endif %}
             <meta name="sylament-panel" content="{{ panel.getId }}" data-turbo-track="reload">
+            {% guard function csp_nonce %}
+                <meta name="csp-nonce" nonce="{{ csp_nonce('style') }}">
+            {% endguard %}
+            {% if not (hasSpaMode and panel.hasSpaPrefetching) %}
+                <meta name="turbo-prefetch" content="false">
+            {% endif %}
             <title>{% block document_title %}{{ pageTitle }}{% if panel.getBrandName %} — {{ panel.getBrandName }}{% endif %}{% endblock document_title %}</title>
 
             {{ include('@SylamentSupport/partials/ThemeScript/index.html.twig', {
@@ -79,7 +86,7 @@
             {{ sy_render_hook('panels::head.end', scopes: renderHookScopes) }}
         {% endblock document_head %}
     </head>
-    <body {{ sy_attrs({class: 'sy sy-panel-' ~ panel.getId}, bodyAttributes) }}>
+    <body {{ sy_attrs({class: 'sy sy-panel-' ~ panel.getId}, bodyAttributes, stimulus_controller('sylament--panels--spa', {enabled: hasSpaMode, urlExceptions: panel.getSpaUrlExceptions})) }}>
         {% block document_body %}
             {{ sy_render_hook('panels::body.start', scopes: renderHookScopes) }}
 

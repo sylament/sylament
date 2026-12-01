@@ -29,7 +29,7 @@ Two arms, and which one renders is decided by `liveComponentProperty()`.
 | [`activeTab()` / `getActiveTab()`](../../../packages/schemas/src/Components/Tabs.php) | [`Tabs::getActiveTab()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#the-query-string-arm-compares-the-key-the-url-actually-carries) |
 | [`getActiveTabKey()`](../../../packages/schemas/src/Components/Tabs.php) — Sylament-only | — | done | — | [diverges](#two-sylament-only-accessors-carry-what-alpine-read-from-the-client) |
 | [`getActiveLiveComponentTab()`](../../../packages/schemas/src/Components/Tabs.php) — Sylament-only | — | done | — | [diverges](#two-sylament-only-accessors-carry-what-alpine-read-from-the-client) |
-| [`persistTabInQueryString()` / `getTabQueryStringKey()` / `isTabPersistedInQueryString()`](../../../packages/schemas/src/Components/Tabs.php) | [same three](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#the-query-string-arm-compares-the-key-the-url-actually-carries) · [diverges](#the-query-string-arm-resets-on-the-first-live-round-trip-and-is-left-that-way) |
+| [`persistTabInQueryString()` / `getTabQueryStringKey()` / `isTabPersistedInQueryString()`](../../../packages/schemas/src/Components/Tabs.php) | [same three](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#the-query-string-arm-compares-the-key-the-url-actually-carries) · [diverges](#the-query-string-arm-resets-on-the-first-live-round-trip-and-is-left-that-way) · [semantics](#the-query-string-is-written-over-the-entry-with-turbos-history-state-kept) |
 | [`persistTab()` / `isTabPersisted()` (`CanPersistTab`)](../../../packages/schemas/src/Components/Concerns/CanPersistTab.php) | [`Concerns/CanPersistTab.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanPersistTab.php) | done | — | [diverges](#canpersisttabs-property-is-protected-and-the-storage-key-drops-alpines-prefix) |
 | [`liveComponentProperty()` / `getLiveComponentProperty()`](../../../packages/schemas/src/Components/Tabs.php) | [`livewireProperty()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [translations.md](../translations.md#idiom) · [semantics](#server-mode-is-the-livewireproperty-arm-translated-to-ux-live) |
 | [`configureChildSchema()` re-keying in server mode](../../../packages/schemas/src/Components/Tabs.php) | [`getDefaultChildComponents()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [semantics](#the-re-keying-hook-must-run-before-any-key-is-read) |
@@ -68,6 +68,11 @@ The port's [Tabs partial](../../../packages/schemas/templates/partials/Tabs/inde
 **Next step:** flip the placement on a right-to-left direction, read as Filament reads it from `layout.direction`, re-homed into `sylament-schemas` as [`catalogues.md`](../../../.claude/rules/catalogues.md) requires of a key Filament reaches upward for.
 
 ## Semantics
+
+### The query string is written over the entry with Turbo's history state kept
+
+The tabs controller writes the tab into the URL with `history.replaceState(history.state, …)`, so the entry keeps the state Turbo Drive stamped on it ([spa-mode.md](../panels/spa-mode.md#tabs-and-the-wizard-keep-turbos-history-state-and-a-fragment-link-opts-out-of-drive)).
+Filament's script writes `history.replaceState(null, …)` there; under Turbo Drive a `null` state made Back restore the previous page's body under this URL, because Drive reads its restoration index and identifier from `history.state`.
 
 ### A translated label keys the tabs and each tab, as in Filament
 

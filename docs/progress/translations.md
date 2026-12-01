@@ -52,7 +52,7 @@ Every browser event Sylament dispatches or listens to is `sy:<kebab-case name>`,
 A controller's own event is `sy:<controller key>-<event>`, dispatched with `this.dispatch(name, { prefix: 'sy' })`: `sy:sortable-end`, `sy:modal-dismissed`.
 Filament's `modal-closed` (`{ id }`, after any close) has no Sylament counterpart: `sy:modal-dismissed` is another event, bubbling from the dialog with `{}` only when it closes in the browser while the server still holds it open ([modal.md](support/modal.md#the-client-side-close-reports-itself-with-a-symodal-dismissed-event)), so it is not a rename of Filament's.
 The plumbing events take the prefix too (`sy:notification`, `sy:select-refresh-selected-option-label`, `sy:schema-component-method-result`), and so do the action protocol's attributes, `data-sy-action-*`, beside the existing `data-sy-group`.
-Native DOM events (`change`, `input`) and UX LiveComponent's `live:*` events are not ours to name and keep their names.
+Native DOM events (`change`, `input`), UX LiveComponent's `live:*` events and Turbo's `turbo:*` events, which the toolkit listens to and never dispatches, are not ours to name and keep their names.
 Controller identifiers keep `sylament`, and `localStorage` keys keep their names: `sylament.*` for Sylament's own, Filament's shapes for the per-instance ones.
 
 Stimulus's default event prefix is the controller identifier, and Sylament does not use it: the identifier follows the file's path (`sylament--support--sortable`), so a controller that moves between packages would rename its event, and an application that registers a class under an identifier of its own would rename the events it listens to.

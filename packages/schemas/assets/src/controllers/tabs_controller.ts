@@ -269,7 +269,7 @@ export default class extends Controller<HTMLElement> {
     const url = new URL(window.location.href);
     url.searchParams.set(this.queryStringKeyValue, this.#tab);
 
-    history.replaceState(null, document.title, url.toString());
+    history.replaceState(history.state, document.title, url.toString());
   }
 
   #storageKey(): string {

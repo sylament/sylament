@@ -24,6 +24,7 @@ use Sylament\Panels\Panel\Concerns\HasPlugins;
 use Sylament\Panels\Panel\Concerns\HasRenderHooks;
 use Sylament\Panels\Panel\Concerns\HasRoutes;
 use Sylament\Panels\Panel\Concerns\HasSidebar;
+use Sylament\Panels\Panel\Concerns\HasSpaMode;
 use Sylament\Panels\Panel\Concerns\HasSubNavigation;
 use Sylament\Panels\Panel\Concerns\HasTheme;
 use Sylament\Panels\Panel\Concerns\HasTopbar;
@@ -53,6 +54,7 @@ class Panel extends Component
     use HasRenderHooks;
     use HasRoutes;
     use HasSidebar;
+    use HasSpaMode;
     use HasSubNavigation;
     use HasTheme;
     use HasTopbar;

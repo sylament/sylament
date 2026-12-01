@@ -183,6 +183,7 @@ Then run `php apps/website/bin/smoke https://sylament.com var/docs/build` once, 
 ## A red smoke step
 
 The `website-deploy` job ends by re-rendering every live root of the compiled build against `https://sylament.com`, and it fails when any answers anything but 200 or sets a cookie.
+It repeats the replay every 30 seconds for five minutes before it fails, because for a few minutes after a deploy some requests still reach the previous Worker version or a container that has not rolled over to the new image; a red step is therefore a failure that outlasted the rollout.
 A red step after a green `wrangler deploy` means one of two things, and the step's output tells which.
 
 - **Every root answers 400:** the `production` environment's `APP_SECRET` is not the Worker's, so the pages are signed with one secret and the container verifies with another.

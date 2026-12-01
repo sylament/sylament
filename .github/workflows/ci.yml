@@ -314,9 +314,23 @@ jobs:
 
       # The pages were signed with this job's APP_SECRET and the live site holds the Worker's, so a
       # secret that differs, or a deploy that broke the site, fails here instead of in a reader's click.
+      # For a few minutes after a deploy, requests can still reach the previous Worker version and
+      # containers that have not rolled over, so the replay repeats for five minutes before it fails.
       - name: Replay the compiled live roots against the public site
         if: steps.head.outputs.current == 'true'
-        run: php apps/website/bin/smoke https://sylament.com var/docs/build
+        run: |
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if php apps/website/bin/smoke https://sylament.com var/docs/build; then
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 10 ]; then
+              echo "::notice::Replay $attempt of 10 failed; retrying in 30 seconds while the deploy rolls out."
+              sleep 30
+            fi
+          done
+
+          exit 1
 
   split-monorepo:
     if: github.event_name == 'push'

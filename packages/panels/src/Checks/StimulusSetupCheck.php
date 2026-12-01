@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sylament\Panels\Checks;
+
+/**
+ * @internal
+ */
+class StimulusSetupCheck implements Check
+{
+    public function check(CheckContext $context): iterable
+    {
+        $missing = [];
+
+        if (! is_file($context->projectDirectory . '/assets/stimulus_bootstrap.js')) {
+            $missing[] = 'assets/stimulus_bootstrap.js is missing.';
+        }
+
+        if (! $context->getImportMapEntries()->has('@symfony/stimulus-bundle')) {
+            $missing[] = 'The @symfony/stimulus-bundle entry of importmap.php is missing.';
+        }
+
+        if ($missing === []) {
+            return;
+        }
+
+        yield new Finding(
+            Severity::Error,
+            implode(' ', $missing),
+            "Install StimulusBundle's recipe, which creates the bootstrap file and the entry, then run this command again: without them, panel pages render with no controller running. `composer recipes:install symfony/stimulus-bundle --force` rewrites every file the recipe owns, assets/controllers.json included, so review `git diff` afterwards and restore your own changes.",
+        );
+    }
+}

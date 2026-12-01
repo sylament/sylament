@@ -159,5 +159,5 @@ Recorded because the opposite is the natural prediction (a restore re-baselining
 ### An app that omits the controller block loses the guard silently
 
 The `unsaved-changes` block is declared `fetch: eager`, like the package's other controllers, and for a sharper reason: a guard that arms late is absent exactly when it matters.
-It shares their failure mode, though: a consuming application that leaves the block out of its `assets/controllers.json` navigates away from unsaved edits with no prompt and no error anywhere.
-The page still renders and still saves, so the omission is degraded rather than broken, which is why it is recorded here and in [the asset notes](../../internals/assets.md#how-does-a-controller-reach-a-consuming-application) rather than guarded by the toolkit.
+It shares their failure mode, though: a consuming application that leaves the block out of its `assets/controllers.json` navigates away from unsaved edits with no prompt and no error in the page or the log.
+The page still renders and still saves, so the omission is degraded rather than broken, which is why [`sylament:check` names it](check-command.md#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behaviour) and it is recorded here and in [the asset notes](../../internals/assets.md#how-does-a-controller-reach-a-consuming-application) rather than guarded by the toolkit.

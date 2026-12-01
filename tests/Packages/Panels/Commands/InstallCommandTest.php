@@ -142,11 +142,12 @@ it('fails naming each missing piece of the Stimulus setup and advising the recip
     'both' => [['assets/stimulus_bootstrap.js', '@symfony/stimulus-bundle']],
 ]);
 
-it('warns when no live-component route is loaded', function (): void {
+it('fails naming the missing live-component route, after it has written its files', function (): void {
     $tester = $this->installCommand($this->project, router: new Router(new ClosureLoader(), static fn (): RouteCollection => new RouteCollection()));
 
-    expect($tester->execute([]))->toBe(Command::SUCCESS)
-        ->and(($this->display)($tester))->toContain('ux_live_component');
+    expect($tester->execute([]))->toBe(Command::FAILURE)
+        ->and(($this->display)($tester))->toContain('ux_live_component')
+        ->and("{$this->project}/config/routes/sylament_panels.yaml")->toBeFile();
 });
 
 it("warns when the application's controllers.json still imports Sylament's stylesheet", function (): void {
@@ -162,7 +163,11 @@ it("warns when the application's controllers.json still imports Sylament's style
 it('fails naming controllers.json when it holds no valid JSON', function (): void {
     file_put_contents("{$this->project}/assets/controllers.json", '{"controllers": ');
 
-    expect(fn (): int => $this->installCommand($this->project)->execute([]))->toThrow(RuntimeException::class, 'assets/controllers.json is no valid JSON');
+    $tester = $this->installCommand($this->project);
+
+    expect($tester->execute([]))->toBe(Command::FAILURE)
+        ->and(($this->display)($tester))->toContain('assets/controllers.json could not be read')
+        ->toContain('is no valid JSON');
 });
 
 it("reads an empty controllers.json as one that imports nothing", function (): void {
@@ -242,6 +247,13 @@ it('fails with the collision message when the provider exists and fail mode is o
     $command->generatePanel($io, 'archive', isForced: true, failIfExists: true);
 
     expect(file_get_contents("{$this->project}/src/Panels/ArchivePanelProvider.php"))->toContain('->discoverResources(');
+});
+
+it('refuses an id that ends in a line break, which a question never passes but a caller of generatePanel() can', function (): void {
+    $command = $this->installCommandObject($this->project, panelRegistry: new PanelRegistry([]));
+
+    expect(fn () => $command->generatePanel(new SymfonyStyle(new ArrayInput([]), new BufferedOutput()), "ledger\n"))->toThrow(RuntimeException::class, 'The ID must start with a letter')
+        ->and("{$this->project}/src/Panels")->not->toBeDirectory();
 });
 
 it('asks for the panel id again after an answer that is no id', function (): void {
@@ -535,12 +547,12 @@ it('fails naming the part of controllers.json that holds no object, before it wr
     "a package's key" => ["{\"controllers\": {\"@sylament/forms\": [\"select\"]}}\n", 'assets/controllers.json holds no object under "@sylament/forms"'],
 ]);
 
-it('warns that no controller was added when the application has no controllers.json', function (): void {
+it('fails naming the missing controllers.json, adding no controller', function (): void {
     unlink("{$this->project}/assets/controllers.json");
 
     $tester = $this->installCommand($this->project, packages: ($this->packages)());
 
-    expect($tester->execute([]))->toBe(Command::SUCCESS)
+    expect($tester->execute([]))->toBe(Command::FAILURE)
         ->and(($this->display)($tester))->toContain('assets/controllers.json is missing')
         ->and(file_exists("{$this->project}/assets/controllers.json"))->toBeFalse();
 });

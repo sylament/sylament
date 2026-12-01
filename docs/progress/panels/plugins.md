@@ -160,7 +160,7 @@ It cannot yet reach what Sylament has not ported: widgets, the user menu and aut
 
 ### These mistakes fail silently
 
-Each passes every check Sylament runs today and shows only as the symptom named; no console check reports them yet.
+Each passes every check the application runs at boot and shows only as the symptom named; [`sylament:check`](check-command.md) reports the first four, and nothing reports the rest.
 - A catalogue named without `+intl-icu` prints the raw ICU pattern, braces and all.
 - A Stimulus controller missing from `controllers.json` is absent from the compiled controller map, while the page still renders its `data-controller`.
 - A package without the `symfony-ux` keyword is still registered by Flex, which then syncs none of its controllers.

@@ -8,6 +8,9 @@ use JsonException;
 use LogicException;
 use RuntimeException;
 use stdClass;
+use Sylament\Panels\Checks\CheckRunner;
+use Sylament\Panels\Checks\Finding;
+use Sylament\Panels\Checks\StimulusSetupCheck;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
@@ -17,8 +20,6 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\Routing\Route;
-use Symfony\Component\Routing\RouterInterface;
 
 use function Symfony\Component\String\u;
 
@@ -46,9 +47,10 @@ class InstallCommand extends Command
         private readonly string $projectDirectory,
         private readonly ImportMapManager $importMapManager,
         private readonly ImportMapConfigReader $importMapConfigReader,
-        private readonly RouterInterface $router,
         private readonly PanelRegistry $panelRegistry,
         private readonly InstalledPackageReader $installedPackageReader,
+        private readonly CheckRunner $checkRunner,
+        private readonly StimulusSetupCheck $stimulusSetupCheck,
     ) {
         parent::__construct();
     }
@@ -62,14 +64,7 @@ class InstallCommand extends Command
         #[Option('Overwrite the contents of the files if they already exist', shortcut: 'F')]
         bool $force = false,
     ): int {
-        $missing = $this->findMissingStimulusSetup();
-
-        if ($missing !== []) {
-            $io->error([
-                ...array_map(static fn (string $piece): string => "{$piece} is missing.", $missing),
-                "Install StimulusBundle's recipe, which creates the bootstrap file and the entry, then run this command again: without them, panel pages render with no controller running. `composer recipes:install symfony/stimulus-bundle --force` rewrites every file the recipe owns, assets/controllers.json included, so review `git diff` afterwards and restore your own changes.",
-            ]);
-
+        if (Finding::hasError($this->checkRunner->run($io, [$this->stimulusSetupCheck]))) {
             return self::FAILURE;
         }
 
@@ -85,12 +80,10 @@ class InstallCommand extends Command
             return self::FAILURE;
         }
 
-        $this->checkLiveComponentRoute($io);
-        $this->checkStylesheetAutoimport($io);
         $this->installAdminPanel($io, $panels, $force);
         $this->installScaffolding($io, $scaffold);
 
-        return self::SUCCESS;
+        return Finding::hasError($this->checkRunner->run($io)) ? self::FAILURE : self::SUCCESS;
     }
 
     /**
@@ -181,7 +174,7 @@ class InstallCommand extends Command
 
     private function validatePanelId(mixed $value): string
     {
-        if ((! is_string($value)) || (preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/', $value) !== 1)) {
+        if ((! is_string($value)) || (preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*\z/', $value) !== 1)) {
             throw new RuntimeException('The ID must start with a letter, followed by letters, digits, dashes and underscores only.');
         }
 
@@ -205,24 +198,6 @@ class InstallCommand extends Command
     private function isDefaultPanel(string $id): bool
     {
         return array_filter($this->panelRegistry->all(), static fn (Panel $panel, string $panelId): bool => ($panelId !== $id) && $panel->isDefault(), ARRAY_FILTER_USE_BOTH) === [];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function findMissingStimulusSetup(): array
-    {
-        $missing = [];
-
-        if (! is_file($this->path('assets/stimulus_bootstrap.js'))) {
-            $missing[] = 'assets/stimulus_bootstrap.js';
-        }
-
-        if (! $this->importMapConfigReader->getEntries()->has('@symfony/stimulus-bundle')) {
-            $missing[] = 'The @symfony/stimulus-bundle entry of importmap.php';
-        }
-
-        return $missing;
     }
 
     /**
@@ -421,8 +396,6 @@ class InstallCommand extends Command
         $path = $this->path('assets/controllers.json');
 
         if (! is_file($path)) {
-            $io->warning("assets/controllers.json is missing, so no Sylament controller was registered: install StimulusBundle's recipe, then run this command again.");
-
             return;
         }
 
@@ -500,46 +473,6 @@ class InstallCommand extends Command
         $io->writeln('Declared the "' . self::ENTRYPOINT . '" entrypoint: importmap.php was regenerated as `importmap:require` writes it, and any package it lists that was not downloaded yet was downloaded.');
 
         return true;
-    }
-
-    private function checkLiveComponentRoute(SymfonyStyle $io): void
-    {
-        if ($this->router->getRouteCollection()->get('ux_live_component') instanceof Route) {
-            return;
-        }
-
-        $io->warning("No ux_live_component route is loaded, so no panel page can make a live request. Install UX LiveComponent's recipe, which creates config/routes/ux_live_component.yaml: `composer recipes:install symfony/ux-live-component --force` rewrites every file the recipe owns, so review `git diff` afterwards and restore your own changes.");
-    }
-
-    private function checkStylesheetAutoimport(SymfonyStyle $io): void
-    {
-        $path = $this->path('assets/controllers.json');
-
-        if (! is_file($path)) {
-            return;
-        }
-
-        $contents = $this->read($path);
-
-        if (mb_trim($contents) === '') {
-            return;
-        }
-
-        try {
-            $controllers = json_decode($contents, associative: true, flags: JSON_THROW_ON_ERROR);
-        } catch (JsonException $jsonException) {
-            throw new RuntimeException(sprintf('assets/controllers.json is no valid JSON (%s), so the command cannot check it for a stale stylesheet autoimport: fix the file, then run this command again.', $jsonException->getMessage()), previous: $jsonException);
-        }
-
-        foreach ((is_array($controllers) && is_array($controllers['controllers'] ?? null)) ? $controllers['controllers'] : [] as $package) {
-            foreach (is_array($package) ? $package : [] as $controller) {
-                if (is_array($controller) && is_array($controller['autoimport'] ?? null) && (($controller['autoimport']['@sylament/support/styles/index.css'] ?? false) === true)) {
-                    $io->warning('assets/controllers.json still autoimports @sylament/support/styles/index.css. Remove that line: sylament_styles() links the stylesheet, so the autoimport loads it a second time, out of order.');
-
-                    return;
-                }
-            }
-        }
     }
 
     private function read(string $path): string

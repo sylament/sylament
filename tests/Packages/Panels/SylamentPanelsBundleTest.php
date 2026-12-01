@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\Checks\Check;
+use Sylament\Panels\Commands\CheckCommand;
 use Sylament\Panels\Commands\MakeThemeCommand;
 use Sylament\Panels\Navigation\NavigationBuilder;
 use Sylament\Panels\Navigation\NavigationItem;
@@ -63,6 +65,29 @@ it("names the tags an application's classes carry by the values row C2 promises"
         'sylament.panels.relation_manager',
         'sylament.panels.global_search_provider',
     ]);
+});
+
+it("tags every check class by the bundle's own definitions, leaving no autoconfiguration for an application's class that implements Check", function (): void {
+    $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.bundles' => []]));
+    $bundle = new SylamentPanelsBundle();
+
+    $bundle->build($container);
+    $bundle->getContainerExtension()?->load([], $container);
+
+    $expected = array_values(array_map(
+        static fn (string $path): string => 'Sylament\\Panels\\Checks\\' . basename($path, '.php'),
+        array_filter(glob(dirname(__DIR__, 3) . '/packages/panels/src/Checks/*Check.php') ?: [], static fn (string $path): bool => basename($path) !== 'Check.php'),
+    ));
+    $tagged = array_keys($container->findTaggedServiceIds('sylament.panels.check'));
+    sort($tagged);
+    sort($expected);
+
+    expect($tagged)->toHaveCount(12)
+        ->and($tagged)->toBe($expected)
+        ->and(array_filter($tagged, static fn (string $id): bool => $container->getDefinition($id)->isAutoconfigured()))->toBe([])
+        ->and($container->getAutoconfiguredInstanceof())->not->toHaveKey(Check::class)
+        ->and($container->getDefinition('sylament_panels.check_command')->getClass())->toBe(CheckCommand::class)
+        ->and($container->getDefinition('sylament_panels.check_command')->hasTag('console.command'))->toBeTrue();
 });
 
 it('registers the makers only in a kernel that runs MakerBundle, each under a dotted id with its class', function (array $bundles, array $makers): void {

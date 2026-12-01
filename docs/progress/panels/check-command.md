@@ -1,0 +1,157 @@
+---
+description: The sylament:check console command and the check classes it shares with sylament:install, which name each silent setup failure of an application with its repair and exit with a failure on an error.
+ports: []
+owns:
+  - packages/panels/src/Checks/
+  - packages/panels/src/Commands/CheckCommand.php
+---
+# The check command (panels)
+
+[`Commands\CheckCommand`](../../../packages/panels/src/Commands/CheckCommand.php) is `bin/console sylament:check`, which runs every class of [`Checks\`](../../../packages/panels/src/Checks/) against the application as it stands, prints each finding with its repair, and exits with a failure when an error remains.
+[`sylament:install`](install-command.md#the-command-checks-what-other-recipes-own-at-its-end-and-exits-with-a-failure-for-an-error) runs the same checks at its end on a fresh context.
+Filament has no counterpart: a Laravel package registers its own routes, views and translations, so the setups these checks name cannot fail silently there.
+The command and every class under `Checks\` are `@internal`, and the command's name is Internal as `sylament:install`'s is: no row of [stability.md](../../internals/stability.md) lists a console command yet.
+
+## Surface
+
+| Feature | Ports | Status | Blocked by | Detail |
+| --- | --- | --- | --- | --- |
+| `sylament:check`: every finding with its repair, exit 1 on an error, "Sylament is set up" when nothing is found | no counterpart | done | — | [semantics](#the-command-exits-with-failure-only-when-an-error-remains) |
+| The checks change nothing: no write, no download, no compiled asset | no counterpart | done | — | [semantics](#a-check-reads-and-reports-and-changes-nothing) |
+| The severity of a finding | no counterpart | done | — | [semantics](#the-severity-says-who-can-fix-a-finding) |
+| A source that cannot be read, reported once with the checks it skipped, and a check that throws | no counterpart | done | — | [semantics](#a-source-that-cannot-be-read-is-one-error-naming-the-checks-it-skipped) |
+| The checks are tagged by the bundle's own definitions; an application's `Check` class is never run | no counterpart | done | — | [semantics](#only-the-bundles-own-definitions-tag-a-check) |
+| `BundleRegistrationCheck`: a bundle installed and missing from `kernel.bundles` | no counterpart | done | — | [semantics](#an-unregistered-bundle-is-an-error-for-sylament-a-warning-for-a-plugin-and-a-note-for-a-placeholder) |
+| `StimulusSetupCheck`: the bootstrap file and the `@symfony/stimulus-bundle` entry | no counterpart | done | — | [semantics](#the-stimulus-setup-is-the-precondition-install-runs-first) |
+| `ImportmapEntrypointCheck`: each panel's entrypoints in `importmap.php` | no counterpart | done | — | [semantics](#a-panels-entrypoint-must-be-an-entrypoint-of-importmapphp-that-resolves-to-an-asset) |
+| `LiveComponentRouteCheck`: the `ux_live_component` route | no counterpart | done | — | [semantics](#a-missing-live-component-route-is-an-error-because-every-panel-page-is-live) |
+| `CatalogueFormatCheck`: an application catalogue overriding an ICU domain without `+intl-icu` | no counterpart | done | — | [semantics](#an-override-of-an-icu-domain-without-intl-icu-prints-its-placeholders-as-written) |
+| `ControllerRegistrationCheck`: a controller a package declares and `controllers.json` lacks | no counterpart | done | — | [semantics](#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behaviour) |
+| `SymfonyUxKeywordCheck`: a package that declares controllers or entries without the `symfony-ux` keyword | no counterpart | done | — | [semantics](#flex-ignores-a-package-without-the-symfony-ux-keyword-and-deletes-the-controller-entries-added-by-hand) |
+| `PackageImportCheck`: the `path:` entries a `sylament/*` package declares, `@sylament/support` among them | no counterpart | done | — | [semantics](#a-path-entry-a-sylament-package-declares-must-be-in-importmapphp-and-resolve) |
+| `StylesheetAutoimportCheck`: the stale `@sylament/support/styles/index.css` autoimport | no counterpart | done | — | [semantics](#the-stale-stylesheet-autoimport-loads-the-sheet-a-second-time) |
+| `MakerBundleCheck`: MakerBundle missing from a debug kernel | no counterpart | done | — | [semantics](#a-kernel-without-makerbundle-is-a-note-in-debug-only) |
+| `SpaTurboCheck`: a `spa()` panel without Turbo installed, registered and wired | no counterpart | done | — | [semantics](#a-spa-panel-needs-turbo-installed-registered-and-wired) |
+| `DiscoveryRegistrationCheck`: a resource or page in a discovery directory that no service registers | no counterpart | done | — | [semantics](#a-class-in-a-discovery-directory-that-no-service-registers-is-left-out-of-the-panel) |
+| Mixed `@tiptap/*` versions in `importmap.php` | no counterpart | blocked | the rich editor's port | [detail](#mixed-tiptap-versions-are-not-checked-until-the-rich-editor-is-ported) |
+
+## Details
+
+### Mixed `@tiptap/*` versions are not checked until the rich editor is ported
+
+No `@tiptap/*` entry exists in any package's `symfony.importmap` before the rich editor is ported, so a check comparing their versions would compare nothing, and TipTap's release lockstep is unverified.
+The rich editor's port brings the check with the names it compares: the entries `isRemotePackage()` reports under `@tiptap/`, grouped by version, where any inequality is a warning that prints each version with its entries.
+
+## Semantics
+
+### The command exits with failure only when an error remains
+
+`CheckCommand` runs the [`CheckRunner`](../../../packages/panels/src/Checks/CheckRunner.php), which prints each finding as an `error()`, `warning()` or `note()` block holding the message and the repair, errors first, then warnings, then notes, each group in the order the checks run.
+It exits `Command::FAILURE` when any finding is an error and `Command::SUCCESS` otherwise, so a continuous integration job runs it and fails only on what breaks the application; warnings and notes print and exit 0.
+When nothing at all is found it prints `Sylament is set up: no check found anything.`
+
+### A check reads and reports and changes nothing
+
+Every check reads files, container parameters and the installed packages, and no check writes a file, downloads a package, compiles an asset or calls the npm registry; a test checksums a scratch project, `vendor/` and `assets/` included, before and after a run that finds errors, warnings and notes, and finds every file, mode and modification time as it was.
+A check tests that an import map entry's file exists through `AssetMapperRepository::find()` and `findLogicalPath()`, the lookups `ImportMapGenerator` makes, and never through `AssetMapper::getAsset()`, which compiles the asset and throws for the unrelated missing bundle of a controller its import graph reaches.
+
+### The severity says who can fix a finding
+
+An error is something the application's owner can fix and without which the application breaks; a warning may be deliberate, degrades only part of the application, or is a third party's to fix, such as a plugin's; a note is advice.
+That rule is why a plugin's bundle, catalogue or controller is at most a warning, since a continuous integration job would otherwise fail on a defect its owner cannot repair.
+A missing `ux_live_component` route is therefore an error, which supersedes the earlier ruling that `sylament:install` warns about it, because every live request of a panel page fails without it.
+
+### A source that cannot be read is one error naming the checks it skipped
+
+The [`CheckContext`](../../../packages/panels/src/Checks/CheckContext.php) memoises each source a run reads: the panels, the routes, `importmap.php`'s entries, the installed packages, `assets/controllers.json`, a package's `symfony` section, and the kernel's bundles and debug flag.
+A source that fails (a provider whose `panel()` throws, a `controllers.json` that is no JSON, an unreadable `package.json`) is memoised as a failure: the first check to read it is told so, every later one is skipped, and the runner prints one error, `<subject>: <cause>`, whose repair names the checks that did not run.
+A cause is therefore reported once, where reading each source in each check would report a throwing provider twice, once as the panels and again as the router's loading failure; the routes are read through the panels first for that reason.
+A check that throws for any other reason becomes an error `The check <Name> failed: <message>`, and the checks after it still run.
+A `package.json` that fails stops the checks that read it for the packages after it too, since the failure is the source's.
+
+### Only the bundle's own definitions tag a check
+
+The bundle loads the `Checks\*Check.php` classes as services and tags each `sylament.panels.check` itself, and the runner takes them with `tagged_iterator`.
+No autoconfiguration and no public constant exists for the tag, so a class an application writes to implement the `@internal` `Check` interface is never collected; [`bundles.md`](../../../.claude/rules/bundles.md) keeps public constants for the tags an application's classes carry.
+A plugin cannot add a check either: the set is closed.
+A test pins that the tagged set equals the `*Check.php` files, that no instance of `Check` is autoconfigured, and that the kernel's command never prints a fixture application's check.
+
+### An unregistered bundle is an error for Sylament, a warning for a plugin and a note for a placeholder
+
+`BundleRegistrationCheck` reads each installed `symfony-bundle` package of `vendor/composer/installed.json`, derives its candidate bundle classes as Flex's `SymfonyBundle::extractClassNames()` does from each PSR-4 namespace, keeps those whose file exists, and compares them with the kernel's `kernel.bundles`.
+A `sylament/*` package none of whose bundles is registered is an error, because Flex 2.11 registers none of Sylament's bundles and Flex 2.12 registers them all ([why](../../internals/bundles.md#why-does-an-application-register-the-bundles-by-hand)).
+A plugin is a `symfony-bundle` outside `sylament/*` whose `require` names a `sylament/*` package; an unregistered one is a warning, since leaving it out may be deliberate.
+A Sylament bundle that declares none of `build`, `boot`, `configure`, `loadExtension`, `prependExtension` or `getContainerExtension` itself (infolists' and widgets' placeholders) is a note: its absence changes nothing yet.
+A dev package is skipped unless the kernel runs in debug, since its registration is dev-only.
+Support and schemas never reach this check when unregistered, because the container fails to compile first with Symfony's own message.
+
+### The Stimulus setup is the precondition install runs first
+
+`StimulusSetupCheck` reports `assets/stimulus_bootstrap.js` and the `@symfony/stimulus-bundle` entry of `importmap.php` when missing, as one error that names each piece and advises StimulusBundle's recipe once with its `--force` caveat.
+`sylament:install` runs this one check first and stops before any write when it finds the error, so it is the one check that also guards a write ([semantics](install-command.md#a-missing-stimulus-setup-fails-before-anything-is-written)).
+The bootstrap file's name is the recipe's convention, so an application that renamed it fails the check without being broken.
+
+### A panel's entrypoint must be an entrypoint of importmap.php that resolves to an asset
+
+`ImportmapEntrypointCheck` reads `getImportmapEntrypoints()` of every panel, never the name `sylament` alone, since a panel can load others (`->importmap(['sylament', 'admin'])`).
+Each name must be an entry of `importmap.php`, marked `'entrypoint' => true`, and, for a local entry, its path must resolve to an asset, or the page fails to render; a remote entry has no file to resolve.
+The repair for the `sylament` entry is `sylament:install`, and for another name the line to add or the call to remove.
+
+### A missing live-component route is an error because every panel page is live
+
+`LiveComponentRouteCheck` reports a route collection without `ux_live_component`, which UX LiveComponent's recipe creates in `config/routes/ux_live_component.yaml`, and advises the recipe with the caveat that `composer recipes:install --force` rewrites every file it owns.
+It reads the routes through the panels, so a throwing provider is [one failure](#a-source-that-cannot-be-read-is-one-error-naming-the-checks-it-skipped).
+
+### An override of an ICU domain without intl-icu prints its placeholders as written
+
+A domain is ICU when its `sylament/*` or plugin package ships any `<domain>+intl-icu.*` file, which keeps `validators` (shipped plain) out with no special case.
+`CatalogueFormatCheck` scans the file names of the application's `translations/` directory (the `translator.default_path` parameter, absent when the translator is off) for a file in such a domain whose name lacks `+intl-icu`, because `Translator::trans()` uses the ICU formatter only when the first catalogue defining the id holds it under `<domain>+intl-icu`, so a plain override prints `{label}` and a plural pattern as written ([why](../../internals/i18n.md)).
+It scans names, never loads a catalogue, because a catalogue diff goes silent without `framework.enabled_locales`; a subdirectory or a path added through `framework.translator.paths` is not scanned.
+An override of a Sylament domain is an error; an override of a plugin's domain is a warning.
+The repair renames the file to `<domain>+intl-icu.<locale>.<format>`.
+
+### A controller a package declares and controllers.json lacks renders without behaviour
+
+`ControllerRegistrationCheck` reads each package's `symfony.controllers` from its `assets/package.json`, found where Flex looks (`assets/`, `Resources/assets/`, `src/Resources/assets/`), and compares the enabled ones with `assets/controllers.json`, because StimulusBundle skips a controller the file does not list without a message ([why](../../internals/assets.md#how-does-a-controller-reach-a-consuming-application)).
+Its scope is each `sylament/*` package and the two UX packages `sylament:install` synchronizes, `symfony/stimulus-bundle` and `symfony/ux-live-component`, whose missing controller is an error, and each plugin, whose missing controller is a warning, since `sylament:install` does not read plugins.
+A controller declared `enabled: false` is skipped.
+A missing `assets/controllers.json` is one error counting the controllers the packages declare, and nothing when none is declared.
+The repair for Sylament is `sylament:install`, or `composer update "sylament/*"` under Flex; for a plugin it is the keyword Flex needs, or the entry by hand.
+Every check reads `assets/controllers.json` at the path StimulusBundle's default names, because the configured one is not exposed as a parameter.
+
+### Flex ignores a package without the symfony-ux keyword and deletes the controller entries added by hand
+
+`SymfonyUxKeywordCheck` warns about a `sylament/*` package or a plugin that declares controllers or import map entries in its `assets/package.json` but whose `composer.json` lacks the `symfony-ux` keyword, which `installed.json` records.
+Flex 2.12 syncs a package's `symfony` section only with the keyword, and rebuilds `controllers.json` without a keyword-less package's entries, so a controller added by hand disappears on the next `composer update`.
+It is a warning, because the fix is its author's: `"keywords": ["symfony-ux"]`.
+
+### A path entry a Sylament package declares must be in importmap.php and resolve
+
+`PackageImportCheck` reads each `sylament/*` package's `symfony.importmap` for `path:` declarations, `@sylament/support` today, and requires an entry of that name that is local and resolves to an asset, in the logical form of a symlinked install or the path form of a mirrored one.
+Reading the declaration, not the package's name, keeps the check data-driven, and flags a remote entry or a path no asset path holds, which Flex never rewrites once it exists.
+It is an error, because every dist controller that imports `@sylament/support` fails to load without it.
+
+### The stale stylesheet autoimport loads the sheet a second time
+
+`StylesheetAutoimportCheck` warns when a controller of `assets/controllers.json` autoimports `@sylament/support/styles/index.css`, because StimulusBundle reads the application's copy only, so the line survives the package's own removal and loads the sheet again beside `sylament_styles()`, out of order.
+An empty file reads as one that autoimports nothing; the file's other failures are the source's ([semantics](#a-source-that-cannot-be-read-is-one-error-naming-the-checks-it-skipped)).
+
+### A kernel without MakerBundle is a note in debug only
+
+`MakerBundleCheck` notes that the `make:sylament-*` commands register only when MakerBundle is in the kernel, saying whether the package is installed (`installed, but the kernel does not register it`) or not, and printing `composer require --dev symfony/maker-bundle`.
+It reports nothing outside debug, because MakerBundle's recipe registers it for dev only and a prod run would print advice as a gap; it is never an error.
+
+### A spa panel needs Turbo installed, registered and wired
+
+`SpaTurboCheck` calls `hasSpaMode()` of each panel, so a `Closure` condition is evaluated as the panel evaluates it, and turns that getter's `LogicException` (`symfony/ux-turbo` is missing, [spa-mode.md](spa-mode.md)) into the panel's error, then goes on to the next panel.
+For a panel whose `spa()` holds, it reports one error naming each piece that is missing: `symfony/ux-turbo` among the installed packages, `Symfony\UX\Turbo\TurboBundle` among the kernel's bundles, an `@hotwired/turbo` entry in `importmap.php` and the `turbo-core` controller enabled in `controllers.json`, since without them `spa()` silently does nothing.
+`sylament:install` synchronizes only StimulusBundle and UX LiveComponent, so an application without Flex can lack these.
+The repair is `composer require symfony/ux-turbo` for a package that is missing, and the registration, the entry and the controller by hand for one that is installed and not wired.
+
+### A class in a discovery directory that no service registers is left out of the panel
+
+`DiscoveryRegistrationCheck` lists the PHP files of each directory a panel passes to `discoverResources()` and `discoverPages()` ([discovery.md](discovery.md)), derives each class from the namespace and the file's path, and warns about a class the panel would list that the compiled [`DiscoverableComponents`](../../../packages/panels/src/DependencyInjection/DiscoverableComponents.php) lacks, which only a missing service explains (an `exclude` of the application's service glob, or a directory outside it).
+It applies the compiler passes' own filter: a concrete `Resource` or `Page` that is not a `SimplePage`, whose `isDiscovered()` holds and that carries no `#[AsDecorator]`.
+It loads each class through the autoloader, so a class file that fails to load is a fatal no `try` catches, and a file whose class does not match its path is skipped.
+A decorator the application declares in configuration rather than by attribute is a false positive.
+It is a warning, since leaving a class out may be deliberate.

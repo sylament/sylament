@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Sylament\Panels;
 
 use Doctrine\Persistence\ManagerRegistry;
+use Sylament\Panels\Checks\CheckRunner;
+use Sylament\Panels\Checks\StimulusSetupCheck;
+use Sylament\Panels\Commands\CheckCommand;
 use Sylament\Panels\Commands\InstallCommand;
 use Sylament\Panels\Commands\InstalledPackageReader;
 use Sylament\Panels\Commands\MakePageCommand;
@@ -59,6 +62,12 @@ class SylamentPanelsBundle extends SylamentBundle
     public const string GLOBAL_SEARCH_PROVIDER_TAG = 'sylament.panels.global_search_provider';
 
     public const string PLUGIN_TAG = 'sylament.panels.plugin';
+
+    /**
+     * Private, and tagged by the definitions below alone: no autoconfiguration reaches it, so an application's class that
+     * implements the `@internal` `Check` is never collected.
+     */
+    private const string CHECK_TAG = 'sylament.panels.check';
 
     /**
      * The bundle a kernel that wants a theme built on tailwind:build runs; its class is not installed here, so the guard
@@ -160,14 +169,34 @@ class SylamentPanelsBundle extends SylamentBundle
                     '$environment' => param('kernel.environment'),
                 ])
                 ->tag('routing.route_loader')
+            ->load(__NAMESPACE__ . '\\Checks\\', __DIR__ . '/Checks/*Check.php')
+                ->exclude([__DIR__ . '/Checks/Check.php'])
+                ->autowire()
+                ->tag(self::CHECK_TAG)
+            ->set('sylament_panels.check_runner', CheckRunner::class)
+                ->args([
+                    '$checks' => tagged_iterator(self::CHECK_TAG),
+                    '$projectDirectory' => param('kernel.project_dir'),
+                    '$bundles' => param('kernel.bundles'),
+                    '$isDebug' => param('kernel.debug'),
+                    '$panelRegistry' => service(PanelRegistry::class),
+                    '$importMapConfigReader' => service('asset_mapper.importmap.config_reader'),
+                    '$assetMapperRepository' => service('asset_mapper.repository'),
+                    '$router' => service('router'),
+                    '$installedPackageReader' => inline_service(InstalledPackageReader::class),
+                ])
+            ->set('sylament_panels.check_command', CheckCommand::class)
+                ->args(['$checkRunner' => service('sylament_panels.check_runner')])
+                ->tag('console.command')
             ->set('sylament_panels.install_command', InstallCommand::class)
                 ->args([
                     '$projectDirectory' => param('kernel.project_dir'),
                     '$importMapManager' => service('asset_mapper.importmap.manager'),
                     '$importMapConfigReader' => service('asset_mapper.importmap.config_reader'),
-                    '$router' => service('router'),
                     '$panelRegistry' => service(PanelRegistry::class),
                     '$installedPackageReader' => inline_service(InstalledPackageReader::class),
+                    '$checkRunner' => service('sylament_panels.check_runner'),
+                    '$stimulusSetupCheck' => service(StimulusSetupCheck::class),
                 ])
                 ->tag('console.command')
             ->load(__NAMESPACE__ . '\\Twig\\Components\\', __DIR__ . '/Twig/Components/')

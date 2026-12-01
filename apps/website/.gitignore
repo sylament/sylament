@@ -8,3 +8,5 @@
 /shell/public/docs/
 /shell/public/llms.txt
 /shell/public/favicon.svg
+/.wrangler
+/.dev.vars

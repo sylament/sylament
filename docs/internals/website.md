@@ -138,10 +138,11 @@ Both are pinned exactly, because Starlight is pre-1.0 and its minor releases bre
 
 ## Operating the site
 
-The one-time steps below are the owner's; CI's `website-deploy` job does the rest after every push to `main` that passes every gate.
+The one-time steps below are the owner's; CI's `website-deploy` job does the rest after every push to `main` that passes every gate, and replays the compiled pages against the live site afterwards (see [A red smoke step](#a-red-smoke-step)).
 The first deploy runs from the owner's machine with the same commands as the job, before CI takes over, and after steps 1 to 3.
 Export `APP_SECRET` with the exact value given to `wrangler secret put` in step 3 before compiling: locally an unset variable falls back to the development default, the compile succeeds, and the pages ship signed with a secret the container does not hold.
 Export `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` too, because Wrangler's OAuth login would otherwise bypass the token, which is then first exercised by CI: `APP_SECRET=<value> composer docs:compile && pnpm --dir apps/website build && CLOUDFLARE_API_TOKEN=<token> CLOUDFLARE_ACCOUNT_ID=<id> pnpm --dir apps/website exec wrangler deploy`.
+Then run `php apps/website/bin/smoke https://sylament.com var/docs/build` once, which is the check CI makes after each deploy and proves the exported value is the Worker's.
 
 1. **Create the API token.** In the Cloudflare dashboard, create an account API token scoped to the one account and to the `sylament.com` zone, from the "Edit Cloudflare Workers" template.
    Check that it holds at least:
@@ -156,7 +157,7 @@ Export `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` too, because Wrangler'
 2. **Add the GitHub Actions secrets** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `APP_SECRET`, in the repository's Settings, Secrets and variables, Actions.
    Make `APP_SECRET` a long random string, for example the output of `openssl rand -hex 32`.
 3. **Set the Worker's secret** with the same value: `pnpm --dir apps/website exec wrangler secret put APP_SECRET`.
-   The compile signs every live example with `APP_SECRET` and the container verifies it, so a mismatch makes every interaction fail while the pages still look right.
+   The compile signs every live example with `APP_SECRET` and the container verifies it, so a mismatch makes every interaction fail while the pages still look right, which the smoke step after each deploy catches.
    Set the secret before the first deploy that serves traffic, and again whenever the GitHub secret changes.
 4. **Add a rate-limiting rule** for the backend paths, in the dashboard under the zone's Security, then WAF, then Rate limiting rules.
    - Expression: `starts_with(http.request.uri.path, "/_components/") or starts_with(http.request.uri.path, "/docs-preview") or http.request.uri.path eq "/_wake"`.
@@ -175,3 +176,14 @@ Export `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` too, because Wrangler'
    3. re-run the latest `website-deploy` job, which recompiles every page with the new secret.
 
    Between steps 2 and 3 the live pages carry signatures of the old secret and their interactions fail; run both steps back to back.
+
+## A red smoke step
+
+The `website-deploy` job ends by re-rendering every live root of the compiled build against `https://sylament.com`, and it fails when any answers anything but 200 or sets a cookie.
+A red step after a green `wrangler deploy` means one of two things, and the step's output tells which.
+
+- **Every root answers 400:** the GitHub secret `APP_SECRET` is not the Worker's, so the pages are signed with one secret and the container verifies with another.
+  Set the Worker's secret to the GitHub secret's value (`wrangler secret put APP_SECRET`) and re-run the job, which recompiles every page; or fix the GitHub secret and re-run the job.
+- **One root answers 5xx, or none answers:** the deploy broke the site, most often an example that needs a package a `--no-dev` install lacks, or a container that did not start.
+  Read the Worker's logs in the dashboard, and revert the commit or fix it forward.
+  A 429 means the rate-limit rule of step 4 fired, because too many requests came from the runner's address; re-run the job.

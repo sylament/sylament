@@ -282,10 +282,16 @@ jobs:
 
       - run: pnpm --dir apps/website build
 
-      - run: pnpm --dir apps/website exec wrangler deploy
+      - name: Deploy the Worker
+        run: pnpm --dir apps/website exec wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # The pages were signed with this job's APP_SECRET and the live site holds the Worker's, so a
+      # secret that differs, or a deploy that broke the site, fails here instead of in a reader's click.
+      - name: Replay the compiled live roots against the public site
+        run: php apps/website/bin/smoke https://sylament.com var/docs/build
 
   split-monorepo:
     if: github.event_name == 'push'

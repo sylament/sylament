@@ -15,6 +15,7 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
+use Symfony\UX\TwigComponent\Attribute\PostMount;
 
 /**
  * Hosts a schema example as a live form: the components its file returns, bound to `data`,
@@ -54,6 +55,17 @@ final class SchemaExample implements InteractsWithSchemas
         #[Autowire(param: 'sylament_docs.source_root')]
         private readonly string $sourceRoot,
     ) {
+    }
+
+    /**
+     * Fills the form once its props are set, which gives `data` the key of every field: the
+     * browser only sets a model its props hold, so a host that mounts with an empty `data`
+     * throws on the first keystroke.
+     */
+    #[PostMount]
+    public function fillForm(): void
+    {
+        $this->getSchema('form')->fill();
     }
 
     public function schemas(): array

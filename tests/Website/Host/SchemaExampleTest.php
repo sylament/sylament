@@ -38,6 +38,12 @@ it('accepts a valid name on submit', function (): void {
         ->assertHasNoFormErrors();
 });
 
+it('hands the browser a state path for every field, since a live root only sets a model it was rendered with', function (): void {
+    $props = new Crawler((string) ($this->host)(true)->render())->filter('[data-live-props-value]')->attr('data-live-props-value');
+
+    expect(json_decode((string) $props, true, flags: JSON_THROW_ON_ERROR)['data'])->toHaveKey('name');
+});
+
 it('keys the fields by the example key, so two examples on a page share no id', function (): void {
     $crawler = new Crawler((string) ($this->host)(true)->render());
 

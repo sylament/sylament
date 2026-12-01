@@ -34,7 +34,6 @@ try {
         ExampleClassLoader::register($sourceRoot);
     }
 
-    // The environment the console way: `--env`/`-e`, then `APP_ENV`, then `docs`; debug is off in `prod`.
     $environment = new ArgvInput()->getParameterOption(['--env', '-e'], getenv('APP_ENV') ?: 'docs', onlyParams: true);
 
     if (! is_string($environment) || $environment === '') {

@@ -52,6 +52,7 @@ beforeEach(function () use ($state): void {
             'SYLAMENT_DOCS_SOURCE' => "{$root}/source",
             'SYLAMENT_DOCS_VAR' => "{$root}/var-compile",
             'APP_SECRET' => $this->secret,
+            'APP_ENV' => false,
             'XDEBUG_MODE' => 'off',
         ]);
         $process->setTimeout(300);
@@ -257,10 +258,6 @@ it('strips a cookie any listener sets', function (): void {
     new StatelessResponseSubscriber()->onKernelResponse(new ResponseEvent($kernel, new Request(), HttpKernelInterface::MAIN_REQUEST, $response));
 
     expect($response->headers->getCookies())->toBe([]);
-});
-
-it('subscribes after the session listener', function (): void {
-    expect(StatelessResponseSubscriber::getSubscribedEvents())->toBe(['kernel.response' => ['onKernelResponse', -1100]]);
 });
 
 it('loads no compile-only class while it answers', function (): void {

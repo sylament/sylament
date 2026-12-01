@@ -23,6 +23,7 @@ beforeEach(function (): void {
         $process = new Process([PHP_BINARY, 'apps/website/bin/docs', 'docs:compile', ...$arguments], dirname(__DIR__, 3), [
             'SYLAMENT_DOCS_SOURCE' => $this->source,
             'SYLAMENT_DOCS_VAR' => $root . '/var',
+            'APP_ENV' => false,
             'XDEBUG_MODE' => 'off',
         ]);
         $process->setTimeout(300);
@@ -255,6 +256,7 @@ it('keeps live roots in the docs tree and writes no frame for an action', functi
 
     $process = new Process([PHP_BINARY, 'apps/website/bin/docs', 'docs:compile', '--out', $out], dirname(__DIR__, 3), [
         'SYLAMENT_DOCS_VAR' => dirname($this->build),
+        'APP_ENV' => false,
         'XDEBUG_MODE' => 'off',
     ]);
     $process->setTimeout(300);

@@ -209,6 +209,8 @@ jobs:
 
       - run: pnpm --dir apps/website build
 
+      - run: docker build -f apps/website/docker/Dockerfile -t sylament-website .
+
   split-monorepo:
     if: github.event_name == 'push'
 

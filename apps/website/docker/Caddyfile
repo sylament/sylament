@@ -1,0 +1,29 @@
+{
+	# Only the Worker reaches this server, and nothing asks for a certificate or a runtime config change.
+	admin off
+	auto_https off
+	frankenphp
+}
+
+:8080 {
+	root * /app/apps/website/public
+	encode zstd gzip
+
+	# A built page or asset is served as a file; every PHP file goes to PHP.
+	@static {
+		not path *.php
+		file {
+			try_files {path} {path}/index.html
+		}
+	}
+	handle @static {
+		rewrite * {http.matchers.file.relative}
+		file_server
+	}
+
+	handle {
+		php_server {
+			file_server off
+		}
+	}
+}

@@ -1,0 +1,57 @@
+# The served docs kernel. Build context: the repository root, after `composer docs:compile` and
+# `pnpm --dir apps/website build`:
+#   docker build --platform linux/amd64 -f apps/website/docker/Dockerfile -t sylament-website .
+FROM dunglas/frankenphp:1.14.0-php8.5.13-bookworm AS base
+
+RUN install-php-extensions intl
+
+FROM base AS vendor
+
+COPY --from=composer:2.11.3 /usr/bin/composer /usr/bin/composer
+
+# Composer unpacks dist archives with it.
+RUN install-php-extensions zip
+
+WORKDIR /app
+# The classmap needs the autoloaded directories present, so every package and the website's own
+# `src/` come along; the lock is the checkout's own, which CI resolves before building.
+COPY composer.json composer.lock ./
+COPY packages ./packages
+COPY apps/website/src ./apps/website/src
+
+RUN composer install --no-dev --no-scripts --classmap-authoritative --no-interaction
+
+FROM base
+
+WORKDIR /app
+
+COPY --from=vendor /app/vendor ./vendor
+COPY packages ./packages
+COPY composer.json ./
+COPY apps/website/bin ./apps/website/bin
+COPY apps/website/config ./apps/website/config
+COPY apps/website/src ./apps/website/src
+COPY apps/website/templates ./apps/website/templates
+COPY apps/website/assets ./apps/website/assets
+COPY apps/website/public ./apps/website/public
+# Astro's output sits beside `index.php`, so the image serves the whole site.
+COPY apps/website/shell/dist/ ./apps/website/public/
+COPY docs/public ./docs/public
+COPY var/docs/build/example-classes.php ./var/docs/build/example-classes.php
+
+COPY apps/website/docker/php.ini "$PHP_INI_DIR/conf.d/zz-sylament.ini"
+COPY apps/website/docker/Caddyfile /etc/frankenphp/Caddyfile
+
+ENV APP_ENV=prod \
+    SYLAMENT_DOCS_SOURCE=/app/docs/public \
+    SYLAMENT_DOCS_CLASS_MAP=/app/var/docs/build/example-classes.php
+
+# APP_SECRET is never baked in: the server reads it at run time, and the build holds only the
+# kernel's non-secret development default.
+RUN php apps/website/bin/docs cache:warmup --env=prod \
+    && useradd --system --home-dir /app --shell /usr/sbin/nologin sylament \
+    && chown -R sylament:sylament /app/var /config/caddy /data/caddy
+
+USER sylament
+
+EXPOSE 8080

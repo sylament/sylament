@@ -1,0 +1,17 @@
+**
+!composer.json
+!composer.lock
+!packages/**
+!apps/website/bin/**
+!apps/website/config/**
+!apps/website/src/**
+!apps/website/templates/**
+!apps/website/assets/**
+!apps/website/public/**
+!apps/website/shell/dist/**
+!apps/website/docker/**
+!docs/public/**
+!var/docs/build/example-classes.php
+**/node_modules
+**/.git
+packages/*/vendor

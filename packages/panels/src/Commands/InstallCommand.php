@@ -38,9 +38,9 @@ class InstallCommand extends Command
     private const string PATH_PREFIX = 'path:';
 
     /**
-     * The directories of the default panel's discovery, which another panel's studly ID may not name.
+     * The directories of the default panel's discovery, lowercased because discovery matches a namespace prefix case-insensitively, which another panel's studly ID may not name in any letter case.
      */
-    private const array DEFAULT_PANEL_DIRECTORIES = ['Resources', 'Pages'];
+    private const array DEFAULT_PANEL_DIRECTORIES = ['resources', 'pages'];
 
     public function __construct(
         private readonly string $projectDirectory,
@@ -187,7 +187,7 @@ class InstallCommand extends Command
 
         $studly = $this->studly(lcfirst($value));
 
-        if (in_array($studly, self::DEFAULT_PANEL_DIRECTORIES, true) && (! $this->isDefaultPanel(lcfirst($value)))) {
+        if (in_array(mb_strtolower($studly), self::DEFAULT_PANEL_DIRECTORIES, true) && (! $this->isDefaultPanel(lcfirst($value)))) {
             throw new RuntimeException(sprintf('A panel beside the default one cannot take the ID "%s": its directory src/Sylament/%s would sit inside the one the default panel discovers, so its classes would list in both panels. Pick another ID.', $value, $studly));
         }
 

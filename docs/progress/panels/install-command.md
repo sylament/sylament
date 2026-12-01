@@ -116,7 +116,7 @@ Filament's generated provider uses `app/Filament/{Id}/` for a panel that is not 
 
 With `$failIfExists` and no `$isForced`, `generatePanel()` throws a `RuntimeException` with a maker's collision message, `src/Panels/<Class>.php already exists: run the command again with --force to overwrite it.`, in place of printing "Skipped", so a caller that must not leave an old provider in place gets the failure; `--force` still overwrites.
 `sylament:install --panels` leaves the fail mode off and keeps skipping.
-A panel beside the default one whose studly id is `Resources` or `Pages` is refused where the id is validated, before any write, because its directory `src/Sylament/Resources` would be the default panel's, and every class there would list in both panels; the default panel may take either id, since its directory carries no id.
+A panel beside the default one whose studly id is `Resources` or `Pages`, in any letter case (`RESOURCES`, `re-sources`), is refused where the id is validated, before any write, because discovery matches a namespace prefix case-insensitively, so a directory `src/Sylament/ReSources` would sit under the default panel's prefix, and every class there would list in both panels; the default panel may take either id, since its directory carries no id.
 
 ## Divergences
 

@@ -221,7 +221,7 @@ it("refuses a panel beside the default one under an id whose directory is the de
 
     expect(fn () => $command->generatePanel($io, $id))->toThrow(RuntimeException::class, 'inside the one the default panel discovers')
         ->and(file_exists("{$this->project}/src/Panels/" . ucfirst($id) . 'PanelProvider.php'))->toBeFalse();
-})->with(['resources', 'pages']);
+})->with(['resources', 'pages', 'RESOURCES', 'Pages', 're-sources', 'pA_ges']);
 
 it('accepts the default panel under an id the other panels may not use', function (): void {
     $command = $this->installCommandObject($this->project, panelRegistry: new PanelRegistry([]));

@@ -26,7 +26,7 @@ description: What each package manifest and ignore file declares, when a depende
 
 ## Deliberate omissions
 
-Each but the test tooling is left undeclared because a package the importer already requires hard-requires it; declare it the moment that host could leave the importer's graph.
+Each but the test tooling and the maker imports is left undeclared because a package the importer already requires hard-requires it; declare it the moment that host could leave the importer's graph.
 
 - **`twig/twig`** in six packages: `sylament/support` requires it.
 - **`symfony/ux-icons`** in `panels` (`PanelIconFinder`): `sylament/support` requires it.
@@ -41,6 +41,7 @@ Each but the test tooling is left undeclared because a package the importer alre
 - **`symfony/dependency-injection`, `symfony/http-kernel`, `symfony/framework-bundle`** everywhere: every package requires `support`, whose `symfony/stimulus-bundle` requires the first two and whose `symfony/ux-icons` requires framework-bundle.
 - **`league/flysystem`** in `tables` (`ImageColumn`): `sylament/forms` requires it, and only the disk-path arm reaches it.
 - **`psr/log`** in `tables` (`HasColumns`' logger): `symfony/http-kernel`, which support's `symfony/stimulus-bundle` requires, requires it.
+- **`symfony/console` and Composer's `ClassLoader`** in `support` (`Commands/`): the code is dead without the suggested `symfony/maker-bundle`, which requires `symfony/console`, and `ClassLoader` is Composer's own generated autoloader, never a package; each package's makers register behind the same `MakerBundle` guard. `panels` declares `symfony/console` because its `InstallCommand` runs without MakerBundle.
 - **PHPUnit and Symfony's test tooling** in `src/Testing` (`PHPUnit\Framework\Assert`, `KernelBrowser` and the `browser-kit`, `dom-crawler` and `css-selector` it runs on): never declared, not even as a `suggest`, as Symfony's own `Test\` namespaces leave them undeclared, because only an application's test suite loads that code, and that suite installs them.
 
 Background: `docs/internals/dependencies.md`, `docs/internals/monorepo.md`.

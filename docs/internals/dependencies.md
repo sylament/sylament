@@ -81,6 +81,14 @@ Notes on particular rows:
 - **The framework-bundle trio.** No shipped `src/` outside `Testing/` imports a framework-bundle name: `panels`' `Routing\PanelRouteLoader` reaches the router through the `routing.route_loader` tag its bundle adds by hand, with no marker interface. A package that comes to import one still finds it, because `support` requires `symfony/ux-icons`, which requires framework-bundle; declare framework-bundle in that package the day `support` stops requiring `ux-icons`.
 - **`league/flysystem` in `tables`.** Only `ImageColumn`'s disk-path arm reaches the flysystem symbols, through the registry. A column whose state is already a URL works with no flysystem installed.
 
+## Maker imports ride on the suggested MakerBundle
+
+`support`'s `Commands/` imports `Symfony\Component\Console\*` and Composer's `ClassLoader` (`Commands\Concerns\CanManipulateFiles`, `Commands\MakeViewComponentCommand`), and no manifest of `support` declares `symfony/console`.
+Every class there extends or serves `AbstractMaker`, and a bundle registers a maker only when `SylamentBundle::hasKernelBundle()` finds `MakerBundle`, so none of it is instantiated or autoloaded without that suggested package, whose own manifest requires `symfony/console`; the guard table's `symfony/maker-bundle` row covers the rest.
+`ClassLoader` is the autoloader Composer generates into every install, which no package provides.
+`panels` declares `symfony/console` all the same, because its `InstallCommand` runs without MakerBundle.
+Were a `support` class outside `Commands/` to import console, `support` would declare it, as every package inherits what support requires.
+
 ## Test tooling is imported, never declared
 
 `src/Testing` imports PHPUnit (`PHPUnit\Framework\Assert`, in `actions`, `forms`, `notifications`, `schemas` and `tables`) and Symfony's test tooling: framework-bundle's `KernelBrowser` (in `actions` and `tables`), which runs on `symfony/browser-kit`, `symfony/dom-crawler` (whose `Crawler` `tables` reads a render with) and `symfony/css-selector`, and `symfony/http-foundation`'s `ResponseHeaderLocationSame` (in `actions`), a PHPUnit constraint from a package `actions` requires for its own code.

@@ -159,6 +159,9 @@ final class Smoke
     {
         $response = ['status' => 0, 'headers' => [], 'body' => ''];
 
+        // PHP sends no User-Agent of its own, and Cloudflare's Browser Integrity Check challenges a request without one.
+        $headers = ['User-Agent: sylament-smoke', ...$headers];
+
         for ($attempt = 1; $attempt <= self::ATTEMPTS; $attempt++) {
             if ($this->requests++ > 0) {
                 usleep(self::PACE_MICROSECONDS);

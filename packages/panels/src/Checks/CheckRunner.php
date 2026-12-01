@@ -65,7 +65,7 @@ readonly class CheckRunner
         }
 
         foreach ($failedSources as $source => $failure) {
-            $findings[] = new Finding($failure->severity, $failure->getMessage(), sprintf('Fix the cause; these checks, which need it, did not run: %s.', implode(', ', $skipped[$source] ?? [])));
+            $findings[] = new Finding(Severity::Error, $failure->getMessage(), sprintf('Fix the cause; these checks, which need it, did not run: %s.', implode(', ', $skipped[$source] ?? [])));
         }
 
         foreach ($context->getUnreadableSections() as $package => $failure) {

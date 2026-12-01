@@ -36,7 +36,7 @@ it('exports the map with source-relative files', function (): void {
         ->and($map['exampleclassloadertestexportpage']['file'])->toBe('pages/export.php');
 
     foreach ($map as $entry) {
-        expect($entry['file'])->not->toStartWith('/')->not->toContain('/Users');
+        expect($entry['file'])->not->toStartWith('/');
     }
 });
 

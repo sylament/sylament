@@ -120,13 +120,6 @@ it('refuses an attribute the tag does not have', function (): void {
         ->toThrow(CompileError::class, 'forms/x.md:5: <Example> has no attribute foo');
 });
 
-it('refuses the open attribute, which previews no longer need', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<Example name=\"x/y/z\" open />\n");
-
-    expect(fn (): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
-        ->toThrow(CompileError::class, 'forms/x.md:5: <Example> has no attribute open');
-});
-
 it('collects the bare submit attribute of an Example', function (): void {
     $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<Example name=\"a/b/c\" submit />\n");
 

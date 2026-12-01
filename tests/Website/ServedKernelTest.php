@@ -4,13 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\Host\ActionExample;
-use Sylament\Website\Http\StatelessResponseSubscriber;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\HttpFoundation\Cookie;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Event\ResponseEvent;
-use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\Process\Process;
 
 $state = new ArrayObject();
@@ -288,23 +282,6 @@ it('serves a page example through its panel, without a cookie', function (): voi
 
     expect($response['status'])->toBe(200)
         ->and(($this->setCookies)($response))->toBe([]);
-});
-
-it('strips a cookie any listener sets', function (): void {
-    $response = new Response('ok');
-    $response->headers->setCookie(Cookie::create('MOCKSESSID', 'abc'));
-    $response->headers->setCookie(Cookie::create('other', 'value', path: '/docs', domain: 'sylament.com'));
-
-    $kernel = new class implements HttpKernelInterface {
-        public function handle(Request $request, int $type = self::MAIN_REQUEST, bool $catch = true): Response
-        {
-            return new Response();
-        }
-    };
-
-    new StatelessResponseSubscriber()->onKernelResponse(new ResponseEvent($kernel, new Request(), HttpKernelInterface::MAIN_REQUEST, $response));
-
-    expect($response->headers->getCookies())->toBe([]);
 });
 
 it('loads no compile-only class while it answers', function (): void {

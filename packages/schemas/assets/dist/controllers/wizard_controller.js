@@ -281,7 +281,7 @@ class wizard_controller_default extends Controller {
     }
     const url = new URL(window.location.href);
     url.searchParams.set(this.queryStringKeyValue, this.#step);
-    history.replaceState(null, document.title, url.toString());
+    history.replaceState(history.state, document.title, url.toString());
   }
   #autofocus(respectCurrentFocus = false) {
     queueMicrotask(() => {

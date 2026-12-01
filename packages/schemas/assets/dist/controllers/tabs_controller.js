@@ -176,7 +176,7 @@ class tabs_controller_default extends Controller {
     }
     const url = new URL(window.location.href);
     url.searchParams.set(this.queryStringKeyValue, this.#tab);
-    history.replaceState(null, document.title, url.toString());
+    history.replaceState(history.state, document.title, url.toString());
   }
   #storageKey() {
     return `tabs-${this.persistIdValue}`;

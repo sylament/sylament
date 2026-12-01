@@ -55,3 +55,7 @@ RUN php apps/website/bin/docs cache:warmup --env=prod \
 USER sylament
 
 EXPOSE 8080
+
+# The base image checks Caddy's admin port, which the Caddyfile turns off, so it would never pass.
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
+    CMD curl --fail --silent http://localhost:8080/health || exit 1

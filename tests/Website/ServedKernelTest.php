@@ -80,20 +80,22 @@ beforeEach(function () use ($state): void {
         return $state['build'] = "{$root}/var-compile/build";
     };
 
-    // One `prod` server per secret, started on first use and stopped after the file.
-    $this->server = function (string $secret) use ($state, $root): array {
+    // One `prod` server per secret (`null` starts one without APP_SECRET), started on first use and
+    // stopped after the file.
+    $this->server = function (?string $secret) use ($state, $root): array {
         $build = ($this->compiled)();
         $servers = $state['servers'] ?? [];
+        $key = $secret ?? "\0none";
 
-        if (isset($servers[$secret])) {
-            return $servers[$secret];
+        if (isset($servers[$key])) {
+            return $servers[$key];
         }
 
         $socket = stream_socket_server('tcp://127.0.0.1:0') ?: throw new RuntimeException('No free port.');
         $port = (int) mb_substr((string) stream_socket_get_name($socket, false), mb_strrpos((string) stream_socket_get_name($socket, false), ':') + 1);
         fclose($socket);
 
-        $name = hash('xxh3', $secret);
+        $name = hash('xxh3', $key);
         $var = "{$root}/var-{$name}";
         $log = "{$root}/loaded-{$name}.log";
 
@@ -105,7 +107,7 @@ beforeEach(function () use ($state): void {
                 'SYLAMENT_DOCS_VAR' => $var,
                 'SYLAMENT_DOCS_CLASS_MAP' => "{$build}/example-classes.php",
                 'SERVED_KERNEL_LOADED_LOG' => $log,
-                'APP_SECRET' => $secret,
+                'APP_SECRET' => $secret ?? false,
                 'XDEBUG_MODE' => 'off',
             ],
         );
@@ -118,16 +120,16 @@ beforeEach(function () use ($state): void {
 
         expect($process->isRunning())->toBeTrue($process->getErrorOutput());
 
-        $servers[$secret] = ['process' => $process, 'port' => $port, 'var' => $var, 'log' => $log];
+        $servers[$key] = ['process' => $process, 'port' => $port, 'var' => $var, 'log' => $log];
         $state['servers'] = $servers;
 
-        return $servers[$secret];
+        return $servers[$key];
     };
 
     /**
      * @return array{status: int, headers: list<string>, body: string}
      */
-    $this->send = function (string $secret, string $method, string $path, array $headers = [], ?string $body = null): array {
+    $this->send = function (?string $secret, string $method, string $path, array $headers = [], ?string $body = null): array {
         $port = ($this->server)($secret)['port'];
 
         $context = stream_context_create(['http' => [
@@ -150,7 +152,7 @@ beforeEach(function () use ($state): void {
 
     // The request the browser's live controller sends for an action example: the props the compile
     // signed, read from the compiled page, and the action's name.
-    $this->liveRequest = function (string $secret, string $example = 'notify'): array {
+    $this->liveRequest = function (?string $secret, string $example = 'notify'): array {
         $page = (string) file_get_contents(($this->compiled)() . '/content/docs/index.md');
 
         preg_match_all('/data-live-name-value="Docs:ActionExample"[^>]*data-live-props-value="([^"]*)"/', $page, $matches);
@@ -209,6 +211,14 @@ it('refuses props signed with another secret', function (): void {
         ->and($response['body'])->not->toContain('Stack trace')
         ->and($response['body'])->not->toContain($this->repository)
         ->and(($this->setCookies)($response))->toBe([]);
+});
+
+it('refuses a live request without APP_SECRET, since it has no default to sign with', function (): void {
+    $response = ($this->liveRequest)(null);
+
+    expect($response['status'])->toBe(500)
+        ->and($response['body'])->not->toContain('Stack trace')
+        ->and($response['body'])->not->toContain($this->repository);
 });
 
 it('answers a malformed live request with a client error and no stack trace', function (): void {
@@ -296,6 +306,7 @@ describe('bin/docs environment', function (): void {
             'SYLAMENT_DOCS_SOURCE' => "{$this->root}/source",
             'SYLAMENT_DOCS_VAR' => "{$this->root}/var-env",
             'SYLAMENT_DOCS_CLASS_MAP' => ($this->compiled)() . '/example-classes.php',
+            'APP_SECRET' => $this->secret,
             'APP_ENV' => $appEnv ?? false,
             'XDEBUG_MODE' => 'off',
         ]);

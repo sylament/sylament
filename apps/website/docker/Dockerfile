@@ -46,8 +46,8 @@ ENV APP_ENV=prod \
     SYLAMENT_DOCS_SOURCE=/app/docs/public \
     SYLAMENT_DOCS_CLASS_MAP=/app/var/docs/build/example-classes.php
 
-# APP_SECRET is never baked in: the server reads it at run time, and the build holds only the
-# kernel's non-secret development default.
+# APP_SECRET is never baked in: `prod` has no default for it and warmup never resolves it, so the
+# build needs none and a container started without one refuses every live request.
 RUN php apps/website/bin/docs cache:warmup --env=prod \
     && useradd --system --home-dir /app --shell /usr/sbin/nologin sylament \
     && chown -R sylament:sylament /app/var /config/caddy /data/caddy

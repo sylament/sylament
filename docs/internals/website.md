@@ -92,7 +92,8 @@ The fixed pool bounds what a crawler waking it can cost.
 
 UX signs each live root's props when the page is compiled and verifies them on every live request, so the compile and the server must hold the same `framework.secret`.
 Pages are static files signed once, so the secret is one long-lived `APP_SECRET`, kept as a GitHub Actions secret and a Worker secret, and not one per build or per container, which could not verify a page already served.
-A fixed development default lets `docs:check` and local work run with none, and the Operating section below says how that default can silently sign a deploy.
+A fixed development default, which only the `docs` environment has, lets `docs:check` and local work run with none, and the Operating section below says how that default can silently sign a deploy.
+The served `prod` environment has no default and refuses a live request without `APP_SECRET`, because a default in the repository would let anyone sign a forged `example` prop for a server started without one.
 
 ## Why FrankenPHP, in classic mode
 

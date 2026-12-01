@@ -54,7 +54,7 @@ final class TableExample implements InteractsWithActions, InteractsWithSchemas, 
 
     public function table(Table $table): Table
     {
-        $configure = ExampleClassLoader::requireOnce("{$this->sourceRoot}/{$this->example}.php");
+        $configure = ExampleClassLoader::requireOnce("{$this->sourceRoot}/{$this->example}.php", $this->sourceRoot);
 
         if (! $configure instanceof Closure) {
             throw new LogicException(sprintf('The table example %s returns %s, not a closure.', $this->example, get_debug_type($configure)));

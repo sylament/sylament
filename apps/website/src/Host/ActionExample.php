@@ -69,7 +69,7 @@ class ActionExample implements InteractsWithActions, InteractsWithSchemas
             return $this->exampleAction;
         }
 
-        $action = ExampleClassLoader::requireOnce("{$this->sourceRoot}/{$this->example}.php");
+        $action = ExampleClassLoader::requireOnce("{$this->sourceRoot}/{$this->example}.php", $this->sourceRoot);
 
         if (! $action instanceof Action) {
             throw new LogicException(sprintf('The action example %s returns %s, not an action.', $this->example, get_debug_type($action)));

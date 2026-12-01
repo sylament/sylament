@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 beforeEach(function (): void {
     DocsKernel::useSource(WorkerDirectory::path() . '/website/schema-example', [
@@ -55,3 +57,10 @@ it('shows the submit button only when the example asks for it', function (bool $
 
     expect(new Crawler($html)->filter('button[data-live-action-param="submit"]')->count())->toBe($submit ? 1 : 0);
 })->with([true, false]);
+
+it('refuses a forged example that names a file outside the source root', function (): void {
+    new Filesystem()->dumpFile(WorkerDirectory::path() . '/website/schema-example/outside.php', "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('outside');\n");
+
+    expect(fn () => $this->createLiveComponent('Docs:SchemaExample', ['example' => '../outside', 'key' => 'docs_page_1'])->render())
+        ->toThrow(BadRequestHttpException::class);
+});

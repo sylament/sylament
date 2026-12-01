@@ -221,6 +221,43 @@ it('refuses a live request without APP_SECRET, since it has no default to sign w
         ->and($response['body'])->not->toContain($this->repository);
 });
 
+it('refuses an example outside the source root, even signed with the right secret, with a client error', function (): void {
+    $page = (string) file_get_contents(($this->compiled)() . '/content/docs/index.md');
+
+    preg_match('/data-live-name-value="Docs:ActionExample"[^>]*data-live-props-value="([^"]*)"/', $page, $match);
+
+    $props = json_decode(html_entity_decode($match[1]), true, flags: JSON_THROW_ON_ERROR);
+    unset($props['@checksum']);
+    $props['example'] = '../outside';
+
+    // UX's checksum: the HMAC of the component's name, its slot and the key-sorted props.
+    $sort = static function (array &$data) use (&$sort): void {
+        foreach ($data as &$value) {
+            if (is_array($value)) {
+                $sort($value);
+            }
+        }
+
+        ksort($data);
+    };
+    $sort($props);
+    $props['@checksum'] = base64_encode(hash_hmac('sha256', "Docs:ActionExample\0props\0" . json_encode($props, JSON_THROW_ON_ERROR), $this->secret, true));
+
+    new Filesystem()->dumpFile("{$this->root}/outside.php", "<?php\n\nuse Sylament\\Actions\\Action;\n\nreturn Action::make('outside');\n");
+
+    $response = ($this->send)(
+        $this->secret,
+        'POST',
+        '/_components/Docs:ActionExample/mountAction',
+        ['X-Requested-With: XMLHttpRequest', 'Accept: application/vnd.live-component+html', 'Content-Type: application/x-www-form-urlencoded'],
+        http_build_query(['data' => json_encode(['props' => $props, 'updated' => new stdClass(), 'args' => ['name' => 'outside']], JSON_THROW_ON_ERROR)]),
+    );
+
+    expect($response['status'])->toBe(400)
+        ->and($response['body'])->not->toContain('Stack trace')
+        ->and($response['body'])->not->toContain($this->repository);
+});
+
 it('answers a malformed live request with a client error and no stack trace', function (): void {
     $response = ($this->send)(
         $this->secret,

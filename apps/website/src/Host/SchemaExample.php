@@ -75,7 +75,7 @@ final class SchemaExample implements InteractsWithSchemas
 
     public function form(Schema $schema): Schema
     {
-        $value = ExampleClassLoader::requireOnce("{$this->sourceRoot}/{$this->example}.php");
+        $value = ExampleClassLoader::requireOnce("{$this->sourceRoot}/{$this->example}.php", $this->sourceRoot);
         $components = [];
 
         // The file's components are memoised for the whole compile, so each host binds clones:

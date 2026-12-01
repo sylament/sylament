@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\Example\ExampleClassLoader;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 it('lists the pages without requiring the other example files', function (): void {
     $sourceRoot = WorkerDirectory::path() . '/website/example-class-loader';
@@ -55,4 +56,19 @@ it('serves the same page classes from an exported map', function (): void {
     expect(ExampleClassLoader::pageClasses())->toBe($pages)
         ->and($pages)->toBe(['ExampleClassLoaderTestMappedPage'])
         ->and(class_exists('ExampleClassLoaderTestMappedPage'))->toBeTrue();
+});
+
+it('refuses an example file outside the source root with a client error', function (): void {
+    $directory = WorkerDirectory::path() . '/website/example-class-loader-outside';
+    $filesystem = new Filesystem();
+    $filesystem->dumpFile($directory . '/source/inside.php', "<?php\n\nreturn 'inside';\n");
+    $filesystem->dumpFile($directory . '/outside.php', "<?php\n\nreturn 'outside';\n");
+    $filesystem->dumpFile($directory . '/source-sibling/sibling.php', "<?php\n\nreturn 'sibling';\n");
+
+    ExampleClassLoader::reset();
+    ExampleClassLoader::register($directory . '/source');
+
+    expect(ExampleClassLoader::requireOnce($directory . '/source/inside.php', $directory . '/source'))->toBe('inside')
+        ->and(fn () => ExampleClassLoader::requireOnce($directory . '/source/../outside.php', $directory . '/source'))->toThrow(BadRequestHttpException::class)
+        ->and(fn () => ExampleClassLoader::requireOnce($directory . '/source-sibling/sibling.php', $directory . '/source'))->toThrow(BadRequestHttpException::class);
 });

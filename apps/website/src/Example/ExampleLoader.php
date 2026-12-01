@@ -48,7 +48,7 @@ final class ExampleLoader
             throw new CompileError($pagePath, $line, sprintf('no example "%1$s": write %1$s.php or %1$s.html.twig', $name));
         }
 
-        $value = ExampleClassLoader::requireOnce($phpFile);
+        $value = ExampleClassLoader::requireOnce($phpFile, $sourceRoot);
 
         $kind = $this->kindOf($value, $phpFile) ?? throw new CompileError($pagePath, $line, sprintf(
             'the example "%s" returns %s, which is no example: return a schema component or a list of them, a closure taking a Table, an Action, or the class name of a Page the file declares',

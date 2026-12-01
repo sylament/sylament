@@ -16,6 +16,7 @@ use Sylament\Panels\Pages\Page;
 use Sylament\Website\CompileError;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Finder\Finder;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Throwable;
 
 /**
@@ -142,13 +143,26 @@ final class ExampleClassLoader
     /**
      * Requires the example file the first time it is asked for, and answers what that
      * returned every time, so a file that declares a class is never required twice.
+     *
+     * A file outside `$sourceRoot` is refused with a 400, since a live request carries the
+     * example's name and a forged one must not include any other PHP file of the image.
      */
-    public static function requireOnce(string $file): mixed
+    public static function requireOnce(string $file, string $sourceRoot): mixed
     {
         $path = realpath($file);
 
         if ($path === false) {
             throw new LogicException(sprintf('The example file %s does not exist.', $file));
+        }
+
+        $root = realpath($sourceRoot);
+
+        if ($root === false) {
+            throw new LogicException(sprintf('The example source root %s does not exist.', $sourceRoot));
+        }
+
+        if (! Path::isBasePath($root, $path)) {
+            throw new BadRequestHttpException('The example file lies outside the source root.');
         }
 
         if (! array_key_exists($path, self::$returned)) {
@@ -196,14 +210,14 @@ final class ExampleClassLoader
             return;
         }
 
+        $sourceRoot = self::$sourceRoot ?? throw new LogicException('The example classes autoload before any source root is registered.');
+
         try {
-            self::requireOnce($file);
+            self::requireOnce($file, $sourceRoot);
         } catch (Throwable $throwable) {
             if ($throwable instanceof CompileError) {
                 throw $throwable;
             }
-
-            $sourceRoot = self::$sourceRoot ?? throw new LogicException('The example classes autoload before any source root is registered.', $throwable->getCode(), $throwable);
 
             throw new CompileError(
                 Path::makeRelative($file, $sourceRoot),

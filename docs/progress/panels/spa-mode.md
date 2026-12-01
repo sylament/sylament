@@ -81,7 +81,7 @@ A panel without a CSP bundle prints no meta.
 
 ### Tabs and the wizard keep Turbo's history state, and a fragment link opts out of Drive
 
-Schemas' tabs and wizard write the query string with `history.replaceState(history.state, …)`, so the entry keeps the restoration state Turbo stamped on it; with `null` there, Back under Drive would restore the other page's body under the tabs URL ([tabs.md](../schemas/tabs.md#the-query-string-is-written-over-the-entry-with-turbos-history-state-kept), [wizard.md](../schemas/wizard.md#the-query-string-is-written-over-the-entry-with-turbos-history-state-kept)).
+Schemas' tabs and wizard write the query string with `history.replaceState(history.state, …)`, so the entry keeps the restoration state Turbo stamped on it; with `null` there, Back under Drive restores the other page's body under the tabs URL ([tabs.md](../schemas/tabs.md#the-query-string-is-written-over-the-entry-with-turbos-history-state-kept), [wizard.md](../schemas/wizard.md#the-query-string-is-written-over-the-entry-with-turbos-history-state-kept)).
 A fragment link such as the skip link carries `data-turbo="false"`, which stops the Drive visit: Turbo 8.0.23 makes a same-page `href="#…"` link a Drive visit, which refetches the page and, on a dirty form, prompts and then discards the edits.
 The attribute does not cover the Back that follows the link, which [is Turbo's restoration visit](#back-and-forward-are-turbos).
 Every `href="#…"` a panels template renders is marked so.

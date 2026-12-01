@@ -56,16 +56,16 @@ Abstract bases need no exclusion. Symfony's `FileLoader` registers an abstract c
 Panels repeats the component mechanism for `Contracts\Plugin` without sharing code with it: `SylamentPanelsBundle::build()` autoconfigures every plugin with the `sylament.panels.plugin` tag (`SylamentPanelsBundle::PLUGIN_TAG`), and `PluginResolverPass` collects the tagged plugins into the locator of the `@internal` `PluginResolver` that `make()` and `get()` reach.
 What the pass tags, which replacements it refuses, and why it shares no helper with `ComponentResolverPass` are in [the plugin pass](../progress/panels/plugins.md#the-plugin-pass-mirrors-supports-component-pass-without-sharing-it).
 
+## Why are `sylament:check` checks tagged without autoconfiguration?
+
+`SylamentPanelsBundle` loads `Checks/*Check.php` (excluding `Check.php`) and tags each one with the private `sylament.panels.check` tag itself, with no `autoconfigure()`, so a class an application writes to implement the `@internal` `Check` interface is never collected.
+The reasoning and its pin are in [the check command](../progress/panels/check-command.md#only-the-bundles-own-definitions-tag-a-check).
+
 ## Why are forms' validators a glob of their own?
 
 `unique()` and `exists()` need the `AssociationReader` to run their DQL probe. `ContainerConstraintValidatorFactory` asks the container for a constraint's `validatedBy()` and falls back to `new $class()` when the container has no such service. So `SylamentFormsBundle` loads `Validation/*Validator.php` with `autowire()` and `autoconfigure()`. The `*Validator.php` suffix keeps out the constraints themselves, which are value objects and several take required constructor arguments, and `Validation/Concerns/`.
 
 The validators take `?AssociationReader $associationReader = null`, so a validator built with `new` constructs fine and throws a `LogicException` naming the bundle at its first probe. The full reasoning is in `docs/progress/forms/probes-records.md`, section "unique() and exists() are one DQL probe behind a container service".
-
-## Why are `sylament:check` checks tagged without autoconfiguration?
-
-`SylamentPanelsBundle` loads `Checks/*Check.php` (excluding `Check.php`) and tags each one with the private `sylament.panels.check` tag itself, with no `autoconfigure()`, so a class an application writes to implement the `@internal` `Check` interface is never collected.
-The reasoning and its pin are in [the check command](../progress/panels/check-command.md#only-the-bundles-own-definitions-tag-a-check).
 
 ## How do static instances and app-wide defaults get booted?
 

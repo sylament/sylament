@@ -99,6 +99,22 @@ it('leaves translated text, keys, classes, comparisons and tokens alone', functi
     }
 });
 
+it("leaves a maker's console description alone, and reports any other description getter", function (): void {
+    $directory = PlantedPackages::plant([
+        'panels/src/Commands/MakeThing.php' => "<?php\nclass MakeThing\n{\n    public static function getCommandDescription(): string\n    {\n        return 'Create a thing';\n    }\n}\n",
+        'panels/src/Commands/Describe.php' => "<?php\nclass Describe\n{\n    public static function getDescription(): string\n    {\n        return 'Describe a thing';\n    }\n\n    public static function getCommandLabel(): string\n    {\n        return 'Label a thing';\n    }\n}\n",
+    ]);
+
+    try {
+        expect(LiteralScan::literals($this::getContainer()->get('twig'), 'panels', $directory))->toBe([
+            'src/Commands/Describe.php: Describe a thing',
+            'src/Commands/Describe.php: Label a thing',
+        ]);
+    } finally {
+        PlantedPackages::remove($directory);
+    }
+});
+
 it('finds no user-facing literal in any package', function (string $package): void {
     $literals = LiteralScan::literals($this::getContainer()->get('twig'), $package);
 

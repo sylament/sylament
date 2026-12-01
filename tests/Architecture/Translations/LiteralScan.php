@@ -99,6 +99,12 @@ final class LiteralScan
     private const string TEXT_GETTER = '/^get\w*(?:title|label|heading|description|placeholder|tooltip|message)$/i';
 
     /**
+     * MakerBundle's lazy listing reads a maker's description from this static getter: developer-facing console text,
+     * exempt as `#[AsCommand(description:)]` already is.
+     */
+    private const string CONSOLE_DESCRIPTION_GETTER = 'getcommanddescription';
+
+    /**
      * A TypeScript binding naming text, by the word its name ends in.
      */
     private const string TEXT_BINDING = '(?:text|label|message|error|placeholder|prompt|title|heading|tooltip|description)';
@@ -257,6 +263,10 @@ final class LiteralScan
         }
 
         foreach ($finder->findInstanceOf($nodes, ClassMethod::class) as $method) {
+            if ($method->name->toLowerString() === self::CONSOLE_DESCRIPTION_GETTER) {
+                continue;
+            }
+
             if (!in_array($method->name->toLowerString(), $getters, true) && preg_match(self::TEXT_GETTER, $method->name->toString()) !== 1) {
                 continue;
             }

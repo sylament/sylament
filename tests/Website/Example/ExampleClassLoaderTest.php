@@ -69,6 +69,6 @@ it('refuses an example file outside the source root with a client error', functi
     ExampleClassLoader::register($directory . '/source');
 
     expect(ExampleClassLoader::requireOnce($directory . '/source/inside.php', $directory . '/source'))->toBe('inside')
-        ->and(fn () => ExampleClassLoader::requireOnce($directory . '/source/../outside.php', $directory . '/source'))->toThrow(BadRequestHttpException::class)
-        ->and(fn () => ExampleClassLoader::requireOnce($directory . '/source-sibling/sibling.php', $directory . '/source'))->toThrow(BadRequestHttpException::class);
+        ->and(fn (): mixed => ExampleClassLoader::requireOnce($directory . '/source/../outside.php', $directory . '/source'))->toThrow(BadRequestHttpException::class)
+        ->and(fn (): mixed => ExampleClassLoader::requireOnce($directory . '/source-sibling/sibling.php', $directory . '/source'))->toThrow(BadRequestHttpException::class);
 });

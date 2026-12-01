@@ -89,7 +89,7 @@ trait CanManipulateFiles
             throw new RuntimeCommandException(sprintf('No PSR-4 prefix of composer.json covers %s, so the command cannot tell where its file goes.', $class));
         }
 
-        return mb_rtrim($directory, '/') . '/' . str_replace('\\', '/', mb_substr($class, mb_strlen($prefix))) . '.php';
+        return $this->normalizePath(mb_rtrim($directory, '/') . '/' . str_replace('\\', '/', mb_substr($class, mb_strlen($prefix))) . '.php');
     }
 
     /**
@@ -118,12 +118,37 @@ trait CanManipulateFiles
     }
 
     /**
+     * The path with each `.` and `..` segment collapsed as text, never through `realpath()`, which would follow a
+     * symlink a path repository leaves in `vendor/` out of it: Composer's loaders answer `<vendor>/composer/../../packages`.
+     */
+    protected function normalizePath(string $path): string
+    {
+        $segments = [];
+
+        foreach (explode('/', $path) as $segment) {
+            if (($segment === '') || ($segment === '.')) {
+                continue;
+            }
+
+            if (($segment === '..') && ($segments !== []) && (end($segments) !== '..')) {
+                array_pop($segments);
+
+                continue;
+            }
+
+            $segments[] = $segment;
+        }
+
+        return (str_starts_with($path, '/') ? '/' : '') . implode('/', $segments);
+    }
+
+    /**
      * The path of a file from a directory, both absolute: `../` for each directory it leaves, then the rest.
      */
     protected function getRelativePath(string $path, string $from): string
     {
-        $path = explode('/', mb_trim($path, '/'));
-        $from = explode('/', mb_trim($from, '/'));
+        $path = explode('/', mb_trim($this->normalizePath($path), '/'));
+        $from = explode('/', mb_trim($this->normalizePath($from), '/'));
 
         while (($path !== []) && ($from !== []) && ($path[0] === $from[0])) {
             array_shift($path);

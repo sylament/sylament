@@ -77,7 +77,8 @@ With no panel registered a maker fails with `Sylament has not been installed yet
 
 A maker pairs the panel's discovered namespaces with their directories, drops a directory inside `vendor/` (a plugin's), and uses the only one left; with several it takes `--resource-namespace` (matched in any letter case, and refused when the panel does not discover it) or asks, as Filament's `getResourcesLocation()` does.
 A panel that discovers none gets `src/Sylament/Resources` and `src/Sylament/Pages` (`App\Sylament\Resources`) for the default panel and `src/Sylament/<Studly id>/…` beside it, the pairs [`sylament:install --panels` writes](install-command.md#the-provider-discovers-one-directory-pair-per-panel-under-srcsylament), and the directory is where Composer's PSR-4 map loads the namespace, never `<project>/src` by assumption.
-`--resource-namespace` names a namespace to write to when the panel discovers none, which a custom page uses as well.
+On the resource maker `--resource-namespace` is also the namespace to write to when the panel discovers none; on the page and relation manager makers it names the namespace to look for the resource in, and a custom page's namespace is asked among several with no option, as Filament's page maker asks it.
+A discovered directory is used with its dot segments collapsed as text.
 
 ### The registration reminders are Filament's, and the makers edit no PHP
 

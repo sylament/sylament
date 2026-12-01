@@ -7,7 +7,7 @@ use Sylament\Panels\PanelRegistry;
 use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 
 beforeEach(function (): void {
-    $this->project = static::makerProject();
+    $this->project = $this::makerProject();
     $this->tester = fn () => $this->makerTester(new MakePanelCommand($this->installCommandObject($this->project, panelRegistry: new PanelRegistry([]))));
 });
 

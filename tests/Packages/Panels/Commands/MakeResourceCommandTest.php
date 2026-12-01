@@ -10,7 +10,7 @@ use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 use Symfony\Component\Process\Process;
 
 beforeEach(function (): void {
-    $this->resources = fn (string $namespace = 'Sylament/Makers/Resources'): string => static::makerProject() . "/src/{$namespace}/Ateliers";
+    $this->resources = fn (string $namespace = 'Sylament/Makers/Resources'): string => $this::makerProject() . "/src/{$namespace}/Ateliers";
     $this->run = fn (array $input = [], string $panel = 'makers') => $this->registeredMakerTester('make:sylament-resource')->execute([
         'model' => 'Atelier',
         '--model-namespace' => 'Sylament\Tests\Fixtures\Entity',
@@ -72,7 +72,7 @@ it("generates the form and the table from the entity's mapping with --generate",
 
     $tester->execute(['model' => 'TypeSampler', '--model-namespace' => 'Sylament\Tests\Fixtures\Entity', '--panel' => 'makers', '--generate' => true], ['interactive' => false]);
 
-    $resource = (string) file_get_contents(static::makerProject() . '/src/Sylament/Makers/Resources/TypeSamplers/TypeSamplerResource.php');
+    $resource = (string) file_get_contents($this::makerProject() . '/src/Sylament/Makers/Resources/TypeSamplers/TypeSamplerResource.php');
 
     expect($resource)->toContain("TextInput::make('email')", "Select::make('zone')", 'use ' . ShelfZone::class . ';', "TextColumn::make('createdAt')")
         ->not->toContain("make('id')", "make('revision')", "make('metadata')")
@@ -85,7 +85,7 @@ it("goes in the default panel's convention, with the reminder, when the panel di
 
     $tester->execute(['model' => 'Atelier', '--model-namespace' => 'Sylament\Tests\Fixtures\Entity', '--panel' => 'admin'], ['interactive' => false]);
 
-    expect(static::makerProject() . '/src/Sylament/Resources/Ateliers/AtelierResource.php')->toBeFile()
+    expect($this::makerProject() . '/src/Sylament/Resources/Ateliers/AtelierResource.php')->toBeFile()
         ->and($tester->getDisplay())->toContain('Sylament resource [App\Sylament\Resources\Ateliers\AtelierResource] created successfully.', 'Make sure to register the resource with [resources()] or discover it with [discoverResources()] in the panel service provider.');
 });
 
@@ -94,7 +94,7 @@ it("goes in a studly directory of the panel's id beside the default panel", func
 
     ($this->run)(panel: 'pages');
 
-    expect(static::makerProject() . '/src/Sylament/Pages/Resources/Ateliers/AtelierResource.php')->toBeFile();
+    expect($this::makerProject() . '/src/Sylament/Pages/Resources/Ateliers/AtelierResource.php')->toBeFile();
 });
 
 it('refuses, naming every existing file, to overwrite what exists, and overwrites it with --force', function (): void {
@@ -120,7 +120,7 @@ it('refuses an entity that does not exist, one Doctrine does not map, and a titl
 
     expect(fn () => $tester->execute(['--panel' => 'makers', '--model-namespace' => 'Sylament\Tests\Fixtures\Entity', ...$input], ['interactive' => false]))
         ->toThrow(RuntimeCommandException::class, $message)
-        ->and(static::makerProject() . '/src')->not->toBeDirectory();
+        ->and($this::makerProject() . '/src')->not->toBeDirectory();
 })->with([
     'a missing class' => [['model' => 'Ghost'], 'No class Sylament\Tests\Fixtures\Entity\Ghost exists: create the entity first, for instance with make:entity.'],
     'a class Doctrine does not map' => [['model' => ShelfZone::class], 'Doctrine maps no Sylament\Tests\Fixtures\Entity\ShelfZone: a resource lists the records of an entity.'],
@@ -153,15 +153,15 @@ it('writes a resource, its pages and a relation manager that PHPStan accepts at 
         '--panel' => 'makers',
         '--generate' => true,
     ], ['interactive' => false]);
-    $pages = $this->makerTester(new MakePageCommand($this::getContainer()->get(PanelRegistry::class), $this::getContainer()->get(ManagerRegistry::class), static::makerProject() . '/templates'));
+    $pages = $this->makerTester(new MakePageCommand($this::getContainer()->get(PanelRegistry::class), $this::getContainer()->get(ManagerRegistry::class), $this::makerProject() . '/templates'));
     $pages->execute(['name' => 'Settings', '--panel' => 'makers'], ['interactive' => false]);
     $pages->execute(['name' => 'Preview', '--panel' => 'makers', '--resource' => 'AtelierResource'], ['interactive' => false]);
     $pages->execute(['name' => 'EditElsewhere', '--panel' => 'makers', '--resource' => 'AtelierResource', '--type' => 'edit'], ['interactive' => false]);
     $pages->setInputs(['pigments', 'hue']);
     $pages->execute(['name' => 'ManagePigments', '--panel' => 'makers', '--resource' => 'AtelierResource', '--type' => 'managerelated']);
-    file_put_contents(static::makerProject() . '/phpstan.neon', "parameters:\n    level: max\n    tmpDir: " . static::makerProject() . "/phpstan\n    paths:\n        - {$source}\n");
+    file_put_contents($this::makerProject() . '/phpstan.neon', "parameters:\n    level: max\n    tmpDir: " . $this::makerProject() . "/phpstan\n    paths:\n        - {$source}\n");
 
-    $phpstan = new Process([PHP_BINARY, dirname(__DIR__, 4) . '/vendor/bin/phpstan', 'analyse', '--no-progress', '--memory-limit=2G', '--configuration=' . static::makerProject() . '/phpstan.neon'], dirname(__DIR__, 4), timeout: 240);
+    $phpstan = new Process([PHP_BINARY, dirname(__DIR__, 4) . '/vendor/bin/phpstan', 'analyse', '--no-progress', '--memory-limit=2G', '--configuration=' . $this::makerProject() . '/phpstan.neon'], dirname(__DIR__, 4), timeout: 240);
     $phpstan->run();
 
     expect($phpstan->getOutput() . $phpstan->getErrorOutput())->toContain('[OK] No errors')

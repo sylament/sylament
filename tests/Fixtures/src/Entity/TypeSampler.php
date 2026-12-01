@@ -52,7 +52,7 @@ class TypeSampler
     public int $quantity;
 
     #[ORM\Column(type: Types::SMALLINT, nullable: true)]
-    public ?int $rank = null;
+    public ?int $standing = null;
 
     #[ORM\Column(type: Types::BIGINT, nullable: true)]
     public ?string $views = null;

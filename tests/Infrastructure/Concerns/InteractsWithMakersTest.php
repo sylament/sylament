@@ -10,10 +10,10 @@ it('restores the Composer map it changed, and nothing else', function (): void {
     $before = $loader->getPrefixesPsr4();
 
     $this->mapMakerNamespace();
-    $this->mapMakerNamespace('Sylament\\Panels\\', static::makerProject() . '/panels');
+    $this->mapMakerNamespace('Sylament\\Panels\\', $this::makerProject() . '/panels');
 
-    expect($loader->getPrefixesPsr4()['App\\'])->toBe([static::makerProject() . '/src'])
-        ->and($loader->getPrefixesPsr4()['Sylament\\Panels\\'])->toBe([static::makerProject() . '/panels']);
+    expect($loader->getPrefixesPsr4()['App\\'])->toBe([$this::makerProject() . '/src'])
+        ->and($loader->getPrefixesPsr4()['Sylament\\Panels\\'])->toBe([$this::makerProject() . '/panels']);
 
     $this->unmapMakerNamespaces();
 

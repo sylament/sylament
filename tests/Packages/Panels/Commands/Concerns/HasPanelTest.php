@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Doctrine\Persistence\ManagerRegistry;
 use Sylament\Panels\Commands\MakePageCommand;
+use Sylament\Panels\Commands\MakeRelationManagerCommand;
+use Sylament\Panels\Commands\MakeResourceCommand;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
@@ -11,11 +13,12 @@ use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 
 beforeEach(function (): void {
     $this->source = $this->mapMakerNamespace();
-    $this->provider = static fn (string $id, bool $default = false, array $pages = []): PanelProvider => new class ($id, $default, $pages) extends PanelProvider {
+    $this->provider = static fn (string $id, bool $default = false, array $pages = [], array $resources = []): PanelProvider => new class ($id, $default, $pages, $resources) extends PanelProvider {
         /**
          * @param array<string, string> $pages each namespace => its directory
+         * @param array<string, string> $resources each namespace => its directory
          */
-        public function __construct(private readonly string $id, private readonly bool $default, private readonly array $pages)
+        public function __construct(private readonly string $id, private readonly bool $default, private readonly array $pages, private readonly array $resources)
         {
         }
 
@@ -31,10 +34,14 @@ beforeEach(function (): void {
                 $panel->discoverPages(in: $directory, for: $namespace);
             }
 
+            foreach ($this->resources as $namespace => $directory) {
+                $panel->discoverResources(in: $directory, for: $namespace);
+            }
+
             return $panel;
         }
     };
-    $this->tester = fn (PanelRegistry $registry) => $this->makerTester(new MakePageCommand($registry, $this::getContainer()->get(ManagerRegistry::class), static::makerProject() . '/templates'));
+    $this->tester = fn (PanelRegistry $registry) => $this->makerTester(new MakePageCommand($registry, $this::getContainer()->get(ManagerRegistry::class), $this::makerProject() . '/templates'));
 });
 
 it('asks for the install command when no panel exists, and names the panels when --panel names none of them', function (): void {
@@ -77,32 +84,67 @@ it("puts a page of a non-default panel in a directory of its id when the panel d
         ->and("{$this->source}/Sylament/Pages/Settings.php")->toBeFile();
 });
 
-it("picks among the namespaces a panel discovers by --resource-namespace in any letter case, asks when it is not given, and refuses one the panel does not discover", function (): void {
-    $directories = ['App\Pages\Front' => static::makerProject() . '/front', 'App\Pages\Back' => static::makerProject() . '/back'];
-    $registry = new PanelRegistry([($this->provider)('blog', default: true, pages: $directories)]);
-    $tester = ($this->tester)($registry);
+it('asks which of the namespaces a panel discovers a custom page goes in, and takes the first without a prompt', function (): void {
+    $directories = ['App\Pages\Front' => $this::makerProject() . '/front', 'App\Pages\Back' => $this::makerProject() . '/back'];
+    $tester = ($this->tester)(new PanelRegistry([($this->provider)('blog', default: true, pages: $directories)]));
 
-    $tester->execute(['name' => 'Settings', '--resource-namespace' => 'app\pages\back'], ['interactive' => false]);
-    $tester->setInputs(['App\Pages\Front']);
-    $tester->execute(['name' => 'Billing']);
+    $tester->setInputs(['no', 'App\Pages\Back']);
+    $tester->execute(['name' => 'Settings']);
 
-    expect(static::makerProject() . '/back/Settings.php')->toBeFile()
-        ->and(static::makerProject() . '/front/Billing.php')->toBeFile()
-        ->and(fn () => $tester->execute(['name' => 'Other', '--resource-namespace' => 'App\Elsewhere'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'The "blog" panel does not discover pages in App\Elsewhere; it discovers them in: App\Pages\Front, App\Pages\Back.');
+    $asked = $tester->getDisplay();
+    $tester->execute(['name' => 'Billing'], ['interactive' => false]);
+
+    expect($this::makerProject() . '/back/Settings.php')->toBeFile()
+        ->and($this::makerProject() . '/front/Billing.php')->toBeFile()
+        ->and($asked)->toContain('Which namespace would you like to create the page in?');
 });
 
 it('leaves out a namespace a panel discovers inside vendor, which a plugin contributes', function (): void {
-    $registry = new PanelRegistry([($this->provider)('blog', default: true, pages: ['Acme\Pages' => dirname(__DIR__, 5) . '/vendor/acme/pages', 'App\Pages' => static::makerProject() . '/own'])]);
+    $registry = new PanelRegistry([($this->provider)('blog', default: true, pages: ['Acme\Pages' => dirname(__DIR__, 5) . '/vendor/acme/pages', 'App\Pages' => $this::makerProject() . '/own'])]);
 
     ($this->tester)($registry)->execute(['name' => 'Settings'], ['interactive' => false]);
 
-    expect(static::makerProject() . '/own/Settings.php')->toBeFile();
+    expect($this::makerProject() . '/own/Settings.php')->toBeFile();
+});
+
+it('collapses the dot segments of a directory a panel discovers', function (): void {
+    $registry = new PanelRegistry([($this->provider)('blog', default: true, pages: ['App\Pages' => $this::makerProject() . '/inner/../own/./nested/..'])]);
+
+    ($this->tester)($registry)->execute(['name' => 'Settings'], ['interactive' => false]);
+
+    expect($this::makerProject() . '/own/Settings.php')->toBeFile();
+});
+
+it("picks among the namespaces a panel discovers resources in by --resource-namespace in any letter case, and refuses one it does not discover", function (): void {
+    $directories = ['App\Resources\Front' => $this::makerProject() . '/front', 'App\Resources\Back' => $this::makerProject() . '/back'];
+    $maker = $this->makerTester(new MakeResourceCommand(new PanelRegistry([($this->provider)('blog', default: true, resources: $directories)]), $this::getContainer()->get(ManagerRegistry::class)));
+    $arguments = ['model' => 'Atelier', '--model-namespace' => 'Sylament\Tests\Fixtures\Entity'];
+
+    $maker->execute([...$arguments, '--resource-namespace' => 'app\resources\back'], ['interactive' => false]);
+
+    expect($this::makerProject() . '/back/Ateliers/AtelierResource.php')->toBeFile()
+        ->and(fn () => $maker->execute([...$arguments, '--resource-namespace' => 'App\Elsewhere'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'The "blog" panel does not discover resources in App\Elsewhere; it discovers them in: App\Resources\Front, App\Resources\Back.');
 });
 
 it('writes a namespace it is told to when the panel discovers none, where Composer maps it', function (): void {
-    $tester = ($this->tester)(new PanelRegistry([($this->provider)('blog', default: true)]));
+    $maker = $this->makerTester(new MakeResourceCommand(new PanelRegistry([($this->provider)('blog', default: true)]), $this::getContainer()->get(ManagerRegistry::class)));
 
-    $tester->execute(['name' => 'Settings', '--resource-namespace' => 'App\Custom'], ['interactive' => false]);
+    $maker->execute(['model' => 'Atelier', '--model-namespace' => 'Sylament\Tests\Fixtures\Entity', '--resource-namespace' => 'App\Custom'], ['interactive' => false]);
 
-    expect("{$this->source}/Custom/Settings.php")->toBeFile();
+    expect("{$this->source}/Custom/Ateliers/AtelierResource.php")->toBeFile();
+});
+
+it('finds a resource of the same name in the namespace --resource-namespace names, rather than the first that holds one', function (): void {
+    $registry = new PanelRegistry([($this->provider)('blog', default: true, resources: ['App\ResolveOne\Resources' => "{$this->source}/ResolveOne/Resources", 'App\ResolveTwo\Resources' => "{$this->source}/ResolveTwo/Resources"])]);
+    $resources = $this->makerTester(new MakeResourceCommand($registry, $this::getContainer()->get(ManagerRegistry::class)));
+    $managers = $this->makerTester(new MakeRelationManagerCommand($registry, $this::getContainer()->get(ManagerRegistry::class)));
+    $arguments = ['model' => 'Atelier', '--model-namespace' => 'Sylament\Tests\Fixtures\Entity'];
+
+    $resources->execute([...$arguments, '--resource-namespace' => 'App\ResolveOne\Resources'], ['interactive' => false]);
+    $resources->execute([...$arguments, '--resource-namespace' => 'App\ResolveTwo\Resources'], ['interactive' => false]);
+
+    $managers->execute(['resource' => 'AtelierResource', 'relationship' => 'apprentices', 'recordTitleAttribute' => 'id', '--resource-namespace' => 'App\ResolveTwo\Resources'], ['interactive' => false]);
+
+    expect("{$this->source}/ResolveTwo/Resources/Ateliers/RelationManagers/ApprenticesRelationManager.php")->toBeFile()
+        ->and("{$this->source}/ResolveOne/Resources/Ateliers/RelationManagers")->not->toBeDirectory();
 });

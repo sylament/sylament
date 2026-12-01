@@ -9,7 +9,7 @@ use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 
 beforeEach(function (): void {
     $this->source = $this->mapMakerNamespace();
-    $this->templates = static::makerProject() . '/templates';
+    $this->templates = $this::makerProject() . '/templates';
     $this->tester = fn () => $this->makerTester(new MakePageCommand($this::getContainer()->get(PanelRegistry::class), $this::getContainer()->get(ManagerRegistry::class), $this->templates));
     $this->resourceMaker = fn () => $this->registeredMakerTester('make:sylament-resource')->execute([
         'model' => 'Atelier',

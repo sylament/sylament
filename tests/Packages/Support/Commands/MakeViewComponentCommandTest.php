@@ -11,7 +11,7 @@ it("writes the class where Composer's PSR-4 map loads it and its template under 
     $tester->execute(['name' => 'Star'], ['interactive' => false]);
 
     $class = (string) file_get_contents("{$source}/Sylament/Stickers/Star.php");
-    $template = static::makerProject() . '/templates/sylament/stickers/star.html.twig';
+    $template = $this::makerProject() . '/templates/sylament/stickers/star.html.twig';
 
     expect($class)->toContain('namespace App\Sylament\Stickers;', 'final class Star', "public string \$template = 'sylament/stickers/star.html.twig';")
         ->and($template)->toBeFile()
@@ -25,7 +25,7 @@ it('takes a class name in a sub-namespace, whichever slash it is written with', 
 
     expect("{$source}/Sylament/Stickers/Admin/Gold.php")->toBeFile()
         ->and((string) file_get_contents("{$source}/Sylament/Stickers/Admin/Gold.php"))->toContain('namespace App\Sylament\Stickers\Admin;', "'sylament/stickers/admin/gold.html.twig'")
-        ->and(static::makerProject() . '/templates/sylament/stickers/admin/gold.html.twig')->toBeFile();
+        ->and($this::makerProject() . '/templates/sylament/stickers/admin/gold.html.twig')->toBeFile();
 })->with(['a forward slash' => ['Admin/Gold'], 'a backslash' => ['Admin\\Gold']]);
 
 it('refuses a name that is no class name before it writes anything', function (string $name): void {

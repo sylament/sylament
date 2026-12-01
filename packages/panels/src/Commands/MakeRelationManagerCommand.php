@@ -97,7 +97,8 @@ class MakeRelationManagerCommand extends AbstractMaker
             throw new RuntimeCommandException('Name the resource, the relationship and the title attribute.');
         }
 
-        $resource = $this->findResource($panel, $resourceName, $generator->getRootNamespace());
+        $chosenNamespace = $input->getOption('resource-namespace');
+        $resource = $this->findResource($panel, $resourceName, $generator->getRootNamespace(), is_string($chosenNamespace) ? $chosenNamespace : null);
         $recordClass = $this->getRecordClass($resource);
         $mapping = $this->getToManyMapping($recordClass, $relationship);
         $isAttach = $this->isAttach((bool) $input->getOption('attach'), (bool) $input->getOption('associate'), $io, $mapping, $relationship);

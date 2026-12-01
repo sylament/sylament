@@ -30,6 +30,8 @@ trait HasPanel
 
     abstract protected function getNamespaceDirectory(string $namespace): string;
 
+    abstract protected function normalizePath(string $path): string;
+
     protected function configurePanelOption(Command $command): void
     {
         $command->addOption(name: 'panel', mode: InputOption::VALUE_REQUIRED, description: 'The ID of the panel to create it in');
@@ -101,7 +103,7 @@ trait HasPanel
 
         foreach (array_values($namespaces) as $index => $namespace) {
             if (isset($directories[$index]) && (! str_contains($directories[$index], '/vendor/'))) {
-                $locations[mb_trim($namespace, '\\')] = mb_rtrim($directories[$index], '/');
+                $locations[mb_trim($namespace, '\\')] = $this->normalizePath($directories[$index]);
             }
         }
 
@@ -155,13 +157,13 @@ trait HasPanel
      * The resource a name stands for: a class, or a short name with or without its `Resource` suffix, looked up in the
      * panel's resources and then in the namespaces it discovers (or the default one) as `<namespace>\<Name>Resource`
      * and `<namespace>\<Plural>\<Name>Resource`. The classes are autoloaded, not read from the container, since a
-     * resource generated a moment ago is in no compiled list.
+     * resource generated a moment ago is in no compiled list. A namespace narrows the search to it.
      *
      * @return class-string<Resource>
      *
      * @throws RuntimeCommandException when no resource of the name exists
      */
-    protected function findResource(Panel $panel, string $name, string $rootNamespace): string
+    protected function findResource(Panel $panel, string $name, string $rootNamespace, ?string $namespace = null): string
     {
         $name = mb_trim(str_replace('/', '\\', $name), '\\');
         $candidates = [];
@@ -170,18 +172,21 @@ trait HasPanel
             $candidates[] = $name;
         } else {
             $base = str_ends_with($name, 'Resource') ? mb_substr($name, 0, -mb_strlen('Resource')) : $name;
-            $namespaces = array_map(static fn (string $namespace): string => mb_trim($namespace, '\\'), $panel->getResourceNamespaces());
-            $namespaces[] = $this->getComponentLocation($panel, [], [], null, 'Resources', $rootNamespace)['namespace'];
+            $namespaces = ($namespace !== null)
+                ? [mb_trim($namespace, '\\')]
+                : [...array_map(static fn (string $namespace): string => mb_trim($namespace, '\\'), $panel->getResourceNamespaces()), $this->getComponentLocation($panel, [], [], null, 'Resources', $rootNamespace)['namespace']];
             $plural = plural($base);
 
-            foreach (array_unique($namespaces) as $namespace) {
-                $candidates[] = "{$namespace}\\{$base}Resource";
-                $candidates[] = "{$namespace}\\{$plural}\\{$base}Resource";
+            foreach (array_unique($namespaces) as $candidateNamespace) {
+                $candidates[] = "{$candidateNamespace}\\{$base}Resource";
+                $candidates[] = "{$candidateNamespace}\\{$plural}\\{$base}Resource";
             }
 
-            foreach ($panel->getResources() as $class) {
-                if (strcasecmp(u($class)->afterLast('\\')->toString(), "{$base}Resource") === 0) {
-                    array_unshift($candidates, $class);
+            if ($namespace === null) {
+                foreach ($panel->getResources() as $class) {
+                    if (strcasecmp(u($class)->afterLast('\\')->toString(), "{$base}Resource") === 0) {
+                        array_unshift($candidates, $class);
+                    }
                 }
             }
         }

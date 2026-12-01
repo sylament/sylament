@@ -58,6 +58,12 @@ class MakePageCommand extends AbstractMaker
      */
     private ?string $relationship = null;
 
+    /**
+     * The namespace the prompt chose for a custom page among those the panel discovers, which Filament asks in a prompt
+     * and gives no option to.
+     */
+    private ?string $pageNamespace = null;
+
     private ?string $recordTitleAttribute = null;
 
     public function __construct(
@@ -82,9 +88,9 @@ class MakePageCommand extends AbstractMaker
         $command
             ->addArgument(name: 'name', mode: InputArgument::REQUIRED, description: 'The class name of the page (e.g. <fg=yellow>Settings</>)')
             ->addOption(name: 'resource', shortcut: 'R', mode: InputOption::VALUE_REQUIRED, description: "The resource to create the page in, as its class or short name; the page then goes in the resource's Pages")
-            ->addOption(name: 'resource-namespace', mode: InputOption::VALUE_REQUIRED, description: 'The namespace to find the resource in, or to create a custom page in, among those the panel discovers')
+            ->addOption(name: 'resource-namespace', mode: InputOption::VALUE_REQUIRED, description: 'The namespace to find the resource in')
             ->addOption(name: 'type', shortcut: 'T', mode: InputOption::VALUE_REQUIRED, description: 'The type of resource page to create: custom, create, edit or managerelated')
-            ->setHelp('Creates a custom page class with a template that extends the panel page partial and fills its <info>page_content</info> block, in the namespace the panel discovers pages in, or <info>src/Sylament/Pages</info> when it discovers none. With --resource it creates a page of that resource, of --type.');
+            ->setHelp('Creates a custom page class with a template that extends the panel page partial and fills its <info>page_content</info> block, in the namespace the panel discovers pages in (asked when it discovers several), or <info>src/Sylament/Pages</info> when it discovers none. With --resource it creates a page of that resource, of --type.');
 
         $this->configurePanelOption($command);
         $this->configureForceOption($command);
@@ -98,6 +104,7 @@ class MakePageCommand extends AbstractMaker
     {
         $this->relationship = null;
         $this->recordTitleAttribute = null;
+        $this->pageNamespace = null;
         $this->askForPanel($input, $io);
 
         if ((! is_string($input->getOption('resource'))) && $io->confirm('Would you like to create this page in a resource?', false)) {
@@ -119,7 +126,12 @@ class MakePageCommand extends AbstractMaker
             return;
         }
 
-        $this->askForComponentNamespace($input, $io, 'resource-namespace', $this->getPanel($input)->getPageNamespaces(), 'Which namespace would you like to create the page in?');
+        $namespaces = array_values(array_unique(array_map(static fn (string $namespace): string => mb_trim($namespace, '\\'), $this->getPanel($input)->getPageNamespaces())));
+
+        if (count($namespaces) > 1) {
+            $chosen = $io->choice('Which namespace would you like to create the page in?', $namespaces, $namespaces[0]);
+            $this->pageNamespace = is_string($chosen) ? $chosen : null;
+        }
     }
 
     public function generate(InputInterface $input, ConsoleStyle $io, Generator $generator): void
@@ -131,16 +143,21 @@ class MakePageCommand extends AbstractMaker
         }
 
         $name = ucfirst($name);
+        [$pageNamespace, $relationship, $recordTitleAttribute] = [$this->pageNamespace, $this->relationship, $this->recordTitleAttribute];
+        $this->pageNamespace = null;
+        $this->relationship = null;
+        $this->recordTitleAttribute = null;
         $panel = $this->getPanel($input);
         $resourceName = $input->getOption('resource');
         $isForced = (bool) $input->getOption('force');
         $type = $this->getType($input);
 
         if (is_string($resourceName)) {
-            $resource = $this->findResource($panel, $resourceName, $generator->getRootNamespace());
+            $chosenResourceNamespace = $input->getOption('resource-namespace');
+            $resource = $this->findResource($panel, $resourceName, $generator->getRootNamespace(), is_string($chosenResourceNamespace) ? $chosenResourceNamespace : null);
             ['namespace' => $namespace, 'directory' => $directory] = $this->getResourceSubLocation($resource, 'Pages');
             $class = "{$namespace}\\{$name}";
-            $this->generateResourcePage($io, $generator, $type, $resource, $namespace, $directory, $name, $isForced);
+            $this->generateResourcePage($io, $generator, $type, $resource, $namespace, $directory, $name, $isForced, $relationship, $recordTitleAttribute);
             $io->text(sprintf('Sylament page [%s] created successfully.', $class));
             $io->text(sprintf('Make sure to register the page in [%s::getPages()].', $resource));
 
@@ -151,12 +168,11 @@ class MakePageCommand extends AbstractMaker
             throw new RuntimeCommandException(sprintf('A %s page belongs to a resource: pass --resource.', $type));
         }
 
-        $chosenNamespace = $input->getOption('resource-namespace');
         ['namespace' => $namespace, 'directory' => $directory] = $this->getComponentLocation(
             $panel,
             $panel->getPageNamespaces(),
             $panel->getPageDirectories(),
-            is_string($chosenNamespace) ? $chosenNamespace : null,
+            $pageNamespace,
             'Pages',
             $generator->getRootNamespace(),
         );
@@ -201,7 +217,7 @@ class MakePageCommand extends AbstractMaker
     /**
      * @param class-string<Resource> $resource
      */
-    private function generateResourcePage(ConsoleStyle $io, Generator $generator, string $type, string $resource, string $namespace, string $directory, string $name, bool $isForced): void
+    private function generateResourcePage(ConsoleStyle $io, Generator $generator, string $type, string $resource, string $namespace, string $directory, string $name, bool $isForced, ?string $relationship, ?string $titleAttribute): void
     {
         $resourceShortName = u($resource)->afterLast('\\')->toString();
         $replacements = ['{{ namespace }}' => $namespace, '{{ class }}' => $name, '{{ resource }}' => $resourceShortName];
@@ -218,9 +234,6 @@ class MakePageCommand extends AbstractMaker
                 mb_rtrim($this->templatesDirectory, '/') . "/{$template}" => $this->renderStub(__DIR__ . '/PageTemplate.stub', []),
             ], $isForced);
         } elseif ($type === self::MANAGE_RELATED) {
-            $relationship = $this->relationship;
-            $titleAttribute = $this->recordTitleAttribute;
-
             if (($relationship === null) || ($titleAttribute === null)) {
                 throw new RuntimeCommandException('A related-records page needs its relationship and the title attribute of its records: run the command interactively to give them.');
             }

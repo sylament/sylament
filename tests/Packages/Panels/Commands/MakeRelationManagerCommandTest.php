@@ -12,7 +12,7 @@ beforeEach(function (): void {
         '--panel' => 'makers',
         '--record-title-attribute' => 'name',
     ], ['interactive' => false]);
-    $this->managers = static::makerProject() . '/src/Sylament/Makers/Resources/Ateliers/RelationManagers';
+    $this->managers = $this::makerProject() . '/src/Sylament/Makers/Resources/Ateliers/RelationManagers';
     $this->run = function (string $relationship, string $title, array $input = [], string $resource = 'AtelierResource') {
         $tester = $this->registeredMakerTester('make:sylament-relation-manager');
         $tester->execute([
@@ -82,7 +82,7 @@ it('takes the title attribute from the option in place of the argument', functio
 it('refuses an association that is not to-many, a resource the panel does not know and an existing manager, before it writes', function (): void {
     expect(fn () => ($this->run)('lease', 'id'))->toThrow(RuntimeCommandException::class, 'Sylament\Tests\Fixtures\Entity\Atelier maps no to-many association "lease"; its to-many associations are: easels, apprentices, pigments, plaques, stocks.')
         ->and(fn () => ($this->run)('apprentices', 'id', resource: 'GhostResource'))->toThrow(RuntimeCommandException::class, 'No resource "GhostResource" was found for the "makers" panel')
-        ->and(static::makerProject() . '/src/Sylament/Makers/Resources/Ateliers/RelationManagers')->not->toBeDirectory();
+        ->and($this::makerProject() . '/src/Sylament/Makers/Resources/Ateliers/RelationManagers')->not->toBeDirectory();
 
     ($this->run)('apprentices', 'id');
 

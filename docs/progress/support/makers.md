@@ -17,11 +17,11 @@ Only the part of MakerBundle that is not `@internal` is used: `AbstractMaker`, `
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`CanManipulateFiles`](../../../packages/support/src/Commands/Concerns/CanManipulateFiles.php): `checkForCollision()`, `writeFiles()` and the `--force` option | [`Commands/Concerns/CanManipulateFiles.php`](../../../vendor/filament/support/src/Commands/Concerns/CanManipulateFiles.php) | done | — | [semantics](#every-target-is-checked-before-any-is-written) · [diverges](#the-collision-check-throws-where-filaments-asks-to-overwrite) |
-| `getClassPath()`, the PSR-4 path of a class | no counterpart: Filament builds `app_path()` strings | done | — | [semantics](#a-class-goes-where-composers-psr-4-map-loads-it) |
+| `getClassPath()` and `getNamespaceDirectory()`, the PSR-4 path of a class and of a namespace, with `normalizePath()` and `getRelativePath()` | no counterpart: Filament builds `app_path()` strings; its [`normalizePath()` and `getRelativePath()`](../../../vendor/filament/support/src/Commands/Concerns/CanManipulateFiles.php) serve its Vite generators | done | — | [semantics](#a-class-goes-where-composers-psr-4-map-loads-it) |
 | `renderStub()` and `renderUses()` | [`copyStubToApp()`](../../../vendor/filament/support/src/Commands/Concerns/CanManipulateFiles.php) | done | — | [diverges](#a-skeleton-is-a-stub-beside-its-maker-and-an-application-cannot-replace-it) |
 | `getTemplateName()`, the Twig path of a class | no counterpart: Filament names a Blade view the same way | done | — | [semantics](#a-template-is-named-after-its-class-and-never-sits-under-components) |
 | [`MakeViewComponentCommand`](../../../packages/support/src/Commands/MakeViewComponentCommand.php) | no counterpart: Filament's three component makers repeat their flow | done | — | [semantics](#a-view-component-maker-names-six-things-and-the-base-does-the-rest) |
-| `copyStubToApp()`'s application override under `stubs/filament/`, `normalizePath()`, `getRelativePath()`, `reportSkippedColumns()` and `escapeCssString()` | the same file | skipped | — | [diverges](#a-skeleton-is-a-stub-beside-its-maker-and-an-application-cannot-replace-it) |
+| `copyStubToApp()`'s application override under `stubs/filament/`, `reportSkippedColumns()` and `escapeCssString()` | the same file | skipped | — | [diverges](#a-skeleton-is-a-stub-beside-its-maker-and-an-application-cannot-replace-it) |
 
 ## Semantics
 
@@ -36,6 +36,7 @@ MakerBundle's `execute()` always returns 0, so the exit code 1 comes from that e
 
 `getClassPath()` reads the registered Composer loaders, takes the longest PSR-4 prefix that covers the class and appends the rest of the name as a path, as MakerBundle does for a class it generates through the `@internal` file manager.
 It throws `RuntimeCommandException` when no prefix covers the class, and never guesses `src/`, so an application that maps its namespace elsewhere gets its files there.
+Composer's loaders answer a path repository's package as `<vendor>/composer/../../packages/<name>/src`, so `normalizePath()` collapses the dot segments as text: `realpath()` would follow a symlink such as `vendor/sylament/support` out of `vendor/`, and the path a maker prints, a collision message names and a theme imports would no longer be the one the application's own tools show.
 A maker that has a better answer, a panel that discovers a directory, uses that instead ([panels](../panels/makers.md#a-resource-or-page-goes-where-the-panel-discovers-it-else-where-psr-4-maps-the-default-namespace)).
 
 ### A template is named after its class and never sits under `components/`
@@ -64,4 +65,4 @@ Ours throws before the first write and offers `--force`, because MakerBundle's c
 MakerBundle's skeletons are `.tpl.php` files read by its `generateClass()`; a `.tpl.php` under `src/` fails PHPStan, which analyses it, and `generateClass()` resolves its paths through `@internal` classes and offers no `--force`.
 A maker's skeleton is therefore a `.stub` beside it, read by `renderStub()` and filled with `strtr()` on `{{ name }}` placeholders, the way [`PanelProvider.stub`](../../../packages/panels/src/Commands/PanelProvider.stub) is.
 Filament lets an application put its own stub under `stubs/filament/` and the maker reads it first; nothing here does, since no application has asked for it and a stub's placeholders are not a promise.
-`normalizePath()`, `getRelativePath()`, `escapeCssString()` and `reportSkippedColumns()` serve Filament's Vite and column generators and have no use here.
+`escapeCssString()` and `reportSkippedColumns()` serve Filament's Vite and column generators and have no use here, and its `normalizePath()` and `getRelativePath()` are ported for the paths a maker prints and writes into a theme.

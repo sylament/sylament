@@ -137,8 +137,9 @@ trait GeneratesRelationshipTable
      */
     private function getAccessorNotes(string $recordClass, string $relationship): array
     {
-        $singular = new EnglishInflector()->singularize(u($relationship)->camel()->title()->toString())[0];
-        $missing = array_values(array_filter(["add{$singular}", "remove{$singular}"], static fn (string $method): bool => ! method_exists($recordClass, $method)));
+        $singulars = new EnglishInflector()->singularize(u($relationship)->camel()->title()->toString());
+        $missing = array_values(array_filter(['add', 'remove'], static fn (string $prefix): bool => ! array_any($singulars, static fn (string $singular): bool => method_exists($recordClass, $prefix . $singular))));
+        $missing = array_map(static fn (string $prefix): string => $prefix . $singulars[0], $missing);
 
         return ($missing === []) ? [] : [sprintf('%s has no %s: a to-many association is written through its adder and remover, so add them or the records the actions attach are not saved.', $recordClass, implode(' and no ', array_map(static fn (string $method): string => "{$method}()", $missing)))];
     }

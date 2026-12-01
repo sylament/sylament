@@ -45,7 +45,7 @@ it('maps each column type to the form component and the table column of the spec
     'a string named website, with no length' => ['website', "TextInput::make('website') ->url()", "TextColumn::make('website') ->searchable()"],
     'text, with no column' => ['summary', "Textarea::make('summary') ->columnSpanFull() ->required()", null],
     'an integer' => ['quantity', "TextInput::make('quantity') ->numeric() ->required()", "TextColumn::make('quantity') ->numeric() ->sortable()"],
-    'a smallint' => ['rank', "TextInput::make('rank') ->numeric()", "TextColumn::make('rank') ->numeric() ->sortable()"],
+    'a smallint' => ['standing', "TextInput::make('standing') ->numeric()", "TextColumn::make('standing') ->numeric() ->sortable()"],
     'a bigint' => ['views', "TextInput::make('views') ->numeric()", "TextColumn::make('views') ->numeric() ->sortable()"],
     'a decimal' => ['price', "TextInput::make('price') ->numeric()", "TextColumn::make('price') ->numeric() ->sortable()"],
     'a float' => ['ratio', "TextInput::make('ratio') ->numeric()", "TextColumn::make('ratio') ->numeric() ->sortable()"],

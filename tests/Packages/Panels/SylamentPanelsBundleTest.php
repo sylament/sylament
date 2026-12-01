@@ -10,6 +10,7 @@ use Sylament\Panels\Panel;
 use Sylament\Panels\Resources\RelationManagers\RelationGroup;
 use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Panels\Twig\Components\GlobalSearch;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\MakerBundle\MakerBundle;
 use Symfony\Bundle\MakerBundle\MakerInterface;
@@ -98,3 +99,10 @@ it("tells the theme maker whether the kernel runs symfonycasts/tailwind-bundle, 
     'a kernel that runs it' => [['MakerBundle' => MakerBundle::class, 'SymfonycastsTailwindBundle' => 'Symfonycasts\\TailwindBundle\\SymfonycastsTailwindBundle'], true],
     'a kernel that does not' => [['MakerBundle' => MakerBundle::class], false],
 ]);
+
+it('builds every maker the kernel registers, each as the command MakerBundle lists it', function (string $name): void {
+    $application = new Application($this::$kernel);
+    $definition = $application->find($name)->getDefinition();
+
+    expect($definition->hasOption('force'))->toBeTrue();
+})->with(['make:sylament-panel', 'make:sylament-resource', 'make:sylament-page', 'make:sylament-relation-manager', 'make:sylament-theme']);

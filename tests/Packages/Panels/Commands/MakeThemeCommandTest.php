@@ -8,7 +8,7 @@ use Sylament\Panels\PanelRegistry;
 use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 
 beforeEach(function (): void {
-    $this->project = static::makerProject();
+    $this->project = $this::makerProject();
     $this->tester = fn (bool $hasTailwindBundle = false) => $this->makerTester(new MakeThemeCommand(
         $this::getContainer()->get(PanelRegistry::class),
         new InstalledPackageReader(),
@@ -26,7 +26,8 @@ it("writes the theme source outside AssetMapper's paths, importing support's sou
     $source = (string) file_get_contents("{$this->project}/tailwind/admin-theme.css");
     preg_match("/^@import '([^']+)';$/m", $source, $import);
 
-    expect(realpath("{$this->project}/tailwind/{$import[1]}"))->toBe(dirname(__DIR__, 4) . '/packages/support/assets/src/styles/index.css')
+    expect($import[1])->toMatch('#^(\.\./)+vendor/sylament/support/assets/src/styles/index\.css$#')
+        ->and(realpath("{$this->project}/tailwind/{$import[1]}"))->toBe(dirname(__DIR__, 4) . '/packages/support/assets/src/styles/index.css')
         ->and($source)->toContain("@source '../src';\n@source '../templates';")
         ->and($tester->getDisplay())->toContain(
             'tailwindcss --input tailwind/admin-theme.css --output assets/styles/admin-theme.css --minify',

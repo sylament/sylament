@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
@@ -80,6 +81,7 @@ it('compiles one page of every kind with exit 0', function (): void {
         ->toContain('src="/docs-frames/forms/kinds/4.html"')
         ->toContain('data-controller="live')
         ->and(mb_substr_count($page, 'sy-docs-notifications'))->toBe(1)
+        ->and(new Crawler($page)->filter('.sy-docs-notifications [data-controller~="sylament--notifications--notifications"][data-action~="sy:notification@window->sylament--notifications--notifications#receive"]')->count())->toBe(1)
         ->and("{$this->build}/public/docs-frames/forms/kinds/5.html")->not->toBeFile()
         ->and((string) file_get_contents("{$this->build}/content/docs/index.md"))->toContain('[the kinds](/docs/forms/kinds/)')
         ->and(file_get_contents("{$this->build}/public/docs-frames/forms/kinds/4.html"))->toContain('data-controller="live')

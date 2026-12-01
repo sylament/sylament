@@ -86,10 +86,6 @@ final readonly class ExampleRenderer
     }
 
     /**
-     * Renders the components as a page renders a schema: in a schema keyed `$key`, so the
-     * fields' ids are unique on the page, registered on a host with no live root.
-     */
-    /**
      * The host a page's notifications appear in, rendered once as an application's layout renders it: it
      * pulls the flash bag, so it renders inside a request that holds a session.
      */
@@ -107,6 +103,10 @@ final readonly class ExampleRenderer
         }
     }
 
+    /**
+     * Renders the components as a page renders a schema: in a schema keyed `$key`, so the
+     * fields' ids are unique on the page, registered on a host with no live root.
+     */
     private function renderSchema(Example $example, string $key): string
     {
         // The file's components are memoised for the whole compile, so each render binds clones:

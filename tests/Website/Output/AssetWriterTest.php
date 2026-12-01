@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use LogicException;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\Example\RenderedExample;
 use Sylament\Website\Output\AssetWriter;
@@ -42,7 +41,8 @@ it('loads each controller on its own, registering live first and never the file 
         ->and($bootstrap)->not->toContain('file_upload_controller.js')
         ->and(array_filter([...array_keys($eager), ...array_keys($lazy)], static fn (string $identifier): bool => str_ends_with($identifier, '--live')))->toBe([])
         ->and($bootstrap)->toContain('import("/sylament/vendor/live_controller.js")')
-        ->and(mb_strpos($bootstrap, 'application.register("live"'))->toBeInt()->toBeLessThan((int) mb_strpos($bootstrap, 'load(eager)'));
+        ->and(mb_strpos($bootstrap, 'application.register("live"'))->toBeInt()->toBeLessThan((int) mb_strpos($bootstrap, 'load(eager)'))
+        ->and($bootstrap)->toContain('const load = (controllers) => live.then(() => Promise.allSettled(');
 });
 
 it('wakes the backend once when the document holds a live root, swallowing a failure', function (): void {

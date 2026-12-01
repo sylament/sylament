@@ -146,6 +146,8 @@ final class ExampleClassLoader
      *
      * A file outside `$sourceRoot`, or a missing one, is refused with a 400, since a live request carries the
      * example's name and a forged one must not include any other PHP file of the image.
+     *
+     * `$sourceRoot` must be a resolved path, as `public/index.php` and `bin/docs` pass it.
      */
     public static function requireOnce(string $file, string $sourceRoot): mixed
     {

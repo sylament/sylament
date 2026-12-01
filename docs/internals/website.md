@@ -139,10 +139,14 @@ Both are pinned exactly, because Starlight is pre-1.0 and its minor releases bre
 ## Operating the site
 
 The one-time steps below are the owner's; CI's `website-deploy` job does the rest after every push to `main` that passes every gate, and replays the compiled pages against the live site afterwards (see [A red smoke step](#a-red-smoke-step)).
-The first deploy runs from the owner's machine with the same commands as the job, before CI takes over, and after steps 1 to 3.
+The first deploy runs from the owner's machine with the same commands as the job, after steps 1 to 3 and before the branch reaches `main`, because the first push to `main` that passes the gates deploys.
+Docker must be running, since Wrangler builds the container image on it.
+Keep Bot Fight Mode off for the zone: Cloudflare says it may challenge API traffic and cannot be skipped by a WAF custom rule, and the smoke step is a script, not a browser.
 Export `APP_SECRET` with the exact value given to `wrangler secret put` in step 3 before compiling: locally an unset variable falls back to the development default, the compile succeeds, and the pages ship signed with a secret the container does not hold.
-Export `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` too, because Wrangler's OAuth login would otherwise bypass the token, which is then first exercised by CI: `APP_SECRET=<value> composer docs:compile && pnpm --dir apps/website build && CLOUDFLARE_API_TOKEN=<token> CLOUDFLARE_ACCOUNT_ID=<id> pnpm --dir apps/website exec wrangler deploy`.
-Then run `php apps/website/bin/smoke https://sylament.com var/docs/build` once, which is the check CI makes after each deploy and proves the exported value is the Worker's.
+Export `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` too, because Wrangler's OAuth login would otherwise bypass the token, which is then first exercised by CI: `composer docs:compile && pnpm --dir apps/website build && pnpm --dir apps/website exec wrangler deploy`.
+Then run `php apps/website/bin/smoke https://sylament.com var/docs/build`, which is the check CI makes after each deploy and proves the exported value is the Worker's.
+The first deploy provisions the containers for several minutes, so this first run may fail; rerun it after a pause.
+If every root answers 400, rotate the secret as in step 6: setting only the Worker's secret again reaches a container at its next start, not before.
 
 1. **Create the API token.** In the Cloudflare dashboard, create an account API token scoped to the one account and to the `sylament.com` zone, from the "Edit Cloudflare Workers" template.
    Check that it holds at least:
@@ -155,11 +159,12 @@ Then run `php apps/website/bin/smoke https://sylament.com var/docs/build` once, 
    If the first deploy is refused for the custom domain's DNS record, add Zone, DNS: Edit; the docs do not list it for custom domains, so add it only on that error.
    Containers needs the Workers Paid plan on the account; Workers scripts alone run on the free plan.
 2. **Create the `production` environment and put the secrets in it.** In the repository's Settings, Environments, create `production`, set its Deployment branches and tags to "Selected branches and tags" and add a branch rule for `main`, then add `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `APP_SECRET` under Environment secrets.
-   Make `APP_SECRET` a long random string, for example the output of `openssl rand -hex 32`.
+   Make `APP_SECRET` a long random string, for example the output of `openssl rand -hex 32`, and keep it out of shell history: export it with `export APP_SECRET="$(openssl rand -hex 32)"`, or read a chosen value without echoing it with `read -rs APP_SECRET` in zsh and then `export APP_SECRET`.
    Delete any repository secret of the same name: a repository secret is readable by every workflow run, including a pull request that edits the workflow, so only the environment's copy is protected.
    The deploy job names the environment, and GitHub matches the run's ref against the branch rule before it releases the environment's secrets, so a run from any other branch cannot read them or deploy.
    Environments with a branch rule are available in every public repository and, for a private one, on a Pro, Team or Enterprise plan.
-3. **Set the Worker's secret** with the same value: `pnpm --dir apps/website exec wrangler secret put APP_SECRET`.
+3. **Set the Worker's secret** with the same value, piped from the exported variable: `printf %s "$APP_SECRET" | pnpm --dir apps/website exec wrangler secret put APP_SECRET`.
+   Before the first deploy no Worker of that name exists, so Wrangler creates a placeholder Worker named after `name` in `wrangler.jsonc` to hold the secret; interactively it asks first and the answer is yes, and with a piped value it proceeds without asking.
    The compile signs every live example with `APP_SECRET` and the container verifies it, so a mismatch makes every interaction fail while the pages still look right, which the smoke step after each deploy catches.
    Set the secret before the first deploy that serves traffic, and again whenever the environment's `APP_SECRET` changes.
 4. **Add a rate-limiting rule** for the backend paths, in the dashboard under the zone's Security, then WAF, then Rate limiting rules.
@@ -175,21 +180,26 @@ Then run `php apps/website/bin/smoke https://sylament.com var/docs/build` once, 
    The hard bound is the fixed pool, `POOL_SIZE` in `worker/index.ts` times one `basic` container, and changing it is the owner's call.
 6. **Rotate the secret** by choosing a new value, setting it in both places and deploying, in this order:
    1. update the `production` environment's secret `APP_SECRET`;
-   2. run `wrangler secret put APP_SECRET` with the new value;
+   2. run `printf %s "$APP_SECRET" | wrangler secret put APP_SECRET` with the new value exported;
    3. re-run the latest `website-deploy` job, which recompiles every page with the new secret.
 
    Between steps 2 and 3 the live pages carry signatures of the old secret and their interactions fail; run both steps back to back.
+   A Worker secret reaches a container only at its next start, while the recompile changes the pages and so the image, which the Worker rolls over to; that is why rotation, and not setting the Worker's secret alone, is the recovery for a mismatch.
 
 ## A red smoke step
 
 The `website-deploy` job ends by re-rendering every live root of the compiled build against `https://sylament.com`, and it fails when any answers anything but 200 or sets a cookie.
-It repeats the replay every 30 seconds for five minutes before it fails, because for a few minutes after a deploy some requests still reach the previous Worker version or a container that has not rolled over to the new image; a red step is therefore a failure that outlasted the rollout.
-A red step after a green `wrangler deploy` means one of two things, and the step's output tells which.
+After a failed check it repeats the replay, up to ten times 30 seconds apart, because for a few minutes after a deploy some requests still reach the previous Worker version or a container that has not rolled over to the new image; a red step is therefore a failure that outlasted the rollout.
+Any other exit code of the script, such as a usage error, ends the step at once, and the step is stopped after 15 minutes.
+Every request carries `User-Agent: sylament-smoke`, since PHP sends none.
+A red step after a green `wrangler deploy` means one of three things, and the step's output tells which.
 
 - **Every root answers 400:** the `production` environment's `APP_SECRET` is not the Worker's, so the pages are signed with one secret and the container verifies with another.
-  Set the Worker's secret to the environment secret's value (`wrangler secret put APP_SECRET`) and re-run the job, which recompiles every page; or fix the environment's value and re-run the job.
+  Rotate the secret as in step 6: a Worker secret reaches a container only at its next start, while a recompile with a new secret changes the pages and so the image, which the Worker rolls over to.
+- **Every request answers 403:** a zone security feature challenged the runner, such as Browser Integrity Check, Bot Fight Mode or a WAF custom rule.
+  The smoke sends a User-Agent, though Browser Integrity Check also challenges a non-standard one, so look for the rule that fired in the zone's Security events, and turn it off or exempt the backend paths.
 - **One root answers 5xx, or none answers:** the deploy broke the site, most often an example that needs a package a `--no-dev` install lacks, or a container that did not start.
   Read the Worker's logs in the dashboard, and revert the commit or fix it forward.
   A 429 means the rate-limit rule of step 4 fired, because too many requests came from the runner's address; re-run the job.
 
-A deploy that was skipped, because a newer commit is the head of `main`, writes a notice in the job and runs no smoke step: the newer commit's own run deploys and checks.
+A deploy that was skipped, because a newer commit is the head of `main`, writes a notice in the job and runs no smoke step: the newer commit's own run deploys and checks once its gates pass.

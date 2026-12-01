@@ -243,6 +243,10 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    # The three secrets belong to this environment, whose deployment branches are limited to `main`,
+    # so a run from any other branch, a changed workflow included, cannot read them.
+    environment: production
+
     steps:
       - uses: actions/checkout@v6
 
@@ -282,7 +286,27 @@ jobs:
 
       - run: pnpm --dir apps/website build
 
+      # The gates take minutes, so a newer push may have deployed first, and this older commit would then replace it.
+      - name: Check this commit is still the head of main
+        id: head
+        run: |
+          remote="$(git ls-remote origin refs/heads/main)"
+          head="${remote%%[[:space:]]*}"
+
+          if [ -z "$head" ]; then
+            echo "::error::Could not read the head of main."
+            exit 1
+          fi
+
+          if [ "$head" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipped the deploy: main is at $head, newer than $GITHUB_SHA, whose own run deploys it."
+          fi
+
       - name: Deploy the Worker
+        if: steps.head.outputs.current == 'true'
         run: pnpm --dir apps/website exec wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -291,6 +315,7 @@ jobs:
       # The pages were signed with this job's APP_SECRET and the live site holds the Worker's, so a
       # secret that differs, or a deploy that broke the site, fails here instead of in a reader's click.
       - name: Replay the compiled live roots against the public site
+        if: steps.head.outputs.current == 'true'
         run: php apps/website/bin/smoke https://sylament.com var/docs/build
 
   split-monorepo:

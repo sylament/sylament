@@ -154,11 +154,14 @@ Then run `php apps/website/bin/smoke https://sylament.com var/docs/build` once, 
    Durable Objects have no permission group of their own: the Worker script's edit right covers them.
    If the first deploy is refused for the custom domain's DNS record, add Zone, DNS: Edit; the docs do not list it for custom domains, so add it only on that error.
    Containers needs the Workers Paid plan on the account; Workers scripts alone run on the free plan.
-2. **Add the GitHub Actions secrets** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `APP_SECRET`, in the repository's Settings, Secrets and variables, Actions.
+2. **Create the `production` environment and put the secrets in it.** In the repository's Settings, Environments, create `production`, set its Deployment branches and tags to "Selected branches and tags" and add a branch rule for `main`, then add `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `APP_SECRET` under Environment secrets.
    Make `APP_SECRET` a long random string, for example the output of `openssl rand -hex 32`.
+   Delete any repository secret of the same name: a repository secret is readable by every workflow run, including a pull request that edits the workflow, so only the environment's copy is protected.
+   The deploy job names the environment, and GitHub matches the run's ref against the branch rule before it releases the environment's secrets, so a run from any other branch cannot read them or deploy.
+   Environments with a branch rule are available in every public repository and, for a private one, on a Pro, Team or Enterprise plan.
 3. **Set the Worker's secret** with the same value: `pnpm --dir apps/website exec wrangler secret put APP_SECRET`.
    The compile signs every live example with `APP_SECRET` and the container verifies it, so a mismatch makes every interaction fail while the pages still look right, which the smoke step after each deploy catches.
-   Set the secret before the first deploy that serves traffic, and again whenever the GitHub secret changes.
+   Set the secret before the first deploy that serves traffic, and again whenever the environment's `APP_SECRET` changes.
 4. **Add a rate-limiting rule** for the backend paths, in the dashboard under the zone's Security, then WAF, then Rate limiting rules.
    - Expression: `starts_with(http.request.uri.path, "/_components/") or starts_with(http.request.uri.path, "/docs-preview") or http.request.uri.path eq "/_wake"`.
      The rule builder's "starts with" and "equals" operators on the Path field joined by Or express the same condition in one rule; one rule per path would take three rules, so it needs a plan with at least three slots (Business).
@@ -171,7 +174,7 @@ Then run `php apps/website/bin/smoke https://sylament.com var/docs/build` once, 
    It measures the account's whole usage-based spend, sends one email when the threshold is crossed and resets each billing period; it is informational and stops nothing.
    The hard bound is the fixed pool, `POOL_SIZE` in `worker/index.ts` times one `basic` container, and changing it is the owner's call.
 6. **Rotate the secret** by choosing a new value, setting it in both places and deploying, in this order:
-   1. update the GitHub secret `APP_SECRET`;
+   1. update the `production` environment's secret `APP_SECRET`;
    2. run `wrangler secret put APP_SECRET` with the new value;
    3. re-run the latest `website-deploy` job, which recompiles every page with the new secret.
 
@@ -182,8 +185,10 @@ Then run `php apps/website/bin/smoke https://sylament.com var/docs/build` once, 
 The `website-deploy` job ends by re-rendering every live root of the compiled build against `https://sylament.com`, and it fails when any answers anything but 200 or sets a cookie.
 A red step after a green `wrangler deploy` means one of two things, and the step's output tells which.
 
-- **Every root answers 400:** the GitHub secret `APP_SECRET` is not the Worker's, so the pages are signed with one secret and the container verifies with another.
-  Set the Worker's secret to the GitHub secret's value (`wrangler secret put APP_SECRET`) and re-run the job, which recompiles every page; or fix the GitHub secret and re-run the job.
+- **Every root answers 400:** the `production` environment's `APP_SECRET` is not the Worker's, so the pages are signed with one secret and the container verifies with another.
+  Set the Worker's secret to the environment secret's value (`wrangler secret put APP_SECRET`) and re-run the job, which recompiles every page; or fix the environment's value and re-run the job.
 - **One root answers 5xx, or none answers:** the deploy broke the site, most often an example that needs a package a `--no-dev` install lacks, or a container that did not start.
   Read the Worker's logs in the dashboard, and revert the commit or fix it forward.
   A 429 means the rate-limit rule of step 4 fired, because too many requests came from the runner's address; re-run the job.
+
+A deploy that was skipped, because a newer commit is the head of `main`, writes a notice in the job and runs no smoke step: the newer commit's own run deploys and checks.

@@ -13,6 +13,7 @@ use Sylament\Tests\Fixtures\Panels\PanelsHelpers;
 use Sylament\Tests\Fixtures\Schemas\SchemasHelpers;
 use Sylament\Tests\Fixtures\Tables\TablesHelpers;
 use Sylament\Tests\Infrastructure\Concerns\InteractsWithDatabase;
+use Sylament\Tests\Infrastructure\Concerns\InteractsWithMakers;
 use Sylament\Tests\Infrastructure\Concerns\InteractsWithRendering;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -25,6 +26,7 @@ abstract class TestCase extends KernelTestCase
     use FormsHelpers;
     use InteractsWithDatabase;
     use InteractsWithLiveComponents;
+    use InteractsWithMakers;
     use InteractsWithRendering;
     use InteractsWithTwigComponents;
     use NotificationsHelpers;
@@ -50,6 +52,8 @@ abstract class TestCase extends KernelTestCase
         if (is_dir($storage)) {
             new Filesystem()->remove($storage);
         }
+
+        $this->unmapMakerNamespaces();
 
         parent::tearDown();
     }

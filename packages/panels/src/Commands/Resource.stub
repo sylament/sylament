@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+{{ uses }}
+
+final class {{ class }} extends Resource
+{
+    protected static ?string $recordClass = {{ model }}::class;
+
+    protected static string|BackedEnum|null $navigationIcon = 'heroicons:rectangle-stack';
+{{ record_title_attribute }}
+    public function form(Schema $schema): Schema
+    {
+        return $schema->components([
+{{ form_components }}
+        ]);
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+{{ table_columns }}
+            ])
+            ->recordActions([
+                EditAction::make(),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+
+    public function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public function getPages(): array
+    {
+        return [
+            'index' => {{ list_page }}::route('/'),
+            'create' => {{ create_page }}::route('/create'),
+            'edit' => {{ edit_page }}::route('/{record}/edit'),
+        ];
+    }
+}

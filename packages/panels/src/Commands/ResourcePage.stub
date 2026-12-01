@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+{{ uses }}
+
+#[AsLiveComponent]
+final class {{ class }} extends Page
+{
+    use InteractsWithRecord;
+
+    protected static string $resource = {{ resource }}::class;
+
+    protected string $template = '{{ template }}';
+
+    /**
+     * @param array<string, string> $parentRecords
+     */
+    public function mount(int|string $record, array $parentRecords = []): void
+    {
+        $this->mountRecord($record, $parentRecords);
+    }
+}

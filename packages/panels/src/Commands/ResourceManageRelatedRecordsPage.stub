@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+{{ uses }}
+
+#[AsLiveComponent]
+final class {{ class }} extends ManageRelatedRecords
+{
+    protected static string $resource = {{ resource }}::class;
+
+    protected static string $relationship = '{{ relationship }}';
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema->components([
+{{ form_components }}
+        ]);
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->recordTitleAttribute('{{ record_title_attribute }}')
+            ->columns([
+{{ table_columns }}
+            ])
+            ->headerActions([
+                CreateAction::make(),{{ header_actions }}
+            ])
+            ->recordActions([
+                EditAction::make(),{{ record_actions }}
+                DeleteAction::make(),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([{{ bulk_actions }}
+                    DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+}

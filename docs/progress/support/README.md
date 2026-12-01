@@ -54,6 +54,7 @@ Ports [`filament/support`](../../../vendor/filament/support) into [`packages/sup
 | [javascript-module.md](javascript-module.md) | done | — | — | The shared JavaScript module behind the `@sylament/support` importmap entry, its public and internal exports, and the declarations that type them and the browser events Sylament promises. |
 | [link.md](link.md) | in progress | 1 in progress · 3 blocked · 2 todo | `resources/views/components/link.blade.php`, `View/Components/LinkComponent.php`, `resources/css/components/link.css` | The `<twig:SylamentSupport:Link>` anonymous component, Filament's inline text link or button with its icon, size, weight and colour map. |
 | [loading-indicator.md](loading-indicator.md) | in progress | 2 in progress | `resources/views/components/loading-indicator.blade.php`, `View/DefaultLoadingIndicator.php`, `Contracts/LoadingIndicator.php`, `resources/css/components/loading-indicator.css` | The LoadingIndicator Twig component, the LoadingIndicator contract with its default spinner SVG, and its stylesheet. |
+| [makers.md](makers.md) | done | — | `Commands/Concerns/CanManipulateFiles.php` | The shared machinery every make:sylament-* maker builds on, the file writer with its collision check and PSR-4 paths, and the abstract maker of an application's own view component. |
 | [modal.md](modal.md) | in progress | 1 blocked · 7 todo | `View/Components/ModalComponent.php`, `resources/views/components/modal/index.blade.php`, `resources/css/components/modal.css`, `resources/js/components/modal.js` | The shared `<twig:SylamentSupport:Modal>` primitive, Filament's Alpine-driven modal rebuilt on a native `<dialog>` and a Stimulus controller. |
 | [pagination.md](pagination.md) | in progress | 2 in progress · 1 blocked · 2 todo | `resources/views/components/pagination/index.blade.php`, `resources/views/components/pagination/item.blade.php`, `resources/css/components/pagination.css` | The `Paginator` carrier, one page of records plus its counts, and the `<twig:SylamentSupport:Pagination>` footer that renders it. |
 | [section.md](section.md) | done | — | `resources/views/components/section/index.blade.php`, `resources/views/components/section/heading.blade.php`, `resources/views/components/section/description.blade.php`, `resources/css/components/section.css` | The presentational `<twig:SylamentSupport:Section>` Twig component, its collapse controller and stylesheet, the port of Filament's `filament::section` view. |
@@ -119,7 +120,29 @@ Ports [`filament/support`](../../../vendor/filament/support) into [`packages/sup
 | [`resources/js/utilities/pluralize.js`](../../../vendor/filament/support/resources/js/utilities/pluralize.js) | todo | — | — |
 | [`Events/FilamentUpgraded.php`](../../../vendor/filament/support/src/Events/FilamentUpgraded.php) | todo | — | — |
 | [`Facades/`](../../../vendor/filament/support/src/Facades) | todo | — | — |
-| [`Commands/`](../../../vendor/filament/support/src/Commands) | todo | — | — |
+| [`Commands/AboutCommand.php`](../../../vendor/filament/support/src/Commands/AboutCommand.php) | todo | — | — |
+| [`Commands/AssetsCommand.php`](../../../vendor/filament/support/src/Commands/AssetsCommand.php) | todo | — | — |
+| [`Commands/CheckTranslationsCommand.php`](../../../vendor/filament/support/src/Commands/CheckTranslationsCommand.php) | todo | — | — |
+| [`Commands/MakeIssueCommand.php`](../../../vendor/filament/support/src/Commands/MakeIssueCommand.php) | todo | — | — |
+| [`Commands/OptimizeClearCommand.php`](../../../vendor/filament/support/src/Commands/OptimizeClearCommand.php) | todo | — | — |
+| [`Commands/OptimizeCommand.php`](../../../vendor/filament/support/src/Commands/OptimizeCommand.php) | todo | — | — |
+| [`Commands/UpgradeCommand.php`](../../../vendor/filament/support/src/Commands/UpgradeCommand.php) | todo | — | — |
+| [`Commands/Concerns/CanAskForComponentLocation.php`](../../../vendor/filament/support/src/Commands/Concerns/CanAskForComponentLocation.php) | todo | — | — |
+| [`Commands/Concerns/CanAskForLivewireComponentLocation.php`](../../../vendor/filament/support/src/Commands/Concerns/CanAskForLivewireComponentLocation.php) | todo | — | — |
+| [`Commands/Concerns/CanAskForRelatedModel.php`](../../../vendor/filament/support/src/Commands/Concerns/CanAskForRelatedModel.php) | todo | — | — |
+| [`Commands/Concerns/CanAskForRelatedResource.php`](../../../vendor/filament/support/src/Commands/Concerns/CanAskForRelatedResource.php) | todo | — | — |
+| [`Commands/Concerns/CanAskForResource.php`](../../../vendor/filament/support/src/Commands/Concerns/CanAskForResource.php) | todo | — | — |
+| [`Commands/Concerns/CanAskForSchema.php`](../../../vendor/filament/support/src/Commands/Concerns/CanAskForSchema.php) | todo | — | — |
+| [`Commands/Concerns/CanAskForViewLocation.php`](../../../vendor/filament/support/src/Commands/Concerns/CanAskForViewLocation.php) | todo | — | — |
+| [`Commands/Concerns/CanCachePanelComponents.php`](../../../vendor/filament/support/src/Commands/Concerns/CanCachePanelComponents.php) | todo | — | — |
+| [`Commands/Concerns/CanConfigureVite.php`](../../../vendor/filament/support/src/Commands/Concerns/CanConfigureVite.php) | todo | — | — |
+| [`Commands/Concerns/CanIndentStrings.php`](../../../vendor/filament/support/src/Commands/Concerns/CanIndentStrings.php) | todo | — | — |
+| [`Commands/Concerns/CanManageJavaScriptPackages.php`](../../../vendor/filament/support/src/Commands/Concerns/CanManageJavaScriptPackages.php) | todo | — | — |
+| [`Commands/Concerns/CanOpenUrlInBrowser.php`](../../../vendor/filament/support/src/Commands/Concerns/CanOpenUrlInBrowser.php) | todo | — | — |
+| [`Commands/Concerns/HasCluster.php`](../../../vendor/filament/support/src/Commands/Concerns/HasCluster.php) | todo | — | — |
+| [`Commands/Concerns/HasClusterPagesLocation.php`](../../../vendor/filament/support/src/Commands/Concerns/HasClusterPagesLocation.php) | todo | — | — |
+| [`Commands/Exceptions/`](../../../vendor/filament/support/src/Commands/Exceptions) | todo | — | — |
+| [`Commands/FileGenerators/`](../../../vendor/filament/support/src/Commands/FileGenerators) | todo | — | — |
 | [`Livewire/Partials/`](../../../vendor/filament/support/src/Livewire/Partials) | todo | — | — |
 | [`Services/RelationshipJoiner.php`](../../../vendor/filament/support/src/Services/RelationshipJoiner.php) | todo | — | — |
 | [`Services/RelationshipOrderer.php`](../../../vendor/filament/support/src/Services/RelationshipOrderer.php) | todo | — | — |

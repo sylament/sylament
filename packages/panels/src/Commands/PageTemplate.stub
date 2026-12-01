@@ -1,0 +1,5 @@
+{% extends '@SylamentPanels/partials/Page/index.html.twig' %}
+
+{% block page_content %}
+    {# The page's content #}
+{% endblock page_content %}

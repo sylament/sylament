@@ -23,4 +23,15 @@ abstract class SylamentBundle extends AbstractBundle
             ],
         ]);
     }
+
+    /**
+     * Whether the kernel runs the bundle class: `ContainerBuilder::willBeAvailable()` answers false for a package the
+     * application requires for development, even in `dev`, so a guard on an optional bundle reads `kernel.bundles`.
+     */
+    protected function hasKernelBundle(ContainerBuilder $container, string $bundleClass): bool
+    {
+        $bundles = $container->getParameter('kernel.bundles');
+
+        return is_array($bundles) && in_array($bundleClass, $bundles, true);
+    }
 }

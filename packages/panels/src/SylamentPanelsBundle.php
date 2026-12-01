@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace Sylament\Panels;
 
+use Doctrine\Persistence\ManagerRegistry;
 use Sylament\Panels\Commands\InstallCommand;
 use Sylament\Panels\Commands\InstalledPackageReader;
+use Sylament\Panels\Commands\MakePageCommand;
+use Sylament\Panels\Commands\MakePanelCommand;
+use Sylament\Panels\Commands\MakeRelationManagerCommand;
+use Sylament\Panels\Commands\MakeResourceCommand;
+use Sylament\Panels\Commands\MakeThemeCommand;
 use Sylament\Panels\Contracts\Plugin;
 use Sylament\Panels\Controllers\PageController;
 use Sylament\Panels\Controllers\RedirectToHomeController;
@@ -30,6 +36,7 @@ use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
 use Sylament\Panels\Twig\Extension\PanelExtension;
 use Sylament\Support\SylamentBundle;
+use Symfony\Bundle\MakerBundle\MakerBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -52,6 +59,12 @@ class SylamentPanelsBundle extends SylamentBundle
     public const string GLOBAL_SEARCH_PROVIDER_TAG = 'sylament.panels.global_search_provider';
 
     public const string PLUGIN_TAG = 'sylament.panels.plugin';
+
+    /**
+     * The bundle a kernel that wants a theme built on tailwind:build runs; its class is not installed here, so the guard
+     * reads it as a string.
+     */
+    private const string TAILWIND_BUNDLE = 'Symfonycasts\\TailwindBundle\\SymfonycastsTailwindBundle';
 
     public function build(ContainerBuilder $container): void
     {
@@ -160,6 +173,42 @@ class SylamentPanelsBundle extends SylamentBundle
             ->load(__NAMESPACE__ . '\\Twig\\Components\\', __DIR__ . '/Twig/Components/')
                 ->autowire()
                 ->autoconfigure();
+
+        $this->loadMakers($configurator, $container);
+    }
+
+    /**
+     * The makers extend MakerBundle's `AbstractMaker`, so each is a service only in a kernel that runs MakerBundle, which
+     * a dev-only package leaves out of `prod`.
+     */
+    private function loadMakers(ContainerConfigurator $configurator, ContainerBuilder $container): void
+    {
+        if (! $this->hasKernelBundle($container, MakerBundle::class)) {
+            return;
+        }
+
+        $configurator->services()
+            ->set('sylament_panels.make_panel_command', MakePanelCommand::class)
+                ->args(['$installCommand' => service('sylament_panels.install_command')])
+                ->tag('maker.command')
+            ->set('sylament_panels.make_resource_command', MakeResourceCommand::class)
+                ->args(['$panelRegistry' => service(PanelRegistry::class), '$managerRegistry' => service(ManagerRegistry::class)])
+                ->tag('maker.command')
+            ->set('sylament_panels.make_page_command', MakePageCommand::class)
+                ->args(['$panelRegistry' => service(PanelRegistry::class), '$managerRegistry' => service(ManagerRegistry::class), '$templatesDirectory' => param('twig.default_path')])
+                ->tag('maker.command')
+            ->set('sylament_panels.make_relation_manager_command', MakeRelationManagerCommand::class)
+                ->args(['$panelRegistry' => service(PanelRegistry::class), '$managerRegistry' => service(ManagerRegistry::class)])
+                ->tag('maker.command')
+            ->set('sylament_panels.make_theme_command', MakeThemeCommand::class)
+                ->args([
+                    '$panelRegistry' => service(PanelRegistry::class),
+                    '$installedPackageReader' => inline_service(InstalledPackageReader::class),
+                    '$projectDirectory' => param('kernel.project_dir'),
+                    '$templatesDirectory' => param('twig.default_path'),
+                    '$hasTailwindBundle' => $this->hasKernelBundle($container, self::TAILWIND_BUNDLE),
+                ])
+                ->tag('maker.command');
     }
 
     public function prependExtension(ContainerConfigurator $configurator, ContainerBuilder $container): void

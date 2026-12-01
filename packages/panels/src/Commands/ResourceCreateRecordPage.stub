@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+{{ uses }}
+
+#[AsLiveComponent]
+final class {{ class }} extends CreateRecord
+{
+    protected static string $resource = {{ resource }}::class;
+}

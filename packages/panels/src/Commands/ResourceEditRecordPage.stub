@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+{{ uses }}
+
+#[AsLiveComponent]
+final class {{ class }} extends EditRecord
+{
+    protected static string $resource = {{ resource }}::class;
+
+    public function getHeaderActions(): array
+    {
+        return [
+            DeleteAction::make(),
+        ];
+    }
+}

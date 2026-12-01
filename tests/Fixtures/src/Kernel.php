@@ -21,6 +21,7 @@ use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Widgets\SylamentWidgetsBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+use Symfony\Bundle\MakerBundle\MakerBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -49,6 +50,7 @@ class Kernel extends BaseKernel
             new StimulusBundle(),
             new LiveComponentBundle(),
             new FlysystemBundle(),
+            new MakerBundle(),
 
             new SylamentActionsBundle(),
             new SylamentFormsBundle(),

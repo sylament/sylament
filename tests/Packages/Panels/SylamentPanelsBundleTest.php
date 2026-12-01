@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\Commands\MakeThemeCommand;
 use Sylament\Panels\Navigation\NavigationBuilder;
 use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Pages\Dashboard;
@@ -9,7 +10,12 @@ use Sylament\Panels\Panel;
 use Sylament\Panels\Resources\RelationManagers\RelationGroup;
 use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Panels\Twig\Components\GlobalSearch;
+use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
+use Symfony\Bundle\MakerBundle\MakerBundle;
+use Symfony\Bundle\MakerBundle\MakerInterface;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 
 it('registers the panel, the dashboard, the relation group, every navigation object and every Twig component as services, so make() builds each through the container', function (): void {
     $root = dirname(__DIR__, 3) . '/packages/panels/src';
@@ -56,3 +62,39 @@ it("names the tags an application's classes carry by the values row C2 promises"
         'sylament.panels.global_search_provider',
     ]);
 });
+
+it('registers the makers only in a kernel that runs MakerBundle, each under a dotted id with its class', function (array $bundles, array $makers): void {
+    $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.bundles' => $bundles]));
+
+    new SylamentPanelsBundle()->getContainerExtension()?->load([], $container);
+
+    $registered = [];
+
+    foreach (array_keys($container->findTaggedServiceIds('maker.command')) as $id) {
+        $class = $container->getDefinition($id)->getClass();
+        $registered[$id] = (is_string($class) && is_subclass_of($class, MakerInterface::class)) ? $class::getCommandName() : $class;
+    }
+
+    expect($registered)->toBe($makers);
+})->with([
+    'MakerBundle installed but not in the kernel' => [['FrameworkBundle' => FrameworkBundle::class], []],
+    'MakerBundle in the kernel' => [['FrameworkBundle' => FrameworkBundle::class, 'MakerBundle' => MakerBundle::class], [
+        'sylament_panels.make_panel_command' => 'make:sylament-panel',
+        'sylament_panels.make_resource_command' => 'make:sylament-resource',
+        'sylament_panels.make_page_command' => 'make:sylament-page',
+        'sylament_panels.make_relation_manager_command' => 'make:sylament-relation-manager',
+        'sylament_panels.make_theme_command' => 'make:sylament-theme',
+    ]],
+]);
+
+it("tells the theme maker whether the kernel runs symfonycasts/tailwind-bundle, by the bundle's class", function (array $bundles, bool $expected): void {
+    $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.bundles' => $bundles]));
+
+    new SylamentPanelsBundle()->getContainerExtension()?->load([], $container);
+
+    expect($container->getDefinition('sylament_panels.make_theme_command')->getArgument('$hasTailwindBundle'))->toBe($expected)
+        ->and($container->getDefinition('sylament_panels.make_theme_command')->getClass())->toBe(MakeThemeCommand::class);
+})->with([
+    'a kernel that runs it' => [['MakerBundle' => MakerBundle::class, 'SymfonycastsTailwindBundle' => 'Symfonycasts\\TailwindBundle\\SymfonycastsTailwindBundle'], true],
+    'a kernel that does not' => [['MakerBundle' => MakerBundle::class], false],
+]);

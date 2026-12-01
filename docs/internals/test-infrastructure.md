@@ -245,6 +245,13 @@ A helper that computes the expected value for each platform tends to mirror the 
 
 A skipped test states its platform fact in the skip message, so the skip says why the premise cannot exist there rather than just that it was turned off.
 
+## How does a maker case keep out of the fixture project?
+
+A maker writes real files, and MakerBundle's root is the kernel's project directory, `tests/Fixtures`, so a maker that finds no path of its own would write into the fixture source tree, which the services glob then registers.
+`InteractsWithMakers::mapMakerNamespace()` therefore maps `App\` on the registered Composer loader to `<worker directory>/storage/makers/src`, which is where the shared writer's PSR-4 lookup, and a panel fixture that discovers under that directory, put a class; `TestCase::tearDown()` restores the map and removes `storage/` with it.
+A maker whose output is not a class, a template under `twig.default_path`, a theme or a provider under the project directory, takes that directory as a constructor argument, and the case hands it one under `storage/makers/`, so nothing needs an environment of its own.
+The guard is a fingerprint of the fixture tree's `src/`, `templates/` and `config/` taken when the case first reaches a maker and compared at teardown, which fails a case that left a file there; `makerTester()` wraps a maker in MakerBundle's own command over the file manager and generator the kernel builds, since `FileManager` is `@internal` and only MakerBundle constructs it.
+
 ## Which tests render a support Twig component?
 
 The root suite renders every `<twig:SylamentSupport:…>` tag in `tests/Packages/Support/Twig/Components/`. Each package's tests under `tests/Packages/` render the support components its own templates use, so a change to a support component also runs against those packages' tests.

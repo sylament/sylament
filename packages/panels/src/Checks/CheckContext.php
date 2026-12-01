@@ -55,6 +55,11 @@ class CheckContext
     private array $failures = [];
 
     /**
+     * @var array<string, SourceUnavailable> each package whose `assets/package.json` failed => its failure
+     */
+    private array $unreadableSections = [];
+
+    /**
      * @param array<string, string> $bundles the `kernel.bundles` parameter: each bundle's name => its class
      */
     public function __construct(
@@ -138,38 +143,54 @@ class CheckContext
     }
 
     /**
-     * @return array{controllers: array<string, array<mixed>>, importmap: array<mixed>}|null the `symfony` section of the package's `assets/package.json`, null when it has none
+     * A package whose `assets/package.json` fails is read as having no section, so every other package is still checked;
+     * the failure is kept for {@see getUnreadableSections()}, which the runner reports.
+     *
+     * @return array{controllers: array<string, array<mixed>>, importmap: array<mixed>}|null the `symfony` section of the package's `assets/package.json`, null when it has none or could not be read
      */
     public function getSymfonySection(InstalledPackage $package): ?array
     {
         if (! array_key_exists($package->name, $this->symfonySections)) {
-            $this->symfonySections[$package->name] = $this->read("package.json {$package->name}", "The assets/package.json of {$package->name} could not be read", static function () use ($package): ?array {
-                $path = $package->findPackageJson();
+            try {
+                $this->symfonySections[$package->name] = $this->read("package.json {$package->name}", "The assets/package.json of {$package->name} could not be read", static function () use ($package): ?array {
+                    $path = $package->findPackageJson();
 
-                if ($path === null) {
-                    return null;
-                }
-
-                $json = self::decode($path);
-                $symfony = $json['symfony'] ?? [];
-
-                if (! is_array($symfony)) {
-                    throw new RuntimeException(sprintf('%s declares a "symfony" that is no object.', $path));
-                }
-
-                $controllers = [];
-
-                foreach (is_array($symfony['controllers'] ?? null) ? $symfony['controllers'] : [] as $name => $controller) {
-                    if (is_string($name) && is_array($controller)) {
-                        $controllers[$name] = $controller;
+                    if ($path === null) {
+                        return null;
                     }
-                }
 
-                return ['controllers' => $controllers, 'importmap' => is_array($symfony['importmap'] ?? null) ? $symfony['importmap'] : []];
-            });
+                    $json = self::decode($path);
+                    $symfony = $json['symfony'] ?? [];
+
+                    if (! is_array($symfony)) {
+                        throw new RuntimeException(sprintf('%s declares a "symfony" that is no object.', $path));
+                    }
+
+                    $controllers = [];
+
+                    foreach (is_array($symfony['controllers'] ?? null) ? $symfony['controllers'] : [] as $name => $controller) {
+                        if (is_string($name) && is_array($controller)) {
+                            $controllers[$name] = $controller;
+                        }
+                    }
+
+                    return ['controllers' => $controllers, 'importmap' => is_array($symfony['importmap'] ?? null) ? $symfony['importmap'] : []];
+                }, $package->isSylament() ? Severity::Error : Severity::Warning);
+            } catch (SourceUnavailable $sourceUnavailable) {
+                $this->unreadableSections[$package->name] = $sourceUnavailable;
+                $this->symfonySections[$package->name] = null;
+            }
         }
 
         return $this->symfonySections[$package->name];
+    }
+
+    /**
+     * @return array<string, SourceUnavailable> each package whose `assets/package.json` could not be read => its failure, a warning for a plugin
+     */
+    public function getUnreadableSections(): array
+    {
+        return $this->unreadableSections;
     }
 
     /**
@@ -179,10 +200,10 @@ class CheckContext
      *
      * @return T
      */
-    private function read(string $source, string $subject, Closure $read): mixed
+    private function read(string $source, string $subject, Closure $read, Severity $severity = Severity::Error): mixed
     {
         if (isset($this->failures[$source])) {
-            throw new SourceUnavailable($source, $this->failures[$source], isFirst: false);
+            throw new SourceUnavailable($source, $this->failures[$source], isFirst: false, severity: $severity);
         }
 
         try {
@@ -192,7 +213,7 @@ class CheckContext
         } catch (Throwable $throwable) {
             $this->failures[$source] = $subject;
 
-            throw new SourceUnavailable($source, $subject, isFirst: true, previous: $throwable);
+            throw new SourceUnavailable($source, $subject, isFirst: true, severity: $severity, previous: $throwable);
         }
     }
 

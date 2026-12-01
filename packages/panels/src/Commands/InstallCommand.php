@@ -39,7 +39,7 @@ class InstallCommand extends Command
     private const string PATH_PREFIX = 'path:';
 
     /**
-     * The directories of the default panel's discovery, lowercased because discovery matches a namespace prefix case-insensitively, which another panel's studly ID may not name in any letter case.
+     * The directories the default panel discovers components in, lowercased.
      */
     private const array DEFAULT_PANEL_DIRECTORIES = ['resources', 'pages'];
 

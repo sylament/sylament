@@ -25,7 +25,8 @@ it('notes that MakerBundle is installed but the kernel does not register it', fu
     $findings = ($this->check)(['symfony/maker-bundle'], []);
 
     expect($findings)->toHaveCount(1)
-        ->and($findings[0]->message)->toContain('installed, but the kernel does not register');
+        ->and($findings[0]->message)->toContain('installed, but the kernel does not register')
+        ->and($findings[0]->fix)->toContain('config/bundles.php', MakerBundle::class . "::class => ['dev' => true]")->not->toContain('composer require');
 });
 
 it('finds nothing when the kernel registers MakerBundle', function (): void {

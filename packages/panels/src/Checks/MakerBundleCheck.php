@@ -18,10 +18,13 @@ class MakerBundleCheck implements Check
             return;
         }
 
+        $isInstalled = isset($context->getPackages()['symfony/maker-bundle']);
+
         yield new Finding(
             Severity::Note,
-            isset($context->getPackages()['symfony/maker-bundle']) ? 'symfony/maker-bundle is installed, but the kernel does not register MakerBundle.' : 'symfony/maker-bundle is not installed.',
-            "composer require --dev symfony/maker-bundle: Sylament's make: commands register only when MakerBundle is in the kernel.",
+            $isInstalled ? 'symfony/maker-bundle is installed, but the kernel does not register MakerBundle.' : 'symfony/maker-bundle is not installed.',
+            ($isInstalled ? 'Register it for dev in config/bundles.php, as ' . MakerBundle::class . "::class => ['dev' => true]" : 'composer require --dev symfony/maker-bundle')
+                . ": Sylament's make: commands register only when MakerBundle is in the kernel.",
         );
     }
 }

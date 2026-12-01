@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\Checks\ControllerRegistrationCheck;
 use Sylament\Panels\Checks\Finding;
+use Sylament\Panels\Checks\PackageImportCheck;
 use Sylament\Panels\Checks\Severity;
+use Sylament\Panels\Checks\SymfonyUxKeywordCheck;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
@@ -61,6 +64,31 @@ it('reports a source that fails once, naming the checks it skipped, and still ru
         ->and($findings[0]->fix)->toBe('Fix the cause; these checks, which need it, did not run: PanelsReadingCheck, RoutesReadingCheck.')
         ->and($findings[1]->message)->toBe('A warning.');
 });
+
+it("reports a package whose assets/package.json cannot be read once, as a warning for a plugin and an error for a Sylament package, and still checks every other package", function (string $broken, Severity $severity): void {
+    $this->dumpProjectFiles($this->project, [
+        'vendor/sylament/forms/assets/package.json' => json_encode(['symfony' => ['controllers' => ['select' => ['enabled' => true, 'fetch' => 'eager']]]], JSON_THROW_ON_ERROR),
+        "vendor/{$broken}/assets/package.json" => '{"symfony": ',
+    ]);
+    $packages = [
+        'sylament/forms' => ['type' => 'symfony-bundle'],
+        'sylament/tables' => ['type' => 'symfony-bundle'],
+        'acme/fake-plugin' => ['type' => 'symfony-bundle', 'requires' => ['sylament/forms']],
+    ];
+    $runner = $this::checkRunner($this->project, $packages, new PanelRegistry([]), checks: [new ControllerRegistrationCheck(), new PackageImportCheck(), new SymfonyUxKeywordCheck()]);
+
+    $findings = $runner->run($this->io);
+    $unreadable = array_values(array_filter($findings, static fn (Finding $finding): bool => str_contains($finding->message, 'could not be read')));
+    $others = array_values(array_filter($findings, static fn (Finding $finding): bool => ! str_contains($finding->message, 'could not be read')));
+
+    expect($unreadable)->toHaveCount(1)
+        ->and($unreadable[0]->severity)->toBe($severity)
+        ->and($unreadable[0]->message)->toContain("The assets/package.json of {$broken} could not be read")
+        ->and(array_map(static fn (Finding $finding): string => $finding->message, $others))->toHaveCount(1)->each->toContain('select controller of sylament/forms');
+})->with([
+    'a plugin' => ['acme/fake-plugin', Severity::Warning],
+    'a Sylament package' => ['sylament/tables', Severity::Error],
+]);
 
 it('reads every source afresh on each run, so a second run sees what the first run left behind', function (): void {
     $runner = $this::checkRunner($this->project, panelRegistry: new PanelRegistry([]), checks: [new ControllersReadingCheck()]);

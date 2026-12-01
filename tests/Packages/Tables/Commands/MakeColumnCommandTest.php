@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Support\DependencyInjection\ComponentResolver;
 use Sylament\Tables\Commands\MakeColumnCommand;
+use Sylament\Tests\Fixtures\Forms\PlainSuit;
 use Sylament\Tests\Fixtures\Tables\SwatchTone;
 use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 
@@ -50,7 +51,7 @@ it('refuses an existing column and its template unless --force, before it writes
     expect((string) file_get_contents("{$this->templates}/sylament/tables/columns/dial.html.twig"))->toContain('component.getState');
 });
 
-it("generates a column that renders unedited, printing its state: a backed enum's value, never the object", function (mixed $state, string $printed): void {
+it("generates a column that renders unedited, printing its state: a backed enum's value, a pure enum's name and a date as a date, never the object", function (mixed $state, string $printed): void {
     ($this->tester)()->execute(['name' => 'RenderedTone'], ['interactive' => false]);
     $this::getContainer()->get('twig.loader.native_filesystem')->addPath($this->templates);
 
@@ -68,5 +69,7 @@ it("generates a column that renders unedited, printing its state: a backed enum'
     expect($crawler)->toContainElement('div', $printed);
 })->with([
     'a backed enum' => [SwatchTone::BrandBlue, 'brand-blue'],
+    'a pure enum' => [PlainSuit::Hearts, 'Hearts'],
+    'a date' => [new DateTimeImmutable('2024-03-05 12:00:00'), 'March 5, 2024 12:00'],
     'a scalar' => ['orbit', 'orbit'],
 ]);

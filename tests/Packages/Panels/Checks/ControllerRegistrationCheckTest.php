@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Sylament\Panels\Checks\ControllerRegistrationCheck;
 use Sylament\Panels\Checks\Severity;
-use Sylament\Panels\Checks\SourceUnavailable;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 
 beforeEach(function (): void {
@@ -86,8 +85,13 @@ it('reports a missing controllers.json once, counting the controllers the packag
     expect(($this->check)())->toBe([]);
 });
 
-it('cannot read a package.json that is no valid JSON, which the runner reports once as that source', function (): void {
-    $this->dumpProjectFiles($this->project, ['vendor/sylament/forms/assets/package.json' => '{"symfony": ']);
+it('leaves a package whose package.json is no valid JSON unchecked, and checks the others', function (): void {
+    ($this->declare)('sylament/forms', ['select' => $this->enabled]);
+    $this->dumpProjectFiles($this->project, ['vendor/acme/fake-plugin/assets/package.json' => '{"symfony": ']);
+    ($this->register)([]);
 
-    expect($this->check)->toThrow(SourceUnavailable::class, 'The assets/package.json of sylament/forms could not be read');
+    $findings = ($this->check)();
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->message)->toContain('select controller of sylament/forms');
 });

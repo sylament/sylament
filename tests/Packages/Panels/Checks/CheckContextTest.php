@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\Checks\Severity;
 use Sylament\Panels\Checks\SourceUnavailable;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
@@ -69,6 +70,28 @@ it('fails the source of a controllers.json that is no JSON object, naming the fi
     'no object for the controllers' => ['{"controllers": 1}', 'holds no object under "controllers"'],
     'no object for a package' => ['{"controllers": {"@sylament/forms": 1}}', 'holds no object under "@sylament/forms"'],
 ]);
+
+it("reads a package whose assets/package.json fails as no section, recording the failure with the severity of its package, and reads the others", function (): void {
+    $this->dumpProjectFiles($this->project, [
+        'vendor/sylament/forms/assets/package.json' => '{"symfony": {"controllers": {"select": {"enabled": true}}}}',
+        'vendor/sylament/tables/assets/package.json' => '{"symfony": ',
+        'vendor/acme/fake-plugin/assets/package.json' => '[1',
+    ]);
+    $context = $this::checkContext($this->project, [
+        'sylament/forms' => ['type' => 'symfony-bundle'],
+        'sylament/tables' => ['type' => 'symfony-bundle'],
+        'acme/fake-plugin' => ['type' => 'symfony-bundle', 'requires' => ['sylament/forms']],
+    ]);
+
+    $sections = array_map($context->getSymfonySection(...), $context->getPackages());
+    $failures = $context->getUnreadableSections();
+
+    expect($sections['sylament/forms']['controllers'] ?? null)->toHaveKey('select')
+        ->and($sections['sylament/tables'])->toBeNull()
+        ->and($sections['acme/fake-plugin'])->toBeNull()
+        ->and(array_map(static fn (SourceUnavailable $failure): Severity => $failure->severity, $failures))->toBe(['sylament/tables' => Severity::Error, 'acme/fake-plugin' => Severity::Warning])
+        ->and($failures['sylament/tables']->getMessage())->toStartWith('The assets/package.json of sylament/tables could not be read: ');
+});
 
 it('shows a path relative to the project directory and leaves a path outside it as it is', function (): void {
     $context = ($this->context)();

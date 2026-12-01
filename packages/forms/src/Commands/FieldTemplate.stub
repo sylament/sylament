@@ -12,6 +12,6 @@
             value: component.getState ?? '',
             required: component.isMarkedAsRequired,
             disabled: component.isDisabled,
-        }, component.getExtraAttributes) }}>
+        }, component.getAccessibilityAttributes, component.getExtraAttributes) }}>
     </twig:SylamentSupport:InputWrapper>
 </twig:component>

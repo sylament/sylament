@@ -60,10 +60,10 @@ it('generates a field that renders unedited inside its wrapper, bound to its sta
     ComponentResolver::setInstance(new ComponentResolver());
 
     try {
-        $crawler = $this->renderSchemaComponent($class::make('score')->required(), ['score' => '4']);
+        $crawler = $this->renderSchemaComponent($class::make('score')->required()->helperText('Out of five'), ['score' => '4']);
     } finally {
         ComponentResolver::setInstance($registered);
     }
 
-    expect($crawler)->toContainElement(Selectors::FIELD_WRAPPER . ' input[name="score"][value="4"][required]');
+    expect($crawler)->toContainElement(Selectors::FIELD_WRAPPER . ' input[name="score"][value="4"][required][data-model][aria-describedby]');
 });

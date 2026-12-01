@@ -302,7 +302,7 @@ jobs:
             echo "current=true" >> "$GITHUB_OUTPUT"
           else
             echo "current=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Skipped the deploy: main is at $head, newer than $GITHUB_SHA, whose own run deploys it."
+            echo "::notice::Skipped the deploy: main is at $head, newer than $GITHUB_SHA, and the run of that commit deploys once its gates pass."
           fi
 
       - name: Deploy the Worker
@@ -315,13 +315,18 @@ jobs:
       # The pages were signed with this job's APP_SECRET and the live site holds the Worker's, so a
       # secret that differs, or a deploy that broke the site, fails here instead of in a reader's click.
       # For a few minutes after a deploy, requests can still reach the previous Worker version and
-      # containers that have not rolled over, so the replay repeats for five minutes before it fails.
+      # containers that have not rolled over, so a failed check repeats up to ten times, 30 seconds
+      # apart, before the step fails; any other exit code of the script is not a rollout and stops it.
       - name: Replay the compiled live roots against the public site
         if: steps.head.outputs.current == 'true'
+        timeout-minutes: 15
         run: |
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
-            if php apps/website/bin/smoke https://sylament.com var/docs/build; then
-              exit 0
+            status=0
+            php apps/website/bin/smoke https://sylament.com var/docs/build || status=$?
+
+            if [ "$status" -ne 1 ]; then
+              exit "$status"
             fi
 
             if [ "$attempt" -lt 10 ]; then

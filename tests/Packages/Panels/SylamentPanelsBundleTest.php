@@ -44,6 +44,7 @@ it('serves every controller its manifest names through AssetMapper as @sylament/
     ))->toBe([
         'global-search' => '@sylament/panels/controllers/global_search_controller.js',
         'sidebar' => '@sylament/panels/controllers/sidebar_controller.js',
+        'spa' => '@sylament/panels/controllers/spa_controller.js',
         'unsaved-changes' => '@sylament/panels/controllers/unsaved_changes_controller.js',
     ]);
 });

@@ -16,6 +16,7 @@ description: Where a root-suite test lives, and what every test file follows.
 - **A case that crosses packages goes in the file of the class the user configures for it** (a table row's delete belongs to `DeleteAction`, so to actions' `DeleteActionTest.php`); there is no flows folder, because a flow has no class to be found from.
 - **Mirror the docs compiler's `apps/website/src/` under `tests/Website/`,** as a package's `src/` is mirrored.
 - **Boot a `tests/Website/` host test on the docs app's own kernel through `Infrastructure/Website/DocsKernel`,** the one kernel beside the fixture kernel, because the website's examples must render as a default install does.
+- **Pair `DocsKernel::useSource()` in `beforeEach` with `DocsKernel::restore()` in `afterEach`,** because `useSource()` sets `KERNEL_CLASS`, `SYLAMENT_DOCS_VAR` and the example class loader for the whole process, so a test that skips `restore()` boots every later test of its worker on the docs kernel.
 - **Point a `bin/docs` subprocess's `SYLAMENT_DOCS_SOURCE` and `SYLAMENT_DOCS_VAR` under `WorkerDirectory::path()`,** so concurrent runs never share a source root, kernel cache or build directory.
 - **Give a `bin/docs` subprocess `'APP_ENV' => false`,** because `phpunit.dist.xml` sets `APP_ENV=test`, which `bin/docs` would read as the environment, one the docs app does not define, instead of `docs`.
 - **Declare no namespace in a test file** outside `tests/Architecture/`; Pest names the class from its path.

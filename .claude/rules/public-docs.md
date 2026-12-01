@@ -16,7 +16,6 @@ description: How docs pages, their examples, previews and the site shell are wri
 - **Write a capitalised tag-like word in prose as code** (`Collection<User>`): the compiler reads `<Name…` in a paragraph as a misplaced tag and fails.
 - **Write every page fresh, never ported from Filament's docs, and verify each class, method, argument and behaviour it names in `packages/*/src/` before writing it,** because a reader takes a page as a promise, and a plausible claim the code does not back misleads every one of them.
 - **Document only behaviour that is done (a row still in progress only for its done part), and say plainly when a behaviour needs an application's own data** (a saved record, a stored upload, a signed-in user), since a preview runs against a stateless server that holds none.
-- **A user-facing feature lands with its page and examples, and a change to a done feature without a page writes one;** `CLAUDE.md`'s definition of done holds the duty, this file the how.
 
 ## The `<Example>` tag
 
@@ -41,14 +40,14 @@ The compiler picks the kind from the file, and keeps one name as either `<name>.
 ## Previews
 
 - **A schema, a table, an action and a Twig example render inline; a page renders in an iframe document** (`/docs-frames/<page>/<n>.html`), because a panel page is a whole document, with its own layout and stylesheets.
-- **A frame is as wide as the docs column (about 695 px), so a panel page shows its mobile layout:** its sidebar starts off-canvas and opens through the toggle.
+- **A frame is as wide as the docs column, so a panel page shows its mobile layout:** its sidebar starts off-canvas and opens through the toggle.
 - **Every preview runs against the live server,** so validation, sorting, searching and an action's modal work, and a notification appears in a host at the end of the page or frame; behaviour that needs a stored record or upload does not.
 - **A file-upload preview keeps the native input,** because the bootstrap never registers `sylament--forms--file-upload` and the server refuses uploads; the page says uploading needs an application.
 - **Check a controller a page shows for the first time in the browser pass** before the page relies on it, since no gate runs a controller.
 
 ## Checking a page
 
-- **`composer docs:check` compiles every page into a temporary directory and keeps nothing,** and runs in `composer test`; `composer docs:compile` writes `var/docs/build/`, which the site build copies.
+- **`composer docs:check` compiles every page into a temporary directory and keeps nothing,** and runs in `composer test`; `composer docs:compile` writes `var/docs/build/` and, through `asset-map:compile`, the gitignored `apps/website/public/assets/`; the site build copies both.
 - **Run the browser pass by hand on every page you add or change:** `composer docs:compile && pnpm --dir apps/website build && pnpm --dir apps/website exec wrangler dev`, then check that the console shows no errors or unhandled rejections and that each interaction the page claims works; it needs Docker running and a gitignored `apps/website/.dev.vars` holding `APP_SECRET=sylament-docs-development` and `LOCAL_DEV=1`, and it is never a CI job, because the project takes no browser dependency for it.
 - **Example files are PHP and Twig the gates cover:** PHPStan, PHP-CS-Fixer, Rector and Twig-CS-Fixer include `docs/public/`, so `composer format` formats them.
 
@@ -64,7 +63,7 @@ The compiler picks the kind from the file, and keeps one name as either `<name>.
   The compiler writes it to `head.json`, which `shell/astro.config.mjs` hands to Starlight, and into every frame with Sylament's own layer order.
 - **Map every bare specifier a dist file imports in `config/importmap.php`:** a third-party library as an exact-version jsDelivr `+esm` URL, `@symfony/ux-live-component` and `@sylament/support` as their copies under `/sylament/`; `ImportmapTest` fails on a missing one.
 - **Never add Starlight's Tailwind plugin:** its layer order reuses Sylament's Tailwind layer names; brand colours go in through CSS variables in `apps/website/shell/src/styles/docs.css`, with as few component overrides as possible.
-- **Pin `astro` and `@astrojs/starlight` to exact versions in `apps/website/package.json`, and commit `apps/website/pnpm-lock.yaml` with it;** Starlight is pre-1.0 and its minors break, and the site installs on its own (`pnpm --dir apps/website install`), outside the root workspace, whose lockfile must not grow Astro's tree.
+- **Pin `astro`, `@astrojs/starlight` and `wrangler` to exact versions in `apps/website/package.json`, and commit `apps/website/pnpm-lock.yaml` with it;** Starlight is pre-1.0 and its minors break, and the site installs on its own (`pnpm --dir apps/website install`), outside the root workspace, whose lockfile must not grow Astro's tree.
 - **Never edit or commit what `shell/scripts/sync.mjs` copies in** (`shell/src/content/docs/docs/`, `shell/public/{assets,sylament,docs-frames,docs}/`, `shell/public/llms.txt`, `shell/public/favicon.svg`); every build regenerates it.
 
 Background: `docs/internals/website.md`.

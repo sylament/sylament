@@ -4,7 +4,8 @@ paths:
   - "packages/*/composer.json"
   - "packages/*/assets/package.json"
   - "packages/*/.gitignore"
-description: What each package manifest and ignore file declares, when a dependency is a require or a suggest, and which omissions are deliberate.
+  - "/apps/website/{package.json,docker/Dockerfile}"
+description: What each manifest and ignore file declares, when a dependency is a require or a suggest, and which omissions are deliberate.
 ---
 # Manifest rules
 
@@ -20,7 +21,8 @@ description: What each package manifest and ignore file declares, when a depende
 - **A package that ships a catalogue requires `symfony/translation`, `symfony/translation-contracts`, `symfony/yaml` and `ext-intl`:** the translator loads a YAML catalogue only through `symfony/yaml`, a `+intl-icu` catalogue formats through `ext-intl`, and only a non-dev require makes FrameworkBundle enable the translator by default.
 - **Never push a dependency into `support` that support's own code does not use**; every other package would inherit it.
 - **Put a dev tool in the root `composer.json`,** never a package's, because the root `vendor/` never installs a package's `require-dev`, and in its `require` the tool would ship to every user of the split package.
-- **Record a non-`symfony/*` grant in the third-party grants table of `docs/internals/dependencies.md`**, naming which manifests take it as `require`, `suggest` or root `require-dev`; that table is where the next change checks whether a vendor is already signed off.
+- **Keep the website's `Sylament\Website\` in the root `autoload`, never `autoload-dev`:** the image installs with `--no-dev --classmap-authoritative`, so a class only `autoload-dev` maps is missing from the served kernel.
+- **Record a non-`symfony/*` grant in the third-party grants table of `docs/internals/dependencies.md`**, naming where it is declared (a package manifest's `require` or `suggest`, the root `require-dev`, `apps/website/package.json`, or an image pin in `apps/website/docker/Dockerfile`); that table is where the next change checks whether a vendor is already signed off.
 - **Keep every ignore a package's own files need in its `.gitignore`** (`/assets/node_modules`), never only in the root one: the split publishes each package with its own `.gitignore`, and a standalone checkout of it never sees the root's.
 - **Declare a third-party library a dist file imports as a `devDependencies` entry (its types, the CSS build) plus a `symfony.importmap` range, never a `dependencies` entry;** the application's importmap supplies the copy the browser runs, never `node_modules`.
 - **Put a JS peer in both `peerDependencies` and `devDependencies`.** The workspace sets `autoInstallPeers: false` and `strictPeerDependencies: true`, so a peer nobody installs fails the build.

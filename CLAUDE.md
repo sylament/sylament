@@ -1,6 +1,6 @@
 # Sylament
 
-Sylament ports Filament's PHP packages to Symfony: nine bundles under `packages/`, one Composer project, one pnpm workspace.
+Sylament ports Filament's PHP packages to Symfony: nine bundles under `packages/`, one Composer project, two pnpm workspaces.
 `support` is the base. `schemas`, `actions` and `forms` require one another, `tables` builds on all three, `notifications` on `actions`, and `panels` composes everything; `infolists` and `widgets` are placeholders.
 A component's status is its row in the port trail; what to build next is decided outside the repository.
 
@@ -13,10 +13,10 @@ A component's status is its row in the port trail; what to build next is decided
 | `packages/<pkg>/assets/` | pnpm workspace `@sylament/<pkg>`; `dist/` is committed |
 | `packages/<pkg>/translations/` | its catalogues: `<domain>+intl-icu.en.yaml` under Filament's keys |
 | `tests/` | the root Pest suite, `Sylament\Tests\` (PSR-4): one kernel and one base class for every package |
-| `tests/Packages/` | each package's tests, mirroring `packages/<pkg>/src/` |
+| `tests/Packages/`, `tests/Website/` | the tests of each package and the website, mirroring its `src/` |
 | `tests/Fixtures/` | its kernel and per-area fixtures, laid out as a Symfony app |
 | `tests/Infrastructure/` | the machinery every test shares, and in `{Doctrine,PHPUnit}/` the Doctrine rig (dev-only) |
-| `tests/Architecture/` | the repository scans, the translation gates (`Translations/`), the rule hook (`Rules/`) and the port-trail tools (`Trail/`) |
+| `tests/Architecture/` | the repository scans, the translation gates, the rule hook and the port-trail tools |
 | `vendor/filament/` | Filament's source |
 | `docs/progress/` | the port trail: status and reasoning per component |
 | `docs/internals/` | the reasoning behind the rules, and the dev-only infrastructure |
@@ -78,7 +78,7 @@ Rules in `.claude/rules/` load after any tool call that touches a file their `pa
 | `docs.md` | `/docs/progress/**`, `/docs/internals/**` | Where documentation lives, and the rules every docs file follows. |
 | `frontend.md` | `packages/*/assets/**/*.{ts,mjs,json}`, `/package.json`, `/pnpm-workspace.yaml`, `/tsconfig.base.json`, `/biome.json` | TypeScript, the asset workspaces, the JS build script, how Stimulus controllers and support's `@sylament/support` module ship, and how third-party libraries reach the browser. |
 | `instructions.md` | `/CLAUDE.md`, `/.claude/**` | How instruction files are placed, scoped, sized and kept free of history. |
-| `manifests.md` | `/composer.json`, `packages/*/composer.json`, `packages/*/assets/package.json`, `packages/*/.gitignore` | What each package manifest and ignore file declares, when a dependency is a require or a suggest, and which omissions are deliberate. |
+| `manifests.md` | `/composer.json`, `packages/*/composer.json`, `packages/*/assets/package.json`, `packages/*/.gitignore`, `/apps/website/{package.json,docker/Dockerfile}` | What each manifest and ignore file declares, when a dependency is a require or a suggest, and which omissions are deliberate. |
 | `panels.md` | `packages/panels/src/**/*.php` | How a shipped panel page or relation manager declares itself a live component. |
 | `php.md` | `packages/*/src/**/*.php` | How shipped PHP is written, from closure evaluation and typing to construction, static instances, trait placement, record identity, helpers and comments. |
 | `public-docs.md` | `/docs/public/**`, `/apps/website/**` | How docs pages, their examples, previews and the site shell are written. |
@@ -93,7 +93,7 @@ Rules in `.claude/rules/` load after any tool call that touches a file their `pa
 | `tests.md` | `/tests/**` | Where a root-suite test lives, and what every test file follows. |
 | `trail.md` | `/docs/progress/**` | How a port-trail file is shaped, where status lives, what each file owns, and how its prose and tables are written. |
 | `twig.md` | `packages/*/templates/**` | Template layout, component invocation, props and attribute rendering in the bundles' Twig templates. |
-| `website-server.md` | `/apps/website/{bin,config,src,public,docker,worker}/**`, `/apps/website/wrangler.jsonc`, `/docs/public/**/*.php`, `/.dockerignore` | What the stateless docs server may do, and what reaches it. |
+| `website-server.md` | `/apps/website/**`, `/docs/public/**/*.php`, `/.dockerignore` | What the stateless docs server may do, and what reaches it. |
 
 ## Where a new fact goes
 

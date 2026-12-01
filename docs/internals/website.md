@@ -27,6 +27,8 @@ The compiler boots its own kernel, `Sylament\Website\Kernel`, with Sylament's bu
 The root suite's fixture kernel would be the cheaper choice, but it overrides templates and draws placeholder icons, so its markup is not what an application renders.
 A minimal default install rendered markup identical to the fixture kernel's except for the icons, which is the difference that matters.
 The kernel turns Iconify off, so the icons an example draws are committed beside the compiler and `docs:check` needs no network in CI.
+The served container needs them on disk too: it has no outbound network, so an interaction that draws an icon nobody committed answers 500 while every compiled page looks fine.
+The compile only proves the icons the pages drew, so `WebsiteIconCoverageTest` checks every `heroicons:*` icon that shipped code names.
 
 A schema, table or action example needs a live host (`Docs:SchemaExample`, `Docs:TableExample`, `Docs:ActionExample`) to be live component roots.
 The compiler renders them through the kernel's test client, and the served kernel answers their live requests through the same classes, so the shown code stays the example file's configuration while the preview behaves as an application's does.
@@ -72,6 +74,9 @@ The Worker serves static assets first and forwards only the backend paths to the
 Showing every preview in an iframe served by PHP would lose the inline flow and the static first paint.
 `run_worker_first` names the paths the Worker takes before the static assets, and the Worker forwards only the paths on its own list to PHP and hands everything else to the assets, so a new backend path is a deliberate edit in both.
 The Worker also owns what a client must not choose: it caps the body, and sets every forwarded header the front controller trusts.
+It addresses the pool through the `eu` jurisdiction, which `LOCAL_DEV` turns off only under `wrangler dev`.
+It refuses to start a container without `APP_SECRET`, since that container would sign and verify with another secret than the compile.
+It destroys a running container whose image is not the deployed one, because Wrangler never restarts a running container on deploy; through that roll-over a recompile, whose new pages change the image, restarts every container and so delivers a changed Worker secret.
 The front controller trusts those headers from any address because only the Worker reaches the container, so a header the Worker left through would let a client spoof its host or address; it therefore sets `X-Forwarded-For` from `CF-Connecting-IP` itself, since Cloudflare appends to an inbound one and only its own client address is true.
 
 ## Why the server is stateless
@@ -85,7 +90,7 @@ Uploads are off, because nothing may be stored.
 ## Why previews keep a static first paint
 
 Every page is compiled to static HTML with each preview's markup in it, and a panel page is a compiled frame, so a reader sees the whole page without any container.
-Only an interaction needs the backend, and a page with a live root wakes the pool as it loads, with a cheap request the Worker answers once the container is up, so the first click rarely meets a cold start.
+Only an interaction needs the backend, and a page with a live root wakes a pool member as it loads, with a cheap request the Worker answers once that container is up, so the first click rarely meets a cold start.
 The Worker picks the pool member from a hash of `CF-Connecting-IP`, for the wake request and every interaction alike, so the member a page wakes is the one its visitor's clicks reach; a request without the header picks at random.
 The Worker probes `/health` only after it started or replaced a container, or when its instance has not yet seen one answer, since each forwarded request would otherwise boot the kernel twice.
 The fixed pool bounds what a crawler waking it can cost.
@@ -135,6 +140,8 @@ workerd has no jurisdictions, so `LOCAL_DEV` in the gitignored `.dev.vars` makes
 
 The shell installs `astro` and `@astrojs/starlight` from `apps/website/package.json`, with its own lockfile, outside the library's pnpm workspace, whose lockfile would otherwise grow Astro's dependency tree.
 Both are pinned exactly, because Starlight is pre-1.0 and its minor releases break; `wrangler` is pinned there too.
+`apps/website/pnpm-workspace.yaml` sets no `minimumReleaseAge`, so pnpm's one-day default applies, and its `minimumReleaseAgeExclude` lists each exact version that was younger than a day when it was pinned: `wrangler` and the `miniflare` and `@cloudflare/workers-utils` versions it pins exactly.
+An exact entry exempts nothing newer, and since pnpm compares each version's own publish time, an entry can go once its version is a day old, with no move of the pin.
 
 ## Operating the site
 
@@ -147,7 +154,7 @@ Export `APP_SECRET` with the exact value given to `wrangler secret put` in step 
 Export `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` too, because Wrangler's OAuth login would otherwise bypass the token, which is then first exercised by CI: `composer docs:compile && pnpm --dir apps/website build && pnpm --dir apps/website exec wrangler deploy`.
 Then run `php apps/website/bin/smoke https://sylament.com var/docs/build`, which is the check CI makes after each deploy and proves the exported value is the Worker's.
 The first deploy provisions the containers for several minutes, so this first run may fail; rerun it after a pause.
-If every root answers 400, choose and export a new value, set it in the environment and in the Worker as in steps 2 and 3, and run the compile, the build, the deploy and the smoke again in the same shell: setting only the Worker's secret again reaches a container at its next start, not before, while new signatures change the pages and so the image, which the Worker rolls over to.
+If every root answers 400, choose and export a new value, set it in the environment and in the Worker as in steps 2 and 3, and run the compile, the build, the deploy and the smoke again in the same shell; step 6 says why setting only the Worker's secret is not enough.
 
 1. **Create the API token.** In the Cloudflare dashboard, create an account API token scoped to the one account and to the `sylament.com` zone, from the "Edit Cloudflare Workers" template.
    Check that it holds at least:
@@ -191,18 +198,19 @@ If every root answers 400, choose and export a new value, set it in the environm
 
 ## A red smoke step
 
-The `website-deploy` job ends by re-rendering every live root of the compiled build against `https://sylament.com`, and it fails when any answers anything but 200 or sets a cookie.
+The `website-deploy` job ends by fetching one panel route and re-rendering every live root of the compiled build against `https://sylament.com`, and it fails when any answers anything but 200 or sets a cookie.
 It runs the replay up to ten times, 30 seconds apart, starting a new one only after a failed check, because for a few minutes after a deploy some requests still reach the previous Worker version or a container that has not rolled over to the new image; a red step is therefore a failure that outlasted the rollout.
 Any other exit code of the script, such as a usage error, ends the step at once, and the step is stopped after 15 minutes.
 Every request carries `User-Agent: Mozilla/5.0 (compatible; sylament-smoke; +https://sylament.com)`, the form crawlers use, since PHP sends none and Browser Integrity Check challenges a missing or non-standard agent.
-A red step after a green `wrangler deploy` means one of three things, and the step's output tells which.
+A red step after a green `wrangler deploy` means one of four things, and the step's output tells which.
 
 - **Every root answers 400:** the `production` environment's `APP_SECRET` is not the Worker's, so the pages are signed with one secret and the container verifies with another.
-  Rotate the secret as in step 6: a Worker secret reaches a container only at its next start, while a recompile with a new secret changes the pages and so the image, which the Worker rolls over to.
+  Rotate the secret as in step 6, which says why setting only the Worker's secret does not clear it.
 - **Every request answers 403:** a zone security feature challenged the runner, such as Browser Integrity Check, Bot Fight Mode or a WAF custom rule.
   The smoke sends a User-Agent, though Browser Integrity Check also challenges a non-standard one, so look for the rule that fired in the zone's Security events, and turn it off or exempt the backend paths.
-- **One root answers 5xx, or none answers:** the deploy broke the site, most often an example that needs a package a `--no-dev` install lacks, or a container that did not start.
+- **Roots answer 429:** a rate-limiting rule blocked the runner's address through every replay, so running the job again changes nothing until the rule changes.
+  The smoke sends one request per live root plus one, 400 ms apart, at most 25 in 10 seconds; find the rule in the zone's Security events and raise its limit above what one replay sends in its period.
+- **The panel route or one root answers 5xx, or none answers:** the deploy broke the site, most often an example that needs a package a `--no-dev` install lacks, or a container that did not start.
   Read the Worker's logs in the dashboard, and revert the commit or fix it forward.
-  A 429 means the rate-limit rule of step 4 fired, because too many requests came from the runner's address; re-run the job.
 
 A deploy that was skipped, because a newer commit is the head of `main`, writes a notice in the job and runs no smoke step: the newer commit's own run deploys and checks once its gates pass.

@@ -72,3 +72,13 @@ it('refuses an example file outside the source root with a client error', functi
         ->and(fn (): mixed => ExampleClassLoader::requireOnce($directory . '/source/../outside.php', $directory . '/source'))->toThrow(BadRequestHttpException::class)
         ->and(fn (): mixed => ExampleClassLoader::requireOnce($directory . '/source-sibling/sibling.php', $directory . '/source'))->toThrow(BadRequestHttpException::class);
 });
+
+it('refuses a missing example file with a client error, as it refuses one outside the source root', function (): void {
+    $directory = WorkerDirectory::path() . '/website/example-class-loader-missing';
+    new Filesystem()->dumpFile($directory . '/source/inside.php', "<?php\n\nreturn 'inside';\n");
+
+    ExampleClassLoader::reset();
+    ExampleClassLoader::register($directory . '/source');
+
+    expect(fn (): mixed => ExampleClassLoader::requireOnce($directory . '/source/missing.php', $directory . '/source'))->toThrow(BadRequestHttpException::class);
+});

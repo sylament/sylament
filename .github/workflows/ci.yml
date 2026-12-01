@@ -211,6 +211,67 @@ jobs:
 
       - run: docker build -f apps/website/docker/Dockerfile -t sylament-website .
 
+  website-deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    needs:
+      - php
+      - php-mysql
+      - php-postgresql
+      - assets
+      - theme-entry
+      - website
+
+    concurrency:
+      group: website-deploy
+      cancel-in-progress: false
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Resolve Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.json', 'packages/*/composer.json') }}
+          restore-keys: composer-
+
+      - run: composer install --no-interaction --no-progress
+
+      # The compile signs every live example with APP_SECRET, so it must be the secret the Worker's container holds.
+      - run: composer docs:compile
+        env:
+          APP_SECRET: ${{ secrets.APP_SECRET }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/website/pnpm-lock.yaml
+
+      - run: pnpm --dir apps/website install --frozen-lockfile
+
+      - run: pnpm --dir apps/website build
+
+      - run: pnpm --dir apps/website exec wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
   split-monorepo:
     if: github.event_name == 'push'
 

@@ -72,3 +72,41 @@ So the browser pass is a manual step in the rule, run by whoever adds or changes
 
 The shell installs `astro` and `@astrojs/starlight` from `apps/website/package.json`, with its own lockfile, outside the library's pnpm workspace, whose lockfile would otherwise grow Astro's dependency tree.
 Both are pinned exactly, because Starlight is pre-1.0 and its minor releases break.
+
+## Operating the site
+
+The one-time steps below are the owner's; CI's `website-deploy` job does the rest after every push to `main` that passes every gate.
+The first deploy runs from the owner's machine with the same commands as the job, before CI takes over.
+
+1. **Create the API token.** In the Cloudflare dashboard, create an account API token scoped to the one account and to the `sylament.com` zone, from the "Edit Cloudflare Workers" template.
+   Check that it holds at least:
+   - Account, Workers Scripts: Edit;
+   - Account, Containers: Edit;
+   - Account, Cloudchamber: Edit, which Wrangler uses to build and roll out the container image;
+   - Zone, Workers Routes: Edit, which the custom domain in `wrangler.jsonc` needs.
+
+   Durable Objects have no permission group of their own: the Worker script's edit right covers them.
+   If the first deploy is refused for the custom domain's DNS record, add Zone, DNS: Edit; the docs do not list it for custom domains, so add it only on that error.
+   The Containers and Workers Scripts features need the Workers Paid plan on the account.
+2. **Add the GitHub Actions secrets** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `APP_SECRET`, in the repository's Settings, Secrets and variables, Actions.
+   Make `APP_SECRET` a long random string, for example the output of `openssl rand -hex 32`.
+3. **Set the Worker's secret** with the same value: `pnpm --dir apps/website exec wrangler secret put APP_SECRET`.
+   The compile signs every live example with `APP_SECRET` and the container verifies it, so a mismatch makes every interaction fail while the pages still look right.
+   Set the secret before the first deploy that serves traffic, and again whenever the GitHub secret changes.
+4. **Add a rate-limiting rule** for the backend paths, in the dashboard under the zone's Security, then WAF, then Rate limiting rules.
+   - Expression: `starts_with(http.request.uri.path, "/_components/") or starts_with(http.request.uri.path, "/docs-preview") or http.request.uri.path eq "/_wake"`.
+     The Free plan's rule editor allows the Path field; if it refuses a function there, create one rule per path with the editor's "starts with" and "equals" operators instead, which needs the plan's second rule slot.
+   - Characteristic: IP, the only one the Free, Pro and Business plans offer.
+   - Numbers for the Free plan, whose rule has one slot, a fixed 10-second counting period and a 10-second mitigation timeout: 30 requests per 10 seconds per IP, action Block.
+   - On Pro or Business, the period may reach 1 minute (Pro) or 10 minutes (Business) and the timeout longer: 100 requests per minute per IP, block for 1 minute.
+   - Why these numbers: a person clicking through a form, table or modal sends a request per click, a few per second at the very most, so a person clicking never hits the rule, and a script hammering the pool does.
+   - Plan facts: the Free plan includes one rule, Pro two, Business five; the zone's plan decides this, while the Workers Paid plan the container needs is a separate, account-level subscription, so a Free zone with a Workers Paid account has the Free column's limits.
+5. **Create a budget alert**, in the dashboard under Manage Account, Billing, Billable Usage, Create budget alert: a dollar threshold a little above the expected monthly bill, and the owner's email.
+   It measures the account's whole usage-based spend, sends one email when the threshold is crossed and resets each billing period; it is informational and stops nothing.
+   The hard bound is the fixed pool, `POOL_SIZE` in `worker/index.ts` times one `basic` container, and changing it is the owner's call.
+6. **Rotate the secret** by choosing a new value, setting it in both places and deploying, in this order:
+   1. update the GitHub secret `APP_SECRET`;
+   2. run `wrangler secret put APP_SECRET` with the new value;
+   3. re-run the latest `website-deploy` job, which recompiles every page with the new secret.
+
+   Between steps 2 and 3 the live pages carry signatures of the old secret and their interactions fail; run both steps back to back.

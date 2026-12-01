@@ -76,7 +76,9 @@ Both are pinned exactly, because Starlight is pre-1.0 and its minor releases bre
 ## Operating the site
 
 The one-time steps below are the owner's; CI's `website-deploy` job does the rest after every push to `main` that passes every gate.
-The first deploy runs from the owner's machine with the same commands as the job, before CI takes over.
+The first deploy runs from the owner's machine with the same commands as the job, before CI takes over, and after steps 1 to 3.
+Export `APP_SECRET` with the exact value given to `wrangler secret put` in step 3 before compiling: locally an unset variable falls back to the development default, the compile succeeds, and the pages ship signed with a secret the container does not hold.
+Export `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` too, because Wrangler's OAuth login would otherwise bypass the token, which is then first exercised by CI: `APP_SECRET=<value> composer docs:compile && pnpm --dir apps/website build && CLOUDFLARE_API_TOKEN=<token> CLOUDFLARE_ACCOUNT_ID=<id> pnpm --dir apps/website exec wrangler deploy`.
 
 1. **Create the API token.** In the Cloudflare dashboard, create an account API token scoped to the one account and to the `sylament.com` zone, from the "Edit Cloudflare Workers" template.
    Check that it holds at least:
@@ -87,7 +89,7 @@ The first deploy runs from the owner's machine with the same commands as the job
 
    Durable Objects have no permission group of their own: the Worker script's edit right covers them.
    If the first deploy is refused for the custom domain's DNS record, add Zone, DNS: Edit; the docs do not list it for custom domains, so add it only on that error.
-   The Containers and Workers Scripts features need the Workers Paid plan on the account.
+   Containers needs the Workers Paid plan on the account; Workers scripts alone run on the free plan.
 2. **Add the GitHub Actions secrets** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `APP_SECRET`, in the repository's Settings, Secrets and variables, Actions.
    Make `APP_SECRET` a long random string, for example the output of `openssl rand -hex 32`.
 3. **Set the Worker's secret** with the same value: `pnpm --dir apps/website exec wrangler secret put APP_SECRET`.
@@ -95,8 +97,8 @@ The first deploy runs from the owner's machine with the same commands as the job
    Set the secret before the first deploy that serves traffic, and again whenever the GitHub secret changes.
 4. **Add a rate-limiting rule** for the backend paths, in the dashboard under the zone's Security, then WAF, then Rate limiting rules.
    - Expression: `starts_with(http.request.uri.path, "/_components/") or starts_with(http.request.uri.path, "/docs-preview") or http.request.uri.path eq "/_wake"`.
-     The Free plan's rule editor allows the Path field; if it refuses a function there, create one rule per path with the editor's "starts with" and "equals" operators instead, which needs the plan's second rule slot.
-   - Characteristic: IP, the only one the Free, Pro and Business plans offer.
+     The rule builder's "starts with" and "equals" operators on the Path field joined by Or express the same condition in one rule; one rule per path would take three rules, so it needs a plan with at least three slots (Business).
+   - Characteristic: IP, the only one on the Free and Pro plans; Business adds IP with NAT support, and IP is still the right choice.
    - Numbers for the Free plan, whose rule has one slot, a fixed 10-second counting period and a 10-second mitigation timeout: 30 requests per 10 seconds per IP, action Block.
    - On Pro or Business, the period may reach 1 minute (Pro) or 10 minutes (Business) and the timeout longer: 100 requests per minute per IP, block for 1 minute.
    - Why these numbers: a person clicking through a form, table or modal sends a request per click, a few per second at the very most, so a person clicking never hits the rule, and a script hammering the pool does.

@@ -2,7 +2,7 @@
 
 Sylament ports Filament's PHP packages to Symfony: nine bundles under `packages/`, one Composer project, one pnpm workspace.
 `support` is the base. `schemas`, `actions` and `forms` require one another, `tables` builds on all three, `notifications` on `actions`, and `panels` composes everything; `infolists` and `widgets` are placeholders.
-A component's status is its row in the port trail; what to build next is decided outside the repository, and this file restates neither.
+A component's status is its row in the port trail; what to build next is decided outside the repository.
 
 ## Map
 
@@ -10,18 +10,18 @@ A component's status is its row in the port trail; what to build next is decided
 | --- | --- |
 | `packages/<pkg>/src/` | `Sylament\<Pkg>\` (PSR-4) |
 | `packages/<pkg>/templates/` | Twig: `components/` are `<twig:>` tags, `partials/` are rendered from PHP |
-| `packages/<pkg>/assets/` | pnpm workspace `@sylament/<pkg>` (the placeholders hold only a stylesheet); `dist/` is committed |
-| `packages/<pkg>/translations/` | its catalogues: `<domain>+intl-icu.en.yaml` under Filament's keys, `validators.en.yaml` |
+| `packages/<pkg>/assets/` | pnpm workspace `@sylament/<pkg>`; `dist/` is committed |
+| `packages/<pkg>/translations/` | its catalogues: `<domain>+intl-icu.en.yaml` under Filament's keys |
 | `tests/` | the root Pest suite, `Sylament\Tests\` (PSR-4): one kernel and one base class for every package |
-| `tests/Packages/` | each package's tests: `tests/Packages/<Pkg>/` mirrors `packages/<pkg>/src/` |
-| `tests/Fixtures/` | its kernel and per-area fixtures, laid out as a Symfony app: `src/`, `config/`, `templates/`, `assets/`, `translations/` |
+| `tests/Packages/` | each package's tests, mirroring `packages/<pkg>/src/` |
+| `tests/Fixtures/` | its kernel and per-area fixtures, laid out as a Symfony app |
 | `tests/Infrastructure/` | the machinery every test shares, and in `{Doctrine,PHPUnit}/` the Doctrine rig (dev-only) |
 | `tests/Architecture/` | the repository scans, the translation gates (`Translations/`), the rule hook (`Rules/`) and the port-trail tools (`Trail/`) |
 | `vendor/filament/` | Filament's source |
 | `docs/progress/` | the port trail: status and reasoning per component |
 | `docs/internals/` | the reasoning behind the rules, and the dev-only infrastructure |
 | `docs/public/` | the public docs: `.md` pages, their examples beside them |
-| `apps/website/` | the website: the docs compiler (`Sylament\Website\`) and its Astro + Starlight shell |
+| `apps/website/` | the website (`Sylament\Website\`): compiler, served kernel, Worker, image, Astro + Starlight `shell/` |
 | `brand/` | the logo: SVGs (`*-currentcolor.svg` for code), PNGs, favicons; the mascot |
 
 ## Rules for every task
@@ -33,7 +33,7 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 
 1. **Filament first.** Read `vendor/filament/<pkg>` before designing, and keep its public class, method and trait names and its closure-injection parameter names; translate only idioms (Eloquent → Doctrine, Livewire → UX LiveComponent, Blade → Twig, `Htmlable` → `Twig\Markup`, `__()` → an injected translator). A rename passes the gate in `docs/progress/renames.md` first.
 2. **Dependencies.** Build on what the Symfony team maintains, the stack it sits on (Twig, Doctrine) and established tooling (Pest, PHPStan); outside that circle, write our own code rather than adopt a package. `symfony/*` packages are pre-approved; any other vendor needs explicit sign-off first. Each package declares what its own `src/` and `templates/` use, because the split publishes every package alone.
-3. **One Composer project.** Never run `composer install` inside `packages/*`: there is one root `vendor/`. Dev tools go in the root `composer.json`. After editing a package's `composer.json`, run `composer update sylament/<pkg>` in each checkout, since features gated on Composer's runtime metadata stay off until you do.
+3. **One Composer project.** Never run `composer install` inside `packages/*`: there is one root `vendor/`. After editing a package's `composer.json`, run `composer update sylament/<pkg>` in each checkout, since features gated on Composer's runtime metadata stay off until you do.
 4. **Static analysis.** PHPStan runs at level max and shipped `src/` carries no inline `@phpstan-ignore`: fix the cause, and put an error that genuinely cannot be fixed in a baseline file, where it is counted and reviewable.
 5. **Comments** state only what the code cannot. Reasoning belongs in `docs/progress/` or `docs/internals/`; never delete reasoning that has no home there yet.
 6. **Name arguments** instead of padding defaults to reach a later parameter, in PHP and in Twig.
@@ -50,7 +50,7 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 | one tool | `composer test:static` (PHPStan), `test:lint` (PHP-CS-Fixer), `test:rector`, `test:twig` |
 | apply Rector, PHP-CS-Fixer and Twig-CS-Fixer | `composer format` |
 | regenerate the port-trail indexes | `composer docs:index` |
-| compile or check the public docs; build the site | `composer docs:compile`, `docs:check`; `pnpm --dir apps/website build` |
+| compile or check the public docs; build the site; run it locally | `composer docs:compile`, `docs:check`; `pnpm --dir apps/website build`, `pnpm --dir apps/website exec wrangler dev` (setup: `public-docs.md`) |
 | build or watch every asset workspace | `pnpm build`, `pnpm watch` |
 | TypeScript, Biome check, Biome fix | `pnpm test:types`, `pnpm test:lint`, `pnpm format` |
 
@@ -93,6 +93,7 @@ Rules in `.claude/rules/` load after any tool call that touches a file their `pa
 | `tests.md` | `/tests/**` | Where a root-suite test lives, and what every test file follows. |
 | `trail.md` | `/docs/progress/**` | How a port-trail file is shaped, where status lives, what each file owns, and how its prose and tables are written. |
 | `twig.md` | `packages/*/templates/**` | Template layout, component invocation, props and attribute rendering in the bundles' Twig templates. |
+| `website-server.md` | `/apps/website/{config,src,public,docker,worker}/**`, `/apps/website/wrangler.jsonc`, `/docs/public/**/*.php` | What the stateless docs server may do, and what reaches it. |
 
 ## Where a new fact goes
 
@@ -105,5 +106,3 @@ Rules in `.claude/rules/` load after any tool call that touches a file their `pa
 | a component's status | its row in `docs/progress/` |
 | a plan, a backlog, what to build next | outside the repository |
 | a how-to for application developers | its page in `docs/public/` |
-
-Instruction files carry rules, never history; the details are in `.claude/rules/instructions.md`.

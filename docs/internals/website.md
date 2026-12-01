@@ -1,11 +1,12 @@
 # The website
 
-Why the public docs are a PHP compiler in front of a replaceable Starlight shell, and why the compiler and the shell work as they do. The rules an author follows are in `.claude/rules/public-docs.md`.
+Why the public docs are a PHP compiler in front of a replaceable Starlight shell, why its pages are served from Cloudflare in front of a stateless PHP backend, and why each part works as it does. The owner's one-time steps are in [Operating the site](#operating-the-site). The rules an author follows are in `.claude/rules/public-docs.md`, and the rules for the server in `.claude/rules/website-server.md`.
 
 ## What the docs have to do
 
 The docs live in this repository, in `docs/public/`, so the change that alters a feature also changes its page, and the rendered site is where they are read.
 Every documented API shows its code beside the result Sylament renders from that same code: no screenshots, and no second copy of the code that could drift from what the preview shows.
+A reader can try each example: type into a field and see validation, sort and search a table, open an action's modal and confirm it, so what a browser cannot do alone runs against a real Sylament backend.
 A broken page or example has to fail `composer test`, before merge, not in a site build after it.
 
 ## Why a PHP compiler and a replaceable shell
@@ -22,56 +23,105 @@ That is why page bodies stay plain Markdown and the compiler writes the one Star
 
 ## Why examples render through a default-install kernel
 
-The compiler boots its own kernel, `Sylament\Website\Kernel`, with Sylament's bundles and the Symfony bundles they need, and nothing else.
+The compiler boots its own kernel, `Sylament\Website\Kernel`, with Sylament's bundles and the Symfony bundles they need, and nothing else; the same kernel, in its `prod` environment, answers the live requests.
 The root suite's fixture kernel would be the cheaper choice, but it overrides templates and draws placeholder icons, so its markup is not what an application renders.
 A minimal default install rendered markup identical to the fixture kernel's except for the icons, which is the difference that matters.
 The kernel turns Iconify off, so the icons an example draws are committed beside the compiler and `docs:check` needs no network in CI.
 
-An action or table example needs a live host, and the compiler drives it through Sylament's testing API, which is how a preview can show a modal already open while the shown code stays the action's configuration.
+A schema, table or action example needs a live host (`Docs:SchemaExample`, `Docs:TableExample`, `Docs:ActionExample`) to be live component roots.
+The compiler renders them through the kernel's test client, and the served kernel answers their live requests through the same classes, so the shown code stays the example file's configuration while the preview behaves as an application's does.
 
 ## Why the head contract
 
 A preview is Sylament's markup inside Starlight's page, so the page's head has to carry what Sylament needs, in an order that was found by breaking it.
 
 - **The layer statement comes first.** Starlight declares its cascade layers after Sylament's stylesheet otherwise, and its later layers then win over Sylament's: inputs rendered 32 px tall instead of 36. Declaring `starlight` before Sylament's own layer names fixes the order once.
-- **The importmap maps `@symfony/ux-live-component`** although no preview runs UX's `live` controller. Support's live-host module imports it, every live-aware controller imports that module, and a bare specifier the importmap lacks fails the whole module graph, so a missing entry stopped every controller on the page.
-- **The bootstrap registers each controller on its own**, from each package's `symfony.controllers`, as StimulusBundle would. A library that fails to load then stops only the controller importing it, and a `lazy` one such as the file upload's loads only on a page that shows it.
+- **The importmap maps `@symfony/ux-live-component`.** Support's live-host module imports it, every live-aware controller imports that module, and a bare specifier the importmap lacks fails the whole module graph, so a missing entry stopped every controller on the page.
+- **The bootstrap registers each controller on its own**, from each package's `symfony.controllers`, as StimulusBundle would, after UX's `live` controller. A library that fails to load then stops only the controller importing it, and a `lazy` one loads only on a page that shows it. The file upload's controller is never registered: the server refuses uploads, so the preview keeps the native input.
 - **The theme bridge** follows Starlight's `data-theme` onto Sylament's `.dark`, in the page and in every frame.
 
 Starlight's Tailwind plugin is ruled out for the same reason as the layer statement: its layer order reuses Sylament's Tailwind layer names.
 
 ## Why a preview is inline or framed
 
-Inline is the default: fields, sections, tabs, dropdowns and tables with rows all work inside the docs page, and a reader sees them in the flow of the text.
+Inline is the default: fields, sections, tabs, dropdowns, tables with rows and an action's button all work inside the docs page, and a reader sees them in the flow of the text.
+An action's modal is a `<dialog>` in the top layer, which covers the whole host page, exactly as it does in an application.
 
-Two kinds cannot be inline.
-An open modal is a `<dialog>` in the top layer, which covers the whole host page, so an opened action renders in an iframe document of its own.
-A panel page is a whole document, with its own layout and stylesheets, so it is framed too, with its asset URLs rewritten to the copies the site serves.
-A frame is as wide as the docs column, so a panel in one shows its mobile layout.
+Only a panel page is framed.
+It is a whole document, with its own layout and stylesheets, so it renders in an iframe whose asset URLs are rewritten to the copies the site serves, and a frame is as wide as the docs column, so a panel in one shows its mobile layout.
+Panel pages are few on purpose: a reader needs a whole panel only for navigation and layout, and every other component shows inline.
+The docs panel carries the head contract's importmap and assets, so a panel page PHP serves, such as navigation inside the frame, has its controllers.
 
 Inline previews share one page, which brings two constraints the compiler enforces.
 Markdown ends an HTML block at a blank line and turns the rest into paragraph fragments, so every blank line inside a preview is removed, with `<textarea>` and `<pre>` content encoded so its newlines survive.
 Ids must be unique across the page, so each schema is keyed per example and each live root gets a real id, and the compile fails on any duplicate that remains.
 
-No preview has a server.
-UX's `live` controller is stripped, and what runs in the browser alone works, while validation, sorting, saving and opening a modal through its live action need a running application.
-A controller that needs a live host stays inert without one rather than throw or show an error state, so a static preview logs nothing.
+A notification an interaction sends appears in a host at the end of the page, inside the preview wrapper so Starlight's text styles do not reach it, and below Starlight's sticky header through a rule in `docs.css`.
+A controller that needs data an application owns, such as a saved record, has nothing to act on in a preview, and a page says so.
 
-## Why there is no deploy yet
+## Why the site is served from Cloudflare
 
-The site builds on every pull request in CI's `website` job, so a broken shell fails before merge, but nothing is published.
-The deploy waits for the brand and a real landing page; it will be a job in this repository's CI after the existing gates, publishing to GitHub Pages.
+The static pages are Astro's output, served from Cloudflare's edge without waking anything, so a page stays readable while the backend sleeps or fails and only an interaction waits.
+Cloudflare Containers keeps everything on one account and one domain, and the same platform offers a container per visitor, which the later demo needs.
+Cloud Run behind Firebase Hosting is the fallback, and the image is a standard one, so moving is configuration.
+The cost is that Containers has no spend cap and no instance limit, which is why the pool is fixed and the budget alert in [Operating the site](#operating-the-site) is the second guard.
+
+## Why one Worker and one domain
+
+The Worker serves static assets first and forwards only the backend paths to the container pool, so a preview posts to its own origin: no CORS, no preflight, no second domain to configure.
+Showing every preview in an iframe served by PHP would lose the inline flow and the static first paint.
+`run_worker_first` is the one door: a path outside it never reaches the Worker's code, and a path the Worker does not allow never reaches PHP, so a new backend path is a deliberate edit.
+The Worker also owns what a client must not choose: it caps the body, and sets every forwarded header the front controller trusts.
+The front controller trusts those headers from any address because only the Worker reaches the container, so a header the Worker left through would let a client spoof its host or address; it therefore sets `X-Forwarded-For` from `CF-Connecting-IP` itself, since Cloudflare appends to an inbound one and only its own client address is true.
+
+## Why the server is stateless
+
+Any container of the pool answers any request, a cold one starts from nothing, and there is nothing to leak, back up or migrate, so the pool's size is the whole cost.
+`Notification::send()` always goes through the session's flash bag, which a live response pulls in the same request, so the served kernel gives a request-scoped session in memory that is never stored and never sent; "no session" would make every `send()` throw.
+A subscriber then strips any cookie a response still carries, and a test pins that a live action that sends a notification answers without `Set-Cookie`.
+A notification therefore lives only within its request, which is the docs' case, since nothing redirects, and the notifications package keeps Filament's session delivery unchanged.
+Uploads are off, because nothing may be stored.
+
+## Why previews keep a static first paint
+
+Every page is compiled to static HTML with each preview's markup in it, and a panel page is a compiled frame, so a reader sees the whole page without any container.
+Only an interaction needs the backend, and a page with a live root wakes the pool as it loads, with a cheap request the Worker answers once the container is up, so the first click rarely meets a cold start.
+The fixed pool bounds what a crawler waking it can cost.
+
+## Why one shared secret
+
+UX signs each live root's props when the page is compiled and verifies them on every live request, so the compile and the server must hold the same `framework.secret`.
+Pages are static files signed once, so the secret is one long-lived `APP_SECRET`, kept as a GitHub Actions secret and a Worker secret, and not one per build or per container, which could not verify a page already served.
+A fixed development default lets `docs:check` and local work run with none, and the Operating section below says how that default can silently sign a deploy.
+
+## Why FrankenPHP, in classic mode
+
+The trial served PHP's built-in server, which PHP's manual says must not face a network.
+FrankenPHP is one binary serving the built files and PHP, so `docker run` also serves the whole site locally.
+It runs in classic mode, because the front controller is plain PHP and worker mode needs a runtime package from outside the Symfony team's circle, which needs sign-off first.
+The image holds a production `vendor/` with the Symfony cache warmed at build, because the server then needs no dev tool.
+
+## Why the class map is built at compile time
+
+Finding the page classes an example declares takes `nikic/php-parser`, which is a dev-only grant, and a served kernel that parsed PHP would need it in production.
+The compile therefore writes `example-classes.php`, and the front controller registers that map instead of parsing, so the image installs with `--no-dev` and holds neither the parser nor `league/commonmark`.
+
+## Why the image's allowlist is the root `.dockerignore`
+
+The build context is the repository root, which holds `vendor/`, `node_modules/` and every build output, so the image needs an allowlist that denies everything and names what it copies.
+Wrangler builds with the Dockerfile on standard input (`docker build -f - <context>`), and BuildKit then reads only the ignore file at the context's root, never `Dockerfile.dockerignore` beside the Dockerfile, so the root `.dockerignore` is the one home, and CI's own `docker build` reads it too.
 
 ## Why the browser check is manual
 
 The compile proves that every page parses and every example renders, but not that the controllers in a preview run, or that the console stays clean.
 That needs a browser, and a CI job would need a browser dependency the project does not take for it.
-So the browser pass is a manual step in the rule, run by whoever adds or changes a page.
+So the browser pass is a manual step in the rule, run by whoever adds or changes a page, on the local stack: `wrangler dev` runs the Worker, the assets and the container on Docker.
+workerd has no jurisdictions, so `LOCAL_DEV` in the gitignored `.dev.vars` makes the Worker skip the `eu` pin there, and only there.
 
 ## Why the site has its own lockfile
 
 The shell installs `astro` and `@astrojs/starlight` from `apps/website/package.json`, with its own lockfile, outside the library's pnpm workspace, whose lockfile would otherwise grow Astro's dependency tree.
-Both are pinned exactly, because Starlight is pre-1.0 and its minor releases break.
+Both are pinned exactly, because Starlight is pre-1.0 and its minor releases break; `wrangler` is pinned there too.
 
 ## Operating the site
 

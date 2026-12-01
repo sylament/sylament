@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Sylament\Website\Panel;
 
-use Sylament\Website\Output\Importmap;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 

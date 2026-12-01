@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Sylament\Website\Output\Importmap;
+use Sylament\Website\Panel\Importmap;
 use Symfony\Component\Finder\Finder;
 
 it('maps every bare specifier the shipped dist imports', function (): void {

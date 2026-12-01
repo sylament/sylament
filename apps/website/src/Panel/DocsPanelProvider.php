@@ -7,7 +7,6 @@ namespace Sylament\Website\Panel;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 use Sylament\Website\Example\ExampleClassLoader;
-use Sylament\Website\Output\AssetWriter;
 
 /**
  * Serves every page example at `/docs-preview/<slug>`, with the head contract's importmap and
@@ -18,12 +17,14 @@ final class DocsPanelProvider extends PanelProvider
 {
     public const string PATH = 'docs-preview';
 
+    public const string BOOTSTRAP = '/sylament/bootstrap.js';
+
     public function panel(Panel $panel): Panel
     {
         return $panel
             ->id('docs')
             ->path(self::PATH)
             ->pages(ExampleClassLoader::pageClasses())
-            ->importmap([AssetWriter::BOOTSTRAP]);
+            ->importmap([self::BOOTSTRAP]);
     }
 }

@@ -8,6 +8,8 @@ use Composer\InstalledVersions;
 use LogicException;
 use Sylament\Website\Example\RenderedExample;
 use Sylament\Website\Page\Page;
+use Sylament\Website\Panel\DocsPanelProvider;
+use Sylament\Website\Panel\Importmap;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
@@ -30,8 +32,6 @@ final class AssetWriter
      * Never registered: the server refuses uploads, so these previews keep their native input.
      */
     private const array NATIVE_CONTROLLERS = ['sylament--forms--file-upload'];
-
-    public const string BOOTSTRAP = '/sylament/bootstrap.js';
 
     private readonly string $repositoryRoot;
 
@@ -62,7 +62,7 @@ final class AssetWriter
         }
 
         $this->filesystem->copy($this->liveController(), "{$out}/public/sylament/vendor/live_controller.js");
-        $this->filesystem->dumpFile($out . '/public' . self::BOOTSTRAP, $this->bootstrap());
+        $this->filesystem->dumpFile($out . '/public' . DocsPanelProvider::BOOTSTRAP, $this->bootstrap());
         $this->filesystem->dumpFile("{$out}/head.json", json_encode(
             array_map(static fn (array $entry): array => array_replace($entry, ['attrs' => (object) $entry['attrs']]), $this->head(self::STARLIGHT_LAYERS)),
             JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
@@ -119,7 +119,7 @@ final class AssetWriter
             ['tag' => 'script', 'attrs' => ['type' => 'importmap'], 'content' => json_encode(['imports' => $this->importmap->entries()], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)],
             ['tag' => 'link', 'attrs' => ['rel' => 'stylesheet', 'href' => '/sylament/support/styles/index.css']],
             ['tag' => 'link', 'attrs' => ['rel' => 'stylesheet', 'href' => '/sylament/support/styles/fonts.css']],
-            ['tag' => 'script', 'attrs' => ['type' => 'module', 'src' => self::BOOTSTRAP]],
+            ['tag' => 'script', 'attrs' => ['type' => 'module', 'src' => DocsPanelProvider::BOOTSTRAP]],
         ];
     }
 

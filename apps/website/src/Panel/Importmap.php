@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sylament\Website\Output;
+namespace Sylament\Website\Panel;
 
 use LogicException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;

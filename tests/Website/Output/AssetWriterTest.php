@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\Example\RenderedExample;
 use Sylament\Website\Output\AssetWriter;
-use Sylament\Website\Output\Importmap;
 use Sylament\Website\Page\Page;
+use Sylament\Website\Panel\Importmap;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Filesystem\Filesystem;
 

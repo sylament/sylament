@@ -235,17 +235,32 @@ it('refuses an example outside the source root, even signed with the right secre
         ksort($data);
     };
     $sort($props);
-    $props['@checksum'] = base64_encode(hash_hmac('sha256', "Docs:ActionExample\0props\0" . json_encode($props, JSON_THROW_ON_ERROR), $this->secret, true));
+    $sign = function (array $props) use ($sort): array {
+        unset($props['@checksum']);
+        $sort($props);
+        $props['@checksum'] = base64_encode(hash_hmac('sha256', "Docs:ActionExample\0props\0" . json_encode($props, JSON_THROW_ON_ERROR), $this->secret, true));
 
-    new Filesystem()->dumpFile("{$this->root}/outside.php", "<?php\n\nuse Sylament\\Actions\\Action;\n\nreturn Action::make('outside');\n");
-
-    $response = ($this->send)(
+        return $props;
+    };
+    $headers = ['X-Requested-With: XMLHttpRequest', 'Accept: application/vnd.live-component+html', 'Content-Type: application/x-www-form-urlencoded'];
+    $post = fn (array $props): array => ($this->send)(
         $this->secret,
         'POST',
         '/_components/Docs:ActionExample/mountAction',
-        ['X-Requested-With: XMLHttpRequest', 'Accept: application/vnd.live-component+html', 'Content-Type: application/x-www-form-urlencoded'],
+        $headers,
         http_build_query(['data' => json_encode(['props' => $props, 'updated' => new stdClass(), 'args' => ['name' => 'outside']], JSON_THROW_ON_ERROR)]),
     );
+
+    // The control: the same signing accepts the props the page carries, so the 400 below is the containment's.
+    $genuine = json_decode(html_entity_decode($match[1]), true, flags: JSON_THROW_ON_ERROR);
+
+    expect($post($sign($genuine))['status'])->toBe(200);
+
+    $props = $sign($props);
+
+    new Filesystem()->dumpFile("{$this->root}/outside.php", "<?php\n\nuse Sylament\\Actions\\Action;\n\nreturn Action::make('outside');\n");
+
+    $response = $post($props);
 
     expect($response['status'])->toBe(400)
         ->and($response['body'])->not->toContain('Stack trace')

@@ -40,6 +40,13 @@ it('leaves out a class the panel would not list: an abstract one, one that opts 
     expect($findings)->toBe([]);
 });
 
+it('compares a class with the services as its declaration spells it, whatever case the panel names its namespace in', function (): void {
+    $panel = Panel::make()->id('lowercase')
+        ->discoverResources(in: "{$this->alpha}/Resources", for: '\\sylament\\tests\\fixtures\\panels\\discovery\\alpha\\resources\\');
+
+    expect(($this->check)(new DiscoverableComponents([ShelfResource::class, LedgerResource::class], []), $panel))->toBe([]);
+});
+
 it('finds nothing in a panel that discovers no directory, or a directory that does not exist', function (): void {
     $missing = Panel::make()->id('missing')->discoverResources(in: "{$this->alpha}/Gone", for: 'Sylament\\Tests\\Fixtures\\Panels\\Discovery\\Alpha\\Gone');
 

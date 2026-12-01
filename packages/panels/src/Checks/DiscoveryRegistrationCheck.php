@@ -34,10 +34,13 @@ readonly class DiscoveryRegistrationCheck implements Check
             ] as [$kind, $directories, $namespaces]) {
                 foreach (array_values($directories) as $index => $directory) {
                     $namespace = mb_trim(array_values($namespaces)[$index] ?? '', '\\');
-                    $discovered = ($kind === 'resource') ? $this->discoverableComponents->getResources($namespace) : $this->discoverableComponents->getPages($namespace);
+                    $discovered = array_map(mb_strtolower(...), ($kind === 'resource') ? $this->discoverableComponents->getResources($namespace) : $this->discoverableComponents->getPages($namespace));
 
-                    foreach ($this->findClasses($directory, $namespace) as $file => $class) {
-                        if ((! $this->isDiscoverable($kind, $class)) || in_array($class, $discovered, true)) {
+                    foreach ($this->findClasses($directory, $namespace) as $file => $path) {
+                        $class = $this->findDiscoverableClass($kind, $path);
+
+                        // A panel matches its namespace case-insensitively, so the class is compared as its declaration spells it.
+                        if (($class === null) || in_array(mb_strtolower($class), $discovered, true)) {
                             continue;
                         }
 
@@ -77,22 +80,26 @@ readonly class DiscoveryRegistrationCheck implements Check
         return $classes;
     }
 
-    private function isDiscoverable(string $kind, string $class): bool
+    /**
+     * @return class-string|null the class as it is declared when a panel would list it, null when it would not
+     */
+    private function findDiscoverableClass(string $kind, string $class): ?string
     {
         if (! class_exists($class)) {
-            return false;
+            return null;
         }
 
         $reflection = new ReflectionClass($class);
+        $class = $reflection->getName();
 
         if ($reflection->isAbstract() || ($reflection->getAttributes(AsDecorator::class) !== [])) {
-            return false;
+            return null;
         }
 
         if ($kind === 'resource') {
-            return is_subclass_of($class, Resource::class) && $class::isDiscovered();
+            return (is_subclass_of($class, Resource::class) && $class::isDiscovered()) ? $class : null;
         }
 
-        return is_subclass_of($class, Page::class) && (! is_subclass_of($class, SimplePage::class)) && $class::isDiscovered();
+        return (is_subclass_of($class, Page::class) && (! is_subclass_of($class, SimplePage::class)) && $class::isDiscovered()) ? $class : null;
     }
 }

@@ -58,7 +58,8 @@ it('reports a missing controller of symfony/ux-live-component as an error, since
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->severity)->toBe(Severity::Error)
-        ->and($findings[0]->message)->toContain('live controller of symfony/ux-live-component');
+        ->and($findings[0]->message)->toContain('live controller of symfony/ux-live-component')
+        ->and($findings[0]->fix)->toContain('composer update symfony/ux-live-component');
 });
 
 it('leaves out a controller the package declares disabled and finds nothing when every enabled one is registered', function (): void {

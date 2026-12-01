@@ -47,7 +47,7 @@ class ControllerRegistrationCheck implements Check
             $message = sprintf('assets/controllers.json lacks the %s controller%s of %s, so its markup renders without behaviour.', implode(', ', $missing), (count($missing) === 1) ? '' : 's', $package->name);
 
             yield $isRequired
-                ? new Finding(Severity::Error, $message, 'Run bin/console sylament:install, which adds them; with Flex, composer update "sylament/*" adds them too.')
+                ? new Finding(Severity::Error, $message, sprintf('Run bin/console sylament:install, which adds them; with Flex, composer update %s adds them too.', $package->isSylament() ? '"sylament/*"' : $package->name))
                 : new Finding(Severity::Warning, $message, sprintf('Flex adds them on composer update when %s has the "symfony-ux" keyword; otherwise add them to assets/controllers.json under "@%s" yourself: sylament:install does not read plugins.', $package->name, $package->name));
         }
 

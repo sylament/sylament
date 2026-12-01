@@ -70,7 +70,7 @@ The cost is that Containers has no spend cap and no instance limit, which is why
 
 The Worker serves static assets first and forwards only the backend paths to the container pool, so a preview posts to its own origin: no CORS, no preflight, no second domain to configure.
 Showing every preview in an iframe served by PHP would lose the inline flow and the static first paint.
-`run_worker_first` is the one door: a path outside it never reaches the Worker's code, and a path the Worker does not allow never reaches PHP, so a new backend path is a deliberate edit.
+`run_worker_first` names the paths the Worker takes before the static assets, and the Worker forwards only the paths on its own list to PHP and hands everything else to the assets, so a new backend path is a deliberate edit in both.
 The Worker also owns what a client must not choose: it caps the body, and sets every forwarded header the front controller trusts.
 The front controller trusts those headers from any address because only the Worker reaches the container, so a header the Worker left through would let a client spoof its host or address; it therefore sets `X-Forwarded-For` from `CF-Connecting-IP` itself, since Cloudflare appends to an inbound one and only its own client address is true.
 
@@ -96,9 +96,9 @@ A fixed development default lets `docs:check` and local work run with none, and 
 
 ## Why FrankenPHP, in classic mode
 
-The trial served PHP's built-in server, which PHP's manual says must not face a network.
+PHP's built-in server is not an option, because PHP's manual says it must not face a network.
 FrankenPHP is one binary serving the built files and PHP, so `docker run` also serves the whole site locally.
-It runs in classic mode, because the front controller is plain PHP and worker mode needs a runtime package from outside the Symfony team's circle, which needs sign-off first.
+It runs in classic mode: the front controller is plain PHP and no runtime component is installed that would boot the kernel once in worker mode, and a third-party runtime package would need sign-off first.
 The image holds a production `vendor/` with the Symfony cache warmed at build, because the server then needs no dev tool.
 
 ## Why the class map is built at compile time

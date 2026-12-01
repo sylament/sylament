@@ -3,6 +3,7 @@ paths:
   - "/apps/website/{bin,config,src,public,docker,worker}/**"
   - "/apps/website/wrangler.jsonc"
   - "/docs/public/**/*.php"
+  - "/.dockerignore"
 description: What the stateless docs server may do, and what reaches it.
 ---
 # Website server rules

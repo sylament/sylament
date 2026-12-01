@@ -93,7 +93,7 @@ Rules in `.claude/rules/` load after any tool call that touches a file their `pa
 | `tests.md` | `/tests/**` | Where a root-suite test lives, and what every test file follows. |
 | `trail.md` | `/docs/progress/**` | How a port-trail file is shaped, where status lives, what each file owns, and how its prose and tables are written. |
 | `twig.md` | `packages/*/templates/**` | Template layout, component invocation, props and attribute rendering in the bundles' Twig templates. |
-| `website-server.md` | `/apps/website/{bin,config,src,public,docker,worker}/**`, `/apps/website/wrangler.jsonc`, `/docs/public/**/*.php` | What the stateless docs server may do, and what reaches it. |
+| `website-server.md` | `/apps/website/{bin,config,src,public,docker,worker}/**`, `/apps/website/wrangler.jsonc`, `/docs/public/**/*.php`, `/.dockerignore` | What the stateless docs server may do, and what reaches it. |
 
 ## Where a new fact goes
 

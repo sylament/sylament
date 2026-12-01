@@ -142,6 +142,7 @@ The one-time steps below are the owner's; CI's `website-deploy` job does the res
 The first deploy runs from the owner's machine with the same commands as the job, after steps 1 to 3 and before the branch reaches `main`, because the first push to `main` that passes the gates deploys.
 Docker must be running, since Wrangler builds the container image on it.
 Keep Bot Fight Mode off for the zone: Cloudflare says it may challenge API traffic and cannot be skipped by a WAF custom rule, and the smoke step is a script, not a browser.
+Turn on Always Use HTTPS for the zone (SSL/TLS, Edge Certificates), because without it `http://sylament.com` serves the site unencrypted instead of redirecting.
 Export `APP_SECRET` with the exact value given to `wrangler secret put` in step 3 before compiling: locally an unset variable falls back to the development default, the compile succeeds, and the pages ship signed with a secret the container does not hold.
 Export `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` too, because Wrangler's OAuth login would otherwise bypass the token, which is then first exercised by CI: `composer docs:compile && pnpm --dir apps/website build && pnpm --dir apps/website exec wrangler deploy`.
 Then run `php apps/website/bin/smoke https://sylament.com var/docs/build`, which is the check CI makes after each deploy and proves the exported value is the Worker's.
@@ -156,7 +157,8 @@ If every root answers 400, choose and export a new value, set it in the environm
    - Zone, Workers Routes: Edit, which the custom domain in `wrangler.jsonc` needs.
 
    Durable Objects have no permission group of their own: the Worker script's edit right covers them.
-   If the first deploy is refused for the custom domain's DNS record, add Zone, DNS: Edit; the docs do not list it for custom domains, so add it only on that error.
+   A first deploy that uploads the Worker and the image but refuses the custom domain because `sylament.com` "already has externally managed DNS records" (code 100117) needs the apex's A, AAAA and CNAME records deleted, keeping MX and TXT, and then `pnpm --dir apps/website exec wrangler triggers deploy`, which attaches the domain without uploading again; the token needs no DNS permission for that.
+   If the domain is refused for a missing permission instead, add Zone, DNS: Edit; the docs do not list it for custom domains, so add it only on that error.
    Containers needs the Workers Paid plan on the account; Workers scripts alone run on the free plan.
 2. **Create the `production` environment and put the secrets in it.** In the repository's Settings, Environments, create `production`, set its Deployment branches and tags to "Selected branches and tags" and add a branch rule for `main`, then add `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `APP_SECRET` under Environment secrets.
    Make `APP_SECRET` a long random string, for example the output of `openssl rand -hex 32`, and keep it out of shell history: export it with `export APP_SECRET="$(openssl rand -hex 32)"`, or read a chosen value without echoing it with `read -rs APP_SECRET` in zsh and then `export APP_SECRET`.

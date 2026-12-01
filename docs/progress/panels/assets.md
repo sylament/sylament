@@ -22,7 +22,7 @@ owns:
 # Assets (panels)
 
 `packages/panels/assets` is the `@sylament/panels` pnpm workspace, JS-only in the same shape as `@sylament/notifications`: its Stimulus controllers build to its own `dist`, mapped into AssetMapper as `@sylament/panels`, while `src/styles/index.css` is imported by support's stylesheet and compiles into support's single built CSS.
-The `global-search` and `unsaved-changes` controllers are [global-search.md](global-search.md)'s and [unsaved-changes-alert.md](unsaved-changes-alert.md)'s, and `sub-navigation.css` and `relation-manager.css` are [has-sub-navigation.md](has-sub-navigation.md)'s and [relation-manager.md](relation-manager.md)'s.
+The `global-search` and `unsaved-changes` controllers are [global-search.md](global-search.md)'s and [unsaved-changes-alert.md](unsaved-changes-alert.md)'s, the `spa` controller is [spa-mode.md](spa-mode.md)'s, and `sub-navigation.css` and `relation-manager.css` are [has-sub-navigation.md](has-sub-navigation.md)'s and [relation-manager.md](relation-manager.md)'s.
 The theme controller and `theme-switcher.css`, Filament's `dark-mode.js` and switcher stylesheet, are support's, beside the switcher an application's own page renders too ([theme-switcher.md](../support/theme-switcher.md)).
 
 ## Surface
@@ -150,4 +150,4 @@ What stays unconditional here is the base `flex flex-col`, which vendor gates on
 ### The restored create-page reset has nothing to reset
 
 Filament's script resets `isCreating` on a create page that Livewire's SPA history cache restores, because a restored `true` would block a second submit; outside SPA mode Livewire's `no-store` header keeps the page out of the back/forward cache, so the case cannot arise.
-The port has no SPA navigation and its [`CreateRecord`](create-record.md) carries no `isCreating` prop, so the script has no state to correct.
+A [`spa()`](spa-mode.md) panel restores a page from Turbo's cache, and the port's [`CreateRecord`](create-record.md) carries no `isCreating` prop, so the script has no state to correct.

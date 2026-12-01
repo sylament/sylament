@@ -61,7 +61,7 @@ owns:
 # Panel (panels)
 
 `Sylament\Panels\Panel` is the definition a [`PanelProvider`](../../../packages/panels/src/PanelProvider.php) configures; [`PanelRegistry`](../../../packages/panels/src/PanelRegistry.php) collects the panels and [`CurrentPanel`](../../../packages/panels/src/CurrentPanel.php) finds the one serving the request.
-Four of the panel's traits are documented with the code that reads them: [`HasSubNavigation`](has-sub-navigation.md), [`HasGlobalSearch`](global-search.md), [`HasMaxContentWidth`](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller) and [`HasUnsavedChangesAlerts`](unsaved-changes-alert.md).
+A trait whose code another file explains is documented there: [`HasComponents`](discovery.md), [`HasGlobalSearch`](global-search.md), [`HasMaxContentWidth`](simple-page.md#the-width-resolution-is-one-ladder-in-the-controller), [`HasPlugins`](plugins.md), [`HasRoutes`](routing.md), [`HasSpaMode`](spa-mode.md), [`HasSubNavigation`](has-sub-navigation.md) and [`HasUnsavedChangesAlerts`](unsaved-changes-alert.md).
 
 ## Surface
 
@@ -426,6 +426,7 @@ What registers at runtime is a plugin: its `register()` runs inside `plugin()`, 
 
 Filament's `boot()` also installs per-request global state before it boots the plugins and runs its callbacks: `bootTenancy()`, `registerAssets()`, `FilamentColor::register()`, `FilamentIcon::register()`, `FilamentView::spa()`, the render hooks, and an `Action::configureUsing()` for database transactions.
 Ours boots the plugins and calls the callbacks alone, in Filament's order.
+The mode Filament pushes with `FilamentView::spa()` is a Panel value here, [`spa()`](spa-mode.md), which the Document reads when it renders.
 Pushing a request's panel colours and icons into process-wide registries is the mutable global state [the shell is worker-safe](layout-templates.md#the-shell-is-turbo-indifferent-and-worker-safe) forbids, undebuggable once two panels share a worker.
 Ours are container configuration instead — [`sylament.colors` and `sylament.icons`](../support/icon-manager.md) are read into `ColorManager`/`IconManager` at container build and never rewritten — and a panel's own colours and icons stay `Panel` values, which the managers read at render through support's `CurrentOverrides` contract ([semantics](#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests)).
 Middleware is unported surface that will answer the same question when it lands: *configure at build, do not install at boot*, as [render hooks](#panel-hooks-stay-on-the-panel-not-pushed-at-boot) and [stylesheets](#a-panels-sheets-are-a-panel-value-the-document-reads-at-render) already do.

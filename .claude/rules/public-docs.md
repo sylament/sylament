@@ -36,15 +36,15 @@ The compiler picks the kind from the file, and keeps one name as either `<name>.
 - **The shown code of a PHP example is its `use` lines plus the returned expression** (a table's: the closure's returned table; a page's: the class with its docblock), so put everything the reader needs there; the compile refuses any other statement (a variable, a helper, a second `return`) beside `declare`, `use`, class-like declarations and the one final `return`, because the shown code would differ from the preview.
 - **Keep an example free of outside state:** each file runs once per compile and its value is reused, and anything it throws fails the compile, naming the page's tag or, for a page example, its file.
 - **Commit every icon an example draws under `sylament.com/compiler/assets/icons/`,** importing it with `php sylament.com/bin/docs ux:icons:import <prefix>:<name>`; the docs kernel has Iconify off so the check needs no network, and the compile names the command for a missing icon.
-- **Keep every `id` unique on a page:** the compile fails on a duplicate, which two inline tables with a filter of the same name produce; rename one.
+- **Keep every `id` unique on a page:** the compile fails on a duplicate, which two inline tables with a filter of the same name produce.
 
 ## Previews
 
-- **A schema, a table, a closed action and a Twig example render inline,** in the page itself; **an opened action and a page render in an iframe document** (`/docs-frames/<page>/<n>.html`), because an open `<dialog>` sits in the top layer and covers any host page, and a panel page is a whole document.
+- **A schema, a table, a closed action and a Twig example render inline; an opened action and a page render in an iframe document** (`/docs-frames/<page>/<n>.html`), because an open `<dialog>` sits in the top layer and covers any host page, and a panel page is a whole document.
 - **A frame is as wide as the docs column (about 695 px), so a panel page shows its mobile layout:** its sidebar starts off-canvas and opens through the toggle.
 - **No preview has a server:** UX's `live` controller is stripped from every preview and never registered, so anything that calls a live action or re-renders does nothing.
 - **Works in a preview:** `sylament--support--section`, `sylament--schemas--tabs`, `sylament--support--dropdown`, `sylament--forms--text-input`, `sylament--support--theme`, `sylament--panels--sidebar`, and dismissing a modal a preview shows open (`sylament--support--modal`, `<Example … open />`); opening an action's modal needs the server, because its trigger is a live action.
-- **Inert in a preview:** `sylament--forms--select` (its native `<select>` stays), `sylament--forms--file-upload` (the native file input, no FilePond and no banner), `sylament--forms--tags-input`, `sylament--forms--repeater` and `sylament--forms--key-value` (a drag moves the row and logs a rejection), table selection (`sylament--tables--table`), `sylament--tables--column-manager` and `sylament--tables--editable-cell`.
+- **Inert in a preview:** `sylament--forms--select` (its native `<select>` stays), `sylament--forms--file-upload` (the native file input, no FilePond and no banner), `sylament--forms--tags-input`, `sylament--forms--repeater` and `sylament--forms--key-value` (a drag moves the row and logs a rejection), `sylament--panels--spa` (no Turbo loads, so no listener fires), table selection (`sylament--tables--table`), `sylament--tables--column-manager` and `sylament--tables--editable-cell`.
 - **Needs the server:** `sylament--schemas--wizard`, `sylament--actions--dispatch` and `sylament--panels--global-search`.
 - **A controller missing from these three lists is unchecked:** classify it in the browser pass before a page relies on it, and add it here.
 

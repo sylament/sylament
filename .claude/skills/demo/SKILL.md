@@ -20,7 +20,7 @@ Read `../demo/CLAUDE.md` first. It holds the layout, the card bases and template
 4. `task css:watch` keeps Tailwind rebuilt while you edit templates; without a TTY run `symfony console tailwind:build` instead, because the watcher stops there while a one-off build still rebuilds the CSS.
 5. On macOS 27, re-sign the demo's pinned Tailwind 4.1.11 binary with `codesign --force -s - var/tailwind/v4.1.11/tailwindcss-macos-arm64` before the first build, because macOS 27 kills it (exit 137) until it is re-signed; 4.3.4 and later run without it.
 6. Run database tools through the Symfony CLI (`symfony console …`, `symfony php vendor/bin/phpunit`), which injects the docker database's random host port.
-7. To use a controller the demo has not met yet, add it to the demo's `assets/controllers.json`; StimulusBundle registers only what that file lists and skips the rest without an error.
+7. To use a controller the demo has not met yet, run `composer update "sylament/*"` in `../demo`: Flex's sync adds the new controller to `assets/controllers.json` even when Composer reports nothing to modify (and drops undeclared entries), where StimulusBundle registers only what that file lists. `sylament:install` adds it too, but it rewrites `importmap.php`, where the demo may hold uncommitted changes, and needs the network.
 
 ## 3. Verify in a browser
 

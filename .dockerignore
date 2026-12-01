@@ -1,3 +1,5 @@
+# The repository root is the build context, and wrangler builds with `docker build -f - .`, which
+# reads only this file, never one beside the Dockerfile.
 **
 !composer.json
 !composer.lock

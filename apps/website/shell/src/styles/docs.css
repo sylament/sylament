@@ -25,3 +25,11 @@
 .sy-docs-notifications .sy-no {
   inset-block-start: calc(var(--sl-nav-height) + 1rem);
 }
+
+/* Starlight isolates the main pane without positioning it, so its fixed sidebar and mobile
+   table of contents paint over a notification; lift the pane above them, still below the
+   header (10), whose own dialogs and popovers sit in the top layer. */
+.main-pane {
+  position: relative;
+  z-index: var(--sl-z-index-menu);
+}

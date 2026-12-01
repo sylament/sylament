@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\Persistence\ManagerRegistry;
 use Sylament\Panels\Commands\FileGenerators\RecordSchemaGenerator;
+use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tests\Fixtures\Entity\Atelier;
 use Sylament\Tests\Fixtures\Entity\AtelierApprentice;
 use Sylament\Tests\Fixtures\Entity\AtelierLease;
@@ -95,6 +96,28 @@ it('names every class the generated components use, the enum included', function
     expect(array_unique($uses))->toContain(ShelfZone::class)
         ->and(array_map(static fn (string $class): string => mb_substr($class, (int) mb_strrpos($class, '\\') + 1), array_values(array_unique($uses))))->toEqualCanonicalizing(['TextInput', 'TextColumn', 'Textarea', 'Toggle', 'IconColumn', 'DatePicker', 'DateTimePicker', 'TimePicker', 'Select', 'ShelfZone']);
 });
+
+it('imports no form component for a timestamp the form leaves out', function (): void {
+    $metadata = new ClassMetadata(Placard::class);
+    $metadata->mapField(['fieldName' => 'createdAt', 'type' => 'datetime_immutable']);
+
+    $generated = ($this->generate)(Placard::class, metadata: $metadata);
+
+    expect($generated['form'])->toBe([])
+        ->and($generated['uses'])->toBe([TextColumn::class]);
+});
+
+it('skips a json and a simple array holding enums with a note, as it skips any other, where a scalar enum gets a select', function (string $type): void {
+    $metadata = new ClassMetadata(Placard::class);
+    $metadata->mapField(['fieldName' => 'zones', 'type' => $type, 'enumType' => ShelfZone::class]);
+
+    $generated = ($this->generate)(Placard::class, metadata: $metadata);
+
+    expect($generated['form'])->toBe([])
+        ->and($generated['table'])->toBe([])
+        ->and($generated['uses'])->toBe([])
+        ->and($generated['notes'])->toBe([sprintf('Skipped the "zones" field: its "%s" type has no generated component, so add one by hand.', $type)]);
+})->with(['a simple array' => ['simple_array'], 'json' => ['json']]);
 
 it("selects a many-to-one and an owning one-to-one by the target's title field, required when a join column is not nullable", function (): void {
     $apprentice = ($this->generate)(AtelierApprentice::class);

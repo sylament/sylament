@@ -9,6 +9,7 @@ use Sylament\Panels\Navigation\NavigationBuilder;
 use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Pages\Dashboard;
 use Sylament\Panels\Panel;
+use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\RelationManagers\RelationGroup;
 use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Panels\Twig\Components\GlobalSearch;
@@ -113,6 +114,42 @@ it('registers the makers only in a kernel that runs MakerBundle, each under a do
         'sylament_panels.make_theme_command' => 'make:sylament-theme',
     ]],
 ]);
+
+it('compiles the makers in a kernel that runs MakerBundle without DoctrineBundle, wiring each Doctrine maker no registry', function (): void {
+    $container = new ContainerBuilder(new ParameterBag([
+        'kernel.environment' => 'test',
+        'kernel.project_dir' => '/project',
+        'twig.default_path' => '/project/templates',
+        'kernel.bundles' => ['MakerBundle' => MakerBundle::class],
+    ]));
+
+    new SylamentPanelsBundle()->getContainerExtension()?->load([], $container);
+
+    $makers = array_keys($container->findTaggedServiceIds('maker.command'));
+    $container->setAliases([]);
+
+    foreach (array_keys($container->getDefinitions()) as $id) {
+        if (($id !== 'service_container') && (! in_array($id, $makers, true))) {
+            $container->removeDefinition($id);
+        }
+    }
+
+    $container->register(PanelRegistry::class)->setSynthetic(true);
+    $container->register('sylament_panels.install_command')->setSynthetic(true);
+
+    foreach ($makers as $id) {
+        $container->getDefinition($id)->setPublic(true);
+    }
+
+    $container->compile();
+
+    expect($makers)->toHaveCount(5)
+        ->and(array_map(static fn (string $id): mixed => $container->getDefinition($id)->getArgument(1), [
+            'sylament_panels.make_resource_command',
+            'sylament_panels.make_page_command',
+            'sylament_panels.make_relation_manager_command',
+        ]))->toBe([null, null, null]);
+});
 
 it("tells the theme maker whether the kernel runs symfonycasts/tailwind-bundle, by the bundle's class", function (array $bundles, bool $expected): void {
     $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.bundles' => $bundles]));

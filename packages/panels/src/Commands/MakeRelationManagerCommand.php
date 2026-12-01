@@ -39,7 +39,7 @@ class MakeRelationManagerCommand extends AbstractMaker
 
     public function __construct(
         private readonly PanelRegistry $panelRegistry,
-        private readonly ManagerRegistry $managerRegistry,
+        private readonly ?ManagerRegistry $managerRegistry,
     ) {
     }
 
@@ -131,7 +131,7 @@ class MakeRelationManagerCommand extends AbstractMaker
 
     protected function getManagerRegistry(): ManagerRegistry
     {
-        return $this->managerRegistry;
+        return $this->managerRegistry ?? throw new RuntimeCommandException('make:sylament-relation-manager reads the relationship from Doctrine: install doctrine/doctrine-bundle and enable DoctrineBundle.');
     }
 
     private function getTitleAttribute(InputInterface $input): ?string

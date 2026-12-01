@@ -87,10 +87,18 @@ trait GeneratesRelationshipTable
      * @param class-string $recordClass the owner
      *
      * @return array{replacements: array<string, string>, uses: list<string>, notes: list<string>}
+     *
+     * @throws RuntimeCommandException when the related entity maps no field of the title attribute's name
      */
     protected function getRelationshipReplacements(string $recordClass, AssociationMapping $mapping, string $relationship, string $titleAttribute, bool $isAttach, bool $isGenerated): array
     {
         $relatedClass = $mapping->targetEntity;
+        $relatedMetadata = RecordManager::of($this->getManagerRegistry(), $relatedClass)->getClassMetadata($relatedClass);
+
+        if (! $relatedMetadata->hasField($titleAttribute)) {
+            throw new RuntimeCommandException(sprintf('%s maps no "%s" field.', $relatedClass, $titleAttribute));
+        }
+
         [$link, $unlink, $bulkUnlink] = $isAttach
             ? [AttachAction::class, DetachAction::class, DetachBulkAction::class]
             : [AssociateAction::class, DissociateAction::class, DissociateBulkAction::class];
@@ -102,8 +110,7 @@ trait GeneratesRelationshipTable
         $notes = $this->getAccessorNotes($recordClass, $relationship);
 
         if ($isGenerated) {
-            $metadata = RecordManager::of($this->getManagerRegistry(), $relatedClass)->getClassMetadata($relatedClass);
-            $generated = new RecordSchemaGenerator($this->getManagerRegistry())->generate($metadata, u($relatedClass)->afterLast('\\')->toString(), ($mapping instanceof InverseSideMapping) ? [$mapping->mappedBy] : []);
+            $generated = new RecordSchemaGenerator($this->getManagerRegistry())->generate($relatedMetadata, u($relatedClass)->afterLast('\\')->toString(), ($mapping instanceof InverseSideMapping) ? [$mapping->mappedBy] : []);
             $form = $generated['form'];
             $table = $generated['table'];
             $uses = [...$uses, ...$generated['uses']];

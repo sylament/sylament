@@ -30,6 +30,8 @@ use function Symfony\Component\String\u;
  */
 final readonly class RecordSchemaGenerator
 {
+    private const array ARRAY_TYPES = ['simple_array', 'json'];
+
     private const array STRING_TYPES = ['string', 'ascii_string'];
 
     private const array NUMERIC_TYPES = ['integer', 'smallint', 'bigint', 'decimal', 'float', 'smallfloat'];
@@ -75,7 +77,8 @@ final readonly class RecordSchemaGenerator
             }
 
             $isTimestamp = $this->isTimestamp($field, $mapping);
-            $component = $this->makeFormComponent($field, $mapping, ! $metadata->isNullable($field), $uses);
+            $componentUses = [];
+            $component = $this->makeFormComponent($field, $mapping, ! $metadata->isNullable($field), $componentUses);
 
             if ($component === null) {
                 $notes[] = sprintf('Skipped the "%s" field: its "%s" type has no generated component, so add one by hand.', $field, $mapping->type);
@@ -85,6 +88,7 @@ final readonly class RecordSchemaGenerator
 
             if (! $isTimestamp) {
                 $form[] = $component;
+                $uses = [...$uses, ...$componentUses];
             }
 
             $column = $this->makeTableColumn($field, $mapping, $isTimestamp, $uses);
@@ -139,7 +143,7 @@ final readonly class RecordSchemaGenerator
         $type = $mapping->type;
         $modifiers = [];
 
-        if ($mapping->enumType !== null) {
+        if (($mapping->enumType !== null) && (! in_array($type, self::ARRAY_TYPES, true))) {
             $uses[] = Select::class;
             $uses[] = $mapping->enumType;
             $component = "Select::make('{$field}')";

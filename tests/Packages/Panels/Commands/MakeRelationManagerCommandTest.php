@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\Commands\MakeRelationManagerCommand;
+use Sylament\Panels\PanelRegistry;
 use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 
 beforeEach(function (): void {
@@ -74,9 +76,9 @@ it("generates the form and the table from the related entity's mapping, leaving 
 });
 
 it('takes the title attribute from the option in place of the argument', function (): void {
-    $this->registeredMakerTester('make:sylament-relation-manager')->execute(['resource' => 'AtelierResource', 'relationship' => 'plaques', '--record-title-attribute' => 'label', '--panel' => 'makers'], ['interactive' => false]);
+    $this->registeredMakerTester('make:sylament-relation-manager')->execute(['resource' => 'AtelierResource', 'relationship' => 'plaques', '--record-title-attribute' => 'inscription', '--panel' => 'makers'], ['interactive' => false]);
 
-    expect((string) file_get_contents("{$this->managers}/PlaquesRelationManager.php"))->toContain("->recordTitleAttribute('label')");
+    expect((string) file_get_contents("{$this->managers}/PlaquesRelationManager.php"))->toContain("->recordTitleAttribute('inscription')");
 });
 
 it('refuses an association that is not to-many, a resource the panel does not know and an existing manager, before it writes', function (): void {
@@ -99,3 +101,20 @@ it('asks for the title attribute when it is given neither as an argument nor as 
 
     expect((string) file_get_contents("{$this->managers}/PigmentsRelationManager.php"))->toContain("->recordTitleAttribute('hue')");
 });
+
+it('refuses to run without DoctrineBundle, naming the package to install, before it writes', function (): void {
+    $tester = $this->makerTester(new MakeRelationManagerCommand($this::getContainer()->get(PanelRegistry::class), null));
+
+    expect(fn () => $tester->execute(['resource' => 'AtelierResource', 'relationship' => 'apprentices', 'recordTitleAttribute' => 'id', '--panel' => 'makers'], ['interactive' => false]))
+        ->toThrow(RuntimeCommandException::class, 'doctrine/doctrine-bundle')
+        ->and("{$this->managers}/ApprenticesRelationManager.php")->not->toBeFile();
+});
+
+it("refuses a title attribute the related entity maps no field for, before it writes, since it goes into PHP string literals", function (string $title): void {
+    expect(fn () => ($this->run)('apprentices', $title))->toThrow(RuntimeCommandException::class, 'maps no "' . $title . '" field.')
+        ->and("{$this->managers}/ApprenticesRelationManager.php")->not->toBeFile();
+})->with([
+    'a field the entity lacks' => ['nickname'],
+    'an association' => ['commission'],
+    'a name that closes the string literal' => ["id') . phpinfo() . ('"],
+]);

@@ -71,7 +71,7 @@ abstract class MakeViewComponentCommand extends AbstractMaker
     {
         $name = $input->getArgument('name');
 
-        if ((! is_string($name)) || (preg_match('/^[A-Za-z_]\w*(?:[\\\\\/][A-Za-z_]\w*)*$/', $name) !== 1)) {
+        if ((! is_string($name)) || (preg_match('/^[A-Za-z_]\w*(?:[\\\\\/][A-Za-z_]\w*)*\z/', $name) !== 1)) {
             throw new RuntimeCommandException(sprintf('The %s name must be a class name, optionally in a sub-namespace, such as "%s".', $this->getComponentKind(), $this->getNameExample()));
         }
 

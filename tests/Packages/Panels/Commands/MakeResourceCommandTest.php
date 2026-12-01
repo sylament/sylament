@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Doctrine\Persistence\ManagerRegistry;
 use Sylament\Panels\Commands\MakePageCommand;
+use Sylament\Panels\Commands\MakeResourceCommand;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Tests\Fixtures\Entity\ShelfZone;
 use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
@@ -126,6 +127,15 @@ it('refuses an entity that does not exist, one Doctrine does not map, and a titl
     'a class Doctrine does not map' => [['model' => ShelfZone::class], 'Doctrine maps no Sylament\Tests\Fixtures\Entity\ShelfZone: a resource lists the records of an entity.'],
     'a title attribute the entity lacks' => [['model' => 'Atelier', '--record-title-attribute' => 'nickname'], 'Sylament\Tests\Fixtures\Entity\Atelier maps no "nickname" field.'],
 ]);
+
+it('refuses to run without DoctrineBundle, naming the package to install, before it writes', function (): void {
+    $this->mapMakerNamespace();
+    $tester = $this->makerTester(new MakeResourceCommand($this::getContainer()->get(PanelRegistry::class), null));
+
+    expect(fn () => $tester->execute(['model' => 'Atelier', '--model-namespace' => 'Sylament\Tests\Fixtures\Entity', '--panel' => 'makers'], ['interactive' => false]))
+        ->toThrow(RuntimeCommandException::class, 'doctrine/doctrine-bundle')
+        ->and($this::makerProject() . '/src')->not->toBeDirectory();
+});
 
 it("asks for the entity, the title attribute, the panel and whether to generate, in Filament's order, when it is given none", function (): void {
     $this->mapMakerNamespace();

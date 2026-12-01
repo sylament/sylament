@@ -54,7 +54,7 @@ class MakeResourceCommand extends AbstractMaker
 
     public function __construct(
         private readonly PanelRegistry $panelRegistry,
-        private readonly ManagerRegistry $managerRegistry,
+        private readonly ?ManagerRegistry $managerRegistry,
     ) {
     }
 
@@ -144,7 +144,7 @@ class MakeResourceCommand extends AbstractMaker
         }
 
         ['form' => $form, 'table' => $table, 'uses' => $uses, 'notes' => $notes] = match (true) {
-            (bool) $input->getOption('generate') => new RecordSchemaGenerator($this->managerRegistry)->generate($metadata, $resource),
+            (bool) $input->getOption('generate') => new RecordSchemaGenerator($this->getManagerRegistry())->generate($metadata, $resource),
             $titleAttribute !== null => [
                 'form' => ["            TextInput::make('{$titleAttribute}')\n                ->required()\n                ->maxLength(255),"],
                 'table' => ["                TextColumn::make('{$titleAttribute}')\n                    ->searchable(),"],
@@ -212,6 +212,11 @@ class MakeResourceCommand extends AbstractMaker
         return $this->panelRegistry;
     }
 
+    private function getManagerRegistry(): ManagerRegistry
+    {
+        return $this->managerRegistry ?? throw new RuntimeCommandException('make:sylament-resource reads the entity from Doctrine: install doctrine/doctrine-bundle and enable DoctrineBundle.');
+    }
+
     /**
      * @return class-string
      */
@@ -248,7 +253,7 @@ class MakeResourceCommand extends AbstractMaker
      */
     private function getMetadata(string $class): ClassMetadata
     {
-        $manager = RecordManager::find($this->managerRegistry, $class)
+        $manager = RecordManager::find($this->getManagerRegistry(), $class)
             ?? throw new RuntimeCommandException(sprintf('Doctrine maps no %s: a resource lists the records of an entity.', $class));
 
         return $manager->getClassMetadata($class);
@@ -261,7 +266,7 @@ class MakeResourceCommand extends AbstractMaker
     {
         $classes = [];
 
-        foreach ($this->managerRegistry->getManagers() as $manager) {
+        foreach ($this->getManagerRegistry()->getManagers() as $manager) {
             foreach ($manager->getMetadataFactory()->getAllMetadata() as $metadata) {
                 if (($metadata instanceof ClassMetadata) && (! $metadata->isMappedSuperclass) && (! $metadata->isEmbeddedClass)) {
                     $classes[] = $metadata->getName();

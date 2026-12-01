@@ -68,7 +68,7 @@ class MakePageCommand extends AbstractMaker
 
     public function __construct(
         private readonly PanelRegistry $panelRegistry,
-        private readonly ManagerRegistry $managerRegistry,
+        private readonly ?ManagerRegistry $managerRegistry,
         private readonly string $templatesDirectory,
     ) {
     }
@@ -138,7 +138,7 @@ class MakePageCommand extends AbstractMaker
     {
         $name = $input->getArgument('name');
 
-        if ((! is_string($name)) || (preg_match('/^[A-Za-z_]\w*$/', $name) !== 1)) {
+        if ((! is_string($name)) || (preg_match('/^[A-Za-z_]\w*\z/', $name) !== 1)) {
             throw new RuntimeCommandException('The page name must be a class name, such as "Settings".');
         }
 
@@ -211,7 +211,7 @@ class MakePageCommand extends AbstractMaker
 
     protected function getManagerRegistry(): ManagerRegistry
     {
-        return $this->managerRegistry;
+        return $this->managerRegistry ?? throw new RuntimeCommandException('A related-records page reads the relationship from Doctrine: install doctrine/doctrine-bundle and enable DoctrineBundle.');
     }
 
     /**

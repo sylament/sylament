@@ -47,7 +47,8 @@ it("goes in the panel's convention, with the reminder, when the panel discovers 
 it('refuses a name that is no class name, and an existing page unless --force, before it writes', function (): void {
     $tester = ($this->tester)();
 
-    expect(fn () => $tester->execute(['name' => 'Not A Name', '--panel' => 'makers'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'The page name must be a class name, such as "Settings".');
+    expect(fn () => $tester->execute(['name' => 'Not A Name', '--panel' => 'makers'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'The page name must be a class name, such as "Settings".')
+        ->and(fn () => $tester->execute(['name' => "Settings\n", '--panel' => 'makers'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'The page name must be a class name, such as "Settings".');
 
     $tester->execute(['name' => 'Settings', '--panel' => 'makers'], ['interactive' => false]);
 
@@ -85,6 +86,32 @@ it('writes the create, edit and manage-related-records pages of a resource for t
     'managerelated' => ['managerelated', 'ManageApprentices', ['apprentices', 'id'], ['extends ManageRelatedRecords', "protected static string \$relationship = 'apprentices';", "->recordTitleAttribute('id')", 'AssociateAction::make()']],
     'relationship' => ['relationship', 'ManagePigments', ['pigments', 'hue'], ['extends ManageRelatedRecords', 'AttachAction::make()']],
 ]);
+
+it('writes the pages that read no mapping without DoctrineBundle, and refuses a related-records page naming the package to install', function (): void {
+    ($this->resourceMaker)();
+    $tester = $this->makerTester(new MakePageCommand($this::getContainer()->get(PanelRegistry::class), null, $this->templates));
+
+    $tester->execute(['name' => 'Preview', '--panel' => 'makers', '--resource' => 'Atelier'], ['interactive' => false]);
+    $tester->execute(['name' => 'EditTwice', '--panel' => 'makers', '--resource' => 'Atelier', '--type' => 'edit'], ['interactive' => false]);
+
+    $tester->setInputs(['apprentices', 'id']);
+
+    expect("{$this->source}/Sylament/Makers/Resources/Ateliers/Pages/Preview.php")->toBeFile()
+        ->and("{$this->source}/Sylament/Makers/Resources/Ateliers/Pages/EditTwice.php")->toBeFile()
+        ->and(fn () => $tester->execute(['name' => 'ManageApprentices', '--panel' => 'makers', '--resource' => 'Atelier', '--type' => 'managerelated']))
+        ->toThrow(RuntimeCommandException::class, 'doctrine/doctrine-bundle')
+        ->and("{$this->source}/Sylament/Makers/Resources/Ateliers/Pages/ManageApprentices.php")->not->toBeFile();
+});
+
+it('refuses a related-records page whose title attribute the related entity maps no field for', function (): void {
+    ($this->resourceMaker)();
+    $tester = ($this->tester)();
+    $tester->setInputs(['apprentices', "id') . phpinfo() . ('"]);
+
+    expect(fn () => $tester->execute(['name' => 'ManageApprentices', '--panel' => 'makers', '--resource' => 'AtelierResource', '--type' => 'managerelated']))
+        ->toThrow(RuntimeCommandException::class, 'maps no "id\') . phpinfo() . (\'" field.')
+        ->and("{$this->source}/Sylament/Makers/Resources/Ateliers/Pages/ManageApprentices.php")->not->toBeFile();
+});
 
 it('asks for the resource and its page type when it is given none, and not for a panel beside only one', function (): void {
     ($this->resourceMaker)();

@@ -1,0 +1,319 @@
+<?php
+
+declare(strict_types=1);
+
+use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Sylament\Website\Host\ActionExample;
+use Sylament\Website\Http\StatelessResponseSubscriber;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpFoundation\Cookie;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
+use Symfony\Component\Process\Process;
+
+$state = new ArrayObject();
+
+afterAll(function () use ($state): void {
+    foreach ($state['servers'] ?? [] as $server) {
+        $server['process']->stop(0);
+    }
+});
+
+// The fixture compiles once through the `docs:compile` command, as the build does, and the `prod`
+// front controller then serves it from a PHP server of its own: a request, its headers and its
+// cookies are then what a real one carries.
+beforeEach(function () use ($state): void {
+    $root = WorkerDirectory::path() . '/website/served-kernel';
+
+    $this->root = $root;
+    $this->repository = dirname(__DIR__, 2);
+    $this->secret = 'served-kernel-test';
+
+    $this->compiled = function () use ($state, $root): string {
+        if (isset($state['build'])) {
+            return $state['build'];
+        }
+
+        $filesystem = new Filesystem();
+        $filesystem->remove($root);
+
+        foreach ([
+            'index.md' => "---\ntitle: Sylament\ndescription: A page.\n---\n\n<Example name=\"x/notify\" />\n\n<Example name=\"x/save\" />\n\n<Example name=\"x/settings\" />\n",
+            'x/notify.php' => "<?php\n\nuse Sylament\\Actions\\Action;\nuse Sylament\\Notifications\\Notification;\n\nreturn Action::make('notify')->action(fn () => Notification::make()->title('Done')->send());\n",
+            'x/save.php' => "<?php\n\nuse Sylament\\Actions\\Action;\nuse Sylament\\Notifications\\Notification;\n\nreturn Action::make('save')->action(fn () => Notification::make()->title('Saved')->send())->successRedirectUrl('/docs/');\n",
+            'x/settings.php' => "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class ServedKernelTestSettings extends Page\n{\n}\n\nreturn ServedKernelTestSettings::class;\n",
+        ] as $path => $contents) {
+            $filesystem->dumpFile("{$root}/source/{$path}", $contents);
+        }
+
+        $process = new Process([PHP_BINARY, 'apps/website/bin/docs', 'docs:compile'], $this->repository, [
+            'SYLAMENT_DOCS_SOURCE' => "{$root}/source",
+            'SYLAMENT_DOCS_VAR' => "{$root}/var-compile",
+            'APP_SECRET' => $this->secret,
+            'XDEBUG_MODE' => 'off',
+        ]);
+        $process->setTimeout(300);
+        $process->run();
+
+        expect($process->getExitCode())->toBe(0, $process->getErrorOutput());
+
+        $filesystem->dumpFile("{$root}/prepend.php", <<<'PHP'
+            <?php
+
+            register_shutdown_function(static function (): void {
+                $loaded = [];
+
+                // Classes only: the container's probe for an optional php-parser loads two of its interfaces.
+                foreach (get_declared_classes() as $name) {
+                    if (preg_match('/^(PhpParser|League\\\\CommonMark|Sylament\\\\Website)\\\\/', $name) === 1) {
+                        $loaded[] = $name;
+                    }
+                }
+
+                file_put_contents((string) getenv('SERVED_KERNEL_LOADED_LOG'), json_encode($loaded) . "\n", FILE_APPEND);
+            });
+            PHP);
+
+        return $state['build'] = "{$root}/var-compile/build";
+    };
+
+    // One `prod` server per secret, started on first use and stopped after the file.
+    $this->server = function (string $secret) use ($state, $root): array {
+        $build = ($this->compiled)();
+        $servers = $state['servers'] ?? [];
+
+        if (isset($servers[$secret])) {
+            return $servers[$secret];
+        }
+
+        $socket = stream_socket_server('tcp://127.0.0.1:0') ?: throw new RuntimeException('No free port.');
+        $port = (int) mb_substr((string) stream_socket_get_name($socket, false), mb_strrpos((string) stream_socket_get_name($socket, false), ':') + 1);
+        fclose($socket);
+
+        $name = hash('xxh3', $secret);
+        $var = "{$root}/var-{$name}";
+        $log = "{$root}/loaded-{$name}.log";
+
+        $process = new Process(
+            [PHP_BINARY, '-d', "auto_prepend_file={$root}/prepend.php", '-S', "127.0.0.1:{$port}", '-t', 'apps/website/public', 'apps/website/public/index.php'],
+            $this->repository,
+            [
+                'SYLAMENT_DOCS_SOURCE' => "{$root}/source",
+                'SYLAMENT_DOCS_VAR' => $var,
+                'SYLAMENT_DOCS_CLASS_MAP' => "{$build}/example-classes.php",
+                'SERVED_KERNEL_LOADED_LOG' => $log,
+                'APP_SECRET' => $secret,
+                'XDEBUG_MODE' => 'off',
+            ],
+        );
+        $process->start();
+
+        // The server prints its address to stderr once it listens.
+        for ($attempt = 0; $attempt < 300 && $process->isRunning() && ! str_contains($process->getErrorOutput(), 'started'); $attempt++) {
+            usleep(100_000);
+        }
+
+        expect($process->isRunning())->toBeTrue($process->getErrorOutput());
+
+        $servers[$secret] = ['process' => $process, 'port' => $port, 'var' => $var, 'log' => $log];
+        $state['servers'] = $servers;
+
+        return $servers[$secret];
+    };
+
+    /**
+     * @return array{status: int, headers: list<string>, body: string}
+     */
+    $this->send = function (string $secret, string $method, string $path, array $headers = [], ?string $body = null): array {
+        $port = ($this->server)($secret)['port'];
+
+        $context = stream_context_create(['http' => [
+            'method' => $method,
+            'header' => implode("\r\n", $headers),
+            'content' => $body ?? '',
+            'ignore_errors' => true,
+            'follow_location' => 0,
+            'timeout' => 60,
+        ]]);
+
+        $content = file_get_contents("http://127.0.0.1:{$port}{$path}", false, $context);
+        $responseHeaders = http_get_last_response_headers() ?? [];
+
+        expect($content)->not->toBeFalse();
+        preg_match('#^HTTP/\S+ (\d+)#', $responseHeaders[0] ?? '', $status);
+
+        return ['status' => (int) ($status[1] ?? 0), 'headers' => $responseHeaders, 'body' => (string) $content];
+    };
+
+    // The request the browser's live controller sends for an action example: the props the compile
+    // signed, read from the compiled page, and the action's name.
+    $this->liveRequest = function (string $secret, string $example = 'notify'): array {
+        $page = (string) file_get_contents(($this->compiled)() . '/content/docs/index.md');
+
+        preg_match_all('/data-live-name-value="Docs:ActionExample"[^>]*data-live-props-value="([^"]*)"/', $page, $matches);
+
+        $props = array_values(array_filter(
+            array_map(static fn (string $value): array => json_decode(html_entity_decode($value), true, flags: JSON_THROW_ON_ERROR), $matches[1]),
+            static fn (array $props): bool => $props['example'] === "x/{$example}",
+        ));
+
+        expect($props)->toHaveCount(1);
+
+        return ($this->send)(
+            $secret,
+            'POST',
+            '/_components/Docs:ActionExample/mountAction',
+            ['X-Requested-With: XMLHttpRequest', 'Accept: application/vnd.live-component+html', 'Content-Type: application/x-www-form-urlencoded'],
+            http_build_query(['data' => json_encode([
+                'props' => $props[0],
+                'updated' => new stdClass(),
+                'args' => ['name' => $example],
+            ], JSON_THROW_ON_ERROR)]),
+        );
+    };
+
+    $this->setCookies = static fn (array $response): array => array_values(array_filter(
+        $response['headers'],
+        static fn (string $header): bool => mb_stripos($header, 'set-cookie:') === 0,
+    ));
+});
+
+it('answers a live action compiled with the same secret, without a cookie', function (): void {
+    $response = ($this->liveRequest)($this->secret);
+
+    expect($response['status'])->toBe(200);
+    expect(($this->setCookies)($response))->toBe([]);
+
+    expect(preg_match('/data-live-events-to-dispatch-value="([^"]*)"/', $response['body'], $match))->toBe(1);
+
+    $events = json_decode(html_entity_decode($match[1]), true, flags: JSON_THROW_ON_ERROR);
+
+    expect(array_column($events, 'event'))->toContain('sy:notification');
+});
+
+it('answers an action that sends a notification and redirects, without a cookie', function (): void {
+    $response = ($this->liveRequest)($this->secret, 'save');
+
+    expect($response['status'])->toBe(204)
+        ->and(implode("\n", $response['headers']))->toContain('X-Live-Redirect')
+        ->and(($this->setCookies)($response))->toBe([]);
+});
+
+it('refuses props signed with another secret', function (): void {
+    $response = ($this->liveRequest)('another-secret');
+
+    expect($response['status'])->toBeGreaterThanOrEqual(400)->toBeLessThan(500)
+        ->and($response['body'])->not->toContain('Stack trace')
+        ->and($response['body'])->not->toContain($this->repository)
+        ->and(($this->setCookies)($response))->toBe([]);
+});
+
+it('answers a malformed live request with a client error and no stack trace', function (): void {
+    $response = ($this->send)(
+        $this->secret,
+        'POST',
+        '/_components/Docs:ActionExample/mountAction',
+        ['X-Requested-With: XMLHttpRequest', 'Accept: application/vnd.live-component+html', 'Content-Type: application/x-www-form-urlencoded'],
+        http_build_query(['data' => '{broken']),
+    );
+
+    expect($response['status'])->toBeGreaterThanOrEqual(400)->toBeLessThan(500)
+        ->and($response['body'])->not->toContain('Stack trace')
+        ->and($response['body'])->not->toContain($this->repository);
+});
+
+it('answers 404 for a path outside its routes', function (string $path): void {
+    expect(($this->send)($this->secret, 'GET', $path)['status'])->toBe(404);
+})->with(['/index.php/anything', '/_profiler', '/_profiler/latest', '/_wdt/x', '/_error/404', '/']);
+
+it('answers its health route', function (): void {
+    $response = ($this->send)($this->secret, 'GET', '/health');
+
+    expect($response['status'])->toBe(200)
+        ->and($response['body'])->toBe('ok');
+});
+
+it('serves a page example through its panel, without a cookie', function (): void {
+    $response = ($this->send)($this->secret, 'GET', '/docs-preview/served-kernel-test-settings');
+
+    expect($response['status'])->toBe(200)
+        ->and(($this->setCookies)($response))->toBe([]);
+});
+
+it('strips a cookie any listener sets', function (): void {
+    $response = new Response('ok');
+    $response->headers->setCookie(Cookie::create('MOCKSESSID', 'abc'));
+    $response->headers->setCookie(Cookie::create('other', 'value', path: '/docs', domain: 'sylament.com'));
+
+    $kernel = new class implements HttpKernelInterface {
+        public function handle(Request $request, int $type = self::MAIN_REQUEST, bool $catch = true): Response
+        {
+            return new Response();
+        }
+    };
+
+    new StatelessResponseSubscriber()->onKernelResponse(new ResponseEvent($kernel, new Request(), HttpKernelInterface::MAIN_REQUEST, $response));
+
+    expect($response->headers->getCookies())->toBe([]);
+});
+
+it('subscribes after the session listener', function (): void {
+    expect(StatelessResponseSubscriber::getSubscribedEvents())->toBe(['kernel.response' => ['onKernelResponse', -1100]]);
+});
+
+it('loads no compile-only class while it answers', function (): void {
+    ($this->liveRequest)($this->secret);
+    ($this->send)($this->secret, 'GET', '/docs-preview/served-kernel-test-settings');
+
+    $lines = file(($this->server)($this->secret)['log'], FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+
+    // Every request is one PHP process: the first compiles the container, the rest answer from it.
+    expect(count($lines))->toBeGreaterThanOrEqual(3);
+
+    $loaded = [];
+
+    foreach ($lines as $line) {
+        $loaded = [...$loaded, ...json_decode($line, true, flags: JSON_THROW_ON_ERROR)];
+    }
+
+    expect($loaded)->toContain(ActionExample::class)
+        ->and(array_values(array_filter($loaded, static fn (string $name): bool => preg_match('/^(PhpParser\\\\|League\\\\CommonMark\\\\|Sylament\\\\Website\\\\(Command|Output|Page)\\\\|Sylament\\\\Website\\\\Example\\\\(ExampleLoader|ExampleRenderer|ShownCode)$)/', $name) === 1)))->toBe([]);
+});
+
+it('writes nothing but its cache and logs to stderr', function (): void {
+    $server = ($this->server)($this->secret);
+
+    ($this->send)($this->secret, 'GET', '/_profiler');
+
+    $entries = array_values(array_diff(scandir($server['var']) ?: [], ['.', '..']));
+
+    expect($entries)->toBe(['cache'])
+        ->and($server['process']->getErrorOutput())->toContain('[warning]');
+});
+
+describe('bin/docs environment', function (): void {
+    it('boots the environment the console way', function (?string $appEnv, array $arguments, string $environment, string $debug): void {
+        $process = new Process([PHP_BINARY, 'apps/website/bin/docs', 'about', ...$arguments], $this->repository, [
+            'SYLAMENT_DOCS_SOURCE' => "{$this->root}/source",
+            'SYLAMENT_DOCS_VAR' => "{$this->root}/var-env",
+            'SYLAMENT_DOCS_CLASS_MAP' => ($this->compiled)() . '/example-classes.php',
+            'APP_ENV' => $appEnv ?? false,
+            'XDEBUG_MODE' => 'off',
+        ]);
+        $process->setTimeout(300);
+        $process->run();
+
+        expect($process->getExitCode())->toBe(0, $process->getErrorOutput());
+        expect(preg_match('/Environment\s+(\S+)/', $process->getOutput(), $foundEnvironment))->toBe(1);
+        expect(preg_match('/Debug\s+(\S+)/', $process->getOutput(), $foundDebug))->toBe(1);
+
+        expect([$foundEnvironment[1], $foundDebug[1]])->toBe([$environment, $debug]);
+    })->with([
+        'default' => [null, [], 'docs', 'true'],
+        'APP_ENV' => ['prod', [], 'prod', 'false'],
+        '--env wins over APP_ENV' => ['prod', ['--env=docs'], 'docs', 'true'],
+        '-e' => [null, ['-e', 'prod'], 'prod', 'false'],
+    ]);
+});

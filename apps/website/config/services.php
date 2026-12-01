@@ -7,24 +7,33 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\HttpKernel\Log\Logger;
 
 return static function (ContainerConfigurator $container): void {
+    $served = $container->env() === 'prod';
+
     $services = $container->services()
         ->defaults()
             ->autowire()
             ->autoconfigure();
 
+    // The served kernel answers live requests only. Every compile-only class stays out of its
+    // container: the compile needs `test.client`, and parses pages and example files with
+    // league/commonmark and nikic/php-parser, which a production install does not carry.
     $services->load('Sylament\\Website\\', '../src/')
         ->exclude([
             '../src/Kernel.php',
             '../src/CompileError.php',
-            '../src/Example/{Example,RenderedExample}.php',
-            '../src/Page/{Page,Tag}.php',
+            ...$served
+                ? ['../src/Command/', '../src/Output/', '../src/Page/', '../src/Example/']
+                : ['../src/Example/{Example,RenderedExample}.php', '../src/Page/{Page,Tag}.php', '../src/Http/', '../src/Session/'],
         ]);
 
     foreach (ExampleClassLoader::pageClasses() as $page) {
         $services->set($page, $page);
     }
 
-    // The tester logs every exception it rethrows; the compile reports each one itself.
+    // The compile reports every exception it rethrows itself, so its tester stays quiet; the
+    // server logs warnings and above to stderr, and writes no log file.
     $services->set('logger', Logger::class)
-        ->args(['$minLevel' => 'emergency']);
+        ->args($served
+            ? ['$minLevel' => 'warning', '$output' => 'php://stderr']
+            : ['$minLevel' => 'emergency']);
 };

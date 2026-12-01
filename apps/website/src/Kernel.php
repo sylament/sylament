@@ -12,6 +12,7 @@ use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Schemas\SylamentSchemasBundle;
 use Sylament\Support\SylamentSupportBundle;
 use Sylament\Tables\SylamentTablesBundle;
+use Sylament\Website\Http\HealthController;
 use Sylament\Widgets\SylamentWidgetsBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -28,7 +29,8 @@ use Symfony\UX\StimulusBundle\StimulusBundle;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
 
 /**
- * A default install of Sylament's bundles, which renders the docs examples.
+ * A default install of Sylament's bundles. In the `docs` environment it renders the docs
+ * examples at compile time; in `prod` it serves their live requests, statelessly.
  */
 class Kernel extends BaseKernel
 {
@@ -42,8 +44,10 @@ class Kernel extends BaseKernel
      */
     public function __construct(
         private readonly string $sourceRoot,
+        string $environment = 'docs',
+        bool $debug = true,
     ) {
-        parent::__construct('docs', true);
+        parent::__construct($environment, $debug);
     }
 
     public function registerBundles(): iterable
@@ -121,6 +125,10 @@ class Kernel extends BaseKernel
     {
         $routes->import('@LiveComponentBundle/config/routes.php')->prefix('/_components');
         $routes->import('sylament_panels.route_loader', 'service');
+
+        if ($this->environment === 'prod') {
+            $routes->add('health', '/health')->controller(HealthController::class)->methods(['GET']);
+        }
     }
 
     private function getVarDir(): string

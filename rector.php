@@ -12,6 +12,7 @@ return RectorConfig::configure()
         __DIR__ . '/tests',
         __DIR__ . '/apps/website/bin/docs',
         __DIR__ . '/apps/website/config',
+        __DIR__ . '/apps/website/public/index.php',
         __DIR__ . '/apps/website/src',
         __DIR__ . '/docs/public',
     ])

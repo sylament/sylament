@@ -7,6 +7,7 @@ use Sylament\Website\CompileError;
 use Sylament\Website\Example\ExampleClassLoader;
 use Sylament\Website\Kernel;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Input\ArgvInput;
 
 require dirname(__DIR__, 3) . '/vendor/autoload.php';
 
@@ -33,7 +34,16 @@ try {
         ExampleClassLoader::register($sourceRoot);
     }
 
-    $kernel = new Kernel($sourceRoot);
+    // The environment the console way: `--env`/`-e`, then `APP_ENV`, then `docs`; debug is off in `prod`.
+    $environment = new ArgvInput()->getParameterOption(['--env', '-e'], getenv('APP_ENV') ?: 'docs', onlyParams: true);
+
+    if (! is_string($environment) || $environment === '') {
+        fwrite(STDERR, "The --env option needs an environment name.\n");
+
+        exit(1);
+    }
+
+    $kernel = new Kernel($sourceRoot, $environment, debug: $environment !== 'prod');
     $kernel->boot();
 } catch (CompileError $compileError) {
     fwrite(STDERR, $compileError->getMessage() . "\n");

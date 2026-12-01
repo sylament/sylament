@@ -70,7 +70,7 @@ final readonly class ExampleRenderer
                 throw $throwable;
             }
 
-            throw new CompileError($this->relativeFile($example), 1, sprintf('the icon "%1$s" is not imported: run php sylament.com/bin/docs ux:icons:import %1$s', $icon), $throwable);
+            throw new CompileError($this->relativeFile($example), 1, sprintf('the icon "%1$s" is not imported: run php apps/website/bin/docs ux:icons:import %1$s', $icon), $throwable);
         }
 
         return new RenderedExample(

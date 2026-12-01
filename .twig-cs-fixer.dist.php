@@ -45,6 +45,6 @@ return $config->setFinder(
         ->append(new Finder()->in(__DIR__ . '/tests/Fixtures/templates'))
         ->append(new Finder()->in(__DIR__ . '/tests/Fixtures/templates_overrides'))
         ->append(new Finder()->in(__DIR__ . '/tests/Fixtures/templates_overrides_live_shell'))
-        ->append(new Finder()->in(__DIR__ . '/sylament.com/compiler/templates'))
+        ->append(new Finder()->in(__DIR__ . '/apps/website/templates'))
         ->append(new Finder()->in(__DIR__ . '/docs/public'))
 );

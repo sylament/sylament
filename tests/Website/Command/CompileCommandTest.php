@@ -19,7 +19,7 @@ beforeEach(function (): void {
             $this->filesystem->dumpFile("{$this->source}/{$path}", $contents);
         }
 
-        $process = new Process([PHP_BINARY, 'sylament.com/bin/docs', 'docs:compile', ...$arguments], dirname(__DIR__, 3), [
+        $process = new Process([PHP_BINARY, 'apps/website/bin/docs', 'docs:compile', ...$arguments], dirname(__DIR__, 3), [
             'SYLAMENT_DOCS_SOURCE' => $this->source,
             'SYLAMENT_DOCS_VAR' => $root . '/var',
             'XDEBUG_MODE' => 'off',

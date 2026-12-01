@@ -1,7 +1,7 @@
 ---
 paths:
   - "/docs/public/**"
-  - "/sylament.com/**"
+  - "/apps/website/**"
 description: How docs pages, their examples, previews and the site shell are written.
 ---
 # Public docs rules
@@ -35,7 +35,7 @@ The compiler picks the kind from the file, and keeps one name as either `<name>.
 - **Twig:** `<name>.html.twig` is a template using `<twig:>` components; it renders inline, and the whole template is the shown code.
 - **The shown code of a PHP example is its `use` lines plus the returned expression** (a table's: the closure's returned table; a page's: the class with its docblock), so put everything the reader needs there; the compile refuses any other statement (a variable, a helper, a second `return`) beside `declare`, `use`, class-like declarations and the one final `return`, because the shown code would differ from the preview.
 - **Keep an example free of outside state:** each file runs once per compile and its value is reused, and anything it throws fails the compile, naming the page's tag or, for a page example, its file.
-- **Commit every icon an example draws under `sylament.com/compiler/assets/icons/`,** importing it with `php sylament.com/bin/docs ux:icons:import <prefix>:<name>`; the docs kernel has Iconify off so the check needs no network, and the compile names the command for a missing icon.
+- **Commit every icon an example draws under `apps/website/assets/icons/`,** importing it with `php apps/website/bin/docs ux:icons:import <prefix>:<name>`; the docs kernel has Iconify off so the check needs no network, and the compile names the command for a missing icon.
 - **Keep every `id` unique on a page:** the compile fails on a duplicate, which two inline tables with a filter of the same name produce.
 
 ## Previews
@@ -51,22 +51,22 @@ The compiler picks the kind from the file, and keeps one name as either `<name>.
 ## Checking a page
 
 - **`composer docs:check` compiles every page into a temporary directory and keeps nothing,** and runs in `composer test`; `composer docs:compile` writes `var/docs/build/`, which the site build copies.
-- **Run the browser pass by hand on every page you add or change:** `composer docs:compile && pnpm --dir sylament.com build && pnpm --dir sylament.com exec astro preview`, then check that the console shows no errors or unhandled rejections and that each behaviour the page says works does; it is never a CI job, because the project takes no browser dependency for it.
+- **Run the browser pass by hand on every page you add or change:** `composer docs:compile && pnpm --dir apps/website build && pnpm --dir apps/website exec astro preview --root shell`, then check that the console shows no errors or unhandled rejections and that each behaviour the page says works does; it is never a CI job, because the project takes no browser dependency for it.
 - **Example files are PHP and Twig the gates cover:** PHPStan, PHP-CS-Fixer, Rector and Twig-CS-Fixer include `docs/public/`, so `composer format` formats them.
 
 ## The compiler and the shell
 
-- **The compiler lives in `sylament.com/compiler/` (`Sylament\Website\`) and renders examples through its own kernel, a default install of Sylament's bundles, never the root suite's fixture kernel;** the fixture kernel overrides templates and draws placeholder icons, and a preview must show what an application renders. Configure it only as an application would.
+- **The compiler lives in `apps/website/` (`Sylament\Website\`) and renders examples through its own kernel, a default install of Sylament's bundles, never the root suite's fixture kernel;** the fixture kernel overrides templates and draws placeholder icons, and a preview must show what an application renders. Configure it only as an application would.
 - **Keep the head contract in its order, written once by `AssetWriter`:**
   1. `<style>@layer starlight, properties, theme, base, components, utilities;</style>`, without which Starlight's later layers override Sylament's previews;
-  2. the importmap from `sylament.com/compiler/config/importmap.php`, which must map `@symfony/ux-live-component`, because support's live-host module imports it and a missing entry stops every controller;
+  2. the importmap from `apps/website/config/importmap.php`, which must map `@symfony/ux-live-component`, because support's live-host module imports it and a missing entry stops every controller;
   3. support's `index.css` and `fonts.css`;
   4. the bootstrap module, which registers every controller a package's `symfony.controllers` declares, under its StimulusBundle identifier, and bridges Starlight's `data-theme` to Sylament's `.dark`.
 
   The compiler writes it to `head.json`, which `astro.config.mjs` hands to Starlight, and into every frame with Sylament's own layer order.
 - **Map every bare specifier a dist file imports in `config/importmap.php`:** a third-party library as an exact-version jsDelivr `+esm` URL, `@symfony/ux-live-component` and `@sylament/support` as their copies under `/sylament/`; `ImportmapTest` fails on a missing one.
-- **Never add Starlight's Tailwind plugin:** its layer order reuses Sylament's Tailwind layer names; brand colours go in through CSS variables in `sylament.com/src/styles/docs.css`, with as few component overrides as possible.
-- **Pin `astro` and `@astrojs/starlight` to exact versions in `sylament.com/package.json`, and commit `sylament.com/pnpm-lock.yaml` with it;** Starlight is pre-1.0 and its minors break, and the site installs on its own (`pnpm --dir sylament.com install`), outside the root workspace, whose lockfile must not grow Astro's tree.
+- **Never add Starlight's Tailwind plugin:** its layer order reuses Sylament's Tailwind layer names; brand colours go in through CSS variables in `apps/website/shell/src/styles/docs.css`, with as few component overrides as possible.
+- **Pin `astro` and `@astrojs/starlight` to exact versions in `apps/website/package.json`, and commit `apps/website/pnpm-lock.yaml` with it;** Starlight is pre-1.0 and its minors break, and the site installs on its own (`pnpm --dir apps/website install`), outside the root workspace, whose lockfile must not grow Astro's tree.
 - **Never edit or commit what `scripts/sync.mjs` copies in** (`src/content/docs/docs/`, `public/sylament/`, `public/docs-frames/`, `public/docs/`, `public/llms.txt`, `public/favicon.svg`); it is regenerated from `var/docs/build/` on every build.
 - **Add no deploy job:** CI's `website` job builds the site on every pull request and publishes nothing until the brand and a real landing page exist.
 

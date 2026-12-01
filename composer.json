@@ -71,7 +71,7 @@
         "psr-4": {
             "Sylament\\Tests\\": "tests/",
             "Sylament\\Tests\\Fixtures\\": "tests/Fixtures/src/",
-            "Sylament\\Website\\": "sylament.com/compiler/src/"
+            "Sylament\\Website\\": "apps/website/src/"
         }
     },
     "config": {
@@ -81,8 +81,8 @@
         "sort-packages": true
     },
     "scripts": {
-        "docs:check": "@php sylament.com/bin/docs docs:compile --check",
-        "docs:compile": "@php sylament.com/bin/docs docs:compile",
+        "docs:check": "@php apps/website/bin/docs docs:compile --check",
+        "docs:compile": "@php apps/website/bin/docs docs:compile",
         "docs:index": "@php tests/Architecture/Trail/write-index.php",
         "format": [
             "@format:rector",

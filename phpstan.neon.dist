@@ -14,9 +14,9 @@ parameters:
         - packages/support/src
         - packages/tables/src
         - packages/widgets/src
-        - sylament.com/bin/docs
-        - sylament.com/compiler/config
-        - sylament.com/compiler/src
+        - apps/website/bin/docs
+        - apps/website/config
+        - apps/website/src
         - tests
 
     excludePaths:

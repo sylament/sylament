@@ -70,5 +70,5 @@ So the browser pass is a manual step in the rule, run by whoever adds or changes
 
 ## Why the site has its own lockfile
 
-The shell installs `astro` and `@astrojs/starlight` from `sylament.com/package.json`, with its own lockfile, outside the library's pnpm workspace, whose lockfile would otherwise grow Astro's dependency tree.
+The shell installs `astro` and `@astrojs/starlight` from `apps/website/package.json`, with its own lockfile, outside the library's pnpm workspace, whose lockfile would otherwise grow Astro's dependency tree.
 Both are pinned exactly, because Starlight is pre-1.0 and its minor releases break.

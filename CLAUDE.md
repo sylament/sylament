@@ -21,7 +21,7 @@ A component's status is its row in the port trail; what to build next is decided
 | `docs/progress/` | the port trail: status and reasoning per component |
 | `docs/internals/` | the reasoning behind the rules, and the dev-only infrastructure |
 | `docs/public/` | the public docs: `.md` pages, their examples beside them |
-| `sylament.com/` | the website: the docs compiler (`compiler/`, `Sylament\Website\`) and its Astro + Starlight shell |
+| `apps/website/` | the website: the docs compiler (`Sylament\Website\`) and its Astro + Starlight shell |
 | `brand/` | the logo: SVGs (`*-currentcolor.svg` for code), PNGs, favicons; the mascot |
 
 ## Rules for every task
@@ -50,7 +50,7 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 | one tool | `composer test:static` (PHPStan), `test:lint` (PHP-CS-Fixer), `test:rector`, `test:twig` |
 | apply Rector, PHP-CS-Fixer and Twig-CS-Fixer | `composer format` |
 | regenerate the port-trail indexes | `composer docs:index` |
-| compile or check the public docs; build the site | `composer docs:compile`, `docs:check`; `pnpm --dir sylament.com build` |
+| compile or check the public docs; build the site | `composer docs:compile`, `docs:check`; `pnpm --dir apps/website build` |
 | build or watch every asset workspace | `pnpm build`, `pnpm watch` |
 | TypeScript, Biome check, Biome fix | `pnpm test:types`, `pnpm test:lint`, `pnpm format` |
 
@@ -81,7 +81,7 @@ Rules in `.claude/rules/` load after any tool call that touches a file their `pa
 | `manifests.md` | `/composer.json`, `packages/*/composer.json`, `packages/*/assets/package.json`, `packages/*/.gitignore` | What each package manifest and ignore file declares, when a dependency is a require or a suggest, and which omissions are deliberate. |
 | `panels.md` | `packages/panels/src/**/*.php` | How a shipped panel page or relation manager declares itself a live component. |
 | `php.md` | `packages/*/src/**/*.php` | How shipped PHP is written, from closure evaluation and typing to construction, static instances, trait placement, record identity, helpers and comments. |
-| `public-docs.md` | `/docs/public/**`, `/sylament.com/**` | How docs pages, their examples, previews and the site shell are written. |
+| `public-docs.md` | `/docs/public/**`, `/apps/website/**` | How docs pages, their examples, previews and the site shell are written. |
 | `stability.md` | `packages/*/src/**`, `packages/*/templates/**`, `packages/*/assets/src/**`, `packages/*/translations/**` | What each shipped surface promises extenders, how a new name is marked, and how a promised name is deprecated. |
 | `test-database.md` | `/tests/Fixtures/src/Entity/**`, `/tests/Fixtures/src/SecondaryEntity/**`, `/tests/Infrastructure/Doctrine/**`, `/tests/Fixtures/src/*/Doctrine/**`, `/tests/Fixtures/config/packages/*.php` | How the root suite prepares its database, where its entities and Doctrine fixtures live, and how it counts statements and cleans up after a server test. |
 | `test-infrastructure.md` | `/tests/Fixtures/**`, `/tests/Infrastructure/**`, `/tests/TestCase.php`, `/tests/TestCaseTest.php`, `/tests/Pest.php`, `/phpunit.dist.xml` | How the root suite's kernel, configuration, fixture areas, writable paths, database and base class are laid out and kept apart between concurrent runs. |

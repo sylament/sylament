@@ -203,11 +203,11 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: sylament.com/pnpm-lock.yaml
+          cache-dependency-path: apps/website/pnpm-lock.yaml
 
-      - run: pnpm --dir sylament.com install --frozen-lockfile
+      - run: pnpm --dir apps/website install --frozen-lockfile
 
-      - run: pnpm --dir sylament.com build
+      - run: pnpm --dir apps/website build
 
   split-monorepo:
     if: github.event_name == 'push'

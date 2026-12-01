@@ -10,9 +10,9 @@ return RectorConfig::configure()
     ->withPaths([
         __DIR__ . '/packages/*/src',
         __DIR__ . '/tests',
-        __DIR__ . '/sylament.com/bin/docs',
-        __DIR__ . '/sylament.com/compiler/config',
-        __DIR__ . '/sylament.com/compiler/src',
+        __DIR__ . '/apps/website/bin/docs',
+        __DIR__ . '/apps/website/config',
+        __DIR__ . '/apps/website/src',
         __DIR__ . '/docs/public',
     ])
     ->withPhpSets(php85: true)

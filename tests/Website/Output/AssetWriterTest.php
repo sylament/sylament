@@ -9,7 +9,7 @@ use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Filesystem\Filesystem;
 
 it('loads each controller on its own, a lazy one once its element appears', function (): void {
-    $compiler = dirname(__DIR__, 3) . '/sylament.com/compiler';
+    $compiler = dirname(__DIR__, 3) . '/apps/website';
     $out = WorkerDirectory::path() . '/website/asset-writer';
     new Filesystem()->remove($out);
 

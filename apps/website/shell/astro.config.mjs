@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 
-const head = JSON.parse(readFileSync(new URL("../var/docs/build/head.json", import.meta.url), "utf8"));
+const head = JSON.parse(readFileSync(new URL("../../../var/docs/build/head.json", import.meta.url), "utf8"));
 
 const folders = readdirSync(new URL("./src/content/docs/docs/", import.meta.url), {
   withFileTypes: true,

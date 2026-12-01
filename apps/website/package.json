@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/sync.mjs && astro dev",
-    "build": "node scripts/sync.mjs && astro build"
+    "dev": "node shell/scripts/sync.mjs && astro dev --root shell",
+    "build": "node shell/scripts/sync.mjs && astro build --root shell"
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.2",

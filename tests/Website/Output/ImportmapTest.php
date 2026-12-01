@@ -7,7 +7,7 @@ use Symfony\Component\Finder\Finder;
 
 it('maps every bare specifier the shipped dist imports', function (): void {
     $root = dirname(__DIR__, 3);
-    $entries = new Importmap($root . '/sylament.com/compiler/config/importmap.php')->entries();
+    $entries = new Importmap($root . '/apps/website/config/importmap.php')->entries();
     $files = new Finder()->files()->in($root . '/packages/*/assets/dist')->name('*.js')->append([$root . '/vendor/symfony/ux-live-component/assets/dist/live_controller.js']);
     $unmapped = [];
 

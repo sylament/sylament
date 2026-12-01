@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const site = join(dirname(fileURLToPath(import.meta.url)), "..");
-const build = join(site, "..", "var", "docs", "build");
+const build = join(site, "..", "..", "..", "var", "docs", "build");
 
 if (!existsSync(join(build, "head.json"))) {
   console.error(`${build} is missing or incomplete: run \`composer docs:compile\` first.`);
@@ -19,4 +19,4 @@ for (const stale of ["sylament", "docs-frames", "docs", "llms.txt"]) {
 }
 
 cpSync(join(build, "public"), join(site, "public"), { recursive: true });
-cpSync(join(site, "..", "brand", "favicon", "favicon.svg"), join(site, "public", "favicon.svg"));
+cpSync(join(site, "..", "..", "..", "brand", "favicon", "favicon.svg"), join(site, "public", "favicon.svg"));

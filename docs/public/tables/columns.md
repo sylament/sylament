@@ -27,4 +27,7 @@ Its closure can take the row's `$record`, so the line can combine several of the
 `TextColumn` also formats dates with `date()` and `dateTime()`, and plain numbers with `numeric()`.
 
 Sorting, searching and paging ask the server for the records again, so a table that offers them needs a data source that can answer.
-The preview on this page is served by a live backend, but its three rows are fixed in `records()`; in an application the closure, or your query, supplies the data.
+`sortable()` makes a column's header sort the table, and `searchable()` adds the column to the table's search box.
+The `records()` closure receives the search text and the sort column and direction as `$search`, `$sortColumn` and `$sortDirection`, and returns the rows to show.
+The preview on this page is served by a live backend, so click the Title header or type in the search box; the closure filters and sorts its three fixed rows itself.
+In an application the closure, or your query, supplies the data.

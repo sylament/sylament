@@ -9,9 +9,6 @@ use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Panels\Pages\Page;
-use Sylament\Schemas\Components\Component;
-use Sylament\Schemas\Concerns\HasSchemas;
-use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Website\CompileError;
 use Sylament\Website\Panel\DocsPanelProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -57,11 +54,11 @@ final readonly class ExampleRenderer
     /**
      * @param string $key unique on the page: the schema's key, or the live root's id
      */
-    public function render(Example $example, string $key): RenderedExample
+    public function render(Example $example, string $key, bool $submit = false): RenderedExample
     {
         try {
             $html = match ($example->kind) {
-                ExampleKind::Schema => $this->renderSchema($example, $key),
+                ExampleKind::Schema => $this->createLiveComponent('Docs:SchemaExample', $example, $key, ['key' => $key, 'submit' => $submit])->render()->toString(),
                 ExampleKind::Table => $this->createLiveComponent('Docs:TableExample', $example, $key)->render()->toString(),
                 ExampleKind::Action => $this->renderAction($example, $key),
                 ExampleKind::Page => $this->renderPage($example),
@@ -103,39 +100,6 @@ final readonly class ExampleRenderer
         }
     }
 
-    /**
-     * Renders the components as a page renders a schema: in a schema keyed `$key`, so the
-     * fields' ids are unique on the page, registered on a host with no live root.
-     */
-    private function renderSchema(Example $example, string $key): string
-    {
-        // The file's components are memoised for the whole compile, so each render binds clones:
-        // a component caches the key of the first schema it renders in.
-        $components = [];
-
-        foreach (is_array($example->value) ? $example->value : [$example->value] as $component) {
-            if (! $component instanceof Component) {
-                throw new LogicException(sprintf('The schema example %s returns no schema components.', $example->name));
-            }
-
-            $components[] = $component->getClone();
-        }
-
-        $host = new class implements InteractsWithSchemas {
-            use HasSchemas;
-
-            /**
-             * @var array<string, mixed>
-             */
-            public array $data = [];
-        };
-
-        $schema = $host->makeSchema()->statePath('data')->components($components);
-        $host->cacheSchema($key, $schema);
-
-        return (string) $schema->render($this->twig);
-    }
-
     private function renderAction(Example $example, string $key): string
     {
         if (! $example->value instanceof Action) {
@@ -170,14 +134,16 @@ final readonly class ExampleRenderer
     /**
      * Mounts the host on the example by its name, with the live root's id set, since the
      * tester's placeholder id is the same for every root.
+     *
+     * @param array<string, mixed> $props further live props of the host
      */
-    private function createLiveComponent(string $name, Example $example, string $key): Testable
+    private function createLiveComponent(string $name, Example $example, string $key, array $props = []): Testable
     {
         $client = $this->newClient();
 
         return new Testable(new TestLiveComponent(
             $this->componentFactory->metadataFor($name),
-            ['example' => $example->name, 'attributes' => ['id' => $key]],
+            ['example' => $example->name, 'attributes' => ['id' => $key], ...$props],
             $this->componentFactory,
             $client,
             $this->hydrator,

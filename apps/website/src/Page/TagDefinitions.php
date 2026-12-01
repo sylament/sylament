@@ -12,7 +12,7 @@ final class TagDefinitions
      * Each tag a page may use, with its attributes: `true` marks a required non-empty value, `false` an optional bare flag.
      */
     private const array TAGS = [
-        'Example' => ['name' => true],
+        'Example' => ['name' => true, 'submit' => false],
     ];
 
     /**

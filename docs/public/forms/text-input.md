@@ -23,7 +23,10 @@ Without a `label()`, the field shows its name in a readable form: `email` is lab
 
 `required()` marks the label with an asterisk and rejects an empty value.
 `maxLength()` and `minLength()` limit the length of the text, and the browser receives the matching `maxlength` and `minlength` attributes.
-The constraints are checked on your server when the form is validated, so the preview above shows the markers but never an error message.
+The constraints are checked on your server when the form is validated.
+Submit the preview below empty, or with fewer than three characters, and the message appears beneath the field.
+
+<Example name="forms/text-input/validated" submit />
 
 ## Passwords
 

@@ -21,7 +21,7 @@ description: How docs pages, their examples, previews and the site shell are wri
 ## The `<Example>` tag
 
 - **Write `<Example name="<package>/<topic>/<example>" />` as one self-closing tag at the start of its own line, with a blank line before and after, outside any list or quote;** CommonMark parses only that shape as an HTML block, and the compiler fails on any other.
-- **`name` is the example's path under `docs/public/` without its extension, and `open` (bare, no value) is the only other attribute;** an unknown tag or attribute fails the compile.
+- **`name` is the example's path under `docs/public/` without its extension, and `submit` (bare, no value) is the only other attribute, adding a submit button to a schema example;** an unknown tag or attribute fails the compile.
 - **Declare a new tag once, with its attributes, in `TagDefinitions`,** so the page check validates it like `<Example>`.
 
 ## Example kinds

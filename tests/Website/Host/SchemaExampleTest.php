@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+use Sylament\Tests\Infrastructure\Website\DocsKernel;
+use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Symfony\Component\DomCrawler\Crawler;
+
+beforeEach(function (): void {
+    DocsKernel::useSource(WorkerDirectory::path() . '/website/schema-example', [
+        'forms/validated.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn [\n    TextInput::make('name')->required()->minLength(3),\n];\n",
+    ]);
+
+    $this->host = fn (bool $submit) => $this->createLiveComponent('Docs:SchemaExample', ['example' => 'forms/validated', 'key' => 'docs_page_1', 'submit' => $submit]);
+});
+
+afterEach(function (): void {
+    DocsKernel::restore();
+});
+
+it('rejects an empty name on submit', function (): void {
+    ($this->host)(true)
+        ->call('submit')
+        ->assertHasFormErrors(['name']);
+});
+
+it('rejects a name under its minimum length', function (): void {
+    ($this->host)(true)
+        ->fillForm(['name' => 'Al'])
+        ->call('submit')
+        ->assertHasFormErrors(['name']);
+});
+
+it('accepts a valid name on submit', function (): void {
+    ($this->host)(true)
+        ->fillForm(['name' => 'Ada Lovelace'])
+        ->call('submit')
+        ->assertHasNoFormErrors();
+});
+
+it('keys the fields by the example key, so two examples on a page share no id', function (): void {
+    $crawler = new Crawler((string) ($this->host)(true)->render());
+
+    expect($crawler->filter('input[id="docs_page_1.name"]')->count())->toBe(1);
+});
+
+it('shows the submit button only when the example asks for it', function (bool $submit): void {
+    $html = (string) ($this->host)($submit)->render();
+
+    expect(new Crawler($html)->filter('button[data-live-action-param="submit"]')->count())->toBe($submit ? 1 : 0);
+})->with([true, false]);

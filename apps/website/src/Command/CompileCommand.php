@@ -144,7 +144,7 @@ final class CompileCommand extends Command
         try {
             $example = $this->exampleLoader->load($this->sourceRoot, $name, $page->path . '.md', $tag->line);
 
-            return $this->exampleRenderer->render($example, 'docs_' . str_replace('/', '_', $page->path) . '_' . $number);
+            return $this->exampleRenderer->render($example, 'docs_' . str_replace('/', '_', $page->path) . '_' . $number, submit: isset($tag->attributes['submit']));
         } catch (Throwable $throwable) {
             if ($throwable instanceof CompileError) {
                 throw $throwable;

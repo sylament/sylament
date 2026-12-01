@@ -272,3 +272,19 @@ it('keeps live roots in the docs tree and writes no frame for an action', functi
         ->and($pages)->toContain('<iframe')
         ->not->toContain('sy-docs-notifications');
 });
+
+it('renders a schema example inside a live Docs:SchemaExample root, with a submit button when asked', function (): void {
+    $process = ($this->compile)([
+        'index.md' => "---\ntitle: Sylament\n---\n\n<Example name=\"forms/live/plain\" />\n\n<Example name=\"forms/live/plain\" submit />\n",
+        'forms/live/plain.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('name')->required();\n",
+    ], ['--out', dirname($this->build) . '/schema-tree']);
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput());
+
+    $page = new Crawler((string) file_get_contents(dirname($this->build) . '/schema-tree/content/docs/index.md'));
+    $roots = $page->filter('[data-live-name-value="Docs:SchemaExample"]');
+
+    expect($roots->count())->toBe(2)
+        ->and($page->filter('button[data-live-action-param="submit"]')->count())->toBe(1)
+        ->and(($this->ids)($page->html()))->toBe(array_unique(($this->ids)($page->html())));
+});

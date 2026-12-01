@@ -23,13 +23,14 @@
 }
 
 .sy-docs-notifications .sy-no {
-  inset-block-start: calc(var(--sl-nav-height) + 1rem);
+  inset-block-start: calc(var(--sl-nav-height) + var(--sl-mobile-toc-height) + 1rem);
 }
 
-/* Starlight isolates the main pane without positioning it, so its fixed sidebar and mobile
-   table of contents paint over a notification; lift the pane above them, still below the
-   header (10), whose own dialogs and popovers sit in the top layer. */
+/* Starlight isolates the main pane without positioning it, so its fixed right sidebar paints
+   over a notification; lift the pane just under the mobile table of contents bar (--sl-z-index-toc),
+   which stays above the page content, and start the notification below that bar, which only
+   exists under 72rem. Starlight's search dialog and mobile menu are top-layer elements and stay above. */
 .main-pane {
   position: relative;
-  z-index: var(--sl-z-index-menu);
+  z-index: calc(var(--sl-z-index-toc) - 1);
 }

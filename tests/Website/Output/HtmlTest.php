@@ -23,12 +23,14 @@ it('keeps an opening tag that spans lines', function (): void {
         ->toBe("<div>\n<textarea\n  id=\"x\">a&#10;&#10;b</textarea>\n</div>");
 });
 
-it('removes the live controller and keeps the others', function (): void {
-    expect(Html::stripLiveController('<div data-controller="live sylament--forms--select">'))
-        ->toBe('<div data-controller="sylament--forms--select">');
-});
-
-it('drops a data-controller left without a controller', function (): void {
-    expect(Html::stripLiveController('<div id="docs_x_1" data-controller="live" data-live-name-value="Docs:TableExample">'))
-        ->toBe('<div id="docs_x_1" data-live-name-value="Docs:TableExample">');
-});
+it("finds a live root among a root's controllers", function (string $html, bool $expected): void {
+    expect(Html::hasLiveRoot($html))->toBe($expected);
+})->with([
+    'alone' => ['<div id="x" data-controller="live" data-live-name-value="Docs:TableExample">', true],
+    'first of several' => ['<div data-controller="live sylament--forms--select">', true],
+    'last of several' => ['<div data-controller="sylament--forms--select live">', true],
+    'none' => ['<div data-controller="sylament--forms--select">', false],
+    'a name that only ends in live' => ['<div data-controller="sylament--support--live">', false],
+    'a name that only starts with live' => ['<div data-controller="live-host">', false],
+    'no controller' => ['<div class="live">', false],
+]);

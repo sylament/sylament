@@ -34,15 +34,12 @@ final class Html
     }
 
     /**
-     * UX's `live` controller is never registered on the docs site: a preview has no server to talk to.
+     * Whether the HTML holds a UX live root: an element whose `data-controller` lists `live`, which a
+     * notification sent by one of its actions needs a host on the page to appear in.
      */
-    public static function stripLiveController(string $html): string
+    public static function hasLiveRoot(string $html): bool
     {
-        return preg_replace_callback('/\sdata-controller="([^"]*)"/', static function (array $match): string {
-            $controllers = array_filter(preg_split('/\s+/', $match[1], flags: PREG_SPLIT_NO_EMPTY) ?: [], static fn (string $controller): bool => $controller !== 'live');
-
-            return $controllers === [] ? '' : ' data-controller="' . implode(' ', $controllers) . '"';
-        }, $html) ?? throw new LogicException('Could not strip the live controller from the HTML.');
+        return preg_match('/\sdata-controller="(?:[^"]*\s)?live(?:\s[^"]*)?"/', $html) === 1;
     }
 
     private static function withoutBlankLines(string $html): string

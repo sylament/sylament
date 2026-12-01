@@ -26,6 +26,11 @@ final class AssetWriter
 
     private const string SYLAMENT_LAYERS = 'properties, theme, base, components, utilities';
 
+    /**
+     * Never registered: the server refuses uploads, so these previews keep their native input.
+     */
+    private const array NATIVE_CONTROLLERS = ['sylament--forms--file-upload'];
+
     private const string BOOTSTRAP = '/sylament/bootstrap.js';
 
     private readonly string $repositoryRoot;
@@ -66,11 +71,11 @@ final class AssetWriter
 
     public function writeFrame(Page $page, int $number, RenderedExample $example, string $out): void
     {
-        $html = Html::stripLiveController($example->html);
+        if (! str_starts_with(mb_ltrim($example->html), '<!DOCTYPE')) {
+            throw new LogicException(sprintf('%s.md frames only a whole document, but example %d is a fragment.', $page->path, $number));
+        }
 
-        $this->filesystem->dumpFile($out . '/public' . self::frameUrl($page, $number), str_starts_with(mb_ltrim($html), '<!DOCTYPE')
-            ? $this->framePage($html)
-            : $this->frameFragment($page, $html));
+        $this->filesystem->dumpFile($out . '/public' . self::frameUrl($page, $number), $this->framePage($example->html));
     }
 
     /**
@@ -99,25 +104,6 @@ final class AssetWriter
             ['<meta charset="UTF-8">' . "\n" . $this->tags([$head[0], $head[1]]), $this->tags([$head[4]]) . "\n</head>"],
             $html,
         );
-    }
-
-    private function frameFragment(Page $page, string $html): string
-    {
-        return <<<HTML
-            <!DOCTYPE html>
-            <html lang="en">
-            <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>{$this->escape($page->title)}</title>
-            {$this->tags($this->head(self::SYLAMENT_LAYERS))}
-            </head>
-            <body style="font-family: var(--sy-font)">
-            {$html}
-            </body>
-            </html>
-
-            HTML;
     }
 
     /**
@@ -156,10 +142,12 @@ final class AssetWriter
     }
 
     /**
-     * Starts Stimulus and registers every Sylament controller under the identifier StimulusBundle gives
-     * it, never UX's `live` controller: each one loads on its own, so a library that fails to load stops
-     * only the controller importing it, and a `lazy` one loads once its element is on the page. Then it
-     * follows Starlight's theme, which a frame reads from the page that embeds it.
+     * Starts Stimulus, registers UX's `live` controller, then every Sylament controller under the
+     * identifier StimulusBundle gives it, except the file upload's, whose preview keeps its native input
+     * because the server accepts no upload: each one loads on its own, so a library that fails to load
+     * stops only the controller importing it, and a `lazy` one loads once its element is on the page. A
+     * document holding a live root wakes the backend once, so the first click rarely meets a cold
+     * container. Then it follows Starlight's theme, which a frame reads from the page that embeds it.
      */
     private function bootstrap(): string
     {
@@ -185,9 +173,13 @@ final class AssetWriter
 
             const lazy = {$json($lazy)};
 
-            const load = (controllers) => Promise.allSettled(
+            const live = import("/sylament/vendor/live_controller.js")
+                .then((module) => application.register("live", module.default))
+                .catch((reason) => console.error("Sylament could not load the live controller.", reason));
+
+            const load = (controllers) => live.then(() => Promise.allSettled(
                 controllers.map(([identifier, url]) => import(url).then((module) => application.register(identifier, module.default))),
-            ).then((results) => results.forEach((result, index) => {
+            )).then((results) => results.forEach((result, index) => {
                 if (result.status === "rejected") {
                     console.error(`Sylament could not load the \${controllers[index][0]} controller.`, result.reason);
                 }
@@ -213,6 +205,10 @@ final class AssetWriter
                 observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-controller"] });
             }
 
+            if (document.querySelector('[data-controller~="live"]') !== null) {
+                fetch("/_wake", { method: "POST", keepalive: true }).catch(() => {});
+            }
+
             const themed = window.frameElement?.ownerDocument.documentElement ?? document.documentElement;
             const followTheme = () => {
                 if (themed.hasAttribute("data-theme")) {
@@ -227,7 +223,8 @@ final class AssetWriter
     }
 
     /**
-     * Read from each package's `symfony.controllers`, the list StimulusBundle registers.
+     * Read from each package's `symfony.controllers`, the list StimulusBundle registers, less the
+     * controllers that stay unregistered.
      *
      * @return list<array{string, string, bool}> each controller's identifier, copied URL and whether it loads lazily, by identifier
      */
@@ -247,6 +244,10 @@ final class AssetWriter
             }
 
             foreach ($declared as $name => $controller) {
+                if (in_array("sylament--{$package}--{$name}", self::NATIVE_CONTROLLERS, true)) {
+                    continue;
+                }
+
                 $main = is_array($controller) ? $controller['main'] ?? null : null;
 
                 if (! is_array($controller) || ! is_string($main) || ! str_starts_with($main, 'dist/') || ! is_file("{$this->repositoryRoot}/packages/{$package}/assets/{$main}")) {

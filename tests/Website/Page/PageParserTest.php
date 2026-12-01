@@ -27,11 +27,11 @@ it('reads the title and description from frontmatter', function (): void {
 });
 
 it('collects an Example tag with its attributes and line', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/text-input.md', "---\ntitle: Text input\n---\n\nIntro.\n\n<Example name=\"forms/text-input/simple\" open />\n\nOutro.\n");
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/text-input.md', "---\ntitle: Text input\n---\n\nIntro.\n\n<Example name=\"forms/text-input/simple\" />\n\nOutro.\n");
 
     $page = new PageParser()->parse($this->sourceRoot, 'forms/text-input.md');
 
-    expect($page->tags)->toEqual([new Tag('Example', ['name' => 'forms/text-input/simple', 'open' => true], 7)]);
+    expect($page->tags)->toEqual([new Tag('Example', ['name' => 'forms/text-input/simple'], 7)]);
 });
 
 it('refuses an unknown tag naming its line', function (): void {
@@ -42,7 +42,7 @@ it('refuses an unknown tag naming its line', function (): void {
 });
 
 it('refuses an Example without a name', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<Example open />\n");
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<Example />\n");
 
     expect(fn (): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
         ->toThrow(CompileError::class, 'forms/x.md:5: <Example> needs a non-empty name');
@@ -120,9 +120,9 @@ it('refuses an attribute the tag does not have', function (): void {
         ->toThrow(CompileError::class, 'forms/x.md:5: <Example> has no attribute foo');
 });
 
-it('refuses a value on a bare flag', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<Example name=\"x\" open=\"yes\" />\n");
+it('refuses the open attribute, which previews no longer need', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<Example name=\"x/y/z\" open />\n");
 
     expect(fn (): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
-        ->toThrow(CompileError::class, "forms/x.md:5: <Example>'s open takes no value");
+        ->toThrow(CompileError::class, 'forms/x.md:5: <Example> has no attribute open');
 });

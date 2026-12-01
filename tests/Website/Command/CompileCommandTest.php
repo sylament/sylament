@@ -42,7 +42,7 @@ it('compiles one page of every kind with exit 0', function (): void {
         'index.md' => "---\ntitle: Sylament\ndescription: Filament's packages for Symfony.\n---\n\nStart with [the kinds](forms/kinds.md).\n",
         'forms/kinds.md' => "---\ntitle: Kinds\ndescription: Every kind of example.\n---\n\n"
             . "<Example name=\"forms/kinds/schema\" />\n\n<Example name=\"forms/kinds/table\" />\n\n<Example name=\"forms/kinds/action\" />\n\n"
-            . "<Example name=\"forms/kinds/action\" open />\n\n<Example name=\"forms/kinds/settings\" />\n\n<Example name=\"forms/kinds/badge\" />\n",
+            . "<Example name=\"forms/kinds/settings\" />\n\n<Example name=\"forms/kinds/badge\" />\n",
         'forms/kinds/schema.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('name')->label('Full name');\n",
         'forms/kinds/table.php' => "<?php\n\nuse Sylament\\Tables\\Columns\\TextColumn;\nuse Sylament\\Tables\\Table;\n\nreturn fn (Table \$table): Table => \$table\n    ->records(fn (): array => [['__key' => '1', 'name' => 'Lamp']])\n    ->columns([TextColumn::make('name')]);\n",
         'forms/kinds/action.php' => "<?php\n\nuse Sylament\\Actions\\Action;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn Action::make('compose')->schema([TextInput::make('subject')]);\n",
@@ -62,7 +62,6 @@ it('compiles one page of every kind with exit 0', function (): void {
         'public/sylament/vendor/live_controller.js',
         'public/sylament/bootstrap.js',
         'public/docs-frames/forms/kinds/4.html',
-        'public/docs-frames/forms/kinds/5.html',
         'public/llms.txt',
         'public/docs/index.md',
         'public/docs/forms/kinds.md',
@@ -79,9 +78,11 @@ it('compiles one page of every kind with exit 0', function (): void {
         ->and($head[1]['attrs'])->toBe(['type' => 'importmap'])
         ->and($page)->toContain('id="docs_forms_kinds_1.name"')
         ->toContain('src="/docs-frames/forms/kinds/4.html"')
-        ->not->toContain('data-controller="live')
+        ->toContain('data-controller="live')
+        ->and(mb_substr_count($page, 'sy-docs-notifications'))->toBe(1)
+        ->and("{$this->build}/public/docs-frames/forms/kinds/5.html")->not->toBeFile()
         ->and((string) file_get_contents("{$this->build}/content/docs/index.md"))->toContain('[the kinds](/docs/forms/kinds/)')
-        ->and(file_get_contents("{$this->build}/public/docs-frames/forms/kinds/4.html"))->toContain('data-sylament--support--modal-open-value="true"')
+        ->and(file_get_contents("{$this->build}/public/docs-frames/forms/kinds/4.html"))->toContain('data-controller="live')
         ->and(file_get_contents("{$this->build}/public/llms.txt"))->toContain("## Docs\n\n- [Kinds](/docs/forms/kinds.md): Every kind of example.")
         ->and(file_get_contents("{$this->build}/public/docs/forms/kinds.md"))->toContain("```php\nuse Sylament\\Forms\\Components\\TextInput;\n\nTextInput::make('name')->label('Full name')\n```")
         ->not->toContain('sy-docs-preview');
@@ -244,4 +245,28 @@ it('writes the example class map', function (): void {
     foreach (array_keys($map) as $key) {
         expect($key)->toBe(mb_strtolower((string) $key));
     }
+});
+
+it('keeps live roots in the docs tree and writes no frame for an action', function (): void {
+    $out = dirname($this->build) . '/docs-tree';
+    $this->filesystem->remove($out);
+
+    $process = new Process([PHP_BINARY, 'apps/website/bin/docs', 'docs:compile', '--out', $out], dirname(__DIR__, 3), [
+        'SYLAMENT_DOCS_VAR' => dirname($this->build),
+        'XDEBUG_MODE' => 'off',
+    ]);
+    $process->setTimeout(300);
+    $process->run();
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and("{$out}/public/docs-frames/actions")->not->toBeDirectory();
+
+    $modals = (string) file_get_contents("{$out}/content/docs/actions/modals.md");
+    $pages = (string) file_get_contents("{$out}/content/docs/panels/pages.md");
+
+    expect($modals)->toContain('data-live-name-value="Docs:ActionExample"')
+        ->toContain('sy-docs-notifications')
+        ->not->toContain('<iframe')
+        ->and($pages)->toContain('<iframe')
+        ->not->toContain('sy-docs-notifications');
 });

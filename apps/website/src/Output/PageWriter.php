@@ -39,11 +39,13 @@ final readonly class PageWriter
     }
 
     /**
-     * @param array<int, RenderedExample> $examplesByLine each tag's example, keyed by the tag's line
+     * @param array<int, RenderedExample> $examplesByLine     each tag's example, keyed by the tag's line
+     * @param string|null                 $notificationsHost the host a notification sent by a live example appears in, written once at the end of a page that has one
      */
-    public function write(Page $page, array $examplesByLine, string $out): void
+    public function write(Page $page, array $examplesByLine, string $out, ?string $notificationsHost = null): void
     {
         $idsOnPage = [];
+        $hasLiveRoot = false;
 
         foreach (explode("\n", $this->maskCode($page->markdown)) as $index => $line) {
             if (str_starts_with($line, ':::')) {
@@ -51,19 +53,25 @@ final readonly class PageWriter
             }
         }
 
-        $markdown = self::replaceTags($page, $this->rewriteLinks($page), function (Tag $tag, int $number) use ($page, $examplesByLine, &$idsOnPage): string {
+        $markdown = self::replaceTags($page, $this->rewriteLinks($page), function (Tag $tag, int $number) use ($page, $examplesByLine, &$idsOnPage, &$hasLiveRoot): string {
             $example = $examplesByLine[$tag->line] ?? throw new LogicException(sprintf('No example was rendered for %s.md:%d.', $page->path, $tag->line));
 
             if ($example->framed) {
                 $preview = sprintf('<iframe class="sy-docs-frame" src="%s" title="%s preview" loading="lazy"></iframe>', AssetWriter::frameUrl($page, $number), htmlspecialchars($page->title, ENT_QUOTES));
             } else {
-                $html = mb_trim(Html::collapseBlankLines(Html::stripLiveController($example->html)));
+                $html = mb_trim(Html::collapseBlankLines($example->html));
+                $hasLiveRoot = $hasLiveRoot || Html::hasLiveRoot($html);
                 $idsOnPage = $this->addIds($page, $tag, $html, $idsOnPage);
                 $preview = "<div class=\"not-content sy-docs-preview\" data-pagefind-ignore>\n{$html}\n</div>";
             }
 
             return "<div class=\"sy-docs-example\">\n{$preview}\n\n" . self::fence($example) . "\n\n</div>";
         });
+
+        if ($hasLiveRoot) {
+            $notificationsHost ?? throw new LogicException(sprintf('%s.md holds a live example but no notifications host was given.', $page->path));
+            $markdown = mb_rtrim($markdown) . "\n\n<div class=\"not-content sy-docs-notifications\" data-pagefind-ignore>\n" . mb_trim(Html::collapseBlankLines($notificationsHost)) . "\n</div>\n";
+        }
 
         $frontMatter = array_filter([
             'title' => $page->title,

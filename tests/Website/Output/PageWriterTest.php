@@ -28,7 +28,7 @@ beforeEach(function (): void {
     $this->written = fn (string $path): string => (string) file_get_contents("{$this->out}/content/docs/{$path}.md");
 });
 
-it('wraps a preview and its code in one example block', function (): void {
+it('wraps a preview and its code in one example block, keeping its live root', function (): void {
     $page = ($this->page)('forms/text-input', "---\ntitle: Text input\n---\n\nIntro.\n\n<Example name=\"forms/text-input/simple\" />\n\nOutro.\n");
 
     $this->writer->write($page, [7 => new RenderedExample(
@@ -36,14 +36,14 @@ it('wraps a preview and its code in one example block', function (): void {
         framed: false,
         code: "TextInput::make('name')",
         language: 'php',
-    )], $this->out);
+    )], $this->out, notificationsHost: '<div class="sy-no"></div>');
 
     expect(($this->written)('forms/text-input'))->toContain(<<<'MD'
         Intro.
 
         <div class="sy-docs-example">
         <div class="not-content sy-docs-preview" data-pagefind-ignore>
-        <div data-controller="sylament--forms--text-input">
+        <div data-controller="live sylament--forms--text-input">
             <input id="docs_forms_text-input_1.name">
         </div>
         </div>
@@ -58,15 +58,49 @@ it('wraps a preview and its code in one example block', function (): void {
         MD);
 });
 
-it('frames an opened action and a page', function (): void {
-    $page = ($this->page)('actions/modal', "---\ntitle: Modal\n---\n\n<Example name=\"actions/modal/compose\" open />\n\n<Example name=\"actions/modal/settings\" />\n");
-    $framed = fn (string $code): RenderedExample => new RenderedExample(html: '<!DOCTYPE html><html></html>', framed: true, code: $code, language: 'php');
+it('ends a page with a live example with one notifications host outside the content styles', function (): void {
+    $page = ($this->page)('actions/modals', "---\ntitle: Modals\n---\n\n<Example name=\"actions/modals/a\" />\n\n<Example name=\"actions/modals/b\" />\n");
+    $live = fn (string $id): RenderedExample => new RenderedExample(html: "<div id=\"{$id}\" data-controller=\"live\"></div>", framed: false, code: 'Action::make()', language: 'php');
 
-    $this->writer->write($page, [5 => $framed("Action::make('compose')"), 7 => $framed('final class Settings extends Page {}')], $this->out);
+    $this->writer->write($page, [5 => $live('a'), 7 => $live('b')], $this->out, notificationsHost: '<div class="sy-no" role="status"></div>');
 
-    expect(($this->written)('actions/modal'))
-        ->toContain("<div class=\"sy-docs-example\">\n<iframe class=\"sy-docs-frame\" src=\"/docs-frames/actions/modal/1.html\" title=\"Modal preview\" loading=\"lazy\"></iframe>\n\n```php\nAction::make('compose')\n```\n\n</div>")
-        ->toContain('<iframe class="sy-docs-frame" src="/docs-frames/actions/modal/2.html" title="Modal preview" loading="lazy"></iframe>')
+    $written = ($this->written)('actions/modals');
+
+    expect($written)->toEndWith("\n\n<div class=\"not-content sy-docs-notifications\" data-pagefind-ignore>\n<div class=\"sy-no\" role=\"status\"></div>\n</div>\n")
+        ->and(mb_substr_count($written, 'role="status"'))->toBe(1);
+});
+
+it('gives a page with no live example no notifications host', function (): void {
+    $page = ($this->page)('forms/x', "---\ntitle: X\n---\n\n<Example name=\"forms/x/a\" />\n");
+
+    $this->writer->write($page, [5 => new RenderedExample(html: '<span data-controller="sylament--support--section">x</span>', framed: false, code: 'X::make()', language: 'php')], $this->out, notificationsHost: '<div class="sy-no" role="status"></div>');
+
+    expect(($this->written)('forms/x'))->not->toContain('role="status"')->not->toContain('sy-docs-notifications');
+});
+
+it('gives a page whose only live root sits in a frame no notifications host', function (): void {
+    $page = ($this->page)('panels/pages', "---\ntitle: Pages\n---\n\n<Example name=\"panels/pages/notes\" />\n");
+
+    $this->writer->write($page, [5 => new RenderedExample(html: '<!DOCTYPE html><html><body data-controller="live"></body></html>', framed: true, code: 'final class Notes extends Page {}', language: 'php')], $this->out, notificationsHost: '<div class="sy-no" role="status"></div>');
+
+    expect(($this->written)('panels/pages'))->not->toContain('role="status"');
+});
+
+it('refuses a live example when it is given no notifications host', function (): void {
+    $page = ($this->page)('forms/x', "---\ntitle: X\n---\n\n<Example name=\"forms/x/a\" />\n");
+
+    expect(fn () => $this->writer->write($page, [5 => new RenderedExample(html: '<div data-controller="live"></div>', framed: false, code: 'X::make()', language: 'php')], $this->out))
+        ->toThrow(LogicException::class, 'forms/x.md holds a live example but no notifications host was given');
+});
+
+it('frames a page', function (): void {
+    $page = ($this->page)('panels/pages', "---\ntitle: Pages\n---\n\n<Example name=\"panels/pages/settings\" />\n");
+    $framed = new RenderedExample(html: '<!DOCTYPE html><html></html>', framed: true, code: 'final class Settings extends Page {}', language: 'php');
+
+    $this->writer->write($page, [5 => $framed], $this->out);
+
+    expect(($this->written)('panels/pages'))
+        ->toContain("<div class=\"sy-docs-example\">\n<iframe class=\"sy-docs-frame\" src=\"/docs-frames/panels/pages/1.html\" title=\"Pages preview\" loading=\"lazy\"></iframe>\n\n```php\nfinal class Settings extends Page {}\n```\n\n</div>")
         ->not->toContain('<!DOCTYPE html>');
 });
 

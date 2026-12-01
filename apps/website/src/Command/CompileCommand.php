@@ -106,6 +106,7 @@ final class CompileCommand extends Command
 
         $this->filesystem->mkdir(["{$directory}/content/docs", "{$directory}/public"]);
         $this->assetWriter->writeAssets($directory);
+        $notificationsHost = $this->exampleRenderer->renderNotificationsHost();
 
         foreach ($pages as $page) {
             $examplesByLine = [];
@@ -119,7 +120,7 @@ final class CompileCommand extends Command
                 }
             }
 
-            $this->pageWriter->write($page, $examplesByLine, $directory);
+            $this->pageWriter->write($page, $examplesByLine, $directory, $notificationsHost);
             $this->llmsWriter->writePage($page, $examplesByLine, $directory);
         }
 
@@ -143,7 +144,7 @@ final class CompileCommand extends Command
         try {
             $example = $this->exampleLoader->load($this->sourceRoot, $name, $page->path . '.md', $tag->line);
 
-            return $this->exampleRenderer->render($example, 'docs_' . str_replace('/', '_', $page->path) . '_' . $number, open: isset($tag->attributes['open']));
+            return $this->exampleRenderer->render($example, 'docs_' . str_replace('/', '_', $page->path) . '_' . $number);
         } catch (Throwable $throwable) {
             if ($throwable instanceof CompileError) {
                 throw $throwable;

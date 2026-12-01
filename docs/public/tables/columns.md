@@ -26,4 +26,5 @@ Its closure can take the row's `$record`, so the line can combine several of the
 `money()` formats a number as an amount in the currency you name.
 `TextColumn` also formats dates with `date()` and `dateTime()`, and plain numbers with `numeric()`.
 
-Sorting, searching and paging ask your server for the records again, so they work in a running application but not in this static preview.
+Sorting, searching and paging ask the server for the records again, so a table that offers them needs a data source that can answer.
+The preview on this page is served by a live backend, but its three rows are fixed in `records()`; in an application the closure, or your query, supplies the data.

@@ -8,10 +8,9 @@ Give the code to `action()` as a closure.
 
 An action that changes or deletes something should ask first.
 `requiresConfirmation()` opens a modal when the button is clicked, and the closure runs only once the reader confirms.
-The preview shows that modal open.
-Clicking the button opens the modal through your server, so in the preview you can dismiss the modal but not open it again.
+Click the button below: the modal opens over the page, and confirming it runs the closure on the server behind this site.
 
-<Example name="actions/modals/confirm" open />
+<Example name="actions/modals/confirm" />
 
 ## The button
 
@@ -25,6 +24,7 @@ Clicking the button opens the modal through your server, so in the preview you c
 
 Cancelling closes the modal without running the closure.
 Confirming runs the closure on your server.
-In a running application this example's closure sends a "Post deleted" notification, which needs `sylament/notifications`, a separate package that `sylament/actions` only suggests, and the place for deleting the post is there; in the preview confirming does nothing.
+This example's closure sends a "Post deleted" notification, which needs `sylament/notifications`, a separate package that `sylament/actions` only suggests, and the notification appears in the corner of the page.
+The preview holds no posts, so nothing is deleted; in an application that closure is the place to delete the post.
 
 A [page](../panels/pages.md) lists the actions of its header in `getHeaderActions()`.

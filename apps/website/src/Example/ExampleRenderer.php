@@ -17,6 +17,10 @@ use Sylament\Website\Panel\DocsPanelProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\Icons\Exception\IconNotFoundException;
 use Symfony\UX\LiveComponent\LiveComponentHydrator;
@@ -46,20 +50,20 @@ final readonly class ExampleRenderer
         #[AutowireServiceClosure('test.client')]
         private Closure $client,
         private ShownCode $shownCode,
+        private RequestStack $requestStack,
     ) {
     }
 
     /**
-     * @param string $key  unique on the page: the schema's key, or the live root's id
-     * @param bool   $open whether an action example is shown with its modal open
+     * @param string $key unique on the page: the schema's key, or the live root's id
      */
-    public function render(Example $example, string $key, bool $open): RenderedExample
+    public function render(Example $example, string $key): RenderedExample
     {
         try {
             $html = match ($example->kind) {
                 ExampleKind::Schema => $this->renderSchema($example, $key),
                 ExampleKind::Table => $this->createLiveComponent('Docs:TableExample', $example, $key)->render()->toString(),
-                ExampleKind::Action => $this->renderAction($example, $key, $open),
+                ExampleKind::Action => $this->renderAction($example, $key),
                 ExampleKind::Page => $this->renderPage($example),
                 ExampleKind::Twig => $this->twig->createTemplate($this->stringValue($example), $example->name)->render(),
             };
@@ -75,7 +79,7 @@ final readonly class ExampleRenderer
 
         return new RenderedExample(
             html: $html,
-            framed: $example->kind === ExampleKind::Page || ($example->kind === ExampleKind::Action && $open),
+            framed: $example->kind === ExampleKind::Page,
             code: $this->shownCode->of($example),
             language: $example->kind === ExampleKind::Twig ? 'twig' : 'php',
         );
@@ -85,6 +89,24 @@ final readonly class ExampleRenderer
      * Renders the components as a page renders a schema: in a schema keyed `$key`, so the
      * fields' ids are unique on the page, registered on a host with no live root.
      */
+    /**
+     * The host a page's notifications appear in, rendered once as an application's layout renders it: it
+     * pulls the flash bag, so it renders inside a request that holds a session.
+     */
+    public function renderNotificationsHost(): string
+    {
+        $request = new Request();
+        $request->setSession(new Session(new MockArraySessionStorage()));
+
+        $this->requestStack->push($request);
+
+        try {
+            return $this->twig->createTemplate('<twig:SylamentNotifications:Notifications />', 'notifications-host')->render();
+        } finally {
+            $this->requestStack->pop();
+        }
+    }
+
     private function renderSchema(Example $example, string $key): string
     {
         // The file's components are memoised for the whole compile, so each render binds clones:
@@ -114,19 +136,13 @@ final readonly class ExampleRenderer
         return (string) $schema->render($this->twig);
     }
 
-    private function renderAction(Example $example, string $key, bool $open): string
+    private function renderAction(Example $example, string $key): string
     {
         if (! $example->value instanceof Action) {
             throw new LogicException(sprintf('The action example %s returns no action.', $example->name));
         }
 
-        $host = $this->createLiveComponent('Docs:ActionExample', $example, $key);
-
-        if ($open) {
-            $host->mountAction($example->value->getName());
-        }
-
-        return $host->render()->toString();
+        return $this->createLiveComponent('Docs:ActionExample', $example, $key)->render()->toString();
     }
 
     private function renderPage(Example $example): string

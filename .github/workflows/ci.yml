@@ -315,8 +315,8 @@ jobs:
       # The pages were signed with this job's APP_SECRET and the live site holds the Worker's, so a
       # secret that differs, or a deploy that broke the site, fails here instead of in a reader's click.
       # For a few minutes after a deploy, requests can still reach the previous Worker version and
-      # containers that have not rolled over, so a failed check repeats up to ten times, 30 seconds
-      # apart, before the step fails; any other exit code of the script is not a rollout and stops it.
+      # containers that have not rolled over, so the replay runs up to ten times, 30 seconds apart, while
+      # checks fail, before the step fails; any other exit code of the script is not a rollout and stops it.
       - name: Replay the compiled live roots against the public site
         if: steps.head.outputs.current == 'true'
         timeout-minutes: 15

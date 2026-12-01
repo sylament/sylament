@@ -94,7 +94,7 @@ A trait whose code another file explains is documented there: [`HasComponents`](
 | `viteTheme()` / `getViteTheme()` | [`Panel/Concerns/HasTheme.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasTheme.php) | skipped | — | [diverges](#a-panels-theme-replaces-sylaments-sheet) |
 | [`HasImportmap`](../../../packages/panels/src/Panel/Concerns/HasImportmap.php): `importmap()` / `getImportmapEntrypoints()` | — (Sylament addition) | done | — | [semantics](#a-panel-page-loads-the-panels-own-entries-never-the-applications-app) |
 | [`HasFavicon`](../../../packages/panels/src/Panel/Concerns/HasFavicon.php): `favicon()` / `getFavicon()` | [`Panel/Concerns/HasFavicon.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasFavicon.php) | done | — | [semantics](#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) |
-| [`HasFont`](../../../packages/panels/src/Panel/Concerns/HasFont.php): `font()` / `monoFont()` / `serifFont()` and their getters | [`Panel/Concerns/HasFont.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasFont.php) | done | — | [semantics](#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) · [diverges](#the-default-font-preload-is-an-assetmapper-path) |
+| [`HasFont`](../../../packages/panels/src/Panel/Concerns/HasFont.php): `font()` / `monoFont()` / `serifFont()` and their getters | [`Panel/Concerns/HasFont.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasFont.php) | in progress | — | [detail](#the-default-inter-preload-goes-unused-in-chromium-which-fetches-the-font-a-second-time) · [semantics](#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) · [diverges](#the-default-font-preload-is-an-assetmapper-path) |
 | [Font providers](../../../packages/panels/src/FontProviders): `FontProvider`, `BunnyFontProvider`, `GoogleFontProvider`, `LocalFontProvider` | [`FontProviders/`](../../../vendor/filament/filament/src/FontProviders) | done | — | [semantics](#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) |
 | `hasDarkModeForced()` | [`Panel/Concerns/HasDarkMode.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasDarkMode.php) | skipped | — | [deprecated for `isDarkModeForced()`](../README.md#statuses) |
 | [`HasBreadcrumbs`](../../../packages/panels/src/Panel/Concerns/HasBreadcrumbs.php): `breadcrumbs(bool\|Closure $condition = true)` / `hasBreadcrumbs()` | [`Panel/Concerns/HasBreadcrumbs.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBreadcrumbs.php) | done | — | [custom-pages.md](custom-pages.md#a-panel-without-breadcrumbs-renders-none-on-its-pages) |
@@ -147,6 +147,14 @@ A trait whose code another file explains is documented there: [`HasComponents`](
 
 Filament's builder uses Laravel's `Conditionable`, so `$builder->when($condition, fn ($builder) => …)` adds items conditionally inside one fluent chain.
 No Sylament class composes a `Conditionable` port, so the builder has neither `when()` nor `unless()`; a closure branches with a plain `if` around the builder calls until the trait is ported for every class Filament gives it.
+
+### The default Inter preload goes unused in Chromium, which fetches the font a second time
+
+The Document preloads `asset('@sylament/support/styles/fonts/inter-latin-wght-normal.woff2')`, which AssetMapper answers as `/assets/@sylament/support/styles/fonts/inter-latin-wght-normal-<digest>.woff2`.
+The fonts sheet at `/assets/@sylament/support/styles/fonts-<digest>.css` names the same file relatively (`url("fonts/inter-latin-wght-normal-<digest>.woff2")`), and Chromium's font loader requests it with the `@` percent-encoded (`/assets/%40sylament/…`), although `new URL()` on the same page resolves the reference with a literal `@`.
+The two spellings are two cache entries, so the preload never serves the face: Chromium downloads the file twice and warns that the preloaded resource was not used within a few seconds of the load event.
+This was observed in Chromium on a panel page served by AssetMapper's compiled assets; Firefox and Safari are unchecked.
+The gap closes once the preload and the face request one URL, through a preload href in the form the font loader requests or an asset path without the `@`, checked in each engine before it lands.
 
 ## Semantics
 

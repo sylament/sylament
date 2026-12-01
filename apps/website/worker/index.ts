@@ -44,6 +44,10 @@ export class Backend extends DurableObject<Env> {
     forwarded.headers.set("X-Forwarded-Host", original.host);
     forwarded.headers.set("X-Forwarded-Proto", original.protocol.replace(":", ""));
     forwarded.headers.set("X-Forwarded-Port", original.protocol === "https:" ? "443" : "80");
+    // Cloudflare appends to an inbound X-Forwarded-For, so only CF-Connecting-IP is the client's own.
+    const clientIp = request.headers.get("CF-Connecting-IP");
+    if (clientIp) forwarded.headers.set("X-Forwarded-For", clientIp);
+    else forwarded.headers.delete("X-Forwarded-For");
 
     return this.container().getTcpPort(PORT).fetch(forwarded);
   }

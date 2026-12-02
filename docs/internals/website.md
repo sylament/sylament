@@ -185,13 +185,14 @@ Then run `php apps/website/bin/smoke https://sylament.com var/docs/build`, which
 The first deploy provisions the containers for several minutes, so this first run may fail; rerun it after a pause.
 If every root answers 400, choose and export a new value, set it in the environment and in the Worker as in steps 2 and 3, and run the compile, the build, the deploy and the smoke again in the same shell; step 6 says why setting only the Worker's secret is not enough.
 
-1. **Create the API token.** In the Cloudflare dashboard, create the Worker's own CI/CD token ("Create API token for sylament-website"), which scopes the script and the `sylament.com` zone, and add the two container permissions under Advanced, so it holds exactly:
+1. **Create the API token.** In the Cloudflare dashboard, create the Worker's own CI/CD token ("Create API token for sylament-website"), which scopes the script and the `sylament.com` zone, and add the three account permissions under Advanced, so it holds exactly:
    - Workers, `sylament-website`: Individual Workers Editor, which uploads the script and sets its secrets;
    - Account: Workers Containers Write;
    - Account: Cloudchamber Write, which Wrangler uses to build and roll out the container image;
-   - Zone `sylament.com`: Workers Routes Write, which the custom domain in `wrangler.jsonc` needs.
+   - Zone `sylament.com`: Workers Routes Write, which the custom domain in `wrangler.jsonc` needs;
+   - Account: Workers Metadata Read-Only (Workers Scripts Read where the picker lacks it), because a Worker last changed outside a deploy, as `wrangler secret put` leaves it, makes the next `wrangler deploy` compare its settings with the dashboard first, and that comparison lists the account's Worker domains, which the per-Worker grant cannot read: without it the deploy stops with "Unable to fetch bindings, routes, or services metadata".
 
-   Grant nothing else, such as the broad "Edit Cloudflare Workers" template, because a leaked token can do only what it holds; the two account permissions have no narrower scope.
+   Grant nothing else, such as the broad "Edit Cloudflare Workers" template, because a leaked token can do only what it holds; the three account permissions have no narrower scope.
    Durable Objects have no permission group of their own: the Worker script's edit right covers them.
    A first deploy that uploads the Worker and the image but refuses the custom domain because `sylament.com` "already has externally managed DNS records" (code 100117) needs the apex's A, AAAA and CNAME records deleted, keeping MX and TXT, and then `pnpm --dir apps/website exec wrangler triggers deploy`, which attaches the domain without uploading again; the token needs no DNS permission for that.
    If the domain is refused for a missing permission instead, add Zone, DNS: Edit; the docs do not list it for custom domains, so add it only on that error.

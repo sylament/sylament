@@ -37,6 +37,13 @@ test just as easily. What is rejected is the property, not the pedigree.
    injection, magic properties, string-addressed dispatch — this is why
    [Macroable is not ported](../progress/support/component.md#macroable-is-not-ported).
 
+The test has already turned down a convenient shortcut: a `sylament.injectable`
+tag plus a static registry of the tagged services, which would give a static
+method `app()`-style reach into the container. It is service location under
+another name, and it makes the pattern the test rejects comfortable to write, so
+a static context that needs a service drops `static`, or its holder becomes a
+container service.
+
 Reimplementing something Symfony already ships is the same mistake wearing a
 different hat, but it has nothing to do with Laravel and is governed by
 [§2](#2-prefer-the-ecosystem-over-invention) instead.
@@ -47,6 +54,13 @@ A pure value transformation with no framework coupling, whoever wrote it first.
 `blank()` and `filled()` are Laravel's, and they are namespaced free functions
 over `mixed` — no container, no global state, nothing a Symfony developer has to
 learn. Copying a *function* is not importing an *idiom*.
+
+A closure parameter filled from the container by its type passes, though it
+resembles Laravel's method injection: Symfony resolves a controller action's
+arguments the same way (`ServiceValueResolver`), the dependency is declared in a
+signature PHPStan reads, and a private service is refused with the constructor
+route instead
+([component.md](../progress/support/component.md#closure-resolution-lives-in-a-service)).
 
 **Naming is out of scope.** This principle governs mechanisms, not vocabulary.
 A method name Laravel also uses — `*OrFail`, `make()`, `configure()` — costs a

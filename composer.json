@@ -24,9 +24,7 @@
         "sylament/schemas": "self.version",
         "sylament/support": "self.version",
         "sylament/tables": "self.version",
-        "sylament/widgets": "self.version",
-        "symfony/asset": "^8.2",
-        "symfony/asset-mapper": "^8.2"
+        "sylament/widgets": "self.version"
     },
     "require-dev": {
         "ext-pdo_sqlite": "*",

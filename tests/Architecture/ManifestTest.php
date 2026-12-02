@@ -73,6 +73,18 @@ it('keeps MakerBundle a suggestion of each package whose makers it runs, since t
         ->not->toHaveKey('symfony/maker-bundle');
 })->with(['support', 'panels', 'forms', 'tables', 'schemas']);
 
+/**
+ * Support's `index.css`, the source entry a custom theme compiles, imports every package's styles, so it resolves only
+ * from an install that has them all; `panels` declares each one rather than inheriting it through a sibling.
+ */
+it('requires every other Sylament package from panels', function (): void {
+    $packages = array_map(basename(...), glob(dirname(__DIR__, 2) . '/packages/*', GLOB_ONLYDIR) ?: []);
+    $siblings = array_values(array_map(static fn(string $package): string => "sylament/{$package}", array_diff($packages, ['panels'])));
+
+    expect($siblings)->toContain('sylament/forms', 'sylament/support')
+        ->and(PackageManifest::of('panels')['require'])->toHaveKeys($siblings);
+});
+
 it("keeps ux-turbo a suggestion of panels, behind the guard spa() throws from", function (): void {
     $manifest = PackageManifest::of('panels');
 

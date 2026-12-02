@@ -19,6 +19,7 @@
         "composer-runtime-api": "^2.2",
         "doctrine/orm": "^3.7",
         "sylament/actions": "self.version",
+        "sylament/forms": "self.version",
         "sylament/infolists": "self.version",
         "sylament/notifications": "self.version",
         "sylament/schemas": "self.version",

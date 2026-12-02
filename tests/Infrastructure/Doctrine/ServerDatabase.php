@@ -155,19 +155,20 @@ final class ServerDatabase
             return;
         }
 
-        if ($this->platform === TestPlatform::PostgreSql) {
-            $connection->executeStatement('TRUNCATE ' . implode(', ', $this->tables) . ' RESTART IDENTITY CASCADE');
-
-            return;
-        }
-
+        $from = $this->platform === TestPlatform::MySql ? ' FROM DUAL' : '';
         $nonEmpty = $connection->fetchFirstColumn(implode(' UNION ALL ', array_map(
-            static fn (string $table): string => sprintf('SELECT %s FROM DUAL WHERE EXISTS (SELECT 1 FROM %s)', $connection->quote($table), $table),
+            static fn (string $table): string => sprintf('SELECT %s%s WHERE EXISTS (SELECT 1 FROM %s)', $connection->quote($table), $from, $table),
             $this->tables,
         )));
 
         foreach ($nonEmpty as $table) {
             $connection->executeStatement('DELETE FROM ' . self::text($table));
+        }
+
+        if ($this->platform === TestPlatform::PostgreSql) {
+            $connection->executeQuery("SELECT setval(format('%I.%I', schemaname, sequencename)::regclass, start_value, false) FROM pg_sequences WHERE schemaname = 'public' AND last_value IS NOT NULL");
+
+            return;
         }
 
         if ($this->counters === []) {
@@ -215,7 +216,7 @@ final class ServerDatabase
     {
         $connection = DriverManager::getConnection([...$this->params, 'dbname' => $this->name]);
         $session = $this->platform === TestPlatform::PostgreSql
-            ? ["SET lock_timeout = '10s'"]
+            ? ["SET lock_timeout = '10s'", 'SET session_replication_role = replica']
             : ['SET SESSION foreign_key_checks = 0', 'SET SESSION information_schema_stats_expiry = 0', 'SET SESSION lock_wait_timeout = 10', 'SET SESSION innodb_lock_wait_timeout = 10'];
 
         foreach ($session as $statement) {

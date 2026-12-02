@@ -42,6 +42,13 @@ function clone(options) {
 function randomSuffix() {
   return Math.random().toString(36).substring(2, 11);
 }
+function elementAt(elements, index) {
+  const element = elements[index];
+  if (element === void 0) {
+    throw new Error(`No element at index ${index}.`);
+  }
+  return element;
+}
 class Select {
   ariaLabel;
   badgeClass;
@@ -279,8 +286,8 @@ class Select {
           for (const option of options) {
             option.classList.remove("sy-selected");
           }
-          options[this.selectedIndex].classList.add("sy-selected");
-          options[this.selectedIndex].focus();
+          elementAt(options, this.selectedIndex).classList.add("sy-selected");
+          elementAt(options, this.selectedIndex).focus();
         } else if (event.key === "ArrowDown") {
           event.preventDefault();
           event.stopPropagation();
@@ -296,12 +303,15 @@ class Select {
           if (options.length === 0) return;
           this.selectedIndex = options.length - 1;
           searchInput.blur();
-          options[this.selectedIndex].classList.add("sy-selected");
-          options[this.selectedIndex].focus();
-          if (options[this.selectedIndex].id !== "") {
-            this.dropdown.setAttribute("aria-activedescendant", options[this.selectedIndex].id);
+          elementAt(options, this.selectedIndex).classList.add("sy-selected");
+          elementAt(options, this.selectedIndex).focus();
+          if (elementAt(options, this.selectedIndex).id !== "") {
+            this.dropdown.setAttribute(
+              "aria-activedescendant",
+              elementAt(options, this.selectedIndex).id
+            );
           }
-          this.scrollOptionIntoView(options[this.selectedIndex]);
+          this.scrollOptionIntoView(elementAt(options, this.selectedIndex));
         } else if (event.key === "Enter") {
           event.preventDefault();
           event.stopPropagation();
@@ -643,7 +653,7 @@ class Select {
     const badgesContainer = document.createElement("div");
     badgesContainer.className = "sy-fo-select-value-badges-ctn";
     selectedLabels.forEach((label, index) => {
-      const value = Array.isArray(this.state) ? this.state[index] : null;
+      const value = Array.isArray(this.state) ? this.state[index] ?? null : null;
       badgesContainer.appendChild(this.createBadgeElement(value, label));
     });
     target.appendChild(badgesContainer);
@@ -671,7 +681,7 @@ class Select {
   }
   async getLabelForSingleSelection() {
     const state = typeof this.state === "string" ? this.state : "";
-    let selectedLabel = this.labelRepository[state];
+    let selectedLabel = this.labelRepository[state] ?? "";
     if (blank(selectedLabel)) {
       selectedLabel = this.getSelectedOptionLabel(state);
     }
@@ -1041,7 +1051,7 @@ class Select {
       if (this.isMultiple) {
         if (Array.isArray(this.state) && this.state.length > 0) {
           for (let i = 0; i < options.length; i++) {
-            const value = options[i].getAttribute("data-value");
+            const value = elementAt(options, i).getAttribute("data-value");
             if (value !== null && this.state.includes(value)) {
               this.selectedIndex = i;
               break;
@@ -1050,7 +1060,7 @@ class Select {
         }
       } else {
         for (let i = 0; i < options.length; i++) {
-          if (options[i].getAttribute("data-value") === this.state) {
+          if (elementAt(options, i).getAttribute("data-value") === this.state) {
             this.selectedIndex = i;
             break;
           }
@@ -1060,8 +1070,8 @@ class Select {
         this.selectedIndex = 0;
       }
       if (this.selectedIndex >= 0) {
-        options[this.selectedIndex].classList.add("sy-selected");
-        options[this.selectedIndex].focus();
+        elementAt(options, this.selectedIndex).classList.add("sy-selected");
+        elementAt(options, this.selectedIndex).focus();
       }
     }
   }
@@ -1123,7 +1133,7 @@ class Select {
     const options = this.getVisibleOptions();
     if (options.length === 0) return;
     if (this.selectedIndex >= 0 && this.selectedIndex < options.length) {
-      options[this.selectedIndex].classList.remove("sy-selected");
+      elementAt(options, this.selectedIndex).classList.remove("sy-selected");
     }
     const searchInput = this.searchInput;
     if (this.selectedIndex === options.length - 1 && this.isSearchable && searchInput !== null) {
@@ -1133,18 +1143,21 @@ class Select {
       return;
     }
     this.selectedIndex = (this.selectedIndex + 1) % options.length;
-    options[this.selectedIndex].classList.add("sy-selected");
-    options[this.selectedIndex].focus();
-    if (options[this.selectedIndex].id !== "") {
-      this.dropdown.setAttribute("aria-activedescendant", options[this.selectedIndex].id);
+    elementAt(options, this.selectedIndex).classList.add("sy-selected");
+    elementAt(options, this.selectedIndex).focus();
+    if (elementAt(options, this.selectedIndex).id !== "") {
+      this.dropdown.setAttribute(
+        "aria-activedescendant",
+        elementAt(options, this.selectedIndex).id
+      );
     }
-    this.scrollOptionIntoView(options[this.selectedIndex]);
+    this.scrollOptionIntoView(elementAt(options, this.selectedIndex));
   }
   focusPreviousOption() {
     const options = this.getVisibleOptions();
     if (options.length === 0) return;
     if (this.selectedIndex >= 0 && this.selectedIndex < options.length) {
-      options[this.selectedIndex].classList.remove("sy-selected");
+      elementAt(options, this.selectedIndex).classList.remove("sy-selected");
     }
     const searchInput = this.searchInput;
     if ((this.selectedIndex === 0 || this.selectedIndex === -1) && this.isSearchable && searchInput !== null) {
@@ -1154,12 +1167,15 @@ class Select {
       return;
     }
     this.selectedIndex = (this.selectedIndex - 1 + options.length) % options.length;
-    options[this.selectedIndex].classList.add("sy-selected");
-    options[this.selectedIndex].focus();
-    if (options[this.selectedIndex].id !== "") {
-      this.dropdown.setAttribute("aria-activedescendant", options[this.selectedIndex].id);
+    elementAt(options, this.selectedIndex).classList.add("sy-selected");
+    elementAt(options, this.selectedIndex).focus();
+    if (elementAt(options, this.selectedIndex).id !== "") {
+      this.dropdown.setAttribute(
+        "aria-activedescendant",
+        elementAt(options, this.selectedIndex).id
+      );
     }
-    this.scrollOptionIntoView(options[this.selectedIndex]);
+    this.scrollOptionIntoView(elementAt(options, this.selectedIndex));
   }
   scrollOptionIntoView(option) {
     if (!option) return;
@@ -1438,7 +1454,7 @@ class Select {
     this.onStateChange(this.state);
   }
   async addSingleBadge(value, badgesContainer) {
-    let label = this.labelRepository[value];
+    let label = this.labelRepository[value] ?? "";
     if (blank(label)) {
       label = this.getSelectedOptionLabel(value);
       if (filled(label)) {
@@ -1477,7 +1493,7 @@ class Select {
     this.selectedIndex = -1;
     if (Array.isArray(this.state) && this.state.length > 0) {
       for (let i = 0; i < options.length; i++) {
-        const value = options[i].getAttribute("data-value");
+        const value = elementAt(options, i).getAttribute("data-value");
         if (value !== null && this.state.includes(value)) {
           this.selectedIndex = i;
           break;
@@ -1487,8 +1503,8 @@ class Select {
     if (this.selectedIndex === -1) {
       this.selectedIndex = 0;
     }
-    options[this.selectedIndex].classList.add("sy-selected");
-    options[this.selectedIndex].focus();
+    elementAt(options, this.selectedIndex).classList.add("sy-selected");
+    elementAt(options, this.selectedIndex).focus();
   }
   disable() {
     if (this.isDisabled) return;

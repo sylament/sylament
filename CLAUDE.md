@@ -79,6 +79,7 @@ Rules in `.claude/rules/` load after any tool call that touches a file their `pa
 | `docs.md` | `/docs/progress/**`, `/docs/internals/**` | Where documentation lives, and the rules every docs file follows. |
 | `frontend.md` | `packages/*/assets/**/*.{ts,mjs,json}`, `packages/*/assets/dist/**`, `/package.json`, `/pnpm-workspace.yaml`, `/tsconfig.base.json`, `/biome.json` | TypeScript, the asset workspaces, the JS build, and how controllers and libraries ship. |
 | `instructions.md` | `/CLAUDE.md`, `/.claude/**` | How instruction files are placed, scoped, sized and kept free of history. |
+| `makers.md` | `packages/*/src/Commands/**` | How a maker keeps its runs apart, what its stubs may call and how it refuses an unported option. |
 | `manifests.md` | `/composer.json`, `packages/*/composer.json`, `packages/*/assets/package.json`, `packages/*/.gitignore`, `/apps/website/{package.json,docker/Dockerfile}` | What manifests and ignore files declare, require versus suggest, and deliberate omissions. |
 | `panels.md` | `packages/panels/src/**/*.php` | How a shipped panel page or relation manager declares itself a live component. |
 | `php.md` | `packages/*/src/**/*.php` | How shipped PHP is written, from closure evaluation and typing to traits, identity and comments. |

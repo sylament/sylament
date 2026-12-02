@@ -222,7 +222,7 @@ class ComponentAttributeBag
     public static function toTokenList(mixed $value): array
     {
         if (is_string($value)) {
-            return array_values(array_filter(mb_split('\s+', $value) ?: [], static fn(string $token): bool => $token !== ''));
+            return preg_split('/\s+/', $value, flags: PREG_SPLIT_NO_EMPTY) ?: [];
         }
 
         if (!is_iterable($value)) {

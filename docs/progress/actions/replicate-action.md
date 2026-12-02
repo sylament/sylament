@@ -78,19 +78,16 @@ It takes the record's own `EntityManagerInterface` — resolved through [`getEnt
 - an **embeddable leaf** (`declaredField !== null`) is not copied as a field; the owning embeddable is cloned instead, so a value object is never shared;
 - an embeddable **nested inside another** embeddable is cloned too, one level at a time.
   Its leaves are declined as fields the same way, but `clone` is shallow, so a bare `clone` of the owner would hand the replica the original's nested instance — and a replicate form editing `address.geo.city` would then rewrite the **original's** row at flush, because the still-managed original's changeset reads the same object.
-  Doctrine files a nested entry under a dotted key (`address.geo`) whose accessor `wakeupReflection()` keeps in a local `$parentAccessors` map rather than in the metadata's own, so `getPropertyAccessor('address.geo')` answers null and the root loop cannot see it; `cloneEmbeddable()` recurses through the *embeddable's* metadata instead, where its children are undotted and do have accessors.
-  The same null answer is what skips the dotted keys at each level, so the recursion needs no name test of its own;
+  Doctrine files a nested entry under a dotted key (`address.geo`) whose accessor `wakeupReflection()` keeps in a local `$parentAccessors` map rather than in the metadata's own, so `getFieldValue()` cannot read it off the record; both loops skip an entry with a `declaredField`, and `cloneEmbeddable()` recurses through the *embeddable's* metadata instead, where its children are undotted;
 - a `notInsertable` field is not copied — the insert would not write it;
 - an excluded name is not copied, field or association alike;
 - a **to-one owning-side** association is copied as the same reference, so a proxy stays a proxy and stays uninitialised; an inverse side is left alone, since the owning row is what carries the foreign key;
 - an association that is **part of the identifier** (`#[Id] #[ManyToOne]`, or a shared-primary-key `#[Id] #[OneToOne]`) **is** copied, as the same reference, so a replica keeps its parent — unless that one association is the whole identifier, where copying it would hand the replica its original's key ([why](#a-replica-keeps-its-parent-and-one-whose-key-is-still-incomplete-is-refused-by-name));
 - every **collection-valued** association is set to a fresh empty `ArrayCollection` — the constructor that would have initialised it never ran, and sharing the original's collection is the failure mode above;
-- an **uninitialised** typed property is skipped rather than read, which would throw.
+- an **uninitialised** typed property reads as `null`, and writing that `null` back leaves a non-nullable property of the copy uninitialised, as `ClassMetadata::getFieldValue()` and `setFieldValue()` answer it;
+- a record that is a **proxy nothing has loaded** is initialised first, through `EntityManager::initializeObject()`, because Doctrine reads every property of an uninitialised one as `null` without loading it, so the copy would be empty.
 
-The initialisation check goes through `ClassMetadata::getPropertyAccessor()` and its `getUnderlyingReflector()`.
-The accessor **interface** is marked `@internal` in Doctrine ORM while the metadata method handing one out is public; the documented alternative, `getReflectionProperty()`, is deprecated, so the `@internal` type is the supported route and this is where that trade is recorded.
-It is named outright — Rector normalises the `null` check on the accessor into an `instanceof`, so `Doctrine\ORM\Mapping\PropertyAccessors\PropertyAccessor` is a `use` import in shipped source, and an ORM release that moves it is a compile error here rather than a silent behaviour change.
-ORM's own accessors already answer `null` for an uninitialised property, so the check itself is belt-and-braces rather than load-bearing — if the interface ever moves, the guard is what has to be re-derived, not the copy.
+Values are read and written through `ClassMetadata::getFieldValue()` and `setFieldValue()`, an embeddable's owning property included, never through `getPropertyAccessor()`, whose returned interface Doctrine marks `@internal`.
 
 ### "Attributes" are mapped field and association names
 

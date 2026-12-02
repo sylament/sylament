@@ -27,7 +27,7 @@ A test case creates one through [`InteractsWithLiveComponents::createLiveCompone
 | [`InteractsWithLiveComponents::createLiveComponent()`](../../../packages/actions/src/Testing/InteractsWithLiveComponents.php) | — (no Filament source) | done | — | [semantics](#createlivecomponent-builds-uxs-tester-through-uxs-own-method) · [diverges](#the-tester-mounts-its-component-outside-any-request) |
 | [`InteractsWithLiveComponents::getTestableClass()`, the tester class `createLiveComponent()` builds, and the trait's `TTestable` template](../../../packages/actions/src/Testing/InteractsWithLiveComponents.php) | — (no Filament source) | in progress | — | [detail](#actions-default-tester-class-has-no-case) · [semantics](#an-application-names-its-own-tester-class-through-gettestableclass) |
 | [`ExceptionRecorder`](../../../packages/actions/src/Testing/ExceptionRecorder.php), a public `kernel.exception` listener | — (no Filament source) | done | — | [semantics](#the-recorder-exists-only-when-frameworktest-is-on) |
-| [`getRespondingComponent()`](../../../packages/actions/src/Testing/Testable.php), the host that answered the last request | — (Livewire's `Testable::instance()`) | done | — | [semantics](#the-error-assertions-read-the-component-that-answered-the-last-request) |
+| [`getRespondingComponent()`](../../../packages/actions/src/Testing/Testable.php), the host that answered the last request | — (Livewire's `Testable::instance()`) | done | — | [semantics](#the-error-assertions-read-the-component-that-answered-the-last-request) · [semantics](#two-of-the-testers-protected-readers-use-ux-internals) |
 
 ## Details
 
@@ -101,6 +101,13 @@ The recorder is tagged `kernel.reset`, so a client that keeps one kernel (`disab
 `component()` builds a fresh host from the last response's props, so it holds only what hydration rebuilds: the sticky pass re-runs a schema's state constraints, but nothing re-runs the record check a save ran, and a record's refusal lives only on the instance that rendered the 422 ([why](../schemas/can-be-validated.md#record-errors-are-sticky-but-the-silent-pass-cannot-reproduce-them)).
 The protected `getRespondingComponent()` returns that instance, which UX keeps on the request as its `_mounted_component` attribute, and forms' [error assertions](../forms/tests-forms.md#the-errors-are-the-ones-the-last-response-showed) read their bag from it, as Livewire's tester reads the error bag its last request left.
 It is read before the next request reboots the kernel, and it throws the redirect's or the failure's `LogicException` after either, as `component()` does.
+
+### Two of the tester's protected readers use UX internals
+
+`getRespondingComponent()` takes the component off `MountedComponent`, the `@internal` class UX keeps in the request's `_mounted_component` attribute.
+UX's public `PreRenderEvent` names the component too, but reading it takes a second test-only listener beside `ExceptionRecorder`, more machinery than the one call.
+`getWritableLivePropNames()` asks UX's `@internal` live-component metadata factory, because the readers on the `#[LiveProp]` attribute itself (`isIdentityWritable()`, `writablePaths()`, `calculateFieldName()`) are `@internal` too, and without it forms' `fillForm()` could not refuse a key UX drops in silence.
+Each is a single method, so a change in UX has one repair site.
 
 ### After a redirect, only the response and the notifications can be read
 

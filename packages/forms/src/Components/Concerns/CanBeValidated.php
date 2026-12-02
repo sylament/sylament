@@ -1362,9 +1362,11 @@ trait CanBeValidated
     private function applyValidationMessagesTo(Constraint $constraint, array $messages): Constraint
     {
         if ($constraint instanceof All || $constraint instanceof AtLeastOneOf || $constraint instanceof Sequentially || $constraint instanceof When) {
-            $nested = array_map(fn(Constraint $nested): Constraint => $this->applyValidationMessagesTo($nested, $messages), $constraint->getNestedConstraints());
+            /** @var array<Constraint> $members */
+            $members = is_array($constraint->constraints) ? $constraint->constraints : [$constraint->constraints];
+            $nested = array_map(fn(Constraint $member): Constraint => $this->applyValidationMessagesTo($member, $messages), $members);
 
-            if ($nested !== $constraint->constraints) {
+            if ($nested !== $members) {
                 $constraint = clone $constraint;
                 $constraint->constraints = $nested;
             }

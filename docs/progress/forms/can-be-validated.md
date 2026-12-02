@@ -337,7 +337,7 @@ Consumers: [`Select`](select.md), [`CheckboxList`](checkbox-list.md), [`ToggleBu
 [`FusedGroup`](fused-group.md)'s `.*` error-collection arm is [skipped there](fused-group.md#the-error-collection-keeps-the-first-failing-field-and-nothing-else).
 For a file field the `All` is a non-`File` constraint and so stays on the collection set at save.
 
-Messages reach the nested members, which is a divergence in our favour: the post-pass recurses through `Composite::getNestedConstraints()` and writes the rebuilt list back, cloning at each level.
+Messages reach the nested members, which is a divergence in our favour: the post-pass recurses through each composite's public `$constraints` and writes the rebuilt list back, cloning at each level; not through `Composite::getNestedConstraints()`, which Symfony marks `@internal` and which answers a `When`'s `$otherwise` members as well, so the rebuilt list would check both branches.
 Filament has no working per-element message customisation.
 Two lists the recursion does not reach are recorded rather than handled — `When::$otherwise` and `Collection::$fields`; no arm emits either.
 The four composite classes it recurses into (`All`, `AtLeastOneOf`, `Sequentially` and `When`) are named explicitly rather than matched on `Composite`, which declares no property of its own: the name of the one holding the members is a `protected` hook each subclass answers.

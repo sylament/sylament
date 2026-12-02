@@ -39,6 +39,7 @@ use Symfony\Component\Validator\Constraints\NotEqualTo;
 use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\Component\Validator\Constraints\Type;
 use Symfony\Component\Validator\Constraints\Uuid;
+use Symfony\Component\Validator\Constraints\When;
 use Twig\Markup;
 
 use function Symfony\Component\Translation\t;
@@ -286,6 +287,17 @@ describe('validationMessages()', function (): void {
 
         expect(fn() => $schema->getValidationConstraints())
             ->toThrow(LogicException::class, 'Sylament cannot apply a validation message to [data.code] because Symfony\Component\Validator\Constraints\Length has no [message] message option. Use one of: [maxMessage], [minMessage], [exactMessage], [charsetMessage].');
+    });
+
+    it('reaches the constraints of a When that applies, leaving those of its otherwise branch out of them', function (): void {
+        $schema = $this->host->mapping(TextInput::make('code')->constraint(new When(static fn(): bool => true, [new Regex('/^x/')], otherwise: [new Length(min: 5)]))->validationMessages([Regex::class => 'Start with x.']));
+
+        foreach (['xy' => [], 'ab' => ['Start with x.']] as $code => $errors) {
+            $this->host->data = ['code' => $code];
+            $this->host->validateSchema($schema, shouldThrow: false);
+
+            expect($this->host->getErrorsForSchemaStatePath('data.code'))->toBe($errors);
+        }
     });
 
     it('reaches the members of a nested All, while a string message keyed on the All itself is refused', function (): void {

@@ -52,6 +52,17 @@ describe('replicate()', function (): void {
             ->and($replica->label)->not->toBe($original->label);
     });
 
+    it('copies a record that is a proxy nothing has read yet', function (): void {
+        $this->seed($crate = new StowedCrate('Tea', port: 'Leith', deck: 'Upper'));
+
+        $entityManager = $this->entityManager();
+        $proxy = $entityManager->getReference(StowedCrate::class, $crate->id) ?? throw new LogicException('No crate was seeded.');
+        $replica = new RecordReplicator($entityManager)->replicate($proxy);
+
+        expect($replica)->toBeRecord(contents: 'Tea')
+            ->and($replica->label->port)->toBe('Leith');
+    });
+
     it('copies a to-one reference as the same object, leaving a proxy uninitialised, and starts every collection empty and unshared', function (): void {
         $larder = new Larder('Cellar');
         $larder->supplier = new Product('Jam Co');

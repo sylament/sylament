@@ -7,7 +7,6 @@ namespace Sylament\Actions\Replication;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
-use Doctrine\ORM\Mapping\PropertyAccessors\PropertyAccessor;
 use LogicException;
 
 /**
@@ -29,25 +28,24 @@ final readonly class RecordReplicator
      */
     public function replicate(object $record, array $excludedAttributes = []): object
     {
+        // Doctrine reads a null off each property of a proxy nothing has loaded.
+        $this->entityManager->initializeObject($record);
+
         $metadata = $this->entityManager->getClassMetadata($record::class);
         $replica = $metadata->newInstance();
 
         foreach ($this->getCopiedFieldNames($metadata, $excludedAttributes) as $field) {
-            if ($this->isInitialized($metadata, $record, $field)) {
-                $metadata->setFieldValue($replica, $field, $metadata->getFieldValue($record, $field));
-            }
+            $metadata->setFieldValue($replica, $field, $metadata->getFieldValue($record, $field));
         }
 
-        foreach (array_keys($metadata->embeddedClasses) as $property) {
-            $accessor = $metadata->getPropertyAccessor($property);
-
-            if (!$accessor instanceof PropertyAccessor || in_array($property, $excludedAttributes, true) || !$accessor->getUnderlyingReflector()->isInitialized($record)) {
+        foreach ($metadata->embeddedClasses as $property => $mapping) {
+            if ($mapping->declaredField !== null || in_array($property, $excludedAttributes, true)) {
                 continue;
             }
 
-            $value = $accessor->getValue($record);
+            $value = $metadata->getFieldValue($record, $property);
 
-            $accessor->setValue($replica, is_object($value) ? $this->cloneEmbeddable($value) : $value);
+            $metadata->setFieldValue($replica, $property, is_object($value) ? $this->cloneEmbeddable($value) : $value);
         }
 
         $copiesIdentifierAssociations = count($metadata->identifier) > 1 || !$metadata->hasAssociation($metadata->identifier[0]);
@@ -59,7 +57,7 @@ final readonly class RecordReplicator
                 continue;
             }
 
-            if ($mapping->isOwningSide() && ($copiesIdentifierAssociations || !$metadata->isIdentifier($name)) && !in_array($name, $excludedAttributes, true) && $this->isInitialized($metadata, $record, $name)) {
+            if ($mapping->isOwningSide() && ($copiesIdentifierAssociations || !$metadata->isIdentifier($name)) && !in_array($name, $excludedAttributes, true)) {
                 $metadata->setFieldValue($replica, $name, $metadata->getFieldValue($record, $name));
             }
         }
@@ -76,9 +74,7 @@ final readonly class RecordReplicator
         $values = [];
 
         foreach ($this->getCopiedFieldNames($metadata, []) as $field) {
-            if ($this->isInitialized($metadata, $record, $field)) {
-                $values[$field] = $metadata->getFieldValue($record, $field);
-            }
+            $values[$field] = $metadata->getFieldValue($record, $field);
         }
 
         return $values;
@@ -139,31 +135,18 @@ final readonly class RecordReplicator
         $clone = clone $value;
         $metadata = $this->entityManager->getClassMetadata($value::class);
 
-        foreach (array_keys($metadata->embeddedClasses) as $property) {
-            $accessor = $metadata->getPropertyAccessor($property);
-
-            if (!$accessor instanceof PropertyAccessor || !$accessor->getUnderlyingReflector()->isInitialized($clone)) {
+        foreach ($metadata->embeddedClasses as $property => $mapping) {
+            if ($mapping->declaredField !== null) {
                 continue;
             }
 
-            $nested = $accessor->getValue($clone);
+            $nested = $metadata->getFieldValue($clone, $property);
 
             if (is_object($nested)) {
-                $accessor->setValue($clone, $this->cloneEmbeddable($nested));
+                $metadata->setFieldValue($clone, $property, $this->cloneEmbeddable($nested));
             }
         }
 
         return $clone;
-    }
-
-    /**
-     * @param ClassMetadata<object> $metadata
-     */
-    private function isInitialized(ClassMetadata $metadata, object $record, string $property): bool
-    {
-        $accessor = $metadata->getPropertyAccessor($property)
-            ?? throw new LogicException(sprintf('%s maps no property [%s].', $metadata->getName(), $property));
-
-        return $accessor->getUnderlyingReflector()->isInitialized($record);
     }
 }

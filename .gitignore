@@ -22,6 +22,3 @@
 /phpstan.neon
 /docs/superpowers
 /.superpowers
-
-# Browser passes
-/.playwright-mcp

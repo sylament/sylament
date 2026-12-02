@@ -7,6 +7,7 @@ use PhpCsFixer\Finder;
 
 return new Config()
     ->setRiskyAllowed(true)
+    ->setUnsupportedPhpVersionAllowed(true)
     ->setRules([
         '@PER-CS3.0' => true,
         '@PER-CS3.0:risky' => true,

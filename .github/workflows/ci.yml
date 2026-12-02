@@ -20,6 +20,7 @@ concurrency:
 jobs:
   php:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,6 +46,7 @@ jobs:
 
   php-mysql:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     services:
       mysql:
@@ -84,6 +86,7 @@ jobs:
 
   php-postgresql:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     services:
       postgresql:
@@ -125,6 +128,7 @@ jobs:
 
   assets:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -150,6 +154,7 @@ jobs:
 
   website:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -217,6 +222,7 @@ jobs:
       cancel-in-progress: false
 
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     # The three secrets belong to this environment, whose deployment branches are limited to `main`,
     # so a run from any other branch, a changed workflow included, cannot read them.
@@ -320,6 +326,7 @@ jobs:
       - assets
 
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     # ACCESS_TOKEN belongs to this environment, whose deployment branches and tags are limited to
     # `main` and tags, so a run from any other branch, a changed workflow included, cannot read it.

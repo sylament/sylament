@@ -1,9 +1,9 @@
 {
   "name": "sylament",
   "private": true,
+  "packageManager": "pnpm@12.25.1",
   "engines": {
-    "node": ">=20",
-    "pnpm": ">=11"
+    "node": ">=22"
   },
   "scripts": {
     "clean": "pnpm -r clean",

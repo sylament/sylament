@@ -36,6 +36,7 @@ description: TypeScript, the asset workspaces, the JS build, and how controllers
 - **Never commit `dist/` written by `pnpm watch`;** watch emits inline sourcemaps and unminified CSS, which differ from the build.
 - **Let one task own the `dist/` rebuild when work runs in parallel;** every rebuild rewrites the same tree.
 - **Commit `pnpm-lock.yaml` with the manifest change;** CI installs with `--frozen-lockfile`.
+- **Pin pnpm as one exact `packageManager` version in both `/package.json` and `apps/website/package.json`, bump both together and run `pnpm install` in each,** because pnpm switches to the pinned version on every machine, CI's `pnpm/action-setup` installs the root's, and each lockfile records the pinned pnpm, so a bump without the install fails CI's `--frozen-lockfile`.
 - **Without a TTY, rebuild with `pnpm build` instead of watching;** Tailwind's `--watch` exits when stdin closes, so the CSS half of `pnpm watch` stops before its first build, inside the workspace too.
 
 Background: `docs/internals/assets.md`, `docs/progress/support/javascript-module.md`, `docs/progress/forms/forms-bundle.md`, `docs/progress/tables/has-columns.md`, `docs/progress/panels/spa-mode.md`.

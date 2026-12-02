@@ -11,6 +11,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run; every push and tag run gets a group of
+# its own, so none is ever cancelled or replaced.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   php:
     runs-on: ubuntu-latest
@@ -321,9 +327,12 @@ jobs:
 
     # A newer push's split must never be overwritten by an older one finishing last: one split per
     # package runs at a time, and a branch run whose commit main has moved past skips its push.
+    # Every waiting split queues instead of replacing the one before it, so a later push never
+    # cancels a tag's.
     concurrency:
       group: split-${{ matrix.package }}
       cancel-in-progress: false
+      queue: max
 
     strategy:
       fail-fast: false

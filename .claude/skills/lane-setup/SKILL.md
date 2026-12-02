@@ -1,6 +1,6 @@
 ---
 name: lane-setup
-description: Use when creating a git worktree for a lane of parallel work, or starting an agent in one.
+description: Use when creating a git worktree for a lane of parallel work, starting an agent in one, or writing the brief of any agent that runs gates or commits.
 ---
 # Lane setup
 
@@ -41,3 +41,11 @@ A lane agent starts in the main checkout, because an agent cannot be started in 
 
 - **Internal errors naming another worktree's path:** the PHPStan cache under `$TMPDIR` is shared by every checkout, since `phpstan.neon.dist` sets no `tmpDir`. Clear `$TMPDIR/phpstan` and `$TMPDIR/cache/PHPStan`, then rerun.
 - **Errors naming a deleted worktree's path:** a stale `vendor/phpstan` install baked it in. Clone `vendor/` from the main checkout again (step 3.1).
+
+## 7. Every brief
+
+Put these in the brief of every agent that runs gates or commits, in a worktree or the main checkout:
+
+- **Run every gate in the foreground (no `run_in_background`, Monitor or polling), and `rm -rf var/tests/<run>` when done,** because an agent that waits on a background command is cut off and silently re-run over a dirty tree, and each run directory holds 1–7 GB.
+- **Stage each path as its own argument, then read `git show --stat HEAD`,** because a path list passed as one word stages nothing new and commits only what was already staged.
+- **Never run `composer format` while another agent may have a mutant in place,** because Rector bakes the mutant into the commit.

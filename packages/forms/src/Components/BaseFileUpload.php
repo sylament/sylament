@@ -959,7 +959,7 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
                 }
             }
 
-            /** @var array<string, mixed> $uploadedFile */
+            /** @var non-empty-array<string, mixed> $uploadedFile */
             $files[$fileKey] = $uploadedFile;
         }
 

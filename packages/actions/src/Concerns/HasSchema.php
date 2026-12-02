@@ -62,7 +62,7 @@ trait HasSchema
         }
 
         if (is_array($modifiedSchema) && $this->isWizard()) {
-            /** @var array<Step> $steps */
+            /** @var non-empty-array<Step> $steps */
             $steps = $modifiedSchema;
 
             $wizard = Wizard::make($steps)

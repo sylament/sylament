@@ -1,7 +1,22 @@
 parameters:
     level: max
 
-    reportUnmatchedIgnoredErrors: true
+    phpVersion:
+        min: 80500
+        max: 80699
+
+    checkBenevolentUnionTypes: true
+    checkDynamicProperties: true
+    checkFunctionNameCase: true
+    checkInternalClassCaseSensitivity: true
+    checkStrictPrintfPlaceholderTypes: true
+    checkTooWideParameterOutInProtectedAndPublicMethods: true
+    checkTooWideThrowTypesInProtectedAndPublicMethods: true
+    reportAnyTypeWideningInVarTag: true
+    reportMaybesInPropertyPhpDocTypes: true
+    reportNonIntStringArrayKey: true
+    reportStaticMethodSignatures: true
+    reportWrongPhpDocTypeInVarTag: true
 
     paths:
         - docs/public

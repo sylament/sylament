@@ -362,7 +362,7 @@ class DateTimePicker extends Field implements Contracts\HasAffixes
                 "The [%s] picker's bound [%s] is not a parseable date.",
                 $this->getName() ?? static::class,
                 $date,
-            ), $exception->getCode(), previous: $exception);
+            ), previous: $exception);
         }
     }
 }

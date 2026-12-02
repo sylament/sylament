@@ -46,6 +46,12 @@ final class ExampleClassLoader
         $nodeFinder = new NodeFinder();
 
         foreach (new Finder()->files()->in($sourceRoot)->name('*.php')->sortByName() as $file) {
+            $path = $file->getRealPath();
+
+            if ($path === false) {
+                throw new LogicException(sprintf('The example file %s does not exist.', $file->getPathname()));
+            }
+
             try {
                 $statements = $parser->parse($file->getContents()) ?? [];
             } catch (Error $error) {
@@ -63,13 +69,13 @@ final class ExampleClassLoader
                 $class = $classLike->namespacedName->toString();
                 $key = mb_strtolower($class);
 
-                if (isset(self::$classes[$key]) && self::$classes[$key]['file'] !== $file->getRealPath()) {
+                if (isset(self::$classes[$key]) && self::$classes[$key]['file'] !== $path) {
                     throw new CompileError($file->getRelativePathname(), $classLike->getStartLine(), sprintf('the class %s is already declared in %s', $class, Path::makeRelative(self::$classes[$key]['file'], $sourceRoot)));
                 }
 
                 self::$classes[$key] = [
                     'class' => $class,
-                    'file' => $file->getRealPath(),
+                    'file' => $path,
                     'parent' => $classLike instanceof Class_ ? $classLike->extends?->toString() : null,
                     'abstract' => $classLike instanceof Class_ && $classLike->isAbstract(),
                 ];

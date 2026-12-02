@@ -349,8 +349,9 @@ jobs:
 
     runs-on: ubuntu-latest
 
-    env:
-      GITHUB_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+    # ACCESS_TOKEN belongs to this environment, whose deployment branches and tags are limited to
+    # `main` and tags, so a run from any other branch, a changed workflow included, cannot read it.
+    environment: split
 
     strategy:
       fail-fast: false
@@ -373,6 +374,8 @@ jobs:
       -
         if: "!startsWith(github.ref, 'refs/tags/')"
         uses: danharrin/monorepo-split-github-action@v2.4.5
+        env:
+          GITHUB_TOKEN: ${{ secrets.ACCESS_TOKEN }}
         with:
           package_directory: 'packages/${{ matrix.package }}'
           repository_organization: 'sylament'
@@ -384,6 +387,8 @@ jobs:
       -
         if: "startsWith(github.ref, 'refs/tags/')"
         uses: danharrin/monorepo-split-github-action@v2.4.5
+        env:
+          GITHUB_TOKEN: ${{ secrets.ACCESS_TOKEN }}
         with:
           tag: ${GITHUB_REF#refs/tags/}
           package_directory: 'packages/${{ matrix.package }}'

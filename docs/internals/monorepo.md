@@ -22,6 +22,8 @@ So a change runs `composer update` before it lands, not when work starts: an upg
 
 Each push to `main`, and each tag, is split into read-only per-package repositories under the `sylament` organisation by the `split-monorepo` job in `.github/workflows/ci.yml`. The job runs only after five gate jobs pass: `php`, `php-mysql` and `php-postgresql` (the suite on each platform), `assets` (the committed `dist` against a fresh build), and `theme-entry` (the promised source entry compiled by each supported Tailwind CLI).
 
+The job pushes with `ACCESS_TOKEN`, an environment secret of the `split` environment, whose deployment branches and tags are limited to `main` and tags, because a repository secret is readable by a workflow edited on any pushed branch, and this token publishes what Packagist serves. It is a fine-grained token with access to the nine split repositories only and "Contents: read and write", so a leak cannot reach any other repository; it expires, so it is renewed before its expiry date. Only the two split steps receive it, never the checkout.
+
 Every package must therefore be self-contained. It declares its own dependencies, because a split repository cannot inherit them through a sibling. Each package's `.gitattributes` export-ignores `/assets/tsconfig.json` and, where the package has them, `/assets/scripts` and the TypeScript sources under `/assets/src/controllers` and `/assets/src/utils`; `/assets/src/styles` ships, because a custom theme compiles it ([stability.md](stability.md#stylesheet-entries)).
 
 ## Editing a package manifest

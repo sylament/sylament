@@ -16,7 +16,6 @@ description: How a colour is named, how a contrast policy picks its shade, and h
 - **A policy returning `[]` is complete, not a stub:** the two base classes `sy-color` and `sy-color-<name>` are built before the map is read, so an empty map still swaps the palette and CSS fixes the shade.
 - **`HasDefaultGrayColor` makes `gray` emit nothing,** so the component's CSS must paint gray in its `:not(.sy-color)` branch.
 - **An unknown name emits the two base classes and no shade class;** there is no fallback palette, and it renders uncoloured on purpose.
-- **Templates take colour through `sy_color_attributes(policyClass, color)`** spread into `sy_attrs()`: a name yields classes, a shade map yields `sy-color` plus inline `--sy-color-*` and `--sy-<slot>` declarations.
 - **`sylament_styles()` prints the stylesheet (or the `theme` that replaces it), `fonts.css`, the app-wide `sylament.stylesheets`, the `assets` it is handed, then the palette, and the palette holds only what the shipped stylesheet lacks:** `:root` values for palettes that differ from `DEFAULT_COLORS` and a swap class for names outside them; a sheet or theme path that is neither a remote URL nor an AssetMapper logical path throws, because `Packages` would print it unchanged and render the page unstyled.
 
 Background: `docs/progress/support/color.md`, `docs/progress/support/color-manager.md`, `docs/progress/support/color-policies.md`, `docs/internals/styling.md`.

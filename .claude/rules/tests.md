@@ -24,10 +24,12 @@ description: Where a root-suite test lives, and what every test file follows.
 - **Declare no function in a test file:** a run of one file loads no other test file, so a scan's helper is a static method of a class under `tests/Architecture/` and a test's helper a `TestCase` method, or a static method when it needs no container.
 - **Define an expectation more than one test file uses once, in `tests/Expectations/`** (`toBeRecord()` in `Records.php`), never in a test file: Pest loads that folder in every run before any test, while a test file's `expect()->extend()` exists only in a run that loaded that file.
 - **Define a dataset more than one test file uses once, in its area's `tests/Datasets/<Area>.php`** (`'trigger looks'` in `Actions.php`), for the same reason: Pest loads that folder in every run, and a dataset's name is global.
+- **Keep classes out of Pest's auto-loaded folders** (`Expectations/`, `Helpers/` and `Datasets/` in `tests/`): Pest `include_once`s every file there at boot and Composer autoloads the class again, so it is declared twice.
 
 ## Writing any test
 
 - **Use `$this::` for `KernelTestCase` statics** inside `it()`/`test()` closures (`$this::getContainer()`), never `static::` or `self::`: Pest binds `$this` to the test case, while `static::` resolves against the closure's scope.
+- **A test outside `tests/Packages/` asks for the container before it `make()`s a component that needs a service** (`Notification::make()->send()`), because the boot hook covers only `tests/Packages/` and, until the kernel boots, `make()` falls back to `new`, which runs no `#[Required]` setter.
 - **Give `toThrow()` a class, never an interface such as `Throwable`,** as its argument or its closure's parameter type: Pest reads a name `class_exists()` rejects as a message substring, so `not->toThrow(Throwable::class)` passes when the closure throws.
 - **Assert a call that must not throw by what it returns** (`expect($host->validateSchema($schema))->toBeNull()`), never with `not->toThrow(SomeException::class)`, which passes when the call throws any other exception.
 - **Fix a deprecation the suite fails on at its call, never by filtering it:** every deprecation that code under `phpunit.dist.xml`'s `<source>` raises fails the run, Symfony's and Doctrine's silenced ones included, save Sylament's own `Since sylament/…`, which `OwnDeprecationFilter` leaves to the test that pins it, because an ignored deprecation becomes a break at the vendor's next major.

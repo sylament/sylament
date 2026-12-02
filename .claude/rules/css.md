@@ -20,7 +20,6 @@ description: How component stylesheets are written, scoped and coloured, and wha
 - **Never ship preflight page-wide;** `scope-preflight.mjs` regenerates it scoped to `.sy` markup, so a host page is never reset.
 - **Keep `fonts.css` a sibling of support's `index.css`;** its relative `url('./fonts/…')` resolves only because source and built output sit at the same depth.
 - **Keep `fonts.css`'s `format('woff2-variations')`,** the legacy keyword copied verbatim from `@fontsource-variable/inter`; the modern `format('woff2') tech('variations')` drops older engines the vendor still targets.
-- **Keep `copy-fonts.mjs` resolving with `require.resolve`;** it throws on a missing package, where AssetMapper would only log a warning and the browser 404.
 - **Never select a class a third-party JS library emits bare at the top level;** hand the library a `sy-` class through its own settings, or nest under the `sy-` class of the element it builds inside, since the stylesheet is page-wide.
 - **Never import a redistributed vendor stylesheet bare;** add it to `scope-vendor-css.mjs`, which rewrites it under the component's class and renames its keyframes.
 - **Never hand-edit a `*.generated.css`, and commit it with the rebuild that changed it;** support's `build:css` regenerates all of them from the installed packages, and a custom theme compiles them from an install that has no `node_modules` to regenerate them.

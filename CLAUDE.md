@@ -77,7 +77,7 @@ Rules in `.claude/rules/` load after any tool call that touches a file their `pa
 | `colors.md` | `packages/*/src/Colors/**`, `packages/support/src/Twig/Extension/ColorExtension.php` | How a colour is named, how a contrast policy picks its shade, and how policies register. |
 | `css.md` | `packages/*/assets/src/styles/**` | How component stylesheets are written, scoped and coloured, and what the CSS build generates. |
 | `docs.md` | `/docs/progress/**`, `/docs/internals/**` | Where documentation lives, and the rules every docs file follows. |
-| `frontend.md` | `packages/*/assets/**/*.{ts,mjs,json}`, `/package.json`, `/pnpm-workspace.yaml`, `/tsconfig.base.json`, `/biome.json` | TypeScript, the asset workspaces, the JS build, and how controllers and libraries ship. |
+| `frontend.md` | `packages/*/assets/**/*.{ts,mjs,json}`, `packages/*/assets/dist/**`, `/package.json`, `/pnpm-workspace.yaml`, `/tsconfig.base.json`, `/biome.json` | TypeScript, the asset workspaces, the JS build, and how controllers and libraries ship. |
 | `instructions.md` | `/CLAUDE.md`, `/.claude/**` | How instruction files are placed, scoped, sized and kept free of history. |
 | `manifests.md` | `/composer.json`, `packages/*/composer.json`, `packages/*/assets/package.json`, `packages/*/.gitignore`, `/apps/website/{package.json,docker/Dockerfile}` | What manifests and ignore files declare, require versus suggest, and deliberate omissions. |
 | `panels.md` | `packages/panels/src/**/*.php` | How a shipped panel page or relation manager declares itself a live component. |

@@ -1,6 +1,7 @@
 ---
 paths:
   - "packages/*/assets/**/*.{ts,mjs,json}"
+  - "packages/*/assets/dist/**"
   - "/package.json"
   - "/pnpm-workspace.yaml"
   - "/tsconfig.base.json"

@@ -45,6 +45,4 @@ There is no size limit per feature: a change whose test lines exceed its `src/` 
 
 Setters that interact (`inlinePrefix()->prefix('kg')`, where the last call on a side wins) are logic, not item 1: they get a case, asserted through what renders.
 
-Say in one word why a trail row or entry gets no case, in the commit body of the change that adds or changes the row, so a reviewer checks it against one rule; the words are in `docs/internals/testing.md`, where `none needed` is `absence` and `by use` is kept for a wiring row with no class or trait file of its own.
-
 Background: `docs/internals/testing.md`.

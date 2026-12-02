@@ -6,6 +6,7 @@ namespace Sylament\Tests\Architecture;
 
 use Sylament\Tests\Architecture\Manifests\ImportedLibraries;
 use Sylament\Tests\Architecture\Manifests\PackageManifest;
+use Symfony\Component\Yaml\Yaml;
 
 /**
  * Guards the package's declared dependencies, which nothing else in this suite can
@@ -83,6 +84,15 @@ it('requires every other Sylament package from panels', function (): void {
 
     expect($siblings)->toContain('sylament/forms', 'sylament/support')
         ->and(PackageManifest::of('panels')['require'])->toHaveKeys($siblings);
+});
+
+it('splits every package in CI', function (): void {
+    $root = dirname(__DIR__, 2);
+    $packages = array_map(basename(...), glob($root . '/packages/*', GLOB_ONLYDIR) ?: []);
+    $workflow = Yaml::parseFile($root . '/.github/workflows/ci.yml');
+
+    expect($workflow['jobs']['split-monorepo']['strategy']['matrix']['package'] ?? null)
+        ->toEqualCanonicalizing($packages, 'A package missing from the split-monorepo matrix in .github/workflows/ci.yml is never published to its split repository.');
 });
 
 it("keeps ux-turbo a suggestion of panels, behind the guard spa() throws from", function (): void {

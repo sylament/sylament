@@ -19,8 +19,20 @@ concurrency:
 
 jobs:
   php:
+    name: php ${{ matrix.php }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+
+    # The floor runs every check; the newest minor the constraint admits runs only the suite, since
+    # PHPStan already analyses the whole range and the code keeps to the floor's syntax.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.5'
+            command: test
+          - php: '8.6'
+            command: test:pest
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,7 +41,7 @@ jobs:
 
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.5'
+          php-version: ${{ matrix.php }}
           coverage: none
 
       - name: Resolve Composer cache directory
@@ -44,7 +56,7 @@ jobs:
 
       - run: composer install --no-interaction --no-progress
 
-      - run: composer test
+      - run: composer ${{ matrix.command }}
 
   php-mysql:
     runs-on: ubuntu-latest

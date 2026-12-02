@@ -34,6 +34,17 @@ it("writes a custom page where the panel discovers pages, with a template named 
         ->not->toContain('Make sure to register');
 });
 
+it('writes a template that fills only blocks the panel page partial declares, since Twig ignores any other', function (): void {
+    ($this->tester)()->execute(['name' => 'Settings', '--panel' => 'makers'], ['interactive' => false]);
+    $twig = $this::getContainer()->get('twig');
+    $this::getContainer()->get('twig.loader.native_filesystem')->addPath($this->templates);
+
+    $parent = $twig->load('@SylamentPanels/partials/Page/index.html.twig')->getBlockNames();
+
+    expect(array_diff($twig->load('sylament/makers/pages/settings.html.twig')->getBlockNames(), $parent))->toBe([])
+        ->and($parent)->toContain('page_content');
+});
+
 it("goes in the panel's convention, with the reminder, when the panel discovers no pages, and never under components", function (): void {
     $tester = ($this->tester)();
 

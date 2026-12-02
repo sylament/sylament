@@ -5,8 +5,10 @@ declare(strict_types=1);
 use TwigCsFixer\Config\Config;
 use TwigCsFixer\File\Finder;
 use TwigCsFixer\Rules\Delimiter\EndBlockNameRule;
+use TwigCsFixer\Rules\File\FileExtensionRule;
 use TwigCsFixer\Rules\Function\IncludeFunctionRule;
 use TwigCsFixer\Rules\Function\NamedArgumentNameRule;
+use TwigCsFixer\Rules\Node\ForbiddenFilterRule;
 use TwigCsFixer\Rules\Node\ForbiddenFunctionRule;
 use TwigCsFixer\Rules\Node\ValidConstantFunctionRule;
 use TwigCsFixer\Rules\Operator\OperatorSpacingRule;
@@ -14,12 +16,11 @@ use TwigCsFixer\Rules\Variable\VariableNameRule;
 
 $config = new Config();
 
-// Naming rules cannot be auto-fixed, so they are off unless asked for — on both the
-// Config and the Ruleset; enabling only one silently keeps them dormant.
+// Naming rules cannot be auto-fixed, so they are off unless the config allows them; the
+// config's switch overrides the ruleset's when the config is resolved.
 $config->allowNonFixableRules();
 
 $config->getRuleset()
-    ->allowNonFixableRules()
     ->removeRule(IncludeFunctionRule::class)
     // A spread binds to its operand: `...(x ? y : {})`, never `... (x ? y : {})`.
     ->overrideRule(new OperatorSpacingRule(
@@ -36,7 +37,10 @@ $config->getRuleset()
     // One attribute implementation: sy_attrs() and sy_classes(), never twig/html-extra's
     // helpers, which are not a declared dependency and no consumer app must register.
     ->addRule(new ForbiddenFunctionRule(['html_attr', 'html_classes']))
-    ->addRule(new EndBlockNameRule());
+    ->addRule(new EndBlockNameRule())
+    // `sy_markup()` is the one way to print markup unescaped, so a second route stays closed.
+    ->addRule(new ForbiddenFilterRule(['raw']))
+    ->addRule(new FileExtensionRule());
 
 return $config->setFinder(
     new Finder()

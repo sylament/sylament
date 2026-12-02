@@ -42,6 +42,7 @@ The cost is a `data-turbo="true"` form: Turbo fetches its redirect target once a
 Back and Forward within a page are Turbo's restoration visit, which fires `turbo:visit` with the action `restore` and no request, no dialog and no `beforeunload`, and Turbo would put its snapshot of the page back over a dirty form: the skip link then Back is the case, since the link adds a history entry on the same page.
 So the controller turns a restoration visit into `window.location.reload()` and never resumes that visit's `turbo:before-render`, so the render cannot replace a dirty form before the prompt is answered, and the [unsaved-changes alert](unsaved-changes-alert.md#the-spa-arm-guards-a-drive-visit-and-leaves-back-and-forward-to-turbo)'s `beforeunload` prompts on a dirty form: cancelling keeps the page and its edits, and accepting or a clean form reloads.
 The reload starts at `turbo:visit`, not at `turbo:before-render`, because a cancelled prompt would otherwise leave a paused render that swallows the next restoration's `turbo:before-render`, and a second Back or Forward would do nothing at all.
+The pause holds only the restoration's own render: the first `turbo:before-render` after it clears the controller's flag, so after a cancelled prompt the 4xx or 5xx page a `data-turbo="true"` form answers with still renders.
 A frame link with a `data-turbo-action` never reaches a restoration visit in such a panel: `turbo:before-visit` turns it into a full load first.
 
 ### An application with `ux-turbo` loses Drive in every panel until it calls `spa()`

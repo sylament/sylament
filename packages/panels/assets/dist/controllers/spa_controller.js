@@ -71,6 +71,7 @@ class spa_controller_default extends Controller {
   };
   #onBeforeRender = (event) => {
     if (this.#restoring) {
+      this.#restoring = false;
       event.preventDefault();
     }
   };

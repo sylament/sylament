@@ -118,6 +118,7 @@ export default class extends Controller<HTMLElement> {
 
   #onBeforeRender = (event: Event): void => {
     if (this.#restoring) {
+      this.#restoring = false;
       event.preventDefault();
     }
   };

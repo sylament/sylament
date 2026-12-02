@@ -401,8 +401,8 @@ jobs:
           package_directory: 'packages/${{ matrix.package }}'
           repository_organization: 'sylament'
           repository_name: '${{ matrix.package }}'
-          user_name: "Martin Petricko"
-          user_email: "matopetricko@gmail.com"
+          user_name: "github-actions[bot]"
+          user_email: "41898282+github-actions[bot]@users.noreply.github.com"
 
       # with tag
       -
@@ -415,5 +415,5 @@ jobs:
           package_directory: 'packages/${{ matrix.package }}'
           repository_organization: 'sylament'
           repository_name: '${{ matrix.package }}'
-          user_name: "Martin Petricko"
-          user_email: "matopetricko@gmail.com"
+          user_name: "github-actions[bot]"
+          user_email: "41898282+github-actions[bot]@users.noreply.github.com"

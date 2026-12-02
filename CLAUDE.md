@@ -73,6 +73,7 @@ Rules in `.claude/rules/` load after any tool call that touches a file their `pa
 | --- | --- | --- |
 | `bundles.md` | `packages/*/src/*Bundle.php`, `packages/*/src/DependencyInjection/**` | How a bundle wires its services, config tree, asset path and components. |
 | `catalogues.md` | `packages/*/translations/**` | How translation catalogues are named and keyed, which domains a package names, validator messages. |
+| `ci.md` | `/.github/**` | How the CI workflow pins its actions and scopes its secrets. |
 | `colors.md` | `packages/*/src/Colors/**`, `packages/support/src/Twig/Extension/ColorExtension.php` | How a colour is named, how a contrast policy picks its shade, and how policies register. |
 | `css.md` | `packages/*/assets/src/styles/**` | How component stylesheets are written, scoped and coloured, and what the CSS build generates. |
 | `docs.md` | `/docs/progress/**`, `/docs/internals/**` | Where documentation lives, and the rules every docs file follows. |

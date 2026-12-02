@@ -294,7 +294,7 @@ A block (T4), a context variable (T5), a `sy-` class (S1) and a Contract item (J
 One artefact per kind of surface, each the recommended form rather than a menu.
 Each runtime channel is built, with a test, in the change that first renames something on its surface; the row is Stable from 1.0 regardless, because no rename can land without its channel.
 The PHP channel needs no further artefact: `.claude/rules/stability.md` says how to write a deprecation, and `expectUserDeprecationMessage()` sees the silenced deprecation `trigger_deprecation()` raises, so a test pins one; nothing calls it yet.
-Why a silenced deprecation no test expects does not fail the run is in [test infrastructure](test-infrastructure.md#why-does-a-silenced-deprecation-not-fail-the-suite).
+Which deprecations fail the run, and why Sylament's own are left to the test that expects them, is in [test infrastructure](test-infrastructure.md#which-deprecations-fail-the-suite).
 
 ### A PHP method
 

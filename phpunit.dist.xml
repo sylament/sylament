@@ -3,13 +3,20 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php"
          colors="true"
+         beStrictAboutOutputDuringTests="true"
          failOnDeprecation="true"
          failOnNotice="true"
+         failOnPhpunitDeprecation="true"
+         failOnPhpunitNotice="true"
+         failOnPhpunitWarning="true"
+         failOnRisky="true"
          failOnWarning="true"
 >
     <php>
+        <ini name="memory_limit" value="2G"/>
         <env name="KERNEL_CLASS" value="Sylament\Tests\Fixtures\Kernel"/>
-        <env name="APP_ENV" value="test"/>
+        <env name="APP_ENV" value="test" force="true"/>
+        <env name="DOCTRINE_DEPRECATIONS" value="trigger"/>
     </php>
 
     <testsuites>
@@ -22,7 +29,7 @@
         <bootstrap class="Sylament\Tests\Infrastructure\PHPUnit\TestDatabaseExtension"/>
     </extensions>
 
-    <source ignoreIndirectDeprecations="true">
+    <source ignoreIndirectDeprecations="true" ignoreSuppressionOfDeprecations="true">
         <include>
             <directory>packages/actions/src</directory>
             <directory>packages/forms/src</directory>
@@ -33,6 +40,15 @@
             <directory>packages/support/src</directory>
             <directory>packages/tables/src</directory>
             <directory>packages/widgets/src</directory>
+            <directory>apps/website/src</directory>
+            <directory>docs/public</directory>
         </include>
+        <deprecationTrigger>
+            <method>Doctrine\Deprecations\Deprecation::trigger</method>
+            <method>Doctrine\Deprecations\Deprecation::triggerIfCalledFromOutside</method>
+        </deprecationTrigger>
+        <deprecationFilters>
+            <deprecationFilter className="Sylament\Tests\Infrastructure\PHPUnit\OwnDeprecationFilter"/>
+        </deprecationFilters>
     </source>
 </phpunit>

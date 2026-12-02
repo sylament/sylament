@@ -61,10 +61,12 @@ The coordinator runs no test, and it seals PHPUnit's event facade before it boot
 
 Debug stays on: a run recompiles its container when a fixture changes, and Symfony checks freshness once per process. Two edits escape that check. ux-icons keeps each icon it renders in a cache pool under the kernel's cache directory, keyed by the icon's name, so an edited fixture SVG renders its old markup until every `cache/` under `var/tests/` is removed; a new SVG has no entry yet and is read on first use. The other is an edit inside `Kernel::build()` or a compiler pass (below).
 
-## Why does a silenced deprecation not fail the suite?
+## Which deprecations fail the suite?
 
-`expectUserDeprecationMessage()` sees a silenced `trigger_deprecation()`, so a test pins a deprecation Sylament ships.
-A silenced deprecation no test expects does not fail the run, which a run in one process still prints as deprecated, because PHPUnit drops a suppressed one from the issues that fail a run unless `ignoreSuppressionOfDeprecations` is set, and setting it would fail even an expected one: PHPUnit's collector records the expected deprecation but exempts it from nothing, and `phpunit.dist.xml` sets `failOnDeprecation="true"`.
+`phpunit.dist.xml` sets `failOnDeprecation="true"` and counts a silenced deprecation too (`ignoreSuppressionOfDeprecations`), because Symfony's `trigger_deprecation()` and Doctrine both raise theirs through `@trigger_error`, which PHPUnit otherwise drops: without it, a call to a deprecated Symfony or Doctrine API printed as deprecated and still passed.
+It counts one only when code listed in `<source>` makes the call that raises it (`ignoreIndirectDeprecations`): every package's `src/`, the website's `src/` and the `docs/public/` examples, so the website and the examples are held to the same line as shipped code, and a vendor deprecating something another vendor calls fails nothing here.
+Doctrine raises a deprecation only when `DOCTRINE_DEPRECATIONS` is `trigger`, which the configuration sets, and raises it from inside its own `Deprecation` class, so `<deprecationTrigger>` names that class's `trigger()` and `triggerIfCalledFromOutside()`, and PHPUnit then attributes the deprecation to the code that called the deprecated API rather than to Doctrine calling itself.
+Sylament's own deprecations (`Since sylament/<pkg> …`) are exempt through `OwnDeprecationFilter`: each is pinned by a test that expects it with `expectUserDeprecationMessage()`, which still sees it and still fails when it never comes, while counting suppressed deprecations without the filter would fail even that expected one, since PHPUnit's collector records an expected deprecation but exempts it from nothing.
 
 ## Why does `tearDown()` reset every static instance?
 
@@ -94,6 +96,11 @@ A test file declares no helper function, for the reasons in [testing.md](testing
 ## Why do the test scripts turn Xdebug off?
 
 Every `composer test:*` script that runs Pest sets `XDEBUG_MODE=off` first. A PHP build that loads Xdebug in its default `develop` mode instruments every function call, and Composer hands its scripts the PHP configuration it was started with, so on such a machine each live request a test makes costs about 73 ms against 8.5 ms without it, and the root suite runs about five times slower. A coverage run needs no Xdebug either: pcov serves `--coverage-*`. CI loads no Xdebug at all (`coverage: none`), so the variable changes nothing there. A run through `vendor/bin/pest` directly, as an IDE or a step debugger starts it, keeps whatever mode the machine sets.
+
+## Why does the suite set its own PHP settings?
+
+`phpunit.dist.xml` sets `memory_limit` to 2G, because a worker builds the fixture kernel's container on its first test and a fresh `php.ini`'s 128M stops it there, so the suite would depend on how each machine's PHP happens to be configured; and it forces `APP_ENV=test` over a value the shell exports, which would otherwise boot the kernel in an environment the fixtures do not define.
+It also fails a test that prints output or asserts nothing (`beStrictAboutOutputDuringTests`, `failOnRisky`), and fails on PHPUnit's own deprecations, notices and warnings, so a PHPUnit feature the suite relies on is replaced before the major that removes it.
 
 ## What does PHPStan analyse in the root suite?
 

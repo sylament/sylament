@@ -120,7 +120,8 @@ Filament's `$tableRecordsPerPage` is a plain public Livewire property whose gett
 Sylament stores the raw client string in a `#[LiveProp(writable: true)] ?string $tableRecordsPerPage` and re-derives the answer in `getTableRecordsPerPage()` on **every** call: null passes through, `'all'` passes through, a numeric string becomes an `int`, anything else becomes null, and the result must then appear in `getPaginationPageOptions()` or the table's `getDefaultPaginationPageOption()` is returned instead.
 
 The reason is that the prop is writable, and a writable `LiveProp` is client input.
-UX LiveComponent checksums the props it hydrates, but a **writable** one is exempt by design (that is what writable means), so the `onUpdated` hook is not a gate: it runs when the client *tells* it the value changed, and a forged hydration payload never calls it.
+UX LiveComponent checksums every prop it sent, a writable one included, and takes a client's change only from the request's `updated` bag, which carries no checksum.
+The `onUpdated` hook is not a gate: it runs only in a request whose `updated` bag names the prop, so a value that mount data or the session put there never passes through it.
 Validating in the getter makes the forgery irrelevant instead of trying to catch it: the value reaching a `records()` closure is always one the table declared, whatever the payload said.
 That matters because the closure will use it as a `LIMIT`.
 

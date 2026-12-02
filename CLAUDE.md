@@ -84,6 +84,7 @@ Rules in `.claude/rules/` load after any tool call that touches a file their `pa
 | `panels.md` | `packages/panels/src/**/*.php` | How a shipped panel page or relation manager declares itself a live component. |
 | `php.md` | `packages/*/src/**/*.php` | How shipped PHP is written, from closure evaluation and typing to traits, identity and comments. |
 | `public-docs.md` | `/docs/public/**`, `/apps/website/**` | How docs pages, their examples, previews and the site shell are written. |
+| `security.md` | `packages/*/src/{Columns,Components,Concerns,Filters,Query,State,Uploads}/**`, `packages/actions/src/*.php`, `packages/panels/src/{Pages,Resources,Twig/Components}/**` | What code that reads a live request may trust, and how it resolves what the client names. |
 | `stability.md` | `packages/*/src/**`, `packages/*/templates/**`, `packages/*/assets/src/**`, `packages/*/translations/**` | What each shipped surface promises extenders, and how names are marked and deprecated. |
 | `test-database.md` | `/tests/Fixtures/src/Entity/**`, `/tests/Fixtures/src/SecondaryEntity/**`, `/tests/Infrastructure/Doctrine/**`, `/tests/Fixtures/src/*/Doctrine/**`, `/tests/Fixtures/config/packages/*.php` | The root suite's database, entities and Doctrine fixtures, statement counts and cleanup. |
 | `test-infrastructure.md` | `/tests/Fixtures/**`, `/tests/Infrastructure/**`, `/tests/TestCase.php`, `/tests/TestCaseTest.php`, `/tests/Pest.php`, `/phpunit.dist.xml` | The root suite's kernel, configuration, fixture areas, writable paths and run isolation. |

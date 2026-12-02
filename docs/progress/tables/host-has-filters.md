@@ -140,7 +140,7 @@ It is the key the table files the filter under *and* the state-path segment its 
 What the plain read costs is the `null` a missing key would have produced anyway, so the arms match.
 
 The shape check is the part that is not just a simplification.
-Both bags are **writable** `LiveProp`s, which ux-live-component exempts from the prop checksum by design: the client can put anything under any key, and a forged or merely stale payload can leave a string where a filter's state map should be.
+Both bags are **writable** `LiveProp`s, which a client changes through the request's `updated` bag, and ux-live-component checksums only the props it sent: the client can put anything under any key, and a forged or merely stale payload can leave a string where a filter's state map should be.
 Validating on read means the filter layer receives either a state map or `null`, never a scalar it will index into; the same posture the per-page getter takes, for the same reason.
 The check is **field-keyed**, not merely `is_array()`: a slice whose keys are not all strings is a list the client put where a map belongs, which is not a state map either, so it reads as `null` too, as the declared `array<string, mixed>|null` return says.
 A slice that reads as `null` reaches a filter as `[]`, through the same `?? []` a missing key takes.

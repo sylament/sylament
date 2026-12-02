@@ -1,6 +1,6 @@
 ---
 name: lane-setup
-description: Use when creating a git worktree for a lane of parallel work, starting an agent in one, or writing the brief of any agent that runs gates or commits.
+description: Use when creating a git worktree for a lane of parallel work, starting an agent in one, or writing the brief of any agent that runs gates or commits, or of a final review.
 ---
 # Lane setup
 
@@ -49,3 +49,7 @@ Put these in the brief of every agent that runs gates or commits, in a worktree 
 - **Run every gate in the foreground (no `run_in_background`, Monitor or polling), and `rm -rf var/tests/<run>` when done,** because an agent that waits on a background command is cut off and silently re-run over a dirty tree, and each run directory holds 1–7 GB.
 - **Stage each path as its own argument, then read `git show --stat HEAD`,** because a path list passed as one word stages nothing new and commits only what was already staged.
 - **Never run `composer format` while another agent may have a mutant in place,** because Rector bakes the mutant into the commit.
+
+Put this in the brief of every final review, whether or not its agent runs gates or commits:
+
+- **Ask for a security pass over everything the branch lets a client decide (a live prop or argument, an `#[Exposed]` method, a request value, a file path),** because a task review sees one task and passes over what the parts allow together.

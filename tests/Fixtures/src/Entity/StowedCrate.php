@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Tests\Fixtures\Entity;
 
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -20,7 +21,7 @@ class StowedCrate
     public int $id;
 
     #[ORM\Version]
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(type: Types::INTEGER)]
     public int $revision = 1;
 
     #[ORM\Column(insertable: false, updatable: false, options: ['default' => 7], generated: 'INSERT')]

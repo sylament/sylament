@@ -17,13 +17,16 @@ return RectorConfig::configure()
         __DIR__ . '/apps/website/src',
         __DIR__ . '/docs/public',
     ])
-    ->withPhpSets(php85: true)
+    ->withPhpSets()
     ->withPreparedSets(
         deadCode: true,
         codeQuality: true,
         codingStyle: true,
         typeDeclarations: true,
         privatization: true,
+        rectorPreset: true,
+        phpunitCodeQuality: true,
+        doctrineCodeQuality: true,
     )
     ->withImportNames()
     ->withSkip([

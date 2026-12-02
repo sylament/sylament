@@ -99,13 +99,13 @@ trait TestsForms
 
         [$host, $schema] = $this->getFormErrorsHostAndSchema($form);
 
-        Assert::assertTrue($this->getFormErrors($host, $schema) !== [], 'Component has no errors.');
+        Assert::assertNotSame([], $this->getFormErrors($host, $schema), 'Component has no errors.');
 
         foreach ($keys as $key => $value) {
             if (is_int($key)) {
                 $path = $this->getFormErrorPath($schema, $value);
 
-                Assert::assertTrue($host->getErrorsForSchemaStatePath($path) !== [], "Component missing error: {$path}");
+                Assert::assertNotSame([], $host->getErrorsForSchemaStatePath($path), "Component missing error: {$path}");
 
                 continue;
             }
@@ -139,11 +139,15 @@ trait TestsForms
         if ($keys === []) {
             $errors = $this->getFormErrors($host, $schema);
 
-            Assert::assertTrue($errors === [], 'Component has errors: ' . implode(', ', array_map(
-                static fn(string $path, array $messages): string => '"' . $path . '" => ["' . implode('", "', $messages) . '"]',
-                array_keys($errors),
+            Assert::assertSame(
+                [],
                 $errors,
-            )));
+                'Component has errors: ' . implode(', ', array_map(
+                    static fn(string $path, array $messages): string => '"' . $path . '" => ["' . implode('", "', $messages) . '"]',
+                    array_keys($errors),
+                    $errors,
+                )),
+            );
 
             return $this;
         }
@@ -152,7 +156,7 @@ trait TestsForms
             if (is_int($key)) {
                 $path = $this->getFormErrorPath($schema, $value);
 
-                Assert::assertFalse($host->getErrorsForSchemaStatePath($path) !== [], "Component has error: {$path}");
+                Assert::assertSame([], $host->getErrorsForSchemaStatePath($path), "Component has error: {$path}");
 
                 continue;
             }

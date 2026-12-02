@@ -101,7 +101,7 @@ Which tokens are promised, and which variables are knobs, is in [stability.md](.
 [`index.css`](../../../packages/support/assets/src/styles/index.css) is also the stylesheet entry an application's own Tailwind compiles into a custom theme, as Filament's `theme.css` is the file `make:filament-theme` imports, so one list of package stylesheets feeds both the precompiled sheet and every theme.
 It imports every package's aggregator, so it compiles whenever `sylament/panels` is installed: panels requires every Sylament package, infolists and widgets included although its own `src/` imports neither, as Filament's `filament/filament` requires `filament/infolists` and `filament/widgets`.
 It imports neither Tailwind's preflight nor the Inter faces: support's scoped preflight comes with `core.css`, and the faces load from their own sheet.
-Its path is a promised entry ([stability.md](../../internals/stability.md#stylesheet-entries)), so each package's `.gitattributes` ships `assets/src/styles/` while the TypeScript sources stay export-ignored, and panels' [`check-theme-entry.mjs`](../../../packages/panels/assets/scripts/check-theme-entry.mjs) compiles it from a simulated install of panels in CI.
+Its path is a promised entry ([stability.md](../../internals/stability.md#stylesheet-entries)), so each package's `.gitattributes` ships `assets/src/styles/` while the TypeScript sources stay export-ignored.
 How a theme file imports it, and how a panel links the compiled sheet, is in [assets.md](../panels/assets.md#a-custom-theme-is-its-own-compiled-sheet-that-replaces-sylaments).
 
 ### The generated sheets are committed, so the scoped preflight is frozen at Sylament's Tailwind
@@ -121,7 +121,6 @@ The consequence is that a custom theme gets the preflight of the Tailwind versio
 [`tailwind-bridge.css`](../../../packages/support/assets/src/styles/tailwind-bridge.css) is a source file an application imports into its own Tailwind entry after `@import "tailwindcss"`.
 Its `@custom-variant dark` makes the application's `dark:` utilities follow the `.dark` class Sylament's theme switching sets, and its `@theme inline` block points `--color-<palette>-<shade>` at `--sy-<palette>-<shade>` for the six shipped palettes, so the application's `bg-primary-600` paints Sylament's primary, a panel's own palette included.
 Spacing, radius and type stay the application's own, because a bridge that retuned the application's utilities would bring back the collision `theme(inline)` removes.
-Panels' [`check-theme-entry.mjs`](../../../packages/panels/assets/scripts/check-theme-entry.mjs) compiles an application entry importing it and checks the mapped colour and the class-based variant in the output.
 
 ### The colour policies are registered public
 

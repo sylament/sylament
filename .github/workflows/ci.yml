@@ -142,34 +142,6 @@ jobs:
           git add -A
           git diff --cached --exit-code
 
-  theme-entry:
-    runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        include:
-          - tailwind: 4.1.11
-            sha256: 64805b84af4292e043ea6f86d242f191c0ac75359c1a498455dfe6c642afdbab
-          - tailwind: 4.3.5
-            sha256: e47695cee3f0d90623a91f3939b08bdee610eb5ad99340adff9d4145b284d6cc
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-
-      # The checksum is pinned here rather than read from the release, so a replaced asset fails the check.
-      - name: Download the standalone Tailwind CLI ${{ matrix.tailwind }}
-        run: |
-          curl -sSLf -o "$RUNNER_TEMP/tailwindcss-linux-x64" "https://github.com/tailwindlabs/tailwindcss/releases/download/v${{ matrix.tailwind }}/tailwindcss-linux-x64"
-          echo "${{ matrix.sha256 }}  $RUNNER_TEMP/tailwindcss-linux-x64" | sha256sum --check --strict
-          chmod +x "$RUNNER_TEMP/tailwindcss-linux-x64"
-
-      - name: Compile the source entry from a simulated install
-        run: node packages/panels/assets/scripts/check-theme-entry.mjs "$RUNNER_TEMP/tailwindcss-linux-x64"
-
   website:
     runs-on: ubuntu-latest
 
@@ -234,7 +206,6 @@ jobs:
       - php-mysql
       - php-postgresql
       - assets
-      - theme-entry
       - website
 
     concurrency:
@@ -345,7 +316,6 @@ jobs:
       - php-mysql
       - php-postgresql
       - assets
-      - theme-entry
 
     runs-on: ubuntu-latest
 

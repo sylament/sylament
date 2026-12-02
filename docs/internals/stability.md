@@ -222,7 +222,7 @@ The source entry, `support/assets/src/styles/index.css`, the file the precompile
 It imports support's `core.css` and every package's aggregator, so it compiles whenever `sylament/panels` is installed, since panels requires every package.
 Every package therefore ships `assets/src/styles/`, with the generated sheets that sit in it (support's `preflight.generated.css`, forms' `filepond.generated.css` and `cropper.generated.css`), and export-ignores only its TypeScript sources, its build scripts and its `tsconfig.json`.
 Support's `tailwind-bridge.css` is for the application's own Tailwind entry instead: it maps the application's colour utilities onto the `--sy-` palettes and its `dark:` variant onto the `.dark` class, and nothing else.
-CI's `theme-entry` job compiles the source entry from a simulated install with the standalone Tailwind CLI 4.1.11 and 4.3.5 (`panels/assets/scripts/check-theme-entry.mjs`), because `theme(inline)` is not on Tailwind's theme documentation page and the entry is a promise.
+No gate compiles the source entry from an install, so a change to a stylesheet it imports is checked by compiling a custom theme by hand.
 
 ## JavaScript and the live protocol
 

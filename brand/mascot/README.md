@@ -18,8 +18,8 @@ Sylament's mascot: a beaver who builds. She is a she, and her name is said "sill
 
 ## Using her
 
-- She belongs on the website: the coming-soon page, the docs, error pages, empty states, talks and stickers.
-- She never appears inside the panel, which is the users' own application, and never in place of the logo, the favicon or the avatar.
+- She belongs on the website: the coming-soon page, error pages, empty states, talks and stickers.
+- She never appears on a docs page, never inside the panel, which is the users' own application, and never in place of the logo, the favicon or the avatar.
 - Keep her whole: never recolour, stretch or redraw her, never crop through her face, and keep her white rim, which is what holds her on a dark ground.
 - Her head reads down to 64 px. The coming-soon sign needs about 300 px of width for its words to read.
 - The sign's words are part of `sylli-coming-soon.png`, so give that image an alt text that says them: "Sylli the beaver nailing up a wooden sign that reads Coming soon".

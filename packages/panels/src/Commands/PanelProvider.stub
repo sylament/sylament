@@ -17,7 +17,7 @@ final class {{ class }} extends PanelProvider
             ->id('{{ id }}')
             ->path('{{ id }}'){{ default }}
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::Plum,
             ])
             ->discoverResources(in: dirname(__DIR__) . '/Sylament/{{ components_directory }}Resources', for: 'App\Sylament\{{ components_namespace }}Resources')
             ->discoverPages(in: dirname(__DIR__) . '/Sylament/{{ components_directory }}Pages', for: 'App\Sylament\{{ components_namespace }}Pages')

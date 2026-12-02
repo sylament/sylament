@@ -7,6 +7,7 @@ use Sylament\Panels\Commands\InstallCommand;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
+use Sylament\Support\Colors\Color;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\AssetMapper\Exception\RuntimeException as AssetMapperRuntimeException;
 use Symfony\Component\Console\Command\Command;
@@ -179,7 +180,7 @@ it("reads an empty controllers.json as one that imports nothing", function (): v
         ->and(($this->display)($tester))->not->toContain('controllers.json');
 });
 
-it('creates a panel provider under the id it is given, its first letter lowercased, the default panel when the application has none', function (string $answer, string $id, string $class, bool $first): void {
+it('creates a panel provider under the id it is given, its first letter lowercased, the default panel when the application has none, painting Plum as its primary', function (string $answer, string $id, string $class, bool $first): void {
     $tester = $this->installCommand($this->project, panelRegistry: $first ? new PanelRegistry([]) : null);
     $tester->setInputs([$answer]);
 
@@ -191,7 +192,8 @@ it('creates a panel provider under the id it is given, its first letter lowercas
 
     expect($panel->getId())->toBe($id)
         ->and($panel->getPath())->toBe($id)
-        ->and($panel->isDefault())->toBe($first);
+        ->and($panel->isDefault())->toBe($first)
+        ->and($panel->getColors())->toBe(['primary' => Color::Plum]);
 })->with([
     'the first panel' => ['billing', 'billing', 'BillingPanelProvider', true],
     'a panel beside others' => ['back-office', 'back-office', 'BackOfficePanelProvider', false],

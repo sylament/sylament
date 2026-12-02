@@ -6,6 +6,7 @@ namespace Sylament\Tests\Architecture\Trail;
 
 use Closure;
 use RuntimeException;
+use Sylament\Tests\Architecture\CaseExactPaths;
 use Sylament\Tests\Architecture\Documentation\DocumentationFiles;
 use Sylament\Tests\Architecture\TrackedFiles;
 use Symfony\Component\Yaml\Exception\ParseException;
@@ -166,13 +167,14 @@ final class Trail
         }
 
         $ports = $frontmatter['ports'] ?? [];
+        $exactPaths = new CaseExactPaths();
 
         foreach (self::isStringList($ports) ? $ports : [] as $port) {
             $absolute = $this->root . '/' . mb_rtrim($port, '/');
 
             $violation = match (true) {
                 !str_starts_with($port, 'vendor/filament/') => 'is not under vendor/filament/',
-                !file_exists($absolute) => 'does not exist',
+                !$exactPaths->exists($absolute) => 'does not exist',
                 is_dir($absolute) && !str_ends_with($port, '/') => 'is a directory, so it ends with /',
                 !is_dir($absolute) && str_ends_with($port, '/') => 'is a file, so it does not end with /',
                 default => null,
@@ -524,6 +526,7 @@ final class Trail
     public function referenceViolations(): array
     {
         $violations = [];
+        $exactPaths = new CaseExactPaths();
         $sources = array_filter(
             $this->tracked(),
             static fn(string $path): bool => 1 === preg_match('#^packages/.+\.php$|^tests/.+\.php$|^docs/internals/[^/]+\.md$#', $path),
@@ -541,7 +544,7 @@ final class Trail
                     continue;
                 }
 
-                if (!is_file($this->root . '/' . $path)) {
+                if (!is_file($this->root . '/' . $path) || !$exactPaths->exists($this->root . '/' . $path)) {
                     $violations[] = "{$at}: names {$path}, which does not exist";
 
                     continue;

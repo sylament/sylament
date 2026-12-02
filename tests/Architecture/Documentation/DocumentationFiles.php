@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Tests\Architecture\Documentation;
 
+use Sylament\Tests\Architecture\CaseExactPaths;
 use Sylament\Tests\Architecture\TrackedFiles;
 
 /**
@@ -99,6 +100,7 @@ final class DocumentationFiles
     public static function brokenLinks(string $root, string $file): array
     {
         $broken = [];
+        $exactPaths = new CaseExactPaths();
 
         preg_match_all('/\]\(([^)\s]+)\)/', self::prose((string) file_get_contents($root . '/' . $file)), $matches);
 
@@ -110,7 +112,7 @@ final class DocumentationFiles
             [$path, $anchor] = array_pad(explode('#', $target, 2), 2, null);
             $resolved = '' === $path ? $root . '/' . $file : dirname($root . '/' . $file) . '/' . rawurldecode((string) $path);
 
-            if (!file_exists($resolved)) {
+            if (!$exactPaths->exists($resolved)) {
                 $broken[] = "{$target} (no such file)";
 
                 continue;
@@ -131,11 +133,12 @@ final class DocumentationFiles
     {
         $root = self::repositoryRoot();
         $missing = [];
+        $exactPaths = new CaseExactPaths();
 
         preg_match_all('/`((?:packages|docs|\.claude|tests|vendor\/filament)\/[^`\s]*|CLAUDE\.md|composer\.json|package\.json|pnpm-workspace\.yaml|biome\.json|tsconfig\.base\.json)`/', $content, $matches);
 
         foreach (array_unique($matches[1]) as $path) {
-            if (1 === preg_match('/[*{}<>$]|\.\.\./', $path) || file_exists($root . '/' . mb_rtrim($path, '/')) || self::isIgnored($path)) {
+            if (1 === preg_match('/[*{}<>$]|\.\.\./', $path) || $exactPaths->exists($root . '/' . mb_rtrim($path, '/')) || self::isIgnored($path)) {
                 continue;
             }
 

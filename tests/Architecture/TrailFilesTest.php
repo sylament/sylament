@@ -141,10 +141,11 @@ it('lists what a frontmatter breaks', function (array $frontmatter, array $viola
     'an empty description' => [['description' => ' ', 'ports' => [], 'owns' => []], ['description is one non-empty line']],
     'ports as a string' => [['description' => 'X.', 'ports' => 'Field.php', 'owns' => null], ['ports is a list of paths, [] when empty', 'owns is a list of paths, [] when empty']],
     'bad ports entries' => [
-        ['description' => 'X.', 'ports' => ['packages/forms/src/X.php', 'vendor/filament/forms/src/Gone.php', 'vendor/filament/forms/src/Concerns', 'vendor/filament/forms/src/Field.php/'], 'owns' => []],
+        ['description' => 'X.', 'ports' => ['packages/forms/src/X.php', 'vendor/filament/forms/src/Gone.php', 'vendor/filament/forms/src/field.php', 'vendor/filament/forms/src/Concerns', 'vendor/filament/forms/src/Field.php/'], 'owns' => []],
         [
             'ports entry packages/forms/src/X.php is not under vendor/filament/',
             'ports entry vendor/filament/forms/src/Gone.php does not exist',
+            'ports entry vendor/filament/forms/src/field.php does not exist',
             'ports entry vendor/filament/forms/src/Concerns is a directory, so it ends with /',
             'ports entry vendor/filament/forms/src/Field.php/ is a file, so it does not end with /',
         ],
@@ -236,7 +237,7 @@ it('resolves every ownable file to the longest entry that matches it', function 
 it('checks the trail paths and quoted titles that code and docs/internals cite', function (): void {
     $files = [
         TrailFixture::docs('alpha/widget.md') => "# Widget (alpha)\n\n## Details\n\n### `fill()` resurrects its pre-fill items\n",
-        'packages/alpha/src/Ref.php' => "<?php\n/*\n * Recorded in `" . TrailFixture::docs('alpha/widget.md') . "` (\"fill() resurrects its\n * pre-fill items\"), and in " . TrailFixture::docs('alpha/gone.md') . ".\n */\n",
+        'packages/alpha/src/Ref.php' => "<?php\n/*\n * Recorded in `" . TrailFixture::docs('alpha/widget.md') . "` (\"fill() resurrects its\n * pre-fill items\"), and in " . TrailFixture::docs('alpha/gone.md') . ".\n * Mis-cased: " . TrailFixture::docs('alpha/Widget.md') . ".\n */\n",
         'docs/internals/notes.md' => "# Notes\n\nSee `" . TrailFixture::docs('alpha/widget.md') . "`, section \"Details\".\nSee `" . TrailFixture::docs('alpha/widget.md') . "`, \"A heading that is gone\".\nSee " . TrailFixture::docs('alpha/widget.md') . ' ("Gadget") too.' . "\n",
         'docs/internals/deep/skipped.md' => TrailFixture::docs('alpha/gone.md') . "\n",
     ];
@@ -245,6 +246,7 @@ it('checks the trail paths and quoted titles that code and docs/internals cite',
     try {
         expect(new Trail($root, TrailFixture::tracked($files))->referenceViolations())->toBe([
             'packages/alpha/src/Ref.php:4: names ' . TrailFixture::docs('alpha/gone.md') . ', which does not exist',
+            'packages/alpha/src/Ref.php:5: names ' . TrailFixture::docs('alpha/Widget.md') . ', which does not exist',
             'docs/internals/notes.md:4: ' . TrailFixture::docs('alpha/widget.md') . ' has no heading containing "A heading that is gone"',
             'docs/internals/notes.md:5: ' . TrailFixture::docs('alpha/widget.md') . ' has no heading containing "Gadget"',
         ]);

@@ -25,13 +25,13 @@ it('turns headings into GitHub anchors', function (string $heading, string $anch
     'an accented letter' => ['Čo je nové', 'čo-je-nové'],
 ]);
 
-it('finds a broken link and a broken anchor', function (): void {
+it('finds a broken link, a mis-cased link and a broken anchor', function (): void {
     $root = WorkerDirectory::path() . '/' . uniqid('documentation-probe-', true);
     new Filesystem()->dumpFile($root . '/docs/internals/principles.md', "# Principles\n");
-    new Filesystem()->dumpFile($root . '/docs/probe.md', "# Probe `Code` heading\n\n[here](#probe-code-heading) [gone](no-such-file.md) [bad](internals/principles.md#no-such-heading) [ok](internals/principles.md) `[code](ignored.md)`\n");
+    new Filesystem()->dumpFile($root . '/docs/probe.md', "# Probe `Code` heading\n\n[here](#probe-code-heading) [gone](no-such-file.md) [bad](internals/principles.md#no-such-heading) [ok](internals/principles.md) [case](Internals/principles.md) `[code](ignored.md)`\n");
 
     try {
-        expect(DocumentationFiles::brokenLinks($root, 'docs/probe.md'))->toBe(['no-such-file.md (no such file)', 'internals/principles.md#no-such-heading (no such heading)']);
+        expect(DocumentationFiles::brokenLinks($root, 'docs/probe.md'))->toBe(['no-such-file.md (no such file)', 'internals/principles.md#no-such-heading (no such heading)', 'Internals/principles.md (no such file)']);
     } finally {
         new Filesystem()->remove($root);
     }
@@ -77,9 +77,9 @@ it('keeps milestone labels out of docs/', function (): void {
     expect($violations)->toBe([], "Milestone labels in docs/ (state the behaviour or the missing capability instead):\n" . implode("\n", $violations));
 });
 
-it('finds a named path that does not exist', function (): void {
-    expect(DocumentationFiles::missingPaths('`CLAUDE.md`, `docs/internals/no-such-file.md`, `packages/*/src/` and `docs/superpowers/plan.md`'))
-        ->toBe(['docs/internals/no-such-file.md']);
+it('finds a named path that does not exist or differs in case', function (): void {
+    expect(DocumentationFiles::missingPaths('`CLAUDE.md`, `docs/internals/no-such-file.md`, `docs/Internals/principles.md`, `packages/*/src/` and `docs/superpowers/plan.md`'))
+        ->toBe(['docs/internals/no-such-file.md', 'docs/Internals/principles.md']);
 });
 
 it('names only repository paths that exist in the instruction files', function (): void {

@@ -52,7 +52,7 @@ it('renders at the medium size unless sized, and a size outside the scale as its
 
 it("paints in primary unless coloured, gray uncoloured, and a shade map inline beside the caller's style", function (): void {
     expect($this->renderTwigComponent('SylamentSupport:Button', content: 'Save')->crawler())
-        ->toContainElement(SupportSelectors::BUTTON . SupportSelectors::COLORED . SupportSelectors::color('primary') . '[class~="sy-bg-color-400"]', 'Save')
+        ->toContainElement(SupportSelectors::BUTTON . SupportSelectors::COLORED . SupportSelectors::color('primary') . '[class~="sy-bg-color-600"]', 'Save')
         ->and($this->renderTwigComponent('SylamentSupport:Button', ['color' => 'gray'], content: 'Save')->crawler())
         ->toContainElement(SupportSelectors::BUTTON . SupportSelectors::GRAY, 'Save')
         ->and($this->renderTwigComponent('SylamentSupport:Button', ['color' => Color::Rose, 'style' => 'width: 2rem'], content: 'Save')->crawler())
@@ -64,10 +64,10 @@ it('paints an outlined button in its text shades alone and a filled one with its
     $filled = $this->renderTwigComponent('SylamentSupport:Button', ['color' => 'primary'], content: 'Save')->crawler();
 
     expect($outlined)
-        ->toContainElement(SupportSelectors::BUTTON . SupportSelectors::OUTLINED . SupportSelectors::color('primary') . '[class~="dark:sy-text-color-500"]', 'Save')
+        ->toContainElement(SupportSelectors::BUTTON . SupportSelectors::OUTLINED . SupportSelectors::color('primary') . '[class~="dark:sy-text-color-300"]', 'Save')
         ->not->toContainElement(SupportSelectors::BACKGROUND_COLORED)
         ->and($filled)
-        ->toContainElement(SupportSelectors::BUTTON . SupportSelectors::color('primary') . ':not(' . SupportSelectors::OUTLINED . ')[class~="hover:sy-bg-color-300"]', 'Save');
+        ->toContainElement(SupportSelectors::BUTTON . SupportSelectors::color('primary') . ':not(' . SupportSelectors::OUTLINED . ')[class~="hover:sy-bg-color-500"]', 'Save');
 });
 
 it('draws its icon before its label, at the size it is given', function (): void {

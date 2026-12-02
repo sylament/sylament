@@ -15,6 +15,7 @@ The registry that holds palettes is [`color-manager.md`](color-manager.md); the 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [26 palette constants](../../../packages/support/src/Colors/Color.php) | [`Color::Slate` … `Color::Rose`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | — |
+| [`Color::Plum`](../../../packages/support/src/Colors/Color.php) | — (Sylament addition) | done | — | [diverges](#plum-is-a-palette-of-sylaments-own-listed-beside-filaments-26) |
 | [Five WCAG ratio constants](../../../packages/support/src/Colors/Color.php) | [`WCAG_AA_TEXT` … `WCAG_AAA_LARGE_TEXT`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | — |
 | [`convertToOklch()`](../../../packages/support/src/Colors/Color.php) | [`convertToOklch()`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | [diverges](#an-unparseable-colour-throws-instead-of-yielding-black) |
 | [`convertToRgb()`](../../../packages/support/src/Colors/Color.php) | [`convertToRgb()`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | — |
@@ -22,7 +23,7 @@ The registry that holds palettes is [`color-manager.md`](color-manager.md); the 
 | [`findShade()`](../../../packages/support/src/Colors/Color.php) | [`findShade()`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | — |
 | [`generatePalette()`](../../../packages/support/src/Colors/Color.php) | [`generatePalette()`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | — |
 | [`isLight()`](../../../packages/support/src/Colors/Color.php) | [`isLight()`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | — |
-| [`all()`](../../../packages/support/src/Colors/Color.php) | [`all()`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | — |
+| [`all()`](../../../packages/support/src/Colors/Color.php) | [`all()`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | [diverges](#plum-is-a-palette-of-sylaments-own-listed-beside-filaments-26) |
 | [`convertToHex()`, `hex()`, `rgb()`, `is*ContrastRatioAccessible()`](../../../packages/support/src/Colors/Color.php) | [same names](../../../vendor/filament/support/src/Colors/Color.php) | done | — | [semantics](#five-public-helpers-are-kept-for-migrating-callers-with-no-caller-in-the-port) |
 | `generateV3Palette()` | [`generateV3Palette()`](../../../vendor/filament/support/src/Colors/Color.php) | skipped | — | [diverges](#generatev3palette-is-not-ported) |
 
@@ -45,6 +46,12 @@ Replacing the formula would move shades in shipped components, which is a visual
 `convertToRgb()`, which every contrast call runs first, does perform the piecewise transform in the other direction, on the oklch side; the approximation is only in the luminance step.
 
 ## Divergences
+
+### Plum is a palette of Sylament's own, listed beside Filament's 26
+
+`Color::Plum` is Sylament's brand colour, written on the same eleven-step grid and in the same `oklch()` notation as the palettes Filament ships, and it is the palette `primary` defaults to ([diverges](color-manager.md#primary-defaults-to-plum-where-filament-uses-amber)).
+It is a public constant beside the others, and `all()` lists it as `plum`, between `purple` and `fuchsia`, so an application names it as it names any catalog palette.
+Filament's `all()` returns its 26 alone, so a caller that walks the catalog meets one palette more here.
 
 ### An unparseable colour throws instead of yielding black
 

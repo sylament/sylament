@@ -75,11 +75,12 @@ it('calls a colour light from oklch lightness 0.65', function (string $color, bo
     'a hex colour' => ['#ffffff', true],
 ]);
 
-it('names the 26 catalog palettes in lowercase, each on the eleven-shade grid', function (): void {
+it('names the 27 catalog palettes in lowercase, each on the eleven-shade grid', function (): void {
     $palettes = Color::all();
 
-    expect($palettes)->toHaveCount(26)
+    expect($palettes)->toHaveCount(27)
         ->and($palettes['rose'])->toBe(Color::Rose)
+        ->and($palettes['plum'])->toBe(Color::Plum)
         ->and(array_keys($palettes))->each->toMatch('/^[a-z]+$/')
         ->and(array_map(array_keys(...), $palettes))->each->toBe([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]);
 });

@@ -394,6 +394,21 @@ class Color
     ];
 
     /** @var array<int, string> */
+    public const array Plum = [
+        50 => 'oklch(0.978 0.016 320)',
+        100 => 'oklch(0.95 0.037 319.6)',
+        200 => 'oklch(0.9 0.071 319.2)',
+        300 => 'oklch(0.792 0.112 318.8)',
+        400 => 'oklch(0.683 0.15 318.4)',
+        500 => 'oklch(0.583 0.17 318)',
+        600 => 'oklch(0.518 0.165 317.6)',
+        700 => 'oklch(0.458 0.146 317.2)',
+        800 => 'oklch(0.398 0.122 316.8)',
+        900 => 'oklch(0.343 0.099 316.4)',
+        950 => 'oklch(0.253 0.077 316)',
+    ];
+
+    /** @var array<int, string> */
     public const array Fuchsia = [
         50 => 'oklch(0.977 0.017 320.058)',
         100 => 'oklch(0.952 0.037 318.852)',
@@ -676,6 +691,7 @@ class Color
             'indigo' => self::Indigo,
             'violet' => self::Violet,
             'purple' => self::Purple,
+            'plum' => self::Plum,
             'fuchsia' => self::Fuchsia,
             'pink' => self::Pink,
             'rose' => self::Rose,

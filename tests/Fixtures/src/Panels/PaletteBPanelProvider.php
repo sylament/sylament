@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * A panel serving the palette page whose colours and icons are each set twice: Lime and a `brand` colour, then a closure answering
- * Indigo for primary, or Teal when the main request asks `?tint=teal`; the small star, then the large one, for {@see PaletteAPanelProvider::ALIAS}.
+ * Slate for primary, or Teal when the main request asks `?tint=teal`; the small star, then the large one, for {@see PaletteAPanelProvider::ALIAS}.
  */
 final class PaletteBPanelProvider extends PanelProvider
 {
@@ -27,7 +27,7 @@ final class PaletteBPanelProvider extends PanelProvider
             ->id('palette-b')
             ->path('palette-b')
             ->colors(['primary' => Color::Lime, 'brand' => '#7c3aed'])
-            ->colors(fn (): array => ['primary' => $this->requests->getMainRequest()?->query->get('tint') === 'teal' ? Color::Teal : Color::Indigo])
+            ->colors(fn (): array => ['primary' => $this->requests->getMainRequest()?->query->get('tint') === 'teal' ? Color::Teal : Color::Slate])
             ->icons([PaletteAPanelProvider::ALIAS => 'support:star'])
             ->icons([PaletteAPanelProvider::ALIAS => 'support:star-lg'])
             ->pages([PalettePage::class]);

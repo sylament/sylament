@@ -18,7 +18,6 @@ it('leaves the icon shades short of the non-text ratio in exactly the light-mode
         PaletteCopies::stylesheet('tables', 'components/text-column.css'),
         PaletteCopies::stylesheet('support', 'components/badge.css'),
     ))->toBe([
-        'coloured item icon · primary light',
         'coloured item icon · success light',
         'coloured item icon · warning light',
         'uncoloured item icon light',

@@ -137,7 +137,7 @@ The icon's shade comes from the stylesheet rather than from its policy, which is
 Writing the icon rule the way the item's is written, `text-(--sy-text)`, would compile, ship, and paint nothing, because no class an empty map emits ever sets that variable.
 
 Those stylesheet shades are Filament's own, copied from its `columns/text.css` and `badge.css`: `text-color-500` on an `iconColor()`-coloured item icon, `text-gray-400 dark:text-gray-500` on an uncoloured one, and the same gray pair on a gray badge's icon.
-Against the surface each sits on, the table chrome's `bg-white dark:bg-gray-900` on `.sy-ta-ctn` for the item icons and the gray badge's own `bg-gray-50` for its icon, five pairings fall under the 3.0:1 a non-text element owes, all in light mode: the coloured item icon on `primary`, `success` and `warning`, the uncoloured item icon, and the gray badge icon.
+Against the surface each sits on, the table chrome's `bg-white dark:bg-gray-900` on `.sy-ta-ctn` for the item icons and the gray badge's own `bg-gray-50` for its icon, four pairings fall under the 3.0:1 a non-text element owes, all in light mode: the coloured item icon on `success` and `warning`, the uncoloured item icon, and the gray badge icon.
 They stay as Filament ships them, because raising them is a sweep of both packages' stylesheets rather than anything this column's surface can reach, and no policy ever touches them.
 The failing list is pinned exactly, over every shipped palette, so it goes red when a shade is raised and when a palette lands that fails a pairing the others pass.
 A consumer palette is outside that net: a theme that moves `primary` or `warning` changes which pairings fail.

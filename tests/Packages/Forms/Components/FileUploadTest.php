@@ -176,7 +176,7 @@ describe('render', function (): void {
 
     it('carries the link colour policy on the pond container, whose label action reads its text slots', function (): void {
         expect($this->renderSchemaComponent(FileUpload::make('document')))
-            ->toContainElement(Selectors::FILE_UPLOAD_POND . SupportSelectors::COLORED . SupportSelectors::color('primary') . SupportSelectors::textShades(700, 400) . '[data-live-ignore]');
+            ->toContainElement(Selectors::FILE_UPLOAD_POND . SupportSelectors::COLORED . SupportSelectors::color('primary') . SupportSelectors::textShades(600, 300) . '[data-live-ignore]');
     });
 });
 

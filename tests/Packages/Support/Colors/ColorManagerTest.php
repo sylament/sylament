@@ -13,15 +13,29 @@ use Sylament\Tests\Fixtures\Support\Colors\FixedColorPolicy;
 use Sylament\Tests\Fixtures\Support\Colors\OffSlotColorPolicy;
 use Sylament\Tests\Fixtures\Support\SwitchableOverrides;
 
-it('resolves the six default colours with nothing registered', function (): void {
-    expect($this::getContainer()->get(ColorManager::class)->getColors())->toBe([
+it('resolves the six default colours with nothing registered, painting a filled primary button white in every state', function (): void {
+    $colors = $this::getContainer()->get(ColorManager::class);
+
+    expect($colors->getColors())->toBe([
         'danger' => Color::Red,
         'gray' => Color::Zinc,
         'info' => Color::Indigo,
-        'primary' => Color::Amber,
+        'primary' => Color::Plum,
         'success' => Color::Green,
         'warning' => Color::Amber,
-    ]);
+    ])
+        ->and($colors->getComponentClasses(ButtonComponent::class, 'primary'))->toBe([
+            'sy-color',
+            'sy-color-primary',
+            'sy-bg-color-600',
+            'hover:sy-bg-color-500',
+            'dark:sy-bg-color-600',
+            'dark:hover:sy-bg-color-500',
+            'sy-text-color-0',
+            'hover:sy-text-color-0',
+            'dark:sy-text-color-0',
+            'dark:hover:sy-text-color-0',
+        ]);
 });
 
 it('merges registrations in order, generating a palette from a colour and converting a shade map to oklch', function (): void {
@@ -38,11 +52,11 @@ it('merges registrations in order, generating a palette from a colour and conver
 it('ignores a registration made after the palettes were first read', function (): void {
     $colors = $this::getContainer()->get(ColorManager::class);
 
-    expect($colors->getColor('primary'))->toBe(Color::Amber);
+    expect($colors->getColor('primary'))->toBe(Color::Plum);
 
     $colors->register(['primary' => Color::Rose, 'brand' => Color::Teal]);
 
-    expect($colors->getColor('primary'))->toBe(Color::Amber)
+    expect($colors->getColor('primary'))->toBe(Color::Plum)
         ->and($colors->getColor('brand'))->toBeNull();
 });
 
@@ -150,9 +164,9 @@ it('caches a policy instance apart from a sibling policy sharing its dependencie
     $container = $this::getContainer();
     $colors = $container->get(ColorManager::class);
 
-    expect($colors->getComponentClasses($container->get(ButtonComponent::class), 'primary'))->toContain('sy-bg-color-400')
+    expect($colors->getComponentClasses($container->get(ButtonComponent::class), 'primary'))->toContain('sy-bg-color-600')
         ->and($colors->getComponentClasses($container->get(OutlinedButtonComponent::class), 'primary'))
-        ->toBe(['sy-color', 'sy-color-primary', 'sy-text-color-700', 'dark:sy-text-color-500']);
+        ->toBe(['sy-color', 'sy-color-primary', 'sy-text-color-600', 'dark:sy-text-color-300']);
 });
 
 it('writes an inline palette and its policy slots as --sy- declarations, dropping an unsafe shade', function (): void {

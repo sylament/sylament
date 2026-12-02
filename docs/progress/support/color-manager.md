@@ -26,7 +26,7 @@ The asset classes a sheet is named with and the `sylament.stylesheets` configura
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`DEFAULT_COLORS`](../../../packages/support/src/Colors/ColorManager.php) | [`DEFAULT_COLORS`](../../../vendor/filament/support/src/Colors/ColorManager.php) | done | — | [diverges](#info-defaults-to-indigo-where-filament-uses-blue) |
+| [`DEFAULT_COLORS`](../../../packages/support/src/Colors/ColorManager.php) | [`DEFAULT_COLORS`](../../../vendor/filament/support/src/Colors/ColorManager.php) | done | — | [diverges](#primary-defaults-to-plum-where-filament-uses-amber) · [diverges](#info-defaults-to-indigo-where-filament-uses-blue) |
 | [`SHADES`](../../../packages/support/src/Colors/ColorManager.php) | — (Sylament addition) | done | — | [diverges](#a-registered-palette-must-fill-the-shade-grid-exactly) |
 | [`register()`](../../../packages/support/src/Colors/ColorManager.php) | [`register()`](../../../vendor/filament/support/src/Colors/ColorManager.php) | done | — | [semantics](#registration-is-lazy-and-last-write-wins-per-name) |
 | [`getColors()` / `getColor()`](../../../packages/support/src/Colors/ColorManager.php) | [`getColors()` / `getColor()`](../../../vendor/filament/support/src/Colors/ColorManager.php) | done | — | [diverges](#a-registered-palette-must-fill-the-shade-grid-exactly) · [diverges](#shade-aliases-are-not-supported) |
@@ -128,18 +128,22 @@ A remote URL is no such mistake, and Filament admits it for every asset, so a re
 
 ## Divergences
 
+### `primary` defaults to Plum where Filament uses Amber
+
+Filament maps `primary` to Amber.
+Sylament maps it to `Color::Plum`, its brand colour ([diverges](color.md#plum-is-a-palette-of-sylaments-own-listed-beside-filaments-26)), so a panel that configures no `colors()` paints in Sylament's colour rather than Filament's.
+Plum also keeps white text on a filled button, where Amber cannot: the ported [`ButtonComponent`](../../../packages/support/src/Colors/Components/ButtonComponent.php) policy paints Plum's 600 with white text at 6.07:1 and its 500 hover at 4.58:1, in light and dark mode alike, while Amber's 600 holds white at only 3.17:1, so an Amber button falls back to dark text, on a pale 400 in light mode ([semantics](color-policies.md#the-filled-button-picks-a-background-first-and-a-text-shade-after)).
+A primary badge's and link's text paint Plum's 600 in light mode, and its 200 and 300 in dark mode.
+
+`warning` stays Amber, as in Filament, so `primary` and `warning` render differently, where Filament's two render identically.
+
 ### `info` defaults to Indigo where Filament uses Blue
 
 Filament maps `info` to Blue.
-Sylament maps it to Indigo.
-It is the only entry of `DEFAULT_COLORS` that differs, and it was chosen on measurement rather than taste: running the ported [`ButtonComponent`](../../../packages/support/src/Colors/Components/ButtonComponent.php) policy over each candidate's four filled-button states (resting, hover, dark, dark hover), Blue fails hover in both modes at 3.74:1, and Indigo clears all four.
-Sky fails the dark state at 3.97:1; Amber, Filament's `primary`, clears all four, which is why it is kept.
+Sylament maps it to Indigo, chosen on measurement rather than taste: running the ported [`ButtonComponent`](../../../packages/support/src/Colors/Components/ButtonComponent.php) policy over each candidate's four filled-button states (resting, hover, dark, dark hover), Blue fails hover in both modes at 3.74:1, and Indigo clears all four.
+Sky fails the dark state at 3.97:1; Amber, which `warning` keeps, clears all four with dark text on each.
 
-The claim is about *those* candidates, not about the catalog: 15 of the 26 palettes `Color::all()` ships clear all four states, and the eleven that do not are red, emerald, teal, cyan, sky, blue, violet, purple, fuchsia, pink and rose.
-
-One consequence to state plainly, because it looks like a bug: Filament maps **both** `primary` and `warning` to Amber, so the two render identically.
-That is Filament's shipped behaviour and it is inherited deliberately rather than overlooked.
-Changing either would be a design decision about Sylament's default look, not a port fix.
+The claim is about *those* candidates, not about the catalog: 16 of the 27 palettes `Color::all()` ships clear all four states, and the eleven that do not are red, emerald, teal, cyan, sky, blue, violet, purple, fuchsia, pink and rose.
 
 `danger` (Red) is the palette that does not come out clean, and it is Filament's too: a filled danger button fails AA in its hover and dark-hover states at 3.85:1.
 That is not fixable by shade selection: red-500, the shade the candidate list hovers to, admits **no** readable text at all, neither white nor any shade of its own palette, the best being red-950 at 4.34:1.

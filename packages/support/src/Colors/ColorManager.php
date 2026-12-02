@@ -35,7 +35,7 @@ class ColorManager implements ResetInterface
         'danger' => Color::Red,
         'gray' => Color::Zinc,
         'info' => Color::Indigo,
-        'primary' => Color::Amber,
+        'primary' => Color::Plum,
         'success' => Color::Green,
         'warning' => Color::Amber,
     ];

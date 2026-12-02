@@ -43,10 +43,11 @@ With the variable unset or empty, the suite runs on SQLite. The URL must name a 
 
 ## 5. Clean up run databases
 
-Nothing drops a run's database at its end; each run's `DROP DATABASE IF EXISTS` plus `CREATE DATABASE` makes leftovers harmless but lets them pile up. Clean them when you are done:
+Nothing drops a run's database at its end; each run's `DROP DATABASE IF EXISTS` plus `CREATE DATABASE` makes leftovers harmless but lets them pile up. Drop your own run's databases when you are done, `<run>` being its `SYLAMENT_TEST_RUN`:
 
 ```sh
-docker compose down -v
+docker compose exec -T mysql mysql -uroot -psylament -N -e "SELECT CONCAT('DROP DATABASE \`', schema_name, '\`;') FROM information_schema.schemata WHERE schema_name REGEXP '^sylament_test_<run>(-[0-9]+)?\$'" </dev/null | docker compose exec -T mysql mysql -uroot -psylament
+printf '%s\n' "SELECT format('DROP DATABASE %I', datname) FROM pg_database WHERE datname ~ '^sylament_test_<run>(-[0-9]+)?\$'" '\gexec' | docker compose exec -T postgresql psql -U postgres -q
 ```
 
-or drop the `sylament_test_%` databases on the server.
+The pattern matches the run's own database and its workers' (`-<TEST_TOKEN>`), never another run whose name merely starts the same. Never `docker compose down -v` or a drop of every `sylament_test_%` database: another session's run may be using its own.

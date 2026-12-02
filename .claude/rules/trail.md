@@ -7,6 +7,7 @@ description: How a port-trail file is shaped, where status lives, what it owns, 
 
 - **A detail file starts with frontmatter:** `description` (one line naming the subject, never its status), `ports` (the `vendor/filament/` files or directories it ports, `[]` when none) and `owns` (the `packages/*/src/`, `templates/` and `assets/src/` files or directories it documents, a directory ending in `/`); the checks read all three, so a missing key fails the suite.
 - **Every ownable file has exactly one owner,** the trail file whose `owns` entry matches it most specifically; a new class, template or asset adds its path to that file in the same change, because an unowned or twice-owned path fails CI.
+- **Stage a new file with `git add -N <file>` before running the trail or architecture scans,** because they read `git ls-files`: an untracked file is invisible to them, so a missing owner passes locally and fails CI as unowned.
 - **Status is written only on rows,** in the Surface table's Status column; file and package statuses are derived into the README indexes, so a flip is one cell.
 - **README indexes are generated:** never edit between the `trail-index` markers; run `composer docs:index`, and record a Filament class with no file yet in the package README's Unported table.
 - **The Surface table** has exactly the columns `Feature | Ports | Status | Blocked by | Detail`, and keeps a `_not audited yet_` row (`_rest not audited yet_` once it has real rows) until someone walks its vendor source end to end, because an unaudited empty table reads as finished.
@@ -20,7 +21,9 @@ description: How a port-trail file is shaped, where status lives, what it owns, 
 - **Put an entry in the file that owns the code it constrains** and link it from elsewhere; a restated fact drifts.
 - **One sentence per line** in prose and list items, never hard-wrapped, so a phrase grep finds it and an edit touches one line.
 - **State what the code does and why:** no "used to", "no longer" or "so far" narration and no counts that restate a table, since git holds the history.
+- **Cite code by symbol or heading, never by line number,** because an edit or a `composer update` moves the line, and the citation then points at other code without failing anything.
 - **Renaming or moving a heading also fixes the code comments and `docs/internals/` lines that cite it by its quoted title,** because `TrailFilesTest` fails on a stale title as `DocumentationFilesTest` fails on a stale link.
+- **When a change alters, renames or removes a member, trait or behaviour, grep `docs/progress/`, `docs/internals/`, `docs/public/` and code comments for the member's, trait's and file's names, never a phrase, and fix each stale hit in the same change,** because a sentence that paraphrases the member escapes a phrase grep.
 - **Keep a file under 80 KB** (aim for 60) by splitting along the code it owns, never by size alone, so it can be read in one call; the checks fail past 90 KB.
 - **A rename** of any Filament API name passes the gate in `docs/progress/renames.md` and is recorded there in the same change; migrating users grep for Filament's names.
 

@@ -1,13 +1,15 @@
 # The served docs kernel. Build context: the repository root, after `composer docs:compile` and
 # `pnpm --dir apps/website build`:
 #   docker build --platform linux/amd64 -f apps/website/docker/Dockerfile -t sylament-website .
-FROM dunglas/frankenphp:1.14.0-php8.5.13-bookworm AS base
+FROM dunglas/frankenphp:1.14.0-php8.5.13-bookworm@sha256:584ba154d93a5fa5d4e24fdd5ded41cfe2f103d577802787fb71c197d582851d AS base
 
 RUN install-php-extensions intl
 
+FROM composer:2.11.3@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 AS composer
+
 FROM base AS vendor
 
-COPY --from=composer:2.11.3 /usr/bin/composer /usr/bin/composer
+COPY --from=composer /usr/bin/composer /usr/bin/composer
 
 # Composer unpacks dist archives with it.
 RUN install-php-extensions zip

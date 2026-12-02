@@ -12,3 +12,15 @@ updates:
         update-types:
           - minor
           - patch
+
+  - package-ecosystem: docker
+    directory: /apps/website/docker
+    schedule:
+      interval: weekly
+    groups:
+      images-minor:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch

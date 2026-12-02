@@ -1,3 +1,152 @@
+/* What Starlight's variables carry: the colours, the two font stacks and the heading sizes. */
+:root {
+  --sl-font: var(--site-font-sans);
+  --sl-font-mono: var(--site-font-mono);
+
+  --sl-color-white: var(--site-heading);
+  --sl-color-gray-1: var(--sy-gray-800);
+  --sl-color-gray-2: var(--site-text);
+  --sl-color-gray-3: var(--site-muted);
+  --sl-color-gray-4: var(--sy-gray-500);
+  --sl-color-gray-5: var(--sy-gray-300);
+  --sl-color-gray-6: var(--site-chip);
+  --sl-color-gray-7: var(--site-code);
+  --sl-color-black: var(--site-page);
+
+  --sl-color-accent-low: var(--plum-100);
+  --sl-color-accent: var(--plum-600);
+  --sl-color-accent-high: var(--plum-900);
+
+  --sl-color-text-accent: var(--site-link);
+  --sl-color-text-invert: var(--site-on-primary);
+  --sl-color-bg-nav: var(--site-nav);
+  --sl-color-bg-sidebar: var(--site-sidebar);
+  --sl-color-bg-inline-code: var(--site-chip);
+  --sl-color-bg-accent: var(--site-primary);
+  --sl-color-hairline-light: var(--site-hairline);
+  --sl-color-hairline: var(--site-hairline);
+  --sl-color-hairline-shade: var(--site-hairline);
+
+  --sl-text-code-sm: var(--sl-text-sm);
+}
+
+@media screen {
+  :root[data-theme="dark"] {
+    --sl-color-gray-1: var(--sy-gray-200);
+    --sl-color-gray-5: var(--site-rule);
+    --sl-color-gray-6: var(--site-card);
+    --sl-color-accent-low: var(--plum-950);
+    --sl-color-accent-high: var(--plum-200);
+  }
+}
+
+@media (min-width: 50em) {
+  :root {
+    --sl-text-h1: 2.75rem;
+    --sl-text-h2: 2.125rem;
+    --sl-text-h3: 1.625rem;
+    --sl-text-h4: 1.25rem;
+  }
+}
+
+/* What a variable cannot reach. Every selector starts at a Starlight structure, and none may match
+   inside .not-content, because this file is unlayered and would beat the panel's own layers there. */
+
+/* 1. Headings */
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6):not(:where(.not-content *)),
+h1#_top,
+#starlight__on-this-page {
+  font-family: var(--site-font-display);
+  font-weight: 800;
+}
+
+/* 2. The header's rule */
+.page > .header {
+  border-bottom: var(--site-outline-width) solid var(--site-rule);
+}
+
+.site-title > img {
+  height: 1.75rem;
+}
+
+/* 3. The edges of the sidebar and the table of contents */
+@media (min-width: 50rem) {
+  .sidebar-pane {
+    border-inline-end: var(--site-outline-width) solid var(--site-rule);
+  }
+}
+
+@media (min-width: 72rem) {
+  .right-sidebar {
+    border-inline-start: var(--site-outline-width) solid var(--site-rule);
+  }
+}
+
+/* 4. The search box */
+@media (min-width: 50rem) {
+  site-search > button[data-open-modal] {
+    border: var(--site-outline-width) solid var(--site-outline);
+    border-radius: var(--site-radius-xl);
+    box-shadow: var(--site-pop-4);
+    background-color: var(--site-page);
+    color: var(--site-muted);
+  }
+
+  site-search > button[data-open-modal]:hover {
+    color: var(--site-heading);
+  }
+
+  site-search > button[data-open-modal] > kbd {
+    background-color: var(--site-chip);
+    color: var(--site-heading);
+  }
+}
+
+/* 5. The current sidebar item */
+.sidebar-content a[aria-current="page"] {
+  border-radius: var(--site-radius-lg);
+  box-shadow:
+    0 0 0 var(--site-outline-width) var(--site-outline),
+    3px 3px 0 var(--site-outline-width) var(--site-shadow);
+  background-color: var(--site-accent);
+  color: var(--site-on-accent);
+}
+
+/* 6. The rule under the page-title block */
+.content-panel + .content-panel {
+  border-top: var(--site-outline-width) solid var(--site-rule);
+}
+
+/* 7. The code frame is set in astro.config.mjs; inline code takes its corner here */
+.sl-markdown-content code:not(:where(.not-content *)) {
+  border-radius: var(--site-radius-sm);
+}
+
+/* 8. The table of contents' card */
+@media (min-width: 72rem) {
+  .right-sidebar-panel starlight-toc > nav {
+    padding: 1rem 0.75rem;
+    border: var(--site-outline-width) solid var(--site-outline);
+    border-radius: var(--site-radius-2xl);
+    box-shadow: var(--site-pop-6);
+    background-color: var(--site-card);
+  }
+
+  #starlight__on-this-page {
+    padding-inline: 0.5rem;
+    font-size: 1rem;
+  }
+
+  /* 9. The current table-of-contents link */
+  .right-sidebar-panel starlight-toc a[aria-current="true"] {
+    border-radius: var(--site-radius-md);
+    background-color: var(--site-accent);
+    color: var(--site-on-accent);
+    font-weight: 600;
+  }
+}
+
+/* The live examples */
 .sy-docs-example {
   display: flex;
   flex-direction: column;

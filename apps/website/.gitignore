@@ -4,6 +4,7 @@
 /shell/dist
 /shell/.astro
 /shell/src/content/docs/docs/
+/shell/src/assets/brand/
 /shell/public/assets/
 /shell/public/sylament/
 /shell/public/docs-frames/

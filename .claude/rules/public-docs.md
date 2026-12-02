@@ -62,8 +62,10 @@ The compiler picks the kind from the file, and keeps one name as either `<name>.
 
   The compiler writes it to `head.json`, which `shell/astro.config.mjs` hands to Starlight, and into every frame with Sylament's own layer order.
 - **Map every bare specifier a dist file imports in `config/importmap.php`:** a third-party library as an exact-version jsDelivr `+esm` URL, `@symfony/ux-live-component` and `@sylament/support` as their copies under `/sylament/`; `ImportmapTest` fails on a missing one.
-- **Never add Starlight's Tailwind plugin:** its layer order reuses Sylament's Tailwind layer names; brand colours go in through CSS variables in `apps/website/shell/src/styles/docs.css`, with as few component overrides as possible.
+- **Never add Starlight's Tailwind plugin:** its layer order reuses Sylament's Tailwind layer names; the look goes in through Starlight's variables in `shell/src/styles/docs.css`, which reads the tokens in `tokens.css`, with as few rules and component overrides as possible.
+- **Start every `docs.css` selector at a Starlight structure, and let none match inside `.not-content`:** the file is unlayered, so it beats Sylament's own layers, and a preview must keep the panel's look.
+- **Keep `--force` on the site build:** Astro's content cache keeps a page's link to the code-block stylesheet, whose name changes with every code-block setting.
 - **Pin `astro`, `@astrojs/starlight` and `wrangler` to exact versions in `apps/website/package.json`, and commit `apps/website/pnpm-lock.yaml` with it;** Starlight is pre-1.0 and its minors break, and the site installs on its own (`pnpm --dir apps/website install`), outside the root workspace, whose lockfile must not grow Astro's tree.
-- **Never edit or commit what `shell/scripts/sync.mjs` copies in** (`shell/src/content/docs/docs/`, `shell/public/{assets,sylament,docs-frames,docs}/`, `shell/public/llms.txt`, `shell/public/favicon.svg`); every build regenerates it.
+- **Never edit or commit what `shell/scripts/sync.mjs` copies in** (`shell/src/content/docs/docs/`, `shell/src/assets/brand/`, `shell/public/{assets,sylament,docs-frames,docs}/`, `shell/public/llms.txt`, `shell/public/favicon.svg`); every build regenerates it, and a brand file reaches the site only this way, from `brand/`.
 
 Background: `docs/internals/website.md`.

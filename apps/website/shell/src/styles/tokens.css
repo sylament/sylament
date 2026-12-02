@@ -1,0 +1,91 @@
+@import "@fontsource-variable/rubik/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+/* A value the panel owns is read through its --sy-* variable; the fallback is the same value,
+   for the page that loads no panel stylesheet. */
+:root {
+  --plum-50: oklch(0.978 0.016 320);
+  --plum-100: oklch(0.95 0.037 319.6);
+  --plum-200: oklch(0.9 0.071 319.2);
+  --plum-300: oklch(0.792 0.112 318.8);
+  --plum-400: oklch(0.683 0.15 318.4);
+  --plum-500: oklch(0.583 0.17 318);
+  --plum-600: oklch(0.518 0.165 317.6);
+  --plum-700: oklch(0.458 0.146 317.2);
+  --plum-800: oklch(0.398 0.122 316.8);
+  --plum-900: oklch(0.343 0.099 316.4);
+  --plum-950: oklch(0.253 0.077 316);
+
+  --site-font-display: "Rubik Variable", "Arial Black", sans-serif;
+  --site-font-sans: var(--sy-font, "Inter Variable", ui-sans-serif, system-ui, sans-serif);
+  --site-font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --site-ink: #18181b;
+  --site-primary: var(--plum-600);
+  --site-on-primary: #ffffff;
+  --site-accent: #fed835;
+  --site-on-accent: var(--site-ink);
+
+  --site-radius-sm: var(--sy-radius-sm, 0.25rem);
+  --site-radius-md: var(--sy-radius-md, 0.375rem);
+  --site-radius-lg: var(--sy-radius-lg, 0.5rem);
+  --site-radius-xl: var(--sy-radius-xl, 0.75rem);
+  --site-radius-2xl: 1rem;
+  --site-radius-3xl: 1.5rem;
+  --site-radius-full: 9999px;
+
+  --site-outline-width: 3px;
+  --site-hairline-width: 1px;
+
+  --site-pop-3: 3px 3px 0 var(--site-shadow);
+  --site-pop-4: 4px 4px 0 var(--site-shadow);
+  --site-pop-5: 5px 5px 0 var(--site-shadow);
+  --site-pop-6: 6px 6px 0 var(--site-shadow);
+  --site-pop-10: 10px 10px 0 var(--site-shadow);
+  --site-pop-primary: 5px 5px 0 var(--site-shadow-primary);
+
+  --site-ground: var(--plum-100);
+  --site-page: #ffffff;
+  --site-card: #ffffff;
+  --site-nav: var(--plum-100);
+  --site-sidebar: #ffffff;
+  --site-code: var(--sy-gray-50, oklch(98.5% 0 0));
+  --site-chip: var(--sy-gray-100, oklch(96.7% 0.001 286.375));
+  --site-hairline: var(--sy-gray-200, oklch(92% 0.004 286.32));
+  --site-rule: var(--site-ink);
+  --site-outline: var(--site-ink);
+  --site-shadow: var(--site-ink);
+  --site-shadow-primary: var(--site-ink);
+  --site-heading: var(--site-ink);
+  --site-text: var(--sy-gray-700, oklch(37% 0.013 285.805));
+  --site-muted: var(--sy-gray-600, oklch(44.2% 0.017 285.786));
+  --site-link: var(--plum-600);
+  --site-link-hover: var(--plum-700);
+  --site-floor: var(--plum-300);
+  --site-logo: var(--site-ink);
+}
+
+/* Print keeps the light values. */
+@media screen {
+  :root[data-theme="dark"] {
+    --site-ground: #19151b;
+    --site-page: #19151b;
+    --site-card: #2c242f;
+    --site-nav: #231d25;
+    --site-sidebar: #231d25;
+    --site-code: #2c242f;
+    --site-chip: #433746;
+    --site-hairline: #392e3c;
+    --site-rule: #513c58;
+    --site-outline: var(--plum-300);
+    --site-shadow: var(--plum-600);
+    --site-shadow-primary: var(--plum-300);
+    --site-heading: var(--sy-gray-50, oklch(98.5% 0 0));
+    --site-text: var(--sy-gray-300, oklch(87.1% 0.006 286.286));
+    --site-muted: var(--sy-gray-400, oklch(70.5% 0.015 286.067));
+    --site-link: var(--plum-300);
+    --site-link-hover: var(--plum-200);
+    --site-floor: var(--plum-800);
+    --site-logo: #ffffff;
+  }
+}

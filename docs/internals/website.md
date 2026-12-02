@@ -143,6 +143,35 @@ Both are pinned exactly, because Starlight is pre-1.0 and its minor releases bre
 `apps/website/pnpm-workspace.yaml` sets no `minimumReleaseAge`, so pnpm's one-day default applies, and its `minimumReleaseAgeExclude` lists each exact version that was younger than a day when it was pinned: `wrangler` and the `miniflare` and `@cloudflare/workers-utils` versions it pins exactly.
 An exact entry exempts nothing newer, and since pnpm compares each version's own publish time, an entry can go once its version is a day old, with no move of the pin.
 
+## Why the look is tokens, variables and a few rules
+
+The website has two kinds of page, Starlight's docs and the standalone page at `/`, and both read one file, `shell/src/styles/tokens.css`: the Plum scale and the `--site-*` roles, light by default and dark under `data-theme="dark"`, inside `@media screen` so that print keeps the light values.
+A value the panel owns (its greys, its radii, its font) is read through the panel's `--sy-*` variable with the same value as the fallback, because the docs load support's stylesheet and the page at `/` does not: linking 360 KB of panel CSS there for five greys was the alternative.
+
+`docs.css` sets Starlight's variables first, since they carry the colours, both font stacks and the heading sizes without a selector, and adds a rule only where no variable reaches: the heading face, the 3 px structural lines, the search box, the two yellow current items, the card around the table of contents, the wordmark's height and inline code's corner.
+The file is unlayered, as Starlight loads custom CSS, so it beats Starlight's layers without repeating their selectors, and for the same reason it would beat Sylament's own layers inside a preview.
+Every selector therefore starts at a Starlight structure and none may match inside `.not-content`; a preview keeps the panel's look, and the check for it is a browser one, comparing a preview's computed styles before and after a change to this file.
+A heading size is set only from 50em up, where Starlight raises its own, because an unlayered value would otherwise override Starlight's smaller phone sizes as well.
+
+The code frame's outline, corner, padding and line height are Expressive Code's own style settings in `shell/astro.config.mjs`, not rules.
+Its shadow is set in `customizeTheme`, because Starlight writes that one value into each theme, which a style setting cannot override.
+Expressive Code's `borderRadius` is the corner inside the border, so the outer corner the design names is that value plus the border's width.
+The syntax colours stay Starlight's.
+
+The site build runs with `--force`, because Astro's content cache keeps each rendered page's link to the code-block stylesheet, whose file name is a hash of the code-block settings: after a setting changes, a cached page links a stylesheet the build no longer emits, and its code blocks lose their styles.
+CI never has that cache; a local build did.
+
+Rubik and JetBrains Mono come from their `@fontsource-variable` packages, imported by `tokens.css` so Astro emits the woff2 files itself; Inter is support's own `fonts.css`, which the docs carry in their head and the page at `/` links by reading its address from `head.json`, so the two cannot drift.
+
+The logo and the mascot's image are not committed a second time: `sync.mjs` copies them from `brand/` into the gitignored `shell/src/assets/brand/`, as it copies the favicon, and Astro's image service writes the sizes a page needs.
+The image is encoded at quality 90, as AVIF with a WebP fallback, because she is flat colour inside a hard dark line: Astro's default AVIF quality smears that line at the size the page shows her, and lossy WebP halves the colour resolution, which blurs the edge between two saturated fills.
+Its widths are the page's two layouts at one, two and three device pixels per CSS pixel, and the file's own width for a zoomed or denser screen.
+The docs pages show no mascot; her image is on the page at `/` only.
+
+The page at `/` is not a Starlight page, so it sets `data-theme` itself, from the theme a visitor chose in the docs (`starlight-theme` in local storage) and otherwise from the system's, the same order Starlight applies.
+Its card is one inline SVG behind the text: two rectangles sized in percentages, and the bite marks as paths in a nested `<svg>` anchored to a corner, so the bites keep their size while the card follows its content.
+The bites are drawn as an eraser in the ground colour, the part of the shadow the cut reveals, and the outline along the cut, which is what a single path with a second, offset copy would paint.
+
 ## Operating the site
 
 The one-time steps below are the owner's; CI's `website-deploy` job does the rest after every push to `main` that passes every gate, and replays the compiled pages against the live site afterwards (see [A red smoke step](#a-red-smoke-step)).

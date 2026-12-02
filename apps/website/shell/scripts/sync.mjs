@@ -1,5 +1,5 @@
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const site = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -26,4 +26,18 @@ if (!existsSync(join(assetMapper, "manifest.json"))) {
   process.exit(1);
 }
 cpSync(assetMapper, join(site, "public", "assets"), { recursive: true });
-cpSync(join(site, "..", "..", "..", "brand", "favicon", "favicon.svg"), join(site, "public", "favicon.svg"));
+
+const brand = join(site, "..", "..", "..", "brand");
+cpSync(join(brand, "favicon", "favicon.svg"), join(site, "public", "favicon.svg"));
+
+const brandAssets = join(site, "src", "assets", "brand");
+rmSync(brandAssets, { recursive: true, force: true });
+mkdirSync(brandAssets, { recursive: true });
+for (const file of [
+  "mascot/sylli-coming-soon.png",
+  "svg/sylament-wordmark-black.svg",
+  "svg/sylament-wordmark-white.svg",
+  "svg/sylament-wordmark-currentcolor.svg",
+]) {
+  cpSync(join(brand, file), join(brandAssets, basename(file)));
+}

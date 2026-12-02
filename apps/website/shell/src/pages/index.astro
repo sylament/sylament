@@ -1,16 +1,413 @@
 ---
+import { Picture } from "astro:assets";
+import head from "../../../../../var/docs/build/head.json";
+import Wordmark from "../assets/brand/sylament-wordmark-currentcolor.svg";
+import pose from "../assets/brand/sylli-coming-soon.png";
+import "../styles/tokens.css";
+
+const inter = head.find((entry) => entry.attrs?.href?.endsWith("/fonts.css"));
+if (!inter) {
+  throw new Error("head.json names no fonts.css, so this page would lose Inter.");
+}
+
+const docs = "/docs/";
+const github = "https://github.com/sylament/sylament";
 ---
 
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
+    <meta name="description" content="Sylament is forms, tables and admin panels for Symfony. Inspired by Filament's API." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href={inter.attrs.href} />
     <title>Sylament</title>
+    <script is:inline>
+      (() => {
+        const light = window.matchMedia("(prefers-color-scheme: light)");
+        const apply = () => {
+          const stored = typeof localStorage !== "undefined" && localStorage.getItem("starlight-theme");
+          const theme = stored || (light.matches ? "light" : "dark");
+          document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+        };
+        apply();
+        light.addEventListener("change", apply);
+      })();
+    </script>
   </head>
   <body>
-    <h1>Sylament</h1>
-    <p>Filament's PHP packages, ported to Symfony.</p>
-    <p><a href="/docs/">Read the docs</a></p>
+    <header class="soon-top">
+      <Wordmark class="soon-wordmark" />
+      <nav class="soon-nav" aria-label="Sylament">
+        <a class="soon-button is-small" href={docs}>Docs</a>
+        <a class="soon-button is-small" href={github}>GitHub</a>
+      </nav>
+    </header>
+
+    <main class="soon-scene">
+      <div class="soon-sylli">
+        <span class="soon-floor"></span>
+        <Picture
+          class="soon-pose"
+          src={pose}
+          formats={["avif", "webp"]}
+          quality={90}
+          widths={[372, 716, 744, 1116, 1432, pose.width]}
+          sizes="(min-width: 54rem) min(49.7vw, 716px), min(372px, calc(100vw - 18px))"
+          alt="Sylli the beaver nailing up a wooden sign that reads Coming soon"
+          priority
+        />
+      </div>
+
+      <div class="soon-card">
+        <svg class="soon-shape is-top" aria-hidden="true">
+          <defs>
+            <clipPath id="soon-bites-top">
+              <path d="M-243-3V0C-243 22-220 25-217.5 10H-214.5C-212 25-189 22-189 0V-3ZM-159-3V0C-159 22-136 25-133.5 10H-130.5C-128 25-105 22-105 0V-3Z"></path>
+            </clipPath>
+          </defs>
+          <rect class="soon-shape-shadow" x="10" y="10" width="100%" height="100%" rx="22.5"></rect>
+          <rect class="soon-shape-face" width="100%" height="100%" rx="22.5"></rect>
+          <svg x="100%" overflow="visible">
+            <path class="soon-shape-ground" d="M-243-3V0C-243 22-220 25-217.5 10H-214.5C-212 25-189 22-189 0V-3ZM-159-3V0C-159 22-136 25-133.5 10H-130.5C-128 25-105 22-105 0V-3Z"></path>
+            <path class="soon-shape-shadow" clip-path="url(#soon-bites-top)" d="M-300 10H-233C-233 32-210 35-207.5 20H-204.5C-202 35-179 32-179 10H-149C-149 32-126 35-123.5 20H-120.5C-118 35-95 32-95 10H-60V60H-300Z"></path>
+            <path class="soon-shape-line" d="M-249 0H-243C-243 22-220 25-217.5 10H-214.5C-212 25-189 22-189 0H-159C-159 22-136 25-133.5 10H-130.5C-128 25-105 22-105 0H-99"></path>
+          </svg>
+        </svg>
+        <svg class="soon-shape is-bottom" aria-hidden="true">
+          <defs>
+            <clipPath id="soon-bites-bottom">
+              <path d="M-34 8V0C-34-17.6-52-20-54.5-8H-57.5C-60-20-78-17.6-78 0V8ZM-98 8V0C-98-17.6-116-20-118.5-8H-121.5C-124-20-142-17.6-142 0V8Z"></path>
+              <rect x="-200" y="1.5" width="200" height="20"></rect>
+            </clipPath>
+          </defs>
+          <rect class="soon-shape-shadow" x="6" y="6" width="100%" height="100%" rx="22.5"></rect>
+          <rect class="soon-shape-face" width="100%" height="100%" rx="22.5"></rect>
+          <svg x="100%" y="100%" overflow="visible">
+            <path class="soon-shape-shadow-fill" d="M-34 2V0C-34-17.6-52-20-54.5-8H-57.5C-60-20-78-17.6-78 0V2ZM-98 2V0C-98-17.6-116-20-118.5-8H-121.5C-124-20-142-17.6-142 0V2Z"></path>
+            <g clip-path="url(#soon-bites-bottom)">
+              <path class="soon-shape-ground" d="M-28 9V6C-28-11.6-46-14-48.5-2H-51.5C-54-14-72-11.6-72 6V9ZM-92 9V6C-92-11.6-110-14-112.5-2H-115.5C-118-14-136-11.6-136 6V9Z"></path>
+              <path class="soon-shape-shadow-line" d="M-22 6H-28C-28-11.6-46-14-48.5-2H-51.5C-54-14-72-11.6-72 6H-92C-92-11.6-110-14-112.5-2H-115.5C-118-14-136-11.6-136 6H-142"></path>
+            </g>
+            <path class="soon-shape-line" d="M-28 0H-34C-34-17.6-52-20-54.5-8H-57.5C-60-20-78-17.6-78 0H-98C-98-17.6-116-20-118.5-8H-121.5C-124-20-142-17.6-142 0H-148"></path>
+          </svg>
+        </svg>
+
+        <div class="soon-body">
+          <p class="soon-badge">Under construction</p>
+          <h1 class="soon-headline">Measure twice,<br /><span class="soon-swipe">ship once.</span></h1>
+          <p class="soon-lead">
+            Sylament is forms, tables and admin panels for Symfony. The website is still on Sylli's workbench; the docs
+            and the code are already open.
+          </p>
+          <div class="soon-actions">
+            <a class="soon-button is-primary" href={docs}>Read the docs</a>
+            <a class="soon-button" href={github}>GitHub</a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="soon-foot">
+      <p class="soon-credit">Inspired by Filament's API.</p>
+    </footer>
   </body>
 </html>
+
+<style is:global>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--site-ground);
+    color-scheme: light;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  body {
+    --soon-pad: clamp(1rem, 3.9vw, 3.5rem);
+
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100svh;
+    margin: 0;
+    overflow-x: clip;
+    background: var(--site-ground);
+    color: var(--site-heading);
+    font-family: var(--site-font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .soon-top,
+  .soon-scene,
+  .soon-foot {
+    width: min(100%, 90rem);
+    margin-inline: auto;
+    padding-inline: var(--soon-pad);
+  }
+
+  .soon-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block-start: clamp(1.25rem, 2.8vw, 2.5rem);
+  }
+
+  .soon-wordmark {
+    flex: none;
+    width: auto;
+    height: clamp(1.625rem, 2.64vw, 2.375rem);
+    color: var(--site-logo);
+  }
+
+  .soon-nav {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .soon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.375rem;
+    padding-inline: 1.5rem;
+    border: var(--site-outline-width) solid var(--site-outline);
+    border-radius: var(--site-radius-xl);
+    box-shadow: var(--site-pop-5);
+    background: var(--site-card);
+    color: var(--site-heading);
+    font: 700 1rem / 1 var(--site-font-sans);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .soon-button.is-primary {
+    box-shadow: var(--site-pop-primary);
+    background: var(--site-primary);
+    color: var(--site-on-primary);
+  }
+
+  .soon-button.is-small {
+    height: 2.375rem;
+    padding-inline: 0.75rem;
+    box-shadow: var(--site-pop-3);
+    font-size: 0.875rem;
+  }
+
+  .soon-button:focus-visible {
+    outline: 3px solid var(--site-link);
+    outline-offset: 3px;
+  }
+
+  .soon-scene {
+    --sylli-w: min(23.25rem, 100% + 0.875rem);
+
+    display: flex;
+    flex-direction: column;
+    max-width: 30rem;
+    padding-block: 1rem 2rem;
+  }
+
+  .soon-sylli {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: var(--sylli-w);
+    margin-block-end: -4rem;
+    margin-inline-start: -0.75rem;
+  }
+
+  .soon-pose {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .soon-floor {
+    position: absolute;
+    bottom: 0.5%;
+    left: 11%;
+    width: 50%;
+    aspect-ratio: 10 / 1;
+    border: var(--site-outline-width) solid var(--site-outline);
+    border-radius: 50%;
+    background: var(--site-floor);
+  }
+
+  .soon-card {
+    position: relative;
+    min-width: 0;
+    padding: 5.75rem 1.5rem 3.25rem;
+  }
+
+  .soon-shape {
+    position: absolute;
+    inset: 1.5px;
+    width: calc(100% - 3px);
+    height: calc(100% - 3px);
+    overflow: visible;
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  .soon-shape.is-top {
+    display: none;
+  }
+
+  .soon-shape-shadow {
+    fill: var(--site-shadow);
+    stroke: var(--site-shadow);
+  }
+
+  .soon-shape-shadow-fill {
+    fill: var(--site-shadow);
+  }
+
+  .soon-shape-shadow-line {
+    fill: none;
+    stroke: var(--site-shadow);
+  }
+
+  .soon-shape-face {
+    fill: var(--site-card);
+    stroke: var(--site-outline);
+  }
+
+  .soon-shape-ground {
+    fill: var(--site-ground);
+    stroke: none;
+  }
+
+  .soon-shape-line {
+    fill: none;
+    stroke: var(--site-outline);
+  }
+
+  .soon-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 36.25rem;
+    container-type: inline-size;
+  }
+
+  .soon-badge {
+    margin: 0;
+    padding: 5px 14px;
+    border: var(--site-outline-width) solid var(--site-outline);
+    border-radius: var(--site-radius-full);
+    background: var(--site-accent);
+    color: var(--site-on-accent);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    rotate: -3deg;
+  }
+
+  .soon-headline {
+    margin: 1.25rem 0 0;
+    font-family: var(--site-font-display);
+    font-size: clamp(2.5rem, 11.1cqi, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .soon-swipe {
+    display: inline-block;
+    padding-inline: 0.75rem;
+    border-radius: var(--site-radius-xl);
+    background: var(--site-accent);
+    color: var(--site-on-accent);
+    rotate: -1.5deg;
+  }
+
+  .soon-lead {
+    max-width: 31.25rem;
+    margin: 1.5rem 0 1.75rem;
+    color: var(--site-muted);
+    font-size: 1rem;
+    line-height: 1.625rem;
+  }
+
+  .soon-actions {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: 1.25rem;
+  }
+
+  .soon-credit {
+    margin: 0;
+    padding-block-end: 1.875rem;
+    color: var(--site-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
+  @media (min-width: 54rem) {
+    .soon-nav {
+      gap: 1rem;
+    }
+
+    .soon-button.is-small {
+      height: 2.75rem;
+      padding-inline: 1rem;
+      box-shadow: var(--site-pop-4);
+      font-size: 0.9375rem;
+    }
+
+    .soon-scene {
+      --sylli-w: clamp(20rem, min(49.7vw, (100svh - 16.5rem) * 1.127), 44.75rem);
+
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      max-width: 90rem;
+      padding-block: 1.5rem;
+    }
+
+    .soon-sylli {
+      margin-block-end: 0;
+      margin-inline: calc(var(--sylli-w) * -0.053) calc(var(--sylli-w) * -0.163);
+    }
+
+    .soon-card {
+      flex: 0 1 47.9375rem;
+      padding: 3.75rem clamp(1.5rem, 3.7vw, 3.25rem) 3.5rem calc(var(--sylli-w) * 0.163 + 1rem);
+    }
+
+    .soon-shape.is-top {
+      display: block;
+    }
+
+    .soon-shape.is-bottom {
+      display: none;
+    }
+
+    .soon-lead {
+      font-size: 1.125rem;
+      line-height: 1.75rem;
+    }
+
+    .soon-actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-self: auto;
+    }
+  }
+</style>

@@ -10,7 +10,7 @@
     "build": "pnpm -r build",
     "watch": "pnpm -r --parallel watch",
     "format": "biome check --write .",
-    "test:lint": "biome check .",
+    "test:lint": "biome check --error-on-warnings .",
     "test:types": "pnpm -r test:types"
   },
   "devDependencies": {

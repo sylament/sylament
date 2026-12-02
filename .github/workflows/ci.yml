@@ -39,22 +39,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: ./.github/actions/setup-php
         with:
           php-version: ${{ matrix.php }}
-          coverage: none
-
-      - name: Resolve Composer cache directory
-        id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: composer-${{ hashFiles('composer.json', 'packages/*/composer.json') }}
-          restore-keys: composer-
-
-      - run: composer install --no-interaction --no-progress
 
       - run: composer ${{ matrix.command }}
 
@@ -80,23 +67,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: ./.github/actions/setup-php
         with:
-          php-version: '8.5'
           extensions: pdo_mysql
-          coverage: none
-
-      - name: Resolve Composer cache directory
-        id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: composer-${{ hashFiles('composer.json', 'packages/*/composer.json') }}
-          restore-keys: composer-
-
-      - run: composer install --no-interaction --no-progress
 
       - run: composer test:mysql
 
@@ -124,23 +97,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: ./.github/actions/setup-php
         with:
-          php-version: '8.5'
           extensions: pdo_pgsql
-          coverage: none
-
-      - name: Resolve Composer cache directory
-        id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: composer-${{ hashFiles('composer.json', 'packages/*/composer.json') }}
-          restore-keys: composer-
-
-      - run: composer install --no-interaction --no-progress
 
       - run: composer test:postgresql
 
@@ -181,22 +140,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
-        with:
-          php-version: '8.5'
-          coverage: none
-
-      - name: Resolve Composer cache directory
-        id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: composer-${{ hashFiles('composer.json', 'packages/*/composer.json') }}
-          restore-keys: composer-
-
-      - run: composer install --no-interaction --no-progress
+      - uses: ./.github/actions/setup-php
 
       - run: composer docs:compile
 
@@ -255,22 +199,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
-        with:
-          php-version: '8.5'
-          coverage: none
-
-      - name: Resolve Composer cache directory
-        id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: composer-${{ hashFiles('composer.json', 'packages/*/composer.json') }}
-          restore-keys: composer-
-
-      - run: composer install --no-interaction --no-progress
+      - uses: ./.github/actions/setup-php
 
       # The compile signs every live example with APP_SECRET, so it must be the secret the Worker's container holds.
       - run: composer docs:compile

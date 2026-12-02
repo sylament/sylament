@@ -27,11 +27,11 @@
     }
   },
   "peerDependencies": {
-    "@hotwired/stimulus": "^3.0.0"
+    "@hotwired/stimulus": "catalog:"
   },
   "devDependencies": {
-    "@hotwired/stimulus": "^3.0.0",
-    "esbuild": "^0.28.0",
-    "typescript": "^6.0.3"
+    "@hotwired/stimulus": "catalog:",
+    "esbuild": "catalog:",
+    "typescript": "catalog:"
   }
 }

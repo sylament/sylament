@@ -69,17 +69,17 @@
     }
   },
   "peerDependencies": {
-    "@hotwired/stimulus": "^3.0.0",
-    "@symfony/ux-live-component": "^3.2.0"
+    "@hotwired/stimulus": "catalog:",
+    "@symfony/ux-live-component": "catalog:"
   },
   "devDependencies": {
-    "@floating-ui/dom": "^1.8.0",
-    "@hotwired/stimulus": "^3.0.0",
+    "@floating-ui/dom": "catalog:",
+    "@hotwired/stimulus": "catalog:",
     "@sylament/support": "workspace:*",
-    "@symfony/ux-live-component": "^3.2.0",
-    "@types/sortablejs": "^1.15.9",
+    "@symfony/ux-live-component": "catalog:",
+    "@types/sortablejs": "catalog:",
     "cropperjs": "^1.5.13",
-    "esbuild": "^0.28.0",
+    "esbuild": "catalog:",
     "filepond": "^4.32.12",
     "filepond-plugin-file-validate-size": "^2.2.8",
     "filepond-plugin-file-validate-type": "^1.2.9",
@@ -89,7 +89,7 @@
     "filepond-plugin-image-preview": "^4.6.12",
     "filepond-plugin-image-resize": "^2.0.10",
     "filepond-plugin-image-transform": "^3.8.7",
-    "sortablejs": "^1.15.7",
-    "typescript": "^6.0.3"
+    "sortablejs": "catalog:",
+    "typescript": "catalog:"
   }
 }

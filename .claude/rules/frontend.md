@@ -16,7 +16,7 @@ description: TypeScript, the asset workspaces, the JS build, and how controllers
 - **Write relative imports with the compiled `.js` extension;** the per-file build ships specifiers verbatim, so an extensionless import type-checks and then 404s.
 - **Never write `any` or a non-null `!`, and use `import type` and `const`;** Biome fails on all four.
 - **Biome checks only `packages/*/assets/src/**/*.{ts,js}`,** so `scripts/*.mjs` keep their existing style by hand.
-- **Ship every bare specifier verbatim** (`@hotwired/stimulus`, a `^3` peer pinned by the root override, `@symfony/ux-live-component`, `@sylament/support` and every library); the build bundles nothing, and the consuming app's importmap resolves them.
+- **Ship every bare specifier verbatim** (`@hotwired/stimulus`, a `^3` peer whose range is in the workspace catalog, `@symfony/ux-live-component`, `@sylament/support` and every library); the build bundles nothing, and the consuming app's importmap resolves them.
 - **Declare every third-party library a dist file imports under the package's `symfony.importmap` at a caret floor, the same floor in every package declaring it, never bundled and never as a `path:` entry;** one importmap entry is one module instance, and `importmap:audit` sees it (`ImportedLibrariesTest` pins all three).
 - **Import a shared utility from `@sylament/support`, and from `../utils/<file>.js` in support's own controllers;** a copy is a second module instance, and the workspace resolves the bare name to support's source through a `workspace:*` dev dependency and the `sylament-source` export condition.
 - **Export a shared utility from support's `utils/index.ts`, marking an internal one `@internal` on its declaration and on its re-export;** one mark alone leaks the name into the declarations or leaves a dangling re-export there.
@@ -35,6 +35,7 @@ description: TypeScript, the asset workspaces, the JS build, and how controllers
 - **Rebuild `dist/` with `pnpm build` and commit it with the source;** CI's `assets` job rebuilds it and fails on any difference.
 - **Never commit `dist/` written by `pnpm watch`;** watch emits inline sourcemaps and unminified CSS, which differ from the build.
 - **Let one task own the `dist/` rebuild when work runs in parallel;** every rebuild rewrites the same tree.
+- **Declare a dependency two workspaces share as `"catalog:"`, with its range once under `catalog:` in `pnpm-workspace.yaml`, never as `overrides`,** so a bump is one line, and an override would also rewrite the exact pins a package sets on its own dependencies.
 - **Commit `pnpm-lock.yaml` with the manifest change;** CI installs with `--frozen-lockfile`.
 - **Pin pnpm as one exact `packageManager` version in both `/package.json` and `apps/website/package.json`, bump both together and run `pnpm install` in each,** because pnpm switches to the pinned version on every machine, CI's `pnpm/action-setup` installs the root's, and each lockfile records the pinned pnpm, so a bump without the install fails CI's `--frozen-lockfile`.
 - **Without a TTY, rebuild with `pnpm build` instead of watching;** Tailwind's `--watch` exits when stdin closes, so the CSS half of `pnpm watch` stops before its first build, inside the workspace too.

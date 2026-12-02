@@ -1,5 +1,5 @@
 /* GENERATED FILE — do not edit. Built by scripts/scope-preflight.mjs from
-   ../../../node_modules/.pnpm/tailwindcss@4.3.0/node_modules/tailwindcss/preflight.css (run `pnpm build:css` to regenerate). */
+   ../../../node_modules/.pnpm/tailwindcss@4.3.5/node_modules/tailwindcss/preflight.css (run `pnpm build:css` to regenerate). */
 
 /*
   1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
@@ -179,7 +179,7 @@ table:where(.sy), :where(.sy) table {
   Use the modern Firefox focus style for all focusable elements.
 */
 
-:-moz-focusring:where(.sy), :where(.sy) :-moz-focusring {
+:-moz-focusring:where(:not(iframe)):where(.sy), :where(.sy) :-moz-focusring:where(:not(iframe)) {
   outline: auto;
 }
 

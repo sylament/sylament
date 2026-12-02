@@ -35,7 +35,6 @@ description: TypeScript, the asset workspaces, the JS build, and how controllers
 - **Re-apply what a controller outside a live root writes inside it through a `MutationObserver` on that element, writing an attribute only when its value differs,** because a refresh morphs the server's markup over those writes, UX's mutation tracker keeps only what changed after the root connected, and an unconditional write feeds the observer forever.
 - **Rebuild `dist/` with `pnpm build` and commit it with the source;** CI's `assets` job rebuilds it and fails on any difference.
 - **Never commit `dist/` written by `pnpm watch`;** watch emits inline sourcemaps and unminified CSS, which differ from the build.
-- **Let one task own the `dist/` rebuild when work runs in parallel;** every rebuild rewrites the same tree.
 - **Declare a dependency two workspaces share as `"catalog:"`, with its range once under `catalog:` in `pnpm-workspace.yaml`, never as `overrides`,** so a bump is one line, and an override would also rewrite the exact pins a package sets on its own dependencies.
 - **Commit `pnpm-lock.yaml` with the manifest change;** CI installs with `--frozen-lockfile`.
 - **Pin pnpm as one exact `packageManager` version in both `/package.json` and `apps/website/package.json`, bump both together and run `pnpm install` in each,** because pnpm switches to the pinned version on every machine, CI's `pnpm/action-setup` installs the root's, and each lockfile records the pinned pnpm, so a bump without the install fails CI's `--frozen-lockfile`.

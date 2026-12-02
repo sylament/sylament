@@ -21,11 +21,10 @@ description: How a port-trail file is shaped, where status lives, what it owns, 
 - **List a template's blocks in its trail file's `## Blocks` section,** a reference section right after the Surface with one row per block and exactly the columns `Block | Template | Region | Wraps | Captured`, because every block is a promised name, and an application finds the region it overrides there rather than in the template; *Template* links the file that declares the block, labelled by its component directory name (`SimpleHeader`) or, for a partial, by its path under `templates/` (`partials/Table/index.html.twig`), and *Captured* is `yes` when the block sits inside a `{% set %}` capture, whatever the capture is for, else `no`, with an optional clause after a semicolon.
 - **Put an entry in the file that owns the code it constrains** and link it from elsewhere; a restated fact drifts.
 - **One sentence per line** in prose and list items, never hard-wrapped, so a phrase grep finds it and an edit touches one line.
-- **State what the code does and why:** no "used to", "no longer" or "so far" narration and no counts that restate a table, since git holds the history.
+- **No "used to", "no longer" or "so far" narration and no counts that restate a table,** since git holds the history.
 - **Cite code by symbol or heading, never by line number,** because an edit or a `composer update` moves the line, and the citation then points at other code without failing anything.
 - **Renaming or moving a heading also fixes the code comments and `docs/internals/` lines that cite it by its quoted title,** because `TrailFilesTest` fails on a stale title as `DocumentationFilesTest` fails on a stale link.
 - **When a change alters, renames or removes a member, trait or behaviour, grep `docs/progress/`, `docs/internals/`, `docs/public/` and code comments for the member's, trait's and file's names, never a phrase, and fix each stale hit in the same change,** because a sentence that paraphrases the member escapes a phrase grep.
 - **Keep a file under 80 KB** (aim for 60) by splitting along the code it owns, never by size alone, so it can be read in one call; the checks fail past 90 KB.
-- **A rename** of any Filament API name passes the gate in `docs/progress/renames.md` and is recorded there in the same change; migrating users grep for Filament's names.
 
 Background: `docs/internals/trail.md`.

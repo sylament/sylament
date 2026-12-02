@@ -2,6 +2,9 @@
     "claudeMdExcludes": [
         "**/docs/superpowers/**"
     ],
+    "env": {
+        "PLAYWRIGHT_MCP_OUTPUT_DIR": "var/playwright-mcp"
+    },
     "hooks": {
         "PostToolUse": [
             {

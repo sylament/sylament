@@ -58,7 +58,7 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 
 - `composer update` run before landing, its fallout fixed in a commit of its own: CI resolves fresh, so a stale `vendor/` hides what CI will fail on (`docs/internals/monorepo.md`).
 - `composer test` green.
-- `composer test:mysql` and `composer test:postgresql` green at landing; an inner loop may stay on SQLite.
+- `composer test:mysql` and `composer test:postgresql` green at a landing that changes a `.php`, `.twig` or `composer.json` file, or whose `composer update` moved a `doctrine/*` package; an inner loop may stay on SQLite.
 - `pnpm test:types` and `pnpm test:lint` green.
 - `composer format` applied; no hand-formatting.
 - Public docs are written in dedicated passes, never with the feature: a feature lands without a `docs/public/` page, and a change that makes an existing page wrong fixes it.

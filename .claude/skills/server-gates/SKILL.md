@@ -1,10 +1,10 @@
 ---
 name: server-gates
-description: Use before landing anything that touches Doctrine, to run the MySQL and PostgreSQL gates.
+description: Use at every landing that changes PHP, Twig or a dependency, to run the MySQL and PostgreSQL gates.
 ---
 # Server gates
 
-`composer test` runs the root suite on SQLite, in parallel; `CLAUDE.md`'s definition of done also needs the two server gates below green at landing.
+`composer test` runs the root suite on SQLite, in parallel; `CLAUDE.md`'s definition of done says which landings also need the two server gates below.
 
 ## 1. Start the servers
 

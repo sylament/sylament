@@ -46,7 +46,7 @@ describe('enum descriptions', function (): void {
             ['courier', 'Same day'],
             ['pickup', null],
         ])
-            ->and($this->radioDescriptions($this->renderSchemaComponent(Radio::make('mode')->enum(DeliveryMode::class)->descriptions(static fn (): array => []))))->toBe([
+            ->and($this->radioDescriptions($this->renderSchemaComponent(Radio::make('mode')->enum(DeliveryMode::class)->descriptions(static fn(): array => []))))->toBe([
                 ['standard', 'Three to five days'],
                 ['express', 'Next day'],
                 ['courier', null],

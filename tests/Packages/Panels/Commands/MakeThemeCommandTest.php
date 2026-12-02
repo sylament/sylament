@@ -9,7 +9,7 @@ use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 
 beforeEach(function (): void {
     $this->project = $this::makerProject();
-    $this->tester = fn (bool $hasTailwindBundle = false) => $this->makerTester(new MakeThemeCommand(
+    $this->tester = fn(bool $hasTailwindBundle = false) => $this->makerTester(new MakeThemeCommand(
         $this::getContainer()->get(PanelRegistry::class),
         new InstalledPackageReader(),
         $this->project,
@@ -52,8 +52,8 @@ it('refuses an existing theme unless --force, and a panel that does not exist', 
     $tester = ($this->tester)();
     $tester->execute(['--panel' => 'admin'], ['interactive' => false]);
 
-    expect(fn () => $tester->execute(['--panel' => 'admin'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, "{$this->project}/tailwind/admin-theme.css already exists: run the command again with --force to overwrite it.")
-        ->and(fn () => $tester->execute(['--panel' => 'ghost'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'No panel has the ID "ghost"');
+    expect(fn() => $tester->execute(['--panel' => 'admin'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, "{$this->project}/tailwind/admin-theme.css already exists: run the command again with --force to overwrite it.")
+        ->and(fn() => $tester->execute(['--panel' => 'ghost'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'No panel has the ID "ghost"');
 
     $tester->execute(['--panel' => 'admin', '--force' => true], ['interactive' => false]);
 });

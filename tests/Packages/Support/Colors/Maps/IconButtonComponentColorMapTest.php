@@ -13,8 +13,8 @@ it('resolves the icon to the first shade meeting the ratio on each surface, its 
 });
 
 it('refuses to resolve before a light and a dark surface are configured', function (): void {
-    expect(fn (): array => IconButtonComponentColorMap::make(Color::Indigo)->darkSurface(Color::Zinc[700])->get())
+    expect(fn(): array => IconButtonComponentColorMap::make(Color::Indigo)->darkSurface(Color::Zinc[700])->get())
         ->toThrow(LogicException::class, 'A `lightSurface()` must be configured before calling `get()`.')
-        ->and(fn (): array => IconButtonComponentColorMap::make(Color::Indigo)->lightSurface(Color::Zinc[50])->get())
+        ->and(fn(): array => IconButtonComponentColorMap::make(Color::Indigo)->lightSurface(Color::Zinc[50])->get())
         ->toThrow(LogicException::class, 'A `darkSurface()` must be configured before calling `get()`.');
 });

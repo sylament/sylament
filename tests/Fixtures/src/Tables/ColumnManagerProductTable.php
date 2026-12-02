@@ -47,8 +47,7 @@ class ColumnManagerProductTable implements InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -66,7 +65,7 @@ class ColumnManagerProductTable implements InteractsWithTable
         if (!$this->has('codeDropped')) {
             $columns[] = TextColumn::make('code')
                 ->label('Code')
-                ->state(static fn (Product $record): string => mb_strtoupper($record->name))
+                ->state(static fn(Product $record): string => mb_strtoupper($record->name))
                 ->toggleable($toggleable, isToggledHiddenByDefault: true);
         }
 
@@ -110,7 +109,7 @@ class ColumnManagerProductTable implements InteractsWithTable
                 ->columnManagerTriggerAction(static function (Action $action): void {
                     $action->label('Choose columns')->color('primary')->extraAttributes(['data-customized' => 'trigger']);
                 })
-                ->columnManagerApplyAction(static fn (Action $action): Action => $action->label('Show these columns'));
+                ->columnManagerApplyAction(static fn(Action $action): Action => $action->label('Show these columns'));
         }
 
         return $table;

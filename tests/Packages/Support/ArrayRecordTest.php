@@ -13,7 +13,7 @@ it('identifies an array record by its __key entry, or by the entry keyName() nam
 
         public function table(Table $table): Table
         {
-            return $table->records(fn (): array => [
+            return $table->records(fn(): array => [
                 ['__key' => 'first', 'code' => 'a'],
                 ['__key' => 'second', 'code' => 'b'],
             ]);

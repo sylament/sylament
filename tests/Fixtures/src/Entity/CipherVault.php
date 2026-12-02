@@ -23,6 +23,5 @@ class CipherVault
         public string $zone,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

@@ -20,8 +20,7 @@ final class CreateSecondManagerSpine extends CreateRecord
 
     public function __construct(
         private readonly KeyReadsRecordingAssociationReader $reader,
-    ) {
-    }
+    ) {}
 
     public function form(Schema $schema): Schema
     {

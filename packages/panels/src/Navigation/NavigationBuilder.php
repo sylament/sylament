@@ -66,12 +66,12 @@ class NavigationBuilder
      */
     public function getNavigation(): array
     {
-        $items = array_values(array_filter($this->items, static fn (NavigationItem $item): bool => $item->isVisible()));
+        $items = array_values(array_filter($this->items, static fn(NavigationItem $item): bool => $item->isVisible()));
 
         $groups = [];
 
         foreach ($this->groups as $group) {
-            $visibleGroupItems = array_values(array_filter($group->getItems(), static fn (NavigationItem $item): bool => $item->isVisible()));
+            $visibleGroupItems = array_values(array_filter($group->getItems(), static fn(NavigationItem $item): bool => $item->isVisible()));
 
             if ($visibleGroupItems === []) {
                 continue;

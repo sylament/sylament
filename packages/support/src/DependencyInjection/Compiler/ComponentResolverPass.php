@@ -156,7 +156,7 @@ final class ComponentResolverPass implements CompilerPassInterface
                 continue;
             }
 
-            $sylament = array_filter($classes, static fn (string $class): bool => str_starts_with($class, 'Sylament\\'));
+            $sylament = array_filter($classes, static fn(string $class): bool => str_starts_with($class, 'Sylament\\'));
 
             if ($sylament === []) {
                 continue;

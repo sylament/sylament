@@ -19,7 +19,7 @@ use function Sylament\Support\template;
 use function Symfony\Component\Translation\t;
 
 beforeEach(function (): void {
-    $this->modal = fn (Action $action): Crawler => $this->renderTwigComponent('SylamentActions:ActionModal', ['action' => $action, 'id' => 'archive-modal'])->crawler();
+    $this->modal = fn(Action $action): Crawler => $this->renderTwigComponent('SylamentActions:ActionModal', ['action' => $action, 'id' => 'archive-modal'])->crawler();
 });
 
 describe('presence', function (): void {
@@ -71,7 +71,7 @@ describe('chrome', function (): void {
     });
 
     it('renders the content and the content footer it is given', function (): void {
-        $content = static fn (string $text): Markup => new Markup("<p>{$text}</p>", 'UTF-8');
+        $content = static fn(string $text): Markup => new Markup("<p>{$text}</p>", 'UTF-8');
 
         expect(($this->modal)(Action::make('archive')->modalContent($content('Three orders move.'))->modalContentFooter($content('Nothing is deleted.'))))
             ->toContainElement('p', 'Three orders move.')
@@ -81,7 +81,7 @@ describe('chrome', function (): void {
     it('renders a template given as its content, and one a closure returns with the record it is injected', function (): void {
         expect(($this->modal)(Action::make('archive')->modalContent(template('@Fixtures/actions/templated-content.html.twig', ['record' => new Product('Desk')]))))
             ->toContainElement('p', 'Archive Desk')
-            ->and(($this->modal)(Action::make('archive')->record(new Product('Lamp'))->modalContent(static fn (Product $record): Template => template('@Fixtures/actions/templated-content.html.twig', ['record' => $record]))))
+            ->and(($this->modal)(Action::make('archive')->record(new Product('Lamp'))->modalContent(static fn(Product $record): Template => template('@Fixtures/actions/templated-content.html.twig', ['record' => $record]))))
             ->toContainElement('p', 'Archive Lamp');
     });
 
@@ -126,8 +126,8 @@ describe('a confirmation', function (): void {
             ->toContainElement('p', 'Are you sure you would like to do this?')
             ->toContainElement(SupportSelectors::MODAL_FOOTER . SupportSelectors::align('center'))
             ->toContainButtons(SupportSelectors::MODAL_FOOTER . ' ' . SupportSelectors::BUTTON, ['Cancel', 'Confirm'])
-            ->and($modal->filter('header svg')->each(static fn (Crawler $icon): string => $icon->text()))->toBe(['x-mark', 'exclamation-triangle'])
-            ->and(($this->modal)(Action::make('archive'))->filter('header svg')->each(static fn (Crawler $icon): string => $icon->text()))->toBe(['x-mark']);
+            ->and($modal->filter('header svg')->each(static fn(Crawler $icon): string => $icon->text()))->toBe(['x-mark', 'exclamation-triangle'])
+            ->and(($this->modal)(Action::make('archive'))->filter('header svg')->each(static fn(Crawler $icon): string => $icon->text()))->toBe(['x-mark']);
     });
 
     it('gives way to the description, icon, submit label, width and alignments it is given', function (): void {
@@ -143,14 +143,14 @@ describe('a confirmation', function (): void {
             ->toContainElement('p', 'It leaves the list.')
             ->toContainElement(SupportSelectors::MODAL_FOOTER . SupportSelectors::align('end'))
             ->toContainButtons(SupportSelectors::MODAL_FOOTER . ' ' . SupportSelectors::BUTTON, ['Archive', 'Cancel'])
-            ->and($modal->filter('header svg')->each(static fn (Crawler $icon): string => $icon->text()))->toBe(['x-mark', 'Star'])
-            ->and($modal->filter('p')->each(static fn (Crawler $paragraph): string => $paragraph->text()))->not->toContain('Are you sure you would like to do this?');
+            ->and($modal->filter('header svg')->each(static fn(Crawler $icon): string => $icon->text()))->toBe(['x-mark', 'Star'])
+            ->and($modal->filter('p')->each(static fn(Crawler $paragraph): string => $paragraph->text()))->not->toContain('Are you sure you would like to do this?');
     });
 });
 
 describe('footer', function (): void {
     it('renders Submit, then its extra footer actions, then Cancel, under the labels it is given, reversed when centred', function (): void {
-        $action = static fn (): Action => Action::make('archive')
+        $action = static fn(): Action => Action::make('archive')
             ->extraModalFooterActions([Action::make('saveDraft')])
             ->modalSubmitActionLabel('Archive')
             ->modalCancelActionLabel('Keep it');
@@ -162,11 +162,11 @@ describe('footer', function (): void {
     });
 
     it('leaves out a Submit or Cancel set to false, renders the one a closure makes of it, and shows only the visible actions that replace the row', function (): void {
-        $buttons = fn (Action $action): array => ($this->modal)($action)->filter(SupportSelectors::MODAL_FOOTER . ' ' . SupportSelectors::BUTTON)->each(static fn (Crawler $button): string => $button->text());
+        $buttons = fn(Action $action): array => ($this->modal)($action)->filter(SupportSelectors::MODAL_FOOTER . ' ' . SupportSelectors::BUTTON)->each(static fn(Crawler $button): string => $button->text());
 
         expect($buttons(Action::make('archive')->modalSubmitAction(false)))->toBe(['Cancel'])
             ->and($buttons(Action::make('archive')->modalCancelAction(false)))->toBe(['Submit'])
-            ->and($buttons(Action::make('archive')->modalSubmitAction(fn (Action $action): Action => $action->label('Send'))))->toBe(['Send', 'Cancel'])
+            ->and($buttons(Action::make('archive')->modalSubmitAction(fn(Action $action): Action => $action->label('Send'))))->toBe(['Send', 'Cancel'])
             ->and($buttons(Action::make('archive')->extraModalFooterActions([Action::make('saveDraft')])->modalFooterActions([Action::make('print'), Action::make('email')->hidden()])))->toBe(['Print']);
     });
 
@@ -187,7 +187,7 @@ describe('footer', function (): void {
 
     it('hands a footer action the record of its parent, unless it has one of its own', function (): void {
         $this->seed($lamp = new Product('Lamp'), $desk = new Product('Desk'));
-        $label = static fn (Product $record): string => "Stamp {$record->name}";
+        $label = static fn(Product $record): string => "Stamp {$record->name}";
 
         expect(($this->modal)(Action::make('archive')->record($lamp)->extraModalFooterActions([
             Action::make('stamp')->label($label),

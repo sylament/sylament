@@ -39,8 +39,7 @@ class SecondManagerSpineTable implements InteractsWithActions, InteractsWithSche
     public function __construct(
         private readonly SecondManager $secondManager,
         private readonly RecordingAssociationReader $reader,
-    ) {
-    }
+    ) {}
 
     public function schemas(): array
     {

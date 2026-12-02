@@ -15,8 +15,7 @@ final class ManuscriptCatalogEntry
      */
     public function __construct(
         private string $code = 'A1',
-    ) {
-    }
+    ) {}
 
     public function getCode(): string
     {

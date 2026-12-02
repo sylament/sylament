@@ -9,7 +9,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 it('refuses a value on the wrong side of its boundary per operator, naming the boundary', function (string $operator, string $value, array $messages): void {
     $violations = $this::getContainer()->get(ValidatorInterface::class)->validate($value, new DateComparison($operator, new DateTimeImmutable('2026-01-01 08:00:00')));
 
-    expect(array_map(static fn (ConstraintViolationInterface $violation): string => (string) $violation->getMessage(), iterator_to_array($violations)))->toBe($messages);
+    expect(array_map(static fn(ConstraintViolationInterface $violation): string => (string) $violation->getMessage(), iterator_to_array($violations)))->toBe($messages);
 })->with([
     'after, before the boundary' => [DateComparison::AFTER, '2026-01-01 07:59:59', ['This value must be after 2026-01-01 08:00:00.']],
     'after, on it' => [DateComparison::AFTER, '2026-01-01 08:00:00', ['This value must be after 2026-01-01 08:00:00.']],

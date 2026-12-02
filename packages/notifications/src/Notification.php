@@ -89,7 +89,7 @@ class Notification extends ViewComponent
             'id' => $this->getId(),
             'title' => $this->getTitle(),
             'body' => $this->getBody(),
-            'actions' => array_values(array_map(fn (Action|ActionGroup $action): array => $action->toArray(), $this->getActions())),
+            'actions' => array_values(array_map(fn(Action|ActionGroup $action): array => $action->toArray(), $this->getActions())),
             'status' => $this->getStatus(),
             'color' => $this->getColor(),
             'icon' => $icon,

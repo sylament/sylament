@@ -16,7 +16,7 @@ it("renders each extra action in every item's header as a small gray icon button
     $crawler = $this->renderSchemaComponent(
         Repeater::make('lines')
             ->extraItemActions([Action::make('inspect')])
-            ->extraItemActions([static fn (): array => [Action::make('flag')->color('danger')->button()]])
+            ->extraItemActions([static fn(): array => [Action::make('flag')->color('danger')->button()]])
             ->components([TextInput::make('name')]),
         ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]],
     );
@@ -30,8 +30,8 @@ it('renders each extra action in every row of the simple and table views', funct
 
     expect($crawler)->toContainButtons("{$row} " . SupportSelectors::SMALL_ICON_BUTTON . '[aria-label="Inspect"]', ['Inspect', 'Inspect']);
 })->with([
-    'simple' => [fn (): Repeater => Repeater::make('lines')->simple(TextInput::make('name')), FormsSelectors::SIMPLE_REPEATER_ITEM],
-    'table' => [fn (): Repeater => Repeater::make('lines')->table([TableColumn::make('Name')])->components([TextInput::make('name')]), FormsSelectors::TABLE_REPEATER_ROW],
+    'simple' => [fn(): Repeater => Repeater::make('lines')->simple(TextInput::make('name')), FormsSelectors::SIMPLE_REPEATER_ITEM],
+    'table' => [fn(): Repeater => Repeater::make('lines')->table([TableColumn::make('Name')])->components([TextInput::make('name')]), FormsSelectors::TABLE_REPEATER_ROW],
 ]);
 
 describe('an item-bound action', function (): void {

@@ -24,12 +24,12 @@ class ViewAction extends Action
 
         $this->label(new TranslatableMessage('view.single.label', [], 'sylament-actions'));
 
-        $this->modalHeading(fn (): TranslatableMessage => ($title = $this->getRecordTitle()) === null
+        $this->modalHeading(fn(): TranslatableMessage => ($title = $this->getRecordTitle()) === null
             ? new TranslatableMessage('view.single.modal.heading_bare', [], 'sylament-actions')
             : new TranslatableMessage('view.single.modal.heading', ['label' => $title], 'sylament-actions'));
 
         $this->modalSubmitAction(false);
-        $this->modalCancelAction(fn (Action $action): Action => $action->label(new TranslatableMessage('view.single.modal.actions.close.label', [], 'sylament-actions')));
+        $this->modalCancelAction(fn(Action $action): Action => $action->label(new TranslatableMessage('view.single.modal.actions.close.label', [], 'sylament-actions')));
 
         $this->defaultColor('gray');
 
@@ -38,6 +38,6 @@ class ViewAction extends Action
 
         $this->disabledSchema();
 
-        $this->fillForm(fn (Schema $schema): array => $this->getRecordDataForFill($schema, $this->getRecordForFill()));
+        $this->fillForm(fn(Schema $schema): array => $this->getRecordDataForFill($schema, $this->getRecordForFill()));
     }
 }

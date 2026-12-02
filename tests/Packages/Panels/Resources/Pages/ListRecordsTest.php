@@ -26,7 +26,7 @@ describe('the page', function (): void {
 
         $page = $this->visit('/admin/articles');
 
-        expect($page->filter(Selectors::PAGE . ' ' . TablesSelectors::ROW . ' ' . TablesSelectors::TEXT_COLUMN)->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['Apple', 'Draft Bean'])
+        expect($page->filter(Selectors::PAGE . ' ' . TablesSelectors::ROW . ' ' . TablesSelectors::TEXT_COLUMN)->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['Apple', 'Draft Bean'])
             ->and($page->filter(Selectors::PAGE . ' ' . Selectors::PAGE_HEADING)->text())->toBe('Articles')
             ->and($page->filter(SchemasSelectors::TABS))->toHaveCount(0)
             ->and($page->filter(Selectors::HEADER_ACTIONS))->toHaveCount(0);
@@ -60,7 +60,7 @@ describe('the table', function (): void {
     it("lists the rows of the query the resource's own table() puts in place of the stamped one", function (): void {
         $this->seed(new Article('Apple'), new Article('Withdrawn Fig'), new Article('Draft Bean'));
 
-        expect($this->visit('/list-pages/restamped-articles')->filter(TablesSelectors::ROW . ' ' . TablesSelectors::TEXT_COLUMN)->each(static fn (Crawler $cell): string => $cell->text()))
+        expect($this->visit('/list-pages/restamped-articles')->filter(TablesSelectors::ROW . ' ' . TablesSelectors::TEXT_COLUMN)->each(static fn(Crawler $cell): string => $cell->text()))
             ->toBe(['Apple', 'Draft Bean']);
     });
 
@@ -99,9 +99,9 @@ describe('the row click', function (): void {
 
         expect($this->visit($uri)->filter(TablesSelectors::ROW . ' ' . TablesSelectors::LINKED_CELL_WRAPPER)->attr('href'))->toBe($href);
     })->with([
-        'a generated id' => ['/admin/articles', static fn (): Article => new Article('Apple'), 'http://localhost/admin/articles/1/edit'],
-        'scalar fields' => ['/admin/order-lines', static fn (): OrderLine => new OrderLine(order: 7, line: 2, note: 'First'), 'http://localhost/admin/order-lines/7~2/edit'],
-        'an association plus a scalar' => ['/admin/invoice-lines', static fn (): InvoiceLine => new InvoiceLine(new Invoice(7), line: 2, note: 'First'), 'http://localhost/admin/invoice-lines/7~2/edit'],
+        'a generated id' => ['/admin/articles', static fn(): Article => new Article('Apple'), 'http://localhost/admin/articles/1/edit'],
+        'scalar fields' => ['/admin/order-lines', static fn(): OrderLine => new OrderLine(order: 7, line: 2, note: 'First'), 'http://localhost/admin/order-lines/7~2/edit'],
+        'an association plus a scalar' => ['/admin/invoice-lines', static fn(): InvoiceLine => new InvoiceLine(new Invoice(7), line: 2, note: 'First'), 'http://localhost/admin/invoice-lines/7~2/edit'],
     ]);
 
     it("links each row to the URL the resource's own table() sets, over the seeded one", function (): void {
@@ -113,7 +113,7 @@ describe('the row click', function (): void {
     it('seeds no row URL over one a table configuration sets before the page seeds its own', function (): void {
         $this->seed($apple = new Article('Apple'));
 
-        Table::configureUsing(static fn (Table $table): Table => $table->recordUrl(static fn (Article $record): string => "/configured/{$record->id}"));
+        Table::configureUsing(static fn(Table $table): Table => $table->recordUrl(static fn(Article $record): string => "/configured/{$record->id}"));
 
         expect($this->createLiveComponent(ListArticles::class)->render()->crawler()->filter(TablesSelectors::ROW . ' ' . TablesSelectors::LINKED_CELL_WRAPPER)->attr('href'))->toBe("/configured/{$apple->id}");
     });
@@ -128,7 +128,7 @@ describe('the row click', function (): void {
         $this->seed($apple = new Article('Apple'), $sealed = new Article('Sealed'));
 
         $page = $this->visit('/list-pages/modal-articles');
-        $clickTarget = static fn (Article $article): ?string => $page->filter(TablesSelectors::row((string) $article->id) . ' ' . TablesSelectors::BUTTON_CELL_WRAPPER . ActionsSelectors::LIVE_CLICK)->attr('data-live-name-param');
+        $clickTarget = static fn(Article $article): ?string => $page->filter(TablesSelectors::row((string) $article->id) . ' ' . TablesSelectors::BUTTON_CELL_WRAPPER . ActionsSelectors::LIVE_CLICK)->attr('data-live-name-param');
 
         expect($clickTarget($apple))->toBe('view')
             ->and($clickTarget($sealed))->toBe('edit')
@@ -140,7 +140,7 @@ describe('the query string', function (): void {
     it("seeds the table's search, filters and page from Filament's names for them", function (string $query, array $titles): void {
         $this->seed(new Article('Apple'), new Article('Draft Bean'), new Article('Draft Corn'));
 
-        expect($this->visit('/list-pages/shelf/articles' . $query)->filter(TablesSelectors::ROW . ' ' . TablesSelectors::TEXT_COLUMN)->each(static fn (Crawler $cell): string => $cell->text()))
+        expect($this->visit('/list-pages/shelf/articles' . $query)->filter(TablesSelectors::ROW . ' ' . TablesSelectors::TEXT_COLUMN)->each(static fn(Crawler $cell): string => $cell->text()))
             ->toBe($titles);
     })->with([
         'a search' => ['?search=Corn', ['Draft Corn']],
@@ -152,7 +152,7 @@ describe('the query string', function (): void {
     it("binds the page number under the table's query-string identifier when the page names one", function (string $query, array $titles): void {
         $this->seed(new Article('Apple'), new Article('Draft Bean'), new Article('Draft Corn'));
 
-        expect($this->visit('/list-pages/modal-articles' . $query)->filter(TablesSelectors::ROW . ' ' . TablesSelectors::TEXT_COLUMN)->each(static fn (Crawler $cell): string => $cell->text()))
+        expect($this->visit('/list-pages/modal-articles' . $query)->filter(TablesSelectors::ROW . ' ' . TablesSelectors::TEXT_COLUMN)->each(static fn(Crawler $cell): string => $cell->text()))
             ->toBe($titles);
     })->with([
         'the prefixed name' => ['?articlesPage=2', ['Draft Corn']],
@@ -165,7 +165,7 @@ describe('the query string', function (): void {
         $page = $this->visit('/list-pages/shelf/articles' . $query);
 
         expect($page->filter(TablesSelectors::sortState('title', $state)))->toHaveCount(1)
-            ->and($page->filter(TablesSelectors::ROW . ' ' . TablesSelectors::TEXT_COLUMN)->each(static fn (Crawler $cell): string => $cell->text()))->toBe($titles);
+            ->and($page->filter(TablesSelectors::ROW . ' ' . TablesSelectors::TEXT_COLUMN)->each(static fn(Crawler $cell): string => $cell->text()))->toBe($titles);
     })->with([
         'a known direction' => ['?sort=title:desc', 'descending', ['Draft Corn', 'Draft Bean']],
         'an unknown direction' => ['?sort=title:sideways', 'none', ['Apple', 'Draft Bean']],
@@ -204,10 +204,10 @@ describe('the modals', function (): void {
                 ->and($field->attr('disabled'))->toBe($disabled ? '' : null);
         }
     })->with([
-        'a header create' => [static fn (): string => 'create', '', false],
-        'a row edit' => [static fn (Article $draft): TestAction => TestAction::make('edit')->table($draft), 'Draft', false],
-        'a row view' => [static fn (Article $draft): TestAction => TestAction::make('view')->table($draft), 'Draft', true],
-        'a row delete' => [static fn (Article $draft): TestAction => TestAction::make('delete')->table($draft), null, false],
+        'a header create' => [static fn(): string => 'create', '', false],
+        'a row edit' => [static fn(Article $draft): TestAction => TestAction::make('edit')->table($draft), 'Draft', false],
+        'a row view' => [static fn(Article $draft): TestAction => TestAction::make('view')->table($draft), 'Draft', true],
+        'a row delete' => [static fn(Article $draft): TestAction => TestAction::make('delete')->table($draft), null, false],
     ]);
 
     it("renders the create action it declares in its header, opening a modal under the resource's record label", function (): void {

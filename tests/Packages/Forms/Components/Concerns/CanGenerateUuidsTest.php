@@ -13,7 +13,7 @@ it('keys each filled item by a fresh v4 uuid by default', function (): void {
     $host->mapping(Repeater::make('lines')->components([TextInput::make('name')]))->fill(['lines' => [['name' => 'Ada'], ['name' => 'Grace']]]);
     $keys = array_keys($host->data['lines']);
 
-    expect(array_map(static fn (int|string $key): bool => Uuid::fromString((string) $key) instanceof UuidV4, $keys))->toBe([true, true])
+    expect(array_map(static fn(int|string $key): bool => Uuid::fromString((string) $key) instanceof UuidV4, $keys))->toBe([true, true])
         ->and(array_unique($keys))->toHaveCount(2);
 });
 

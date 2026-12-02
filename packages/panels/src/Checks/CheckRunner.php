@@ -33,8 +33,7 @@ readonly class CheckRunner
         private AssetMapperRepository $assetMapperRepository,
         private RouterInterface $router,
         private InstalledPackageReader $installedPackageReader,
-    ) {
-    }
+    ) {}
 
     /**
      * @param iterable<Check>|null $checks every check when null
@@ -75,10 +74,10 @@ readonly class CheckRunner
             ));
         }
 
-        usort($findings, static fn (Finding $a, Finding $b): int => self::rank($a->severity) <=> self::rank($b->severity));
+        usort($findings, static fn(Finding $a, Finding $b): int => self::rank($a->severity) <=> self::rank($b->severity));
 
         foreach ($findings as $finding) {
-            $lines = array_values(array_filter([$finding->message, $finding->fix], static fn (string $line): bool => $line !== ''));
+            $lines = array_values(array_filter([$finding->message, $finding->fix], static fn(string $line): bool => $line !== ''));
 
             match ($finding->severity) {
                 Severity::Error => $io->error($lines),

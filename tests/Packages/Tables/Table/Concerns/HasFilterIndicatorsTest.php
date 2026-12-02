@@ -17,8 +17,8 @@ it('chips the global search first, then each column search, then every active fi
         ->render()
         ->crawler();
 
-    expect($crawler->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))->toBe(['Search: Plum', 'Label: Pl', 'Labelled', 'Seal: Wax'])
-        ->and($crawler->filter(Selectors::FILTER_INDICATOR . ' ' . Selectors::REMOVE_FILTER_BUTTON)->each(static fn (Crawler $control): array => [
+    expect($crawler->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Search: Plum', 'Label: Pl', 'Labelled', 'Seal: Wax'])
+        ->and($crawler->filter(Selectors::FILTER_INDICATOR . ' ' . Selectors::REMOVE_FILTER_BUTTON)->each(static fn(Crawler $control): array => [
             $control->attr('data-live-action-param'),
             $control->attr('data-live-column-param') ?? $control->attr('data-live-filter-name-param'),
         ]))->toBe([

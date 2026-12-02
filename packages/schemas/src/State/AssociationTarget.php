@@ -38,6 +38,5 @@ final readonly class AssociationTarget
         public ?string $inversedBy,
         public bool $isNullable,
         public array $orderBy,
-    ) {
-    }
+    ) {}
 }

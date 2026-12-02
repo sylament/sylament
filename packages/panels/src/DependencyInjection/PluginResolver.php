@@ -24,8 +24,7 @@ class PluginResolver implements StaticInstance
         private readonly ?ContainerInterface $plugins = null,
         private readonly ?CurrentPanel $currentPanel = null,
         private readonly ?PanelRegistry $registry = null,
-    ) {
-    }
+    ) {}
 
     public static function resolve(): self
     {

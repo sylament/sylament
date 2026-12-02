@@ -55,22 +55,22 @@ final class ScopedRenderHooks extends RenderHookProvider
 
     public function renderHooks(ViewManager $view): void
     {
-        $view->registerRenderHook(PanelsRenderHook::BODY_START, static fn (): string => RenderHooksPanelProvider::marker('app-wide scoped'), scopes: HookedPage::class);
+        $view->registerRenderHook(PanelsRenderHook::BODY_START, static fn(): string => RenderHooksPanelProvider::marker('app-wide scoped'), scopes: HookedPage::class);
 
         foreach (self::SUB_NAVIGATION_POSITIONS as $position) {
-            $view->registerRenderHook($position, static fn (): string => RenderHooksPanelProvider::marker($position), scopes: [BandedPlainPage::class, TopBandedPlainPage::class]);
+            $view->registerRenderHook($position, static fn(): string => RenderHooksPanelProvider::marker($position), scopes: [BandedPlainPage::class, TopBandedPlainPage::class]);
         }
 
         foreach ([PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_BEFORE, PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_AFTER, PanelsRenderHook::RESOURCE_PAGES_MANAGE_RELATED_RECORDS_TABLE_BEFORE, PanelsRenderHook::RESOURCE_PAGES_MANAGE_RELATED_RECORDS_TABLE_AFTER] as $position) {
-            $view->registerRenderHook($position, static fn (): string => RenderHooksPanelProvider::marker($position), scopes: [ListGardens::class, ManageLarderJars::class, TabledGardensPage::class]);
+            $view->registerRenderHook($position, static fn(): string => RenderHooksPanelProvider::marker($position), scopes: [ListGardens::class, ManageLarderJars::class, TabledGardensPage::class]);
         }
 
         foreach ([PanelsRenderHook::RESOURCE_RELATION_MANAGER_BEFORE, PanelsRenderHook::RESOURCE_RELATION_MANAGER_AFTER] as $position) {
-            $view->registerRenderHook($position, static fn (): string => RenderHooksPanelProvider::marker($position), scopes: SeedlingsRelationManager::class);
+            $view->registerRenderHook($position, static fn(): string => RenderHooksPanelProvider::marker($position), scopes: SeedlingsRelationManager::class);
         }
 
         foreach (self::HEADER_POSITIONS as $position) {
-            $view->registerRenderHook($position, static fn (): string => RenderHooksPanelProvider::marker($position), scopes: self::HEADER_SCOPE);
+            $view->registerRenderHook($position, static fn(): string => RenderHooksPanelProvider::marker($position), scopes: self::HEADER_SCOPE);
         }
     }
 }

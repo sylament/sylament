@@ -60,17 +60,17 @@ class StateForm implements InteractsWithSchemas
                 ])->statePath('author')->default(['name' => 'Ada']),
                 TextInput::make('nickname')
                     ->default('ada')
-                    ->formatStateUsing(static fn (?string $state): string => ucfirst((string) $state)),
+                    ->formatStateUsing(static fn(?string $state): string => ucfirst((string) $state)),
                 TextInput::make('slug')
                     ->afterStateUpdated(function (?string $state): void {
                         $this->hookLog->record("slug: {$state}");
                     }),
                 TextInput::make('title')
-                    ->afterStateUpdated(static fn (Set $set, ?string $state): mixed => $set('slug', mb_strtolower((string) $state), shouldCallUpdatedHooks: true)),
+                    ->afterStateUpdated(static fn(Set $set, ?string $state): mixed => $set('slug', mb_strtolower((string) $state), shouldCallUpdatedHooks: true)),
                 TextInput::make('code')
                     ->required()
                     ->maxLength(2)
-                    ->mutateStateForValidationUsing(static fn (?string $state): string => mb_trim((string) $state)),
+                    ->mutateStateForValidationUsing(static fn(?string $state): string => mb_trim((string) $state)),
                 TextInput::make('locked')->disabled(),
                 TextInput::make('tag'),
                 TextInput::make('tag')->dehydrated(false),

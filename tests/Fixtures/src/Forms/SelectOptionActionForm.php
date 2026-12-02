@@ -61,7 +61,7 @@ class SelectOptionActionForm implements InteractsWithActions, InteractsWithSchem
             ->components([
                 Select::make('plant')
                     ->options(['fern' => 'Fern', 'moss' => 'Moss'])
-                    ->getSelectedRecordUsing(static fn (string $state): Memo => new Memo(ucfirst($state)))
+                    ->getSelectedRecordUsing(static fn(string $state): Memo => new Memo(ucfirst($state)))
                     ->createOptionForm([TextInput::make('subject')])
                     ->createOptionUsing(function (Schema $schema, array $data): string {
                         $this->recordWrite('create', $schema, $data);
@@ -76,7 +76,7 @@ class SelectOptionActionForm implements InteractsWithActions, InteractsWithSchem
                     ->multiple()
                     ->options(['fern' => 'Fern', 'moss' => 'Moss'])
                     ->manageOptionForm([TextInput::make('subject')])
-                    ->createOptionUsing(static fn (): string => 'moss'),
+                    ->createOptionUsing(static fn(): string => 'moss'),
             ]);
     }
 

@@ -19,8 +19,7 @@ final class LocalisedPanelProvider extends PanelProvider
     public function __construct(
         private readonly LocaleSwitcher $localeSwitcher,
         private readonly RequestStack $requestStack,
-    ) {
-    }
+    ) {}
 
     public function panel(Panel $panel): Panel
     {

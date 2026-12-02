@@ -33,10 +33,10 @@ describe('success notification', function (): void {
             ->callAction($action)
             ->assertNotified($notification());
     })->with([
-        'a notification' => ['replaced', static fn (): Notification => Notification::make()->info()->title('Filed')],
-        'a closure re-titling it' => ['retitled', static fn (): Notification => Notification::make()->success()->title('Saved twice')->body('Both copies')],
-        'a closure answering none' => ['kept', static fn (): Notification => Notification::make()->success()->title('Saved')],
-        'a closure titling an untitled one' => ['titled', static fn (): Notification => Notification::make()->success()->title('Saved at last')],
+        'a notification' => ['replaced', static fn(): Notification => Notification::make()->info()->title('Filed')],
+        'a closure re-titling it' => ['retitled', static fn(): Notification => Notification::make()->success()->title('Saved twice')->body('Both copies')],
+        'a closure answering none' => ['kept', static fn(): Notification => Notification::make()->success()->title('Saved')],
+        'a closure titling an untitled one' => ['titled', static fn(): Notification => Notification::make()->success()->title('Saved at last')],
     ]);
 
     it('toasts nothing when it has no title, its notification is switched off, or its closure takes the title away', function (string $action): void {
@@ -56,9 +56,9 @@ describe('failure notification', function (): void {
             ->callAction($action)
             ->assertNotified($notification());
     })->with([
-        'a notification' => ['failureReplaced', static fn (): Notification => Notification::make()->warning()->title('Filed for later')],
-        'a closure re-titling it' => ['failureRetitled', static fn (): Notification => Notification::make()->danger()->title('Not saved twice')->persistent()->body('Neither copy')],
-        'a closure answering none' => ['failureKept', static fn (): Notification => Notification::make()->danger()->title('Not saved')->persistent()],
+        'a notification' => ['failureReplaced', static fn(): Notification => Notification::make()->warning()->title('Filed for later')],
+        'a closure re-titling it' => ['failureRetitled', static fn(): Notification => Notification::make()->danger()->title('Not saved twice')->persistent()->body('Neither copy')],
+        'a closure answering none' => ['failureKept', static fn(): Notification => Notification::make()->danger()->title('Not saved')->persistent()],
     ]);
 
     it('toasts no failure notification when it has no title or its notification is switched off', function (string $action): void {
@@ -78,8 +78,8 @@ describe('failure notification', function (): void {
             ->callAction(TestAction::make($action)->table()->bulk())
             ->assertNotified($notification());
     })->with([
-        'some succeeded' => ['succeedOne', static fn (): Notification => Notification::make()->warning()->title('1 of 3 done')->persistent()->body('1 done and 2 not, of 3')],
-        'none succeeded' => ['failAll', static fn (): Notification => Notification::make()->danger()->title('0 of 3 done')->persistent()->body('0 done and 3 not, of 3, every one failed')],
+        'some succeeded' => ['succeedOne', static fn(): Notification => Notification::make()->warning()->title('1 of 3 done')->persistent()->body('1 done and 2 not, of 3')],
+        'none succeeded' => ['failAll', static fn(): Notification => Notification::make()->danger()->title('0 of 3 done')->persistent()->body('0 done and 3 not, of 3, every one failed')],
     ]);
 
     it('toasts danger for a failure that reports a successful count without reading selected records', function (): void {

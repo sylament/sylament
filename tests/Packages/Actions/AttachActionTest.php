@@ -34,13 +34,13 @@ describe('over a garden', function (): void {
         $this->wisley->addPlant($this->basil = new Plant('Basil'));
         $this->seed($this->kew, $this->rock, $this->moss, $this->fern = new Plant('Fern'), $this->ivy = new Plant('Ivy'), $this->wisley, $this->basil);
 
-        $this->table = fn (array $variants = [], ?string $titleAttribute = 'name'): Testable => $this->createLiveComponent(
+        $this->table = fn(array $variants = [], ?string $titleAttribute = 'name'): Testable => $this->createLiveComponent(
             AttachableRelationTable::class,
             AttachableRelationTable::props($this->entityManager(), $this->kew, 'plants', $titleAttribute, $variants),
         );
-        $this->mounted = fn (array $variants = [], ?string $titleAttribute = 'name'): Testable => ($this->table)($variants, $titleAttribute)->mountAction(TestAction::make('attach')->table());
+        $this->mounted = fn(array $variants = [], ?string $titleAttribute = 'name'): Testable => ($this->table)($variants, $titleAttribute)->mountAction(TestAction::make('attach')->table());
         $this->plantsOfKew = function (): array {
-            $names = array_map(static fn (Plant $plant): string => $plant->name, $this->reload($this->kew)->plants->toArray());
+            $names = array_map(static fn(Plant $plant): string => $plant->name, $this->reload($this->kew)->plants->toArray());
             sort($names);
 
             return $names;
@@ -60,13 +60,13 @@ describe('over a garden', function (): void {
                 ->and($modal->filter(Selectors::RECORD_SELECT_LABEL . SupportSelectors::SCREEN_READER_ONLY)->text())->toBe('Record')
                 ->and($modal->filter(Selectors::RECORD_SELECT . '[aria-required="true"]')->count())->toBe(1)
                 ->and($modal->filter(SupportSelectors::MODAL_SUBMIT)->text())->toBe('Attach')
-                ->and($modal->filter(SupportSelectors::MODAL_FOOTER_ACTIONS)->each(static fn (Crawler $button): string => $button->text()))->toBe(['Attach', 'Attach & attach another', 'Cancel']);
+                ->and($modal->filter(SupportSelectors::MODAL_FOOTER_ACTIONS)->each(static fn(Crawler $button): string => $button->text()))->toBe(['Attach', 'Attach & attach another', 'Cancel']);
         });
 
         it('offers no "Attach & attach another" under attachAnother(false)', function (): void {
             $modal = ($this->mounted)(['noAttachAnother'])->render()->crawler();
 
-            expect($modal->filter(SupportSelectors::MODAL_FOOTER_ACTIONS)->each(static fn (Crawler $button): string => $button->text()))->toBe(['Attach', 'Cancel']);
+            expect($modal->filter(SupportSelectors::MODAL_FOOTER_ACTIONS)->each(static fn(Crawler $button): string => $button->text()))->toBe(['Attach', 'Cancel']);
         });
 
         it('refuses a submit that picks no record', function (): void {
@@ -90,7 +90,7 @@ describe('over a garden', function (): void {
         it('lists the candidates in the select as it opens once preloadRecordSelect() says so', function (): void {
             $modal = ($this->mounted)(['preloaded'])->render()->crawler();
 
-            expect($modal->filter(Selectors::RECORD_SELECT . ' ' . FormsSelectors::OPTION)->each(static fn (Crawler $option): string => $option->text()))->toBe(['Basil', 'Fern', 'Ivy']);
+            expect($modal->filter(Selectors::RECORD_SELECT . ' ' . FormsSelectors::OPTION)->each(static fn(Crawler $option): string => $option->text()))->toBe(['Basil', 'Fern', 'Ivy']);
         });
 
         it("caps the options at the select's optionsLimit, which a recordSelect() closure reshapes, returning the select or nothing", function (string $variant): void {
@@ -100,7 +100,7 @@ describe('over a garden', function (): void {
         it('carries the select a recordSelect() closure returns in place of its own', function (): void {
             $modal = ($this->mounted)(['swappedSelect'])->render()->crawler();
 
-            expect($modal->filter(Selectors::RECORD_SELECT . ' ' . FormsSelectors::OPTION)->each(static fn (Crawler $option): string => $option->text()))->toBe(['Spare']);
+            expect($modal->filter(Selectors::RECORD_SELECT . ' ' . FormsSelectors::OPTION)->each(static fn(Crawler $option): string => $option->text()))->toBe(['Spare']);
         });
 
         it('keeps the order a candidate query gives itself over the title order', function (): void {
@@ -147,7 +147,7 @@ describe('over a garden', function (): void {
 
         it('lowers both sides of the search on PostgreSQL alone by default, and on every platform once forceSearchCaseInsensitive() says so', function (array $variants, bool $forced): void {
             $this->recordSelectSearch(($this->mounted)($variants), 'fern');
-            $searches = array_values(array_filter($this->statementsRun(), static fn (string $sql): bool => str_contains($sql, ' LIKE ')));
+            $searches = array_values(array_filter($this->statementsRun(), static fn(string $sql): bool => str_contains($sql, ' LIKE ')));
 
             expect($searches)->toHaveCount(1)
                 ->and(str_contains($searches[0], 'LOWER('))->toBe(match (TestPlatform::current()) {
@@ -206,8 +206,8 @@ describe('over a garden', function (): void {
             expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([$logged])
                 ->and(($this->plantsOfKew)())->toBe(['Moss', 'Rock']);
         })->with([
-            'one pick' => [fn (): array => [(string) $this->basil->id], 'attach to plants: Basil, bound: Basil'],
-            'two picks' => [fn (): array => [(string) $this->basil->id, (string) $this->fern->id], 'attach to plants: Basil, Fern, bound: none'],
+            'one pick' => [fn(): array => [(string) $this->basil->id], 'attach to plants: Basil, bound: Basil'],
+            'two picks' => [fn(): array => [(string) $this->basil->id, (string) $this->fern->id], 'attach to plants: Basil, Fern, bound: none'],
         ]);
 
         it('attaches through "Attach & attach another", then empties the select and keeps the modal open', function (): void {
@@ -224,17 +224,17 @@ describe('over a garden', function (): void {
 
     describe('a submission the select does not check', function (): void {
         it('refuses a key the candidate query does not offer, writing nothing', function (array $variants, string $key): void {
-            expect(fn (): Testable => ($this->table)(['permissive', ...$variants])->callAction(TestAction::make('attach')->table(), data: ['recordId' => $key]))
+            expect(fn(): Testable => ($this->table)(['permissive', ...$variants])->callAction(TestAction::make('attach')->table(), data: ['recordId' => $key]))
                 ->toThrow(LogicException::class, 'The action [attach] was asked to attach a record its select never offered')
                 ->and(($this->plantsOfKew)())->toBe(['Moss', 'Rock']);
         })->with([
-            'malformed' => [[], fn (): string => 'rock'],
-            "outside recordSelectOptionsQuery()'s scope" => [['scoped'], fn (): string => (string) $this->basil->id],
-            'already attached' => [[], fn (): string => (string) $this->rock->id],
+            'malformed' => [[], fn(): string => 'rock'],
+            "outside recordSelectOptionsQuery()'s scope" => [['scoped'], fn(): string => (string) $this->basil->id],
+            'already attached' => [[], fn(): string => (string) $this->rock->id],
         ]);
 
         it('refuses a submission naming no record', function (): void {
-            expect(fn (): Testable => ($this->table)(['permissive'])->callAction(TestAction::make('attach')->table()))
+            expect(fn(): Testable => ($this->table)(['permissive'])->callAction(TestAction::make('attach')->table()))
                 ->toThrow(LogicException::class, 'The action [attach] was submitted with no record to attach.')
                 ->and(($this->plantsOfKew)())->toBe(['Moss', 'Rock']);
         });
@@ -259,14 +259,14 @@ describe('over the shapes a relationship takes', function (): void {
         $tester = $this->createLiveComponent(AttachableRelationTable::class, AttachableRelationTable::props($this->entityManager(), $basil, 'companions', variants: ['searchUnmapped']))
             ->mountAction(TestAction::make('attach')->table());
 
-        expect(fn (): array => $this->recordSelectSearch($tester, 'red'))
+        expect(fn(): array => $this->recordSelectSearch($tester, 'red'))
             ->toThrow(LogicException::class, sprintf('The action [attach] searches [colour] on [%s], which maps no such field.', CompanionHerb::class));
     });
 
     it('offers and attaches only what the owner lacks, whatever its keys and however its side is mapped', function (Closure $scene, string $relation, string $titleAttribute): void {
         [$owner, $held, $offered, $others] = $scene();
-        $this->seed($owner, ...array_filter([...$held, ...$offered, ...$others], static fn (object $record): bool => $record !== $owner));
-        $keys = array_map(fn (object $record): string => RecordKey::of($this->entityManager(), $record), $offered);
+        $this->seed($owner, ...array_filter([...$held, ...$offered, ...$others], static fn(object $record): bool => $record !== $owner));
+        $keys = array_map(fn(object $record): string => RecordKey::of($this->entityManager(), $record), $offered);
 
         $tester = $this->createLiveComponent(AttachableRelationTable::class, AttachableRelationTable::props($this->entityManager(), $owner, $relation, $titleAttribute))
             ->mountAction(TestAction::make('attach')->table());
@@ -276,7 +276,7 @@ describe('over the shapes a relationship takes', function (): void {
         $tester->fillForm(['recordId' => $keys[0]])->callMountedAction()->assertNotified('Attached');
 
         expect(count($this->reload($owner)->{$relation}))->toBe(count($held) + 1)
-            ->and($this->reload($owner)->{$relation}->exists(fn (int $index, object $record): bool => RecordKey::of($this->entityManager(), $record) === $keys[0]))->toBeTrue();
+            ->and($this->reload($owner)->{$relation}->exists(fn(int $index, object $record): bool => RecordKey::of($this->entityManager(), $record) === $keys[0]))->toBeTrue();
     })->with([
         'a target keyed by scalar fields' => [function (): array {
             $manifest = new LineManifest();
@@ -321,30 +321,30 @@ describe('a composite submission longer than one statement holds', function (): 
     it('attaches every key, 500 keys a statement', function (Closure $lines, string $relation): void {
         $records = $lines();
         $this->seed($manifest = new LineManifest(), ...$records);
-        $keys = array_map(fn (object $line): string => RecordKey::of($this->entityManager(), $line), $records);
+        $keys = array_map(fn(object $line): string => RecordKey::of($this->entityManager(), $line), $records);
 
         $this->createLiveComponent(AttachableRelationTable::class, AttachableRelationTable::props($this->entityManager(), $manifest, $relation, 'note', ['multiple']))
             ->callAction(TestAction::make('attach')->table(), data: ['recordId' => $keys])
             ->assertNotified('Attached');
 
-        expect(max(array_map(static fn (string $sql): int => mb_substr_count($sql, '?'), $this->statementsRun())))->toBe(500 * 2 + 1)
+        expect(max(array_map(static fn(string $sql): int => mb_substr_count($sql, '?'), $this->statementsRun())))->toBe(500 * 2 + 1)
             ->and($this->reload($manifest)->{$relation})->toHaveCount(501);
     })->with([
-        'scalar fields' => [static fn (): array => array_map(static fn (int $line): OrderLine => new OrderLine(order: 1, line: $line), range(1, 501)), 'orderLines'],
+        'scalar fields' => [static fn(): array => array_map(static fn(int $line): OrderLine => new OrderLine(order: 1, line: $line), range(1, 501)), 'orderLines'],
         'an association plus a scalar' => [static function (): array {
             $invoice = new Invoice(1);
 
-            return array_map(static fn (int $line): InvoiceLine => new InvoiceLine($invoice, line: $line), range(1, 501));
+            return array_map(static fn(int $line): InvoiceLine => new InvoiceLine($invoice, line: $line), range(1, 501));
         }, 'invoiceLines'],
     ]);
 
     it('refuses two spellings of one key that land in different statements, as one statement refuses them', function (): void {
-        $bands = array_map(static fn (int $zone): TariffBand => new TariffBand('1.50', "z{$zone}"), range(1, 500));
+        $bands = array_map(static fn(int $zone): TariffBand => new TariffBand('1.50', "z{$zone}"), range(1, 500));
         $this->seed($manifest = new LineManifest(), ...$bands);
-        $keys = array_map(fn (TariffBand $band): string => RecordKey::of($this->entityManager(), $band), $bands);
+        $keys = array_map(fn(TariffBand $band): string => RecordKey::of($this->entityManager(), $band), $bands);
 
         expect($keys[0])->toBe('1=2E50~z1')
-            ->and(fn (): Testable => $this->createLiveComponent(AttachableRelationTable::class, AttachableRelationTable::props($this->entityManager(), $manifest, 'tariffBands', 'label', ['multiple', 'permissive']))
+            ->and(fn(): Testable => $this->createLiveComponent(AttachableRelationTable::class, AttachableRelationTable::props($this->entityManager(), $manifest, 'tariffBands', 'label', ['multiple', 'permissive']))
                 ->callAction(TestAction::make('attach')->table(), data: ['recordId' => [...$keys, '1=2E5~z1']]))
             ->toThrow(LogicException::class, 'The action [attach] was asked to attach a record its select never offered')
             ->and($this->reload($manifest)->tariffBands)->toHaveCount(0);

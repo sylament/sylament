@@ -17,8 +17,7 @@ final readonly class ActionEventRecorder implements EventSubscriberInterface
 {
     public function __construct(
         private HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public static function getSubscribedEvents(): array
     {

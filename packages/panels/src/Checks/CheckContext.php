@@ -71,8 +71,7 @@ class CheckContext
         private readonly AssetMapperRepository $assetMapperRepository,
         private readonly RouterInterface $router,
         private readonly InstalledPackageReader $installedPackageReader,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string, string> each registered bundle's name => its class

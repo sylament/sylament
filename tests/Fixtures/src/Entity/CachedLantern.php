@@ -30,6 +30,5 @@ class CachedLantern
     public function __construct(
         #[ORM\Column]
         public string $name = '',
-    ) {
-    }
+    ) {}
 }

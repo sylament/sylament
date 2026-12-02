@@ -9,6 +9,4 @@ use Sylament\Panels\Resources\Resource;
 /**
  * An abstract resource in the discovered namespace, which no discovery lists.
  */
-abstract class BaseResource extends Resource
-{
-}
+abstract class BaseResource extends Resource {}

@@ -68,7 +68,7 @@ final class FileUploadFixtures
             return [];
         }
 
-        return $disk->listContents('sylament-tmp')->map(static fn (StorageAttributes $item): string => $item->path())->toArray();
+        return $disk->listContents('sylament-tmp')->map(static fn(StorageAttributes $item): string => $item->path())->toArray();
     }
 
     /**
@@ -77,8 +77,8 @@ final class FileUploadFixtures
     public static function storedFiles(FilesystemOperator $disk): array
     {
         return $disk->listContents('', deep: true)
-            ->filter(static fn (StorageAttributes $item): bool => $item->isFile() && !str_starts_with($item->path(), 'sylament-tmp/'))
-            ->map(static fn (StorageAttributes $item): string => $item->path())
+            ->filter(static fn(StorageAttributes $item): bool => $item->isFile() && !str_starts_with($item->path(), 'sylament-tmp/'))
+            ->map(static fn(StorageAttributes $item): string => $item->path())
             ->toArray();
     }
 

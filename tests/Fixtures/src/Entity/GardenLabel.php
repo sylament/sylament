@@ -21,6 +21,5 @@ class GardenLabel
     public function __construct(
         #[ORM\ManyToOne(inversedBy: 'labels')]
         public Garden $garden,
-    ) {
-    }
+    ) {}
 }

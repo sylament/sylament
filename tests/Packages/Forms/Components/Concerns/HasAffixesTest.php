@@ -52,7 +52,7 @@ it('renders an affix icon in gray unless a colour is set', function (): void {
 it('renders affix actions in order; plural calls append and a closure may return several or none', function (): void {
     $field = TextInput::make('a')
         ->prefixAction(Action::make('one'))
-        ->prefixActions([fn (): array => [Action::make('two'), Action::make('three')], fn (): null => null]);
+        ->prefixActions([fn(): array => [Action::make('two'), Action::make('three')], fn(): null => null]);
 
     expect($this->renderSchemaComponent($field))->toContainButtons(SupportSelectors::PREFIX_ACTIONS, ['One', 'Two', 'Three']);
 });
@@ -97,7 +97,7 @@ it('runs an affix action when it is clicked, against the field it sits on', func
 
 it('renders the prefix on every field that offers one', function (string $field): void {
     expect($this->renderSchemaComponent($field::make('a')->prefix('€')))->toContainElement(SupportSelectors::PREFIX, '€');
-})->with(fn (): array => ComponentRegistry::componentsImplementing(HasAffixes::class));
+})->with(fn(): array => ComponentRegistry::componentsImplementing(HasAffixes::class));
 
 it('translates a prefix or suffix given as a message', function (): void {
     expect($this->renderSchemaComponent(TextInput::make('weight')->prefix(t('field.prefix', [], 'fixtures-forms'))->suffix(t('field.prefix', [], 'fixtures-forms'))))

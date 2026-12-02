@@ -18,7 +18,7 @@ describe('options()', function (): void {
     it('renders exactly the options of its map, in order, an int key among string ones', function (): void {
         $options = $this->renderSchemaComponent(Radio::make('plan')->options(['pro' => 'Pro', 1 => 'One', 'basic' => 'Basic']))
             ->filter('label')
-            ->each(static fn (Crawler $option): array => [$option->filter(Selectors::RADIO)->attr('value'), $option->filter(Selectors::RADIO_OPTION_LABEL)->text()]);
+            ->each(static fn(Crawler $option): array => [$option->filter(Selectors::RADIO)->attr('value'), $option->filter(Selectors::RADIO_OPTION_LABEL)->text()]);
 
         expect($options)->toBe([['pro', 'Pro'], ['1', 'One'], ['basic', 'Basic']]);
     });
@@ -26,7 +26,7 @@ describe('options()', function (): void {
     it('renders a map whose labels are numbers, as a list of years is', function (): void {
         $options = $this->renderSchemaComponent(Radio::make('year')->options([2024 => 2024, 2025 => 2025]))
             ->filter(Selectors::RADIO_OPTION_LABEL)
-            ->each(static fn (Crawler $label): string => $label->text());
+            ->each(static fn(Crawler $label): string => $label->text());
 
         expect($options)->toBe(['2024', '2025']);
     });
@@ -54,9 +54,9 @@ describe('options()', function (): void {
 
 describe('enum options', function (): void {
     it("offers one option per enum case keyed by its backing value and labelled by the enum's HasLabel, a case answering no label by its name and a markup label as markup, and labels an enum without the contract by its case names", function (): void {
-        $options = fn (string $enum): Crawler => $this->renderSchemaComponent(Radio::make('mode')->options($enum))->filter('label');
+        $options = fn(string $enum): Crawler => $this->renderSchemaComponent(Radio::make('mode')->options($enum))->filter('label');
         $delivery = $options(DeliveryMode::class);
-        $read = static fn (Crawler $option): array => [$option->filter(Selectors::RADIO)->attr('value'), $option->filter(Selectors::RADIO_OPTION_LABEL)->text()];
+        $read = static fn(Crawler $option): array => [$option->filter(Selectors::RADIO)->attr('value'), $option->filter(Selectors::RADIO_OPTION_LABEL)->text()];
 
         expect($delivery->each($read))->toBe([
             ['standard', 'Standard delivery'],
@@ -79,7 +79,7 @@ describe('enum options', function (): void {
 
 describe('comparison state', function (): void {
     it('checks the option an enum case or a submitted int key names', function (): void {
-        $checked = static fn (Crawler $render, string $field): array => $render->filter("[aria-labelledby=\"form.{$field}-label\"] " . Selectors::RADIO . '[checked]')->each(static fn (Crawler $input): ?string => $input->attr('value'));
+        $checked = static fn(Crawler $render, string $field): array => $render->filter("[aria-labelledby=\"form.{$field}-label\"] " . Selectors::RADIO . '[checked]')->each(static fn(Crawler $input): ?string => $input->attr('value'));
         $render = $this->createLiveComponent(RadioForm::class)->fillForm(['mode' => 'express', 'priority' => '2'])->render()->crawler();
 
         expect($checked($render, 'mode'))->toBe(['express'])

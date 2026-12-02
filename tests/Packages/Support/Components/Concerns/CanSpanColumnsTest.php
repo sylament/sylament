@@ -10,12 +10,12 @@ it('spans the columns it is given: a number one column until lg, a map per break
         ->toContainElement(SupportSelectors::columnSpan('default', 1) . SupportSelectors::columnSpan('lg', 2), 'Total')
         ->and($this->renderSchemaComponent(Text::make('Total')->columnSpan(['md' => 3])))
         ->toContainElement(SupportSelectors::columnSpan('md', 3), 'Total')
-        ->and($this->renderSchemaComponent(Text::make('Total')->columnSpan(fn (): int => 2)))
+        ->and($this->renderSchemaComponent(Text::make('Total')->columnSpan(fn(): int => 2)))
         ->toContainElement(SupportSelectors::columnSpan('default', 2) . ':not(' . SupportSelectors::columnSpan('lg') . ')', 'Total');
 });
 
 it('spans each breakpoint the closures it is given answer with a map', function (): void {
-    expect($this->renderSchemaComponent(Text::make('Total')->columnSpan(fn (): array => ['md' => 2])->columnSpan(fn (): array => ['xl' => 4])))
+    expect($this->renderSchemaComponent(Text::make('Total')->columnSpan(fn(): array => ['md' => 2])->columnSpan(fn(): array => ['xl' => 4])))
         ->toContainElement(SupportSelectors::columnSpan('md', 2) . SupportSelectors::columnSpan('xl', 4), 'Total');
 });
 

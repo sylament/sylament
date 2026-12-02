@@ -25,8 +25,7 @@ class TrellisVineTable implements InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -36,7 +35,7 @@ class TrellisVineTable implements InteractsWithTable
                 TextColumn::make('name'),
                 TextColumn::make('trellis.vines')
                     ->listWithLineBreaks()
-                    ->formatStateUsing(static fn (mixed $state): string => $state instanceof TrellisVine ? $state->name : get_debug_type($state)),
+                    ->formatStateUsing(static fn(mixed $state): string => $state instanceof TrellisVine ? $state->name : get_debug_type($state)),
             ])
             ->defaultSort('name');
     }

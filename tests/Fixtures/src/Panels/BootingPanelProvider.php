@@ -21,8 +21,7 @@ final class BootingPanelProvider extends PanelProvider
 {
     public function __construct(
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function panel(Panel $panel): Panel
     {
@@ -34,8 +33,8 @@ final class BootingPanelProvider extends PanelProvider
             ->bootUsing(function (Panel $panel): void {
                 $this->hookLog->record('boot');
 
-                Text::configureUsing(static fn (Text $text): Text => $text->content("Booted in {$panel->getId()}"));
-                Table::configureUsing(static fn (Table $table): Table => $table->heading("Booted in {$panel->getId()}"));
+                Text::configureUsing(static fn(Text $text): Text => $text->content("Booted in {$panel->getId()}"));
+                Table::configureUsing(static fn(Table $table): Table => $table->heading("Booted in {$panel->getId()}"));
             })
             ->bootUsing(null);
     }

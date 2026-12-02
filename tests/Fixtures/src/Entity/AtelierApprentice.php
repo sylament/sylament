@@ -30,6 +30,5 @@ class AtelierApprentice
         #[ORM\JoinColumn(name: 'quote_order_number', referencedColumnName: 'order_number')]
         #[ORM\JoinColumn(name: 'quote_line_number', referencedColumnName: 'line_number')]
         public ?OrderLine $quote = null,
-    ) {
-    }
+    ) {}
 }

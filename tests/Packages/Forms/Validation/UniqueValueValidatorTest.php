@@ -39,7 +39,7 @@ it('refuses to probe when it was built without the association reader, naming th
         ->setConstraintValidatorFactory(new ConstraintValidatorFactory([UniqueValueValidator::class => new UniqueValueValidator()]))
         ->getValidator();
 
-    expect(fn (): ConstraintViolationListInterface => $validator->validate('Lamp', new UniqueValue(Product::class, 'name')))
+    expect(fn(): ConstraintViolationListInterface => $validator->validate('Lamp', new UniqueValue(Product::class, 'name')))
         ->toThrow(LogicException::class, 'Sylament\Forms\Validation\UniqueValueValidator is a container service — SylamentFormsBundle registers it with its AssociationReader; a validator built with `new` cannot probe the database.');
 });
 
@@ -55,7 +55,7 @@ describe('exclusion', function (): void {
             ->and($validator->validate('Own', new UniqueValue($own::class, 'note', ignoredIdentifier: '1')))->toHaveCount(1)
             ->and($validator->validate('Own', new UniqueValue($own::class, 'note')))->toHaveCount(1);
     })->with([
-        'two scalar fields' => fn (): array => [new OrderLine(order: 1, line: 1, note: 'Own'), new OrderLine(order: 1, line: 2, note: 'Other')],
+        'two scalar fields' => fn(): array => [new OrderLine(order: 1, line: 1, note: 'Own'), new OrderLine(order: 1, line: 2, note: 'Other')],
         'an association plus a scalar' => function (): array {
             $invoice = new Invoice(7);
 

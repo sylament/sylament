@@ -24,6 +24,5 @@ class LarderBinNote
     public function __construct(
         #[ORM\Column(length: 40)]
         public string $text = '',
-    ) {
-    }
+    ) {}
 }

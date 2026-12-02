@@ -49,8 +49,7 @@ class FilteredLarderJarTable implements InteractsWithActions, InteractsWithSchem
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string>
@@ -63,12 +62,12 @@ class FilteredLarderJarTable implements InteractsWithActions, InteractsWithSchem
     public function table(Table $table): Table
     {
         $filters = [
-            Filter::make('sealed')->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere('jar.seal IS NOT NULL'))->default(),
+            Filter::make('sealed')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('jar.seal IS NOT NULL'))->default(),
         ];
 
         if ($this->filtersByMaker) {
-            $filters[] = Filter::make('fromAcme')->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere('maker.name = :maker')->setParameter('maker', 'Acme'));
-            $filters[] = Filter::make('joinsMaker')->baseQuery(static fn (QueryBuilder $query): QueryBuilder => $query->leftJoin('jar.supplier', 'maker'))->default();
+            $filters[] = Filter::make('fromAcme')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('maker.name = :maker')->setParameter('maker', 'Acme'));
+            $filters[] = Filter::make('joinsMaker')->baseQuery(static fn(QueryBuilder $query): QueryBuilder => $query->leftJoin('jar.supplier', 'maker'))->default();
         }
 
         $maker = TextColumn::make('supplier.name');

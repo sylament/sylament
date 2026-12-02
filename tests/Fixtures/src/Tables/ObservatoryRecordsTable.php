@@ -31,13 +31,12 @@ class ObservatoryRecordsTable implements InteractsWithActions, InteractsWithTabl
 
     public function __construct(
         private readonly ManagerRegistry $registry,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
         return $table
-            ->records(fn (): array => $this->registry->getRepository(Observatory::class)->findBy([], ['name' => 'ASC']))
+            ->records(fn(): array => $this->registry->getRepository(Observatory::class)->findBy([], ['name' => 'ASC']))
             ->columns([
                 TextInputColumn::make('name'),
             ])

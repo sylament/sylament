@@ -24,6 +24,6 @@ class SealedJarFilter extends Filter
 
         $this->label('Sealed jars');
 
-        $this->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere('jar.seal IS NOT NULL'));
+        $this->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('jar.seal IS NOT NULL'));
     }
 }

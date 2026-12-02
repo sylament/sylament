@@ -9,7 +9,7 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 
 it('opens its steps as a wizard on the first step, or on the step it starts on, every step reachable when skippable', function (): void {
-    $wizard = fn (string $name): Crawler => $this->createLiveComponent(StepwiseActionHost::class)->mountAction($name)->render()->crawler()->filter(Selectors::mountedModal(0) . Selectors::OPEN . ' ' . SchemasSelectors::WIZARD);
+    $wizard = fn(string $name): Crawler => $this->createLiveComponent(StepwiseActionHost::class)->mountAction($name)->render()->crawler()->filter(Selectors::mountedModal(0) . Selectors::OPEN . ' ' . SchemasSelectors::WIZARD);
 
     expect($wizard('onboard'))->toContainElement(SchemasSelectors::wizardValue('start-step', '1') . ':not(' . SchemasSelectors::wizardValue('skippable') . ')')
         ->toContainButtons(SchemasSelectors::WIZARD_STEP_BUTTON, ['check 01 Account', 'check 02 Review Not completed'])

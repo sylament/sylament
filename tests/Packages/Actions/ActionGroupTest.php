@@ -67,14 +67,14 @@ describe('visibility', function (): void {
         $render = $this->renderViewComponent(ActionGroup::make([Action::make('edit'), $nested()]));
 
         expect($render)->toContainElement(SupportSelectors::DROPDOWN_ITEM, 'Edit')
-            ->and($render->filter(SupportSelectors::DROPDOWN_ITEM)->each(static fn (Crawler $item): string => $item->text()))
+            ->and($render->filter(SupportSelectors::DROPDOWN_ITEM)->each(static fn(Crawler $item): string => $item->text()))
             ->toBe($shown ? ['Edit', 'More', 'View'] : ['Edit']);
     })->with([
-        'every member hidden' => [fn (): ActionGroup => ActionGroup::make([Action::make('view')->hidden()])->label('More'), false],
-        'no member' => [fn (): ActionGroup => ActionGroup::make([])->label('More'), false],
-        'hidden itself' => [fn (): ActionGroup => ActionGroup::make([Action::make('view')])->label('More')->hidden(), false],
-        'not visible itself' => [fn (): ActionGroup => ActionGroup::make([Action::make('view')])->label('More')->visible(false), false],
-        'one visible member' => [fn (): ActionGroup => ActionGroup::make([Action::make('drop')->hidden(), Action::make('view')])->label('More'), true],
+        'every member hidden' => [fn(): ActionGroup => ActionGroup::make([Action::make('view')->hidden()])->label('More'), false],
+        'no member' => [fn(): ActionGroup => ActionGroup::make([])->label('More'), false],
+        'hidden itself' => [fn(): ActionGroup => ActionGroup::make([Action::make('view')])->label('More')->hidden(), false],
+        'not visible itself' => [fn(): ActionGroup => ActionGroup::make([Action::make('view')])->label('More')->visible(false), false],
+        'one visible member' => [fn(): ActionGroup => ActionGroup::make([Action::make('drop')->hidden(), Action::make('view')])->label('More'), true],
     ]);
 
     it('asks again on every render whether it is hidden', function (): void {
@@ -87,7 +87,7 @@ describe('visibility', function (): void {
 
         $hidden = true;
 
-        expect($this->renderViewComponent($group)->filter(SupportSelectors::DROPDOWN_ITEM)->each(static fn (Crawler $item): string => $item->text()))->toBe(['Edit']);
+        expect($this->renderViewComponent($group)->filter(SupportSelectors::DROPDOWN_ITEM)->each(static fn(Crawler $item): string => $item->text()))->toBe(['Edit']);
     });
 });
 
@@ -98,7 +98,7 @@ describe('context', function (): void {
             $view = Action::make('view')->liveComponent(new ToolbarHost()),
             ActionGroup::make([$copy = Action::make('copy')]),
         ])->liveComponent($host = new ToolbarHost());
-        $liveComponent = static fn (object $liveComponent): object => $liveComponent;
+        $liveComponent = static fn(object $liveComponent): object => $liveComponent;
 
         expect($group->evaluate($liveComponent))->toBe($host)
             ->and($edit->evaluate($liveComponent))->toBe($host)
@@ -107,9 +107,9 @@ describe('context', function (): void {
     });
 
     it("hands its closures its own record and class, else its parent group's, stopping at its own even when it is empty or not of its class", function (ActionGroup $group, ?object $record, ?string $recordClass): void {
-        expect($group->evaluate(static fn (mixed $record, ?string $recordClass): array => [$record, $recordClass]))->toBe([$record, $recordClass]);
+        expect($group->evaluate(static fn(mixed $record, ?string $recordClass): array => [$record, $recordClass]))->toBe([$record, $recordClass]);
     })->with([
-        'its own' => fn (): array => [ActionGroup::make([])->record($lamp = new Product('Lamp')), $lamp, Product::class],
+        'its own' => fn(): array => [ActionGroup::make([])->record($lamp = new Product('Lamp')), $lamp, Product::class],
         "its parent's" => function (): array {
             ActionGroup::make([$nested = ActionGroup::make([])])->record($lamp = new Product('Lamp'));
 
@@ -130,13 +130,13 @@ describe('context', function (): void {
 
             return [$nested, null, Product::class];
         },
-        'none, alone' => fn (): array => [ActionGroup::make([]), null, null],
+        'none, alone' => fn(): array => [ActionGroup::make([]), null, null],
     ]);
 
     it("hands its closures its schema, its component, the component's state, the schema's state and a field by name and by type", function (): void {
         $render = $this->renderSchemaComponent(Fieldset::make('Address')->statePath('address')->components([
             TextInput::make('street'),
-            ActionGroup::make([Action::make('edit')])->button()->label(static fn (?Schema $schema, ?Component $component, mixed $state, mixed $schemaState, Get $get, Get $lookup): string => json_encode([
+            ActionGroup::make([Action::make('edit')])->button()->label(static fn(?Schema $schema, ?Component $component, mixed $state, mixed $schemaState, Get $get, Get $lookup): string => json_encode([
                 'schema' => $schema?->getStatePath(),
                 'component' => $component?->getLabel(),
                 'state' => $state,
@@ -158,7 +158,7 @@ describe('context', function (): void {
 
     it("hands a group among the actions of a component with no state path of its own that component's state", function (): void {
         $render = $this->renderSchemaComponent(Section::make('Address')->headerActions([
-            ActionGroup::make([Action::make('edit')])->button()->label(static fn (mixed $state): string => json_encode($state, JSON_THROW_ON_ERROR)),
+            ActionGroup::make([Action::make('edit')])->button()->label(static fn(mixed $state): string => json_encode($state, JSON_THROW_ON_ERROR)),
         ])->components([TextInput::make('street')]), ['street' => 'Main']);
 
         expect($render)->toContainElement(SupportSelectors::BUTTON, json_encode(['street' => 'Main'], JSON_THROW_ON_ERROR));
@@ -176,21 +176,21 @@ describe('triggers', function (): void {
     it('triggers its dropdown from the look it picks over the one it was given by default, an icon button with neither', function (Closure $group, string $look): void {
         expect($this->renderViewComponent($group()))->toContainButtons(SupportSelectors::DROPDOWN_TRIGGER . ' ' . $look, ['Actions']);
     })->with([
-        'neither' => [fn (): ActionGroup => ActionGroup::make([Action::make('edit')]), SupportSelectors::ICON_BUTTON],
-        'a button by default' => [fn (): ActionGroup => ActionGroup::make([Action::make('edit')])->defaultTriggerTemplate(ActionGroup::BUTTON_TEMPLATE), SupportSelectors::BUTTON],
-        'an icon button over a button by default' => [fn (): ActionGroup => ActionGroup::make([Action::make('edit')])->defaultTriggerTemplate(ActionGroup::BUTTON_TEMPLATE)->iconButton(), SupportSelectors::ICON_BUTTON],
-        'a button' => [fn (): ActionGroup => ActionGroup::make([Action::make('edit')])->button(), SupportSelectors::BUTTON],
-        'a link' => [fn (): ActionGroup => ActionGroup::make([Action::make('edit')])->link(), 'button' . SupportSelectors::LINK],
-        'a row' => [fn (): ActionGroup => ActionGroup::make([Action::make('edit')])->triggerTemplate(ActionGroup::GROUPED_TEMPLATE), SupportSelectors::DROPDOWN_ITEM . Selectors::TRIGGER],
+        'neither' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')]), SupportSelectors::ICON_BUTTON],
+        'a button by default' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')])->defaultTriggerTemplate(ActionGroup::BUTTON_TEMPLATE), SupportSelectors::BUTTON],
+        'an icon button over a button by default' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')])->defaultTriggerTemplate(ActionGroup::BUTTON_TEMPLATE)->iconButton(), SupportSelectors::ICON_BUTTON],
+        'a button' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')])->button(), SupportSelectors::BUTTON],
+        'a link' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')])->link(), 'button' . SupportSelectors::LINK],
+        'a row' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')])->triggerTemplate(ActionGroup::GROUPED_TEMPLATE), SupportSelectors::DROPDOWN_ITEM . Selectors::TRIGGER],
     ]);
 
     it('renders an uncoloured trigger gray, and a coloured one in its colour', function (Closure $group, string $look): void {
         expect($this->renderViewComponent($group()))->toContainButtons($look . SupportSelectors::GRAY, ['Actions'])
             ->and($this->renderViewComponent($group()->color('danger')))->toContainButtons($look . SupportSelectors::COLORED . SupportSelectors::color('danger'), ['Actions']);
     })->with([
-        'an icon button' => [fn (): ActionGroup => ActionGroup::make([Action::make('edit')]), SupportSelectors::ICON_BUTTON],
-        'a button' => [fn (): ActionGroup => ActionGroup::make([Action::make('edit')])->button(), SupportSelectors::BUTTON],
-        'a link' => [fn (): ActionGroup => ActionGroup::make([Action::make('edit')])->link(), SupportSelectors::LINK],
+        'an icon button' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')]), SupportSelectors::ICON_BUTTON],
+        'a button' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')])->button(), SupportSelectors::BUTTON],
+        'a link' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')])->link(), SupportSelectors::LINK],
     ]);
 
     it('shows no icon on its button trigger unless it is given one', function (): void {
@@ -209,13 +209,13 @@ describe('triggers', function (): void {
         expect($this->renderViewComponent($group()))->toContainButtons($look . SupportSelectors::MEDIUM, ['Actions'])
             ->and($this->renderViewComponent($group()->size(Size::Small)))->toContainButtons($look . SupportSelectors::size('sm'), ['Actions']);
     })->with([
-        'an icon button' => [fn (): ActionGroup => ActionGroup::make([Action::make('edit')]), SupportSelectors::ICON_BUTTON],
-        'a button' => [fn (): ActionGroup => ActionGroup::make([Action::make('edit')])->button(), SupportSelectors::BUTTON],
-        'a link' => [fn (): ActionGroup => ActionGroup::make([Action::make('edit')])->link(), SupportSelectors::LINK],
+        'an icon button' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')]), SupportSelectors::ICON_BUTTON],
+        'a button' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')])->button(), SupportSelectors::BUTTON],
+        'a link' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')])->link(), SupportSelectors::LINK],
     ]);
 
     it("sizes the icon of its link trigger, and of its row in a parent's dropdown, a row's small unless it is sized", function (): void {
-        $row = static fn (ActionGroup $nested): ActionGroup => ActionGroup::make([$nested->label('More')->icon('support:star')]);
+        $row = static fn(ActionGroup $nested): ActionGroup => ActionGroup::make([$nested->label('More')->icon('support:star')]);
 
         expect($this->renderViewComponent(ActionGroup::make([Action::make('edit')])->link()->icon('support:star')->iconSize(IconSize::Large)))
             ->toContainElement(SupportSelectors::LINK . ' ' . SupportSelectors::ICON . SupportSelectors::size('lg'), 'Star')
@@ -238,17 +238,17 @@ describe('triggers', function (): void {
         expect($this->renderViewComponent($group($attributes)))
             ->toContainElement($look . '.x-wide.x-dark[data-tour="more"]:not([data-none]):not([data-off])');
     })->with([
-        'an icon button' => [fn (array $attributes): ActionGroup => ActionGroup::make([Action::make('edit')])->extraAttributes($attributes), SupportSelectors::ICON_BUTTON],
-        'a button' => [fn (array $attributes): ActionGroup => ActionGroup::make([Action::make('edit')])->button()->extraAttributes($attributes), SupportSelectors::BUTTON],
-        'a link' => [fn (array $attributes): ActionGroup => ActionGroup::make([Action::make('edit')])->link()->extraAttributes($attributes), SupportSelectors::LINK],
-        "a row of a parent's dropdown" => [fn (array $attributes): ActionGroup => ActionGroup::make([ActionGroup::make([Action::make('edit')])->extraAttributes($attributes)]), SupportSelectors::DROPDOWN_ITEM . Selectors::TRIGGER],
+        'an icon button' => [fn(array $attributes): ActionGroup => ActionGroup::make([Action::make('edit')])->extraAttributes($attributes), SupportSelectors::ICON_BUTTON],
+        'a button' => [fn(array $attributes): ActionGroup => ActionGroup::make([Action::make('edit')])->button()->extraAttributes($attributes), SupportSelectors::BUTTON],
+        'a link' => [fn(array $attributes): ActionGroup => ActionGroup::make([Action::make('edit')])->link()->extraAttributes($attributes), SupportSelectors::LINK],
+        "a row of a parent's dropdown" => [fn(array $attributes): ActionGroup => ActionGroup::make([ActionGroup::make([Action::make('edit')])->extraAttributes($attributes)]), SupportSelectors::DROPDOWN_ITEM . Selectors::TRIGGER],
     ]);
 
     it("renders its extra dropdown attributes on its dropdown's root, the last set unless merged, its classes beside the root's own and its null and false ones dropped", function (): void {
         $dropdown = $this->renderViewComponent(ActionGroup::make([Action::make('edit')])
             ->extraDropdownAttributes(['data-first' => 'replaced'])
             ->extraDropdownAttributes(['class' => ['x-wide', 'x-dark'], 'data-none' => null, 'data-off' => false])
-            ->extraDropdownAttributes(static fn (): array => ['data-tour' => 'more'], merge: true))
+            ->extraDropdownAttributes(static fn(): array => ['data-tour' => 'more'], merge: true))
             ->filter(SupportSelectors::DROPDOWN);
 
         expect($dropdown->matches(SupportSelectors::DROPDOWN . '.x-wide.x-dark[data-tour="more"]:not([data-first]):not([data-none]):not([data-off])'))->toBeTrue()
@@ -269,9 +269,9 @@ describe('triggers', function (): void {
         expect($row->text())->toBe($text)
             ->and($row->filter(SupportSelectors::ICON))->toHaveCount($icons);
     })->with([
-        'a grouped icon' => [fn (): ActionGroup => ActionGroup::make([Action::make('edit')])->groupedIcon('support:heart'), 'HeartMore', 1],
-        'its own icon over a grouped one' => [fn (): ActionGroup => ActionGroup::make([Action::make('edit')])->icon('support:star')->groupedIcon('support:heart'), 'StarMore', 1],
-        'neither' => [fn (): ActionGroup => ActionGroup::make([Action::make('edit')]), 'More', 0],
+        'a grouped icon' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')])->groupedIcon('support:heart'), 'HeartMore', 1],
+        'its own icon over a grouped one' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')])->icon('support:star')->groupedIcon('support:heart'), 'StarMore', 1],
+        'neither' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')]), 'More', 0],
     ]);
 
     it("colours its row in a parent's dropdown, gray unless it is coloured", function (): void {
@@ -284,7 +284,7 @@ describe('triggers', function (): void {
 
 describe('members', function (): void {
     it("turns a nested group into a row of a dropdown parent and into a button of an inline one, unless it picks its own trigger", function (): void {
-        $nested = static fn (): ActionGroup => ActionGroup::make([Action::make('view')])->label('More');
+        $nested = static fn(): ActionGroup => ActionGroup::make([Action::make('view')])->label('More');
 
         expect($this->renderViewComponent(ActionGroup::make([$nested()])))->toContainElement(SupportSelectors::DROPDOWN_PANEL . ' ' . SupportSelectors::DROPDOWN_TRIGGER . ' ' . SupportSelectors::DROPDOWN_ITEM . Selectors::TRIGGER, 'More')
             ->and($this->renderViewComponent(ActionGroup::make([$nested()])->dropdown(false)))->toContainElement(Selectors::INLINE_GROUP . ' ' . SupportSelectors::DROPDOWN_TRIGGER . ' ' . SupportSelectors::BUTTON, 'More')
@@ -294,7 +294,7 @@ describe('members', function (): void {
     it("opens a nested group's dropdown to the right unless it is placed, its own below", function (): void {
         $render = $this->renderViewComponent(ActionGroup::make([ActionGroup::make([Action::make('view')])->label('More'), ActionGroup::make([Action::make('copy')])->label('Copy')->dropdownPlacement('left-start')]));
 
-        expect($render->filter(SupportSelectors::DROPDOWN)->each(static fn (Crawler $dropdown): ?string => $dropdown->attr('data-sylament--support--dropdown-placement-value')))
+        expect($render->filter(SupportSelectors::DROPDOWN)->each(static fn(Crawler $dropdown): ?string => $dropdown->attr('data-sylament--support--dropdown-placement-value')))
             ->toBe(['bottom-start', 'right-start', 'left-start']);
     });
 
@@ -311,7 +311,7 @@ describe('members', function (): void {
         $row = $this->renderViewComponent(ActionGroup::make([Action::make('edit'), Action::make('copy')])->label('Overridden')->dropdown(false))->filter(Selectors::INLINE_GROUP);
 
         expect($row)->toContainButtons(SupportSelectors::BUTTON, ['Edit', 'Copy'])
-            ->and($row->filter(SupportSelectors::BUTTON . ', [data-fixture-override]')->each(static fn (Crawler $part): string => $part->attr('data-fixture-override') ?? $part->text()))->toBe(['Edit', 'Copy', 'action_group_actions']);
+            ->and($row->filter(SupportSelectors::BUTTON . ', [data-fixture-override]')->each(static fn(Crawler $part): string => $part->attr('data-fixture-override') ?? $part->text()))->toBe(['Edit', 'Copy', 'action_group_actions']);
     });
 
     it("splits its dropdown into a section per run of visible members, a nested group's own dropdown one member of a run, and a nested group without one a section of its visible members as rows", function (): void {
@@ -323,7 +323,7 @@ describe('members', function (): void {
             Action::make('archive'),
         ]));
 
-        expect($render->filter('.sy-dropdown-list')->each(static fn (Crawler $section): string => $section->text()))->toBe(['Edit More View', 'View', 'Copy Share', 'Archive'])
+        expect($render->filter('.sy-dropdown-list')->each(static fn(Crawler $section): string => $section->text()))->toBe(['Edit More View', 'View', 'Copy Share', 'Archive'])
             ->and($render)->toContainElement(SupportSelectors::DROPDOWN_ITEM . Selectors::TRIGGER, 'Copy')
             ->toContainElement(SupportSelectors::LINK . Selectors::TRIGGER, 'Share');
     });
@@ -344,7 +344,7 @@ describe('closure injection by Filament names', function (): void {
     });
 
     it('hands a group outside a table no table', function (): void {
-        expect(ActionGroup::make([Action::make('edit')])->evaluate(static fn (?object $table): ?object => $table))->toBeNull();
+        expect(ActionGroup::make([Action::make('edit')])->evaluate(static fn(?object $table): ?object => $table))->toBeNull();
     });
 });
 

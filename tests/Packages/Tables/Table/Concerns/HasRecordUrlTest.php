@@ -17,7 +17,7 @@ it("links every cell of a record's row to the record's URL", function (): void {
         ->crawler()
         ->filter(Selectors::row((string) $jar->id) . ' ' . Selectors::LINKED_CELL_WRAPPER);
 
-    expect($links->each(static fn (Crawler $link): ?string => $link->attr('href')))->toBe(["/jars/{$jar->id}", "/jars/{$jar->id}"]);
+    expect($links->each(static fn(Crawler $link): ?string => $link->attr('href')))->toBe(["/jars/{$jar->id}", "/jars/{$jar->id}"]);
 });
 
 it('links nowhere from a record whose URL is unsafe', function (): void {

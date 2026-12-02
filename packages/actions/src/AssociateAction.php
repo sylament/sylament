@@ -50,7 +50,7 @@ class AssociateAction extends Action
 
         $this->label(new TranslatableMessage('associate.single.label', [], 'sylament-actions'));
 
-        $this->modalHeading(fn (): TranslatableMessage => ($label = $this->getTitleCaseRecordLabel()) === null
+        $this->modalHeading(fn(): TranslatableMessage => ($label = $this->getTitleCaseRecordLabel()) === null
             ? new TranslatableMessage('associate.single.modal.heading_bare', [], 'sylament-actions')
             : new TranslatableMessage('associate.single.modal.heading', ['label' => $label], 'sylament-actions'));
 
@@ -58,7 +58,7 @@ class AssociateAction extends Action
 
         $this->modalWidth('lg');
 
-        $this->extraModalFooterActions(fn (): array => $this->canAssociateAnother() ? [
+        $this->extraModalFooterActions(fn(): array => $this->canAssociateAnother() ? [
             $this->makeModalSubmitAction('associateAnother', arguments: ['another' => true])->label(new TranslatableMessage('associate.single.modal.actions.associate_another.label', [], 'sylament-actions')),
         ] : []);
 
@@ -66,7 +66,7 @@ class AssociateAction extends Action
 
         $this->defaultColor('gray');
 
-        $this->schema(fn (): array => [$this->getRecordSelect()]);
+        $this->schema(fn(): array => [$this->getRecordSelect()]);
 
         $this->action(function (array $arguments, array $data, Schema $schema): void {
             $relationship = $this->getRelationshipOrFail();
@@ -180,11 +180,11 @@ class AssociateAction extends Action
             ->required()
             ->multiple($this->isMultiple())
             ->searchable($searchColumns === null ? true : array_values($searchColumns))
-            ->getSearchResultsUsing(fn (Select $component, string $search): array => $this->getRecordSelectOptions($component->getOptionsLimit(), $search, $component->getSearchColumns()))
-            ->getOptionLabelUsing(fn (mixed $value): ?string => is_int($value) || is_string($value) ? ($this->getRecordSelectOptionLabels([$value])[$value] ?? null) : null)
-            ->getOptionLabelsUsing(fn (array $values): array => $this->getRecordSelectOptionLabels(array_values(array_filter($values, static fn (mixed $value): bool => is_int($value) || is_string($value)))))
-            ->options($this->isRecordSelectPreloaded() ? fn (Select $component): array => $this->getRecordSelectOptions($component->getOptionsLimit()) : null)
-            ->dynamicOptions(fn (): ?bool => $this->isRecordSelectPreloaded() ? null : false)
+            ->getSearchResultsUsing(fn(Select $component, string $search): array => $this->getRecordSelectOptions($component->getOptionsLimit(), $search, $component->getSearchColumns()))
+            ->getOptionLabelUsing(fn(mixed $value): ?string => is_int($value) || is_string($value) ? ($this->getRecordSelectOptionLabels([$value])[$value] ?? null) : null)
+            ->getOptionLabelsUsing(fn(array $values): array => $this->getRecordSelectOptionLabels(array_values(array_filter($values, static fn(mixed $value): bool => is_int($value) || is_string($value)))))
+            ->options($this->isRecordSelectPreloaded() ? fn(Select $component): array => $this->getRecordSelectOptions($component->getOptionsLimit()) : null)
+            ->dynamicOptions(fn(): ?bool => $this->isRecordSelectPreloaded() ? null : false)
             ->hiddenLabel();
 
         return $this->evaluate($this->modifyRecordSelectUsing, ['select' => $select]) ?? $select;
@@ -321,7 +321,7 @@ class AssociateAction extends Action
      */
     protected function findRecordsToAssociate(Relationship $relationship, array $data): array
     {
-        $keys = array_values(array_filter(wrap($data['recordId'] ?? null), static fn (mixed $value): bool => is_int($value) || is_string($value)));
+        $keys = array_values(array_filter(wrap($data['recordId'] ?? null), static fn(mixed $value): bool => is_int($value) || is_string($value)));
 
         if ($keys === []) {
             throw new LogicException(sprintf('The action [%s] was submitted with no record to associate.', $this->getName()));

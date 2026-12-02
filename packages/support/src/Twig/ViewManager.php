@@ -40,8 +40,7 @@ class ViewManager
         private readonly Invoker $invoker,
         private readonly TemplateRenderer $templateRenderer,
         private readonly CurrentOverrides $currentOverrides,
-    ) {
-    }
+    ) {}
 
     /**
      * @param string|array<string>|null $scopes

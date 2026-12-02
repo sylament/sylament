@@ -33,6 +33,6 @@ class RenderActionHost implements InteractsWithActions
 
     public function scopedAction(): Action
     {
-        return Action::make('scoped')->visible(fn (array $arguments): bool => ($arguments['id'] ?? null) === 5);
+        return Action::make('scoped')->visible(fn(array $arguments): bool => ($arguments['id'] ?? null) === 5);
     }
 }

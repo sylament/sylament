@@ -167,7 +167,7 @@ trait HasSubNavigation
                 ->badge($component::getNavigationBadge(), color: $component::getNavigationBadgeColor())
                 ->badgeTooltip($component::getNavigationBadgeTooltip())
                 ->url($this->generatePageNavigationUrl($component))
-                ->activeWhen(fn (): bool => $component === static::class);
+                ->activeWhen(fn(): bool => $component === static::class);
         }
 
         return $items;
@@ -203,9 +203,9 @@ trait HasSubNavigation
      */
     private function sortVisibleNavigationItems(array $items): array
     {
-        $items = array_values(array_filter($items, static fn (NavigationItem $item): bool => $item->isVisible()));
+        $items = array_values(array_filter($items, static fn(NavigationItem $item): bool => $item->isVisible()));
 
-        usort($items, static fn (NavigationItem $a, NavigationItem $b): int => $a->getSort() <=> $b->getSort());
+        usort($items, static fn(NavigationItem $a, NavigationItem $b): int => $a->getSort() <=> $b->getSort());
 
         return $items;
     }

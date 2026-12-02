@@ -59,8 +59,7 @@ class SearchableLarderTable implements InteractsWithActions, InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -77,8 +76,7 @@ class SearchableLarderTable implements InteractsWithActions, InteractsWithTable
             ])
             ->defaultSort('name')
             ->toolbarActions([
-                BulkAction::make('archive')->action(static function (): void {
-                }),
+                BulkAction::make('archive')->action(static function (): void {}),
             ])
             ->searchPlaceholder($this->placeholder)
             ->searchDebounce($this->debounce)
@@ -97,8 +95,8 @@ class SearchableLarderTable implements InteractsWithActions, InteractsWithTable
         if ($this->has('extras')) {
             $table->searchable([
                 'supplier.name',
-                static fn (QueryBuilder $query, string $searchQuery): Comparison => $query->expr()->eq('larder.id', (int) $searchQuery),
-                static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("larder.name <> 'Pantry'"),
+                static fn(QueryBuilder $query, string $searchQuery): Comparison => $query->expr()->eq('larder.id', (int) $searchQuery),
+                static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("larder.name <> 'Pantry'"),
                 '',
                 ' ',
             ]);
@@ -109,7 +107,7 @@ class SearchableLarderTable implements InteractsWithActions, InteractsWithTable
         }
 
         if ($this->has('searchUsing')) {
-            $table->searchUsing(static fn (QueryBuilder $query, string $search): QueryBuilder => $query
+            $table->searchUsing(static fn(QueryBuilder $query, string $search): QueryBuilder => $query
                 ->leftJoin('larder.supplier', 'searchedSupplier')
                 ->andWhere('searchedSupplier.name = :supplierName')
                 ->setParameter('supplierName', $search));

@@ -366,10 +366,10 @@ abstract class Field extends Component implements HasValidationConstraints
             $schema
                 ->inline()
                 ->embeddedInParentComponent()
-                ->modifyActionsUsing(fn (Action $action): Action => $action
+                ->modifyActionsUsing(fn(Action $action): Action => $action
                     ->defaultSize(Size::Small)
                     ->defaultTemplate(Action::LINK_TEMPLATE))
-                ->modifyActionGroupsUsing(fn (ActionGroup $actionGroup): ActionGroup => $actionGroup->defaultSize(Size::Small));
+                ->modifyActionGroupsUsing(fn(ActionGroup $actionGroup): ActionGroup => $actionGroup->defaultSize(Size::Small));
         }
 
         return $schema;

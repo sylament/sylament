@@ -15,7 +15,7 @@ it('lists each distinct value once as the driver hands it over, an enum by its b
         new LarderJar(sealedOn: new DateTimeImmutable('2024-03-05 10:00:00'), seal: JarSeal::Wax),
     );
 
-    $listed = $this->renderSummarizer(Values::make(), $column)->filter(Selectors::SUMMARIZER_VALUE)->each(static fn (Crawler $value): string => $value->text());
+    $listed = $this->renderSummarizer(Values::make(), $column)->filter(Selectors::SUMMARIZER_VALUE)->each(static fn(Crawler $value): string => $value->text());
     sort($listed);
 
     expect($listed)->toBe($values);
@@ -39,9 +39,9 @@ it('bullets its list unless told otherwise', function (bool $bulleted, int $bull
 it('formats each value on its own, so a closure typed for one value sees one', function (): void {
     $this->seed(new LarderJar(seal: JarSeal::Wax), new LarderJar(seal: JarSeal::Screw));
 
-    $listed = $this->renderSummarizer(Values::make()->formatStateUsing(static fn (string $state): string => ucfirst($state)), 'seal')
+    $listed = $this->renderSummarizer(Values::make()->formatStateUsing(static fn(string $state): string => ucfirst($state)), 'seal')
         ->filter(Selectors::SUMMARIZER_VALUE)
-        ->each(static fn (Crawler $value): string => $value->text());
+        ->each(static fn(Crawler $value): string => $value->text());
     sort($listed);
 
     expect($listed)->toBe(['Screw', 'Wax']);

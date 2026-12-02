@@ -39,7 +39,7 @@ describe('sy_render_action()', function (): void {
     });
 
     it('refuses a template whose this is no actions host', function (): void {
-        expect(fn () => $this::getContainer()->get('twig')->createTemplate("{{ sy_render_action('delete') }}")->render([]))
+        expect(fn() => $this::getContainer()->get('twig')->createTemplate("{{ sy_render_action('delete') }}")->render([]))
             ->toThrow(RuntimeError::class, 'Component must be an instance of Sylament\Actions\Contracts\InteractsWithActions');
     });
 });

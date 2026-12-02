@@ -16,6 +16,5 @@ final readonly class Tag
         public string $name,
         public array $attributes,
         public int $line,
-    ) {
-    }
+    ) {}
 }

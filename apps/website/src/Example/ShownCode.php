@@ -149,7 +149,7 @@ final readonly class ShownCode
         }
 
         return implode("\n", array_map(
-            static fn (string $codeLine): string => str_starts_with($codeLine, $indentation) ? mb_substr($codeLine, mb_strlen($indentation)) : $codeLine,
+            static fn(string $codeLine): string => str_starts_with($codeLine, $indentation) ? mb_substr($codeLine, mb_strlen($indentation)) : $codeLine,
             explode("\n", $code),
         ));
     }

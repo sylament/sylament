@@ -21,7 +21,7 @@ beforeEach(function (): void {
         'vendor/acme/fake-plugin/translations/acme-fake+intl-icu.en.yaml' => "ticker:\n    label: 'Ticker {name}'\n",
         'vendor/acme/other/translations/acme-other+intl-icu.en.yaml' => "label: 'Other'\n",
     ]);
-    $this->check = fn (?array $parameters = null): array => array_values([...new CatalogueFormatCheck(new ParameterBag($parameters ?? ['translator.default_path' => $this->project . '/translations']))->check($this::checkContext($this->project, $this->packages, new PanelRegistry([])))]);
+    $this->check = fn(?array $parameters = null): array => array_values([...new CatalogueFormatCheck(new ParameterBag($parameters ?? ['translator.default_path' => $this->project . '/translations']))->check($this::checkContext($this->project, $this->packages, new PanelRegistry([])))]);
 });
 
 it('reports an application catalogue that overrides a Sylament domain without +intl-icu as an error naming the rename', function (): void {

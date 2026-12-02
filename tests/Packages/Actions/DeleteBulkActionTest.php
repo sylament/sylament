@@ -59,7 +59,7 @@ describe('the fetching arm', function (): void {
             ->assertCanSeeTableRecords([$rug])
             ->assertCanNotSeeTableRecords([$lamp, $vase]);
 
-        expect(array_map(static fn (string $statement): string => implode(' ', array_slice(explode(' ', $statement), 0, 3)), array_values(array_filter($this->statementsRun(), static fn (string $statement): bool => !str_starts_with($statement, 'SELECT')))))->toBe(['"START TRANSACTION"', 'DELETE FROM Product', 'DELETE FROM Product', '"COMMIT"'])
+        expect(array_map(static fn(string $statement): string => implode(' ', array_slice(explode(' ', $statement), 0, 3)), array_values(array_filter($this->statementsRun(), static fn(string $statement): bool => !str_starts_with($statement, 'SELECT')))))->toBe(['"START TRANSACTION"', 'DELETE FROM Product', 'DELETE FROM Product', '"COMMIT"'])
             ->and($tester->render()->crawler()->filter(Selectors::BULK_ONLY . '[hidden]'))->not->toHaveCount(0);
     });
 
@@ -71,7 +71,7 @@ describe('the fetching arm', function (): void {
             ->callAction(TestAction::make('delete')->table()->bulk())
             ->assertNotified('Deleted');
 
-        expect(array_map(static fn (Observatory $observatory): string => $observatory->name, $this->entityManagerFor(Observatory::class)->getRepository(Observatory::class)->findAll()))->toBe([$kept->name]);
+        expect(array_map(static fn(Observatory $observatory): string => $observatory->name, $this->entityManagerFor(Observatory::class)->getRepository(Observatory::class)->findAll()))->toBe([$kept->name]);
     });
 
     it('toasts "Deleted" and writes nothing for an empty selection', function (): void {
@@ -81,7 +81,7 @@ describe('the fetching arm', function (): void {
             ->callAction(TestAction::make('delete')->table()->bulk())
             ->assertNotified('Deleted');
 
-        expect(array_values(array_filter($this->statementsRun(), static fn (string $statement): bool => !str_starts_with($statement, 'SELECT'))))->toBe([])
+        expect(array_values(array_filter($this->statementsRun(), static fn(string $statement): bool => !str_starts_with($statement, 'SELECT'))))->toBe([])
             ->and($this->entityManager()->getRepository(Product::class)->count())->toBe(1);
     });
 
@@ -106,7 +106,7 @@ describe('the fetching arm', function (): void {
     it('refuses to delete from an instance the container did not build', function (): void {
         $this->seed($lamp = new Product('Lamp'));
 
-        expect(fn (): mixed => $this->createLiveComponent(DeletingProductTable::class)
+        expect(fn(): mixed => $this->createLiveComponent(DeletingProductTable::class)
             ->selectTableRecords([$lamp])
             ->callAction(TestAction::make('handBuilt')->table()->bulk()))
             ->toThrow(LogicException::class, 'DeleteBulkAction needs the container-built instance — register it as a service so the manager registry is injected.');
@@ -124,7 +124,7 @@ describe('the by-key arm', function (): void {
             ->assertCanSeeTableRecords([$rug])
             ->assertCanNotSeeTableRecords([$lamp, $vase]);
 
-        expect(array_map(static fn (string $statement): string => implode(' ', array_slice(explode(' ', $statement), 0, 3)), array_values(array_filter($this->statementsRun(), static fn (string $statement): bool => !str_starts_with($statement, 'SELECT')))))->toBe(['DELETE FROM Product']);
+        expect(array_map(static fn(string $statement): string => implode(' ', array_slice(explode(' ', $statement), 0, 3)), array_values(array_filter($this->statementsRun(), static fn(string $statement): bool => !str_starts_with($statement, 'SELECT')))))->toBe(['DELETE FROM Product']);
     });
 
     it('deletes a composite-keyed selection by its keys, and only it', function (string $table, object $line, object $sameHead, object $sameLine): void {
@@ -137,8 +137,8 @@ describe('the by-key arm', function (): void {
             ->assertCanSeeTableRecords([$sameHead, $sameLine])
             ->assertCanNotSeeTableRecords([$line]);
     })->with([
-        'scalar fields' => fn (): array => [ByKeyDeletingOrderLineTable::class, new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)],
-        'an association plus a scalar' => fn (): array => [ByKeyDeletingInvoiceLineTable::class, new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)],
+        'scalar fields' => fn(): array => [ByKeyDeletingOrderLineTable::class, new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)],
+        'an association plus a scalar' => fn(): array => [ByKeyDeletingInvoiceLineTable::class, new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)],
     ]);
 
     it('deletes a selection keyed by a uuid stored as raw bytes', function (): void {
@@ -153,7 +153,7 @@ describe('the by-key arm', function (): void {
     });
 
     it('deletes a selection too long for one statement in several, inside one transaction', function (): void {
-        $lines = array_map(static fn (int $line): OrderLine => new OrderLine(order: 1, line: $line), range(1, 501));
+        $lines = array_map(static fn(int $line): OrderLine => new OrderLine(order: 1, line: $line), range(1, 501));
         $this->seed($kept = new OrderLine(order: 2, line: 1), ...$lines);
 
         $this->createLiveComponent(ByKeyDeletingOrderLineTable::class)
@@ -162,7 +162,7 @@ describe('the by-key arm', function (): void {
             ->assertNotified('Deleted')
             ->assertCanSeeTableRecords([$kept]);
 
-        expect(array_map(static fn (string $statement): string => implode(' ', array_slice(explode(' ', $statement), 0, 3)), array_values(array_filter($this->statementsRun(), static fn (string $statement): bool => !str_starts_with($statement, 'SELECT')))))->toBe(['"START TRANSACTION"', 'DELETE FROM OrderLine', 'DELETE FROM OrderLine', '"COMMIT"'])
+        expect(array_map(static fn(string $statement): string => implode(' ', array_slice(explode(' ', $statement), 0, 3)), array_values(array_filter($this->statementsRun(), static fn(string $statement): bool => !str_starts_with($statement, 'SELECT')))))->toBe(['"START TRANSACTION"', 'DELETE FROM OrderLine', 'DELETE FROM OrderLine', '"COMMIT"'])
             ->and($this->entityManager()->getRepository(OrderLine::class)->count())->toBe(1);
     });
 
@@ -244,10 +244,10 @@ describe('the by-key arm', function (): void {
     it('refuses a table with no query to delete from, or none at all', function (string $host, TestAction|string $action, string $message): void {
         $this->seed($lamp = new Product('Lamp'));
 
-        expect(fn (): mixed => $this->createLiveComponent($host)->selectTableRecords([$host === RecordsLaneDeletingTable::class ? 'lamp' : $lamp])->callAction($action))
+        expect(fn(): mixed => $this->createLiveComponent($host)->selectTableRecords([$host === RecordsLaneDeletingTable::class ? 'lamp' : $lamp])->callAction($action))
             ->toThrow(LogicException::class, $message);
     })->with([
-        'a records() table' => fn (): array => [RecordsLaneDeletingTable::class, TestAction::make('deleteByKey')->table()->bulk(), 'The action [deleteByKey] deletes selected records by key, which needs a [query()] table.'],
-        'an action outside its host table' => fn (): array => [ByKeyDeletingProductTable::class, 'loose', 'The action [loose] deletes selected records by key, which only a table can supply.'],
+        'a records() table' => fn(): array => [RecordsLaneDeletingTable::class, TestAction::make('deleteByKey')->table()->bulk(), 'The action [deleteByKey] deletes selected records by key, which needs a [query()] table.'],
+        'an action outside its host table' => fn(): array => [ByKeyDeletingProductTable::class, 'loose', 'The action [loose] deletes selected records by key, which only a table can supply.'],
     ]);
 });

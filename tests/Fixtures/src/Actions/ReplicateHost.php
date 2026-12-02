@@ -46,8 +46,7 @@ class ReplicateHost implements InteractsWithActions, InteractsWithSchemas
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $log,
-    ) {
-    }
+    ) {}
 
     public function schemas(): array
     {
@@ -95,7 +94,7 @@ class ReplicateHost implements InteractsWithActions, InteractsWithSchemas
 
     public function replicateBareMistypedAction(): ReplicateAction
     {
-        return $this->articleAction('replicateBareMistyped')->mutateRecordDataUsing(fn (array $data): array => [...$data, 'id' => 9]);
+        return $this->articleAction('replicateBareMistyped')->mutateRecordDataUsing(fn(array $data): array => [...$data, 'id' => 9]);
     }
 
     public function replicateHookedAction(): ReplicateAction
@@ -136,20 +135,20 @@ class ReplicateHost implements InteractsWithActions, InteractsWithSchemas
     {
         return $this->articleAction('replicateUnmapped')
             ->schema([TextInput::make('title')])
-            ->mutateDataUsing(fn (array $data): array => [...$data, 'unmapped' => 1]);
+            ->mutateDataUsing(fn(array $data): array => [...$data, 'unmapped' => 1]);
     }
 
     public function replicateOverwrittenAction(): ReplicateAction
     {
         return $this->articleAction('replicateOverwritten')
             ->schema([TextInput::make('title')])
-            ->mutateDataUsing(fn (array $data): array => [...$data, 'title' => 'By the hook']);
+            ->mutateDataUsing(fn(array $data): array => [...$data, 'title' => 'By the hook']);
     }
 
     public function replicateTallyExcludedAction(): ReplicateAction
     {
         return ReplicateAction::make('replicateTallyExcluded')
-            ->record(fn (): ?Tally => $this->original(Tally::class))
+            ->record(fn(): ?Tally => $this->original(Tally::class))
             ->excludeAttributes(['count']);
     }
 
@@ -161,7 +160,7 @@ class ReplicateHost implements InteractsWithActions, InteractsWithSchemas
     public function replicateCuttingOrphanedAction(): ReplicateAction
     {
         return ReplicateAction::make('replicateCuttingOrphaned')
-            ->record(fn (): ?PropagatedCutting => $this->original(PropagatedCutting::class, ['name' => 'Graft']))
+            ->record(fn(): ?PropagatedCutting => $this->original(PropagatedCutting::class, ['name' => 'Graft']))
             ->excludeAttributes(['parent']);
     }
 
@@ -229,26 +228,26 @@ class ReplicateHost implements InteractsWithActions, InteractsWithSchemas
 
     public function replicateVentBareAction(): ReplicateAction
     {
-        return ReplicateAction::make('replicateVentBare')->record(fn (): ?GreenhouseVent => $this->original(GreenhouseVent::class));
+        return ReplicateAction::make('replicateVentBare')->record(fn(): ?GreenhouseVent => $this->original(GreenhouseVent::class));
     }
 
     public function replicateBulletinAction(): ReplicateAction
     {
         return ReplicateAction::make('replicateBulletin')
-            ->record(fn (): ?StampedBulletin => $this->original(StampedBulletin::class))
+            ->record(fn(): ?StampedBulletin => $this->original(StampedBulletin::class))
             ->schema([TextInput::make('scope'), TextInput::make('label')]);
     }
 
     public function replicateRegisterLineAction(): ReplicateAction
     {
         return ReplicateAction::make('replicateRegisterLine')
-            ->record(fn (): ?ListenedRegisterLine => $this->original(ListenedRegisterLine::class))
+            ->record(fn(): ?ListenedRegisterLine => $this->original(ListenedRegisterLine::class))
             ->schema([TextInput::make('register')]);
     }
 
     public function replicateStockBareAction(): ReplicateAction
     {
-        return ReplicateAction::make('replicateStockBare')->record(fn (): ?AtelierStock => $this->original(AtelierStock::class));
+        return ReplicateAction::make('replicateStockBare')->record(fn(): ?AtelierStock => $this->original(AtelierStock::class));
     }
 
     public function replicateStockTubesAction(): ReplicateAction
@@ -260,31 +259,31 @@ class ReplicateHost implements InteractsWithActions, InteractsWithSchemas
 
     public function replicateBlankSpineBareAction(): ReplicateAction
     {
-        return ReplicateAction::make('replicateBlankSpineBare')->record(fn (): ?VolumeSpine => $this->original(VolumeSpine::class));
+        return ReplicateAction::make('replicateBlankSpineBare')->record(fn(): ?VolumeSpine => $this->original(VolumeSpine::class));
     }
 
     public function replicateCallbackReelBareAction(): ReplicateAction
     {
-        return ReplicateAction::make('replicateCallbackReelBare')->record(fn (): ?CallbackCodedReel => $this->original(CallbackCodedReel::class));
+        return ReplicateAction::make('replicateCallbackReelBare')->record(fn(): ?CallbackCodedReel => $this->original(CallbackCodedReel::class));
     }
 
     public function replicateBadgeAction(): ReplicateAction
     {
         return ReplicateAction::make('replicateBadge')
-            ->record(fn (): ?ConstructorCodedBadge => $this->original(ConstructorCodedBadge::class))
+            ->record(fn(): ?ConstructorCodedBadge => $this->original(ConstructorCodedBadge::class))
             ->schema([TextInput::make('code'), TextInput::make('label')]);
     }
 
     private function articleAction(?string $name = null): ReplicateAction
     {
         return ReplicateAction::make($name)
-            ->record(fn (): ?Article => $this->original(Article::class))
+            ->record(fn(): ?Article => $this->original(Article::class))
             ->recordTitleAttribute('title');
     }
 
     private function cuttingAction(string $name): ReplicateAction
     {
-        return ReplicateAction::make($name)->record(fn (): ?PropagatedCutting => $this->original(PropagatedCutting::class, ['name' => 'Rose']));
+        return ReplicateAction::make($name)->record(fn(): ?PropagatedCutting => $this->original(PropagatedCutting::class, ['name' => 'Rose']));
     }
 
     /**
@@ -292,7 +291,7 @@ class ReplicateHost implements InteractsWithActions, InteractsWithSchemas
      */
     private function lineAction(string $name, string $class): ReplicateAction
     {
-        return ReplicateAction::make($name)->record(fn (): ?object => $this->original($class, ['line' => 2]));
+        return ReplicateAction::make($name)->record(fn(): ?object => $this->original($class, ['line' => 2]));
     }
 
     /**

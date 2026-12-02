@@ -26,8 +26,7 @@ class Invoker
     public function __construct(
         private readonly ContainerInterface $container,
         private readonly array $privateServiceIds,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $namedInjections

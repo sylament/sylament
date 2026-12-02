@@ -17,7 +17,7 @@ it("links Sylament's sheet, then its fonts sheet, then the palette, ahead of the
 
     $head = new Crawler($this::getContainer()->get('twig')->render('@Fixtures/support/application-page.html.twig'))->filter('head > link[rel="stylesheet"], head > style');
 
-    expect($head->each(fn (Crawler $element): string => $element->nodeName() === 'style' ? 'palette' : (string) $element->attr('href')))->toBe([
+    expect($head->each(fn(Crawler $element): string => $element->nodeName() === 'style' ? 'palette' : (string) $element->attr('href')))->toBe([
         $packages->getUrl('@sylament/support/styles/index.css'),
         $packages->getUrl('@sylament/support/styles/fonts.css'),
         'palette',
@@ -38,14 +38,14 @@ it("links the theme it is handed in place of Sylament's sheet, still beside the 
 
     $links = new Crawler($this::getContainer()->get('twig')->createTemplate("<head>{{ sylament_styles(theme: 'styles/panel-theme.css') }}</head>")->render())->filter('link[rel="stylesheet"]');
 
-    expect($links->each(fn (Crawler $link): string => (string) $link->attr('href')))->toBe([
+    expect($links->each(fn(Crawler $link): string => (string) $link->attr('href')))->toBe([
         $packages->getUrl('styles/panel-theme.css'),
         $packages->getUrl('@sylament/support/styles/fonts.css'),
     ]);
 });
 
 it('refuses a theme path AssetMapper does not know, naming it', function (): void {
-    expect(fn (): string => $this::getContainer()->get('twig')->createTemplate("{{ sylament_styles(theme: 'styles/nope.css') }}")->render())
+    expect(fn(): string => $this::getContainer()->get('twig')->createTemplate("{{ sylament_styles(theme: 'styles/nope.css') }}")->render())
         ->toThrow(RuntimeError::class, 'The theme "styles/nope.css" is no asset AssetMapper knows: `debug:asset-map` lists the logical paths it serves');
 });
 
@@ -56,7 +56,7 @@ it("links the app-wide sheets after Sylament's fonts sheet in configuration orde
 
     $head = new Crawler($this::getContainer()->get('twig')->render('@Fixtures/support/application-page.html.twig'))->filter('head > link[rel="stylesheet"], head > style');
 
-    expect($head->each(fn (Crawler $element): string => $element->nodeName() === 'style' ? 'palette' : (string) $element->attr('href')))->toBe([
+    expect($head->each(fn(Crawler $element): string => $element->nodeName() === 'style' ? 'palette' : (string) $element->attr('href')))->toBe([
         $packages->getUrl('@sylament/support/styles/index.css'),
         $packages->getUrl('@sylament/support/styles/fonts.css'),
         $packages->getUrl('styles/stylesheets/app-wide-zeta.css'),
@@ -74,7 +74,7 @@ it('links the sheets it is handed after the fonts sheet, a remote one and a remo
         'assets' => [Css::make('local', 'styles/stylesheets/plugin.css'), Css::make('remote', 'https://cdn.example.com/sheet.css')],
     ]))->filter('link[rel="stylesheet"]');
 
-    expect($links->each(fn (Crawler $link): string => (string) $link->attr('href')))->toBe([
+    expect($links->each(fn(Crawler $link): string => (string) $link->attr('href')))->toBe([
         'https://cdn.example.com/theme.css',
         $packages->getUrl('@sylament/support/styles/fonts.css'),
         $packages->getUrl('styles/stylesheets/plugin.css'),
@@ -83,12 +83,12 @@ it('links the sheets it is handed after the fonts sheet, a remote one and a remo
 });
 
 it('refuses a sheet whose path AssetMapper does not know, or that has no path, naming it', function (?Theme $theme, ?Css $sheet, string $message): void {
-    expect(fn (): string => $this::getContainer()->get('twig')->createTemplate('{{ sylament_styles(theme: theme, assets: assets) }}')->render(['theme' => $theme, 'assets' => $sheet instanceof Css ? [$sheet] : []]))
+    expect(fn(): string => $this::getContainer()->get('twig')->createTemplate('{{ sylament_styles(theme: theme, assets: assets) }}')->render(['theme' => $theme, 'assets' => $sheet instanceof Css ? [$sheet] : []]))
         ->toThrow(RuntimeError::class, $message);
 })->with([
-    'an unknown path' => [null, fn (): Css => Css::make('blog', 'styles/nope.css')->package('acme/blog'), 'The stylesheet "blog" of package "acme/blog" names "styles/nope.css", which is no asset AssetMapper knows: `debug:asset-map` lists the logical paths it serves'],
-    'no path' => [null, fn (): Css => Css::make('blog')->package('acme/blog'), 'The stylesheet "blog" of package "acme/blog" has no path.'],
-    'a theme with no path' => [fn (): Theme => Theme::make('studio'), null, 'The theme "studio" has no path.'],
+    'an unknown path' => [null, fn(): Css => Css::make('blog', 'styles/nope.css')->package('acme/blog'), 'The stylesheet "blog" of package "acme/blog" names "styles/nope.css", which is no asset AssetMapper knows: `debug:asset-map` lists the logical paths it serves'],
+    'no path' => [null, fn(): Css => Css::make('blog')->package('acme/blog'), 'The stylesheet "blog" of package "acme/blog" has no path.'],
+    'a theme with no path' => [fn(): Theme => Theme::make('studio'), null, 'The theme "studio" has no path.'],
 ]);
 
 it('writes the attributes it is handed on every link and style it prints', function (): void {
@@ -97,7 +97,7 @@ it('writes the attributes it is handed on every link and style it prints', funct
     $printed = new Crawler($this::getContainer()->get('twig')->createTemplate("<head>{{ sylament_styles(attributes: {'data-turbo-track': 'reload'}) }}</head>")->render())->filter('link, style');
 
     expect($printed)->toHaveCount(3)
-        ->and($printed->each(fn (Crawler $element): ?string => $element->attr('data-turbo-track')))->toBe(['reload', 'reload', 'reload']);
+        ->and($printed->each(fn(Crawler $element): ?string => $element->attr('data-turbo-track')))->toBe(['reload', 'reload', 'reload']);
 });
 
 it('emits a :root palette and a swap class for a newly named palette', function (): void {

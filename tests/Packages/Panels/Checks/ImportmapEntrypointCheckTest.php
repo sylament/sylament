@@ -10,8 +10,8 @@ use Sylament\Tests\Infrastructure\WorkerDirectory;
 beforeEach(function (): void {
     $this->project = WorkerDirectory::path() . '/storage/check-entrypoints';
     $this->writeCheckProject($this->project);
-    $this->check = fn (array $entrypoints = ['sylament']): array => $this::findings(new ImportmapEntrypointCheck(), $this->project, panelRegistry: $this::panelRegistryOf(Panel::make()->id('shop')->importmap($entrypoints)));
-    $this->importmap = fn (string $entries): int|false => file_put_contents("{$this->project}/importmap.php", "<?php\n\nreturn [\n{$entries}\n];\n");
+    $this->check = fn(array $entrypoints = ['sylament']): array => $this::findings(new ImportmapEntrypointCheck(), $this->project, panelRegistry: $this::panelRegistryOf(Panel::make()->id('shop')->importmap($entrypoints)));
+    $this->importmap = fn(string $entries): int|false => file_put_contents("{$this->project}/importmap.php", "<?php\n\nreturn [\n{$entries}\n];\n");
 });
 
 it('finds nothing when every entrypoint a panel loads is an entrypoint of importmap.php that resolves to an asset', function (): void {

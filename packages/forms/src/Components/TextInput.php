@@ -92,7 +92,7 @@ class TextInput extends Field implements Contracts\CanBeLengthConstrained, Contr
     {
         $this->isInteger = $condition;
         $this->numeric($condition);
-        $this->step(static fn (TextInput $component): ?int => $component->isInteger() ? 1 : null);
+        $this->step(static fn(TextInput $component): ?int => $component->isInteger() ? 1 : null);
 
         return $this;
     }
@@ -114,7 +114,7 @@ class TextInput extends Field implements Contracts\CanBeLengthConstrained, Contr
     public function numeric(bool|Closure $condition = true): static
     {
         $this->isNumeric = $condition;
-        $this->step(static fn (TextInput $component): ?string => $component->isNumeric() ? 'any' : null);
+        $this->step(static fn(TextInput $component): ?string => $component->isNumeric() ? 'any' : null);
 
         return $this;
     }
@@ -170,7 +170,7 @@ class TextInput extends Field implements Contracts\CanBeLengthConstrained, Contr
     {
         $this->isTel = $condition;
 
-        $this->regex(fn (): ?string => $this->isTel() ? $this->getTelRegex() : null);
+        $this->regex(fn(): ?string => $this->isTel() ? $this->getTelRegex() : null);
 
         return $this;
     }

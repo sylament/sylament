@@ -109,8 +109,8 @@ describe('getFromRecord()', function (): void {
     it("lets an object hop it cannot read raise Symfony's refusal", function (): void {
         $accessor = $this::getContainer()->get(PropertyAccessor::class);
 
-        expect(fn (): mixed => $accessor->getFromRecord(new Manuscript(), 'editor.name'))->toThrow(UninitializedPropertyException::class)
-            ->and(fn (): mixed => $accessor->getFromRecord(new Manuscript(), 'publisher'))->toThrow(NoSuchPropertyException::class);
+        expect(fn(): mixed => $accessor->getFromRecord(new Manuscript(), 'editor.name'))->toThrow(UninitializedPropertyException::class)
+            ->and(fn(): mixed => $accessor->getFromRecord(new Manuscript(), 'publisher'))->toThrow(NoSuchPropertyException::class);
     });
 });
 
@@ -157,7 +157,7 @@ describe('setOnRecord()', function (): void {
     it('refuses an array a typed property rejects by naming the path, leaving the object it built on the way attached', function (): void {
         $manuscript = new Manuscript();
 
-        expect(fn () => $this::getContainer()->get(PropertyAccessor::class)->setOnRecord($manuscript, 'writer.name.first', 'Ada'))
+        expect(fn() => $this::getContainer()->get(PropertyAccessor::class)->setOnRecord($manuscript, 'writer.name.first', 'Ada'))
             ->toThrow(LogicException::class, sprintf('Cannot map state path "writer.name.first" onto %s: "name" declares no object the mapper can construct, and its property rejects the array written in its place. Assign the nested object yourself if the property can hold one, or map this path onto a property that accepts the branch.', ManuscriptWriter::class))
             ->and($manuscript->getWriter())->toBeInstanceOf(ManuscriptWriter::class)
             ->and($manuscript->getWriter()?->getName())->toBeNull();
@@ -166,7 +166,7 @@ describe('setOnRecord()', function (): void {
     it('refuses an object collection by its declared type and by the collection it meets, naming relationship()', function (string $path): void {
         $anthology = new Anthology();
 
-        expect(fn () => $this::getContainer()->get(PropertyAccessor::class)->setOnRecord($anthology, $path, []))
+        expect(fn() => $this::getContainer()->get(PropertyAccessor::class)->setOnRecord($anthology, $path, []))
             ->toThrow(LogicException::class, sprintf('Cannot map state path "%s" onto %s: "%s" is an object collection. Collection items need identity mapping (which state item is which entity), which only a Repeater declaring relationship() supplies — the Repeater maps plain-array items otherwise. Declare relationship() on the component bound to this property, or map it by hand after getData().', $path, Anthology::class, explode('.', $path)[0]));
     })->with([
         'declared' => ['contributors'],
@@ -174,7 +174,7 @@ describe('setOnRecord()', function (): void {
     ]);
 
     it('refuses a nested class it cannot build without arguments, naming the class', function (): void {
-        expect(fn () => $this::getContainer()->get(PropertyAccessor::class)->setOnRecord(new Manuscript(), 'invoice.id', 7))
+        expect(fn() => $this::getContainer()->get(PropertyAccessor::class)->setOnRecord(new Manuscript(), 'invoice.id', 7))
             ->toThrow(LogicException::class, sprintf('Cannot map state path "invoice.id" onto %s: %s requires constructor arguments, so the mapper cannot build it. Give the constructor defaults, or initialize "invoice" before mapping.', Manuscript::class, Invoice::class));
     });
 });
@@ -194,11 +194,11 @@ describe('leaf no setter can change', function (): void {
         'a numeric string over a held number' => [5, '05'],
         'arrays whose elements each hold the same' => [['5', 'a'], [5, 'a']],
         'an equal object that is no record' => [new DateTimeImmutable('2024-01-02 03:04:05'), new DateTimeImmutable('2024-01-02 03:04:05')],
-        'the same record' => fn (): array => [$invoice = new Invoice(7), $invoice],
+        'the same record' => fn(): array => [$invoice = new Invoice(7), $invoice],
     ]);
 
     it('refuses another value by name, giving the two types and never the values', function (mixed $held, mixed $written, string $heldType, string $writtenType): void {
-        expect(fn () => $this::getContainer()->get(PropertyAccessor::class)->setOnRecord(new ManuscriptKey($held), 'held', $written))
+        expect(fn() => $this::getContainer()->get(PropertyAccessor::class)->setOnRecord(new ManuscriptKey($held), 'held', $written))
             ->toThrow(LogicException::class, sprintf("Cannot map state path \"held\" onto %s: no setter can change that property, and it already holds another value (the record holds [%s], the write [%s]). Hand the constructor the form's value as it is, make the field's state match what the constructor keeps with dehydrateStateUsing(), or leave the field out of the form.", ManuscriptKey::class, $heldType, $writtenType));
     })->with([
         'another string' => ['MS-7', 'MS-8', 'string', 'string'],
@@ -209,8 +209,8 @@ describe('leaf no setter can change', function (): void {
         'arrays whose string element does not print as the written number' => [['05'], [5], 'array', 'array'],
         'a bool over a held number' => [1, true, 'int', 'bool'],
         'null over a held zero' => [0, null, 'int', 'null'],
-        'an equal record that is another instance' => fn (): array => [new Invoice(7), new Invoice(7), Invoice::class, Invoice::class],
-        'an equal record of a subclass the mapping does not know' => fn (): array => [new UnmappedHostPathRedirect('example.com', '/'), new UnmappedHostPathRedirect('example.com', '/'), UnmappedHostPathRedirect::class, UnmappedHostPathRedirect::class],
+        'an equal record that is another instance' => fn(): array => [new Invoice(7), new Invoice(7), Invoice::class, Invoice::class],
+        'an equal record of a subclass the mapping does not know' => fn(): array => [new UnmappedHostPathRedirect('example.com', '/'), new UnmappedHostPathRedirect('example.com', '/'), UnmappedHostPathRedirect::class, UnmappedHostPathRedirect::class],
     ]);
 
     it('reads a private property behind its getter the same way', function (): void {
@@ -220,16 +220,16 @@ describe('leaf no setter can change', function (): void {
         $accessor->setOnRecord($key, 'code', 'MS-7');
 
         expect($key->getCode())->toBe('MS-7')
-            ->and(fn () => $accessor->setOnRecord($key, 'code', 'MS-8'))->toThrow(LogicException::class, 'Cannot map state path "code" onto ' . ManuscriptKey::class . ': no setter can change that property, and it already holds another value (the record holds [string], the write [string]).');
+            ->and(fn() => $accessor->setOnRecord($key, 'code', 'MS-8'))->toThrow(LogicException::class, 'Cannot map state path "code" onto ' . ManuscriptKey::class . ': no setter can change that property, and it already holds another value (the record holds [string], the write [string]).');
     });
 
     it('refuses a property no setter can change that holds no value yet, which only the constructor can give', function (): void {
-        expect(fn () => $this::getContainer()->get(PropertyAccessor::class)->setOnRecord(new ManuscriptKey(), 'badge', 'gold'))
+        expect(fn() => $this::getContainer()->get(PropertyAccessor::class)->setOnRecord(new ManuscriptKey(), 'badge', 'gold'))
             ->toThrow(LogicException::class, sprintf("Cannot map state path \"badge\" onto %s: no setter can change that property, and it holds no value yet, so only the record's constructor can give it one. Build the record with that value before the form is mapped onto it, or leave the field out of the form.", ManuscriptKey::class));
     });
 
     it("surfaces Symfony's refusal for a property it can neither read nor write", function (string $property): void {
-        expect(fn () => $this::getContainer()->get(PropertyAccessor::class)->setOnRecord(new ManuscriptKey(), $property, 'quill'))
+        expect(fn() => $this::getContainer()->get(PropertyAccessor::class)->setOnRecord(new ManuscriptKey(), $property, 'quill'))
             ->toThrow(NoSuchPropertyException::class);
     })->with([
         'private and readonly without a getter' => ['secret'],
@@ -257,7 +257,7 @@ describe('setAssociationOnRecord()', function (): void {
         $contributors = $anthology->getContributors();
         $accessor = $this::getContainer()->get(PropertyAccessor::class);
 
-        expect(fn () => $accessor->setOnRecord($anthology, 'contributors', [$bo, $cy]))->toThrow(LogicException::class, 'is an object collection');
+        expect(fn() => $accessor->setOnRecord($anthology, 'contributors', [$bo, $cy]))->toThrow(LogicException::class, 'is an object collection');
 
         $accessor->setAssociationOnRecord($anthology, 'contributors', [$bo, $cy]);
 
@@ -288,12 +288,12 @@ describe('setAssociationOnRecord()', function (): void {
         $accessor->setOnRecord($anthology, 'founder', new ManuscriptWriter('Ada'));
 
         expect($anthology->founder)->toBe($founder)
-            ->and(fn () => $accessor->setAssociationOnRecord($anthology, 'founder', new ManuscriptWriter('Ada')))
+            ->and(fn() => $accessor->setAssociationOnRecord($anthology, 'founder', new ManuscriptWriter('Ada')))
             ->toThrow(LogicException::class, sprintf('Cannot write association "founder" onto %s: no setter can change that property, and it already holds another value (the record holds [%2$s], the write [%2$s]). Build the record around the record it is attached to, or give the property a setter.', Anthology::class, ManuscriptWriter::class));
     });
 
     it('refuses a related record on a property no setter can change that holds none yet, which only the constructor can give', function (): void {
-        expect(fn () => $this::getContainer()->get(PropertyAccessor::class)->setAssociationOnRecord(new ManuscriptKey(), 'badge', new ManuscriptWriter('Ada')))
+        expect(fn() => $this::getContainer()->get(PropertyAccessor::class)->setAssociationOnRecord(new ManuscriptKey(), 'badge', new ManuscriptWriter('Ada')))
             ->toThrow(LogicException::class, sprintf("Cannot write association \"badge\" onto %s: no setter can change that property, and it holds no value yet, so only the record's constructor can give it one. Build the record with its related record before attaching it.", ManuscriptKey::class));
     });
 });
@@ -324,7 +324,7 @@ describe('constructRecord()', function (): void {
         $accessor = $this::getContainer()->get(PropertyAccessor::class);
 
         expect($accessor->constructRecord(ManuscriptWriter::class, 'the writer', 'bind one.'))->toBeInstanceOf(ManuscriptWriter::class)
-            ->and(fn (): object => $accessor->constructRecord(Invoice::class, 'the invoice of a draft', 'bind the record through record().'))
+            ->and(fn(): object => $accessor->constructRecord(Invoice::class, 'the invoice of a draft', 'bind the record through record().'))
             ->toThrow(LogicException::class, sprintf('Cannot map the invoice of a draft: %s requires constructor arguments, so the mapper cannot build it. Give the constructor defaults, or bind the record through record().', Invoice::class));
     });
 });

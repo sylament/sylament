@@ -33,6 +33,5 @@ class SubtypedVoucher
         public bool $redeemed,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

@@ -14,6 +14,5 @@ final class ManuscriptStateBag
      */
     public function __construct(
         public array $data = [],
-    ) {
-    }
+    ) {}
 }

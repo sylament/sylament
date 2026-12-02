@@ -131,8 +131,8 @@ trait TestsActions
     {
         return $this->assertActionExists(
             $actions,
-            checkActionUsing: fn (Action $action): bool => $action->isVisible(),
-            generateMessageUsing: fn (string $prettyName, string $hostClass): string => "Failed asserting that an action with name [{$prettyName}] is visible on the [{$hostClass}] component.",
+            checkActionUsing: fn(Action $action): bool => $action->isVisible(),
+            generateMessageUsing: fn(string $prettyName, string $hostClass): string => "Failed asserting that an action with name [{$prettyName}] is visible on the [{$hostClass}] component.",
             arguments: $arguments,
         );
     }
@@ -352,7 +352,7 @@ trait TestsActions
 
         $path = [
             ...array_values($host->mountedActions),
-            ...array_map(static fn (array $action): array => [...$action, 'arguments' => $action['arguments'] ?? []], $parsedActions),
+            ...array_map(static fn(array $action): array => [...$action, 'arguments' => $action['arguments'] ?? []], $parsedActions),
         ];
         $host->mountedActions = $path;
 

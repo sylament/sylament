@@ -31,14 +31,14 @@ describe('the built-in blank test', function (): void {
         expect($schema->getData()->author)->toBe($this->card->author)
             ->address->city->toBe('Oslo');
     })->with([
-        'a leaf two levels down' => fn (): array => [
+        'a leaf two levels down' => fn(): array => [
             [Section::make()->statePath('author')->nullWhenBlank()->components([
                 TextInput::make('name'),
                 Section::make()->statePath('address')->components([TextInput::make('city')]),
             ])],
             ['author' => ['name' => null, 'address' => ['city' => 'Oslo']]],
         ],
-        "a sibling's leaf beneath its path" => fn (): array => [
+        "a sibling's leaf beneath its path" => fn(): array => [
             [
                 Section::make()->statePath('author')->nullWhenBlank()->components([TextInput::make('name')]),
                 TextInput::make('author.address.city'),
@@ -128,7 +128,7 @@ it('still fails a leaf declared required inside a blank branch', function (): vo
     $schema = $this->host->mapping(Section::make()->statePath('author')->nullWhenBlank()->components([TextInput::make('name')->required()]))->record($this->card);
     $this->host->data = ['author' => ['name' => null]];
 
-    expect(fn (): object => $schema->getData())->toThrow(ValidationException::class);
+    expect(fn(): object => $schema->getData())->toThrow(ValidationException::class);
 });
 
 describe('a branch the submission does not carry', function (): void {
@@ -161,7 +161,7 @@ describe('the refusals', function (): void {
         $schema = $this->host->mapping(Section::make()->statePath('author.address')->nullWhenBlank()->components([TextInput::make('city')]))->record($this->card);
         $this->host->data = ['author' => ['address' => ['city' => $city]]];
 
-        expect(fn (): object => $schema->getData())->toThrow(
+        expect(fn(): object => $schema->getData())->toThrow(
             LogicException::class,
             'Cannot map state path "author.address" onto ' . CatalogueCard::class . ': the record declares that property non-nullable, so the nullWhenBlank() on the component that owns it can never apply. Make the property nullable, or drop nullWhenBlank().',
         );
@@ -173,7 +173,7 @@ describe('the refusals', function (): void {
     it('refuses a branch with no state path', function (): void {
         $schema = $this->host->mapping(Section::make()->nullWhenBlank()->components([TextInput::make('author.name')]))->record($this->card);
 
-        expect(fn (): object => $schema->getData())->toThrow(
+        expect(fn(): object => $schema->getData())->toThrow(
             LogicException::class,
             Section::class . ' declares nullWhenBlank() but carries no state path, so it names no property to null. Give it the statePath() of the branch it wraps, or drop nullWhenBlank().',
         );
@@ -184,7 +184,7 @@ describe('the refusals', function (): void {
         $schema = $this->host->mapping(Group::make([TextInput::make('keeper')])->relationship('log')->nullWhenBlank())->record($lighthouse);
         $this->host->data = ['log' => ['keeper' => 'Ada']];
 
-        expect(fn (): object => $schema->getData())->toThrow(
+        expect(fn(): object => $schema->getData())->toThrow(
             LogicException::class,
             Group::class . ' declares nullWhenBlank() alongside a relationship save hook — the hook owns what an empty submission means, so the two cannot compose. Drop nullWhenBlank() or the relationship.',
         );

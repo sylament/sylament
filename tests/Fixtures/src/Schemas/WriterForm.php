@@ -75,23 +75,23 @@ class WriterForm implements InteractsWithSchemas
                     TextInput::make('flag')->stateCast(new BooleanStateCast(isStoredAsInt: true)),
                 ])
                     ->statePath('settings')
-                    ->afterStateUpdated(static fn (Set $set): mixed => $set('settings.flag', false)),
+                    ->afterStateUpdated(static fn(Set $set): mixed => $set('settings.flag', false)),
                 Group::make([
                     TextInput::make('trigger'),
                     TextInput::make('flag')->stateCast(new BooleanStateCast(isStoredAsInt: true)),
                 ])
                     ->statePath('options')
-                    ->afterStateUpdated(static fn (Set $set): mixed => $set->skipComponentsChildSchemasWhileSearching(condition: false)('options.flag', false)),
+                    ->afterStateUpdated(static fn(Set $set): mixed => $set->skipComponentsChildSchemasWhileSearching(condition: false)('options.flag', false)),
                 TextInput::make('cast')
-                    ->afterStateUpdated(static fn (Set $set): mixed => $set('subscribed', true)),
+                    ->afterStateUpdated(static fn(Set $set): mixed => $set('subscribed', true)),
                 TextInput::make('quiet')
-                    ->afterStateUpdated(static fn (Set $set): mixed => $set('target', 'Quiet')),
+                    ->afterStateUpdated(static fn(Set $set): mixed => $set('target', 'Quiet')),
                 TextInput::make('loud')
-                    ->afterStateUpdated(static fn (Set $set): mixed => $set('box.inner', 'Loud', shouldCallUpdatedHooks: true)),
+                    ->afterStateUpdated(static fn(Set $set): mixed => $set('box.inner', 'Loud', shouldCallUpdatedHooks: true)),
                 TextInput::make('evaluated')
-                    ->afterStateUpdated(static fn (Set $set): mixed => $set('echo', $set('target', static fn (): string => 'From a closure'))),
+                    ->afterStateUpdated(static fn(Set $set): mixed => $set('echo', $set('target', static fn(): string => 'From a closure'))),
                 TextInput::make('stray')
-                    ->afterStateUpdated(static fn (Set $set): mixed => $set('extra', 'Written')),
+                    ->afterStateUpdated(static fn(Set $set): mixed => $set('extra', 'Written')),
             ]);
     }
 }

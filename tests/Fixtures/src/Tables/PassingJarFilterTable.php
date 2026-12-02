@@ -39,8 +39,7 @@ class PassingJarFilterTable implements InteractsWithActions, InteractsWithSchema
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string>
@@ -59,9 +58,9 @@ class PassingJarFilterTable implements InteractsWithActions, InteractsWithSchema
             ])
             ->filters([
                 SelectFilter::make('seal')->options(['wax' => 'Wax', 'screw' => 'Screw']),
-                Filter::make('withDated')->baseQuery(static fn (QueryBuilder $query): QueryBuilder => $query->resetDQLPart('where')),
+                Filter::make('withDated')->baseQuery(static fn(QueryBuilder $query): QueryBuilder => $query->resetDQLPart('where')),
                 Filter::make('shelved')
-                    ->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere('jar.position > 0'))
+                    ->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('jar.position > 0'))
                     ->excludeWhenResolvingRecord(),
             ])
             ->recordActions([

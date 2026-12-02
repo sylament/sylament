@@ -40,5 +40,5 @@ it('starts the stack at the top unless given a vertical alignment, as an enum or
 it('renders the toasts sent before the page renders, once however often the page renders the stack', function (): void {
     $page = $this->visit(NotificationsPageController::URL);
 
-    expect($page->filter(Selectors::STACK . ' ' . Selectors::TITLE)->each(fn (Crawler $title): string => $title->text()))->toBe(['Welcome']);
+    expect($page->filter(Selectors::STACK . ' ' . Selectors::TITLE)->each(fn(Crawler $title): string => $title->text()))->toBe(['Welcome']);
 });

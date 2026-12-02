@@ -11,7 +11,7 @@ use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 beforeEach(function (): void {
     $this->source = $this->mapMakerNamespace();
     $this->templates = $this::makerProject() . '/templates';
-    $this->tester = fn () => $this->makerTester(new MakeColumnCommand($this->templates));
+    $this->tester = fn() => $this->makerTester(new MakeColumnCommand($this->templates));
 });
 
 it('writes a column class in App\Sylament\Tables\Columns and its template under the templates directory, and names the next step', function (): void {
@@ -42,7 +42,7 @@ it('refuses an existing column and its template unless --force, before it writes
     $tester = ($this->tester)();
     $tester->execute(['name' => 'Dial'], ['interactive' => false]);
 
-    expect(fn () => $tester->execute(['name' => 'Dial'], ['interactive' => false]))
+    expect(fn() => $tester->execute(['name' => 'Dial'], ['interactive' => false]))
         ->toThrow(RuntimeCommandException::class, "{$this->source}/Sylament/Tables/Columns/Dial.php, {$this->templates}/sylament/tables/columns/dial.html.twig already exist: run the command again with --force to overwrite them.");
 
     file_put_contents("{$this->templates}/sylament/tables/columns/dial.html.twig", 'edited');

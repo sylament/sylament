@@ -33,8 +33,7 @@ class PairedFieldJarFilterTable implements InteractsWithSchemas, InteractsWithTa
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string>

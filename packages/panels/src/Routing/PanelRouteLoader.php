@@ -33,8 +33,7 @@ final readonly class PanelRouteLoader
         private ResourceRegistry $resources,
         private PhpFileLoader $routeFileLoader,
         private string $environment,
-    ) {
-    }
+    ) {}
 
     public function __invoke(): RouteCollection
     {
@@ -344,7 +343,7 @@ final readonly class PanelRouteLoader
 
         $reflection = new ReflectionClass($pageClass);
         $mountParameters = $reflection->hasMethod('mount')
-            ? array_map(static fn (ReflectionParameter $parameter): string => $parameter->getName(), $reflection->getMethod('mount')->getParameters())
+            ? array_map(static fn(ReflectionParameter $parameter): string => $parameter->getName(), $reflection->getMethod('mount')->getParameters())
             : [];
 
         foreach ($matches[1] as $parameter) {

@@ -17,6 +17,5 @@ final readonly class Row
         public string $blockedBy,
         public string $detail,
         public int $line,
-    ) {
-    }
+    ) {}
 }

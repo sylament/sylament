@@ -18,15 +18,14 @@ final readonly class LlmsWriter
 {
     public function __construct(
         private Filesystem $filesystem = new Filesystem(),
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<int, RenderedExample> $examplesByLine each tag's example, keyed by the tag's line
      */
     public function writePage(Page $page, array $examplesByLine, string $out): void
     {
-        $body = PageWriter::replaceTags($page, $page->markdown, static fn (Tag $tag): string => PageWriter::fence(
+        $body = PageWriter::replaceTags($page, $page->markdown, static fn(Tag $tag): string => PageWriter::fence(
             $examplesByLine[$tag->line] ?? throw new LogicException(sprintf('No example was rendered for %s.md:%d.', $page->path, $tag->line)),
         ));
 
@@ -42,7 +41,7 @@ final readonly class LlmsWriter
     public function writeIndex(array $pages, string $out): void
     {
         $items = array_map(
-            static fn (Page $page): string => "- [{$page->title}](/docs/{$page->path}.md)" . ($page->description === null ? '' : ": {$page->description}") . "\n",
+            static fn(Page $page): string => "- [{$page->title}](/docs/{$page->path}.md)" . ($page->description === null ? '' : ": {$page->description}") . "\n",
             $pages,
         );
 

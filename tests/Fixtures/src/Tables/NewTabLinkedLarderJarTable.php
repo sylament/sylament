@@ -17,6 +17,6 @@ class NewTabLinkedLarderJarTable extends LinkedLarderJarTable
 {
     public function table(Table $table): Table
     {
-        return parent::table($table)->recordUrl(static fn (LarderJar $record): string => "/jars/{$record->id}", true);
+        return parent::table($table)->recordUrl(static fn(LarderJar $record): string => "/jars/{$record->id}", true);
     }
 }

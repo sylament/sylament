@@ -17,7 +17,7 @@ beforeEach(function (): void {
             'assets/controllers.json' => json_encode(['controllers' => ['@symfony/ux-turbo' => ['turbo-core' => ['enabled' => $controller, 'fetch' => 'eager']]]], JSON_THROW_ON_ERROR),
         ]);
     };
-    $this->check = fn (Panel $panel, array $packages = ['symfony/ux-turbo'], array $bundles = ['TurboBundle' => TurboBundle::class]): array => $this::findings(new SpaTurboCheck(), $this->project, $packages, $this::panelRegistryOf($panel), bundles: $bundles);
+    $this->check = fn(Panel $panel, array $packages = ['symfony/ux-turbo'], array $bundles = ['TurboBundle' => TurboBundle::class]): array => $this::findings(new SpaTurboCheck(), $this->project, $packages, $this::panelRegistryOf($panel), bundles: $bundles);
 });
 
 it('finds nothing in a spa() panel of an application that installs, registers and wires Turbo', function (): void {
@@ -28,7 +28,7 @@ it('finds nothing in a spa() panel of an application that installs, registers an
 
 it('finds nothing in a panel without spa(), however Turbo is wired', function (): void {
     expect(($this->check)(Panel::make()->id('plain'), [], []))->toBe([])
-        ->and(($this->check)(Panel::make()->id('closure')->spa(static fn (): bool => false), [], []))->toBe([]);
+        ->and(($this->check)(Panel::make()->id('closure')->spa(static fn(): bool => false), [], []))->toBe([]);
 });
 
 it('reports a spa() panel with nothing of Turbo as one error naming each missing piece and the package to install', function (): void {

@@ -40,7 +40,7 @@ final class ModalArticleResource extends Resource
             ])
             ->paginated([2])
             ->recordActions([
-                ViewAction::make()->hidden(static fn (Article $record): bool => $record->title === 'Sealed'),
+                ViewAction::make()->hidden(static fn(Article $record): bool => $record->title === 'Sealed'),
                 EditAction::make(),
                 DeleteAction::make(),
             ]);

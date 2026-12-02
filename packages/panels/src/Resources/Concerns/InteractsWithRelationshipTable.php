@@ -177,7 +177,7 @@ trait InteractsWithRelationshipTable
     protected function makeTable(): Table
     {
         $table = Table::make($this)
-            ->relationship(fn (): Relationship => $this->getRelationship())
+            ->relationship(fn(): Relationship => $this->getRelationship())
             ->modifyQueryUsing($this->modifyQueryWithActiveTab(...))
             ->recordAction(static function (object $record, Table $table): ?string {
                 foreach (['view', 'edit'] as $name) {

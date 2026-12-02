@@ -21,8 +21,7 @@ class IconFinder implements IconFinderInterface
     public function __construct(
         private readonly array $configuredIcons,
         private readonly array $bundlesMetadata,
-    ) {
-    }
+    ) {}
 
     public function icons(): iterable
     {

@@ -19,6 +19,5 @@ class MarkedCodeLabel
         public string $code,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

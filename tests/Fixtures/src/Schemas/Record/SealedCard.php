@@ -9,7 +9,5 @@ namespace Sylament\Tests\Fixtures\Schemas\Record;
  */
 final class SealedCard
 {
-    private function __construct()
-    {
-    }
+    private function __construct() {}
 }

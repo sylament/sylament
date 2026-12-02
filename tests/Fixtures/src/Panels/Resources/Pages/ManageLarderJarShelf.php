@@ -54,7 +54,7 @@ final class ManageLarderJarShelf extends ManageRelatedRecords
             ->queryStringIdentifier('shelf')
             ->paginated([2])
             ->recordActions([
-                ViewAction::make()->hidden(static fn (?LarderJar $record): bool => $record?->label === self::UNVIEWABLE_LABEL),
+                ViewAction::make()->hidden(static fn(?LarderJar $record): bool => $record?->label === self::UNVIEWABLE_LABEL),
                 EditAction::make(),
             ]);
     }

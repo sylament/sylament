@@ -40,8 +40,7 @@ class MakeRelationManagerCommand extends AbstractMaker
     public function __construct(
         private readonly PanelRegistry $panelRegistry,
         private readonly ?ManagerRegistry $managerRegistry,
-    ) {
-    }
+    ) {}
 
     public static function getCommandName(): string
     {
@@ -71,9 +70,7 @@ class MakeRelationManagerCommand extends AbstractMaker
         $inputConfig->setArgumentAsNonInteractive('recordTitleAttribute');
     }
 
-    public function configureDependencies(DependencyBuilder $dependencies): void
-    {
-    }
+    public function configureDependencies(DependencyBuilder $dependencies): void {}
 
     public function interact(InputInterface $input, ConsoleStyle $io, Command $command): void
     {
@@ -82,7 +79,7 @@ class MakeRelationManagerCommand extends AbstractMaker
 
         if ($this->getTitleAttribute($input) === null) {
             $input->setArgument('recordTitleAttribute', $io->askQuestion(new Question('What is the title attribute for the related records?')
-                ->setValidator(static fn (mixed $value): string => (is_string($value) && (mb_trim($value) !== '')) ? mb_trim($value) : throw new RuntimeCommandException('Name the title attribute.'))));
+                ->setValidator(static fn(mixed $value): string => (is_string($value) && (mb_trim($value) !== '')) ? mb_trim($value) : throw new RuntimeCommandException('Name the title attribute.'))));
         }
     }
 

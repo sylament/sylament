@@ -41,8 +41,7 @@ final class TableExample implements InteractsWithActions, InteractsWithSchemas, 
     public function __construct(
         #[Autowire(param: 'sylament_docs.source_root')]
         private readonly string $sourceRoot,
-    ) {
-    }
+    ) {}
 
     /**
      * Only the table's own forms; the host declares none.

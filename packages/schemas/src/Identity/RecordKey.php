@@ -46,7 +46,7 @@ final class RecordKey
         $class ??= $record::class;
         $values = self::flatten($entityManager, $record, $class);
 
-        if ($values === null || array_any($values, static fn (mixed $value): bool => blank($value))) {
+        if ($values === null || array_any($values, static fn(mixed $value): bool => blank($value))) {
             return null;
         }
 

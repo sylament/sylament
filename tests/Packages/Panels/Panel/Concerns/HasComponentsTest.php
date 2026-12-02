@@ -41,7 +41,7 @@ it('accumulates pages and resources across calls, mounting a repeated entry once
 
 describe('discovery', function (): void {
     beforeEach(function (): void {
-        $this->panel = fn (string $id): Panel => $this::getContainer()->get(PanelRegistry::class)->get($id) ?? throw new LogicException("No panel {$id}.");
+        $this->panel = fn(string $id): Panel => $this::getContainer()->get(PanelRegistry::class)->get($id) ?? throw new LogicException("No panel {$id}.");
     });
 
     it('lists the registered resources and pages under the namespace it discovers, sub-namespaces included, and no sibling namespace, opted-out class, resource page or simple page', function (): void {
@@ -98,13 +98,13 @@ describe('discovery', function (): void {
     ]);
 
     it('refuses a wildcard in the namespace, which Filament resolves per directory', function (): void {
-        expect(fn (): Panel => Panel::make()->id('discover-wildcard')->discoverResources(in: '/one', for: 'App\\*\\Resources'))->toThrow(LogicException::class, 'has no wildcard namespaces')
-            ->and(fn (): Panel => Panel::make()->id('discover-wildcard')->discoverPages(in: '/one', for: 'App\\*'))->toThrow(LogicException::class, 'has no wildcard namespaces');
+        expect(fn(): Panel => Panel::make()->id('discover-wildcard')->discoverResources(in: '/one', for: 'App\\*\\Resources'))->toThrow(LogicException::class, 'has no wildcard namespaces')
+            ->and(fn(): Panel => Panel::make()->id('discover-wildcard')->discoverPages(in: '/one', for: 'App\\*'))->toThrow(LogicException::class, 'has no wildcard namespaces');
     });
 
     it('refuses to discover on a panel built with new, naming Panel::make()', function (): void {
-        expect(fn (): Panel => new Panel()->id('discover-new')->discoverResources(in: '/one', for: 'App\\Resources'))->toThrow(LogicException::class, 'Panel::make()')
-            ->and(fn (): Panel => new Panel()->id('discover-new')->discoverPages(in: '/one', for: 'App\\Pages'))->toThrow(LogicException::class, 'Panel::make()');
+        expect(fn(): Panel => new Panel()->id('discover-new')->discoverResources(in: '/one', for: 'App\\Resources'))->toThrow(LogicException::class, 'Panel::make()')
+            ->and(fn(): Panel => new Panel()->id('discover-new')->discoverPages(in: '/one', for: 'App\\Pages'))->toThrow(LogicException::class, 'Panel::make()');
     });
 
     it('mounts a discovered page and a discovered resource at their routes', function (): void {
@@ -115,6 +115,6 @@ describe('discovery', function (): void {
     it('draws discovered resources and pages in the navigation after the explicit ones, in class order', function (): void {
         $page = $this->visit('/discover-alpha/desk-page');
 
-        expect($page->filter(Selectors::NAVIGATION . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn ($label): string => $label->text()))->toBe(['Desk Page', 'Articles']);
+        expect($page->filter(Selectors::NAVIGATION . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn($label): string => $label->text()))->toBe(['Desk Page', 'Articles']);
     });
 });

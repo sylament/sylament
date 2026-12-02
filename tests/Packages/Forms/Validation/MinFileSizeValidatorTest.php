@@ -18,7 +18,7 @@ beforeEach(function (): void {
 it('passes a file at or above its floor in KiB and refuses a smaller one, an unreadable path counting as empty', function (string $file, ?string $message): void {
     $violations = $this::getContainer()->get(ValidatorInterface::class)->validate("{$this->directory}/{$file}", new MinFileSize(kilobytes: 2));
 
-    expect(array_map(static fn ($violation): string => (string) $violation->getMessage(), iterator_to_array($violations)))->toBe($message === null ? [] : [$message]);
+    expect(array_map(static fn($violation): string => (string) $violation->getMessage(), iterator_to_array($violations)))->toBe($message === null ? [] : [$message]);
 })->with([
     'a file at the floor' => ['floor.bin', null],
     'a file above it' => ['above.bin', null],

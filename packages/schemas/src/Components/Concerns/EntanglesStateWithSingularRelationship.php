@@ -66,7 +66,7 @@ trait EntanglesStateWithSingularRelationship
 
         $this->statePath($name);
 
-        $this->loadStateFromRelationshipsUsing(static fn (CanEntangleWithSingularRelationships $component, object $record): array => $component->getStateFromRelationship($record));
+        $this->loadStateFromRelationshipsUsing(static fn(CanEntangleWithSingularRelationships $component, object $record): array => $component->getStateFromRelationship($record));
 
         $this->saveRelationshipsUsing(static function (CanEntangleWithSingularRelationships $component, object $record, mixed $state): void {
             $component->saveStateToRelationship($record, $state);
@@ -119,7 +119,7 @@ trait EntanglesStateWithSingularRelationship
             return $schema;
         }
 
-        return $schema->record(fn (): object|string|null => $this->getRelatedRecord() ?? $this->getSoftRelationshipTargetClass());
+        return $schema->record(fn(): object|string|null => $this->getRelatedRecord() ?? $this->getSoftRelationshipTargetClass());
     }
 
     /**
@@ -146,7 +146,7 @@ trait EntanglesStateWithSingularRelationship
 
         $hooks = array_filter(
             $this->getMergedNestedRelationshipHooks(),
-            static fn (Component $component): bool => $component->hasLoadStateFromRelationships(),
+            static fn(Component $component): bool => $component->hasLoadStateFromRelationships(),
         );
 
         $state = [];
@@ -229,7 +229,7 @@ trait EntanglesStateWithSingularRelationship
 
         $hooks = array_filter(
             $this->getMergedNestedRelationshipHooks(),
-            static fn (Component $component): bool => $component->hasSaveRelationships(),
+            static fn(Component $component): bool => $component->hasSaveRelationships(),
         );
 
         $claimedStatePaths = array_keys($hooks);
@@ -354,7 +354,7 @@ trait EntanglesStateWithSingularRelationship
      */
     private function isClaimedByNestedHook(string $statePath, array $claimedStatePaths): bool
     {
-        return array_any($claimedStatePaths, fn (string $claimedStatePath): bool => ($statePath === $claimedStatePath) || str_starts_with($statePath, $claimedStatePath . '.'));
+        return array_any($claimedStatePaths, fn(string $claimedStatePath): bool => ($statePath === $claimedStatePath) || str_starts_with($statePath, $claimedStatePath . '.'));
     }
 
     /**

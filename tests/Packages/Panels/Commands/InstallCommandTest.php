@@ -45,7 +45,7 @@ beforeEach(function (): void {
     $filesystem->dumpFile("{$this->project}/assets/stimulus_bootstrap.js", "import { startStimulusApp } from '@symfony/stimulus-bundle';\n\nstartStimulusApp();\n");
     $filesystem->dumpFile("{$this->project}/assets/controllers.json", "{\n    \"controllers\": {},\n    \"entrypoints\": []\n}\n");
 
-    $this->display = static fn (CommandTester $tester): string => (string) preg_replace('/\s+/', ' ', $tester->getDisplay());
+    $this->display = static fn(CommandTester $tester): string => (string) preg_replace('/\s+/', ' ', $tester->getDisplay());
     $this->package = function (string $name, array $symfony, array $files = []) use ($filesystem): void {
         $filesystem->dumpFile("{$this->project}/vendor/{$name}/assets/package.json", json_encode(['name' => "@{$name}", 'symfony' => $symfony], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
@@ -144,7 +144,7 @@ it('fails naming each missing piece of the Stimulus setup and advising the recip
 ]);
 
 it('fails naming the missing live-component route, after it has written its files', function (): void {
-    $tester = $this->installCommand($this->project, router: new Router(new ClosureLoader(), static fn (): RouteCollection => new RouteCollection()));
+    $tester = $this->installCommand($this->project, router: new Router(new ClosureLoader(), static fn(): RouteCollection => new RouteCollection()));
 
     expect($tester->execute([]))->toBe(Command::FAILURE)
         ->and(($this->display)($tester))->toContain('ux_live_component')
@@ -226,7 +226,7 @@ it("refuses a panel beside the default one under an id whose directory is the de
     $command = $this->installCommandObject($this->project);
     $io = new SymfonyStyle(new ArrayInput([]), new BufferedOutput());
 
-    expect(fn () => $command->generatePanel($io, $id))->toThrow(RuntimeException::class, 'inside the one the default panel discovers')
+    expect(fn() => $command->generatePanel($io, $id))->toThrow(RuntimeException::class, 'inside the one the default panel discovers')
         ->and(file_exists("{$this->project}/src/Panels/" . ucfirst($id) . 'PanelProvider.php'))->toBeFalse();
 })->with(['resources', 'pages', 'RESOURCES', 'Pages', 're-sources', 'pA_ges']);
 
@@ -243,7 +243,7 @@ it('fails with the collision message when the provider exists and fail mode is o
     $command->generatePanel($io, 'archive');
     new Filesystem()->dumpFile("{$this->project}/src/Panels/ArchivePanelProvider.php", "<?php // edited\n");
 
-    expect(fn () => $command->generatePanel($io, 'archive', failIfExists: true))->toThrow(RuntimeException::class, 'src/Panels/ArchivePanelProvider.php already exists: run the command again with --force to overwrite it.')
+    expect(fn() => $command->generatePanel($io, 'archive', failIfExists: true))->toThrow(RuntimeException::class, 'src/Panels/ArchivePanelProvider.php already exists: run the command again with --force to overwrite it.')
         ->and(file_get_contents("{$this->project}/src/Panels/ArchivePanelProvider.php"))->toBe("<?php // edited\n");
 
     $command->generatePanel($io, 'archive', isForced: true, failIfExists: true);
@@ -254,7 +254,7 @@ it('fails with the collision message when the provider exists and fail mode is o
 it('refuses an id that ends in a line break, which a question never passes but a caller of generatePanel() can', function (): void {
     $command = $this->installCommandObject($this->project, panelRegistry: new PanelRegistry([]));
 
-    expect(fn () => $command->generatePanel(new SymfonyStyle(new ArrayInput([]), new BufferedOutput()), "ledger\n"))->toThrow(RuntimeException::class, 'The ID must start with a letter')
+    expect(fn() => $command->generatePanel(new SymfonyStyle(new ArrayInput([]), new BufferedOutput()), "ledger\n"))->toThrow(RuntimeException::class, 'The ID must start with a letter')
         ->and("{$this->project}/src/Panels")->not->toBeDirectory();
 });
 
@@ -268,7 +268,7 @@ it('asks for the panel id again after an answer that is no id', function (): voi
 });
 
 it('refuses an id another provider already registers, before it writes the provider', function (): void {
-    expect(fn (): int => $this->installCommand($this->project)->execute(['--panels' => true], ['interactive' => false]))->toThrow(RuntimeException::class, 'already registers a panel under the ID "admin"')
+    expect(fn(): int => $this->installCommand($this->project)->execute(['--panels' => true], ['interactive' => false]))->toThrow(RuntimeException::class, 'already registers a panel under the ID "admin"')
         ->and(file_exists("{$this->project}/src/Panels/AdminPanelProvider.php"))->toBeFalse();
 });
 
@@ -541,7 +541,7 @@ it('adds each missing controller to controllers.json as its package declares it,
 it('fails naming the part of controllers.json that holds no object, before it writes the file', function (string $file, string $message): void {
     file_put_contents("{$this->project}/assets/controllers.json", $file);
 
-    expect(fn (): int => $this->installCommand($this->project, packages: ($this->packages)())->execute([]))->toThrow(RuntimeException::class, $message)
+    expect(fn(): int => $this->installCommand($this->project, packages: ($this->packages)())->execute([]))->toThrow(RuntimeException::class, $message)
         ->and(file_get_contents("{$this->project}/assets/controllers.json"))->toBe($file);
 })->with([
     'the file' => ["[\"@sylament/forms\"]\n", 'assets/controllers.json holds no object, so'],
@@ -564,7 +564,7 @@ it('refuses two Sylament packages that declare one library at different ranges, 
     ($this->package)('sylament/support', ['importmap' => ['sortablejs' => '^1.15.7']]);
     $calls = new ArrayObject();
 
-    expect(fn (): int => $this->installCommand($this->project, packages: ['sylament/forms', 'sylament/support'], calls: $calls)->execute([]))->toThrow(RuntimeException::class, 'sylament/support declares "sortablejs" at "^1.15.7" and sylament/forms at "^1.14.0"')
+    expect(fn(): int => $this->installCommand($this->project, packages: ['sylament/forms', 'sylament/support'], calls: $calls)->execute([]))->toThrow(RuntimeException::class, 'sylament/support declares "sortablejs" at "^1.15.7" and sylament/forms at "^1.14.0"')
         ->and($calls->getArrayCopy())->toBe([])
         ->and(require "{$this->project}/importmap.php")->not->toHaveKey('sortablejs');
 });
@@ -584,7 +584,7 @@ it("requires a library a UX package and a Sylament package both declare at the U
 it('refuses an import map declaration in a form it does not synchronize, naming the form', function (mixed $declaration, string $form): void {
     ($this->package)('sylament/support', ['importmap' => ['@sylament/support' => $declaration]]);
 
-    expect(fn (): int => $this->installCommand($this->project, packages: ['sylament/support'])->execute([]))->toThrow(RuntimeException::class, $form);
+    expect(fn(): int => $this->installCommand($this->project, packages: ['sylament/support'])->execute([]))->toThrow(RuntimeException::class, $form);
 })->with([
     'an entrypoint' => ['entrypoint:%PACKAGE%/dist/utils/index.js', 'the "entrypoint:" form'],
     'an array' => [['version' => '^1.0.0', 'package' => 'sortablejs'], 'the array form'],
@@ -619,7 +619,7 @@ it("ends with one error naming the cause and the repair when declaring the entry
 it("refuses a package.json whose symfony section, or a part of it, is no object, naming it", function (mixed $symfony, string $part): void {
     new Filesystem()->dumpFile("{$this->project}/vendor/sylament/support/assets/package.json", json_encode(['name' => '@sylament/support', 'symfony' => $symfony], JSON_THROW_ON_ERROR));
 
-    expect(fn (): int => $this->installCommand($this->project, packages: ['sylament/support'])->execute([]))->toThrow(RuntimeException::class, $part);
+    expect(fn(): int => $this->installCommand($this->project, packages: ['sylament/support'])->execute([]))->toThrow(RuntimeException::class, $part);
 })->with([
     'the section' => ['@sylament/support', 'declares a "symfony" that is no object'],
     'its importmap' => [['importmap' => '@sylament/support'], 'declares a "symfony.importmap" that is no object'],

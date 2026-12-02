@@ -21,8 +21,7 @@ final class TemplatedBrandPanelProvider extends PanelProvider
 {
     public function __construct(
         private readonly RenderCount $count,
-    ) {
-    }
+    ) {}
 
     public function panel(Panel $panel): Panel
     {
@@ -31,7 +30,7 @@ final class TemplatedBrandPanelProvider extends PanelProvider
             ->path('templated-brand')
             ->brandName('Acme')
             ->brandLogo(template('@Fixtures/panels/templated-brand-logo.html.twig', ['count' => $this->count]))
-            ->darkModeBrandLogo(static fn (Panel $panel): Template => template('@Fixtures/panels/templated-dark-brand-logo.html.twig', ['name' => $panel->getBrandName()]))
+            ->darkModeBrandLogo(static fn(Panel $panel): Template => template('@Fixtures/panels/templated-dark-brand-logo.html.twig', ['name' => $panel->getBrandName()]))
             ->pages([NotesPage::class]);
     }
 }

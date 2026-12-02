@@ -61,7 +61,7 @@ describe('the modal', function (): void {
             ->assertActionNotMounted()
             ->assertNotified('Saved');
 
-        expect(array_map(static fn (string $statement): string => implode(' ', array_slice(explode(' ', $statement), 0, 3)), array_values(array_filter($this->statementsRun(), static fn (string $statement): bool => !str_starts_with($statement, 'SELECT')))))
+        expect(array_map(static fn(string $statement): string => implode(' ', array_slice(explode(' ', $statement), 0, 3)), array_values(array_filter($this->statementsRun(), static fn(string $statement): bool => !str_starts_with($statement, 'SELECT')))))
             ->toBe(['"START TRANSACTION"', 'UPDATE CappedHeadline SET', '"COMMIT"'])
             ->and($this->reload($sun))->toBeRecord(title: 'Moon')
             ->and($tester->render()->crawler())->toContainElement(TablesSelectors::TEXT_COLUMN, 'Moon');
@@ -106,14 +106,14 @@ describe('the modal', function (): void {
             ->mountAction('editArray')
             ->assertSchemaStateSet(['name' => 'Lamp']);
 
-        expect(fn () => $tester->callMountedAction())
+        expect(fn() => $tester->callMountedAction())
             ->toThrow(LogicException::class, 'The action [editArray] writes a record but no entity is bound — mount it from a query() table row or a record page, call record(), or take the write over with using().');
     });
 
     it('refuses by name to write through a form that never resolved', function (): void {
         $this->seed(new Product('Lamp'));
 
-        expect(fn () => $this->createLiveComponent(RecordActionsHost::class)->callAction('editBare'))
+        expect(fn() => $this->createLiveComponent(RecordActionsHost::class)->callAction('editBare'))
             ->toThrow(LogicException::class, 'The action [editBare] edits a record through a form, but none resolved');
     });
 
@@ -143,8 +143,8 @@ describe('a composite-keyed row', function (): void {
         expect($this->reload($line))->toBeRecord(note: 'Edited')
             ->and($this->reload($sameHead))->toBeRecord(note: 'Kept');
     })->with([
-        'scalar fields' => fn (): array => [EditableOrderLineTable::class, new OrderLine(order: 7, line: 2, note: 'Old'), new OrderLine(order: 7, line: 3, note: 'Kept')],
-        'an association plus a scalar' => fn (): array => [EditableInvoiceLineTable::class, new InvoiceLine($seven = new Invoice(7), line: 2, note: 'Old'), new InvoiceLine($seven, line: 3, note: 'Kept')],
+        'scalar fields' => fn(): array => [EditableOrderLineTable::class, new OrderLine(order: 7, line: 2, note: 'Old'), new OrderLine(order: 7, line: 3, note: 'Kept')],
+        'an association plus a scalar' => fn(): array => [EditableInvoiceLineTable::class, new InvoiceLine($seven = new Invoice(7), line: 2, note: 'Old'), new InvoiceLine($seven, line: 3, note: 'Kept')],
     ]);
 
     it('locks its key field under the edit operation, and refuses a changed key under an action of another name, putting it back', function (string $table, object $line): void {
@@ -164,8 +164,8 @@ describe('a composite-keyed row', function (): void {
 
         expect($this->reload($line))->toBeRecord(line: 2, note: 'Old');
     })->with([
-        'scalar fields' => fn (): array => [EditableOrderLineTable::class, new OrderLine(order: 7, line: 2, note: 'Old')],
-        'an association plus a scalar' => fn (): array => [EditableInvoiceLineTable::class, new InvoiceLine(new Invoice(7), line: 2, note: 'Old')],
+        'scalar fields' => fn(): array => [EditableOrderLineTable::class, new OrderLine(order: 7, line: 2, note: 'Old')],
+        'an association plus a scalar' => fn(): array => [EditableInvoiceLineTable::class, new InvoiceLine(new Invoice(7), line: 2, note: 'Old')],
     ]);
 
     it("refuses a key half its before() hook moved, which the modal does not declare, in the modal's record errors", function (): void {

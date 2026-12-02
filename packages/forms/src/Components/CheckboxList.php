@@ -68,8 +68,8 @@ class CheckboxList extends Field implements Contracts\CanDisableOptions, HasNest
         $this->searchDebounce(0);
 
         $this->registerActions([
-            fn (CheckboxList $component): Action => $component->getSelectAllAction(),
-            fn (CheckboxList $component): Action => $component->getDeselectAllAction(),
+            fn(CheckboxList $component): Action => $component->getSelectAllAction(),
+            fn(CheckboxList $component): Action => $component->getDeselectAllAction(),
         ]);
     }
 

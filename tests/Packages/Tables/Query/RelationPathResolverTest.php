@@ -51,7 +51,7 @@ describe('a path ending on an association', function (): void {
     it('is refused on the query seam, naming the field it lacks, and read leniently on the display seam', function (): void {
         $query = $this->entityManager()->createQueryBuilder()->select('seedling')->from(Seedling::class, 'seedling');
 
-        expect(fn (): ?ResolvedRelationPath => RelationPathResolver::analyseQueryPath($query, 'garden.supplier'))
+        expect(fn(): ?ResolvedRelationPath => RelationPathResolver::analyseQueryPath($query, 'garden.supplier'))
             ->toThrow(LogicException::class, 'Cannot resolve [garden.supplier]: the path ends in an association rather than a field — name a field on it, e.g. [garden.supplier.<field>].')
             ->and(RelationPathResolver::tryAnalyseQueryPath($query, 'garden.supplier'))->toBeNull()
             ->and(RelationPathResolver::tryAnalyseQueryPath($query, 'garden.name'))->toEqual(new ResolvedRelationPath(

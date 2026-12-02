@@ -55,8 +55,7 @@ class MakeResourceCommand extends AbstractMaker
     public function __construct(
         private readonly PanelRegistry $panelRegistry,
         private readonly ?ManagerRegistry $managerRegistry,
-    ) {
-    }
+    ) {}
 
     public static function getCommandName(): string
     {
@@ -83,16 +82,14 @@ class MakeResourceCommand extends AbstractMaker
         $inputConfig->setArgumentAsNonInteractive('model');
     }
 
-    public function configureDependencies(DependencyBuilder $dependencies): void
-    {
-    }
+    public function configureDependencies(DependencyBuilder $dependencies): void {}
 
     public function interact(InputInterface $input, ConsoleStyle $io, Command $command): void
     {
         if (! is_string($input->getArgument('model'))) {
             $input->setArgument('model', $io->askQuestion(new Question('Which entity is the resource for?')
                 ->setAutocompleterValues($this->getEntityClasses())
-                ->setValidator(static fn (mixed $value): string => (is_string($value) && (mb_trim($value) !== '')) ? mb_trim($value) : throw new RuntimeCommandException('Name the entity.'))));
+                ->setValidator(static fn(mixed $value): string => (is_string($value) && (mb_trim($value) !== '')) ? mb_trim($value) : throw new RuntimeCommandException('Name the entity.'))));
         }
 
         $class = $this->resolveRecordClass($input);
@@ -166,7 +163,7 @@ class MakeResourceCommand extends AbstractMaker
                     Resource::class,
                     Schema::class,
                     Table::class,
-                    ...array_map(static fn (string $page): string => "{$namespace}\\Pages\\{$page}", array_values($pages)),
+                    ...array_map(static fn(string $page): string => "{$namespace}\\Pages\\{$page}", array_values($pages)),
                     ...$uses,
                 ]),
                 '{{ class }}' => $resource,

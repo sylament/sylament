@@ -24,7 +24,7 @@ class TemplatedCellTable implements InteractsWithTable
     public function table(Table $table): Table
     {
         return $table
-            ->records(fn (): array => [
+            ->records(fn(): array => [
                 ['__key' => 'io', 'name' => 'Io', 'orbit' => '1.77 days'],
             ])
             ->columns([

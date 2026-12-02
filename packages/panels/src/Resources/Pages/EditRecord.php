@@ -240,8 +240,8 @@ abstract class EditRecord extends Page
             $action instanceof CreateAction => $resource->form(...),
             // The page's own edit modal is the page's own form: one tree, one
             // state path, so the two views cannot drift apart.
-            $action instanceof EditAction => static fn (Schema $schema): Schema => $schema->components([EmbeddedSchema::make('form')]),
-            $action instanceof ViewAction => fn (Schema $schema): Schema => $resource->infolist($resource->form($schema)),
+            $action instanceof EditAction => static fn(Schema $schema): Schema => $schema->components([EmbeddedSchema::make('form')]),
+            $action instanceof ViewAction => fn(Schema $schema): Schema => $resource->infolist($resource->form($schema)),
             default => null,
         };
     }

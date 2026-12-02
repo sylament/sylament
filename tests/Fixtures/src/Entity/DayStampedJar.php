@@ -24,6 +24,5 @@ class DayStampedJar
         public string $label,
         #[ORM\Column(type: Types::DATE_IMMUTABLE)]
         public DateTimeImmutable $sealedOn,
-    ) {
-    }
+    ) {}
 }

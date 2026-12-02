@@ -20,30 +20,30 @@ describe('render', function (): void {
         $group = $render->filter(Selectors::RADIO_GROUP);
 
         expect($render->filter(sprintf('[id="%s"]', $group->attr('aria-labelledby')))->text())->toBe('Plan')
-            ->and($group->filter(Selectors::RADIO)->each(static fn (Crawler $input): array => [$input->attr('value'), $input->attr('id'), $input->attr('name'), $input->attr('data-model'), $input->attr('aria-invalid')]))->toBe([
+            ->and($group->filter(Selectors::RADIO)->each(static fn(Crawler $input): array => [$input->attr('value'), $input->attr('id'), $input->attr('name'), $input->attr('data-model'), $input->attr('aria-invalid')]))->toBe([
                 ['basic', 'schema.plan-basic', 'schema.plan', 'norender|data.plan', null],
                 ['pro', 'schema.plan-pro', 'schema.plan', 'norender|data.plan', null],
             ])
-            ->and($group->filter('label')->each(static fn (Crawler $option): array => [
+            ->and($group->filter('label')->each(static fn(Crawler $option): array => [
                 $option->filter(Selectors::RADIO_OPTION_LABEL)->text(),
                 $option->filter(Selectors::RADIO_OPTION_DESCRIPTION)->count() === 1 ? $option->filter(Selectors::RADIO_OPTION_DESCRIPTION)->text() : null,
             ]))->toBe([['Basic', null], ['Pro', 'For teams']]);
     });
 
     it('names each group by the field id, so two radios of one name under different state paths stay two groups', function (): void {
-        $radio = static fn (): Radio => Radio::make('choice')->options(['a' => 'A']);
+        $radio = static fn(): Radio => Radio::make('choice')->options(['a' => 'A']);
         $render = $this->renderSchemaComponent(Group::make([
             Group::make([$radio()])->statePath('first'),
             Group::make([$radio()])->statePath('second'),
         ]));
 
-        expect($render->filter(Selectors::RADIO)->each(static fn (Crawler $input): ?string => $input->attr('name')))->toBe(['schema.first.choice', 'schema.second.choice']);
+        expect($render->filter(Selectors::RADIO)->each(static fn(Crawler $input): ?string => $input->attr('name')))->toBe(['schema.first.choice', 'schema.second.choice']);
     });
 });
 
 describe('boolean()', function (): void {
     it('offers Yes and No under the keys 1 and 0, or the labels it is given', function (): void {
-        $options = fn (Radio $radio): array => $this->renderSchemaComponent($radio)->filter('label')->each(static fn (Crawler $option): array => [
+        $options = fn(Radio $radio): array => $this->renderSchemaComponent($radio)->filter('label')->each(static fn(Crawler $option): array => [
             $option->filter(Selectors::RADIO)->attr('value'),
             $option->filter(Selectors::RADIO_OPTION_LABEL)->text(),
         ]);
@@ -72,7 +72,7 @@ describe('default state', function (): void {
             Radio::make('plan')->options(['basic' => 'Basic'])->default('basic'),
         )->fill();
 
-        expect(array_map(static fn (string $field): mixed => $schema->getComponent($field)?->getState(), ['declined', 'agreed', 'plan']))->toBe([0, 1, 'basic']);
+        expect(array_map(static fn(string $field): mixed => $schema->getComponent($field)?->getState(), ['declined', 'agreed', 'plan']))->toBe([0, 1, 'basic']);
     });
 });
 
@@ -100,7 +100,7 @@ describe('state casts', function (): void {
 
 describe('checked state', function (): void {
     it('renders checked on the stored option alone, never on another key that reads as the same number, moving it to the option a later request selects, and on the No answer of a boolean radio for 0 but on neither answer before anyone answers', function (): void {
-        $checked = static fn (Crawler $render, string $field): array => $render->filter("[aria-labelledby=\"form.{$field}-label\"] " . Selectors::RADIO . '[checked]')->each(static fn (Crawler $input): ?string => $input->attr('value'));
+        $checked = static fn(Crawler $render, string $field): array => $render->filter("[aria-labelledby=\"form.{$field}-label\"] " . Selectors::RADIO . '[checked]')->each(static fn(Crawler $input): ?string => $input->attr('value'));
         $tester = $this->createLiveComponent(RadioForm::class);
         $render = $tester->render()->crawler();
 
@@ -123,7 +123,7 @@ describe('checked state', function (): void {
 
 describe('layout', function (): void {
     it('lays its options out in a column-wise grid by default, in the columns and direction it is given, and in a wrapping row while inline', function (): void {
-        $group = fn (Radio $radio): Crawler => $this->renderSchemaComponent($radio->options(['a' => 'A']))->filter(Selectors::RADIO_GROUP);
+        $group = fn(Radio $radio): Crawler => $this->renderSchemaComponent($radio->options(['a' => 'A']))->filter(Selectors::RADIO_GROUP);
         $default = $group(Radio::make('plan'));
         $rows = $group(Radio::make('plan')->columns(3)->gridDirection('row'));
         $inline = $group(Radio::make('plan')->inline());
@@ -138,8 +138,8 @@ describe('layout', function (): void {
 
 describe('validation', function (): void {
     it('refuses a value it does not offer, marking the group and every option invalid and described by the error list', function (): void {
-        $group = static fn (Crawler $render): array => $render->filter('[role="radiogroup"][aria-labelledby="form.plan-label"]')->each(static fn (Crawler $group): array => [$group->attr('aria-invalid'), $group->attr('aria-describedby')]);
-        $options = static fn (Crawler $render): array => $render->filter('[aria-labelledby="form.plan-label"] ' . Selectors::RADIO)->each(static fn (Crawler $input): array => [$input->attr('aria-invalid'), $input->attr('aria-describedby')]);
+        $group = static fn(Crawler $render): array => $render->filter('[role="radiogroup"][aria-labelledby="form.plan-label"]')->each(static fn(Crawler $group): array => [$group->attr('aria-invalid'), $group->attr('aria-describedby')]);
+        $options = static fn(Crawler $render): array => $render->filter('[aria-labelledby="form.plan-label"] ' . Selectors::RADIO)->each(static fn(Crawler $input): array => [$input->attr('aria-invalid'), $input->attr('aria-describedby')]);
         $tester = $this->createLiveComponent(RadioForm::class)->fillForm(['plan' => 'gold']);
 
         $before = $tester->render()->crawler();
@@ -182,14 +182,14 @@ describe('validation', function (): void {
     ]);
 
     it('refuses to validate a filled radio with nothing to enumerate, naming its state path', function (): void {
-        expect(fn () => $this->createLiveComponent(RadioForm::class)->fillForm(['unusable' => 'x'])->call('save'))
+        expect(fn() => $this->createLiveComponent(RadioForm::class)->fillForm(['unusable' => 'x'])->call('save'))
             ->toThrow(LogicException::class, 'Sylament failed to validate the [data.unusable] radio because it has no options() configuration. Call options() so Sylament knows which values are valid.');
     });
 });
 
 describe('required', function (): void {
     it('marks a required, enabled group aria-required, never a disabled one, and describes the group and every radio by its helper text', function (): void {
-        $radio = static fn (): Radio => Radio::make('plan')->options(['basic' => 'Basic', 'pro' => 'Pro'])->helperText('Billed monthly.')->required();
+        $radio = static fn(): Radio => Radio::make('plan')->options(['basic' => 'Basic', 'pro' => 'Pro'])->helperText('Billed monthly.')->required();
         $render = $this->renderSchemaComponent($radio());
 
         expect($render)->toContainElement(Selectors::RADIO_GROUP . '[aria-required="true"][aria-describedby="schema.plan-helper-text"]')
@@ -198,8 +198,8 @@ describe('required', function (): void {
     });
 
     it('marks each enabled radio of a required field required, none of a disabled field, and keeps them inside a collapsible section', function (): void {
-        $radio = static fn (): Radio => Radio::make('plan')->options(['basic' => 'Basic', 'pro' => 'Pro'])->disableOptionWhen(static fn (string $value): bool => $value === 'pro')->required();
-        $required = static fn (Crawler $render): array => $render->filter(Selectors::RADIO)->each(static fn (Crawler $input): ?string => $input->attr('required'));
+        $radio = static fn(): Radio => Radio::make('plan')->options(['basic' => 'Basic', 'pro' => 'Pro'])->disableOptionWhen(static fn(string $value): bool => $value === 'pro')->required();
+        $required = static fn(Crawler $render): array => $render->filter(Selectors::RADIO)->each(static fn(Crawler $input): ?string => $input->attr('required'));
 
         expect($required($this->renderSchemaComponent($radio())))->toBe(['', null])
             ->and($required($this->renderSchemaComponent($radio()->disabled())))->toBe([null, null])
@@ -211,7 +211,7 @@ describe('required', function (): void {
         $inputs = $tester->render()->crawler()->filter('[aria-labelledby="form.subscribed-label"] ' . Selectors::RADIO);
 
         expect($inputs)->toHaveCount(2)
-            ->and($inputs->each(static fn (Crawler $input): ?string => $input->attr('required')))->toBe(['', '']);
+            ->and($inputs->each(static fn(Crawler $input): ?string => $input->attr('required')))->toBe(['', '']);
 
         foreach ([0, '0', '1'] as $answer) {
             $tester->fillForm(['subscribed' => $answer])->call('save')->assertHasNoFormErrors(['subscribed']);
@@ -228,7 +228,7 @@ describe('extra attributes', function (): void {
             ->extraAttributes(['data-wrapper' => 'w', 'id' => 'mine']));
         $group = $render->filter(Selectors::RADIO_GROUP);
 
-        expect($render->filter(Selectors::FIELD_WRAPPER)->each(static fn (Crawler $wrapper): array => [$wrapper->attr('data-wrapper'), $wrapper->attr('id')]))->toBe([['w', 'mine']])
+        expect($render->filter(Selectors::FIELD_WRAPPER)->each(static fn(Crawler $wrapper): array => [$wrapper->attr('data-wrapper'), $wrapper->attr('id')]))->toBe([['w', 'mine']])
             ->and($render->filter('[id="mine"]'))->toHaveCount(1)
             ->and([$group->count(), $group->attr('data-wrapper'), $group->attr('id')])->toBe([1, null, null]);
     });

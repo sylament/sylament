@@ -17,8 +17,7 @@ class SkuParcel
         #[ORM\Id]
         #[ORM\Column(length: 32)]
         public string $sku,
-    ) {
-    }
+    ) {}
 
     public function getId(): string
     {

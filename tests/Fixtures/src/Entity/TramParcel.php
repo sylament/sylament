@@ -26,6 +26,5 @@ class TramParcel
         public int $line,
         #[ORM\Column]
         public string $label = '',
-    ) {
-    }
+    ) {}
 }

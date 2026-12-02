@@ -26,7 +26,7 @@ describe('the trigger', function (): void {
         expect($crawler->filter(Selectors::COLUMN_MANAGER_TRIGGER))->toHaveCount($triggers)
             ->and($crawler->filter(Selectors::TOOLBAR))->toHaveCount($triggers)
             ->and($crawler->filter(Selectors::COLUMN_MANAGER_MODAL))->toHaveCount($dialogs)
-            ->and($crawler->filter(Selectors::HEADER_CELLS)->each(static fn (Crawler $cell): string => $cell->text()))->toBe($headers);
+            ->and($crawler->filter(Selectors::HEADER_CELLS)->each(static fn(Crawler $cell): string => $cell->text()))->toBe($headers);
     })->with([
         'toggleable columns' => [[], 1, 0, ['ID', 'Name']],
         'toggleable columns in a dialog' => [['modal'], 1, 1, ['ID', 'Name']],
@@ -87,7 +87,7 @@ describe('the panel', function (): void {
     it('lists every column the developer did not hide, with a checkbox while any can be toggled and a drag handle while they are reorderable, alike in the dropdown and the modal', function (array $variants, int $checkboxes, int $handles): void {
         $crawler = $this->createLiveComponent(ColumnManagerProductTable::class, ['variants' => $variants])->render()->crawler();
 
-        expect($crawler->filter(Selectors::COLUMN_MANAGER_ITEM_LABEL)->each(static fn (Crawler $label): string => $label->text()))->toBe(['ID', 'Name', 'Code'])
+        expect($crawler->filter(Selectors::COLUMN_MANAGER_ITEM_LABEL)->each(static fn(Crawler $label): string => $label->text()))->toBe(['ID', 'Name', 'Code'])
             ->and($crawler->filter(Selectors::COLUMN_MANAGER_CHECKBOX))->toHaveCount($checkboxes)
             ->and($crawler->filter(SupportSelectors::SORTABLE_HANDLE))->toHaveCount($handles);
     })->with([
@@ -100,7 +100,7 @@ describe('the panel', function (): void {
     it('ends the panel with an Apply columns button while deferred, its items applying each change at once without one', function (array $variants, array $apply, string $live): void {
         $crawler = $this->createLiveComponent(ColumnManagerProductTable::class, ['variants' => $variants])->render()->crawler();
 
-        expect($crawler->filter(Selectors::COLUMN_MANAGER_APPLY)->each(static fn (Crawler $button): string => $button->text()))->toBe($apply)
+        expect($crawler->filter(Selectors::COLUMN_MANAGER_APPLY)->each(static fn(Crawler $button): string => $button->text()))->toBe($apply)
             ->and($crawler->filter(Selectors::COLUMN_MANAGER)->attr('data-sylament--tables--column-manager-live-value'))->toBe($live);
     })->with([
         'deferred' => [[], ['Apply columns'], 'false'],

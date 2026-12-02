@@ -25,10 +25,10 @@ final class PlantedPackages
     {
         $directory = WorkerDirectory::path() . '/' . uniqid('translations-', true);
         $filesystem = new Filesystem();
-        $packages = array_unique([...array_keys($requires), ...array_map(static fn (string $path): string => explode('/', $path)[0], array_keys($files))]);
+        $packages = array_unique([...array_keys($requires), ...array_map(static fn(string $path): string => explode('/', $path)[0], array_keys($files))]);
 
         foreach ($packages as $package) {
-            $require = array_fill_keys(array_map(static fn (string $required): string => 'sylament/' . $required, $requires[$package] ?? []), 'self.version');
+            $require = array_fill_keys(array_map(static fn(string $required): string => 'sylament/' . $required, $requires[$package] ?? []), 'self.version');
             $filesystem->dumpFile($directory . '/' . $package . '/composer.json', json_encode(['name' => 'sylament/' . $package, 'require' => (object) $require], JSON_THROW_ON_ERROR));
         }
 
@@ -47,7 +47,7 @@ final class PlantedPackages
     public static function catalogue(array $keys): string
     {
         return implode('', array_map(
-            static fn (string $key): string => sprintf('\'%1$s\': \'%1$s\'' . "\n", str_replace("'", "''", $key)),
+            static fn(string $key): string => sprintf('\'%1$s\': \'%1$s\'' . "\n", str_replace("'", "''", $key)),
             $keys,
         ));
     }

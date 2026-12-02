@@ -23,7 +23,7 @@ describe('label', function (): void {
     });
 
     it('renders a label prefix and suffix inside the label, marking it as holding an inline control', function (): void {
-        $field = static fn (string $prefix, string $suffix): ViewField => ViewField::make('agree')
+        $field = static fn(string $prefix, string $suffix): ViewField => ViewField::make('agree')
             ->template('@Fixtures/forms/FieldWrapperTag.html.twig')
             ->templateData(['heading' => false, 'prefix' => $prefix, 'suffix' => $suffix]);
 
@@ -36,7 +36,7 @@ describe('label', function (): void {
 
 describe('labelAsHeading', function (): void {
     it('renders the label as a heading its control can point at, in view and out of it', function (): void {
-        $field = static fn (): ViewField => ViewField::make('agree')
+        $field = static fn(): ViewField => ViewField::make('agree')
             ->template('@Fixtures/forms/FieldWrapperTag.html.twig')
             ->templateData(['heading' => true, 'prefix' => '', 'suffix' => '']);
 
@@ -67,5 +67,5 @@ it("renders an application's override of its label region around the shipped lab
 
     expect($render)->toContainElement(Selectors::LABEL_COLUMN . ' label[for="schema.email"]', 'Email')
         ->toContainElement(Selectors::FIELD_WRAPPER . ' a.fixture-label-help', 'Help with Email')
-        ->and($render->filter('label[for="schema.email"], a.fixture-label-help, input[id="schema.email"]')->each(static fn (Crawler $element): string => $element->nodeName()))->toBe(['label', 'a', 'input']);
+        ->and($render->filter('label[for="schema.email"], a.fixture-label-help, input[id="schema.email"]')->each(static fn(Crawler $element): string => $element->nodeName()))->toBe(['label', 'a', 'input']);
 });

@@ -37,7 +37,7 @@ class SealFlagShelfTable implements InteractsWithSchemas, InteractsWithTable
     public function table(Table $table): Table
     {
         return $table
-            ->records(static fn (): array => [
+            ->records(static fn(): array => [
                 ['__key' => 'plum', 'sealed' => true],
                 ['__key' => 'fig', 'sealed' => false],
             ])

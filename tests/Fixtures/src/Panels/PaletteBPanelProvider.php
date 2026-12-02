@@ -18,8 +18,7 @@ final class PaletteBPanelProvider extends PanelProvider
 {
     public function __construct(
         private readonly RequestStack $requests,
-    ) {
-    }
+    ) {}
 
     public function panel(Panel $panel): Panel
     {
@@ -27,7 +26,7 @@ final class PaletteBPanelProvider extends PanelProvider
             ->id('palette-b')
             ->path('palette-b')
             ->colors(['primary' => Color::Lime, 'brand' => '#7c3aed'])
-            ->colors(fn (): array => ['primary' => $this->requests->getMainRequest()?->query->get('tint') === 'teal' ? Color::Teal : Color::Slate])
+            ->colors(fn(): array => ['primary' => $this->requests->getMainRequest()?->query->get('tint') === 'teal' ? Color::Teal : Color::Slate])
             ->icons([PaletteAPanelProvider::ALIAS => 'support:star'])
             ->icons([PaletteAPanelProvider::ALIAS => 'support:star-lg'])
             ->pages([PalettePage::class]);

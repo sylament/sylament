@@ -34,7 +34,7 @@ final class ListTabbedArticles extends ListRecords
             return [];
         }
 
-        $drafts = static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("record.title LIKE 'Draft%'");
+        $drafts = static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("record.title LIKE 'Draft%'");
 
         return [
             'all' => Tab::make(),

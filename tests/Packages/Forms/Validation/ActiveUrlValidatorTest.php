@@ -14,7 +14,7 @@ it("passes a URL whose host has a DNS record, and refuses one whose host has non
         ->setConstraintValidatorFactory(new ConstraintValidatorFactory([ActiveUrlValidator::class => new ListedHostActiveUrlValidator()]))
         ->getValidator();
 
-    expect(array_map(static fn (ConstraintViolationInterface $violation): string => (string) $violation->getMessage(), iterator_to_array($validator->validate($value, new ActiveUrl()))))
+    expect(array_map(static fn(ConstraintViolationInterface $violation): string => (string) $violation->getMessage(), iterator_to_array($validator->validate($value, new ActiveUrl()))))
         ->toBe($passes ? [] : ['This value is not an active URL.']);
 })->with([
     'a resolving host' => ['https://resolves.test/path', true],

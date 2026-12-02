@@ -16,6 +16,5 @@ final readonly class PackedLineItem
     public function __construct(
         public string $title,
         public array $parts = [],
-    ) {
-    }
+    ) {}
 }

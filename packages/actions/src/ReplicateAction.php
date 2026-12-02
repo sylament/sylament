@@ -48,7 +48,7 @@ class ReplicateAction extends Action
 
         $this->label(new TranslatableMessage('replicate.single.label', [], 'sylament-actions'));
 
-        $this->modalHeading(fn (): TranslatableMessage => ($title = $this->getRecordTitle()) === null
+        $this->modalHeading(fn(): TranslatableMessage => ($title = $this->getRecordTitle()) === null
             ? new TranslatableMessage('replicate.single.modal.heading_bare', [], 'sylament-actions')
             : new TranslatableMessage('replicate.single.modal.heading', ['label' => $title], 'sylament-actions'));
 
@@ -59,7 +59,7 @@ class ReplicateAction extends Action
         $this->icon($this->resolveIcon(ActionsIconAlias::REPLICATE_ACTION, 'heroicons:square-2-stack-20-solid'));
         $this->groupedIcon($this->resolveIcon(ActionsIconAlias::REPLICATE_ACTION_GROUPED, 'heroicons:square-2-stack-20-solid'));
 
-        $this->fillForm(fn (Schema $schema): array => $this->getRecordDataForFill($schema, $this->getRecordForFill(), $this->getExcludedAttributes() ?? []));
+        $this->fillForm(fn(Schema $schema): array => $this->getRecordDataForFill($schema, $this->getRecordForFill(), $this->getExcludedAttributes() ?? []));
 
         $this->action(function (): void {
             $record = $this->getRecordOrFail();

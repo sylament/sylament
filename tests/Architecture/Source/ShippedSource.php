@@ -48,7 +48,7 @@ final class ShippedSource
      */
     public static function callsRegistryDefault(string $source): bool
     {
-        $tokens = array_values(array_filter(PhpToken::tokenize($source), static fn (PhpToken $token): bool => !$token->isIgnorable()));
+        $tokens = array_values(array_filter(PhpToken::tokenize($source), static fn(PhpToken $token): bool => !$token->isIgnorable()));
 
         foreach ($tokens as $index => $token) {
             $isCall = $token->is(T_STRING)

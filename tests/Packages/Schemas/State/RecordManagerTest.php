@@ -17,5 +17,5 @@ it('answers no manager for a class none maps, and refuses it by name when one is
     $registry = $this::getContainer()->get('doctrine');
 
     expect(RecordManager::find($registry, stdClass::class))->toBeNull()
-        ->and(fn (): mixed => RecordManager::of($registry, stdClass::class))->toThrow(LogicException::class, 'No Doctrine manager handles stdClass.');
+        ->and(fn(): mixed => RecordManager::of($registry, stdClass::class))->toThrow(LogicException::class, 'No Doctrine manager handles stdClass.');
 });

@@ -49,7 +49,7 @@ describe('the record label', function (): void {
 describe('the record title', function (): void {
     it('titles a record by its recordTitle() closure, handed the record by name and by its class', function (): void {
         $lamp = new Product('Lamp');
-        $group = ActionGroup::make()->recordTitle(fn (Product $product, object $record): string => "{$product->name} ({$record->name})");
+        $group = ActionGroup::make()->recordTitle(fn(Product $product, object $record): string => "{$product->name} ({$record->name})");
 
         expect($group->getRecordTitle($lamp))->toBe('Lamp (Lamp)')
             ->and($group->record($lamp)->getRecordTitle())->toBe('Lamp (Lamp)');
@@ -67,13 +67,13 @@ describe('the record title', function (): void {
     it('falls back to the record label for an attribute it cannot read, a blank one or one that is no scalar', function (object $record, string $label): void {
         expect(ActionGroup::make()->recordClass($record::class)->recordTitleAttribute('id')->getRecordTitle($record))->toBe($label);
     })->with([
-        'unreadable' => fn (): array => [new IdlessTicket('T-7'), 'idless ticket'],
-        'blank' => fn (): array => [new LooseIdTicket(''), 'loose id ticket'],
-        'not a scalar' => fn (): array => [new LooseIdTicket(['T', 7]), 'loose id ticket'],
+        'unreadable' => fn(): array => [new IdlessTicket('T-7'), 'idless ticket'],
+        'blank' => fn(): array => [new LooseIdTicket(''), 'loose id ticket'],
+        'not a scalar' => fn(): array => [new LooseIdTicket(['T', 7]), 'loose id ticket'],
     ]);
 
     it('answers the record label without running the title closure when no record is bound', function (): void {
-        $group = ActionGroup::make()->recordClass(Product::class)->recordTitle(static fn (Product $record): string => $record->name);
+        $group = ActionGroup::make()->recordClass(Product::class)->recordTitle(static fn(Product $record): string => $record->name);
 
         expect($group->getRecordTitle())->toBe('product');
     });
@@ -92,15 +92,15 @@ describe('resolveRecordKey()', function (): void {
     it('answers no key for a record with no readable, filled, scalar id, or for no record at all', function (mixed $record): void {
         expect(Action::make('open')->resolveRecordKey($record))->toBeNull();
     })->with([
-        'no id to read' => fn (): IdlessTicket => new IdlessTicket('T-7'),
-        'a blank id' => fn (): LooseIdTicket => new LooseIdTicket(''),
-        'an id that is no scalar' => fn (): LooseIdTicket => new LooseIdTicket(['T', 7]),
-        'an array record whose key entry is blank' => fn (): array => [ArrayRecord::getKeyName() => ''],
-        'a bare key' => fn (): string => '7',
+        'no id to read' => fn(): IdlessTicket => new IdlessTicket('T-7'),
+        'a blank id' => fn(): LooseIdTicket => new LooseIdTicket(''),
+        'an id that is no scalar' => fn(): LooseIdTicket => new LooseIdTicket(['T', 7]),
+        'an array record whose key entry is blank' => fn(): array => [ArrayRecord::getKeyName() => ''],
+        'a bare key' => fn(): string => '7',
     ]);
 
     it('refuses an array record without its key entry', function (): void {
-        expect(fn (): ?string => Action::make('open')->resolveRecordKey(['name' => 'Lamp']))
+        expect(fn(): ?string => Action::make('open')->resolveRecordKey(['name' => 'Lamp']))
             ->toThrow(LogicException::class, 'Record arrays must have a unique, printable [__key] entry for identification.');
     });
 });

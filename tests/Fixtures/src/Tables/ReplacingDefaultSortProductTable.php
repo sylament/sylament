@@ -29,8 +29,7 @@ class ReplacingDefaultSortProductTable implements InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -40,7 +39,7 @@ class ReplacingDefaultSortProductTable implements InteractsWithTable
                 TextColumn::make('name')->sortable()->searchable(),
                 TextColumn::make('note'),
             ])
-            ->defaultSort(fn (): QueryBuilder => $this->entityManager->createQueryBuilder()
+            ->defaultSort(fn(): QueryBuilder => $this->entityManager->createQueryBuilder()
                 ->select('slate')
                 ->from(CodeKeyedSlate::class, 'slate')
                 ->where("slate.note <> 'hidden'"));

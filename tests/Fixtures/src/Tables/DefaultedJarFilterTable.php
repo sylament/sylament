@@ -35,8 +35,7 @@ class DefaultedJarFilterTable implements InteractsWithSchemas, InteractsWithTabl
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string>

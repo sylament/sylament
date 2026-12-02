@@ -49,27 +49,27 @@ class HookedModalHost implements InteractsWithActions, InteractsWithSchemas
     {
         return Action::make('log')
             ->schema([TextInput::make('name')])
-            ->beforeFormFilled(fn () => $this->hookLog->record('beforeFormFilled'))
-            ->afterFormFilled(fn () => $this->hookLog->record('afterFormFilled'))
-            ->beforeFormValidated(fn () => $this->hookLog->record('beforeFormValidated'))
-            ->afterFormValidated(fn () => $this->hookLog->record('afterFormValidated'))
-            ->before(fn () => $this->hookLog->record('before'))
-            ->action(fn () => $this->hookLog->record('action'))
-            ->after(fn () => $this->hookLog->record('after'));
+            ->beforeFormFilled(fn() => $this->hookLog->record('beforeFormFilled'))
+            ->afterFormFilled(fn() => $this->hookLog->record('afterFormFilled'))
+            ->beforeFormValidated(fn() => $this->hookLog->record('beforeFormValidated'))
+            ->afterFormValidated(fn() => $this->hookLog->record('afterFormValidated'))
+            ->before(fn() => $this->hookLog->record('before'))
+            ->action(fn() => $this->hookLog->record('action'))
+            ->after(fn() => $this->hookLog->record('after'));
     }
 
     public function breakAfterAction(): Action
     {
         return Action::make('breakAfter')
-            ->action(fn () => $this->hookLog->record('action'))
-            ->after(static fn (): never => throw new RuntimeException('The after hook broke.'));
+            ->action(fn() => $this->hookLog->record('action'))
+            ->after(static fn(): never => throw new RuntimeException('The after hook broke.'));
     }
 
     public function primeAction(): Action
     {
         return Action::make('prime')
             ->schema([TextInput::make('name')->default('Untitled')])
-            ->mountUsing(fn () => $this->hookLog->record('primed'));
+            ->mountUsing(fn() => $this->hookLog->record('primed'));
     }
 
     public function draftAction(): Action
@@ -82,28 +82,28 @@ class HookedModalHost implements InteractsWithActions, InteractsWithSchemas
     {
         return Action::make('fill')
             ->schema([TextInput::make('name')->default('Untitled'), TextInput::make('note')])
-            ->fillForm(static fn (Schema $schema): array => ['note' => "Filled for {$schema->getOperation()}"]);
+            ->fillForm(static fn(Schema $schema): array => ['note' => "Filled for {$schema->getOperation()}"]);
     }
 
     public function shoutAction(): Action
     {
         return Action::make('shout')
             ->schema([TextInput::make('name')])
-            ->mutateDataUsing(static fn (array $data): array => [...$data, 'tone' => 'loud'])
-            ->action(fn (array $data) => $this->hookLog->record(json_encode($data, JSON_THROW_ON_ERROR)));
+            ->mutateDataUsing(static fn(array $data): array => [...$data, 'tone' => 'loud'])
+            ->action(fn(array $data) => $this->hookLog->record(json_encode($data, JSON_THROW_ON_ERROR)));
     }
 
     public function listingAction(): Action
     {
         return Action::make('listing')
             ->schema([TextInput::make('name')])
-            ->mutateDataUsing(static fn (array $data): array => array_values($data));
+            ->mutateDataUsing(static fn(array $data): array => array_values($data));
     }
 
     public function scalarAction(): Action
     {
         return Action::make('scalar')
             ->schema([TextInput::make('name')])
-            ->mutateDataUsing(static fn (array $data): string => 'not an array');
+            ->mutateDataUsing(static fn(array $data): string => 'not an array');
     }
 }

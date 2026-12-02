@@ -9,8 +9,8 @@ use Sylament\Tests\Fixtures\Tables\Selectors;
 use Symfony\Component\DomCrawler\Crawler;
 
 it("decorates each item with its icon, an icons map or the state's own icon, and with none otherwise", function (): void {
-    $icons = fn (mixed $state, TextColumn $column): array => $this->renderViewComponent($column->record(['level' => $state]))
-        ->filter(Selectors::TEXT_ITEM . ' svg')->each(static fn (Crawler $icon): string => $icon->text());
+    $icons = fn(mixed $state, TextColumn $column): array => $this->renderViewComponent($column->record(['level' => $state]))
+        ->filter(Selectors::TEXT_ITEM . ' svg')->each(static fn(Crawler $icon): string => $icon->text());
     $bare = $this->renderViewComponent(TextColumn::make('level')->record(['level' => ColoredLevel::Unrated]));
 
     expect($icons('oak', TextColumn::make('level')->icon('support:star')))->toBe(['Star'])
@@ -21,7 +21,7 @@ it("decorates each item with its icon, an icons map or the state's own icon, and
 });
 
 it('stamps exactly one icon-position class per position', function (): void {
-    $item = fn (TextColumn $column): Crawler => $this->renderViewComponent($column->record(['name' => 'Lamp'])->icon('support:star'))->filter(Selectors::TEXT_ITEM);
+    $item = fn(TextColumn $column): Crawler => $this->renderViewComponent($column->record(['name' => 'Lamp'])->icon('support:star'))->filter(Selectors::TEXT_ITEM);
     $before = $item(TextColumn::make('name'));
     $after = $item(TextColumn::make('name')->iconPosition('after'));
 
@@ -32,7 +32,7 @@ it('stamps exactly one icon-position class per position', function (): void {
 });
 
 it('resolves an icons map to its last matching entry, and false to no icon without asking the state', function (): void {
-    $render = fn (mixed $state, TextColumn $column): Crawler => $this->renderViewComponent($column->record(['level' => $state]));
+    $render = fn(mixed $state, TextColumn $column): Crawler => $this->renderViewComponent($column->record(['level' => $state]));
     $suppressed = $render(ColoredLevel::High, TextColumn::make('level')->icon(false));
 
     expect($render('oak', TextColumn::make('level')->icons(['support:star', 'support:heart' => 'oak']))->filter(Selectors::TEXT_ITEM . ' svg')->text())->toBe('Heart')
@@ -43,13 +43,13 @@ it('resolves an icons map to its last matching entry, and false to no icon witho
 
 it("hands an icons closure each badge's own value", function (): void {
     $cell = $this->renderViewComponent(TextColumn::make('status')->record(['status' => ['live', 'draft']])->badge()
-        ->icons(['support:star' => fn (string $state): bool => $state === 'live']));
+        ->icons(['support:star' => fn(string $state): bool => $state === 'live']));
 
-    expect($cell->filter(SupportSelectors::BADGE)->each(static fn (Crawler $badge): array => [$badge->filter(SupportSelectors::BADGE_LABEL)->text(), $badge->filter('svg')->count()]))
+    expect($cell->filter(SupportSelectors::BADGE)->each(static fn(Crawler $badge): array => [$badge->filter(SupportSelectors::BADGE_LABEL)->text(), $badge->filter('svg')->count()]))
         ->toBe([['live', 1], ['draft', 0]]);
 });
 
 it('refuses a true icon, naming the column', function (): void {
-    expect(fn (): mixed => TextColumn::make('status')->icon(true)->getIcon('live'))
+    expect(fn(): mixed => TextColumn::make('status')->icon(true)->getIcon('live'))
         ->toThrow(LogicException::class, 'Icon of column [status] must be an icon name, an enum, markup, or false; true given.');
 });

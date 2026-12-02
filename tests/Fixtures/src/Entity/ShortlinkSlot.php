@@ -22,6 +22,5 @@ class ShortlinkSlot
         public int $slot,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

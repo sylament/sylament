@@ -12,7 +12,7 @@ use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 
 it("prepends each bundle's built assets into AssetMapper under its workspace's name, and nothing for a bundle without a workspace", function (): void {
-    $bundles = array_filter($this::$kernel->getBundles(), static fn (object $bundle): bool => $bundle instanceof SylamentBundle);
+    $bundles = array_filter($this::$kernel->getBundles(), static fn(object $bundle): bool => $bundle instanceof SylamentBundle);
     $prepended = [];
     $expected = [];
 

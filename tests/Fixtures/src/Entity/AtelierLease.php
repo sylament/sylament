@@ -20,6 +20,5 @@ class AtelierLease
     public function __construct(
         #[ORM\OneToOne(inversedBy: 'lease')]
         public ?Atelier $atelier = null,
-    ) {
-    }
+    ) {}
 }

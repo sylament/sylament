@@ -55,7 +55,7 @@ class InjectedNamesForm implements InteractsWithActions, InteractsWithSchemas
                         Action::make('names')
                             ->requiresConfirmation()
                             ->modalHeading(static function (array $mountedActions, string $operation, string $context, string $schemaOperation): string {
-                                $names = implode(',', array_map(static fn (mixed $mounted): string => $mounted instanceof Action ? $mounted->getName() : get_debug_type($mounted), $mountedActions));
+                                $names = implode(',', array_map(static fn(mixed $mounted): string => $mounted instanceof Action ? $mounted->getName() : get_debug_type($mounted), $mountedActions));
 
                                 return "Mounted {$names}; operation {$operation}, context {$context}, schema {$schemaOperation}";
                             }),
@@ -68,6 +68,6 @@ class InjectedNamesForm implements InteractsWithActions, InteractsWithSchemas
     {
         return ActionGroup::make([Action::make('copy')])
             ->button()
-            ->label(static fn (string $operation, string $context, string $schemaOperation): string => "More: operation {$operation}, context {$context}, schema {$schemaOperation}");
+            ->label(static fn(string $operation, string $context, string $schemaOperation): string => "More: operation {$operation}, context {$context}, schema {$schemaOperation}");
     }
 }

@@ -36,8 +36,7 @@ class InjectingRecordsTable implements InteractsWithActions, InteractsWithSchema
     public function __construct(
         private readonly HookLog $hookLog,
         private readonly StaticInstanceRegistry $staticInstanceRegistry,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string>

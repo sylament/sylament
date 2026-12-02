@@ -47,8 +47,7 @@ class BatchedSelectionLineTable implements InteractsWithActions, InteractsWithTa
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -57,13 +56,13 @@ class BatchedSelectionLineTable implements InteractsWithActions, InteractsWithTa
             ->columns([
                 TextColumn::make($this->lineClass === TariffBand::class ? 'label' : 'note'),
             ])
-            ->checkIfRecordIsSelectableUsing($this->refuses ? static fn (object $record): bool => !$record instanceof OrderLine && !$record instanceof InvoiceLine || $record->line !== 1 : null)
+            ->checkIfRecordIsSelectableUsing($this->refuses ? static fn(object $record): bool => !$record instanceof OrderLine && !$record instanceof InvoiceLine || $record->line !== 1 : null)
             ->toolbarActions([
                 BulkAction::make('read')->action(function (array $records): void {
-                    $this->hookLog->record(sprintf('read %d records, %d distinct', count($records), count(array_unique(array_map(static fn (mixed $record): int => is_object($record) ? spl_object_id($record) : -1, $records)))));
+                    $this->hookLog->record(sprintf('read %d records, %d distinct', count($records), count(array_unique(array_map(static fn(mixed $record): int => is_object($record) ? spl_object_id($record) : -1, $records)))));
                 }),
                 BulkAction::make('readKeys')->fetchSelectedRecords(false)->action(function (array $records): void {
-                    $this->hookLog->record(sprintf('read %d keys, %d distinct', count($records), count(array_unique(array_map(static fn (mixed $key): string => is_string($key) ? $key : get_debug_type($key), $records)))));
+                    $this->hookLog->record(sprintf('read %d keys, %d distinct', count($records), count(array_unique(array_map(static fn(mixed $key): string => is_string($key) ? $key : get_debug_type($key), $records)))));
                 }),
                 BulkAction::make('count')->action(function (BulkAction $action): void {
                     $this->hookLog->record(sprintf('queried %d rows', count($action->getSelectedRecordsQuery()->getQuery()->getArrayResult())));

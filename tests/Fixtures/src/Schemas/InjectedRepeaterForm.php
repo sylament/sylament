@@ -45,9 +45,9 @@ class InjectedRepeaterForm implements InteractsWithSchemas
             ->statePath('data')
             ->components([
                 Repeater::make('members')->reorderable(false)->components([
-                    TextInput::make('name')->label(static fn (int $parentRepeaterItemIndex): string => "Item {$parentRepeaterItemIndex}"),
+                    TextInput::make('name')->label(static fn(int $parentRepeaterItemIndex): string => "Item {$parentRepeaterItemIndex}"),
                 ]),
-                TextInput::make('team')->label(static fn (int $parentRepeaterItemIndex): string => "Outside {$parentRepeaterItemIndex}"),
+                TextInput::make('team')->label(static fn(int $parentRepeaterItemIndex): string => "Outside {$parentRepeaterItemIndex}"),
             ]);
     }
 }

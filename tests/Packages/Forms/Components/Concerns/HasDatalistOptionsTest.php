@@ -10,8 +10,8 @@ it('offers its options in a datalist the control of every field that offers one 
     $render = $this->renderSchemaComponent($field::make('browser')->datalist(['Firefox', 'Safari']));
 
     expect($render)->toContainElement('[name="browser"][list="schema.browser-list"]')
-        ->and($render->filter('datalist[id="schema.browser-list"] option')->each(static fn (Crawler $option): ?string => $option->attr('value')))->toBe(['Firefox', 'Safari'])
+        ->and($render->filter('datalist[id="schema.browser-list"] option')->each(static fn(Crawler $option): ?string => $option->attr('value')))->toBe(['Firefox', 'Safari'])
         ->and($this->renderSchemaComponent($field::make('browser')))
         ->toContainElement('[name="browser"]:not([list])')
         ->not->toContainElement('datalist');
-})->with(fn (): array => ComponentRegistry::componentsUsing(HasDatalistOptions::class));
+})->with(fn(): array => ComponentRegistry::componentsUsing(HasDatalistOptions::class));

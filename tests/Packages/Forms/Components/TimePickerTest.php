@@ -19,7 +19,7 @@ it('refuses a value no parse accepts, where Filament leaves a time-only picker u
     $schema = $host->mapping(TimePicker::make('opensAt'));
     $host->data = ['opensAt' => 'tampered'];
 
-    expect(fn () => $host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+    expect(fn() => $host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
         expect($exception->getErrors())->toBe(['data.opensAt' => ['This value is not a valid date.']]);
     });
 

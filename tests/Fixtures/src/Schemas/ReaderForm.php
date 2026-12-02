@@ -52,22 +52,22 @@ class ReaderForm implements InteractsWithSchemas
             ->components([
                 TextInput::make('subscribed')
                     ->stateCast(new BooleanStateCast(isStoredAsInt: true))
-                    ->label(static fn (Get $get): string => 'Own ' . var_export($get('subscribed'), true)),
+                    ->label(static fn(Get $get): string => 'Own ' . var_export($get('subscribed'), true)),
                 Group::make([
                     TextInput::make('city')
-                        ->label(static fn (Get $get): string => 'Up ' . var_export($get('../subscribed'), true) . ', absolute ' . var_export($get('data.subscribed', isAbsolute: true), true) . ', from the root ' . var_export($get('/data.subscribed'), true)),
+                        ->label(static fn(Get $get): string => 'Up ' . var_export($get('../subscribed'), true) . ', absolute ' . var_export($get('data.subscribed', isAbsolute: true), true) . ', from the root ' . var_export($get('/data.subscribed'), true)),
                 ])->statePath('address'),
                 TextInput::make('note')
-                    ->label(static fn (Get $get): string => 'Bag ' . var_export($get('extra'), true)),
+                    ->label(static fn(Get $get): string => 'Bag ' . var_export($get('extra'), true)),
                 TextInput::make('caption')
-                    ->label(static fn (Get $get): string => 'Host ' . var_export($get('../heading'), true)),
+                    ->label(static fn(Get $get): string => 'Host ' . var_export($get('../heading'), true)),
                 Fieldset::make()
                     ->statePath('lookup')
-                    ->label(static fn (Get $get): string => 'Skipped ' . var_export($get('lookup.flag'), true))
+                    ->label(static fn(Get $get): string => 'Skipped ' . var_export($get('lookup.flag'), true))
                     ->components([TextInput::make('flag')->stateCast(new BooleanStateCast(isStoredAsInt: true))]),
                 Fieldset::make()
                     ->statePath('search')
-                    ->label(static fn (Get $get): string => 'Searched ' . var_export($get->skipComponentsChildSchemasWhileSearching(condition: false)('search.flag'), true))
+                    ->label(static fn(Get $get): string => 'Searched ' . var_export($get->skipComponentsChildSchemasWhileSearching(condition: false)('search.flag'), true))
                     ->components([TextInput::make('flag')->stateCast(new BooleanStateCast(isStoredAsInt: true))]),
             ]);
     }

@@ -27,8 +27,7 @@ final class PublishingDeskPage extends Page
 
     public function __construct(
         private readonly ManagerRegistry $managerRegistry,
-    ) {
-    }
+    ) {}
 
     public function getHeaderActions(): array
     {

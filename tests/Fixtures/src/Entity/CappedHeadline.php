@@ -26,6 +26,5 @@ class CappedHeadline
         public ?string $title = null,
         #[ORM\Column(length: 32, unique: true)]
         public ?string $slug = null,
-    ) {
-    }
+    ) {}
 }

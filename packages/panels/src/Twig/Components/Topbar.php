@@ -63,9 +63,7 @@ class Topbar
     }
 
     #[LiveListener('refresh-topbar')]
-    public function refresh(): void
-    {
-    }
+    public function refresh(): void {}
 
     /**
      * @internal

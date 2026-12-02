@@ -16,7 +16,7 @@ describe('extraInputAttributes()', function (): void {
             ->and($this->renderSchemaComponent(TextInput::make('code')
                 ->extraInputAttributes(['data-first' => 'a'])
                 ->extraInputAttributes(['data-second' => 'b'], merge: true)
-                ->extraInputAttributes(static fn (): null => null, merge: true)))
+                ->extraInputAttributes(static fn(): null => null, merge: true)))
             ->toContainElement('input[name="code"][data-first="a"][data-second="b"]');
     });
 
@@ -39,18 +39,18 @@ it("puts its extra input attributes on every control a field renders and on noth
         return $component;
     };
     $ownClasses = $this->renderSchemaComponent($make())->filter('input, select, textarea')
-        ->each(static fn (Crawler $control): string => mb_trim(($control->attr('class') ?? '') . ' probe'));
+        ->each(static fn(Crawler $control): string => mb_trim(($control->attr('class') ?? '') . ' probe'));
 
     $render = $this->renderSchemaComponent($make()->extraInputAttributes(['data-probe' => 'extra', 'disabled' => false, 'class' => 'probe']));
     $controls = $render->filter('input, select, textarea');
 
     expect($controls->count())->toBeGreaterThan(0)
-        ->and($controls->each(static fn (Crawler $control): ?string => $control->attr('data-probe')))->toBe(array_fill(0, $controls->count(), 'extra'))
+        ->and($controls->each(static fn(Crawler $control): ?string => $control->attr('data-probe')))->toBe(array_fill(0, $controls->count(), 'extra'))
         ->and($render->filter('[data-probe]'))->toHaveCount($controls->count())
         ->and($controls->filter('[disabled]'))->toHaveCount(0)
-        ->and($controls->each(static fn (Crawler $control): ?string => $control->attr('class')))->toBe($ownClasses);
-})->with(fn (): array => array_filter(
+        ->and($controls->each(static fn(Crawler $control): ?string => $control->attr('class')))->toBe($ownClasses);
+})->with(fn(): array => array_filter(
     ComponentRegistry::componentsUsing(HasExtraInputAttributes::class),
     // A table column renders in a table's cell, which tables' own files drive.
-    static fn (string $class): bool => is_subclass_of($class, Field::class),
+    static fn(string $class): bool => is_subclass_of($class, Field::class),
 ));

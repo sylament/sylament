@@ -28,7 +28,7 @@ class RecordsLaneDeletingTable implements InteractsWithActions, InteractsWithTab
     public function table(Table $table): Table
     {
         return $table
-            ->records(fn (): array => [
+            ->records(fn(): array => [
                 ['__key' => 'lamp', 'name' => 'Lamp'],
                 ['__key' => 'vase', 'name' => 'Vase'],
             ])

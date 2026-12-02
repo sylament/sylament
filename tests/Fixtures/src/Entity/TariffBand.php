@@ -23,6 +23,5 @@ class TariffBand
         public string $zone,
         #[ORM\Column]
         public string $label = '',
-    ) {
-    }
+    ) {}
 }

@@ -33,8 +33,7 @@ class RememberingProductTable implements InteractsWithSchemas, InteractsWithTabl
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string>
@@ -53,7 +52,7 @@ class RememberingProductTable implements InteractsWithSchemas, InteractsWithTabl
                 TextColumn::make('id')->sortable(),
             ])
             ->filters([
-                Filter::make('short')->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere('LENGTH(product.name) <= 5')),
+                Filter::make('short')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('LENGTH(product.name) <= 5')),
             ])
             ->paginationPageOptions([5, 10, 'all'])
             ->queryStringIdentifier('ledger')

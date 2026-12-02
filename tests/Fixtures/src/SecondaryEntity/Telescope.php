@@ -22,6 +22,5 @@ class Telescope
         public string $name = '',
         #[ORM\ManyToOne(inversedBy: 'telescopes')]
         public ?Observatory $observatory = null,
-    ) {
-    }
+    ) {}
 }

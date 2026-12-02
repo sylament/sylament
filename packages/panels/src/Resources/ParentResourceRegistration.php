@@ -19,8 +19,7 @@ readonly class ParentResourceRegistration
         public string $parentResource,
         public string $childResource,
         protected ?string $relationshipName = null,
-    ) {
-    }
+    ) {}
 
     public function relationship(string $name): static
     {

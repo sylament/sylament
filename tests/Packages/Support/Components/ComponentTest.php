@@ -21,11 +21,11 @@ it('autowires the constructor of a subclass registered as a service', function (
 it('refuses to make an unregistered subclass after boot', function (): void {
     $unregistered = new class extends Html {};
 
-    expect(fn (): Html => $unregistered::make('<p>Greeting</p>'))->toThrow(LogicException::class, 'is not a registered service');
+    expect(fn(): Html => $unregistered::make('<p>Greeting</p>'))->toThrow(LogicException::class, 'is not a registered service');
 });
 
 it("sets make()'s argument before configure() runs, so a configureUsing() closure reads it", function (): void {
-    Html::configureUsing(fn (Html $html): Html => $html->content("<p>{$html->getContent()}, configured</p>"));
+    Html::configureUsing(fn(Html $html): Html => $html->content("<p>{$html->getContent()}, configured</p>"));
 
     expect($this->renderSchemaComponent(Html::make('Made')))->toContainElement('p', 'Made, configured');
 });

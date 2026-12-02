@@ -18,7 +18,7 @@ use Twig\Markup;
 
 describe('its values', function (): void {
     it('lists a scalar as one item, and an array or a traversable as one item per value, joined into one unless badged or broken onto lines', function (): void {
-        $items = fn (TextColumn $column): array => $this->renderViewComponent($column)->filter(Selectors::TEXT_ITEM)->each(static fn (Crawler $item): string => $item->text());
+        $items = fn(TextColumn $column): array => $this->renderViewComponent($column)->filter(Selectors::TEXT_ITEM)->each(static fn(Crawler $item): string => $item->text());
 
         expect($items(TextColumn::make('tags')->record(['tags' => 'oak'])))->toBe(['oak'])
             ->and($items(TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])))->toBe(['oak, ash'])
@@ -28,7 +28,7 @@ describe('its values', function (): void {
     });
 
     it('hands each value its own state for the colour map while badged or left single by a limit, and the joined text once collapsed', function (): void {
-        $column = static fn (): TextColumn => TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->colors(['success' => 'oak']);
+        $column = static fn(): TextColumn => TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->colors(['success' => 'oak']);
         $collapsed = $this->renderViewComponent($column());
         $badged = $this->renderViewComponent($column()->badge());
         $limited = $this->renderViewComponent($column()->limitList(1));
@@ -41,8 +41,8 @@ describe('its values', function (): void {
     });
 
     it('formats each value before the join, so state() rather than formatStateUsing() sets a different join', function (): void {
-        $formatted = TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->formatStateUsing(fn (string $state): string => ucfirst($state));
-        $joined = TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->state(fn (array $record): string => implode(' · ', $record['tags']));
+        $formatted = TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->formatStateUsing(fn(string $state): string => ucfirst($state));
+        $joined = TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->state(fn(array $record): string => implode(' · ', $record['tags']));
 
         expect($this->renderViewComponent($formatted)->filter(Selectors::TEXT_ITEM)->text())->toBe('Oak, Ash')
             ->and($this->renderViewComponent($joined)->filter(Selectors::TEXT_ITEM)->text())->toBe('oak · ash');
@@ -54,14 +54,14 @@ describe('its values', function (): void {
     });
 
     it('flattens a Markup value into plain text when it joins a collapsed cell, and keeps it raw on a badge', function (): void {
-        $column = static fn (): TextColumn => TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])
-            ->formatStateUsing(fn (string $state): Markup => new Markup("<b>{$state}</b>", 'UTF-8'));
+        $column = static fn(): TextColumn => TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])
+            ->formatStateUsing(fn(string $state): Markup => new Markup("<b>{$state}</b>", 'UTF-8'));
         $collapsed = $this->renderViewComponent($column());
         $badged = $this->renderViewComponent($column()->badge());
 
         expect($collapsed->filter(Selectors::TEXT_ITEM)->text())->toBe('<b>oak</b>, <b>ash</b>')
             ->and($collapsed->filter(Selectors::TEXT_ITEM . ' b'))->toHaveCount(0)
-            ->and($badged->filter(SupportSelectors::BADGE . ' b')->each(static fn (Crawler $bold): string => $bold->text()))->toBe(['oak', 'ash']);
+            ->and($badged->filter(SupportSelectors::BADGE . ' b')->each(static fn(Crawler $bold): string => $bold->text()))->toBe(['oak', 'ash']);
     });
 });
 
@@ -75,12 +75,12 @@ describe('its markup', function (): void {
         expect($single)->toContainElement(Selectors::TEXT_COLUMN . ' span' . Selectors::TEXT_ITEM, 'oak')
             ->and($single->filter(Selectors::TEXT_COLUMN . ' ul'))->toHaveCount(0)
             ->and($described)->toContainElement(Selectors::TEXT_COLUMN . ' span' . Selectors::TEXT_ITEM, 'oak')
-            ->and($listed->filter(Selectors::TEXT_COLUMN . ' ul li' . Selectors::TEXT_ITEM)->each(static fn (Crawler $item): string => $item->text()))->toBe(['oak', 'ash'])
+            ->and($listed->filter(Selectors::TEXT_COLUMN . ' ul li' . Selectors::TEXT_ITEM)->each(static fn(Crawler $item): string => $item->text()))->toBe(['oak', 'ash'])
             ->and($bulleted)->toContainElement(Selectors::TEXT_COLUMN . ' ul li' . Selectors::TEXT_ITEM, 'oak');
     });
 
     it('marks its root with the list shape it renders, and spreads its extra attributes there', function (): void {
-        $root = fn (TextColumn $column): Crawler => $this->renderViewComponent($column->record(['tags' => ['oak', 'ash', 'elm']]))->filter(Selectors::TEXT_COLUMN);
+        $root = fn(TextColumn $column): Crawler => $this->renderViewComponent($column->record(['tags' => ['oak', 'ash', 'elm']]))->filter(Selectors::TEXT_COLUMN);
 
         expect($root(TextColumn::make('tags')->badge())->matches('.sy-ta-text-has-badges'))->toBeTrue()
             ->and($root(TextColumn::make('tags')->bulleted())->matches(Selectors::BULLETED . '.sy-ta-text-has-line-breaks'))->toBeTrue()
@@ -94,15 +94,15 @@ describe('its markup', function (): void {
         $styled = $this->renderViewComponent(TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->badge()->color('success')->size(TextSize::Large)->icon('support:star')->iconPosition('after'));
         $plain = $this->renderViewComponent(TextColumn::make('tags')->record(['tags' => ['oak']])->badge()->icon('support:star'));
 
-        expect($styled->filter(SupportSelectors::BADGE . SupportSelectors::color('success') . SupportSelectors::size('lg') . ' ' . SupportSelectors::BADGE_LABEL)->each(static fn (Crawler $label): string => $label->text()))->toBe(['oak', 'ash'])
-            ->and($styled->filter(SupportSelectors::BADGE . ' ' . SupportSelectors::BADGE_LABEL_CONTAINER . ' + svg')->each(static fn (Crawler $icon): string => $icon->text()))->toBe(['Star', 'Star'])
+        expect($styled->filter(SupportSelectors::BADGE . SupportSelectors::color('success') . SupportSelectors::size('lg') . ' ' . SupportSelectors::BADGE_LABEL)->each(static fn(Crawler $label): string => $label->text()))->toBe(['oak', 'ash'])
+            ->and($styled->filter(SupportSelectors::BADGE . ' ' . SupportSelectors::BADGE_LABEL_CONTAINER . ' + svg')->each(static fn(Crawler $icon): string => $icon->text()))->toBe(['Star', 'Star'])
             ->and($styled->filter(Selectors::TEXT_ITEM . ' > svg'))->toHaveCount(0)
             ->and($plain)->toContainElement(SupportSelectors::BADGE . SupportSelectors::color('primary') . SupportSelectors::size('sm') . ' ' . SupportSelectors::BADGE_LABEL, 'oak')
             ->and($plain->filter(SupportSelectors::BADGE . ' svg + ' . SupportSelectors::BADGE_LABEL_CONTAINER))->toHaveCount(1);
     });
 
     it('sizes each item small by default, base as medium, and a custom size as a class of its own', function (): void {
-        $item = fn (TextColumn $column): Crawler => $this->renderViewComponent($column->record(['name' => 'Lamp']))->filter(Selectors::TEXT_ITEM);
+        $item = fn(TextColumn $column): Crawler => $this->renderViewComponent($column->record(['name' => 'Lamp']))->filter(Selectors::TEXT_ITEM);
 
         expect($item(TextColumn::make('name'))->matches(SupportSelectors::size('sm')))->toBeTrue()
             ->and($item(TextColumn::make('name')->size('lg'))->matches(SupportSelectors::size('lg')))->toBeTrue()
@@ -124,9 +124,9 @@ describe('its markup', function (): void {
             return FontFamily::Mono;
         });
 
-        expect($this->renderViewComponent($weighted)->filter(Selectors::TEXT_ITEM . SupportSelectors::font('bold'))->each(static fn (Crawler $item): string => $item->text()))->toBe(['oak', 'ash'])
+        expect($this->renderViewComponent($weighted)->filter(Selectors::TEXT_ITEM . SupportSelectors::font('bold'))->each(static fn(Crawler $item): string => $item->text()))->toBe(['oak', 'ash'])
             ->and($seen)->toBe([['oak', 'ash']])
-            ->and($this->renderViewComponent($typed)->filter(Selectors::TEXT_ITEM . SupportSelectors::font('mono'))->each(static fn (Crawler $item): string => $item->text()))->toBe(['oak', 'ash'])
+            ->and($this->renderViewComponent($typed)->filter(Selectors::TEXT_ITEM . SupportSelectors::font('mono'))->each(static fn(Crawler $item): string => $item->text()))->toBe(['oak', 'ash'])
             ->and($families)->toBe([['oak', 'ash']]);
     });
 
@@ -153,14 +153,14 @@ describe('its markup', function (): void {
             ->and($plain->filter(SupportSelectors::COPYABLE)->attr('data-sylament--support--clipboard-failure-message-value'))->toBe('Could not copy')
             ->and($plain->filter(Selectors::TEXT_ITEM . ' > svg')->text())->toBe('Star')
             ->and($plain->filter(SupportSelectors::COPYABLE . ' svg, button'))->toHaveCount(0)
-            ->and($badged->filter(SupportSelectors::BADGE . SupportSelectors::COPYABLE . '[role="button"][title="Tag"]')->each(static fn (Crawler $badge): ?string => $badge->attr('data-sylament--support--clipboard-text-value')))->toBe(['oak', 'ash']);
+            ->and($badged->filter(SupportSelectors::BADGE . SupportSelectors::COPYABLE . '[role="button"][title="Tag"]')->each(static fn(Crawler $badge): ?string => $badge->attr('data-sylament--support--clipboard-text-value')))->toBe(['oak', 'ash']);
     });
 });
 
 describe('its lists', function (): void {
     it('lists its values as bullets or on their own lines, and cuts a limited list to its first values with a count of the rest', function (): void {
-        $render = fn (TextColumn $column): Crawler => $this->renderViewComponent($column->record(['tags' => ['oak', 'ash', 'elm']]));
-        $items = static fn (Crawler $cell): array => $cell->filter(Selectors::TEXT_ITEM)->each(static fn (Crawler $item): string => $item->text());
+        $render = fn(TextColumn $column): Crawler => $this->renderViewComponent($column->record(['tags' => ['oak', 'ash', 'elm']]));
+        $items = static fn(Crawler $cell): array => $cell->filter(Selectors::TEXT_ITEM)->each(static fn(Crawler $item): string => $item->text());
         $collapsed = $render(TextColumn::make('tags')->limitList(2));
         $lines = $render(TextColumn::make('tags')->limitList(2)->listWithLineBreaks());
 
@@ -180,8 +180,8 @@ describe('its lists', function (): void {
             ->extraAttributes(['data-controller' => 'shelf']));
         $controller = 'sylament--tables--limited-list';
 
-        expect($cell->filter(Selectors::TEXT_ITEM . ':not([hidden])')->each(static fn (Crawler $item): string => $item->text()))->toBe(['oak'])
-            ->and($cell->filter(Selectors::TEXT_ITEM . '[hidden][data-over-limit]')->each(static fn (Crawler $item): string => $item->text()))->toBe(['ash', 'elm'])
+        expect($cell->filter(Selectors::TEXT_ITEM . ':not([hidden])')->each(static fn(Crawler $item): string => $item->text()))->toBe(['oak'])
+            ->and($cell->filter(Selectors::TEXT_ITEM . '[hidden][data-over-limit]')->each(static fn(Crawler $item): string => $item->text()))->toBe(['ash', 'elm'])
             ->and($cell->filter(Selectors::TEXT_COLUMN)->attr('data-controller'))->toBe("shelf {$controller}")
             ->and($cell->filter(Selectors::TEXT_COLUMN)->attr("data-{$controller}-expanded-value"))->toBe('false')
             ->and($cell)->toContainElement("span[role=\"button\"]:not([tabindex]):not([hidden])[data-{$controller}-target=\"expandToggle\"][data-action~=\"click->{$controller}#expand\"][data-action~=\"keydown.enter->{$controller}#expand\"][data-action~=\"keydown.space->{$controller}#expand\"]", 'Show 2 more')
@@ -191,7 +191,7 @@ describe('its lists', function (): void {
     it('counts the rest without toggles wherever they were cut, an expandable list that keeps its values on one line included', function (): void {
         $cell = $this->renderViewComponent(TextColumn::make('tags')->record(['tags' => ['oak', 'ash', 'elm']])->limitList(1)->expandableLimitedList());
 
-        expect($cell->filter(Selectors::TEXT_ITEM)->each(static fn (Crawler $item): string => $item->text()))->toBe(['oak'])
+        expect($cell->filter(Selectors::TEXT_ITEM)->each(static fn(Crawler $item): string => $item->text()))->toBe(['oak'])
             ->and($cell->filter('.sy-ta-text-list-limited-message')->text())->toBe('and 2 more')
             ->and($cell->filter('[role="button"], [data-controller]'))->toHaveCount(0);
     });
@@ -201,7 +201,7 @@ describe('its row index', function (): void {
     it('numbers each row from one or from zero, offset by the pages behind it, and from one on every page while it shows all', function (): void {
         $this->seed($alpha = new Product('Alpha'), $beta = new Product('Beta'), $gamma = new Product('Gamma'));
         $tester = $this->createLiveComponent(NumberedProductTable::class);
-        $numbers = static fn (Crawler $table, Product ...$products): array => array_map(static fn (Product $product): array => [
+        $numbers = static fn(Crawler $table, Product ...$products): array => array_map(static fn(Product $product): array => [
             $table->filter(Selectors::cell((string) $product->id, 'number'))->text(),
             $table->filter(Selectors::cell((string) $product->id, 'index'))->text(),
         ], $products);
@@ -219,7 +219,7 @@ describe('its row index', function (): void {
     it('refuses to number a cell rendered without its row loop, naming the column', function (): void {
         $column = $this->createLiveComponent(NumberedProductTable::class)->component()->getTable()->getColumn('number');
 
-        expect(fn (): mixed => $column?->record(new Product('Alpha'))->getState())
+        expect(fn(): mixed => $column?->record(new Product('Alpha'))->getState())
             ->toThrow(LogicException::class, 'rowIndex() on column [number] needs the row loop the table cell passes; the column was rendered without one.');
     });
 });

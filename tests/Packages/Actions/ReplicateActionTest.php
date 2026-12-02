@@ -159,7 +159,7 @@ describe('the write', function (): void {
     it("refuses by name a modal-less mutator's field the copy rules decline, and writes nothing", function (): void {
         $this->seed(new Article('Sun'));
 
-        expect(fn () => $this->createLiveComponent(ReplicateHost::class)->callAction('replicateBareMistyped'))
+        expect(fn() => $this->createLiveComponent(ReplicateHost::class)->callAction('replicateBareMistyped'))
             ->toThrow(LogicException::class, Article::class . ' has no copyable mapped field [id].');
 
         expect($this->entityManager()->getRepository(Article::class)->count())->toBe(1);
@@ -222,7 +222,7 @@ describe('the hooks', function (): void {
     it('refuses by name a path a hook adds that no component maps, writing nothing, and saves a path it overwrites', function (): void {
         $this->seed(new Article('Sun'));
 
-        expect(fn () => $this->createLiveComponent(ReplicateHost::class)->callAction('replicateUnmapped', data: ['title' => 'Moon']))
+        expect(fn() => $this->createLiveComponent(ReplicateHost::class)->callAction('replicateUnmapped', data: ['title' => 'Moon']))
             ->toThrow(LogicException::class, 'The [replicateUnmapped] action added [unmapped] in mutateDataUsing(), but no component of its schema maps those paths');
 
         expect($this->entityManager()->getRepository(Article::class)->count())->toBe(1);
@@ -266,8 +266,8 @@ describe('the key', function (): void {
         }))->toBeRecord(note: 'Bolts')
             ->and($this->reload($line))->toBeRecord(line: 2, note: 'Bolts');
     })->with([
-        'scalar fields' => fn (): array => ['OrderLine', new OrderLine(order: 7, line: 2, note: 'Bolts')],
-        'an association plus a scalar' => fn (): array => ['InvoiceLine', new InvoiceLine(new Invoice(7), line: 2, note: 'Bolts')],
+        'scalar fields' => fn(): array => ['OrderLine', new OrderLine(order: 7, line: 2, note: 'Bolts')],
+        'an association plus a scalar' => fn(): array => ['InvoiceLine', new InvoiceLine(new Invoice(7), line: 2, note: 'Bolts')],
     ]);
 
     it("answers a modal left on its original's key under every key field it maps, writing nothing", function (string $class, object $line, array $errors): void {
@@ -281,8 +281,8 @@ describe('the key', function (): void {
 
         expect($this->entityManager()->getRepository($line::class)->count())->toBe(1);
     })->with([
-        'scalar fields' => fn (): array => ['OrderLine', new OrderLine(order: 7, line: 2, note: 'Bolts'), ['order' => 'This value is already used.', 'line' => 'This value is already used.']],
-        'an association plus a scalar' => fn (): array => ['InvoiceLine', new InvoiceLine(new Invoice(7), line: 2, note: 'Bolts'), ['line' => 'This value is already used.']],
+        'scalar fields' => fn(): array => ['OrderLine', new OrderLine(order: 7, line: 2, note: 'Bolts'), ['order' => 'This value is already used.', 'line' => 'This value is already used.']],
+        'an association plus a scalar' => fn(): array => ['InvoiceLine', new InvoiceLine(new Invoice(7), line: 2, note: 'Bolts'), ['line' => 'This value is already used.']],
     ]);
 
     it("answers in the modal a key its beforeReplicaSaved() hook moves onto another record's, writing nothing", function (string $class, object $line, object $holder): void {
@@ -294,27 +294,27 @@ describe('the key', function (): void {
 
         expect($this->entityManager()->getRepository($line::class)->count())->toBe(2);
     })->with([
-        'scalar fields' => fn (): array => ['OrderLine', new OrderLine(order: 7, line: 2, note: 'Bolts'), new OrderLine(order: 7, line: 3, note: 'Nuts')],
-        'an association plus a scalar' => fn (): array => ['InvoiceLine', new InvoiceLine($invoice = new Invoice(7), line: 2, note: 'Bolts'), new InvoiceLine($invoice, line: 3, note: 'Nuts')],
+        'scalar fields' => fn(): array => ['OrderLine', new OrderLine(order: 7, line: 2, note: 'Bolts'), new OrderLine(order: 7, line: 3, note: 'Nuts')],
+        'an association plus a scalar' => fn(): array => ['InvoiceLine', new InvoiceLine($invoice = new Invoice(7), line: 2, note: 'Bolts'), new InvoiceLine($invoice, line: 3, note: 'Nuts')],
     ]);
 
     it('refuses by name, with no modal, a copy whose key is still incomplete, writing nothing', function (string $action, Closure $seed, string $class): void {
         $this->seed(...$seed());
 
-        expect(fn () => $this->createLiveComponent(ReplicateHost::class)->callAction($action))
+        expect(fn() => $this->createLiveComponent(ReplicateHost::class)->callAction($action))
             ->toThrow(LogicException::class, "The [{$action}] action built a replica of [{$class}] whose identifier is incomplete, so it cannot be saved as a new record.");
 
         expect($this->entityManager()->getRepository($class)->count())->toBe(1);
     })->with([
-        'scalar fields' => ['replicateOrderLineBare', static fn (): array => [new OrderLine(order: 7, line: 2, note: 'Bolts')], OrderLine::class],
-        'an association plus a scalar' => ['replicateInvoiceLineBare', static fn (): array => [new InvoiceLine(new Invoice(7), line: 2, note: 'Bolts')], InvoiceLine::class],
-        'a single derived identity' => ['replicateVentBare', static fn (): array => [$greenhouse = new Greenhouse(Uuid::v7()), new GreenhouseVent($greenhouse)], GreenhouseVent::class],
+        'scalar fields' => ['replicateOrderLineBare', static fn(): array => [new OrderLine(order: 7, line: 2, note: 'Bolts')], OrderLine::class],
+        'an association plus a scalar' => ['replicateInvoiceLineBare', static fn(): array => [new InvoiceLine(new Invoice(7), line: 2, note: 'Bolts')], InvoiceLine::class],
+        'a single derived identity' => ['replicateVentBare', static fn(): array => [$greenhouse = new Greenhouse(Uuid::v7()), new GreenhouseVent($greenhouse)], GreenhouseVent::class],
     ]);
 
     it('refuses by name, with no modal, a copy that keeps a key made only of associations, and answers a modal mapping no key field as a record error', function (): void {
         $this->seed($atelier = new Atelier('North'), $ochre = new AtelierPigment('Ochre'), $stock = new AtelierStock($atelier, $ochre, tubes: 4));
 
-        expect(fn () => $this->createLiveComponent(ReplicateHost::class)->callAction('replicateStockBare'))
+        expect(fn() => $this->createLiveComponent(ReplicateHost::class)->callAction('replicateStockBare'))
             ->toThrow(LogicException::class, 'The [replicateStockBare] action built a replica of [' . AtelierStock::class . '] whose key another record already holds, so it cannot be saved as a new record.');
 
         $tester = $this->createLiveComponent(ReplicateHost::class)
@@ -333,13 +333,13 @@ describe('the key', function (): void {
 
         expect($this->entityManager()->getRepository($line::class)->findBy(['line' => 3]))->toHaveCount(1);
 
-        expect(fn () => $this->createLiveComponent(ReplicateHost::class)->callAction("replicate{$class}Shifted"))
+        expect(fn() => $this->createLiveComponent(ReplicateHost::class)->callAction("replicate{$class}Shifted"))
             ->toThrow(LogicException::class, "The [replicate{$class}Shifted] action built a replica of [" . $line::class . "] whose key another record already holds, so it cannot be saved as a new record.");
 
         expect($this->entityManager()->getRepository($line::class)->count())->toBe(2);
     })->with([
-        'scalar fields' => fn (): array => ['OrderLine', new OrderLine(order: 7, line: 2, note: 'Bolts')],
-        'an association plus a scalar' => fn (): array => ['InvoiceLine', new InvoiceLine(new Invoice(7), line: 2, note: 'Bolts')],
+        'scalar fields' => fn(): array => ['OrderLine', new OrderLine(order: 7, line: 2, note: 'Bolts')],
+        'an association plus a scalar' => fn(): array => ['InvoiceLine', new InvoiceLine(new Invoice(7), line: 2, note: 'Bolts')],
     ]);
 
     it('saves a replica whose blank key half a prePersist callback fills', function (): void {
@@ -386,22 +386,22 @@ describe('the key', function (): void {
         $hooked->code = 'R-1';
         $this->seed($blank, $hooked);
 
-        expect(fn () => $this->createLiveComponent(ReplicateHost::class)->callAction('replicateBlankSpineBare'))
+        expect(fn() => $this->createLiveComponent(ReplicateHost::class)->callAction('replicateBlankSpineBare'))
             ->toThrow(LogicException::class, 'The [replicateBlankSpineBare] action built a replica of [' . VolumeSpine::class . '] whose identifier is incomplete');
 
         expect($this->entityManager()->getUnitOfWork()->getScheduledEntityInsertions())->toBe([]);
 
-        expect(fn () => $this->createLiveComponent(ReplicateHost::class)->callAction('replicateCallbackReelBare'))
+        expect(fn() => $this->createLiveComponent(ReplicateHost::class)->callAction('replicateCallbackReelBare'))
             ->toThrow(LogicException::class, 'The [replicateCallbackReelBare] action built a replica of [' . CallbackCodedReel::class . '] whose identifier is incomplete');
 
-        expect(array_map(static fn (object $entity): string => $entity::class, array_values($this->entityManager()->getUnitOfWork()->getScheduledEntityInsertions())))->toBe([CallbackCodedReel::class])
+        expect(array_map(static fn(object $entity): string => $entity::class, array_values($this->entityManager()->getUnitOfWork()->getScheduledEntityInsertions())))->toBe([CallbackCodedReel::class])
             ->and($this->entityManager()->getConnection()->fetchAllAssociative('SELECT code FROM VolumeSpine UNION ALL SELECT code FROM CallbackCodedReel'))->toBe([['code' => 'R-1'], ['code' => 'R-1']]);
     });
 
     it('refuses by name a modal mapping a key only the constructor sets, and writes nothing', function (): void {
         $this->seed(new ConstructorCodedBadge('B-1', 'Gold'));
 
-        expect(fn () => $this->createLiveComponent(ReplicateHost::class)->callAction('replicateBadge', data: ['code' => 'B-2']))
+        expect(fn() => $this->createLiveComponent(ReplicateHost::class)->callAction('replicateBadge', data: ['code' => 'B-2']))
             ->toThrow(LogicException::class, 'Cannot map state path "code" onto ' . ConstructorCodedBadge::class . ': no setter can change that property, and it holds no value yet');
 
         expect($this->entityManager()->getRepository(ConstructorCodedBadge::class)->count())->toBe(1);

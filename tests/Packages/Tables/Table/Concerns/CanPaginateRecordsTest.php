@@ -11,12 +11,12 @@ use Symfony\Component\DomCrawler\Crawler;
 
 describe('the page options', function (): void {
     it('offers exactly its page options in the footer, all of them as All, and lists a page that long, or every record and no footer unpaginated', function (array $props, ?array $options, int $rows): void {
-        $this->seed(...array_map(static fn (int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
+        $this->seed(...array_map(static fn(int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
 
         $crawler = $this->createLiveComponent(PagedLarderJarTable::class, $props)->render()->crawler();
 
         expect($crawler->filter(SupportSelectors::PAGINATION))->toHaveCount($options === null ? 0 : 1)
-            ->and($crawler->filter(SupportSelectors::PER_PAGE_SELECT . ' option')->each(static fn (Crawler $option): string => $option->text()))->toBe($options ?? [])
+            ->and($crawler->filter(SupportSelectors::PER_PAGE_SELECT . ' option')->each(static fn(Crawler $option): string => $option->text()))->toBe($options ?? [])
             ->and($crawler->filter(Selectors::ROW))->toHaveCount($rows);
     })->with([
         'its own options' => [['options' => [2, 5, 'all']], ['2', '5', 'All'], 2],
@@ -26,7 +26,7 @@ describe('the page options', function (): void {
     ]);
 
     it('pages by ten where its options hold ten, else by the first option, and by the default it is given over either', function (array $props, string $selected): void {
-        $this->seed(...array_map(static fn (int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
+        $this->seed(...array_map(static fn(int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
 
         $crawler = $this->createLiveComponent(PagedLarderJarTable::class, $props)->render()->crawler();
 
@@ -39,7 +39,7 @@ describe('the page options', function (): void {
     ]);
 
     it('defaults an option list mixing the string ten with numbers to that string, paging ten rows by it', function (): void {
-        $this->seed(...array_map(static fn (int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
+        $this->seed(...array_map(static fn(int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
 
         $tester = $this->createLiveComponent(PagedLarderJarTable::class, ['options' => ['10', 25]]);
         $crawler = $tester->render()->crawler();
@@ -51,7 +51,7 @@ describe('the page options', function (): void {
 });
 
 it('links the first and the last page only once extreme links are on', function (): void {
-    $this->seed(...array_map(static fn (int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
+    $this->seed(...array_map(static fn(int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
 
     $plain = $this->createLiveComponent(PagedLarderJarTable::class, ['options' => [2, 5, 'all']])->call('gotoTablePage', ['page' => 2])->render()->crawler();
     $extreme = $this->createLiveComponent(PagedLarderJarTable::class, ['options' => [2, 5, 'all'], 'variants' => ['extremeLinks']])->call('gotoTablePage', ['page' => 2])->render()->crawler();
@@ -66,7 +66,7 @@ it('links the first and the last page only once extreme links are on', function 
 
 describe('the pagination mode', function (): void {
     it('reports the total and numbers every page in the default mode, and offers only the next page with no total in the simple one', function (string $mode, string $overview, int $numberedPages): void {
-        $this->seed(...array_map(static fn (int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
+        $this->seed(...array_map(static fn(int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
 
         $crawler = $this->createLiveComponent(PagedLarderJarTable::class, ['options' => [2, 5, 'all'], 'mode' => $mode])->render()->crawler();
 
@@ -79,7 +79,7 @@ describe('the pagination mode', function (): void {
     ]);
 
     it('announces the total across all pages in the default mode, and the page count with no total in the simple one', function (string $mode, string $announcement): void {
-        $this->seed(...array_map(static fn (int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
+        $this->seed(...array_map(static fn(int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
 
         $crawler = $this->createLiveComponent(PagedLarderJarTable::class, ['options' => [2, 5, 'all'], 'mode' => $mode])->render()->crawler();
 
@@ -95,13 +95,13 @@ describe('the pagination mode', function (): void {
             ->render()
             ->crawler();
 
-        expect($crawler->filter(Selectors::ROW)->each(static fn (Crawler $row): string => $row->text()))->toBe(['Ash', 'Birch', 'Cedar', 'Elm', 'Fir', 'Larch', 'Oak'])
+        expect($crawler->filter(Selectors::ROW)->each(static fn(Crawler $row): string => $row->text()))->toBe(['Ash', 'Birch', 'Cedar', 'Elm', 'Fir', 'Larch', 'Oak'])
             ->and($crawler->filter(SupportSelectors::PAGINATION))->toHaveCount(0);
     });
 });
 
 it('lists every record on one page while reordering, unless it pages while reordering', function (array $variants, int $rows, int $footers): void {
-    $this->seed(...array_map(static fn (int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number), position: $number), range(1, 11)));
+    $this->seed(...array_map(static fn(int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number), position: $number), range(1, 11)));
 
     $tester = $this->createLiveComponent(PagedLarderJarTable::class, ['options' => [2, 5, 'all'], 'variants' => $variants]);
 

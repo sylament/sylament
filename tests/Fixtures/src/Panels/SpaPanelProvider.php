@@ -24,7 +24,7 @@ final class SpaPanelProvider extends PanelProvider
             ->path('spa')
             ->spa()
             ->spaUrlExceptions(['/spa/replaced'])
-            ->spaUrlExceptions(static fn (): array => ['/spa/exempt*', '*/spa/other'])
+            ->spaUrlExceptions(static fn(): array => ['/spa/exempt*', '*/spa/other'])
             ->unsavedChangesAlerts()
             ->pages([NotesPage::class, SpaBodyPage::class, CardSimplePage::class])
             ->resources([ArticleResource::class]);

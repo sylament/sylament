@@ -12,6 +12,5 @@ final class LooseIdTicket
 {
     public function __construct(
         public mixed $id,
-    ) {
-    }
+    ) {}
 }

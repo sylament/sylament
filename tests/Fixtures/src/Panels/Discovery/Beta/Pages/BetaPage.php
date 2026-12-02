@@ -11,6 +11,4 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
  * A page of the second panel's namespace.
  */
 #[AsLiveComponent]
-final class BetaPage extends Page
-{
-}
+final class BetaPage extends Page {}

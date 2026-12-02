@@ -30,7 +30,7 @@ class DissociateBulkAction extends BulkAction
 
         $this->label(new TranslatableMessage('dissociate.multiple.label', [], 'sylament-actions'));
 
-        $this->modalHeading(fn (): TranslatableMessage => ($label = $this->getTitleCasePluralRecordLabel()) === null
+        $this->modalHeading(fn(): TranslatableMessage => ($label = $this->getTitleCasePluralRecordLabel()) === null
             ? new TranslatableMessage('dissociate.multiple.modal.heading_bare', [], 'sylament-actions')
             : new TranslatableMessage('dissociate.multiple.modal.heading', ['label' => $label], 'sylament-actions'));
 
@@ -39,7 +39,7 @@ class DissociateBulkAction extends BulkAction
         $this->successNotificationTitle(new TranslatableMessage('dissociate.multiple.notifications.dissociated.title', [], 'sylament-actions'));
 
         $this->failureNotificationTitle(
-            fn (int $successCount, int $totalCount): TranslatableMessage => $successCount > 0
+            fn(int $successCount, int $totalCount): TranslatableMessage => $successCount > 0
                 ? new TranslatableMessage('dissociate.multiple.notifications.dissociated_partial.title', ['count' => (string) $successCount, 'total' => (string) $totalCount], 'sylament-actions')
                 : new TranslatableMessage('dissociate.multiple.notifications.dissociated_none.title', ['count' => $totalCount], 'sylament-actions'),
         );

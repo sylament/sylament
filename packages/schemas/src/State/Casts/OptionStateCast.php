@@ -14,8 +14,7 @@ class OptionStateCast implements StateCast
 {
     public function __construct(
         protected bool $isNullable = true,
-    ) {
-    }
+    ) {}
 
     public function get(mixed $state): string|int|null
     {

@@ -76,7 +76,7 @@ class SelectBerthForm implements InteractsWithActions, InteractsWithSchemas
                 ->createOptionForm([TextInput::make('pier'), TextInput::make('label')]),
             Select::make('unguardedMooring')
                 ->relationship('mooring', 'label')
-                ->createOptionForm(static fn (Schema $schema): Schema => $schema->validateRecordKey(false)->components([
+                ->createOptionForm(static fn(Schema $schema): Schema => $schema->validateRecordKey(false)->components([
                     TextInput::make('pier'),
                     TextInput::make('slot'),
                     TextInput::make('label'),

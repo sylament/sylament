@@ -41,8 +41,7 @@ class ActionExample implements InteractsWithActions, InteractsWithSchemas
     public function __construct(
         #[Autowire(param: 'sylament_docs.source_root')]
         private readonly string $sourceRoot,
-    ) {
-    }
+    ) {}
 
     /**
      * Only the mounted action's form; the host declares none of its own.

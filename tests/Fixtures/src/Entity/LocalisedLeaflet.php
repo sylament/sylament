@@ -19,6 +19,5 @@ class LocalisedLeaflet
         #[ORM\Id]
         #[ORM\Column(length: 8)]
         public string $locale,
-    ) {
-    }
+    ) {}
 }

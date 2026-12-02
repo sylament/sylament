@@ -26,7 +26,7 @@ it('asserts an error a failed save left by its field, its constraint or its mess
         ->call('save')
         ->assertHasFormErrors($left);
 
-    expect(fn () => $tester->assertHasFormErrors($notLeft))->toThrow(AssertionFailedError::class, $message);
+    expect(fn() => $tester->assertHasFormErrors($notLeft))->toThrow(AssertionFailedError::class, $message);
 })->with([
     'a field' => [['code'], ['note'], 'Component missing error: data.note'],
     'a constraint' => [['code' => RequiredValue::class], ['code' => Length::class], 'Component has no matching failed rule or error message [' . Length::class . '] for [data.code] attribute.'],
@@ -39,7 +39,7 @@ it('asserts no error a failed save did not leave by its field, its constraint or
         ->call('save')
         ->assertHasNoFormErrors($notLeft);
 
-    expect(fn () => $tester->assertHasNoFormErrors($left))->toThrow(AssertionFailedError::class, $message);
+    expect(fn() => $tester->assertHasNoFormErrors($left))->toThrow(AssertionFailedError::class, $message);
 })->with([
     'a field' => [['note'], ['code'], 'Component has error: data.code'],
     'a constraint' => [['code' => Length::class], ['code' => RequiredValue::class], 'Component has [' . RequiredValue::class . '] errors for [data.code] attribute.'],
@@ -50,8 +50,8 @@ it('asserts a form has errors only after a failed save, and none only after a pa
     $failed = $this->createLiveComponent(CodeForm::class)->fillForm(['code' => ''])->call('save')->assertHasFormErrors();
     $passed = $this->createLiveComponent(CodeForm::class)->fillForm(['code' => 'X1'])->call('save')->assertHasNoFormErrors();
 
-    expect(fn () => $failed->assertHasNoFormErrors())->toThrow(AssertionFailedError::class, 'Component has errors: "data.code" => ["This value should not be blank."]')
-        ->and(fn () => $passed->assertHasFormErrors())->toThrow(AssertionFailedError::class, 'Component has no errors.');
+    expect(fn() => $failed->assertHasNoFormErrors())->toThrow(AssertionFailedError::class, 'Component has errors: "data.code" => ["This value should not be blank."]')
+        ->and(fn() => $passed->assertHasFormErrors())->toThrow(AssertionFailedError::class, 'Component has no errors.');
 });
 
 it('reads only the errors of the form under test, not those another form on the host shows', function (): void {
@@ -60,7 +60,7 @@ it('reads only the errors of the form under test, not those another form on the 
         ->assertHasFormErrors(['theme'], form: 'settings')
         ->assertHasNoFormErrors();
 
-    expect(fn () => $tester->assertHasFormErrors())->toThrow(AssertionFailedError::class, 'Component has no errors.');
+    expect(fn() => $tester->assertHasFormErrors())->toThrow(AssertionFailedError::class, 'Component has no errors.');
 });
 
 it("reads a record's refusal no field maps, filed at the form's own path", function (): void {
@@ -68,7 +68,7 @@ it("reads a record's refusal no field maps, filed at the form's own path", funct
         ->call('save')
         ->assertHasFormErrors();
 
-    expect(fn () => $tester->assertHasNoFormErrors())->toThrow(AssertionFailedError::class, 'Component has errors: "data" => ["That title is withdrawn."]');
+    expect(fn() => $tester->assertHasNoFormErrors())->toThrow(AssertionFailedError::class, 'Component has errors: "data" => ["That title is withdrawn."]');
 });
 
 it('passes asserting no form errors after a redirect and fails asserting some, since no validation failed', function (): void {
@@ -78,7 +78,7 @@ it('passes asserting no form errors after a redirect and fails asserting some, s
         ->assertRedirect(RedirectingForm::REDIRECT_URL)
         ->assertHasNoFormErrors();
 
-    expect(fn () => $tester->assertHasFormErrors())->toThrow(AssertionFailedError::class, 'Component has no errors.');
+    expect(fn() => $tester->assertHasFormErrors())->toThrow(AssertionFailedError::class, 'Component has no errors.');
 });
 
 describe('fillForm()', function (): void {
@@ -135,7 +135,7 @@ describe('fillForm()', function (): void {
     it('writes a key naming a writable LiveProp of the host when the form under test has no state path, and no key at all when another names none', function (): void {
         $tester = $this->createLiveComponent(PropertyBoundForm::class);
 
-        expect(fn (): Testable => $tester->fillForm(['search' => 'tea', 'title' => 'Draft']))
+        expect(fn(): Testable => $tester->fillForm(['search' => 'tea', 'title' => 'Draft']))
             ->toThrow(LogicException::class, sprintf('The [form] schema of the [%s] component has no state path, so fillForm() writes the [title] key onto the component, which has no writable LiveProp of that name.', PropertyBoundForm::class));
 
         $tester->assertFormSet(['search' => null])
@@ -144,7 +144,7 @@ describe('fillForm()', function (): void {
     });
 
     it('refuses a key naming no writable LiveProp of the host when the form under test has no state path', function (array $state, string $key): void {
-        expect(fn (): Testable => $this->createLiveComponent(NotesPage::class)->fillForm($state))
+        expect(fn(): Testable => $this->createLiveComponent(NotesPage::class)->fillForm($state))
             ->toThrow(LogicException::class, sprintf('The [content] schema of the [%s] component has no state path, so fillForm() writes the [%s] key onto the component, which has no writable LiveProp of that name.', NotesPage::class, $key));
     })->with([
         'a scalar' => [['title' => 'Draft'], 'title'],

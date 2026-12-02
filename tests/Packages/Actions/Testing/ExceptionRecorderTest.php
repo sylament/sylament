@@ -11,6 +11,6 @@ it("rethrows a request's own exception on a kernel kept across requests, never o
     $client->request('GET', '/no-such-page');
 
     expect($client->getResponse()->getStatusCode())->toBe(404)
-        ->and(fn () => $this->createLiveComponent(HydrationRefusingHost::class, ['refusing' => true], client: $client)->response())
+        ->and(fn() => $this->createLiveComponent(HydrationRefusingHost::class, ['refusing' => true], client: $client)->response())
         ->toThrow(UnprocessableEntityHttpException::class, 'Refused while hydrating.');
 });

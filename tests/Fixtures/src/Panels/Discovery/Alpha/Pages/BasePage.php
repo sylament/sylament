@@ -11,6 +11,4 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
  * An abstract page in the discovered namespace, which no discovery lists.
  */
 #[AsLiveComponent]
-abstract class BasePage extends Page
-{
-}
+abstract class BasePage extends Page {}

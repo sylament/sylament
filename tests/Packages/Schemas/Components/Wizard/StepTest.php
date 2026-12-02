@@ -28,7 +28,7 @@ it('is keyed by its label under the state path on its header item, button and pa
     $schema = Schema::make()->key('schema')->components([Wizard::make([$step])]);
     $rendered = $this->renderSchemaComponent(Wizard::make([Step::make('Account Details')]));
 
-    expect($rendered->filter('[data-step-key]')->each(static fn (Crawler $element): string => $element->nodeName() . ' ' . $element->attr('data-step-key')))
+    expect($rendered->filter('[data-step-key]')->each(static fn(Crawler $element): string => $element->nodeName() . ' ' . $element->attr('data-step-key')))
         ->toBe(['li schema.account-details::data::wizard-step', 'button schema.account-details::data::wizard-step', 'div schema.account-details::data::wizard-step'])
         ->and($schema->getComponent('account-details::wizard-step'))->toBe($step)
         ->and($schema->getComponent('inner'))->toBe($inner);
@@ -101,7 +101,7 @@ it('renders as a focusable group its header button names, active on the start st
 });
 
 it('refuses to render outside a wizard, naming both classes', function (): void {
-    expect(fn () => $this->renderSchemaComponent(Step::make('Account')))
+    expect(fn() => $this->renderSchemaComponent(Step::make('Account')))
         ->toThrow(function (RuntimeError $error): void {
             expect($error->getPrevious())->toBeInstanceOf(LogicException::class)
                 ->and($error->getPrevious()?->getMessage())->toStartWith('A ' . Step::class . ' renders only inside a ' . Wizard::class . ' ');

@@ -213,7 +213,7 @@ trait InteractsWithDatabase
     {
         $middlewares = $this->entityManager()->getConnection()->getConfiguration()->getMiddlewares();
 
-        if (!array_any($middlewares, static fn (Middleware $middleware): bool => $middleware instanceof DebugMiddleware)) {
+        if (!array_any($middlewares, static fn(Middleware $middleware): bool => $middleware instanceof DebugMiddleware)) {
             throw new LogicException('The default connection is not profiled: turn profiling on for the default connection in config/packages/doctrine.php.');
         }
 

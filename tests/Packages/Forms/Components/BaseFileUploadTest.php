@@ -189,7 +189,7 @@ describe('saveUploadedFiles()', function (): void {
             'ordered' => ['two.png', 'one.png'],
             'unordered' => ['one.png', 'two.png'],
         ])
-            ->and(array_values(array_filter($this::getContainer()->get(HookLog::class)->hooks, static fn (string $hook): bool => str_starts_with($hook, 'reordered'))))->toBe(['reordered']);
+            ->and(array_values(array_filter($this::getContainer()->get(HookLog::class)->hooks, static fn(string $hook): bool => str_starts_with($hook, 'reordered'))))->toBe(['reordered']);
     });
 
     it('stores what a store step of its own answers, deleting the temporary file', function (): void {
@@ -239,7 +239,7 @@ describe('saveUploadedFile()', function (): void {
     it('refuses to store a file its name generator names nothing', function (): void {
         $tester = FileUploadFixtures::upload($this->createLiveComponent(SavingUploadForm::class), 'nameless', 'k1', FileUploadFixtures::file('pixel.png'));
 
-        expect(fn (): Testable => $tester->call('save'))->toThrow(LogicException::class, 'The [nameless] field could not name the file to store');
+        expect(fn(): Testable => $tester->call('save'))->toThrow(LogicException::class, 'The [nameless] field could not name the file to store');
     });
 
     it('writes a private file privately, and leaves an unset visibility to the storage', function (): void {
@@ -589,8 +589,8 @@ describe('services', function (): void {
         $field = new FileUpload()->name('document')->statePath('document')->acceptedFileTypes(['image/png']);
         new RecordMappingHost()->mapping($field)->getComponents();
 
-        expect(fn (): TemporaryUploads => $field->getTemporaryUploads())->toThrow(LogicException::class, 'The [document] field was built with `new` and cannot upload files; register it as a service so the temporary-upload store reaches it.')
-            ->and(fn (): FilesystemRegistry => $field->getFilesystemRegistry())->toThrow(LogicException::class, 'The [document] field was built with `new` and cannot upload files; register it as a service so the filesystem registry reaches it.')
+        expect(fn(): TemporaryUploads => $field->getTemporaryUploads())->toThrow(LogicException::class, 'The [document] field was built with `new` and cannot upload files; register it as a service so the temporary-upload store reaches it.')
+            ->and(fn(): FilesystemRegistry => $field->getFilesystemRegistry())->toThrow(LogicException::class, 'The [document] field was built with `new` and cannot upload files; register it as a service so the filesystem registry reaches it.')
             ->and($field->getValidator()->validate(FileUploadFixtures::file('note.txt'), $field->getUploadedFileConstraints()))->toHaveCount(1)
             ->and($field->getValidator()->validate(FileUploadFixtures::file('pixel.png'), $field->getUploadedFileConstraints()))->toHaveCount(0);
     });

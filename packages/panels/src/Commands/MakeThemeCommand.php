@@ -35,8 +35,7 @@ class MakeThemeCommand extends AbstractMaker
         private readonly string $projectDirectory,
         private readonly string $templatesDirectory,
         private readonly bool $hasTailwindBundle,
-    ) {
-    }
+    ) {}
 
     public static function getCommandName(): string
     {
@@ -57,9 +56,7 @@ class MakeThemeCommand extends AbstractMaker
         $inputConfig->setArgumentAsNonInteractive('panel');
     }
 
-    public function configureDependencies(DependencyBuilder $dependencies): void
-    {
-    }
+    public function configureDependencies(DependencyBuilder $dependencies): void {}
 
     public function interact(InputInterface $input, ConsoleStyle $io, Command $command): void
     {

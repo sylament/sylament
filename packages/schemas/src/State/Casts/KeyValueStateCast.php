@@ -49,7 +49,7 @@ class KeyValueStateCast implements StateCast
         unset($state['']);
 
         return array_map(
-            static fn (mixed $value, int|string $key): array => ['key' => $key, 'value' => $value],
+            static fn(mixed $value, int|string $key): array => ['key' => $key, 'value' => $value],
             $state,
             array_keys($state),
         );

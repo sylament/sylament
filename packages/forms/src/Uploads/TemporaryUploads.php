@@ -133,7 +133,7 @@ final readonly class TemporaryUploads
             }
 
             $metadata = json_decode($disk->read($this->sidecarPathOf($filename)), true, flags: JSON_THROW_ON_ERROR);
-        } catch (FilesystemException | JsonException) {
+        } catch (FilesystemException|JsonException) {
             return null;
         }
 
@@ -206,7 +206,7 @@ final readonly class TemporaryUploads
                         $disk->delete($item->path());
                         $deleted++;
                     }
-                } catch (UnableToRetrieveMetadata | UnableToDeleteFile) {
+                } catch (UnableToRetrieveMetadata|UnableToDeleteFile) {
                     // Another process took it — the sweep races by design.
                 }
             }

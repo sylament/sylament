@@ -25,7 +25,7 @@ describe('selection chrome', function (): void {
             ->and($crawler->filter(Selectors::recordCheckbox((string) $vase->id) . '[checked]'))->toHaveCount(0)
             ->and($crawler->filter('th' . Selectors::SELECTION_CELL . ' ' . Selectors::PAGE_CHECKBOX . SupportSelectors::CHECKBOX))->toHaveCount(1)
             ->and($crawler->filter('td' . Selectors::SELECTION_CELL . ' ' . Selectors::RECORD_CHECKBOX . SupportSelectors::CHECKBOX))->toHaveCount(2)
-            ->and($crawler->filter('th' . Selectors::HEADER_CELL)->each(static fn (Crawler $cell): bool => $cell->matches(Selectors::headerCell('name'))))->toBe([true]);
+            ->and($crawler->filter('th' . Selectors::HEADER_CELL)->each(static fn(Crawler $cell): bool => $cell->matches(Selectors::headerCell('name'))))->toBe([true]);
     });
 
     it('offers a primary "Select all" with the ceiling, hidden until the controller reveals it, beside a danger "Deselect all", on a page past the end too', function (int $page, int $rows): void {
@@ -48,7 +48,7 @@ describe('selection chrome', function (): void {
             use TranslatorTrait;
         });
 
-        expect(static fn (): array => $table->getSelectedRecordsCountSamples())->toThrow(LogicException::class, 'exposes no catalogues');
+        expect(static fn(): array => $table->getSelectedRecordsCountSamples())->toThrow(LogicException::class, 'exposes no catalogues');
     });
 
     it("renders no banner while a deferred table's window is open", function (): void {
@@ -90,7 +90,7 @@ describe('selection settings', function (): void {
         $this->seed($lamp = new Product('Lamp'));
 
         $crawler = $this->createLiveComponent(ConfiguredSelectionProductTable::class, ['checkboxPosition' => $position])->render()->crawler();
-        $kinds = static fn (Crawler $cell): string => $cell->matches(Selectors::SELECTION_CELL) ? 'checkbox' : 'name';
+        $kinds = static fn(Crawler $cell): string => $cell->matches(Selectors::SELECTION_CELL) ? 'checkbox' : 'name';
 
         expect($crawler->filter(Selectors::HEADER_CELLS)->each($kinds))->toBe($order)
             ->and($crawler->filter(Selectors::row((string) $lamp->id) . ' td')->each($kinds))->toBe($order);

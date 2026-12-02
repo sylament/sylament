@@ -11,7 +11,7 @@ it('raises one violation per refusal at its path, and none for no refusal', func
     $violations = $this::getContainer()->get(ValidatorInterface::class)->validate(new OrderLine(order: 1, line: 1), RecordKeyGuard::constraint($refusals));
 
     expect(array_map(
-        static fn (ConstraintViolationInterface $violation): array => [$violation->getPropertyPath(), (string) $violation->getMessage()],
+        static fn(ConstraintViolationInterface $violation): array => [$violation->getPropertyPath(), (string) $violation->getMessage()],
         iterator_to_array($violations),
     ))->toBe($expected);
 })->with([

@@ -27,7 +27,5 @@ abstract class Plugin implements Contracts\Plugin
         throw new LogicException(sprintf('Plugin [%s] is not registered for panel [%s].', static::class, $panel->getId()));
     }
 
-    public function boot(Panel $panel): void
-    {
-    }
+    public function boot(Panel $panel): void {}
 }

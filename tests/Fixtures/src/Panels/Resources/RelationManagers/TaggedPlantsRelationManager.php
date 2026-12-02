@@ -46,7 +46,7 @@ final class TaggedPlantsRelationManager extends RelationManager
 
         return [
             'tagged' => Tab::make("Starting {$tag}")
-                ->query(static fn (QueryBuilder $query): QueryBuilder => $query
+                ->query(static fn(QueryBuilder $query): QueryBuilder => $query
                     ->andWhere($query->getRootAliases()[0] . '.name LIKE :tag')
                     ->setParameter('tag', "{$tag}%")),
             'all' => Tab::make("All of {$garden->name}"),

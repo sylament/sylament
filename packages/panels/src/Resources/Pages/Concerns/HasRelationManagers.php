@@ -159,7 +159,7 @@ trait HasRelationManagers
         $class = $this->normalizeRelationManagerClass($manager);
 
         return $class::getTabComponent($this->getRecord(), static::class)
-            ->components(fn (): array => [$this->makeRelationManagerEmbed($manager, $class)]);
+            ->components(fn(): array => [$this->makeRelationManagerEmbed($manager, $class)]);
     }
 
     private function makeRelationGroupTab(RelationGroup $group): Tab
@@ -167,7 +167,7 @@ trait HasRelationManagers
         $group->ownerRecord($this->getRecord())->pageClass(static::class);
 
         return $group->getTabComponent()
-            ->components(fn (): array => $this->makeRelationGroupEmbeds($group));
+            ->components(fn(): array => $this->makeRelationGroupEmbeds($group));
     }
 
     /**

@@ -38,13 +38,13 @@ it("reads a to-one path off a join and an embeddable's field off the root", func
 it('refuses to aggregate through a to-many path, naming the way out', function (): void {
     $larders = $this->entityManager()->createQueryBuilder()->select('larder')->from(Larder::class, 'larder');
 
-    expect(fn (): Crawler => $this->renderSummarizer(Sum::make(), 'jars.position', $larders))
+    expect(fn(): Crawler => $this->renderSummarizer(Sum::make(), 'jars.position', $larders))
         ->toThrow(LogicException::class, 'Cannot summarize [jars.position]: summarizing through a relation supports to-one associations only. Declare an aggregate column, or take over with Summarizer::using().');
 });
 
 it('refuses to summarize a table whose query joins a to-many association, naming the way out', function (): void {
     $this->seed(new Larder('Attic'));
 
-    expect(fn (): mixed => $this->createLiveComponent(SummarizedLarderTable::class, ['variants' => ['joined']])->render())
+    expect(fn(): mixed => $this->createLiveComponent(SummarizedLarderTable::class, ['variants' => ['joined']])->render())
         ->toThrow(RuntimeError::class, 'Cannot summarize this table: its query joins a to-many association, which multiplies rows and inflates every aggregate over them. Drop the join, or take the summary over with Summarizer::using().');
 });

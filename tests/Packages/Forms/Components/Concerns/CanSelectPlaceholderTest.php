@@ -11,7 +11,7 @@ it('renders the placeholder as a blank first option until selectablePlaceholder(
     expect($render->filter(Selectors::SELECT . ' option')->first()->attr('value'))->toBe('')
         ->and($render->filter(Selectors::SELECT . ' option')->first()->text())->toBe('Select an option');
 
-    expect($this->renderSchemaComponent(Select::make('plant')->options(['fern' => 'Fern'])->selectablePlaceholder(false))->filter(Selectors::SELECT . ' option')->each(static fn ($option): ?string => $option->attr('value')))
+    expect($this->renderSchemaComponent(Select::make('plant')->options(['fern' => 'Fern'])->selectablePlaceholder(false))->filter(Selectors::SELECT . ' option')->each(static fn($option): ?string => $option->attr('value')))
         ->toBe(['fern']);
 });
 

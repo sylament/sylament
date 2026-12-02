@@ -11,7 +11,7 @@ use Twig\Error\RuntimeError;
 
 it('runs a nested schema under the operation of the schema around it', function (): void {
     $schema = Schema::make()->operation('edit')->components([
-        Section::make('Billing')->components([Text::make(static fn (string $operation): string => "Nested {$operation}")]),
+        Section::make('Billing')->components([Text::make(static fn(string $operation): string => "Nested {$operation}")]),
     ]);
 
     expect($this->renderViewComponent($schema))->toContainElement(Selectors::TEXT, 'Nested edit');
@@ -23,6 +23,6 @@ it('runs under its host class when nothing names an operation', function (): voi
 });
 
 it('refuses to name an operation when nothing names one and no host holds it', function (): void {
-    expect(fn () => $this->renderViewComponent(Schema::make()->components([Text::make(static fn (string $operation): string => $operation)])))
+    expect(fn() => $this->renderViewComponent(Schema::make()->components([Text::make(static fn(string $operation): string => $operation)])))
         ->toThrow(RuntimeError::class, 'Schema is not part of LiveComponent');
 });

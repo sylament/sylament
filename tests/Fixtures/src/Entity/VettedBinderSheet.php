@@ -31,6 +31,5 @@ class VettedBinderSheet
         #[ORM\Column(length: 16)]
         #[Assert\NotEqualTo(self::DRAFT, message: 'A sheet cannot stay a draft.')]
         public string $status = 'Filed',
-    ) {
-    }
+    ) {}
 }

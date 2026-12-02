@@ -44,7 +44,7 @@ final class TextColumnIconShades
 
         return array_keys(array_filter(
             $pairings,
-            static fn (array $pairing): bool => Color::calculateContrastRatio(...$pairing) < Color::WCAG_AA_NON_TEXT,
+            static fn(array $pairing): bool => Color::calculateContrastRatio(...$pairing) < Color::WCAG_AA_NON_TEXT,
         ));
     }
 

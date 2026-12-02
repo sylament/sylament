@@ -50,7 +50,7 @@ describe('the trigger', function (): void {
 describe('the layouts', function (): void {
     it('places the filters panel above or below the table, in more columns as the screen widens, with no trigger', function (string $layout, array $order): void {
         $crawler = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => $layout])->filterTable('labelled')->render()->crawler();
-        $placement = $crawler->filter(Selectors::FILTER_INDICATOR . ', ' . Selectors::FILTERS . ', ' . Selectors::TABLE)->each(static fn (Crawler $node): string => match (true) {
+        $placement = $crawler->filter(Selectors::FILTER_INDICATOR . ', ' . Selectors::FILTERS . ', ' . Selectors::TABLE)->each(static fn(Crawler $node): string => match (true) {
             $node->matches(Selectors::TABLE) => 'table',
             $node->matches(Selectors::FILTERS) => 'filters',
             default => 'chip',
@@ -133,7 +133,7 @@ describe('the layouts', function (): void {
     });
 
     it('refuses to render a layout whose chrome is not shipped, naming it and the layouts that are', function (): void {
-        expect(fn () => $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => 'BeforeContent'])->render())
+        expect(fn() => $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => 'BeforeContent'])->render())
             ->toThrow(RuntimeError::class, 'Table [' . ArrangedJarFilterTable::class . '] requests the [BeforeContent] filters layout, which needs chrome the toolkit does not ship yet; use FiltersLayout::Dropdown, Modal, AboveContent, AboveContentCollapsible, BelowContent or Hidden.');
     });
 });
@@ -154,7 +154,7 @@ describe('the panel', function (): void {
         $crawler = $this->createLiveComponent(ArrangedJarFilterTable::class, ['variants' => $variants])->render()->crawler();
 
         expect($crawler)->toContainElement(Selectors::FILTERS . ' h3', 'Filters')
-            ->and($crawler->filter(Selectors::FILTERS . ' button[data-live-action-param="applyTableFilters"]')->each(static fn (Crawler $button): string => $button->text()))->toBe(array_fill(0, $applyButtons, 'Apply filters'));
+            ->and($crawler->filter(Selectors::FILTERS . ' button[data-live-action-param="applyTableFilters"]')->each(static fn(Crawler $button): string => $button->text()))->toBe(array_fill(0, $applyButtons, 'Apply filters'));
     })->with([
         'deferring' => [[], 1],
         'live' => [['live'], 0],
@@ -202,7 +202,7 @@ describe('the session', function (): void {
 
         $page = $this->visit(TablePageController::url('Tables:' . new ReflectionClass($host)->getShortName()), client: $client);
 
-        expect($page->filter(Selectors::ROW . ' ' . Selectors::TEXT_COLUMN)->each(static fn (Crawler $cell): string => $cell->text()))->toEqualCanonicalizing($labels);
+        expect($page->filter(Selectors::ROW . ' ' . Selectors::TEXT_COLUMN)->each(static fn(Crawler $cell): string => $cell->text()))->toEqualCanonicalizing($labels);
     })->with([
         'persisted' => [SessionFilteredLarderJarTable::class, ['Plum']],
         'not persisted' => [FilterableLarderJarTable::class, ['Plum', 'Fig']],

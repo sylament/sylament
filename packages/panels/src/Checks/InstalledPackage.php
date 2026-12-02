@@ -24,8 +24,7 @@ final readonly class InstalledPackage
         public array $keywords = [],
         public array $psr4 = [],
         public bool $isDev = false,
-    ) {
-    }
+    ) {}
 
     public function isSylament(): bool
     {
@@ -40,7 +39,7 @@ final readonly class InstalledPackage
         if (($this->type !== 'symfony-bundle') || $this->isSylament()) {
             return false;
         }
-        return array_any($this->requires, fn (string $require): bool => str_starts_with($require, 'sylament/'));
+        return array_any($this->requires, fn(string $require): bool => str_starts_with($require, 'sylament/'));
     }
 
     /**

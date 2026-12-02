@@ -93,20 +93,20 @@ final class RenderHooksPanelProvider extends PanelProvider
             ->path('render-hooks')
             ->pages([HookedPage::class, HookedSimplePage::class, TabledGardensPage::class])
             ->resources([GardenResource::class])
-            ->renderHook(PanelsRenderHook::BODY_START, static fn (): string => self::marker('panel scoped'), scopes: HookedPage::class)
-            ->renderHook(PanelsRenderHook::CONTENT_START, static fn (): string => self::marker('garden resource'), scopes: GardenResource::class)
-            ->renderHook('fixture::panel', static fn (): string => '<p class="fixture-panel-hook">render-hooks</p>');
+            ->renderHook(PanelsRenderHook::BODY_START, static fn(): string => self::marker('panel scoped'), scopes: HookedPage::class)
+            ->renderHook(PanelsRenderHook::CONTENT_START, static fn(): string => self::marker('garden resource'), scopes: GardenResource::class)
+            ->renderHook('fixture::panel', static fn(): string => '<p class="fixture-panel-hook">render-hooks</p>');
 
         foreach (self::POSITIONS as $position) {
-            $panel->renderHook($position, static fn (): string => self::marker($position));
+            $panel->renderHook($position, static fn(): string => self::marker($position));
         }
 
         foreach (self::PAGE_POSITIONS as $position) {
-            $panel->renderHook($position, static fn (): string => self::marker($position), scopes: HookedPage::class);
+            $panel->renderHook($position, static fn(): string => self::marker($position), scopes: HookedPage::class);
         }
 
         foreach (self::SIMPLE_PAGE_POSITIONS as $position) {
-            $panel->renderHook($position, static fn (): string => self::marker($position), scopes: HookedSimplePage::class);
+            $panel->renderHook($position, static fn(): string => self::marker($position), scopes: HookedSimplePage::class);
         }
 
         return $panel;
@@ -122,7 +122,7 @@ final class RenderHooksPanelProvider extends PanelProvider
      */
     public static function markers(Crawler $scope): array
     {
-        return $scope->filter('[data-fixture-hook]')->each(static fn (Crawler $hook): string => (string) $hook->attr('data-fixture-hook'));
+        return $scope->filter('[data-fixture-hook]')->each(static fn(Crawler $hook): string => (string) $hook->attr('data-fixture-hook'));
     }
 
     /**
@@ -131,6 +131,6 @@ final class RenderHooksPanelProvider extends PanelProvider
      */
     public static function markersAround(Crawler $scope, string $element, string $hooks = '[data-fixture-hook]'): array
     {
-        return $scope->filter($hooks . ', ' . $element)->each(static fn (Crawler $node): string => $node->attr('data-fixture-hook') ?? $element);
+        return $scope->filter($hooks . ', ' . $element)->each(static fn(Crawler $node): string => $node->attr('data-fixture-hook') ?? $element);
     }
 }

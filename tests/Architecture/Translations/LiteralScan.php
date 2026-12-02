@@ -211,7 +211,7 @@ final class LiteralScan
         $reported = [];
         $literals = [];
         $setters = array_map(strtolower(...), self::TEXT_SETTERS);
-        $getters = [...array_map(static fn (string $setter): string => 'get' . $setter, $setters), ...array_map(static fn (string $setter): string => 'getdefault' . $setter, $setters)];
+        $getters = [...array_map(static fn(string $setter): string => 'get' . $setter, $setters), ...array_map(static fn(string $setter): string => 'getdefault' . $setter, $setters)];
 
         $report = static function (Node $node) use (&$excluded, &$reported, &$literals): void {
             $id = spl_object_id($node);
@@ -228,7 +228,7 @@ final class LiteralScan
             }
         };
 
-        foreach ($finder->find($nodes, static fn (Node $node): bool => $node instanceof MethodCall || $node instanceof NullsafeMethodCall || $node instanceof StaticCall) as $call) {
+        foreach ($finder->find($nodes, static fn(Node $node): bool => $node instanceof MethodCall || $node instanceof NullsafeMethodCall || $node instanceof StaticCall) as $call) {
             if (!($call instanceof MethodCall || $call instanceof NullsafeMethodCall || $call instanceof StaticCall) || !$call->name instanceof Identifier || !in_array($call->name->toLowerString(), $setters, true)) {
                 continue;
             }
@@ -434,7 +434,7 @@ final class LiteralScan
             }
         };
 
-        foreach ($finder->find($nodes, static fn (Node $node): bool => true) as $node) {
+        foreach ($finder->find($nodes, static fn(Node $node): bool => true) as $node) {
             if ($node instanceof ArrayItem) {
                 $exclude($node->key);
             } elseif ($node instanceof Identical || $node instanceof NotIdentical || $node instanceof Equal || $node instanceof NotEqual) {
@@ -445,7 +445,7 @@ final class LiteralScan
                     $exclude($condition);
                 }
             } elseif ($node instanceof Throw_) {
-                foreach ($finder->find([$node], static fn (Node $node): bool => $node instanceof String_ || $node instanceof InterpolatedString) as $string) {
+                foreach ($finder->find([$node], static fn(Node $node): bool => $node instanceof String_ || $node instanceof InterpolatedString) as $string) {
                     $exclude($string);
                 }
             } elseif (($node instanceof New_ || $node instanceof MethodCall || $node instanceof NullsafeMethodCall || $node instanceof StaticCall || $node instanceof FuncCall) && !$node->isFirstClassCallable()) {
@@ -478,7 +478,7 @@ final class LiteralScan
     private static function strings(NodeFinder $finder, Expr $expression): array
     {
         /** @var list<String_|InterpolatedString> */
-        return $finder->find([$expression], static fn (Node $node): bool => $node instanceof String_ || $node instanceof InterpolatedString);
+        return $finder->find([$expression], static fn(Node $node): bool => $node instanceof String_ || $node instanceof InterpolatedString);
     }
 
     /**
@@ -492,7 +492,7 @@ final class LiteralScan
             $expression instanceof Coalesce => self::returned($expression->right),
             $expression instanceof Concat => [...self::returned($expression->left), ...self::returned($expression->right)],
             $expression instanceof Ternary => [...$expression->if instanceof Expr ? self::returned($expression->if) : [], ...self::returned($expression->else)],
-            $expression instanceof Match_ => array_merge([], ...array_map(static fn (MatchArm $arm): array => self::returned($arm->body), $expression->arms)),
+            $expression instanceof Match_ => array_merge([], ...array_map(static fn(MatchArm $arm): array => self::returned($arm->body), $expression->arms)),
             $expression instanceof FuncCall && $expression->name instanceof Name && isset(self::TEXT_BUILDERS[$expression->name->toLowerString()]) && !$expression->isFirstClassCallable() => ($text = $expression->getArgs()[self::TEXT_BUILDERS[$expression->name->toLowerString()]] ?? null) !== null ? self::returned($text->value) : [],
             default => [],
         };
@@ -508,7 +508,7 @@ final class LiteralScan
             return null;
         }
 
-        $text = implode('', array_map(static fn (Node $part): string => $part instanceof InterpolatedStringPart ? $part->value : '{…}', $node->parts));
+        $text = implode('', array_map(static fn(Node $part): string => $part instanceof InterpolatedStringPart ? $part->value : '{…}', $node->parts));
 
         return self::hasLetter(str_replace('{…}', '', $text)) ? self::collapse($text) : null;
     }
@@ -535,7 +535,7 @@ final class LiteralScan
     {
         return preg_replace_callback(
             '/"(?:[^"\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`|\/\/[^\n]*|\/\*.*?\*\//s',
-            static fn (array $match): string => str_starts_with($match[0], '/') ? '' : $match[0],
+            static fn(array $match): string => str_starts_with($match[0], '/') ? '' : $match[0],
             $code,
         ) ?? $code;
     }

@@ -95,7 +95,7 @@ it('cycles the clicked column ascending, descending and unsorted, starts another
 });
 
 it('ignores a sort naming a column the table does not offer or a direction it does not know, and takes a column named by an integer', function (): void {
-    $hooks = fn (): array => $this::getContainer()->get(HookLog::class)->hooks;
+    $hooks = fn(): array => $this::getContainer()->get(HookLog::class)->hooks;
 
     $tester = $this->createLiveComponent(SortInjectingRecordsTable::class)->sortTable('nope');
 
@@ -145,7 +145,7 @@ describe('the order composed onto the query', function (): void {
 
         $this->createLiveComponent(SortableLarderJarTable::class, ['variants' => ['groupsOnly']])->sortTable('label', 'desc');
 
-        $records = array_values(array_filter($this->statementsRun(), static fn (string $sql): bool => str_starts_with($sql, 'SELECT a0_.id AS id_0')));
+        $records = array_values(array_filter($this->statementsRun(), static fn(string $sql): bool => str_starts_with($sql, 'SELECT a0_.id AS id_0')));
 
         expect($records)->toHaveCount(1)
             ->and($records[0])->toEndWith('FROM LarderJar a0_ ORDER BY a0_.seal ASC');
@@ -174,8 +174,8 @@ describe('the order composed onto the query', function (): void {
             ->sortTable('note', 'desc')
             ->assertCanSeeTableRecords([$last, $middle, $first], inOrder: true);
     })->with([
-        'scalar fields' => fn (): array => [OrderLine::class, new OrderLine(order: 8, line: 1, note: 'tied'), new OrderLine(order: 7, line: 3, note: 'tied'), new OrderLine(order: 7, line: 2, note: 'tied')],
-        'an association plus a scalar' => fn (): array => [InvoiceLine::class, new InvoiceLine(new Invoice(8), line: 1, note: 'tied'), new InvoiceLine($seven = new Invoice(7), line: 3, note: 'tied'), new InvoiceLine($seven, line: 2, note: 'tied')],
+        'scalar fields' => fn(): array => [OrderLine::class, new OrderLine(order: 8, line: 1, note: 'tied'), new OrderLine(order: 7, line: 3, note: 'tied'), new OrderLine(order: 7, line: 2, note: 'tied')],
+        'an association plus a scalar' => fn(): array => [InvoiceLine::class, new InvoiceLine(new Invoice(8), line: 1, note: 'tied'), new InvoiceLine($seven = new Invoice(7), line: 3, note: 'tied'), new InvoiceLine($seven, line: 2, note: 'tied')],
     ]);
 
     it('tiebreaks rows sharing a related record by the key when the user sorts by the related id', function (): void {

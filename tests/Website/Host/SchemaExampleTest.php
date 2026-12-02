@@ -13,7 +13,7 @@ beforeEach(function (): void {
         'forms/validated.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn [\n    TextInput::make('name')->required()->minLength(3),\n];\n",
     ]);
 
-    $this->host = fn (bool $submit) => $this->createLiveComponent('Docs:SchemaExample', ['example' => 'forms/validated', 'key' => 'docs_page_1', 'submit' => $submit]);
+    $this->host = fn(bool $submit) => $this->createLiveComponent('Docs:SchemaExample', ['example' => 'forms/validated', 'key' => 'docs_page_1', 'submit' => $submit]);
 });
 
 afterEach(function (): void {
@@ -61,6 +61,6 @@ it('shows the submit button only when the example asks for it', function (bool $
 it('refuses a forged example that names a file outside the source root', function (): void {
     new Filesystem()->dumpFile(WorkerDirectory::path() . '/website/schema-example/outside.php', "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('outside');\n");
 
-    expect(fn () => $this->createLiveComponent('Docs:SchemaExample', ['example' => '../outside', 'key' => 'docs_page_1'])->render())
+    expect(fn() => $this->createLiveComponent('Docs:SchemaExample', ['example' => '../outside', 'key' => 'docs_page_1'])->render())
         ->toThrow(BadRequestHttpException::class);
 });

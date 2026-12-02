@@ -30,9 +30,9 @@ use Sylament\Tests\Infrastructure\Doctrine\FailingWrite;
 beforeEach(function (): void {
     // The temporary table a joined target's update goes through is created and dropped in
     // each platform's own DDL, so only the statements that write rows are compared.
-    $this->writes = fn (): array => array_values(array_filter(
+    $this->writes = fn(): array => array_values(array_filter(
         $this->statementsRun(),
-        static fn (string $sql): bool => preg_match('/^(INSERT|UPDATE|DELETE|"START TRANSACTION"|"COMMIT"|"ROLLBACK")/', $sql) === 1,
+        static fn(string $sql): bool => preg_match('/^(INSERT|UPDATE|DELETE|"START TRANSACTION"|"COMMIT"|"ROLLBACK")/', $sql) === 1,
     ));
 });
 
@@ -48,12 +48,12 @@ describe('over a garden', function (): void {
 
         $this->seed($this->kew, $this->wisley, $this->bramble, $this->thistle, $this->nettle, $this->clover);
 
-        $this->table = fn (array $variants = []): Testable => $this->createLiveComponent(
+        $this->table = fn(array $variants = []): Testable => $this->createLiveComponent(
             AssociableRelationTable::class,
             AssociableRelationTable::props($this->entityManager(), $this->kew, 'seedlings', variants: $variants),
         );
         $this->seedlingsOf = function (Garden $garden): array {
-            $names = array_map(static fn (Seedling $seedling): string => $seedling->name, $this->reload($garden)->seedlings->toArray());
+            $names = array_map(static fn(Seedling $seedling): string => $seedling->name, $this->reload($garden)->seedlings->toArray());
             sort($names);
 
             return $names;
@@ -86,13 +86,13 @@ describe('over a garden', function (): void {
             ->and($this->reload($this->bramble)->garden)->toBeNull()
             ->and($this->reload($this->bramble)->name)->toBe('Bramble');
     })->with([
-        'reading the selected records, in one flush' => [[], static fn (): array => [
+        'reading the selected records, in one flush' => [[], static fn(): array => [
             '"START TRANSACTION"',
             'UPDATE Seedling SET garden_id = ? WHERE id = ?',
             'UPDATE Seedling SET garden_id = ? WHERE id = ?',
             '"COMMIT"',
         ]],
-        'by their keys, in one statement' => [['noFetch'], static fn (): array => [
+        'by their keys, in one statement' => [['noFetch'], static fn(): array => [
             'UPDATE Seedling SET garden_id = NULL WHERE id IN (?, ?)',
         ]],
     ]);
@@ -149,7 +149,7 @@ describe('over a garden', function (): void {
     });
 
     it('refuses a selected row that is not a record key by key, as the developer error it is', function (): void {
-        expect(fn (): Testable => ($this->table)(['arrayRecords', 'noFetch'])
+        expect(fn(): Testable => ($this->table)(['arrayRecords', 'noFetch'])
             ->selectTableRecords(['0'])
             ->callAction(TestAction::make('dissociate')->table()->bulk()))
             ->toThrow(LogicException::class, 'DissociateBulkAction dissociates by key from record keys, got array.')
@@ -157,7 +157,7 @@ describe('over a garden', function (): void {
     });
 
     it('refuses a table that declares no relationship', function (): void {
-        expect(fn (): Testable => ($this->table)(['queryOnly'])
+        expect(fn(): Testable => ($this->table)(['queryOnly'])
             ->selectTableRecords([$this->bramble])
             ->callAction(TestAction::make('dissociate')->table()->bulk()))
             ->toThrow(LogicException::class, 'The action [dissociate] dissociates selected records through a relationship, which only a table declaring relationship() can supply.')
@@ -168,7 +168,7 @@ describe('over a garden', function (): void {
 it('refuses a relationship it cannot dissociate before either arm writes, naming why', function (array $scene, array $variants): void {
     [$owner, $relation, $selected, $message, $untouched] = $scene;
 
-    expect(fn (): Testable => $this->createLiveComponent(AssociableRelationTable::class, AssociableRelationTable::props($this->entityManager(), $owner, $relation, null, $variants))
+    expect(fn(): Testable => $this->createLiveComponent(AssociableRelationTable::class, AssociableRelationTable::props($this->entityManager(), $owner, $relation, null, $variants))
         ->selectTableRecords([$selected])
         ->callAction(TestAction::make('dissociate')->table()->bulk()))
         ->toThrow(LogicException::class, $message)
@@ -182,19 +182,19 @@ it('refuses a relationship it cannot dissociate before either arm writes, naming
         $kew = $plot->garden;
         $this->seed($kew, $plot);
 
-        return [$kew, 'plots', $plot, sprintf('[%s::$plots] declares orphanRemoval, so a record removed from it is deleted rather than dissociated', Garden::class), fn (): bool => $this->reload($plot)->garden?->id === $kew->id];
+        return [$kew, 'plots', $plot, sprintf('[%s::$plots] declares orphanRemoval, so a record removed from it is deleted rather than dissociated', Garden::class), fn(): bool => $this->reload($plot)->garden?->id === $kew->id];
     }],
     'the owning side of a many-to-many' => [function (): array {
         ($kew = new Garden('Kew'))->addPlant($rock = new Plant('Rock'));
         $this->seed($kew, $rock);
 
-        return [$kew, 'plants', $rock, 'The action [dissociate] dissociates a one-to-many; [plants] is a many-to-many — use DetachBulkAction.', fn (): bool => count($this->reload($kew)->plants) === 1];
+        return [$kew, 'plants', $rock, 'The action [dissociate] dissociates a one-to-many; [plants] is a many-to-many — use DetachBulkAction.', fn(): bool => count($this->reload($kew)->plants) === 1];
     }],
     'the inverse side of a many-to-many' => [function (): array {
         ($kew = new Garden('Kew'))->addPlant($rock = new Plant('Rock'));
         $this->seed($kew, $rock);
 
-        return [$rock, 'gardens', $kew, 'The action [dissociate] dissociates a one-to-many; [gardens] is a many-to-many — use DetachBulkAction.', fn (): bool => count($this->reload($kew)->plants) === 1];
+        return [$rock, 'gardens', $kew, 'The action [dissociate] dissociates a one-to-many; [gardens] is a many-to-many — use DetachBulkAction.', fn(): bool => count($this->reload($kew)->plants) === 1];
     }],
 ])->with([
     'reading the selected records' => [[]],
@@ -300,11 +300,11 @@ describe('a selection longer than one statement binds', function (): void {
         }, range(1, 2001));
         $this->seed($this->kew, ...$this->seedlings);
 
-        $this->dissociateAll = fn (): Testable => $this->createLiveComponent(AssociableRelationTable::class, AssociableRelationTable::props($this->entityManager(), $this->kew, 'seedlings', variants: ['noFetch']))
+        $this->dissociateAll = fn(): Testable => $this->createLiveComponent(AssociableRelationTable::class, AssociableRelationTable::props($this->entityManager(), $this->kew, 'seedlings', variants: ['noFetch']))
             ->selectTableRecords($this->seedlings)
             ->callAction(TestAction::make('dissociate')->table()->bulk());
-        $this->statement = static fn (int $keys): string => 'UPDATE Seedling SET garden_id = NULL WHERE id IN (' . implode(', ', array_fill(0, $keys, '?')) . ')';
-        $this->owned = fn (): int => $this->entityManager()->getRepository(Seedling::class)->count(['garden' => $this->kew->id]);
+        $this->statement = static fn(int $keys): string => 'UPDATE Seedling SET garden_id = NULL WHERE id IN (' . implode(', ', array_fill(0, $keys, '?')) . ')';
+        $this->owned = fn(): int => $this->entityManager()->getRepository(Seedling::class)->count(['garden' => $this->kew->id]);
     });
 
     it('nulls the keys 2,000 a statement inside one transaction, toasting their sum', function (): void {
@@ -345,11 +345,11 @@ it("evicts what it nulls by key from the second-level cache, so the owner's cach
 
     $read = $this->entityManager();
     $read->clear();
-    [$dissociated] = array_map(static fn (CachedLantern $lantern): ?CachedLantern => $read->find(CachedLantern::class, $lantern->id), $lanterns);
+    [$dissociated] = array_map(static fn(CachedLantern $lantern): ?CachedLantern => $read->find(CachedLantern::class, $lantern->id), $lanterns);
 
     expect($warmed)->toBe([true, true])
         ->and($dissociated?->{$property})->toBeNull()
-        ->and(array_map(static fn (CachedLantern $lantern): string => $lantern->name, $read->find($owner::class, $ownerId)?->lanterns->toArray() ?? []))->toEqualCanonicalizing(['Beta', 'Gamma']);
+        ->and(array_map(static fn(CachedLantern $lantern): string => $lantern->name, $read->find($owner::class, $ownerId)?->lanterns->toArray() ?? []))->toEqualCanonicalizing(['Beta', 'Gamma']);
 })->with([
     'over a foreign key of one column' => [static function (): array {
         $shelf = new LanternShelf('North');

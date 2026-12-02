@@ -10,6 +10,6 @@ it('hands the sortable controller its duration', function (Closure $field, strin
 
     expect($crawler)->toContainElement(SupportSelectors::SORTABLE_CONTROLLER . SupportSelectors::sortableAnimationDuration($duration));
 })->with([
-    'by default' => [fn (): KeyValue => KeyValue::make('pairs')->reorderable(), '300'],
-    'reorderAnimationDuration()' => [fn (): KeyValue => KeyValue::make('pairs')->reorderable()->reorderAnimationDuration(150), '150'],
+    'by default' => [fn(): KeyValue => KeyValue::make('pairs')->reorderable(), '300'],
+    'reorderAnimationDuration()' => [fn(): KeyValue => KeyValue::make('pairs')->reorderable()->reorderAnimationDuration(150), '150'],
 ]);

@@ -28,6 +28,5 @@ class IndexedBinderSheet
         #[ORM\Column(length: 32)]
         #[Assert\Length(max: 5, maxMessage: 'A sheet heading is too long.')]
         public string $heading = '',
-    ) {
-    }
+    ) {}
 }

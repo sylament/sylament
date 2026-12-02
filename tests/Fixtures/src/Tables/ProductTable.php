@@ -26,8 +26,7 @@ class ProductTable implements InteractsWithActions, InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -41,7 +40,7 @@ class ProductTable implements InteractsWithActions, InteractsWithTable
                 DeleteAction::make(),
                 Action::make('open')
                     ->successNotificationTitle('Opened')
-                    ->successRedirectUrl(fn (Product $record): string => "/products/{$record->id}"),
+                    ->successRedirectUrl(fn(Product $record): string => "/products/{$record->id}"),
             ]);
     }
 }

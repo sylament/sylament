@@ -49,7 +49,7 @@ final class WebsiteIcons
     {
         return array_values(array_filter(
             $names,
-            static fn (string $name): bool => !is_file($root . '/' . self::DIRECTORY . '/' . $name . '.svg'),
+            static fn(string $name): bool => !is_file($root . '/' . self::DIRECTORY . '/' . $name . '.svg'),
         ));
     }
 

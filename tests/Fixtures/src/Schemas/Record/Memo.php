@@ -14,8 +14,7 @@ final readonly class Memo implements Stringable
 {
     public function __construct(
         public string $subject,
-    ) {
-    }
+    ) {}
 
     public function __toString(): string
     {

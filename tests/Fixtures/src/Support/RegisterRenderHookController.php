@@ -17,7 +17,7 @@ final class RegisterRenderHookController
 {
     public function __invoke(ViewManager $view): Response
     {
-        $view->registerRenderHook('fixture::request', static fn (): string => '<p>request</p>');
+        $view->registerRenderHook('fixture::request', static fn(): string => '<p>request</p>');
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }

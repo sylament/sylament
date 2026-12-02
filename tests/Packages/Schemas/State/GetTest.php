@@ -34,7 +34,7 @@ it('reads a path inside its own component from the host, unless told to search t
 describe('typed readers', function (): void {
     it('casts the state a path leads to as each reader asks, and a blank state to null where the reader is nullable', function (): void {
         $fieldset = Fieldset::make()
-            ->label(static fn (Get $get): string => implode(', ', [
+            ->label(static fn(Get $get): string => implode(', ', [
                 var_export($get->value('title'), true),
                 var_export($get->string('count'), true),
                 var_export($get->integer('count'), true),
@@ -46,7 +46,7 @@ describe('typed readers', function (): void {
             ]))
             ->components([Text::make('a')]);
         $blank = Fieldset::make()
-            ->label(static fn (Get $get): string => var_export([$get->string('remark', isNullable: true), $get->integer('remark', isNullable: true), $get->array('remark', isNullable: true), $get->date('remark', isNullable: true), $get->enum('remark', StringBackedLetter::class, isNullable: true)], true))
+            ->label(static fn(Get $get): string => var_export([$get->string('remark', isNullable: true), $get->integer('remark', isNullable: true), $get->array('remark', isNullable: true), $get->date('remark', isNullable: true), $get->enum('remark', StringBackedLetter::class, isNullable: true)], true))
             ->components([Text::make('a')]);
         $data = ['title' => 'Draft', 'count' => '3', 'ratio' => '0.5', 'tags' => ['a', 'b'], 'due' => '2026-11-27', 'letter' => 'b', 'remark' => ''];
 
@@ -58,7 +58,7 @@ describe('typed readers', function (): void {
 
     it('reads a submitted numeric string as the case of an int-backed enum', function (): void {
         $fieldset = Fieldset::make()
-            ->label(static fn (Get $get): string => var_export($get->enum('number', IntBackedNumber::class), true))
+            ->label(static fn(Get $get): string => var_export($get->enum('number', IntBackedNumber::class), true))
             ->components([Text::make('a')]);
 
         expect($this->renderSchemaComponent($fieldset, ['number' => '10']))->toContainElement('legend', '\\' . IntBackedNumber::class . '::Ten');
@@ -66,7 +66,7 @@ describe('typed readers', function (): void {
 
     it('reads a null state as no case even where the reader is not nullable, and an integer state of a string-backed enum as its digits', function (): void {
         $fieldset = Fieldset::make()
-            ->label(static fn (Get $get): string => var_export([$get->enum('remark', StringBackedLetter::class), $get->enum('remark', IntBackedNumber::class), $get->enum('digit', StringBackedDigit::class)], true))
+            ->label(static fn(Get $get): string => var_export([$get->enum('remark', StringBackedLetter::class), $get->enum('remark', IntBackedNumber::class), $get->enum('digit', StringBackedDigit::class)], true))
             ->components([Text::make('a')]);
 
         expect($this->renderSchemaComponent($fieldset, ['digit' => 2]))
@@ -75,18 +75,18 @@ describe('typed readers', function (): void {
 
     it('refuses a state no reader can cast, naming its path', function (string $key, Closure $read, string $message): void {
         $fieldset = Fieldset::make()
-            ->label(static fn (Get $get): string => var_export($read($get, $key), true))
+            ->label(static fn(Get $get): string => var_export($read($get, $key), true))
             ->components([Text::make('a')]);
 
-        expect(fn (): mixed => $this->renderSchemaComponent($fieldset, ['number' => 'ten', 'tags' => ['a']]))->toThrow(RuntimeError::class, $message);
+        expect(fn(): mixed => $this->renderSchemaComponent($fieldset, ['number' => 'ten', 'tags' => ['a']]))->toThrow(RuntimeError::class, $message);
     })->with([
-        'a non-integer string for an int-backed enum' => ['number', static fn (Get $get, string $key): ?IntBackedNumber => $get->enum($key, IntBackedNumber::class), 'The state at [number] must be a backing value of [' . IntBackedNumber::class . ']; the non-integer string [ten] given.'],
-        'an array for a string' => ['tags', static fn (Get $get, string $key): string => $get->string($key), 'The state at [tags] must be a scalar; array given.'],
+        'a non-integer string for an int-backed enum' => ['number', static fn(Get $get, string $key): ?IntBackedNumber => $get->enum($key, IntBackedNumber::class), 'The state at [number] must be a backing value of [' . IntBackedNumber::class . ']; the non-integer string [ten] given.'],
+        'an array for a string' => ['tags', static fn(Get $get, string $key): string => $get->string($key), 'The state at [tags] must be a scalar; array given.'],
     ]);
 
     it('tells a filled state from a blank one', function (): void {
         $fieldset = Fieldset::make()
-            ->label(static fn (Get $get): string => var_export([$get->filled('title'), $get->blank('title'), $get->filled('remark'), $get->blank('remark')], true))
+            ->label(static fn(Get $get): string => var_export([$get->filled('title'), $get->blank('title'), $get->filled('remark'), $get->blank('remark')], true))
             ->components([Text::make('a')]);
 
         expect($this->renderSchemaComponent($fieldset, ['title' => 'Draft', 'remark' => '  ']))

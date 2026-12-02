@@ -454,7 +454,7 @@ trait BelongsToRecord
             $branches[$recordPath] = $component;
         }
 
-        uksort($branches, static fn (int|string $a, int|string $b): int => mb_substr_count((string) $a, '.') <=> mb_substr_count((string) $b, '.'));
+        uksort($branches, static fn(int|string $a, int|string $b): int => mb_substr_count((string) $a, '.') <=> mb_substr_count((string) $b, '.'));
 
         return $branches;
     }
@@ -737,7 +737,7 @@ trait BelongsToRecord
 
         return array_values(array_filter(
             $this->findAddedPaths($before, $after, ''),
-            static fn (string $path): bool => ! array_any($recordPaths, static fn (string $recordPath): bool => $path === $recordPath || str_starts_with($path, $recordPath . '.')),
+            static fn(string $path): bool => ! array_any($recordPaths, static fn(string $recordPath): bool => $path === $recordPath || str_starts_with($path, $recordPath . '.')),
         ));
     }
 

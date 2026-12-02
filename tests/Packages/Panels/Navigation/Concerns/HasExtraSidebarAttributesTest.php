@@ -7,12 +7,12 @@ use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 
 it("prints the attributes it is given on the group's sidebar entry beside the shell's own, a merged set joining the earlier one and a plain call replacing both", function (): void {
-    $entry = fn (NavigationGroup $group): array => $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
+    $entry = fn(NavigationGroup $group): array => $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
         'group' => $group->items([NavigationItem::make('Outline')->url('/outline')]),
-    ])->crawler()->filter(Selectors::NAVIGATION_GROUP)->each(fn ($group): array => [$group->attr('class'), $group->attr('data-shelf'), $group->attr('title')])[0];
+    ])->crawler()->filter(Selectors::NAVIGATION_GROUP)->each(fn($group): array => [$group->attr('class'), $group->attr('data-shelf'), $group->attr('title')])[0];
 
     [$merged, $replaced] = [
-        $entry(NavigationGroup::make('Drafts')->extraSidebarAttributes(['class' => 'shelf', 'data-shelf' => 'north'])->extraSidebarAttributes(fn (): array => ['title' => 'Shelved'], merge: true)),
+        $entry(NavigationGroup::make('Drafts')->extraSidebarAttributes(['class' => 'shelf', 'data-shelf' => 'north'])->extraSidebarAttributes(fn(): array => ['title' => 'Shelved'], merge: true)),
         $entry(NavigationGroup::make('Drafts')->extraSidebarAttributes(['data-shelf' => 'north'])->extraSidebarAttributes(['title' => 'Shelved'])),
     ];
 

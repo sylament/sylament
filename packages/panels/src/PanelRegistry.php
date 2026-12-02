@@ -31,8 +31,7 @@ class PanelRegistry
      */
     public function __construct(
         private readonly iterable $providers,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string, Panel>

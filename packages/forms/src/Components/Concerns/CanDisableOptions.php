@@ -56,7 +56,7 @@ trait CanDisableOptions
 
         return array_filter(
             $flattened,
-            fn (string|Markup $label, string|int $value): bool => ! $this->isOptionDisabled($value, $label),
+            fn(string|Markup $label, string|int $value): bool => ! $this->isOptionDisabled($value, $label),
             ARRAY_FILTER_USE_BOTH,
         );
     }

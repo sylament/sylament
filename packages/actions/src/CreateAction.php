@@ -43,17 +43,17 @@ class CreateAction extends Action
     {
         parent::setUp();
 
-        $this->label(fn (): TranslatableMessage => ($label = $this->getRecordLabel()) === null
+        $this->label(fn(): TranslatableMessage => ($label = $this->getRecordLabel()) === null
             ? new TranslatableMessage('create.single.label_bare', [], 'sylament-actions')
             : new TranslatableMessage('create.single.label', ['label' => $label], 'sylament-actions'));
 
-        $this->modalHeading(fn (): TranslatableMessage => ($label = $this->getTitleCaseRecordLabel()) === null
+        $this->modalHeading(fn(): TranslatableMessage => ($label = $this->getTitleCaseRecordLabel()) === null
             ? new TranslatableMessage('create.single.modal.heading_bare', [], 'sylament-actions')
             : new TranslatableMessage('create.single.modal.heading', ['label' => $label], 'sylament-actions'));
 
         $this->modalSubmitActionLabel(new TranslatableMessage('create.single.modal.actions.create.label', [], 'sylament-actions'));
 
-        $this->extraModalFooterActions(fn (): array => $this->canCreateAnother() ? [$this->getCreateAnotherAction()] : []);
+        $this->extraModalFooterActions(fn(): array => $this->canCreateAnother() ? [$this->getCreateAnotherAction()] : []);
 
         $this->successNotificationTitle(new TranslatableMessage('create.single.notifications.created.title', [], 'sylament-actions'));
 
@@ -132,7 +132,7 @@ class CreateAction extends Action
     public function preserveFormDataWhenCreatingAnother(array|Closure|null $fields): static
     {
         $this->preserveFormDataWhenCreatingAnotherUsing = is_array($fields)
-            ? static fn (array $data): array => only($data, $fields)
+            ? static fn(array $data): array => only($data, $fields)
             : $fields;
 
         return $this;

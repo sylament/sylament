@@ -17,7 +17,7 @@ describe('label', function (): void {
         expect($toggle->text())->toContain('Library')
             ->and([$toggle->attr('type'), $toggle->attr('aria-expanded'), $toggle->attr('aria-controls'), $toggle->attr('data-action')])
             ->toBe(['button', 'true', Selectors::navigationGroupItemsId(1), 'sylament--panels--sidebar#toggleGroup'])
-            ->and($toggle->filter('svg')->each(fn (Crawler $icon): string => $icon->text()))->toBe(['chevron-up-20-solid']);
+            ->and($toggle->filter('svg')->each(fn(Crawler $icon): string => $icon->text()))->toBe(['chevron-up-20-solid']);
     });
 
     it("renders a static group's label as a plain labelled element, with no disclosure to operate", function (): void {
@@ -41,13 +41,13 @@ describe('label', function (): void {
     it('renders no label for a group without one, only its items', function (): void {
         $group = $this->visit('/shell/shelf')->filter(Selectors::NAVIGATION . ' ' . Selectors::UNGROUPED_NAVIGATION_GROUP);
 
-        expect($group->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text()))->toBe(['Slugged Settings Page', 'Inbox'])
+        expect($group->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text()))->toBe(['Slugged Settings Page', 'Inbox'])
             ->and($group->filter(Selectors::NAVIGATION_GROUP_LABEL)->count())->toBe(0);
     });
 });
 
 it('marks the group holding the page shown as active', function (): void {
-    $active = fn (string $uri): array => $this->visit($uri)->filter(Selectors::NAVIGATION . ' ' . Selectors::NAVIGATION_GROUP)->each(fn (Crawler $group): array => [$group->attr('data-group-label'), $group->matches(SupportSelectors::ACTIVE)]);
+    $active = fn(string $uri): array => $this->visit($uri)->filter(Selectors::NAVIGATION . ' ' . Selectors::NAVIGATION_GROUP)->each(fn(Crawler $group): array => [$group->attr('data-group-label'), $group->matches(SupportSelectors::ACTIVE)]);
 
     expect($active('/shell/shelf'))->toBe([[null, false], ['Library', true], ['Archive', false], ['Help', false]])
         ->and($active('/shell/settings'))->toBe([[null, true], ['Library', false], ['Archive', false], ['Help', false]]);
@@ -59,7 +59,7 @@ it('lists only its visible items', function (): void {
         NavigationItem::make('Scrapped')->visible(false)->url('/scrapped'),
     ]);
 
-    $labels = $this->renderTwigComponent('SylamentPanels:SidebarGroup', ['group' => $group])->crawler()->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text());
+    $labels = $this->renderTwigComponent('SylamentPanels:SidebarGroup', ['group' => $group])->crawler()->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text());
 
     expect($labels)->toBe(['Outline']);
 });
@@ -73,17 +73,17 @@ it('keeps the label it persists its collapsed state under over one its sidebar a
 });
 
 it('draws its icon over items that carry none, and refuses an item icon beside it, naming itself', function (): void {
-    $render = fn (NavigationItem $item): Crawler => $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
+    $render = fn(NavigationItem $item): Crawler => $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
         'group' => NavigationGroup::make('Drafts')->icon('support:star')->items([$item->url('/outline')]),
     ])->crawler();
 
-    expect($render(NavigationItem::make('Outline'))->filter('svg')->each(fn (Crawler $icon): string => $icon->text()))->toBe(['Star', 'chevron-up-20-solid'])
-        ->and(fn (): Crawler => $render(NavigationItem::make('Outline')->activeIcon('support:heart')))
+    expect($render(NavigationItem::make('Outline'))->filter('svg')->each(fn(Crawler $icon): string => $icon->text()))->toBe(['Star', 'chevron-up-20-solid'])
+        ->and(fn(): Crawler => $render(NavigationItem::make('Outline')->activeIcon('support:heart')))
         ->toThrow(RuntimeError::class, 'Navigation group [Drafts] has an icon but one or more of its items also have icons. Either the group or its items can have icons, but not both.');
 });
 
 it("marks an item without an icon in a labelled group with Filament's grouped dot, and a loose one with nothing", function (): void {
-    $render = fn (?string $label): Crawler => $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
+    $render = fn(?string $label): Crawler => $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
         'group' => NavigationGroup::make($label)->items([NavigationItem::make('Outline')->url('/outline')]),
     ])->crawler();
 

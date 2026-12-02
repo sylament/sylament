@@ -25,7 +25,7 @@ describe('render', function (): void {
         $wizard = $this->renderSchemaComponent(Wizard::make([Step::make('Draft')])->steps([Step::make('Account'), Step::make('Address'), Step::make('Review')]));
 
         expect($wizard)->toContainButtons(Selectors::WIZARD_STEP_BUTTON, ['check 01 Account', 'check 02 Address Not completed', 'check 03 Review Not completed'])
-            ->and($wizard->filter(Selectors::WIZARD_STEP)->each(static fn (Crawler $panel): ?string => $panel->attr('data-step-key')))
+            ->and($wizard->filter(Selectors::WIZARD_STEP)->each(static fn(Crawler $panel): ?string => $panel->attr('data-step-key')))
             ->toBe(['schema.account::data::wizard-step', 'schema.address::data::wizard-step', 'schema.review::data::wizard-step'])
             ->and($empty = $this->renderSchemaComponent(Wizard::make()))
             ->toContainElement(Selectors::WIZARD . '[data-controller="sylament--schemas--wizard"]')
@@ -62,10 +62,10 @@ describe('render', function (): void {
     it('numbers a wizard keyed like an earlier one, inside a slot whose closure builds its wizards afresh too', function (): void {
         $wizards = $this->renderSchemaComponent(Grid::make()->components([
             Wizard::make([Step::make('Account')]),
-            TextInput::make('name')->belowContent(static fn (): array => [Wizard::make([Step::make('Address')]), Wizard::make([Step::make('Review')])]),
+            TextInput::make('name')->belowContent(static fn(): array => [Wizard::make([Step::make('Address')]), Wizard::make([Step::make('Review')])]),
         ]));
 
-        expect($wizards->filter(Selectors::WIZARD)->each(static fn (Crawler $wizard): ?string => $wizard->attr('data-sylament--schemas--wizard-key-value')))
+        expect($wizards->filter(Selectors::WIZARD)->each(static fn(Crawler $wizard): ?string => $wizard->attr('data-sylament--schemas--wizard-key-value')))
             ->toBe(['schema.data::wizard', 'schema.name.data.name::wizard', 'schema.name.data.name::wizard-2']);
     });
 
@@ -102,15 +102,15 @@ describe('render', function (): void {
             ->toContainElement('li.sy-completed:not(' . SupportSelectors::ACTIVE . ') ' . Selectors::WIZARD_STEP_BUTTON . ':not([disabled]):not([aria-current])', 'check 01 Account Completed')
             ->toContainElement('li' . SupportSelectors::ACTIVE . ':not(.sy-completed) ' . Selectors::WIZARD_STEP_BUTTON . '[disabled][aria-current="step"]', 'check 02 Address')
             ->toContainElement('li:not(' . SupportSelectors::ACTIVE . '):not(.sy-completed) ' . Selectors::WIZARD_STEP_BUTTON . '[disabled]:not([aria-current])', 'check 03 Review Not completed')
-            ->and($wizard->filter(Selectors::WIZARD_STEP . SupportSelectors::ACTIVE)->each(static fn (Crawler $panel): ?string => $panel->attr('data-step-key')))
+            ->and($wizard->filter(Selectors::WIZARD_STEP . SupportSelectors::ACTIVE)->each(static fn(Crawler $panel): ?string => $panel->attr('data-step-key')))
             ->toBe(['schema.address::data::wizard-step']);
     });
 
     it('shows Back or cancel and Next or submit by where its start step sits', function (?int $startStep, array $shown, array $hidden): void {
         $wizard = Wizard::make([Step::make('Account'), Step::make('Address'), Step::make('Review')]);
         $rendered = $this->renderSchemaComponent($startStep === null ? $wizard : $wizard->startOnStep($startStep));
-        $slots = static fn (string $state): array => $rendered->filter("[data-sylament--schemas--wizard-target\$=\"Slot\"]{$state}")
-            ->each(static fn (Crawler $slot): ?string => $slot->attr('data-sylament--schemas--wizard-target'));
+        $slots = static fn(string $state): array => $rendered->filter("[data-sylament--schemas--wizard-target\$=\"Slot\"]{$state}")
+            ->each(static fn(Crawler $slot): ?string => $slot->attr('data-sylament--schemas--wizard-target'));
 
         expect($slots(':not(' . SupportSelectors::HIDDEN . ')'))->toBe($shown)
             ->and($slots(SupportSelectors::HIDDEN))->toBe($hidden);
@@ -140,17 +140,17 @@ describe('footer', function (): void {
     it('advances through a Next button whose wrapper the controller clicks, its icon after its label, which a disabled Next leaves inert', function (): void {
         expect($this->renderSchemaComponent(Wizard::make([Step::make('Account'), Step::make('Review')])))
             ->toContainElement('[data-sylament--schemas--wizard-target="nextSlot"][data-action="click->sylament--schemas--wizard#requestNextStep"][data-loading="addClass(sy-disabled)"] ' . SupportSelectors::BUTTON . SupportSelectors::COLORED . ':not([disabled]):not([data-action])', 'Next')
-            ->and($this->renderSchemaComponent(Wizard::make([Step::make('Account'), Step::make('Review')])->nextAction(fn (Action $action): Action => $action->label('Continue')->icon('support:star')->disabled())))
+            ->and($this->renderSchemaComponent(Wizard::make([Step::make('Account'), Step::make('Review')])->nextAction(fn(Action $action): Action => $action->label('Continue')->icon('support:star')->disabled())))
             ->toContainElement('[data-sylament--schemas--wizard-target="nextSlot"]:not([data-action])[data-loading="addClass(sy-disabled)"] ' . SupportSelectors::BUTTON . '[disabled]', 'ContinueStar');
     });
 
     it('steps back through a gray Back button whose wrapper the controller clicks, a disabled Back also disabling every header button', function (): void {
-        $steps = static fn (): array => [Step::make('Account'), Step::make('Review')];
+        $steps = static fn(): array => [Step::make('Account'), Step::make('Review')];
 
         expect($this->renderSchemaComponent(Wizard::make($steps())->startOnStep(2)))
             ->toContainElement('[data-sylament--schemas--wizard-target="previousSlot"][data-action="click->sylament--schemas--wizard#goToPreviousStep"] ' . SupportSelectors::BUTTON . SupportSelectors::GRAY . ':not([disabled]):not([data-action])', 'Back')
             ->toContainElement(Selectors::WIZARD_STEP_BUTTON . ':not([disabled])', 'check 01 Account Completed')
-            ->and($disabled = $this->renderSchemaComponent(Wizard::make($steps())->startOnStep(2)->skippable()->previousAction(fn (Action $action): Action => $action->label('Previous')->disabled())))
+            ->and($disabled = $this->renderSchemaComponent(Wizard::make($steps())->startOnStep(2)->skippable()->previousAction(fn(Action $action): Action => $action->label('Previous')->disabled())))
             ->toContainElement('[data-sylament--schemas--wizard-target="previousSlot"]:not([data-action]) ' . SupportSelectors::BUTTON . '[disabled]', 'Previous')
             ->toContainButtons(Selectors::WIZARD_STEP_BUTTON . '[disabled]', ['check 01 Account Completed', 'check 02 Review'])
             ->and($disabled->filter(Selectors::WIZARD_STEP_BUTTON . ':not([disabled])')->count())->toBe(0);
@@ -166,18 +166,18 @@ describe('footer', function (): void {
             ->and($wizard->getAction('previous'))->toBeInstanceOf(Action::class)
             ->and($wizard->getAction('leave'))->toBeNull();
     })->with([
-        'a string' => [static fn (): string => '<b>Leave</b>', '', '<b>Leave</b>'],
-        'a message' => [static fn (): TranslatableMessage => t('cancel', [], 'fixtures-schemas'), '', 'Never mind (translated)'],
-        'a message carrying markup in a parameter' => [static fn (): TranslatableMessage => t('raw', ['x' => '<b>x</b>'], 'fixtures-schemas'), '', 'Hello <b>x</b>'],
-        'a Markup' => [static fn (): Markup => new Markup('<a href="/orders">Leave</a>', 'UTF-8'), ' a[href="/orders"]', 'Leave'],
-        'an action' => [static fn (): Action => Action::make('leave'), ' ' . SupportSelectors::BUTTON, 'Leave'],
+        'a string' => [static fn(): string => '<b>Leave</b>', '', '<b>Leave</b>'],
+        'a message' => [static fn(): TranslatableMessage => t('cancel', [], 'fixtures-schemas'), '', 'Never mind (translated)'],
+        'a message carrying markup in a parameter' => [static fn(): TranslatableMessage => t('raw', ['x' => '<b>x</b>'], 'fixtures-schemas'), '', 'Hello <b>x</b>'],
+        'a Markup' => [static fn(): Markup => new Markup('<a href="/orders">Leave</a>', 'UTF-8'), ' a[href="/orders"]', 'Leave'],
+        'an action' => [static fn(): Action => Action::make('leave'), ' ' . SupportSelectors::BUTTON, 'Leave'],
     ]);
 });
 
 describe('query string', function (): void {
     it('opens on the step its query string names by absolute key, under the key it is told', function (): void {
         $this::getContainer()->get('request_stack')->push(Request::create('/checkout?step=schema.review::data::wizard-step&stage=schema.address::data::wizard-step'));
-        $steps = static fn (): array => [Step::make('Account'), Step::make('Address'), Step::make('Review')];
+        $steps = static fn(): array => [Step::make('Account'), Step::make('Address'), Step::make('Review')];
 
         expect($this->renderSchemaComponent(Wizard::make($steps())->persistStepInQueryString()))
             ->toContainElement(Selectors::WIZARD . Selectors::wizardValue('query-string-key', 'step') . Selectors::wizardValue('start-step', '3'))
@@ -224,7 +224,7 @@ describe('moving between steps', function (): void {
     it('keys a wizard apart from an earlier one of the same key, so each validates and advances only on its own request', function (bool $inGrid): void {
         $tester = $this->createLiveComponent(WizardForm::class, ['data' => ['name' => 'Ada'], 'secondWizard' => true, 'secondWizardInGrid' => $inGrid]);
 
-        expect($tester->render()->crawler()->filter(Selectors::WIZARD)->each(static fn (Crawler $wizard): ?string => $wizard->attr('data-sylament--schemas--wizard-key-value')))
+        expect($tester->render()->crawler()->filter(Selectors::WIZARD)->each(static fn(Crawler $wizard): ?string => $wizard->attr('data-sylament--schemas--wizard-key-value')))
             ->toBe(['form.data::wizard', 'form.data::wizard-2']);
 
         $tester->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0]])
@@ -245,7 +245,7 @@ describe('moving between steps', function (): void {
     it('keeps a wizard keyed apart while the earlier one of the same key is hidden', function (): void {
         $tester = $this->createLiveComponent(WizardForm::class, ['secondWizard' => true, 'firstWizardHidden' => true]);
 
-        expect($tester->render()->crawler()->filter(Selectors::WIZARD)->each(static fn (Crawler $wizard): ?string => $wizard->attr('data-sylament--schemas--wizard-key-value')))
+        expect($tester->render()->crawler()->filter(Selectors::WIZARD)->each(static fn(Crawler $wizard): ?string => $wizard->attr('data-sylament--schemas--wizard-key-value')))
             ->toBe(['form.data::wizard-2']);
 
         $tester->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard-2', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0]])

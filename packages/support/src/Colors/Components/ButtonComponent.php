@@ -14,8 +14,7 @@ class ButtonComponent implements HasColor, HasDefaultGrayColor
 {
     public function __construct(
         protected readonly ColorManager $colors,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<int, string> $color

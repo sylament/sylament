@@ -16,7 +16,7 @@ describe('closure injection', function (): void {
     it('hands a closure the component itself, by name or by its class', function (): void {
         $fieldset = Fieldset::make()
             ->id('billing')
-            ->label(static fn ($component, Fieldset $fieldset): string => ($component === $fieldset) ? "Fieldset {$fieldset->getId()}" : 'Two components')
+            ->label(static fn($component, Fieldset $fieldset): string => ($component === $fieldset) ? "Fieldset {$fieldset->getId()}" : 'Two components')
             ->components([Text::make('a')]);
 
         expect($this->renderSchemaComponent($fieldset))->toContainElement('legend', 'Fieldset billing');
@@ -33,7 +33,7 @@ describe('closure injection', function (): void {
 
     it('hands a closure the raw state as it is stored: null where no state path leads, and the empty string a field holds', function (): void {
         $fieldset = Fieldset::make()
-            ->label(static fn ($rawState): string => ($rawState === null) ? 'Raw null' : 'Raw ' . get_debug_type($rawState))
+            ->label(static fn($rawState): string => ($rawState === null) ? 'Raw null' : 'Raw ' . get_debug_type($rawState))
             ->components([Text::make('a')]);
 
         expect($this->renderViewComponent(Schema::make()->components([$fieldset])))->toContainElement('legend', 'Raw null')
@@ -41,7 +41,7 @@ describe('closure injection', function (): void {
     });
 
     it('evaluates a closure of a component no schema holds, with no operation or record to hand it', function (): void {
-        $text = Text::make(static fn ($operation, $context, $record): string => (($operation ?? $context ?? $record) === null) ? 'Detached' : 'Attached');
+        $text = Text::make(static fn($operation, $context, $record): string => (($operation ?? $context ?? $record) === null) ? 'Detached' : 'Attached');
 
         expect($this->renderViewComponent($text))->toContainElement(Selectors::TEXT, 'Detached');
     });

@@ -31,7 +31,7 @@ it('leaves no constraint behind once a bound is unset', function (): void {
 
 describe('getItemsCount()', function (): void {
     it('counts the items the state holds, so a repeater at its maximum offers no add button', function (): void {
-        $repeater = static fn (): Repeater => Repeater::make('lines')->maxItems(2)->components([TextInput::make('name')]);
+        $repeater = static fn(): Repeater => Repeater::make('lines')->maxItems(2)->components([TextInput::make('name')]);
 
         expect($this->renderSchemaComponent($repeater(), ['lines' => ['a' => ['name' => 'Ada']]]))->toContainElement(FormsSelectors::REPEATER_ADD_BUTTON, 'Add to lines');
 

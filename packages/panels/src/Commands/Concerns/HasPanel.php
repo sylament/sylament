@@ -144,7 +144,7 @@ trait HasPanel
             return;
         }
 
-        $namespaces = array_values(array_unique(array_map(static fn (string $namespace): string => mb_trim($namespace, '\\'), $namespaces)));
+        $namespaces = array_values(array_unique(array_map(static fn(string $namespace): string => mb_trim($namespace, '\\'), $namespaces)));
 
         if (count($namespaces) < 2) {
             return;
@@ -174,7 +174,7 @@ trait HasPanel
             $base = str_ends_with($name, 'Resource') ? mb_substr($name, 0, -mb_strlen('Resource')) : $name;
             $namespaces = ($namespace !== null)
                 ? [mb_trim($namespace, '\\')]
-                : [...array_map(static fn (string $namespace): string => mb_trim($namespace, '\\'), $panel->getResourceNamespaces()), $this->getComponentLocation($panel, [], [], null, 'Resources', $rootNamespace)['namespace']];
+                : [...array_map(static fn(string $namespace): string => mb_trim($namespace, '\\'), $panel->getResourceNamespaces()), $this->getComponentLocation($panel, [], [], null, 'Resources', $rootNamespace)['namespace']];
             $plural = plural($base);
 
             foreach (array_unique($namespaces) as $candidateNamespace) {
@@ -249,11 +249,11 @@ trait HasPanel
 
     private function getDefaultPanelId(): ?string
     {
-        return array_find($this->getPanelRegistry()->all(), static fn (Panel $panel): bool => $panel->isDefault())?->getId();
+        return array_find($this->getPanelRegistry()->all(), static fn(Panel $panel): bool => $panel->isDefault())?->getId();
     }
 
     private function isDefaultPanel(Panel $panel): bool
     {
-        return array_filter($this->getPanelRegistry()->all(), static fn (Panel $other): bool => ($other->getId() !== $panel->getId()) && $other->isDefault()) === [];
+        return array_filter($this->getPanelRegistry()->all(), static fn(Panel $other): bool => ($other->getId() !== $panel->getId()) && $other->isDefault()) === [];
     }
 }

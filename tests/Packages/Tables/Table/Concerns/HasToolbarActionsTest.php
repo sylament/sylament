@@ -31,7 +31,7 @@ it('appends the actions it is pushed after the set before them, which keeps its 
 });
 
 it('refuses a member that is neither an action nor a group', function (): void {
-    expect(fn (): Table => new AlignedColumnsTable()->getTable()->pushToolbarActions(['export']))
+    expect(fn(): Table => new AlignedColumnsTable()->getTable()->pushToolbarActions(['export']))
         ->toThrow(InvalidArgumentException::class, 'Table toolbar actions must be an instance of [Sylament\Actions\Action] or [Sylament\Actions\ActionGroup], got [string].');
 });
 
@@ -50,8 +50,8 @@ it('hides each bulk-only trigger in a wrapper until a record is selected or the 
     $this->seed($lamp = new Product('Lamp'));
 
     $unselected = $this->createLiveComponent(ActionSetsProductTable::class, ['setup' => 'bulkOnly'])->render()->crawler();
-    $wrapped = static fn (string $band): array => $unselected->filter($band . ' ' . ActionsSelectors::BULK_ONLY . '[hidden] button')->each(
-        static fn ($button): string => mb_trim($button->attr('aria-label') ?? '') ?: $button->text(),
+    $wrapped = static fn(string $band): array => $unselected->filter($band . ' ' . ActionsSelectors::BULK_ONLY . '[hidden] button')->each(
+        static fn($button): string => mb_trim($button->attr('aria-label') ?? '') ?: $button->text(),
     );
 
     expect($wrapped(Selectors::TOOLBAR_ACTIONS))->toBe(['Peek', 'ellipsis-vertical-20-solidBulk actions', 'Tidy'])

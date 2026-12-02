@@ -46,11 +46,11 @@ it('rethrows what a host action throws, never an error page, while a failed vali
 
     expect($tester->response()->getStatusCode())->toBe(422)
         ->and($tester->render()->crawler())->toContainElement(FormsSelectors::ERROR_MESSAGE, 'This value should not be blank.')
-        ->and(fn () => $this->createLiveComponent(ToolbarHost::class)->call('fail'))->toThrow(RuntimeException::class, 'The toolbar failed.');
+        ->and(fn() => $this->createLiveComponent(ToolbarHost::class)->call('fail'))->toThrow(RuntimeException::class, 'The toolbar failed.');
 });
 
 it('rethrows a 422 raised before UX mounted the component, since only its re-render answers a failed validation', function (): void {
-    expect(fn () => $this->createLiveComponent(HydrationRefusingHost::class, ['refusing' => true])->response())
+    expect(fn() => $this->createLiveComponent(HydrationRefusingHost::class, ['refusing' => true])->response())
         ->toThrow(UnprocessableEntityHttpException::class, 'Refused while hydrating.');
 });
 
@@ -68,17 +68,17 @@ it('mounts the component again on the locale it sets, readable after a redirect,
 it('throws naming the status when a host answers a failure without throwing, and reads nothing of the component after it', function (): void {
     $tester = $this->createLiveComponent(UnavailableHost::class);
 
-    expect(fn () => $tester->call('pause'))->toThrow(LogicException::class, 'The live component answered [503] without an exception to rethrow.')
-        ->and(fn () => $tester->render())->toThrow(LogicException::class, 'The live component answered [503] to the last request, which failed, so no component is left to read or drive.');
+    expect(fn() => $tester->call('pause'))->toThrow(LogicException::class, 'The live component answered [503] without an exception to rethrow.')
+        ->and(fn() => $tester->render())->toThrow(LogicException::class, 'The live component answered [503] to the last request, which failed, so no component is left to read or drive.');
 });
 
 it('reads nothing of the component after a request whose exception it rethrew, naming the status that request answered', function (): void {
     $tester = $this->createLiveComponent(ToolbarHost::class);
     $message = 'The live component answered [500] to the last request, which failed, so no component is left to read or drive.';
 
-    expect(fn () => $tester->call('fail'))->toThrow(RuntimeException::class, 'The toolbar failed.')
-        ->and(fn () => $tester->call('fail'))->toThrow(LogicException::class, $message)
-        ->and(fn () => $tester->render())->toThrow(LogicException::class, $message)
+    expect(fn() => $tester->call('fail'))->toThrow(RuntimeException::class, 'The toolbar failed.')
+        ->and(fn() => $tester->call('fail'))->toThrow(LogicException::class, $message)
+        ->and(fn() => $tester->render())->toThrow(LogicException::class, $message)
         ->and($tester->response()->getStatusCode())->toBe(500);
 });
 
@@ -93,9 +93,9 @@ it('asserts the redirect an action answered and its toast, and reads nothing els
         ->assertNotified('Opened');
     $message = "A live component action has redirected to [/products/{$product->id}] and you can no longer access the component.";
 
-    expect(fn () => $tester->component())->toThrow(LogicException::class, $message)
-        ->and(fn () => $tester->render())->toThrow(LogicException::class, $message)
-        ->and(fn () => $tester->call('mountAction', ['name' => 'open']))->toThrow(LogicException::class, $message);
+    expect(fn() => $tester->component())->toThrow(LogicException::class, $message)
+        ->and(fn() => $tester->render())->toThrow(LogicException::class, $message)
+        ->and(fn() => $tester->call('mountAction', ['name' => 'open']))->toThrow(LogicException::class, $message);
 });
 
 it('counts a notification the host sent while answering its mount request', function (): void {
@@ -105,7 +105,7 @@ it('counts a notification the host sent while answering its mount request', func
 });
 
 it('fails asserting a redirect the component did not perform', function (): void {
-    expect(fn () => $this->createLiveComponent(CodeForm::class)->assertRedirect())
+    expect(fn() => $this->createLiveComponent(CodeForm::class)->assertRedirect())
         ->toThrow(AssertionFailedError::class, 'Component did not perform a redirect.');
 });
 
@@ -114,7 +114,7 @@ it('fails asserting a redirect to another location', function (): void {
 
     $tester = $this->createLiveComponent(ProductTable::class)->callAction(TestAction::make('open')->table($product));
 
-    expect(fn () => $tester->assertRedirect('/products'))->toThrow(AssertionFailedError::class);
+    expect(fn() => $tester->assertRedirect('/products'))->toThrow(AssertionFailedError::class);
 });
 
 it('fails asserting no redirect after the component redirected', function (): void {
@@ -122,6 +122,6 @@ it('fails asserting no redirect after the component redirected', function (): vo
 
     $tester = $this->createLiveComponent(ProductTable::class)->callAction(TestAction::make('open')->table($product));
 
-    expect(fn () => $tester->assertNoRedirect())
+    expect(fn() => $tester->assertNoRedirect())
         ->toThrow(AssertionFailedError::class, "Component performed a redirect to [/products/{$product->id}].");
 });

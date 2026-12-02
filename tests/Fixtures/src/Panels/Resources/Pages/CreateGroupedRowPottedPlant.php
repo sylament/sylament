@@ -38,10 +38,10 @@ final class CreateGroupedRowPottedPlant extends CreateRecord
             Action::make('repot')
                 ->requiresConfirmation()
                 ->schema([TextInput::make('name')->required(false)->unique()])
-                ->action(fn () => $this->hookLog->record('repot')),
+                ->action(fn() => $this->hookLog->record('repot')),
             ActionGroup::make([
-                Action::make('water')->action(fn () => $this->hookLog->record('water')),
-                Action::make('prune')->action(fn () => $this->hookLog->record('prune')),
+                Action::make('water')->action(fn() => $this->hookLog->record('water')),
+                Action::make('prune')->action(fn() => $this->hookLog->record('prune')),
             ]),
         ];
     }

@@ -518,7 +518,7 @@ abstract class Resource
                 ->sort($this->getNavigationSort())
                 ->badge($this->getNavigationBadge(), color: $this->getNavigationBadgeColor())
                 ->badgeTooltip($this->getNavigationBadgeTooltip())
-                ->url(fn (UrlGeneratorInterface $urlGenerator): string => $urlGenerator->generate($indexRouteName))
+                ->url(fn(UrlGeneratorInterface $urlGenerator): string => $urlGenerator->generate($indexRouteName))
                 ->activeWhen(function (RequestStack $requestStack) use ($routeBaseName): bool {
                     $route = $requestStack->getCurrentRequest()?->attributes->get('_route');
 

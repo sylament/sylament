@@ -18,7 +18,7 @@ it('runs its form hooks while mounting and validating, then its before hook, its
 });
 
 it('announces the action was called even when its after hook throws', function (): void {
-    expect(fn () => $this->createLiveComponent(HookedModalHost::class)->callAction('breakAfter'))
+    expect(fn() => $this->createLiveComponent(HookedModalHost::class)->callAction('breakAfter'))
         ->toThrow(RuntimeException::class, 'The after hook broke.')
         ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe(['calling breakAfter', 'action', 'called breakAfter']);
 });

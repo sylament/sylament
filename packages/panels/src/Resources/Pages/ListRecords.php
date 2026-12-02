@@ -167,7 +167,7 @@ abstract class ListRecords extends Page implements InteractsWithTable
         return $resource->table($table
             ->query($parentRecord === null
                 ? $resource->getRecordQuery(...)
-                : fn (): QueryBuilder => $resource->getParentScopedRecordQuery($parentRecord))
+                : fn(): QueryBuilder => $resource->getParentScopedRecordQuery($parentRecord))
             ->recordLabel($resource->getRecordLabel(...))
             ->pluralRecordLabel($resource->getPluralRecordLabel(...))
             ->recordTitleAttribute($resource->getRecordTitleAttribute(...))
@@ -198,7 +198,7 @@ abstract class ListRecords extends Page implements InteractsWithTable
     {
         return match (true) {
             $action instanceof CreateAction, $action instanceof EditAction => $this->form(...),
-            $action instanceof ViewAction => fn (Schema $schema): Schema => $this->infolist($this->form($schema)),
+            $action instanceof ViewAction => fn(Schema $schema): Schema => $this->infolist($this->form($schema)),
             default => null,
         };
     }

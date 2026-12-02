@@ -35,7 +35,7 @@ it('registers the palettes under sylament.colors, a dashed name kept as written'
 it('registers the icon overrides under sylament.icons, a dashed alias kept as written, a later registration winning', function (): void {
     $this::bootKernel(['environment' => 'registered_icons']);
 
-    $modal = fn (): Crawler => $this->renderTwigComponent('SylamentSupport:Modal', ['heading' => 'Delete order'])->crawler();
+    $modal = fn(): Crawler => $this->renderTwigComponent('SylamentSupport:Modal', ['heading' => 'Delete order'])->crawler();
 
     expect($modal())->toContainElement(SupportSelectors::MODAL_CLOSE_BUTTON . ' svg', 'Heart');
 
@@ -67,7 +67,7 @@ it('merges sylament.stylesheets plugin layer first, the application replacing a 
 it('refuses a stylesheet that is neither a path nor false', function (): void {
     $extension = new SylamentSupportBundle()->getContainerExtension();
 
-    expect(fn () => $extension?->load([['stylesheets' => ['acme/blog' => ['blog' => null]]]], new ContainerBuilder()))->toThrow(
+    expect(fn() => $extension?->load([['stylesheets' => ['acme/blog' => ['blog' => null]]]], new ContainerBuilder()))->toThrow(
         InvalidConfigurationException::class,
         'Invalid configuration for path "sylament.stylesheets.acme/blog.blog": A stylesheet is an AssetMapper logical path or a URL, or false to drop the one a plugin registered under that id, not null.',
     );
@@ -76,7 +76,7 @@ it('refuses a stylesheet that is neither a path nor false', function (): void {
 it('refuses a stylesheet keyed by a number, naming it, since each sheet is keyed by package then by id', function (array $stylesheets): void {
     $extension = new SylamentSupportBundle()->getContainerExtension();
 
-    expect(fn () => $extension?->load([['stylesheets' => $stylesheets]], new ContainerBuilder()))->toThrow(
+    expect(fn() => $extension?->load([['stylesheets' => $stylesheets]], new ContainerBuilder()))->toThrow(
         InvalidConfigurationException::class,
         'Invalid configuration for path "sylament.stylesheets": The stylesheet key 0 is a number: each sheet is keyed by package, then by id',
     );
@@ -99,7 +99,7 @@ it("wires its icon manager's renderer null-on-invalid", function (): void {
 it('refuses a temporary file URL expiry under one minute', function (): void {
     $extension = new SylamentSupportBundle()->getContainerExtension();
 
-    expect(fn () => $extension?->load([['temporary_file_url_expiry_minutes' => 0]], new ContainerBuilder()))->toThrow(
+    expect(fn() => $extension?->load([['temporary_file_url_expiry_minutes' => 0]], new ContainerBuilder()))->toThrow(
         InvalidConfigurationException::class,
         'The value 0 is too small for path "sylament.temporary_file_url_expiry_minutes". Should be greater than or equal to 1',
     );
@@ -116,7 +116,7 @@ it('registers every colour policy public, at each depth its globs reach', functi
     $container = $this::getContainer()->get('service_container');
 
     expect($policies)->toContain(ModalIconComponent::class, IconComponent::class)
-        ->and(array_values(array_filter($policies, fn (string $policy): bool => !$container->has($policy))))->toBe([]);
+        ->and(array_values(array_filter($policies, fn(string $policy): bool => !$container->has($policy))))->toBe([]);
 });
 
 it('boots each static instance as its container service', function (): void {
@@ -124,7 +124,7 @@ it('boots each static instance as its container service', function (): void {
 });
 
 it('starts every boot with an empty component manager', function (): void {
-    Html::configureUsing(fn (Html $html): Html => $html->content("{$html->getContent()} configured"));
+    Html::configureUsing(fn(Html $html): Html => $html->content("{$html->getContent()} configured"));
 
     $this::$kernel->shutdown();
     $this::$kernel->boot();
@@ -159,8 +159,8 @@ describe('ConfiguresDefaults', function (): void {
 it('resets the request layer between requests', function (): void {
     $manager = $this::getContainer()->get(ComponentManager::class);
 
-    Html::configureUsing(fn (Html $html): Html => $html->content("{$html->getContent()} base"));
-    $manager->withinRequest(fn (): mixed => Html::configureUsing(fn (Html $html): Html => $html->content("{$html->getContent()} request")));
+    Html::configureUsing(fn(Html $html): Html => $html->content("{$html->getContent()} base"));
+    $manager->withinRequest(fn(): mixed => Html::configureUsing(fn(Html $html): Html => $html->content("{$html->getContent()} request")));
 
     $this::getContainer()->get('services_resetter')->reset();
 
@@ -173,7 +173,7 @@ it('serves every controller its manifest names and the shared module its importm
     $assets = $this::getContainer()->get(AssetMapperInterface::class);
 
     expect(array_map(
-        static fn (array $controller): ?string => $assets->getAssetFromSourcePath("{$workspace}/{$controller['main']}")?->logicalPath,
+        static fn(array $controller): ?string => $assets->getAssetFromSourcePath("{$workspace}/{$controller['main']}")?->logicalPath,
         $manifest['symfony']['controllers'],
     ))->toBe([
         'core' => '@sylament/support/controllers/core_controller.js',

@@ -16,17 +16,17 @@ use Sylament\Tests\Fixtures\Panels\Selectors;
 
 it("draws the panel's pages, resources and items sorted as one list, bucketed into the groups registered by key or label, then the unregistered ones", function (): void {
     $page = $this->visit('/panel-branded');
-    $labels = fn (string $scope): array => $page->filter($scope . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn ($label): string => $label->text());
+    $labels = fn(string $scope): array => $page->filter($scope . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn($label): string => $label->text());
 
     expect($labels(Selectors::NAVIGATION))->toBe(['Pinned', 'Overview', 'Articles', 'Year End Report Page', 'Quarterly', 'Catalogue', 'Glossary'])
-        ->and($page->filter(Selectors::NAVIGATION . ' [data-group-label]')->each(fn ($group): ?string => $group->attr('data-group-label')))->toBe(['Reports', 'Library', 'Misc'])
+        ->and($page->filter(Selectors::NAVIGATION . ' [data-group-label]')->each(fn($group): ?string => $group->attr('data-group-label')))->toBe(['Reports', 'Library', 'Misc'])
         ->and($labels(Selectors::navigationGroup('Library')))->toBe(['Catalogue']);
 });
 
 it('assembles the same navigation on every call, leaving the registered groups as they were', function (): void {
     $panel = $this::getContainer()->get(PanelRegistry::class)->get('panel-branded');
-    $labels = static fn (array $groups): array => array_map(
-        static fn (NavigationGroup $group): array => [$group->getLabel(), array_map(static fn (NavigationItem $item): string => $item->getLabel(), $group->getItems())],
+    $labels = static fn(array $groups): array => array_map(
+        static fn(NavigationGroup $group): array => [$group->getLabel(), array_map(static fn(NavigationItem $item): string => $item->getLabel(), $group->getItems())],
         $groups,
     );
 
@@ -41,14 +41,14 @@ it('refuses resource navigation on a panel built with new, which assembles the r
     $pages = new Panel()->id('shell')->pages([SluggedSettingsPage::class]);
     $resources = new Panel()->id('panel-new')->resources([ArticleResource::class]);
 
-    expect(array_map(static fn (NavigationItem $item): string => $item->getLabel(), $pages->getNavigation()[0]->getItems()))->toBe(['Slugged Settings Page'])
-        ->and(fn (): array => $resources->getNavigation())->toThrow(LogicException::class, 'Resource navigation needs the container-built panel — build panels through a PanelProvider.');
+    expect(array_map(static fn(NavigationItem $item): string => $item->getLabel(), $pages->getNavigation()[0]->getItems()))->toBe(['Slugged Settings Page'])
+        ->and(fn(): array => $resources->getNavigation())->toThrow(LogicException::class, 'Resource navigation needs the container-built panel — build panels through a PanelProvider.');
 });
 
 it('places a registered group given as a message by its translated label, ahead of an unregistered one sorted before it', function (): void {
     $page = $this->visit('/translated/translated-desk-page');
 
-    expect($page->filter(Selectors::NAVIGATION . ' [data-group-label]')->each(fn ($group): ?string => $group->attr('data-group-label')))->toBe(['Library (translated)', 'Misc']);
+    expect($page->filter(Selectors::NAVIGATION . ' [data-group-label]')->each(fn($group): ?string => $group->attr('data-group-label')))->toBe(['Library (translated)', 'Misc']);
 });
 
 it('answers a registered group given as a message by its translation, and a NavigationGroup as registered', function (): void {
@@ -65,9 +65,9 @@ describe('enum groups', function (): void {
             NavigationItem::make('Almanac')->group(ShelfGroup::Books)->url('/almanac'),
         ])->getNavigation();
 
-        expect(array_map(static fn (NavigationGroup $group): array => [(string) $group->getLabel(), $group->getIcon(), $group->isCollapsible(), $group->isCollapsed()], $navigation))
+        expect(array_map(static fn(NavigationGroup $group): array => [(string) $group->getLabel(), $group->getIcon(), $group->isCollapsible(), $group->isCollapsed()], $navigation))
             ->toBe([['Books (translated)', 'support:star', false, false], ['<em>Maps</em>', null, true, true]])
-            ->and(fn (): Panel => Panel::make()->id('panel-enum')->navigationGroups('Shelves'))
+            ->and(fn(): Panel => Panel::make()->id('panel-enum')->navigationGroups('Shelves'))
             ->toThrow(LogicException::class, 'Enum class [Shelves] does not exist for navigation groups.');
     });
 
@@ -86,7 +86,7 @@ describe('enum groups', function (): void {
             ])
             ->getNavigation();
 
-        expect(array_map(static fn (NavigationGroup $group): ?string => $group->getLabel() === null ? null : (string) $group->getLabel(), $navigation))
+        expect(array_map(static fn(NavigationGroup $group): ?string => $group->getLabel() === null ? null : (string) $group->getLabel(), $navigation))
             ->toBe([null, 'Reports', 'Registered maps', 'Novels', 'Poems', 'Books (translated)', 'Periodicals (translated)', 'Zeta'])
             ->and([$navigation[5]->getIcon(), $navigation[5]->isCollapsible()])->toBe(['support:star', true]);
     });
@@ -97,7 +97,7 @@ describe('enum groups', function (): void {
             NavigationItem::make('Thrillers')->group('Novels')->url('/thrillers'),
         ])->getNavigation();
 
-        expect(array_map(static fn (NavigationGroup $group): array => [$group->getLabel(), array_map(static fn (NavigationItem $item): string => (string) $item->getLabel(), $group->getItems())], $navigation))
+        expect(array_map(static fn(NavigationGroup $group): array => [$group->getLabel(), array_map(static fn(NavigationItem $item): string => (string) $item->getLabel(), $group->getItems())], $navigation))
             ->toBe([['Novels', ['Sagas']], ['Novels', ['Thrillers']]]);
     });
 });
@@ -115,9 +115,9 @@ describe('nesting', function (): void {
             NavigationItem::make('Placeholder'),
         ])->getNavigation();
 
-        $tree = static fn (NavigationItem $item): array => [(string) $item->getLabel(), array_map(static fn (NavigationItem $child): string => (string) $child->getLabel(), $item->getChildItems())];
+        $tree = static fn(NavigationItem $item): array => [(string) $item->getLabel(), array_map(static fn(NavigationItem $child): string => (string) $child->getLabel(), $item->getChildItems())];
 
-        expect(array_map(static fn (NavigationGroup $group): array => array_map($tree, $group->getItems()), $navigation))
+        expect(array_map(static fn(NavigationGroup $group): array => array_map($tree, $group->getItems()), $navigation))
             ->toBe([[['Shelves', ['Poems', 'Novels']], ['Reading room', ['Carrels']]]]);
     });
 
@@ -131,7 +131,7 @@ describe('nesting', function (): void {
             ]),
         ]);
 
-        $active = static fn (): bool => $panel->getNavigation()[0]->getItems()[0]->hasActiveChildItems();
+        $active = static fn(): bool => $panel->getNavigation()[0]->getItems()[0]->hasActiveChildItems();
 
         expect([$active(), $active(), $asked])->toBe([true, false, 2]);
     });
@@ -152,16 +152,16 @@ describe('builder', function (): void {
 
         $navigation = $panel->getNavigation();
 
-        expect(array_map(static fn (NavigationGroup $group): array => [$group->getLabel(), $group->isCollapsible(), array_map(static fn (NavigationItem $item): string => (string) $item->getLabel(), $group->getItems())], $navigation))
+        expect(array_map(static fn(NavigationGroup $group): array => [$group->getLabel(), $group->isCollapsible(), array_map(static fn(NavigationItem $item): string => (string) $item->getLabel(), $group->getItems())], $navigation))
             ->toBe([[null, false, ['shell']], ['Archive', false, ['Old', 'Older']]])
             ->and($calls)->toBe(1)
             ->and([$panel->hasNavigation(), $panel->hasNavigationBuilder()])->toBe([true, true]);
     });
 
     it('turns the navigation off for a closure answering false, and keeps the derived one for a closure answering true', function (): void {
-        $derived = Panel::make()->id('shell')->pages([SluggedSettingsPage::class])->navigation(fn (): bool => true);
+        $derived = Panel::make()->id('shell')->pages([SluggedSettingsPage::class])->navigation(fn(): bool => true);
 
-        expect(Panel::make()->id('shell')->navigation(fn (): bool => false)->hasNavigation())->toBeFalse()
+        expect(Panel::make()->id('shell')->navigation(fn(): bool => false)->hasNavigation())->toBeFalse()
             ->and([$derived->hasNavigation(), $derived->hasNavigationBuilder(), (string) $derived->getNavigation()[0]->getItems()[0]->getLabel()])->toBe([true, false, 'Slugged Settings Page']);
     });
 

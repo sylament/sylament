@@ -19,8 +19,7 @@ final readonly class LocaleQueryListener
 {
     public function __construct(
         private LocaleSwitcher $localeSwitcher,
-    ) {
-    }
+    ) {}
 
     #[AsEventListener(event: KernelEvents::REQUEST, priority: 20)]
     public function onRequest(RequestEvent $event): void

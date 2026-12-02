@@ -50,7 +50,7 @@ describe('normalize', function (): void {
         $host = new RecordMappingHost();
         $schema = $host->mapping(KeyValue::make('pairs'));
 
-        expect(fn (): Schema => $schema->fill(['pairs' => $pairs]))->toThrow($exception, $message);
+        expect(fn(): Schema => $schema->fill(['pairs' => $pairs]))->toThrow($exception, $message);
     })->with([
         'malformed JSON' => ['{"colour":', JsonException::class, 'Syntax error'],
         'the JSON of a scalar' => ['5', LogicException::class, 'KeyValueStateCast met a int state; a key-value state is a list of rows, a map, or the JSON string of either.'],

@@ -123,7 +123,7 @@ trait PanelsHelpers
                 $descendant->removeAttribute('id');
             }
 
-            foreach (['data-controller' => static fn (string $token): bool => $token !== 'live', 'data-action' => static fn (string $token): bool => !str_contains($token, '->live#') && !str_starts_with($token, 'live#')] as $name => $keep) {
+            foreach (['data-controller' => static fn(string $token): bool => $token !== 'live', 'data-action' => static fn(string $token): bool => !str_contains($token, '->live#') && !str_starts_with($token, 'live#')] as $name => $keep) {
                 if (!$descendant->hasAttribute($name)) {
                     continue;
                 }
@@ -177,7 +177,7 @@ trait PanelsHelpers
 
         foreach ($search->filter(Selectors::GLOBAL_SEARCH_RESULT_GROUP) as $group) {
             $group = new Crawler($group);
-            $categories[$group->filter(Selectors::GLOBAL_SEARCH_RESULT_GROUP_HEADING)->text()] = $group->filter(Selectors::GLOBAL_SEARCH_RESULT_HEADING)->each(fn (Crawler $heading): string => $heading->text());
+            $categories[$group->filter(Selectors::GLOBAL_SEARCH_RESULT_GROUP_HEADING)->text()] = $group->filter(Selectors::GLOBAL_SEARCH_RESULT_HEADING)->each(fn(Crawler $heading): string => $heading->text());
         }
 
         return $categories;
@@ -192,7 +192,7 @@ trait PanelsHelpers
      */
     protected static function globalSearchTitles(array $results): array
     {
-        return array_values(array_map(static fn (GlobalSearchResult $result): string => $result->title instanceof TranslatableInterface ? throw new LogicException('A message title is translated by the search component, so a title read here is a string or a Markup.') : (string) $result->title, $results));
+        return array_values(array_map(static fn(GlobalSearchResult $result): string => $result->title instanceof TranslatableInterface ? throw new LogicException('A message title is translated by the search component, so a title read here is a string or a Markup.') : (string) $result->title, $results));
     }
 
     /**
@@ -202,7 +202,7 @@ trait PanelsHelpers
      */
     protected static function globalSearchUrls(GlobalSearchResults $results): array
     {
-        return array_map(static fn (array $category): array => array_values(array_map(static fn (GlobalSearchResult $result): string => $result->url, $category)), $results->getCategories());
+        return array_map(static fn(array $category): array => array_values(array_map(static fn(GlobalSearchResult $result): string => $result->url, $category)), $results->getCategories());
     }
 
     /**
@@ -256,18 +256,17 @@ trait PanelsHelpers
                 private Closure $record,
                 private ?Throwable $resolveFailure,
                 private ?Throwable $downloadFailure,
-            ) {
-            }
+            ) {}
 
             public function resolvePackages(array $packagesToRequire): array
             {
-                ($this->record)('resolve ' . implode(' ', array_map(static fn (PackageRequireOptions $options): string => "{$options->importName}@{$options->versionConstraint}", $packagesToRequire)));
+                ($this->record)('resolve ' . implode(' ', array_map(static fn(PackageRequireOptions $options): string => "{$options->importName}@{$options->versionConstraint}", $packagesToRequire)));
 
                 if ($this->resolveFailure instanceof Throwable) {
                     throw $this->resolveFailure;
                 }
 
-                return array_values(array_map(static fn (PackageRequireOptions $options): ResolvedImportMapPackage => new ResolvedImportMapPackage($options, (string) preg_replace('/^[\^~]/', '', (string) $options->versionConstraint), ImportMapType::JS), $packagesToRequire));
+                return array_values(array_map(static fn(PackageRequireOptions $options): ResolvedImportMapPackage => new ResolvedImportMapPackage($options, (string) preg_replace('/^[\^~]/', '', (string) $options->versionConstraint), ImportMapType::JS), $packagesToRequire));
             }
 
             public function downloadPackages(array $importMapEntries, ?callable $progressCallback = null): array
@@ -278,14 +277,14 @@ trait PanelsHelpers
                     throw $this->downloadFailure;
                 }
 
-                return array_map(static fn (ImportMapEntry $entry): array => ['content' => "export default '{$entry->importName}@{$entry->version}';\n", 'dependencies' => [], 'extraFiles' => []], $importMapEntries);
+                return array_map(static fn(ImportMapEntry $entry): array => ['content' => "export default '{$entry->importName}@{$entry->version}';\n", 'dependencies' => [], 'extraFiles' => []], $importMapEntries);
             }
         };
         $installedPackages = FixtureInstalledPackageReader::of($projectDirectory, $packages);
         $repository = static::fixtureAssetRepository($projectDirectory, $installedPackages);
         $assetMapper = new AssetMapper(
             $repository,
-            new MappedAssetFactory(new PublicAssetsPathResolver(), new AssetMapperCompiler([], static fn (): never => throw new LogicException('The install command compiled an asset.')), $projectDirectory . '/assets/vendor'),
+            new MappedAssetFactory(new PublicAssetsPathResolver(), new AssetMapperCompiler([], static fn(): never => throw new LogicException('The install command compiled an asset.')), $projectDirectory . '/assets/vendor'),
             new CompiledAssetMapperConfigReader($projectDirectory . '/public/assets'),
         );
         $container = static::getContainer();
@@ -457,10 +456,8 @@ trait PanelsHelpers
      */
     protected static function panelRegistryOf(Panel ...$panels): PanelRegistry
     {
-        return new PanelRegistry(array_map(static fn (Panel $built): PanelProvider => new class ($built) extends PanelProvider {
-            public function __construct(private readonly Panel $built)
-            {
-            }
+        return new PanelRegistry(array_map(static fn(Panel $built): PanelProvider => new class ($built) extends PanelProvider {
+            public function __construct(private readonly Panel $built) {}
 
             public function panel(Panel $panel): Panel
             {

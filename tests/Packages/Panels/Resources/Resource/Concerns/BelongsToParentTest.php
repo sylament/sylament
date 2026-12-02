@@ -43,8 +43,8 @@ use Symfony\Component\Routing\RouteCollection;
  */
 
 beforeEach(function (): void {
-    $this->resource = fn (string $class): Resource => $this::getContainer()->get(ResourceRegistry::class)->get($class);
-    $this->routes = fn (PanelProvider $provider): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([$provider]), $this::getContainer()->get(ResourceRegistry::class));
+    $this->resource = fn(string $class): Resource => $this::getContainer()->get(ResourceRegistry::class)->get($class);
+    $this->routes = fn(PanelProvider $provider): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([$provider]), $this::getContainer()->get(ResourceRegistry::class));
 });
 
 describe('the registration', function (): void {
@@ -86,7 +86,7 @@ describe('the parent relationship', function (): void {
     });
 
     it('refuses to derive the relationship when no association or several target its record, naming both records and the fix', function (string $resource, string $message): void {
-        expect(fn (): string => ($this->resource)($resource)->getParentRelationshipName())->toThrow(LogicException::class, $message);
+        expect(fn(): string => ($this->resource)($resource)->getParentRelationshipName())->toThrow(LogicException::class, $message);
     })->with([
         'none' => [DockedSeedlingResource::class, sprintf('Resource [%s] cannot derive its parent relationship from [%s]: 0 association(s) target [%s]. Override getParentResourceRegistration() and call ->relationship() naming the association.', DockedSeedlingResource::class, Dock::class, Seedling::class)],
         'several' => [AmbiguousVoyageResource::class, sprintf('Resource [%s] cannot derive its parent relationship from [%s]: 2 association(s) target [%s]. Override getParentResourceRegistration() and call ->relationship() naming the association.', AmbiguousVoyageResource::class, Dock::class, Voyage::class)],
@@ -110,7 +110,7 @@ describe('the parent scope', function (): void {
         $this->seed($rose, $oak, ...$records($rose, $oak));
 
         $scoped = ($this->resource)($resource)->getParentScopedRecordQuery($this->entityManager()->find(Garden::class, $rose->id));
-        $names = array_map(static fn (Plant|Seedling $record): string => $record->name, $scoped->getQuery()->getResult());
+        $names = array_map(static fn(Plant|Seedling $record): string => $record->name, $scoped->getQuery()->getResult());
 
         expect($names)->toEqualCanonicalizing(['Fern', 'Sage']);
     })->with([
@@ -137,7 +137,7 @@ describe('the parent scope', function (): void {
     it('refuses a record query naming no root alias, by the resource', function (): void {
         $this->seed($rose = new Garden('Rose'));
 
-        expect(fn (): mixed => ($this->resource)(RootlessSeedlingResource::class)->getParentScopedRecordQuery($rose))
+        expect(fn(): mixed => ($this->resource)(RootlessSeedlingResource::class)->getParentScopedRecordQuery($rose))
             ->toThrow(LogicException::class, sprintf('The record query of resource [%s] names no root alias to scope to its parent record.', RootlessSeedlingResource::class));
     });
 });
@@ -150,7 +150,7 @@ describe('the attach', function (): void {
 
         ($this->resource)($resource)->attachRecordToParent($child, $rose);
 
-        expect(array_filter($this->statementsRun(), static fn (string $statement): bool => !str_starts_with($statement, 'SELECT')))->toBe([])
+        expect(array_filter($this->statementsRun(), static fn(string $statement): bool => !str_starts_with($statement, 'SELECT')))->toBe([])
             ->and($holds($child, $rose))->toBeTrue();
 
         $this->entityManager()->persist($child);
@@ -159,8 +159,8 @@ describe('the attach', function (): void {
 
         expect($holds($this->reload($child), $this->reload($rose)))->toBeTrue();
     })->with([
-        'a one-to-many the child owns' => [GardenSeedlingResource::class, static fn (): Seedling => new Seedling('Fern'), static fn (Seedling $seedling, Garden $garden): bool => $seedling->garden?->id === $garden->id],
-        'a many-to-many the parent owns' => [GardenPlantResource::class, static fn (): Plant => new Plant('Fern'), static fn (Plant $plant, Garden $garden): bool => $garden->plants->exists(static fn (int $key, Plant $held): bool => $held->name === $plant->name)],
+        'a one-to-many the child owns' => [GardenSeedlingResource::class, static fn(): Seedling => new Seedling('Fern'), static fn(Seedling $seedling, Garden $garden): bool => $seedling->garden?->id === $garden->id],
+        'a many-to-many the parent owns' => [GardenPlantResource::class, static fn(): Plant => new Plant('Fern'), static fn(Plant $plant, Garden $garden): bool => $garden->plants->exists(static fn(int $key, Plant $held): bool => $held->name === $plant->name)],
     ]);
 });
 
@@ -187,7 +187,7 @@ describe('routes', function (): void {
             }
         };
 
-        expect(fn (): RouteCollection => ($this->routes)($orphan))
+        expect(fn(): RouteCollection => ($this->routes)($orphan))
             ->toThrow(LogicException::class, sprintf('Resource "%s" nests under "%s", which panel "nested-orphan" does not register — register the parent on the panel.', GardenSeedlingResource::class, GardenResource::class));
     });
 
@@ -196,9 +196,7 @@ describe('routes', function (): void {
             /**
              * @param list<class-string<Resource>> $resources
              */
-            public function __construct(private readonly array $resources)
-            {
-            }
+            public function __construct(private readonly array $resources) {}
 
             public function panel(Panel $panel): Panel
             {
@@ -206,7 +204,7 @@ describe('routes', function (): void {
             }
         };
 
-        expect(fn (): RouteCollection => ($this->routes)($colliding))->toThrow(LogicException::class, $message);
+        expect(fn(): RouteCollection => ($this->routes)($colliding))->toThrow(LogicException::class, $message);
     })->with([
         'the record parameter' => [[GardenResource::class, RecordParameterSeedlingResource::class], sprintf('Nested resource "%s" derives the route parameter "{record}", which collides with the record parameter.', RecordParameterSeedlingResource::class)],
         "an ancestor's" => [[StockedLarderResource::class, LarderBinResource::class, RepeatedParameterNoteResource::class], sprintf('Nested resource "%s" derives the route parameter "{larder}", which collides with an ancestor parameter.', RepeatedParameterNoteResource::class)],
@@ -240,17 +238,17 @@ describe('urls', function (): void {
             ->and($seedlings->getUrl('edit', ['garden' => $rose->id, 'record' => $fern->id], isAbsolute: false, panel: 'nested'))->toBe($seedlingUrl)
             ->and($seedlings->getUrl('edit', ['garden' => $rose, 'record' => $fern->id], isAbsolute: false, panel: 'nested'))->toBe($seedlingUrl)
             ->and($this->notes->getUrl('edit', ['larder' => $this->pantry, 'bin' => $this->bin, 'record' => $this->note], isAbsolute: false, panel: 'nested'))->toBe($this->noteUrl)
-            ->and(fn (): string => $seedlings->getUrl('edit', ['record' => $fern], panel: 'nested'))->toThrow(MissingMandatoryParametersException::class, '"garden"');
+            ->and(fn(): string => $seedlings->getUrl('edit', ['record' => $fern], panel: 'nested'))->toThrow(MissingMandatoryParametersException::class, '"garden"');
     });
 
     it("guesses, only when asked, each ancestor the record reaches through its own associations, walking through an ancestor passed as a key and trusting it", function (): void {
         $note = $this->entityManager()->find(LarderBinNote::class, $this->note->id);
-        $guess = fn (array $parameters): string => $this->notes->getUrl('edit', $parameters, isAbsolute: false, panel: 'nested', shouldGuessMissingParameters: true);
+        $guess = fn(array $parameters): string => $this->notes->getUrl('edit', $parameters, isAbsolute: false, panel: 'nested', shouldGuessMissingParameters: true);
 
         expect($guess(['record' => $note]))->toBe($this->noteUrl)
             ->and($guess(['record' => $note, 'bin' => 'B1']))->toBe($this->noteUrl)
             ->and($guess(['record' => $note, 'bin' => 'C1']))->toBe("/nested/stocked-larders/{$this->pantry->id}/larder-bins/C1/larder-bin-notes/{$this->note->id}/edit")
-            ->and(fn (): string => $this->notes->getUrl('edit', ['record' => $note], panel: 'nested'))->toThrow(MissingMandatoryParametersException::class, '"larder", "bin"');
+            ->and(fn(): string => $this->notes->getUrl('edit', ['record' => $note], panel: 'nested'))->toThrow(MissingMandatoryParametersException::class, '"larder", "bin"');
     });
 
     it('guesses no parent across a many-to-many', function (): void {
@@ -258,7 +256,7 @@ describe('urls', function (): void {
         $rose->addPlant($fern = new Plant('Fern'));
         $this->seed($rose, $fern);
 
-        expect(fn (): string => ($this->resource)(GardenPlantResource::class)->getUrl('edit', ['record' => $this->entityManager()->find(Plant::class, $fern->id)], panel: 'nested', shouldGuessMissingParameters: true))
+        expect(fn(): string => ($this->resource)(GardenPlantResource::class)->getUrl('edit', ['record' => $this->entityManager()->find(Plant::class, $fern->id)], panel: 'nested', shouldGuessMissingParameters: true))
             ->toThrow(MissingMandatoryParametersException::class, '"gardens"');
     });
 
@@ -276,7 +274,7 @@ describe('urls', function (): void {
     ]);
 
     it("names the parent page's record as the parameter missing from an index URL asked for without its parent", function (): void {
-        expect(fn (): string => ($this->resource)(GardenSeedlingResource::class)->getIndexUrl(panel: 'nested'))
+        expect(fn(): string => ($this->resource)(GardenSeedlingResource::class)->getIndexUrl(panel: 'nested'))
             ->toThrow(MissingMandatoryParametersException::class, 'Some mandatory parameters are missing ("record") to generate a URL for route "sylament.nested.resources.gardens.edit".');
     });
 });
@@ -293,7 +291,7 @@ describe('navigation and search', function (): void {
         $items = ($this->resource)(GardenSeedlingResource::class)->getNavigationItems($this::getContainer()->get(PanelRegistry::class)->get('nested'));
 
         expect($page->filter(Selectors::ACTIVE_NAVIGATION_ITEM)->text())->toBe('Gardens')
-            ->and($page->filter(Selectors::NAVIGATION_ITEM . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(static fn (Crawler $item): string => $item->text()))
+            ->and($page->filter(Selectors::NAVIGATION_ITEM . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(static fn(Crawler $item): string => $item->text()))
             ->toContain('Gardens', 'Larders')
             ->not->toContain('Seedlings')
             ->and($items)->toHaveCount(1)

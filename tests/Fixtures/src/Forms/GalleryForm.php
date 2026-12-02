@@ -64,19 +64,19 @@ class GalleryForm implements InteractsWithSchemas
                     ->storeFileNamesIn('galleryNames')
                     ->openable()
                     ->downloadable()
-                    ->getOpenableFileUrlUsing(static fn (string $file): string => '/open/' . $file)
-                    ->getDownloadableFileUrlUsing(static fn (): string => 'javascript:alert(1)'),
+                    ->getOpenableFileUrlUsing(static fn(string $file): string => '/open/' . $file)
+                    ->getDownloadableFileUrlUsing(static fn(): string => 'javascript:alert(1)'),
                 FileUpload::make('closed')
                     ->multiple()
-                    ->getOpenableFileUrlUsing(static fn (string $file): string => '/open/' . $file)
-                    ->getDownloadableFileUrlUsing(static fn (string $file): string => '/download/' . $file),
+                    ->getOpenableFileUrlUsing(static fn(string $file): string => '/open/' . $file)
+                    ->getDownloadableFileUrlUsing(static fn(string $file): string => '/download/' . $file),
                 FileUpload::make('downloads')
                     ->multiple()
                     ->downloadable()
-                    ->getDownloadableFileUrlUsing(static fn (string $file): string => '/download/' . $file),
+                    ->getDownloadableFileUrlUsing(static fn(string $file): string => '/download/' . $file),
                 FileUpload::make('described')
                     ->multiple()
-                    ->getUploadedFileUsing(static fn (string $file, array $storedFileNames): array => ['name' => 'Described ' . $file, 'size' => count($storedFileNames), 'type' => 'text/plain', 'url' => 'javascript:alert(1)']),
+                    ->getUploadedFileUsing(static fn(string $file, array $storedFileNames): array => ['name' => 'Described ' . $file, 'size' => count($storedFileNames), 'type' => 'text/plain', 'url' => 'javascript:alert(1)']),
                 FileUpload::make('fixed')->multiple(),
                 FileUpload::make('capped')->multiple()->maxFiles(1),
                 FileUpload::make('brief')->multiple()->nestedRecursiveConstraint(new Length(max: 5)),

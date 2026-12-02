@@ -24,6 +24,5 @@ class TramGauge
     public function __construct(
         #[ORM\Column]
         public string $name = '',
-    ) {
-    }
+    ) {}
 }

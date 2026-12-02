@@ -25,8 +25,7 @@ final readonly class DetailFile
         public array $owns,
         public array $surface,
         public array $sections,
-    ) {
-    }
+    ) {}
 
     public function status(): Status
     {
@@ -42,7 +41,7 @@ final readonly class DetailFile
      */
     public function open(): array
     {
-        $count = static fn (Status $status, array $statuses): int => count(array_keys($statuses, $status, true));
+        $count = static fn(Status $status, array $statuses): int => count(array_keys($statuses, $status, true));
         $statuses = $this->statuses();
 
         return [
@@ -71,6 +70,6 @@ final readonly class DetailFile
 
     private function unaudited(): bool
     {
-        return array_any($this->surface, fn (Table $table): bool => $table->unaudited);
+        return array_any($this->surface, fn(Table $table): bool => $table->unaudited);
     }
 }

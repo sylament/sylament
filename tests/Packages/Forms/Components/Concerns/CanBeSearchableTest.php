@@ -20,7 +20,7 @@ it('switches the select to the JS control with its search box on, and searchable
 
 it('hands the control its four messages, the defaults until a field sets its own', function (): void {
     $messages = ['noOptionsMessage', 'noSearchResultsMessage', 'searchPrompt', 'searchingMessage'];
-    $read = fn (Select $select): array => array_combine($messages, array_map(fn (string $name): mixed => $this->selectControllerValue($this->renderSchemaComponent($select), $name), $messages));
+    $read = fn(Select $select): array => array_combine($messages, array_map(fn(string $name): mixed => $this->selectControllerValue($this->renderSchemaComponent($select), $name), $messages));
 
     expect($read(Select::make('plant')->options(['fern' => 'Fern'])->searchable()))->toBe([
         'noOptionsMessage' => 'No options available.',
@@ -47,9 +47,9 @@ it('debounces the search by a second unless told otherwise', function (): void {
 it('matches typed text against the option labels by default, and against what the two switches turn on', function (Closure $configure, array $fields): void {
     expect($this->selectControllerValue($this->renderSchemaComponent($configure(Select::make('plant')->options(['fern' => 'Fern'])->searchable())), 'searchFields'))->toBe($fields);
 })->with([
-    'by default' => [static fn (Select $select): Select => $select, ['label']],
-    'values instead' => [static fn (Select $select): Select => $select->searchValues()->searchLabels(false), ['value']],
-    'labels switched off by null' => [static fn (Select $select): Select => $select->searchLabels(null), []],
+    'by default' => [static fn(Select $select): Select => $select, ['label']],
+    'values instead' => [static fn(Select $select): Select => $select->searchValues()->searchLabels(false), ['value']],
+    'labels switched off by null' => [static fn(Select $select): Select => $select->searchLabels(null), []],
 ]);
 
 it('translates each of the four messages given as a message', function (): void {
@@ -61,7 +61,7 @@ it('translates each of the four messages given as a message', function (): void 
         ->searchingMessage(t('search.searching', [], 'fixtures-forms'));
     $render = $this->renderSchemaComponent($select);
 
-    expect(array_map(fn (string $name): mixed => $this->selectControllerValue($render, $name), $messages))->toBe([
+    expect(array_map(fn(string $name): mixed => $this->selectControllerValue($render, $name), $messages))->toBe([
         'Nothing to pick (translated)',
         'No plant matches (translated)',
         'Type a plant name (translated)',

@@ -34,9 +34,9 @@ it('keeps a hidden label for screen readers alone, whichever body renders it', f
     expect($label->text())->toBe('Shelf')
         ->and($label->matches(SupportSelectors::SCREEN_READER_ONLY))->toBeTrue();
 })->with([
-    'a text body' => [fn (): Summarizer => Sum::make(), 'text', 'position'],
-    'a range body' => [fn (): Summarizer => Range::make(), 'range', 'position'],
-    'a values body' => [fn (): Summarizer => Values::make(), 'values', 'seal'],
+    'a text body' => [fn(): Summarizer => Sum::make(), 'text', 'position'],
+    'a range body' => [fn(): Summarizer => Range::make(), 'range', 'position'],
+    'a values body' => [fn(): Summarizer => Values::make(), 'values', 'seal'],
 ]);
 
 it('translates a summarizer label under translateLabel(), and drops a label a message resolves to blank', function (): void {

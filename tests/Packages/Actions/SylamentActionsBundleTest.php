@@ -28,7 +28,7 @@ it('registers every action and action group at the package root as a service, so
     }
 
     expect($classes)->toContain(Action::class, ActionGroup::class, DeleteBulkAction::class)
-        ->and(array_values(array_filter($classes, fn (string $class): bool => !$this::getContainer()->has($class))))->toBe([]);
+        ->and(array_values(array_filter($classes, fn(string $class): bool => !$this::getContainer()->has($class))))->toBe([]);
 });
 
 it('serves the controller its manifest names through AssetMapper as @sylament/actions', function (): void {

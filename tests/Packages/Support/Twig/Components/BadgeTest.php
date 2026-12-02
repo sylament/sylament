@@ -105,8 +105,8 @@ it('shows its remove button in place of an icon positioned after its label', fun
 
 it("renders an application's override of its icon wherever the icon sits, and none without an icon", function (): void {
     $this::bootKernel(['environment' => 'template_overrides']);
-    $order = static fn (Crawler $badge): array => $badge->filter(SupportSelectors::BADGE_LABEL_CONTAINER . ', [data-fixture-override="badge_icon"]')
-        ->each(static fn (Crawler $element): string => $element->attr('data-fixture-override') ?? 'label');
+    $order = static fn(Crawler $badge): array => $badge->filter(SupportSelectors::BADGE_LABEL_CONTAINER . ', [data-fixture-override="badge_icon"]')
+        ->each(static fn(Crawler $element): string => $element->attr('data-fixture-override') ?? 'label');
 
     expect($order($this->renderTwigComponent('SylamentSupport:Badge', ['icon' => 'support:star'], content: 'Urgent')->crawler()))->toBe(['badge_icon', 'label'])
         ->and($order($this->renderTwigComponent('SylamentSupport:Badge', ['icon' => 'support:star', 'iconPosition' => IconPosition::After], content: 'Urgent')->crawler()))->toBe(['label', 'badge_icon'])

@@ -37,16 +37,16 @@ describe('type', function (): void {
     it('renders the type its sugar asks for, the first in order when several do, and text when none does', function (Closure $field, string $type): void {
         expect($this->renderSchemaComponent($field()))->toContainElement("input[name=\"a\"][type=\"{$type}\"]");
     })->with([
-        'plain' => [fn (): TextInput => TextInput::make('a'), 'text'],
-        'email' => [fn (): TextInput => TextInput::make('a')->email(), 'email'],
-        'numeric' => [fn (): TextInput => TextInput::make('a')->numeric(), 'number'],
-        'integer' => [fn (): TextInput => TextInput::make('a')->integer(), 'number'],
-        'password' => [fn (): TextInput => TextInput::make('a')->password(), 'password'],
-        'tel' => [fn (): TextInput => TextInput::make('a')->tel(), 'tel'],
-        'url' => [fn (): TextInput => TextInput::make('a')->url(), 'url'],
-        'email before url' => [fn (): TextInput => TextInput::make('a')->url()->email(), 'email'],
-        'an explicit type over a sugar' => [fn (): TextInput => TextInput::make('a')->email()->type('search'), 'search'],
-        'a sugar whose condition resolves false' => [fn (): TextInput => TextInput::make('a')->email(static fn (): bool => false)->tel(static fn (): bool => false)->url(static fn (): bool => false), 'text'],
+        'plain' => [fn(): TextInput => TextInput::make('a'), 'text'],
+        'email' => [fn(): TextInput => TextInput::make('a')->email(), 'email'],
+        'numeric' => [fn(): TextInput => TextInput::make('a')->numeric(), 'number'],
+        'integer' => [fn(): TextInput => TextInput::make('a')->integer(), 'number'],
+        'password' => [fn(): TextInput => TextInput::make('a')->password(), 'password'],
+        'tel' => [fn(): TextInput => TextInput::make('a')->tel(), 'tel'],
+        'url' => [fn(): TextInput => TextInput::make('a')->url(), 'url'],
+        'email before url' => [fn(): TextInput => TextInput::make('a')->url()->email(), 'email'],
+        'an explicit type over a sugar' => [fn(): TextInput => TextInput::make('a')->email()->type('search'), 'search'],
+        'a sugar whose condition resolves false' => [fn(): TextInput => TextInput::make('a')->email(static fn(): bool => false)->tel(static fn(): bool => false)->url(static fn(): bool => false), 'text'],
     ]);
 });
 
@@ -77,11 +77,11 @@ describe('numeric', function (): void {
     it('renders a number input taking decimals, or whole numbers when integer, and a text input when its condition resolves false', function (Closure $field, string $selector): void {
         expect($this->renderSchemaComponent($field()))->toContainElement($selector);
     })->with([
-        'plain' => [fn (): TextInput => TextInput::make('a'), 'input[name="a"][type="text"]:not([step]):not([inputmode])'],
-        'numeric' => [fn (): TextInput => TextInput::make('a')->numeric(), 'input[name="a"][type="number"][step="any"][inputmode="decimal"]'],
-        'integer' => [fn (): TextInput => TextInput::make('a')->integer(), 'input[name="a"][type="number"][step="1"][inputmode="numeric"]'],
-        'numeric resolving false' => [fn (): TextInput => TextInput::make('a')->numeric(static fn (): bool => false), 'input[name="a"][type="text"]:not([step]):not([inputmode])'],
-        'integer resolving false' => [fn (): TextInput => TextInput::make('a')->integer(static fn (): bool => false), 'input[name="a"][type="text"]:not([step]):not([inputmode])'],
+        'plain' => [fn(): TextInput => TextInput::make('a'), 'input[name="a"][type="text"]:not([step]):not([inputmode])'],
+        'numeric' => [fn(): TextInput => TextInput::make('a')->numeric(), 'input[name="a"][type="number"][step="any"][inputmode="decimal"]'],
+        'integer' => [fn(): TextInput => TextInput::make('a')->integer(), 'input[name="a"][type="number"][step="1"][inputmode="numeric"]'],
+        'numeric resolving false' => [fn(): TextInput => TextInput::make('a')->numeric(static fn(): bool => false), 'input[name="a"][type="text"]:not([step]):not([inputmode])'],
+        'integer resolving false' => [fn(): TextInput => TextInput::make('a')->integer(static fn(): bool => false), 'input[name="a"][type="text"]:not([step]):not([inputmode])'],
     ]);
 
     it('refuses a value that is not a number', function (): void {
@@ -167,8 +167,8 @@ describe('validation arms', function (): void {
             ->call('save')
             ->render()->crawler();
 
-        expect($render->filter(Selectors::FIELD_WRAPPER)->reduce(static fn (Crawler $wrapper): bool => $wrapper->filter('input[name="ordered"]')->count() > 0)
-            ->filter(Selectors::ERROR_MESSAGE)->each(static fn (Crawler $message): string => $message->text()))->toBe([
+        expect($render->filter(Selectors::FIELD_WRAPPER)->reduce(static fn(Crawler $wrapper): bool => $wrapper->filter('input[name="ordered"]')->count() > 0)
+            ->filter(Selectors::ERROR_MESSAGE)->each(static fn(Crawler $message): string => $message->text()))->toBe([
                 'This value is too short. It should have 5 characters or more.',
                 'This value is not valid.',
                 'Pick another value.',
@@ -223,7 +223,7 @@ describe('value bounds', function (): void {
 
 describe('currentPassword()', function (): void {
     it("checks the signed-in user's password only when asked", function (): void {
-        $classes = static fn (TextInput $field): array => array_map(get_class(...), $field->getValidationConstraints());
+        $classes = static fn(TextInput $field): array => array_map(get_class(...), $field->getValidationConstraints());
 
         expect($classes(TextInput::make('current')->password()->currentPassword()))->toContain(UserPassword::class)
             ->and($classes(TextInput::make('current')->password()))->not->toContain(UserPassword::class);
@@ -238,7 +238,7 @@ describe('revealable', function (): void {
     });
 
     it('refuses to reveal a field that is not a password, naming the field', function (): void {
-        expect(fn (): Crawler => $this->renderSchemaComponent(TextInput::make('secret')->revealable()))
+        expect(fn(): Crawler => $this->renderSchemaComponent(TextInput::make('secret')->revealable()))
             ->toThrow(RuntimeError::class, 'The text input [data.secret] is not a [password()], so it cannot be [revealable()].');
     });
 });

@@ -560,13 +560,13 @@ class Color
         [$red1, $green1, $blue1] = self::scanRgbChannels(str_replace(' ', '', self::convertToRgb($color1)), 'rgb(%d,%d,%d)');
         [$red2, $green2, $blue2] = self::scanRgbChannels(str_replace(' ', '', self::convertToRgb($color2)), 'rgb(%d,%d,%d)');
 
-        $luminosity1 = 0.2126 * ($red1 / 255) ** 2.2 +
-            0.7152 * ($green1 / 255) ** 2.2 +
-            0.0722 * ($blue1 / 255) ** 2.2;
+        $luminosity1 = 0.2126 * ($red1 / 255) ** 2.2
+            + 0.7152 * ($green1 / 255) ** 2.2
+            + 0.0722 * ($blue1 / 255) ** 2.2;
 
-        $luminosity2 = 0.2126 * ($red2 / 255) ** 2.2 +
-            0.7152 * ($green2 / 255) ** 2.2 +
-            0.0722 * ($blue2 / 255) ** 2.2;
+        $luminosity2 = 0.2126 * ($red2 / 255) ** 2.2
+            + 0.7152 * ($green2 / 255) ** 2.2
+            + 0.0722 * ($blue2 / 255) ** 2.2;
 
         $lighter = max($luminosity1, $luminosity2);
         $darker = min($luminosity1, $luminosity2);
@@ -645,7 +645,7 @@ class Color
         $isAchromatic = $chroma < 0.03;
 
         return array_map(
-            fn (array $constants): string => "oklch({$constants[0]} " . ($isAchromatic ? '0' : $constants[1]) . " {$hue})",
+            fn(array $constants): string => "oklch({$constants[0]} " . ($isAchromatic ? '0' : $constants[1]) . " {$hue})",
             [
                 50 => [0.97717647058824, 0.01395454545455],
                 100 => [0.95035294117647, 0.03272727272727],

@@ -67,8 +67,7 @@ class ColorManager implements ResetInterface
     public function __construct(
         private readonly ContainerInterface $container,
         private readonly CurrentOverrides $currentOverrides,
-    ) {
-    }
+    ) {}
 
     /**
      * Palettes are checked lazily, by `getColors()`: a colour string becomes a palette only there,
@@ -182,7 +181,7 @@ class ColorManager implements ResetInterface
         return $this->componentClasses[$scopeKey][$componentKey][$color] = [
             ...$classes,
             ...array_map(
-                fn (int $shade, string $key): string => match ($key) {
+                fn(int $shade, string $key): string => match ($key) {
                     'bg' => "sy-bg-color-{$shade}",
                     'dark:bg' => "dark:sy-bg-color-{$shade}",
                     'dark:hover:bg' => "dark:hover:sy-bg-color-{$shade}",
@@ -220,12 +219,12 @@ class ColorManager implements ResetInterface
 
         return $this->componentCustomStyles[$scopeKey][$componentKey][$colorKey] = [
             ...array_map(
-                fn (string $shadeColor, int $shade): string => "--sy-color-{$shade}: " . $this->sanitizeCssColor($shadeColor),
+                fn(string $shadeColor, int $shade): string => "--sy-color-{$shade}: " . $this->sanitizeCssColor($shadeColor),
                 array_values($color),
                 array_keys($color),
             ),
             ...array_map(
-                fn (int $shade, string $key): string => '--sy-' . str_replace(':', '-', $key) . ': ' . ($shade === 0 ? 'oklch(1 0 0)' : "var(--sy-color-{$shade})"),
+                fn(int $shade, string $key): string => '--sy-' . str_replace(':', '-', $key) . ': ' . ($shade === 0 ? 'oklch(1 0 0)' : "var(--sy-color-{$shade})"),
                 array_values($map),
                 array_keys($map),
             ),

@@ -44,11 +44,11 @@ describe('trigger rendering', function (): void {
     it('renders each look through its support primitive, a button unless told otherwise, marked as an action', function (Closure $action, string $look): void {
         expect($this->renderViewComponent($action()))->toContainButtons(Selectors::TRIGGER . $look, ['Save']);
     })->with([
-        'a button by default' => [fn (): Action => Action::make('save'), SupportSelectors::BUTTON],
-        'a badge' => [fn (): Action => Action::make('save')->badge(), SupportSelectors::BADGE],
-        'a dropdown item' => [fn (): Action => Action::make('save')->grouped(), SupportSelectors::DROPDOWN_ITEM],
-        'an icon button' => [fn (): Action => Action::make('save')->iconButton(), SupportSelectors::ICON_BUTTON],
-        'a link' => [fn (): Action => Action::make('save')->link(), SupportSelectors::LINK],
+        'a button by default' => [fn(): Action => Action::make('save'), SupportSelectors::BUTTON],
+        'a badge' => [fn(): Action => Action::make('save')->badge(), SupportSelectors::BADGE],
+        'a dropdown item' => [fn(): Action => Action::make('save')->grouped(), SupportSelectors::DROPDOWN_ITEM],
+        'an icon button' => [fn(): Action => Action::make('save')->iconButton(), SupportSelectors::ICON_BUTTON],
+        'a link' => [fn(): Action => Action::make('save')->link(), SupportSelectors::LINK],
     ]);
 
     it("renders an application's override of a trigger's label around the shipped label", function (): void {
@@ -75,10 +75,10 @@ describe('trigger rendering', function (): void {
     it('renders an uncoloured action in primary', function (Closure $action, string $look): void {
         expect($this->renderViewComponent($action()))->toContainButtons($look . SupportSelectors::COLORED . SupportSelectors::color('primary'), ['Save']);
     })->with([
-        'a badge' => [fn (): Action => Action::make('save')->badge(), SupportSelectors::BADGE],
-        'a button' => [fn (): Action => Action::make('save'), SupportSelectors::BUTTON],
-        'an icon button' => [fn (): Action => Action::make('save')->iconButton(), SupportSelectors::ICON_BUTTON],
-        'a link' => [fn (): Action => Action::make('save')->link(), SupportSelectors::LINK],
+        'a badge' => [fn(): Action => Action::make('save')->badge(), SupportSelectors::BADGE],
+        'a button' => [fn(): Action => Action::make('save'), SupportSelectors::BUTTON],
+        'an icon button' => [fn(): Action => Action::make('save')->iconButton(), SupportSelectors::ICON_BUTTON],
+        'a link' => [fn(): Action => Action::make('save')->link(), SupportSelectors::LINK],
     ]);
 
     it('renders an uncoloured dropdown item gray', function (): void {
@@ -108,8 +108,8 @@ describe('trigger rendering', function (): void {
             ->and($this->renderViewComponent($action()->dispatch(null)))
             ->toContainElement($look . Selectors::LIVE_CLICK . Selectors::liveParameter('action', 'callMountedAction'));
     })->with([
-        'a button' => [fn (): Action => Action::make('notify')->dispatch('saved')->callParent('callMountedAction'), SupportSelectors::BUTTON],
-        'an icon button' => [fn (): Action => Action::make('notify')->iconButton()->dispatch('saved')->callParent('callMountedAction'), SupportSelectors::ICON_BUTTON],
+        'a button' => [fn(): Action => Action::make('notify')->dispatch('saved')->callParent('callMountedAction'), SupportSelectors::BUTTON],
+        'an icon button' => [fn(): Action => Action::make('notify')->iconButton()->dispatch('saved')->callParent('callMountedAction'), SupportSelectors::ICON_BUTTON],
     ]);
 
     it('submits a form with no click binding of its own, keeping its dismiss when it closes', function (): void {
@@ -146,7 +146,7 @@ describe('serialization', function (): void {
             ->url('/inbox', shouldOpenInNewTab: true)
             ->extraAttributes(['data-x' => '1'])
             ->markAsRead()
-            ->action(static fn (): string => 'ran')
+            ->action(static fn(): string => 'ran')
             ->toArray();
 
         $restored = Action::fromArray($payload);
@@ -200,7 +200,7 @@ describe('make()', function (): void {
 
 describe('call()', function (): void {
     it('runs its action with the parameters it is called with and answers what it returns', function (): void {
-        expect(Action::make('greet')->action(static fn (string $tone): string => "said {$tone}")->call(['tone' => 'loudly']))->toBe('said loudly');
+        expect(Action::make('greet')->action(static fn(string $tone): string => "said {$tone}")->call(['tone' => 'loudly']))->toBe('said loudly');
     });
 });
 
@@ -214,7 +214,7 @@ describe('closure injection', function (): void {
     });
 
     it('hands an action outside a table no table, by name or by type', function (): void {
-        expect(Action::make('save')->evaluate(static fn (?Table $table, ?Table $grid): array => [$table, $grid]))->toBe([null, null]);
+        expect(Action::make('save')->evaluate(static fn(?Table $table, ?Table $grid): array => [$table, $grid]))->toBe([null, null]);
     });
 
     it("hands a table's header action the table's record class before any record exists", function (): void {
@@ -234,8 +234,8 @@ describe('closure injection', function (): void {
     });
 
     it('resolves the selected-record names as any other parameter unless the action reads the selection, a flag given as a closure included', function (): void {
-        expect(Action::make('save')->evaluate(static fn (?array $records = ['own']): ?array => $records))->toBe(['own'])
-            ->and(fn (): mixed => Action::make('save')->accessSelectedRecords(static fn (): bool => false)->evaluate(static fn (?array $records): ?array => $records))
+        expect(Action::make('save')->evaluate(static fn(?array $records = ['own']): ?array => $records))->toBe(['own'])
+            ->and(fn(): mixed => Action::make('save')->accessSelectedRecords(static fn(): bool => false)->evaluate(static fn(?array $records): ?array => $records))
             ->toThrow(LogicException::class);
     });
 
@@ -274,21 +274,21 @@ describe('closure injection', function (): void {
     });
 
     it('refuses $get and $set, by name or by type, to an action outside a schema', function (Closure $closure): void {
-        expect(fn (): mixed => Action::make('save')->evaluate($closure))
+        expect(fn(): mixed => Action::make('save')->evaluate($closure))
             ->toThrow(LogicException::class, Action::class);
     })->with([
-        '$get' => [static fn ($get): mixed => $get],
-        '$set' => [static fn ($set): mixed => $set],
-        'a Get' => [static fn (Get $lookup): Get => $lookup],
-        'a Set' => [static fn (Set $write): Set => $write],
+        '$get' => [static fn($get): mixed => $get],
+        '$set' => [static fn($set): mixed => $set],
+        'a Get' => [static fn(Get $lookup): Get => $lookup],
+        'a Set' => [static fn(Set $write): Set => $write],
     ]);
 });
 
 describe('record chain', function (): void {
     it('reaches its own record, else the first its group, its schema, its component or its host has', function (Action $action, Product $record): void {
-        expect($action->evaluate(static fn (mixed $record, ?string $recordClass): array => [$record, $recordClass]))->toEqual([$record, Product::class]);
+        expect($action->evaluate(static fn(mixed $record, ?string $recordClass): array => [$record, $recordClass]))->toEqual([$record, Product::class]);
     })->with([
-        'its own' => fn (): array => [Action::make('edit')->record($lamp = new Product('Own lamp')), $lamp],
+        'its own' => fn(): array => [Action::make('edit')->record($lamp = new Product('Own lamp')), $lamp],
         "its group's" => function (): array {
             ActionGroup::make([$action = Action::make('edit')])->record($lamp = new Product('Group lamp'));
 
@@ -299,7 +299,7 @@ describe('record chain', function (): void {
 
             return [$action, $lamp];
         },
-        "its schema's" => fn (): array => [Action::make('edit')->schemaContainer(new MountedActionsHost()->makeSchema()->record($lamp = new Product('Schema lamp'))), $lamp],
+        "its schema's" => fn(): array => [Action::make('edit')->schemaContainer(new MountedActionsHost()->makeSchema()->record($lamp = new Product('Schema lamp'))), $lamp],
         "its schema's before its component's" => function (): array {
             [$component] = new MountedActionsHost()->makeSchema()->record(new Product('Component lamp'))->components([TextInput::make('name')])->getComponents();
 
@@ -318,15 +318,15 @@ describe('record chain', function (): void {
     ]);
 
     it('reaches its own record class over its record, else the one its group, its schema or its component names before any record exists', function (Action $action): void {
-        expect($action->evaluate(static fn (mixed $record, ?string $recordClass): array => [$record, $recordClass]))->toBe([null, Product::class]);
+        expect($action->evaluate(static fn(mixed $record, ?string $recordClass): array => [$record, $recordClass]))->toBe([null, Product::class]);
     })->with([
-        'its own, over a record of another class' => fn (): Action => Action::make('create')->recordClass(Product::class)->record(new Article('Notes')),
+        'its own, over a record of another class' => fn(): Action => Action::make('create')->recordClass(Product::class)->record(new Article('Notes')),
         "its group's" => function (): Action {
             ActionGroup::make([$action = Action::make('create')])->recordClass(Product::class);
 
             return $action;
         },
-        "its schema's" => fn (): Action => Action::make('create')->schemaContainer(new MountedActionsHost()->makeSchema()->record(Product::class)),
+        "its schema's" => fn(): Action => Action::make('create')->schemaContainer(new MountedActionsHost()->makeSchema()->record(Product::class)),
         "its component's" => function (): Action {
             [$component] = new MountedActionsHost()->makeSchema()->record(Product::class)->components([TextInput::make('name')])->getComponents();
 
@@ -341,7 +341,7 @@ describe('record chain', function (): void {
             $foreign = Action::make('view')->recordClass(Product::class)->record(new stdClass()),
             $plain = Action::make('copy')->recordClass(Product::class),
         ])->record($lamp = new Product('Lamp'));
-        $record = static fn (mixed $record): mixed => $record;
+        $record = static fn(mixed $record): mixed => $record;
 
         expect($empty->evaluate($record))->toEqual(new ArrayObject())
             ->and($key->evaluate($record))->toBe('7')
@@ -384,19 +384,19 @@ describe('context', function (): void {
         expect($trigger->attr('data-live-context-param'))->toBe($context === null ? null : json_encode($context, JSON_THROW_ON_ERROR))
             ->and($trigger->attr('data-live-name-param'))->toBe('edit');
     })->with([
-        'a generated id' => [fn (): Closure => static function (): Product {
+        'a generated id' => [fn(): Closure => static function (): Product {
             $lamp = new Product('Lamp');
             $lamp->id = 5;
 
             return $lamp;
         }, ['recordKey' => '5']],
-        'a key not called id' => [fn (): Closure => static fn (): SkuParcel => new SkuParcel('AB-1'), ['recordKey' => 'AB-1']],
-        'a key of two scalars, one called id' => [fn (): Closure => static fn (): LocalisedLeaflet => new LocalisedLeaflet(5, 'en'), null],
-        'a key that is an association' => [fn (): Closure => static fn (): ParcelWaybill => new ParcelWaybill(new SkuParcel('AB-1')), null],
-        'an unmapped class' => [fn (): Closure => static fn (): object => new class {
+        'a key not called id' => [fn(): Closure => static fn(): SkuParcel => new SkuParcel('AB-1'), ['recordKey' => 'AB-1']],
+        'a key of two scalars, one called id' => [fn(): Closure => static fn(): LocalisedLeaflet => new LocalisedLeaflet(5, 'en'), null],
+        'a key that is an association' => [fn(): Closure => static fn(): ParcelWaybill => new ParcelWaybill(new SkuParcel('AB-1')), null],
+        'an unmapped class' => [fn(): Closure => static fn(): object => new class {
             public int $id = 7;
         }, ['recordKey' => '7']],
-        'an array record' => [fn (): Closure => static fn (): array => [ArrayRecord::getKeyName() => 'k1'], ['recordKey' => 'k1']],
+        'an array record' => [fn(): Closure => static fn(): array => [ArrayRecord::getKeyName() => 'k1'], ['recordKey' => 'k1']],
     ]);
 
     it('puts its schema key on the wire beside its record key, where a modal action it declares carries only the record key', function (): void {
@@ -404,7 +404,7 @@ describe('context', function (): void {
         $lamp->id = 5;
         [$component] = new MountedActionsHost()->makeSchema()->key('form')->components([TextInput::make('code')])->getComponents();
         $outer = Action::make('outer')->schemaComponent($component)->record($lamp)->registerModalActions([Action::make('inner')]);
-        $context = fn (Action $action): ?string => $this->renderViewComponent($action)->filter(Selectors::TRIGGER)->attr('data-live-context-param');
+        $context = fn(Action $action): ?string => $this->renderViewComponent($action)->filter(Selectors::TRIGGER)->attr('data-live-context-param');
 
         expect($context($outer))->toBe('{"recordKey":"5","schemaComponent":"form.code"}')
             ->and($context($outer->getModalAction('inner') ?? throw new LogicException('The outer action declares no [inner] action.')))->toBe('{"recordKey":"5"}');
@@ -413,7 +413,7 @@ describe('context', function (): void {
     it('never puts a record its host supplied by default on the wire', function (): void {
         $action = new RecordDefaultsHost()->getAction('defaulted') ?? throw new LogicException('The host has no [defaulted] action.');
 
-        expect($action->evaluate(static fn (?Product $record): ?string => $record?->name))->toBe('Lamp')
+        expect($action->evaluate(static fn(?Product $record): ?string => $record?->name))->toBe('Lamp')
             ->and($this->renderViewComponent($action)->filter(Selectors::TRIGGER)->attr('data-live-context-param'))->toBeNull();
     });
 
@@ -430,7 +430,7 @@ describe('context', function (): void {
         $tester = $this->createLiveComponent($table);
         $key = $tester->component()->getTableRecordKey($line);
 
-        $contexts = $tester->render()->crawler()->filter(Selectors::liveParameter('name', 'delete'))->each(static fn (Crawler $trigger): ?string => $trigger->attr('data-live-context-param'));
+        $contexts = $tester->render()->crawler()->filter(Selectors::liveParameter('name', 'delete'))->each(static fn(Crawler $trigger): ?string => $trigger->attr('data-live-context-param'));
 
         expect($contexts)->toContain(json_encode(['recordKey' => $key, 'table' => true], JSON_THROW_ON_ERROR));
 
@@ -439,8 +439,8 @@ describe('context', function (): void {
             ->assertCanSeeTableRecords([$sameHead])
             ->assertCanNotSeeTableRecords([$line]);
     })->with([
-        'scalar fields' => fn (): array => [OrderLineTable::class, new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3)],
-        'an association plus a scalar' => fn (): array => [InvoiceLineTable::class, new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3)],
+        'scalar fields' => fn(): array => [OrderLineTable::class, new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3)],
+        'an association plus a scalar' => fn(): array => [InvoiceLineTable::class, new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3)],
     ]);
 });
 
@@ -453,7 +453,7 @@ describe('closure injection by Filament names', function (): void {
     });
 
     it('hands an action outside a schema no operation', function (): void {
-        expect(Action::make('save')->evaluate(static fn (?string $operation, ?string $context, ?string $schemaOperation): array => [$operation, $context, $schemaOperation]))->toBe([null, null, null]);
+        expect(Action::make('save')->evaluate(static fn(?string $operation, ?string $context, ?string $schemaOperation): array => [$operation, $context, $schemaOperation]))->toBe([null, null, null]);
     });
 });
 

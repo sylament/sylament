@@ -51,9 +51,9 @@ beforeEach(function (): void {
 
     $this->seed($this->rose, $this->oak, ...array_values($seedlings));
 
-    $this->seedlingUrl = fn (Garden $garden, Seedling $seedling): string => "/nested/gardens/{$garden->id}/garden-seedlings/{$seedling->id}/edit";
-    $this->crumbs = static fn (Crawler $page): array => $page->filter(SupportSelectors::BREADCRUMB)->each(static fn (Crawler $crumb): array => [$crumb->text(), $crumb->attr('href') === null ? null : parse_url($crumb->attr('href'), PHP_URL_PATH)]);
-    $this->editSeedling = fn (Seedling $seedling): mixed => $this->createLiveComponent(EditGardenSeedling::class, ['record' => $seedling->id, 'parentRecords' => ['garden' => (string) $this->rose->id], 'panelId' => 'nested']);
+    $this->seedlingUrl = fn(Garden $garden, Seedling $seedling): string => "/nested/gardens/{$garden->id}/garden-seedlings/{$seedling->id}/edit";
+    $this->crumbs = static fn(Crawler $page): array => $page->filter(SupportSelectors::BREADCRUMB)->each(static fn(Crawler $crumb): array => [$crumb->text(), $crumb->attr('href') === null ? null : parse_url($crumb->attr('href'), PHP_URL_PATH)]);
+    $this->editSeedling = fn(Seedling $seedling): mixed => $this->createLiveComponent(EditGardenSeedling::class, ['record' => $seedling->id, 'parentRecords' => ['garden' => (string) $this->rose->id], 'panelId' => 'nested']);
 });
 
 describe('the first request', function (): void {
@@ -65,8 +65,8 @@ describe('the first request', function (): void {
             ->and($this->renderedLiveProps($page)['parentRecords'])->toBe(['garden' => (string) $this->rose->id])
             ->and($page->filter(Selectors::PAGE)->count())->toBe(1)
             ->and($page->filter(Selectors::PAGE)->attr('garden'))->toBeNull()
-            ->and(fn (): Crawler => $this->visit(($this->seedlingUrl)($this->oak, $this->fern)))->toThrow(NotFoundHttpException::class)
-            ->and(fn (): Crawler => $this->visit(($this->seedlingUrl)($this->rose, $this->hiddenMoss)))->toThrow(NotFoundHttpException::class);
+            ->and(fn(): Crawler => $this->visit(($this->seedlingUrl)($this->oak, $this->fern)))->toThrow(NotFoundHttpException::class)
+            ->and(fn(): Crawler => $this->visit(($this->seedlingUrl)($this->rose, $this->hiddenMoss)))->toThrow(NotFoundHttpException::class);
     });
 });
 
@@ -83,16 +83,16 @@ describe('the chain', function (): void {
         $cellarBin->addNote($this->cellarNote = new LarderBinNote('Dry'));
         $this->seed($this->pantry, $this->cellar);
 
-        $this->noteUrl = fn (Larder $larder, string $bin, LarderBinNote $note): string => "/nested/stocked-larders/{$larder->id}/larder-bins/{$bin}/larder-bin-notes/{$note->id}/edit";
+        $this->noteUrl = fn(Larder $larder, string $bin, LarderBinNote $note): string => "/nested/stocked-larders/{$larder->id}/larder-bins/{$bin}/larder-bin-notes/{$note->id}/edit";
     });
 
     it('resolves each ancestor root-first, scoped to the one above, refusing a key of another branch or one an ancestor hides at its own step', function (): void {
         $page = $this->visit(($this->noteUrl)($this->pantry, 'B1', $this->note));
 
         expect($page->filter(Selectors::field('text'))->attr('value'))->toBe('Use first')
-            ->and(fn (): Crawler => $this->visit(($this->noteUrl)($this->pantry, 'C1', $this->cellarNote)))->toThrow(NotFoundHttpException::class, sprintf('Parent record [C1] not found for [%s].', LarderBinResource::class))
-            ->and(fn (): Crawler => $this->visit(($this->noteUrl)($this->pantry, LarderBinResource::HIDDEN_PREFIX . '-9', $this->hiddenBinNote)))->toThrow(NotFoundHttpException::class, sprintf('Parent record [%s-9] not found for [%s].', LarderBinResource::HIDDEN_PREFIX, LarderBinResource::class))
-            ->and(fn (): Crawler => $this->visit(($this->noteUrl)($this->pantry, 'B1', $this->cellarNote)))->toThrow(NotFoundHttpException::class);
+            ->and(fn(): Crawler => $this->visit(($this->noteUrl)($this->pantry, 'C1', $this->cellarNote)))->toThrow(NotFoundHttpException::class, sprintf('Parent record [C1] not found for [%s].', LarderBinResource::class))
+            ->and(fn(): Crawler => $this->visit(($this->noteUrl)($this->pantry, LarderBinResource::HIDDEN_PREFIX . '-9', $this->hiddenBinNote)))->toThrow(NotFoundHttpException::class, sprintf('Parent record [%s-9] not found for [%s].', LarderBinResource::HIDDEN_PREFIX, LarderBinResource::class))
+            ->and(fn(): Crawler => $this->visit(($this->noteUrl)($this->pantry, 'B1', $this->cellarNote)))->toThrow(NotFoundHttpException::class);
     });
 
     it('costs one statement per ancestor and one for the record on a GET, its breadcrumbs included', function (): void {
@@ -110,7 +110,7 @@ describe('the chain', function (): void {
         $bin->larder = $this->entityManager()->find(Larder::class, $this->cellar->id);
         $this->entityManager()->flush();
 
-        expect(fn (): mixed => $tester->refresh())->toThrow(NotFoundHttpException::class, sprintf('Parent record [B1] not found for [%s].', LarderBinResource::class));
+        expect(fn(): mixed => $tester->refresh())->toThrow(NotFoundHttpException::class, sprintf('Parent record [B1] not found for [%s].', LarderBinResource::class));
     });
 
     it("answers the record above the page, the very instance the page's record points at, and none on a page nesting under nothing", function (): void {
@@ -140,7 +140,7 @@ describe('the parent title', function (): void {
 
         expect(($this->editSeedling)($this->fern)->component()->getParentRecordTitle())->toBe('Rose')
             ->and($terracePage->getParentRecordTitle())->toBe('Terrace')
-            ->and(fn (): string => $flatPage->getParentRecordTitle())->toThrow(LogicException::class, sprintf('The page [%s] belongs to a resource that names no parent, so it has no parent record to title.', EditArticle::class));
+            ->and(fn(): string => $flatPage->getParentRecordTitle())->toThrow(LogicException::class, sprintf('The page [%s] belongs to a resource that names no parent, so it has no parent record to title.', EditArticle::class));
     });
 });
 
@@ -148,7 +148,7 @@ describe('the scope', function (): void {
     it("resolves a mounted action's client-supplied record key through the parent scope, refusing a record of another parent or one the resource hides", function (Closure $seedling): void {
         $refused = $seedling($this);
 
-        expect(fn (): mixed => ($this->editSeedling)($this->fern)->mountAction(['name' => 'delete', 'context' => ['recordKey' => (string) $refused->id]]))
+        expect(fn(): mixed => ($this->editSeedling)($this->fern)->mountAction(['name' => 'delete', 'context' => ['recordKey' => (string) $refused->id]]))
             ->toThrow(NotFoundHttpException::class);
 
         ($this->editSeedling)($this->fern)
@@ -161,8 +161,8 @@ describe('the scope', function (): void {
             ->and($repository->find($this->fern->id))->not->toBeNull()
             ->and($repository->find($refused->id))->not->toBeNull();
     })->with([
-        'another parent' => [static fn (object $test): Seedling => $test->fennel],
-        'hidden' => [static fn (object $test): Seedling => $test->hiddenMoss],
+        'another parent' => [static fn(object $test): Seedling => $test->fennel],
+        'hidden' => [static fn(object $test): Seedling => $test->hiddenMoss],
     ]);
 });
 
@@ -240,9 +240,9 @@ describe('the urls it mints', function (): void {
 describe('the nested list', function (): void {
     it("lists only its parent's records its own query keeps, linking each to its nested edit page, searching and sorting within them", function (): void {
         $page = $this->visit("/nested/gardens/{$this->rose->id}/garden-seedlings");
-        $editLinks = $page->filter(TablesSelectors::RECORD_ACTIONS . ' a[href]')->each(static fn (Crawler $link): ?string => parse_url((string) $link->attr('href'), PHP_URL_PATH));
+        $editLinks = $page->filter(TablesSelectors::RECORD_ACTIONS . ' a[href]')->each(static fn(Crawler $link): ?string => parse_url((string) $link->attr('href'), PHP_URL_PATH));
 
-        expect($page->filter(TablesSelectors::columnCells('name'))->each(static fn (Crawler $cell): string => $cell->text()))->toEqualCanonicalizing(['Fern', 'Sage'])
+        expect($page->filter(TablesSelectors::columnCells('name'))->each(static fn(Crawler $cell): string => $cell->text()))->toEqualCanonicalizing(['Fern', 'Sage'])
             ->and($editLinks)->toEqualCanonicalizing([($this->seedlingUrl)($this->rose, $this->fern), ($this->seedlingUrl)($this->rose, $this->sage)]);
 
         $this->createLiveComponent(ListGardenSeedlings::class, ['parentRecords' => ['garden' => (string) $this->rose->id], 'panelId' => 'nested'])
@@ -267,7 +267,7 @@ describe('creating under the parent', function (): void {
             ->set('mountedActionsData.0.name', 'Basil')
             ->call('callMountedAction', ['arguments' => []]);
 
-        expect($this->reload($this->rose)->plants->map(static fn (Plant $plant): string => $plant->name)->toArray())->toEqualCanonicalizing(['Tomato', 'Basil']);
+        expect($this->reload($this->rose)->plants->map(static fn(Plant $plant): string => $plant->name)->toArray())->toEqualCanonicalizing(['Tomato', 'Basil']);
     });
 });
 
@@ -287,10 +287,10 @@ describe('a parent of any width', function (): void {
         expect($page->filter(Selectors::field('name'))->attr('value'))->toBe('Fern')
             ->and(($this->crumbs)($page)[1][1])->toBe($parentResource->getUrl($parentPage, ['record' => $own], isAbsolute: false, panel: 'nested'))
             ->and($child->getUrl('edit', ['record' => $this->entityManager()->find(Seedling::class, $fern->id)], isAbsolute: false, panel: 'nested', shouldGuessMissingParameters: true))->toBe($url)
-            ->and(fn (): Crawler => $this->visit($child->getUrl('edit', [$parameter => $other, 'record' => $fern], isAbsolute: false, panel: 'nested')))->toThrow(NotFoundHttpException::class);
+            ->and(fn(): Crawler => $this->visit($child->getUrl('edit', [$parameter => $other, 'record' => $fern], isAbsolute: false, panel: 'nested')))->toThrow(NotFoundHttpException::class);
     })->with([
-        'two scalars' => [TerraceSeedlingResource::class, 'terrace', static fn (): array => [new Terrace(estate: 1, number: 2), new Terrace(estate: 1, number: 3), []], 'edit'],
-        'an association plus a scalar' => [AllotmentSeedlingResource::class, 'allotment', static fn (): array => [new Allotment(new Garden('Rose'), number: 1), new Allotment(new Garden('Oak'), number: 1), []], 'edit'],
+        'two scalars' => [TerraceSeedlingResource::class, 'terrace', static fn(): array => [new Terrace(estate: 1, number: 2), new Terrace(estate: 1, number: 3), []], 'edit'],
+        'an association plus a scalar' => [AllotmentSeedlingResource::class, 'allotment', static fn(): array => [new Allotment(new Garden('Rose'), number: 1), new Allotment(new Garden('Oak'), number: 1), []], 'edit'],
         'a derived identity' => [GreenhouseVentSeedlingResource::class, 'vent', static function (): array {
             $greenhouses = [new Greenhouse(Uuid::v7()), new Greenhouse(Uuid::v7())];
 

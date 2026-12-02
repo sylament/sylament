@@ -20,6 +20,5 @@ class RawUuidCrate
         public Uuid $id,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

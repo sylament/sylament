@@ -22,8 +22,7 @@ final class NotificationRecorder extends SessionNotifications implements ResetIn
 
     public function __construct(
         private readonly SessionNotifications $inner,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $notification

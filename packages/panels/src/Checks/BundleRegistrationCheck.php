@@ -91,6 +91,6 @@ class BundleRegistrationCheck implements Check
         }
 
         $reflection = new ReflectionClass($class);
-        return array_all(self::EXTENSION_POINTS, static fn (string $method): bool => (! $reflection->hasMethod($method)) || ($reflection->getMethod($method)->getDeclaringClass()->getName() !== $class));
+        return array_all(self::EXTENSION_POINTS, static fn(string $method): bool => (! $reflection->hasMethod($method)) || ($reflection->getMethod($method)->getDeclaringClass()->getName() !== $class));
     }
 }

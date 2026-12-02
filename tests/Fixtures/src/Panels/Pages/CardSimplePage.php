@@ -29,7 +29,7 @@ final class CardSimplePage extends SimplePage
         return $schema->components([
             Text::make('Your account is ready.'),
             Actions::make([
-                Action::make('resend')->requiresConfirmation()->action(static fn (): Notification => Notification::make()->title('Link sent')->send()),
+                Action::make('resend')->requiresConfirmation()->action(static fn(): Notification => Notification::make()->title('Link sent')->send()),
             ]),
         ]);
     }

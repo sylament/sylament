@@ -200,7 +200,7 @@ trait HasChildComponents
         foreach ($this->childComponents as $key => $childComponents) {
             if (is_array($childComponents)) {
                 $this->childComponents[$key] = array_map(
-                    static fn (Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface $component): Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface => match (true) {
+                    static fn(Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface $component): Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface => match (true) {
                         $component instanceof Component => $component->getClone(),
                         $component instanceof Action, $component instanceof ActionGroup => clone $component,
                         default => $component,

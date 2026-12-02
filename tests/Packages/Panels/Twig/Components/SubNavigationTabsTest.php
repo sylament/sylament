@@ -21,7 +21,7 @@ it('tabs an ungrouped item as a link and a labelled group as a tab opening its i
         $overview->filter(SupportSelectors::BADGE . SupportSelectors::color('success') . ' ' . SupportSelectors::BADGE_LABEL)->text(),
     ])->toBe(['Overview', null, 'Star', '5'])
         ->and([$reports->text(), $reports->attr('aria-current')])->toBe(['Reports', 'true'])
-        ->and($tabs->filter(SupportSelectors::DROPDOWN_ITEM)->each(fn (Crawler $item): array => [$item->text(), $item->attr('href'), $item->attr('aria-current')]))
+        ->and($tabs->filter(SupportSelectors::DROPDOWN_ITEM)->each(fn(Crawler $item): array => [$item->text(), $item->attr('href'), $item->attr('aria-current')]))
         ->toBe([['Quarterly', '/navigation-band/top-banded', 'page'], ['Monthly', '/monthly', null]])
         ->and($tabs->filter('[aria-current="page"]'))->toHaveCount(1);
 });
@@ -29,7 +29,7 @@ it('tabs an ungrouped item as a link and a labelled group as a tab opening its i
 it("marks the tab of the page shown as the current page, and no other", function (): void {
     $this->seed($article = new Article('Draft'));
 
-    $tabs = $this->visit("/navigation-band/top-banded-articles/{$article->id}/edit")->filter(Selectors::SUB_NAVIGATION_TABS . ' a')->each(fn (Crawler $tab): array => [$tab->text(), $tab->attr('aria-current')]);
+    $tabs = $this->visit("/navigation-band/top-banded-articles/{$article->id}/edit")->filter(Selectors::SUB_NAVIGATION_TABS . ' a')->each(fn(Crawler $tab): array => [$tab->text(), $tab->attr('aria-current')]);
 
     expect($tabs)->toBe([['Edit Top Banded Article', 'page'], ['Notes', null]]);
 });

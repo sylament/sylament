@@ -44,7 +44,7 @@ it("renders a group among its actions in the header band, mounting each of the g
 });
 
 it('refuses a member that is neither an action nor a group', function (): void {
-    expect(fn (): Table => new AlignedColumnsTable()->getTable()->pushHeaderActions(['restock']))
+    expect(fn(): Table => new AlignedColumnsTable()->getTable()->pushHeaderActions(['restock']))
         ->toThrow(InvalidArgumentException::class, 'Table header actions must be an instance of [Sylament\Actions\Action] or [Sylament\Actions\ActionGroup], got [string].');
 });
 

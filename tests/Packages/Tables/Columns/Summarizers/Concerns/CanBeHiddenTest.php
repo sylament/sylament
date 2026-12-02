@@ -21,7 +21,7 @@ it('renders no figure for a hidden summarizer, and leaves a column whose every s
 
     expect($this::textSummaries($page))->toBe(['Sum 3', 'Count 0'])
         ->and($page->filter(Selectors::summarizer('range')))->toHaveCount(0)
-        ->and($crawler->filter(Selectors::summaryRow('header'))->children()->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['Summary', 'Position', '', 'Seal', 'Larder']);
+        ->and($crawler->filter(Selectors::summaryRow('header'))->children()->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['Summary', 'Position', '', 'Seal', 'Larder']);
 });
 
 it('hides a summarizer on the hosts hiddenOn() names, and shows one only on the hosts visibleOn() names', function (): void {
@@ -48,7 +48,7 @@ it('asks a predicate again for a query binding an equal but distinct record, nev
 
         return false;
     }));
-    $jarsOf = fn (Larder $larder): QueryBuilder => $this->entityManager()->createQueryBuilder()->select('jar')->from(LarderJar::class, 'jar')->andWhere('jar.larder = :larder')->setParameter('larder', $larder);
+    $jarsOf = fn(Larder $larder): QueryBuilder => $this->entityManager()->createQueryBuilder()->select('jar')->from(LarderJar::class, 'jar')->andWhere('jar.larder = :larder')->setParameter('larder', $larder);
     $attic = new Larder('Attic');
 
     $column->getSummarizers($jarsOf($attic));

@@ -22,8 +22,7 @@ readonly class DiscoveryRegistrationCheck implements Check
 {
     public function __construct(
         private DiscoverableComponents $discoverableComponents,
-    ) {
-    }
+    ) {}
 
     public function check(CheckContext $context): iterable
     {

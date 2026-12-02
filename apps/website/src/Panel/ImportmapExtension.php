@@ -16,8 +16,7 @@ final class ImportmapExtension extends AbstractExtension
 {
     public function __construct(
         private readonly Importmap $importmap,
-    ) {
-    }
+    ) {}
 
     /**
      * @return list<TwigFunction>

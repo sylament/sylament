@@ -20,7 +20,7 @@ class AlignedColumnsTable implements InteractsWithTable
     public function table(Table $table): Table
     {
         return $table
-            ->records(fn (): array => [
+            ->records(fn(): array => [
                 ['__key' => 'lamp', 'name' => 'Lamp', 'sku' => 'L-1', 'note' => 'Fragile'],
             ])
             ->columns([

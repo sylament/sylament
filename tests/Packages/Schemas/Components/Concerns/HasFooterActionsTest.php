@@ -11,8 +11,8 @@ it('shows the actions of every call in its footer, a closure giving one or sever
     $render = $this->renderSchemaComponent(Section::make('Shipping')
         ->footerActions([Action::make('save')])
         ->footerActions([
-            static fn (): Action => Action::make('cancel'),
-            static fn (): array => [Action::make('print'), ActionGroup::make([Action::make('export')])->label('More')],
+            static fn(): Action => Action::make('cancel'),
+            static fn(): array => [Action::make('print'), ActionGroup::make([Action::make('export')])->label('More')],
         ])
         ->components([Text::make('Body')]));
 

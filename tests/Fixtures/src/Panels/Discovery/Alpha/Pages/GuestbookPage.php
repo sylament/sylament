@@ -11,6 +11,4 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
  * A simple page inside the discovered namespace, which no discovery lists.
  */
 #[AsLiveComponent]
-final class GuestbookPage extends SimplePage
-{
-}
+final class GuestbookPage extends SimplePage {}

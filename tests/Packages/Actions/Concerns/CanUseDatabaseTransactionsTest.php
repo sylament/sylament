@@ -25,11 +25,11 @@ it('wraps its call in a transaction only when told to', function (): void {
 });
 
 it('rolls back what it wrote before it threw only when told to use a transaction, letting the exception through either way', function (): void {
-    expect(fn (): mixed => $this->createLiveComponent(ProductWriterHost::class)->callAction('writeAndFail'))->toThrow(RuntimeException::class, 'The write failed.')
-        ->and(fn (): mixed => $this->createLiveComponent(ProductWriterHost::class)->callAction('transactAndFail'))->toThrow(RuntimeException::class, 'The write failed.')
+    expect(fn(): mixed => $this->createLiveComponent(ProductWriterHost::class)->callAction('writeAndFail'))->toThrow(RuntimeException::class, 'The write failed.')
+        ->and(fn(): mixed => $this->createLiveComponent(ProductWriterHost::class)->callAction('transactAndFail'))->toThrow(RuntimeException::class, 'The write failed.')
         ->and($this->statementsRun())->toContain('"ROLLBACK"')
         ->and($this->entityManager()->isOpen())->toBeTrue()
-        ->and(array_map(static fn (Product $product): string => $product->name, $this->entityManager()->getRepository(Product::class)->findAll()))->toBe(['writeAndFail']);
+        ->and(array_map(static fn(Product $product): string => $product->name, $this->entityManager()->getRepository(Product::class)->findAll()))->toBe(['writeAndFail']);
 });
 
 it("opens its transaction on its table's manager over the default one", function (): void {
@@ -71,7 +71,7 @@ it('opens it on the default manager for a record no manager maps', function (): 
 });
 
 it('refuses a transaction to an action built without the container', function (): void {
-    expect(fn (): null => new Action()->databaseTransaction()->beginDatabaseTransaction())
+    expect(fn(): null => new Action()->databaseTransaction()->beginDatabaseTransaction())
         ->toThrow(LogicException::class, 'databaseTransaction() needs the container-built action');
 });
 
@@ -79,8 +79,8 @@ it('refuses to write a record from an instance the container did not build, or o
     $replicate = new ReplicateAction();
     $replicate->setIconManager($this::getContainer()->get(IconManager::class));
 
-    expect(fn (): mixed => $replicate->name('replicate')->configure()->record(new Product('Lamp'))->call())
+    expect(fn(): mixed => $replicate->name('replicate')->configure()->record(new Product('Lamp'))->call())
         ->toThrow(LogicException::class, 'The action [replicate] persists a record, which needs the container-built instance — register it as a service so the manager registry is injected.')
-        ->and(fn (): mixed => ReplicateAction::make()->record(new IdlessTicket('T-1'))->call())
+        ->and(fn(): mixed => ReplicateAction::make()->record(new IdlessTicket('T-1'))->call())
         ->toThrow(LogicException::class, 'No Doctrine manager handles ' . IdlessTicket::class . '.');
 });

@@ -10,14 +10,14 @@ use Sylament\Tests\Fixtures\Schemas\ReactiveSchemaForm;
 use Sylament\Tests\Fixtures\Schemas\SchemalessLiveHost;
 
 it('fails asserting that a schema the host lacks exists', function (): void {
-    expect(fn () => $this->createLiveComponent(CodeForm::class)->assertSchemaExists('settings'))
+    expect(fn() => $this->createLiveComponent(CodeForm::class)->assertSchemaExists('settings'))
         ->toThrow(AssertionFailedError::class, 'Failed asserting that a schema with the name [settings] exists');
 });
 
 it('fails asserting a schema state the host does not hold', function (): void {
     $tester = $this->createLiveComponent(CodeForm::class)->fillForm(['code' => 'X1']);
 
-    expect(fn () => $tester->assertSchemaStateSet(['code' => null], 'form'))
+    expect(fn() => $tester->assertSchemaStateSet(['code' => null], 'form'))
         ->toThrow(AssertionFailedError::class, 'Failed asserting that a component [code] has the expected state');
 });
 
@@ -29,7 +29,7 @@ describe('assertSchemaExists()', function (): void {
     });
 
     it('fails naming the host for a host that holds no schemas', function (): void {
-        expect(fn () => $this->createLiveComponent(SchemalessLiveHost::class)->assertSchemaExists('form'))
+        expect(fn() => $this->createLiveComponent(SchemalessLiveHost::class)->assertSchemaExists('form'))
             ->toThrow(AssertionFailedError::class, 'Failed asserting that a schema with the name [form] exists on the [' . SchemalessLiveHost::class . '] component.');
     });
 });
@@ -44,7 +44,7 @@ describe('assertSchemaStateSet()', function (): void {
     it("compares the array a closure returns from the schema's raw state", function (): void {
         $tester = $this->createLiveComponent(ReactiveSchemaForm::class)->fillForm(['title' => 'First']);
 
-        expect(fn () => $tester->assertSchemaStateSet(function (array $state): array {
+        expect(fn() => $tester->assertSchemaStateSet(function (array $state): array {
             expect($state)->toMatchArray(['title' => 'First', 'secret' => 'kept']);
 
             return ['title' => 'Other'];
@@ -54,13 +54,13 @@ describe('assertSchemaStateSet()', function (): void {
     it('fails for a path no component names whose value on the host differs', function (): void {
         $tester = $this->createLiveComponent(ReactiveSchemaForm::class);
 
-        expect(fn () => $tester->assertSchemaStateSet(['typo' => 'Anything']))->toThrow(AssertionFailedError::class);
+        expect(fn() => $tester->assertSchemaStateSet(['typo' => 'Anything']))->toThrow(AssertionFailedError::class);
     });
 
     it('fails naming a hidden component whose state differs', function (): void {
         $tester = $this->createLiveComponent(ReactiveSchemaForm::class);
 
-        expect(fn () => $tester->assertSchemaStateSet(['secret' => 'changed']))
+        expect(fn() => $tester->assertSchemaStateSet(['secret' => 'changed']))
             ->toThrow(AssertionFailedError::class, 'Failed asserting that a component [secret] has the expected state');
     });
 });
@@ -81,7 +81,7 @@ describe('default schema', function (): void {
     });
 
     it('throws for a host whose schemas() declares none', function (): void {
-        expect(fn () => $this->createLiveComponent(EmptySchemaListForm::class)->assertSchemaStateSet([]))
+        expect(fn() => $this->createLiveComponent(EmptySchemaListForm::class)->assertSchemaStateSet([]))
             ->toThrow(LogicException::class, 'The [' . EmptySchemaListForm::class . '] component declares no schema to test.');
     });
 });

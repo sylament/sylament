@@ -8,7 +8,7 @@ use Symfony\Component\DomCrawler\Crawler;
 it("hands the logo the panel's brand, its light and dark logos at the panel's height, above the page's heading and subheading", function (): void {
     $header = $this->visit('/simple-knobs/card-simple-page')->filter(Selectors::SIMPLE_HEADER);
 
-    expect($header->filter(Selectors::LOGO)->each(fn (Crawler $logo): array => [$logo->attr('src'), $logo->attr('alt'), $logo->attr('style')]))->toBe([
+    expect($header->filter(Selectors::LOGO)->each(fn(Crawler $logo): array => [$logo->attr('src'), $logo->attr('alt'), $logo->attr('style')]))->toBe([
         ['/images/acme.svg', 'Acme logo', 'height: 2rem'],
         ['/images/acme-dark.svg', 'Acme logo', 'height: 2rem'],
     ])

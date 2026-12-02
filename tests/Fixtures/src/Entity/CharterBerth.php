@@ -24,6 +24,5 @@ class CharterBerth
         public int $berth,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

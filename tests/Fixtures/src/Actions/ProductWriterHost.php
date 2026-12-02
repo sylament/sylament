@@ -27,8 +27,7 @@ class ProductWriterHost implements InteractsWithActions
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function writeAction(): Action
     {

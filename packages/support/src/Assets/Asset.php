@@ -8,9 +8,7 @@ abstract class Asset
 {
     protected ?string $package = null;
 
-    final public function __construct(protected string $id, protected ?string $path = null)
-    {
-    }
+    final public function __construct(protected string $id, protected ?string $path = null) {}
 
     public static function make(string $id, ?string $path = null): static
     {
@@ -43,6 +41,6 @@ abstract class Asset
     {
         $path = $this->getPath() ?? '';
 
-        return array_any(['http://', 'https://', '//'], static fn (string $prefix): bool => str_starts_with($path, $prefix));
+        return array_any(['http://', 'https://', '//'], static fn(string $prefix): bool => str_starts_with($path, $prefix));
     }
 }

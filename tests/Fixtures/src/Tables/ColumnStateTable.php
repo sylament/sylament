@@ -28,13 +28,12 @@ class ColumnStateTable implements InteractsWithTable
 
     public function __construct(
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
         return $table
-            ->records(fn (): array => [
+            ->records(fn(): array => [
                 ['__key' => '7', 'name' => 'Lamp', 'shelf' => ['row' => 'Top'], 'note' => null, 'tags' => 'oak,ash', 'unsplit' => 'oak,ash'],
                 ['__key' => 'vase', 'name' => 'Vase', 'shelf' => [], 'note' => '', 'tags' => ''],
                 ['__key' => 'jug', 'name' => 'Jug', 'note' => '   ', 'tags' => '   '],
@@ -58,7 +57,7 @@ class ColumnStateTable implements InteractsWithTable
                     ->listWithLineBreaks(),
                 TextColumn::make('injected')
                     ->getStateUsing($this->describeInjections(...))
-                    ->extraCellAttributes(fn (string $state): array => ['data-state' => $state]),
+                    ->extraCellAttributes(fn(string $state): array => ['data-state' => $state]),
                 TextColumn::make('loop')->getStateUsing($this->describeRowLoop(...)),
             ]);
     }
@@ -102,7 +101,7 @@ class ColumnStateTable implements InteractsWithTable
 
     private function describeRowLoop(stdClass $rowLoop): string
     {
-        $read = static fn (string $property): string => var_export($rowLoop->{$property}, true);
+        $read = static fn(string $property): string => var_export($rowLoop->{$property}, true);
 
         return implode(' ', array_filter([
             sprintf('%s of %s', $read('iteration'), $read('count')),

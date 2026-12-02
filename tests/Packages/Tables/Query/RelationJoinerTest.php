@@ -41,7 +41,7 @@ describe('alias minting', function (): void {
 
         expect(RelationJoiner::ensureJoined($declared, 'seedling', [new Hop('garden', Garden::class, isToMany: false)]))->toBe('sy_garden_2')
             ->and($alias)->toBe('sy_garden_2')
-            ->and(array_map(static fn (Seedling $seedling): string => $seedling->name, $subselected->getQuery()->getResult()))->toBe(['Oak']);
+            ->and(array_map(static fn(Seedling $seedling): string => $seedling->name, $subselected->getQuery()->getResult()))->toBe(['Oak']);
     });
 
     it('keeps a name the DQL carries only as a parameter, a path field or part of a longer identifier free', function (): void {

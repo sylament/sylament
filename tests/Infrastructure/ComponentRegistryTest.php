@@ -13,7 +13,7 @@ it('reads the list without leaving a static instance bound', function (): void {
 
     ComponentRegistry::componentsImplementing(HasAffixes::class);
 
-    expect(fn (): ComponentResolver => ComponentResolver::getInstance())->toThrow(RuntimeException::class);
+    expect(fn(): ComponentResolver => ComponentResolver::getInstance())->toThrow(RuntimeException::class);
 });
 
 it('lists every registered component that implements a contract, by short name', function (): void {

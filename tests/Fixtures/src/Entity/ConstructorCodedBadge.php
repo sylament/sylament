@@ -18,6 +18,5 @@ class ConstructorCodedBadge
         public readonly string $code,
         #[ORM\Column]
         public string $label = '',
-    ) {
-    }
+    ) {}
 }

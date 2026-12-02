@@ -67,7 +67,7 @@ it('narrows a record placeholder a separator follows, so a key spelling that sep
         ->and($router->match($url))->toMatchArray(['_route' => "sylament.panel-routing.resources.previews.{$route}", 'record' => $key]);
 })->with([
     'a dash, in a slug' => ['dashed', 'spring-sale'],
-    'a tilde, in a composite key' => fn (): array => ['tilded', RecordKey::of($this->entityManager(), new OrderLine(order: 7, line: 2))],
+    'a tilde, in a composite key' => fn(): array => ['tilded', RecordKey::of($this->entityManager(), new OrderLine(order: 7, line: 2))],
     'a dot, in a file name' => ['dotted', 'report.v2'],
 ]);
 
@@ -95,9 +95,7 @@ it('joins the panel, resource and page paths with exactly one slash, at the site
         }
     };
     $root = new class ($settings::class) extends PanelProvider {
-        public function __construct(private readonly string $page)
-        {
-        }
+        public function __construct(private readonly string $page) {}
 
         public function panel(Panel $panel): Panel
         {
@@ -105,9 +103,7 @@ it('joins the panel, resource and page paths with exactly one slash, at the site
         }
     };
     $trailing = new class ($settings::class, $slashless::class) extends PanelProvider {
-        public function __construct(private readonly string $page, private readonly string $resource)
-        {
-        }
+        public function __construct(private readonly string $page, private readonly string $resource) {}
 
         public function panel(Panel $panel): Panel
         {
@@ -115,7 +111,7 @@ it('joins the panel, resource and page paths with exactly one slash, at the site
         }
     };
 
-    $routes = $this->loadPanelRoutes(new PanelRegistry([$root, $trailing]), new ResourceRegistry(new ServiceLocator([$slashless::class => fn (): Resource => $slashless])));
+    $routes = $this->loadPanelRoutes(new PanelRegistry([$root, $trailing]), new ResourceRegistry(new ServiceLocator([$slashless::class => fn(): Resource => $slashless])));
 
     expect($routes->get('sylament.panel-root.pages.dashboard')?->getPath())->toBe('/')
         ->and($routes->get('sylament.panel-root.pages.settings')?->getPath())->toBe('/settings')
@@ -128,8 +124,8 @@ it('tracks the file of every page, resource and provider the routes derive from'
     $routes = $this->loadPanelRoutes(new PanelRegistry([new RoutingPanelProvider()]), $this::getContainer()->get(ResourceRegistry::class));
 
     $files = array_map(
-        static fn (FileResource $file): string => $file->getResource(),
-        array_filter($routes->getResources(), static fn (object $resource): bool => $resource instanceof FileResource),
+        static fn(FileResource $file): string => $file->getResource(),
+        array_filter($routes->getResources(), static fn(object $resource): bool => $resource instanceof FileResource),
     );
 
     expect($files)->toContain(
@@ -143,18 +139,18 @@ it('tracks the file of every page, resource and provider the routes derive from'
 it('refuses an entry that is not the class it is registered as', function (string $message, Closure $mount): void {
     expect($mount)->toThrow(LogicException::class, $message);
 })->with([
-    'a pages() entry' => fn (): array => [
+    'a pages() entry' => fn(): array => [
         sprintf('The pages() entry "stdClass" on panel "panel-stray-page" is not a %s subclass.', Page::class),
-        fn (): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([new class extends PanelProvider {
+        fn(): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([new class extends PanelProvider {
             public function panel(Panel $panel): Panel
             {
                 return $panel->id('panel-stray-page')->pages([stdClass::class]);
             }
         }]), new ResourceRegistry(new ServiceLocator([]))),
     ],
-    'a resources() entry' => fn (): array => [
+    'a resources() entry' => fn(): array => [
         sprintf('The resources() entry "stdClass" on panel "panel-stray-resource" is not a %s subclass.', Resource::class),
-        fn (): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([new class extends PanelProvider {
+        fn(): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([new class extends PanelProvider {
             public function panel(Panel $panel): Panel
             {
                 return $panel->id('panel-stray-resource')->resources([stdClass::class]);
@@ -173,9 +169,7 @@ it('refuses an entry that is not the class it is registered as', function (strin
             }
         };
         $provider = new class ($resource::class) extends PanelProvider {
-            public function __construct(private readonly string $resource)
-            {
-            }
+            public function __construct(private readonly string $resource) {}
 
             public function panel(Panel $panel): Panel
             {
@@ -185,7 +179,7 @@ it('refuses an entry that is not the class it is registered as', function (strin
 
         return [
             'The getPages() entry "stdClass" on resource "',
-            fn (): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([$provider]), new ResourceRegistry(new ServiceLocator([$resource::class => fn (): Resource => $resource]))),
+            fn(): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([$provider]), new ResourceRegistry(new ServiceLocator([$resource::class => fn(): Resource => $resource]))),
         ];
     },
 ]);
@@ -204,9 +198,7 @@ it('refuses a second mount deriving a route name another already holds, naming b
             /**
              * @param list<class-string<Page>> $pages
              */
-            public function __construct(private readonly array $pages)
-            {
-            }
+            public function __construct(private readonly array $pages) {}
 
             public function panel(Panel $panel): Panel
             {
@@ -216,7 +208,7 @@ it('refuses a second mount deriving a route name another already holds, naming b
 
         return [
             sprintf('The route name "sylament.panel-twin-pages.pages.settings" is already mounted by page %s — page %s derives the same name.', $first::class, $second::class),
-            fn (): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([$provider]), new ResourceRegistry(new ServiceLocator([]))),
+            fn(): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([$provider]), new ResourceRegistry(new ServiceLocator([]))),
         ];
     },
     'two resources sharing a slug' => function (): array {
@@ -232,9 +224,7 @@ it('refuses a second mount deriving a route name another already holds, naming b
             }
         };
         $provider = new class ($twin::class) extends PanelProvider {
-            public function __construct(private readonly string $twin)
-            {
-            }
+            public function __construct(private readonly string $twin) {}
 
             public function panel(Panel $panel): Panel
             {
@@ -244,9 +234,9 @@ it('refuses a second mount deriving a route name another already holds, naming b
 
         return [
             sprintf('The route name "sylament.panel-twin-resources.resources.articles.index" is already mounted by resource page %s (%s) — resource page %s (', ListArticles::class, ArticleResource::class, ListArticles::class),
-            fn (): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([$provider]), new ResourceRegistry(new ServiceLocator([
-                ArticleResource::class => fn (): Resource => $articles,
-                $twin::class => fn (): Resource => $twin,
+            fn(): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([$provider]), new ResourceRegistry(new ServiceLocator([
+                ArticleResource::class => fn(): Resource => $articles,
+                $twin::class => fn(): Resource => $twin,
             ]))),
         ];
     },
@@ -261,9 +251,7 @@ it('refuses a placeholder the page can mount through neither a mount() parameter
             return '/{code}';
         }
 
-        public function mount(string $code): void
-        {
-        }
+        public function mount(string $code): void {}
     };
     $hydrated = new class extends Page {
         public ?string $code = null;
@@ -291,17 +279,13 @@ it('refuses a placeholder the page can mount through neither a mount() parameter
             return '/{record<\d+>}';
         }
 
-        public function mount(int|string $record): void
-        {
-        }
+        public function mount(int|string $record): void {}
     };
-    $mount = fn (string ...$pages): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([new class ($pages) extends PanelProvider {
+    $mount = fn(string ...$pages): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([new class ($pages) extends PanelProvider {
         /**
          * @param list<class-string<Page>> $pages
          */
-        public function __construct(private readonly array $pages)
-        {
-        }
+        public function __construct(private readonly array $pages) {}
 
         public function panel(Panel $panel): Panel
         {
@@ -310,11 +294,11 @@ it('refuses a placeholder the page can mount through neither a mount() parameter
     }]), new ResourceRegistry(new ServiceLocator([])));
 
     expect($mount($mounted::class, $hydrated::class)->get('sylament.panel-placeholders.pages.hydrated')?->getPath())->toBe('/panel-placeholders/hydrated/{code}')
-        ->and(fn (): RouteCollection => $mount($ghost::class))->toThrow(
+        ->and(fn(): RouteCollection => $mount($ghost::class))->toThrow(
             LogicException::class,
             sprintf('Page "%s" is mounted at "/panel-placeholders/{ghost}" with the route parameter "{ghost}" its mount() does not declare and no public property of that name accepts.', $ghost::class),
         )
-        ->and(fn (): RouteCollection => $mount($inline::class))->toThrow(LogicException::class, 'with the route parameter "{record<\d+>}" its mount() does not declare');
+        ->and(fn(): RouteCollection => $mount($inline::class))->toThrow(LogicException::class, 'with the route parameter "{record<\d+>}" its mount() does not declare');
 });
 
 describe('domains', function (): void {
@@ -350,10 +334,8 @@ describe('domains', function (): void {
     });
 
     it('refuses two panels on one host and path', function (?string $first, ?string $second): void {
-        $twin = static fn (string $id, ?string $domain): PanelProvider => new class ($id, $domain) extends PanelProvider {
-            public function __construct(private readonly string $id, private readonly ?string $domain)
-            {
-            }
+        $twin = static fn(string $id, ?string $domain): PanelProvider => new class ($id, $domain) extends PanelProvider {
+            public function __construct(private readonly string $id, private readonly ?string $domain) {}
 
             public function panel(Panel $panel): Panel
             {
@@ -361,7 +343,7 @@ describe('domains', function (): void {
             }
         };
 
-        expect(fn (): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([$twin('routing-first', $first), $twin('routing-second', $second)]), new ResourceRegistry(new ServiceLocator([]))))->toThrow(
+        expect(fn(): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([$twin('routing-first', $first), $twin('routing-second', $second)]), new ResourceRegistry(new ServiceLocator([]))))->toThrow(
             LogicException::class,
             sprintf('Panels "routing-first" and "routing-second" both mount at "/routing-twins" on %s: give one of them another path() or domain().', $first === null ? 'every host' : 'host "a.routing.test"'),
         );
@@ -391,7 +373,7 @@ describe('routes of its own', function (): void {
             'sylament.routing-own.b.routing.test.overview',
             'sylament.routing-own.b.routing.test.pages.settings',
         ])
-            ->and(array_map(static fn (string $domain): ?string => $routes->getAlias("sylament.routing-own.{$domain}.home")?->getId(), ['a.routing.test', 'b.routing.test']))
+            ->and(array_map(static fn(string $domain): ?string => $routes->getAlias("sylament.routing-own.{$domain}.home")?->getId(), ['a.routing.test', 'b.routing.test']))
             ->toBe(['sylament.routing-own.a.routing.test.overview', 'sylament.routing-own.b.routing.test.overview'])
             ->and($routes->get('sylament.routing-own.b.routing.test.export')?->getPath())->toBe('/routing-own/export')
             ->and($routes->get('sylament.routing-own.b.routing.test.export')?->getHost())->toBe('b.routing.test')
@@ -401,10 +383,8 @@ describe('routes of its own', function (): void {
     });
 
     it("refuses a route of its own sharing a page's name, or its path and method", function (string $message, Closure $routes): void {
-        expect(fn (): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([new class ($routes) extends PanelProvider {
-            public function __construct(private readonly Closure $routes)
-            {
-            }
+        expect(fn(): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([new class ($routes) extends PanelProvider {
+            public function __construct(private readonly Closure $routes) {}
 
             public function panel(Panel $panel): Panel
             {
@@ -437,7 +417,7 @@ describe('routes of its own', function (): void {
     it('tracks the file of every routes() closure, since the routes derive from its body', function (): void {
         $routes = $this::getContainer()->get('router')->getRouteCollection();
 
-        expect(array_map(static fn (FileResource $file): string => $file->getResource(), array_filter($routes->getResources(), static fn (object $resource): bool => $resource instanceof FileResource)))
+        expect(array_map(static fn(FileResource $file): string => $file->getResource(), array_filter($routes->getResources(), static fn(object $resource): bool => $resource instanceof FileResource)))
             ->toContain(new ReflectionClass(RoutingReportController::class)->getFileName());
     });
 });

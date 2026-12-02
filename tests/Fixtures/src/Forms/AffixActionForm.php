@@ -60,12 +60,12 @@ class AffixActionForm implements InteractsWithActions, InteractsWithSchemas
                     }),
                 ),
                 TextInput::make('copied')->copyable(
-                    copyMessage: static fn (mixed $state): string => is_string($state) ? "Copied {$state}" : 'Not the field state',
-                    copyMessageDuration: static fn (mixed $state): int => is_string($state) ? mb_strlen($state) * 1000 : 0,
+                    copyMessage: static fn(mixed $state): string => is_string($state) ? "Copied {$state}" : 'Not the field state',
+                    copyMessageDuration: static fn(mixed $state): int => is_string($state) ? mb_strlen($state) * 1000 : 0,
                 ),
                 Repeater::make('tags')->reorderable(false)->components([
                     TextInput::make('name')->copyable(
-                        copyMessage: static fn (mixed $state): string => is_string($state) ? "Copied {$state}" : 'Not the field state',
+                        copyMessage: static fn(mixed $state): string => is_string($state) ? "Copied {$state}" : 'Not the field state',
                     ),
                 ]),
             ]);

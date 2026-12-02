@@ -29,8 +29,7 @@ class ExtraAttributedProductTable implements InteractsWithActions, InteractsWith
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {

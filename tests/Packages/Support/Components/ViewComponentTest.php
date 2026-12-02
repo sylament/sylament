@@ -45,7 +45,7 @@ it("hands the template the component, the extra data and each data layer, templa
     $html = ExtraDataHtml::make('Greeting')
         ->template('@Fixtures/schemas/template-context.html.twig', ['first' => 'template() layer'])
         ->templateData(['source' => 'first layer'])
-        ->templateData(fn (): array => ['source' => 'second layer']);
+        ->templateData(fn(): array => ['source' => 'second layer']);
 
     expect($this->renderSchemaComponent($html))
         ->toContainElement('[data-variable="component"]', 'Greeting')

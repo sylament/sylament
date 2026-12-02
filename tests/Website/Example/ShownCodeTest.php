@@ -61,7 +61,7 @@ it('refuses an example with a second return', function (): void {
     $file = $this->sourceRoot . '/two-returns.php';
     new Filesystem()->dumpFile($file, "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('a');\n\nreturn TextInput::make('b');\n");
 
-    expect(fn (): string => new ShownCode()->of(new Example('two-returns', $file, ExampleKind::Schema, null)))
+    expect(fn(): string => new ShownCode()->of(new Example('two-returns', $file, ExampleKind::Schema, null)))
         ->toThrow(CompileError::class, 'two-returns.php:7:');
 });
 
@@ -69,7 +69,7 @@ it('refuses a statement above the return', function (): void {
     $file = $this->sourceRoot . '/helper.php';
     new Filesystem()->dumpFile($file, "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\n\$label = 'Name';\n\nreturn TextInput::make('a')->label(\$label);\n");
 
-    expect(fn (): string => new ShownCode()->of(new Example('helper', $file, ExampleKind::Schema, null)))
+    expect(fn(): string => new ShownCode()->of(new Example('helper', $file, ExampleKind::Schema, null)))
         ->toThrow(CompileError::class, 'helper.php:5:');
 });
 
@@ -77,7 +77,7 @@ it('refuses a statement after the return', function (): void {
     $file = $this->sourceRoot . '/after.php';
     new Filesystem()->dumpFile($file, "<?php\n\nreturn 1;\n\necho 'x';\n");
 
-    expect(fn (): string => new ShownCode()->of(new Example('after', $file, ExampleKind::Schema, null)))
+    expect(fn(): string => new ShownCode()->of(new Example('after', $file, ExampleKind::Schema, null)))
         ->toThrow(CompileError::class, 'after.php:5:');
 });
 

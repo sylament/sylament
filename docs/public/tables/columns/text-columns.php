@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tables\Table;
 
-return fn (Table $table): Table => $table
+return fn(Table $table): Table => $table
     ->records(static function (?string $search, ?string $sortColumn, ?string $sortDirection): array {
         $records = [
             ['title' => 'Field notes', 'author' => 'Ada', 'status' => 'published', 'price' => 12.5],
@@ -14,11 +14,11 @@ return fn (Table $table): Table => $table
         ];
 
         if ($search !== null && $search !== '') {
-            $records = array_values(array_filter($records, static fn (array $record): bool => mb_stripos($record['title'], $search) !== false));
+            $records = array_values(array_filter($records, static fn(array $record): bool => mb_stripos($record['title'], $search) !== false));
         }
 
         if ($sortColumn !== null) {
-            usort($records, static fn (array $a, array $b): int => ($sortDirection === 'desc' ? -1 : 1) * ($a[$sortColumn] <=> $b[$sortColumn]));
+            usort($records, static fn(array $a, array $b): int => ($sortDirection === 'desc' ? -1 : 1) * ($a[$sortColumn] <=> $b[$sortColumn]));
         }
 
         return $records;
@@ -31,7 +31,7 @@ return fn (Table $table): Table => $table
             ->label('Written by'),
         TextColumn::make('status')
             ->badge()
-            ->color(fn (string $state): string => match ($state) {
+            ->color(fn(string $state): string => match ($state) {
                 'published' => 'success',
                 'draft' => 'warning',
                 default => 'gray',

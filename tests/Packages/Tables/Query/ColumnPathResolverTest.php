@@ -24,7 +24,7 @@ describe('resolve()', function (): void {
     it('refuses a dotted name the mapping does not resolve, naming the path, its head, the root it tried and the JSON case', function (): void {
         $query = $this->entityManager()->createQueryBuilder()->select('product')->from(Product::class, 'product');
 
-        expect(fn (): string => ColumnPathResolver::resolve($query, 'data.theme'))->toThrow(
+        expect(fn(): string => ColumnPathResolver::resolve($query, 'data.theme'))->toThrow(
             LogicException::class,
             sprintf('Cannot resolve [data.theme] on the table query: [data] is not an alias on the builder, a mapped field path, or an association path on [%s]. Join and alias the relation in query(), or take over with sortable(query:)/searchable(query:); dotted paths into JSON columns are not supported in the query lane.', Product::class),
         );
@@ -52,7 +52,7 @@ describe('resolveOrderable()', function (): void {
         $query->orderBy(ColumnPathResolver::resolveOrderable($query, 'garden.name'), SortDirection::Ascending);
 
         expect($query->getDQL())->toBe(sprintf('SELECT seedling FROM %s seedling LEFT JOIN seedling.garden sy_garden ORDER BY sy_garden.name ASC', Seedling::class))
-            ->and(array_map(static fn (Seedling $seedling): string => $seedling->name, $query->getQuery()->getResult()))->toBe(match (TestPlatform::current()) {
+            ->and(array_map(static fn(Seedling $seedling): string => $seedling->name, $query->getQuery()->getResult()))->toBe(match (TestPlatform::current()) {
                 TestPlatform::Sqlite, TestPlatform::MySql => ['Oak', 'Elm', 'Ash'],
                 TestPlatform::PostgreSql => ['Elm', 'Ash', 'Oak'],
             });
@@ -71,7 +71,7 @@ describe('resolveOrderable()', function (): void {
     it('refuses a path through a collection before joining anything', function (): void {
         $query = $this->entityManager()->createQueryBuilder()->select('seedling')->from(Seedling::class, 'seedling');
 
-        expect(fn (): string => ColumnPathResolver::resolveOrderable($query, 'garden.seedlings.name'))
+        expect(fn(): string => ColumnPathResolver::resolveOrderable($query, 'garden.seedlings.name'))
             ->toThrow(LogicException::class, 'Cannot sort by [garden.seedlings.name]: sorting through a relation supports to-one associations only. Take over with sortable(query:), or declare an aggregate column.')
             ->and($query->getAllAliases())->toBe(['seedling']);
     });

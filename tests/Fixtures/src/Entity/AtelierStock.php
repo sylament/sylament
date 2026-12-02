@@ -22,6 +22,5 @@ class AtelierStock
         public AtelierPigment $pigment,
         #[ORM\Column]
         public int $tubes = 0,
-    ) {
-    }
+    ) {}
 }

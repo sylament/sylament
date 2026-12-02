@@ -75,7 +75,7 @@ final class ExampleLoader
         return is_array($value)
             && $value !== []
             && array_is_list($value)
-            && array_all($value, static fn (mixed $component): bool => $component instanceof Component);
+            && array_all($value, static fn(mixed $component): bool => $component instanceof Component);
     }
 
     private function takesTable(Closure $closure): bool

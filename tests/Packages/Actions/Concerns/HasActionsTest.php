@@ -55,7 +55,7 @@ describe('mounting', function (): void {
         $tester = $this->createLiveComponent(ActionStackHost::class)->mountAction('confirm')->set('mountedActionsData', [0 => ['tone' => 'loud']]);
 
         expect($tester->component()->mountedActionsData)->toBe([0 => ['tone' => 'loud']])
-            ->and(fn () => $tester->set('mountedActions', []))->toThrow(HydrationException::class, 'The model "mountedActions" was sent for update, but it is not writable.');
+            ->and(fn() => $tester->set('mountedActions', []))->toThrow(HydrationException::class, 'The model "mountedActions" was sent for update, but it is not writable.');
     });
 
     it('runs a modal-less action at once, toasting and leaving nothing mounted or shown', function (): void {
@@ -179,7 +179,7 @@ describe('resolving', function (): void {
     it('throws for a factory that answers no action at run time, and mounts nothing through it', function (): void {
         $tester = $this->createLiveComponent(ActionStackHost::class);
 
-        expect(fn () => $tester->component()->getAction('lying'))
+        expect(fn() => $tester->component()->getAction('lying'))
             ->toThrow(ActionNotResolvableException::class, 'The [lyingAction] method on the live component returned an instance of [null].');
 
         $tester->call('mountAction', ['name' => 'lying'])->assertActionNotMounted();
@@ -193,17 +193,17 @@ describe('resolving', function (): void {
     });
 
     it('throws when a frame names a record key on a host that registered no resolver', function (): void {
-        expect(fn () => $this->createLiveComponent(ActionStackHost::class)->call('mountAction', ['name' => 'confirm', 'context' => ['recordKey' => '7']]))
+        expect(fn() => $this->createLiveComponent(ActionStackHost::class)->call('mountAction', ['name' => 'confirm', 'context' => ['recordKey' => '7']]))
             ->toThrow(LogicException::class, 'An action context supplied a recordKey but the host registered no resolveRecordUsing() callback to resolve it.');
     });
 
     it('throws when a frame names a schema on a host that is not a schema host', function (): void {
-        expect(fn () => $this->createLiveComponent(ActionStackHost::class)->call('mountAction', ['name' => 'ping', 'context' => ['schemaComponent' => 'form']]))
+        expect(fn() => $this->createLiveComponent(ActionStackHost::class)->call('mountAction', ['name' => 'ping', 'context' => ['schemaComponent' => 'form']]))
             ->toThrow(LogicException::class, 'is not a schema host — implement Sylament\Schemas\Contracts\InteractsWithSchemas and use the Sylament\Schemas\Concerns\HasSchemas trait.');
     });
 
     it('throws when an action with a form mounts on a host without schemas, and mounts one without a form', function (): void {
-        expect(fn () => $this->createLiveComponent(ActionStackHost::class)->mountAction('rename'))
+        expect(fn() => $this->createLiveComponent(ActionStackHost::class)->mountAction('rename'))
             ->toThrow(LogicException::class, 'Action [rename] declares a schema but ' . ActionStackHost::class . ' is not a schema host');
 
         expect($this->createLiveComponent(ActionStackHost::class)->mountAction('ping')->render()->crawler()->filter(Selectors::mountedModal(0) . Selectors::OPEN)->text())->toContain('Ping');
@@ -246,7 +246,7 @@ describe('a schema context', function (): void {
     });
 
     it('lets an exception out of a schema builder it calls', function (): void {
-        expect(fn () => $this->createLiveComponent(SchemaModalHost::class)->call('mountAction', ['name' => 'probe', 'context' => ['schemaComponent' => 'broken']]))
+        expect(fn() => $this->createLiveComponent(SchemaModalHost::class)->call('mountAction', ['name' => 'probe', 'context' => ['schemaComponent' => 'broken']]))
             ->toThrow(RuntimeException::class, 'The broken schema failed to build.');
     });
 
@@ -274,7 +274,7 @@ describe('a schema context', function (): void {
     it('throws when an action of a modal schema asks for $set, which no component of a root schema answers', function (): void {
         $tester = $this->createLiveComponent(SchemaModalHost::class)->mountAction('edit');
 
-        expect(fn () => $tester->mountAction(TestAction::make('fill')->schemaComponent()))
+        expect(fn() => $tester->mountAction(TestAction::make('fill')->schemaComponent()))
             ->toThrow(LogicException::class, 'has no schema component: none was resolved from the action itself, its schema container, or its group.');
     });
 });
@@ -459,7 +459,7 @@ describe('calling', function (): void {
     it('rolls back and rethrows what the body throws', function (): void {
         $tester = $this->createLiveComponent(ActionStackHost::class)->mountAction('tally', ['outcome' => 'throw']);
 
-        expect(fn () => $tester->callMountedAction())->toThrow(RuntimeException::class, 'The tally failed.')
+        expect(fn() => $tester->callMountedAction())->toThrow(RuntimeException::class, 'The tally failed.')
             ->and($this->statementsRun())->toContain('"START TRANSACTION"', '"ROLLBACK"')
             ->and($this->entityManager()->getRepository(Tally::class)->count([]))->toBe(0);
     });
@@ -601,7 +601,7 @@ describe('a table host', function (): void {
 
         $tester = $this->createLiveComponent(StockedProductTable::class)->callAction(TestAction::make('restock')->table(), arguments: $arguments);
 
-        expect($tester->render()->crawler()->filter(TablesSelectors::TEXT_COLUMN)->each(static fn ($cell): string => $cell->text()))->toBe(['Lamp', 'Restocked']);
+        expect($tester->render()->crawler()->filter(TablesSelectors::TEXT_COLUMN)->each(static fn($cell): string => $cell->text()))->toBe(['Lamp', 'Restocked']);
     })->with([
         'a success' => [[]],
         'a failure' => [['outcome' => 'failure']],
@@ -615,8 +615,8 @@ describe('host defaults', function (): void {
         $crawler = $this->createLiveComponent(MemoDefaultsHost::class, ['answersEveryAction' => $answersEveryAction])->render()->crawler();
 
         expect($crawler->filter('a[href="' . ($answersEveryAction ? MemoDefaultsHost::EVERY_ACTION_URL : MemoDefaultsHost::EDIT_URL) . '"]')->text())->toContain('Edit')
-            ->and($crawler->filter($deleteSelector)->reduce(static fn ($trigger): bool => str_contains($trigger->text(), 'Delete'))->count())->toBe(1)
-            ->and($crawler->filter('button')->reduce(static fn ($button): bool => str_contains($button->text(), 'Review'))->count())->toBe(1)
+            ->and($crawler->filter($deleteSelector)->reduce(static fn($trigger): bool => str_contains($trigger->text(), 'Delete'))->count())->toBe(1)
+            ->and($crawler->filter('button')->reduce(static fn($button): bool => str_contains($button->text(), 'Review'))->count())->toBe(1)
             ->and($crawler->filter('a[href="/visit"]')->text())->toContain('Visit');
     })->with([
         'a hook answering for its edit action' => [false, 'button[data-action]'],
@@ -635,8 +635,8 @@ describe('host defaults', function (): void {
 
         $triggers = $tester->render()->crawler()->filter('button');
 
-        expect($triggers->reduce(static fn ($button): bool => str_contains($button->text(), 'New memo entry'))->count())->toBe(1)
-            ->and($triggers->reduce(static fn ($button): bool => mb_trim($button->text()) === 'New memo')->count())->toBe(1);
+        expect($triggers->reduce(static fn($button): bool => str_contains($button->text(), 'New memo entry'))->count())->toBe(1)
+            ->and($triggers->reduce(static fn($button): bool => mb_trim($button->text()) === 'New memo')->count())->toBe(1);
 
         $tester->mountAction('view')->assertSchemaStateSet(['subject' => 'Ledger']);
 

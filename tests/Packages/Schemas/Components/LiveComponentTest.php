@@ -40,7 +40,7 @@ describe('child id', function (): void {
     it("ids a child under a live host by the host's id and its absolute key, the same on every request", function (): void {
         $tester = $this->createLiveComponent(ChildEmbeddingHost::class, ['childKey' => 'record-1~zh=20Hans']);
         $id = 'sy-live-' . $tester->component()->getSchemasHostId() . '-schema-record-1~zh=20Hans';
-        $child = fn (): string => (string) $tester->render()->crawler()->filter('[data-live-name-value="Schemas:EmbeddedLabelChild"]')->attr('id');
+        $child = fn(): string => (string) $tester->render()->crawler()->filter('[data-live-name-value="Schemas:EmbeddedLabelChild"]')->attr('id');
 
         expect($child())->toBe($id);
 
@@ -50,12 +50,12 @@ describe('child id', function (): void {
     });
 
     it('refuses to embed a child without a key under no live host', function (): void {
-        expect(fn (): mixed => $this->renderViewComponent(Schema::make()->components([LiveComponent::make(EmbeddedLabelChild::class)])))
+        expect(fn(): mixed => $this->renderViewComponent(Schema::make()->components([LiveComponent::make(EmbeddedLabelChild::class)])))
             ->toThrow('A ' . LiveComponent::class . ' embed needs a key() — an unkeyed child cannot keep a stable identity across renders.');
     });
 
     it('refuses to embed a child without a key under a live host, an empty or blank key included', function (?string $key): void {
-        expect(fn (): mixed => $this->createLiveComponent(ChildEmbeddingHost::class, ['childKey' => $key])->render())
+        expect(fn(): mixed => $this->createLiveComponent(ChildEmbeddingHost::class, ['childKey' => $key])->render())
             ->toThrow('A ' . LiveComponent::class . ' embed needs a key() — an unkeyed child cannot keep a stable identity across renders.');
     })->with([
         'no key' => [null],

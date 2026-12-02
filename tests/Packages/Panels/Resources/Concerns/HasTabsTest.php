@@ -19,8 +19,8 @@ it('renders a strip of the tabs the page declares above its table, in order, eac
     $page = $this->visit('/list-pages/shelf/articles');
     $strip = $page->filter(Selectors::PAGE . ' ' . SchemasSelectors::schemaKeyed('tabs') . ' [id="tabs.resourceTabs"]' . SchemasSelectors::TABS . ':not(' . SupportSelectors::CONTAINED . ')' . SchemasSelectors::UNCONTROLLED);
 
-    expect($strip->filter(SchemasSelectors::TAB)->each(static fn (Crawler $tab): string => $tab->text()))->toBe(['All', 'Drafts', 'Loose drafts', 'Needs review', 'To check'])
-        ->and($strip->filter(SchemasSelectors::TAB . '[data-model="activeTab"][data-action~="live#update"]')->each(static fn (Crawler $tab): ?string => $tab->attr('data-value')))
+    expect($strip->filter(SchemasSelectors::TAB)->each(static fn(Crawler $tab): string => $tab->text()))->toBe(['All', 'Drafts', 'Loose drafts', 'Needs review', 'To check'])
+        ->and($strip->filter(SchemasSelectors::TAB . '[data-model="activeTab"][data-action~="live#update"]')->each(static fn(Crawler $tab): ?string => $tab->attr('data-value')))
         ->toBe(['all', 'drafts', 'loose', 'needs_review', 'to-check'])
         ->and($page->filterXPath('//*[@id="tabs.resourceTabs"]/following::table'))->toHaveCount(1);
 });
@@ -31,7 +31,7 @@ it('opens on its first tab, or the declared tab the query string names, scoped b
     $page = $this->visit('/list-pages/shelf/articles' . $query);
 
     expect($page->filter(SchemasSelectors::SELECTED_TAB)->text())->toBe($label)
-        ->and($page->filter(TablesSelectors::ROW . ' ' . TablesSelectors::TEXT_COLUMN)->each(static fn (Crawler $cell): string => $cell->text()))->toBe($titles)
+        ->and($page->filter(TablesSelectors::ROW . ' ' . TablesSelectors::TEXT_COLUMN)->each(static fn(Crawler $cell): string => $cell->text()))->toBe($titles)
         ->and($this::renderedLiveProps($page)['activeTab'])->toBe($key);
 })->with([
     'no tab named' => ['', 'all', 'All', ['Apple', 'Draft Bean']],
@@ -90,7 +90,7 @@ it("keeps a record outside the active tab's scope out of a row action's reach, u
         ->set('activeTab', 'loose')
         ->callAction(TestAction::make('delete')->table($apple));
 
-    expect(array_map(static fn (Article $article): string => $article->title, $this->entityManager()->getRepository(Article::class)->findAll()))->toBe(['Draft Bean']);
+    expect(array_map(static fn(Article $article): string => $article->title, $this->entityManager()->getRepository(Article::class)->findAll()))->toBe(['Draft Bean']);
 });
 
 it("renders the list page's table positions around the table of a custom page on the table variant, which manages no related records", function (): void {

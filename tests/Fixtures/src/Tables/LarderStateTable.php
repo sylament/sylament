@@ -30,8 +30,7 @@ class LarderStateTable implements InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -41,7 +40,7 @@ class LarderStateTable implements InteractsWithTable
                 TextColumn::make('name'),
                 TextColumn::make('supplier.name')->default('No supplier'),
                 TextColumn::make('jars.label')->listWithLineBreaks()->distinctList($this->distinct),
-                TextColumn::make('bins.notes.text')->extraCellAttributes(fn (mixed $state): array => ['data-shape' => get_debug_type($state)]),
+                TextColumn::make('bins.notes.text')->extraCellAttributes(fn(mixed $state): array => ['data-shape' => get_debug_type($state)]),
                 TextColumn::make('nonexistent'),
                 TextColumn::make('jars.nonexistent'),
             ])

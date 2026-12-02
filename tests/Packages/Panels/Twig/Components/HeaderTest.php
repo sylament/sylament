@@ -28,7 +28,7 @@ it('leaves an unaligned actions row without an alignment class', function (): vo
 it('marks a header with breadcrumbs, and renders no actions container without actions', function (): void {
     $header = $this->renderTwigComponent('SylamentPanels:Header', ['breadcrumbs' => ['/orders' => 'Orders', 'List']])->crawler();
 
-    expect($header->filter(Selectors::HEADER_WITH_BREADCRUMBS . ' ' . SupportSelectors::BREADCRUMB)->each(fn ($crumb): string => $crumb->text()))->toBe(['Orders', 'List'])
+    expect($header->filter(Selectors::HEADER_WITH_BREADCRUMBS . ' ' . SupportSelectors::BREADCRUMB)->each(fn($crumb): string => $crumb->text()))->toBe(['Orders', 'List'])
         ->and($header->filter(Selectors::HEADER_ACTIONS_CONTAINER))->toHaveCount(0);
 });
 
@@ -46,7 +46,7 @@ it("renders an application's override of its heading block beside the heading, o
     $headed = $this->renderTwigComponent('SylamentPanels:Header', ['heading' => 'Orders'])->crawler();
     $unheaded = $this->renderTwigComponent('SylamentPanels:Header', ['subheading' => 'Every order'])->crawler();
 
-    expect($headed->filter('.sy-pa-header-headings > *')->each(static fn (Crawler $element): string => $element->text()))->toBe(['Orders', 'Updated daily.'])
+    expect($headed->filter('.sy-pa-header-headings > *')->each(static fn(Crawler $element): string => $element->text()))->toBe(['Orders', 'Updated daily.'])
         ->and($unheaded->filter('.fixture-heading-override'))->toHaveCount(0);
 });
 
@@ -64,6 +64,6 @@ it('renders the positions around the heading between the breadcrumbs and the sub
     $header = $this->renderTwigComponent('SylamentPanels:Header', ['breadcrumbs' => ['Orders'], 'heading' => 'Orders', 'subheading' => 'Every order', 'renderHookScopes' => [ScopedRenderHooks::HEADER_SCOPE]], blocks: ['actions' => '<button type="button">Export</button>'])->crawler();
     $regions = [SupportSelectors::BREADCRUMBS => 'breadcrumbs', Selectors::PAGE_HEADING => 'heading', 'p.sy-pa-header-subheading' => 'subheading', Selectors::HEADER_ACTIONS => 'actions'];
 
-    expect($header->filter('[data-fixture-hook], ' . implode(', ', array_keys($regions)))->each(static fn (Crawler $node): string => $node->attr('data-fixture-hook') ?? (string) array_find($regions, static fn (string $region, string $selector): bool => $node->matches($selector))))
+    expect($header->filter('[data-fixture-hook], ' . implode(', ', array_keys($regions)))->each(static fn(Crawler $node): string => $node->attr('data-fixture-hook') ?? (string) array_find($regions, static fn(string $region, string $selector): bool => $node->matches($selector))))
         ->toBe(['breadcrumbs', 'panels::page.header.heading.before', 'heading', 'panels::page.header.heading.after', 'subheading', 'panels::page.header.actions.before', 'actions', 'panels::page.header.actions.after']);
 });

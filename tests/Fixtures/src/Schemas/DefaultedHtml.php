@@ -9,6 +9,4 @@ use Sylament\Schemas\Components\Html;
 /**
  * An `Html` only `SylamentSupportBundleTest` renders, so the default `HtmlDefaults` registers for it reaches no other test.
  */
-final class DefaultedHtml extends Html
-{
-}
+final class DefaultedHtml extends Html {}

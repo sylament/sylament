@@ -16,6 +16,5 @@ class StageVenue
         #[ORM\Id]
         #[ORM\Column(length: 64)]
         public string $handle,
-    ) {
-    }
+    ) {}
 }

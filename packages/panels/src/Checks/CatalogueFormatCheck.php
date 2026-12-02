@@ -16,8 +16,7 @@ readonly class CatalogueFormatCheck implements Check
 
     public function __construct(
         private ParameterBagInterface $parameters,
-    ) {
-    }
+    ) {}
 
     public function check(CheckContext $context): iterable
     {

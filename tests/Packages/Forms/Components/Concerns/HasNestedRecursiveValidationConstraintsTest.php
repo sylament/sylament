@@ -19,12 +19,12 @@ it("checks every element of the field's list against its nested constraints, a l
         CheckboxList::make('codes')
             ->options(['ab' => 'AB', 'abc' => 'ABC', 'x1' => 'X1'])
             ->nestedRecursiveConstraint(new Length(max: 2))
-            ->nestedRecursiveConstraints(static fn (): array => [new Regex('/^[a-z]+$/')])
+            ->nestedRecursiveConstraints(static fn(): array => [new Regex('/^[a-z]+$/')])
             ->nestedRecursiveConstraints([new Uuid()], false),
     );
     $this->host->data = ['codes' => ['abc', 'x1']];
 
-    expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+    expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
         expect($exception->getErrors())->toBe(['data.codes' => [
             'This value is too long. It should have 2 characters or less.',
             'This value is not valid.',
@@ -50,20 +50,20 @@ it('checks the nested constraints on every component that offers them, each hold
     $schema = $this->host->mapping($component);
     $this->host->data = ['codes' => ['abc']];
 
-    expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+    expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
         expect($exception->getErrors())->toBe(['data.codes' => ['This value is too long. It should have 2 characters or less.']]);
     });
 
     $this->host->data = ['codes' => ['ab']];
 
     expect($this->host->validateSchema($schema))->toBeNull();
-})->with(fn (): array => ComponentRegistry::componentsUsing(HasNestedRecursiveValidationConstraints::class));
+})->with(fn(): array => ComponentRegistry::componentsUsing(HasNestedRecursiveValidationConstraints::class));
 
 it('checks nothing nested over a value that is no list, leaving the type refusal alone', function (): void {
     $schema = $this->host->mapping(CheckboxList::make('codes')->options(['ab' => 'AB'])->nestedRecursiveConstraint(new Length(max: 2)));
     $this->host->data = ['codes' => 'abc'];
 
-    expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+    expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
         expect($exception->getErrors())->toBe(['data.codes' => ['This value should be of type array.']]);
     });
 });

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Sylament\Support\Pagination\Paginator;
 
 it('refuses a negative total, a page below one, and records per page that are neither a positive count nor all', function (?int $total, int $page, int|string $perPage, string $message): void {
-    expect(fn (): Paginator => new Paginator([], $total, $page, $perPage))->toThrow(InvalidArgumentException::class, $message);
+    expect(fn(): Paginator => new Paginator([], $total, $page, $perPage))->toThrow(InvalidArgumentException::class, $message);
 })->with([
     'a negative total' => [-1, 1, 10, 'The total record count must be zero or more, got -1.'],
     'a page below one' => [30, 0, 10, 'The page must be 1 or more, got 0.'],
@@ -72,7 +72,7 @@ it('windows its pages, every page under eight and otherwise both ends with a gap
 ]);
 
 it('refuses a page window without a total', function (): void {
-    expect(fn (): array => new Paginator([], null, 1, 10, hasMoreRecords: true)->getPageWindow())
+    expect(fn(): array => new Paginator([], null, 1, 10, hasMoreRecords: true)->getPageWindow())
         ->toThrow(LogicException::class, 'A page window needs a total record count');
 });
 

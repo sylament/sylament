@@ -72,7 +72,7 @@ it('reads every section whose heading starts with Surface, and skips fenced tabl
 
     $tables = Trail::tables($markdown, 'Surface');
 
-    expect(array_map(static fn (Table $table): array => [$table->section, $table->line, count($table->rows), $table->unaudited], $tables))
+    expect(array_map(static fn(Table $table): array => [$table->section, $table->line, count($table->rows), $table->unaudited], $tables))
         ->toBe([['Surface', 7, 1, false], ['Surface — FileUpload', 13, 0, true]]);
 });
 
@@ -83,7 +83,7 @@ it('reads an Unported table, whose rows have no Ports cell', function (): void {
 });
 
 it('rejects a malformed table', function (string $markdown, string $message): void {
-    expect(static fn (): array => Trail::tables($markdown, 'Surface'))->toThrow(UnexpectedValueException::class, $message);
+    expect(static fn(): array => Trail::tables($markdown, 'Surface'))->toThrow(UnexpectedValueException::class, $message);
 })->with([
     'the four-column header' => [
         "## Surface\n\n| Feature | Status | Blocked by | Detail |\n| --- | --- | --- | --- |\n| `a()` | done | — | — |\n",
@@ -107,7 +107,7 @@ it('parses frontmatter', function (): void {
 });
 
 it('rejects a file without frontmatter or with a YAML comment', function (string $markdown, string $message): void {
-    expect(static fn (): array => Trail::frontmatter($markdown))->toThrow(UnexpectedValueException::class, $message);
+    expect(static fn(): array => Trail::frontmatter($markdown))->toThrow(UnexpectedValueException::class, $message);
 })->with([
     'no frontmatter' => ["# X (forms)\n", 'has no frontmatter'],
     'a comment line' => ["---\n# drafted\ndescription: X.\nports: []\nowns: []\n---\n", 'line 2: the frontmatter holds a YAML comment'],
@@ -197,7 +197,7 @@ it('counts open rows and rolls a file up', function (): void {
 });
 
 it('resolves every ownable file to the longest entry that matches it', function (): void {
-    $owns = static fn (array $entries): string => TrailFixture::frontmatter('X.', [], $entries) . "# X (alpha)\n";
+    $owns = static fn(array $entries): string => TrailFixture::frontmatter('X.', [], $entries) . "# X (alpha)\n";
     $files = [
         'packages/alpha/src/X.php' => '',
         'packages/alpha/src/Sub/Y.php' => '',
@@ -385,7 +385,7 @@ it('refuses to write when a README lacks its markers, and writes nothing', funct
     $root = TrailFixture::tree($files);
 
     try {
-        expect(static fn (): array => new Trail($root, TrailFixture::tracked($files))->writeIndexes())
+        expect(static fn(): array => new Trail($root, TrailFixture::tracked($files))->writeIndexes())
             ->toThrow(UnexpectedValueException::class, TrailFixture::docs('panels/README.md') . ' needs exactly one ' . Trail::INDEX_START . ' … ' . Trail::INDEX_END . ' pair')
             ->and((string) file_get_contents($root . '/' . TrailFixture::docs('README.md')))->toBe($files[TrailFixture::docs('README.md')]);
     } finally {
@@ -403,7 +403,7 @@ it('refuses a package with no detail file and no Unported row', function (): voi
     $root = TrailFixture::tree($files);
 
     try {
-        expect(static fn (): Status => new Trail($root, TrailFixture::tracked($files))->packageStatus('panels'))
+        expect(static fn(): Status => new Trail($root, TrailFixture::tracked($files))->packageStatus('panels'))
             ->toThrow(UnexpectedValueException::class, TrailFixture::docs('panels/README.md') . ': the package has no detail file and no Unported row');
     } finally {
         new Filesystem()->remove($root);

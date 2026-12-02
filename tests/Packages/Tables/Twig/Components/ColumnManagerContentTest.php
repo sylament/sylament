@@ -17,7 +17,7 @@ it('lists each item by its label with a checkbox named for its column, ticked as
     ])->crawler();
     $code = $crawler->filter(Selectors::columnManagerCheckbox('code'));
 
-    expect($crawler->filter(Selectors::COLUMN_MANAGER_ITEM_LABEL)->each(static fn (Crawler $label): string => $label->text()))->toBe(['ID', 'Code'])
+    expect($crawler->filter(Selectors::COLUMN_MANAGER_ITEM_LABEL)->each(static fn(Crawler $label): string => $label->text()))->toBe(['ID', 'Code'])
         ->and($crawler)->toContainElement(Selectors::columnManagerCheckbox('id') . '[checked][disabled]')
         ->and($code->attr('id'))->toBe('shelf.table.column-manager.code')
         ->and($code->attr('checked'))->toBeNull()

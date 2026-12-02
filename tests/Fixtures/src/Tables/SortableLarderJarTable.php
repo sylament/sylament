@@ -49,8 +49,7 @@ class SortableLarderJarTable implements InteractsWithTable
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -61,7 +60,7 @@ class SortableLarderJarTable implements InteractsWithTable
         }
 
         $table = $this->has('relationship')
-            ? $table->relationship(fn (): Relationship => new Relationship($this->pantry(), 'jars'))
+            ? $table->relationship(fn(): Relationship => new Relationship($this->pantry(), 'jars'))
             : $table->query($query);
 
         if ($this->has('relationshipBesideQuery')) {
@@ -85,7 +84,7 @@ class SortableLarderJarTable implements InteractsWithTable
             $this->has('noDefaultSort') => null,
             $this->has('pathDefaultSort') => $table->defaultSort('supplier.name'),
             $this->has('upperCaseDescDefaultSort') => $table->defaultSort('position', 'DESC'),
-            $this->has('closureDefaultSort') => $table->defaultSort(static fn (QueryBuilder $query, string $direction): QueryBuilder => $query->addOrderBy('jar.position', SortDirections::from($direction)), 'desc'),
+            $this->has('closureDefaultSort') => $table->defaultSort(static fn(QueryBuilder $query, string $direction): QueryBuilder => $query->addOrderBy('jar.position', SortDirections::from($direction)), 'desc'),
             default => $table->defaultSort('position'),
         };
 

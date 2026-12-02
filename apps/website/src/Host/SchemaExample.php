@@ -54,8 +54,7 @@ final class SchemaExample implements InteractsWithSchemas
     public function __construct(
         #[Autowire(param: 'sylament_docs.source_root')]
         private readonly string $sourceRoot,
-    ) {
-    }
+    ) {}
 
     /**
      * Fills the form once its props are set, which gives `data` the key of every field: the

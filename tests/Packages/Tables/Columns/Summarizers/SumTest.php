@@ -17,7 +17,7 @@ it('sums the values under its label in one statement of its own', function (): v
 });
 
 it('prints a decimal total as the number it is on every platform, a whole one without decimals', function (array $rates, string $total): void {
-    $this->seed(...array_map(static fn (string $rate, string $zone): TariffBand => new TariffBand($rate, $zone), $rates, ['north', 'south']));
+    $this->seed(...array_map(static fn(string $rate, string $zone): TariffBand => new TariffBand($rate, $zone), $rates, ['north', 'south']));
 
     $crawler = $this->renderSummarizer(Sum::make(), 'rate', $this->entityManager()->createQueryBuilder()->select('band')->from(TariffBand::class, 'band'));
 

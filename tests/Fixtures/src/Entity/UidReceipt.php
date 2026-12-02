@@ -25,6 +25,5 @@ class UidReceipt
         public Ulid $receipt,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

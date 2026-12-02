@@ -62,8 +62,7 @@ class PagedLarderJarTable implements InteractsWithActions, InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -89,7 +88,7 @@ class PagedLarderJarTable implements InteractsWithActions, InteractsWithTable
                 default => PaginationMode::Default,
             };
 
-            $table->paginationMode($this->has('modeByClosure') ? static fn (): PaginationMode => $mode : $mode);
+            $table->paginationMode($this->has('modeByClosure') ? static fn(): PaginationMode => $mode : $mode);
         }
 
         if ($this->has('unpaginated')) {

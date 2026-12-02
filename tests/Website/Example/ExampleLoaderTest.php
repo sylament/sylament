@@ -60,18 +60,18 @@ it('classifies each kind of example', function (string $name, string $file, stri
 ]);
 
 it('refuses a name that leaves the source root', function (): void {
-    expect(fn (): mixed => new ExampleLoader()->load($this->sourceRoot, '../secret', 'forms/x.md', 7))
+    expect(fn(): mixed => new ExampleLoader()->load($this->sourceRoot, '../secret', 'forms/x.md', 7))
         ->toThrow(CompileError::class, 'forms/x.md:7: the example name "../secret" leaves the source root');
 });
 
 it('refuses a missing example naming the page line', function (): void {
-    expect(fn (): mixed => new ExampleLoader()->load($this->sourceRoot, 'forms/missing', 'forms/x.md', 7))
+    expect(fn(): mixed => new ExampleLoader()->load($this->sourceRoot, 'forms/missing', 'forms/x.md', 7))
         ->toThrow(CompileError::class, 'forms/x.md:7: no example "forms/missing": write forms/missing.php or forms/missing.html.twig');
 });
 
 it('refuses a value of no known kind', function (): void {
     new Filesystem()->dumpFile($this->sourceRoot . '/kinds/string.php', "<?php\n\nreturn 'name';\n");
 
-    expect(fn (): mixed => new ExampleLoader()->load($this->sourceRoot, 'kinds/string', 'forms/x.md', 7))
+    expect(fn(): mixed => new ExampleLoader()->load($this->sourceRoot, 'kinds/string', 'forms/x.md', 7))
         ->toThrow(CompileError::class, 'forms/x.md:7: the example "kinds/string" returns string');
 });

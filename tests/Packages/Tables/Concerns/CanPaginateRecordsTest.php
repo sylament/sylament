@@ -30,8 +30,8 @@ use Twig\Error\RuntimeError;
 
 describe('the page', function (): void {
     it('moves to the page a footer button names, keeping the page size chosen, and to the first page from one at or below zero', function (): void {
-        $this->seed(...array_map(static fn (int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
-        $rows = static fn (Crawler $crawler): array => $crawler->filter(Selectors::ROW)->each(static fn (Crawler $row): string => $row->text());
+        $this->seed(...array_map(static fn(int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
+        $rows = static fn(Crawler $crawler): array => $crawler->filter(Selectors::ROW)->each(static fn(Crawler $row): string => $row->text());
 
         $tester = $this->createLiveComponent(PagedLarderJarTable::class, ['options' => [2, 5, 'all']])->call('gotoTablePage', ['page' => 2]);
         $crawler = $tester->render()->crawler();
@@ -41,7 +41,7 @@ describe('the page', function (): void {
             ->and($crawler->filter(SupportSelectors::CURRENT_PAGE_BUTTON . '[disabled]')->text())->toBe('2')
             ->and($crawler->filter(SupportSelectors::PREVIOUS_PAGE_BUTTON)->attr('data-live-page-param'))->toBe('1')
             ->and($crawler->filter(SupportSelectors::NEXT_PAGE_BUTTON)->attr('data-live-page-param'))->toBe('3')
-            ->and(array_unique($crawler->filter(SupportSelectors::PAGINATION . ' button')->each(static fn (Crawler $button): ?string => $button->attr('data-live-action-param'))))->toBe(['gotoTablePage']);
+            ->and(array_unique($crawler->filter(SupportSelectors::PAGINATION . ' button')->each(static fn(Crawler $button): ?string => $button->attr('data-live-action-param'))))->toBe(['gotoTablePage']);
 
         expect($rows($tester->set('tableRecordsPerPage', '5')->call('gotoTablePage', ['page' => 2])->render()->crawler()))->toBe(['Jar 06', 'Jar 07', 'Jar 08', 'Jar 09', 'Jar 10']);
 
@@ -52,7 +52,7 @@ describe('the page', function (): void {
     });
 
     it('floors a page its URL names at the first, and caps one too far to offset at the last page whose offset it can compute', function (): void {
-        $this->seed(...array_map(static fn (int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
+        $this->seed(...array_map(static fn(int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
 
         $floored = $this->visit(TablePageController::url('Tables:PagedLarderJarTable') . '?page=0');
         $capped = $this->visit(TablePageController::url('Tables:PagedLarderJarTable') . '?page=' . PHP_INT_MAX);
@@ -66,8 +66,8 @@ describe('the page', function (): void {
 
 describe('the page size', function (): void {
     it('pages by the option its select sends from the first page, by every record for all, and by its default for a value it does not offer', function (): void {
-        $this->seed(...array_map(static fn (int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
-        $rows = static fn (Testable $tester): array => $tester->render()->crawler()->filter(Selectors::ROW)->each(static fn (Crawler $row): string => $row->text());
+        $this->seed(...array_map(static fn(int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
+        $rows = static fn(Testable $tester): array => $tester->render()->crawler()->filter(Selectors::ROW)->each(static fn(Crawler $row): string => $row->text());
 
         $tester = $this->createLiveComponent(PagedLarderJarTable::class, ['options' => [2, 5, 'all']])->call('gotoTablePage', ['page' => 3]);
 
@@ -78,7 +78,7 @@ describe('the page size', function (): void {
     });
 
     it('hands a records() closure only an option the table offers, whatever value the client forges', function (): void {
-        $handed = fn (): ?string => array_last($this::getContainer()->get(HookLog::class)->hooks);
+        $handed = fn(): ?string => array_last($this::getContainer()->get(HookLog::class)->hooks);
 
         $tester = $this->createLiveComponent(RecordsPerPageReadingTable::class);
         $tester->render();
@@ -107,8 +107,8 @@ describe('the page size', function (): void {
     ]);
 
     it('puts its page size on the wire as the string its select holds, and null with no select where there is nothing to page by, and keeps its page when that value comes back unchanged', function (): void {
-        $this->seed(...array_map(static fn (int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
-        $wire = fn (Testable $tester): array => $this::liveProps($tester->render()->crawler());
+        $this->seed(...array_map(static fn(int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
+        $wire = fn(Testable $tester): array => $this::liveProps($tester->render()->crawler());
 
         $tester = $this->createLiveComponent(PagedLarderJarTable::class, ['options' => [2, 5, 'all']]);
 
@@ -119,7 +119,7 @@ describe('the page size', function (): void {
         $tester->set('tableRecordsPerPage', '5')->call('gotoTablePage', ['page' => 2])->set('tableRecordsPerPage', '5');
 
         expect($wire($tester))->toMatchArray(['tableRecordsPerPage' => '5', 'tablePage' => 2])
-            ->and($tester->render()->crawler()->filter(Selectors::ROW)->each(static fn (Crawler $row): string => $row->text()))->toBe(['Jar 06', 'Jar 07', 'Jar 08', 'Jar 09', 'Jar 10']);
+            ->and($tester->render()->crawler()->filter(Selectors::ROW)->each(static fn(Crawler $row): string => $row->text()))->toBe(['Jar 06', 'Jar 07', 'Jar 08', 'Jar 09', 'Jar 10']);
 
         foreach ([['variants' => ['unpaginated']], ['options' => []]] as $props) {
             $unpaged = $this->createLiveComponent(PagedLarderJarTable::class, $props);
@@ -132,7 +132,7 @@ describe('the page size', function (): void {
 
 describe('the query lane', function (): void {
     it('pages a query in its order, a deeper page continuing it, through one windowed read and one count', function (): void {
-        $jars = array_map(static fn (int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(11, 1));
+        $jars = array_map(static fn(int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(11, 1));
         $this->seed(...$jars);
 
         $tester = $this->createLiveComponent(PagedLarderJarTable::class, ['options' => [2, 5, 'all']]);
@@ -165,15 +165,15 @@ describe('the query lane', function (): void {
         $crawler = $this->createLiveComponent(KeyShapedPagedTable::class, ['root' => $root])->render()->crawler();
 
         expect($this->statementsRun())->toHaveCount($statements)
-            ->and($crawler->filter(Selectors::ROW)->each(static fn (Crawler $row): string => $row->text()))->toBe($rows);
+            ->and($crawler->filter(Selectors::ROW)->each(static fn(Crawler $row): string => $row->text()))->toBe($rows);
     })->with([
         'a to-one join' => ['suppliedLarder', 2, ['Annex', 'Buttery']],
         'a to-many join' => ['larder', 3, ['Annex Annex jam, Annex honey, Annex pickle', 'Buttery Buttery jam, Buttery honey, Buttery pickle']],
     ]);
 
     it('reads a true total in the default mode, keeping a way back from a page past the end, and probes one record past the page with no count in the simple mode, where all reads a known total', function (): void {
-        $this->seed(...array_map(static fn (int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
-        $rows = static fn (Crawler $crawler): array => $crawler->filter(Selectors::ROW)->each(static fn (Crawler $row): string => $row->text());
+        $this->seed(...array_map(static fn(int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 11)));
+        $rows = static fn(Crawler $crawler): array => $crawler->filter(Selectors::ROW)->each(static fn(Crawler $row): string => $row->text());
 
         $crawler = $this->createLiveComponent(PagedLarderJarTable::class, ['options' => [2, 5, 'all']])->call('gotoTablePage', ['page' => 9])->render()->crawler();
 
@@ -205,7 +205,7 @@ describe('the query lane', function (): void {
     });
 
     it('refuses cursor pagination by name where it reads the mode, a mode a closure answers included', function (array $variants): void {
-        expect(fn (): mixed => $this->createLiveComponent(PagedLarderJarTable::class, ['mode' => 'Cursor', 'variants' => $variants])->render())
+        expect(fn(): mixed => $this->createLiveComponent(PagedLarderJarTable::class, ['mode' => 'Cursor', 'variants' => $variants])->render())
             ->toThrow(static function (RuntimeError $error): void {
                 expect($error->getPrevious())->toBeInstanceOf(LogicException::class)
                     ->and($error->getPrevious()?->getMessage())->toBe('Table [' . PagedLarderJarTable::class . '] requests cursor pagination, which needs a keyset carrier the toolkit does not ship yet; use PaginationMode::Default or PaginationMode::Simple.');
@@ -280,7 +280,7 @@ describe('the query lane', function (): void {
     ]);
 
     it("refuses by name a query naming its own output walker where a root keyed by more than one field cannot be read without Doctrine's", function (array $props, string $recordClass): void {
-        expect(fn (): mixed => $this->createLiveComponent(KeyShapedPagedTable::class, [...$props, 'walker' => true])->render())
+        expect(fn(): mixed => $this->createLiveComponent(KeyShapedPagedTable::class, [...$props, 'walker' => true])->render())
             ->toThrow(static function (RuntimeError $error) use ($recordClass): void {
                 expect($error->getPrevious())->toBeInstanceOf(LogicException::class)
                     ->and($error->getPrevious()?->getMessage())->toStartWith(sprintf('Cannot read table [%s]: the record class [%s] is keyed by more than one field or by an association, and the table query sets its own output walker [%s].', KeyShapedPagedTable::class, $recordClass, SqlOutputWalker::class));
@@ -297,13 +297,13 @@ describe('the query lane', function (): void {
 
         $crawler = $this->createLiveComponent(KeyShapedPagedTable::class, [...$props, 'walker' => true])->render()->crawler();
 
-        expect($crawler->filter(Selectors::ROW)->each(static fn (Crawler $row): string => $row->text()))->toBe($rows);
+        expect($crawler->filter(Selectors::ROW)->each(static fn(Crawler $row): string => $row->text()))->toBe($rows);
     })->with([
-        'a generated key' => fn (): array => [['root' => 'product'], [new Product('Lamp'), new Product('Vase'), new Product('Desk')], ['Desk', 'Lamp']],
-        'two scalars joining nothing, a page in the simple mode' => fn (): array => [['root' => 'orderLine', 'mode' => 'Simple'], [new OrderLine(7, 1, 'Nails'), new OrderLine(7, 2, 'Glue'), new OrderLine(8, 1, 'Tape')], ['Glue', 'Nails']],
-        'two scalars joining nothing, every record' => fn (): array => [['root' => 'orderLine', 'tableRecordsPerPage' => 'all'], [new OrderLine(7, 1, 'Nails'), new OrderLine(7, 2, 'Glue'), new OrderLine(8, 1, 'Tape')], ['Glue', 'Nails', 'Tape']],
-        'an association and a scalar, every record' => fn (): array => [['root' => 'invoiceLine', 'tableRecordsPerPage' => 'all'], [new InvoiceLine($seven = new Invoice(7), 1, 'Nails'), new InvoiceLine($seven, 2, 'Glue')], ['Glue', 'Nails']],
-        'one association alone' => fn (): array => [['root' => 'vent'], [
+        'a generated key' => fn(): array => [['root' => 'product'], [new Product('Lamp'), new Product('Vase'), new Product('Desk')], ['Desk', 'Lamp']],
+        'two scalars joining nothing, a page in the simple mode' => fn(): array => [['root' => 'orderLine', 'mode' => 'Simple'], [new OrderLine(7, 1, 'Nails'), new OrderLine(7, 2, 'Glue'), new OrderLine(8, 1, 'Tape')], ['Glue', 'Nails']],
+        'two scalars joining nothing, every record' => fn(): array => [['root' => 'orderLine', 'tableRecordsPerPage' => 'all'], [new OrderLine(7, 1, 'Nails'), new OrderLine(7, 2, 'Glue'), new OrderLine(8, 1, 'Tape')], ['Glue', 'Nails', 'Tape']],
+        'an association and a scalar, every record' => fn(): array => [['root' => 'invoiceLine', 'tableRecordsPerPage' => 'all'], [new InvoiceLine($seven = new Invoice(7), 1, 'Nails'), new InvoiceLine($seven, 2, 'Glue')], ['Glue', 'Nails']],
+        'one association alone' => fn(): array => [['root' => 'vent'], [
             $north = new Greenhouse(Uuid::fromString('00000000-0000-4000-8000-000000000001')),
             $south = new Greenhouse(Uuid::fromString('00000000-0000-4000-8000-000000000002')),
             new GreenhouseVent($north),

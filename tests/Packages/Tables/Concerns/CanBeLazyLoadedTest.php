@@ -9,9 +9,9 @@ use Sylament\Tests\Fixtures\Tables\Selectors;
 use Symfony\UX\LiveComponent\Exception\HydrationException;
 
 it('loads a deferred table once loadTable() runs, and publishes a table that does not defer as loaded whatever its flag says', function (): void {
-    $jars = array_map(static fn (int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 3));
+    $jars = array_map(static fn(int $number): LarderJar => new LarderJar(sprintf('Jar %02d', $number)), range(1, 3));
     $this->seed(...$jars);
-    $loaded = fn (Testable $tester): mixed => $this::liveProps($tester->render()->crawler())['isTableLoaded'];
+    $loaded = fn(Testable $tester): mixed => $this::liveProps($tester->render()->crawler())['isTableLoaded'];
 
     $deferred = $this->createLiveComponent(PagedLarderJarTable::class, ['variants' => ['deferred']]);
 
@@ -30,7 +30,7 @@ it('keeps a deferred table behind its loading status until it loads, an empty on
     expect($this->statementsRun())->toBe([])
         ->and($waiting->filter(Selectors::LOADING))->toHaveCount(1)
         ->and($waiting->filter(Selectors::EMPTY_STATE))->toHaveCount(0)
-        ->and(fn (): Testable => $this->createLiveComponent(PagedLarderJarTable::class, ['variants' => ['deferred']])->set('isTableLoaded', true))
+        ->and(fn(): Testable => $this->createLiveComponent(PagedLarderJarTable::class, ['variants' => ['deferred']])->set('isTableLoaded', true))
         ->toThrow(HydrationException::class, 'The model "isTableLoaded" was sent for update, but it is not writable.');
 
     $loaded = $tester->loadTable()->render()->crawler();

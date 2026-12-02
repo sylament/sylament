@@ -12,7 +12,7 @@ use Sylament\Tests\Fixtures\Tables\TranslatedLarderJarTable;
 use Symfony\Component\DomCrawler\Crawler;
 
 it('colours its chip as told, or as a configuration registered for every indicator says', function (): void {
-    Indicator::configureUsing(static fn (Indicator $indicator): Indicator => $indicator->color('warning'));
+    Indicator::configureUsing(static fn(Indicator $indicator): Indicator => $indicator->color('warning'));
 
     expect($this->createLiveComponent(IndicatingJarFilterTable::class)->render()->crawler())
         ->toContainElement(Selectors::FILTER_INDICATOR . SupportSelectors::color('warning') . ' ' . SupportSelectors::BADGE_LABEL, 'Worded chip')
@@ -26,8 +26,8 @@ it('shows no remove control on a chip that is not removable, whose filter outlas
         ->filterTable('pinned')
         ->filterTable('fielded');
 
-    $removeControls = static fn (Crawler $crawler, string $label): int => $crawler->filter(Selectors::FILTER_INDICATOR)
-        ->reduce(static fn (Crawler $chip): bool => $chip->filter(SupportSelectors::BADGE_LABEL)->text() === $label)
+    $removeControls = static fn(Crawler $crawler, string $label): int => $crawler->filter(Selectors::FILTER_INDICATOR)
+        ->reduce(static fn(Crawler $chip): bool => $chip->filter(SupportSelectors::BADGE_LABEL)->text() === $label)
         ->filter(Selectors::REMOVE_FILTER_BUTTON)
         ->count();
 
@@ -38,7 +38,7 @@ it('shows no remove control on a chip that is not removable, whose filter outlas
         ->assertCanSeeTableRecords([$plum])
         ->assertCanNotSeeTableRecords([$open]);
 
-    expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))
+    expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))
         ->toContain('Pinned chip')
         ->not->toContain('Field chip');
 });
@@ -50,7 +50,7 @@ it("names the field it removes on its chip's remove control", function (): void 
 
     $tester->removeTableFilter('fielded', 'isActive');
 
-    expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))->toBe(['Worded chip', 'Built chip', 'First chip', 'Second chip']);
+    expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Worded chip', 'Built chip', 'First chip', 'Second chip']);
 });
 
 it('shows a chip labelled by a message in its translation', function (): void {

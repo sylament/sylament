@@ -57,22 +57,22 @@ it('makes a decorator of a Twig component non-shared', function (): void {
 it('refuses a component id redefined with another class', function (): void {
     $this->builder->register(Action::class, AuditedAction::class);
 
-    expect(fn () => new ComponentResolverPass()->process($this->builder))->toThrow(
+    expect(fn() => new ComponentResolverPass()->process($this->builder))->toThrow(
         LogicException::class,
         sprintf('The component service "%s" is defined with the class "%s"', Action::class, AuditedAction::class),
     )
-        ->and(fn () => new ComponentResolverPass()->process($this->builder))->toThrow(LogicException::class, '#[AsDecorator(decorates: ' . Action::class . '::class)]');
+        ->and(fn() => new ComponentResolverPass()->process($this->builder))->toThrow(LogicException::class, '#[AsDecorator(decorates: ' . Action::class . '::class)]');
 });
 
 it('refuses an alias over a component id', function (): void {
     $this->builder->register(AuditedAction::class, AuditedAction::class);
     $this->builder->setAlias(Action::class, AuditedAction::class);
 
-    expect(fn () => new ComponentResolverPass()->process($this->builder))->toThrow(
+    expect(fn() => new ComponentResolverPass()->process($this->builder))->toThrow(
         LogicException::class,
         sprintf('The component service "%s" is an alias of "%s"', Action::class, AuditedAction::class),
     )
-        ->and(fn () => new ComponentResolverPass()->process($this->builder))->toThrow(LogicException::class, '#[AsDecorator(decorates: ' . Action::class . '::class)]');
+        ->and(fn() => new ComponentResolverPass()->process($this->builder))->toThrow(LogicException::class, '#[AsDecorator(decorates: ' . Action::class . '::class)]');
 });
 
 it('refuses two Twig components claiming one explicit name', function (): void {
@@ -91,7 +91,7 @@ it('refuses two Twig components claiming one explicit name', function (): void {
 
     new ComponentResolverPass()->process($others);
 
-    expect(fn () => new ComponentResolverPass()->process($this->builder))->toThrow(
+    expect(fn() => new ComponentResolverPass()->process($this->builder))->toThrow(
         LogicException::class,
         'The Twig components "sylament_search" and "app_search" both claim the name "Shared:Name"',
     )
@@ -104,6 +104,6 @@ it('skips a component definition whose class cannot load', function (): void {
 
     new ComponentResolverPass()->process($this->builder);
 
-    expect(fn (): bool => class_exists(LiveCollectionType::class))->toThrow(Error::class, 'Class "Symfony\Component\Form\AbstractType" not found')
+    expect(fn(): bool => class_exists(LiveCollectionType::class))->toThrow(Error::class, 'Class "Symfony\Component\Form\AbstractType" not found')
         ->and(array_keys($this->builder->findTaggedServiceIds(SylamentSupportBundle::COMPONENT_TAG)))->toBe(['x']);
 });

@@ -82,7 +82,7 @@ final class ManagerInjectionPass implements CompilerPassInterface
 
         $shipped = array_filter(
             array_unique($injections),
-            static fn (string $injection): bool => str_starts_with($injection, 'Sylament\\') && !str_starts_with($injection, 'Sylament\\Tests\\'),
+            static fn(string $injection): bool => str_starts_with($injection, 'Sylament\\') && !str_starts_with($injection, 'Sylament\\Tests\\'),
         );
         sort($shipped);
 

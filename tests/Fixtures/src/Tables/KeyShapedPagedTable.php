@@ -52,8 +52,7 @@ class KeyShapedPagedTable implements InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -82,7 +81,7 @@ class KeyShapedPagedTable implements InteractsWithTable
         $columns = array_map(TextColumn::make(...), $columns);
 
         if ($class === GreenhouseVent::class) {
-            array_unshift($columns, TextColumn::make('vent')->state(static fn (GreenhouseVent $record): string => "Vent {$record->greenhouse->id}"));
+            array_unshift($columns, TextColumn::make('vent')->state(static fn(GreenhouseVent $record): string => "Vent {$record->greenhouse->id}"));
         }
 
         $table

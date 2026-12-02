@@ -67,10 +67,10 @@ describe('resolve()', function (): void {
 
         expect($this->store->resolve($token, $statePath))->toBeNull();
     })->with([
-        'a stored path' => [fn (TemporaryUploadedFile $file): array => ['sylament-tmp/' . $file->getFilename(), 'data.photo']],
-        'a prefixed string that was never minted' => [fn (): array => ['sylament-file:junk', 'data.photo']],
-        'a token for another state path' => [fn (TemporaryUploadedFile $file): array => [$file->getToken(), 'data.other']],
-        'a token whose signature was rewritten' => [fn (TemporaryUploadedFile $file): array => [TemporaryUploads::TOKEN_PREFIX . str_repeat('0', 32) . ':' . $file->getFilename(), 'data.photo']],
+        'a stored path' => [fn(TemporaryUploadedFile $file): array => ['sylament-tmp/' . $file->getFilename(), 'data.photo']],
+        'a prefixed string that was never minted' => [fn(): array => ['sylament-file:junk', 'data.photo']],
+        'a token for another state path' => [fn(TemporaryUploadedFile $file): array => [$file->getToken(), 'data.other']],
+        'a token whose signature was rewritten' => [fn(TemporaryUploadedFile $file): array => [TemporaryUploads::TOKEN_PREFIX . str_repeat('0', 32) . ':' . $file->getFilename(), 'data.photo']],
         'a signed name outside the minted shape' => [function (TemporaryUploadedFile $file, FilesystemOperator $disk): array {
             $disk->write('secret.env', 'APP_SECRET=1');
             $disk->write('secret.env.json', json_encode(['name' => 'secret.env', 'type' => 'text/plain', 'size' => 12], JSON_THROW_ON_ERROR));
@@ -147,7 +147,7 @@ describe('prune()', function (): void {
 describe('construction', function (): void {
     it('refuses a directory that normalises to the storage root, and takes one of spaces', function (): void {
         foreach (['', '/', '.'] as $directory) {
-            expect(fn (): TemporaryUploads => new TemporaryUploads($this->registry, 'test-secret', directory: $directory))
+            expect(fn(): TemporaryUploads => new TemporaryUploads($this->registry, 'test-secret', directory: $directory))
                 ->toThrow(InvalidArgumentException::class, 'cannot normalise to the storage root');
         }
 

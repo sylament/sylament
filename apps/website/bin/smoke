@@ -34,8 +34,7 @@ final class Smoke
         private readonly string $buildDirectory,
         private readonly bool $health,
         private readonly string $panel,
-    ) {
-    }
+    ) {}
 
     public function run(): int
     {
@@ -129,7 +128,7 @@ final class Smoke
             }
         }
 
-        usort($roots, static fn (array $a, array $b): int => [$a['page'], $a['url']] <=> [$b['page'], $b['url']]);
+        usort($roots, static fn(array $a, array $b): int => [$a['page'], $a['url']] <=> [$b['page'], $b['url']]);
 
         return $roots;
     }

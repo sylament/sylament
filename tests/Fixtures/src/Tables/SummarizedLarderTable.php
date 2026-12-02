@@ -40,8 +40,7 @@ class SummarizedLarderTable implements InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -58,8 +57,8 @@ class SummarizedLarderTable implements InteractsWithTable
                 TextColumn::make('id')->label('Number')->summarize($this->has('handOnly') ? [] : Count::make()),
                 TextColumn::make('jars_count')->counts('jars')->summarize($this->has('aggregateSummed')
                     ? Sum::make()
-                    : Summarizer::make()->label('By hand')->using(static fn (string $attribute): string => "{$attribute} counted")),
-                TextColumn::make('jars.label')->summarize(Values::make()->using(static fn (string $attribute): array => [$attribute])),
+                    : Summarizer::make()->label('By hand')->using(static fn(string $attribute): string => "{$attribute} counted")),
+                TextColumn::make('jars.label')->summarize(Values::make()->using(static fn(string $attribute): array => [$attribute])),
             ])
             ->groups(['name'])
             ->defaultSort('name')

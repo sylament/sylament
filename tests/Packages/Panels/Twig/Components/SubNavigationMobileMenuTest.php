@@ -12,7 +12,7 @@ it('lists every band item in one menu under the label of the page shown, with no
     $menu = $this->visit('/navigation-band/banded')->filter(Selectors::SUB_NAVIGATION_MENU);
 
     expect($menu->filter(SupportSelectors::DROPDOWN_TRIGGER . ' button')->innerText())->toBe('Overview')
-        ->and($menu->filter(SupportSelectors::DROPDOWN_ITEM)->each(fn (Crawler $item): array => [
+        ->and($menu->filter(SupportSelectors::DROPDOWN_ITEM)->each(fn(Crawler $item): array => [
             $item->filter(SupportSelectors::DROPDOWN_ITEM_LABEL)->text(),
             $item->attr('href'),
             $item->attr('target'),
@@ -39,12 +39,12 @@ it('labels its trigger with the first item while no item is the page shown', fun
 
 it('lists each item followed by its child items, labelling its trigger with the child shown', function (): void {
     $navigation = [NavigationGroup::make()->items([
-        NavigationItem::make('Shelves')->icon('support:star')->url('/shelves')->childItems([NavigationItem::make('Novels')->url('/novels')->activeWhen(fn (): bool => true)]),
+        NavigationItem::make('Shelves')->icon('support:star')->url('/shelves')->childItems([NavigationItem::make('Novels')->url('/novels')->activeWhen(fn(): bool => true)]),
         NavigationItem::make('Cellar')->url('/cellar'),
     ])];
 
     $menu = $this->renderTwigComponent('SylamentPanels:SubNavigationMobileMenu', ['navigation' => $navigation])->crawler();
 
-    expect($menu->filter(SupportSelectors::DROPDOWN_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text()))->toBe(['Shelves', 'Novels', 'Cellar'])
+    expect($menu->filter(SupportSelectors::DROPDOWN_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text()))->toBe(['Shelves', 'Novels', 'Cellar'])
         ->and($menu->filter(SupportSelectors::DROPDOWN_TRIGGER . ' button')->innerText())->toBe('Novels');
 });

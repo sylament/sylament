@@ -29,7 +29,7 @@ it('opens a reordering mode from its toolbar trigger, where rows drag by a handl
         ->and($reordering->filter(Selectors::FINISH_REORDERING_TRIGGER . '[data-opens="browsing"] title')->text())->toBe('check')
         ->and($reordering)->toContainElement('[role="status"]', 'Drag and drop the records into order.')
         ->and($reordering)->toContainElement(SupportSelectors::SORTABLE_CONTROLLER . SupportSelectors::sortableAnimationDuration('300') . '[data-action="sy:sortable-end->sylament--tables--table#reorder"]')
-        ->and($reordering->filter(Selectors::ROW . SupportSelectors::SORTABLE_ITEM)->each(static fn (Crawler $row): ?string => $row->attr('data-sortable-item')))->toBe($keys)
+        ->and($reordering->filter(Selectors::ROW . SupportSelectors::SORTABLE_ITEM)->each(static fn(Crawler $row): ?string => $row->attr('data-sortable-item')))->toBe($keys)
         ->and($reordering->filter(Selectors::reorderHandle($keys[0])))->toHaveCount(1)
         ->and($reordering->filter(Selectors::reorderHandle($keys[1])))->toHaveCount(1)
         ->and($reordering)->toContainButtons('button.sy-ac', ['Finish reordering records'])
@@ -79,7 +79,7 @@ it('names each row to a screen reader by its key, or by its title where the tabl
             ->and($description->attr('data-reorder-label'))->toBe($labels[$index])
             ->and($crawler->filter("[id=\"{$descriptionId}\"]"))->toHaveCount(1)
             ->and($crawler)->toContainButtons(Selectors::reorderMoves($key), ["Move {$labels[$index]} up", "Move {$labels[$index]} down"])
-            ->and($moves->each(static fn (Crawler $move): array => [$move->attr('data-reorder-direction'), $move->attr('aria-describedby'), $move->attr('tabindex'), $move->attr('disabled') !== null]))->toBe([
+            ->and($moves->each(static fn(Crawler $move): array => [$move->attr('data-reorder-direction'), $move->attr('aria-describedby'), $move->attr('tabindex'), $move->attr('disabled') !== null]))->toBe([
                 ['up', $descriptionId, '-1', $index === 0],
                 ['down', $descriptionId, '-1', $index === 2],
             ]);

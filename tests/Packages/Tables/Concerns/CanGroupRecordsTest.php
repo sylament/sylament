@@ -29,7 +29,7 @@ describe('the grouping state', function (): void {
             $fig = new LarderJar('Fig', seal: JarSeal::Screw),
         );
 
-        $grouping = fn (Testable $tester): mixed => $this::liveProps($tester->render()->crawler())['tableGrouping'];
+        $grouping = fn(Testable $tester): mixed => $this::liveProps($tester->render()->crawler())['tableGrouping'];
 
         $tester = $this->createLiveComponent(GroupableLarderJarTable::class, ['variants' => ['paged']])
             ->call('gotoTablePage', ['page' => 2])
@@ -114,7 +114,7 @@ describe('the group boundaries', function (): void {
     it('maps each record on the page to where it sits in its group, keyed as the records are, and nothing while ungrouped', function (): void {
         $this->seed($apple = new LarderJar('Apple', seal: JarSeal::Wax), $cherry = new LarderJar('Cherry', seal: JarSeal::Wax), $fig = new LarderJar('Fig', seal: JarSeal::Screw));
 
-        $boundary = static fn (string $seal, bool $first, bool $last, int $index): array => ['key' => $seal, 'title' => $seal, 'description' => null, 'isFirstOfGroup' => $first, 'isLastOfGroup' => $last, 'indexInGroup' => $index];
+        $boundary = static fn(string $seal, bool $first, bool $last, int $index): array => ['key' => $seal, 'title' => $seal, 'description' => null, 'isFirstOfGroup' => $first, 'isLastOfGroup' => $last, 'indexInGroup' => $index];
         $boundaries = $this->createLiveComponent(GroupableLarderJarTable::class, ['tableGrouping' => 'seal'])->component()->getTableRecordGroupBoundaries();
 
         expect(array_keys($boundaries))->toBe([$fig->id, $apple->id, $cherry->id])
@@ -145,8 +145,8 @@ describe('the group header rows', function (): void {
         $crawler = $this->createLiveComponent(GroupableLarderJarTable::class, ['variants' => $variants, 'tableGrouping' => 'seal'])->render()->crawler();
         $width = count($crawler->filter(Selectors::HEADER_CELLS));
 
-        expect($crawler->filter(Selectors::BODY_ROW)->each(static fn (Crawler $row): string => $row->matches(Selectors::GROUP_HEADER_ROW) ? (string) $row->attr('data-sy-group') : 'record'))->toBe(['screw', 'record', 'wax', 'record', 'record'])
-            ->and($crawler->filter(Selectors::GROUP_HEADER_ROW)->each(static fn (Crawler $row): int => array_sum($row->filter('td')->each(static fn (Crawler $cell): int => (int) ($cell->attr('colspan') ?? 1)))))->toBe([$width, $width]);
+        expect($crawler->filter(Selectors::BODY_ROW)->each(static fn(Crawler $row): string => $row->matches(Selectors::GROUP_HEADER_ROW) ? (string) $row->attr('data-sy-group') : 'record'))->toBe(['screw', 'record', 'wax', 'record', 'record'])
+            ->and($crawler->filter(Selectors::GROUP_HEADER_ROW)->each(static fn(Crawler $row): int => array_sum($row->filter('td')->each(static fn(Crawler $cell): int => (int) ($cell->attr('colspan') ?? 1)))))->toBe([$width, $width]);
     })->with([
         'a plain table' => [[]],
         'a table that selects and acts on its records' => [['selectable']],
@@ -175,26 +175,26 @@ describe('the group header rows', function (): void {
     it('opens one heading for the records of two keys a title closure titles alike', function (): void {
         $crawler = $this->createLiveComponent(GroupedArrayRowsTable::class, ['tableGrouping' => 'code'])->render()->crawler();
 
-        expect($crawler->filter(Selectors::GROUP_HEADER_ROW)->each(static fn (Crawler $row): array => [$row->attr('data-sy-group'), mb_strstr((string) $row->attr('id'), '.')]))->toBe([
+        expect($crawler->filter(Selectors::GROUP_HEADER_ROW)->each(static fn(Crawler $row): array => [$row->attr('data-sy-group'), mb_strstr((string) $row->attr('id'), '.')]))->toBe([
             ['North', '.table.groups.N1'],
             ['South', '.table.groups.S1'],
         ])
-            ->and($crawler->filter(Selectors::ROW)->each(static fn (Crawler $row): ?string => $row->attr('data-sy-group')))->toBe(['North', 'North', 'South']);
+            ->and($crawler->filter(Selectors::ROW)->each(static fn(Crawler $row): ?string => $row->attr('data-sy-group')))->toBe(['North', 'North', 'South']);
     });
 
     it("keeps the ids of two keys apart where they differ only by a space, encoding a slash and a colon too, in the header row, its checkbox and the group's summary row, where the data attributes keep the key as written", function (): void {
         $this->seed(new LarderJar('Zero 7'), new LarderJar('Zero  7'), new LarderJar('A/B:C'));
 
         $crawler = $this->createLiveComponent(GroupableLarderJarTable::class, ['variants' => ['selectable', 'summarized'], 'tableGrouping' => 'label'])->render()->crawler();
-        $suffix = static fn (?string $id): string => (string) mb_strstr((string) $id, '.');
+        $suffix = static fn(?string $id): string => (string) mb_strstr((string) $id, '.');
 
-        expect($crawler->filter(Selectors::GROUP_HEADER_ROW)->each(static fn (Crawler $row): array => [$row->attr('data-sy-group'), $suffix($row->attr('id')), $suffix($row->filter('input[type="checkbox"]')->attr('id'))]))->toEqualCanonicalizing([
+        expect($crawler->filter(Selectors::GROUP_HEADER_ROW)->each(static fn(Crawler $row): array => [$row->attr('data-sy-group'), $suffix($row->attr('id')), $suffix($row->filter('input[type="checkbox"]')->attr('id'))]))->toEqualCanonicalizing([
             ['Zero 7', '.table.groups.Zero%207', '.table.groups.Zero%207.checkbox'],
             ['Zero  7', '.table.groups.Zero%20%207', '.table.groups.Zero%20%207.checkbox'],
             ['A/B:C', '.table.groups.A%2FB%3AC', '.table.groups.A%2FB%3AC.checkbox'],
         ])
-            ->and($crawler->filter(Selectors::GROUP_SUMMARY_ROW)->each(static fn (Crawler $row): string => $suffix($row->attr('id'))))->toEqualCanonicalizing(['.table.group-summary.Zero%207', '.table.group-summary.Zero%20%207', '.table.group-summary.A%2FB%3AC'])
-            ->and($crawler->filter(Selectors::ROW)->each(static fn (Crawler $row): ?string => $row->attr('data-sy-group')))->toEqualCanonicalizing(['Zero 7', 'Zero  7', 'A/B:C']);
+            ->and($crawler->filter(Selectors::GROUP_SUMMARY_ROW)->each(static fn(Crawler $row): string => $suffix($row->attr('id'))))->toEqualCanonicalizing(['.table.group-summary.Zero%207', '.table.group-summary.Zero%20%207', '.table.group-summary.A%2FB%3AC'])
+            ->and($crawler->filter(Selectors::ROW)->each(static fn(Crawler $row): ?string => $row->attr('data-sy-group')))->toEqualCanonicalizing(['Zero 7', 'Zero  7', 'A/B:C']);
     });
 
     it('restarts the stripe at the first record of every group', function (?string $grouping, array $striped): void {
@@ -208,7 +208,7 @@ describe('the group header rows', function (): void {
 
         $rows = $this->createLiveComponent(GroupableLarderJarTable::class, ['variants' => ['striped'], 'tableGrouping' => $grouping])->render()->crawler()->filter(Selectors::ROW);
 
-        expect($rows->each(static fn (Crawler $row): bool => $row->matches(Selectors::STRIPED)))->toBe($striped);
+        expect($rows->each(static fn(Crawler $row): bool => $row->matches(Selectors::STRIPED)))->toBe($striped);
     })->with([
         'grouped' => ['seal', [false, true, false, false, true]],
         'ungrouped' => [null, [false, true, false, true, false]],
@@ -218,7 +218,7 @@ describe('the group header rows', function (): void {
 it('groups the rows a records closure returns in the order it returns them, opening a heading again each time a value comes round', function (bool $outOfOrder, array $headings): void {
     $headers = $this->createLiveComponent(GroupedArrayRowsTable::class, ['outOfOrder' => $outOfOrder, 'tableGrouping' => 'zone'])->render()->crawler()->filter(Selectors::GROUP_HEADER_ROW);
 
-    expect($headers->each(static fn (Crawler $row): ?string => $row->attr('data-sy-group')))->toBe($headings);
+    expect($headers->each(static fn(Crawler $row): ?string => $row->attr('data-sy-group')))->toBe($headings);
 })->with([
     'in group order' => [false, ['North', 'South']],
     'out of group order' => [true, ['North', 'South', 'North']],

@@ -46,8 +46,7 @@ class LinkedLarderJarTable implements InteractsWithActions, InteractsWithTable
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -59,7 +58,7 @@ class LinkedLarderJarTable implements InteractsWithActions, InteractsWithTable
             ])
             ->defaultSort('label')
             ->openRecordUrlInNewTab($this->opensInNewTab)
-            ->recordUrl($this->clickAction === null ? static fn (LarderJar $record): string => $record->label === 'Hazard' ? 'javascript:alert(1)' : "/jars/{$record->id}" : null)
+            ->recordUrl($this->clickAction === null ? static fn(LarderJar $record): string => $record->label === 'Hazard' ? 'javascript:alert(1)' : "/jars/{$record->id}" : null)
             ->extraRecordLinkAttributes(['data-shelf' => 'top'])
             ->extraRecordLinkAttributes(function (LarderJar $record): array {
                 $this->hookLog->record("link attributes {$record->label}");

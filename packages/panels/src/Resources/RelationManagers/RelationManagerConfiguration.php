@@ -13,8 +13,7 @@ class RelationManagerConfiguration
     public function __construct(
         public readonly string $relationManager,
         protected array $properties = [],
-    ) {
-    }
+    ) {}
 
     /**
      * The mount props this registration adds to the embed, over the manager's

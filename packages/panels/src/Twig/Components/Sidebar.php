@@ -79,9 +79,7 @@ class Sidebar
     }
 
     #[LiveListener('refresh-sidebar')]
-    public function refresh(): void
-    {
-    }
+    public function refresh(): void {}
 
     /**
      * @internal

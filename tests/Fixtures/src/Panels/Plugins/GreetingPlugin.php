@@ -22,8 +22,7 @@ class GreetingPlugin extends Plugin
 
     public function __construct(
         public readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function getId(): string
     {
@@ -47,7 +46,7 @@ class GreetingPlugin extends Plugin
         $panel
             ->pages([GreetingPage::class])
             ->resources([PanelNamingArticleResource::class])
-            ->renderHook(PanelsRenderHook::BODY_START, static fn (): string => 'Greeting hook');
+            ->renderHook(PanelsRenderHook::BODY_START, static fn(): string => 'Greeting hook');
     }
 
     public function boot(Panel $panel): void

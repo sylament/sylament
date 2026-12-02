@@ -48,8 +48,7 @@ class ActionSetsProductTable implements InteractsWithActions, InteractsWithTable
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -81,7 +80,7 @@ class ActionSetsProductTable implements InteractsWithActions, InteractsWithTable
             'peeking' => $table->toolbarActions([
                 Action::make('peek')->bulk()->accessSelectedRecords()->action(function (array $records): void {
                     $this->hookLog->record('peek read ' . implode(', ', array_map(
-                        static fn (mixed $record): string => $record instanceof Product ? $record->name : get_debug_type($record),
+                        static fn(mixed $record): string => $record instanceof Product ? $record->name : get_debug_type($record),
                         $records,
                     )));
                 }),

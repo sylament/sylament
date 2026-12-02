@@ -83,8 +83,8 @@ final class SettingsPage extends Page
     {
         return [
             $this->archiveAction(),
-            Action::make('ping')->action(static fn (): Notification => Notification::make()->title('Pong')->send()),
-            Action::make('reset')->requiresConfirmation()->action(static fn (): Notification => Notification::make()->title('Reset')->send()),
+            Action::make('ping')->action(static fn(): Notification => Notification::make()->title('Pong')->send()),
+            Action::make('reset')->requiresConfirmation()->action(static fn(): Notification => Notification::make()->title('Reset')->send()),
             Action::make('notes')->url($this->urlGenerator->generate(NotesPage::getRouteName($this->getPanel()))),
             Action::make('help'),
             Action::make('leave')->successRedirectUrl(function (): string {
@@ -92,7 +92,7 @@ final class SettingsPage extends Page
 
                 return '/pages/notes-page';
             }),
-            ActionGroup::make([Action::make('export')->action(static fn (): Notification => Notification::make()->title('Exported')->send()), Action::make('import')]),
+            ActionGroup::make([Action::make('export')->action(static fn(): Notification => Notification::make()->title('Exported')->send()), Action::make('import')]),
             ActionGroup::make([Action::make('share')])->dropdownPlacement('top-start'),
         ];
     }
@@ -104,7 +104,7 @@ final class SettingsPage extends Page
 
     public function archiveAction(): Action
     {
-        return Action::make('archive')->action(static fn (): Notification => Notification::make()->title('Archived')->send());
+        return Action::make('archive')->action(static fn(): Notification => Notification::make()->title('Archived')->send());
     }
 
     public function getBreadcrumbs(): array

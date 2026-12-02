@@ -22,6 +22,5 @@ class StageResidency
         public string $season,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

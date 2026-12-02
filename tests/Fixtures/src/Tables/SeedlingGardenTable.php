@@ -45,13 +45,12 @@ class SeedlingGardenTable implements InteractsWithTable
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
         if (($this->gardenId === null && !$this->has('ownerless')) || $this->has('queryBeside')) {
-            $table->query(fn (): QueryBuilder => $this->entityManager->createQueryBuilder()->select('seedling')->from(Seedling::class, 'seedling'));
+            $table->query(fn(): QueryBuilder => $this->entityManager->createQueryBuilder()->select('seedling')->from(Seedling::class, 'seedling'));
         }
 
         if ($this->gardenId !== null || $this->has('ownerless')) {

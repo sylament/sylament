@@ -21,7 +21,7 @@ describe('accepted()', function (): void {
         );
         $this->host->data = ['ticked' => true, 'unticked' => false, 'optional' => false];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.unticked' => ['This value should be true.']]);
         });
     });
@@ -34,7 +34,7 @@ describe('accepted()', function (): void {
         );
         $this->host->data = ['before' => false, 'after' => false, 'worded' => 'yes'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.before' => ['Accept the terms.'],
                 'data.after' => ['Accept the terms.'],
@@ -55,7 +55,7 @@ describe('declined()', function (): void {
         );
         $this->host->data = ['unticked' => false, 'ticked' => true, 'blank' => '', 'worded' => true];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.ticked' => ['This value should be false.'],
                 'data.blank' => ['This value should be false.'],

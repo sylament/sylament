@@ -12,7 +12,7 @@ it('renders its actions as small links, and shows only the visible ones', functi
         Action::make('archive')->url('/archive')->hidden(),
     ]);
 
-    expect(array_map(fn (Action $action): array => [$action->getName(), $this->renderViewComponent($action)->filter(SupportSelectors::SMALL_LINK)->count()], array_values($result->getVisibleActions())))->toBe([['open', 1]])
+    expect(array_map(fn(Action $action): array => [$action->getName(), $this->renderViewComponent($action)->filter(SupportSelectors::SMALL_LINK)->count()], array_values($result->getVisibleActions())))->toBe([['open', 1]])
         ->and($this->renderViewComponent(Action::make('open')->url('/open'))->filter(SupportSelectors::SMALL_LINK))->toHaveCount(0);
 });
 

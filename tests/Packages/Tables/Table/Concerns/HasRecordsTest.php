@@ -40,21 +40,21 @@ it("titles a record by the closure, else by the title attribute, and by the tabl
 
     expect($table->getRecordTitle($jar))->toBe($title);
 })->with([
-    'a title closure' => [fn (Table $table): Table => $table->recordTitleAttribute('label')->recordTitle(static fn (LarderJar $jar): string => "Jar of {$jar->label}"), 'Jar of Apricot'],
-    'a title attribute' => [fn (Table $table): Table => $table->recordTitleAttribute('label'), 'Apricot'],
-    'a missing property' => [fn (Table $table): Table => $table->recordTitleAttribute('shelf'), 'larder jar'],
-    'a null column' => [fn (Table $table): Table => $table->recordTitleAttribute('sealedOn'), 'larder jar'],
-    'an object column' => [fn (Table $table): Table => $table->recordTitleAttribute('larder'), 'larder jar'],
-    'no title at all' => [fn (Table $table): Table => $table, 'larder jar'],
+    'a title closure' => [fn(Table $table): Table => $table->recordTitleAttribute('label')->recordTitle(static fn(LarderJar $jar): string => "Jar of {$jar->label}"), 'Jar of Apricot'],
+    'a title attribute' => [fn(Table $table): Table => $table->recordTitleAttribute('label'), 'Apricot'],
+    'a missing property' => [fn(Table $table): Table => $table->recordTitleAttribute('shelf'), 'larder jar'],
+    'a null column' => [fn(Table $table): Table => $table->recordTitleAttribute('sealedOn'), 'larder jar'],
+    'an object column' => [fn(Table $table): Table => $table->recordTitleAttribute('larder'), 'larder jar'],
+    'no title at all' => [fn(Table $table): Table => $table, 'larder jar'],
 ]);
 
 it("hands back the current page keyed by record key, and the page's carrier only on a paginated table", function (): void {
-    $this->seed(...array_map(static fn (int $position): LarderJar => new LarderJar("Jar {$position}", position: $position), range(1, 6)));
+    $this->seed(...array_map(static fn(int $position): LarderJar => new LarderJar("Jar {$position}", position: $position), range(1, 6)));
 
     $paginated = $this->createLiveComponent(GroupedLarderJarTable::class)->component()->getTable();
     $unpaginated = $this->createLiveComponent(ReorderableLarderJarTable::class)->call('toggleTableReordering')->component()->getTable();
 
-    expect(array_map(static fn (object|array $jar): string => $jar instanceof LarderJar ? $jar->label : 'not a jar', $paginated->getRecords()))
+    expect(array_map(static fn(object|array $jar): string => $jar instanceof LarderJar ? $jar->label : 'not a jar', $paginated->getRecords()))
         ->toBe(['1' => 'Jar 1', '2' => 'Jar 2', '3' => 'Jar 3', '4' => 'Jar 4', '5' => 'Jar 5'])
         ->and($paginated->getPaginator())->toBeInstanceOf(Paginator::class)
         ->and($paginated->getPaginator()?->getTotalRecordCount())->toBe(6)
@@ -67,7 +67,7 @@ describe('hasQuery()', function (): void {
         $table = Table::make(new AlignedColumnsTable());
         $bare = [$table->hasQuery(), $table->getQuery()];
 
-        $table->query($this->entityManager()->createQueryBuilder()->select('product')->from(Product::class, 'product'))->records(static fn (): array => []);
+        $table->query($this->entityManager()->createQueryBuilder()->select('product')->from(Product::class, 'product'))->records(static fn(): array => []);
         $beside = $table->hasQuery();
 
         $table->records(null);
@@ -79,7 +79,7 @@ describe('hasQuery()', function (): void {
 describe('getRecordClass()', function (): void {
     it('answers the first root entity of the base query, null without one', function (): void {
         $this->seed($kew = new Garden('Kew'));
-        $table = fn (?QueryBuilder $query): Table => Table::make(new AlignedColumnsTable())->query($query);
+        $table = fn(?QueryBuilder $query): Table => Table::make(new AlignedColumnsTable())->query($query);
         $relation = $this->createLiveComponent(AssociableRelationTable::class, AssociableRelationTable::props($this->entityManager(), $kew, 'seedlings'))->component()->getTable();
 
         expect($table($this->entityManager()->createQueryBuilder()->select('product', 'jar')->from(Product::class, 'product')->from(LarderJar::class, 'jar'))->getRecordClass())->toBe(Product::class)

@@ -93,8 +93,8 @@ class Section extends Component implements CanEntangleWithSingularRelationships
             return new AsciiSlugger()->slug((string) $heading)->lower()->toString() . '::section';
         }, isInheritable: false);
 
-        $this->afterHeader(fn (Section $component): array => $component->getHeaderActions());
-        $this->footer(fn (Section $component): Schema => match ($component->getFooterActionsAlignment()) {
+        $this->afterHeader(fn(Section $component): array => $component->getHeaderActions());
+        $this->footer(fn(Section $component): Schema => match ($component->getFooterActionsAlignment()) {
             Alignment::End, Alignment::Right => Schema::end($component->getFooterActions()),
             Alignment::Center => Schema::center($component->getFooterActions()),
             Alignment::Between, Alignment::Justify => Schema::between($component->getFooterActions()),
@@ -197,10 +197,10 @@ class Section extends Component implements CanEntangleWithSingularRelationships
             static::BELOW_CONTENT_SCHEMA_KEY,
         ], true)) {
             $schema
-                ->modifyActionsUsing(fn (Action $action): Action => $action
+                ->modifyActionsUsing(fn(Action $action): Action => $action
                     ->defaultSize(Size::Small)
                     ->defaultTemplate(Action::LINK_TEMPLATE))
-                ->modifyActionGroupsUsing(fn (ActionGroup $group): ActionGroup => $group->defaultSize(Size::Small));
+                ->modifyActionGroupsUsing(fn(ActionGroup $group): ActionGroup => $group->defaultSize(Size::Small));
         }
 
         return $schema;

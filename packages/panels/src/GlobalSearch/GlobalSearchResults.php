@@ -11,9 +11,7 @@ class GlobalSearchResults
      */
     protected array $categories = [];
 
-    final public function __construct()
-    {
-    }
+    final public function __construct() {}
 
     public static function make(): static
     {

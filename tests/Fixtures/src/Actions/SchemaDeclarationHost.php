@@ -36,8 +36,7 @@ class SchemaDeclarationHost implements InteractsWithActions, InteractsWithSchema
 
     public function __construct(
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function schemas(): array
     {
@@ -53,7 +52,7 @@ class SchemaDeclarationHost implements InteractsWithActions, InteractsWithSchema
 
     public function preparedAction(): Action
     {
-        return $this->recording('prepared')->schema(fn (Schema $schema): Schema => $schema->components([
+        return $this->recording('prepared')->schema(fn(Schema $schema): Schema => $schema->components([
             TextInput::make('note'),
         ]));
     }
@@ -74,7 +73,7 @@ class SchemaDeclarationHost implements InteractsWithActions, InteractsWithSchema
 
     public function emptyClosureAction(): Action
     {
-        return $this->recording('emptyClosure')->schema(fn (): array => []);
+        return $this->recording('emptyClosure')->schema(fn(): array => []);
     }
 
     public function lockedAction(): Action

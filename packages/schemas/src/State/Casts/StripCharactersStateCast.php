@@ -13,8 +13,7 @@ class StripCharactersStateCast implements StateCast
      */
     public function __construct(
         protected readonly array $characters = [],
-    ) {
-    }
+    ) {}
 
     public function get(mixed $state): mixed
     {
@@ -33,7 +32,7 @@ class StripCharactersStateCast implements StateCast
         }
 
         if (is_array($state)) {
-            return array_map(fn (mixed $value): mixed => is_string($value) ? str_replace($this->characters, '', $value) : $value, $state);
+            return array_map(fn(mixed $value): mixed => is_string($value) ? str_replace($this->characters, '', $value) : $value, $state);
         }
 
         if (! is_string($state)) {

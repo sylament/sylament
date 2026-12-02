@@ -29,7 +29,7 @@ describe('rendering', function (): void {
             ->and($chips->filter('[aria-live="polite"]'))->toHaveCount(1)
             ->and($chips->filter('datalist#schema\.tags-suggestions'))->toHaveCount(1)
             ->and($chips->filter('datalist#schema\.tags-suggestions option'))->toHaveCount(0)
-            ->and($chips->filter(SupportSelectors::BADGE . ' .sy-fo-tags-input-tag-label')->each(static fn (Crawler $label): string => $label->text()))->toBe(['php', 'twig'])
+            ->and($chips->filter(SupportSelectors::BADGE . ' .sy-fo-tags-input-tag-label')->each(static fn(Crawler $label): string => $label->text()))->toBe(['php', 'twig'])
             ->and($chips)->toContainButtons('button', ['Delete: php', 'Delete: twig'])
             ->and($chips->filter('template'))->toHaveCount(0)
             ->and($crawler->filter('template ' . SupportSelectors::BADGE . ' .sy-fo-tags-input-tag-label')->text())->toBe('')
@@ -39,8 +39,8 @@ describe('rendering', function (): void {
     it("wires its controller's values, targets and actions", function (): void {
         $crawler = $this->renderSchemaComponent(TagsInput::make('tags')->suggestions(['php', 'css']), ['tags' => ['php']]);
         $wrapper = $crawler->filter('[data-controller~="sylament--forms--tags-input"]');
-        $value = static fn (string $name): ?string => $wrapper->attr("data-sylament--forms--tags-input-{$name}-value");
-        $target = static fn (string $name): Crawler => $wrapper->filter("[data-sylament--forms--tags-input-target=\"{$name}\"]");
+        $value = static fn(string $name): ?string => $wrapper->attr("data-sylament--forms--tags-input-{$name}-value");
+        $target = static fn(string $name): Crawler => $wrapper->filter("[data-sylament--forms--tags-input-target=\"{$name}\"]");
 
         expect([$value('state-path'), $value('model-binding'), $value('split-keys'), $value('suggestions'), $value('tag-added-message'), $value('tag-removed-message')])
             ->toBe(['data.tags', 'norender|data.tags', '[]', '["php","css"]', 'Added: __TAG__', 'Removed: __TAG__'])
@@ -70,14 +70,14 @@ describe('rendering', function (): void {
 
         expect($wrapper->attr('data-sylament--forms--tags-input-model-binding-value'))->toBe($binding);
     })->with([
-        'debounced' => [fn (): TagsInput => TagsInput::make('tags')->live(debounce: 500), 'debounce(500)|data.tags'],
-        'on blur' => [fn (): TagsInput => TagsInput::make('tags')->live(onBlur: true), 'on(change)|data.tags'],
+        'debounced' => [fn(): TagsInput => TagsInput::make('tags')->live(debounce: 500), 'debounce(500)|data.tags'],
+        'on blur' => [fn(): TagsInput => TagsInput::make('tags')->live(onBlur: true), 'on(change)|data.tags'],
     ]);
 
     it('lists the suggestions that are not already tags', function (): void {
         $crawler = $this->renderSchemaComponent(TagsInput::make('tags')->suggestions(['php', 'twig', 'css']), ['tags' => ['php']]);
 
-        expect($crawler->filter('#schema\.tags-tags datalist option')->each(static fn (Crawler $option): string => $option->attr('value') ?? ''))->toBe(['twig', 'css'])
+        expect($crawler->filter('#schema\.tags-tags datalist option')->each(static fn(Crawler $option): string => $option->attr('value') ?? ''))->toBe(['twig', 'css'])
             ->and($crawler->filter('datalist')->attr('id'))->toBe($crawler->filter('input[type="text"]')->attr('list'));
     });
 
@@ -102,17 +102,17 @@ describe('rendering', function (): void {
 
         expect($chips->matches(SupportSelectors::SORTABLE_CONTROLLER . SupportSelectors::sortableAnimationDuration('100')))->toBeTrue()
             ->and($chips->attr('data-action'))->toBe('sy:sortable-end->sylament--forms--tags-input#reorder')
-            ->and($chips->filter(SupportSelectors::BADGE . SupportSelectors::SORTABLE_HANDLE)->each(static fn (Crawler $chip): string => $chip->attr('data-sortable-item') ?? ''))->toBe(['php', 'twig']);
+            ->and($chips->filter(SupportSelectors::BADGE . SupportSelectors::SORTABLE_HANDLE)->each(static fn(Crawler $chip): string => $chip->attr('data-sortable-item') ?? ''))->toBe(['php', 'twig']);
     })->with([
-        'reorderable()' => [fn (): TagsInput => TagsInput::make('tags')->reorderable(), true],
-        'reorderable() and disabled()' => [fn (): TagsInput => TagsInput::make('tags')->reorderable()->disabled(), false],
-        'by default' => [fn (): TagsInput => TagsInput::make('tags'), false],
+        'reorderable()' => [fn(): TagsInput => TagsInput::make('tags')->reorderable(), true],
+        'reorderable() and disabled()' => [fn(): TagsInput => TagsInput::make('tags')->reorderable()->disabled(), false],
+        'by default' => [fn(): TagsInput => TagsInput::make('tags'), false],
     ]);
 
     it('renders a seeded duplicate as two chips under one sortable key', function (): void {
         $chips = $this->renderSchemaComponent(TagsInput::make('tags')->reorderable(), ['tags' => ['php', 'php']])->filter('#schema\.tags-tags ' . SupportSelectors::BADGE);
 
-        expect($chips->each(static fn (Crawler $chip): string => $chip->attr('data-sortable-item') ?? ''))->toBe(['php', 'php']);
+        expect($chips->each(static fn(Crawler $chip): string => $chip->attr('data-sortable-item') ?? ''))->toBe(['php', 'php']);
     });
 
     it('colours its chips through the badge policy', function (Closure $field, string $color): void {
@@ -120,8 +120,8 @@ describe('rendering', function (): void {
 
         expect($chips->filter('#schema\.tags-tags ' . SupportSelectors::BADGE . SupportSelectors::color($color)))->toHaveCount(1);
     })->with([
-        'by default' => [fn (): TagsInput => TagsInput::make('tags'), 'primary'],
-        'color()' => [fn (): TagsInput => TagsInput::make('tags')->color('danger'), 'danger'],
+        'by default' => [fn(): TagsInput => TagsInput::make('tags'), 'primary'],
+        'color()' => [fn(): TagsInput => TagsInput::make('tags')->color('danger'), 'danger'],
     ]);
 
     it("keeps the chip container, its id and its ignore marker whatever the state", function (): void {
@@ -139,7 +139,7 @@ describe('rendering', function (): void {
     it('renders a numeric tag as a chip carrying its string value', function (): void {
         $chips = $this->renderSchemaComponent(TagsInput::make('tags'), ['tags' => [1, 2]])->filter('#schema\.tags-tags ' . SupportSelectors::BADGE);
 
-        expect($chips->each(static fn (Crawler $chip): array => [$chip->attr('data-value'), $chip->filter('.sy-fo-tags-input-tag-label')->text()]))->toBe([['1', '1'], ['2', '2']]);
+        expect($chips->each(static fn(Crawler $chip): array => [$chip->attr('data-value'), $chip->filter('.sy-fo-tags-input-tag-label')->text()]))->toBe([['1', '1'], ['2', '2']]);
     });
 
     it('disables the text box and marks the wrapper when disabled', function (): void {
@@ -151,7 +151,7 @@ describe('rendering', function (): void {
 
     it('puts a failed validation on the wrapper and under it, never on the text box', function (): void {
         $tester = $this->createLiveComponent(TagFieldsForm::class)->call('save')->assertHasFormErrors(['tags' => 'This value should not be blank.']);
-        $field = $tester->render()->crawler()->filter(Selectors::FIELD_WRAPPER)->reduce(static fn (Crawler $wrapper): bool => $wrapper->filter('[data-sylament--forms--tags-input-state-path-value="data.tags"]')->count() === 1);
+        $field = $tester->render()->crawler()->filter(Selectors::FIELD_WRAPPER)->reduce(static fn(Crawler $wrapper): bool => $wrapper->filter('[data-sylament--forms--tags-input-state-path-value="data.tags"]')->count() === 1);
 
         expect($field->filter('.sy-fo-tags-input' . SupportSelectors::INVALID))->toHaveCount(1)
             ->and($field->text())->toContain('This value should not be blank.')
@@ -179,18 +179,18 @@ describe('state', function (): void {
 
         expect($host->data['tags'])->toBe($hydrated);
     })->with([
-        'a list' => [fn (): TagsInput => TagsInput::make('tags'), ['php', 'twig'], ['php', 'twig']],
-        'a string, with no separator' => [fn (): TagsInput => TagsInput::make('tags'), 'php,twig', []],
-        'a separated string' => [fn (): TagsInput => TagsInput::make('tags')->separator(','), 'php,twig,css', ['php', 'twig', 'css']],
-        'a single tag' => [fn (): TagsInput => TagsInput::make('tags')->separator(','), 'php', ['php']],
-        'a blank string' => [fn (): TagsInput => TagsInput::make('tags')->separator(','), '', []],
-        'null' => [fn (): TagsInput => TagsInput::make('tags')->separator(','), null, []],
-        'an integer' => [fn (): TagsInput => TagsInput::make('tags')->separator(','), 5, []],
+        'a list' => [fn(): TagsInput => TagsInput::make('tags'), ['php', 'twig'], ['php', 'twig']],
+        'a string, with no separator' => [fn(): TagsInput => TagsInput::make('tags'), 'php,twig', []],
+        'a separated string' => [fn(): TagsInput => TagsInput::make('tags')->separator(','), 'php,twig,css', ['php', 'twig', 'css']],
+        'a single tag' => [fn(): TagsInput => TagsInput::make('tags')->separator(','), 'php', ['php']],
+        'a blank string' => [fn(): TagsInput => TagsInput::make('tags')->separator(','), '', []],
+        'null' => [fn(): TagsInput => TagsInput::make('tags')->separator(','), null, []],
+        'an integer' => [fn(): TagsInput => TagsInput::make('tags')->separator(','), 5, []],
     ]);
 
     it('explodes a separated string on a fill but not on a live write', function (): void {
         $tester = $this->createLiveComponent(TagFieldsForm::class, ['record' => ['joined' => 'php,twig']]);
-        $chips = static fn (): Crawler => $tester->render()->crawler()->filter('[data-sylament--forms--tags-input-state-path-value="data.joined"] [data-live-ignore] ' . SupportSelectors::BADGE);
+        $chips = static fn(): Crawler => $tester->render()->crawler()->filter('[data-sylament--forms--tags-input-state-path-value="data.joined"] [data-live-ignore] ' . SupportSelectors::BADGE);
 
         expect($tester->component()->data['joined'])->toBe(['php', 'twig'])
             ->and($chips())->toHaveCount(2);
@@ -208,11 +208,11 @@ describe('state', function (): void {
 
         expect($schema->getState())->toBe(['tags' => $saved]);
     })->with([
-        'a separator' => [fn (): TagsInput => TagsInput::make('tags')->separator(','), ['php', 'twig'], 'php,twig'],
-        'no separator' => [fn (): TagsInput => TagsInput::make('tags'), ['php', 'twig'], ['php', 'twig']],
-        'an emptied separator field' => [fn (): TagsInput => TagsInput::make('tags')->separator(','), [], ''],
-        'a tag that is no string' => [fn (): TagsInput => TagsInput::make('tags')->separator(','), ['php', ['twig']], 'php,'],
-        'a null bag' => [fn (): TagsInput => TagsInput::make('tags')->separator(','), null, null],
+        'a separator' => [fn(): TagsInput => TagsInput::make('tags')->separator(','), ['php', 'twig'], 'php,twig'],
+        'no separator' => [fn(): TagsInput => TagsInput::make('tags'), ['php', 'twig'], ['php', 'twig']],
+        'an emptied separator field' => [fn(): TagsInput => TagsInput::make('tags')->separator(','), [], ''],
+        'a tag that is no string' => [fn(): TagsInput => TagsInput::make('tags')->separator(','), ['php', ['twig']], 'php,'],
+        'a null bag' => [fn(): TagsInput => TagsInput::make('tags')->separator(','), null, null],
     ]);
 
     it('writes an emptied list as an empty array even under nullWhenBlank()', function (): void {
@@ -268,7 +268,7 @@ describe('validation', function (): void {
             return;
         }
 
-        expect(fn () => $host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.tags' => ['This value is too short. It should have 2 characters or more.']]);
         });
     })->with([

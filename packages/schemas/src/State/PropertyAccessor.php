@@ -19,8 +19,7 @@ final readonly class PropertyAccessor
     public function __construct(
         private PropertyAccessorInterface $accessor,
         private RecordTypeReader $typeReader,
-    ) {
-    }
+    ) {}
 
     /**
      * Read a host's state bag by absolute dotted path. The first segment is a
@@ -540,7 +539,7 @@ final readonly class PropertyAccessor
             return false;
         }
 
-        return array_all($current, fn ($element, $key): bool => array_key_exists((string) $key, $value) && $this->holdsSameValue($element, $value[$key], $comparesObjectsByIdentity));
+        return array_all($current, fn($element, $key): bool => array_key_exists((string) $key, $value) && $this->holdsSameValue($element, $value[$key], $comparesObjectsByIdentity));
     }
 
     private function isNonBoolScalar(mixed $value): bool

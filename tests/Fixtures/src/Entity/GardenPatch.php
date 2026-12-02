@@ -20,6 +20,5 @@ class GardenPatch
         #[ORM\Id]
         #[ORM\Column]
         public string $code,
-    ) {
-    }
+    ) {}
 }

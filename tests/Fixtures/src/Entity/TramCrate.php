@@ -27,6 +27,5 @@ class TramCrate
         public string $label = '',
         #[ORM\Column]
         public string $contents = '',
-    ) {
-    }
+    ) {}
 }

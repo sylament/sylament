@@ -19,8 +19,7 @@ final class TopNavigationPanelProvider extends PanelProvider
 {
     public function __construct(
         private readonly ManagerRegistry $managerRegistry,
-    ) {
-    }
+    ) {}
 
     public function panel(Panel $panel): Panel
     {
@@ -30,7 +29,7 @@ final class TopNavigationPanelProvider extends PanelProvider
             ->topNavigation()
             ->pages([NotesPage::class])
             ->navigationItems([
-                NavigationItem::make('Drafts')->group('Desk')->badge(fn (): string => (string) count($this->managerRegistry->getRepository(Article::class)->findAll()))->url('/drafts'),
+                NavigationItem::make('Drafts')->group('Desk')->badge(fn(): string => (string) count($this->managerRegistry->getRepository(Article::class)->findAll()))->url('/drafts'),
             ]);
     }
 }

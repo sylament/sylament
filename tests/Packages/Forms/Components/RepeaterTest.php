@@ -55,7 +55,7 @@ describe('make() and components()', function (): void {
             ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]],
         );
 
-        expect($crawler->filter(FormsSelectors::REPEATER_ITEM)->each(static fn (Crawler $item): string => $item->attr('data-item-key') ?? ''))->toBe(['a', 'b'])
+        expect($crawler->filter(FormsSelectors::REPEATER_ITEM)->each(static fn(Crawler $item): string => $item->attr('data-item-key') ?? ''))->toBe(['a', 'b'])
             ->and($crawler->filter(FormsSelectors::repeaterItem('a') . ' input')->attr('value'))->toBe('Ada')
             ->and($crawler->filter(FormsSelectors::repeaterItem('b') . ' input')->attr('value'))->toBe('Grace');
     });
@@ -68,9 +68,9 @@ describe('item schemas', function (): void {
             ['lines' => [['name' => 'Ada'], ['name' => 'Grace']]],
         );
 
-        expect($crawler->filter(FormsSelectors::REPEATER_ITEM . ' input')->each(static fn (Crawler $input): string => $input->attr('id') ?? ''))->toBe(['schema.lines.0.name', 'schema.lines.1.name'])
-            ->and($crawler->filter(FormsSelectors::REPEATER_ITEM . ' label')->each(static fn (Crawler $label): string => $label->attr('for') ?? ''))->toBe(['schema.lines.0.name', 'schema.lines.1.name'])
-            ->and($crawler->filter(FormsSelectors::REPEATER_ITEM)->each(static fn (Crawler $item): string => $item->attr('id') ?? ''))->toBe(['schema.lines.0', 'schema.lines.1']);
+        expect($crawler->filter(FormsSelectors::REPEATER_ITEM . ' input')->each(static fn(Crawler $input): string => $input->attr('id') ?? ''))->toBe(['schema.lines.0.name', 'schema.lines.1.name'])
+            ->and($crawler->filter(FormsSelectors::REPEATER_ITEM . ' label')->each(static fn(Crawler $label): string => $label->attr('for') ?? ''))->toBe(['schema.lines.0.name', 'schema.lines.1.name'])
+            ->and($crawler->filter(FormsSelectors::REPEATER_ITEM)->each(static fn(Crawler $item): string => $item->attr('id') ?? ''))->toBe(['schema.lines.0', 'schema.lines.1']);
     });
 
     it('gives each item its own action instances', function (): void {
@@ -107,7 +107,7 @@ describe('the item pipeline', function (): void {
 
         $host->data['lines'][$secondKeys[1]]['name'] = 'Grace H.';
 
-        expect(fn () => $host->validateSchema($schema))->toThrow(function (ValidationException $exception) use ($secondKeys): void {
+        expect(fn() => $host->validateSchema($schema))->toThrow(function (ValidationException $exception) use ($secondKeys): void {
             expect(array_keys($exception->getErrors()))->toBe(["data.lines.{$secondKeys[1]}.name"]);
         });
     });
@@ -199,9 +199,9 @@ describe('defaultItems()', function (): void {
         expect(array_values($host->data['lines']))->toBe(array_fill(0, $count, ['name' => null]))
             ->and($this->renderSchemaComponent($repeater()->components([TextInput::make('name')]), $host->data)->filter(FormsSelectors::REPEATER_ITEM))->toHaveCount($count);
     })->with([
-        'by default' => [fn (): Repeater => Repeater::make('lines'), 1],
-        'a count from a closure' => [fn (): Repeater => Repeater::make('lines')->defaultItems(static fn (): int => 2), 2],
-        'none' => [fn (): Repeater => Repeater::make('lines')->defaultItems(0), 0],
+        'by default' => [fn(): Repeater => Repeater::make('lines'), 1],
+        'a count from a closure' => [fn(): Repeater => Repeater::make('lines')->defaultItems(static fn(): int => 2), 2],
+        'none' => [fn(): Repeater => Repeater::make('lines')->defaultItems(0), 0],
     ]);
 
     it('starts a new repeater with the items a declared default holds, each under its own key', function (): void {
@@ -231,15 +231,15 @@ describe('defaultItems()', function (): void {
 
         expect(array_values($host->data['lines']))->toBe([$item]);
     })->with([
-        'defaultItems()' => [fn (): Repeater => Repeater::make('lines')->defaultItems(1)->components([TextInput::make('name'), TextInput::make('unit')->default('kg')]), ['name' => null, 'unit' => 'kg']],
-        'a declared default' => [fn (): Repeater => Repeater::make('lines')->default([['name' => 'Ada']])->components([TextInput::make('name'), TextInput::make('unit')->default('kg')]), ['name' => 'Ada', 'unit' => 'kg']],
-        "a declared default over an item field's hydration hook" => [fn (): Repeater => Repeater::make('lines')->default([['name' => 'Ada']])->components([TextInput::make('name')->afterStateHydrated(static fn (TextInput $component): TextInput => $component->state('hooked')), TextInput::make('unit')->default('kg')]), ['name' => 'Ada', 'unit' => 'kg']],
-        "a declared default over an item field's own default" => [fn (): Repeater => Repeater::make('lines')->default([['name' => 'Ada']])->components([TextInput::make('name')->default('Grace'), TextInput::make('unit')->default('kg')]), ['name' => 'Ada', 'unit' => 'kg']],
+        'defaultItems()' => [fn(): Repeater => Repeater::make('lines')->defaultItems(1)->components([TextInput::make('name'), TextInput::make('unit')->default('kg')]), ['name' => null, 'unit' => 'kg']],
+        'a declared default' => [fn(): Repeater => Repeater::make('lines')->default([['name' => 'Ada']])->components([TextInput::make('name'), TextInput::make('unit')->default('kg')]), ['name' => 'Ada', 'unit' => 'kg']],
+        "a declared default over an item field's hydration hook" => [fn(): Repeater => Repeater::make('lines')->default([['name' => 'Ada']])->components([TextInput::make('name')->afterStateHydrated(static fn(TextInput $component): TextInput => $component->state('hooked')), TextInput::make('unit')->default('kg')]), ['name' => 'Ada', 'unit' => 'kg']],
+        "a declared default over an item field's own default" => [fn(): Repeater => Repeater::make('lines')->default([['name' => 'Ada']])->components([TextInput::make('name')->default('Grace'), TextInput::make('unit')->default('kg')]), ['name' => 'Ada', 'unit' => 'kg']],
     ]);
 
     it('replaces the items a populated repeater holds with exactly the default ones', function (): void {
         $host = new RecordMappingHost();
-        $schema = $host->mapping(Repeater::make('tags')->generateUuidUsing(static fn (): string => 'fresh')->components([TextInput::make('name')]));
+        $schema = $host->mapping(Repeater::make('tags')->generateUuidUsing(static fn(): string => 'fresh')->components([TextInput::make('name')]));
         $host->data = ['tags' => [['name' => 'a'], ['name' => 'b']]];
 
         $schema->fill();
@@ -256,7 +256,7 @@ describe('simple()', function (): void {
 
         $crawler = $this->renderSchemaComponent(Repeater::make('tags')->simple(TextInput::make('tag')), $host->data);
 
-        expect($crawler->filter(FormsSelectors::SIMPLE_REPEATER_ITEM . ' input')->each(static fn (Crawler $input): string => $input->attr('value') ?? ''))->toBe(['x', 'y'])
+        expect($crawler->filter(FormsSelectors::SIMPLE_REPEATER_ITEM . ' input')->each(static fn(Crawler $input): string => $input->attr('value') ?? ''))->toBe(['x', 'y'])
             ->and($schema->getState())->toBe(['tags' => ['x', 'y']]);
     });
 });
@@ -272,7 +272,7 @@ describe('getItemState()', function (): void {
 
         expect($repeater->getItemState('a'))->toBe(['letter' => StringBackedLetter::A, 'name' => 'Ada'])
             ->and($repeater->getItemStateSnapshot('b'))->toBe(['letter' => StringBackedLetter::B, 'name' => null])
-            ->and(fn () => $repeater->getItemState('b'))->toThrow(ValidationException::class);
+            ->and(fn() => $repeater->getItemState('b'))->toThrow(ValidationException::class);
     });
 });
 
@@ -299,11 +299,11 @@ describe('getTemplate()', function (): void {
             ->and($crawler->filter("{$root} [data-item-key=\"a\"] input")->attr('value'))->toBe('Ada')
             ->and($crawler->filter("{$root} button")->last()->text())->toBe('Add to lines');
     })->with([
-        'default' => [fn (): Repeater => Repeater::make('lines')->components([TextInput::make('name')]), '.sy-fo-repeater'],
-        'simple' => [fn (): Repeater => Repeater::make('lines')->simple(TextInput::make('name')), '.sy-fo-simple-repeater'],
-        'table' => [fn (): Repeater => Repeater::make('lines')->table([TableColumn::make('Name')])->components([TextInput::make('name')]), '.sy-fo-table-repeater'],
-        'table over simple' => [fn (): Repeater => Repeater::make('lines')->simple(TextInput::make('name'))->table([TableColumn::make('Name')]), '.sy-fo-table-repeater'],
-        'a template over a table' => [fn (): Repeater => Repeater::make('lines')->table([TableColumn::make('Name')])->template(Repeater::TEMPLATE)->components([TextInput::make('name')]), '.sy-fo-repeater'],
+        'default' => [fn(): Repeater => Repeater::make('lines')->components([TextInput::make('name')]), '.sy-fo-repeater'],
+        'simple' => [fn(): Repeater => Repeater::make('lines')->simple(TextInput::make('name')), '.sy-fo-simple-repeater'],
+        'table' => [fn(): Repeater => Repeater::make('lines')->table([TableColumn::make('Name')])->components([TextInput::make('name')]), '.sy-fo-table-repeater'],
+        'table over simple' => [fn(): Repeater => Repeater::make('lines')->simple(TextInput::make('name'))->table([TableColumn::make('Name')]), '.sy-fo-table-repeater'],
+        'a template over a table' => [fn(): Repeater => Repeater::make('lines')->table([TableColumn::make('Name')])->template(Repeater::TEMPLATE)->components([TextInput::make('name')]), '.sy-fo-repeater'],
     ]);
 });
 
@@ -343,7 +343,7 @@ describe('the add action', function (): void {
 
     it('takes the button an addAction() modifier makes of it', function (): void {
         expect($this->renderSchemaComponent(
-            Repeater::make('lines')->addAction(static fn (Action $action): Action => $action->label('New line'))->components([TextInput::make('name')]),
+            Repeater::make('lines')->addAction(static fn(Action $action): Action => $action->label('New line'))->components([TextInput::make('name')]),
             ['lines' => []],
         ))->toContainElement(FormsSelectors::REPEATER_ADD_BUTTON, 'New line');
     });
@@ -402,7 +402,7 @@ describe('the move actions', function (): void {
         $tester = $this->createLiveComponent(RepeaterHost::class, ['data' => ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace'], 'c' => ['name' => 'Hedy']]]])
             ->callAction(TestAction::make($action)->schemaComponent('lines'), arguments: ['item' => 'b']);
 
-        expect($tester->render()->crawler()->filter(FormsSelectors::REPEATER_ITEM . '[id^="form.lines."]')->each(static fn (Crawler $item): string => $item->attr('data-item-key') ?? ''))->toBe($order);
+        expect($tester->render()->crawler()->filter(FormsSelectors::REPEATER_ITEM . '[id^="form.lines."]')->each(static fn(Crawler $item): string => $item->attr('data-item-key') ?? ''))->toBe($order);
     })->with([
         'up' => ['moveUp', ['b', 'a', 'c']],
         'down' => ['moveDown', ['a', 'c', 'b']],
@@ -410,23 +410,23 @@ describe('the move actions', function (): void {
 
     it("disables the first item's up and the last item's down button, beside a move button its modifier disables", function (): void {
         $crawler = $this->renderSchemaComponent(
-            Repeater::make('lines')->reorderableWithButtons()->moveDownAction(static fn (Action $action): Action => $action->disabled(static fn (array $arguments): bool => $arguments['item'] === 'a'))->components([TextInput::make('name')]),
+            Repeater::make('lines')->reorderableWithButtons()->moveDownAction(static fn(Action $action): Action => $action->disabled(static fn(array $arguments): bool => $arguments['item'] === 'a'))->components([TextInput::make('name')]),
             ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace'], 'c' => ['name' => 'Hedy']]],
         );
 
-        expect($crawler->filter(FormsSelectors::REPEATER_ITEM . ' button[aria-label="Move up"]')->each(static fn (Crawler $button): bool => $button->attr('disabled') !== null))->toBe([true, false, false])
-            ->and($crawler->filter(FormsSelectors::REPEATER_ITEM . ' button[aria-label="Move down"]')->each(static fn (Crawler $button): bool => $button->attr('disabled') !== null))->toBe([true, false, true]);
+        expect($crawler->filter(FormsSelectors::REPEATER_ITEM . ' button[aria-label="Move up"]')->each(static fn(Crawler $button): bool => $button->attr('disabled') !== null))->toBe([true, false, false])
+            ->and($crawler->filter(FormsSelectors::REPEATER_ITEM . ' button[aria-label="Move down"]')->each(static fn(Crawler $button): bool => $button->attr('disabled') !== null))->toBe([true, false, true]);
     });
 
     it('renders the move buttons visually hidden and out of the tab order while only a drag reorders', function (Closure $repeater): void {
         $crawler = $this->renderSchemaComponent($repeater(), ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]]);
 
         expect($crawler)->toContainButtons('[data-item-key] .sy-sr-only button', ['Move up', 'Move down', 'Move up', 'Move down'])
-            ->and($crawler->filter('[data-item-key] .sy-sr-only button')->each(static fn (Crawler $button): array => [$button->attr('tabindex'), $button->attr('data-reorder-hidden')]))->toBe(array_fill(0, 4, ['-1', 'true']));
+            ->and($crawler->filter('[data-item-key] .sy-sr-only button')->each(static fn(Crawler $button): array => [$button->attr('tabindex'), $button->attr('data-reorder-hidden')]))->toBe(array_fill(0, 4, ['-1', 'true']));
     })->with([
-        'default' => [fn (): Repeater => Repeater::make('lines')->components([TextInput::make('name')])],
-        'simple()' => [fn (): Repeater => Repeater::make('lines')->simple(TextInput::make('name'))],
-        'table()' => [fn (): Repeater => Repeater::make('lines')->table([TableColumn::make('Name')])->components([TextInput::make('name')])],
+        'default' => [fn(): Repeater => Repeater::make('lines')->components([TextInput::make('name')])],
+        'simple()' => [fn(): Repeater => Repeater::make('lines')->simple(TextInput::make('name'))],
+        'table()' => [fn(): Repeater => Repeater::make('lines')->table([TableColumn::make('Name')])->components([TextInput::make('name')])],
     ]);
 
     it('renders no move button, item description or status region when nothing reorders the items', function (Closure $repeater): void {
@@ -436,24 +436,24 @@ describe('the move actions', function (): void {
             ->and($crawler->filter('button[aria-label="Move up"], button[aria-label="Move down"]'))->toHaveCount(0)
             ->and($crawler->filter('[data-reorder-description], [role="status"]'))->toHaveCount(0);
     })->with([
-        'not reorderable' => [fn (): Repeater => Repeater::make('lines')->reorderableWithButtons()->reorderable(false)],
-        'neither by buttons nor by drag' => [fn (): Repeater => Repeater::make('lines')->reorderableWithDragAndDrop(false)],
+        'not reorderable' => [fn(): Repeater => Repeater::make('lines')->reorderableWithButtons()->reorderable(false)],
+        'neither by buttons nor by drag' => [fn(): Repeater => Repeater::make('lines')->reorderableWithDragAndDrop(false)],
     ]);
 });
 
 describe('screen-reader reordering', function (): void {
     it('describes each item by its label, or as an item, with its place, points its move buttons at it, and holds the moved message for an empty status region', function (Closure $repeater): void {
         $crawler = $this->renderSchemaComponent(
-            $repeater()->reorderableWithButtons()->itemLabel(static fn (string $uuid): string|Markup => $uuid === 'a' ? new Markup('<em>Ada</em> &amp; Grace', 'UTF-8') : ' '),
+            $repeater()->reorderableWithButtons()->itemLabel(static fn(string $uuid): string|Markup => $uuid === 'a' ? new Markup('<em>Ada</em> &amp; Grace', 'UTF-8') : ' '),
             ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]],
         );
         $descriptions = $crawler->filter('[data-reorder-description]');
 
-        expect($descriptions->each(static fn (Crawler $description): array => [$description->text(), $description->attr('data-reorder-label'), $description->attr('data-reorder-description')]))->toBe([
+        expect($descriptions->each(static fn(Crawler $description): array => [$description->text(), $description->attr('data-reorder-label'), $description->attr('data-reorder-description')]))->toBe([
             ['Ada & Grace, position 1 of 2', 'Ada & Grace', 'a'],
             ['Item, position 2 of 2', 'Item', 'b'],
         ])
-            ->and($crawler->filter('[data-item-key] [data-reorder-direction]')->each(static fn (Crawler $button): array => [
+            ->and($crawler->filter('[data-item-key] [data-reorder-direction]')->each(static fn(Crawler $button): array => [
                 $button->attr('aria-label'),
                 $button->attr('data-reorder-direction'),
                 $descriptions->filter(sprintf('[id="%s"]', $button->attr('aria-describedby')))->attr('data-reorder-description'),
@@ -462,32 +462,32 @@ describe('screen-reader reordering', function (): void {
             ->and($crawler->filter('[data-sylament--forms--repeater-moved-message-value]')->attr('data-sylament--forms--repeater-moved-message-value'))->toBe('__LABEL__ moved to position __POSITION__ of __COUNT__')
             ->and($crawler->filter('[data-sylament--forms--repeater-moved-message-value]')->attr('data-sylament--forms--repeater-locale-value'))->toBe('en');
     })->with([
-        'default' => [fn (): Repeater => Repeater::make('lines')->components([TextInput::make('name')])],
-        'simple()' => [fn (): Repeater => Repeater::make('lines')->simple(TextInput::make('name'))],
-        'table()' => [fn (): Repeater => Repeater::make('lines')->table([TableColumn::make('Name')])->components([TextInput::make('name')])],
+        'default' => [fn(): Repeater => Repeater::make('lines')->components([TextInput::make('name')])],
+        'simple()' => [fn(): Repeater => Repeater::make('lines')->simple(TextInput::make('name'))],
+        'table()' => [fn(): Repeater => Repeater::make('lines')->table([TableColumn::make('Name')])->components([TextInput::make('name')])],
     ]);
 
     it('takes the drag handle out of reach while its item has an enabled move button, unless a reorderAction() modifier reshapes it', function (Closure $repeater, array $items, array $hidden): void {
         $crawler = $this->renderSchemaComponent($repeater()->components([TextInput::make('name')]), ['lines' => $items]);
 
-        expect($crawler->filter(SupportSelectors::SORTABLE_HANDLE)->each(static fn (Crawler $handle): array => [$handle->attr('aria-hidden'), $handle->attr('tabindex')]))->toBe($hidden);
+        expect($crawler->filter(SupportSelectors::SORTABLE_HANDLE)->each(static fn(Crawler $handle): array => [$handle->attr('aria-hidden'), $handle->attr('tabindex')]))->toBe($hidden);
     })->with([
-        'two items' => [fn (): Repeater => Repeater::make('lines'), ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']], [['true', '-1'], ['true', '-1']]],
-        'one item, both its moves disabled' => [fn (): Repeater => Repeater::make('lines'), ['a' => ['name' => 'Ada']], [[null, null]]],
-        'a reorderAction() modifier' => [fn (): Repeater => Repeater::make('lines')->reorderAction(static fn (Action $action): Action => $action->color('primary')), ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']], [[null, null], [null, null]]],
+        'two items' => [fn(): Repeater => Repeater::make('lines'), ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']], [['true', '-1'], ['true', '-1']]],
+        'one item, both its moves disabled' => [fn(): Repeater => Repeater::make('lines'), ['a' => ['name' => 'Ada']], [[null, null]]],
+        'a reorderAction() modifier' => [fn(): Repeater => Repeater::make('lines')->reorderAction(static fn(Action $action): Action => $action->color('primary')), ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']], [[null, null], [null, null]]],
     ]);
 
     it('hands the controller every move button that still mounts its own action and opens no modal', function (Closure $configure, bool $confirmsEveryAction, array $buttons): void {
         $repeater = $configure(Repeater::make('lines')->reorderableWithButtons()->components([TextInput::make('name')]));
-        $render = fn (): Crawler => $this->renderSchemaComponent($repeater, ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace'], 'c' => ['name' => 'Hedy']]]);
-        $crawler = $confirmsEveryAction ? Action::configureUsing(static fn (Action $action): Action => $action->requiresConfirmation(), during: $render) : $render();
+        $render = fn(): Crawler => $this->renderSchemaComponent($repeater, ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace'], 'c' => ['name' => 'Hedy']]]);
+        $crawler = $confirmsEveryAction ? Action::configureUsing(static fn(Action $action): Action => $action->requiresConfirmation(), during: $render) : $render();
 
-        expect($crawler->filter(FormsSelectors::repeaterItem('b') . ' [data-reorder-direction]')->each(static fn (Crawler $button): array => [$button->attr('data-reorder-direction'), $button->attr('data-reorder-action'), $button->attr('aria-describedby') !== null]))->toBe($buttons);
+        expect($crawler->filter(FormsSelectors::repeaterItem('b') . ' [data-reorder-direction]')->each(static fn(Crawler $button): array => [$button->attr('data-reorder-direction'), $button->attr('data-reorder-action'), $button->attr('aria-describedby') !== null]))->toBe($buttons);
     })->with([
-        'as built' => [fn (Repeater $repeater): Repeater => $repeater, false, [['up', 'moveUp', true], ['down', 'moveDown', true]]],
-        'a moveUpAction() modifier that keeps the move' => [fn (Repeater $repeater): Repeater => $repeater->moveUpAction(static fn (Action $action): Action => $action->color('primary')), false, [['up', 'moveUp', true], ['down', 'moveDown', true]]],
-        'a moveUpAction() modifier that links away' => [fn (Repeater $repeater): Repeater => $repeater->moveUpAction(static fn (Action $action): Action => $action->url('https://example.com')), false, [['up', null, true], ['down', 'moveDown', true]]],
-        'a confirmation every action requires' => [fn (Repeater $repeater): Repeater => $repeater, true, [['up', null, true], ['down', null, true]]],
+        'as built' => [fn(Repeater $repeater): Repeater => $repeater, false, [['up', 'moveUp', true], ['down', 'moveDown', true]]],
+        'a moveUpAction() modifier that keeps the move' => [fn(Repeater $repeater): Repeater => $repeater->moveUpAction(static fn(Action $action): Action => $action->color('primary')), false, [['up', 'moveUp', true], ['down', 'moveDown', true]]],
+        'a moveUpAction() modifier that links away' => [fn(Repeater $repeater): Repeater => $repeater->moveUpAction(static fn(Action $action): Action => $action->url('https://example.com')), false, [['up', null, true], ['down', 'moveDown', true]]],
+        'a confirmation every action requires' => [fn(Repeater $repeater): Repeater => $repeater, true, [['up', null, true], ['down', null, true]]],
     ]);
 });
 
@@ -496,16 +496,16 @@ describe('the reorder action', function (): void {
         $crawler = $this->renderSchemaComponent($repeater(), ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]]);
         $list = $crawler->filter("{$root} {$list}");
 
-        expect($crawler->filter("{$item} button" . SupportSelectors::SORTABLE_HANDLE)->each(static fn (Crawler $handle): string => $handle->attr('aria-label') ?? ''))->toBe(['Move', 'Move'])
+        expect($crawler->filter("{$item} button" . SupportSelectors::SORTABLE_HANDLE)->each(static fn(Crawler $handle): string => $handle->attr('aria-label') ?? ''))->toBe(['Move', 'Move'])
             ->and($crawler->filter('button' . SupportSelectors::SORTABLE_HANDLE . '[data-live-action-param]'))->toHaveCount(0)
-            ->and($crawler->filter($item . SupportSelectors::SORTABLE_ITEM)->each(static fn (Crawler $row): string => $row->attr('data-sortable-item') ?? ''))->toBe(['a', 'b'])
+            ->and($crawler->filter($item . SupportSelectors::SORTABLE_ITEM)->each(static fn(Crawler $row): string => $row->attr('data-sortable-item') ?? ''))->toBe(['a', 'b'])
             ->and($list->matches(SupportSelectors::SORTABLE_CONTROLLER))->toBeTrue()
             ->and($list->attr('data-action'))->toBe('sy:sortable-end->sylament--forms--repeater#reorder')
             ->and($crawler->filter($root)->attr('data-controller'))->toBe('sylament--forms--repeater');
     })->with([
-        'default' => [fn (): Repeater => Repeater::make('lines')->components([TextInput::make('name')]), '.sy-fo-repeater', 'ul.sy-fo-repeater-items', FormsSelectors::REPEATER_ITEM],
-        'simple' => [fn (): Repeater => Repeater::make('lines')->simple(TextInput::make('name')), '.sy-fo-simple-repeater', 'ul.sy-fo-simple-repeater-items', FormsSelectors::SIMPLE_REPEATER_ITEM],
-        'table' => [fn (): Repeater => Repeater::make('lines')->table([TableColumn::make('Name')])->components([TextInput::make('name')]), '.sy-fo-table-repeater', 'tbody', FormsSelectors::TABLE_REPEATER_ROW],
+        'default' => [fn(): Repeater => Repeater::make('lines')->components([TextInput::make('name')]), '.sy-fo-repeater', 'ul.sy-fo-repeater-items', FormsSelectors::REPEATER_ITEM],
+        'simple' => [fn(): Repeater => Repeater::make('lines')->simple(TextInput::make('name')), '.sy-fo-simple-repeater', 'ul.sy-fo-simple-repeater-items', FormsSelectors::SIMPLE_REPEATER_ITEM],
+        'table' => [fn(): Repeater => Repeater::make('lines')->table([TableColumn::make('Name')])->components([TextInput::make('name')]), '.sy-fo-table-repeater', 'tbody', FormsSelectors::TABLE_REPEATER_ROW],
     ]);
 
     it('hands the animation duration to the sortable controller', function (): void {
@@ -521,9 +521,9 @@ describe('the reorder action', function (): void {
             ->and($crawler->filter(SupportSelectors::SORTABLE_HANDLE . ', ' . SupportSelectors::SORTABLE_ITEM . ', ' . SupportSelectors::SORTABLE_CONTROLLER))->toHaveCount(0)
             ->and($crawler->filter('.sy-fo-repeater[data-controller]'))->toHaveCount(0);
     })->with([
-        'not reorderable' => [fn (): Repeater => Repeater::make('lines')->reorderable(false)],
-        'not reorderable by drag' => [fn (): Repeater => Repeater::make('lines')->reorderableWithDragAndDrop(false)],
-        'disabled' => [fn (): Repeater => Repeater::make('lines')->disabled()],
+        'not reorderable' => [fn(): Repeater => Repeater::make('lines')->reorderable(false)],
+        'not reorderable by drag' => [fn(): Repeater => Repeater::make('lines')->reorderableWithDragAndDrop(false)],
+        'disabled' => [fn(): Repeater => Repeater::make('lines')->disabled()],
     ]);
 
     it('writes back the order the client sent', function (): void {
@@ -531,7 +531,7 @@ describe('the reorder action', function (): void {
             ->callAction(TestAction::make('reorder')->schemaComponent('lines'), arguments: ['items' => ['b', 'a']]);
 
         expect(array_keys($tester->component()->data['lines']))->toBe(['b', 'a'])
-            ->and($tester->render()->crawler()->filter(FormsSelectors::REPEATER_ITEM . '[id^="form.lines."]')->each(static fn (Crawler $item): string => $item->attr('data-item-key') ?? ''))->toBe(['b', 'a']);
+            ->and($tester->render()->crawler()->filter(FormsSelectors::REPEATER_ITEM . '[id^="form.lines."]')->each(static fn(Crawler $item): string => $item->attr('data-item-key') ?? ''))->toBe(['b', 'a']);
     });
 
     it('drops an unknown key and keeps an omitted item after the sent ones', function (): void {
@@ -551,7 +551,7 @@ describe('the reorder action', function (): void {
     it('refuses an items argument that is not a list of keys, naming the argument', function (mixed $items): void {
         $tester = $this->createLiveComponent(RepeaterHost::class, ['data' => ['lines' => ['a' => ['name' => 'Ada']]]]);
 
-        expect(fn () => $tester->callAction(TestAction::make('reorder')->schemaComponent('lines'), arguments: ['items' => $items]))
+        expect(fn() => $tester->callAction(TestAction::make('reorder')->schemaComponent('lines'), arguments: ['items' => $items]))
             ->toThrow(LogicException::class, 'without an "items" argument listing the item keys');
     })->with([
         'a map' => [['first' => 'a']],
@@ -562,12 +562,12 @@ describe('the reorder action', function (): void {
 describe('addBetween', function (): void {
     it('renders the between-item button only once it is made visible, between items and never after the last', function (): void {
         $items = ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace'], 'c' => ['name' => 'Hedy']]];
-        $crawler = $this->renderSchemaComponent(Repeater::make('lines')->addBetweenAction(static fn (Action $action): Action => $action->visible())->components([TextInput::make('name')]), $items);
+        $crawler = $this->renderSchemaComponent(Repeater::make('lines')->addBetweenAction(static fn(Action $action): Action => $action->visible())->components([TextInput::make('name')]), $items);
 
-        expect($crawler->filter('.sy-fo-repeater-add-between-items button')->each(static fn (Crawler $button): string => $button->text()))->toBe(['Insert between', 'Insert between'])
+        expect($crawler->filter('.sy-fo-repeater-add-between-items button')->each(static fn(Crawler $button): string => $button->text()))->toBe(['Insert between', 'Insert between'])
             ->and($crawler->filter(FormsSelectors::repeaterItem('c') . ' ~ li .sy-fo-repeater-add-between-items'))->toHaveCount(0)
             ->and($crawler->filter(SupportSelectors::SORTABLE_ITEM))->toHaveCount(3)
-            ->and($this->renderSchemaComponent(Repeater::make('lines')->addBetweenActionLabel('Add here')->addBetweenAction(static fn (Action $action): Action => $action->visible())->components([TextInput::make('name')]), $items))
+            ->and($this->renderSchemaComponent(Repeater::make('lines')->addBetweenActionLabel('Add here')->addBetweenAction(static fn(Action $action): Action => $action->visible())->components([TextInput::make('name')]), $items))
             ->toContainElement('.sy-fo-repeater-add-between-items button', 'Add here');
 
         $hidden = $this->renderSchemaComponent(Repeater::make('lines')->components([TextInput::make('name')]), $items);
@@ -579,9 +579,9 @@ describe('addBetween', function (): void {
     it('shows the label between items where no button shows, and the button instead when both are declared', function (): void {
         $items = ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]];
         $labelled = $this->renderSchemaComponent(Repeater::make('lines')->labelBetweenItems('or')->components([TextInput::make('name')]), $items);
-        $both = $this->renderSchemaComponent(Repeater::make('lines')->labelBetweenItems('or')->addBetweenAction(static fn (Action $action): Action => $action->visible())->components([TextInput::make('name')]), $items);
+        $both = $this->renderSchemaComponent(Repeater::make('lines')->labelBetweenItems('or')->addBetweenAction(static fn(Action $action): Action => $action->visible())->components([TextInput::make('name')]), $items);
 
-        expect($labelled->filter('.sy-fo-repeater-label-between-items')->each(static fn (Crawler $label): string => $label->text()))->toBe(['or'])
+        expect($labelled->filter('.sy-fo-repeater-label-between-items')->each(static fn(Crawler $label): string => $label->text()))->toBe(['or'])
             ->and($labelled->filter(SupportSelectors::SORTABLE_ITEM))->toHaveCount(2)
             ->and($both->filter('.sy-fo-repeater-add-between-items button'))->toHaveCount(1)
             ->and($both->filter('.sy-fo-repeater-label-between-items'))->toHaveCount(0);
@@ -649,7 +649,7 @@ describe('collapsing', function (): void {
     });
 
     it('hides the collapse-all and expand-all row below two items', function (): void {
-        $repeater = static fn (): Repeater => Repeater::make('lines')->collapsible()->components([TextInput::make('name')]);
+        $repeater = static fn(): Repeater => Repeater::make('lines')->collapsible()->components([TextInput::make('name')]);
         $one = $this->renderSchemaComponent($repeater(), ['lines' => ['a' => ['name' => 'Ada']]]);
         $two = $this->renderSchemaComponent($repeater(), ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]]);
 
@@ -699,19 +699,19 @@ describe('item labels', function (): void {
         $numbered = $this->renderSchemaComponent(Repeater::make('lines')->itemLabel('Line')->itemNumbers()->components([TextInput::make('name')]), $items);
         $untruncated = $this->renderSchemaComponent(Repeater::make('lines')->itemLabel('Line')->truncateItemLabel(false)->components([TextInput::make('name')]), $items);
 
-        expect($numbered->filter('.sy-fo-repeater-item-header-label.sy-truncated')->each(static fn (Crawler $label): string => $label->text()))->toBe(['Line 1', 'Line 2'])
-            ->and($untruncated->filter('.sy-fo-repeater-item-header-label:not(.sy-truncated)')->each(static fn (Crawler $label): string => $label->text()))->toBe(['Line', 'Line']);
+        expect($numbered->filter('.sy-fo-repeater-item-header-label.sy-truncated')->each(static fn(Crawler $label): string => $label->text()))->toBe(['Line 1', 'Line 2'])
+            ->and($untruncated->filter('.sy-fo-repeater-item-header-label:not(.sy-truncated)')->each(static fn(Crawler $label): string => $label->text()))->toBe(['Line', 'Line']);
     });
 
     it("labels each item from a closure given the item's state, key and index", function (): void {
         $crawler = $this->renderSchemaComponent(
             Repeater::make('lines')
-                ->itemLabel(static fn (array $state, string $uuid, int $index): string => "{$state['name']} ({$uuid}, {$index})")
+                ->itemLabel(static fn(array $state, string $uuid, int $index): string => "{$state['name']} ({$uuid}, {$index})")
                 ->components([TextInput::make('name')]),
             ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]],
         );
 
-        expect($crawler->filter('.sy-fo-repeater-item-header-label')->each(static fn (Crawler $label): string => $label->text()))->toBe(['Ada (a, 0)', 'Grace (b, 1)']);
+        expect($crawler->filter('.sy-fo-repeater-item-header-label')->each(static fn(Crawler $label): string => $label->text()))->toBe(['Ada (a, 0)', 'Grace (b, 1)']);
     });
 
     it('renders no item header under itemHeaders(false), nor when nothing would fill it', function (Closure $repeater): void {
@@ -724,8 +724,8 @@ describe('item labels', function (): void {
         expect($crawler->filter(FormsSelectors::repeaterItem('a') . ' input')->attr('value'))->toBe('Ada')
             ->and($crawler->filter('.sy-fo-repeater-item-header'))->toHaveCount(0);
     })->with([
-        'itemHeaders(false)' => [fn (): Repeater => Repeater::make('lines')->itemLabel('Line')->itemHeaders(false)],
-        'nothing to show' => [fn (): Repeater => Repeater::make('lines')->reorderable(false)->deletable(false)],
+        'itemHeaders(false)' => [fn(): Repeater => Repeater::make('lines')->itemLabel('Line')->itemHeaders(false)],
+        'nothing to show' => [fn(): Repeater => Repeater::make('lines')->reorderable(false)->deletable(false)],
     ]);
 });
 
@@ -735,7 +735,7 @@ describe('item action icons', function (): void {
             Repeater::make('lines')->cloneable()->collapsible()->reorderableWithButtons()->components([TextInput::make('name')]),
             ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]],
         );
-        $iconOf = static fn (string $name): string => $crawler->filter(FormsSelectors::repeaterItem('a') . " button[aria-label=\"{$name}\"] svg")->text();
+        $iconOf = static fn(string $name): string => $crawler->filter(FormsSelectors::repeaterItem('a') . " button[aria-label=\"{$name}\"] svg")->text();
 
         expect(array_map($iconOf, ['Move', 'Move down', 'Clone', 'Collapse', 'Expand']))->toBe(['arrows-up-down-20-solid', 'arrow-down-20-solid', 'square-2-stack-20-solid', 'chevron-up-20-solid', 'chevron-down-20-solid'])
             ->and($crawler->filter(FormsSelectors::repeaterItem('b') . ' button[aria-label="Move up"] svg')->text())->toBe('arrow-up-20-solid')
@@ -751,13 +751,13 @@ describe('grid()', function (): void {
             expect($crawler)->toContainElement($list . SupportSelectors::GRID . SupportSelectors::columns($breakpoint, $count));
         }
     })->with([
-        'without grid()' => [fn (): Repeater => Repeater::make('lines')->components([TextInput::make('name')]), 'ul.sy-fo-repeater-items', ['default' => 1]],
-        'a column count' => [fn (): Repeater => Repeater::make('lines')->grid(3)->components([TextInput::make('name')]), 'ul.sy-fo-repeater-items', ['default' => 1, 'lg' => 3]],
-        'counts per breakpoint' => [fn (): Repeater => Repeater::make('lines')->grid(['md' => 2, 'lg' => 4])->components([TextInput::make('name')]), 'ul.sy-fo-repeater-items', ['md' => 2, 'lg' => 4]],
-        'counts per breakpoint, merged across calls' => [fn (): Repeater => Repeater::make('lines')->grid(['md' => 2])->grid(['lg' => 4])->components([TextInput::make('name')]), 'ul.sy-fo-repeater-items', ['md' => 2, 'lg' => 4]],
-        'a list entry, at lg' => [fn (): Repeater => Repeater::make('lines')->grid(['md' => 2, 3])->components([TextInput::make('name')]), 'ul.sy-fo-repeater-items', ['md' => 2, 'lg' => 3]],
-        'a closure answering counts per breakpoint' => [fn (): Repeater => Repeater::make('lines')->grid(static fn (): array => ['sm' => 2])->components([TextInput::make('name')]), 'ul.sy-fo-repeater-items', ['sm' => 2]],
-        'the simple view' => [fn (): Repeater => Repeater::make('lines')->grid(3)->simple(TextInput::make('name')), 'ul.sy-fo-simple-repeater-items', ['lg' => 3]],
+        'without grid()' => [fn(): Repeater => Repeater::make('lines')->components([TextInput::make('name')]), 'ul.sy-fo-repeater-items', ['default' => 1]],
+        'a column count' => [fn(): Repeater => Repeater::make('lines')->grid(3)->components([TextInput::make('name')]), 'ul.sy-fo-repeater-items', ['default' => 1, 'lg' => 3]],
+        'counts per breakpoint' => [fn(): Repeater => Repeater::make('lines')->grid(['md' => 2, 'lg' => 4])->components([TextInput::make('name')]), 'ul.sy-fo-repeater-items', ['md' => 2, 'lg' => 4]],
+        'counts per breakpoint, merged across calls' => [fn(): Repeater => Repeater::make('lines')->grid(['md' => 2])->grid(['lg' => 4])->components([TextInput::make('name')]), 'ul.sy-fo-repeater-items', ['md' => 2, 'lg' => 4]],
+        'a list entry, at lg' => [fn(): Repeater => Repeater::make('lines')->grid(['md' => 2, 3])->components([TextInput::make('name')]), 'ul.sy-fo-repeater-items', ['md' => 2, 'lg' => 3]],
+        'a closure answering counts per breakpoint' => [fn(): Repeater => Repeater::make('lines')->grid(static fn(): array => ['sm' => 2])->components([TextInput::make('name')]), 'ul.sy-fo-repeater-items', ['sm' => 2]],
+        'the simple view' => [fn(): Repeater => Repeater::make('lines')->grid(3)->simple(TextInput::make('name')), 'ul.sy-fo-simple-repeater-items', ['lg' => 3]],
     ]);
 
     it('lays the table view out in rows, without the grid', function (): void {
@@ -774,8 +774,8 @@ describe('table()', function (): void {
         $table = $this->renderSchemaComponent(Repeater::make('lines')->reorderable(false)->deletable(false)->table([TableColumn::make('Name'), TableColumn::make('Code')])->components([TextInput::make('name'), TextInput::make('code')]), $items);
         $none = $this->renderSchemaComponent(Repeater::make('lines')->table([])->components([TextInput::make('name')]), $items);
 
-        expect($table->filter(FormsSelectors::TABLE_REPEATER_HEADER_CELL)->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['Name', 'Code'])
-            ->and($table->filter(FormsSelectors::tableRepeaterRow('a') . ' td input')->each(static fn (Crawler $input): string => $input->attr('value') ?? ''))->toBe(['Ada', 'A1'])
+        expect($table->filter(FormsSelectors::TABLE_REPEATER_HEADER_CELL)->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['Name', 'Code'])
+            ->and($table->filter(FormsSelectors::tableRepeaterRow('a') . ' td input')->each(static fn(Crawler $input): string => $input->attr('value') ?? ''))->toBe(['Ada', 'A1'])
             ->and($none->filter('.sy-fo-repeater ' . FormsSelectors::repeaterItem('a')))->toHaveCount(1)
             ->and($none->filter('table'))->toHaveCount(0);
     });
@@ -783,7 +783,7 @@ describe('table()', function (): void {
     it('refuses an item schema holding anything but schema components, naming it', function (): void {
         $repeater = Repeater::make('lines')->table([TableColumn::make('Name')])->components([TextInput::make('name'), Action::make('ping')]);
 
-        expect(fn () => $this->renderSchemaComponent($repeater, ['lines' => ['a' => ['name' => 'Ada']]]))
+        expect(fn() => $this->renderSchemaComponent($repeater, ['lines' => ['a' => ['name' => 'Ada']]]))
             ->toThrow(RuntimeError::class, sprintf('Table repeaters must only contain schema components, but [%s] was used.', Action::class));
     });
 
@@ -820,15 +820,15 @@ describe('table()', function (): void {
             ['lines' => ['a' => ['id' => '7', 'name' => 'Ada', 'trailing' => 't']]],
         );
 
-        expect($crawler->filter(FormsSelectors::tableRepeaterRow('a') . ' > td.sy-fo-table-repeater-hidden-cell input[type="hidden"]')->each(static fn (Crawler $input): string => $input->attr('value') ?? ''))->toBe(['7'])
+        expect($crawler->filter(FormsSelectors::tableRepeaterRow('a') . ' > td.sy-fo-table-repeater-hidden-cell input[type="hidden"]')->each(static fn(Crawler $input): string => $input->attr('value') ?? ''))->toBe(['7'])
             ->and($crawler->filter('input[value="t"]'))->toHaveCount(0);
     });
 
     it('shows the reorder and actions header cells only when a row can use them', function (): void {
         $columns = [TableColumn::make('Name')];
         $two = ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]];
-        $headers = fn (Repeater $repeater, array $items): array => $this->renderSchemaComponent($repeater->table($columns)->components([TextInput::make('name')]), $items)
-            ->filter(FormsSelectors::TABLE_REPEATER_HEADER_CELL)->each(static fn (Crawler $cell): string => $cell->text());
+        $headers = fn(Repeater $repeater, array $items): array => $this->renderSchemaComponent($repeater->table($columns)->components([TextInput::make('name')]), $items)
+            ->filter(FormsSelectors::TABLE_REPEATER_HEADER_CELL)->each(static fn(Crawler $cell): string => $cell->text());
 
         expect($headers(Repeater::make('lines'), $two))->toBe(['Reorder', 'Name', 'Actions'])
             ->and($headers(Repeater::make('lines'), ['lines' => ['a' => ['name' => 'Ada']]]))->toBe(['Name', 'Actions'])
@@ -849,8 +849,8 @@ describe('nullWhenBlank()', function (): void {
 
         expect($manuscript->getMeta())->toBe($meta);
     })->with([
-        'by default' => [fn (): Repeater => Repeater::make('meta'), []],
-        'nullWhenBlank()' => [fn (): Repeater => Repeater::make('meta')->nullWhenBlank(), null],
+        'by default' => [fn(): Repeater => Repeater::make('meta'), []],
+        'nullWhenBlank()' => [fn(): Repeater => Repeater::make('meta')->nullWhenBlank(), null],
     ]);
 
     it('judges a repeater by its own slice', function (): void {
@@ -866,7 +866,7 @@ describe('nullWhenBlank()', function (): void {
 
         $host->data = ['meta' => []];
 
-        expect(fn () => $host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect(array_keys($exception->getErrors()))->toBe(['data.meta']);
         });
     });
@@ -876,7 +876,7 @@ describe('nullWhenBlank()', function (): void {
         $schema = $host->mapping(Repeater::make('lines')->nullWhenBlank()->components([TextInput::make('name')]))->record($sheet = new LineSheet());
         $schema->fill($sheet);
 
-        expect(fn (): object => $schema->getData())->toThrow(LogicException::class, sprintf('Cannot map state path "lines" onto %s: the record declares that property non-nullable, so the nullWhenBlank() on the component that owns it can never apply.', LineSheet::class));
+        expect(fn(): object => $schema->getData())->toThrow(LogicException::class, sprintf('Cannot map state path "lines" onto %s: the record declares that property non-nullable, so the nullWhenBlank() on the component that owns it can never apply.', LineSheet::class));
     });
 });
 
@@ -890,7 +890,7 @@ describe('requirement', function (): void {
 
         $required = $host->mapping(Repeater::make('lines')->components([TextInput::make('name')->required()]))->record(new LineSheet());
 
-        expect(fn () => $host->validateSchema($required))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $host->validateSchema($required))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.lines.a.name' => ['This value should not be blank.'],
                 'data.lines.b.name' => ['This value should not be blank.'],
@@ -920,7 +920,7 @@ describe('record ownership', function (): void {
         $host = new RecordMappingHost();
         $schema = $host->mapping(Repeater::make('meta')->components([TextInput::make('name')]), TextInput::make('meta.extra'))->record($manuscript = new Manuscript());
 
-        expect(fn (): Schema => $schema->fill($manuscript))->toThrow(LogicException::class, sprintf('%s declares state path "meta.extra", which nests under "meta" — a path %s maps wholesale', TextInput::class, Repeater::class));
+        expect(fn(): Schema => $schema->fill($manuscript))->toThrow(LogicException::class, sprintf('%s declares state path "meta.extra", which nests under "meta" — a path %s maps wholesale', TextInput::class, Repeater::class));
     });
 });
 
@@ -929,7 +929,7 @@ describe('an object collection', function (): void {
         $host = new RecordMappingHost();
         $refused = $host->mapping(Repeater::make('contributors')->components([TextInput::make('name')]))->record($anthology = new Anthology());
 
-        expect(fn (): Schema => $refused->fill($anthology))->toThrow(LogicException::class, sprintf('Cannot map state path "contributors" onto the %s framing it: "contributors" is an object collection. Collection items need identity mapping (which state item is which entity), which only relationship() supplies', Anthology::class));
+        expect(fn(): Schema => $refused->fill($anthology))->toThrow(LogicException::class, sprintf('Cannot map state path "contributors" onto the %s framing it: "contributors" is an object collection. Collection items need identity mapping (which state item is which entity), which only relationship() supplies', Anthology::class));
 
         $drafts = $host->mapping(Repeater::make('drafts')->components([TextInput::make('name')]))->record($anthology);
         $drafts->fill($anthology);
@@ -952,7 +952,7 @@ describe('an object collection', function (): void {
             ]),
         )->record($larder);
 
-        expect(fn (): Schema => $schema->fill($larder))->toThrow(LogicException::class, sprintf('Cannot map state path "notes" onto the %s framing it: "notes" is an object collection.', LarderBin::class));
+        expect(fn(): Schema => $schema->fill($larder))->toThrow(LogicException::class, sprintf('Cannot map state path "notes" onto the %s framing it: "notes" is an object collection.', LarderBin::class));
     });
 });
 
@@ -997,8 +997,8 @@ describe('itemsAs()', function (): void {
 
         expect($sheet->getLines())->toEqual([new LineItem('One', note: 'kept'), new LineItem('Three')]);
     })->with([
-        'the item class' => [fn (): string => LineItem::class],
-        'a prebuilt cast' => [fn (): ObjectStateCast => new ObjectStateCast(LineItem::class)],
+        'the item class' => [fn(): string => LineItem::class],
+        'a prebuilt cast' => [fn(): ObjectStateCast => new ObjectStateCast(LineItem::class)],
     ]);
 
     it('is schema-complete: a key the item class does not declare is dropped at construction', function (): void {
@@ -1039,25 +1039,25 @@ describe('itemsAs()', function (): void {
 
         expect($sheet->getLines())->toEqual($lines());
     })->with([
-        'plain in plain' => [false, false, fn (): array => [['title' => 'One', 'parts' => [['label' => 'a']]]]],
-        'cast in plain' => [false, true, fn (): array => [['title' => 'One', 'parts' => [new LinePart('a')]]]],
-        'plain in cast' => [true, false, fn (): array => [new PackedLineItem('One', [['label' => 'a']])]],
-        'cast in cast' => [true, true, fn (): array => [new PackedLineItem('One', [new LinePart('a')])]],
+        'plain in plain' => [false, false, fn(): array => [['title' => 'One', 'parts' => [['label' => 'a']]]]],
+        'cast in plain' => [false, true, fn(): array => [['title' => 'One', 'parts' => [new LinePart('a')]]]],
+        'plain in cast' => [true, false, fn(): array => [new PackedLineItem('One', [['label' => 'a']])]],
+        'cast in cast' => [true, true, fn(): array => [new PackedLineItem('One', [new LinePart('a')])]],
     ]);
 
     it('refuses simple() beside it in either order', function (): void {
-        expect(fn (): Repeater => Repeater::make('lines')->simple(TextInput::make('title'))->itemsAs(LineItem::class))
+        expect(fn(): Repeater => Repeater::make('lines')->simple(TextInput::make('title'))->itemsAs(LineItem::class))
             ->toThrow(LogicException::class, 'itemsAs() cannot compose with simple()')
-            ->and(fn (): Repeater => Repeater::make('lines')->itemsAs(LineItem::class)->simple(TextInput::make('title')))
+            ->and(fn(): Repeater => Repeater::make('lines')->itemsAs(LineItem::class)->simple(TextInput::make('title')))
             ->toThrow(LogicException::class, 'simple() cannot compose with itemsAs()');
     });
 
     it('refuses a prebuilt cast beside conversion closures, declared or resolved from a closure', function (): void {
-        $denormalize = static fn (array $item): LineItem => new LineItem((string) $item['title']);
+        $denormalize = static fn(array $item): LineItem => new LineItem((string) $item['title']);
 
-        expect(fn (): Repeater => Repeater::make('lines')->itemsAs(new ObjectStateCast(LineItem::class), denormalizeUsing: $denormalize))
+        expect(fn(): Repeater => Repeater::make('lines')->itemsAs(new ObjectStateCast(LineItem::class), denormalizeUsing: $denormalize))
             ->toThrow(LogicException::class, 'itemsAs() received a prebuilt ObjectStateCast beside conversion closures')
-            ->and(fn (): ?ObjectStateCast => Repeater::make('lines')->itemsAs(static fn (): ObjectStateCast => new ObjectStateCast(LineItem::class), denormalizeUsing: $denormalize)->getItemCast())
+            ->and(fn(): ?ObjectStateCast => Repeater::make('lines')->itemsAs(static fn(): ObjectStateCast => new ObjectStateCast(LineItem::class), denormalizeUsing: $denormalize)->getItemCast())
             ->toThrow(LogicException::class, 'itemsAs() resolved a prebuilt ObjectStateCast beside conversion closures');
     });
 
@@ -1066,7 +1066,7 @@ describe('itemsAs()', function (): void {
         $schema = $host->mapping(Repeater::make('lines')->itemsAs(LineItem::class)->components([TextInput::make('title')]))->record(new LineSheet());
         $host->data = ['lines' => ['a' => ['title' => null]]];
 
-        expect(fn (): object => $schema->getData())->toThrow(LogicException::class, sprintf('Cannot rebuild %s: constructor parameter $title is non-optional and the dehydrated item supplies null for it', LineItem::class));
+        expect(fn(): object => $schema->getData())->toThrow(LogicException::class, sprintf('Cannot rebuild %s: constructor parameter $title is non-optional and the dehydrated item supplies null for it', LineItem::class));
     });
 });
 
@@ -1105,11 +1105,11 @@ describe('relationship() decoration and hooks', function (): void {
         $schema = $host->mapping(
             Repeater::make('sheets')
                 ->relationship()
-                ->belowContent([TextInput::make($path)->loadStateFromRelationshipsUsing(static fn (): string => 'decoration')])
-                ->components([TextInput::make('heading')->loadStateFromRelationshipsUsing(static fn (): string => 'item')]),
+                ->belowContent([TextInput::make($path)->loadStateFromRelationshipsUsing(static fn(): string => 'decoration')])
+                ->components([TextInput::make('heading')->loadStateFromRelationshipsUsing(static fn(): string => 'item')]),
         )->record($this->binder);
 
-        expect(fn (): Schema => $schema->fill($this->binder))->toThrow(LogicException::class, sprintf('%s declares a relationship hook, but the record path map does not carry it, so the hook could never fire', TextInput::class));
+        expect(fn(): Schema => $schema->fill($this->binder))->toThrow(LogicException::class, sprintf('%s declares a relationship hook, but the record path map does not carry it, so the hook could never fire', TextInput::class));
     })->with([
         'a plain path' => ['note'],
         'a dotted path whose remainder names an item hook' => ['meta.heading'],
@@ -1121,16 +1121,16 @@ describe('relationship() decoration and hooks', function (): void {
 
         $refusal = sprintf('%s declares a relationship hook, but the record path map does not carry it, so the hook could never fire', TextInput::class);
         $decorated = new RecordMappingHost()->mapping(
-            Repeater::make('meta')->belowContent([TextInput::make('note')->loadStateFromRelationshipsUsing(static fn (): string => 'decoration')])->components([TextInput::make('heading')]),
+            Repeater::make('meta')->belowContent([TextInput::make('note')->loadStateFromRelationshipsUsing(static fn(): string => 'decoration')])->components([TextInput::make('heading')]),
         )->record($manuscript);
-        $hooked = static fn (): Schema => new RecordMappingHost()->mapping(
-            Repeater::make('meta')->components([TextInput::make('heading')->loadStateFromRelationshipsUsing(static fn (): string => 'item')]),
+        $hooked = static fn(): Schema => new RecordMappingHost()->mapping(
+            Repeater::make('meta')->components([TextInput::make('heading')->loadStateFromRelationshipsUsing(static fn(): string => 'item')]),
         )->record($manuscript);
         $readOff = $hooked();
 
-        expect(fn (): Schema => $decorated->fill($manuscript))->toThrow(LogicException::class, $refusal)
-            ->and(fn (): Schema => $hooked()->fill($manuscript))->toThrow(LogicException::class, $refusal)
-            ->and(fn (): Schema => $readOff->fill($readOff->getStateFromRecord($manuscript)))->toThrow(LogicException::class, $refusal);
+        expect(fn(): Schema => $decorated->fill($manuscript))->toThrow(LogicException::class, $refusal)
+            ->and(fn(): Schema => $hooked()->fill($manuscript))->toThrow(LogicException::class, $refusal)
+            ->and(fn(): Schema => $readOff->fill($readOff->getStateFromRecord($manuscript)))->toThrow(LogicException::class, $refusal);
     });
 
     it('routes the save hooks of an item a caller hands getData() as it routes a rendered one', function (): void {
@@ -1152,7 +1152,7 @@ describe('relationship() decoration and hooks', function (): void {
 
         $schema->getData($state);
 
-        expect(array_map(static fn (VettedBinderSheet $sheet): array => [$sheet->heading, $sheet->status], array_values($this->binder->sheets->toArray())))
+        expect(array_map(static fn(VettedBinderSheet $sheet): array => [$sheet->heading, $sheet->status], array_values($this->binder->sheets->toArray())))
             ->toBe([['One', 'Hooked Filed'], ['Two', 'Hooked Draft']]);
     });
 });
@@ -1166,7 +1166,7 @@ describe('relationship()', function (): void {
         $host = $this->validatingRecordMappingHost();
         $schema = $host->mapping(Repeater::make($collection)->relationship()->components(array_map(TextInput::make(...), $fields)))->record($owner)->fill($owner);
         $childClass = $owner->{$collection}->first()::class;
-        $keptChild = array_find($owner->{$collection}->toArray(), static fn (object $child): bool => array_all($fields, static fn (string $field): bool => $child->{$field} === $host->data[$collection][$kept][$field]));
+        $keptChild = array_find($owner->{$collection}->toArray(), static fn(object $child): bool => array_all($fields, static fn(string $field): bool => $child->{$field} === $host->data[$collection][$kept][$field]));
 
         expect(array_keys($host->data[$collection]))->toEqualCanonicalizing($keys);
 
@@ -1176,9 +1176,9 @@ describe('relationship()', function (): void {
         $statements = count($this->statementsRun());
         $schema->getData();
 
-        $added = array_find($owner->{$collection}->toArray(), static fn (object $child): bool => $child !== $keptChild);
+        $added = array_find($owner->{$collection}->toArray(), static fn(object $child): bool => $child !== $keptChild);
 
-        expect(array_filter(array_slice($this->statementsRun(), $statements), static fn (string $statement): bool => preg_match('/^(INSERT|UPDATE|DELETE)\b/', $statement) === 1))->toBe([])
+        expect(array_filter(array_slice($this->statementsRun(), $statements), static fn(string $statement): bool => preg_match('/^(INSERT|UPDATE|DELETE)\b/', $statement) === 1))->toBe([])
             ->and($owner->{$collection})->toHaveCount(2)
             ->and($owner->{$collection}->contains($keptChild))->toBeTrue()
             ->and($added?->{$ownerProperty})->toBe($owner);
@@ -1186,7 +1186,7 @@ describe('relationship()', function (): void {
         $this->entityManager()->flush();
         $this->entityManager()->clear();
 
-        $stored = array_map(static fn (object $child): array => array_map(static fn (string $field): mixed => $child->{$field}, $fields), $this->reload($owner)->{$collection}->toArray());
+        $stored = array_map(static fn(object $child): array => array_map(static fn(string $field): mixed => $child->{$field}, $fields), $this->reload($owner)->{$collection}->toArray());
         sort($stored);
 
         expect($stored)->toBe($rows)
@@ -1297,7 +1297,7 @@ describe('relationship()', function (): void {
         $this->entityManager()->flush();
 
         expect($this->entityManager()->getRepository(LarderBin::class)->count(['code' => '']))->toBe(1)
-            ->and(fn (): Schema => $schema->loadStateFromRelationships())->toThrow(LogicException::class, sprintf('The identifier of [%s] is not a printable value. It holds code "".', LarderBin::class));
+            ->and(fn(): Schema => $schema->loadStateFromRelationships())->toThrow(LogicException::class, sprintf('The identifier of [%s] is not a printable value. It holds code "".', LarderBin::class));
     });
 
     it("reads the association it names, and refuses a name that resolves to none in a field's words", function (): void {
@@ -1311,31 +1311,31 @@ describe('relationship()', function (): void {
 
         expect($host->data['folios'])->toBe(['record-1' => ['heading' => 'One']]);
 
-        $schema = $host->mapping(Repeater::make('sheets')->relationship(static fn (): ?string => null)->components([TextInput::make('heading')]))->record($binder);
+        $schema = $host->mapping(Repeater::make('sheets')->relationship(static fn(): ?string => null)->components([TextInput::make('heading')]))->record($binder);
 
-        expect(fn (): Schema => $schema->fill($binder))->toThrow(LogicException::class, "The [sheets] field was asked for its relationship, but relationship() named none, and the field's own name stands in only when relationship() is called without a name.");
+        expect(fn(): Schema => $schema->fill($binder))->toThrow(LogicException::class, "The [sheets] field was asked for its relationship, but relationship() named none, and the field's own name stands in only when relationship() is called without a name.");
     });
 
     it('refuses an association it cannot repeat over as it fills, naming what to map instead', function (string $association, string $message): void {
         $atelier = new Atelier('North');
         $schema = new RecordMappingHost()->mapping(Repeater::make($association)->relationship()->components([TextInput::make('name')]))->record($atelier);
 
-        expect(fn (): Schema => $schema->fill($atelier))->toThrow(LogicException::class, $message);
+        expect(fn(): Schema => $schema->fill($atelier))->toThrow(LogicException::class, $message);
     })->with([
         'a to-one association' => ['lease', sprintf('The [lease] repeater declares relationship("lease"), but that association holds a single %s rather than a collection, so there is nothing to repeat. Use a Select for a to-one association.', AtelierLease::class)],
         'a collection not mapped orphanRemoval' => ['apprentices', 'The [apprentices] repeater declares relationship("apprentices"), but that association is not mapped orphanRemoval, so an item the user deletes would only be detached and would survive the flush. Map the association orphanRemoval: true — a repeater edits records the parent owns — or drop relationship() and diff the collection by hand after getData().'],
     ]);
 
     it('refuses simple() and itemsAs() beside it in either order, and a query scope', function (): void {
-        expect(fn (): Repeater => Repeater::make('sheets')->relationship()->simple(TextInput::make('heading')))
+        expect(fn(): Repeater => Repeater::make('sheets')->relationship()->simple(TextInput::make('heading')))
             ->toThrow(LogicException::class, "simple() cannot compose with relationship(): a related record is mapped by the item schema's own fields, which the simple pluck would reduce to one scalar. Declare that one field with components() instead.")
-            ->and(fn (): Repeater => Repeater::make('sheets')->simple(TextInput::make('heading'))->relationship())
+            ->and(fn(): Repeater => Repeater::make('sheets')->simple(TextInput::make('heading'))->relationship())
             ->toThrow(LogicException::class, "relationship() cannot compose with simple(): a related record is mapped by the item schema's own fields, which the simple pluck would reduce to one scalar. Declare that one field with components() instead.")
-            ->and(fn (): Repeater => Repeater::make('sheets')->relationship()->itemsAs(LineItem::class))
+            ->and(fn(): Repeater => Repeater::make('sheets')->relationship()->itemsAs(LineItem::class))
             ->toThrow(LogicException::class, "itemsAs() cannot compose with relationship(): the relationship already constructs each item as the association's target entity, and a freshly built value object would lose its identity. Drop itemsAs().")
-            ->and(fn (): Repeater => Repeater::make('sheets')->itemsAs(LineItem::class)->relationship())
+            ->and(fn(): Repeater => Repeater::make('sheets')->itemsAs(LineItem::class)->relationship())
             ->toThrow(LogicException::class, "relationship() cannot compose with itemsAs(): the relationship already constructs each item as the association's target entity, and a freshly built value object would lose its identity. Drop itemsAs().")
-            ->and(fn (): Repeater => Repeater::make('sheets')->relationship(modifyQueryUsing: static fn (mixed $query): mixed => $query))
+            ->and(fn(): Repeater => Repeater::make('sheets')->relationship(modifyQueryUsing: static fn(mixed $query): mixed => $query))
             ->toThrow(LogicException::class, "relationship() was passed a modifyQueryUsing scope, but the items come from the collection the record already holds rather than from a query of their own, so the scope would silently never run. Scope the association itself with Doctrine's #[ORM\\OrderBy] or a filtered collection.");
     });
 
@@ -1352,8 +1352,8 @@ describe('relationship()', function (): void {
                 Repeater::make('jars')
                     ->relationship()
                     ->orderColumn('position')
-                    ->mutateRelationshipDataBeforeCreateUsing(static fn (): ?array => null)
-                    ->mutateRelationshipDataBeforeSaveUsing(static fn (array $state): ?array => ($state['label'] === 'Plums') ? null : [...$state, 'position' => 99])
+                    ->mutateRelationshipDataBeforeCreateUsing(static fn(): ?array => null)
+                    ->mutateRelationshipDataBeforeSaveUsing(static fn(array $state): ?array => ($state['label'] === 'Plums') ? null : [...$state, 'position' => 99])
                     ->components([TextInput::make('label')]),
             )->record($larder)->fill($larder);
             $host->data['jars'] = [
@@ -1366,7 +1366,7 @@ describe('relationship()', function (): void {
             $this->entityManager()->flush();
             $this->entityManager()->clear();
 
-            expect(array_column(array_map(static fn (LarderJar $jar): array => [$jar->label, $jar->position], $this->reload($larder)->jars->toArray()), 1, 0))
+            expect(array_column(array_map(static fn(LarderJar $jar): array => [$jar->label, $jar->position], $this->reload($larder)->jars->toArray()), 1, 0))
                 ->toEqual(['Pears' => 0, 'Plums' => 0, 'Figs' => 2]);
         });
 
@@ -1376,9 +1376,9 @@ describe('relationship()', function (): void {
             expect($crawler->filter(FormsSelectors::REPEATER_ITEM))->toHaveCount(2)
                 ->and($crawler->filter(FormsSelectors::REPEATER_ITEM . ' button' . SupportSelectors::SORTABLE_HANDLE))->toHaveCount($handles);
         })->with([
-            'orderColumn() after relationship()' => [fn (): Repeater => Repeater::make('jars')->relationship()->orderColumn('position'), 2],
-            'orderColumn() before relationship()' => [fn (): Repeater => Repeater::make('jars')->orderColumn('position')->relationship(), 0],
-            'a column closure resolving to none' => [fn (): Repeater => Repeater::make('jars')->relationship()->orderColumn(static fn (): ?string => null), 0],
+            'orderColumn() after relationship()' => [fn(): Repeater => Repeater::make('jars')->relationship()->orderColumn('position'), 2],
+            'orderColumn() before relationship()' => [fn(): Repeater => Repeater::make('jars')->orderColumn('position')->relationship(), 0],
+            'a column closure resolving to none' => [fn(): Repeater => Repeater::make('jars')->relationship()->orderColumn(static fn(): ?string => null), 0],
         ]);
     });
 
@@ -1397,8 +1397,8 @@ describe('relationship()', function (): void {
             $schema = $host->mapping(
                 Repeater::make('sheets')
                     ->relationship()
-                    ->mutateRelationshipDataBeforeFillUsing(static fn (array $state): array => [...$state, 'heading' => mb_strtoupper($state['heading'])])
-                    ->mutateRelationshipDataBeforeCreateUsing(static fn (array $state): array => [...$state, 'status' => 'Added'])
+                    ->mutateRelationshipDataBeforeFillUsing(static fn(array $state): array => [...$state, 'heading' => mb_strtoupper($state['heading'])])
+                    ->mutateRelationshipDataBeforeCreateUsing(static fn(array $state): array => [...$state, 'status' => 'Added'])
                     ->mutateRelationshipDataBeforeSaveUsing(static function (array $state, VettedBinderSheet $sheet, object $record) use (&$handed): array {
                         $handed[] = [$sheet, $record];
 
@@ -1412,14 +1412,14 @@ describe('relationship()', function (): void {
                 'record-2' => ['heading' => 'TWO', 'status' => 'Filed'],
             ]);
 
-            $one = array_find($this->binder->sheets->toArray(), static fn (VettedBinderSheet $sheet): bool => $sheet->heading === 'One');
+            $one = array_find($this->binder->sheets->toArray(), static fn(VettedBinderSheet $sheet): bool => $sheet->heading === 'One');
             unset($host->data['sheets']['record-2']);
             $host->data['sheets']['added'] = ['heading' => 'Three', 'status' => 'Filed'];
             $schema->getData();
             $this->entityManager()->flush();
             $this->entityManager()->clear();
 
-            $stored = array_map(static fn (VettedBinderSheet $sheet): array => [$sheet->heading, $sheet->status], $this->reload($this->binder)->sheets->toArray());
+            $stored = array_map(static fn(VettedBinderSheet $sheet): array => [$sheet->heading, $sheet->status], $this->reload($this->binder)->sheets->toArray());
             sort($stored);
 
             expect($handed)->toBe([[$one, $one]])
@@ -1431,8 +1431,8 @@ describe('relationship()', function (): void {
             $schema = $host->mapping(
                 Repeater::make('sheets')
                     ->relationship()
-                    ->mutateRelationshipDataBeforeCreateUsing(static fn (): ?array => null)
-                    ->mutateRelationshipDataBeforeSaveUsing(static fn (array $state, VettedBinderSheet $sheet): ?array => ($sheet->heading === 'One') ? null : $state)
+                    ->mutateRelationshipDataBeforeCreateUsing(static fn(): ?array => null)
+                    ->mutateRelationshipDataBeforeSaveUsing(static fn(array $state, VettedBinderSheet $sheet): ?array => ($sheet->heading === 'One') ? null : $state)
                     ->components([TextInput::make('heading')]),
             )->record($this->binder)->fill($this->binder);
             $host->data['sheets']['record-1']['heading'] = 'Uno';
@@ -1442,21 +1442,21 @@ describe('relationship()', function (): void {
             $this->entityManager()->flush();
             $this->entityManager()->clear();
 
-            expect(array_map(static fn (VettedBinderSheet $sheet): string => $sheet->heading, $this->reload($this->binder)->sheets->toArray()))->toEqualCanonicalizing(['One', 'Dos'])
+            expect(array_map(static fn(VettedBinderSheet $sheet): string => $sheet->heading, $this->reload($this->binder)->sheets->toArray()))->toEqualCanonicalizing(['One', 'Dos'])
                 ->and($this->entityManager()->getRepository(VettedBinderSheet::class)->count([]))->toBe(2);
         });
 
         it('refuses a callback that returns anything but the item or null, naming the repeater', function (): void {
             $host = $this->validatingRecordMappingHost();
-            $schema = $host->mapping(Repeater::make('sheets')->relationship()->mutateRelationshipDataBeforeSaveUsing(static fn (): string => 'One')->components([TextInput::make('heading')]))->record($this->binder)->fill($this->binder);
+            $schema = $host->mapping(Repeater::make('sheets')->relationship()->mutateRelationshipDataBeforeSaveUsing(static fn(): string => 'One')->components([TextInput::make('heading')]))->record($this->binder)->fill($this->binder);
 
-            expect(fn (): object => $schema->getData())->toThrow(LogicException::class, 'A relationship mutation callback on the [sheets] repeater returned string where the mutated item array was expected. Return the array the callback was handed, or null to skip the item.');
+            expect(fn(): object => $schema->getData())->toThrow(LogicException::class, 'A relationship mutation callback on the [sheets] repeater returned string where the mutated item array was expected. Return the array the callback was handed, or null to skip the item.');
         });
 
         it('refuses a fill callback that declines an item', function (): void {
-            $schema = new RecordMappingHost()->mapping(Repeater::make('sheets')->relationship()->mutateRelationshipDataBeforeFillUsing(static fn (): ?array => null)->components([TextInput::make('heading')]))->record($this->binder);
+            $schema = new RecordMappingHost()->mapping(Repeater::make('sheets')->relationship()->mutateRelationshipDataBeforeFillUsing(static fn(): ?array => null)->components([TextInput::make('heading')]))->record($this->binder);
 
-            expect(fn (): Schema => $schema->fill($this->binder))->toThrow(LogicException::class, "The [sheets] repeater's mutateRelationshipDataBeforeFillUsing callback returned null, but a fill has no item to skip — only the create and save callbacks may decline one. Return the array the callback was handed.");
+            expect(fn(): Schema => $schema->fill($this->binder))->toThrow(LogicException::class, "The [sheets] repeater's mutateRelationshipDataBeforeFillUsing callback returned null, but a fill has no item to skip — only the create and save callbacks may decline one. Return the array the callback was handed.");
         });
     });
 
@@ -1504,7 +1504,7 @@ describe('relationship()', function (): void {
             $schema = $host->mapping(Repeater::make('sheets')->relationship()->components([TextInput::make('heading')]))->record($binder)->fill($binder);
             $binder->removeSheet($binder->sheets->first());
 
-            expect(fn (): object => $schema->getData())->toThrow(LogicException::class, 'The [sheets] repeater carries item "record-1", but the [sheets] association no longer holds a record with that identifier — it was deleted or detached since the schema was filled. Fill the schema from the record again before saving.');
+            expect(fn(): object => $schema->getData())->toThrow(LogicException::class, 'The [sheets] repeater carries item "record-1", but the [sheets] association no longer holds a record with that identifier — it was deleted or detached since the schema was filled. Fill the schema from the record again before saving.');
         });
 
         it('keys a child whose identifier holds a dot without one, apart from a child whose identifier spells that key, and hands and saves each item its own child', function (): void {
@@ -1556,7 +1556,7 @@ describe('relationship()', function (): void {
             $stored = [];
 
             foreach ($this->reload($larder)->bins as $bin) {
-                $stored[$bin->code] = array_map(static fn (LarderBinNote $note): string => $note->text, $bin->notes->toArray());
+                $stored[$bin->code] = array_map(static fn(LarderBinNote $note): string => $note->text, $bin->notes->toArray());
             }
 
             ksort($stored);
@@ -1574,10 +1574,10 @@ describe('relationship()', function (): void {
             $schema = $host->mapping(Repeater::make($collection)->relationship()->components(array_map(TextInput::make(...), array_keys($addedItem))))->record($owner)->fill($owner);
             $host->data[$collection]['added'] = $addedItem;
 
-            expect(fn (): object => $schema->getData())->toThrow(LogicException::class, sprintf("The [%s] repeater is saving an item of [%s] whose identifier is incomplete, so no record key can be minted for it. Put every identifier field in the repeater's components() — enabled and dehydrated for a new item — or build the child in mutateRelationshipDataBeforeCreateUsing().", $collection, $class));
+            expect(fn(): object => $schema->getData())->toThrow(LogicException::class, sprintf("The [%s] repeater is saving an item of [%s] whose identifier is incomplete, so no record key can be minted for it. Put every identifier field in the repeater's components() — enabled and dehydrated for a new item — or build the child in mutateRelationshipDataBeforeCreateUsing().", $collection, $class));
         })->with([
-            'a key of two scalars' => [fn (): NurseryBench => new NurseryBench(), 'pots', ['bay' => 'north', 'plant' => 'basil'], BenchPot::class],
-            'a key of an association and a scalar' => [fn (): Larder => new Larder('Cellar'), 'crocks', ['label' => 'Plums'], LarderCrock::class],
+            'a key of two scalars' => [fn(): NurseryBench => new NurseryBench(), 'pots', ['bay' => 'north', 'plant' => 'basil'], BenchPot::class],
+            'a key of an association and a scalar' => [fn(): Larder => new Larder('Cellar'), 'crocks', ['label' => 'Plums'], LarderCrock::class],
         ]);
 
         it('refuses a new item whose key half is hidden or disabled', function (Closure $slot): void {
@@ -1587,10 +1587,10 @@ describe('relationship()', function (): void {
             $schema = $host->mapping(Repeater::make('pots')->relationship()->components([TextInput::make('bay'), $slot(), TextInput::make('plant')]))->record($bench)->fill($bench);
             $host->data['pots']['added'] = ['bay' => 'north', 'slot' => '1', 'plant' => 'basil'];
 
-            expect(fn (): object => $schema->getData())->toThrow(LogicException::class, sprintf('The [pots] repeater is saving an item of [%s] whose identifier is incomplete', BenchPot::class));
+            expect(fn(): object => $schema->getData())->toThrow(LogicException::class, sprintf('The [pots] repeater is saving an item of [%s] whose identifier is incomplete', BenchPot::class));
         })->with([
-            'hidden' => [fn (): TextInput => TextInput::make('slot')->hidden()],
-            'disabled' => [fn (): TextInput => TextInput::make('slot')->disabled()],
+            'hidden' => [fn(): TextInput => TextInput::make('slot')->hidden()],
+            'disabled' => [fn(): TextInput => TextInput::make('slot')->disabled()],
         ]);
 
         it('saves a new item whose key half is disabled but dehydrated', function (): void {
@@ -1603,7 +1603,7 @@ describe('relationship()', function (): void {
             $this->entityManager()->flush();
             $this->entityManager()->clear();
 
-            expect(array_map(static fn (BenchPot $pot): array => [$pot->bay, $pot->slot, $pot->plant], $this->reload($bench)->pots->toArray()))->toBe([['north', '1', 'basil']]);
+            expect(array_map(static fn(BenchPot $pot): array => [$pot->bay, $pot->slot, $pot->plant], $this->reload($bench)->pots->toArray()))->toBe([['north', '1', 'basil']]);
         });
 
         it('saves an existing item whose key half is disabled', function (): void {
@@ -1631,7 +1631,7 @@ describe('relationship()', function (): void {
             $this->entityManager()->flush();
             $this->entityManager()->clear();
 
-            expect(array_map(static fn (LarderCrock $crock): array => [$crock->shelf, $crock->label], $this->reload($larder)->crocks->toArray()))->toBe([['top', 'Plums']]);
+            expect(array_map(static fn(LarderCrock $crock): array => [$crock->shelf, $crock->label], $this->reload($larder)->crocks->toArray()))->toBe([['top', 'Plums']]);
         });
 
         it("refuses an existing item's edited key half as unchangeable, and puts it back", function (): void {
@@ -1643,7 +1643,7 @@ describe('relationship()', function (): void {
             $schema = $host->mapping(Repeater::make('pots')->relationship()->components([TextInput::make('bay'), TextInput::make('slot'), TextInput::make('plant')]))->record($bench)->fill($bench);
             $host->data['pots']['record-north~1']['bay'] = 'east';
 
-            expect(fn (): object => $schema->getData())->toThrow(function (ValidationException $exception): void {
+            expect(fn(): object => $schema->getData())->toThrow(function (ValidationException $exception): void {
                 expect($exception->getErrors())->toBe(['data.pots.record-north~1.bay' => ['This value cannot be changed.']]);
             })
                 ->and($bench->pots->first()?->bay)->toBe('north');
@@ -1671,7 +1671,7 @@ describe('relationship()', function (): void {
 
             expect(array_column(array_values($host->data['jars']), 'supplier', 'label'))->toEqual(['Plums' => '2', 'Figs' => '2']);
 
-            $plumsKey = array_find_key($host->data['jars'], static fn (array $item): bool => $item['label'] === 'Plums');
+            $plumsKey = array_find_key($host->data['jars'], static fn(array $item): bool => $item['label'] === 'Plums');
             $host->data['jars'][$plumsKey]['supplier'] = '3';
             $host->data['jars']['added'] = ['label' => 'Pears', 'supplier' => '3'];
             $schema->getData();
@@ -1679,7 +1679,7 @@ describe('relationship()', function (): void {
             $this->entityManager()->clear();
             $larder = $this->reload($this->larder);
 
-            expect(array_column(array_map(static fn (LarderJar $jar): array => [$jar->label, $jar->supplier?->name], $larder->jars->toArray()), 1, 0))->toEqual(['Plums' => 'Third Co', 'Figs' => 'Jar Co', 'Pears' => 'Third Co'])
+            expect(array_column(array_map(static fn(LarderJar $jar): array => [$jar->label, $jar->supplier?->name], $larder->jars->toArray()), 1, 0))->toEqual(['Plums' => 'Third Co', 'Figs' => 'Jar Co', 'Pears' => 'Third Co'])
                 ->and($larder->supplier?->name)->toBe('Larder Co');
         });
 
@@ -1688,7 +1688,7 @@ describe('relationship()', function (): void {
             $schema = $host->mapping(
                 Repeater::make('jars')
                     ->relationship()
-                    ->mutateRelationshipDataBeforeSaveUsing(static fn (array $state): ?array => ($state['label'] === 'Plums') ? [...$state, 'supplier' => '1'] : null)
+                    ->mutateRelationshipDataBeforeSaveUsing(static fn(array $state): ?array => ($state['label'] === 'Plums') ? [...$state, 'supplier' => '1'] : null)
                     ->components([TextInput::make('label'), Select::make('supplier')->relationship(titleAttribute: 'name')]),
             )->record($this->larder)->fill($this->larder);
 
@@ -1700,7 +1700,7 @@ describe('relationship()', function (): void {
             $this->entityManager()->flush();
             $this->entityManager()->clear();
 
-            expect(array_column(array_map(static fn (LarderJar $jar): array => [$jar->label, $jar->supplier?->name], $this->reload($this->larder)->jars->toArray()), 1, 0))->toEqual(['Plums' => 'Larder Co', 'Figs' => 'Jar Co']);
+            expect(array_column(array_map(static fn(LarderJar $jar): array => [$jar->label, $jar->supplier?->name], $this->reload($this->larder)->jars->toArray()), 1, 0))->toEqual(['Plums' => 'Larder Co', 'Figs' => 'Jar Co']);
         });
 
         it('saves a relationship repeater inside an item against the child its item maps', function (): void {
@@ -1729,7 +1729,7 @@ describe('relationship()', function (): void {
             $stored = [];
 
             foreach ($this->reload($larder)->bins as $bin) {
-                $notes = array_map(static fn (LarderBinNote $note): string => $note->text, $bin->notes->toArray());
+                $notes = array_map(static fn(LarderBinNote $note): string => $note->text, $bin->notes->toArray());
                 sort($notes);
                 $stored[$bin->code] = $notes;
             }
@@ -1780,7 +1780,7 @@ describe('relationship()', function (): void {
             $host->data['jars']["record-{$figs->id}"]['label'] = 'Plums';
             $host->data['jars']['added'] = ['label' => 'Plums'];
 
-            expect(fn (): object => $schema->getData())->toThrow(function (ValidationException $exception) use ($figs): void {
+            expect(fn(): object => $schema->getData())->toThrow(function (ValidationException $exception) use ($figs): void {
                 expect($exception->getErrors())->toBe([
                     "data.jars.record-{$figs->id}.label" => ['This value is already taken.'],
                     'data.jars.added.label' => ['This value is already taken.'],
@@ -1798,11 +1798,11 @@ it('translates its item label, the label between items and its add labels given 
         ->addActionLabel(t('repeater.add', [], 'fixtures-forms'))
         ->components([TextInput::make('name')]), $items);
 
-    expect($render->filter('.sy-fo-repeater-item-header-label')->each(static fn (Crawler $label): string => $label->text()))->toBe(['Line (translated)', 'Line (translated)'])
-        ->and($render->filter('.sy-fo-repeater-label-between-items')->each(static fn (Crawler $label): string => $label->text()))->toBe(['or (translated)'])
+    expect($render->filter('.sy-fo-repeater-item-header-label')->each(static fn(Crawler $label): string => $label->text()))->toBe(['Line (translated)', 'Line (translated)'])
+        ->and($render->filter('.sy-fo-repeater-label-between-items')->each(static fn(Crawler $label): string => $label->text()))->toBe(['or (translated)'])
         ->and($render)->toContainElement(FormsSelectors::REPEATER_ADD_BUTTON, 'Add a line (translated)');
 
-    expect($this->renderSchemaComponent(Repeater::make('lines')->addBetweenActionLabel(t('repeater.insert', [], 'fixtures-forms'))->addBetweenAction(static fn (Action $action): Action => $action->visible())->components([TextInput::make('name')]), $items)->filter('.sy-fo-repeater-add-between-items button')->text())->toBe('Slot in (translated)');
+    expect($this->renderSchemaComponent(Repeater::make('lines')->addBetweenActionLabel(t('repeater.insert', [], 'fixtures-forms'))->addBetweenAction(static fn(Action $action): Action => $action->visible())->components([TextInput::make('name')]), $items)->filter('.sy-fo-repeater-add-between-items button')->text())->toBe('Slot in (translated)');
 });
 
 describe('template override', function (): void {
@@ -1814,7 +1814,7 @@ describe('template override', function (): void {
             ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]],
         );
 
-        expect($render->filter(FormsSelectors::REPEATER_ITEM . ' p.fixture-item-note')->each(static fn (Crawler $note): string => $note->text()))->toBe(['Item 1', 'Item 2'])
+        expect($render->filter(FormsSelectors::REPEATER_ITEM . ' p.fixture-item-note')->each(static fn(Crawler $note): string => $note->text()))->toBe(['Item 1', 'Item 2'])
             ->and($render->filter(FormsSelectors::repeaterItem('b') . ' input')->attr('value'))->toBe('Grace');
     });
 });

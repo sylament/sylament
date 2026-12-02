@@ -27,6 +27,6 @@ it("answers the current scope's icon over the registered one per alias, the firs
 });
 
 it('refuses to render an icon without a renderer, naming the UX Icons bundle', function (): void {
-    expect(fn (): string => new IconManager(renderer: null, currentOverrides: new NullCurrentOverrides())->renderIcon('support:star'))
+    expect(fn(): string => new IconManager(renderer: null, currentOverrides: new NullCurrentOverrides())->renderIcon('support:star'))
         ->toThrow(LogicException::class, 'Icon rendering requires symfony/ux-icons; register "Symfony\UX\Icons\UXIconsBundle" in your kernel.');
 });

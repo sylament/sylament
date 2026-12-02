@@ -44,7 +44,7 @@ final class PaletteCopies
     {
         return array_combine(
             ColorManager::SHADES,
-            array_map(static fn (int $shade): string => "var(--sy-{$palette}-{$shade})", ColorManager::SHADES),
+            array_map(static fn(int $shade): string => "var(--sy-{$palette}-{$shade})", ColorManager::SHADES),
         );
     }
 
@@ -140,7 +140,7 @@ final class PaletteCopies
     public static function phpFloor(): array
     {
         return self::sort(array_map(
-            static fn (array $shades): array => array_map(self::canonicalOklch(...), $shades),
+            static fn(array $shades): array => array_map(self::canonicalOklch(...), $shades),
             ColorManager::DEFAULT_COLORS,
         ));
     }

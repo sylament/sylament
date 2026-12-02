@@ -26,7 +26,7 @@ use Symfony\Component\Translation\Translator;
 
 describe('make()', function (): void {
     it('names the field and binds it to its name before configure() runs, so a configureUsing() closure reads both', function (): void {
-        TextInput::configureUsing(static fn (TextInput $field): TextInput => $field->label("{$field->getName()} at {$field->getStatePath(isAbsolute: false)}"));
+        TextInput::configureUsing(static fn(TextInput $field): TextInput => $field->label("{$field->getName()} at {$field->getStatePath(isAbsolute: false)}"));
 
         expect($this->renderSchemaComponent(TextInput::make('email')))
             ->toContainElement('label', 'email at email')
@@ -39,7 +39,7 @@ describe('make()', function (): void {
     });
 
     it('refuses a blank name, naming its class', function (?string $name): void {
-        expect(fn (): TextInput => TextInput::make($name))
+        expect(fn(): TextInput => TextInput::make($name))
             ->toThrow(InvalidArgumentException::class, 'Field of class [Sylament\Forms\Components\TextInput] must have a unique name, passed to the [make()] method.');
     })->with([
         'no name' => [null],
@@ -103,7 +103,7 @@ describe('errors', function (): void {
 
         $render = $tester->fillForm(['code' => 'ab'])->call('save')->render()->crawler();
 
-        expect($render->filter(Selectors::ERROR_MESSAGE)->each(static fn ($message): string => $message->text()))
+        expect($render->filter(Selectors::ERROR_MESSAGE)->each(static fn($message): string => $message->text()))
             ->toBe(['This value is too short. It should have 3 characters or more.', 'This value should be of type numeric.'])
             ->and($render)
             ->toContainElement(SupportSelectors::INPUT_WRAPPER . SupportSelectors::INVALID . ' input[name="code"][aria-invalid="true"][aria-describedby="form.code-error"]')
@@ -141,19 +141,19 @@ describe('accessibility attributes', function (): void {
             ->toContainElement($control . '[aria-describedby="' . $id . '-helper-text"]')
             ->toContainElement('[id="' . $id . '-helper-text"]', 'As on the label.');
     })->with([
-        'text input' => [fn (): TextInput => TextInput::make('name'), 'input[name="name"]', 'schema.name'],
-        'textarea' => [fn (): Textarea => Textarea::make('bio'), 'textarea[name="bio"]', 'schema.bio'],
-        'inline checkbox' => [fn (): Checkbox => Checkbox::make('terms'), 'input[name="terms"]', 'schema.terms'],
-        'toggle' => [fn (): Toggle => Toggle::make('notify'), 'input[name="notify"]', 'schema.notify'],
-        'date-time picker' => [fn (): DateTimePicker => DateTimePicker::make('startsAt'), 'input[name="startsAt"]', 'schema.startsAt'],
-        'native select' => [fn (): Select => Select::make('size')->options(['s' => 'Small']), Selectors::NATIVE_SELECT, 'schema.size'],
-        'select JS control' => [fn (): Select => Select::make('size')->native(false)->options(['s' => 'Small']), Selectors::JS_CONTROL, 'schema.size'],
-        'tags input' => [fn (): TagsInput => TagsInput::make('tags'), 'input[id="schema.tags"]', 'schema.tags'],
-        'tags input group' => [fn (): TagsInput => TagsInput::make('tags'), SupportSelectors::INPUT_WRAPPER . '.sy-fo-tags-input[role="group"]', 'schema.tags'],
-        'key-value group' => [fn (): KeyValue => KeyValue::make('meta'), SupportSelectors::INPUT_WRAPPER . '.sy-fo-key-value[role="group"]', 'schema.meta'],
-        'repeater' => [fn (): Repeater => Repeater::make('lines')->components([TextInput::make('name')]), '[role="group"][id="schema.lines"]', 'schema.lines'],
-        'simple repeater' => [fn (): Repeater => Repeater::make('lines')->simple(TextInput::make('name')), '[role="group"][id="schema.lines"]', 'schema.lines'],
-        'table repeater' => [fn (): Repeater => Repeater::make('lines')->table([TableColumn::make('Name')])->components([TextInput::make('name')]), '[role="group"][id="schema.lines"]', 'schema.lines'],
+        'text input' => [fn(): TextInput => TextInput::make('name'), 'input[name="name"]', 'schema.name'],
+        'textarea' => [fn(): Textarea => Textarea::make('bio'), 'textarea[name="bio"]', 'schema.bio'],
+        'inline checkbox' => [fn(): Checkbox => Checkbox::make('terms'), 'input[name="terms"]', 'schema.terms'],
+        'toggle' => [fn(): Toggle => Toggle::make('notify'), 'input[name="notify"]', 'schema.notify'],
+        'date-time picker' => [fn(): DateTimePicker => DateTimePicker::make('startsAt'), 'input[name="startsAt"]', 'schema.startsAt'],
+        'native select' => [fn(): Select => Select::make('size')->options(['s' => 'Small']), Selectors::NATIVE_SELECT, 'schema.size'],
+        'select JS control' => [fn(): Select => Select::make('size')->native(false)->options(['s' => 'Small']), Selectors::JS_CONTROL, 'schema.size'],
+        'tags input' => [fn(): TagsInput => TagsInput::make('tags'), 'input[id="schema.tags"]', 'schema.tags'],
+        'tags input group' => [fn(): TagsInput => TagsInput::make('tags'), SupportSelectors::INPUT_WRAPPER . '.sy-fo-tags-input[role="group"]', 'schema.tags'],
+        'key-value group' => [fn(): KeyValue => KeyValue::make('meta'), SupportSelectors::INPUT_WRAPPER . '.sy-fo-key-value[role="group"]', 'schema.meta'],
+        'repeater' => [fn(): Repeater => Repeater::make('lines')->components([TextInput::make('name')]), '[role="group"][id="schema.lines"]', 'schema.lines'],
+        'simple repeater' => [fn(): Repeater => Repeater::make('lines')->simple(TextInput::make('name')), '[role="group"][id="schema.lines"]', 'schema.lines'],
+        'table repeater' => [fn(): Repeater => Repeater::make('lines')->table([TableColumn::make('Name')])->components([TextInput::make('name')]), '[role="group"][id="schema.lines"]', 'schema.lines'],
     ]);
 });
 

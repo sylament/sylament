@@ -14,8 +14,8 @@ use Sylament\Tests\Fixtures\Tables\Selectors;
 it('refuses a column made without a name', function (): void {
     $message = 'Column of class [' . TextColumn::class . '] must have a unique name, passed to the [make()] method.';
 
-    expect(fn (): TextColumn => TextColumn::make(''))->toThrow(LogicException::class, $message)
-        ->and(fn (): TextColumn => TextColumn::make())->toThrow(LogicException::class, $message);
+    expect(fn(): TextColumn => TextColumn::make(''))->toThrow(LogicException::class, $message)
+        ->and(fn(): TextColumn => TextColumn::make())->toThrow(LogicException::class, $message);
 });
 
 it('hands a closure its column, record, row loop, state, table and live host by name, and the column under any name by its type', function (): void {
@@ -28,10 +28,10 @@ it('hands a closure its column, record, row loop, state, table and live host by 
 it('gives a closure its record only by name, and nothing for a table under another name', function (): void {
     $lamp = new Product('Lamp');
 
-    expect(TextColumn::make('name')->record($lamp)->state(fn (Product $record): string => $record->name)->getState())->toBe('Lamp')
-        ->and(fn (): mixed => TextColumn::make('name')->record($lamp)->state(fn (Product $product): string => $product->name)->getState())
+    expect(TextColumn::make('name')->record($lamp)->state(fn(Product $record): string => $record->name)->getState())->toBe('Lamp')
+        ->and(fn(): mixed => TextColumn::make('name')->record($lamp)->state(fn(Product $product): string => $product->name)->getState())
         ->toThrow(RuntimeException::class, '[$product] was unresolvable')
-        ->and(fn (): mixed => TextColumn::make('name')->state(fn (Table $grid): string => 'Lamp')->getState())
+        ->and(fn(): mixed => TextColumn::make('name')->state(fn(Table $grid): string => 'Lamp')->getState())
         ->toThrow(RuntimeException::class, '[$grid] was unresolvable');
 });
 

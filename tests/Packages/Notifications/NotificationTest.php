@@ -70,7 +70,7 @@ it("draws a scalable icon at the icon size, and a sent toast's at the default si
 });
 
 it('refuses to send from an instance the container did not build', function (): void {
-    expect(fn (): Notification => new Notification()->title('Saved')->send())
+    expect(fn(): Notification => new Notification()->title('Saved')->send())
         ->toThrow(LogicException::class, 'Notification::send() needs the container-built instance');
 });
 

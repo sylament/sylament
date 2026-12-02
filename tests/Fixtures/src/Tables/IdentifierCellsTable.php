@@ -41,8 +41,7 @@ class IdentifierCellsTable implements InteractsWithTable
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly RecordingAssociationReader $reader,
-    ) {
-    }
+    ) {}
 
     #[Required]
     public function setTableColumnStateLogger(#[Autowire(service: WriteLog::class)] LoggerInterface $logger): void

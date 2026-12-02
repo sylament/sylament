@@ -37,7 +37,7 @@ it('shows the errors of its field through the wrapper its template opens', funct
 });
 
 it('refuses to render without a template, naming its class and the fix', function (string $class): void {
-    expect(fn (): mixed => $this->renderViewComponent($class::make('bio')))
+    expect(fn(): mixed => $this->renderViewComponent($class::make('bio')))
         ->toThrow(LogicException::class, "The [{$class}] field has no template. Call template() on it, or declare a \$template property on a subclass.");
 })->with([
     'ViewField' => [ViewField::class],

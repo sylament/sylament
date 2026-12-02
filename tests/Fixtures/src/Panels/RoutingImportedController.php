@@ -26,6 +26,6 @@ final class RoutingImportedController
 
     public static function routes(): Closure
     {
-        return static fn (RoutingConfigurator $routes): ImportConfigurator => $routes->import(self::class, 'attribute');
+        return static fn(RoutingConfigurator $routes): ImportConfigurator => $routes->import(self::class, 'attribute');
     }
 }

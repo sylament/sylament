@@ -11,7 +11,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 it("shows a badge tooltip as the badge's title, also one written from the badge, and none untold", function (): void {
     expect($this->renderSchemaComponent(Tabs::make('Orders')->tabs([
         Tab::make('Open')->badge('3')->badgeTooltip('Awaiting dispatch'),
-        Tab::make('Late')->badge('2')->badgeTooltip(fn (string $badge): string => "{$badge} overdue"),
+        Tab::make('Late')->badge('2')->badgeTooltip(fn(string $badge): string => "{$badge} overdue"),
         Tab::make('Closed')->badge('5'),
     ])))
         ->toContainElement(Selectors::TAB . ' ' . SupportSelectors::BADGE . '[title="Awaiting dispatch"]', '3')

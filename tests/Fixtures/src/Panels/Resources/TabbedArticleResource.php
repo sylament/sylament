@@ -34,13 +34,13 @@ final class TabbedArticleResource extends Resource
                 TextColumn::make('title')->searchable()->sortable(),
             ])
             ->filters([
-                Filter::make('drafts')->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("record.title LIKE 'Draft%'")),
+                Filter::make('drafts')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("record.title LIKE 'Draft%'")),
             ])
             ->groups(['title'])
             ->paginated([2])
             ->recordActions([
                 ViewAction::make()->url('/list-pages/hidden-view')->hidden(),
-                EditAction::make()->url(static fn (Article $record): string => "/list-pages/edit-elsewhere/{$record->id}"),
+                EditAction::make()->url(static fn(Article $record): string => "/list-pages/edit-elsewhere/{$record->id}"),
                 DeleteAction::make(),
             ]);
     }

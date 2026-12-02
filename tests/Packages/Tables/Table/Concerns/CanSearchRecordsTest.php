@@ -127,7 +127,7 @@ describe('session persistence', function (): void {
 
         expect($page->filter(Selectors::row((string) $redLamp->id)))->toHaveCount(1)
             ->and($page->filter(Selectors::row((string) $redChair->id)))->toHaveCount($remembers ? 0 : 1)
-            ->and($page->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text(normalizeWhitespace: false)))->toBe($remembers ? ['Search: Lamp'] : []);
+            ->and($page->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text(normalizeWhitespace: false)))->toBe($remembers ? ['Search: Lamp'] : []);
     })->with([
         'remembering' => ['Tables:SessionSearchedLarderTable', true],
         'forgetting' => ['Tables:SearchableLarderTable', false],

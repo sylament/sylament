@@ -33,6 +33,5 @@ class LarderJar
         public ?Product $supplier = null,
         #[ORM\Column]
         public int $position = 0,
-    ) {
-    }
+    ) {}
 }

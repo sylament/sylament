@@ -19,7 +19,7 @@ use Symfony\Component\DomCrawler\Crawler;
 it('offers a dash, then Yes as 1 and No as 0', function (): void {
     $crawler = $this->createLiveComponent(FlaggedSampleFilterTable::class)->render()->crawler();
 
-    expect($crawler->filter(Selectors::filterField('flagged', 'value') . ' option')->each(static fn (Crawler $option): array => [$option->attr('value'), $option->text()]))
+    expect($crawler->filter(Selectors::filterField('flagged', 'value') . ' option')->each(static fn(Crawler $option): array => [$option->attr('value'), $option->text()]))
         ->toBe([['', '-'], ['1', 'Yes'], ['0', 'No']]);
 });
 
@@ -28,7 +28,7 @@ it('keeps the rows its attribute is true for on Yes, false for on No, and every 
 
     $tester = $this->createLiveComponent(FlaggedSampleFilterTable::class)->filterTable('flagged', $value);
 
-    expect($tester->render()->crawler()->filter(Selectors::ROW . ' ' . Selectors::TEXT_COLUMN)->each(static fn (Crawler $cell): string => $cell->text()))->toEqualCanonicalizing($kept);
+    expect($tester->render()->crawler()->filter(Selectors::ROW . ' ' . Selectors::TEXT_COLUMN)->each(static fn(Crawler $cell): string => $cell->text()))->toEqualCanonicalizing($kept);
 })->with([
     'Yes' => [1, ['Flagged']],
     'No' => [0, ['Plain']],
@@ -40,7 +40,7 @@ it('keeps the rows its nullable attribute holds a value for on Yes, none for on 
 
     $tester = $this->createLiveComponent(FilterableLarderJarTable::class)->filterTable('sealedOn', $value);
 
-    expect($tester->render()->crawler()->filter(Selectors::ROW . ' ' . Selectors::TEXT_COLUMN)->each(static fn (Crawler $cell): string => $cell->text()))->toEqualCanonicalizing($kept);
+    expect($tester->render()->crawler()->filter(Selectors::ROW . ' ' . Selectors::TEXT_COLUMN)->each(static fn(Crawler $cell): string => $cell->text()))->toEqualCanonicalizing($kept);
 })->with([
     'Yes' => [1, ['Plum']],
     'No' => [0, ['Open']],
@@ -73,7 +73,7 @@ it('takes its true, false or blank arm by its state', function (mixed $value, ar
 
     $tester = $this->createLiveComponent(QueriedTernaryJarTable::class)->filterTable('waxed', $value);
 
-    expect($tester->render()->crawler()->filter(Selectors::ROW . ' ' . Selectors::TEXT_COLUMN)->each(static fn (Crawler $cell): string => $cell->text()))->toEqualCanonicalizing($kept);
+    expect($tester->render()->crawler()->filter(Selectors::ROW . ' ' . Selectors::TEXT_COLUMN)->each(static fn(Crawler $cell): string => $cell->text()))->toEqualCanonicalizing($kept);
 })->with([
     'Yes' => [1, ['Plum']],
     'No' => [0, ['Fig']],
@@ -91,7 +91,7 @@ it('runs a query given in place of its arms whichever way it is set, and shows a
         ->assertCanSeeTableRecords([$fig])
         ->assertCountTableRecords(1);
 
-    expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))->toBe(['Fig chip']);
+    expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Fig chip']);
 });
 
 it('starts on No and filters by it when its default is false', function (): void {
@@ -109,16 +109,16 @@ it('labels its options and its chip with the labels it is given, over any option
 
     $crawler = $tester->render()->crawler();
 
-    expect($crawler->filter(Selectors::filterField('larderSupplied', 'value') . ' option')->each(static fn (Crawler $option): string => $option->text()))->toBe(['-', 'Supplied', 'Unsupplied'])
-        ->and($crawler->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))->toBe(['Supplier: Yes', 'Larder supplied: Unsupplied']);
+    expect($crawler->filter(Selectors::filterField('larderSupplied', 'value') . ' option')->each(static fn(Crawler $option): string => $option->text()))->toBe(['-', 'Supplied', 'Unsupplied'])
+        ->and($crawler->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Supplier: Yes', 'Larder supplied: Unsupplied']);
 
     $tester->filterTable('larderSupplied', null);
 
-    expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))->toBe(['Supplier: Yes']);
+    expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Supplier: Yes']);
 });
 
 it('words its options and its placeholder with labels given as messages in their translation', function (): void {
     $crawler = $this->createLiveComponent(TranslatedLarderJarTable::class)->render()->crawler();
 
-    expect($crawler->filter(Selectors::filterField('wrapped', 'value') . ' option')->each(static fn (Crawler $option): string => $option->text()))->toBe(['Any (translated)', 'Sealed (translated)', 'Open (translated)']);
+    expect($crawler->filter(Selectors::filterField('wrapped', 'value') . ' option')->each(static fn(Crawler $option): string => $option->text()))->toBe(['Any (translated)', 'Sealed (translated)', 'Open (translated)']);
 });

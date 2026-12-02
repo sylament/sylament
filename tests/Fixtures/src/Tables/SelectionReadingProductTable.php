@@ -37,8 +37,7 @@ class SelectionReadingProductTable implements InteractsWithActions, InteractsWit
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $log,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -64,8 +63,7 @@ class SelectionReadingProductTable implements InteractsWithActions, InteractsWit
                 $this->counted('failAll', static function (BulkAction $action, array $records): void {
                     $action->reportCompleteBulkProcessingFailure();
                 }),
-                BulkAction::make('tidy')->deselectRecordsAfterCompletion()->action(static function (): void {
-                }),
+                BulkAction::make('tidy')->deselectRecordsAfterCompletion()->action(static function (): void {}),
                 BulkAction::make('tidyHalted')->deselectRecordsAfterCompletion()->action(static function (BulkAction $action): void {
                     $action->halt();
                 }),
@@ -78,7 +76,7 @@ class SelectionReadingProductTable implements InteractsWithActions, InteractsWit
     private function recordSelection(Action $action, array $records): void
     {
         $this->log->record(sprintf('%s read %s', $action->getName(), implode(', ', array_map(
-            static fn (mixed $record): string => $record instanceof Product ? $record->name : get_debug_type($record),
+            static fn(mixed $record): string => $record instanceof Product ? $record->name : get_debug_type($record),
             $records,
         ))));
     }
@@ -87,7 +85,7 @@ class SelectionReadingProductTable implements InteractsWithActions, InteractsWit
     {
         return BulkAction::make($name)
             ->action($report)
-            ->failureNotificationTitle(static fn (int $successCount, int $totalCount): string => "{$successCount} of {$totalCount} done")
-            ->failureNotification(static fn (Notification $notification, int $successCount, int $failureCount, int $totalCount, bool $isAll): Notification => $notification->body(sprintf('%d done and %d not, of %d%s', $successCount, $failureCount, $totalCount, $isAll ? ', every one failed' : '')));
+            ->failureNotificationTitle(static fn(int $successCount, int $totalCount): string => "{$successCount} of {$totalCount} done")
+            ->failureNotification(static fn(Notification $notification, int $successCount, int $failureCount, int $totalCount, bool $isAll): Notification => $notification->body(sprintf('%d done and %d not, of %d%s', $successCount, $failureCount, $totalCount, $isAll ? ', every one failed' : '')));
     }
 }

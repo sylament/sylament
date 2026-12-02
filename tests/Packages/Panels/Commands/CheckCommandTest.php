@@ -12,13 +12,13 @@ use Symfony\Component\Console\Tester\CommandTester;
 beforeEach(function (): void {
     $this->project = WorkerDirectory::path() . '/storage/check-command';
     $this->writeCheckProject($this->project);
-    $this->tester = fn (array $packages = [], ?Panel $panel = null): CommandTester => new CommandTester(new CheckCommand($this::checkRunner(
+    $this->tester = fn(array $packages = [], ?Panel $panel = null): CommandTester => new CommandTester(new CheckCommand($this::checkRunner(
         $this->project,
         $packages,
         $this::panelRegistryOf(...($panel instanceof Panel ? [$panel] : [])),
         bundles: ['MakerBundle' => MakerBundle::class],
     )));
-    $this->display = static fn (CommandTester $tester): string => (string) preg_replace('/\s+/', ' ', $tester->getDisplay());
+    $this->display = static fn(CommandTester $tester): string => (string) preg_replace('/\s+/', ' ', $tester->getDisplay());
     $this->tree = function (): array {
         $files = [];
 

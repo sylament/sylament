@@ -22,7 +22,7 @@ it("preloads Sylament's latin Inter file, which AssetMapper serves, only while t
 it("links each family through its provider and sets it on the panel's font tokens", function (): void {
     $head = $this->visit('/panel-appearance')->filter('head');
 
-    expect($head->filter('link[rel="stylesheet"]:not([data-turbo-track])')->each(fn (Crawler $link): string => (string) $link->attr('href')))->toBe([
+    expect($head->filter('link[rel="stylesheet"]:not([data-turbo-track])')->each(fn(Crawler $link): string => (string) $link->attr('href')))->toBe([
         'https://fonts.bunny.net/css?family=lexend:400,500,600,700&display=swap',
         '/fonts/fira-code.css',
         'https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap',
@@ -37,7 +37,7 @@ it('leaves the font tokens to the stylesheet while the panel names no family', f
 it('refuses a font provider that is no FontProvider class when the head asks for its HTML', function (): void {
     $panel = Panel::make()->id('panel-font-provider')->font('Inter', provider: stdClass::class);
 
-    expect(fn (): Markup => $panel->getFontHtml())->toThrow(
+    expect(fn(): Markup => $panel->getFontHtml())->toThrow(
         LogicException::class,
         sprintf('The font provider "stdClass" is no class implementing %s.', FontProvider::class),
     );

@@ -20,8 +20,7 @@ final class ExistingValueValidator extends ConstraintValidator
 
     public function __construct(
         private readonly ?AssociationReader $associationReader = null,
-    ) {
-    }
+    ) {}
 
     public function validate(mixed $value, Constraint $constraint): void
     {

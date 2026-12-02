@@ -71,7 +71,7 @@ final class PreserveJarResource extends Resource
             ->groups([Group::make('seal')])
             ->recordActions([
                 ViewAction::make(),
-                EditAction::make()->hidden(static fn (?LarderJar $record): bool => $record?->label === self::UNEDITABLE_LABEL),
+                EditAction::make()->hidden(static fn(?LarderJar $record): bool => $record?->label === self::UNEDITABLE_LABEL),
                 DeleteAction::make(),
             ]);
     }

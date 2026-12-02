@@ -191,7 +191,7 @@ class ComponentAttributeBag
         }
 
         return implode('', array_map(
-            static fn (string $byte): string => sprintf('&#x%02X;', ord($byte[0])),
+            static fn(string $byte): string => sprintf('&#x%02X;', ord($byte[0])),
             mb_str_split($name, 1, '8bit'),
         ));
     }
@@ -222,7 +222,7 @@ class ComponentAttributeBag
     public static function toTokenList(mixed $value): array
     {
         if (is_string($value)) {
-            return array_values(array_filter(mb_split('\s+', $value) ?: [], static fn (string $token): bool => $token !== ''));
+            return array_values(array_filter(mb_split('\s+', $value) ?: [], static fn(string $token): bool => $token !== ''));
         }
 
         if (!is_iterable($value)) {
@@ -252,8 +252,8 @@ class ComponentAttributeBag
     {
         if (is_string($value)) {
             return self::splitStyleDeclarations($value)
-                    |> (static fn ($x): array => array_map(mb_trim(...), $x))
-                    |> (static fn ($x): array => array_filter($x, static fn (string $declaration): bool => $declaration !== ''))
+                    |> (static fn($x): array => array_map(mb_trim(...), $x))
+                    |> (static fn($x): array => array_filter($x, static fn(string $declaration): bool => $declaration !== ''))
                     |> array_values(...);
         }
 

@@ -15,8 +15,7 @@ class PanelExtension extends AbstractExtension
 {
     public function __construct(
         private readonly CurrentPanel $currentPanel,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<TwigFunction>

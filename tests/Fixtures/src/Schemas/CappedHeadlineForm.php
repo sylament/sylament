@@ -31,9 +31,7 @@ class CappedHeadlineForm implements InteractsWithSchemas
     #[LiveProp(writable: true)]
     public array $data = [];
 
-    public function __construct(private readonly EntityManagerInterface $entityManager)
-    {
-    }
+    public function __construct(private readonly EntityManagerInterface $entityManager) {}
 
     public function schemas(): array
     {

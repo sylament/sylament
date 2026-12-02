@@ -14,8 +14,7 @@ class ToggleComponent implements HasColor, HasDefaultGrayColor
 {
     public function __construct(
         private readonly ColorManager $colors,
-    ) {
-    }
+    ) {}
 
     /**
      * Since the toggle doesn't contain text, the color may be imperative for the user to

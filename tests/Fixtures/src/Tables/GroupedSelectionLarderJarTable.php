@@ -35,8 +35,7 @@ class GroupedSelectionLarderJarTable implements InteractsWithActions, InteractsW
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {

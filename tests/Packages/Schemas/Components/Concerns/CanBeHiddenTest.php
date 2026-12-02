@@ -46,7 +46,7 @@ describe('hiddenWhenAllChildComponentsHidden', function (): void {
             ]),
         ]));
 
-        expect($render->filter('h3')->each(static fn (Crawler $heading): string => $heading->text()))->toBe(['Kept'])
+        expect($render->filter('h3')->each(static fn(Crawler $heading): string => $heading->text()))->toBe(['Kept'])
             ->and($render)->toContainElement(Selectors::TEXT, 'Visible');
     });
 });

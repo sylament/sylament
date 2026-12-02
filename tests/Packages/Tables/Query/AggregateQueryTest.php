@@ -28,7 +28,7 @@ describe('fetch()', function (): void {
         $east = new Atelier('East');
         $this->seed($north, $south, $east, new AtelierEasel($north, 1), new AtelierEasel($north, 2), new AtelierEasel($north, 3), new AtelierEasel($south, 5));
 
-        $sum = fn (?Closure $scope): array => DriverValues::numeric(AggregateQuery::fetch(
+        $sum = fn(?Closure $scope): array => DriverValues::numeric(AggregateQuery::fetch(
             $this->entityManager(),
             Atelier::class,
             new AggregateDeclaration(function: 'SUM', relationshipPath: 'easels', column: 'position', scope: $scope, castToBool: false),
@@ -36,7 +36,7 @@ describe('fetch()', function (): void {
         ));
 
         expect($sum(null))->toEqual([$north->id => 6, $south->id => 5])
-            ->and($sum(static fn (QueryBuilder $query, string $alias): QueryBuilder => $query->andWhere("{$alias}.position > 1")))->toEqual([$north->id => 5, $south->id => 5]);
+            ->and($sum(static fn(QueryBuilder $query, string $alias): QueryBuilder => $query->andWhere("{$alias}.position > 1")))->toEqual([$north->id => 5, $south->id => 5]);
     });
 
     it('keeps its key narrowing under a scope that replaces the where clause', function (): void {
@@ -51,7 +51,7 @@ describe('fetch()', function (): void {
                 function: 'COUNT',
                 relationshipPath: 'easels',
                 column: null,
-                scope: static fn (QueryBuilder $query, string $alias): QueryBuilder => $query->where("{$alias}.position > :floor")->setParameter('floor', 0),
+                scope: static fn(QueryBuilder $query, string $alias): QueryBuilder => $query->where("{$alias}.position > :floor")->setParameter('floor', 0),
                 castToBool: false,
             ),
             [(string) $north->id],
@@ -64,10 +64,10 @@ describe('fetch()', function (): void {
         $north = new Atelier('North');
         $this->seed($north, new AtelierEasel($north, 1));
 
-        expect(fn (): array => AggregateQuery::fetch(
+        expect(fn(): array => AggregateQuery::fetch(
             $this->entityManager(),
             Atelier::class,
-            new AggregateDeclaration(function: 'COUNT', relationshipPath: 'easels', column: null, scope: static fn (QueryBuilder $query): QueryBuilder => $query->select('COUNT(sy_t0) AS sy_value'), castToBool: false),
+            new AggregateDeclaration(function: 'COUNT', relationshipPath: 'easels', column: null, scope: static fn(QueryBuilder $query): QueryBuilder => $query->select('COUNT(sy_t0) AS sy_value'), castToBool: false),
             [(string) $north->id],
         ))->toThrow(LogicException::class, 'A result row of [' . Atelier::class . '] lacks the key column [sy_key_0], so it was not read through the selection that keys it.');
     });
@@ -90,7 +90,7 @@ describe('fetch()', function (): void {
             return [DriverValues::numeric($counts), count($this->statementsRun())];
         };
 
-        $absent = array_map(static fn (int $offset): string => (string) (1_000_000 + $offset), range(1, 2000));
+        $absent = array_map(static fn(int $offset): string => (string) (1_000_000 + $offset), range(1, 2000));
 
         expect($count([(string) $north->id, ...array_slice($absent, 2), (string) $south->id]))->toEqual([[$north->id => 2, $south->id => 1], 1])
             ->and($count([(string) $north->id, ...$absent, (string) $south->id]))->toEqual([[$north->id => 2, $south->id => 1], 2]);
@@ -171,7 +171,7 @@ describe('addHiddenSortSelect()', function (): void {
             function: 'COUNT',
             relationshipPath: 'easels',
             column: null,
-            scope: static fn (QueryBuilder $subQuery, string $easel): QueryBuilder => $subQuery->where("{$easel}.position > :floor")->setParameter('floor', 0),
+            scope: static fn(QueryBuilder $subQuery, string $easel): QueryBuilder => $subQuery->where("{$easel}.position > :floor")->setParameter('floor', 0),
             castToBool: false,
         ));
         $query->orderBy($alias, SortDirection::Descending)->addOrderBy('atelier.id', SortDirection::Ascending);
@@ -180,7 +180,7 @@ describe('addHiddenSortSelect()', function (): void {
 
         expect($alias)->toBe('sy_agg1')
             ->and($ateliers)->toContainOnlyInstancesOf(Atelier::class)
-            ->and(array_map(static fn (Atelier $atelier): string => $atelier->name, $ateliers))->toBe(['North', 'South', 'East']);
+            ->and(array_map(static fn(Atelier $atelier): string => $atelier->name, $ateliers))->toBe(['North', 'South', 'East']);
     });
 
     it('orders a live table by the figure through its paginated page and count', function (): void {

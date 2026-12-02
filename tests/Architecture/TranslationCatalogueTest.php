@@ -95,7 +95,7 @@ it('refuses a catalogue named in neither shape', function (string $file): void {
     ]);
 
     try {
-        expect(fn (): array => CatalogueScan::problems($this::getContainer()->get('translation.extractor'), 'forms', $directory))
+        expect(fn(): array => CatalogueScan::problems($this::getContainer()->get('translation.extractor'), 'forms', $directory))
             ->toThrow(LogicException::class, '/' . $file . ' is not named <domain>+intl-icu.en.yaml or validators.en.yaml');
     } finally {
         PlantedPackages::remove($directory);

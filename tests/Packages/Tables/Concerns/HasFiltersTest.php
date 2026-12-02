@@ -113,7 +113,7 @@ describe('the filter name', function (): void {
 
 describe('the filters form', function (): void {
     it('refuses to build on a host that holds no schemas, naming what it must implement', function (): void {
-        expect(fn () => $this->createLiveComponent(SchemalessJarFilterTable::class)->render())
+        expect(fn() => $this->createLiveComponent(SchemalessJarFilterTable::class)->render())
             ->toThrow(LogicException::class, 'Table filters need a schema host: ' . SchemalessJarFilterTable::class . ' must implement ' . InteractsWithSchemas::class . ' and use the ' . HasSchemas::class . ' trait.');
     });
 });
@@ -130,7 +130,7 @@ describe('mounting', function (): void {
 
         $page = $this->visit(TablePageController::url('Tables:QueryStringJarFilterTable') . $query);
 
-        expect($page->filter(Selectors::ROW . ' ' . Selectors::TEXT_COLUMN)->each(static fn (Crawler $cell): string => $cell->text()))->toEqualCanonicalizing($labels);
+        expect($page->filter(Selectors::ROW . ' ' . Selectors::TEXT_COLUMN)->each(static fn(Crawler $cell): string => $cell->text()))->toEqualCanonicalizing($labels);
     })->with([
         'a filter named' => ['?filters[seal][value]=screw', ['Fig', 'Quince']],
         'a false named as text' => ['?filters[sealedOn][value]=false', ['Plum', 'Fig', 'Open']],
@@ -147,7 +147,7 @@ describe('mounting', function (): void {
 
         $page = $this->visit(TablePageController::url('Tables:OverriddenQueryStringJarFilterTable') . '?filters[sealedOn][value]=true');
 
-        expect($page->filter(Selectors::ROW . ' ' . Selectors::TEXT_COLUMN)->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['Plum']);
+        expect($page->filter(Selectors::ROW . ' ' . Selectors::TEXT_COLUMN)->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['Plum']);
     });
 });
 
@@ -177,8 +177,8 @@ describe('removing and resetting', function (): void {
             ->assertCanSeeTableRecords([$apple])
             ->assertCanNotSeeTableRecords([$bay, $cob, $date]);
     })->with([
-        'a chip removed' => [static fn (Testable $tester): Testable => $tester->removeTableFilter('labelled')],
-        'the filters reset' => [static fn (Testable $tester): Testable => $tester->resetTableFilters()],
+        'a chip removed' => [static fn(Testable $tester): Testable => $tester->removeTableFilter('labelled')],
+        'the filters reset' => [static fn(Testable $tester): Testable => $tester->resetTableFilters()],
     ]);
 
     it('resets the whole filter when its chip names a field the filter does not have', function (): void {
@@ -186,7 +186,7 @@ describe('removing and resetting', function (): void {
             ->filterTable('stocked', ['state' => 'shut', 'note' => 'Top shelf'])
             ->removeTableFilter('stocked', 'shelf');
 
-        expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))->toBe(['State: open']);
+        expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['State: open']);
     });
 
     it('removes every filter whose chips can all be removed, and clears the search terms', function (): void {
@@ -202,7 +202,7 @@ describe('removing and resetting', function (): void {
             ->assertCanSeeTableRecords([$plum, $fig])
             ->assertCanNotSeeTableRecords([$unsealed]);
 
-        expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))->toBe(['Pinned']);
+        expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Pinned']);
     });
 
     it('refills the declared defaults on a reset, where removing a chip clears its filter', function (): void {

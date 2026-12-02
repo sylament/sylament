@@ -19,6 +19,5 @@ final readonly class Example
         public string $file,
         public ExampleKind $kind,
         public mixed $value,
-    ) {
-    }
+    ) {}
 }

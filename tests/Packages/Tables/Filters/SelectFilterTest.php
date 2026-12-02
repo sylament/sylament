@@ -35,8 +35,8 @@ describe('the field', function (): void {
     it('offers no empty choice once its placeholder is not selectable', function (): void {
         $crawler = $this->createLiveComponent(ShapedJarFilterTable::class)->render()->crawler();
 
-        expect($crawler->filter(Selectors::filterField('strict', 'value') . ' option')->each(static fn (Crawler $option): string => $option->text()))->toBe(['Wax', 'Screw'])
-            ->and($crawler->filter(Selectors::filterField('pinnedSeal', 'value') . ' option')->each(static fn (Crawler $option): string => $option->text()))->toBe(['All', 'Wax', 'Screw']);
+        expect($crawler->filter(Selectors::filterField('strict', 'value') . ' option')->each(static fn(Crawler $option): string => $option->text()))->toBe(['Wax', 'Screw'])
+            ->and($crawler->filter(Selectors::filterField('pinnedSeal', 'value') . ' option')->each(static fn(Crawler $option): string => $option->text()))->toBe(['All', 'Wax', 'Screw']);
     });
 });
 
@@ -46,7 +46,7 @@ describe('the query', function (): void {
 
         $tester = $this->createLiveComponent(FilterableLarderJarTable::class)->filterTable($filter, $value);
 
-        expect($tester->render()->crawler()->filter(Selectors::ROW . ' ' . Selectors::TEXT_COLUMN)->each(static fn (Crawler $cell): string => $cell->text()))->toEqualCanonicalizing($kept);
+        expect($tester->render()->crawler()->filter(Selectors::ROW . ' ' . Selectors::TEXT_COLUMN)->each(static fn(Crawler $cell): string => $cell->text()))->toEqualCanonicalizing($kept);
     })->with([
         'one value' => ['seal', 'wax', ['Plum']],
         'a blank value' => ['seal', '', ['Plum', 'Fig', 'Open']],
@@ -88,7 +88,7 @@ describe('the query', function (): void {
     it('refuses an attribute whose head the query aliases nothing for, naming the join it needs', function (): void {
         $query = $this->entityManager()->createQueryBuilder()->select('jar')->from(LarderJar::class, 'jar');
 
-        expect(fn (): QueryBuilder => SelectFilter::make('larder')->attribute('larder.name')->apply($query, ['value' => 'Pantry']))
+        expect(fn(): QueryBuilder => SelectFilter::make('larder')->attribute('larder.name')->apply($query, ['value' => 'Pantry']))
             ->toThrow(LogicException::class, 'Cannot resolve [larder.name] for this filter: [larder] is not an alias on the builder, and a filter joins nothing of its own');
     });
 
@@ -132,7 +132,7 @@ describe('the state', function (): void {
             ->assertCanSeeTableRecords([$plum])
             ->assertCanNotSeeTableRecords([$fig]);
 
-        expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))->toBe(['Seal: Wax']);
+        expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Seal: Wax']);
 
         $tester->removeTableFilter('seal')->assertCanSeeTableRecords([$plum, $fig]);
 
@@ -146,7 +146,7 @@ describe('the chip', function (): void {
             ->filterTable('seal', 'wax')
             ->filterTable('seals', ['screw', 'wax', 'screw']);
 
-        expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))->toBe(['Seal: Wax', 'Seals: Screw, Wax & Screw']);
+        expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Seal: Wax', 'Seals: Screw, Wax & Screw']);
     });
 
     it('reads a string indicator as its prefix and shows a built indicator as it is', function (): void {
@@ -154,7 +154,7 @@ describe('the chip', function (): void {
             ->filterTable('kind', 'wax')
             ->filterTable('marked', 'screw');
 
-        expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))->toBe(['Seal kind: Wax', 'Marked chip']);
+        expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Seal kind: Wax', 'Marked chip']);
     });
 
     it('shows a chip for an option whose key is blank while keeping every row', function (): void {
@@ -164,6 +164,6 @@ describe('the chip', function (): void {
             ->filterTable('blankable', '')
             ->assertCanSeeTableRecords([$plum, $open]);
 
-        expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))->toBe(['Blankable: None']);
+        expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Blankable: None']);
     });
 });

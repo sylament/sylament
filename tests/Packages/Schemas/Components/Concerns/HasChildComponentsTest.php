@@ -39,15 +39,15 @@ describe('slots', function (): void {
 
         expect($render)
             ->toContainElement(Selectors::TEXT, 'Second footer')
-            ->and($render->filter(Selectors::TEXT)->each(static fn (Crawler $text): string => $text->text()))->not->toContain('First footer');
+            ->and($render->filter(Selectors::TEXT)->each(static fn(Crawler $text): string => $text->text()))->not->toContain('First footer');
     });
 
     it('takes one child on its own as well as a list', function (Closure $child): void {
         expect($this->renderSchemaComponent(Section::make('Order')->components($child())))
             ->toContainElement(Selectors::SECTION_CONTENT . ' ' . Selectors::TEXT, 'Alone');
     })->with([
-        'a component' => [static fn (): Text => Text::make('Alone')],
-        'a string' => [static fn (): string => 'Alone'],
+        'a component' => [static fn(): Text => Text::make('Alone')],
+        'a string' => [static fn(): string => 'Alone'],
     ]);
 
     it('materialises a named slot afresh on every read, so a slot closure sees what changed since', function (): void {

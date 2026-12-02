@@ -43,7 +43,7 @@ class HintActionForm implements InteractsWithActions, InteractsWithSchemas
             ->statePath('data')
             ->components([
                 TextInput::make('code')
-                    ->hintAction(Action::make('suggest')->action(static fn (Set $set): mixed => $set('code', 'X9'))),
+                    ->hintAction(Action::make('suggest')->action(static fn(Set $set): mixed => $set('code', 'X9'))),
             ]);
     }
 }

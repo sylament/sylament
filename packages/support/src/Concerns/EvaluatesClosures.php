@@ -57,7 +57,7 @@ trait EvaluatesClosures
             return false;
         }
 
-        return array_any(new ReflectionFunction($value)->getParameters(), fn (ReflectionParameter $parameter): bool => $parameter->getName() === $parameterName);
+        return array_any(new ReflectionFunction($value)->getParameters(), fn(ReflectionParameter $parameter): bool => $parameter->getName() === $parameterName);
     }
 
     protected function resolveClosureDependencyForEvaluation(string $parameterName, ?string $parameterType): ?ClosureParameter

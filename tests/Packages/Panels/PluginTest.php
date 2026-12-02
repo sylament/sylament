@@ -46,7 +46,7 @@ describe('get()', function (): void {
     it('refuses a panel the plugin is not registered for, naming both', function (): void {
         $panel = $this::getContainer()->get(PanelRegistry::class)->get('greeting-b') ?? throw new LogicException('No greeting-b panel.');
 
-        expect(fn (): TemplateSwapPlugin => TemplateSwapPlugin::get($panel))->toThrow(
+        expect(fn(): TemplateSwapPlugin => TemplateSwapPlugin::get($panel))->toThrow(
             LogicException::class,
             sprintf('Plugin [%s] is not registered for panel [greeting-b].', TemplateSwapPlugin::class),
         );

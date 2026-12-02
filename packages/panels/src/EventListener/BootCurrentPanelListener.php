@@ -17,8 +17,7 @@ readonly class BootCurrentPanelListener
 {
     public function __construct(
         private CurrentPanel $currentPanel,
-    ) {
-    }
+    ) {}
 
     public function __invoke(ControllerEvent $event): void
     {

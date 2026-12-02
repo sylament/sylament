@@ -103,10 +103,10 @@ it("loads support's core controller eagerly, autoimporting no stylesheet", funct
  */
 it("loads every panels controller eagerly", function (): void {
     $controllers = PackageManifest::assets('panels')['symfony']['controllers'] ?? [];
-    $shipped = array_map(static fn (string $path): string => str_replace('_', '-', basename($path, '_controller.ts')), glob(dirname(__DIR__, 2) . '/packages/panels/assets/src/controllers/*_controller.ts') ?: []);
+    $shipped = array_map(static fn(string $path): string => str_replace('_', '-', basename($path, '_controller.ts')), glob(dirname(__DIR__, 2) . '/packages/panels/assets/src/controllers/*_controller.ts') ?: []);
 
     expect(array_keys($controllers))->toEqualCanonicalizing($shipped)
-        ->and(array_keys(array_filter($controllers, static fn (array $controller): bool => ($controller['fetch'] ?? null) !== 'eager' || ($controller['enabled'] ?? null) !== true)))->toBe([]);
+        ->and(array_keys(array_filter($controllers, static fn(array $controller): bool => ($controller['fetch'] ?? null) !== 'eager' || ($controller['enabled'] ?? null) !== true)))->toBe([]);
 });
 
 /**

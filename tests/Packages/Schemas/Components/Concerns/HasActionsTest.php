@@ -54,8 +54,8 @@ describe('cache', function (): void {
     it('keeps the actions it read until it is cached again, the last of a name winning and a closure giving several or none', function (): void {
         $text = Text::make('Total')->registerActions([
             Action::make('edit')->label('First'),
-            static fn (): array => [Action::make('copy'), Action::make('edit')->label('Second')],
-            static fn (): null => null,
+            static fn(): array => [Action::make('copy'), Action::make('edit')->label('Second')],
+            static fn(): null => null,
         ]);
 
         expect(array_keys($text->getActions()))->toBe(['edit', 'copy'])

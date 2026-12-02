@@ -29,7 +29,7 @@ class EditAction extends Action
 
         $this->label(new TranslatableMessage('edit.single.label', [], 'sylament-actions'));
 
-        $this->modalHeading(fn (): TranslatableMessage => ($title = $this->getRecordTitle()) === null
+        $this->modalHeading(fn(): TranslatableMessage => ($title = $this->getRecordTitle()) === null
             ? new TranslatableMessage('edit.single.modal.heading_bare', [], 'sylament-actions')
             : new TranslatableMessage('edit.single.modal.heading', ['label' => $title], 'sylament-actions'));
 
@@ -41,7 +41,7 @@ class EditAction extends Action
 
         $this->icon($this->resolveIcon(ActionsIconAlias::EDIT_ACTION, 'heroicons:pencil-square-20-solid'));
 
-        $this->fillForm(fn (Schema $schema): array => $this->getRecordDataForFill($schema, $this->getRecordForFill()));
+        $this->fillForm(fn(Schema $schema): array => $this->getRecordDataForFill($schema, $this->getRecordForFill()));
 
         $this->action(function (): void {
             $record = $this->getRecordOrFail();

@@ -66,14 +66,14 @@ class SavingUploadForm implements InteractsWithSchemas
                 FileUpload::make('document')->directory('/docs')->storeFileNamesIn('documentName'),
                 FileUpload::make('rooted'),
                 FileUpload::make('preserved')->preserveFilenames(),
-                FileUpload::make('named')->getUploadedFileNameForStorageUsing(static fn (TemporaryUploadedFile $file): string => 'named-' . $file->getClientOriginalName()),
+                FileUpload::make('named')->getUploadedFileNameForStorageUsing(static fn(TemporaryUploadedFile $file): string => 'named-' . $file->getClientOriginalName()),
                 FileUpload::make('private')->visibility('private'),
                 FileUpload::make('moved')->moveFiles(),
                 FileUpload::make('elsewhere')->disk('secondary.storage')->moveFiles(),
                 FileUpload::make('held')->storeFiles(false),
                 FileUpload::make('discarded')->saveUploadedFileUsing(null),
-                FileUpload::make('replaced')->saveUploadedFileUsing(static fn (TemporaryUploadedFile $file): string => 'replaced/' . $file->getClientOriginalName()),
-                FileUpload::make('nameless')->getUploadedFileNameForStorageUsing(static fn (): string => ''),
+                FileUpload::make('replaced')->saveUploadedFileUsing(static fn(TemporaryUploadedFile $file): string => 'replaced/' . $file->getClientOriginalName()),
+                FileUpload::make('nameless')->getUploadedFileNameForStorageUsing(static fn(): string => ''),
                 FileUpload::make('album')->multiple()->storeFileNamesIn('albumNames'),
                 FileUpload::make('ordered')
                     ->multiple()
@@ -85,7 +85,7 @@ class SavingUploadForm implements InteractsWithSchemas
                     }),
                 FileUpload::make('unordered')
                     ->multiple()
-                    ->reorderable(static fn (): bool => false)
+                    ->reorderable(static fn(): bool => false)
                     ->reorderUploadedFilesUsing(function (array $rawState): array {
                         $this->hookLog->record('reordered unordered');
 
@@ -93,7 +93,7 @@ class SavingUploadForm implements InteractsWithSchemas
                     }),
                 Group::make([
                     FileUpload::make('scan')->storeFileNamesIn('scanName'),
-                    FileUpload::make('snapshot')->storeFileNamesIn(static fn (): string => 'snapshotName'),
+                    FileUpload::make('snapshot')->storeFileNamesIn(static fn(): string => 'snapshotName'),
                 ])->statePath('details'),
             ]);
     }

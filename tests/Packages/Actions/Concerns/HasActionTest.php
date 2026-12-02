@@ -11,7 +11,7 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 it('runs its closure when its host calls it, handing the closure the action', function (): void {
     $this->createLiveComponent(ProductWriterHost::class)->callAction('write');
 
-    expect(array_map(static fn (Product $product): string => $product->name, $this->entityManager()->getRepository(Product::class)->findAll()))->toBe(['write']);
+    expect(array_map(static fn(Product $product): string => $product->name, $this->entityManager()->getRepository(Product::class)->findAll()))->toBe(['write']);
 });
 
 it('answers a string action from call() as the live action it names, running nothing', function (): void {
@@ -21,7 +21,7 @@ it('answers a string action from call() as the live action it names, running not
 it('binds its click to the live action a string names, and a closure action to mounting itself', function (Closure $look, string $selector): void {
     expect($this->renderViewComponent($look(Action::make('save')->action('callMountedAction'))))
         ->toContainElement($selector . Selectors::LIVE_CLICK . Selectors::liveParameter('action', 'callMountedAction'))
-        ->and($this->renderViewComponent($look(Action::make('save')->action(static fn (): null => null))))
+        ->and($this->renderViewComponent($look(Action::make('save')->action(static fn(): null => null))))
         ->toContainElement($selector . Selectors::LIVE_CLICK . Selectors::liveParameter('action', 'mountAction') . Selectors::liveParameter('name', 'save'));
 })->with('trigger looks');
 
@@ -49,8 +49,8 @@ describe('click precedence', function (): void {
         expect($render)->toContainElement($selector . Selectors::LIVE_CLICK . Selectors::liveParameter('action', 'callMountedAction'))
             ->and($render->filter(Selectors::dispatchedEvent('saved')))->toHaveCount(0);
     })->with([
-        'a button' => [static fn (Action $action): Action => $action, SupportSelectors::BUTTON],
-        'an icon button' => [static fn (Action $action): Action => $action->iconButton(), SupportSelectors::ICON_BUTTON],
+        'a button' => [static fn(Action $action): Action => $action, SupportSelectors::BUTTON],
+        'an icon button' => [static fn(Action $action): Action => $action->iconButton(), SupportSelectors::ICON_BUTTON],
     ]);
 
     it("calls its parent's live action over closing its modal", function (Closure $look, string $selector): void {
@@ -59,8 +59,8 @@ describe('click precedence', function (): void {
         expect($render)->toContainElement($selector . Selectors::LIVE_CLICK . Selectors::liveParameter('action', 'callMountedAction'))
             ->and($render->filter(SupportSelectors::MODAL_DISMISS))->toHaveCount(0);
     })->with([
-        'a button' => [static fn (Action $action): Action => $action, SupportSelectors::BUTTON],
-        'an icon button' => [static fn (Action $action): Action => $action->iconButton(), SupportSelectors::ICON_BUTTON],
+        'a button' => [static fn(Action $action): Action => $action, SupportSelectors::BUTTON],
+        'an icon button' => [static fn(Action $action): Action => $action->iconButton(), SupportSelectors::ICON_BUTTON],
     ]);
 
     it('links away over every click it would otherwise wire', function (Closure $look, string $selector): void {
@@ -71,7 +71,7 @@ describe('click precedence', function (): void {
             ->and($render->filter(SupportSelectors::MODAL_DISMISS))->toHaveCount(0)
             ->and($render->filter(Selectors::dispatchedEvent('saved')))->toHaveCount(0);
     })->with([
-        'a button' => [static fn (Action $action): Action => $action, SupportSelectors::BUTTON],
-        'an icon button' => [static fn (Action $action): Action => $action->iconButton(), SupportSelectors::ICON_BUTTON],
+        'a button' => [static fn(Action $action): Action => $action, SupportSelectors::BUTTON],
+        'an icon button' => [static fn(Action $action): Action => $action->iconButton(), SupportSelectors::ICON_BUTTON],
     ]);
 });

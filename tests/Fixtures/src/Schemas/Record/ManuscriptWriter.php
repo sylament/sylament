@@ -12,8 +12,7 @@ final class ManuscriptWriter
     public function __construct(
         private ?string $name = null,
         private ?string $handle = null,
-    ) {
-    }
+    ) {}
 
     public function getName(): ?string
     {

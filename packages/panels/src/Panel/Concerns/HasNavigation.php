@@ -98,7 +98,7 @@ trait HasNavigation
     public function getNavigationGroups(): array
     {
         return array_map(
-            fn (NavigationGroup|string|TranslatableInterface $group): NavigationGroup|string => $group instanceof NavigationGroup ? $group : $this->translateText($group),
+            fn(NavigationGroup|string|TranslatableInterface $group): NavigationGroup|string => $group instanceof NavigationGroup ? $group : $this->translateText($group),
             $this->navigationGroups,
         );
     }
@@ -148,7 +148,7 @@ trait HasNavigation
         }
 
         $result = $this->evaluate($this->navigationBuilder, typedInjections: [
-            NavigationBuilder::class => static fn (): NavigationBuilder => new NavigationBuilder(),
+            NavigationBuilder::class => static fn(): NavigationBuilder => new NavigationBuilder(),
         ]);
 
         return $result instanceof NavigationBuilder ? $result : (bool) $result;
@@ -196,8 +196,8 @@ trait HasNavigation
         }
 
         $items = array_map($this->cloneNavigationItem(...), [...$items, ...$this->getNavigationItems()]);
-        $items = array_values(array_filter($items, static fn (NavigationItem $item): bool => $item->isVisible()));
-        usort($items, static fn (NavigationItem $a, NavigationItem $b): int => $a->getSort() <=> $b->getSort());
+        $items = array_values(array_filter($items, static fn(NavigationItem $item): bool => $item->isVisible()));
+        usort($items, static fn(NavigationItem $a, NavigationItem $b): int => $a->getSort() <=> $b->getSort());
 
         $buckets = [];
 
@@ -225,7 +225,7 @@ trait HasNavigation
         foreach ($buckets as $bucket) {
             $bucketItems = array_values(array_filter(
                 NavigationItem::nestUnderParentItems($bucket['items']),
-                static fn (NavigationItem $item): bool => $item->getChildItems() !== [] || filled($item->getUrl()),
+                static fn(NavigationItem $item): bool => $item->getChildItems() !== [] || filled($item->getUrl()),
             ));
 
             if ($bucketItems === []) {
@@ -273,7 +273,7 @@ trait HasNavigation
             $groups[] = [$sort, $group->items($bucketItems)];
         }
 
-        usort($groups, static fn (array $a, array $b): int => $a[0] <=> $b[0]);
+        usort($groups, static fn(array $a, array $b): int => $a[0] <=> $b[0]);
 
         return array_column($groups, 1);
     }

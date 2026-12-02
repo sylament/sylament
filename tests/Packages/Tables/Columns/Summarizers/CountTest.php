@@ -23,6 +23,6 @@ it("counts a column's filled values under its label, alike whether the batch or 
 it('refuses to count with icons, naming the column that would render them and the way out', function (): void {
     $this->seed(new LarderJar('Apricot', position: 1));
 
-    expect(fn (): mixed => $this->createLiveComponent(SummarizedJarTable::class, ['variants' => ['iconCount']])->render())
+    expect(fn(): mixed => $this->createLiveComponent(SummarizedJarTable::class, ['variants' => ['iconCount']])->render())
         ->toThrow(RuntimeError::class, 'Cannot summarize [sealedOn] with icons(): an icon count needs one count per distinct icon of an IconColumn, which this toolkit does not render yet. Drop icons(), or take the summary over with Summarizer::using().');
 });

@@ -46,7 +46,7 @@ beforeEach(function (): void {
 
     $this->seed($this->garden, $this->kale, $this->leek, $this->rhubarb->garden, $this->rhubarb);
 
-    $this->seedlings = fn (): object => $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class]);
+    $this->seedlings = fn(): object => $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class]);
 });
 
 describe('as a live component', function (): void {
@@ -81,7 +81,7 @@ describe('as a live component', function (): void {
         $tester = ($this->seedlings)()->sortTable('name');
 
         expect($tester->component()->ownerRecord)->toBe((string) $this->garden->id)
-            ->and(array_filter($this->statementsRun(), static fn (string $statement): bool => str_contains($statement, ' FROM Garden ')))->toHaveCount(1);
+            ->and(array_filter($this->statementsRun(), static fn(string $statement): bool => str_contains($statement, ' FROM Garden ')))->toHaveCount(1);
     });
 
     it('applies its table() hook once to the table a request builds', function (): void {
@@ -109,7 +109,7 @@ describe('as a live component', function (): void {
         expect($tester->component()->ownerRecord)->toBe($key)
             ->and(RecordKey::of($this->entityManager(), $chard->{$side}))->toBe($key);
     })->with([
-        'scalar fields' => fn (): array => [EditTerrace::class, new Terrace(7, 2), new Terrace(7, 3), 'terrace'],
+        'scalar fields' => fn(): array => [EditTerrace::class, new Terrace(7, 2), new Terrace(7, 3), 'terrace'],
         'an association plus a scalar' => function (): array {
             $garden = new Garden('Allotments');
 
@@ -118,7 +118,7 @@ describe('as a live component', function (): void {
     ]);
 
     it('refuses to resolve an owner it cannot find, with a not-found error', function (string $key, string $pageClass, string $message): void {
-        expect(fn () => $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => $key, 'pageClass' => $pageClass])->render())
+        expect(fn() => $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => $key, 'pageClass' => $pageClass])->render())
             ->toThrow(NotFoundHttpException::class, $message);
     })->with([
         'a key no garden has' => ['999', EditGarden::class, 'No record matching [999] exists for the resource'],
@@ -127,7 +127,7 @@ describe('as a live component', function (): void {
     ]);
 
     it('refuses to render without the class of the page embedding it', function (): void {
-        expect(fn () => $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => (string) $this->garden->id])->render())
+        expect(fn() => $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => (string) $this->garden->id])->render())
             ->toThrow(LogicException::class, 'carries no page class');
     });
 
@@ -217,7 +217,7 @@ describe('its actions', function (): void {
 describe('its tabs and its title', function (): void {
     it('builds its tabs on the page from the properties it was mounted with and its owner, and opens on the first, scoped by it', function (): void {
         $garden = $this->entityManager()->find(Garden::class, $this->garden->id);
-        $plants = array_map(static fn (string $name): Plant => new Plant($name), ['Basil', 'Bay', 'Mint']);
+        $plants = array_map(static fn(string $name): Plant => new Plant($name), ['Basil', 'Bay', 'Mint']);
         array_walk($plants, $garden->addPlant(...));
         $this->seed($garden, ...$plants);
 
@@ -225,7 +225,7 @@ describe('its tabs and its title', function (): void {
 
         expect($manager)->toContainButtons(SchemasSelectors::TAB, ['Starting B', 'All of Kitchen'])
             ->toContainElement(SchemasSelectors::SELECTED_TAB, 'Starting B')
-            ->and($manager->filter(TablesSelectors::columnCells('name'))->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['Basil', 'Bay']);
+            ->and($manager->filter(TablesSelectors::columnCells('name'))->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['Basil', 'Bay']);
     });
 
     it('is titled by its title, else by its relationship name split into title-cased words', function (): void {

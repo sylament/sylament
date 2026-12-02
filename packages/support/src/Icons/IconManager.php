@@ -27,8 +27,7 @@ class IconManager
          * @internal the current scope, whose icons win over the registered ones
          */
         protected readonly CurrentOverrides $currentOverrides,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, string|BackedEnum|Markup> $icons

@@ -62,7 +62,7 @@ trait CanManipulateFiles
             $shortNames[$shortName] = $class;
         }
 
-        return implode("\n", array_map(static fn (string $class): string => "use {$class};", $classes));
+        return implode("\n", array_map(static fn(string $class): string => "use {$class};", $classes));
     }
 
     /**
@@ -114,7 +114,7 @@ trait CanManipulateFiles
             throw new RuntimeCommandException(sprintf('%s is outside the %s namespace, so no template path can be derived from it.', $class, mb_rtrim($rootNamespace, '\\')));
         }
 
-        return implode('/', array_map(static fn (string $segment): string => u($segment)->kebab()->toString(), explode('\\', mb_substr($class, mb_strlen($rootNamespace))))) . '.html.twig';
+        return implode('/', array_map(static fn(string $segment): string => u($segment)->kebab()->toString(), explode('\\', mb_substr($class, mb_strlen($rootNamespace))))) . '.html.twig';
     }
 
     /**
@@ -173,7 +173,7 @@ trait CanManipulateFiles
 
         throw new RuntimeCommandException(sprintf(
             '%s already exist%s: run the command again with --force to overwrite %s.',
-            implode(', ', array_map(fn (string $path): string => $this->relativizePath($generator, $path), $existing)),
+            implode(', ', array_map(fn(string $path): string => $this->relativizePath($generator, $path), $existing)),
             (count($existing) === 1) ? 's' : '',
             (count($existing) === 1) ? 'it' : 'them',
         ));

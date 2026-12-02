@@ -45,6 +45,6 @@ final class PresenceGate
 
     private static function isImplicit(Constraint $constraint): bool
     {
-        return array_any(self::IMPLICIT_CONSTRAINTS, fn (string $implicit): bool => $constraint instanceof $implicit);
+        return array_any(self::IMPLICIT_CONSTRAINTS, fn(string $implicit): bool => $constraint instanceof $implicit);
     }
 }

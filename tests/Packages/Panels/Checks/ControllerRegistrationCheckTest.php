@@ -20,7 +20,7 @@ beforeEach(function (): void {
     $this->register = function (array $controllers): void {
         $this->dumpProjectFiles($this->project, ['assets/controllers.json' => json_encode(['controllers' => $controllers, 'entrypoints' => []], JSON_THROW_ON_ERROR)]);
     };
-    $this->check = fn (): array => $this::findings(new ControllerRegistrationCheck(), $this->project, $this->packages);
+    $this->check = fn(): array => $this::findings(new ControllerRegistrationCheck(), $this->project, $this->packages);
     $enabled = ['enabled' => true, 'fetch' => 'eager'];
     $this->enabled = $enabled;
 });

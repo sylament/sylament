@@ -28,21 +28,21 @@ class RedirectingHost implements InteractsWithActions
 
     public function onwardAction(): Action
     {
-        return Action::make('onward')->successRedirectUrl(static fn (Action $action): string => "/{$action->getName()}");
+        return Action::make('onward')->successRedirectUrl(static fn(Action $action): string => "/{$action->getName()}");
     }
 
     public function retryAction(): Action
     {
         return Action::make('retry')
             ->failureRedirectUrl('/try-again')
-            ->action(static fn (Action $action) => $action->failure());
+            ->action(static fn(Action $action) => $action->failure());
     }
 
     public function stayAction(): Action
     {
         return Action::make('stay')
             ->successRedirectUrl('/never')
-            ->action(static fn (Action $action) => $action->failure());
+            ->action(static fn(Action $action) => $action->failure());
     }
 
     public function getDefaultActionSuccessRedirectUrl(Action $action): string

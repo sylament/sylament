@@ -17,7 +17,7 @@ use Symfony\Component\DomCrawler\Crawler;
 
 describe('make()', function (): void {
     it('renders the components it is made with inside the group, after configure() has run', function (): void {
-        FusedGroup::configureUsing(static fn (FusedGroup $group): FusedGroup => $group->label('Configured'));
+        FusedGroup::configureUsing(static fn(FusedGroup $group): FusedGroup => $group->label('Configured'));
 
         expect($this->renderSchemaComponent(FusedGroup::make([TextInput::make('first'), TextInput::make('second')])))
             ->toContainElement(Selectors::LABEL_HEADING, 'Configured')
@@ -154,7 +154,7 @@ describe('plain wrapper', function (): void {
 
 describe('required', function (): void {
     it('marks its label required when a field it holds is required or only marked so, and leaves it unmarked when none is', function (): void {
-        $marked = fn (FusedGroup $group): Crawler => $this->renderSchemaComponent($group->label('Contact'));
+        $marked = fn(FusedGroup $group): Crawler => $this->renderSchemaComponent($group->label('Contact'));
 
         expect($marked(FusedGroup::make([TextInput::make('first'), TextInput::make('second')->required()])))
             ->toContainElement(Selectors::LABEL_ROW . ' ' . Selectors::REQUIRED_MARK, '*')
@@ -177,11 +177,11 @@ describe('errors', function (): void {
         $tester->fillForm(['first' => 'abc', 'second' => ''])->call('save')->assertHasFormErrors(['first', 'second']);
         $render = $tester->render()->crawler();
 
-        expect($render->filter(Selectors::ERROR_MESSAGE)->each(static fn (Crawler $message): string => $message->text()))
+        expect($render->filter(Selectors::ERROR_MESSAGE)->each(static fn(Crawler $message): string => $message->text()))
             ->toBe(['This value is too short. It should have 5 characters or more.', 'This value is not valid.'])
             ->and($render)->toContainElement(Selectors::FUSED_GROUP . '[role="group"][aria-invalid="true"][aria-describedby="form.contact-error"]')
             ->toContainElement('[id="form.contact-error"][data-validation-error]', 'This value is too short. It should have 5 characters or more. This value is not valid.')
-            ->and($tester->fillForm(['first' => '123456'])->call('save')->render()->crawler()->filter(Selectors::ERROR_MESSAGE)->each(static fn (Crawler $message): string => $message->text()))
+            ->and($tester->fillForm(['first' => '123456'])->call('save')->render()->crawler()->filter(Selectors::ERROR_MESSAGE)->each(static fn(Crawler $message): string => $message->text()))
             ->toBe(['This value should not be blank.']);
     });
 });

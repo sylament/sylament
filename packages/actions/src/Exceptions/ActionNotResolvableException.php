@@ -6,6 +6,4 @@ namespace Sylament\Actions\Exceptions;
 
 use Exception;
 
-class ActionNotResolvableException extends Exception
-{
-}
+class ActionNotResolvableException extends Exception {}

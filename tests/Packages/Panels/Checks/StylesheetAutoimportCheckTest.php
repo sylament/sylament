@@ -9,7 +9,7 @@ use Sylament\Tests\Infrastructure\WorkerDirectory;
 beforeEach(function (): void {
     $this->project = WorkerDirectory::path() . '/storage/check-autoimport';
     $this->writeCheckProject($this->project);
-    $this->controllers = fn (array $autoimport): int|false => file_put_contents("{$this->project}/assets/controllers.json", json_encode(['controllers' => ['@sylament/support' => ['core' => ['enabled' => true, 'fetch' => 'eager', 'autoimport' => $autoimport]]]], JSON_THROW_ON_ERROR));
+    $this->controllers = fn(array $autoimport): int|false => file_put_contents("{$this->project}/assets/controllers.json", json_encode(['controllers' => ['@sylament/support' => ['core' => ['enabled' => true, 'fetch' => 'eager', 'autoimport' => $autoimport]]]], JSON_THROW_ON_ERROR));
 });
 
 it('warns once about the stale stylesheet autoimport, since sylament_styles() already links the stylesheet', function (): void {

@@ -18,7 +18,7 @@ use function Symfony\Component\Translation\t;
 
 describe('components', function (): void {
     it('resolves children given as a closure when it renders, a string as text and markup as HTML', function (): void {
-        $schema = Schema::make()->components(static fn (): array => [
+        $schema = Schema::make()->components(static fn(): array => [
             'Plain words',
             new Markup('<em>Marked up</em>', 'UTF-8'),
         ]);
@@ -70,8 +70,8 @@ describe('getComponent', function (): void {
 
         expect($schema->getComponent('billing.city'))->toBe($city)
             ->and($schema->getComponent('form.billing.city', isAbsoluteKey: true))->toBe($city)
-            ->and($schema->getComponent(static fn (object $component): bool => $component instanceof Section))->toBe($section)
-            ->and($schema->getComponent(static fn (object $component): bool => $component instanceof Group))->toBeNull()
+            ->and($schema->getComponent(static fn(object $component): bool => $component instanceof Section))->toBe($section)
+            ->and($schema->getComponent(static fn(object $component): bool => $component instanceof Group))->toBeNull()
             ->and($schema->getComponent('billing.zip'))->toBeNull()
             ->and($schema->getComponent('billing.zip', withHidden: true))->toBe($zip);
     });

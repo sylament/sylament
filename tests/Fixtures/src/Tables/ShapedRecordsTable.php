@@ -40,8 +40,7 @@ class ShapedRecordsTable implements InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -50,7 +49,7 @@ class ShapedRecordsTable implements InteractsWithTable
         }
 
         return $table
-            ->records(fn (): mixed => $this->records())
+            ->records(fn(): mixed => $this->records())
             ->columns([
                 TextColumn::make('name'),
             ]);

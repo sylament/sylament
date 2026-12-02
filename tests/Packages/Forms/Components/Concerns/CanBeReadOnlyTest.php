@@ -12,7 +12,7 @@ describe('readOnly()', function (): void {
             ->toContainElement('[name="reference"][readonly]:not([disabled])')
             ->and($this->renderSchemaComponent($field::make('reference')->readOnly(false)))
             ->toContainElement('[name="reference"]:not([readonly])');
-    })->with(fn (): array => ComponentRegistry::componentsUsing(CanBeReadOnly::class));
+    })->with(fn(): array => ComponentRegistry::componentsUsing(CanBeReadOnly::class));
 
     it('keeps a read-only field in the saved state and validates it like a writable one', function (): void {
         $tester = $this->createLiveComponent(ReadOnlyForm::class)->fillForm(['reference' => 'R-1', 'title' => 'Kept']);

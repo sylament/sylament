@@ -25,5 +25,5 @@ it('renders its content at the large width when handed no width class', function
 it("carries on its root only its own class, no attribute named after a layout prop", function (): void {
     $root = $this->visit('/simple-knobs/card-simple-page')->filter('body > ' . Selectors::SIMPLE_LAYOUT)->getNode(0);
 
-    expect(array_map(static fn (object $attribute): string => $attribute->name, iterator_to_array($root?->attributes ?? [], preserve_keys: false)))->toBe(['class']);
+    expect(array_map(static fn(object $attribute): string => $attribute->name, iterator_to_array($root?->attributes ?? [], preserve_keys: false)))->toBe(['class']);
 });

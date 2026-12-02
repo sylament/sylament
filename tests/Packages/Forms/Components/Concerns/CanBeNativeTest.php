@@ -20,7 +20,7 @@ it('renders the JS control whatever native() says once the select searches, take
         ->toContainElement(Selectors::JS_CONTROL)
         ->not->toContainElement(Selectors::NATIVE_SELECT);
 })->with([
-    'searchable()' => [static fn (Select $select): Select => $select->searchable()],
-    'multiple()' => [static fn (Select $select): Select => $select->multiple()],
-    'allowHtml()' => [static fn (Select $select): Select => $select->allowHtml()],
+    'searchable()' => [static fn(Select $select): Select => $select->searchable()],
+    'multiple()' => [static fn(Select $select): Select => $select->multiple()],
+    'allowHtml()' => [static fn(Select $select): Select => $select->allowHtml()],
 ]);

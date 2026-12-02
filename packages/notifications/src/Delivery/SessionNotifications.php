@@ -18,8 +18,7 @@ class SessionNotifications
 
     public function __construct(
         private readonly RequestStack $requestStack,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $notification

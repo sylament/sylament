@@ -106,7 +106,7 @@ final class ExtraTemplateData
     {
         $returns = self::ownReturns($method->stmts ?? []);
 
-        return $returns !== [] && array_all($returns, static fn (Return_ $return): bool => $return->expr instanceof Array_
+        return $returns !== [] && array_all($returns, static fn(Return_ $return): bool => $return->expr instanceof Array_
             && ($first = $return->expr->items[0] ?? null) instanceof ArrayItem
             && $first->unpack
             && $first->value instanceof StaticCall

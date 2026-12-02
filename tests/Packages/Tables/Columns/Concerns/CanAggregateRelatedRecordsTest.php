@@ -84,23 +84,23 @@ describe('naming the column', function (): void {
 
         expect($declaration instanceof AggregateDeclaration ? [$declaration->function, $declaration->relationshipPath, $declaration->column] : null)->toBe($declared);
     })->with([
-        'nothing declared' => [fn (): TextColumn => TextColumn::make('easels_count'), null],
-        'an array form naming another cell' => [fn (): TextColumn => TextColumn::make('total')->counts(['easels']), null],
-        'a string form beside an array form naming other cells' => [fn (): TextColumn => TextColumn::make('total')->counts('easels')->sum(['easels as weight'], 'position'), ['COUNT', 'easels', null]],
-        'two array forms naming no cell' => [fn (): TextColumn => TextColumn::make('total')->counts(['easels'])->max(['easels'], 'position'), null],
-        'the alias a camel-cased field derives' => [fn (): TextColumn => TextColumn::make('easels_avg_total_duration')->avg(['easels'], 'totalDuration'), ['AVG', 'easels', 'totalDuration']],
-        'one of two string forms by its derived alias' => [fn (): TextColumn => TextColumn::make('easels_max_position')->counts('easels')->max('easels', 'position'), ['MAX', 'easels', 'position']],
+        'nothing declared' => [fn(): TextColumn => TextColumn::make('easels_count'), null],
+        'an array form naming another cell' => [fn(): TextColumn => TextColumn::make('total')->counts(['easels']), null],
+        'a string form beside an array form naming other cells' => [fn(): TextColumn => TextColumn::make('total')->counts('easels')->sum(['easels as weight'], 'position'), ['COUNT', 'easels', null]],
+        'two array forms naming no cell' => [fn(): TextColumn => TextColumn::make('total')->counts(['easels'])->max(['easels'], 'position'), null],
+        'the alias a camel-cased field derives' => [fn(): TextColumn => TextColumn::make('easels_avg_total_duration')->avg(['easels'], 'totalDuration'), ['AVG', 'easels', 'totalDuration']],
+        'one of two string forms by its derived alias' => [fn(): TextColumn => TextColumn::make('easels_max_position')->counts('easels')->max('easels', 'position'), ['MAX', 'easels', 'position']],
     ]);
 
     it('refuses a declaration it cannot resolve, naming the column', function (Closure $column, string $message): void {
-        expect(fn (): ?AggregateDeclaration => $column()->getCellAggregateDeclaration())->toThrow(LogicException::class, $message);
+        expect(fn(): ?AggregateDeclaration => $column()->getCellAggregateDeclaration())->toThrow(LogicException::class, $message);
     })->with([
         'a malformed array entry' => [
-            fn (): TextColumn => TextColumn::make('total')->counts(['easels' => 'pigments']),
+            fn(): TextColumn => TextColumn::make('total')->counts(['easels' => 'pigments']),
             'Column [total] declares a malformed aggregate: name the relationship as an array value, or as an array key whose value is the closure scoping it.',
         ],
         'a string form beside an array entry aliased as the column' => [
-            fn (): TextColumn => TextColumn::make('total')->counts('easels')->sum(['easels as total'], 'position'),
+            fn(): TextColumn => TextColumn::make('total')->counts('easels')->sum(['easels as total'], 'position'),
             'Column [total] declares multiple aggregates claiming its cell, and its name cannot say which one fills it. Alias the one it reads [relationship as total], or move the others onto columns of their own.',
         ],
     ]);

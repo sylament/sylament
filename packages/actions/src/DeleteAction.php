@@ -25,7 +25,7 @@ class DeleteAction extends Action
 
         $this->label(new TranslatableMessage('delete.single.label', [], 'sylament-actions'));
 
-        $this->modalHeading(fn (): TranslatableMessage => ($title = $this->getRecordTitle()) === null
+        $this->modalHeading(fn(): TranslatableMessage => ($title = $this->getRecordTitle()) === null
             ? new TranslatableMessage('delete.single.modal.heading_bare', [], 'sylament-actions')
             : new TranslatableMessage('delete.single.modal.heading', ['label' => $title], 'sylament-actions'));
 

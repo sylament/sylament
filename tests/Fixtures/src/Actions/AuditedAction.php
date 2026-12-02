@@ -13,8 +13,7 @@ final class AuditedAction extends Action
 {
     public function __construct(
         private readonly AuditLog $audit,
-    ) {
-    }
+    ) {}
 
     protected function setUp(): void
     {

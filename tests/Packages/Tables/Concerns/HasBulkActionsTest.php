@@ -45,7 +45,7 @@ describe('reading the selection', function (): void {
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['archive read Chair, Lamp'])
             ->and(preg_grep('/ WHERE /', $this->statementsRun()))->toHaveCount(1)
-            ->and($tracked->render()->crawler()->filter(Selectors::SELECTED_RECORD)->each(static fn ($checkbox): ?string => $checkbox->attr('value')))->toBe([(string) $chair->id, (string) $lamp->id]);
+            ->and($tracked->render()->crawler()->filter(Selectors::SELECTED_RECORD)->each(static fn($checkbox): ?string => $checkbox->attr('value')))->toBe([(string) $chair->id, (string) $lamp->id]);
     });
 
     it('selects every row while tracking an empty exclusion, binding no key at all', function (): void {
@@ -112,10 +112,10 @@ describe('what clears a selection', function (): void {
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['archive read ']);
     })->with([
-        'a filter' => [static fn (Testable $tester): Testable => $tester->filterTable('lit')],
-        'a search' => [static fn (Testable $tester): Testable => $tester->searchTable('a')],
-        'a column search' => [static fn (Testable $tester): Testable => $tester->searchTableColumns(['name' => 'a'])],
-        'clearing the search' => [static fn (Testable $tester): Testable => $tester->call('resetTableSearch')],
+        'a filter' => [static fn(Testable $tester): Testable => $tester->filterTable('lit')],
+        'a search' => [static fn(Testable $tester): Testable => $tester->searchTable('a')],
+        'a column search' => [static fn(Testable $tester): Testable => $tester->searchTableColumns(['name' => 'a'])],
+        'clearing the search' => [static fn(Testable $tester): Testable => $tester->call('resetTableSearch')],
     ]);
 
     it('keeps the selection through a sort, a page change and a records-per-page change', function (Closure $change): void {
@@ -126,9 +126,9 @@ describe('what clears a selection', function (): void {
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['archive read Lamp']);
     })->with([
-        'a sort' => [static fn (Testable $tester): Testable => $tester->sortTable('name', 'desc')],
-        'a page change' => [static fn (Testable $tester): Testable => $tester->call('gotoTablePage', ['page' => 2])],
-        'a records-per-page change' => [static fn (Testable $tester): Testable => $tester->set('tableRecordsPerPage', 5)],
+        'a sort' => [static fn(Testable $tester): Testable => $tester->sortTable('name', 'desc')],
+        'a page change' => [static fn(Testable $tester): Testable => $tester->call('gotoTablePage', ['page' => 2])],
+        'a records-per-page change' => [static fn(Testable $tester): Testable => $tester->set('tableRecordsPerPage', 5)],
     ]);
 });
 
@@ -196,14 +196,14 @@ describe('deselecting all', function (): void {
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['archive read ']);
     })->with([
-        'a selection' => [static fn (Testable $tester, Product $lamp, Product $vase): Testable => $tester->selectTableRecords([$lamp, $vase])],
-        'a tracked selection' => [static fn (Testable $tester, Product $lamp, Product $vase): Testable => $tester->set('isTrackingDeselectedTableRecords', true)->set('deselectedTableRecords', [(string) $vase->id])],
+        'a selection' => [static fn(Testable $tester, Product $lamp, Product $vase): Testable => $tester->selectTableRecords([$lamp, $vase])],
+        'a tracked selection' => [static fn(Testable $tester, Product $lamp, Product $vase): Testable => $tester->set('isTrackingDeselectedTableRecords', true)->set('deselectedTableRecords', [(string) $vase->id])],
     ]);
 });
 
 describe('selecting all', function (): void {
     it('writes every selectable key across the pages into the selection of a table that does not track, in one statement, ticking the page it re-renders', function (): void {
-        $this->seed(...array_map(static fn (array $row): Product => new Product($row['name']), ConfiguredSelectionProductTable::ROWS));
+        $this->seed(...array_map(static fn(array $row): Product => new Product($row['name']), ConfiguredSelectionProductTable::ROWS));
 
         $tester = $this->createLiveComponent(ConfiguredSelectionProductTable::class, ['tracks' => false, 'tableRecordsPerPage' => 5])->call('selectAllTableRecords');
 
@@ -216,7 +216,7 @@ describe('selecting all', function (): void {
     });
 
     it('selects the keys the table lets the user select, the page alone where selection is page-only, ending any tracked selection', function (array $props, string $read): void {
-        $this->seed(...array_map(static fn (array $row): Product => new Product($row['name']), ConfiguredSelectionProductTable::ROWS));
+        $this->seed(...array_map(static fn(array $row): Product => new Product($row['name']), ConfiguredSelectionProductTable::ROWS));
         $lamp = $this->entityManager()->getRepository(Product::class)->findOneBy(['name' => 'Lamp']);
 
         $this->createLiveComponent(ConfiguredSelectionProductTable::class, [...$props, 'tableRecordsPerPage' => 5])
@@ -233,7 +233,7 @@ describe('selecting all', function (): void {
     ]);
 
     it("counts the banner's select-all against every selectable record, the page alone where selection is page-only, and the filtered query where simple pagination keeps no total", function (array $props, string $selectAll): void {
-        $this->seed(...array_map(static fn (array $row): Product => new Product($row['name']), ConfiguredSelectionProductTable::ROWS));
+        $this->seed(...array_map(static fn(array $row): Product => new Product($row['name']), ConfiguredSelectionProductTable::ROWS));
 
         $crawler = $this->createLiveComponent(ConfiguredSelectionProductTable::class, ['tableRecordsPerPage' => 5, ...$props])->render()->crawler();
 
@@ -247,7 +247,7 @@ describe('selecting all', function (): void {
     ]);
 
     it('selects only the records of the page the table lets the user select where selection is page-only', function (): void {
-        $products = array_map(static fn (array $row): Product => new Product($row['name']), ConfiguredSelectionProductTable::ROWS);
+        $products = array_map(static fn(array $row): Product => new Product($row['name']), ConfiguredSelectionProductTable::ROWS);
         $this->seed(...$products);
 
         $selected = $this->createLiveComponent(ConfiguredSelectionProductTable::class, ['pageOnly' => true, 'refuses' => true, 'tableRecordsPerPage' => 5, 'tableSort' => 'name:desc'])
@@ -255,7 +255,7 @@ describe('selecting all', function (): void {
             ->component()->selectedTableRecordKeys;
         sort($selected, SORT_NATURAL);
 
-        expect($selected)->toBe(array_map(static fn (Product $product): string => (string) $product->id, array_slice($products, 1, 4)));
+        expect($selected)->toBe(array_map(static fn(Product $product): string => (string) $product->id, array_slice($products, 1, 4)));
     });
 
     it('selects one key per record off a query fetch-joining a to-many, in one statement', function (): void {
@@ -329,7 +329,7 @@ describe('grouped selection', function (): void {
 
             return $keys;
         };
-        $keys = static fn (LarderJar ...$jars): array => array_map(static fn (LarderJar $jar): string => (string) $jar->id, $jars);
+        $keys = static fn(LarderJar ...$jars): array => array_map(static fn(LarderJar $jar): string => (string) $jar->id, $jars);
 
         expect(preg_grep('/^SELECT \w+\.id AS \w+ FROM LarderJar .* WHERE /', $this->statementsRun()))->toHaveCount($queries)
             ->and($groupKeys('Acme'))->toBe($keys($apricot, $blackberry))
@@ -357,7 +357,7 @@ describe('grouped selection', function (): void {
 
         $ids = ['Date' => (string) $date->id, 'Fig' => (string) $fig->id, 'Grape' => (string) $grape->id];
 
-        expect($keys)->toBe(array_map(static fn (string $label): string => $ids[$label], $zest));
+        expect($keys)->toBe(array_map(static fn(string $label): string => $ids[$label], $zest));
     })->with([
         'across the pages' => [false, ['Date', 'Fig', 'Grape']],
         'page-only' => [true, ['Date', 'Fig']],
@@ -390,38 +390,38 @@ describe('a selection over several identifier fields', function (): void {
             ->callAction(TestAction::make('read')->table()->bulk());
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['read 501 records, 501 distinct'])
-            ->and(array_values(array_map(static fn (string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([1000, 4]);
+            ->and(array_values(array_map(static fn(string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([1000, 4]);
 
         $tester->callAction(TestAction::make('count')->table()->bulk());
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['queried 501 rows'])
-            ->and(array_values(array_map(static fn (string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([1004]);
+            ->and(array_values(array_map(static fn(string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([1004]);
 
         $this->createLiveComponent(BatchedSelectionLineTable::class, ['lineClass' => $seeded[0]::class])
             ->selectTableRecords(array_slice($seeded, 0, 2))
             ->callAction(TestAction::make('read')->table()->bulk());
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['read 2 records, 2 distinct'])
-            ->and(array_values(array_map(static fn (string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([4]);
+            ->and(array_values(array_map(static fn(string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([4]);
     })->with('composite lines');
 
     it('subtracts a tracked deselection larger than one batch from every key the table admits, and keeps a smaller one one exclusion', function (Closure $lines): void {
         $seeded = $lines(502);
         $this->seed(...$seeded);
         $host = $this->createLiveComponent(BatchedSelectionLineTable::class, ['lineClass' => $seeded[0]::class])->component();
-        $tracked = fn (array $deselected): Testable => $this->createLiveComponent(BatchedSelectionLineTable::class, ['lineClass' => $seeded[0]::class])
+        $tracked = fn(array $deselected): Testable => $this->createLiveComponent(BatchedSelectionLineTable::class, ['lineClass' => $seeded[0]::class])
             ->set('isTrackingDeselectedTableRecords', true)
             ->set('deselectedTableRecords', array_map($host->getTableRecordKey(...), $deselected));
 
         $tracked(array_slice($seeded, 0, 501))->callAction(TestAction::make('readKeys')->table()->bulk());
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['read 1 keys, 1 distinct'])
-            ->and(array_values(array_map(static fn (string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([2]);
+            ->and(array_values(array_map(static fn(string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([2]);
 
         $tracked(array_slice($seeded, 0, 1))->callAction(TestAction::make('readKeys')->table()->bulk());
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['read 501 keys, 501 distinct'])
-            ->and(array_values(array_map(static fn (string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([2]);
+            ->and(array_values(array_map(static fn(string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([2]);
     })->with('composite lines');
 
     it('hands a key-reading action only the keys the callback lets the user select, read batch by batch as records', function (Closure $lines): void {
@@ -433,18 +433,18 @@ describe('a selection over several identifier fields', function (): void {
             ->callAction(TestAction::make('readKeys')->table()->bulk());
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['read 500 keys, 500 distinct'])
-            ->and(array_values(array_map(static fn (string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([1000, 2]);
+            ->and(array_values(array_map(static fn(string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([1000, 2]);
     })->with('composite lines');
 
     it('reads two spellings of one key that land in different batches as one record, and as one key, and excludes a row by another spelling within one batch but not beyond it', function (): void {
-        $this->seed(...$bands = array_map(static fn (int $rate): TariffBand => new TariffBand("{$rate}.50", 'z', "Band {$rate}"), range(1, 500)));
+        $this->seed(...$bands = array_map(static fn(int $rate): TariffBand => new TariffBand("{$rate}.50", 'z', "Band {$rate}"), range(1, 500)));
 
         $tester = $this->createLiveComponent(BatchedSelectionLineTable::class, ['lineClass' => TariffBand::class])
             ->selectTableRecords([...$bands, '1=2E5~z'])
             ->callAction(TestAction::make('read')->table()->bulk());
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['read 500 records, 500 distinct'])
-            ->and(array_values(array_map(static fn (string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([1000, 2]);
+            ->and(array_values(array_map(static fn(string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([1000, 2]);
 
         $tester->callAction(TestAction::make('readKeys')->table()->bulk());
 
@@ -454,27 +454,27 @@ describe('a selection over several identifier fields', function (): void {
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['read 499 keys, 499 distinct']);
 
-        $tester->set('deselectedTableRecords', ['1=2E500~z', ...array_map(static fn (int $rate): string => "{$rate}~y", range(1, 500))])->callAction(TestAction::make('readKeys')->table()->bulk());
+        $tester->set('deselectedTableRecords', ['1=2E500~z', ...array_map(static fn(int $rate): string => "{$rate}~y", range(1, 500))])->callAction(TestAction::make('readKeys')->table()->bulk());
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['read 500 keys, 500 distinct']);
     });
 
     it('keeps a selection over one identifier field one statement past a batch', function (): void {
-        $this->seed(...$products = array_map(static fn (int $index): Product => new Product("Product {$index}"), range(1, 501)));
+        $this->seed(...$products = array_map(static fn(int $index): Product => new Product("Product {$index}"), range(1, 501)));
 
         $this->createLiveComponent(ConfiguredSelectionProductTable::class)
             ->selectTableRecords($products)
             ->callAction(TestAction::make('archiveByKey')->table()->bulk());
 
-        expect(array_values(array_map(static fn (string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([501]);
+        expect(array_values(array_map(static fn(string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([501]);
     });
 });
 
 dataset('composite lines', [
-    'scalar fields' => [static fn (int $count): array => array_map(static fn (int $line): OrderLine => new OrderLine(order: 1, line: $line), range(1, $count))],
+    'scalar fields' => [static fn(int $count): array => array_map(static fn(int $line): OrderLine => new OrderLine(order: 1, line: $line), range(1, $count))],
     'an association plus a scalar' => [static function (int $count): array {
         $invoice = new Invoice(1);
 
-        return array_map(static fn (int $line): InvoiceLine => new InvoiceLine($invoice, line: $line), range(1, $count));
+        return array_map(static fn(int $line): InvoiceLine => new InvoiceLine($invoice, line: $line), range(1, $count));
     }],
 ]);

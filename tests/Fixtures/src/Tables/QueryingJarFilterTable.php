@@ -37,8 +37,7 @@ class QueryingJarFilterTable implements InteractsWithSchemas, InteractsWithTable
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string>
@@ -58,9 +57,9 @@ class QueryingJarFilterTable implements InteractsWithSchemas, InteractsWithTable
             ->filters([
                 Filter::make('shelved')
                     ->form([TextInput::make('shelf')])
-                    ->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere('jar.position > 0')),
-                Filter::make('labelled')->baseQuery(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("jar.label <> ''")),
-                Filter::make('waxOrFirst')->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere($query->expr()->orX("jar.seal = 'wax'", 'jar.position = 1'))),
+                    ->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('jar.position > 0')),
+                Filter::make('labelled')->baseQuery(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("jar.label <> ''")),
+                Filter::make('waxOrFirst')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere($query->expr()->orX("jar.seal = 'wax'", 'jar.position = 1'))),
                 Filter::make('injected')->query(function (Filter $filter, InteractsWithTable $liveComponent, Table $table, QueryBuilder $query): void {
                     $this->hookLog->record(sprintf('%s on %s, %s', $filter->getName(), $liveComponent::class, $table->getLiveComponent() === $liveComponent ? 'its own table' : 'another table'));
                 }),

@@ -9,7 +9,7 @@ use Symfony\Component\DomCrawler\Crawler;
 use function Symfony\Component\Translation\t;
 
 it('adds its description below its values, or above them, and marks the root as described, but not for a blank one', function (): void {
-    $render = fn (TextColumn $column): Crawler => $this->renderViewComponent($column->record(['name' => 'Lamp']));
+    $render = fn(TextColumn $column): Crawler => $this->renderViewComponent($column->record(['name' => 'Lamp']));
     $below = $render(TextColumn::make('name')->description('Brass'));
     $above = $render(TextColumn::make('name')->description('Brass', position: 'above'));
     $blank = $render(TextColumn::make('name')->description('   '));
@@ -22,7 +22,7 @@ it('adds its description below its values, or above them, and marks the root as 
 });
 
 it('places a description below when its position is a closure, since the position is compared rather than evaluated', function (): void {
-    $cell = $this->renderViewComponent(TextColumn::make('name')->record(['name' => 'Lamp'])->description('Brass', position: fn (): string => 'above'));
+    $cell = $this->renderViewComponent(TextColumn::make('name')->record(['name' => 'Lamp'])->description('Brass', position: fn(): string => 'above'));
 
     expect($cell->filter(Selectors::TEXT_ITEM . ' + .sy-ta-text-description')->text())->toBe('Brass')
         ->and($cell->filter('.sy-ta-text-description + ' . Selectors::TEXT_ITEM))->toHaveCount(0);

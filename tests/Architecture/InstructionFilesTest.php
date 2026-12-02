@@ -63,7 +63,7 @@ it('keeps the root CLAUDE.md within its budget', function (): void {
 it('tracks no CLAUDE.md below the root', function (): void {
     $nested = array_values(array_filter(
         InstructionFiles::trackedFiles(),
-        static fn (string $file): bool => 'CLAUDE.md' !== $file && 'CLAUDE.md' === basename($file),
+        static fn(string $file): bool => 'CLAUDE.md' !== $file && 'CLAUDE.md' === basename($file),
     ));
 
     expect($nested)->toBe([], 'A nested CLAUDE.md loads whenever a file beside or under it is read: ' . implode(', ', $nested));
@@ -103,7 +103,7 @@ it('scopes and describes every rule file', function (): void {
                 continue;
             }
 
-            $matched = array_filter(InstructionFiles::trackedFiles(), static fn (string $path): bool => RuleHook::globMatches($glob, $path));
+            $matched = array_filter(InstructionFiles::trackedFiles(), static fn(string $path): bool => RuleHook::globMatches($glob, $path));
 
             if ([] === $matched) {
                 $violations[] = "{$file}: glob {$glob} matches no tracked file";
@@ -179,7 +179,7 @@ it('lists every rule file in the CLAUDE.md index with its paths and description'
         }
 
         $paths = is_array($frontmatter['paths'] ?? null) ? $frontmatter['paths'] : [];
-        $globs = implode(', ', array_map(static fn (mixed $glob): string => '`' . (is_string($glob) ? $glob : '') . '`', $paths));
+        $globs = implode(', ', array_map(static fn(mixed $glob): string => '`' . (is_string($glob) ? $glob : '') . '`', $paths));
         $description = is_string($frontmatter['description'] ?? null) ? $frontmatter['description'] : '';
         $row = '| `' . mb_substr($file, mb_strlen('.claude/rules/')) . "` | {$globs} | {$description} |";
 

@@ -16,8 +16,7 @@ final readonly class StaticInstanceRegistry
      */
     public function __construct(
         private iterable $services,
-    ) {
-    }
+    ) {}
 
     public function bootStaticInstances(): void
     {

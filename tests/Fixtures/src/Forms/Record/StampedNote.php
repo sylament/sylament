@@ -12,6 +12,5 @@ final class StampedNote
 {
     public function __construct(
         public ?string $publishedAt = null,
-    ) {
-    }
+    ) {}
 }

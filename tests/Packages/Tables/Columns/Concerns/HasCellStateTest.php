@@ -27,7 +27,7 @@ describe('on array rows', function (): void {
             ->and($crawler->filter(Selectors::cell('7', 'overridden'))->text())->toBe('second')
             ->and($crawler->filter(Selectors::cell('7', 'absentField'))->text())->toBe('—')
             ->and($crawler->filter(Selectors::headerCell('absent-field'))->text())->toBe('Absent field')
-            ->and(array_values(array_filter($hooks, static fn (string $hook): bool => str_starts_with($hook, 'state '))))
+            ->and(array_values(array_filter($hooks, static fn(string $hook): bool => str_starts_with($hook, 'state '))))
             ->toBe(['state Lamp', 'state Vase', 'state Jug', 'state Cup', 'state Mug', 'state Pot']);
     });
 
@@ -41,7 +41,7 @@ describe('on array rows', function (): void {
 
     it('fills a blank cell with its default and leaves zero and false alone', function (): void {
         $crawler = $this->createLiveComponent(ColumnStateTable::class)->render()->crawler();
-        $note = static fn (string $key): string => $crawler->filter(Selectors::cell($key, 'note'))->text();
+        $note = static fn(string $key): string => $crawler->filter(Selectors::cell($key, 'note'))->text();
 
         expect($note('7'))->toBe('—')
             ->and($note('vase'))->toBe('—')
@@ -54,13 +54,13 @@ describe('on array rows', function (): void {
     it('splits a string state on its separator before the default, so a blank string reaches a default that runs once per row, and an empty separator splits nothing', function (): void {
         $crawler = $this->createLiveComponent(ColumnStateTable::class)->render()->crawler();
         $hooks = $this::getContainer()->get(HookLog::class)->hooks;
-        $tags = static fn (string $key): Crawler => $crawler->filter(Selectors::cell($key, 'tags'));
+        $tags = static fn(string $key): Crawler => $crawler->filter(Selectors::cell($key, 'tags'));
 
-        expect($tags('7')->filter('li')->each(static fn (Crawler $item): string => $item->text()))->toBe(['oak', 'ash'])
+        expect($tags('7')->filter('li')->each(static fn(Crawler $item): string => $item->text()))->toBe(['oak', 'ash'])
             ->and($tags('vase')->text())->toBe('none')
             ->and($tags('jug')->text())->toBe('none')
             ->and($crawler->filter(Selectors::cell('7', 'unsplit'))->text())->toBe('oak,ash')
-            ->and(array_values(array_filter($hooks, static fn (string $hook): bool => str_starts_with($hook, 'default '))))
+            ->and(array_values(array_filter($hooks, static fn(string $hook): bool => str_starts_with($hook, 'default '))))
             ->toBe(['default Vase', 'default Jug', 'default Cup', 'default Mug', 'default Pot']);
     });
 });
@@ -120,7 +120,7 @@ describe('on entities', function (): void {
     it("reads along an entity's associations, a to-one chain as one value, a blank one meeting the default, and a to-many path as its items without blanks", function (): void {
         [$bare, $pantry, $cellar] = [$this->bare, $this->pantry, $this->cellar];
         $crawler = $this->createLiveComponent(LarderStateTable::class)->render()->crawler();
-        $jars = static fn (Larder $larder): array => $crawler->filter(Selectors::cell((string) $larder->id, 'jars.label') . ' li')->each(static fn (Crawler $item): string => $item->text());
+        $jars = static fn(Larder $larder): array => $crawler->filter(Selectors::cell((string) $larder->id, 'jars.label') . ' li')->each(static fn(Crawler $item): string => $item->text());
 
         expect($crawler->filter(Selectors::cell((string) $cellar->id, 'supplier.name'))->text())->toBe('Acme')
             ->and($crawler->filter(Selectors::cell((string) $pantry->id, 'supplier.name'))->text())->toBe('No supplier')
@@ -138,7 +138,7 @@ describe('on entities', function (): void {
 
         $crawler = $this->createLiveComponent(TrellisVineTable::class)->render()->crawler();
 
-        expect($crawler->filter(Selectors::cell((string) $ivy->id, 'trellis.vines') . ' li')->each(static fn (Crawler $item): string => $item->text()))->toBe(['hop', 'ivy']);
+        expect($crawler->filter(Selectors::cell((string) $ivy->id, 'trellis.vines') . ' li')->each(static fn(Crawler $item): string => $item->text()))->toBe(['hop', 'ivy']);
     });
 
     it('reads a name the entity cannot answer, at any hop, as an empty cell', function (): void {
@@ -153,7 +153,7 @@ describe('on entities', function (): void {
     it('hands a to-many path to its closures as a list on every row that reaches an item, one item included', function (): void {
         [$bare, $pantry, $cellar] = [$this->bare, $this->pantry, $this->cellar];
         $crawler = $this->createLiveComponent(LarderStateTable::class)->render()->crawler();
-        $shape = static fn (Larder $larder): ?string => $crawler->filter(Selectors::cell((string) $larder->id, 'bins.notes.text'))->attr('data-shape');
+        $shape = static fn(Larder $larder): ?string => $crawler->filter(Selectors::cell((string) $larder->id, 'bins.notes.text'))->attr('data-shape');
 
         expect($shape($cellar))->toBe('array')
             ->and($shape($pantry))->toBe('array')
@@ -162,9 +162,9 @@ describe('on entities', function (): void {
 
     it('drops a repeated value from a to-many list when told to', function (): void {
         $pantry = $this->pantry;
-        $jars = fn (bool $distinct): array => $this->createLiveComponent(LarderStateTable::class, ['distinct' => $distinct])->render()->crawler()
+        $jars = fn(bool $distinct): array => $this->createLiveComponent(LarderStateTable::class, ['distinct' => $distinct])->render()->crawler()
             ->filter(Selectors::cell((string) $pantry->id, 'jars.label') . ' li')
-            ->each(static fn (Crawler $item): string => $item->text());
+            ->each(static fn(Crawler $item): string => $item->text());
 
         expect($jars(false))->toBe(['a', 'b', 'a'])
             ->and($jars(true))->toBe(['a', 'b']);

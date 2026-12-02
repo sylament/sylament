@@ -20,8 +20,7 @@ class SchemaResolutionHost implements InteractsWithSchemas
 
     public function __construct(
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function schemas(): array
     {

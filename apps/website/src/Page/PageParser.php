@@ -118,7 +118,7 @@ final readonly class PageParser
             return;
         }
 
-        $name = array_find(TagDefinitions::names(), static fn (string $declared): bool => strcasecmp($declared, $match[1][0]) === 0) ?? $match[1][0];
+        $name = array_find(TagDefinitions::names(), static fn(string $declared): bool => strcasecmp($declared, $match[1][0]) === 0) ?? $match[1][0];
 
         throw new CompileError($relativeFile, $line + mb_substr_count(mb_strcut($html, 0, $match[0][1]), "\n"), "<{$name}> must stand alone, with a blank line before and after it");
     }

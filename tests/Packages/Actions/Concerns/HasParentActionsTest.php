@@ -19,7 +19,7 @@ it('closes only its own modal once it runs, unless it cancels its parents, every
 ]);
 
 it("closes its parent's modal while it is open, unless it overlays it", function (): void {
-    $render = fn (string $path) => $this->createLiveComponent(NestedModalHost::class)->mountAction($path)->render()->crawler();
+    $render = fn(string $path) => $this->createLiveComponent(NestedModalHost::class)->mountAction($path)->render()->crawler();
 
     expect($render('outer.overlaying'))->toContainElement(Selectors::mountedModal(0) . Selectors::OPEN)
         ->toContainElement(Selectors::mountedModal(1) . Selectors::OPEN)
@@ -28,7 +28,7 @@ it("closes its parent's modal while it is open, unless it overlays it", function
 });
 
 it('cancels its parents when its modal is dismissed, if told to', function (): void {
-    $dismissal = fn (string $path, string $name) => $this->createLiveComponent(NestedModalHost::class)->mountAction($path)->render()->crawler()
+    $dismissal = fn(string $path, string $name) => $this->createLiveComponent(NestedModalHost::class)->mountAction($path)->render()->crawler()
         ->filter("[id$=\"-w-{$name}\"]")->attr('data-live-cancel-parent-actions-param');
 
     expect($dismissal('outer.closing', 'closing'))->toBe('true')

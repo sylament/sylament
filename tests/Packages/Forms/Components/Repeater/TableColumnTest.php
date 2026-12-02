@@ -23,7 +23,7 @@ it("renders each column's header label, for screen readers only when hidden, wit
     );
     $headers = $crawler->filter(FormsSelectors::TABLE_REPEATER_HEADER_CELL);
 
-    expect($headers->each(static fn (Crawler $header): string => $header->text()))->toBe(['Name*', 'Code'])
+    expect($headers->each(static fn(Crawler $header): string => $header->text()))->toBe(['Name*', 'Code'])
         ->and($headers->eq(0)->filter('sup')->text())->toBe('*')
         ->and($headers->eq(0)->filter(SupportSelectors::SCREEN_READER_ONLY))->toHaveCount(0)
         ->and($headers->eq(1)->filter(SupportSelectors::SCREEN_READER_ONLY)->text())->toBe('Code')
@@ -51,5 +51,5 @@ it('translates a header label given as a message', function (): void {
         ['lines' => ['a' => ['quantity' => '2']]],
     );
 
-    expect($crawler->filter(FormsSelectors::TABLE_REPEATER_HEADER_CELL)->each(static fn (Crawler $header): string => $header->text()))->toBe(['Quantity (translated)']);
+    expect($crawler->filter(FormsSelectors::TABLE_REPEATER_HEADER_CELL)->each(static fn(Crawler $header): string => $header->text()))->toBe(['Quantity (translated)']);
 });

@@ -9,7 +9,7 @@ it('offers a button per theme, each picking its theme and closing the menu it si
     $switcher = $this->renderTwigComponent('SylamentSupport:ThemeSwitcher')->crawler()->filter(Selectors::THEME_SWITCHER . '[data-controller="sylament--support--theme"]');
 
     expect($switcher->attr(Selectors::THEME_SWITCHER_DEFAULT_MODE))->toBe('system')
-        ->and($switcher->filter('button')->each(fn (Crawler $button): array => [
+        ->and($switcher->filter('button')->each(fn(Crawler $button): array => [
             $button->attr('data-theme'),
             $button->attr('aria-label'),
             $button->attr('aria-pressed'),
@@ -27,6 +27,6 @@ it('offers a button per theme, each picking its theme and closing the menu it si
 it("themes an application's own page through the head script partial, which listens for the theme event, and the switcher, both on the default mode it passes", function (): void {
     $page = new Crawler($this::getContainer()->get('twig')->render('@Fixtures/support/application-page.html.twig'));
 
-    expect($page->filter(Selectors::THEME_SCRIPT)->each(fn (Crawler $script): array => [$script->attr('data-default-mode'), str_contains($script->text(), "addEventListener('sy:theme-changed'")]))->toBe([['light', true]])
+    expect($page->filter(Selectors::THEME_SCRIPT)->each(fn(Crawler $script): array => [$script->attr('data-default-mode'), str_contains($script->text(), "addEventListener('sy:theme-changed'")]))->toBe([['light', true]])
         ->and($page->filter('body ' . Selectors::THEME_SWITCHER)->attr(Selectors::THEME_SWITCHER_DEFAULT_MODE))->toBe('light');
 });

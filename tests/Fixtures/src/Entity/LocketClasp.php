@@ -17,6 +17,5 @@ class LocketClasp
         #[ORM\Id]
         #[ORM\Column(length: 32)]
         public string $code = '',
-    ) {
-    }
+    ) {}
 }

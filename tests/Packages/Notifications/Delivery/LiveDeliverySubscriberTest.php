@@ -12,7 +12,7 @@ it('hands the stack the toasts a live action sends in its own response, once', f
     $tester = $this->createLiveComponent(NotifyingHost::class)->call('save');
     $toasts = $this->deliveredToasts($tester);
 
-    expect($toasts->filter(Selectors::TITLE)->each(fn (Crawler $title): string => $title->text()))->toBe(['Saved', 'Synced'])
+    expect($toasts->filter(Selectors::TITLE)->each(fn(Crawler $title): string => $title->text()))->toBe(['Saved', 'Synced'])
         ->and($toasts->filter(Selectors::TOAST)->last())->not->toContainElement(Selectors::ICON) // each make() is a fresh notification, and only the first set a status
         ->and($this->deliveredToasts($tester->refresh()))->not->toContainElement(Selectors::TOAST);
 });

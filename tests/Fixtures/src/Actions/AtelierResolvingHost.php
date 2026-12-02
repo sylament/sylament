@@ -35,7 +35,7 @@ class AtelierResolvingHost implements InteractsWithActions, InteractsWithSchemas
         private readonly HookLog $hookLog,
         EntityManagerInterface $entityManager,
     ) {
-        $this->resolveRecordUsing(static fn (mixed $key): ?Atelier => is_scalar($key) ? $entityManager->find(Atelier::class, $key) : null);
+        $this->resolveRecordUsing(static fn(mixed $key): ?Atelier => is_scalar($key) ? $entityManager->find(Atelier::class, $key) : null);
     }
 
     public function schemas(): array
@@ -46,17 +46,17 @@ class AtelierResolvingHost implements InteractsWithActions, InteractsWithSchemas
     public function inspectAction(): Action
     {
         return Action::make('inspect')
-            ->modalHeading(static fn (Atelier $record): string => "Inspect atelier {$record->id}")
+            ->modalHeading(static fn(Atelier $record): string => "Inspect atelier {$record->id}")
             ->schema([
                 TextInput::make('name'),
             ])
-            ->fillForm(static fn (Atelier $record): array => ['name' => $record->name])
+            ->fillForm(static fn(Atelier $record): array => ['name' => $record->name])
             ->action(function (Atelier $record): void {
                 $this->hookLog->record("inspect: {$record->id}");
             })
             ->registerModalActions([
                 Action::make('stamp')
-                    ->modalHeading(static fn (?Atelier $record): string => 'Stamp atelier ' . ($record instanceof Atelier ? $record->id : 'none'))
+                    ->modalHeading(static fn(?Atelier $record): string => 'Stamp atelier ' . ($record instanceof Atelier ? $record->id : 'none'))
                     ->action(function (?Atelier $record): void {
                         $this->hookLog->record('stamp: ' . ($record instanceof Atelier ? $record->id : 'none'));
                     }),

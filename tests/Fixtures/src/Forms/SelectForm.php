@@ -62,7 +62,7 @@ class SelectForm implements InteractsWithSchemas
             ->components([
                 Select::make('single')
                     ->options([1 => 'One', 2 => 'Two', 3 => 'Three'])
-                    ->disableOptionWhen(static fn (int|string $value): bool => (string) $value === '3'),
+                    ->disableOptionWhen(static fn(int|string $value): bool => (string) $value === '3'),
                 Select::make('grouped')->options(['Ferns' => ['fern' => 'Fern', 'bracken' => 'Bracken'], 'moss' => 'Moss']),
                 Select::make('multiple')->multiple()->reorderable()->options(['a' => 'Apple', 'b' => 'Banana', 'c' => 'Cherry']),
                 Select::make('code')->options(['01' => 'Zero one', 1 => 'One']),
@@ -72,15 +72,15 @@ class SelectForm implements InteractsWithSchemas
                 Select::make('letters')->multiple()->enum(StringBackedLetter::class),
                 Select::make('boolean')->boolean(),
                 Select::make('labelled')
-                    ->getOptionLabelUsing(static fn (mixed $value): ?string => is_string($value) ? ($plants[$value] ?? null) : null)
-                    ->disableOptionWhen(static fn (mixed $value): bool => $value === 'moss'),
-                Select::make('mapped')->options($plants)->getOptionLabelUsing(static fn (): string => 'Any plant'),
+                    ->getOptionLabelUsing(static fn(mixed $value): ?string => is_string($value) ? ($plants[$value] ?? null) : null)
+                    ->disableOptionWhen(static fn(mixed $value): bool => $value === 'moss'),
+                Select::make('mapped')->options($plants)->getOptionLabelUsing(static fn(): string => 'Any plant'),
                 Select::make('labelledMany')
                     ->multiple()
-                    ->getOptionLabelsUsing(static fn (array $values): array => array_intersect_key([...$plants, 'ivy' => 'Ivy', 'bare' => ''], array_flip(array_filter($values, is_string(...)))))
-                    ->disableOptionWhen(static fn (mixed $value): bool => $value === 'ivy'),
+                    ->getOptionLabelsUsing(static fn(array $values): array => array_intersect_key([...$plants, 'ivy' => 'Ivy', 'bare' => ''], array_flip(array_filter($values, is_string(...)))))
+                    ->disableOptionWhen(static fn(mixed $value): bool => $value === 'ivy'),
                 Select::make('unusable'),
-                Select::make('unusableMany')->multiple()->getOptionLabelUsing(static fn (): string => 'Fern'),
+                Select::make('unusableMany')->multiple()->getOptionLabelUsing(static fn(): string => 'Fern'),
                 Select::make('chosen')->options($plants)->searchable()->required(),
                 Select::make('searchable')
                     ->searchable()
@@ -89,9 +89,9 @@ class SelectForm implements InteractsWithSchemas
 
                         return ['fern' => "Fern ({$search})"];
                     })
-                    ->getOptionLabelUsing(static fn (string $value): string => ucfirst($value)),
+                    ->getOptionLabelUsing(static fn(string $value): string => ucfirst($value)),
                 Select::make('kind')->options(['tree' => 'Tree', 'herb' => 'Herb'])->live(),
-                Select::make('species')->options(static fn (Get $get): array => $get('kind') === 'tree' ? ['oak' => 'Oak'] : ['mint' => 'Mint']),
+                Select::make('species')->options(static fn(Get $get): array => $get('kind') === 'tree' ? ['oak' => 'Oak'] : ['mint' => 'Mint']),
                 Select::make('restricted')->options($plants)->in(['fern', 'yew']),
             ]);
     }

@@ -41,7 +41,7 @@ describe('the write', function (): void {
     });
 
     it('refuses a pure enum at the first render, naming the column and the enum', function (): void {
-        expect(fn () => $this->createLiveComponent(EditableCellLooksTable::class, ['pureEnumSeal' => true])->render())
+        expect(fn() => $this->createLiveComponent(EditableCellLooksTable::class, ['pureEnumSeal' => true])->render())
             ->toThrow(RuntimeError::class, 'The [seal] column was given the enum [' . PlainSuit::class . '], which is not a backed enum, so its cases cannot round-trip through a select. Back the enum with string or int values.');
     });
 });
@@ -64,7 +64,7 @@ describe('the Choice seed', function (): void {
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
             ->and($crawler)->toContainElement($grade . ' ' . Selectors::CELL_ERROR, 'The value you selected is not a valid choice.')
             ->and($crawler)->toContainElement($grade . ' ' . FormsSelectors::SELECT . '[aria-invalid="true"]')
-            ->and($crawler->filter($grade . ' option[selected]')->each(static fn (Crawler $option): ?string => $option->attr('value')))->toBe($selected);
+            ->and($crawler->filter($grade . ' option[selected]')->each(static fn(Crawler $option): ?string => $option->attr('value')))->toBe($selected);
     })->with([
         'a disabled option' => ['3', ['3']],
         'a key the map lacks' => ['9', []],
@@ -84,8 +84,8 @@ describe('the Choice seed', function (): void {
 
 describe('the options', function (): void {
     it("renders one option per key of its map, the state's selected, an integer key compared as the string it posts", function (): void {
-        $options = static fn (Crawler $crawler, string $key, string $column): array => $crawler->filter(Selectors::cell($key, $column) . ' ' . FormsSelectors::OPTION)
-            ->each(static fn (Crawler $option): string => $option->attr('value') . ($option->attr('selected') === null ? '' : ' selected') . ($option->attr('disabled') === null ? '' : ' disabled') . ': ' . $option->text());
+        $options = static fn(Crawler $crawler, string $key, string $column): array => $crawler->filter(Selectors::cell($key, $column) . ' ' . FormsSelectors::OPTION)
+            ->each(static fn(Crawler $option): string => $option->attr('value') . ($option->attr('selected') === null ? '' : ' selected') . ($option->attr('disabled') === null ? '' : ' disabled') . ': ' . $option->text());
 
         expect($options($this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler(), 'north', 'shape'))->toBe(['round: Round', 'square selected: Square'])
             ->and($options($this->createLiveComponent(RecordsLaneCellsTable::class)->render()->crawler(), 'north', 'grade'))->toBe(['1: One', '2 selected: Two', '3 disabled: Three']);
@@ -94,14 +94,14 @@ describe('the options', function (): void {
     it('selects only the option whose key spells the state, never another key that reads as the same number', function (): void {
         $crawler = $this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler();
 
-        expect($crawler->filter(Selectors::cell('north', 'code') . ' ' . FormsSelectors::OPTION)->each(static fn (Crawler $option): string => $option->attr('value') . ($option->attr('selected') === null ? '' : ' selected')))
+        expect($crawler->filter(Selectors::cell('north', 'code') . ' ' . FormsSelectors::OPTION)->each(static fn(Crawler $option): string => $option->attr('value') . ($option->attr('selected') === null ? '' : ' selected')))
             ->toBe(['01', '1 selected']);
     });
 
     it('renders a grouped map as an optgroup per group', function (): void {
         $crawler = $this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler();
 
-        expect($crawler->filter(Selectors::cell('north', 'size') . ' optgroup')->each(static fn (Crawler $group): string => $group->attr('label') . ': ' . implode(', ', $group->filter('option')->each(static fn (Crawler $option): string => $option->text() . ($option->attr('selected') === null ? '' : ' selected')))))
+        expect($crawler->filter(Selectors::cell('north', 'size') . ' optgroup')->each(static fn(Crawler $group): string => $group->attr('label') . ': ' . implode(', ', $group->filter('option')->each(static fn(Crawler $option): string => $option->text() . ($option->attr('selected') === null ? '' : ' selected')))))
             ->toBe(['Small: S, XS selected', 'Large: L']);
     });
 
@@ -116,11 +116,11 @@ describe('the options', function (): void {
 
     it('remembers a closure option map for the whole page, so a per-row map it remembers shows the first row its own on every row', function (): void {
         $crawler = $this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler();
-        $labels = static fn (string $key, string $column): array => $crawler->filter(Selectors::cell($key, $column) . ' ' . FormsSelectors::OPTION)->each(static fn (Crawler $option): string => $option->text());
+        $labels = static fn(string $key, string $column): array => $crawler->filter(Selectors::cell($key, $column) . ' ' . FormsSelectors::OPTION)->each(static fn(Crawler $option): string => $option->text());
 
-        expect(array_values(array_filter($this::getContainer()->get(HookLog::class)->hooks, static fn (string $hook): bool => str_starts_with($hook, 'bin '))))->toBe(['bin options for north'])
+        expect(array_values(array_filter($this::getContainer()->get(HookLog::class)->hooks, static fn(string $hook): bool => str_starts_with($hook, 'bin '))))->toBe(['bin options for north'])
             ->and($labels('south', 'bin'))->toBe(['Oak'])
-            ->and(array_values(array_filter($this::getContainer()->get(HookLog::class)->hooks, static fn (string $hook): bool => str_starts_with($hook, 'crate '))))->toBe(['crate options for north', 'crate options for south'])
+            ->and(array_values(array_filter($this::getContainer()->get(HookLog::class)->hooks, static fn(string $hook): bool => str_starts_with($hook, 'crate '))))->toBe(['crate options for north', 'crate options for south'])
             ->and($labels('south', 'crate'))->toBe(['Elm']);
     });
 });

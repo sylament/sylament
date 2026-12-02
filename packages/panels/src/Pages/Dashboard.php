@@ -38,6 +38,6 @@ class Dashboard extends Page
     public static function getNavigationIcon(): string|BackedEnum|Markup|Closure|null
     {
         return static::$navigationIcon
-            ?? static fn (IconManager $icons): string|BackedEnum|Markup => $icons->resolve(PanelsIconAlias::PAGES_DASHBOARD_NAVIGATION_ITEM) ?? 'heroicons:home';
+            ?? static fn(IconManager $icons): string|BackedEnum|Markup => $icons->resolve(PanelsIconAlias::PAGES_DASHBOARD_NAVIGATION_ITEM) ?? 'heroicons:home';
     }
 }

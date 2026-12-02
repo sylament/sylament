@@ -35,8 +35,7 @@ class EditableOrderLineTable implements InteractsWithActions, InteractsWithSchem
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function schemas(): array
     {

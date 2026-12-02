@@ -18,7 +18,7 @@ describe('hint', function (): void {
             ->hint('Forgotten?')
             ->hintColor('danger')
             ->hintIcon('support:star', tooltip: 'Kept private')
-            ->hintActions([Action::make('reset'), static fn (): null => null, Action::make('show')]));
+            ->hintActions([Action::make('reset'), static fn(): null => null, Action::make('show')]));
 
         expect($render)
             ->toContainElement(Selectors::LABEL_ROW . ' ' . SchemasSelectors::TEXT . SupportSelectors::color('danger'), 'Forgotten?')

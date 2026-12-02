@@ -19,6 +19,5 @@ final readonly class Page
         public string $markdown,
         public array $tags,
         public int $bodyLine,
-    ) {
-    }
+    ) {}
 }

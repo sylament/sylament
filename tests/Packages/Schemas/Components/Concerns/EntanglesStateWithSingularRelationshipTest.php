@@ -49,7 +49,7 @@ describe('relationship()', function (): void {
     });
 
     it('refuses a declaration that names no association', function (?string $name): void {
-        expect(fn (): Group => Group::make()->relationship($name))->toThrow(
+        expect(fn(): Group => Group::make()->relationship($name))->toThrow(
             LogicException::class,
             Group::class . " declares relationship(), but names no association property to entangle with — a layout component carries no name of its own to fall back on. Pass the property Doctrine maps as relationship()'s first argument.",
         );
@@ -62,7 +62,7 @@ describe('relationship()', function (): void {
         $lighthouse = new Lighthouse();
         $schema = $this->host->mapping(Group::make([TextInput::make('name')])->relationship('spares'))->record($lighthouse);
 
-        expect(fn (): mixed => $schema->fill($lighthouse))->toThrow(
+        expect(fn(): mixed => $schema->fill($lighthouse))->toThrow(
             LogicException::class,
             Group::class . ' declares relationship("spares"), but that association holds a collection of ' . Product::class . ' rather than a single record, so one set of fields could not map it. Use a Repeater for a to-many association, or drop relationship() and map the related record by hand after getData().',
         );
@@ -75,7 +75,7 @@ describe('relationship()', function (): void {
             Group::make([TextInput::make('keeper')])->relationship('log'),
         )->record($lighthouse);
 
-        expect(fn (): mixed => $schema->fill($lighthouse))->toThrow(LogicException::class, Group::class . ' and ' . Group::class . ' both map record path "log", which one of them maps wholesale');
+        expect(fn(): mixed => $schema->fill($lighthouse))->toThrow(LogicException::class, Group::class . ' and ' . Group::class . ' both map record path "log", which one of them maps wholesale');
     });
 });
 
@@ -174,7 +174,7 @@ describe('a record that holds no related record', function (): void {
         $schema = $this->host->mapping(Group::make([TextInput::make('id')])->relationship('invoice'))->record(new Lighthouse());
         $this->host->data = ['invoice' => ['id' => 7]];
 
-        expect(fn (): object => $schema->getData())->toThrow(
+        expect(fn(): object => $schema->getData())->toThrow(
             LogicException::class,
             'Cannot map state path "data.invoice" onto a new related record: ' . Invoice::class . ' requires constructor arguments, so the mapper cannot build it. Give the constructor defaults, or drop relationship() and create the related record by hand after getData().',
         );
@@ -186,7 +186,7 @@ describe('the key of a related record it builds', function (): void {
         $schema = $this->host->mapping(Group::make(array_map(TextInput::make(...), $fields))->relationship($relationship))->record(new Berth());
         $this->host->data = [$relationship => $state];
 
-        expect(fn (): object => $schema->getData())->toThrow(
+        expect(fn(): object => $schema->getData())->toThrow(
             LogicException::class,
             sprintf('The [%s] relationship is saving a new [%s] whose identifier is incomplete, so no record key can be minted for it. Give every identifier field a component — enabled, dehydrated and required — inside the relationship, or on the record it hangs off when its identifier is that record, or drop relationship() and create the related record by hand after getData().', $relationship, $class),
         );
@@ -207,8 +207,8 @@ describe('the key of a related record it builds', function (): void {
         expect($key($berth))->toBe($expected)
             ->and($this->reload($relationship === 'mooring' ? $berth->mooring : $berth->getCleat()))->label->toBe('Moored');
     })->with([
-        'two strings' => ['mooring', ['pier', 'slot', 'label'], ['pier' => 'North', 'slot' => 'S1', 'label' => 'Moored'], fn (Berth $berth): array => [$berth->mooring?->pier, $berth->mooring?->slot], ['North', 'S1']],
-        'the owner and a string' => ['cleat', ['slot', 'label'], ['slot' => 'S1', 'label' => 'Moored'], fn (Berth $berth): array => [$berth->getCleat()?->berth === $berth, $berth->getCleat()?->slot], [true, 'S1']],
+        'two strings' => ['mooring', ['pier', 'slot', 'label'], ['pier' => 'North', 'slot' => 'S1', 'label' => 'Moored'], fn(Berth $berth): array => [$berth->mooring?->pier, $berth->mooring?->slot], ['North', 'S1']],
+        'the owner and a string' => ['cleat', ['slot', 'label'], ['slot' => 'S1', 'label' => 'Moored'], fn(Berth $berth): array => [$berth->getCleat()?->berth === $berth, $berth->getCleat()?->slot], [true, 'S1']],
     ]);
 
     it('leaves a blank single string key to the application', function (): void {
@@ -240,7 +240,7 @@ describe('the key of a related record it builds', function (): void {
         )->record(new Wharf());
         $this->host->data = ['code' => '   ', 'crane' => ['label' => 'Lifted']];
 
-        expect(fn (): object => $schema->getData())->toThrow(
+        expect(fn(): object => $schema->getData())->toThrow(
             LogicException::class,
             'The [crane] relationship is saving a new [' . WharfCrane::class . '] whose identifier is incomplete, so no record key can be minted for it. Give every identifier field a component — enabled, dehydrated and required — inside the relationship, or on the record it hangs off when its identifier is that record, or drop relationship() and create the related record by hand after getData().',
         );
@@ -285,7 +285,7 @@ describe('a relationship switched off', function (): void {
         $schema = $this->host->mapping(Group::make([TextInput::make('name')])->relationship('lamp', condition: false))->record($lighthouse);
         $schema->fill($lighthouse);
 
-        expect(fn (): object => $schema->getData())->toThrow(
+        expect(fn(): object => $schema->getData())->toThrow(
             LogicException::class,
             'Cannot switch off relationship("lamp") on ' . Group::class . ': ' . Lighthouse::class . ' declares that property non-nullable, so the related record could not be detached before it is deleted. Make the property nullable, or drop the relationship() condition.',
         );
@@ -341,10 +341,10 @@ describe('the subtree', function (): void {
         $lighthouse->getLog()->beam = LighthouseBeam::Fixed;
         $schema = $this->host->mapping(Section::make()->relationship('log')
             ->components([
-                TextInput::make('keeper')->loadStateFromRelationshipsUsing(fn (LighthouseLog $record): string => 'Keeper ' . $record->keeper),
-                TextInput::make('beam')->stateCast(new EnumStateCast(LighthouseBeam::class))->saveRelationshipsUsing(fn (): null => null),
+                TextInput::make('keeper')->loadStateFromRelationshipsUsing(fn(LighthouseLog $record): string => 'Keeper ' . $record->keeper),
+                TextInput::make('beam')->stateCast(new EnumStateCast(LighthouseBeam::class))->saveRelationshipsUsing(fn(): null => null),
             ])
-            ->belowContent([TextInput::make('lighthouse')->loadStateFromRelationshipsUsing(fn (LighthouseLog $record): string => get_debug_type($record->lighthouse))]))
+            ->belowContent([TextInput::make('lighthouse')->loadStateFromRelationshipsUsing(fn(LighthouseLog $record): string => get_debug_type($record->lighthouse))]))
             ->record($lighthouse);
         $schema->fill($lighthouse);
 

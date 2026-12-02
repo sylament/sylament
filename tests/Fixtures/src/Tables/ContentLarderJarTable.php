@@ -28,8 +28,7 @@ class ContentLarderJarTable implements InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -41,6 +40,6 @@ class ContentLarderJarTable implements InteractsWithTable
             ])
             ->defaultSort('label')
             ->content(template('@Fixtures/tables/content-cards.html.twig'))
-            ->contentFooter(static fn (): Template => template('@Fixtures/tables/content-footer.html.twig', ['shelf' => 'the top shelf']));
+            ->contentFooter(static fn(): Template => template('@Fixtures/tables/content-footer.html.twig', ['shelf' => 'the top shelf']));
     }
 }

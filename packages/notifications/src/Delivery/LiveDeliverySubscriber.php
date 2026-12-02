@@ -23,8 +23,7 @@ class LiveDeliverySubscriber implements EventSubscriberInterface
         private readonly SessionNotifications $sessionNotifications,
         private readonly LiveResponder $liveResponder,
         private readonly Environment $twig,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<class-string, array{string, int}>

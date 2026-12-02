@@ -17,6 +17,5 @@ class HookedArticle
     public function __construct(
         #[ORM\Column]
         public string $title,
-    ) {
-    }
+    ) {}
 }

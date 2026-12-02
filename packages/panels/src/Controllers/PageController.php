@@ -28,8 +28,7 @@ final readonly class PageController
         private ContainerInterface $pages,
         private Environment $twig,
         private LocaleSwitcher $localeSwitcher,
-    ) {
-    }
+    ) {}
 
     public function __invoke(Request $request): Response
     {
@@ -151,7 +150,7 @@ final readonly class PageController
 
         return array_filter(
             $parameters,
-            static fn (int|string $name): bool => is_string($name) && ! str_starts_with($name, '_'),
+            static fn(int|string $name): bool => is_string($name) && ! str_starts_with($name, '_'),
             ARRAY_FILTER_USE_KEY,
         );
     }

@@ -48,8 +48,7 @@ final readonly class ExampleRenderer
         private Closure $client,
         private ShownCode $shownCode,
         private RequestStack $requestStack,
-    ) {
-    }
+    ) {}
 
     /**
      * @param string $key unique on the page: the schema's key, or the live root's id

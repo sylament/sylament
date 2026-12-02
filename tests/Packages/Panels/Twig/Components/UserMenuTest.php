@@ -23,7 +23,7 @@ it("renders an application's override of its trigger block in the dropdown's tri
 });
 
 it("renders Filament's user-menu positions around its dropdown, in the topbar and in the simple shell's strip", function (): void {
-    $around = fn (string $uri): array => RenderHooksPanelProvider::markersAround($this->visit($uri)->filter('body'), Selectors::USER_MENU_TRIGGER, '[data-fixture-hook^="panels::user-menu"]');
+    $around = fn(string $uri): array => RenderHooksPanelProvider::markersAround($this->visit($uri)->filter('body'), Selectors::USER_MENU_TRIGGER, '[data-fixture-hook^="panels::user-menu"]');
 
     expect($around('/render-hooks/hooked-page'))->toBe(['panels::user-menu.before', Selectors::USER_MENU_TRIGGER, 'panels::user-menu.after'])
         ->and($around('/render-hooks/hooked-simple-page'))->toBe(['panels::user-menu.before', Selectors::USER_MENU_TRIGGER, 'panels::user-menu.after']);

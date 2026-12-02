@@ -87,7 +87,7 @@ final class ExampleClassLoader
         $sourceRoot = self::$sourceRoot ?? throw new LogicException('No example classes are registered to export.');
 
         return array_map(
-            static fn (array $entry): array => [...$entry, 'file' => Path::makeRelative($entry['file'], $sourceRoot)],
+            static fn(array $entry): array => [...$entry, 'file' => Path::makeRelative($entry['file'], $sourceRoot)],
             self::$classes,
         );
     }
@@ -168,7 +168,7 @@ final class ExampleClassLoader
         }
 
         if (! array_key_exists($path, self::$returned)) {
-            self::$returned[$path] = (static fn (string $path): mixed => require $path)($path);
+            self::$returned[$path] = (static fn(string $path): mixed => require $path)($path);
         }
 
         return self::$returned[$path];

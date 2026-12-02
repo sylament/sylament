@@ -11,6 +11,6 @@ it('takes its place in the grid order at each breakpoint it names, a number at l
 });
 
 it('takes the order a closure answers at the default breakpoint alone', function (): void {
-    expect($this->renderSchemaComponent(Text::make('Total')->columnOrder(fn (): int => 3)))
+    expect($this->renderSchemaComponent(Text::make('Total')->columnOrder(fn(): int => 3)))
         ->toContainElement(SupportSelectors::columnOrder('default', 3) . ':not([style*="--col-order-lg"])', 'Total');
 });

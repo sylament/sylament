@@ -18,8 +18,7 @@ final class ColorReadingPanelProvider extends PanelProvider
     public function __construct(
         private readonly ColorManager $colors,
         private readonly IconManager $icons,
-    ) {
-    }
+    ) {}
 
     public function panel(Panel $panel): Panel
     {

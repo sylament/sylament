@@ -92,7 +92,7 @@ describe('the field bag', function (): void {
 
         expect($replicator->getFieldValues($crate))->toBe(['contents' => 'Tea'])
             ->and($replica)->toBeRecord(contents: 'Rum')
-            ->and(fn () => $replicator->setFieldValues($replica, ['revision' => 2]))
+            ->and(fn() => $replicator->setFieldValues($replica, ['revision' => 2]))
             ->toThrow(LogicException::class, StowedCrate::class . ' has no copyable mapped field [revision].');
     });
 });

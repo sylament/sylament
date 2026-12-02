@@ -15,6 +15,6 @@ it('renders the table of the host the template runs in', function (): void {
 });
 
 it('refuses to render a table from a template whose host is no table host', function (): void {
-    expect(fn (): string => $this::getContainer()->get('twig')->createTemplate('{{ sy_render_table() }}')->render(['this' => new stdClass()]))
+    expect(fn(): string => $this::getContainer()->get('twig')->createTemplate('{{ sy_render_table() }}')->render(['this' => new stdClass()]))
         ->toThrow(RuntimeError::class, 'Component must be an instance of Sylament\Tables\Contracts\InteractsWithTable');
 });

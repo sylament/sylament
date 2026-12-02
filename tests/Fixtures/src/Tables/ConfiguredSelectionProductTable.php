@@ -93,8 +93,7 @@ class ConfiguredSelectionProductTable implements InteractsWithActions, Interacts
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string>
@@ -107,11 +106,11 @@ class ConfiguredSelectionProductTable implements InteractsWithActions, Interacts
     public function table(Table $table): Table
     {
         $table = $this->records
-            ? $table->records(static fn (): array => self::ROWS)
+            ? $table->records(static fn(): array => self::ROWS)
             : $table
                 ->query($this->entityManager->createQueryBuilder()->select('product')->from(Product::class, 'product'))
                 ->filters([
-                    Filter::make('lit')->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("product.name LIKE 'L%'")),
+                    Filter::make('lit')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("product.name LIKE 'L%'")),
                 ])
                 ->defaultSort('name');
 
@@ -120,7 +119,7 @@ class ConfiguredSelectionProductTable implements InteractsWithActions, Interacts
                 TextColumn::make('name')->sortable()->searchable(isIndividual: true),
             ])
             ->selectable($this->selectable)
-            ->recordCheckboxPosition(array_find(RecordCheckboxPosition::cases(), fn (RecordCheckboxPosition $case): bool => $case->name === $this->checkboxPosition))
+            ->recordCheckboxPosition(array_find(RecordCheckboxPosition::cases(), fn(RecordCheckboxPosition $case): bool => $case->name === $this->checkboxPosition))
             ->selectCurrentPageOnly($this->pageOnly)
             ->trackDeselectedRecords($this->tracks)
             ->selectGroupsOnly($this->groupsOnly)
@@ -138,7 +137,7 @@ class ConfiguredSelectionProductTable implements InteractsWithActions, Interacts
 
         $actions = match ($this->bulk) {
             'visible' => $this->makeBulkActions(),
-            'hidden' => array_map(static fn (BulkAction $action): BulkAction => $action->hidden(), $this->makeBulkActions()),
+            'hidden' => array_map(static fn(BulkAction $action): BulkAction => $action->hidden(), $this->makeBulkActions()),
             default => [],
         };
 
@@ -159,7 +158,7 @@ class ConfiguredSelectionProductTable implements InteractsWithActions, Interacts
                 $this->hookLog->record('archive read ' . $this->sorted(array_map($this->nameOf(...), $records)));
             }),
             BulkAction::make('archiveByKey')->fetchSelectedRecords(false)->action(function (array $records): void {
-                $this->hookLog->record('archiveByKey read ' . $this->sorted(array_map(static fn (mixed $key): string => is_string($key) ? $key : get_debug_type($key), $records)));
+                $this->hookLog->record('archiveByKey read ' . $this->sorted(array_map(static fn(mixed $key): string => is_string($key) ? $key : get_debug_type($key), $records)));
             }),
             BulkAction::make('recount')->action(function (): void {
                 $before = count($this->getSelectedTableRecords());

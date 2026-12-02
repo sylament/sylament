@@ -19,30 +19,30 @@ describe('money and numbers', function (): void {
     it('prints money in the currency and locale it is given, divided and rounded as told, and a figure that is no number as it is', function (Closure $summarizer, string $printed): void {
         expect($this->renderSummarizer($summarizer()))->toContainElement(Selectors::summarizerFigure('text'), $printed);
     })->with([
-        'dollars' => [fn (): Summarizer => Summarizer::make()->using(static fn (): float => 1234.5)->money('USD', locale: 'en_US'), '$1,234.50'],
-        'cents divided into euros' => [fn (): Summarizer => Summarizer::make()->using(static fn (): int => 123450)->money('EUR', divideBy: 100, locale: 'de_DE'), "1.234,50\u{a0}€"],
-        'whole dollars' => [fn (): Summarizer => Summarizer::make()->using(static fn (): float => 1234.56)->money('USD', locale: 'en_US', decimalPlaces: 0), '$1,235'],
-        'a figure that is no number' => [fn (): Summarizer => Summarizer::make()->using(static fn (): string => 'n/a')->money('USD', locale: 'en_US'), 'n/a'],
+        'dollars' => [fn(): Summarizer => Summarizer::make()->using(static fn(): float => 1234.5)->money('USD', locale: 'en_US'), '$1,234.50'],
+        'cents divided into euros' => [fn(): Summarizer => Summarizer::make()->using(static fn(): int => 123450)->money('EUR', divideBy: 100, locale: 'de_DE'), "1.234,50\u{a0}€"],
+        'whole dollars' => [fn(): Summarizer => Summarizer::make()->using(static fn(): float => 1234.56)->money('USD', locale: 'en_US', decimalPlaces: 0), '$1,235'],
+        'a figure that is no number' => [fn(): Summarizer => Summarizer::make()->using(static fn(): string => 'n/a')->money('USD', locale: 'en_US'), 'n/a'],
     ]);
 
     it('prints a number to at most the places it is given, in the locale it is given', function (): void {
-        expect($this->renderSummarizer(Summarizer::make()->using(static fn (): float => 1234.56)->numeric(maxDecimalPlaces: 1, locale: 'en_US')))
+        expect($this->renderSummarizer(Summarizer::make()->using(static fn(): float => 1234.56)->numeric(maxDecimalPlaces: 1, locale: 'en_US')))
             ->toContainElement(Selectors::summarizerFigure('text'), '1,234.6');
     });
 
     it('treats an explicit null separator as passed and only the omitted one as the default', function (Closure $summarizer, string $printed): void {
         expect($this->renderSummarizer($summarizer()))->toContainElement(Selectors::summarizerFigure('text'), $printed);
     })->with([
-        'omitted, so the locale separates' => [fn (): Summarizer => Summarizer::make()->using(static fn (): float => 1234.5)->numeric(2, locale: 'de_DE'), '1.234,50'],
-        'null, so number_format() separates' => [fn (): Summarizer => Summarizer::make()->using(static fn (): float => 1234.5)->numeric(2, null, null, locale: 'de_DE'), '1,234.50'],
-        'explicit' => [fn (): Summarizer => Summarizer::make()->using(static fn (): float => 1234.5)->numeric(2, ',', ' ', locale: 'en_US'), '1 234,50'],
+        'omitted, so the locale separates' => [fn(): Summarizer => Summarizer::make()->using(static fn(): float => 1234.5)->numeric(2, locale: 'de_DE'), '1.234,50'],
+        'null, so number_format() separates' => [fn(): Summarizer => Summarizer::make()->using(static fn(): float => 1234.5)->numeric(2, null, null, locale: 'de_DE'), '1,234.50'],
+        'explicit' => [fn(): Summarizer => Summarizer::make()->using(static fn(): float => 1234.5)->numeric(2, ',', ' ', locale: 'en_US'), '1 234,50'],
     ]);
 });
 
 describe('the text around the figure', function (): void {
     it('escapes a text prefix and suffix, and the figure beside a markup one', function (): void {
-        $plain = $this->renderSummarizer(Summarizer::make()->using(static fn (): string => '<3')->prefix('<b>')->suffix(' jars'))->filter(Selectors::summarizerFigure('text'));
-        $marked = $this->renderSummarizer(Summarizer::make()->using(static fn (): string => '<3')->prefix(new Markup('<i>about</i> ', 'UTF-8')))->filter(Selectors::summarizerFigure('text'));
+        $plain = $this->renderSummarizer(Summarizer::make()->using(static fn(): string => '<3')->prefix('<b>')->suffix(' jars'))->filter(Selectors::summarizerFigure('text'));
+        $marked = $this->renderSummarizer(Summarizer::make()->using(static fn(): string => '<3')->prefix(new Markup('<i>about</i> ', 'UTF-8')))->filter(Selectors::summarizerFigure('text'));
 
         expect($plain->text())->toBe('<b><3 jars')
             ->and($plain->filter('b'))->toHaveCount(0)
@@ -51,18 +51,18 @@ describe('the text around the figure', function (): void {
     });
 
     it('cuts a long figure to its limit, ending it as told', function (): void {
-        expect($this->renderSummarizer(Summarizer::make()->using(static fn (): string => 'Blackcurrant')->limit(5, end: '…')))->toContainElement(Selectors::summarizerFigure('text'), 'Black…');
+        expect($this->renderSummarizer(Summarizer::make()->using(static fn(): string => 'Blackcurrant')->limit(5, end: '…')))->toContainElement(Selectors::summarizerFigure('text'), 'Black…');
     });
 
     it('prints its placeholder for a figure that comes out blank', function (Closure $figure): void {
         expect($this->renderSummarizer(Summarizer::make()->using($figure)->placeholder('Nothing yet')))->toContainElement(Selectors::summarizerFigure('text'), 'Nothing yet');
     })->with([
-        'no figure' => [static fn (): null => null],
-        'a blank one' => [static fn (): string => '  '],
+        'no figure' => [static fn(): null => null],
+        'a blank one' => [static fn(): string => '  '],
     ]);
 
     it('prints an enum by the label it gives itself, its markup kept, and an enum with none by its backing value', function (): void {
-        $figure = fn (mixed $state): Crawler => $this->renderSummarizer(Summarizer::make()->using(static fn (): mixed => $state))->filter(Selectors::summarizerFigure('text'));
+        $figure = fn(mixed $state): Crawler => $this->renderSummarizer(Summarizer::make()->using(static fn(): mixed => $state))->filter(Selectors::summarizerFigure('text'));
 
         expect($figure(DeliveryMode::Standard)->text())->toBe('Standard delivery')
             ->and($figure(DeliveryMode::Express)->text())->toBe('Express delivery')
@@ -74,8 +74,8 @@ describe('the text around the figure', function (): void {
 
 describe('markup', function (): void {
     it('sanitizes an html figure, and converts a markdown one first', function (): void {
-        $html = $this->renderSummarizer(Summarizer::make()->using(static fn (): string => '<b>Full</b><script>alert(1)</script>')->html())->filter(Selectors::summarizerFigure('text'));
-        $markdown = $this->renderSummarizer(Summarizer::make()->using(static fn (): string => '**Full** shelf')->markdown())->filter(Selectors::summarizerFigure('text'));
+        $html = $this->renderSummarizer(Summarizer::make()->using(static fn(): string => '<b>Full</b><script>alert(1)</script>')->html())->filter(Selectors::summarizerFigure('text'));
+        $markdown = $this->renderSummarizer(Summarizer::make()->using(static fn(): string => '**Full** shelf')->markdown())->filter(Selectors::summarizerFigure('text'));
 
         expect($html->filter('b')->text())->toBe('Full')
             ->and($html->filter('script'))->toHaveCount(0)
@@ -85,22 +85,22 @@ describe('markup', function (): void {
 });
 
 it('hands a range its pair whole, through its closure and past its affixes', function (): void {
-    $crawler = $this->renderSummarizer(Range::make()->using(static fn (): array => [1, 9])->prefix('#')->formatStateUsing(static fn (array $state): array => array_map(static fn (int $end): string => "{$end} jars", $state)));
+    $crawler = $this->renderSummarizer(Range::make()->using(static fn(): array => [1, 9])->prefix('#')->formatStateUsing(static fn(array $state): array => array_map(static fn(int $end): string => "{$end} jars", $state)));
 
     expect($crawler)->toContainElement(Selectors::summarizerFigure('range'), '1 jars - 9 jars');
 });
 
 it('refuses a figure it cannot print, naming its class', function (): void {
-    expect(fn (): Crawler => $this->renderSummarizer(Summarizer::make()->using(static fn (): stdClass => new stdClass())))
+    expect(fn(): Crawler => $this->renderSummarizer(Summarizer::make()->using(static fn(): stdClass => new stdClass())))
         ->toThrow(LogicException::class, 'State of summarizer [' . Summarizer::class . '] must be stringable; stdClass given.');
 });
 
 describe('messages', function (): void {
     it('prints a message the state is, an enum that is a message itself, and a placeholder given as a message for a blank figure, in their translation', function (): void {
-        $figure = fn (Summarizer $summarizer): Crawler => $this->renderSummarizer($summarizer)->filter(Selectors::summarizerFigure('text'));
+        $figure = fn(Summarizer $summarizer): Crawler => $this->renderSummarizer($summarizer)->filter(Selectors::summarizerFigure('text'));
 
-        expect($figure(Summarizer::make()->using(static fn (): TranslatableInterface => t('column.state', [], 'fixtures-tables')))->text())->toBe('Pickled (translated)')
-            ->and($figure(Summarizer::make()->using(static fn (): SelfTranslatedStatus => SelfTranslatedStatus::Deleted))->text())->toBe('Deleted (translated)')
-            ->and($figure(Summarizer::make()->using(static fn (): null => null)->placeholder(t('column.state', [], 'fixtures-tables')))->text())->toBe('Pickled (translated)');
+        expect($figure(Summarizer::make()->using(static fn(): TranslatableInterface => t('column.state', [], 'fixtures-tables')))->text())->toBe('Pickled (translated)')
+            ->and($figure(Summarizer::make()->using(static fn(): SelfTranslatedStatus => SelfTranslatedStatus::Deleted))->text())->toBe('Deleted (translated)')
+            ->and($figure(Summarizer::make()->using(static fn(): null => null)->placeholder(t('column.state', [], 'fixtures-tables')))->text())->toBe('Pickled (translated)');
     });
 });

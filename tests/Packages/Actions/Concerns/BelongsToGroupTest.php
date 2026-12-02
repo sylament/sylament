@@ -18,7 +18,7 @@ it('reaches the outermost of the groups it is nested in, and none outside a grou
 
 it("leaves its group when told with no argument, and no longer takes the group's record", function (): void {
     ActionGroup::make([$edit = Action::make('edit')])->record($lamp = new Product('Lamp'));
-    $record = static fn (mixed $record): mixed => $record;
+    $record = static fn(mixed $record): mixed => $record;
 
     expect($edit->evaluate($record))->toBe($lamp)
         ->and($edit->group()->evaluate($record))->toBeNull();

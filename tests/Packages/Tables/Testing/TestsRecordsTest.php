@@ -16,14 +16,14 @@ it('fails asserting that the table shows a record it no longer shows', function 
 
     $tester = $this->createLiveComponent(ProductTable::class)->callAction(TestAction::make(DeleteAction::class)->table($gone));
 
-    expect(fn () => $tester->assertCanSeeTableRecords([$gone]))
+    expect(fn() => $tester->assertCanSeeTableRecords([$gone]))
         ->toThrow(AssertionFailedError::class, "Failed asserting that a table row with key [{$gone->id}] is visible on the [" . ProductTable::class . '] component.');
 });
 
 it('fails asserting that the table does not show a record it shows', function (): void {
     $this->seed($kept = new Product('Kept'));
 
-    expect(fn () => $this->createLiveComponent(ProductTable::class)->assertCanNotSeeTableRecords([$kept]))
+    expect(fn() => $this->createLiveComponent(ProductTable::class)->assertCanNotSeeTableRecords([$kept]))
         ->toThrow(AssertionFailedError::class, "Failed asserting that a table row with key [{$kept->id}] is not visible on the [" . ProductTable::class . '] component.');
 });
 
@@ -32,7 +32,7 @@ it('fails asserting records in an order the table does not show them in', functi
 
     $tester = $this->createLiveComponent(ProductTable::class)->assertCanSeeTableRecords([$first, $second], inOrder: true);
 
-    expect(fn () => $tester->assertCanSeeTableRecords([$second, $first], inOrder: true))
+    expect(fn() => $tester->assertCanSeeTableRecords([$second, $first], inOrder: true))
         ->toThrow(AssertionFailedError::class, "Failed asserting that table rows with keys [{$second->id}, {$first->id}] are visible in that order on the [" . ProductTable::class . '] component.');
 });
 
@@ -41,7 +41,7 @@ it('fails asserting a total the table does not count', function (): void {
 
     $tester = $this->createLiveComponent(ProductTable::class)->assertCountTableRecords(2);
 
-    expect(fn () => $tester->assertCountTableRecords(3))
+    expect(fn() => $tester->assertCountTableRecords(3))
         ->toThrow(AssertionFailedError::class, 'Failed asserting that the [' . ProductTable::class . '] table has [3] records in total.');
 });
 
@@ -58,12 +58,12 @@ it('reads a record given as its key, a number or a string, or as an array record
 
     $tester = $this->createLiveComponent(ProductTable::class)->assertCanSeeTableRecords([$lamp->id]);
 
-    expect(fn () => $tester->assertCanNotSeeTableRecords([(string) $lamp->id]))
+    expect(fn() => $tester->assertCanNotSeeTableRecords([(string) $lamp->id]))
         ->toThrow(AssertionFailedError::class, "Failed asserting that a table row with key [{$lamp->id}] is not visible on the [" . ProductTable::class . '] component.');
 
     $tester = $this->createLiveComponent(RecordsLaneDeletingTable::class)->assertCanSeeTableRecords([['__key' => 'lamp', 'name' => 'Lamp']]);
 
-    expect(fn () => $tester->assertCanNotSeeTableRecords([['__key' => 'vase', 'name' => 'Vase']]))
+    expect(fn() => $tester->assertCanNotSeeTableRecords([['__key' => 'vase', 'name' => 'Vase']]))
         ->toThrow(AssertionFailedError::class, 'Failed asserting that a table row with key [vase] is not visible on the [' . RecordsLaneDeletingTable::class . '] component.');
 });
 
@@ -80,6 +80,6 @@ it('sees records in order with other rows between them', function (): void {
 });
 
 it('refuses a component that renders no table, naming the contract it lacks', function (): void {
-    expect(fn () => $this->createLiveComponent(CodeForm::class)->assertCanSeeTableRecords([]))
+    expect(fn() => $this->createLiveComponent(CodeForm::class)->assertCanSeeTableRecords([]))
         ->toThrow(LogicException::class, 'The [' . CodeForm::class . '] component renders no table: it does not implement [Sylament\Tables\Contracts\InteractsWithTable].');
 });

@@ -32,8 +32,8 @@ beforeEach(function (): void {
 
     $this->seed($this->pantry, $this->cellar);
 
-    $this->page = fn (string $class, ?Larder $owner = null): Testable => $this->createLiveComponent($class, ['record' => ($owner ?? $this->pantry)->id, 'panelId' => 'related']);
-    $this->labels = static fn (Crawler $page): array => $page->filter(TablesSelectors::columnCells('label'))->each(static fn (Crawler $cell): string => $cell->text());
+    $this->page = fn(string $class, ?Larder $owner = null): Testable => $this->createLiveComponent($class, ['record' => ($owner ?? $this->pantry)->id, 'panelId' => 'related']);
+    $this->labels = static fn(Crawler $page): array => $page->filter(TablesSelectors::columnCells('label'))->each(static fn(Crawler $cell): string => $cell->text());
 });
 
 it('refuses a page naming no relationship even with a related resource, naming the page and the property', function (): void {
@@ -41,7 +41,7 @@ it('refuses a page naming no relationship even with a related resource, naming t
         protected static ?string $relatedResource = PreserveJarResource::class;
     };
 
-    expect(fn (): string => $unnamed::getRelationshipName())->toThrow(LogicException::class, 'The relationship table [' . $unnamed::class . '] names no relationship — set the $relationship static property');
+    expect(fn(): string => $unnamed::getRelationshipName())->toThrow(LogicException::class, 'The relationship table [' . $unnamed::class . '] names no relationship — set the $relationship static property');
 });
 
 it("titles its relationship by the title it names, else by its related resource's plural label, else by the relationship's name", function (string $page, string $selector, string $title): void {
@@ -103,7 +103,7 @@ it('labels the table by the related resource and lays the sortable, searchable c
 it("links each row to its related record's edit page, and with no page to open mounts the row's view, else its edit, for a row it hides the one on", function (): void {
     $jars = $this->visit("/related/stocked-larders/{$this->pantry->id}/jars");
     $shelf = $this->visit("/related/stocked-larders/{$this->pantry->id}/shelf");
-    $cell = static fn (Crawler $page, LarderJar $jar): Crawler => $page->filter(TablesSelectors::cell((string) $jar->id, 'label') . ' ' . TablesSelectors::CELL_WRAPPER);
+    $cell = static fn(Crawler $page, LarderJar $jar): Crawler => $page->filter(TablesSelectors::cell((string) $jar->id, 'label') . ' ' . TablesSelectors::CELL_WRAPPER);
 
     expect($cell($jars, $this->apricot)->attr('href'))->toBe("http://localhost/related/stocked-larders/{$this->pantry->id}/preserve-jars/{$this->apricot->id}/edit")
         ->and($cell($jars, $this->fig)->attr('href'))->toBe("http://localhost/related/stocked-larders/{$this->pantry->id}/preserve-jars/{$this->fig->id}/edit")
@@ -117,23 +117,23 @@ it("links each row to its related record's view page ahead of its edit page, and
     $jars = $this->visit("/related/stocked-larders/{$this->pantry->id}/viewable-jars");
 
     expect($jars->filter(TablesSelectors::cell((string) $this->fig->id, 'label') . ' ' . TablesSelectors::CELL_WRAPPER)->attr('href'))->toBe("http://localhost/related/viewable-jars/{$this->fig->id}")
-        ->and($jars->filter(TablesSelectors::row((string) $this->fig->id) . ' ' . TablesSelectors::RECORD_ACTIONS . ' a')->each(static fn (Crawler $link): ?string => $link->attr('href')))->toBe(["http://localhost/related/viewable-jars/{$this->fig->id}/edit", "http://localhost/related/viewable-jars/{$this->fig->id}"]);
+        ->and($jars->filter(TablesSelectors::row((string) $this->fig->id) . ' ' . TablesSelectors::RECORD_ACTIONS . ' a')->each(static fn(Crawler $link): ?string => $link->attr('href')))->toBe(["http://localhost/related/viewable-jars/{$this->fig->id}/edit", "http://localhost/related/viewable-jars/{$this->fig->id}"]);
 });
 
 it("links the related create and edit actions to the related resource's pages, carrying the owner only where that resource nests under it, and leaves an action on another record or with no page a modal", function (): void {
     $jars = $this->visit("/related/stocked-larders/{$this->pantry->id}/jars");
     $flat = $this->visit("/related/stocked-larders/{$this->pantry->id}/flat-jars");
 
-    expect($jars->filter(Selectors::HEADER_ACTIONS . ' a')->each(static fn (Crawler $link): ?string => $link->attr('href')))->toBe(["http://localhost/related/stocked-larders/{$this->pantry->id}/preserve-jars/create"])
+    expect($jars->filter(Selectors::HEADER_ACTIONS . ' a')->each(static fn(Crawler $link): ?string => $link->attr('href')))->toBe(["http://localhost/related/stocked-larders/{$this->pantry->id}/preserve-jars/create"])
         ->and($jars->filter(Selectors::HEADER_ACTIONS . ' button[data-live-name-param="rename"]'))->toHaveCount(1)
-        ->and($jars->filter(TablesSelectors::row((string) $this->fig->id) . ' ' . TablesSelectors::RECORD_ACTIONS . ' a')->each(static fn (Crawler $link): ?string => $link->attr('href')))->toBe(["http://localhost/related/stocked-larders/{$this->pantry->id}/preserve-jars/{$this->fig->id}/edit"])
+        ->and($jars->filter(TablesSelectors::row((string) $this->fig->id) . ' ' . TablesSelectors::RECORD_ACTIONS . ' a')->each(static fn(Crawler $link): ?string => $link->attr('href')))->toBe(["http://localhost/related/stocked-larders/{$this->pantry->id}/preserve-jars/{$this->fig->id}/edit"])
         ->and($flat->filter(TablesSelectors::row((string) $this->fig->id) . ' ' . TablesSelectors::RECORD_ACTIONS . ' a')->attr('href'))->toBe("http://localhost/related/flat-jars/{$this->fig->id}/edit")
         ->and($flat->filter(Selectors::HEADER_ACTIONS . ' a'))->toHaveCount(0)
         ->and($flat)->toContainElement(Selectors::HEADER_ACTIONS . ' button[data-live-name-param="create"]', 'New larder jar');
 });
 
 it("keeps a record URL configured for every table over the related record's page", function (): void {
-    Table::configureUsing(static fn (Table $table): Table => $table->recordUrl(static fn (LarderJar $record): string => "/labels/{$record->id}"));
+    Table::configureUsing(static fn(Table $table): Table => $table->recordUrl(static fn(LarderJar $record): string => "/labels/{$record->id}"));
 
     expect($this->visit("/related/stocked-larders/{$this->pantry->id}/jars")->filter(TablesSelectors::cell((string) $this->fig->id, 'label') . ' ' . TablesSelectors::CELL_WRAPPER)->attr('href'))->toBe("/labels/{$this->fig->id}");
 });

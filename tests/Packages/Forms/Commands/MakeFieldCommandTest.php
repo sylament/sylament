@@ -10,7 +10,7 @@ use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 beforeEach(function (): void {
     $this->source = $this->mapMakerNamespace();
     $this->templates = $this::makerProject() . '/templates';
-    $this->tester = fn () => $this->makerTester(new MakeFieldCommand($this->templates));
+    $this->tester = fn() => $this->makerTester(new MakeFieldCommand($this->templates));
 });
 
 it('writes a field class in App\Sylament\Forms\Components and its template under the templates directory, and names the next step', function (): void {
@@ -41,7 +41,7 @@ it('refuses an existing field and its template unless --force, before it writes 
     $tester = ($this->tester)();
     $tester->execute(['name' => 'Gauge'], ['interactive' => false]);
 
-    expect(fn () => $tester->execute(['name' => 'Gauge'], ['interactive' => false]))
+    expect(fn() => $tester->execute(['name' => 'Gauge'], ['interactive' => false]))
         ->toThrow(RuntimeCommandException::class, "{$this->source}/Sylament/Forms/Components/Gauge.php, {$this->templates}/sylament/forms/components/gauge.html.twig already exist: run the command again with --force to overwrite them.");
 
     file_put_contents("{$this->templates}/sylament/forms/components/gauge.html.twig", 'edited');

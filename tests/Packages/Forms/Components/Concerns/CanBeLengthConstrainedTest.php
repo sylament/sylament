@@ -81,7 +81,7 @@ describe('messages', function (): void {
     it('refuses a plain message for a length, naming the options it has', function (): void {
         $field = $this->createLiveComponent(LengthForm::class)->component()->getSchema('form')->getComponent('bounded');
 
-        expect(fn (): array => $field->validationMessages([Length::class => 'Too long.'])->getValidationConstraints())
+        expect(fn(): array => $field->validationMessages([Length::class => 'Too long.'])->getValidationConstraints())
             ->toThrow(LogicException::class, 'Sylament cannot apply a validation message to [data.bounded] because ' . Length::class . ' has no [message] message option. Use one of: [maxMessage], [minMessage], [exactMessage], [charsetMessage].');
     });
 });

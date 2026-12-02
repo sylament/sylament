@@ -12,6 +12,4 @@ use Symfony\Component\DependencyInjection\Attribute\When;
  */
 #[When(env: 'decorated_components')]
 #[AsDecorator(decorates: GreetingPlugin::class)]
-final class DecoratedGreetingPlugin extends GreetingPlugin
-{
-}
+final class DecoratedGreetingPlugin extends GreetingPlugin {}

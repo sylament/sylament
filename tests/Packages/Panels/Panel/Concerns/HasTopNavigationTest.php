@@ -32,6 +32,6 @@ it('draws the navigation in the topbar, a labelled group as a dropdown of its it
 });
 
 it('refuses top navigation on a panel without a topbar, naming both setters', function (): void {
-    expect(fn (): mixed => $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => Panel::make()->id('panel-top-topless')->topNavigation()->topbar(false)]))
+    expect(fn(): mixed => $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => Panel::make()->id('panel-top-topless')->topNavigation()->topbar(false)]))
         ->toThrow(RuntimeError::class, 'The panel [panel-top-topless] turns on top navigation and turns off its topbar');
 });

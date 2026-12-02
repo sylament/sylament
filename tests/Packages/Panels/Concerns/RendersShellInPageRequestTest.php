@@ -15,9 +15,9 @@ describe('the page request', function (): void {
         $this::getContainer()->get('request_stack')->push($request);
 
         $sidebar = $this->createLiveComponent('SylamentPanels:LiveSidebar');
-        $active = fn (Crawler $render): array => [
-            $render->filter(Selectors::ACTIVE_NAVIGATION_ITEM)->each(fn (Crawler $item): string => $item->text()),
-            $render->filter(Selectors::NAVIGATION_GROUP . SupportSelectors::ACTIVE)->each(fn (Crawler $group): ?string => $group->attr('data-group-label')),
+        $active = fn(Crawler $render): array => [
+            $render->filter(Selectors::ACTIVE_NAVIGATION_ITEM)->each(fn(Crawler $item): string => $item->text()),
+            $render->filter(Selectors::NAVIGATION_GROUP . SupportSelectors::ACTIVE)->each(fn(Crawler $group): ?string => $group->attr('data-group-label')),
         ];
         $expected = [['Main desk', 'Publishing desk'], [null, 'Desk']];
 
@@ -31,7 +31,7 @@ describe('the page request', function (): void {
             $request->attributes->add($this::getContainer()->get('router')->matchRequest($request));
             $this::getContainer()->get('request_stack')->push($request);
 
-            return $this->createLiveComponent('SylamentPanels:LiveSidebar', $data)->refresh()->render()->crawler()->filter(Selectors::ACTIVE_NAVIGATION_ITEM)->each(fn (Crawler $item): string => $item->text());
+            return $this->createLiveComponent('SylamentPanels:LiveSidebar', $data)->refresh()->render()->crawler()->filter(Selectors::ACTIVE_NAVIGATION_ITEM)->each(fn(Crawler $item): string => $item->text());
         };
 
         expect($active(['panelId' => 'shell']))->toBe(['Main desk', 'Publishing desk'])
@@ -39,7 +39,7 @@ describe('the page request', function (): void {
     });
 
     it('refuses to render outside a request a panel serves, rather than draw another panel', function (): void {
-        expect(fn (): mixed => $this->renderTwigComponent('SylamentPanels:LiveSidebar'))
+        expect(fn(): mixed => $this->renderTwigComponent('SylamentPanels:LiveSidebar'))
             ->toThrow(RuntimeError::class, 'renders the live shell of the panel serving the request, and this request is served by none');
     });
 });
@@ -70,7 +70,7 @@ describe('the override check', function (): void {
 
         $override = dirname(__DIR__, 3) . '/Fixtures/templates_overrides_live_shell/' . $environment . '/components/SylamentPanels/Sidebar.html.twig';
 
-        expect(fn (): mixed => $this->renderTwigComponent('SylamentPanels:LiveSidebar'))->toThrow(function (RuntimeError $error) use ($problem, $override): void {
+        expect(fn(): mixed => $this->renderTwigComponent('SylamentPanels:LiveSidebar'))->toThrow(function (RuntimeError $error) use ($problem, $override): void {
             expect($error->getMessage())->toStartWith(sprintf('The "SylamentPanels:Sidebar" component cannot be refreshed by "SylamentPanels:LiveSidebar": %s. Render one root element that prints {{ attributes }}, and nothing but whitespace or comments around it ("%s")', $problem, $override))
                 ->and($error->getSourceContext()?->getName())->toBe('components/SylamentPanels/Sidebar.html.twig');
         });

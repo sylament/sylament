@@ -12,12 +12,12 @@ describe('getLiveComponent()', function (): void {
         $schema = Schema::make($host);
 
         expect($schema->getLiveComponent())->toBe($host)
-            ->and(fn (): InteractsWithSchemas => $schema->liveComponent()->getLiveComponent())->toThrow(RuntimeException::class, 'Schema is not part of LiveComponent');
+            ->and(fn(): InteractsWithSchemas => $schema->liveComponent()->getLiveComponent())->toThrow(RuntimeException::class, 'Schema is not part of LiveComponent');
     });
 
     it("hands an unbound schema's closures a null live component rather than throwing", function (): void {
         $schema = Schema::make();
 
-        expect($schema->evaluate(static fn (?InteractsWithSchemas $liveComponent): string => $liveComponent instanceof InteractsWithSchemas ? 'bound' : 'unbound'))->toBe('unbound');
+        expect($schema->evaluate(static fn(?InteractsWithSchemas $liveComponent): string => $liveComponent instanceof InteractsWithSchemas ? 'bound' : 'unbound'))->toBe('unbound');
     });
 });

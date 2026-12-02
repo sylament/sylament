@@ -118,7 +118,7 @@ describe('a create', function (): void {
 
         $plants = $this->entityManager()->getRepository(Plant::class)->findAll();
 
-        expect($plants)->sequence(fn ($plant) => $plant->toBeRecord(name: 'Fern'));
+        expect($plants)->sequence(fn($plant) => $plant->toBeRecord(name: 'Fern'));
 
         $tester->assertRedirect("/create-shapes/potted-plants/{$plants[0]->id}/edit");
     });
@@ -147,7 +147,7 @@ describe('a create', function (): void {
 
         $plants = $this->entityManager()->getRepository(Plant::class)->findAll();
 
-        expect($plants)->sequence(fn ($plant) => $plant->toBeRecord(name: 'FERN'));
+        expect($plants)->sequence(fn($plant) => $plant->toBeRecord(name: 'FERN'));
 
         $tester->assertRedirect($uri = "/create-shapes/potted-plants/{$plants[0]->id}/edit");
 
@@ -169,7 +169,7 @@ describe('a create', function (): void {
         $tester = $this->createLiveComponent(CreateHookedPottedPlant::class, ['panelId' => 'create-shapes'])
             ->fillForm(['name' => CreateHookedPottedPlant::UNMAPPED_NAME]);
 
-        expect(fn () => $tester->call('create'))->toThrow(LogicException::class, 'The resource page [' . CreateHookedPottedPlant::class . '] added [status] in mutateFormDataBeforeCreate(), but no component of its form maps those paths, so the default write would drop them.');
+        expect(fn() => $tester->call('create'))->toThrow(LogicException::class, 'The resource page [' . CreateHookedPottedPlant::class . '] added [status] in mutateFormDataBeforeCreate(), but no component of its form maps those paths, so the default write would drop them.');
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['beforeValidate', 'afterValidate', 'mutateFormDataBeforeCreate'])
             ->and($this->entityManager()->getRepository(Plant::class)->count())->toBe(0);
@@ -181,7 +181,7 @@ describe('a create', function (): void {
             ->call('create')
             ->assertRedirect();
 
-        expect($this->entityManager()->getRepository(Plant::class)->findAll())->sequence(fn ($plant) => $plant->toBeRecord(name: 'Fern'));
+        expect($this->entityManager()->getRepository(Plant::class)->findAll())->sequence(fn($plant) => $plant->toBeRecord(name: 'Fern'));
     });
 
     it('toasts nothing when its notification title is blank, and still writes and redirects', function (): void {
@@ -190,7 +190,7 @@ describe('a create', function (): void {
             ->assertRedirect()
             ->assertNotNotified();
 
-        expect($this->entityManager()->getRepository(Plant::class)->findAll())->sequence(fn ($plant) => $plant->toBeRecord(name: CreateBarePottedPlant::FILLED_NAME));
+        expect($this->entityManager()->getRepository(Plant::class)->findAll())->sequence(fn($plant) => $plant->toBeRecord(name: CreateBarePottedPlant::FILLED_NAME));
     });
 });
 
@@ -198,7 +198,7 @@ describe('the record it builds', function (): void {
     it('refuses by name a record class whose constructor requires arguments', function (): void {
         $tester = $this->createLiveComponent(CreateArticle::class)->fillForm(['title' => 'Draft']);
 
-        expect(fn () => $tester->call('create'))->toThrow(LogicException::class, 'Cannot map a new record on the resource page [' . CreateArticle::class . ']: ' . Article::class . ' requires constructor arguments, so the mapper cannot build it.');
+        expect(fn() => $tester->call('create'))->toThrow(LogicException::class, 'Cannot map a new record on the resource page [' . CreateArticle::class . ']: ' . Article::class . ' requires constructor arguments, so the mapper cannot build it.');
 
         expect($this->entityManager()->getRepository(Article::class)->count())->toBe(0);
     });
@@ -209,14 +209,14 @@ describe('the record it builds', function (): void {
             ->call('create')
             ->assertRedirect('/create-shapes/lowercased-badges');
 
-        expect($this->entityManager()->getRepository(ConstructorCodedBadge::class)->findAll())->sequence(fn ($badge) => $badge->toBeRecord(code: 'moon', label: 'Moon'));
+        expect($this->entityManager()->getRepository(ConstructorCodedBadge::class)->findAll())->sequence(fn($badge) => $badge->toBeRecord(code: 'moon', label: 'Moon'));
     });
 
     it('refuses by name a key the form writes that the constructor kept another way', function (): void {
         $tester = $this->createLiveComponent(CreateLowercasedBadge::class, ['panelId' => 'create-shapes'])
             ->fillForm(['code' => 'MOON', 'label' => 'Moon']);
 
-        expect(fn () => $tester->call('create'))->toThrow(LogicException::class, 'Cannot map state path "code" onto ' . ConstructorCodedBadge::class . ': no setter can change that property, and it already holds another value');
+        expect(fn() => $tester->call('create'))->toThrow(LogicException::class, 'Cannot map state path "code" onto ' . ConstructorCodedBadge::class . ': no setter can change that property, and it already holds another value');
 
         expect($this->entityManager()->getRepository(ConstructorCodedBadge::class)->count())->toBe(0);
     });
@@ -225,7 +225,7 @@ describe('the record it builds', function (): void {
         $tester = $this->createLiveComponent(CreateLowercasedBadge::class, ['panelId' => 'create-shapes'])
             ->fillForm(['code' => CreateLowercasedBadge::STRAY_CODE, 'label' => 'Stray']);
 
-        expect(fn () => $tester->call('create'))->toThrow(LogicException::class, 'built a [' . CodeKeyedSlate::class . '] in makeRecord(), but its resource');
+        expect(fn() => $tester->call('create'))->toThrow(LogicException::class, 'built a [' . CodeKeyedSlate::class . '] in makeRecord(), but its resource');
 
         expect($this->entityManager()->getRepository(CodeKeyedSlate::class)->count())->toBe(0);
     });
@@ -240,7 +240,7 @@ describe('the record it builds', function (): void {
             ->assertNoRedirect();
 
         expect($tester->render()->crawler()->text())->toContain('This value is already used.')
-            ->and($this->entityManager()->getRepository(ConstructorCodedBadge::class)->findAll())->sequence(fn ($badge) => $badge->toBeRecord(code: 'moon', label: 'Stored'));
+            ->and($this->entityManager()->getRepository(ConstructorCodedBadge::class)->findAll())->sequence(fn($badge) => $badge->toBeRecord(code: 'moon', label: 'Stored'));
     });
 
     it("shows a refusal that names no field in the form's record errors", function (): void {
@@ -253,7 +253,7 @@ describe('the record it builds', function (): void {
             ->call('create')
             ->assertNoRedirect();
 
-        expect($tester->render()->crawler()->filter(Selectors::FORM . ' ' . ActionsSelectors::RECORD_ERROR)->each(static fn (Crawler $error): string => $error->text()))->toBe(['This value is already used.'])
+        expect($tester->render()->crawler()->filter(Selectors::FORM . ' ' . ActionsSelectors::RECORD_ERROR)->each(static fn(Crawler $error): string => $error->text()))->toBe(['This value is already used.'])
             ->and($this->entityManager()->getRepository(CappedHeadline::class)->count())->toBe(1);
     });
 
@@ -272,7 +272,7 @@ describe('the record it builds', function (): void {
             ->fillForm(['name' => 'Kitt Peak'])
             ->call('create');
 
-        expect($this->entityManagerFor(Observatory::class)->getRepository(Observatory::class)->findAll())->sequence(fn ($observatory) => $observatory->toBeRecord(name: 'Kitt Peak'));
+        expect($this->entityManagerFor(Observatory::class)->getRepository(Observatory::class)->findAll())->sequence(fn($observatory) => $observatory->toBeRecord(name: 'Kitt Peak'));
     });
 
     it("asks the form's own reader, rebound to the manager the page writes through", function (): void {
@@ -282,7 +282,7 @@ describe('the record it builds', function (): void {
             ->assertRedirect('/create-shapes/second-manager-spines');
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['key check on a ' . VolumeSpine::class . ' by the reader rebound to the second manager', 'blank-key read on a ' . VolumeSpine::class . ' by the reader rebound to the second manager'])
-            ->and($this->entityManager()->getRepository(VolumeSpine::class)->findAll())->sequence(fn ($spine) => $spine->toBeRecord(code: 'moon', label: 'Moon'));
+            ->and($this->entityManager()->getRepository(VolumeSpine::class)->findAll())->sequence(fn($spine) => $spine->toBeRecord(code: 'moon', label: 'Moon'));
     });
 });
 
@@ -293,13 +293,13 @@ describe('a key still blank after persist()', function (): void {
         $tester = $this->createLiveComponent($page, ['panelId' => 'create-shapes', 'parentRecords' => [$parameter => (string) $parentRecord->id]])
             ->set('data', $data);
 
-        expect(fn () => $tester->call('create'))->toThrow(LogicException::class, "The resource page [{$page}] built a [{$recordClass}] whose identifier is still blank after persist(), so it was not saved. Give every identifier field a form field — a Hidden one for a value the user should not type — or fill it in a prePersist listener, in makeRecord(), or in handleRecordCreation() before calling the parent.{$advice}");
+        expect(fn() => $tester->call('create'))->toThrow(LogicException::class, "The resource page [{$page}] built a [{$recordClass}] whose identifier is still blank after persist(), so it was not saved. Give every identifier field a form field — a Hidden one for a value the user should not type — or fill it in a prePersist listener, in makeRecord(), or in handleRecordCreation() before calling the parent.{$advice}");
 
         expect($this->entityManager()->getRepository($recordClass)->count())->toBe(0);
     })->with([
         'scalar fields' => [
             CreateUnvettedKeyCharm::class,
-            fn (): CharmSatchel => new CharmSatchel('Leather'),
+            fn(): CharmSatchel => new CharmSatchel('Leather'),
             'charm_satchel',
             ['tier' => '2', 'code' => '  ', 'label' => 'Blank'],
             SatchelCharm::class,
@@ -307,7 +307,7 @@ describe('a key still blank after persist()', function (): void {
         ],
         'an association plus a scalar' => [
             CreateShelflessCrock::class,
-            fn (): Larder => new Larder('Cellar'),
+            fn(): Larder => new Larder('Cellar'),
             'larder',
             ['label' => 'Jam'],
             LarderCrock::class,
@@ -318,7 +318,7 @@ describe('a key still blank after persist()', function (): void {
     it("is refused by name when the whole key flattens to '', which stays scheduled and is never written", function (): void {
         $tester = $this->createLiveComponent(CreateUnkeyedLocket::class, ['panelId' => 'create-shapes'])->fillForm(['label' => 'Gold']);
 
-        expect(fn () => $tester->call('create'))->toThrow(LogicException::class, 'The resource page [' . CreateUnkeyedLocket::class . '] built a [' . ClaspedLocket::class . '] whose identifier is still blank after persist(), so it was not saved.');
+        expect(fn() => $tester->call('create'))->toThrow(LogicException::class, 'The resource page [' . CreateUnkeyedLocket::class . '] built a [' . ClaspedLocket::class . '] whose identifier is still blank after persist(), so it was not saved.');
 
         expect(array_map(get_class(...), array_values($this->entityManager()->getUnitOfWork()->getScheduledEntityInsertions())))->toContain(ClaspedLocket::class)
             ->and($this->statementsRun())->toBe([])
@@ -344,7 +344,7 @@ describe('a key still blank after persist()', function (): void {
             ->call('create')
             ->assertRedirect('/create-shapes/unkeyed-lockets');
 
-        expect($this->entityManager()->getRepository(ClaspedLocket::class)->findAll())->sequence(fn ($locket) => $locket->label->toBe(CreateUnkeyedLocket::KEYED_LABEL)->and($locket->value->clasp->code)->toBe(CreateUnkeyedLocket::CLASP_CODE));
+        expect($this->entityManager()->getRepository(ClaspedLocket::class)->findAll())->sequence(fn($locket) => $locket->label->toBe(CreateUnkeyedLocket::KEYED_LABEL)->and($locket->value->clasp->code)->toBe(CreateUnkeyedLocket::CLASP_CODE));
     });
 });
 
@@ -357,7 +357,7 @@ describe('under a parent', function (): void {
 
         $refuse($this->createLiveComponent(CreateUnvettedKeyCharm::class, ['panelId' => 'create-shapes', 'parentRecords' => ['charm_satchel' => (string) $satchel->id]])->set('data', $data));
 
-        expect($this->entityManager()->find(CharmSatchel::class, $satchel->id)?->charms->map(static fn (SatchelCharm $charm): string => $charm->label)->getValues())->toBe(['Old']);
+        expect($this->entityManager()->find(CharmSatchel::class, $satchel->id)?->charms->map(static fn(SatchelCharm $charm): string => $charm->label)->getValues())->toBe(['Old']);
 
         $this->entityManager()->flush();
 
@@ -372,13 +372,13 @@ describe('under a parent', function (): void {
         'by the blank-key read after persist()' => [
             ['tier' => '2', 'code' => '  ', 'label' => 'Blank'],
             function (Testable $tester): void {
-                expect(fn (): Testable => $tester->call('create'))->toThrow(LogicException::class, 'whose identifier is still blank after persist()');
+                expect(fn(): Testable => $tester->call('create'))->toThrow(LogicException::class, 'whose identifier is still blank after persist()');
             },
         ],
         'by persist(), whose refusal is rethrown unchanged' => [
             ['tier' => '', 'code' => 'c', 'label' => 'Null'],
             function (Testable $tester): void {
-                expect(fn (): Testable => $tester->call('create'))->toThrow(EntityMissingAssignedId::class, "missing an assigned ID for field  'tier'");
+                expect(fn(): Testable => $tester->call('create'))->toThrow(EntityMissingAssignedId::class, "missing an assigned ID for field  'tier'");
             },
         ],
     ]);
@@ -394,7 +394,7 @@ describe('under a parent', function (): void {
             ->call('create')
             ->assertRedirect();
 
-        expect($this->entityManager()->find(CharmSatchel::class, $satchel->id)?->charms->map(static fn (SatchelCharm $charm): string => $charm->label)->getValues())->toBe(['Old', 'New'])
+        expect($this->entityManager()->find(CharmSatchel::class, $satchel->id)?->charms->map(static fn(SatchelCharm $charm): string => $charm->label)->getValues())->toBe(['Old', 'New'])
             ->and($this->entityManager()->getConnection()->fetchAllAssociative('SELECT charm_tier, charm_code FROM charm_satchel_charm ORDER BY charm_tier'))->toBe([['charm_tier' => 1, 'charm_code' => 'a'], ['charm_tier' => 2, 'charm_code' => 'd']]);
     });
 
@@ -410,7 +410,7 @@ describe('under a parent', function (): void {
             ->assertNoRedirect();
 
         expect($tester->render()->crawler()->text())->toContain('This value is already used.')
-            ->and($this->entityManager()->getRepository(LarderCrock::class)->findAll())->sequence(fn ($crock) => $crock->toBeRecord(shelf: 'top', label: 'Stored'));
+            ->and($this->entityManager()->getRepository(LarderCrock::class)->findAll())->sequence(fn($crock) => $crock->toBeRecord(shelf: 'top', label: 'Stored'));
     });
 
     it("builds a child whose constructor takes the page's own parent, which both attaches leave alone", function (): void {
@@ -421,7 +421,7 @@ describe('under a parent', function (): void {
             ->call('create')
             ->assertRedirect();
 
-        expect($this->entityManager()->getRepository(MonumentPlaque::class)->findAll())->sequence(fn ($plaque) => $plaque->locale->toBe('en')->and($plaque->value->monument->id)->toBe($monument->id));
+        expect($this->entityManager()->getRepository(MonumentPlaque::class)->findAll())->sequence(fn($plaque) => $plaque->locale->toBe('en')->and($plaque->value->monument->id)->toBe($monument->id));
     });
 
     it('refuses by name a child whose constructor took another parent, saving it under neither', function (): void {
@@ -430,7 +430,7 @@ describe('under a parent', function (): void {
         $tester = $this->createLiveComponent(CreateMonumentPlaque::class, ['panelId' => 'create-shapes', 'parentRecords' => ['monument' => (string) $monument->id]])
             ->fillForm(['locale' => CreateMonumentPlaque::STRANGER_LOCALE, 'inscription' => 'Built 1890']);
 
-        expect(fn () => $tester->call('create'))->toThrow(LogicException::class, 'Cannot write association "monument" onto ' . MonumentPlaque::class . ': no setter can change that property, and it already holds another value');
+        expect(fn() => $tester->call('create'))->toThrow(LogicException::class, 'Cannot write association "monument" onto ' . MonumentPlaque::class . ': no setter can change that property, and it already holds another value');
 
         expect($this->entityManager()->getRepository(MonumentPlaque::class)->count())->toBe(0)
             ->and($this->entityManager()->getRepository(Monument::class)->count())->toBe(1);

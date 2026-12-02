@@ -43,15 +43,15 @@ describe('declaring', function (): void {
         $schema = Action::make('archive')->schemaContainer(Schema::make()->key('page'))->schema($declaration)->getSchema($container = Schema::make()->key('modal'));
 
         expect($schema)->toBe($container)
-            ->and(array_map(static fn (TextInput $field): ?string => $field->getName(), $schema->getComponents()))->toBe(['modal']);
+            ->and(array_map(static fn(TextInput $field): ?string => $field->getName(), $schema->getComponents()))->toBe(['modal']);
     })->with([
-        'form' => [static fn (Schema $form): array => [TextInput::make((string) $form->getKey())]],
-        'schema' => [static fn (Schema $schema): array => [TextInput::make((string) $schema->getKey())]],
-        'infolist' => [static fn (Schema $infolist): array => [TextInput::make((string) $infolist->getKey())]],
+        'form' => [static fn(Schema $form): array => [TextInput::make((string) $form->getKey())]],
+        'schema' => [static fn(Schema $schema): array => [TextInput::make((string) $schema->getKey())]],
+        'infolist' => [static fn(Schema $infolist): array => [TextInput::make((string) $infolist->getKey())]],
     ]);
 
     it('disables the fields of its modal when told, a wizard among them', function (): void {
-        $field = fn (string $host, string $name, string $field): Crawler => $this->createLiveComponent($host)->mountAction($name)->render()->crawler()->filter(Selectors::mountedModal(0) . " input[name=\"{$field}\"]");
+        $field = fn(string $host, string $name, string $field): Crawler => $this->createLiveComponent($host)->mountAction($name)->render()->crawler()->filter(Selectors::mountedModal(0) . " input[name=\"{$field}\"]");
 
         expect($field(SchemaDeclarationHost::class, 'locked', 'title')->attr('disabled'))->not->toBeNull()
             ->and($field(StepwiseActionHost::class, 'sealed', 'name')->attr('disabled'))->not->toBeNull()
@@ -90,7 +90,7 @@ describe('the mounted schema', function (): void {
 
 describe('the host form', function (): void {
     it("takes the form its host hands every action, built under all three names, when it declares none, and only its own when it declares one", function (): void {
-        $field = fn (string $name, string $field): int => $this->createLiveComponent(FallbackFormHost::class)->mountAction($name)->render()->crawler()
+        $field = fn(string $name, string $field): int => $this->createLiveComponent(FallbackFormHost::class)->mountAction($name)->render()->crawler()
             ->filter(Selectors::mountedModal(0) . Selectors::OPEN . ' ' . SchemasSelectors::boundTo("mountedActionsData.0.{$field}"))->count();
 
         expect($field('inherits', 'shared'))->toBe(1)
@@ -122,9 +122,9 @@ describe('a wizard', function (): void {
     });
 
     it('keeps the wizard a modifyWizardUsing() closure only modifies, and renders the one it hands back instead', function (): void {
-        $wizard = fn (string $name): Crawler => $this->createLiveComponent(StepwiseActionHost::class)->mountAction($name)->render()->crawler()->filter(Selectors::mountedModal(0) . ' ' . SchemasSelectors::WIZARD);
+        $wizard = fn(string $name): Crawler => $this->createLiveComponent(StepwiseActionHost::class)->mountAction($name)->render()->crawler()->filter(Selectors::mountedModal(0) . ' ' . SchemasSelectors::WIZARD);
 
         expect($wizard('retouched'))->toContainElement('[data-tour="retouched"] ' . SchemasSelectors::WIZARD_STEP_BUTTON, 'check 01 Account')
-            ->and($wizard('replaced')->filter(SchemasSelectors::WIZARD_STEP_BUTTON)->each(static fn (Crawler $step): string => $step->text()))->toBe(['check 01 Replacement']);
+            ->and($wizard('replaced')->filter(SchemasSelectors::WIZARD_STEP_BUTTON)->each(static fn(Crawler $step): string => $step->text()))->toBe(['check 01 Replacement']);
     });
 });

@@ -24,8 +24,7 @@ class DateTimeStateCast implements StateCast
         protected string $internalFormat,
         protected string $timezone,
         protected ?string $objectClass = null,
-    ) {
-    }
+    ) {}
 
     public function get(mixed $state): DateTimeImmutable|DateTime|string|null
     {

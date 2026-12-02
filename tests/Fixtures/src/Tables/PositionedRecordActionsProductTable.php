@@ -51,12 +51,11 @@ class PositionedRecordActionsProductTable implements InteractsWithActions, Inter
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
-        $sealed = static fn (Product $record): bool => $record->name === 'Sealed';
+        $sealed = static fn(Product $record): bool => $record->name === 'Sealed';
 
         return $table
             ->query($this->entityManager->createQueryBuilder()->select('product')->from(Product::class, 'product'))
@@ -67,12 +66,12 @@ class PositionedRecordActionsProductTable implements InteractsWithActions, Inter
             ->recordActions([Action::make('discard')])
             ->recordActions([
                 $this->logged('open')->hidden($sealed),
-                Action::make('restock')->hidden(static fn (Product $record): bool => in_array($record->name, ['Lamp', 'Sealed'], true)),
+                Action::make('restock')->hidden(static fn(Product $record): bool => in_array($record->name, ['Lamp', 'Sealed'], true)),
                 Action::make('ship')->button()->hidden($sealed),
                 Action::make('weigh')->size(Size::Large)->hidden($sealed),
                 ActionGroup::make([$this->logged('rename')->hidden($sealed)]),
-            ], position: array_find(RecordActionsPosition::cases(), fn (RecordActionsPosition $case): bool => $case->name === $this->position))
-            ->recordCheckboxPosition(array_find(RecordCheckboxPosition::cases(), fn (RecordCheckboxPosition $case): bool => $case->name === $this->checkboxPosition))
+            ], position: array_find(RecordActionsPosition::cases(), fn(RecordActionsPosition $case): bool => $case->name === $this->position))
+            ->recordCheckboxPosition(array_find(RecordCheckboxPosition::cases(), fn(RecordCheckboxPosition $case): bool => $case->name === $this->checkboxPosition))
             ->toolbarActions($this->selectable ? [BulkAction::make('archive')] : []);
     }
 

@@ -21,6 +21,5 @@ class RackSlot
         public string $bay,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

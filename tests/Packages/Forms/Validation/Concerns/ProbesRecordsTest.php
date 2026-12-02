@@ -17,12 +17,12 @@ it('refuses to probe through a reader with no entity manager, naming the arm and
         ->setConstraintValidatorFactory(new ConstraintValidatorFactory([UniqueValueValidator::class => new UniqueValueValidator(new AssociationReader())]))
         ->getValidator();
 
-    expect(fn (): ConstraintViolationListInterface => $validator->validate('Lamp', new UniqueValue(Product::class, 'name')))
+    expect(fn(): ConstraintViolationListInterface => $validator->validate('Lamp', new UniqueValue(Product::class, 'name')))
         ->toThrow(LogicException::class, 'unique() needs a Doctrine entity manager to probe [' . Product::class . '::$name], and none is registered.');
 });
 
 it('refuses a property the entity does not map, naming the fields it does, before any statement', function (): void {
-    expect(fn () => $this::getContainer()->get(ValidatorInterface::class)->validate('Lamp', new UniqueValue(Product::class, 'title')))
+    expect(fn() => $this::getContainer()->get(ValidatorInterface::class)->validate('Lamp', new UniqueValue(Product::class, 'title')))
         ->toThrow(LogicException::class, 'unique() probes [Sylament\Tests\Fixtures\Entity\Product] by [title], which is not a mapped field of that entity. Name a field it maps: [id], [name].')
         ->and($this->statementsRun())->toBe([]);
 });
@@ -31,6 +31,6 @@ it('binds the value as sylament_probe_0, a name the modifier can rebind', functi
     $this->seed(new Product('Lamp'));
     $validator = $this::getContainer()->get(ValidatorInterface::class);
 
-    expect($validator->validate('Desk', new UniqueValue(Product::class, 'name', modifyQueryUsing: static fn (QueryBuilder $query): QueryBuilder => $query->setParameter('sylament_probe_0', 'Lamp'))))->toHaveCount(1)
-        ->and($validator->validate('Lamp', new UniqueValue(Product::class, 'name', modifyQueryUsing: static fn (QueryBuilder $query): QueryBuilder => $query->setParameter('sylament_probe_0', 'Desk'))))->toHaveCount(0);
+    expect($validator->validate('Desk', new UniqueValue(Product::class, 'name', modifyQueryUsing: static fn(QueryBuilder $query): QueryBuilder => $query->setParameter('sylament_probe_0', 'Lamp'))))->toHaveCount(1)
+        ->and($validator->validate('Lamp', new UniqueValue(Product::class, 'name', modifyQueryUsing: static fn(QueryBuilder $query): QueryBuilder => $query->setParameter('sylament_probe_0', 'Desk'))))->toHaveCount(0);
 });

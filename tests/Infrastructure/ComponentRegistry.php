@@ -34,7 +34,7 @@ final class ComponentRegistry
 
         return self::keyedByShortName(array_filter(
             self::components(),
-            static fn (string $class): bool => is_subclass_of($class, $contract),
+            static fn(string $class): bool => is_subclass_of($class, $contract),
         ));
     }
 
@@ -52,7 +52,7 @@ final class ComponentRegistry
 
         return self::keyedByShortName(array_filter(
             self::components(),
-            static fn (string $class): bool => self::uses(new ReflectionClass($class), $trait),
+            static fn(string $class): bool => self::uses(new ReflectionClass($class), $trait),
         ));
     }
 

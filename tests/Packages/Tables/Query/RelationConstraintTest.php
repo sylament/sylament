@@ -40,7 +40,7 @@ describe('existsLike()', function (): void {
             $query->where(RelationConstraint::existsLike($query, $resolved, $term, forceCaseInsensitive: false));
 
             return [
-                array_map(static fn (Garden|Seedling $record): string => $record->name, $query->getQuery()->getResult()),
+                array_map(static fn(Garden|Seedling $record): string => $record->name, $query->getQuery()->getResult()),
                 $query->getAllAliases(),
                 $query->getParameter('sylament_search_0')?->getValue(),
             ];
@@ -66,7 +66,7 @@ describe('existsLike()', function (): void {
             RelationConstraint::existsLike($query, RelationPathResolver::analyseQueryPath($query, 'plants.name') ?? throw new LogicException(), 'Moss', forceCaseInsensitive: false),
         ));
 
-        expect(array_map(static fn (Garden $garden): string => $garden->name, $query->getQuery()->getResult()))->toBe(['Kew', 'Wisley'])
+        expect(array_map(static fn(Garden $garden): string => $garden->name, $query->getQuery()->getResult()))->toBe(['Kew', 'Wisley'])
             ->and($query->getDQL())->toContain('FROM ' . Garden::class . ' sy_x0 JOIN sy_x0.seedlings sy_x0_0')
             ->and($query->getDQL())->toContain('FROM ' . Garden::class . ' sy_x1 JOIN sy_x1.plants sy_x1_0');
     });
@@ -93,10 +93,10 @@ describe('existsLike()', function (): void {
 
         expect($exists)->toBe(sprintf($subselect, $owner::class))
             ->and($found)->toHaveCount(1)
-            ->and($found[0]->seedlings->map(static fn (Seedling $seedling): string => $seedling->name)->toArray())->toBe(['Leek']);
+            ->and($found[0]->seedlings->map(static fn(Seedling $seedling): string => $seedling->name)->toArray())->toBe(['Leek']);
     })->with([
         'two scalars' => [
-            fn (): array => [new Terrace(1, 1), new Terrace(1, 2), []],
+            fn(): array => [new Terrace(1, 1), new Terrace(1, 2), []],
             'EXISTS (SELECT sy_x0.estate FROM %s sy_x0 JOIN sy_x0.seedlings sy_x0_0 WHERE sy_x0.estate = owner.estate AND sy_x0.number = owner.number AND sy_x0_0.name LIKE :sylament_search_0)',
         ],
         'an association and a scalar' => [
@@ -127,7 +127,7 @@ describe('a related field holding no character data', function (): void {
             return RelationConstraint::existsLike($query, RelationPathResolver::analyseQueryPath($query, 'garden.id') ?? throw new LogicException(), '1', forceCaseInsensitive: false);
         };
 
-        $like = static fn (string $exists): string => mb_substr($exists, mb_strrpos($exists, ' AND ') + 5, -1);
+        $like = static fn(string $exists): string => mb_substr($exists, mb_strrpos($exists, ' AND ') + 5, -1);
 
         expect($like($exists($this->platformEntityManager(TestPlatform::PostgreSql))))->toBe("CONCAT(sy_x0_0.id, '') LIKE :sylament_search_0")
             ->and($like($exists($this->platformEntityManager(TestPlatform::MySql))))->toBe('sy_x0_0.id LIKE :sylament_search_0')
@@ -142,6 +142,6 @@ describe('a related field holding no character data', function (): void {
         $query = $this->entityManager()->createQueryBuilder()->select('seedling')->from(Seedling::class, 'seedling');
         $query->where(RelationConstraint::existsLike($query, RelationPathResolver::analyseQueryPath($query, 'garden.id') ?? throw new LogicException(), (string) $oak->garden->id, forceCaseInsensitive: null));
 
-        expect(array_map(static fn (Seedling $seedling): string => $seedling->name, $query->getQuery()->getResult()))->toBe(['Oak']);
+        expect(array_map(static fn(Seedling $seedling): string => $seedling->name, $query->getQuery()->getResult()))->toBe(['Oak']);
     });
 });

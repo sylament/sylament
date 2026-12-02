@@ -34,8 +34,8 @@ beforeEach(function (): void {
 it('answers a result per matching record, titled by the record and linked to its edit page, with no details or actions', function (): void {
     $this->seed($landing = new Article('Moon landing'), $harvest = new Article('Harvest moon'), new Article('Sunrise'));
 
-    $results = array_map(fn (GlobalSearchResult $result): array => [$result->title, $result->url, $result->details, $result->actions], $this->resources->get(ArticleResource::class)->getGlobalSearchResults('moon'));
-    usort($results, static fn (array $one, array $other): int => strcmp((string) $one[0], (string) $other[0]));
+    $results = array_map(fn(GlobalSearchResult $result): array => [$result->title, $result->url, $result->details, $result->actions], $this->resources->get(ArticleResource::class)->getGlobalSearchResults('moon'));
+    usort($results, static fn(array $one, array $other): int => strcmp((string) $one[0], (string) $other[0]));
 
     expect($results)->toBe([
         ['Harvest moon', "http://localhost/search/articles/{$harvest->id}/edit", [], []],
@@ -44,7 +44,7 @@ it('answers a result per matching record, titled by the record and linked to its
 });
 
 it('stops at fifty results, or at a lower limit of its own, in the order its own query reads them', function (): void {
-    $this->seed(...array_map(fn (int $number): Article => new Article(sprintf('Moon %02d', $number)), range(51, 1)));
+    $this->seed(...array_map(fn(int $number): Article => new Article(sprintf('Moon %02d', $number)), range(51, 1)));
 
     expect($this->resources->get(ArticleResource::class)->getGlobalSearchResults('Moon'))->toHaveCount(50)
         ->and($this->globalSearchTitles($this->resources->get(CuratedArticleSearchResource::class)->getGlobalSearchResults('Moon')))->toBe(['Moon 01', 'Moon 02']);
@@ -62,13 +62,13 @@ it('spends its limit before it drops a hit with no URL, so fewer results come ba
 
     $results = $this->resources->get(CuratedArticleSearchResource::class)->getGlobalSearchResults('a');
 
-    expect(array_map(fn (GlobalSearchResult $result): array => [$result->title, $result->url], $results))->toBe([['Beta', 'http://localhost/search/curated-article-searches']]);
+    expect(array_map(fn(GlobalSearchResult $result): array => [$result->title, $result->url], $results))->toBe([['Beta', 'http://localhost/search/curated-article-searches']]);
 });
 
 it('links a hit to the view page, else the edit page, else the index, and drops it with no page at all', function (): void {
     $this->seed($moon = new Article('Moon'));
 
-    $url = fn (string $class): array => array_map(fn (GlobalSearchResult $result): string => $result->url, $this->resources->get($class)->getGlobalSearchResults('Moon'));
+    $url = fn(string $class): array => array_map(fn(GlobalSearchResult $result): string => $result->url, $this->resources->get($class)->getGlobalSearchResults('Moon'));
 
     expect($url(AnnotatedArticleSearchResource::class))->toBe(["http://localhost/search/annotated-article-searches/{$moon->id}"])
         ->and($url(ArticleResource::class))->toBe(["http://localhost/search/articles/{$moon->id}/edit"])
@@ -85,20 +85,20 @@ it('opens a composite-keyed hit on the edit page of its own record', function (s
     expect($results)->toHaveCount(1)
         ->and($this->visit((string) parse_url($results[0]->url, PHP_URL_PATH))->filter(Selectors::field('note'))->attr('value'))->toBe('First');
 })->with([
-    'scalar fields' => fn (): array => [OrderLineResource::class, new OrderLine(order: 7, line: 2, note: 'First'), new OrderLine(order: 2, line: 7, note: 'Second')],
-    'an association plus a scalar' => fn (): array => [InvoiceLineResource::class, new InvoiceLine(new Invoice(7), line: 2, note: 'First'), new InvoiceLine(new Invoice(2), line: 7, note: 'Second')],
+    'scalar fields' => fn(): array => [OrderLineResource::class, new OrderLine(order: 7, line: 2, note: 'First'), new OrderLine(order: 2, line: 7, note: 'Second')],
+    'an association plus a scalar' => fn(): array => [InvoiceLineResource::class, new InvoiceLine(new Invoice(7), line: 2, note: 'First'), new InvoiceLine(new Invoice(2), line: 7, note: 'Second')],
 ]);
 
 it("titles, details and arms a hit through the resource's hooks, binding each action to the hit unless it has a record of its own", function (): void {
     $this->seed(new Article('Moon landing'), new Article('Harvest moon'));
 
     $results = $this->resources->get(AnnotatedArticleSearchResource::class)->getGlobalSearchResults('moon');
-    usort($results, fn (GlobalSearchResult $a, GlobalSearchResult $b): int => strcmp((string) $b->title, (string) $a->title));
+    usort($results, fn(GlobalSearchResult $a, GlobalSearchResult $b): int => strcmp((string) $b->title, (string) $a->title));
 
-    expect(array_map(fn (GlobalSearchResult $result): array => [
+    expect(array_map(fn(GlobalSearchResult $result): array => [
         $result->title instanceof Markup ? (string) $result->title : null,
         $result->details,
-        array_map(fn (Action $action): string => $action->getRecord()->title, $result->actions),
+        array_map(fn(Action $action): string => $action->getRecord()->title, $result->actions),
     ], $results))->toBe([
         ['<b>Moon landing</b>', ['Title' => 'Moon landing', 'Words' => '2'], ['Moon landing', 'Pinned', 'Moon landing']],
         ['<b>Harvest moon</b>', ['Harvest moon'], ['Harvest moon', 'Pinned', 'Harvest moon']],
@@ -118,7 +118,7 @@ it('needs every word of the term to match one searchable attribute or another, a
     $ash->garden = $kew;
     $this->seed($kew, $wisley, $kewOak, $wisleyOak, $ash);
 
-    $urls = fn (string $search): array => array_map(fn (GlobalSearchResult $result): string => $result->url, $this->resources->get(SeedlingGardenSearchResource::class)->getGlobalSearchResults($search));
+    $urls = fn(string $search): array => array_map(fn(GlobalSearchResult $result): string => $result->url, $this->resources->get(SeedlingGardenSearchResource::class)->getGlobalSearchResults($search));
 
     expect($urls('oak KEW'))->toBe(["/seedlings/{$kewOak->id}"])
         ->and($urls('oak'))->toEqualCanonicalizing(["/seedlings/{$kewOak->id}", "/seedlings/{$wisleyOak->id}"])
@@ -156,7 +156,7 @@ it("folds case where forced on, keeps it where forced off, and leaves it to the 
 it('refuses a dotted attribute whose head its query fetch-joins as a collection, before the first search runs a statement', function (): void {
     $this->seed(new Garden('Kew'));
 
-    expect(fn (): array => $this->resources->get(FetchJoinedGardenSearchResource::class)->getGlobalSearchResults('Kew'))
+    expect(fn(): array => $this->resources->get(FetchJoinedGardenSearchResource::class)->getGlobalSearchResults('Kew'))
         ->toThrow(LogicException::class, '[seedlings]')
         ->and($this->statementsRun())->toBe([]);
 });

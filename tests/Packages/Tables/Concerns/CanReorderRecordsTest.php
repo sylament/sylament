@@ -88,7 +88,7 @@ describe('reorderTable()', function (): void {
 
         expect($start)->toBeInt()
             ->and($commit)->toBeInt()
-            ->and(array_map(static fn (string $sql): string => mb_substr($sql, 0, 17), array_slice($statements, (int) $start + 1, (int) $commit - (int) $start - 1)))
+            ->and(array_map(static fn(string $sql): string => mb_substr($sql, 0, 17), array_slice($statements, (int) $start + 1, (int) $commit - (int) $start - 1)))
             ->toBe(array_fill(0, 3, 'UPDATE LarderJar '));
     });
 
@@ -115,7 +115,7 @@ describe('reorderTable()', function (): void {
         $this->createLiveComponent(LockableReorderLarderJarTable::class)
             ->call('reorderTable', ['order' => [(string) $apple->id, ...array_map(strval(...), range(100_001, 101_999)), (string) $banana->id]]);
 
-        expect(array_filter($this->statementsRun(), static fn (string $sql): bool => str_contains($sql, ' IN (')))->toHaveCount(2)
+        expect(array_filter($this->statementsRun(), static fn(string $sql): bool => str_contains($sql, ' IN (')))->toHaveCount(2)
             ->and($this->reload($apple)->position)->toBe(1)
             ->and($this->reload($banana)->position)->toBe(2001);
     });
@@ -131,7 +131,7 @@ describe('reorderTable()', function (): void {
     });
 
     it('refuses to reorder records the table does not query', function (): void {
-        expect(fn () => $this->createLiveComponent(LockableReorderLarderJarTable::class, ['variants' => ['arrayRecords']])->call('reorderTable', ['order' => ['plum']]))
+        expect(fn() => $this->createLiveComponent(LockableReorderLarderJarTable::class, ['variants' => ['arrayRecords']])->call('reorderTable', ['order' => ['plum']]))
             ->toThrow(LogicException::class, 'Table [' . LockableReorderLarderJarTable::class . '] reorders records it does not query; a position column is written through the [query()] and [relationship()] lanes only.');
     });
 });
@@ -140,14 +140,14 @@ describe('moveTableRecord()', function (): void {
     it('swaps a record with its neighbour in the direction it moves, writing the whole order through reorderTable()', function (string $direction, array $labels): void {
         $this->seed($apple = new LarderJar('Apple', position: 1), $banana = new LarderJar('Banana', position: 2), $cherry = new LarderJar('Cherry', position: 3));
         $jars = ['Apple' => $apple, 'Banana' => $banana, 'Cherry' => $cherry];
-        $order = implode(',', array_map(static fn (string $label): string => (string) $jars[$label]->id, $labels));
+        $order = implode(',', array_map(static fn(string $label): string => (string) $jars[$label]->id, $labels));
 
         $this->createLiveComponent(LockableReorderLarderJarTable::class)
             ->call('toggleTableReordering')
             ->call('moveTableRecord', ['recordKey' => (string) $banana->id, 'direction' => $direction]);
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(["before {$order}", "after {$order}"])
-            ->and(array_map(fn (string $label): int => $this->reload($jars[$label])->position, $labels))->toBe([1, 2, 3]);
+            ->and(array_map(fn(string $label): int => $this->reload($jars[$label])->position, $labels))->toBe([1, 2, 3]);
     })->with([
         'up' => ['up', ['Banana', 'Apple', 'Cherry']],
         'down' => ['down', ['Apple', 'Cherry', 'Banana']],

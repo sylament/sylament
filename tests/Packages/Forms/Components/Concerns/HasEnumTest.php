@@ -16,13 +16,13 @@ describe('enum()', function (): void {
     it('offers the cases of the enum a field is given and reads its state as the case', function (): void {
         $tester = $this->createLiveComponent(RadioForm::class);
 
-        expect($tester->render()->crawler()->filter('[aria-labelledby="form.mode-label"] ' . Selectors::RADIO)->each(static fn (Crawler $input): ?string => $input->attr('value')))->toBe(['standard', 'express', 'courier', 'pickup'])
+        expect($tester->render()->crawler()->filter('[aria-labelledby="form.mode-label"] ' . Selectors::RADIO)->each(static fn(Crawler $input): ?string => $input->attr('value')))->toBe(['standard', 'express', 'courier', 'pickup'])
             ->and($tester->fillForm(['mode' => 'express'])->component()->getSchema('form')->getComponent('mode')?->getState())->toBe(DeliveryMode::Express);
     });
 
     it('keys the options of a pure enum by case name, yet refuses it at the first render, naming the field and the enum', function (): void {
         expect(Radio::make('suit')->options(PlainSuit::class)->getOptions())->toBe(['Hearts' => 'Hearts', 'Spades' => 'Spades'])
-            ->and(fn () => $this->renderSchemaComponent(Radio::make('suit')->options(PlainSuit::class)))
+            ->and(fn() => $this->renderSchemaComponent(Radio::make('suit')->options(PlainSuit::class)))
             ->toThrow(RuntimeError::class, 'The [suit] field was given the enum [' . PlainSuit::class . '], which is not a backed enum, so its cases cannot round-trip through form state. Back the enum with string or int values.');
     });
 });

@@ -25,8 +25,7 @@ final readonly class RoutingReportController
     public function __construct(
         private CurrentPanel $currentPanel,
         private PanelRegistry $panels,
-    ) {
-    }
+    ) {}
 
     public function __invoke(Request $request, int $year): Response
     {

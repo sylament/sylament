@@ -44,13 +44,12 @@ class RecordsLaneCellsTable implements InteractsWithActions, InteractsWithTable
 
     public function __construct(
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
         return $table
-            ->records(fn (): array => [
+            ->records(fn(): array => [
                 ['__key' => 'north', 'title' => 'North shelf', 'note' => 'Dry', 'code' => 'AB', 'shelf' => 'Top', 'shelved' => true, 'motto' => 'Up', 'secret' => 'Key', 'aside' => 'Cold', 'stamp' => 'Old', 'grade' => 2, 'tint' => 'red', 'opener' => 'Open', 'plain' => 'North'],
                 ['__key' => 'south', 'title' => 'South shelf', 'note' => 'Damp', 'code' => 'CD', 'shelf' => '', 'shelved' => false, 'motto' => 'Down', 'secret' => 'Lock', 'aside' => 'Warm', 'stamp' => 'New', 'grade' => 1, 'tint' => 'blue', 'opener' => 'Open', 'plain' => 'South'],
             ])
@@ -81,7 +80,7 @@ class RecordsLaneCellsTable implements InteractsWithActions, InteractsWithTable
                     ])
                     ->updateStateUsing($this->recorder('code')),
                 TextInputColumn::make('shelf')
-                    ->constraint(new NotBlank(message: 'Name the shelf.'), static fn (array $record): bool => ($record['shelved'] ?? null) === true)
+                    ->constraint(new NotBlank(message: 'Name the shelf.'), static fn(array $record): bool => ($record['shelved'] ?? null) === true)
                     ->updateStateUsing($this->recorder('shelf')),
                 TextInputColumn::make('motto')
                     ->constraint(new Length(max: 3))
@@ -95,10 +94,10 @@ class RecordsLaneCellsTable implements InteractsWithActions, InteractsWithTable
                     ->updateStateUsing($this->recorder('stamp')),
                 SelectColumn::make('grade')
                     ->options([1 => 'One', 2 => 'Two', 3 => 'Three'])
-                    ->disableOptionWhen(static fn (int|string $value): bool => (int) $value === 3)
+                    ->disableOptionWhen(static fn(int|string $value): bool => (int) $value === 3)
                     ->updateStateUsing($this->recorder('grade')),
                 SelectColumn::make('tint')
-                    ->options(static fn (array $record): array => self::keyOf($record) === 'north' ? ['red' => 'Red', 'pink' => 'Pink'] : ['blue' => 'Blue', 'teal' => 'Teal'])
+                    ->options(static fn(array $record): array => self::keyOf($record) === 'north' ? ['red' => 'Red', 'pink' => 'Pink'] : ['blue' => 'Blue', 'teal' => 'Teal'])
                     ->updateStateUsing($this->recorder('tint')),
                 TextColumn::make('opener')->action(function (array $record): string {
                     $this->hookLog->record('open ' . self::keyOf($record));

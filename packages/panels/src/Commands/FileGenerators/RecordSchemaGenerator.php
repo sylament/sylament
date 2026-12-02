@@ -48,8 +48,7 @@ final readonly class RecordSchemaGenerator
 
     public function __construct(
         private ManagerRegistry $managerRegistry,
-    ) {
-    }
+    ) {}
 
     /**
      * @param ClassMetadata<object> $metadata
@@ -127,7 +126,7 @@ final readonly class RecordSchemaGenerator
             $uses[] = TextColumn::class;
             $form[] = $this->chain("Select::make('{$association}')", [
                 "relationship('{$association}', '{$titleAttribute}')",
-                ...(array_any($mapping->joinColumns, static fn (JoinColumnMapping $joinColumn): bool => $joinColumn->nullable === false) ? ['required()'] : []),
+                ...(array_any($mapping->joinColumns, static fn(JoinColumnMapping $joinColumn): bool => $joinColumn->nullable === false) ? ['required()'] : []),
             ], self::FORM_INDENT);
             $table[] = $this->chain("TextColumn::make('{$association}.{$titleAttribute}')", ['searchable()'], self::TABLE_INDENT);
         }
@@ -264,6 +263,6 @@ final readonly class RecordSchemaGenerator
             return $indent . $component . ',';
         }
 
-        return $indent . $component . "\n" . implode("\n", array_map(static fn (string $modifier): string => "{$indent}    ->{$modifier}", $modifiers)) . ',';
+        return $indent . $component . "\n" . implode("\n", array_map(static fn(string $modifier): string => "{$indent}    ->{$modifier}", $modifiers)) . ',';
     }
 }

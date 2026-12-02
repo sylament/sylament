@@ -47,7 +47,7 @@ final class RuleHookFixture
      */
     public static function rule(array $paths, string $body): string
     {
-        return "---\npaths:\n" . implode('', array_map(static fn (string $path): string => "  - \"{$path}\"\n", $paths)) . "description: A rule.\n---\n" . $body;
+        return "---\npaths:\n" . implode('', array_map(static fn(string $path): string => "  - \"{$path}\"\n", $paths)) . "description: A rule.\n---\n" . $body;
     }
 
     /**

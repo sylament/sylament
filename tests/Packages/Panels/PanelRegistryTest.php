@@ -43,7 +43,7 @@ it('refuses two providers claiming one id, naming both', function (): void {
         }
     };
 
-    expect(fn (): array => new PanelRegistry([new AdminPanelProvider(), $twin])->all())->toThrow(
+    expect(fn(): array => new PanelRegistry([new AdminPanelProvider(), $twin])->all())->toThrow(
         LogicException::class,
         sprintf('Panel "admin" is registered by both %s and %s.', AdminPanelProvider::class, $twin::class),
     );
@@ -73,7 +73,7 @@ it('answers the panel marked default(), and refuses a registry where none is', f
     };
 
     expect(new PanelRegistry([$plain, $marked])->getDefault()->getId())->toBe('panel-marked')
-        ->and(fn (): Panel => new PanelRegistry([$plain])->getDefault())->toThrow(
+        ->and(fn(): Panel => new PanelRegistry([$plain])->getDefault())->toThrow(
             NoDefaultPanelSetException::class,
             'No default panel is set. You may do this with the `default()` method inside a panel provider.',
         );
@@ -83,24 +83,24 @@ it('answers the provider class that built a panel, and refuses an unknown id', f
     $registry = $this::getContainer()->get(PanelRegistry::class);
 
     expect($registry->getProviderClass('admin'))->toBe(AdminPanelProvider::class)
-        ->and(fn (): string => $registry->getProviderClass('missing'))->toThrow(LogicException::class, 'No panel with the ID "missing" is registered.');
+        ->and(fn(): string => $registry->getProviderClass('missing'))->toThrow(LogicException::class, 'No panel with the ID "missing" is registered.');
 });
 
 it('refuses to be read while a provider builds its panel, naming the provider and the panel to use', function (): void {
     $this::getContainer()->get(BuildTimeRead::class)->reads = BuildTimeRead::RESOURCE_PANEL;
 
-    expect(fn (): array => $this::getContainer()->get(PanelRegistry::class)->all())->toThrow(
+    expect(fn(): array => $this::getContainer()->get(PanelRegistry::class)->all())->toThrow(
         LogicException::class,
         sprintf('The panels were asked for while %s::panel() builds a panel, so none exists yet', GreetingAPanelProvider::class),
     )
-        ->and(fn (): array => $this::getContainer()->get(PanelRegistry::class)->all())->toThrow(LogicException::class, 'Use the Panel that panel() or register() receives instead.');
+        ->and(fn(): array => $this::getContainer()->get(PanelRegistry::class)->all())->toThrow(LogicException::class, 'Use the Panel that panel() or register() receives instead.');
 });
 
 it('refuses to be read while a provider is built, before its panel() runs, naming a panel provider', function (): void {
     $this::bootKernel(['environment' => 'constructor_reading_provider']);
     $this::getContainer()->get(BuildTimeRead::class)->reads = BuildTimeRead::PROVIDER_CONSTRUCTOR;
 
-    expect(fn (): array => $this::getContainer()->get(PanelRegistry::class)->all())->toThrow(
+    expect(fn(): array => $this::getContainer()->get(PanelRegistry::class)->all())->toThrow(
         LogicException::class,
         'The panels were asked for while a panel provider builds a panel, so none exists yet',
     );

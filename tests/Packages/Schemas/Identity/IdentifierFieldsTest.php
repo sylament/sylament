@@ -35,7 +35,7 @@ describe('printable', function (): void {
     ]);
 
     it('refuses a value with no printed form', function (mixed $value): void {
-        expect(fn (): string => RecordKey::fromValues($this->entityManager(), CodeKeyedSlate::class, [$value]))
+        expect(fn(): string => RecordKey::fromValues($this->entityManager(), CodeKeyedSlate::class, [$value]))
             ->toThrow(LogicException::class, sprintf('The identifier of [%s] is not a printable value.', CodeKeyedSlate::class));
     })->with([
         'null' => [null],
@@ -47,7 +47,7 @@ describe('printable', function (): void {
     ]);
 
     it('names a value object it refuses by what it prints', function (): void {
-        expect(fn (): string => RecordKey::fromValues($this->entityManager(), CodeKeyedSlate::class, [new Cipher('  ')]))
+        expect(fn(): string => RecordKey::fromValues($this->entityManager(), CodeKeyedSlate::class, [new Cipher('  ')]))
             ->toThrow(LogicException::class, sprintf('The identifier of [%s] is not a printable value. It holds code "  ".', CodeKeyedSlate::class));
     });
 
@@ -67,8 +67,8 @@ describe('decode through the writer', function (): void {
         expect($decoded)->toEqual($identifier)
             ->and(RecordKey::of($em, $em->find($record::class, $decoded ?? []) ?? throw new LogicException('No record found.')))->toBe($key);
     })->with([
-        'a single uuid' => fn (): array => [new RawUuidCrate(Uuid::fromString('a1b2c3d4-0000-4000-8000-000000000001')), 'a1b2c3d4-0000-4000-8000-000000000001', ['id' => Uuid::fromString('a1b2c3d4-0000-4000-8000-000000000001')]],
-        'a uuid half' => fn (): array => [new RawUuidPallet(Uuid::fromString('b1b2c3d4-0000-4000-8000-000000000001'), 'north'), 'b1b2c3d4-0000-4000-8000-000000000001~north', ['batch' => Uuid::fromString('b1b2c3d4-0000-4000-8000-000000000001'), 'lane' => 'north']],
+        'a single uuid' => fn(): array => [new RawUuidCrate(Uuid::fromString('a1b2c3d4-0000-4000-8000-000000000001')), 'a1b2c3d4-0000-4000-8000-000000000001', ['id' => Uuid::fromString('a1b2c3d4-0000-4000-8000-000000000001')]],
+        'a uuid half' => fn(): array => [new RawUuidPallet(Uuid::fromString('b1b2c3d4-0000-4000-8000-000000000001'), 'north'), 'b1b2c3d4-0000-4000-8000-000000000001~north', ['batch' => Uuid::fromString('b1b2c3d4-0000-4000-8000-000000000001'), 'lane' => 'north']],
     ]);
 
     it('refuses every spelling of a raw-bytes uuid but the one its value prints, without a statement', function (string $key): void {
@@ -149,6 +149,6 @@ describe('shape checks', function (): void {
         $query->where(IdentifierConstraint::equals($query, 'v', SubtypedVoucher::class, $key, 'key'));
 
         expect($key)->toBe('legacy-token~7~12=2E25~1')
-            ->and(array_map(fn (SubtypedVoucher $voucher): string => $voucher->note, $query->getQuery()->getResult()))->toBe(['kept']);
+            ->and(array_map(fn(SubtypedVoucher $voucher): string => $voucher->note, $query->getQuery()->getResult()))->toBe(['kept']);
     })->skip(TestPlatform::current() === TestPlatform::PostgreSql, 'PostgreSQL declares a native uuid type, so a guid column there cannot hold a non-UUID value.');
 });

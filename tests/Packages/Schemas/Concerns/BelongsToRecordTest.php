@@ -57,7 +57,7 @@ describe('the binding', function (): void {
     });
 
     it("stops claiming a binding of its own once a closure record has resolved to nothing", function (): void {
-        $schema = Schema::make()->record(fn (): ?object => null);
+        $schema = Schema::make()->record(fn(): ?object => null);
 
         expect($schema->hasOwnRecord())->toBeTrue()
             ->and($schema->getRecord())->toBeNull()
@@ -77,14 +77,14 @@ describe('the binding', function (): void {
     });
 
     it('refuses by name a class whose constructor requires arguments', function (): void {
-        expect(fn (): ?object => Schema::make()->record(Invoice::class)->getRecordInstance())->toThrow(
+        expect(fn(): ?object => Schema::make()->record(Invoice::class)->getRecordInstance())->toThrow(
             LogicException::class,
             'Cannot map a new record onto the schema: ' . Invoice::class . ' requires constructor arguments, so the mapper cannot build it. Give the constructor defaults, or hand the schema a record built with its arguments, through record().',
         );
     });
 
     it('surfaces reflection for a class it cannot reach', function (string $class): void {
-        expect(fn (): ?object => Schema::make()->record($class)->getRecordInstance())->toThrow(ReflectionException::class);
+        expect(fn(): ?object => Schema::make()->record($class)->getRecordInstance())->toThrow(ReflectionException::class);
     })->with([
         'a private constructor' => SealedCard::class,
         'no such class' => 'Sylament\Tests\Fixtures\Schemas\Record\MissingCard',
@@ -98,7 +98,7 @@ describe('fill() from an object', function (): void {
         $card->shelfMark = 'Private';
 
         $schema = $this->host->mapping(
-            TextInput::make('title')->afterStateHydrated(fn (TextInput $component, string $state): mixed => $component->state(ucfirst($state))),
+            TextInput::make('title')->afterStateHydrated(fn(TextInput $component, string $state): mixed => $component->state(ucfirst($state))),
             TextInput::make('titel'),
         );
 
@@ -117,7 +117,7 @@ describe('fill() from an object', function (): void {
 
         expect($this->host->data)->toBe(['title' => 'Dune'])
             ->and($schema->getRecord())->toBeNull()
-            ->and(fn (): object => $schema->getData())->toThrow(LogicException::class, 'Schema::getData() needs a record it can map onto');
+            ->and(fn(): object => $schema->getData())->toThrow(LogicException::class, 'Schema::getData() needs a record it can map onto');
     });
 
     it('answers the same read as an array, leaving the bag alone', function (): void {
@@ -139,10 +139,10 @@ describe('fill() from an object', function (): void {
 
         expect($this->host->data)->toBe($expected);
     })->with([
-        'a typed property never assigned' => fn (): array => [TextInput::make('unassigned'), ['unassigned' => null]],
-        'an object no cast flattens' => fn (): array => [TextInput::make('author'), ['author' => null]],
-        'an enum no cast flattens' => fn (): array => [TextInput::make('shade'), ['shade' => null]],
-        'a leaf beneath a null intermediate' => fn (): array => [TextInput::make('binding.material'), ['binding' => ['material' => null]]],
+        'a typed property never assigned' => fn(): array => [TextInput::make('unassigned'), ['unassigned' => null]],
+        'an object no cast flattens' => fn(): array => [TextInput::make('author'), ['author' => null]],
+        'an enum no cast flattens' => fn(): array => [TextInput::make('shade'), ['shade' => null]],
+        'a leaf beneath a null intermediate' => fn(): array => [TextInput::make('binding.material'), ['binding' => ['material' => null]]],
     ]);
 
     it("reads an object the field's own casts flatten", function (TextInput $field, string $path, string $expected): void {
@@ -153,8 +153,8 @@ describe('fill() from an object', function (): void {
 
         expect($this->host->data[$path])->toBe($expected);
     })->with([
-        'an enum' => fn (): array => [TextInput::make('shade')->stateCast(new EnumStateCast(CardShade::class)), 'shade', 'slate'],
-        'a date' => fn (): array => [TextInput::make('catalogued')->stateCast(new DateTimeStateCast('Y-m-d', 'Y-m-d', 'UTC')), 'catalogued', '2026-03-04'],
+        'an enum' => fn(): array => [TextInput::make('shade')->stateCast(new EnumStateCast(CardShade::class)), 'shade', 'slate'],
+        'a date' => fn(): array => [TextInput::make('catalogued')->stateCast(new DateTimeStateCast('Y-m-d', 'Y-m-d', 'UTC')), 'catalogued', '2026-03-04'],
     ]);
 });
 
@@ -184,7 +184,7 @@ describe('getData()', function (): void {
     it('refuses a schema with no record it can map onto', function (?array $record): void {
         $schema = $this->host->mapping(TextInput::make('title'))->record($record);
 
-        expect(fn (): object => $schema->getData())->toThrow(
+        expect(fn(): object => $schema->getData())->toThrow(
             LogicException::class,
             'Schema::getData() needs a record it can map onto — record() with a bound instance or a class-string to construct; an array record only supplies state and cannot be mapped onto.',
         );
@@ -205,7 +205,7 @@ describe('getData()', function (): void {
         $schema->fill($card);
         $this->host->data['author']['name'] = 'Grace';
 
-        expect(fn (): object => $schema->getData())->toThrow(ValidationException::class)
+        expect(fn(): object => $schema->getData())->toThrow(ValidationException::class)
             ->and($this->host->getErrorsForSchemaStatePath('data.title'))->toBe(['This value should not be blank.'])
             ->and($card->author->name)->toBe('Ada');
     });
@@ -220,7 +220,7 @@ describe('getData()', function (): void {
         $this->host->data['title'] = VettedCard::WITHDRAWN;
         $this->host->data['author']['name'] = 'Al';
 
-        expect(fn (): object => $schema->getData())->toThrow(ValidationException::class)
+        expect(fn(): object => $schema->getData())->toThrow(ValidationException::class)
             ->and($this->host->getErrorsForSchemaStatePath('data.title'))->toBe(['That title is withdrawn.'])
             ->and($this->host->getErrorsForSchemaStatePath('data.author.name'))->toBe(['The author name is too short.'])
             ->and($card->title)->toBe(VettedCard::WITHDRAWN);
@@ -233,7 +233,7 @@ describe('getData()', function (): void {
             Section::make()->statePath('author')->components([TextInput::make('name')]),
         )->record($card);
 
-        expect(fn (): object => $schema->getData(['title' => '', 'author' => ['name' => 'Al']]))->toThrow(ValidationException::class)
+        expect(fn(): object => $schema->getData(['title' => '', 'author' => ['name' => 'Al']]))->toThrow(ValidationException::class)
             ->and($card->title)->toBe('')
             ->and($this->host->getErrorsForSchemaStatePath('data.title'))->toBe([])
             ->and($this->host->getErrorsForSchemaStatePath('data.author.name'))->toBe(['The author name is too short.']);
@@ -243,7 +243,7 @@ describe('getData()', function (): void {
         $schema = $this->host->mapping(TextInput::make($path))->record(new CatalogueCard());
         $this->host->data = $state;
 
-        expect(fn (): object => $schema->getData())->toThrow($exception, $message);
+        expect(fn(): object => $schema->getData())->toThrow($exception, $message);
     })->with([
         'a misspelled property' => ['titel', ['titel' => 'Dune'], NoSuchPropertyException::class, 'titel'],
         'a null intermediate no class can fill' => ['label.text', ['label' => ['text' => 'Spine']], LogicException::class, 'Cannot map state path "label.text" onto ' . CatalogueCard::class . ': "label" declares no object the mapper can construct'],
@@ -338,7 +338,7 @@ describe('a component owning its record subtree', function (): void {
             TextInput::make('meta.extra'),
         )->record(new CatalogueCard());
 
-        expect(fn (): Schema => $schema->fill(new CatalogueCard()))->toThrow(
+        expect(fn(): Schema => $schema->fill(new CatalogueCard()))->toThrow(
             LogicException::class,
             TextInput::class . ' declares state path "meta.extra", which nests under "meta" — a path ' . SubtreeOwningGroup::class . ' maps wholesale, so this component would neither fill nor save. Move it inside that component\'s schema, or move its state path out from under "meta".',
         );
@@ -350,7 +350,7 @@ describe('a component owning its record subtree', function (): void {
             TextInput::make('meta'),
         )->record(new CatalogueCard());
 
-        expect(fn (): Schema => $schema->fill(new CatalogueCard()))->toThrow(
+        expect(fn(): Schema => $schema->fill(new CatalogueCard()))->toThrow(
             LogicException::class,
             SubtreeOwningGroup::class . ' and ' . TextInput::class . ' both map record path "meta", which one of them maps wholesale',
         );
@@ -405,7 +405,7 @@ describe('the relationship hooks', function (): void {
         $card = new CatalogueCard();
         $card->author = new CardAuthor();
         $card->author->name = 'Ada';
-        $this->host->mapping(TextInput::make('author')->loadStateFromRelationshipsUsing(fn (CatalogueCard $record): ?string => $record->author?->name))->fill($card);
+        $this->host->mapping(TextInput::make('author')->loadStateFromRelationshipsUsing(fn(CatalogueCard $record): ?string => $record->author?->name))->fill($card);
 
         expect($this->host->data)->toBe(['author' => 'Ada']);
     });
@@ -452,7 +452,7 @@ describe('the relationship hooks', function (): void {
         )->record(new CatalogueCard());
         $this->host->data = ['title' => '', 'author' => 'Ada'];
 
-        expect(fn (): object => $schema->getData())->toThrow(ValidationException::class)
+        expect(fn(): object => $schema->getData())->toThrow(ValidationException::class)
             ->and($calls)->toBe(0);
     });
 
@@ -482,35 +482,35 @@ describe('the relationship hooks', function (): void {
         )->record($card);
         $this->host->data['author']['name'] = 'Al';
 
-        expect(fn (): object => $schema->getData())->toThrow(ValidationException::class)
+        expect(fn(): object => $schema->getData())->toThrow(ValidationException::class)
             ->and($this->host->getErrorsForSchemaStatePath('data.author.name'))->toBe(['The author name is too short.']);
     });
 
     it('refuses a hook the record path map does not carry, on fill as on save', function (Component $component, string $reason): void {
         $schema = $this->host->mapping($component)->record(new CatalogueCard());
 
-        expect(fn (): Schema => $schema->fill(new CatalogueCard()))->toThrow(LogicException::class, $reason)
-            ->and(fn (): object => $schema->getData())->toThrow(LogicException::class, $reason);
+        expect(fn(): Schema => $schema->fill(new CatalogueCard()))->toThrow(LogicException::class, $reason)
+            ->and(fn(): object => $schema->getData())->toThrow(LogicException::class, $reason);
     })->with([
-        'a component without a state path' => fn (): array => [
-            Section::make()->saveRelationshipsUsing(fn (): null => null),
+        'a component without a state path' => fn(): array => [
+            Section::make()->saveRelationshipsUsing(fn(): null => null),
             Section::class . ' declares a relationship hook, but the record path map does not carry it, so the hook could never fire — it names no record path. Give it the statePath() of the association it maps, or drop the hook.',
         ],
-        'a container whose fields carry the paths' => fn (): array => [
-            Section::make()->statePath('author')->components([TextInput::make('name')])->loadStateFromRelationshipsUsing(fn (): array => []),
+        'a container whose fields carry the paths' => fn(): array => [
+            Section::make()->statePath('author')->components([TextInput::make('name')])->loadStateFromRelationshipsUsing(fn(): array => []),
             Section::class . ' declares a relationship hook, but the record path map does not carry it, so the hook could never fire — the map takes the paths of the components nested inside it instead of its own. Declare ownsRecordSubtree() so it maps whole, or drop the hook.',
         ],
-        'a field beneath an owner that does not route it' => fn (): array => [
-            SubtreeOwningGroup::make([TextInput::make('name')->saveRelationshipsUsing(fn (): null => null)])->statePath('meta'),
+        'a field beneath an owner that does not route it' => fn(): array => [
+            SubtreeOwningGroup::make([TextInput::make('name')->saveRelationshipsUsing(fn(): null => null)])->statePath('meta'),
             TextInput::class . ' declares a relationship hook, but the record path map does not carry it, so the hook could never fire — a component above it owns its record subtree without routing the hooks beneath it. Declare relationship() on that component, move this one out from under it, or drop the hook.',
         ],
     ]);
 
     it('fills a schema bound only to a record class from defaults, and refuses the misplaced hook on getData()', function (): void {
-        $schema = $this->host->mapping(Section::make()->saveRelationshipsUsing(fn (): null => null))->record(CatalogueCard::class);
+        $schema = $this->host->mapping(Section::make()->saveRelationshipsUsing(fn(): null => null))->record(CatalogueCard::class);
 
         expect($schema->fill())->toBe($schema)
-            ->and(fn (): object => $schema->getData())->toThrow(LogicException::class, 'declares a relationship hook, but the record path map does not carry it');
+            ->and(fn(): object => $schema->getData())->toThrow(LogicException::class, 'declares a relationship hook, but the record path map does not carry it');
     });
 
     it('leaves a hook to the nearest owner that routes its path', function (): void {
@@ -518,7 +518,7 @@ describe('the relationship hooks', function (): void {
         $card->meta = ['note' => 'First'];
 
         $schema = $this->host->mapping(
-            SubtreeOwningGroup::make([TextInput::make('note')->saveRelationshipsUsing(fn (): null => null)])->statePath('meta')->routeHooksAt('note'),
+            SubtreeOwningGroup::make([TextInput::make('note')->saveRelationshipsUsing(fn(): null => null)])->statePath('meta')->routeHooksAt('note'),
         )->record($card);
 
         $schema->fill($card);
@@ -530,32 +530,32 @@ describe('the relationship hooks', function (): void {
     it('keeps refusing a hook beneath a routing owner that the owner does not take', function (SubtreeOwningGroup $owner): void {
         $schema = $this->host->mapping($owner)->record(new CatalogueCard());
 
-        expect(fn (): Schema => $schema->fill(new CatalogueCard()))->toThrow(LogicException::class, 'declares a relationship hook, but the record path map does not carry it');
+        expect(fn(): Schema => $schema->fill(new CatalogueCard()))->toThrow(LogicException::class, 'declares a relationship hook, but the record path map does not carry it');
     })->with([
-        'a path it does not route' => fn (): SubtreeOwningGroup => SubtreeOwningGroup::make([
-            TextInput::make('note')->saveRelationshipsUsing(fn (): null => null),
+        'a path it does not route' => fn(): SubtreeOwningGroup => SubtreeOwningGroup::make([
+            TextInput::make('note')->saveRelationshipsUsing(fn(): null => null),
         ])->statePath('meta')->routeHooksAt('summary'),
-        'beneath an inner owner that does not route it' => fn (): SubtreeOwningGroup => SubtreeOwningGroup::make([
-            SubtreeOwningGroup::make([TextInput::make('note')->saveRelationshipsUsing(fn (): null => null)])->statePath('inner'),
+        'beneath an inner owner that does not route it' => fn(): SubtreeOwningGroup => SubtreeOwningGroup::make([
+            SubtreeOwningGroup::make([TextInput::make('note')->saveRelationshipsUsing(fn(): null => null)])->statePath('inner'),
         ])->statePath('meta')->routeHooksAt('inner.note'),
-        'the earlier of two hooked fields sharing its path' => fn (): SubtreeOwningGroup => SubtreeOwningGroup::make([
-            TextInput::make('note')->saveRelationshipsUsing(fn (): null => null),
-            TextInput::make('note')->saveRelationshipsUsing(fn (): null => null),
+        'the earlier of two hooked fields sharing its path' => fn(): SubtreeOwningGroup => SubtreeOwningGroup::make([
+            TextInput::make('note')->saveRelationshipsUsing(fn(): null => null),
+            TextInput::make('note')->saveRelationshipsUsing(fn(): null => null),
         ])->statePath('meta')->routeHooksAt('note'),
-        'a component without a state path' => fn (): SubtreeOwningGroup => SubtreeOwningGroup::make([
+        'a component without a state path' => fn(): SubtreeOwningGroup => SubtreeOwningGroup::make([
             TextInput::make('note'),
-            Section::make()->saveRelationshipsUsing(fn (): null => null),
+            Section::make()->saveRelationshipsUsing(fn(): null => null),
         ])->statePath('meta')->routeHooksAt('note'),
-        'a container whose fields carry the paths' => fn (): SubtreeOwningGroup => SubtreeOwningGroup::make([
-            Section::make()->statePath('detail')->components([TextInput::make('note')])->saveRelationshipsUsing(fn (): null => null),
+        'a container whose fields carry the paths' => fn(): SubtreeOwningGroup => SubtreeOwningGroup::make([
+            Section::make()->statePath('detail')->components([TextInput::make('note')])->saveRelationshipsUsing(fn(): null => null),
         ])->statePath('meta')->routeHooksAt('detail'),
     ]);
 
     it('names every hook beneath it that no nested owner speaks for, relative to the schema asked', function (): void {
-        $title = TextInput::make('title')->saveRelationshipsUsing(fn (): null => null);
-        $note = TextInput::make('note')->loadStateFromRelationshipsUsing(fn (): null => null);
-        $name = TextInput::make('name')->saveRelationshipsUsing(fn (): null => null);
-        $owner = SubtreeOwningGroup::make([$name])->statePath('author')->saveRelationshipsUsing(fn (): null => null);
+        $title = TextInput::make('title')->saveRelationshipsUsing(fn(): null => null);
+        $note = TextInput::make('note')->loadStateFromRelationshipsUsing(fn(): null => null);
+        $name = TextInput::make('name')->saveRelationshipsUsing(fn(): null => null);
+        $owner = SubtreeOwningGroup::make([$name])->statePath('author')->saveRelationshipsUsing(fn(): null => null);
         $schema = $this->host->mapping($title, Section::make()->statePath('meta')->components([$note]), $owner, TextInput::make('shelfMark'));
 
         expect($schema->getNestedRelationshipHooks())->toBe(['title' => $title, 'meta.note' => $note, 'author' => $owner])
@@ -609,7 +609,7 @@ describe('loadStateFromRelationships()', function (): void {
         $schema = $this->host->mapping(
             TextInput::make('invoice')
                 ->default(99)
-                ->loadStateFromRelationshipsUsing(fn (InvoiceLine $record): int => $record->invoice->id)
+                ->loadStateFromRelationshipsUsing(fn(InvoiceLine $record): int => $record->invoice->id)
                 ->afterStateHydrated(function () use (&$hydrated): void {
                     $hydrated++;
                 }),

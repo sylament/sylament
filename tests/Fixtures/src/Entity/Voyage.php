@@ -27,6 +27,5 @@ class Voyage
     public function __construct(
         #[ORM\Column(length: 40)]
         public string $name = '',
-    ) {
-    }
+    ) {}
 }

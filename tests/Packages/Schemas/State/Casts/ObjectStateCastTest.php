@@ -73,8 +73,8 @@ it('ignores an item key that names no writable property, and never writes throug
 });
 
 it('converts through the closures given for either half instead of the item class', function (): void {
-    $denormalizes = new ObjectStateCast(ParcelLabel::class, denormalizeUsing: fn (array $row): ParcelLabel => new ParcelLabel(mb_strtoupper((string) $row['label'])));
-    $normalizes = new ObjectStateCast(ParcelLabel::class, normalizeUsing: fn (ParcelLabel $label): array => ['label' => $label->name]);
+    $denormalizes = new ObjectStateCast(ParcelLabel::class, denormalizeUsing: fn(array $row): ParcelLabel => new ParcelLabel(mb_strtoupper((string) $row['label'])));
+    $normalizes = new ObjectStateCast(ParcelLabel::class, normalizeUsing: fn(ParcelLabel $label): array => ['label' => $label->name]);
 
     expect($denormalizes->get(['label' => 'box'])->name)->toBe('BOX')
         ->and($denormalizes->set(new ParcelLabel('box')))->toMatchArray(['name' => 'box'])
@@ -85,13 +85,13 @@ it('converts through the closures given for either half instead of the item clas
 it('refuses what it cannot convert, naming the class and the fix', function (Closure $convert, string $message): void {
     expect($convert)->toThrow(LogicException::class, $message);
 })->with([
-    'a missing item class' => [fn (): ObjectStateCast => new ObjectStateCast('Sylament\Tests\Fixtures\Schemas\Record\MissingParcel'), 'needs an instantiable item class and "Sylament\Tests\Fixtures\Schemas\Record\MissingParcel" is not one'],
-    'an abstract item class, closures given' => [fn (): ObjectStateCast => new ObjectStateCast(AbstractParcel::class, fn (array $row): object => new stdClass(), fn (object $item): array => []), 'needs an instantiable item class and "' . AbstractParcel::class . '" is not one'],
-    'a scalar item to build' => [fn (): mixed => new ObjectStateCast(ParcelLabel::class, denormalizeUsing: fn (array $row): ParcelLabel => new ParcelLabel('box'))->get('box'), 'ObjectStateCast over ' . ParcelLabel::class . ' met a string item on dehydration'],
-    'a foreign object to deconstruct' => [fn (): mixed => new ObjectStateCast(ParcelLabel::class)->set(new stdClass()), 'ObjectStateCast over ' . ParcelLabel::class . ' met a stdClass item on fill'],
-    'a scalar to deconstruct' => [fn (): mixed => new ObjectStateCast(ParcelLabel::class)->set(5), 'met a int item on fill'],
-    'null for a required parameter' => [fn (): mixed => new ObjectStateCast(ParcelLabel::class)->get(['name' => null]), 'constructor parameter $name is non-optional and the dehydrated item supplies null for it (item keys: name). Declare required() on the field that feeds it'],
-    'a value a property rejects' => [fn (): mixed => new ObjectStateCast(ParcelLabel::class)->get(['name' => 'box', 'weight' => 'heavy']), 'property "weight" rejects the dehydrated value (string). Declare required() on the field that feeds it'],
+    'a missing item class' => [fn(): ObjectStateCast => new ObjectStateCast('Sylament\Tests\Fixtures\Schemas\Record\MissingParcel'), 'needs an instantiable item class and "Sylament\Tests\Fixtures\Schemas\Record\MissingParcel" is not one'],
+    'an abstract item class, closures given' => [fn(): ObjectStateCast => new ObjectStateCast(AbstractParcel::class, fn(array $row): object => new stdClass(), fn(object $item): array => []), 'needs an instantiable item class and "' . AbstractParcel::class . '" is not one'],
+    'a scalar item to build' => [fn(): mixed => new ObjectStateCast(ParcelLabel::class, denormalizeUsing: fn(array $row): ParcelLabel => new ParcelLabel('box'))->get('box'), 'ObjectStateCast over ' . ParcelLabel::class . ' met a string item on dehydration'],
+    'a foreign object to deconstruct' => [fn(): mixed => new ObjectStateCast(ParcelLabel::class)->set(new stdClass()), 'ObjectStateCast over ' . ParcelLabel::class . ' met a stdClass item on fill'],
+    'a scalar to deconstruct' => [fn(): mixed => new ObjectStateCast(ParcelLabel::class)->set(5), 'met a int item on fill'],
+    'null for a required parameter' => [fn(): mixed => new ObjectStateCast(ParcelLabel::class)->get(['name' => null]), 'constructor parameter $name is non-optional and the dehydrated item supplies null for it (item keys: name). Declare required() on the field that feeds it'],
+    'a value a property rejects' => [fn(): mixed => new ObjectStateCast(ParcelLabel::class)->get(['name' => 'box', 'weight' => 'heavy']), 'property "weight" rejects the dehydrated value (string). Declare required() on the field that feeds it'],
 ]);
 
 it('passes null, a plain item array and an item instance through untouched', function (): void {

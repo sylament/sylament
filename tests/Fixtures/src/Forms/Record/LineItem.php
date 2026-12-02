@@ -12,6 +12,5 @@ final readonly class LineItem
     public function __construct(
         public string $title,
         public ?string $note = null,
-    ) {
-    }
+    ) {}
 }

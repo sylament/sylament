@@ -34,6 +34,5 @@ final readonly class RecordTarget
         public bool $isCollection,
         public bool $isObjectCollection,
         public ?string $builtinType = null,
-    ) {
-    }
+    ) {}
 }

@@ -45,11 +45,11 @@ it('collapses to an icon rail behind a collapse and an expand button, a group wi
 });
 
 it('collapses away entirely behind a collapse button and an expand button where the drawer toggle sits, and keeps the rail when a panel asks for both', function (): void {
-    $render = fn (Panel $panel): Crawler => $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => $panel->navigationItems([NavigationItem::make('Inbox')->url('/inbox')])])->crawler();
+    $render = fn(Panel $panel): Crawler => $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => $panel->navigationItems([NavigationItem::make('Inbox')->url('/inbox')])])->crawler();
     $fully = $render(Panel::make()->id('panel-fully-shell')->sidebarFullyCollapsibleOnDesktop());
     $both = $render(Panel::make()->id('panel-both-shell')->sidebarCollapsibleOnDesktop()->sidebarFullyCollapsibleOnDesktop());
     $buttons = Selectors::TOPBAR . ' button[data-action~="sylament--panels--sidebar#expand"], ' . Selectors::TOPBAR . ' button[data-action~="sylament--panels--sidebar#collapse"]';
-    $classes = fn (Crawler $shell): array => array_values(array_filter(explode(' ', (string) $shell->filter('.sy-pa-body')->attr('class')), static fn (string $class): bool => str_contains($class, 'collapsible')));
+    $classes = fn(Crawler $shell): array => array_values(array_filter(explode(' ', (string) $shell->filter('.sy-pa-body')->attr('class')), static fn(string $class): bool => str_contains($class, 'collapsible')));
 
     expect($fully)->toContainButtons($buttons, ['Expand sidebar', 'Collapse sidebar'])
         ->and($fully->filter(Selectors::TOPBAR . ' .sy-pa-topbar-start button[data-action~="sylament--panels--sidebar#expand"]')->count())->toBe(0)

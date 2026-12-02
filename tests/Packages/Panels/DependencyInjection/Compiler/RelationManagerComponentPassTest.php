@@ -39,7 +39,7 @@ it('refuses a manager that does not carry #[AsLiveComponent]', function (): void
     $container = new ContainerBuilder();
     $container->setDefinition('attributeless', new Definition($attributeless::class))->addTag('sylament.panels.relation_manager');
 
-    expect(fn () => new RelationManagerComponentPass()->process($container))
+    expect(fn() => new RelationManagerComponentPass()->process($container))
         ->toThrow(LogicException::class, 'must carry a bare #[AsLiveComponent] attribute');
 });
 
@@ -48,7 +48,7 @@ it('refuses two managers deriving one live component name', function (): void {
     $container->setDefinition('seedlings', new Definition(SeedlingsRelationManager::class))->addTag('sylament.panels.relation_manager');
     $container->setDefinition('seedlings.again', new Definition(SeedlingsRelationManager::class))->addTag('sylament.panels.relation_manager');
 
-    expect(fn () => new RelationManagerComponentPass()->process($container))
+    expect(fn() => new RelationManagerComponentPass()->process($container))
         ->toThrow(LogicException::class, 'Two relation managers derive the live component name "' . SeedlingsRelationManager::getComponentName() . '": seedlings and seedlings.again.');
 });
 
@@ -100,6 +100,6 @@ it('refuses a manager decorator without #[AsLiveComponent] or with a LiveProp of
         return $container;
     };
 
-    expect(fn () => new RelationManagerComponentPass()->process($container($attributeless::class)))->toThrow(LogicException::class, sprintf('Relation manager decorator "%s" must carry a bare #[AsLiveComponent] attribute', $attributeless::class))
-        ->and(fn () => new RelationManagerComponentPass()->process($container($propped::class)))->toThrow(LogicException::class, 'a new LiveProp needs a relation manager class of its own registered on the resource');
+    expect(fn() => new RelationManagerComponentPass()->process($container($attributeless::class)))->toThrow(LogicException::class, sprintf('Relation manager decorator "%s" must carry a bare #[AsLiveComponent] attribute', $attributeless::class))
+        ->and(fn() => new RelationManagerComponentPass()->process($container($propped::class)))->toThrow(LogicException::class, 'a new LiveProp needs a relation manager class of its own registered on the resource');
 });

@@ -73,7 +73,7 @@ final class CatalogueScan
             $keys = array_map(strval(...), array_keys($used->all($domain)));
 
             if (!in_array($domain, $allowed, true)) {
-                array_push($problems, ...array_map(static fn (string $key): string => sprintf('forbidden %s: %s', $domain, $key), $keys));
+                array_push($problems, ...array_map(static fn(string $key): string => sprintf('forbidden %s: %s', $domain, $key), $keys));
 
                 continue;
             }
@@ -248,7 +248,7 @@ final class CatalogueScan
             $expression instanceof String_ => [$expression->value],
             $expression instanceof Coalesce => self::literalValues($expression->right),
             $expression instanceof Ternary => [...$expression->if instanceof Expr ? self::literalValues($expression->if) : [], ...self::literalValues($expression->else)],
-            $expression instanceof Match_ => array_merge([], ...array_map(static fn (MatchArm $arm): array => self::literalValues($arm->body), $expression->arms)),
+            $expression instanceof Match_ => array_merge([], ...array_map(static fn(MatchArm $arm): array => self::literalValues($arm->body), $expression->arms)),
             default => [],
         };
     }

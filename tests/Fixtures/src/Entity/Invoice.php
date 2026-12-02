@@ -16,6 +16,5 @@ class Invoice
         #[ORM\Id]
         #[ORM\Column]
         public int $id,
-    ) {
-    }
+    ) {}
 }

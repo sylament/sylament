@@ -71,7 +71,7 @@ trait InteractsWithParentRecord
 
         $resource = $this->getResourceInstance();
 
-        return fn (): QueryBuilder => $resource->getParentScopedRecordQuery($parentRecord);
+        return fn(): QueryBuilder => $resource->getParentScopedRecordQuery($parentRecord);
     }
 
     public function getParentResourceInstance(): ?Resource
@@ -118,7 +118,7 @@ trait InteractsWithParentRecord
                 'record' => $record,
             ];
 
-            $scope = fn (): QueryBuilder => $childResource->getParentScopedRecordQuery($record);
+            $scope = fn(): QueryBuilder => $childResource->getParentScopedRecordQuery($record);
         }
 
         return $this->resolvedParentRecords = $chain;

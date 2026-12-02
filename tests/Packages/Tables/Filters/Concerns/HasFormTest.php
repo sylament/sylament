@@ -34,6 +34,6 @@ it('answers the live schema its group holds, and refuses a filter the form holds
     $table = $this->createLiveComponent(ShapedJarFilterTable::class)->component()->getTable();
 
     expect($table->getFilter('stocked')->getForm()->getComponent('note'))->toBeInstanceOf(TextInput::class)
-        ->and(fn () => $table->getFilter('hiddenOutright', withHidden: true)->getForm())
+        ->and(fn() => $table->getFilter('hiddenOutright', withHidden: true)->getForm())
         ->toThrow(LogicException::class, 'Filter [hiddenOutright] has no group in the filters form.');
 });

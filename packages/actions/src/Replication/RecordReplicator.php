@@ -15,9 +15,7 @@ use LogicException;
  */
 final readonly class RecordReplicator
 {
-    public function __construct(private EntityManagerInterface $entityManager)
-    {
-    }
+    public function __construct(private EntityManagerInterface $entityManager) {}
 
     /**
      * A new, unmanaged instance carrying the record's mapped fields, its to-one

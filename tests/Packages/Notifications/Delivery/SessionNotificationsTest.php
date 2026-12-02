@@ -16,12 +16,12 @@ it("skips a flashed entry that is not a toast's array and delivers the rest", fu
 
     $stack = $this->renderTwigComponent('SylamentNotifications:Notifications')->crawler();
 
-    expect($stack->filter(Selectors::TITLE)->each(fn (Crawler $title): string => $title->text()))->toBe(['Kept']);
+    expect($stack->filter(Selectors::TITLE)->each(fn(Crawler $title): string => $title->text()))->toBe(['Kept']);
 });
 
 it('refuses a session without a flash bag, naming its class', function (): void {
     $session = $this->startSessionRequest($this->createStub(SessionInterface::class));
 
-    expect(fn (): Notification => Notification::make()->title('Saved')->send())
+    expect(fn(): Notification => Notification::make()->title('Saved')->send())
         ->toThrow(LogicException::class, sprintf('Notifications need a flash-bag-aware session, got "%s".', $session::class));
 });

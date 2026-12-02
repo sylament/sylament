@@ -9,8 +9,8 @@ use Sylament\Tests\Fixtures\Schemas\Selectors;
 
 it('rewrites each action and action group child as it resolves them, and keeps one its hook answers with nothing for', function (): void {
     $render = $this->renderViewComponent(Schema::make()
-        ->modifyActionsUsing(static fn (Action $action): ?Action => ($action->getName() === 'archive') ? $action->label('Archive for good') : null)
-        ->modifyActionGroupsUsing(static fn (ActionGroup $group): ActionGroup => $group->label('Everything else'))
+        ->modifyActionsUsing(static fn(Action $action): ?Action => ($action->getName() === 'archive') ? $action->label('Archive for good') : null)
+        ->modifyActionGroupsUsing(static fn(ActionGroup $group): ActionGroup => $group->label('Everything else'))
         ->components([
             Action::make('archive'),
             Action::make('publish'),

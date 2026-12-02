@@ -47,8 +47,7 @@ class ReorderableLarderJarTable implements InteractsWithActions, InteractsWithTa
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -58,11 +57,11 @@ class ReorderableLarderJarTable implements InteractsWithActions, InteractsWithTa
                 TextColumn::make('label')->sortable(),
             ])
             ->defaultSort('position')
-            ->recordUrl(static fn (LarderJar $record): string => "/jars/{$record->id}")
+            ->recordUrl(static fn(LarderJar $record): string => "/jars/{$record->id}")
             ->recordTitleAttribute($this->recordTitleAttribute)
             ->reorderable($this->reorderColumn, condition: $this->reorderCondition)
             ->authorizeReorder($this->reorderAuthorized)
-            ->reorderRecordsTriggerAction(static fn (Action $action, bool $isReordering): Action => $action->extraAttributes(['data-opens' => $isReordering ? 'browsing' : 'reordering']))
+            ->reorderRecordsTriggerAction(static fn(Action $action, bool $isReordering): Action => $action->extraAttributes(['data-opens' => $isReordering ? 'browsing' : 'reordering']))
             ->beforeReordering(function (array $order): void {
                 $this->hookLog->record('before ' . implode(',', array_filter($order, is_string(...))));
             })

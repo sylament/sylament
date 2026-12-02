@@ -17,7 +17,7 @@ it('merges sy_attrs() sources left to right, appending class and style and the l
 it('refuses a string source other than the empty string', function (): void {
     $template = $this::getContainer()->get('twig')->createTemplate("<div {{ sy_attrs('class=\"a\"') }}></div>");
 
-    expect(fn (): string => $template->render())->toThrow('Only empty strings may be passed as string sources to sy_attrs(), to support the implicit else of a ternary.');
+    expect(fn(): string => $template->render())->toThrow('Only empty strings may be passed as string sources to sy_attrs(), to support the implicit else of a ternary.');
 });
 
 it('joins sy_classes() into a string sy_attrs() splits again, and sy_styles() into declarations in their order', function (): void {

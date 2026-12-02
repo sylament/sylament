@@ -23,7 +23,7 @@ beforeEach(function (): void {
     $kale = new Seedling('Kale');
     $kale->garden = $this->garden;
 
-    $plants = array_map(static fn (string $name): Plant => new Plant($name), ['Basil', 'Bay', 'Mint']);
+    $plants = array_map(static fn(string $name): Plant => new Plant($name), ['Basil', 'Bay', 'Mint']);
     array_walk($plants, $this->garden->addPlant(...));
 
     $this->seed($this->garden, $kale, ...$plants);
@@ -41,7 +41,7 @@ it('opens the tab ?relation= names, and the first when it names none the record 
     $page = $this->visit("/relations/gardens/{$this->garden->id}/edit{$query}");
 
     expect($page->filter(Selectors::RELATION_MANAGER_TAB . '[aria-selected="true"]')->attr('data-tab-key'))->toBe($active)
-        ->and($page->filter(Selectors::relationManager($manager) . ' ' . TablesSelectors::columnCells('name'))->each(static fn (Crawler $row): string => $row->text()))->toBe($rows)
+        ->and($page->filter(Selectors::relationManager($manager) . ' ' . TablesSelectors::columnCells('name'))->each(static fn(Crawler $row): string => $row->text()))->toBe($rows)
         ->and(json_decode((string) $page->filter(Selectors::PAGE)->attr('data-live-query-mapping-value'), true))->toBe(['activeRelationManager' => ['name' => 'relation']]);
 })->with([
     'a key registered after a hidden one' => ['?relation=plants', 'plants', TaggedPlantsRelationManager::class, ['Basil', 'Bay']],
@@ -89,8 +89,8 @@ it("mounts a lone group's managers together with no tab bar, one identity per en
     $page = $this->visit('/relations/allotments/' . RecordKey::of($this->entityManager(), $allotment) . '/edit');
     $managers = $page->filter(Selectors::relationManager(SeedlingsRelationManager::class));
 
-    expect($managers->each(static fn (Crawler $manager): string => $manager->filter(TablesSelectors::columnCells('name'))->text()))->toBe(['Leek', 'Leek'])
-        ->and(array_unique($managers->each(static fn (Crawler $manager): ?string => $manager->attr('id'))))->toHaveCount(2)
+    expect($managers->each(static fn(Crawler $manager): string => $manager->filter(TablesSelectors::columnCells('name'))->text()))->toBe(['Leek', 'Leek'])
+        ->and(array_unique($managers->each(static fn(Crawler $manager): ?string => $manager->attr('id'))))->toHaveCount(2)
         ->and($page->filter(Selectors::RELATION_MANAGER_TAB))->toHaveCount(0);
 });
 
@@ -119,7 +119,7 @@ it('switches the tab on a live request, and heals a key the registrations do not
     $tester = $this->createLiveComponent(EditGarden::class, ['record' => $this->garden->id, 'panelId' => 'relations'])
         ->set('activeRelationManager', 'beds');
 
-    expect($tester->render()->crawler()->filter(Selectors::RELATION_MANAGER)->each(static fn (Crawler $manager): ?string => $manager->attr('data-live-name-value')))
+    expect($tester->render()->crawler()->filter(Selectors::RELATION_MANAGER)->each(static fn(Crawler $manager): ?string => $manager->attr('data-live-name-value')))
         ->toBe([str_replace('\\', ':', SeedlingsRelationManager::class), str_replace('\\', ':', TaggedPlantsRelationManager::class)])
         ->and($this->renderedLiveProps($tester->set('activeRelationManager', 'gone')->render()->crawler())['activeRelationManager'])->toBe('seedlings');
 });

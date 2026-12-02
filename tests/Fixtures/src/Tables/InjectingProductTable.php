@@ -39,8 +39,7 @@ class InjectingProductTable implements InteractsWithActions, InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     #[Required]
     public function setHookLog(HookLog $hookLog): void
@@ -58,7 +57,7 @@ class InjectingProductTable implements InteractsWithActions, InteractsWithTable
             ->defaultSort('name')
             ->recordTitleAttribute('name')
             ->headerActions([
-                Action::make('stock')->action(fn (?string $recordClass, mixed $record) => $this->hookLog->record(sprintf('stock %s %s', $recordClass, get_debug_type($record)))),
+                Action::make('stock')->action(fn(?string $recordClass, mixed $record) => $this->hookLog->record(sprintf('stock %s %s', $recordClass, get_debug_type($record)))),
             ])
             ->recordActions([
                 DeleteAction::make(),
@@ -70,7 +69,7 @@ class InjectingProductTable implements InteractsWithActions, InteractsWithTable
                 BulkAction::make('tally')
                     ->deselectRecordsAfterCompletion()
                     ->action(function (array $records, QueryBuilder $recordsQuery, QueryBuilder $query): void {
-                        $names = array_map(static fn (mixed $product): string => $product instanceof Product ? $product->name : get_debug_type($product), $records);
+                        $names = array_map(static fn(mixed $product): string => $product instanceof Product ? $product->name : get_debug_type($product), $records);
                         sort($names);
                         $this->hookLog->record(sprintf('tally %s, queried as %d and %d', implode(' and ', $names), count($recordsQuery->getQuery()->getArrayResult()), count($query->getQuery()->getArrayResult())));
                     }),

@@ -39,8 +39,8 @@ describe('autosize', function (): void {
         expect($this->renderSchemaComponent($field()))
             ->toContainElement(".sy-fo-textarea.sy-autosizable .sy-fo-textarea-sizer[style=\"height: {$height}rem\"][data-controller=\"sylament--forms--textarea\"][data-sylament--forms--textarea-initial-height-value=\"{$height}\"] textarea" . Selectors::INPUT . '[name="notes"][data-sylament--forms--textarea-target="textarea"][data-action="input->sylament--forms--textarea#resize"]');
     })->with([
-        'four rows' => [fn (): Textarea => Textarea::make('notes')->rows(4)->autosize(), '6.75'],
-        'no rows' => [fn (): Textarea => Textarea::make('notes')->autosize(), '3.75'],
+        'four rows' => [fn(): Textarea => Textarea::make('notes')->rows(4)->autosize(), '6.75'],
+        'no rows' => [fn(): Textarea => Textarea::make('notes')->autosize(), '3.75'],
     ]);
 
     it('renders its bare control with no sizer and no controller unless it autosizes', function (): void {

@@ -18,8 +18,8 @@ it('offers its text as a control that copies it, operated from the keyboard, and
 });
 
 it('copies the text the cell shows, unless copyableState() answers another', function (): void {
-    $shown = TextColumn::make('sku')->record(['sku' => 'l-1'])->formatStateUsing(fn (string $state): string => mb_strtoupper($state))->copyable();
-    $raw = TextColumn::make('sku')->record(['sku' => 'l-1'])->formatStateUsing(fn (string $state): string => mb_strtoupper($state))->copyable()->copyableState(fn (string $state): string => $state);
+    $shown = TextColumn::make('sku')->record(['sku' => 'l-1'])->formatStateUsing(fn(string $state): string => mb_strtoupper($state))->copyable();
+    $raw = TextColumn::make('sku')->record(['sku' => 'l-1'])->formatStateUsing(fn(string $state): string => mb_strtoupper($state))->copyable()->copyableState(fn(string $state): string => $state);
 
     expect($this->renderViewComponent($shown))
         ->toContainElement(SupportSelectors::clipboardValue('text', 'L-1'), 'L-1')

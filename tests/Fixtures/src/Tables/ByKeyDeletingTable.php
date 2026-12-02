@@ -27,8 +27,7 @@ abstract class ByKeyDeletingTable implements InteractsWithActions, InteractsWith
 
     public function __construct(
         protected readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     /**
      * @return class-string

@@ -16,7 +16,7 @@ describe('the installs', function (): void {
         $schema = $host->mapping(Repeater::make('slots')->components([Radio::make('choice')->options(['a' => 'A', 'b' => 'B'])->disableOptionsWhenSelectedInSiblingRepeaterItems()]));
         $host->data = ['slots' => ['x' => ['choice' => 'a'], 'y' => ['choice' => 'a']]];
 
-        expect(fn () => $host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect(array_keys($exception->getErrors()))->toContain('data.slots.y.choice');
         })
             ->and($this->renderSchemaComponent(
@@ -43,7 +43,7 @@ describe('the predicate', function (): void {
             Repeater::make('slots')->components([Radio::make('choice')->options(['a' => 'A', 'b' => 'B'])->disableOptionsWhenSelectedInSiblingRepeaterItems()]),
             ['slots' => ['x' => ['choice' => 'a'], 'y' => ['choice' => 'a'], 'z' => ['choice' => 'b']]],
         );
-        $disabled = static fn (string $item): array => $crawler->filter(FormsSelectors::repeaterItem($item) . ' input[disabled]')->each(static fn (Crawler $input): string => $input->attr('value') ?? '');
+        $disabled = static fn(string $item): array => $crawler->filter(FormsSelectors::repeaterItem($item) . ' input[disabled]')->each(static fn(Crawler $input): string => $input->attr('value') ?? '');
 
         expect($disabled('x'))->toBe(['b'])
             ->and($disabled('y'))->toBe(['b'])
@@ -65,11 +65,11 @@ describe('option vocabularies', function (): void {
             ['slots' => ['x' => ['choice' => $sibling], 'y' => ['choice' => null]]],
         );
 
-        expect($crawler->filter(FormsSelectors::repeaterItem('y') . ' input[disabled]')->each(static fn (Crawler $input): string => $input->attr('value') ?? ''))->toBe([$option]);
+        expect($crawler->filter(FormsSelectors::repeaterItem('y') . ' input[disabled]')->each(static fn(Crawler $input): string => $input->attr('value') ?? ''))->toBe([$option]);
     })->with([
-        'a backed enum' => [fn (): Radio => Radio::make('choice')->options(StringBackedLetter::class), StringBackedLetter::B, 'b'],
-        'a boolean' => [fn (): Radio => Radio::make('choice')->boolean(), false, '0'],
-        'an integer-keyed option the wire sends as a string' => [fn (): Radio => Radio::make('choice')->options([1 => 'One', 2 => 'Two']), '2', '2'],
+        'a backed enum' => [fn(): Radio => Radio::make('choice')->options(StringBackedLetter::class), StringBackedLetter::B, 'b'],
+        'a boolean' => [fn(): Radio => Radio::make('choice')->boolean(), false, '0'],
+        'an integer-keyed option the wire sends as a string' => [fn(): Radio => Radio::make('choice')->options([1 => 'One', 2 => 'Two']), '2', '2'],
     ]);
 });
 
@@ -80,6 +80,6 @@ describe('the sibling path arithmetic', function (): void {
             ['slots' => ['x' => ['choice' => 'b'], 'y' => ['choice' => null]]],
         );
 
-        expect($crawler->filter(FormsSelectors::repeaterItem('y') . ' input[disabled]')->each(static fn (Crawler $input): string => $input->attr('value') ?? ''))->toBe(['b']);
+        expect($crawler->filter(FormsSelectors::repeaterItem('y') . ' input[disabled]')->each(static fn(Crawler $input): string => $input->attr('value') ?? ''))->toBe(['b']);
     });
 });

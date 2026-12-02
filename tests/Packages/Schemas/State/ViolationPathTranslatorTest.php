@@ -51,9 +51,9 @@ describe('translateToErrorPath()', function (): void {
         expect($translator->translate('plaque'))->toBe('data.plaque')
             ->and($translator->translateToErrorPath('plaque'))->toBe($expected);
     })->with([
-        'a field' => [fn (): Component => TextInput::make('plaque'), 'data.plaque'],
-        'a group with a relationship' => [fn (): Component => Group::make([TextInput::make('title')])->relationship('plaque'), null],
-        'a keyed-items component that is no field' => [fn (): Component => KeyedItemsGroup::make([TextInput::make('title')])->statePath('plaque'), 'data.plaque'],
+        'a field' => [fn(): Component => TextInput::make('plaque'), 'data.plaque'],
+        'a group with a relationship' => [fn(): Component => Group::make([TextInput::make('title')])->relationship('plaque'), null],
+        'a keyed-items component that is no field' => [fn(): Component => KeyedItemsGroup::make([TextInput::make('title')])->statePath('plaque'), 'data.plaque'],
     ]);
 });
 

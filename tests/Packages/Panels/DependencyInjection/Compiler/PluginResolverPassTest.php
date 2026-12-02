@@ -34,29 +34,29 @@ it('tags, autowires and unshares a hand-written plugin definition, and hands it 
 it('refuses a plugin id redefined with another class, naming the decorator to write', function (): void {
     $this->builder->register(GreetingPlugin::class, DecoratedGreetingPlugin::class);
 
-    expect(fn () => new PluginResolverPass()->process($this->builder))->toThrow(
+    expect(fn() => new PluginResolverPass()->process($this->builder))->toThrow(
         LogicException::class,
         sprintf('The plugin service "%s" is defined with the class "%s"', GreetingPlugin::class, DecoratedGreetingPlugin::class),
     )
-        ->and(fn () => new PluginResolverPass()->process($this->builder))->toThrow(LogicException::class, '#[AsDecorator(decorates: ' . GreetingPlugin::class . '::class)]');
+        ->and(fn() => new PluginResolverPass()->process($this->builder))->toThrow(LogicException::class, '#[AsDecorator(decorates: ' . GreetingPlugin::class . '::class)]');
 });
 
 it('refuses an alias over a plugin id, naming the decorator to write', function (): void {
     $this->builder->register(DecoratedGreetingPlugin::class, DecoratedGreetingPlugin::class);
     $this->builder->setAlias(GreetingPlugin::class, DecoratedGreetingPlugin::class);
 
-    expect(fn () => new PluginResolverPass()->process($this->builder))->toThrow(
+    expect(fn() => new PluginResolverPass()->process($this->builder))->toThrow(
         LogicException::class,
         sprintf('The plugin service "%s" is an alias of "%s"', GreetingPlugin::class, DecoratedGreetingPlugin::class),
     )
-        ->and(fn () => new PluginResolverPass()->process($this->builder))->toThrow(LogicException::class, '#[AsDecorator(decorates: ' . GreetingPlugin::class . '::class)]');
+        ->and(fn() => new PluginResolverPass()->process($this->builder))->toThrow(LogicException::class, '#[AsDecorator(decorates: ' . GreetingPlugin::class . '::class)]');
 });
 
 it('refuses an alias of a plugin class onto a service of that class, naming its class id', function (): void {
     $this->builder->register('greeting', GreetingPlugin::class);
     $this->builder->setAlias(GreetingPlugin::class, 'greeting');
 
-    expect(fn () => new PluginResolverPass()->process($this->builder))->toThrow(
+    expect(fn() => new PluginResolverPass()->process($this->builder))->toThrow(
         LogicException::class,
         sprintf('The plugin service "%1$s" is an alias of "greeting", which defines %1$s itself: register the plugin under its class id,', GreetingPlugin::class),
     );
@@ -67,7 +67,7 @@ it('refuses a decorator of a plugin whose class does not extend the plugin, nami
     $this->builder->register('swap', TemplateSwapPlugin::class)
         ->setDecoratedService(GreetingPlugin::class);
 
-    expect(fn () => new PluginResolverPass()->process($this->builder))->toThrow(
+    expect(fn() => new PluginResolverPass()->process($this->builder))->toThrow(
         LogicException::class,
         sprintf('The plugin service "%s" is decorated by "swap", whose class "%s" does not extend it', GreetingPlugin::class, TemplateSwapPlugin::class),
     );

@@ -25,7 +25,7 @@ it('shows one chip labelled as the filter while it is ticked, and none once it i
 
     $tester = $this->createLiveComponent(ShapedJarFilterTable::class)->filterTable('sealed');
 
-    expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))->toBe(['Sealed jars']);
+    expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Sealed jars']);
 
     $tester->filterTable('sealed', false)->assertCanSeeTableRecords([$open]);
 
@@ -35,7 +35,7 @@ it('shows one chip labelled as the filter while it is ticked, and none once it i
 it('shows no chip for a filter whose fields hold no isActive', function (): void {
     $tester = $this->createLiveComponent(QueryingJarFilterTable::class)->filterTable('labelled');
 
-    expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))->toBe(['Labelled']);
+    expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Labelled']);
 });
 
 it('unticks the box and drops its chip when it is removed or the form reset, whatever reset state it was given', function (): void {
@@ -53,7 +53,7 @@ it('unticks the box and drops its chip when it is removed or the form reset, wha
     expect($tester->render()->crawler())
         ->toContainElement(Selectors::filterField('sealed', 'isActive') . '[checked]')
         ->toContainElement(Selectors::filterField('kept', 'isActive') . ':not([checked])')
-        ->and($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))->toBe(['Sealed jars']);
+        ->and($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Sealed jars']);
 
     $tester->resetTableFilters()->assertCanSeeTableRecords([$plum, $unlabelled, $open]);
 

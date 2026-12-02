@@ -6,6 +6,4 @@ namespace Sylament\Infolists;
 
 use Sylament\Support\SylamentBundle;
 
-class SylamentInfolistsBundle extends SylamentBundle
-{
-}
+class SylamentInfolistsBundle extends SylamentBundle {}

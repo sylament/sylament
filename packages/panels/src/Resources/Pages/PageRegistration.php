@@ -16,6 +16,5 @@ readonly class PageRegistration
     public function __construct(
         public string $page,
         public string $path,
-    ) {
-    }
+    ) {}
 }

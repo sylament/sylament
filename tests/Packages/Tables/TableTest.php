@@ -46,7 +46,7 @@ it('hands a closure on the table the table and its host', function (): void {
     $host = new AlignedColumnsTable();
     $table = $host->getTable();
 
-    $table->heading(static fn (Table $table, object $liveComponent): string => sprintf('table %s, host %s', $table === $host->getTable() ? 'bound' : 'not bound', $liveComponent === $host ? 'bound' : 'not bound'));
+    $table->heading(static fn(Table $table, object $liveComponent): string => sprintf('table %s, host %s', $table === $host->getTable() ? 'bound' : 'not bound', $liveComponent === $host ? 'bound' : 'not bound'));
 
     expect($table->getHeading())->toBe('table bound, host bound');
 });
@@ -68,9 +68,9 @@ describe('morph keys', function (): void {
 
         $tester = $this->createLiveComponent(ProductTable::class);
         $hostId = $tester->component()->getTableHostId();
-        $ids = static fn (Crawler $crawler): array => [
-            $crawler->filter(Selectors::ROW)->each(static fn (Crawler $row): ?string => $row->attr('id')),
-            $crawler->filter(Selectors::ROW . ' td[id]')->each(static fn (Crawler $cell): ?string => $cell->attr('id')),
+        $ids = static fn(Crawler $crawler): array => [
+            $crawler->filter(Selectors::ROW)->each(static fn(Crawler $row): ?string => $row->attr('id')),
+            $crawler->filter(Selectors::ROW . ' td[id]')->each(static fn(Crawler $cell): ?string => $cell->attr('id')),
         ];
         $first = $ids($tester->render()->crawler());
 
@@ -274,7 +274,7 @@ describe('grouping', function (): void {
             ->and($inline->filter(SupportSelectors::INPUT_WRAPPER_LABEL)->text())->toBe('Group by')
             ->and($inline)->toContainElement(SupportSelectors::SCREEN_READER_ONLY, 'Group direction')
             ->and($inline->filter(Selectors::GROUP_DIRECTION_SELECT))->toHaveCount(1)
-            ->and($dropdown->filter('.sy-ta-grouping-settings-field-label')->each(static fn (Crawler $label): string => $label->text()))->toBe(['Group by', 'Group direction'])
+            ->and($dropdown->filter('.sy-ta-grouping-settings-field-label')->each(static fn(Crawler $label): string => $label->text()))->toBe(['Group by', 'Group direction'])
             ->and($dropdown->filter(SupportSelectors::INPUT_WRAPPER_LABEL))->toHaveCount(0);
     });
 
@@ -282,10 +282,10 @@ describe('grouping', function (): void {
         $this->seed(new LarderJar('Apricot'));
 
         $crawler = $this->createLiveComponent(GroupedLarderJarTable::class, ['tableGrouping' => 'label', 'actionsPosition' => $position, 'checkboxPosition' => $position])->render()->crawler();
-        $headerCells = $crawler->filter(Selectors::HEADER_CELLS)->each(static fn (Crawler $cell): bool => $cell->matches(Selectors::SELECTION_CELL));
+        $headerCells = $crawler->filter(Selectors::HEADER_CELLS)->each(static fn(Crawler $cell): bool => $cell->matches(Selectors::SELECTION_CELL));
         $column = 0;
 
-        foreach ($crawler->filter(Selectors::groupHeaderRow('Apricot') . ' td')->each(static fn (Crawler $cell): array => [$cell->filter(Selectors::GROUP_CHECKBOX)->count() > 0, (int) ($cell->attr('colspan') ?? 1)]) as [$holdsCheckbox, $span]) {
+        foreach ($crawler->filter(Selectors::groupHeaderRow('Apricot') . ' td')->each(static fn(Crawler $cell): array => [$cell->filter(Selectors::GROUP_CHECKBOX)->count() > 0, (int) ($cell->attr('colspan') ?? 1)]) as [$holdsCheckbox, $span]) {
             if ($holdsCheckbox) {
                 break;
             }
@@ -317,7 +317,7 @@ describe('grouping', function (): void {
             ->crawler()
             ->filter(Selectors::GROUP_SUMMARY_ROW);
 
-        expect($summaryRows->each(static fn (Crawler $row): ?string => $row->attr('id')))->toHaveCount(1 + $blankSummaryRows)
+        expect($summaryRows->each(static fn(Crawler $row): ?string => $row->attr('id')))->toHaveCount(1 + $blankSummaryRows)
             ->and($summaryRows->last()->attr('id'))->toEndWith('.table.group-summary.Apricot');
     })->with([
         'grouped records' => [false, 0],
@@ -327,7 +327,7 @@ describe('grouping', function (): void {
 
 describe('summary', function (): void {
     it('renders the page summary only on a page holding records, past the last page of a column-searchable table included', function (int $page, int $pageRows): void {
-        $this->seed(...array_map(static fn (int $position): LarderJar => new LarderJar("Jar {$position}", position: $position), range(1, 6)));
+        $this->seed(...array_map(static fn(int $position): LarderJar => new LarderJar("Jar {$position}", position: $position), range(1, 6)));
 
         $crawler = $this->createLiveComponent(GroupedLarderJarTable::class, ['tablePage' => $page])->render()->crawler();
 
@@ -351,7 +351,7 @@ describe('column search row', function (): void {
         $searchCells = $crawler->filter(Selectors::COLUMN_SEARCH_ROW . ' td');
 
         expect($crawler->filter(Selectors::columnSearch('label'))->attr('id'))->toBe("{$hostId}.table.column-search.label.input")
-            ->and($searchCells->each(static fn (Crawler $cell): ?string => $cell->attr('id')))->toContain("{$hostId}.table.column-search.label", "{$hostId}.table.column-search.position")
+            ->and($searchCells->each(static fn(Crawler $cell): ?string => $cell->attr('id')))->toContain("{$hostId}.table.column-search.label", "{$hostId}.table.column-search.position")
             ->and($searchCells)->toHaveCount($crawler->filter(Selectors::HEADER_CELLS)->count());
     })->with([
         'records' => [true],
@@ -372,14 +372,14 @@ describe('render hooks', function (): void {
     it("renders the host's hook pair around the toolbar", function (): void {
         $crawler = $this->createLiveComponent(HookedLarderJarTable::class)->render()->crawler();
 
-        expect($crawler->filter('.fixture-table-hook, ' . Selectors::TOOLBAR)->each(static fn (Crawler $node): string => $node->matches(Selectors::TOOLBAR) ? 'toolbar' : $node->text()))
+        expect($crawler->filter('.fixture-table-hook, ' . Selectors::TOOLBAR)->each(static fn(Crawler $node): string => $node->matches(Selectors::TOOLBAR) ? 'toolbar' : $node->text()))
             ->toBe(['toolbar before', 'toolbar', 'toolbar after']);
     });
 
     it("renders the hooks at the reorder trigger's and the grouping selector's edges in the toolbar of a table that only searches", function (): void {
         $crawler = $this->createLiveComponent(HookedLarderJarTable::class)->render()->crawler();
 
-        expect($crawler->filter(Selectors::TOOLBAR . ' .fixture-toolbar-hook')->each(static fn (Crawler $hook): string => $hook->text()))
+        expect($crawler->filter(Selectors::TOOLBAR . ' .fixture-toolbar-hook')->each(static fn(Crawler $hook): string => $hook->text()))
             ->toBe(['tables::toolbar.reorder-trigger.before', 'tables::toolbar.reorder-trigger.after', 'tables::toolbar.grouping-selector.before', 'tables::toolbar.grouping-selector.after']);
     });
 
@@ -421,7 +421,7 @@ describe('blocks', function (): void {
 
         $crawler = $this->createLiveComponent(HookedLarderJarTable::class)->render()->crawler();
 
-        expect($crawler->filter('.fixture-override, ' . Selectors::HEADER)->each(static fn (Crawler $node): string => $node->matches(Selectors::HEADER) ? 'header' : $node->text()))
+        expect($crawler->filter('.fixture-override, ' . Selectors::HEADER)->each(static fn(Crawler $node): string => $node->matches(Selectors::HEADER) ? 'header' : $node->text()))
             ->toBe(['Above the header.', 'header', "Record {$plum->id}"])
             ->and($crawler)->toContainButtons(Selectors::row((string) $plum->id) . ' ' . Selectors::RECORD_ACTIONS . ' button', ['Open'])
             ->and($crawler)->toContainElement(Selectors::row((string) $plum->id) . ' td.fixture-override', "Record {$plum->id}");

@@ -18,7 +18,7 @@ final class Packages
      */
     public static function names(string $packagesDirectory = self::DIRECTORY): array
     {
-        $names = array_map(static fn (string $manifest): string => basename(dirname($manifest)), glob($packagesDirectory . '/*/composer.json') ?: []);
+        $names = array_map(static fn(string $manifest): string => basename(dirname($manifest)), glob($packagesDirectory . '/*/composer.json') ?: []);
         sort($names, SORT_STRING);
 
         return $names;
@@ -65,7 +65,7 @@ final class Packages
     {
         return array_values(array_filter(
             self::names($packagesDirectory),
-            static fn (string $candidate): bool => in_array($package, self::requires($candidate, $packagesDirectory), true),
+            static fn(string $candidate): bool => in_array($package, self::requires($candidate, $packagesDirectory), true),
         ));
     }
 }

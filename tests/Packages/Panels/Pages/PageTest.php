@@ -58,8 +58,8 @@ describe('breadcrumbs', function (): void {
     it('translates a breadcrumb message, a linked crumb and a plain one', function (): void {
         $page = $this->visit('/translated/translated-desk-page');
 
-        expect($page->filter(SupportSelectors::LINKED_BREADCRUMB)->each(fn (Crawler $crumb): array => [$crumb->text(), $crumb->attr('href')]))->toBe([['Home (translated)', '/translated/translated-desk-page']])
-            ->and($page->filter(SupportSelectors::UNLINKED_BREADCRUMB)->each(fn (Crawler $crumb): string => $crumb->text()))->toBe(['Desk here (translated)']);
+        expect($page->filter(SupportSelectors::LINKED_BREADCRUMB)->each(fn(Crawler $crumb): array => [$crumb->text(), $crumb->attr('href')]))->toBe([['Home (translated)', '/translated/translated-desk-page']])
+            ->and($page->filter(SupportSelectors::UNLINKED_BREADCRUMB)->each(fn(Crawler $crumb): string => $crumb->text()))->toBe(['Desk here (translated)']);
     });
 
     it('renders no trail by default, and the crumbs a page returns, a string key as a link', function (): void {
@@ -69,8 +69,8 @@ describe('breadcrumbs', function (): void {
         expect($notes->filter(Selectors::PAGE_HEADING)->text())->toBe('Notes Page')
             ->and($notes->filter(SupportSelectors::BREADCRUMBS))->toHaveCount(0)
             ->and($notes->filter(Selectors::HEADER_WITH_BREADCRUMBS))->toHaveCount(0)
-            ->and($settings->filter(SupportSelectors::LINKED_BREADCRUMB)->each(fn (Crawler $crumb): array => [$crumb->text(), $crumb->attr('href')]))->toBe([['Pages', '/pages/notes-page']])
-            ->and($settings->filter(SupportSelectors::UNLINKED_BREADCRUMB)->each(fn (Crawler $crumb): string => $crumb->text()))->toBe(['Settings'])
+            ->and($settings->filter(SupportSelectors::LINKED_BREADCRUMB)->each(fn(Crawler $crumb): array => [$crumb->text(), $crumb->attr('href')]))->toBe([['Pages', '/pages/notes-page']])
+            ->and($settings->filter(SupportSelectors::UNLINKED_BREADCRUMB)->each(fn(Crawler $crumb): string => $crumb->text()))->toBe(['Settings'])
             ->and($settings->filter(Selectors::HEADER_WITH_BREADCRUMBS))->toHaveCount(1);
     });
 });
@@ -89,10 +89,10 @@ describe('navigation', function (): void {
         $settings = $this->visit('/pages/settings-page');
         $report = $this->visit('/pages/reports/monthly');
 
-        $item = fn (Crawler $page, string $href): Crawler => $page->filter(Selectors::NAVIGATION . " a[href=\"{$href}\"]");
+        $item = fn(Crawler $page, string $href): Crawler => $page->filter(Selectors::NAVIGATION . " a[href=\"{$href}\"]");
         $ungrouped = $notes->filter(Selectors::NAVIGATION . ' ' . Selectors::UNGROUPED_NAVIGATION_GROUP . ' ' . Selectors::NAVIGATION_ITEM_LABEL);
 
-        expect($ungrouped->each(fn (Crawler $label): string => $label->text()))->toBe(['Notes Page', 'Reports', 'Templated Page'])
+        expect($ungrouped->each(fn(Crawler $label): string => $label->text()))->toBe(['Notes Page', 'Reports', 'Templated Page'])
             ->and($item($notes, '/pages/settings-page')->filter(Selectors::NAVIGATION_ITEM_LABEL)->text())->toBe('Site settings')
             ->and($item($notes, '/pages/settings-page')->filter('svg')->text())->toBe('home')
             ->and($item($settings, '/pages/settings-page')->filter('svg')->text())->toBe('rectangle-stack')
@@ -105,13 +105,13 @@ describe('navigation', function (): void {
     it('puts a page naming a navigation group under that group, and one naming none among the ungrouped', function (): void {
         $page = $this->visit('/pages/notes-page');
 
-        expect($page->filter(Selectors::navigationGroup('Configuration') . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text()))->toBe(['Site settings'])
-            ->and($page->filter(Selectors::NAVIGATION . ' ' . Selectors::UNGROUPED_NAVIGATION_GROUP . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text()))->toContain('Notes Page')->not->toContain('Site settings');
+        expect($page->filter(Selectors::navigationGroup('Configuration') . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text()))->toBe(['Site settings'])
+            ->and($page->filter(Selectors::NAVIGATION . ' ' . Selectors::UNGROUPED_NAVIGATION_GROUP . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text()))->toContain('Notes Page')->not->toContain('Site settings');
     });
 
     it('leaves a page that opts out of navigation off the sidebar and a sub-navigation band, while its route still answers', function (): void {
         $settings = $this->visit('/pages/settings-page');
-        $labels = fn (string $scope): array => $settings->filter($scope . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text());
+        $labels = fn(string $scope): array => $settings->filter($scope . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text());
 
         expect($labels(Selectors::NAVIGATION))->toContain('Notes Page', 'Site settings')->not->toContain('Standalone Page')
             ->and($labels(Selectors::SUB_NAVIGATION))->toBe(['Notes Page'])
@@ -123,8 +123,8 @@ describe('navigation', function (): void {
         $group = $page->filter(Selectors::navigationGroup('Novels'));
         $parent = $group->filter(Selectors::NAVIGATION_ITEM_WITH_ACTIVE_CHILD);
 
-        expect($group->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text()))->toBe(['Loan desk', 'Shelved', 'Card Index Page'])
-            ->and($parent->filter(Selectors::NAVIGATION_CHILD_ITEMS . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text()))->toBe(['Shelved', 'Card Index Page'])
+        expect($group->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text()))->toBe(['Loan desk', 'Shelved', 'Card Index Page'])
+            ->and($parent->filter(Selectors::NAVIGATION_CHILD_ITEMS . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text()))->toBe(['Shelved', 'Card Index Page'])
             ->and($parent->filter(SupportSelectors::BADGE)->first()->attr('title'))->toBe('Two on loan')
             ->and($page->filter(Selectors::ACTIVE_NAVIGATION_ITEM)->attr('href'))->toBe('/navigation-tree/card-index');
     });
@@ -137,7 +137,7 @@ describe('navigation', function (): void {
         ReadingRoomPage::navigationGroup('Lobby');
 
         $page = $this->visit('/navigation-tree/reading-room-page');
-        $labels = fn (string $group): array => $page->filter(Selectors::navigationGroup($group) . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text());
+        $labels = fn(string $group): array => $page->filter(Selectors::navigationGroup($group) . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text());
 
         expect($labels('Novels'))->toBe(['Card Index Page', 'Front desk'])
             ->and($page->filter(Selectors::NAVIGATION . ' a[href="/navigation-tree/loan-desk"] svg')->text())->toBe('Heart')
@@ -204,7 +204,7 @@ describe('body', function (): void {
     it("renders an application's override of its content block around the shipped body", function (): void {
         $this::bootKernel(['environment' => 'template_overrides']);
 
-        expect($this->visit('/pages/settings-page')->filter(Selectors::PAGE_CONTENT . ' > *')->each(static fn (Crawler $element): string => $element->text()))
+        expect($this->visit('/pages/settings-page')->filter(Selectors::PAGE_CONTENT . ' > *')->each(static fn(Crawler $element): string => $element->text()))
             ->toBe(['Every setting applies to the whole site.', 'Read on next season.']);
     });
 
@@ -286,7 +286,7 @@ describe('shell', function (): void {
 
 describe('render hooks', function (): void {
     it("renders a hook scoped to the page's class in its document, and not in another page's", function (): void {
-        $scoped = static fn (Crawler $page): int => $page->filter('[data-fixture-hook="panel scoped"], [data-fixture-hook="app-wide scoped"]')->count();
+        $scoped = static fn(Crawler $page): int => $page->filter('[data-fixture-hook="panel scoped"], [data-fixture-hook="app-wide scoped"]')->count();
 
         expect($scoped($this->visit('/render-hooks/hooked-page')))->toBe(2)
             ->and($scoped($this->visit('/render-hooks/hooked-simple-page')))->toBe(0);
@@ -340,14 +340,14 @@ describe('hosts', function (): void {
 
 describe('panel', function (): void {
     it('answers for the panel it was opened in, else the default panel', function (): void {
-        $subheading = fn (array $data): string => $this->createLiveComponent(OrphanPage::class, $data)->render()->crawler()->filter('p.sy-pa-header-subheading')->text();
+        $subheading = fn(array $data): string => $this->createLiveComponent(OrphanPage::class, $data)->render()->crawler()->filter('p.sy-pa-header-subheading')->text();
 
         expect($subheading([]))->toBe('Opened in the admin panel')
             ->and($subheading(['panelId' => 'pages']))->toBe('Opened in the pages panel');
     });
 
     it('names its class when built outside the container, with no panel to answer for', function (): void {
-        expect(fn (): Panel => new NotesPage()->getPanel())->toThrow(LogicException::class, 'The page [Sylament\Tests\Fixtures\Panels\Pages\NotesPage] was built outside the container');
+        expect(fn(): Panel => new NotesPage()->getPanel())->toThrow(LogicException::class, 'The page [Sylament\Tests\Fixtures\Panels\Pages\NotesPage] was built outside the container');
     });
 
     it('carries the panel it was opened in, so a mounted action rebuilds the header for that panel', function (): void {

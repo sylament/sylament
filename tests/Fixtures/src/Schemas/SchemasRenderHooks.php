@@ -15,11 +15,11 @@ final class SchemasRenderHooks extends RenderHookProvider
 {
     public function renderHooks(ViewManager $view): void
     {
-        $view->registerRenderHook('fixture::schemas.render-hook', static fn (): string => '<p class="fixture-scope">host scope</p>', scopes: RenderHookScopesHost::class);
-        $view->registerRenderHook('fixture::schemas.render-hook', static fn (): string => '<p class="fixture-scope">own scope</p>', scopes: 'fixture-own-scope');
-        $view->registerRenderHook('fixture::schemas.render-hook', static fn (): string => '<p class="fixture-scope">both scopes</p>', scopes: ['fixture-own-scope', RenderHookScopesHost::class]);
+        $view->registerRenderHook('fixture::schemas.render-hook', static fn(): string => '<p class="fixture-scope">host scope</p>', scopes: RenderHookScopesHost::class);
+        $view->registerRenderHook('fixture::schemas.render-hook', static fn(): string => '<p class="fixture-scope">own scope</p>', scopes: 'fixture-own-scope');
+        $view->registerRenderHook('fixture::schemas.render-hook', static fn(): string => '<p class="fixture-scope">both scopes</p>', scopes: ['fixture-own-scope', RenderHookScopesHost::class]);
 
-        $view->registerRenderHook('fixture::schemas.tabs.start', static fn (): string => '<span class="fixture-tabs-hook">tabs start</span>', scopes: RenderHookScopesHost::class);
-        $view->registerRenderHook('fixture::schemas.tabs.end', static fn (): string => '<span class="fixture-tabs-hook">tabs end</span>');
+        $view->registerRenderHook('fixture::schemas.tabs.start', static fn(): string => '<span class="fixture-tabs-hook">tabs start</span>', scopes: RenderHookScopesHost::class);
+        $view->registerRenderHook('fixture::schemas.tabs.end', static fn(): string => '<span class="fixture-tabs-hook">tabs end</span>');
     }
 }

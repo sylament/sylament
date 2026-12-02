@@ -118,7 +118,7 @@ final class ColorPolicies
     {
         return array_filter(
             self::policies(),
-            static fn (string $policy): bool => array_any(self::palettes(), fn (array $palette): bool => self::shadeClasses($policy, $palette) !== []),
+            static fn(string $policy): bool => array_any(self::palettes(), fn(array $palette): bool => self::shadeClasses($policy, $palette) !== []),
         );
     }
 
@@ -151,7 +151,7 @@ final class ColorPolicies
 
         return array_values(array_filter(
             $classes,
-            static fn (string $class): bool => !str_contains($css, '.' . str_replace(':', '\:', $class) . ' {'),
+            static fn(string $class): bool => !str_contains($css, '.' . str_replace(':', '\:', $class) . ' {'),
         ));
     }
 
@@ -197,7 +197,7 @@ final class ColorPolicies
         ['package' => $package, 'path' => $path] = self::location($policy);
 
         $segments = array_map(
-            static fn (string $segment): string => (string) u($segment)->trimSuffix('Component')->kebab(),
+            static fn(string $segment): string => (string) u($segment)->trimSuffix('Component')->kebab(),
             explode('\\', $path),
         );
 

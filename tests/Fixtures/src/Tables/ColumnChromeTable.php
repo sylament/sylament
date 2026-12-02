@@ -28,7 +28,7 @@ class ColumnChromeTable implements InteractsWithTable
     public function table(Table $table): Table
     {
         return $table
-            ->records(fn (): array => [
+            ->records(fn(): array => [
                 [
                     '__key' => 'lamp',
                     'name' => 'Lamp',
@@ -54,9 +54,9 @@ class ColumnChromeTable implements InteractsWithTable
             ])
             ->columns([
                 TextColumn::make('name')
-                    ->tooltip(fn (string $state): Markup => new Markup("<b>About</b> {$state}", 'UTF-8'))
+                    ->tooltip(fn(string $state): Markup => new Markup("<b>About</b> {$state}", 'UTF-8'))
                     ->headerTooltip(new Markup('<b>Header</b> tip', 'UTF-8'))
-                    ->extraCellAttributes(fn (array $record): array => ['data-row' => $record['name']]),
+                    ->extraCellAttributes(fn(array $record): array => ['data-row' => $record['name']]),
                 TextColumn::make('releasedAt'),
                 TextColumn::make('author.name'),
                 TextColumn::make('authorName'),
@@ -94,10 +94,10 @@ class ColumnChromeTable implements InteractsWithTable
                 TextColumn::make('link')->state('Top shelf')->url('/shelves/top'),
                 TextColumn::make('newTab')->state('New shelf')->url('/shelves/new', true),
                 TextColumn::make('recordLink')->state('Item')->url($this->itemUrl(...)),
-                TextColumn::make('tags')->separator()->listWithLineBreaks()->url(fn (string $state): string => "/tags/{$state}"),
-                TextColumn::make('renamed')->state(['oak', 'ash'])->listWithLineBreaks()->url(fn (?string $value): string => "/tags/{$value}"),
+                TextColumn::make('tags')->separator()->listWithLineBreaks()->url(fn(string $state): string => "/tags/{$state}"),
+                TextColumn::make('renamed')->state(['oak', 'ash'])->listWithLineBreaks()->url(fn(?string $value): string => "/tags/{$value}"),
                 TextColumn::make('unsafe')->state('Run')->url('javascript:alert(1)'),
-                TextColumn::make('unsafeItems')->state(['oak', 'ash'])->listWithLineBreaks()->url(fn (string $state): string => $state === 'ash' ? 'javascript:alert(1)' : "/tags/{$state}"),
+                TextColumn::make('unsafeItems')->state(['oak', 'ash'])->listWithLineBreaks()->url(fn(string $state): string => $state === 'ash' ? 'javascript:alert(1)' : "/tags/{$state}"),
                 TextColumn::make('unclickable')->state('Locked shelf')->url('/shelves/locked')->disabledClick(),
                 CheckboxColumn::make('active')->disabled(),
                 CheckboxColumn::make('stocked'),

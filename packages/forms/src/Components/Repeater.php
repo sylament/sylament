@@ -197,20 +197,20 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
         });
 
         $this->registerActions([
-            fn (Repeater $component): Action => $component->getAddAction(),
-            fn (Repeater $component): Action => $component->getAddBetweenAction(),
-            fn (Repeater $component): Action => $component->getCloneAction(),
-            fn (Repeater $component): Action => $component->getCollapseAction(),
-            fn (Repeater $component): Action => $component->getCollapseAllAction(),
-            fn (Repeater $component): Action => $component->getDeleteAction(),
-            fn (Repeater $component): Action => $component->getExpandAction(),
-            fn (Repeater $component): Action => $component->getExpandAllAction(),
-            fn (Repeater $component): Action => $component->getMoveDownAction(),
-            fn (Repeater $component): Action => $component->getMoveUpAction(),
-            fn (Repeater $component): Action => $component->getReorderAction(),
+            fn(Repeater $component): Action => $component->getAddAction(),
+            fn(Repeater $component): Action => $component->getAddBetweenAction(),
+            fn(Repeater $component): Action => $component->getCloneAction(),
+            fn(Repeater $component): Action => $component->getCollapseAction(),
+            fn(Repeater $component): Action => $component->getCollapseAllAction(),
+            fn(Repeater $component): Action => $component->getDeleteAction(),
+            fn(Repeater $component): Action => $component->getExpandAction(),
+            fn(Repeater $component): Action => $component->getExpandAllAction(),
+            fn(Repeater $component): Action => $component->getMoveDownAction(),
+            fn(Repeater $component): Action => $component->getMoveUpAction(),
+            fn(Repeater $component): Action => $component->getReorderAction(),
         ]);
 
-        $this->mutateDehydratedStateUsing(static fn (Repeater $component, mixed $state): array => $component->dehydrateItems(is_array($state) ? $state : []));
+        $this->mutateDehydratedStateUsing(static fn(Repeater $component, mixed $state): array => $component->dehydrateItems(is_array($state) ? $state : []));
     }
 
     public function ownsRecordSubtree(): bool
@@ -346,7 +346,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
             $name = (string) $simpleField->getName();
 
             return array_map(
-                static fn (mixed $itemData): mixed => is_array($itemData) ? ($itemData[$name] ?? null) : null,
+                static fn(mixed $itemData): mixed => is_array($itemData) ? ($itemData[$name] ?? null) : null,
                 array_values($state),
             );
         }
@@ -611,7 +611,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
         $this->relationship = $name ?? $this->getName();
 
-        $this->loadStateFromRelationshipsUsing(static fn (Repeater $component, object $record): array => $component->getItemsFromRelationship($record));
+        $this->loadStateFromRelationshipsUsing(static fn(Repeater $component, object $record): array => $component->getItemsFromRelationship($record));
 
         $this->saveRelationshipsUsing(static function (Repeater $component, object $record, mixed $state): void {
             $component->saveItemsToRelationship($record, $state);
@@ -632,7 +632,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
     {
         $this->orderColumn = $column;
 
-        $this->reorderable(fn (Repeater $component): bool => $component->getOrderColumn() !== null);
+        $this->reorderable(fn(Repeater $component): bool => $component->getOrderColumn() !== null);
 
         return $this;
     }
@@ -870,7 +870,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
     public function getAddAction(): Action
     {
         $action = Action::make($this->getAddActionName())
-            ->label(fn (Repeater $component): string => $component->getAddActionLabel())
+            ->label(fn(Repeater $component): string => $component->getAddActionLabel())
             ->color('gray')
             ->action(function (Repeater $component): void {
                 $newUuid = $component->generateUuid();
@@ -894,7 +894,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
             })
             ->button()
             ->size(Size::Small)
-            ->visible(fn (Repeater $component): bool => $component->isAddable());
+            ->visible(fn(Repeater $component): bool => $component->isAddable());
 
         return $this->applyActionModifier($this->modifyAddActionUsing, $action);
     }
@@ -979,7 +979,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
             })
             ->iconButton()
             ->size(Size::Small)
-            ->visible(fn (Repeater $component): bool => $component->isDeletable());
+            ->visible(fn(Repeater $component): bool => $component->isDeletable());
 
         return $this->applyActionModifier($this->modifyDeleteActionUsing, $action);
     }
@@ -1028,7 +1028,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
             })
             ->iconButton()
             ->size(Size::Small)
-            ->visible(fn (Repeater $component): bool => $component->isCloneable());
+            ->visible(fn(Repeater $component): bool => $component->isCloneable());
 
         return $this->applyActionModifier($this->modifyCloneActionUsing, $action);
     }
@@ -1060,7 +1060,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
             })
             ->iconButton()
             ->size(Size::Small)
-            ->visible(fn (Repeater $component): bool => $component->isReorderable());
+            ->visible(fn(Repeater $component): bool => $component->isReorderable());
 
         return $this->applyActionModifier($this->modifyMoveUpActionUsing, $action);
     }
@@ -1092,7 +1092,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
             })
             ->iconButton()
             ->size(Size::Small)
-            ->visible(fn (Repeater $component): bool => $component->isReorderable());
+            ->visible(fn(Repeater $component): bool => $component->isReorderable());
 
         return $this->applyActionModifier($this->modifyMoveDownActionUsing, $action);
     }
@@ -1112,7 +1112,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
     public function getAddBetweenAction(): Action
     {
         $action = Action::make($this->getAddBetweenActionName())
-            ->label(fn (Repeater $component): string => $component->getAddBetweenActionLabel())
+            ->label(fn(Repeater $component): string => $component->getAddBetweenActionLabel())
             ->color('gray')
             ->action(function (array $arguments, Repeater $component): void {
                 $afterItem = $arguments['afterItem'] ?? null;
@@ -1209,7 +1209,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
             ->liveComponentClickHandlerEnabled(false)
             ->iconButton()
             ->size(Size::Small)
-            ->visible(fn (Repeater $component): bool => $component->isReorderableWithDragAndDrop());
+            ->visible(fn(Repeater $component): bool => $component->isReorderableWithDragAndDrop());
 
         return $this->applyActionModifier($this->modifyReorderActionUsing, $action);
     }
@@ -1377,8 +1377,8 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
             $isLast = $index === $itemCount;
 
             $visibleExtraItemActions = array_values(array_filter(
-                array_map(static fn (Action $action): Action => $action(['item' => $itemKey]), $extraItemActions),
-                static fn (Action $action): bool => $action->isVisible(),
+                array_map(static fn(Action $action): Action => $action(['item' => $itemKey]), $extraItemActions),
+                static fn(Action $action): bool => $action->isVisible(),
             ));
             $itemCloneAction = $cloneAction?->__invoke(['item' => $itemKey]);
             $itemDeleteAction = $deleteAction?->__invoke(['item' => $itemKey]);
@@ -1589,7 +1589,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
             return $schema;
         }
 
-        return $schema->record(fn (): ?string => $this->getSoftRelationshipTargetClass());
+        return $schema->record(fn(): ?string => $this->getSoftRelationshipTargetClass());
     }
 
     protected function mergeHydratedDefaultStateWithItemsState(): void
@@ -1705,7 +1705,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
         $loadHooks = array_filter(
             $this->getTemplateNestedRelationshipHooks(),
-            static fn (Component $component): bool => $component->hasLoadStateFromRelationships(),
+            static fn(Component $component): bool => $component->hasLoadStateFromRelationships(),
         );
 
         $related = $accessor->getFromRecord($record, $this->getRelationshipNameOrFail());
@@ -1768,7 +1768,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
         $orderColumn = $this->getOrderColumn();
         $routesSaveHooks = array_any(
             $this->getTemplateNestedRelationshipHooks(),
-            static fn (Component $component): bool => $component->hasSaveRelationships(),
+            static fn(Component $component): bool => $component->hasSaveRelationships(),
         );
 
         $related = $accessor->getFromRecord($record, $name);
@@ -1819,7 +1819,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
             $saveHooks = $routesSaveHooks
                 ? array_filter(
                     $this->getItemSchemaOrFail((string) $itemKey)->getNestedRelationshipHooks(),
-                    static fn (Component $component): bool => $component->hasSaveRelationships(),
+                    static fn(Component $component): bool => $component->hasSaveRelationships(),
                 )
                 : [];
 
@@ -1956,7 +1956,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
         }
 
         if ($this->hasRelationship() && $this->isRecordItemKey($itemKey)) {
-            $itemSchema->record(fn (): object|string|null => $this->findItemRecordByKey($itemKey) ?? $this->getSoftRelationshipTargetClass());
+            $itemSchema->record(fn(): object|string|null => $this->findItemRecordByKey($itemKey) ?? $this->getSoftRelationshipTargetClass());
         }
 
         return $itemSchema;

@@ -42,7 +42,7 @@ describe('client mode', function (): void {
     });
 
     it('opens on its first visible tab, or on the visible position activeTab() names', function (): void {
-        $tabs = static fn (): array => [
+        $tabs = static fn(): array => [
             Tab::make('Drafts')->hidden(),
             Tab::make('Open')->components([Text::make('Awaiting dispatch')]),
             Tab::make('Closed')->components([Text::make('Delivered')]),
@@ -85,7 +85,7 @@ describe('client mode', function (): void {
     });
 
     it('folds its tabs into an overflow dropdown when not scrollable, and keeps them all in the strip otherwise', function (): void {
-        $tabs = static fn (): array => [Tab::make('Open')->badge('3'), Tab::make('Closed')];
+        $tabs = static fn(): array => [Tab::make('Open')->badge('3'), Tab::make('Closed')];
 
         expect($this->renderSchemaComponent(Tabs::make('Orders')->scrollable(false)->activeTab(2)->tabs($tabs())))
             ->toContainElement(Selectors::TABS . '[data-sylament--schemas--tabs-scrollable-value="false"][data-action~="resize@window->sylament--schemas--tabs#resize"]')
@@ -120,7 +120,7 @@ describe('client mode', function (): void {
 describe('query string', function (): void {
     it('opens on the tab its query string names, by the key the URL carries', function (): void {
         $this::getContainer()->get('request_stack')->push(Request::create('/orders?tab=closed::data::tab&view=returned::data::tab'));
-        $tabs = static fn (): array => [Tab::make('Open'), Tab::make('Closed'), Tab::make('Returned')];
+        $tabs = static fn(): array => [Tab::make('Open'), Tab::make('Closed'), Tab::make('Returned')];
 
         expect($this->renderSchemaComponent(Tabs::make('Orders')->persistTabInQueryString()->tabs($tabs())))
             ->toContainElement(Selectors::TABS . '[data-sylament--schemas--tabs-query-string-key-value="tab"]')
@@ -230,7 +230,7 @@ describe('render hooks', function (): void {
     it("renders its start hooks first and its end hooks last in its tablist, for its host's scopes", function (): void {
         $page = $this->createLiveComponent(RenderHookScopesHost::class)->render()->crawler();
 
-        expect($page->filter('nav[role="tablist"] .fixture-tabs-hook, nav[role="tablist"] ' . Selectors::TAB)->each(static fn (Crawler $item): string => $item->text()))
+        expect($page->filter('nav[role="tablist"] .fixture-tabs-hook, nav[role="tablist"] ' . Selectors::TAB)->each(static fn(Crawler $item): string => $item->text()))
             ->toBe(['tabs start', 'Open', 'tabs end']);
     });
 });

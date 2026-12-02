@@ -36,8 +36,7 @@ class LarderCrockTable implements InteractsWithActions, InteractsWithSchemas, In
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function schemas(): array
     {
@@ -47,14 +46,14 @@ class LarderCrockTable implements InteractsWithActions, InteractsWithSchemas, In
     public function table(Table $table): Table
     {
         return $table
-            ->relationship(fn (): Relationship => new Relationship($this->larder('Cellar'), 'crocks'))
+            ->relationship(fn(): Relationship => new Relationship($this->larder('Cellar'), 'crocks'))
             ->columns([
                 TextColumn::make('label'),
             ])
             ->headerActions([
                 CreateAction::make()->schema($this->fields()),
                 CreateAction::make('createAnnexed')
-                    ->relationship(fn (): Relationship => new Relationship($this->larder('Annex'), 'crocks'))
+                    ->relationship(fn(): Relationship => new Relationship($this->larder('Annex'), 'crocks'))
                     ->schema($this->fields()),
             ]);
     }

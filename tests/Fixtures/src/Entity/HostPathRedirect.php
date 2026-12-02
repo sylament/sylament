@@ -21,6 +21,5 @@ class HostPathRedirect
         public string $path,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

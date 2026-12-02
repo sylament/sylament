@@ -38,8 +38,7 @@ class AssociationReader
     public function __construct(
         private readonly ?ManagerRegistry $managerRegistry = null,
         private ?PropertyAccessor $propertyAccessor = null,
-    ) {
-    }
+    ) {}
 
     /**
      * Whether the reader reaches any manager: the one it is bound to, or a
@@ -90,7 +89,7 @@ class AssociationReader
         $isNullable = true;
 
         if ($mapping->isToOneOwningSide()) {
-            $isNullable = array_all($mapping->joinColumns, static fn (JoinColumnMapping $joinColumn): bool => $joinColumn->nullable ?? true);
+            $isNullable = array_all($mapping->joinColumns, static fn(JoinColumnMapping $joinColumn): bool => $joinColumn->nullable ?? true);
         }
 
         return new AssociationTarget(
@@ -103,7 +102,7 @@ class AssociationReader
             inversedBy: $mapping instanceof OwningSideMapping ? $mapping->inversedBy : null,
             isNullable: $isNullable,
             orderBy: $mapping->isToMany() ? array_map(
-                static fn (SortDirection|string $direction): SortDirection => $direction instanceof SortDirection ? $direction : SortDirections::from($direction),
+                static fn(SortDirection|string $direction): SortDirection => $direction instanceof SortDirection ? $direction : SortDirections::from($direction),
                 $mapping->orderBy(),
             ) : [],
         );
@@ -264,7 +263,7 @@ class AssociationReader
         $this->getPropertyAccessor()->setAssociationOnRecord(
             $holder,
             $property,
-            array_values(array_filter($this->getCollectionMembers($holder, $property), static fn (object $item): bool => $item !== $member)),
+            array_values(array_filter($this->getCollectionMembers($holder, $property), static fn(object $item): bool => $item !== $member)),
         );
     }
 
@@ -410,7 +409,7 @@ class AssociationReader
             return false;
         }
 
-        return array_any($metadata->identifier, static fn (string $field): bool => ! $metadata->hasAssociation($field) && blank($metadata->getFieldValue($record, $field)))
+        return array_any($metadata->identifier, static fn(string $field): bool => ! $metadata->hasAssociation($field) && blank($metadata->getFieldValue($record, $field)))
             || ! $this->awaitsGeneratedIdentifier($entityManager, $record);
     }
 
@@ -681,7 +680,7 @@ class AssociationReader
 
         $values = RecordKey::values($entityManager, $record, $metadata->getName());
 
-        if ($values === null || array_any($values, static fn (mixed $value): bool => blank($value))) {
+        if ($values === null || array_any($values, static fn(mixed $value): bool => blank($value))) {
             return false;
         }
 
@@ -727,13 +726,13 @@ class AssociationReader
      */
     private function getTakenIdentifierFields(ClassMetadata $metadata, ?string $backReference): array
     {
-        $fields = array_values(array_filter($metadata->identifier, static fn (string $field): bool => ! $metadata->hasAssociation($field)));
+        $fields = array_values(array_filter($metadata->identifier, static fn(string $field): bool => ! $metadata->hasAssociation($field)));
 
         if ($fields !== []) {
             return $fields;
         }
 
-        return [array_find($metadata->identifier, static fn (string $field): bool => $field !== $backReference) ?? $metadata->identifier[0]];
+        return [array_find($metadata->identifier, static fn(string $field): bool => $field !== $backReference) ?? $metadata->identifier[0]];
     }
 
     /**

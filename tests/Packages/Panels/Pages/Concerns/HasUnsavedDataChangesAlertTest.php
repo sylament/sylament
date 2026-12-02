@@ -31,7 +31,7 @@ it('guards the data of a page that turns the alert on for itself in a panel that
     $page = $this->createLiveComponent(GuardedEditArticle::class, ['record' => $article->id]);
 
     expect($this->unsavedChangesGuard($page->render()->crawler()))->toMatchArray(['dataModel' => 'data', 'guardActions' => 'false'])
-        ->and(fn () => $page->set('savedDataHash', 'forged'))->toThrow(HydrationException::class, 'The model "savedDataHash" was sent for update, but it is not writable');
+        ->and(fn() => $page->set('savedDataHash', 'forged'))->toThrow(HydrationException::class, 'The model "savedDataHash" was sent for update, but it is not writable');
 });
 
 it("leaves the data of a page that turns the alert off for itself unmarked in a panel that turns it on, whose actions it still guards", function (): void {
@@ -44,7 +44,7 @@ it("leaves the data of a page that turns the alert off for itself unmarked in a 
 
 it('marks the saved data again once a save writes it, and keeps the mark when a save writes nothing', function (): void {
     $this->seed($article = new Article('Draft'));
-    $savedHash = fn (): ?string => $this->unsavedChangesGuard($this->visit("/simple-knobs/articles/{$article->id}/edit"))['savedHash'] ?? null;
+    $savedHash = fn(): ?string => $this->unsavedChangesGuard($this->visit("/simple-knobs/articles/{$article->id}/edit"))['savedHash'] ?? null;
     $draftHash = $savedHash();
 
     $page = $this->createLiveComponent(GuardedEditArticle::class, ['record' => $article->id]);

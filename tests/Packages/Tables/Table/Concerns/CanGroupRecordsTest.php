@@ -13,7 +13,7 @@ describe('the groups', function (): void {
     it('offers each group it declares in the selector, after "-", in the order declared', function (): void {
         $options = $this->createLiveComponent(GroupableLarderJarTable::class)->render()->crawler()->filter(Selectors::GROUP_BY_SELECT)->first()->filter('option');
 
-        expect($options->each(static fn (Crawler $option): ?string => $option->attr('value')))->toBe(['', 'seal', 'sealedOn', 'supplier.name', 'larder.name', 'label'])
+        expect($options->each(static fn(Crawler $option): ?string => $option->attr('value')))->toBe(['', 'seal', 'sealedOn', 'supplier.name', 'larder.name', 'label'])
             ->and($options->filter('[selected]')->attr('value'))->toBe('');
     });
 
@@ -24,13 +24,13 @@ describe('the groups', function (): void {
         $grouped = $tester->render()->crawler();
 
         expect($grouped->filter(Selectors::GROUP_HEADER_ROW))->toHaveCount(2)
-            ->and($grouped->filter(Selectors::GROUP_BY_SELECT . ' option[selected]')->each(static fn (Crawler $option): ?string => $option->attr('value')))->toBe(['seal', 'seal']);
+            ->and($grouped->filter(Selectors::GROUP_BY_SELECT . ' option[selected]')->each(static fn(Crawler $option): ?string => $option->attr('value')))->toBe(['seal', 'seal']);
 
         $ungrouped = $tester->call('groupTable', ['group' => ''])->render()->crawler();
 
         expect($ungrouped->filter(Selectors::GROUP_HEADER_ROW))->toHaveCount(0)
             ->and($ungrouped->filter(Selectors::ROW))->toHaveCount(2)
-            ->and($ungrouped->filter(Selectors::GROUP_BY_SELECT . ' option[selected]')->each(static fn (Crawler $option): ?string => $option->attr('value')))->toBe(['', '']);
+            ->and($ungrouped->filter(Selectors::GROUP_BY_SELECT . ' option[selected]')->each(static fn(Crawler $option): ?string => $option->attr('value')))->toBe(['', '']);
     });
 
     it('groups by a default the user cannot select, ascending and never offered, until the user picks a group it offers', function (string $variant, string $heading): void {
@@ -39,12 +39,12 @@ describe('the groups', function (): void {
         $tester = $this->createLiveComponent(GroupableLarderJarTable::class, ['variants' => [$variant]]);
         $crawler = $tester->render()->crawler();
 
-        expect($crawler->filter(Selectors::GROUP_HEADING)->each(static fn (Crawler $heading): string => $heading->text()))->toBe(["{$heading}: 1", "{$heading}: 2"])
-            ->and($crawler->filter(Selectors::GROUP_BY_SELECT)->first()->filter('option')->each(static fn (Crawler $option): ?string => $option->attr('value')))->toBe(['', 'seal', 'sealedOn', 'supplier.name', 'larder.name', 'label']);
+        expect($crawler->filter(Selectors::GROUP_HEADING)->each(static fn(Crawler $heading): string => $heading->text()))->toBe(["{$heading}: 1", "{$heading}: 2"])
+            ->and($crawler->filter(Selectors::GROUP_BY_SELECT)->first()->filter('option')->each(static fn(Crawler $option): ?string => $option->attr('value')))->toBe(['', 'seal', 'sealedOn', 'supplier.name', 'larder.name', 'label']);
 
         $tester->assertCanSeeTableRecords([$fig, $apple], inOrder: true)->call('groupTable', ['group' => 'label']);
 
-        expect($tester->render()->crawler()->filter(Selectors::GROUP_HEADING)->each(static fn (Crawler $heading): string => $heading->text()))->toBe(['Label: Apple', 'Label: Fig']);
+        expect($tester->render()->crawler()->filter(Selectors::GROUP_HEADING)->each(static fn(Crawler $heading): string => $heading->text()))->toBe(['Label: Apple', 'Label: Fig']);
     })->with([
         'by an id it does not offer' => ['defaultPosition', 'Position'],
         'by a group it declares' => ['defaultInstance', 'Shelf position'],
@@ -63,7 +63,7 @@ describe('groupsOnly()', function (): void {
 
         $crawler = $this->createLiveComponent(GroupableLarderJarTable::class, ['variants' => ['groupsOnly', 'summarized', 'paged', 'defaultSeal']])->render()->crawler();
 
-        expect($crawler->filter(Selectors::GROUP_SUMMARY_ROW)->each(static fn (Crawler $row): string => mb_strstr((string) $row->attr('id'), '.')))->toEqualCanonicalizing(['.table.group-summary.screw', '.table.group-summary.wax', '.table.group-summary.'])
+        expect($crawler->filter(Selectors::GROUP_SUMMARY_ROW)->each(static fn(Crawler $row): string => mb_strstr((string) $row->attr('id'), '.')))->toEqualCanonicalizing(['.table.group-summary.screw', '.table.group-summary.wax', '.table.group-summary.'])
             ->and($crawler->filter(Selectors::ROW))->toHaveCount(0)
             ->and($crawler->filter(Selectors::GROUP_HEADER_ROW))->toHaveCount(0)
             ->and($crawler->filter(SupportSelectors::PAGINATION))->toHaveCount(0);
@@ -109,7 +109,7 @@ describe('the grouping settings', function (): void {
 
     it('selects the group and the direction the user chose in both copies, hiding the direction while the user has chosen no group, under a default they cannot select too', function (array $props, string $group, string $direction): void {
         $crawler = $this->createLiveComponent(GroupableLarderJarTable::class, $props)->render()->crawler();
-        $selected = static fn (string $select): array => $crawler->filter("{$select} option[selected]")->each(static fn (Crawler $option): ?string => $option->attr('value'));
+        $selected = static fn(string $select): array => $crawler->filter("{$select} option[selected]")->each(static fn(Crawler $option): ?string => $option->attr('value'));
 
         expect($selected(Selectors::GROUP_BY_SELECT))->toBe([$group, $group])
             ->and($selected(Selectors::GROUP_DIRECTION_SELECT))->toBe([$direction, $direction])

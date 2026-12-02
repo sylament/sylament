@@ -38,8 +38,7 @@ class DeletingProductTable implements InteractsWithActions, InteractsWithTable
         private readonly HookLog $log,
         private readonly TranslatorInterface $translator,
         private readonly IconManager $icons,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {

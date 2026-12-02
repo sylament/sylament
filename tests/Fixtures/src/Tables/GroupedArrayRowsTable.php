@@ -46,7 +46,7 @@ class GroupedArrayRowsTable implements InteractsWithTable
             ->groups([
                 'zone',
                 'mode',
-                Group::make('code')->getTitleFromRecordUsing(static fn (array $record): mixed => $record['zone']),
+                Group::make('code')->getTitleFromRecordUsing(static fn(array $record): mixed => $record['zone']),
             ]);
     }
 }

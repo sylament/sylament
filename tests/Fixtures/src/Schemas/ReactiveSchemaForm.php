@@ -66,7 +66,7 @@ class ReactiveSchemaForm implements InteractsWithActions, InteractsWithSchemas
                     }),
                 TextInput::make('secret')->hidden(),
                 TextInput::make('moved')
-                    ->afterStateUpdated(static fn (Set $set): mixed => $set('address', null)),
+                    ->afterStateUpdated(static fn(Set $set): mixed => $set('address', null)),
                 Group::make([
                     TextInput::make('city'),
                 ])
@@ -87,6 +87,6 @@ class ReactiveSchemaForm implements InteractsWithActions, InteractsWithSchemas
                         $this->hookLog->record("name: {$state}");
                     }),
             ])
-            ->action(static fn (): null => null);
+            ->action(static fn(): null => null);
     }
 }

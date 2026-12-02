@@ -37,6 +37,6 @@ it('reads the panel from the main request in a sub-request', function (): void {
 it('refuses a request naming a panel no provider registers', function (): void {
     $this::getContainer()->get('request_stack')->push(new Request(attributes: ['_sylament_panel' => 'missing']));
 
-    expect(fn (): mixed => $this::getContainer()->get(CurrentPanel::class)->get())
+    expect(fn(): mixed => $this::getContainer()->get(CurrentPanel::class)->get())
         ->toThrow(LogicException::class, 'The request carries panel "missing" but no such panel is registered.');
 });

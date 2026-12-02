@@ -28,8 +28,7 @@ class MakePanelCommand extends AbstractMaker
 
     public function __construct(
         private readonly InstallCommand $installCommand,
-    ) {
-    }
+    ) {}
 
     public static function getCommandName(): string
     {
@@ -49,9 +48,7 @@ class MakePanelCommand extends AbstractMaker
         $inputConfig->setArgumentAsNonInteractive('id');
     }
 
-    public function configureDependencies(DependencyBuilder $dependencies): void
-    {
-    }
+    public function configureDependencies(DependencyBuilder $dependencies): void {}
 
     public function generate(InputInterface $input, ConsoleStyle $io, Generator $generator): void
     {

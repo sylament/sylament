@@ -34,7 +34,7 @@ it('restarts a counter a rolled-back insert moved, though its table stayed empty
 })->skip(TestPlatform::current() === TestPlatform::Sqlite, "Only a server database is wiped; SQLite copies a template over the run's file.");
 
 it("refuses a server url that names no database, since it derives the run's database from that name", function (string $url): void {
-    expect(fn (): ServerDatabase => ServerDatabase::fromUrl($url))
+    expect(fn(): ServerDatabase => ServerDatabase::fromUrl($url))
         ->toThrow(LogicException::class, 'SYLAMENT_TEST_DATABASE_URL must name a database the run derives its own from');
 })->with([
     'no path' => ['mysql://root:secret@127.0.0.1:33307'],

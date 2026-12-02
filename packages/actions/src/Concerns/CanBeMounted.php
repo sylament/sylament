@@ -40,6 +40,6 @@ trait CanBeMounted
 
     public function getMountUsing(): Closure
     {
-        return $this->mountUsing ?? static fn (?Schema $schema = null): ?Schema => $schema?->fill();
+        return $this->mountUsing ?? static fn(?Schema $schema = null): ?Schema => $schema?->fill();
     }
 }

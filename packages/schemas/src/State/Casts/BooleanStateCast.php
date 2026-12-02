@@ -13,8 +13,7 @@ class BooleanStateCast implements StateCast
     public function __construct(
         protected bool $isNullable = true,
         protected bool $isStoredAsInt = false,
-    ) {
-    }
+    ) {}
 
     public function get(mixed $state): ?bool
     {

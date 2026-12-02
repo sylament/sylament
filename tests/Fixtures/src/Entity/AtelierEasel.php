@@ -24,6 +24,5 @@ class AtelierEasel
         public Atelier $atelier,
         #[ORM\Column]
         public int $position = 0,
-    ) {
-    }
+    ) {}
 }

@@ -281,7 +281,7 @@ class NavigationItem extends Component
 
     public function hasActiveChildItems(): bool
     {
-        return array_any($this->getChildItems(), fn (NavigationItem $childItem): bool => $childItem->isActive());
+        return array_any($this->getChildItems(), fn(NavigationItem $childItem): bool => $childItem->isActive());
     }
 
     /**
@@ -321,14 +321,14 @@ class NavigationItem extends Component
         unset($itemsByParent['']);
 
         foreach ($itemsByParent as $parentKey => $children) {
-            $parent = array_find($roots, static fn (NavigationItem $item): bool => $item->getKey() === (string) $parentKey || (string) $item->getLabel() === (string) $parentKey);
+            $parent = array_find($roots, static fn(NavigationItem $item): bool => $item->getKey() === (string) $parentKey || (string) $item->getLabel() === (string) $parentKey);
 
             if ($parent === null) {
                 continue;
             }
 
             $mergedChildren = [...$parent->getChildItems(), ...$children];
-            usort($mergedChildren, static fn (NavigationItem $a, NavigationItem $b): int => $a->getSort() <=> $b->getSort());
+            usort($mergedChildren, static fn(NavigationItem $a, NavigationItem $b): int => $a->getSort() <=> $b->getSort());
             $parent->childItems($mergedChildren);
         }
 

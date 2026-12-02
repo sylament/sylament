@@ -170,7 +170,7 @@ final class FilamentDeprecations
 
                 $index[$name] = [
                     'deprecated' => self::isDeprecated($classLike->getDocComment()?->getText()),
-                    'parents' => array_values(array_map(static fn (Name $parent): string => $parent->toString(), $parents)),
+                    'parents' => array_values(array_map(static fn(Name $parent): string => $parent->toString(), $parents)),
                     'traits' => $traits,
                     'members' => $members,
                 ];

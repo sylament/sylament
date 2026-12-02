@@ -63,7 +63,7 @@ it('takes --attach or --associate over the mapping, and refuses both', function 
     ($this->run)('apprentices', 'id', ['--attach' => true]);
 
     expect((string) file_get_contents("{$this->managers}/ApprenticesRelationManager.php"))->toContain('AttachAction::make()')
-        ->and(fn () => ($this->run)('apprentices', 'id', ['--attach' => true, '--associate' => true]))->toThrow(RuntimeCommandException::class, 'Pass --attach or --associate, not both.');
+        ->and(fn() => ($this->run)('apprentices', 'id', ['--attach' => true, '--associate' => true]))->toThrow(RuntimeCommandException::class, 'Pass --attach or --associate, not both.');
 });
 
 it("generates the form and the table from the related entity's mapping, leaving out the association back to the owner", function (): void {
@@ -82,13 +82,13 @@ it('takes the title attribute from the option in place of the argument', functio
 });
 
 it('refuses an association that is not to-many, a resource the panel does not know and an existing manager, before it writes', function (): void {
-    expect(fn () => ($this->run)('lease', 'id'))->toThrow(RuntimeCommandException::class, 'Sylament\Tests\Fixtures\Entity\Atelier maps no to-many association "lease"; its to-many associations are: easels, apprentices, pigments, plaques, stocks.')
-        ->and(fn () => ($this->run)('apprentices', 'id', resource: 'GhostResource'))->toThrow(RuntimeCommandException::class, 'No resource "GhostResource" was found for the "makers" panel')
+    expect(fn() => ($this->run)('lease', 'id'))->toThrow(RuntimeCommandException::class, 'Sylament\Tests\Fixtures\Entity\Atelier maps no to-many association "lease"; its to-many associations are: easels, apprentices, pigments, plaques, stocks.')
+        ->and(fn() => ($this->run)('apprentices', 'id', resource: 'GhostResource'))->toThrow(RuntimeCommandException::class, 'No resource "GhostResource" was found for the "makers" panel')
         ->and($this::makerProject() . '/src/Sylament/Makers/Resources/Ateliers/RelationManagers')->not->toBeDirectory();
 
     ($this->run)('apprentices', 'id');
 
-    expect(fn () => ($this->run)('apprentices', 'id'))->toThrow(RuntimeCommandException::class, "{$this->managers}/ApprenticesRelationManager.php already exists: run the command again with --force to overwrite it.");
+    expect(fn() => ($this->run)('apprentices', 'id'))->toThrow(RuntimeCommandException::class, "{$this->managers}/ApprenticesRelationManager.php already exists: run the command again with --force to overwrite it.");
 
     ($this->run)('apprentices', 'id', ['--force' => true]);
 });
@@ -105,13 +105,13 @@ it('asks for the title attribute when it is given neither as an argument nor as 
 it('refuses to run without DoctrineBundle, naming the package to install, before it writes', function (): void {
     $tester = $this->makerTester(new MakeRelationManagerCommand($this::getContainer()->get(PanelRegistry::class), null));
 
-    expect(fn () => $tester->execute(['resource' => 'AtelierResource', 'relationship' => 'apprentices', 'recordTitleAttribute' => 'id', '--panel' => 'makers'], ['interactive' => false]))
+    expect(fn() => $tester->execute(['resource' => 'AtelierResource', 'relationship' => 'apprentices', 'recordTitleAttribute' => 'id', '--panel' => 'makers'], ['interactive' => false]))
         ->toThrow(RuntimeCommandException::class, 'doctrine/doctrine-bundle')
         ->and("{$this->managers}/ApprenticesRelationManager.php")->not->toBeFile();
 });
 
 it("refuses a title attribute the related entity maps no field for, before it writes, since it goes into PHP string literals", function (string $title): void {
-    expect(fn () => ($this->run)('apprentices', $title))->toThrow(RuntimeCommandException::class, 'maps no "' . $title . '" field.')
+    expect(fn() => ($this->run)('apprentices', $title))->toThrow(RuntimeCommandException::class, 'maps no "' . $title . '" field.')
         ->and("{$this->managers}/ApprenticesRelationManager.php")->not->toBeFile();
 })->with([
     'a field the entity lacks' => ['nickname'],

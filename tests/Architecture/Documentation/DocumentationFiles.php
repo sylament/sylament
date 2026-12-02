@@ -29,7 +29,7 @@ final class DocumentationFiles
     {
         return array_values(array_filter(
             TrackedFiles::in(self::repositoryRoot()),
-            static fn (string $file): bool => ('CLAUDE.md' === $file || str_starts_with($file, '.claude/') || str_starts_with($file, 'docs/')) && str_ends_with($file, '.md'),
+            static fn(string $file): bool => ('CLAUDE.md' === $file || str_starts_with($file, '.claude/') || str_starts_with($file, 'docs/')) && str_ends_with($file, '.md'),
         ));
     }
 
@@ -50,7 +50,7 @@ final class DocumentationFiles
     {
         return array_values(array_filter(
             self::markdownFiles(),
-            static fn (string $file): bool => 'CLAUDE.md' === $file || str_starts_with($file, '.claude/'),
+            static fn(string $file): bool => 'CLAUDE.md' === $file || str_starts_with($file, '.claude/'),
         ));
     }
 

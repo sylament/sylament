@@ -16,8 +16,7 @@ final readonly class GlobalSearchProviderRegistry
 {
     public function __construct(
         private ContainerInterface $providers,
-    ) {
-    }
+    ) {}
 
     /**
      * @param class-string<GlobalSearchProvider> $class

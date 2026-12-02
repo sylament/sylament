@@ -22,6 +22,5 @@ class ConvoyWagon
         public Convoy $convoy,
         #[ORM\Column]
         public string $cargo = '',
-    ) {
-    }
+    ) {}
 }

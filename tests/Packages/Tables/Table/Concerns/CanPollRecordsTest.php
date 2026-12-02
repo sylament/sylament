@@ -10,7 +10,7 @@ use Sylament\Tests\Fixtures\Tables\Selectors;
 use Twig\Error\RuntimeError;
 
 it('hands the table controller its poll interval in milliseconds, and none while it does not poll or while it reorders', function (array $props, ?string $milliseconds): void {
-    $interval = static fn (Testable $tester): ?string => $tester->render()->crawler()->filter(Selectors::TABLE_CONTROLLER)->attr('data-sylament--tables--table-poll-interval-value');
+    $interval = static fn(Testable $tester): ?string => $tester->render()->crawler()->filter(Selectors::TABLE_CONTROLLER)->attr('data-sylament--tables--table-poll-interval-value');
 
     $tester = $this->createLiveComponent(PagedLarderJarTable::class, $props);
 
@@ -25,7 +25,7 @@ it('hands the table controller its poll interval in milliseconds, and none while
 ]);
 
 it('refuses on its render an interval that is not a number of milliseconds or seconds, naming the table and the interval', function (string $interval): void {
-    expect(fn (): mixed => $this->createLiveComponent(PagedLarderJarTable::class, ['poll' => $interval])->render())
+    expect(fn(): mixed => $this->createLiveComponent(PagedLarderJarTable::class, ['poll' => $interval])->render())
         ->toThrow(static function (RuntimeError $error) use ($interval): void {
             expect($error->getPrevious())->toBeInstanceOf(InvalidArgumentException::class)
                 ->and($error->getPrevious()?->getMessage())->toBe('Table [' . Table::class . "] polls every [{$interval}], which is not a duration; use a number of milliseconds or seconds, like [500ms] or [10s].");
@@ -42,5 +42,5 @@ it('renders a table polling at a malformed interval while it reorders, and refus
     $tester = $this->createLiveComponent(PagedLarderJarTable::class, ['poll' => '1m', 'isTableReordering' => true]);
 
     expect($tester->render()->crawler()->filter(Selectors::reorderHandle((string) $jar->id)))->toHaveCount(1)
-        ->and(fn (): Testable => $tester->call('toggleTableReordering'))->toThrow(RuntimeError::class, 'polls every [1m]');
+        ->and(fn(): Testable => $tester->call('toggleTableReordering'))->toThrow(RuntimeError::class, 'polls every [1m]');
 });

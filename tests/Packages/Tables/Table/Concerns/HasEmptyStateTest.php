@@ -38,7 +38,7 @@ it("says there are no records by the table's plural label, until a heading is gi
 it('invites the user to create a record only on a table with a create action, until a description is given or cleared', function (string $host, array $props, ?string $description): void {
     $paragraphs = $this->createLiveComponent($host, $props)->render()->crawler()->filter(Selectors::EMPTY_STATE . ' p');
 
-    expect($paragraphs->each(static fn (Crawler $paragraph): string => $paragraph->text()))->toBe($description === null ? [] : [$description]);
+    expect($paragraphs->each(static fn(Crawler $paragraph): string => $paragraph->text()))->toBe($description === null ? [] : [$description]);
 })->with([
     'a create action' => [HeadedLarderJarTable::class, [], 'Create a larder jar to get started.'],
     'no create action' => [HeadedLarderJarTable::class, ['creates' => false], null],
@@ -91,7 +91,7 @@ describe('actions', function (): void {
     });
 
     it('refuses a member that is neither an action nor a group', function (): void {
-        expect(fn (): Table => new AlignedColumnsTable()->getTable()->emptyStateActions(['create']))
+        expect(fn(): Table => new AlignedColumnsTable()->getTable()->emptyStateActions(['create']))
             ->toThrow(InvalidArgumentException::class, 'Table empty state actions must be an instance of [Sylament\Actions\Action] or [Sylament\Actions\ActionGroup], got [string].');
     });
 });

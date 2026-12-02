@@ -27,7 +27,7 @@ describe('getValidationConstraints()', function (): void {
             Section::make()->components([TextInput::make('city')->required()]),
         ]);
 
-        expect(array_map(static fn (array $constraints): array => array_map(get_class(...), $constraints), $schema->getValidationConstraints()))->toBe([
+        expect(array_map(static fn(array $constraints): array => array_map(get_class(...), $constraints), $schema->getValidationConstraints()))->toBe([
             'data.code' => [RequiredValue::class],
             'data.secret' => [RequiredValue::class],
             'data.draft' => [RequiredValue::class],
@@ -46,7 +46,7 @@ describe('validate()', function (): void {
     it("has the host validate a schema with constraints, raising the host's ValidationException", function (): void {
         $schema = $this->host->mapping(TextInput::make('code')->required(), TextInput::make('note'));
 
-        expect(fn () => $schema->validate())->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $schema->validate())->toThrow(function (ValidationException $exception): void {
             expect($exception->getStatusCode())->toBe(422)
                 ->and($exception->getErrors())->toBe(['data.code' => ['This value should not be blank.']]);
         });
@@ -68,7 +68,7 @@ describe('validateRecordKey()', function (): void {
         $entityManager = $this->entityManager();
         $entityManager->persist($line);
 
-        expect(fn () => $entityManager->flush())->toThrow(UniqueConstraintViolationException::class);
+        expect(fn() => $entityManager->flush())->toThrow(UniqueConstraintViolationException::class);
     });
 
     it('lets a blank key field through to the create when switched off', function (): void {
@@ -89,14 +89,14 @@ describe('validateRecordKey()', function (): void {
         $moved->fill($line);
         $this->host->data['line'] = '2';
 
-        expect(fn () => $moved->getData())->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $moved->getData())->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.line' => ['This value cannot be changed.']]);
         });
 
         $capped = $this->host->mapping(TextInput::make('code'), TextInput::make('title'))->record(new CappedHeadline())->validateRecordKey(false);
         $this->host->data = ['code' => 'H1', 'title' => 'Far too long'];
 
-        expect(fn () => $capped->getData())->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $capped->getData())->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.title' => ['This value is too long. It should have 5 characters or less.']]);
         });
     });
@@ -120,7 +120,7 @@ describe('validateRecordKey()', function (): void {
 
     it('takes the switch a Schema::configureUsing() registration sets as the default of every schema made', function (): void {
         $this->seed(new OrderLine(order: 1, line: 1, note: 'Stored'));
-        Schema::configureUsing(fn (Schema $schema): Schema => $schema->validateRecordKey(false));
+        Schema::configureUsing(fn(Schema $schema): Schema => $schema->validateRecordKey(false));
 
         $schema = $this->host->mapping(TextInput::make('order'), TextInput::make('line'))->record($line = new OrderLine(order: 0, line: 0));
         $this->host->data = ['order' => '1', 'line' => '1'];

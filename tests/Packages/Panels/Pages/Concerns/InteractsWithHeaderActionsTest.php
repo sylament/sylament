@@ -14,7 +14,7 @@ it("renders the page's declared header actions in its header, each bound to the 
 
     expect($header->filter(ActionsSelectors::trigger('archive')))->toHaveCount(1)
         ->and($header->filter(ActionsSelectors::trigger('ping')))->toHaveCount(1)
-        ->and($header->filter(ActionsSelectors::TRIGGER . '[href]')->each(fn (Crawler $link): array => [$link->text(), $link->attr('href')]))->toBe([['Notes', '/pages/notes-page'], ['Help', 'https://example.com/help']])
+        ->and($header->filter(ActionsSelectors::TRIGGER . '[href]')->each(fn(Crawler $link): array => [$link->text(), $link->attr('href')]))->toBe([['Notes', '/pages/notes-page'], ['Help', 'https://example.com/help']])
         ->and($header->filter(SupportSelectors::DROPDOWN . ' ' . ActionsSelectors::trigger('share')))->toHaveCount(1);
 });
 
@@ -31,7 +31,7 @@ it('finds a header action a live request mounts before any render, declared by i
 it('opens a header group with no placement of its own under the end of its trigger, and keeps a placement it names', function (): void {
     $header = $this->visit('/pages/settings-page')->filter(Selectors::HEADER_ACTIONS);
 
-    expect($header->filter(SupportSelectors::DROPDOWN_CONTROLLER)->each(fn (Crawler $dropdown): ?string => $dropdown->attr('data-sylament--support--dropdown-placement-value')))->toBe(['bottom-end', 'top-start']);
+    expect($header->filter(SupportSelectors::DROPDOWN_CONTROLLER)->each(fn(Crawler $dropdown): ?string => $dropdown->attr('data-sylament--support--dropdown-placement-value')))->toBe(['bottom-end', 'top-start']);
 });
 
 it("aligns the header actions row as the page declares, never the row's container", function (): void {

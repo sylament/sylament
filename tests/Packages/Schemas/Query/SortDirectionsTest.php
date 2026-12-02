@@ -13,7 +13,7 @@ it("turns asc or desc, in any case, into the direction Doctrine's builder takes"
 ]);
 
 it('refuses anything but asc or desc by name, never defaulting to ascending', function (string $direction): void {
-    expect(fn (): SortDirection => SortDirections::from($direction))
+    expect(fn(): SortDirection => SortDirections::from($direction))
         ->toThrow(InvalidArgumentException::class, sprintf('Invalid sort direction "%s": expected asc or desc.', $direction));
 })->with([
     'a direction with a nulls clause' => ['DESC NULLS LAST'],

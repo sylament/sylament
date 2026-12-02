@@ -33,8 +33,7 @@ class QueriedTernaryJarTable implements InteractsWithSchemas, InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string>
@@ -53,11 +52,11 @@ class QueriedTernaryJarTable implements InteractsWithSchemas, InteractsWithTable
             ])
             ->filters([
                 TernaryFilter::make('waxed')->queries(
-                    true: static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("jar.seal = 'wax'"),
-                    false: static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("jar.seal = 'screw'"),
-                    blank: static fn (QueryBuilder $query): QueryBuilder => $query->andWhere('jar.position > 0'),
+                    true: static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("jar.seal = 'wax'"),
+                    false: static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("jar.seal = 'screw'"),
+                    blank: static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('jar.position > 0'),
                 ),
-                TernaryFilter::make('figOnly')->indicator(Indicator::make('Fig chip'))->query(static fn (QueryBuilder $query, array $data): QueryBuilder => ($data['value'] ?? null) === null ? $query : $query->andWhere("jar.label = 'Fig'")),
+                TernaryFilter::make('figOnly')->indicator(Indicator::make('Fig chip'))->query(static fn(QueryBuilder $query, array $data): QueryBuilder => ($data['value'] ?? null) === null ? $query : $query->andWhere("jar.label = 'Fig'")),
             ]);
     }
 }

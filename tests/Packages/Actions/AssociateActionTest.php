@@ -37,18 +37,18 @@ describe('over a garden', function (): void {
         // Seeded against the alphabet, so an option list in title order is not the identifiers' order.
         $this->seed($this->kew, $this->wisley, $this->bramble, $this->thistle, $this->yarrow, $this->nettle, $this->clover);
 
-        $this->table = fn (array $variants = []): Testable => $this->createLiveComponent(
+        $this->table = fn(array $variants = []): Testable => $this->createLiveComponent(
             AssociableRelationTable::class,
             AssociableRelationTable::props($this->entityManager(), $this->kew, 'seedlings', variants: $variants),
         );
-        $this->mounted = fn (array $variants = []): Testable => ($this->table)($variants)->mountAction(TestAction::make('associate')->table());
+        $this->mounted = fn(array $variants = []): Testable => ($this->table)($variants)->mountAction(TestAction::make('associate')->table());
         $this->seedlingsOf = function (Garden $garden): array {
-            $names = array_map(static fn (Seedling $seedling): string => $seedling->name, $this->reload($garden)->seedlings->toArray());
+            $names = array_map(static fn(Seedling $seedling): string => $seedling->name, $this->reload($garden)->seedlings->toArray());
             sort($names);
 
             return $names;
         };
-        $this->key = static fn (Seedling $seedling): string => (string) $seedling->id;
+        $this->key = static fn(Seedling $seedling): string => (string) $seedling->id;
     });
 
     describe('the modal', function (): void {
@@ -64,13 +64,13 @@ describe('over a garden', function (): void {
                 ->and($modal->filter(Selectors::RECORD_SELECT_LABEL . SupportSelectors::SCREEN_READER_ONLY)->text())->toBe('Record')
                 ->and($modal->filter(Selectors::RECORD_SELECT . '[aria-required="true"]:not([multiple])')->count())->toBe(1)
                 ->and($modal->filter(SupportSelectors::MODAL_SUBMIT)->text())->toBe('Associate')
-                ->and($modal->filter(SupportSelectors::MODAL_FOOTER_ACTIONS)->each(static fn (Crawler $button): string => $button->text()))->toBe(['Associate', 'Associate & associate another', 'Cancel']);
+                ->and($modal->filter(SupportSelectors::MODAL_FOOTER_ACTIONS)->each(static fn(Crawler $button): string => $button->text()))->toBe(['Associate', 'Associate & associate another', 'Cancel']);
         });
 
         it('offers no "Associate & associate another" under associateAnother(false)', function (): void {
             $modal = ($this->mounted)(['noAssociateAnother'])->render()->crawler();
 
-            expect($modal->filter(SupportSelectors::MODAL_FOOTER_ACTIONS)->each(static fn (Crawler $button): string => $button->text()))->toBe(['Associate', 'Cancel']);
+            expect($modal->filter(SupportSelectors::MODAL_FOOTER_ACTIONS)->each(static fn(Crawler $button): string => $button->text()))->toBe(['Associate', 'Cancel']);
         });
 
         it('renders a multiple select under multiple(), and a single one when multiple() answers false through a closure', function (string $variant, int $multiple): void {
@@ -104,16 +104,16 @@ describe('over a garden', function (): void {
         it('lists the candidates in the select as it opens once preloadRecordSelect() says so', function (): void {
             $modal = ($this->mounted)(['preloaded'])->render()->crawler();
 
-            expect($modal->filter(Selectors::RECORD_SELECT . ' ' . FormsSelectors::OPTION)->each(static fn (Crawler $option): string => $option->text()))->toBe(['Clover', 'Nettle', 'Yarrow']);
+            expect($modal->filter(Selectors::RECORD_SELECT . ' ' . FormsSelectors::OPTION)->each(static fn(Crawler $option): string => $option->text()))->toBe(['Clover', 'Nettle', 'Yarrow']);
         });
 
         it('labels what the user picked by its title, one pick or several', function (array $variants, array|string $picks, array $labels): void {
             $modal = ($this->mounted)($variants)->fillForm(['recordId' => $picks])->render()->crawler();
 
-            expect($modal->filter(Selectors::RECORD_SELECT . ' option[selected]')->each(static fn (Crawler $option): string => $option->text()))->toEqualCanonicalizing($labels);
+            expect($modal->filter(Selectors::RECORD_SELECT . ' option[selected]')->each(static fn(Crawler $option): string => $option->text()))->toEqualCanonicalizing($labels);
         })->with([
-            'one pick' => [[], fn (): string => ($this->key)($this->nettle), ['Nettle']],
-            'two picks' => [['multiple'], fn (): array => [($this->key)($this->nettle), ($this->key)($this->clover)], ['Nettle', 'Clover']],
+            'one pick' => [[], fn(): string => ($this->key)($this->nettle), ['Nettle']],
+            'two picks' => [['multiple'], fn(): array => [($this->key)($this->nettle), ($this->key)($this->clover)], ['Nettle', 'Clover']],
         ]);
 
         it("caps the options at the select's optionsLimit, which a recordSelect() closure reshapes, returning the select or nothing", function (string $variant): void {
@@ -138,7 +138,7 @@ describe('over a garden', function (): void {
         it('carries the select a recordSelect() closure returns in place of its own', function (): void {
             $modal = ($this->mounted)(['swappedSelect'])->render()->crawler();
 
-            expect($modal->filter(Selectors::RECORD_SELECT . ' ' . FormsSelectors::OPTION)->each(static fn (Crawler $option): string => $option->text()))->toBe(['Spare']);
+            expect($modal->filter(Selectors::RECORD_SELECT . ' ' . FormsSelectors::OPTION)->each(static fn(Crawler $option): string => $option->text()))->toBe(['Spare']);
         });
 
         it("titles the options through the table's recordTitle() closure, still in the title attribute's order, and projects the title attribute without loading a candidate otherwise", function (): void {
@@ -200,7 +200,7 @@ describe('over a garden', function (): void {
 
         it('lowers both sides of the search on PostgreSQL alone by default, and on every platform once forceSearchCaseInsensitive() says so', function (array $variants, bool $forced): void {
             $this->recordSelectSearch(($this->mounted)($variants), 'nettle');
-            $searches = array_values(array_filter($this->statementsRun(), static fn (string $sql): bool => str_contains($sql, ' LIKE ')));
+            $searches = array_values(array_filter($this->statementsRun(), static fn(string $sql): bool => str_contains($sql, ' LIKE ')));
 
             expect($searches)->toHaveCount(1)
                 ->and(str_contains($searches[0], 'LOWER('))->toBe(match (TestPlatform::current()) {
@@ -222,7 +222,7 @@ describe('over a garden', function (): void {
                 ->assertActionNotMounted();
 
             expect($commits)->toBe(1)
-                ->and($tester->render()->crawler()->filter(TablesSelectors::TEXT_COLUMN)->each(static fn (Crawler $cell): string => $cell->text()))->toEqualCanonicalizing($kew)
+                ->and($tester->render()->crawler()->filter(TablesSelectors::TEXT_COLUMN)->each(static fn(Crawler $cell): string => $cell->text()))->toEqualCanonicalizing($kew)
                 ->and(($this->seedlingsOf)($this->kew))->toBe($kew)
                 ->and(($this->seedlingsOf)($this->wisley))->toBe($wisley);
         })->with([
@@ -278,7 +278,7 @@ describe('over a garden', function (): void {
         });
 
         it('refuses a table that declares no relationship', function (): void {
-            expect(fn (): Testable => ($this->table)(['queryOnly', 'permissive'])->callAction(TestAction::make('associate')->table(), data: ['recordId' => ($this->key)($this->nettle)]))
+            expect(fn(): Testable => ($this->table)(['queryOnly', 'permissive'])->callAction(TestAction::make('associate')->table(), data: ['recordId' => ($this->key)($this->nettle)]))
                 ->toThrow(LogicException::class, 'The action [associate] associates records through a relationship, which only a table declaring relationship() can supply.')
                 ->and($this->reload($this->nettle)->garden)->toBeNull();
         });
@@ -286,17 +286,17 @@ describe('over a garden', function (): void {
 
     describe('a submission the select does not check', function (): void {
         it('refuses a key the candidate query does not offer, writing nothing', function (array $variants, string $key): void {
-            expect(fn (): Testable => ($this->table)(['permissive', ...$variants])->callAction(TestAction::make('associate')->table(), data: ['recordId' => $key]))
+            expect(fn(): Testable => ($this->table)(['permissive', ...$variants])->callAction(TestAction::make('associate')->table(), data: ['recordId' => $key]))
                 ->toThrow(LogicException::class, 'The action [associate] was asked to associate a record its select never offered')
                 ->and(($this->seedlingsOf)($this->kew))->toBe(['Bramble', 'Thistle']);
         })->with([
             'malformed' => [[], 'nettle'],
-            "outside recordSelectOptionsQuery()'s scope" => [['scoped'], fn (): string => ($this->key)($this->nettle)],
-            'already associated' => [[], fn (): string => ($this->key)($this->bramble)],
+            "outside recordSelectOptionsQuery()'s scope" => [['scoped'], fn(): string => ($this->key)($this->nettle)],
+            'already associated' => [[], fn(): string => ($this->key)($this->bramble)],
         ]);
 
         it('refuses a submission naming no record', function (): void {
-            expect(fn (): Testable => ($this->table)(['permissive'])->callAction(TestAction::make('associate')->table()))
+            expect(fn(): Testable => ($this->table)(['permissive'])->callAction(TestAction::make('associate')->table()))
                 ->toThrow(LogicException::class, 'The action [associate] was submitted with no record to associate.')
                 ->and(($this->seedlingsOf)($this->kew))->toBe(['Bramble', 'Thistle']);
         });
@@ -320,14 +320,14 @@ describe('over the shapes a one-to-many takes', function (): void {
         $tester = $this->createLiveComponent(AssociableRelationTable::class, AssociableRelationTable::props($this->entityManager(), $depot, 'crates', 'label', ['searchUnmapped']))
             ->mountAction(TestAction::make('associate')->table());
 
-        expect(fn (): array => $this->recordSelectSearch($tester, 'red'))
+        expect(fn(): array => $this->recordSelectSearch($tester, 'red'))
             ->toThrow(LogicException::class, sprintf('The action [associate] searches [colour] on [%s], which maps no such field.', TramCrate::class));
     });
 
     it("offers what the owner lacks, another owner's included, and associates it, whatever the owner's keys and the child's", function (Closure $scene, string $titleAttribute): void {
         [$owner, $property, $held, $orphan, $others] = $scene();
         $this->seed($owner, $held, $orphan, ...$others);
-        $key = fn (object $record): string => RecordKey::of($this->entityManager(), $record);
+        $key = fn(object $record): string => RecordKey::of($this->entityManager(), $record);
 
         $tester = $this->createLiveComponent(AssociableRelationTable::class, AssociableRelationTable::props($this->entityManager(), $owner, $property, $titleAttribute))
             ->mountAction(TestAction::make('associate')->table());
@@ -393,30 +393,30 @@ describe('a composite submission longer than one statement holds', function (): 
     it('associates every key, 500 keys a statement', function (Closure $children, string $relation): void {
         $records = $children();
         $this->seed($depot = new TramDepot('Holloway'), ...$records);
-        $keys = array_map(fn (object $child): string => RecordKey::of($this->entityManager(), $child), $records);
+        $keys = array_map(fn(object $child): string => RecordKey::of($this->entityManager(), $child), $records);
 
         $this->createLiveComponent(AssociableRelationTable::class, AssociableRelationTable::props($this->entityManager(), $depot, $relation, 'label', ['multiple']))
             ->callAction(TestAction::make('associate')->table(), data: ['recordId' => $keys])
             ->assertNotified('Associated');
 
-        expect(max(array_map(static fn (string $sql): int => mb_substr_count($sql, '?'), $this->statementsRun())))->toBe(500 * 2 + 1)
+        expect(max(array_map(static fn(string $sql): int => mb_substr_count($sql, '?'), $this->statementsRun())))->toBe(500 * 2 + 1)
             ->and($this->reload($depot)->{$relation})->toHaveCount(501);
     })->with([
-        'scalar fields' => [static fn (): array => array_map(static fn (int $slot): TramCrate => new TramCrate(bay: 1, slot: $slot), range(1, 501)), 'crates'],
+        'scalar fields' => [static fn(): array => array_map(static fn(int $slot): TramCrate => new TramCrate(bay: 1, slot: $slot), range(1, 501)), 'crates'],
         'an association plus a scalar' => [static function (): array {
             $invoice = new Invoice(1);
 
-            return array_map(static fn (int $line): TramParcel => new TramParcel($invoice, line: $line), range(1, 501));
+            return array_map(static fn(int $line): TramParcel => new TramParcel($invoice, line: $line), range(1, 501));
         }, 'parcels'],
     ]);
 
     it('refuses two spellings of one key that land in different statements, as one statement refuses them', function (): void {
-        $tariffs = array_map(static fn (int $zone): TramTariff => new TramTariff('1.50', "z{$zone}"), range(1, 500));
+        $tariffs = array_map(static fn(int $zone): TramTariff => new TramTariff('1.50', "z{$zone}"), range(1, 500));
         $this->seed($depot = new TramDepot('Holloway'), ...$tariffs);
-        $keys = array_map(fn (TramTariff $tariff): string => RecordKey::of($this->entityManager(), $tariff), $tariffs);
+        $keys = array_map(fn(TramTariff $tariff): string => RecordKey::of($this->entityManager(), $tariff), $tariffs);
 
         expect($keys[0])->toBe('1=2E50~z1')
-            ->and(fn (): Testable => $this->createLiveComponent(AssociableRelationTable::class, AssociableRelationTable::props($this->entityManager(), $depot, 'tariffs', 'label', ['multiple', 'permissive']))
+            ->and(fn(): Testable => $this->createLiveComponent(AssociableRelationTable::class, AssociableRelationTable::props($this->entityManager(), $depot, 'tariffs', 'label', ['multiple', 'permissive']))
                 ->callAction(TestAction::make('associate')->table(), data: ['recordId' => [...$keys, '1=2E5~z1']]))
             ->toThrow(LogicException::class, 'The action [associate] was asked to associate a record its select never offered')
             ->and($this->reload($depot)->tariffs)->toHaveCount(0);

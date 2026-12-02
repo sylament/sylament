@@ -19,8 +19,7 @@ readonly class RedirectToHomeController
     public function __construct(
         private CurrentPanel $currentPanel,
         private UrlGeneratorInterface $urlGenerator,
-    ) {
-    }
+    ) {}
 
     public function __invoke(Request $request): RedirectResponse
     {

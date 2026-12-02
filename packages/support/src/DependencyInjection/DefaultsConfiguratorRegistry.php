@@ -16,8 +16,7 @@ final readonly class DefaultsConfiguratorRegistry
      */
     public function __construct(
         private iterable $configurators,
-    ) {
-    }
+    ) {}
 
     public function configureDefaults(): void
     {

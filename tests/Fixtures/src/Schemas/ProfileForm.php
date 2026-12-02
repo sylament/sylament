@@ -56,14 +56,14 @@ class ProfileForm implements InteractsWithSchemas
                 Group::make([
                     TextInput::make('name')
                         ->required()
-                        ->formatStateUsing(static fn (?string $state): string => ucfirst((string) $state)),
+                        ->formatStateUsing(static fn(?string $state): string => ucfirst((string) $state)),
                 ])
                     ->statePath('author')
-                    ->afterStateHydrated(static fn (?array $state, Set $set): mixed => $set('greeting', 'Hello ' . (is_string($name = $state['name'] ?? null) ? $name : 'nobody'))),
+                    ->afterStateHydrated(static fn(?array $state, Set $set): mixed => $set('greeting', 'Hello ' . (is_string($name = $state['name'] ?? null) ? $name : 'nobody'))),
                 TextInput::make('greeting'),
                 TextInput::make('subject'),
                 TextInput::make('stamp')
-                    ->beforeStateDehydrated(static fn (TextInput $component): TextInput => $component->state('committed'), shouldUpdateValidatedStateAfter: true),
+                    ->beforeStateDehydrated(static fn(TextInput $component): TextInput => $component->state('committed'), shouldUpdateValidatedStateAfter: true),
                 TextInput::make('draft')->dehydrated(false),
             ]);
     }

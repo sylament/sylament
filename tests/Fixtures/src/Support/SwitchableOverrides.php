@@ -21,8 +21,7 @@ final class SwitchableOverrides implements CurrentOverrides
         public ?string $scopeKey = null,
         public array $colors = [],
         public array $icons = [],
-    ) {
-    }
+    ) {}
 
     public function getScopeKey(): ?string
     {

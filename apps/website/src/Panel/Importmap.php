@@ -15,8 +15,7 @@ final readonly class Importmap
     public function __construct(
         #[Autowire('%kernel.project_dir%/config/importmap.php')]
         private string $file,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string, string>
@@ -25,7 +24,7 @@ final readonly class Importmap
     {
         $entries = require $this->file;
 
-        if (! is_array($entries) || ! array_all($entries, static fn (mixed $url, int|string $specifier): bool => is_string($specifier) && is_string($url))) {
+        if (! is_array($entries) || ! array_all($entries, static fn(mixed $url, int|string $specifier): bool => is_string($specifier) && is_string($url))) {
             throw new LogicException(sprintf('%s must return a map of bare specifiers to URLs.', $this->file));
         }
 
@@ -45,7 +44,7 @@ final readonly class Importmap
 
         return array_values(array_unique(array_filter(
             $matches[2],
-            static fn (string $specifier): bool => preg_match('#^(?:\.{0,2}/|[A-Za-z][A-Za-z0-9+.-]*:)#', $specifier) !== 1,
+            static fn(string $specifier): bool => preg_match('#^(?:\.{0,2}/|[A-Za-z][A-Za-z0-9+.-]*:)#', $specifier) !== 1,
         )));
     }
 }

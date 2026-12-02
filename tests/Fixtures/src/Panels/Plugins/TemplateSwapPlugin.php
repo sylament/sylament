@@ -18,12 +18,10 @@ final class TemplateSwapPlugin extends Plugin
         return 'template-swap';
     }
 
-    public function register(Panel $panel): void
-    {
-    }
+    public function register(Panel $panel): void {}
 
     public function boot(Panel $panel): void
     {
-        TextInput::configureUsing(static fn (TextInput $input): TextInput => $input->template('@Fixtures/panels/swapped-text-input.html.twig'));
+        TextInput::configureUsing(static fn(TextInput $input): TextInput => $input->template('@Fixtures/panels/swapped-text-input.html.twig'));
     }
 }

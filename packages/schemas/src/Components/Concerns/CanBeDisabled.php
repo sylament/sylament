@@ -18,7 +18,7 @@ trait CanBeDisabled
     public function disabled(bool|Closure $condition = true): static
     {
         $this->isDisabled = $condition;
-        $this->saved(fn (Component $component): bool => ! $component->evaluate($condition));
+        $this->saved(fn(Component $component): bool => ! $component->evaluate($condition));
 
         return $this;
     }

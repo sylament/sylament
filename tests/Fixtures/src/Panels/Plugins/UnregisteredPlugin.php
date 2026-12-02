@@ -19,7 +19,5 @@ final class UnregisteredPlugin extends Plugin
         return 'unregistered';
     }
 
-    public function register(Panel $panel): void
-    {
-    }
+    public function register(Panel $panel): void {}
 }

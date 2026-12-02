@@ -19,6 +19,5 @@ abstract class RevisionedBase
         #[ORM\Id]
         #[ORM\Column]
         public int $revision,
-    ) {
-    }
+    ) {}
 }

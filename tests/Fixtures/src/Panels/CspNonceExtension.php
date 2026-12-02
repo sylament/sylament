@@ -21,7 +21,7 @@ final class CspNonceExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('csp_nonce', static fn (string $usage): string => "fixture-{$usage}-nonce"),
+            new TwigFunction('csp_nonce', static fn(string $usage): string => "fixture-{$usage}-nonce"),
         ];
     }
 }

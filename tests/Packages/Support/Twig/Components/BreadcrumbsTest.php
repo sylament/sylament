@@ -22,16 +22,16 @@ it('links a crumb keyed by its URL and labels one keyed by a number, a quoted nu
     expect($nav)->toContainElement('a[href="/orders"]', 'Orders')
         ->toContainElement(SupportSelectors::UNLINKED_BREADCRUMB, 'Order 12')
         ->toContainElement(SupportSelectors::UNLINKED_BREADCRUMB, 'Edit')
-        ->and($nav->filter('a')->each(fn (Crawler $link): string => $link->text()))->toBe(['Orders']);
+        ->and($nav->filter('a')->each(fn(Crawler $link): string => $link->text()))->toBe(['Orders']);
 });
 
 it('separates each crumb from the one before it by a chevron for each reading direction', function (): void {
     $nav = $this->renderTwigComponent('SylamentSupport:Breadcrumbs', ['breadcrumbs' => ['/orders' => 'Orders', '/orders/12' => 'Order 12', 'Edit']])->crawler();
 
-    expect($nav->filter('li')->each(fn (Crawler $crumb): array => [
+    expect($nav->filter('li')->each(fn(Crawler $crumb): array => [
         $crumb->filter('.sy-breadcrumbs-item-label')->text(),
-        $crumb->filter(SupportSelectors::BREADCRUMB_SEPARATOR)->each(fn (Crawler $icon): string => $icon->text()),
-        $crumb->filter(SupportSelectors::RTL_BREADCRUMB_SEPARATOR)->each(fn (Crawler $icon): string => $icon->text()),
+        $crumb->filter(SupportSelectors::BREADCRUMB_SEPARATOR)->each(fn(Crawler $icon): string => $icon->text()),
+        $crumb->filter(SupportSelectors::RTL_BREADCRUMB_SEPARATOR)->each(fn(Crawler $icon): string => $icon->text()),
     ]))->toBe([
         ['Orders', [], []],
         ['Order 12', ['chevron-right-20-solid'], ['chevron-left-20-solid']],

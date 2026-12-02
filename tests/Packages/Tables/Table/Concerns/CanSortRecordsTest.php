@@ -86,7 +86,7 @@ describe('the default sort', function (): void {
 
         $this->createLiveComponent(SortableLarderJarTable::class, ['variants' => $variants])->sortTable('label', 'desc');
 
-        $page = array_values(array_filter($this->statementsRun(), static fn (string $sql): bool => str_starts_with($sql, 'SELECT a0_.id AS id_0')));
+        $page = array_values(array_filter($this->statementsRun(), static fn(string $sql): bool => str_starts_with($sql, 'SELECT a0_.id AS id_0')));
 
         expect($page)->toHaveCount(1)
             ->and($page[0])->toEndWith("{$orderBy} LIMIT 10");
@@ -127,10 +127,10 @@ it("remembers a table's sort on the next page load only when the table persists 
     $this->createLiveComponent($host, client: $client)->sortTable('label', 'desc');
 
     $page = $this->visit(TablePageController::url('Tables:' . new ReflectionClass($host)->getShortName()), client: $client);
-    $keys = $page->filter(Selectors::ROW)->each(static fn (Crawler $row): string => mb_substr((string) $row->attr('id'), (int) mb_strrpos((string) $row->attr('id'), '.') + 1));
+    $keys = $page->filter(Selectors::ROW)->each(static fn(Crawler $row): string => mb_substr((string) $row->attr('id'), (int) mb_strrpos((string) $row->attr('id'), '.') + 1));
 
     expect($page)->toContainElement(Selectors::sortState('label', $labelSort))
-        ->and($keys)->toBe(array_map(static fn (LarderJar $jar): string => (string) $jar->id, $remembers ? [$banana, $apple] : [$apple, $banana]));
+        ->and($keys)->toBe(array_map(static fn(LarderJar $jar): string => (string) $jar->id, $remembers ? [$banana, $apple] : [$apple, $banana]));
 })->with([
     'persisted' => [SessionSortedLarderJarTable::class, 'descending', true],
     'not persisted' => [SortableLarderJarTable::class, 'none', false],

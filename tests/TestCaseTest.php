@@ -7,7 +7,7 @@ use Sylament\Forms\Components\TextInput;
 it('applies a configureUsing() closure within its test', function (): void {
     $this::getContainer();
 
-    TextInput::configureUsing(fn (TextInput $input): TextInput => $input->prefix('leak'));
+    TextInput::configureUsing(fn(TextInput $input): TextInput => $input->prefix('leak'));
 
     expect(TextInput::make('a')->getPrefixLabel())->toBe('leak');
 });

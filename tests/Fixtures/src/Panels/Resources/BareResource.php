@@ -9,6 +9,4 @@ use Sylament\Panels\Resources\Resource;
 /**
  * A registered resource that declares nothing, not even its record class, and that no panel lists.
  */
-final class BareResource extends Resource
-{
-}
+final class BareResource extends Resource {}

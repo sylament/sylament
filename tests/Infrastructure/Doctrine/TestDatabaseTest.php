@@ -46,7 +46,7 @@ it('serves an entity only the secondary manager maps on its own connection, star
 
     expect($this->entityManagerFor(Observatory::class))->not->toBe($this->entityManager())
         ->and($this->entityManagerFor(Observatory::class)->getConnection())->not->toBe($this->entityManager()->getConnection())
-        ->and(fn (): mixed => $this->entityManager()->getClassMetadata(Observatory::class))->toThrow(MappingException::class)
+        ->and(fn(): mixed => $this->entityManager()->getClassMetadata(Observatory::class))->toThrow(MappingException::class)
         ->and($observatory->id)->toBe(1)
         ->and($this->reload($observatory)->name)->toBe('Kitt Peak');
 });

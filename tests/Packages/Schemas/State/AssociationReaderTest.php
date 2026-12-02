@@ -73,15 +73,15 @@ describe('without an entity manager', function (): void {
 
         expect($reader->describe(AtelierEasel::class, 'atelier'))->toBeNull()
             ->and($this::getContainer()->get(AssociationReader::class)->describe(AtelierEasel::class, 'atelier'))->toBeInstanceOf(AssociationTarget::class)
-            ->and(fn (): object => $reader->getReference(Product::class, 1))->toThrow(LogicException::class, $message)
-            ->and(fn (): string => $reader->getRecordKey($product))->toThrow(LogicException::class, $message)
-            ->and(fn (): ?string => $reader->findRecordKey($product))->toThrow(LogicException::class, $message)
-            ->and(fn (): bool => $reader->hasIncompleteAssignedIdentifier($product))->toThrow(LogicException::class, $message)
-            ->and(fn (): bool => $reader->hasBlankAssignedIdentifier($product))->toThrow(LogicException::class, $message)
-            ->and(fn (): object => $reader->createOptionQuery(Product::class))->toThrow(LogicException::class, $message)
-            ->and(fn () => $reader->remove($product))->toThrow(LogicException::class, $message)
-            ->and(fn () => $reader->persist($product))->toThrow(LogicException::class, $message)
-            ->and(fn () => $reader->flush($product))->toThrow(LogicException::class, $message);
+            ->and(fn(): object => $reader->getReference(Product::class, 1))->toThrow(LogicException::class, $message)
+            ->and(fn(): string => $reader->getRecordKey($product))->toThrow(LogicException::class, $message)
+            ->and(fn(): ?string => $reader->findRecordKey($product))->toThrow(LogicException::class, $message)
+            ->and(fn(): bool => $reader->hasIncompleteAssignedIdentifier($product))->toThrow(LogicException::class, $message)
+            ->and(fn(): bool => $reader->hasBlankAssignedIdentifier($product))->toThrow(LogicException::class, $message)
+            ->and(fn(): object => $reader->createOptionQuery(Product::class))->toThrow(LogicException::class, $message)
+            ->and(fn() => $reader->remove($product))->toThrow(LogicException::class, $message)
+            ->and(fn() => $reader->persist($product))->toThrow(LogicException::class, $message)
+            ->and(fn() => $reader->flush($product))->toThrow(LogicException::class, $message);
     });
 
     it("guards nothing in the record check, where the container's reader refuses", function (): void {
@@ -129,7 +129,7 @@ describe('withEntityManager()', function (): void {
         $rebound = $reader->withEntityManager($this->platformEntityManager(TestPlatform::Sqlite));
 
         expect($rebound->createOptionQuery(Product::class)->getQuery()->getResult())->toBe([])
-            ->and(array_map(static fn (Product $product): string => $product->name, $reader->createOptionQuery(Product::class)->getQuery()->getResult()))->toEqualCanonicalizing(['Lamp', 'Desk']);
+            ->and(array_map(static fn(Product $product): string => $product->name, $reader->createOptionQuery(Product::class)->getQuery()->getResult()))->toEqualCanonicalizing(['Lamp', 'Desk']);
     });
 });
 
@@ -154,7 +154,7 @@ describe('describe()', function (): void {
         'a plain column' => [Product::class, 'name'],
         'a property the mapping does not know' => [Product::class, 'colour'],
         'a class that is no entity' => [UnmappedHostPathRedirect::class, 'host'],
-        'an anonymous class, whose metadata read would throw' => fn (): array => [new class {
+        'an anonymous class, whose metadata read would throw' => fn(): array => [new class {
             public ?Product $product = null;
         }::class, 'product'],
     ]);
@@ -170,8 +170,8 @@ describe('getReference()', function (): void {
         expect($this::getContainer()->get(AssociationReader::class)->getReference($record::class, $key))->toBe($loaded[0])
             ->and($this->statementsRun())->toHaveCount($statements);
     })->with([
-        'two scalars' => fn (): array => [new OrderLine(order: 7, line: 2), '7~2'],
-        'an association plus a scalar' => fn (): array => [new InvoiceLine(new Invoice(7), line: 2), '7~2'],
+        'two scalars' => fn(): array => [new OrderLine(order: 7, line: 2), '7~2'],
+        'an association plus a scalar' => fn(): array => [new InvoiceLine(new Invoice(7), line: 2), '7~2'],
     ]);
 
     it('references a record a cold manager holds nothing of, loading it only where an identifier field is an association', function (array $seed, string $class, string $key, int $statements): void {
@@ -184,17 +184,17 @@ describe('getReference()', function (): void {
             ->and($reference)->toBeInstanceOf($class)
             ->and($reader->getRecordKey($reference))->toBe($key);
     })->with([
-        'a generated identifier' => fn (): array => [[new Product('Lamp')], Product::class, '1', 0],
-        'two scalars' => fn (): array => [[new OrderLine(order: 7, line: 2)], OrderLine::class, '7~2', 0],
-        'a type that reads only the form its column stores' => fn (): array => [[new MarkedCodeLabel('north')], MarkedCodeLabel::class, 'north', 0],
-        'an association plus a scalar' => fn (): array => [[new InvoiceLine(new Invoice(7), line: 2)], InvoiceLine::class, '7~2', 1],
-        'an association alone' => fn (): array => [[$charter = new Charter(1), new CharterSeal($charter)], CharterSeal::class, '1', 1],
-        'two associations' => fn (): array => [[$atelier = new Atelier(), $pigment = new AtelierPigment(), new AtelierStock($atelier, $pigment)], AtelierStock::class, '1~1', 1],
-        'the root of a hierarchy, which Doctrine loads itself' => fn (): array => [[new StatuePlinth('hall', bay: 3)], ExhibitPlinth::class, 'hall~3', 1],
+        'a generated identifier' => fn(): array => [[new Product('Lamp')], Product::class, '1', 0],
+        'two scalars' => fn(): array => [[new OrderLine(order: 7, line: 2)], OrderLine::class, '7~2', 0],
+        'a type that reads only the form its column stores' => fn(): array => [[new MarkedCodeLabel('north')], MarkedCodeLabel::class, 'north', 0],
+        'an association plus a scalar' => fn(): array => [[new InvoiceLine(new Invoice(7), line: 2)], InvoiceLine::class, '7~2', 1],
+        'an association alone' => fn(): array => [[$charter = new Charter(1), new CharterSeal($charter)], CharterSeal::class, '1', 1],
+        'two associations' => fn(): array => [[$atelier = new Atelier(), $pigment = new AtelierPigment(), new AtelierStock($atelier, $pigment)], AtelierStock::class, '1~1', 1],
+        'the root of a hierarchy, which Doctrine loads itself' => fn(): array => [[new StatuePlinth('hall', bay: 3)], ExhibitPlinth::class, 'hall~3', 1],
     ]);
 
     it('refuses a key no record of the class mints, without a statement', function (string $class, int|string $key): void {
-        expect(fn (): object => $this::getContainer()->get(AssociationReader::class)->getReference($class, $key))
+        expect(fn(): object => $this::getContainer()->get(AssociationReader::class)->getReference($class, $key))
             ->toThrow(LogicException::class, sprintf('No [%s] carries the identifier [%s], so it cannot be referenced.', $class, $key))
             ->and($this->statementsRun())->toBe([]);
     })->with([
@@ -207,12 +207,12 @@ describe('getReference()', function (): void {
     it('refuses a well-formed key naming no row where the reference loads, after one statement', function (array $seed, string $class, string $key): void {
         $this->seed(...$seed);
 
-        expect(fn (): object => $this::getContainer()->get(AssociationReader::class)->getReference($class, $key))
+        expect(fn(): object => $this::getContainer()->get(AssociationReader::class)->getReference($class, $key))
             ->toThrow(LogicException::class, sprintf('No [%s] carries the identifier [%s], so it cannot be referenced.', $class, $key))
             ->and($this->statementsRun())->toHaveCount(1);
     })->with([
-        'an association plus a scalar' => fn (): array => [[new InvoiceLine(new Invoice(7), line: 2)], InvoiceLine::class, '7~3'],
-        'the root of a hierarchy' => fn (): array => [[new StatuePlinth('hall', bay: 3)], ExhibitPlinth::class, 'hall~4'],
+        'an association plus a scalar' => fn(): array => [[new InvoiceLine(new Invoice(7), line: 2)], InvoiceLine::class, '7~3'],
+        'the root of a hierarchy' => fn(): array => [[new StatuePlinth('hall', bay: 3)], ExhibitPlinth::class, 'hall~4'],
     ]);
 });
 
@@ -225,19 +225,19 @@ describe('getRecordKey() and findRecordKey()', function (): void {
         expect($reader->getRecordKey($record))->toBe($key)
             ->and($reader->findRecordKey($record))->toBe($key);
     })->with([
-        'two scalars' => fn (): array => [[$line = new OrderLine(order: 7, line: 2)], $line, '7~2'],
-        'an association plus a scalar' => fn (): array => [[$line = new InvoiceLine(new Invoice(7), line: 2)], $line, '7~2'],
-        'two associations' => fn (): array => [[$atelier = new Atelier(), $pigment = new AtelierPigment(), $stock = new AtelierStock($atelier, $pigment)], $stock, '1~1'],
+        'two scalars' => fn(): array => [[$line = new OrderLine(order: 7, line: 2)], $line, '7~2'],
+        'an association plus a scalar' => fn(): array => [[$line = new InvoiceLine(new Invoice(7), line: 2)], $line, '7~2'],
+        'two associations' => fn(): array => [[$atelier = new Atelier(), $pigment = new AtelierPigment(), $stock = new AtelierStock($atelier, $pigment)], $stock, '1~1'],
     ]);
 
     it('finds no key for a record whose identifier is not assigned yet, where getRecordKey() refuses it', function (object $record, string $message): void {
         $reader = $this::getContainer()->get(AssociationReader::class);
 
         expect($reader->findRecordKey($record))->toBeNull()
-            ->and(fn (): string => $reader->getRecordKey($record))->toThrow(LogicException::class, $message);
+            ->and(fn(): string => $reader->getRecordKey($record))->toThrow(LogicException::class, $message);
     })->with([
-        'a generated identifier before the flush' => fn (): array => [new Product('Lamp'), sprintf('[%s] has none set.', Product::class)],
-        'an assigned string still blank' => fn (): array => [new CodeKeyedSlate(' '), sprintf('The identifier of [%s] is not a printable value.', CodeKeyedSlate::class)],
+        'a generated identifier before the flush' => fn(): array => [new Product('Lamp'), sprintf('[%s] has none set.', Product::class)],
+        'an assigned string still blank' => fn(): array => [new CodeKeyedSlate(' '), sprintf('The identifier of [%s] is not a printable value.', CodeKeyedSlate::class)],
     ]);
 
     it('refuses from both an identifier that is assigned and cannot be printed', function (): void {
@@ -245,8 +245,8 @@ describe('getRecordKey() and findRecordKey()', function (): void {
         $slate = new CodeKeyedSlate("slate\0one");
         $message = sprintf('The identifier of [%s] is not a printable value.', CodeKeyedSlate::class);
 
-        expect(fn (): string => $reader->getRecordKey($slate))->toThrow(LogicException::class, $message)
-            ->and(fn (): ?string => $reader->findRecordKey($slate))->toThrow(LogicException::class, $message);
+        expect(fn(): string => $reader->getRecordKey($slate))->toThrow(LogicException::class, $message)
+            ->and(fn(): ?string => $reader->findRecordKey($slate))->toThrow(LogicException::class, $message);
     });
 });
 
@@ -254,23 +254,23 @@ describe('hasIncompleteAssignedIdentifier()', function (): void {
     it('answers that a component the application assigns is missing', function (object $record): void {
         expect($this::getContainer()->get(AssociationReader::class)->hasIncompleteAssignedIdentifier($record))->toBeTrue();
     })->with([
-        'one of three scalars left null' => fn (): AisleSeat => new AisleSeat('north', aisle: 3),
-        'a half whose value prints blank' => fn (): CipherVault => new CipherVault(new Cipher(''), 'north'),
-        'an association onto a record whose own key is blank' => fn (): StageResidency => new StageResidency(new StageVenue(''), 'autumn'),
-        'an identifier association left unset' => fn (): BoundVolume => new BoundVolume(),
-        'a blank half beside an owner whose generated identifier is pending' => fn (): AtelierPlaque => new AtelierPlaque(new Atelier(), ''),
+        'one of three scalars left null' => fn(): AisleSeat => new AisleSeat('north', aisle: 3),
+        'a half whose value prints blank' => fn(): CipherVault => new CipherVault(new Cipher(''), 'north'),
+        'an association onto a record whose own key is blank' => fn(): StageResidency => new StageResidency(new StageVenue(''), 'autumn'),
+        'an identifier association left unset' => fn(): BoundVolume => new BoundVolume(),
+        'a blank half beside an owner whose generated identifier is pending' => fn(): AtelierPlaque => new AtelierPlaque(new Atelier(), ''),
     ]);
 
     it('answers that nothing the application assigns is missing', function (object $record): void {
         expect($this::getContainer()->get(AssociationReader::class)->hasIncompleteAssignedIdentifier($record))->toBeFalse();
     })->with([
-        'two scalars' => fn (): OrderLine => new OrderLine(order: 7, line: 2),
-        'an association plus a scalar' => fn (): InvoiceLine => new InvoiceLine(new Invoice(7), line: 2),
-        'a single scalar, even blank' => fn (): CodeKeyedSlate => new CodeKeyedSlate(''),
-        'a generated identifier' => fn (): Product => new Product('Lamp'),
-        'an owner whose generated identifier is pending, beside an assigned half' => fn (): AtelierPlaque => new AtelierPlaque(new Atelier(), 'en'),
-        'a class declaring a prePersist callback, whatever it fills' => fn (): PrefilledLedgerEntry => new PrefilledLedgerEntry('', ''),
-        'a class mapping an entity listener' => fn (): ListenedLedgerEntry => new ListenedLedgerEntry('', ''),
+        'two scalars' => fn(): OrderLine => new OrderLine(order: 7, line: 2),
+        'an association plus a scalar' => fn(): InvoiceLine => new InvoiceLine(new Invoice(7), line: 2),
+        'a single scalar, even blank' => fn(): CodeKeyedSlate => new CodeKeyedSlate(''),
+        'a generated identifier' => fn(): Product => new Product('Lamp'),
+        'an owner whose generated identifier is pending, beside an assigned half' => fn(): AtelierPlaque => new AtelierPlaque(new Atelier(), 'en'),
+        'a class declaring a prePersist callback, whatever it fills' => fn(): PrefilledLedgerEntry => new PrefilledLedgerEntry('', ''),
+        'a class mapping an entity listener' => fn(): ListenedLedgerEntry => new ListenedLedgerEntry('', ''),
     ]);
 });
 
@@ -281,14 +281,14 @@ describe('hasBlankAssignedIdentifier()', function (): void {
 
         expect($reader->hasBlankAssignedIdentifier($record))->toBe($blank);
     })->with([
-        'a blank half' => fn (): array => [new HostPathRedirect('', '/home'), true],
-        'a blank half of the key an association points at' => fn (): array => [new StageResidency(new StageVenue(''), 'autumn'), true],
-        'a blank half beside an owner whose generated identifier is pending' => fn (): array => [new AtelierPlaque(new Atelier(), ''), true],
-        'a half the prePersist callback left blank' => fn (): array => [new PrefilledLedgerEntry('', ''), true],
-        'a key the prePersist callback completed' => fn (): array => [new PrefilledLedgerEntry('ledger', ''), false],
-        'an owner whose generated identifier is pending, beside an assigned half' => fn (): array => [new AtelierPlaque(new Atelier(), 'en'), false],
-        'a single scalar, even blank' => fn (): array => [new CodeKeyedSlate(''), false],
-        'a generated identifier' => fn (): array => [new Product('Lamp'), false],
+        'a blank half' => fn(): array => [new HostPathRedirect('', '/home'), true],
+        'a blank half of the key an association points at' => fn(): array => [new StageResidency(new StageVenue(''), 'autumn'), true],
+        'a blank half beside an owner whose generated identifier is pending' => fn(): array => [new AtelierPlaque(new Atelier(), ''), true],
+        'a half the prePersist callback left blank' => fn(): array => [new PrefilledLedgerEntry('', ''), true],
+        'a key the prePersist callback completed' => fn(): array => [new PrefilledLedgerEntry('ledger', ''), false],
+        'an owner whose generated identifier is pending, beside an assigned half' => fn(): array => [new AtelierPlaque(new Atelier(), 'en'), false],
+        'a single scalar, even blank' => fn(): array => [new CodeKeyedSlate(''), false],
+        'a generated identifier' => fn(): array => [new Product('Lamp'), false],
     ]);
 });
 
@@ -297,19 +297,19 @@ describe('findBlankAssignedIdentifiers()', function (): void {
         expect($this::getContainer()->get(AssociationReader::class)->findBlankAssignedIdentifiers($record))
             ->toBe(array_fill_keys($paths, 'This value should not be blank.'));
     })->with([
-        'one of three scalars left null' => fn (): array => [new AisleSeat('north', aisle: 3), ['seat']],
-        'a blank half' => fn (): array => [new HostPathRedirect('', '/home'), ['host']],
-        'a blank half beside an association onto a blank key' => fn (): array => [new StageResidency(new StageVenue(''), ''), ['season', 'venue.handle', 'venue']],
-        'an identifier association left unset' => fn (): array => [new BoundVolume(), ['spine']],
-        'a class whose prePersist callback would fill one half' => fn (): array => [new PrefilledLedgerEntry('', ''), ['book', 'folio']],
+        'one of three scalars left null' => fn(): array => [new AisleSeat('north', aisle: 3), ['seat']],
+        'a blank half' => fn(): array => [new HostPathRedirect('', '/home'), ['host']],
+        'a blank half beside an association onto a blank key' => fn(): array => [new StageResidency(new StageVenue(''), ''), ['season', 'venue.handle', 'venue']],
+        'an identifier association left unset' => fn(): array => [new BoundVolume(), ['spine']],
+        'a class whose prePersist callback would fill one half' => fn(): array => [new PrefilledLedgerEntry('', ''), ['book', 'folio']],
     ]);
 
     it('lists nothing for a generated identifier, a single scalar or an association onto a generated one', function (object $record): void {
         expect($this::getContainer()->get(AssociationReader::class)->findBlankAssignedIdentifiers($record))->toBe([]);
     })->with([
-        'a generated identifier' => fn (): Product => new Product('Lamp'),
-        'a single scalar, even blank' => fn (): CodeKeyedSlate => new CodeKeyedSlate(''),
-        'an owner whose generated identifier is pending, beside an assigned half' => fn (): AtelierPlaque => new AtelierPlaque(new Atelier(), 'en'),
+        'a generated identifier' => fn(): Product => new Product('Lamp'),
+        'a single scalar, even blank' => fn(): CodeKeyedSlate => new CodeKeyedSlate(''),
+        'an owner whose generated identifier is pending, beside an assigned half' => fn(): AtelierPlaque => new AtelierPlaque(new Atelier(), 'en'),
     ]);
 
     it('lists nothing for a record the manager holds, blank key or not', function (): void {
@@ -335,8 +335,8 @@ describe('revertIdentifierChanges()', function (): void {
             ->and($reader->getRecordKey($loaded))->toBe('7~2')
             ->and($this->statementsRun())->toHaveCount($statements);
     })->with([
-        'two scalars' => fn (): array => [new OrderLine(order: 7, line: 2), static fn (OrderLine $line): int => $line->line = 3, 'line'],
-        'an association plus a scalar' => fn (): array => [new InvoiceLine(new Invoice(7), line: 2), static fn (InvoiceLine $line): Invoice => $line->invoice = new Invoice(9), 'invoice'],
+        'two scalars' => fn(): array => [new OrderLine(order: 7, line: 2), static fn(OrderLine $line): int => $line->line = 3, 'line'],
+        'an association plus a scalar' => fn(): array => [new InvoiceLine(new Invoice(7), line: 2), static fn(InvoiceLine $line): Invoice => $line->invoice = new Invoice(9), 'invoice'],
     ]);
 
     it('refuses a key changed on a loaded collection member, by its path from the record', function (): void {
@@ -402,16 +402,16 @@ describe('revertIdentifierChanges()', function (): void {
         expect($unchanged)->toBe([])
             ->and($reader->revertIdentifierChanges($loaded))->toBe([$field => 'This value cannot be changed.']);
     })->with([
-        'a numeric string over an integer' => fn (): array => [
+        'a numeric string over an integer' => fn(): array => [
             new SubtypedVoucher('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 7, '12.25', false),
-            static fn (SubtypedVoucher $voucher): string => $voucher->serial = '7',
-            static fn (SubtypedVoucher $voucher): string => $voucher->serial = '8',
+            static fn(SubtypedVoucher $voucher): string => $voucher->serial = '7',
+            static fn(SubtypedVoucher $voucher): string => $voucher->serial = '8',
             'serial',
         ],
-        'an equal uuid' => fn (): array => [
+        'an equal uuid' => fn(): array => [
             new UidReceipt(Uuid::fromString('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'), new Ulid()),
-            static fn (UidReceipt $receipt): Uuid => $receipt->till = Uuid::fromString('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'),
-            static fn (UidReceipt $receipt): Uuid => $receipt->till = Uuid::fromString('b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'),
+            static fn(UidReceipt $receipt): Uuid => $receipt->till = Uuid::fromString('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'),
+            static fn(UidReceipt $receipt): Uuid => $receipt->till = Uuid::fromString('b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'),
             'till',
         ],
     ]);
@@ -467,9 +467,9 @@ describe('findTakenIdentifiers()', function (): void {
         expect($this::getContainer()->get(AssociationReader::class)->findTakenIdentifiers($record))->toBe(array_fill_keys($fields, 'This value is already used.'))
             ->and($this->statementsRun())->toHaveCount($statements + 1);
     })->with([
-        'two scalars' => fn (): array => [[new OrderLine(order: 7, line: 2)], static fn (): OrderLine => new OrderLine(order: 7, line: 2), ['order', 'line']],
-        'an association plus a scalar' => fn (): array => [[new InvoiceLine(new Invoice(7), line: 2)], static fn (EntityManagerInterface $em): InvoiceLine => new InvoiceLine($em->find(Invoice::class, 7), line: 2), ['line']],
-        'the key of a sibling class in a hierarchy, through its root' => fn (): array => [[new StatuePlinth('hall', bay: 3)], static fn (): ExhibitPlinth => new ExhibitPlinth('hall', bay: 3), ['site', 'bay']],
+        'two scalars' => fn(): array => [[new OrderLine(order: 7, line: 2)], static fn(): OrderLine => new OrderLine(order: 7, line: 2), ['order', 'line']],
+        'an association plus a scalar' => fn(): array => [[new InvoiceLine(new Invoice(7), line: 2)], static fn(EntityManagerInterface $em): InvoiceLine => new InvoiceLine($em->find(Invoice::class, 7), line: 2), ['line']],
+        'the key of a sibling class in a hierarchy, through its root' => fn(): array => [[new StatuePlinth('hall', bay: 3)], static fn(): ExhibitPlinth => new ExhibitPlinth('hall', bay: 3), ['site', 'bay']],
     ]);
 
     it('refuses a key the manager holds already without a statement, stored or only persisted', function (Closure $hold): void {
@@ -487,18 +487,18 @@ describe('findTakenIdentifiers()', function (): void {
             $em->clear();
             $em->find(OrderLine::class, ['order' => 7, 'line' => 2]);
         }],
-        'a record persisted and not flushed' => [static fn (EntityManagerInterface $em) => $em->persist(new OrderLine(order: 7, line: 2))],
+        'a record persisted and not flushed' => [static fn(EntityManagerInterface $em) => $em->persist(new OrderLine(order: 7, line: 2))],
     ]);
 
     it('answers a free key free after one lookup, and looks nothing up for a generated identifier or an incomplete key', function (object $record, int $statements): void {
         expect($this::getContainer()->get(AssociationReader::class)->findTakenIdentifiers($record))->toBe([])
             ->and($this->statementsRun())->toHaveCount($statements);
     })->with([
-        'a free key' => fn (): array => [new OrderLine(order: 7, line: 2), 1],
-        'a generated identifier' => fn (): array => [new Product('Lamp'), 0],
-        'a component left null' => fn (): array => [new AisleSeat('north', aisle: 3), 0],
-        'a blank string half' => fn (): array => [new HostPathRedirect('', '/home'), 0],
-        'a half whose value prints blank' => fn (): array => [new CipherVault(new Cipher(''), 'north'), 0],
+        'a free key' => fn(): array => [new OrderLine(order: 7, line: 2), 1],
+        'a generated identifier' => fn(): array => [new Product('Lamp'), 0],
+        'a component left null' => fn(): array => [new AisleSeat('north', aisle: 3), 0],
+        'a blank string half' => fn(): array => [new HostPathRedirect('', '/home'), 0],
+        'a half whose value prints blank' => fn(): array => [new CipherVault(new Cipher(''), 'north'), 0],
     ]);
 
     it('refuses the second of two new records claiming one key in the same save', function (bool $stored, int $statements): void {
@@ -569,15 +569,15 @@ describe('findTakenIdentifiers()', function (): void {
             ->and($this::getContainer()->get(AssociationReader::class)->findTakenIdentifiers($record))->toBe(array_fill_keys($fields, 'This value is already used.'))
             ->and($em->getFilters()->isEnabled(WithdrawnNoteFilter::NAME))->toBeTrue();
     })->with([
-        'a single identifier' => fn (): array => [new CodeKeyedSlate('slate-1', note: 'withdrawn'), static fn (): CodeKeyedSlate => new CodeKeyedSlate('slate-1'), ['code']],
-        'two scalars' => fn (): array => [new OrderLine(order: 7, line: 2, note: 'withdrawn'), static fn (): OrderLine => new OrderLine(order: 7, line: 2), ['order', 'line']],
-        'an association plus a scalar' => fn (): array => [new InvoiceLine(new Invoice(7), line: 2, note: 'withdrawn'), static fn (EntityManagerInterface $em): InvoiceLine => new InvoiceLine($em->find(Invoice::class, 7), line: 2), ['line']],
+        'a single identifier' => fn(): array => [new CodeKeyedSlate('slate-1', note: 'withdrawn'), static fn(): CodeKeyedSlate => new CodeKeyedSlate('slate-1'), ['code']],
+        'two scalars' => fn(): array => [new OrderLine(order: 7, line: 2, note: 'withdrawn'), static fn(): OrderLine => new OrderLine(order: 7, line: 2), ['order', 'line']],
+        'an association plus a scalar' => fn(): array => [new InvoiceLine(new Invoice(7), line: 2, note: 'withdrawn'), static fn(EntityManagerInterface $em): InvoiceLine => new InvoiceLine($em->find(Invoice::class, 7), line: 2), ['line']],
     ]);
 
     it('turns a SQL filter it suspended back on when the lookup throws', function (): void {
         $this->entityManager()->getFilters()->enable(WithdrawnNoteFilter::NAME);
 
-        expect(fn (): array => $this::getContainer()->get(AssociationReader::class)->findTakenIdentifiers(new SubtypedVoucher('not-a-uuid', 7, '12.25', true)))
+        expect(fn(): array => $this::getContainer()->get(AssociationReader::class)->findTakenIdentifiers(new SubtypedVoucher('not-a-uuid', 7, '12.25', true)))
             ->toThrow(DriverException::class, 'invalid input syntax for type uuid')
             ->and($this->entityManager()->getFilters()->isEnabled(WithdrawnNoteFilter::NAME))->toBeTrue();
     })->skip(TestPlatform::current() !== TestPlatform::PostgreSql, 'Only PostgreSQL refuses a malformed guid in a lookup, since only it declares a native uuid type.');
@@ -611,7 +611,7 @@ describe('createOptionQuery()', function (): void {
         expect($query->getRootAliases())->toBe(['product'])
             ->and($query->getDQLPart('orderBy'))->toBe([])
             ->and($query->getMaxResults())->toBeNull()
-            ->and(array_map(static fn (Product $product): string => $product->name, $query->getQuery()->getResult()))->toEqualCanonicalizing(['Lamp', 'Desk'])
+            ->and(array_map(static fn(Product $product): string => $product->name, $query->getQuery()->getResult()))->toEqualCanonicalizing(['Lamp', 'Desk'])
             ->and($reader->createOptionQuery(Product::class)->getRootAliases())->toBe(['record']);
     });
 });
@@ -671,7 +671,7 @@ describe('the relationship queries', function (): void {
         $owner = $this->entityManager()->getRepository($ownerClass)->findOneBy(['name' => $owner]);
         $query = $this->reader->createRelationshipQuery(new Relationship($owner, $name), 'shoot');
 
-        expect(array_map(fn (object $record): string => $record->name, $query->getQuery()->getResult()))->toEqualCanonicalizing($expected)
+        expect(array_map(fn(object $record): string => $record->name, $query->getQuery()->getResult()))->toEqualCanonicalizing($expected)
             ->and($query->getRootAliases())->toBe(['shoot'])
             ->and($query->getRootEntities())->toBe([$targetClass])
             ->and($query->getParameters())->toHaveCount(1)
@@ -686,7 +686,7 @@ describe('the relationship queries', function (): void {
         $owner = $this->entityManager()->getRepository($ownerClass)->findOneBy(['name' => $owner]);
         $query = $this->reader->createRelationshipCandidateQuery(new Relationship($owner, $name));
 
-        expect(array_map(fn (object $record): string => $record->name, $query->getQuery()->getResult()))->toEqualCanonicalizing($expected);
+        expect(array_map(fn(object $record): string => $record->name, $query->getQuery()->getResult()))->toEqualCanonicalizing($expected);
     })->with([
         'the owning side of a many-to-many' => [Garden::class, 'Ash', 'plants', ['Moss', 'Sage']],
         'the inverse side of a many-to-many' => [Plant::class, 'Fern', 'gardens', ['Birch']],
@@ -699,7 +699,7 @@ describe('the relationship queries', function (): void {
             ->andWhere('record.name = :name')
             ->setParameter('name', 'Kale');
 
-        expect(array_map(fn (Seedling $seedling): string => $seedling->name, $query->getQuery()->getResult()))->toBe(['Kale']);
+        expect(array_map(fn(Seedling $seedling): string => $seedling->name, $query->getQuery()->getResult()))->toBe(['Kale']);
     });
 
     it("narrows a caller's own query in place, keeping its conditions", function (): void {
@@ -709,14 +709,14 @@ describe('the relationship queries', function (): void {
             ->setParameter('skipped', 'Fern');
 
         expect($this->reader->scopeToRelationship($query, new Relationship($ash, 'plants'), 'shoot'))->toBe($query)
-            ->and(array_map(fn (Plant $plant): string => $plant->name, $query->getQuery()->getResult()))->toBe(['Ivy']);
+            ->and(array_map(fn(Plant $plant): string => $plant->name, $query->getQuery()->getResult()))->toBe(['Ivy']);
     });
 
     it('refuses to narrow a query with no root under the alias it is given', function (): void {
         $ash = $this->entityManager()->getRepository(Garden::class)->findOneBy(['name' => 'Ash']);
         $query = $this->entityManager()->createQueryBuilder()->select('record')->from(Plant::class, 'record');
 
-        expect(fn (): QueryBuilder => $this->reader->scopeToRelationship($query, new Relationship($ash, 'plants'), 'shoot'))->toThrow(
+        expect(fn(): QueryBuilder => $this->reader->scopeToRelationship($query, new Relationship($ash, 'plants'), 'shoot'))->toThrow(
             LogicException::class,
             'Cannot scope a query to the relationship [plants] of [' . Garden::class . ']: it has no root under the alias [shoot], which the scope narrows.',
         );
@@ -725,13 +725,13 @@ describe('the relationship queries', function (): void {
     it('refuses to scope an owner that has no identifier yet', function (Closure $owner, string $class): void {
         $reader = $this::getContainer()->get(AssociationReader::class);
 
-        expect(fn (): QueryBuilder => $reader->createRelationshipQuery(new Relationship($owner(), 'plants')))->toThrow(
+        expect(fn(): QueryBuilder => $reader->createRelationshipQuery(new Relationship($owner(), 'plants')))->toThrow(
             LogicException::class,
             'Object records must expose a readable non-blank identifier; [' . $class . '] has none set.',
         );
     })->with([
-        'a generated key' => [fn (): Garden => new Garden(), Garden::class],
-        'an association and a scalar' => [fn (): Allotment => new Allotment(new Garden(), 1), Allotment::class],
+        'a generated key' => [fn(): Garden => new Garden(), Garden::class],
+        'an association and a scalar' => [fn(): Allotment => new Allotment(new Garden(), 1), Allotment::class],
     ]);
 
     it('lists the records of an owner not loaded yet', function (): void {
@@ -740,7 +740,7 @@ describe('the relationship queries', function (): void {
         $owner = $this->entityManager()->getReference(Garden::class, $ash->id);
         $query = $this->reader->createRelationshipQuery(new Relationship($owner, 'plants'));
 
-        expect(array_map(fn (Plant $plant): string => $plant->name, $query->getQuery()->getResult()))->toEqualCanonicalizing(['Fern', 'Ivy']);
+        expect(array_map(fn(Plant $plant): string => $plant->name, $query->getQuery()->getResult()))->toEqualCanonicalizing(['Fern', 'Ivy']);
     });
 });
 
@@ -755,7 +755,7 @@ describe('describeRelationship()', function (): void {
     it('refuses what a relationship cannot list, naming the fix', function (bool $withoutManager, object $owner, string $name, string $message): void {
         $reader = $withoutManager ? new AssociationReader() : $this::getContainer()->get(AssociationReader::class);
 
-        expect(fn (): AssociationTarget => $reader->describeRelationship(new Relationship($owner, $name)))->toThrow(LogicException::class, $message);
+        expect(fn(): AssociationTarget => $reader->describeRelationship(new Relationship($owner, $name)))->toThrow(LogicException::class, $message);
     })->with([
         'no entity manager' => [
             true,
@@ -799,7 +799,7 @@ describe('attach() and detach()', function (): void {
     it('writes the owning collection of a many-to-many, once, whichever side the relationship names', function (bool $fromInverse): void {
         [$owner, $name, $related] = $fromInverse ? [$this->sage, 'gardens', $this->ash] : [$this->ash, 'plants', $this->sage];
         $relationship = new Relationship($owner, $name);
-        $listed = fn (): array => array_map(fn (Plant $plant): string => $plant->name, $this->reader->createRelationshipQuery(new Relationship($this->ash, 'plants'))->getQuery()->getResult());
+        $listed = fn(): array => array_map(fn(Plant $plant): string => $plant->name, $this->reader->createRelationshipQuery(new Relationship($this->ash, 'plants'))->getQuery()->getResult());
 
         $this->reader->attach($relationship, $related);
         $this->reader->attach($relationship, $related);
@@ -840,7 +840,7 @@ describe('attach() and detach()', function (): void {
         $patch = new GardenPatch($this->birch, 'North');
         $this->entityManager()->persist($patch);
 
-        expect(fn () => $this->reader->attach(new Relationship($this->ash, 'patches'), $patch))->toThrow(
+        expect(fn() => $this->reader->attach(new Relationship($this->ash, 'patches'), $patch))->toThrow(
             LogicException::class,
             '[' . GardenPatch::class . '::$garden] is part of the identifier of [' . GardenPatch::class . '], so an existing record cannot be associated into [' . Garden::class . '::$patches] — pointing it at another owner would move its primary key. Create the record under this owner instead, or move the association out of the identifier.',
         );
@@ -863,12 +863,12 @@ describe('attach() and detach()', function (): void {
         $relationship = new Relationship($this->ash, 'patches');
         $message = '[' . GardenPatch::class . '::$garden] is part of the identifier of [' . GardenPatch::class . '], so an existing record cannot be associated into [' . Garden::class . '::$patches] — pointing it at another owner would move its primary key. Create the record under this owner instead, or move the association out of the identifier.';
 
-        expect(fn () => $this->reader->createRelationshipCandidateQuery($relationship))->toThrow(LogicException::class, $message)
-            ->and(fn () => $this->reader->assertRelationshipAcceptsAssociate($relationship))->toThrow(LogicException::class, $message);
+        expect(fn() => $this->reader->createRelationshipCandidateQuery($relationship))->toThrow(LogicException::class, $message)
+            ->and(fn() => $this->reader->assertRelationshipAcceptsAssociate($relationship))->toThrow(LogicException::class, $message);
     });
 
     it('refuses to dissociate the children of a one-to-many whose mapping forbids it, for the first reason that applies', function (string $name, string $message): void {
-        expect(fn () => $this->reader->assertRelationshipAcceptsDetach(new Relationship($this->ash, $name)))->toThrow(LogicException::class, $message);
+        expect(fn() => $this->reader->assertRelationshipAcceptsDetach(new Relationship($this->ash, $name)))->toThrow(LogicException::class, $message);
     })->with([
         'its orphans are removed' => ['plots', '[' . Garden::class . '::$plots] declares orphanRemoval, so a record removed from it is deleted rather than dissociated — dissociating is not something the mapping permits; use DeleteAction.'],
         'the owner is half their identifier' => ['patches', '[' . GardenPatch::class . '::$garden] is part of the identifier of [' . GardenPatch::class . '], so a [' . GardenPatch::class . '] cannot be dissociated from its [' . Garden::class . "] — nulling it would erase half the record's identity; use DeleteAction."],
@@ -880,7 +880,7 @@ describe('attach() and detach()', function (): void {
         $row = new GardenRow();
         $row->garden = $this->ash;
 
-        expect(fn () => $this->reader->detach(new Relationship($this->ash, 'rows'), $row))->toThrow(LogicException::class, 'is mapped with a `nullable: false` join column')
+        expect(fn() => $this->reader->detach(new Relationship($this->ash, 'rows'), $row))->toThrow(LogicException::class, 'is mapped with a `nullable: false` join column')
             ->and($row->garden)->toBe($this->ash);
     });
 
@@ -918,7 +918,7 @@ describe('an owner keyed by several fields', function (): void {
         $metadata = $this->entityManager()->getClassMetadata(Seedling::class);
         $this->entityManager()->getConnection()->update($metadata->getTableName(), [$metadata->getAssociationMapping($mappedBy)->joinColumns[1]->name => null], ['id' => $half->id]);
         $owner = $this->entityManager()->find($owner::class, $this->entityManager()->getClassMetadata($owner::class)->getIdentifierValues($owner));
-        $names = fn (QueryBuilder $query): array => array_map(fn (object $record): string => $record->name, $query->getQuery()->getResult());
+        $names = fn(QueryBuilder $query): array => array_map(fn(object $record): string => $record->name, $query->getQuery()->getResult());
 
         expect($names($this->reader->createRelationshipQuery(new Relationship($owner, 'plants'))))->toBe(['Fern'])
             ->and($names($this->reader->createRelationshipQuery(new Relationship($owner, 'seedlings'))))->toBe(['Leek'])
@@ -926,7 +926,7 @@ describe('an owner keyed by several fields', function (): void {
             ->and($names($this->reader->createRelationshipCandidateQuery(new Relationship($owner, 'plants'))))->toEqualCanonicalizing(['Moss', 'Sage'])
             ->and($names($this->reader->createRelationshipCandidateQuery(new Relationship($owner, 'seedlings'))))->toEqualCanonicalizing(['Kale', 'Half']);
     })->with([
-        'two scalars' => [fn (): array => [new Terrace(1, 1), new Terrace(1, 2)], 'terrace'],
+        'two scalars' => [fn(): array => [new Terrace(1, 1), new Terrace(1, 2)], 'terrace'],
         'an association and a scalar' => [function (): array {
             $garden = new Garden('Ash');
 
@@ -942,7 +942,7 @@ describe('an owner keyed by several fields', function (): void {
         $bean = $this->entityManager()->getRepository(Seedling::class)->findOneBy(['name' => 'Bean']);
         $plants = new Relationship($owner, 'plants');
         $seedlings = new Relationship($owner, 'seedlings');
-        $names = fn (QueryBuilder $query): array => array_map(fn (object $record): string => $record->name, $query->getQuery()->getResult());
+        $names = fn(QueryBuilder $query): array => array_map(fn(object $record): string => $record->name, $query->getQuery()->getResult());
 
         $this->reader->attach($plants, $sage);
         $this->reader->attach($seedlings, $bean);
@@ -958,8 +958,8 @@ describe('an owner keyed by several fields', function (): void {
         expect($names($this->reader->createRelationshipQuery($plants)))->toBe([])
             ->and($names($this->reader->createRelationshipQuery($seedlings)))->toBe([]);
     })->with([
-        'two scalars' => [fn (): Terrace => new Terrace(1, 1)],
-        'an association and a scalar' => [fn (): Allotment => new Allotment(new Garden('Ash'), 1)],
+        'two scalars' => [fn(): Terrace => new Terrace(1, 1)],
+        'an association and a scalar' => [fn(): Allotment => new Allotment(new Garden('Ash'), 1)],
     ]);
 
     it('keeps its scope through a bulk update over its related records', function (): void {
@@ -982,7 +982,7 @@ describe('an owner keyed by several fields', function (): void {
     it('refuses an owner whose own key does not decode against its mapping', function (): void {
         $owner = new Terrace('.5', 1);
 
-        expect(fn (): QueryBuilder => $this->reader->createRelationshipQuery(new Relationship($owner, 'plants')))->toThrow(
+        expect(fn(): QueryBuilder => $this->reader->createRelationshipQuery(new Relationship($owner, 'plants')))->toThrow(
             LogicException::class,
             'The owner [' . Terrace::class . '] mints the key [=2E5~1], which does not decode against its own mapping, so the relationship [plants] cannot be scoped to it — an identifier type that cannot read its own printed form.',
         );
@@ -1004,15 +1004,15 @@ describe('an owner keyed by a converting type', function (): void {
         $this->seed(...[...($owner instanceof GreenhouseVent ? [$owner->greenhouse, $other->greenhouse] : []), $owner, $other, $fern, $moss, $leek, $kale]);
         $owner = $this->entityManager()->find($owner::class, $this->entityManager()->getClassMetadata($owner::class)->getIdentifierValues($owner));
         $reader = $this::getContainer()->get(AssociationReader::class);
-        $names = fn (QueryBuilder $query): array => array_map(fn (object $record): string => $record->name, $query->getQuery()->getResult());
+        $names = fn(QueryBuilder $query): array => array_map(fn(object $record): string => $record->name, $query->getQuery()->getResult());
 
         expect($names($reader->createRelationshipQuery(new Relationship($owner, 'plants'))))->toBe(['Fern'])
             ->and($names($reader->createRelationshipQuery(new Relationship($owner, 'seedlings'))))->toBe(['Leek'])
             ->and($names($reader->createRelationshipCandidateQuery(new Relationship($owner, 'plants'))))->toBe(['Moss'])
             ->and($names($reader->createRelationshipCandidateQuery(new Relationship($owner, 'seedlings'))))->toBe(['Kale']);
     })->with([
-        'a uuid' => [fn (): array => [new Greenhouse(Uuid::v7()), new Greenhouse(Uuid::v7())]],
-        'an identity derived from a uuid' => [fn (): array => [new GreenhouseVent(new Greenhouse(Uuid::v7())), new GreenhouseVent(new Greenhouse(Uuid::v7()))]],
+        'a uuid' => [fn(): array => [new Greenhouse(Uuid::v7()), new Greenhouse(Uuid::v7())]],
+        'an identity derived from a uuid' => [fn(): array => [new GreenhouseVent(new Greenhouse(Uuid::v7())), new GreenhouseVent(new Greenhouse(Uuid::v7()))]],
     ]);
 });
 
@@ -1045,6 +1045,6 @@ describe('a class another manager maps', function (): void {
         $reader = $this::getContainer()->get(AssociationReader::class);
 
         expect($reader->describe(stdClass::class, 'anything'))->toBeNull()
-            ->and(fn (): mixed => $reader->createOptionQuery(stdClass::class))->toThrow(LogicException::class, 'No Doctrine manager handles stdClass.');
+            ->and(fn(): mixed => $reader->createOptionQuery(stdClass::class))->toThrow(LogicException::class, 'No Doctrine manager handles stdClass.');
     });
 });

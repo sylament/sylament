@@ -140,8 +140,8 @@ class ButtonComponentColorMap
         foreach (array_keys($this->palette) as $bgShade) {
             foreach ($possibleDarkTextShades as $darkTextShade => $darkTextValue) {
                 if (
-                    ($darkTextShade >= 800) &&
-                    (Color::calculateContrastRatio($this->palette[$bgShade], $darkTextValue) >= $this->minContrastRatio)
+                    ($darkTextShade >= 800)
+                    && (Color::calculateContrastRatio($this->palette[$bgShade], $darkTextValue) >= $this->minContrastRatio)
                 ) {
                     $textForBg[$bgShade] = $darkTextShade;
 
@@ -152,8 +152,8 @@ class ButtonComponentColorMap
             }
 
             if (
-                $isFallbackAccessibleOnDarkerShades &&
-                array_key_exists(50, $this->palette)
+                $isFallbackAccessibleOnDarkerShades
+                && array_key_exists(50, $this->palette)
             ) {
                 if (Color::calculateContrastRatio($this->palette[$bgShade], $this->palette[50]) >= $this->minContrastRatio) {
                     $textForBg[$bgShade] = 50;

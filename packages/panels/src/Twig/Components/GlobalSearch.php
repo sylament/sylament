@@ -33,8 +33,7 @@ class GlobalSearch
         private readonly PanelRegistry $panels,
         private readonly GlobalSearchProviderRegistry $providers,
         private readonly TranslatorInterface $translator,
-    ) {
-    }
+    ) {}
 
     public function mount(): void
     {
@@ -88,7 +87,7 @@ class GlobalSearch
     private function translateResult(GlobalSearchResult $result): GlobalSearchResult
     {
         $hasMessage = $result->title instanceof TranslatableInterface
-            || array_filter($result->details, static fn (mixed $detail): bool => $detail instanceof TranslatableInterface) !== [];
+            || array_filter($result->details, static fn(mixed $detail): bool => $detail instanceof TranslatableInterface) !== [];
 
         if (! $hasMessage) {
             return $result;
@@ -97,7 +96,7 @@ class GlobalSearch
         return new GlobalSearchResult(
             title: $this->translate($result->title),
             url: $result->url,
-            details: array_map(fn (TranslatableInterface|string $detail): string => $detail instanceof TranslatableInterface ? $detail->trans($this->translator) : $detail, $result->details),
+            details: array_map(fn(TranslatableInterface|string $detail): string => $detail instanceof TranslatableInterface ? $detail->trans($this->translator) : $detail, $result->details),
             actions: $result->actions,
         );
     }

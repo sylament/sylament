@@ -33,8 +33,7 @@ class StepwiseActionHost implements InteractsWithActions, InteractsWithSchemas
 
     public function __construct(
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function schemas(): array
     {
@@ -74,7 +73,7 @@ class StepwiseActionHost implements InteractsWithActions, InteractsWithSchemas
     {
         return $this->recording('replaced')
             ->steps($this->steps())
-            ->modifyWizardUsing(fn (): Wizard => Wizard::make([
+            ->modifyWizardUsing(fn(): Wizard => Wizard::make([
                 Step::make('Replacement'),
             ]));
     }

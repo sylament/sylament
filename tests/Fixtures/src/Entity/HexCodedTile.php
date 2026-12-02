@@ -23,6 +23,5 @@ class HexCodedTile
         public string $lane,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

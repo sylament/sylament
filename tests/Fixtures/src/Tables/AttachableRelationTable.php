@@ -82,8 +82,7 @@ class AttachableRelationTable implements InteractsWithActions, InteractsWithSche
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     /**
      * The mount props naming a seeded owner by the identifier Doctrine reads off it, an
@@ -96,7 +95,7 @@ class AttachableRelationTable implements InteractsWithActions, InteractsWithSche
     public static function props(EntityManagerInterface $entityManager, object $owner, string $relation, ?string $titleAttribute = 'name', array $variants = []): array
     {
         $identifier = array_map(
-            static fn (mixed $value): mixed => is_object($value) ? current($entityManager->getClassMetadata($value::class)->getIdentifierValues($value)) : $value,
+            static fn(mixed $value): mixed => is_object($value) ? current($entityManager->getClassMetadata($value::class)->getIdentifierValues($value)) : $value,
             $entityManager->getClassMetadata($owner::class)->getIdentifierValues($owner),
         );
 
@@ -121,9 +120,9 @@ class AttachableRelationTable implements InteractsWithActions, InteractsWithSche
     {
         if ($this->has('queryOnly')) {
             $target = $this->entityManager->getClassMetadata($this->ownerClass)->getAssociationTargetClass($this->relation);
-            $table->query(fn (): QueryBuilder => $this->entityManager->createQueryBuilder()->select('record')->from($target, 'record'));
+            $table->query(fn(): QueryBuilder => $this->entityManager->createQueryBuilder()->select('record')->from($target, 'record'));
         } else {
-            $table->relationship(fn (): Relationship => new Relationship(
+            $table->relationship(fn(): Relationship => new Relationship(
                 $this->entityManager->find($this->ownerClass, $this->ownerId) ?? throw new LogicException('The owner is not in the database.'),
                 $this->relation,
             ));
@@ -139,11 +138,11 @@ class AttachableRelationTable implements InteractsWithActions, InteractsWithSche
             ->toolbarActions([$this->detachBulkAction()]);
 
         if ($this->has('tableTitleClosure')) {
-            $table->recordTitle(static fn (object $record): ?string => $record instanceof Plant ? mb_strtoupper($record->name) : null);
+            $table->recordTitle(static fn(object $record): ?string => $record instanceof Plant ? mb_strtoupper($record->name) : null);
         }
 
         if ($this->has('arrayRecords')) {
-            $table->records(static fn (): array => [['id' => 1, 'name' => 'Rock']]);
+            $table->records(static fn(): array => [['id' => 1, 'name' => 'Rock']]);
         }
 
         return $table;
@@ -157,7 +156,7 @@ class AttachableRelationTable implements InteractsWithActions, InteractsWithSche
             ->attachAnother(!$this->has('noAttachAnother'));
 
         if ($this->has('limitedToTwo')) {
-            $action->recordSelect(static fn (Select $select): Select => $select->optionsLimit(2));
+            $action->recordSelect(static fn(Select $select): Select => $select->optionsLimit(2));
         }
 
         if ($this->has('limitedToTwoInPlace')) {
@@ -167,14 +166,14 @@ class AttachableRelationTable implements InteractsWithActions, InteractsWithSche
         }
 
         if ($this->has('swappedSelect')) {
-            $action->recordSelect(static fn (): Select => Select::make('recordId')->options(['spare' => 'Spare']));
+            $action->recordSelect(static fn(): Select => Select::make('recordId')->options(['spare' => 'Spare']));
         }
 
         if ($this->has('permissive')) {
-            $action->recordSelect(static fn (Select $select): Select => $select
+            $action->recordSelect(static fn(Select $select): Select => $select
                 ->required(false)
-                ->getOptionLabelUsing(static fn (): string => 'Any')
-                ->getOptionLabelsUsing(static fn (array $values): array => array_fill_keys(array_filter($values, static fn (mixed $value): bool => is_int($value) || is_string($value)), 'Any')));
+                ->getOptionLabelUsing(static fn(): string => 'Any')
+                ->getOptionLabelsUsing(static fn(array $values): array => array_fill_keys(array_filter($values, static fn(mixed $value): bool => is_int($value) || is_string($value)), 'Any')));
         }
 
         foreach (['searchLatin' => ['latinName'], 'searchKeyed' => ['n' => 'latinName'], 'searchUnmapped' => ['colour']] as $variant => $columns) {
@@ -203,7 +202,7 @@ class AttachableRelationTable implements InteractsWithActions, InteractsWithSche
         }
 
         if ($this->has('selfOrdered')) {
-            $action->recordSelectOptionsQuery(static fn (QueryBuilder $query): QueryBuilder => $query->orderBy('record.id', SortDirection::Descending));
+            $action->recordSelectOptionsQuery(static fn(QueryBuilder $query): QueryBuilder => $query->orderBy('record.id', SortDirection::Descending));
         }
 
         if ($this->has('actionTitleAttribute')) {
@@ -250,7 +249,7 @@ class AttachableRelationTable implements InteractsWithActions, InteractsWithSche
      */
     private function sortedNames(array $records): array
     {
-        $names = array_map(static fn (mixed $record): string => $record instanceof Plant ? $record->name : get_debug_type($record), array_values($records));
+        $names = array_map(static fn(mixed $record): string => $record instanceof Plant ? $record->name : get_debug_type($record), array_values($records));
         sort($names);
 
         return $names;

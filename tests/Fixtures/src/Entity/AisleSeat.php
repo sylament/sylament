@@ -24,6 +24,5 @@ class AisleSeat
         public ?int $seat = null,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

@@ -18,7 +18,7 @@ final class FreeFunctions
      */
     public static function declaredIn(string $source): array
     {
-        $tokens = array_values(array_filter(PhpToken::tokenize($source), static fn (PhpToken $token): bool => !$token->isIgnorable()));
+        $tokens = array_values(array_filter(PhpToken::tokenize($source), static fn(PhpToken $token): bool => !$token->isIgnorable()));
         $names = [];
         $depth = 0;
         $classDepths = [];

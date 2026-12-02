@@ -58,6 +58,6 @@ it('renders attributes as html_attr() does', function (array $attributes, string
 ]);
 
 it('refuses an attribute value that is an object but not Stringable, as html_attr() does', function (): void {
-    expect(fn (): string => new ComponentAttributeBag(['title' => new stdClass()])->toHtml())
+    expect(fn(): string => new ComponentAttributeBag(['title' => new stdClass()])->toHtml())
         ->toThrow(RuntimeException::class, 'The "title" attribute value should be a scalar, an iterable, or an object implementing "Stringable", got "stdClass".');
 });

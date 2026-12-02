@@ -16,6 +16,5 @@ class StowagePlace
     public function __construct(
         #[ORM\Column(length: 32)]
         public string $deck = '',
-    ) {
-    }
+    ) {}
 }

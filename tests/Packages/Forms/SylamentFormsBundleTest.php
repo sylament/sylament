@@ -46,7 +46,7 @@ describe('component services', function (): void {
         }
 
         expect($classes)->toContain(TextInput::class, TableColumn::class, ShowPasswordAction::class)
-            ->and(array_values(array_filter($classes, fn (string $class): bool => !$this::getContainer()->has($class))))->toBe([]);
+            ->and(array_values(array_filter($classes, fn(string $class): bool => !$this::getContainer()->has($class))))->toBe([]);
     });
 
     it('builds a new field on every make(), so two fields made from one class keep their own configuration', function (): void {
@@ -68,12 +68,12 @@ describe('component services', function (): void {
 describe('validator services', function (): void {
     it('registers every constraint validator as a service, so one needing a service is built by the container', function (): void {
         $validators = array_map(
-            static fn (string $path): string => 'Sylament\Forms\Validation\\' . basename($path, '.php'),
+            static fn(string $path): string => 'Sylament\Forms\Validation\\' . basename($path, '.php'),
             glob(dirname(__DIR__, 3) . '/packages/forms/src/Validation/*Validator.php') ?: [],
         );
 
         expect($validators)->toContain(UniqueValueValidator::class)
-            ->and(array_values(array_filter($validators, fn (string $validator): bool => !$this::getContainer()->has($validator))))->toBe([]);
+            ->and(array_values(array_filter($validators, fn(string $validator): bool => !$this::getContainer()->has($validator))))->toBe([]);
     });
 });
 

@@ -39,7 +39,7 @@ it('loads each controller on its own, registering live first and never the file 
         ->not->toHaveKey('sylament--forms--file-upload')
         ->and($lazy)->not->toHaveKey('sylament--forms--file-upload')
         ->and($bootstrap)->not->toContain('file_upload_controller.js')
-        ->and(array_filter([...array_keys($eager), ...array_keys($lazy)], static fn (string $identifier): bool => str_ends_with($identifier, '--live')))->toBe([])
+        ->and(array_filter([...array_keys($eager), ...array_keys($lazy)], static fn(string $identifier): bool => str_ends_with($identifier, '--live')))->toBe([])
         ->and($bootstrap)->toContain('import("/sylament/vendor/live_controller.js")')
         ->and(mb_strpos($bootstrap, 'application.register("live"'))->toBeInt()->toBeLessThan((int) mb_strpos($bootstrap, 'load(eager)'))
         ->and($bootstrap)->toContain('const load = (controllers) => live.then(() => Promise.allSettled(');
@@ -70,6 +70,6 @@ it('keeps the live root of a framed page document', function (): void {
 it('refuses to frame anything but a whole document', function (): void {
     $page = new Page(path: 'panels/pages', title: 'Pages', description: null, markdown: '', tags: [], bodyLine: 1);
 
-    expect(fn () => $this->writer->writeFrame($page, 1, new RenderedExample(html: '<div></div>', framed: true, code: '', language: 'php'), $this->out))
+    expect(fn() => $this->writer->writeFrame($page, 1, new RenderedExample(html: '<div></div>', framed: true, code: '', language: 'php'), $this->out))
         ->toThrow(LogicException::class, 'frames only a whole document');
 });

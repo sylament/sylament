@@ -15,8 +15,7 @@ class CurrentPanelOverrides implements CurrentOverrides
         private readonly CurrentPanel $currentPanel,
         private readonly PanelRegistry $registry,
         private readonly CurrentOverrides $inner,
-    ) {
-    }
+    ) {}
 
     public function getScopeKey(): ?string
     {

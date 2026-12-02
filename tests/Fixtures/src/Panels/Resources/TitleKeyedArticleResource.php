@@ -33,7 +33,7 @@ final class TitleKeyedArticleResource extends Resource
         return $schema->components([
             TextInput::make('title')
                 ->required()
-                ->suffixAction(Action::make('shout')->action(static fn (Set $set, Article $record): mixed => $set('title', mb_strtoupper($record->title)))),
+                ->suffixAction(Action::make('shout')->action(static fn(Set $set, Article $record): mixed => $set('title', mb_strtoupper($record->title)))),
         ]);
     }
 

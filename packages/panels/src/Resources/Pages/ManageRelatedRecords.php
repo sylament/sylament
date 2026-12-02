@@ -95,7 +95,7 @@ abstract class ManageRelatedRecords extends Page implements InteractsWithTable
     public static function getNavigationIcon(): string|BackedEnum|Markup|Closure|null
     {
         return static::$navigationIcon
-            ?? static fn (IconManager $icons): string|BackedEnum|Markup => $icons->resolve(PanelsIconAlias::RESOURCES_PAGES_MANAGE_RELATED_RECORDS_NAVIGATION_ITEM) ?? 'heroicons:rectangle-stack';
+            ?? static fn(IconManager $icons): string|BackedEnum|Markup => $icons->resolve(PanelsIconAlias::RESOURCES_PAGES_MANAGE_RELATED_RECORDS_NAVIGATION_ITEM) ?? 'heroicons:rectangle-stack';
     }
 
     public function getTitle(): string|Markup
@@ -157,7 +157,7 @@ abstract class ManageRelatedRecords extends Page implements InteractsWithTable
     {
         return match (true) {
             $action instanceof CreateAction, $action instanceof EditAction => $this->form(...),
-            $action instanceof ViewAction => fn (Schema $schema): Schema => $this->infolist($this->form($schema)),
+            $action instanceof ViewAction => fn(Schema $schema): Schema => $this->infolist($this->form($schema)),
             default => null,
         };
     }

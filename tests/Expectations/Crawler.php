@@ -9,7 +9,7 @@ expect()->extend('toContainElement', function (string $selector, ?string $text =
         throw new InvalidArgumentException('toContainElement() reads a rendered Crawler.');
     }
 
-    $texts = $this->value->filter($selector)->each(static fn (Crawler $element): string => $element->text());
+    $texts = $this->value->filter($selector)->each(static fn(Crawler $element): string => $element->text());
 
     if ($text === null) {
         expect($texts)->not->toBeEmpty("No element matches [{$selector}].");
@@ -26,7 +26,7 @@ expect()->extend('toContainButtons', function (string $selector, array $names): 
     }
 
     $accessibleNames = $this->value->filter($selector)->each(
-        static fn (Crawler $button): string => mb_trim($button->attr('aria-label') ?? '') ?: $button->text(),
+        static fn(Crawler $button): string => mb_trim($button->attr('aria-label') ?? '') ?: $button->text(),
     );
 
     expect($accessibleNames)->toBe($names, "The buttons matching [{$selector}] are not named, in order, as expected.");

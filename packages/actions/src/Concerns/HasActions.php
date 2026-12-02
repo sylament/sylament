@@ -307,9 +307,7 @@ trait HasActions
         return $result;
     }
 
-    protected function afterActionCalled(Action $action): void
-    {
-    }
+    protected function afterActionCalled(Action $action): void {}
 
     /**
      * The identity a mounted stack is compared by while an action runs: an
@@ -323,7 +321,7 @@ trait HasActions
     private static function onlyActionNamesAndContexts(array $mountedActions): array
     {
         return array_map(
-            static fn (array $mountedAction): array => [
+            static fn(array $mountedAction): array => [
                 'name' => $mountedAction['name'],
                 'context' => $mountedAction['context'],
             ],
@@ -498,7 +496,7 @@ trait HasActions
 
         return $this->cacheSchema($schemaName, $mountedAction->getSchema(
             $this->makeSchema()
-                ->record(fn (): object|array|string|null => $this->resolveMountedActionSchemaRecord($mountedAction))
+                ->record(fn(): object|array|string|null => $this->resolveMountedActionSchemaRecord($mountedAction))
                 ->key($schemaName)
                 ->statePath("mountedActionsData.{$actionNestingIndex}")
                 ->operation($this->getMountedActionSchemaOperation($actionNestingIndex))
@@ -673,7 +671,7 @@ trait HasActions
 
         $hasActionReturnType = array_any(
             $returnTypes,
-            fn (ReflectionType $returnType): bool => $returnType instanceof ReflectionNamedType
+            fn(ReflectionType $returnType): bool => $returnType instanceof ReflectionNamedType
                 && is_a($returnType->getName(), Action::class, allow_string: true),
         );
 

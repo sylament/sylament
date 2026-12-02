@@ -32,17 +32,17 @@ it('spots a name without the prefix', function (): void {
     $extension = new class extends AbstractExtension {
         public function getFunctions(): array
         {
-            return [new TwigFunction('attrs', static fn (): string => ''), new TwigFunction('sy_ok', static fn (): string => '')];
+            return [new TwigFunction('attrs', static fn(): string => ''), new TwigFunction('sy_ok', static fn(): string => '')];
         }
 
         public function getFilters(): array
         {
-            return [new TwigFilter('plainText', static fn (): string => '')];
+            return [new TwigFilter('plainText', static fn(): string => '')];
         }
 
         public function getTests(): array
         {
-            return [new TwigTest('sy_Filled', static fn (): bool => true), new TwigTest('sylament_styles', static fn (): bool => true)];
+            return [new TwigTest('sy_Filled', static fn(): bool => true), new TwigTest('sylament_styles', static fn(): bool => true)];
         }
     };
 

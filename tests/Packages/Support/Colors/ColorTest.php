@@ -86,7 +86,7 @@ it('names the 27 catalog palettes in lowercase, each on the eleven-shade grid', 
 });
 
 it('refuses a colour it cannot parse, naming it', function (Closure $convert, string $color): void {
-    expect(fn (): mixed => $convert($color))->toThrow(InvalidArgumentException::class, "Unable to parse the color \"{$color}\"");
+    expect(fn(): mixed => $convert($color))->toThrow(InvalidArgumentException::class, "Unable to parse the color \"{$color}\"");
 })->with([
     'a bad hex' => [Color::convertToOklch(...), '#zzzzzz'],
     'a bad oklch' => [Color::convertToRgb(...), 'oklch(bright)'],

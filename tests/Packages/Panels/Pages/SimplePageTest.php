@@ -24,7 +24,7 @@ describe('shell', function (): void {
     });
 
     it('stays out of the sidebar its panel draws for an ordinary page', function (): void {
-        $labels = $this->visit('/simple-shapes/notes-page')->filter(Selectors::NAVIGATION_ITEM . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text());
+        $labels = $this->visit('/simple-shapes/notes-page')->filter(Selectors::NAVIGATION_ITEM . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text());
 
         expect($labels)->toContain('Notes Page')->not->toContain('Welcome back');
     });

@@ -22,6 +22,5 @@ class AtelierPlaque
         public string $locale,
         #[ORM\Column]
         public string $inscription = '',
-    ) {
-    }
+    ) {}
 }

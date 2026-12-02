@@ -61,7 +61,7 @@ final class InstructionFiles
     public static function skillFiles(): array
     {
         $files = array_map(
-            static fn (string $path): string => str_replace(self::repositoryRoot() . '/', '', $path),
+            static fn(string $path): string => str_replace(self::repositoryRoot() . '/', '', $path),
             glob(self::repositoryRoot() . '/.claude/skills/*/SKILL.md') ?: [],
         );
 
@@ -114,7 +114,7 @@ final class InstructionFiles
     {
         preg_match_all('/^\| `([^`]+\.md)` \|/m', $section, $rows);
 
-        return array_values(array_filter($rows[1], static fn (string $name): bool => !is_file(self::repositoryRoot() . '/.claude/rules/' . $name)));
+        return array_values(array_filter($rows[1], static fn(string $name): bool => !is_file(self::repositoryRoot() . '/.claude/rules/' . $name)));
     }
 
     public static function fileBytes(string $file): int

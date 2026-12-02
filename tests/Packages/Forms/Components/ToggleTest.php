@@ -93,7 +93,7 @@ describe('validation', function (): void {
         );
         $this->host->data = ['notify' => $raw, 'muted' => $raw];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.notify' => ['This value should be of type bool.'],
                 'data.muted' => ['Switch it on or off.'],
@@ -125,13 +125,13 @@ describe('required()', function (): void {
         );
         $this->host->data = ['notify' => false, 'muted' => '', 'agreed' => false];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.agreed' => ['This value should be true.']]);
         });
 
         $this->host->data = ['notify' => null, 'muted' => null, 'agreed' => true];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.notify' => ['This value should not be null.'],
                 'data.muted' => ['Say on or off.'],

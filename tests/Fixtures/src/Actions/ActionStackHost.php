@@ -35,8 +35,7 @@ class ActionStackHost implements InteractsWithActions
     public function __construct(
         private readonly HookLog $hookLog,
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function confirmAction(): Action
     {
@@ -100,7 +99,7 @@ class ActionStackHost implements InteractsWithActions
     {
         return Action::make('guarded')
             ->modalHeading('Guarded')
-            ->disabled(fn (array $arguments): bool => (bool) ($arguments['locked'] ?? false))
+            ->disabled(fn(array $arguments): bool => (bool) ($arguments['locked'] ?? false))
             ->action(function (): void {
                 $this->hookLog->record('guarded');
             });

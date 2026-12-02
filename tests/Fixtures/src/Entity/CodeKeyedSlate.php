@@ -18,6 +18,5 @@ class CodeKeyedSlate
         public string $code,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

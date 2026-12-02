@@ -32,8 +32,7 @@ final readonly class IdentifierFields
         public array $names,
         public array $associations,
         public array $types,
-    ) {
-    }
+    ) {}
 
     /**
      * @param class-string $class
@@ -112,7 +111,7 @@ final readonly class IdentifierFields
         }
 
         return $this->join(array_map(
-            fn (mixed $value): string => self::printable($value) ?? throw $this->refuseUnprintable($values),
+            fn(mixed $value): string => self::printable($value) ?? throw $this->refuseUnprintable($values),
             $values,
         ));
     }
@@ -236,7 +235,7 @@ final readonly class IdentifierFields
         $platform = $entityManager->getConnection()->getDatabasePlatform();
 
         return array_map(
-            static fn (mixed $value, Type $type): mixed => $type->convertToDatabaseValue($value, $platform),
+            static fn(mixed $value, Type $type): mixed => $type->convertToDatabaseValue($value, $platform),
             $values,
             $this->types,
         );
@@ -284,7 +283,7 @@ final readonly class IdentifierFields
                 return null;
             }
 
-            $component = preg_replace_callback('/=([0-9A-F]{2})/', static fn (array $match): string => pack('H2', $match[1]), $part);
+            $component = preg_replace_callback('/=([0-9A-F]{2})/', static fn(array $match): string => pack('H2', $match[1]), $part);
 
             if ($component === null || !mb_check_encoding($component, 'UTF-8') || self::escape($component) !== $part) {
                 return null;
@@ -298,7 +297,7 @@ final readonly class IdentifierFields
 
     public static function escape(string $component): string
     {
-        return preg_replace_callback('/[^A-Za-z0-9_-]/', static fn (array $match): string => sprintf('=%02X', ord($match[0])), $component)
+        return preg_replace_callback('/[^A-Za-z0-9_-]/', static fn(array $match): string => sprintf('=%02X', ord($match[0])), $component)
             ?? throw new LogicException('A record key component could not be escaped.');
     }
 

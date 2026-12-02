@@ -16,6 +16,6 @@ class RefusingGroupedSelectionLarderJarTable extends GroupedSelectionLarderJarTa
 {
     public function table(Table $table): Table
     {
-        return parent::table($table)->checkIfRecordIsSelectableUsing(static fn (LarderJar $record): bool => $record->label !== 'Elder');
+        return parent::table($table)->checkIfRecordIsSelectableUsing(static fn(LarderJar $record): bool => $record->label !== 'Elder');
     }
 }

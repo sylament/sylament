@@ -26,7 +26,7 @@ it('makes a registered page a live component that renders and answers its route'
 
 it('makes a page no panel lists a live component too, with no route of its own', function (): void {
     expect($this->createLiveComponent(OrphanPage::class)->call('refresh')->render()->crawler()->filter(Selectors::PAGE))->toHaveCount(1)
-        ->and(fn () => $this->visit('/pages/orphan-page'))->toThrow(NotFoundHttpException::class);
+        ->and(fn() => $this->visit('/pages/orphan-page'))->toThrow(NotFoundHttpException::class);
 });
 
 it('refuses a page without a bare #[AsLiveComponent], naming its class, and skips an abstract definition', function (): void {
@@ -39,7 +39,7 @@ it('refuses a page without a bare #[AsLiveComponent], naming its class, and skip
     $concrete->register('unmarked', $unmarked::class)->addTag('sylament.panels.page');
 
     expect(new PageComponentPass()->process($abstract))->toBeNull()
-        ->and(fn () => new PageComponentPass()->process($concrete))->toThrow(LogicException::class, sprintf('Panel page "%s" must carry a bare #[AsLiveComponent] attribute.', $unmarked::class));
+        ->and(fn() => new PageComponentPass()->process($concrete))->toThrow(LogicException::class, sprintf('Panel page "%s" must carry a bare #[AsLiveComponent] attribute.', $unmarked::class));
 });
 
 it('refuses two pages deriving one component name, naming both services', function (): void {
@@ -47,7 +47,7 @@ it('refuses two pages deriving one component name, naming both services', functi
     $container->register('notes', NotesPage::class)->addTag('sylament.panels.page');
     $container->register('notes.again', NotesPage::class)->addTag('sylament.panels.page');
 
-    expect(fn () => new PageComponentPass()->process($container))->toThrow(LogicException::class, 'Two panel pages derive the live component name "Sylament:Tests:Fixtures:Panels:Pages:NotesPage": notes and notes.again.');
+    expect(fn() => new PageComponentPass()->process($container))->toThrow(LogicException::class, 'Two panel pages derive the live component name "Sylament:Tests:Fixtures:Panels:Pages:NotesPage": notes and notes.again.');
 });
 
 it("makes a page's decorator non-shared, keeping one twig.component registration, the original's", function (): void {
@@ -72,8 +72,8 @@ it('refuses a decorating page that declares its own LiveProp', function (): void
     $container->register(EditGarden::class, EditGarden::class)->addTag('sylament.panels.page');
     $container->register('decorator', $decorator::class)->setDecoratedService(EditGarden::class);
 
-    expect(fn () => new PageComponentPass()->process($container))->toThrow(LogicException::class, sprintf('Panel page decorator "%s" declares the LiveProp "note", which the panel page "%s" it decorates lacks', $decorator::class, EditGarden::class))
-        ->and(fn () => new PageComponentPass()->process($container))->toThrow(LogicException::class, 'a new LiveProp needs a page class of its own registered in the panel');
+    expect(fn() => new PageComponentPass()->process($container))->toThrow(LogicException::class, sprintf('Panel page decorator "%s" declares the LiveProp "note", which the panel page "%s" it decorates lacks', $decorator::class, EditGarden::class))
+        ->and(fn() => new PageComponentPass()->process($container))->toThrow(LogicException::class, 'a new LiveProp needs a page class of its own registered in the panel');
 });
 
 it('refuses a page decorator without #[AsLiveComponent]', function (): void {
@@ -82,7 +82,7 @@ it('refuses a page decorator without #[AsLiveComponent]', function (): void {
     $container->register(EditGarden::class, EditGarden::class)->addTag('sylament.panels.page');
     $container->register('decorator', $decorator::class)->setDecoratedService(EditGarden::class);
 
-    expect(fn () => new PageComponentPass()->process($container))->toThrow(LogicException::class, sprintf('Panel page decorator "%s" must carry a bare #[AsLiveComponent] attribute, as the panel page "%s" it decorates does.', $decorator::class, EditGarden::class));
+    expect(fn() => new PageComponentPass()->process($container))->toThrow(LogicException::class, sprintf('Panel page decorator "%s" must carry a bare #[AsLiveComponent] attribute, as the panel page "%s" it decorates does.', $decorator::class, EditGarden::class));
 });
 
 it('refuses a decorator of a panel page whose slug derives from its own class', function (): void {
@@ -98,7 +98,7 @@ it('refuses a decorator of a panel page whose slug derives from its own class', 
         return $container;
     };
 
-    expect(fn () => new PageComponentPass()->process($container($derived::class)))->toThrow(LogicException::class, sprintf('Declare protected static ?string $slug = \'notes-page\'; on "%s".', $derived::class))
+    expect(fn() => new PageComponentPass()->process($container($derived::class)))->toThrow(LogicException::class, sprintf('Declare protected static ?string $slug = \'notes-page\'; on "%s".', $derived::class))
         ->and(new PageComponentPass()->process($container($declared::class)))->toBeNull();
 });
 

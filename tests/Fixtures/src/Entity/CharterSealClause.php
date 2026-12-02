@@ -22,6 +22,5 @@ class CharterSealClause
         public string $clause,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

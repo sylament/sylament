@@ -12,7 +12,7 @@ it('renders the content template over the records in place of the records table,
 
     $crawler = $this->createLiveComponent(ContentLarderJarTable::class)->render()->crawler();
 
-    expect($crawler->filter('.fixture-content li')->each(static fn (Crawler $item): string => $item->text()))->toBe(['Plum', 'Quince'])
+    expect($crawler->filter('.fixture-content li')->each(static fn(Crawler $item): string => $item->text()))->toBe(['Plum', 'Quince'])
         ->and($crawler)->toContainElement('.fixture-content-footer', '2 jars in 2 columns on the top shelf')
         ->and($crawler->filter(Selectors::TABLE))->toHaveCount(0)
         ->and($crawler->filter(Selectors::EMPTY_STATE))->toHaveCount(0);

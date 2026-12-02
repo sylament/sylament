@@ -24,7 +24,7 @@ it('renders collapsed only while it can collapse, and keeps its toggle when it s
 });
 
 it('collapses by the default the panel stamps on it, unless it names its own', function (): void {
-    $toggles = fn (NavigationGroup $group): int => $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
+    $toggles = fn(NavigationGroup $group): int => $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
         'group' => $group->items([NavigationItem::make('Outline')->url('/outline')]),
     ])->crawler()->filter(Selectors::NAVIGATION_GROUP_TOGGLE)->count();
 
@@ -36,19 +36,19 @@ it('collapses by the default the panel stamps on it, unless it names its own', f
 });
 
 it('lights up only for an active item it shows', function (): void {
-    $lit = fn (array $items): bool => $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
+    $lit = fn(array $items): bool => $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
         'group' => NavigationGroup::make('Drafts')->items($items),
     ])->crawler()->filter(Selectors::NAVIGATION_GROUP)->matches(SupportSelectors::ACTIVE);
 
     expect($lit([
-        NavigationItem::make('Concealed')->hidden()->activeWhen(fn (): bool => true)->url('/concealed'),
+        NavigationItem::make('Concealed')->hidden()->activeWhen(fn(): bool => true)->url('/concealed'),
         NavigationItem::make('Outline')->url('/outline'),
     ]))->toBeFalse()
-        ->and($lit([NavigationItem::make('Outline')->activeWhen(fn (): bool => true)->url('/outline')]))->toBeTrue();
+        ->and($lit([NavigationItem::make('Outline')->activeWhen(fn(): bool => true)->url('/outline')]))->toBeTrue();
 });
 
 it("takes an enum case's label, icon and collapsed state from the contracts the case implements, the case's own translation or its name otherwise", function (): void {
-    $group = fn (UnitEnum $case): Crawler => $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
+    $group = fn(UnitEnum $case): Crawler => $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
         'group' => NavigationGroup::fromEnum($case)->items([NavigationItem::make('Outline')->url('/outline')]),
     ])->crawler()->filter(Selectors::NAVIGATION_GROUP);
 

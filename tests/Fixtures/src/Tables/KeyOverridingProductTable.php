@@ -44,8 +44,7 @@ class KeyOverridingProductTable implements InteractsWithActions, InteractsWithTa
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {

@@ -9,8 +9,8 @@ use Sylament\Tests\Infrastructure\WorkerDirectory;
 
 beforeEach(function (): void {
     $this->project = WorkerDirectory::path() . '/storage/check-bundles';
-    $this->check = fn (array $packages, array $bundles, bool $isDebug = true): array => $this::findings(new BundleRegistrationCheck(), $this->project, $packages, bundles: $bundles, isDebug: $isDebug);
-    $this->bundle = fn (string $name, string $namespace, array $declaration = []): array => [$name => [
+    $this->check = fn(array $packages, array $bundles, bool $isDebug = true): array => $this::findings(new BundleRegistrationCheck(), $this->project, $packages, bundles: $bundles, isDebug: $isDebug);
+    $this->bundle = fn(string $name, string $namespace, array $declaration = []): array => [$name => [
         'type' => 'symfony-bundle',
         'psr4' => [$namespace => ['src/']],
         ...$declaration,

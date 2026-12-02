@@ -22,8 +22,7 @@ final readonly class DiscoverableComponents
     public function __construct(
         private array $resources,
         private array $pages,
-    ) {
-    }
+    ) {}
 
     /**
      * @return list<class-string<Resource>>
@@ -54,7 +53,7 @@ final readonly class DiscoverableComponents
 
         return array_values(array_filter(
             $classes,
-            fn (string $class): bool => str_starts_with(mb_strtolower($class), $prefix),
+            fn(string $class): bool => str_starts_with(mb_strtolower($class), $prefix),
         ));
     }
 }

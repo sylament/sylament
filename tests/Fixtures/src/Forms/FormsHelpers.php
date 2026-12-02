@@ -41,7 +41,7 @@ trait FormsHelpers
      */
     protected function radioDescriptions(Crawler $render): array
     {
-        return $render->filter(Selectors::RADIO_GROUP . ' label')->each(static fn (Crawler $option): array => [
+        return $render->filter(Selectors::RADIO_GROUP . ' label')->each(static fn(Crawler $option): array => [
             $option->filter(Selectors::RADIO)->attr('value'),
             $option->filter(Selectors::RADIO_OPTION_DESCRIPTION)->count() === 1 ? $option->filter(Selectors::RADIO_OPTION_DESCRIPTION)->text() : null,
         ]);

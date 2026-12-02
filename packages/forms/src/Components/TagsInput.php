@@ -68,7 +68,7 @@ class TagsInput extends Field implements Contracts\HasAffixes, Contracts\HasNest
             }
 
             return implode($separator, array_map(
-                static fn (mixed $tag): string => is_scalar($tag) || $tag instanceof Stringable ? (string) $tag : '',
+                static fn(mixed $tag): string => is_scalar($tag) || $tag instanceof Stringable ? (string) $tag : '',
                 $state,
             ));
         });
@@ -218,7 +218,7 @@ class TagsInput extends Field implements Contracts\HasAffixes, Contracts\HasNest
 
     public function mutateStateForValidation(mixed $state): mixed
     {
-        $mutate = fn (mixed $value): mixed => $this->trimState($this->stripCharactersFromState($value));
+        $mutate = fn(mixed $value): mixed => $this->trimState($this->stripCharactersFromState($value));
 
         return parent::mutateStateForValidation(is_array($state) ? array_map($mutate, $state) : $mutate($state));
     }

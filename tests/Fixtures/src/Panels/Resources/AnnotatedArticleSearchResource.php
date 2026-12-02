@@ -48,8 +48,8 @@ final class AnnotatedArticleSearchResource extends Resource
     public function getGlobalSearchResultActions(object $record): array
     {
         return [
-            Action::make('open')->url(fn (Article $record): string => "/open/{$record->id}"),
-            Action::make('pinned')->record(new Article('Pinned'))->url(fn (Article $record): string => "/pinned/{$record->title}"),
+            Action::make('open')->url(fn(Article $record): string => "/open/{$record->id}"),
+            Action::make('pinned')->record(new Article('Pinned'))->url(fn(Article $record): string => "/pinned/{$record->title}"),
             Action::make('archive')->url('/archive')->hidden(),
         ];
     }

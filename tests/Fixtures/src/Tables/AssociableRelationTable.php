@@ -83,8 +83,7 @@ class AssociableRelationTable implements InteractsWithActions, InteractsWithSche
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     /**
      * The mount props naming a seeded owner by the identifier Doctrine reads off it, an
@@ -97,7 +96,7 @@ class AssociableRelationTable implements InteractsWithActions, InteractsWithSche
     public static function props(EntityManagerInterface $entityManager, object $owner, string $relation, ?string $titleAttribute = 'name', array $variants = []): array
     {
         $identifier = array_map(
-            static fn (mixed $value): mixed => is_object($value) ? current($entityManager->getClassMetadata($value::class)->getIdentifierValues($value)) : $value,
+            static fn(mixed $value): mixed => is_object($value) ? current($entityManager->getClassMetadata($value::class)->getIdentifierValues($value)) : $value,
             $entityManager->getClassMetadata($owner::class)->getIdentifierValues($owner),
         );
 
@@ -122,9 +121,9 @@ class AssociableRelationTable implements InteractsWithActions, InteractsWithSche
     {
         if ($this->has('queryOnly')) {
             $target = $this->entityManager->getClassMetadata($this->ownerClass)->getAssociationTargetClass($this->relation);
-            $table->query(fn (): QueryBuilder => $this->entityManager->createQueryBuilder()->select('record')->from($target, 'record'));
+            $table->query(fn(): QueryBuilder => $this->entityManager->createQueryBuilder()->select('record')->from($target, 'record'));
         } else {
-            $table->relationship(fn (): Relationship => new Relationship(
+            $table->relationship(fn(): Relationship => new Relationship(
                 $this->entityManager->find($this->ownerClass, $this->ownerId) ?? throw new LogicException('The owner is not in the database.'),
                 $this->relation,
             ));
@@ -140,11 +139,11 @@ class AssociableRelationTable implements InteractsWithActions, InteractsWithSche
             ->toolbarActions([$this->dissociateBulkAction()]);
 
         if ($this->has('tableTitleClosure')) {
-            $table->recordTitle(fn (object $record): string => mb_strtoupper($this->title($record)));
+            $table->recordTitle(fn(object $record): string => mb_strtoupper($this->title($record)));
         }
 
         if ($this->has('arrayRecords')) {
-            $table->records(static fn (): array => [['id' => 1, 'name' => 'Bramble']]);
+            $table->records(static fn(): array => [['id' => 1, 'name' => 'Bramble']]);
         }
 
         return $table;
@@ -153,12 +152,12 @@ class AssociableRelationTable implements InteractsWithActions, InteractsWithSche
     private function associateAction(): AssociateAction
     {
         $action = AssociateAction::make()
-            ->multiple($this->has('singleByClosure') ? static fn (): bool => false : $this->has('multiple'))
+            ->multiple($this->has('singleByClosure') ? static fn(): bool => false : $this->has('multiple'))
             ->preloadRecordSelect($this->has('preloaded'))
             ->associateAnother(!$this->has('noAssociateAnother'));
 
         if ($this->has('limitedToOne')) {
-            $action->recordSelect(static fn (Select $select): Select => $select->optionsLimit(1));
+            $action->recordSelect(static fn(Select $select): Select => $select->optionsLimit(1));
         }
 
         if ($this->has('limitedToOneInPlace')) {
@@ -168,14 +167,14 @@ class AssociableRelationTable implements InteractsWithActions, InteractsWithSche
         }
 
         if ($this->has('swappedSelect')) {
-            $action->recordSelect(static fn (): Select => Select::make('recordId')->options(['spare' => 'Spare']));
+            $action->recordSelect(static fn(): Select => Select::make('recordId')->options(['spare' => 'Spare']));
         }
 
         if ($this->has('permissive')) {
-            $action->recordSelect(static fn (Select $select): Select => $select
+            $action->recordSelect(static fn(Select $select): Select => $select
                 ->required(false)
-                ->getOptionLabelUsing(static fn (): string => 'Any')
-                ->getOptionLabelsUsing(static fn (array $values): array => array_fill_keys(array_filter($values, static fn (mixed $value): bool => is_int($value) || is_string($value)), 'Any')));
+                ->getOptionLabelUsing(static fn(): string => 'Any')
+                ->getOptionLabelsUsing(static fn(array $values): array => array_fill_keys(array_filter($values, static fn(mixed $value): bool => is_int($value) || is_string($value)), 'Any')));
         }
 
         foreach (['searchContents' => ['contents'], 'searchContentsKeyed' => ['what' => 'contents'], 'searchUnmapped' => ['colour']] as $variant => $columns) {
@@ -210,11 +209,11 @@ class AssociableRelationTable implements InteractsWithActions, InteractsWithSche
         }
 
         if ($this->has('selfOrdered')) {
-            $action->recordSelectOptionsQuery(static fn (QueryBuilder $query): QueryBuilder => $query->orderBy('record.id'));
+            $action->recordSelectOptionsQuery(static fn(QueryBuilder $query): QueryBuilder => $query->orderBy('record.id'));
         }
 
         if ($this->has('actionTitleClosure')) {
-            $action->recordTitle(fn (object $record): string => 'Titled: ' . $this->title($record));
+            $action->recordTitle(fn(object $record): string => 'Titled: ' . $this->title($record));
         }
 
         if ($this->has('actionTitleAttribute')) {

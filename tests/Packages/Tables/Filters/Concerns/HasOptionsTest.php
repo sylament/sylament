@@ -13,5 +13,5 @@ it('lists its options in its select, grouped as given, and reads a grouped optio
 
     $tester->filterTable('kind', 'screw');
 
-    expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))->toBe(['Seal kind: Screw']);
+    expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Seal kind: Screw']);
 });

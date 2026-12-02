@@ -31,8 +31,7 @@ class FallbackFormHost implements InteractsWithActions, InteractsWithSchemas
 
     public function __construct(
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function schemas(): array
     {
@@ -41,7 +40,7 @@ class FallbackFormHost implements InteractsWithActions, InteractsWithSchemas
 
     public function getDefaultActionSchemaResolver(Action $action): ?Closure
     {
-        return static fn (Schema $schema, Schema $form, Schema $infolist): array => [
+        return static fn(Schema $schema, Schema $form, Schema $infolist): array => [
             TextInput::make(($schema === $form && $form === $infolist) ? 'shared' : 'mismatched'),
         ];
     }

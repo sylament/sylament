@@ -11,8 +11,8 @@ use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 use Symfony\Component\Process\Process;
 
 beforeEach(function (): void {
-    $this->resources = fn (string $namespace = 'Sylament/Makers/Resources'): string => $this::makerProject() . "/src/{$namespace}/Ateliers";
-    $this->run = fn (array $input = [], string $panel = 'makers') => $this->registeredMakerTester('make:sylament-resource')->execute([
+    $this->resources = fn(string $namespace = 'Sylament/Makers/Resources'): string => $this::makerProject() . "/src/{$namespace}/Ateliers";
+    $this->run = fn(array $input = [], string $panel = 'makers') => $this->registeredMakerTester('make:sylament-resource')->execute([
         'model' => 'Atelier',
         '--model-namespace' => 'Sylament\Tests\Fixtures\Entity',
         '--panel' => $panel,
@@ -106,7 +106,7 @@ it('refuses, naming every existing file, to overwrite what exists, and overwrite
     $tester = $this->registeredMakerTester('make:sylament-resource');
     $arguments = ['model' => 'Atelier', '--model-namespace' => 'Sylament\Tests\Fixtures\Entity', '--panel' => 'makers'];
 
-    expect(fn () => $tester->execute($arguments, ['interactive' => false]))
+    expect(fn() => $tester->execute($arguments, ['interactive' => false]))
         ->toThrow(RuntimeCommandException::class, "{$directory}/AtelierResource.php, {$directory}/Pages/ListAteliers.php, {$directory}/Pages/CreateAtelier.php, {$directory}/Pages/EditAtelier.php already exist: run the command again with --force to overwrite them.")
         ->and(file_get_contents("{$directory}/AtelierResource.php"))->toBe('<?php // mine');
 
@@ -119,7 +119,7 @@ it('refuses an entity that does not exist, one Doctrine does not map, and a titl
     $this->mapMakerNamespace();
     $tester = $this->registeredMakerTester('make:sylament-resource');
 
-    expect(fn () => $tester->execute(['--panel' => 'makers', '--model-namespace' => 'Sylament\Tests\Fixtures\Entity', ...$input], ['interactive' => false]))
+    expect(fn() => $tester->execute(['--panel' => 'makers', '--model-namespace' => 'Sylament\Tests\Fixtures\Entity', ...$input], ['interactive' => false]))
         ->toThrow(RuntimeCommandException::class, $message)
         ->and($this::makerProject() . '/src')->not->toBeDirectory();
 })->with([
@@ -132,7 +132,7 @@ it('refuses to run without DoctrineBundle, naming the package to install, before
     $this->mapMakerNamespace();
     $tester = $this->makerTester(new MakeResourceCommand($this::getContainer()->get(PanelRegistry::class), null));
 
-    expect(fn () => $tester->execute(['model' => 'Atelier', '--model-namespace' => 'Sylament\Tests\Fixtures\Entity', '--panel' => 'makers'], ['interactive' => false]))
+    expect(fn() => $tester->execute(['model' => 'Atelier', '--model-namespace' => 'Sylament\Tests\Fixtures\Entity', '--panel' => 'makers'], ['interactive' => false]))
         ->toThrow(RuntimeCommandException::class, 'doctrine/doctrine-bundle')
         ->and($this::makerProject() . '/src')->not->toBeDirectory();
 });

@@ -11,6 +11,4 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
  * A page a panel finds under the namespace it discovers.
  */
 #[AsLiveComponent]
-final class DeskPage extends Page
-{
-}
+final class DeskPage extends Page {}

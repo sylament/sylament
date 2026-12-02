@@ -34,8 +34,7 @@ class EditableHeadlineTable implements InteractsWithActions, InteractsWithSchema
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function schemas(): array
     {
@@ -55,10 +54,10 @@ class EditableHeadlineTable implements InteractsWithActions, InteractsWithSchema
                     ->schema([TextInput::make('title')]),
                 EditAction::make('editMutated')
                     ->schema([TextInput::make('title')])
-                    ->mutateRecordDataUsing(fn (array $data): array => [...$data, 'title' => 'Filled by the mutator']),
+                    ->mutateRecordDataUsing(fn(array $data): array => [...$data, 'title' => 'Filled by the mutator']),
                 EditAction::make('editListed')
                     ->schema([TextInput::make('title')])
-                    ->mutateRecordDataUsing(fn (array $data): array => array_values($data)),
+                    ->mutateRecordDataUsing(fn(array $data): array => array_values($data)),
             ]);
     }
 }

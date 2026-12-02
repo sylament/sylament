@@ -31,8 +31,7 @@ class InjectedGroupTable implements InteractsWithActions, InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -47,10 +46,10 @@ class InjectedGroupTable implements InteractsWithActions, InteractsWithTable
                     Action::make('open')->requiresConfirmation(),
                 ])
                     ->button()
-                    ->label(fn (?Table $table, array $mountedActions): string => sprintf(
+                    ->label(fn(?Table $table, array $mountedActions): string => sprintf(
                         'Group of %s, mounted %s',
                         $table === $this->getTable() ? 'its table' : 'another table',
-                        implode(',', array_map(static fn (mixed $mounted): string => $mounted instanceof Action ? $mounted->getName() : get_debug_type($mounted), $mountedActions)) ?: 'none',
+                        implode(',', array_map(static fn(mixed $mounted): string => $mounted instanceof Action ? $mounted->getName() : get_debug_type($mounted), $mountedActions)) ?: 'none',
                     )),
             ]);
     }

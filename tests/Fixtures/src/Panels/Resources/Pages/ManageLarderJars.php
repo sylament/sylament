@@ -32,7 +32,7 @@ final class ManageLarderJars extends ManageRelatedRecords
     {
         return [
             'all' => Tab::make(),
-            'waxed' => Tab::make()->query(static fn (QueryBuilder $query): QueryBuilder => $query
+            'waxed' => Tab::make()->query(static fn(QueryBuilder $query): QueryBuilder => $query
                 ->andWhere($query->getRootAliases()[0] . '.seal = :seal')
                 ->setParameter('seal', JarSeal::Wax)),
         ];

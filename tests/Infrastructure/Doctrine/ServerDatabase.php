@@ -60,8 +60,7 @@ final class ServerDatabase
         private readonly TestPlatform $platform,
         private readonly array $params,
         private readonly string $name,
-    ) {
-    }
+    ) {}
 
     public static function instance(): self
     {
@@ -157,7 +156,7 @@ final class ServerDatabase
 
         $from = $this->platform === TestPlatform::MySql ? ' FROM DUAL' : '';
         $nonEmpty = $connection->fetchFirstColumn(implode(' UNION ALL ', array_map(
-            static fn (string $table): string => sprintf('SELECT %s%s WHERE EXISTS (SELECT 1 FROM %s)', $connection->quote($table), $from, $table),
+            static fn(string $table): string => sprintf('SELECT %s%s WHERE EXISTS (SELECT 1 FROM %s)', $connection->quote($table), $from, $table),
             $this->tables,
         )));
 
@@ -195,7 +194,7 @@ final class ServerDatabase
             ? "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename"
             : "SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' ORDER BY table_name");
 
-        return array_map(static fn (mixed $name): string => $platform->quoteSingleIdentifier(self::text($name)), $names);
+        return array_map(static fn(mixed $name): string => $platform->quoteSingleIdentifier(self::text($name)), $names);
     }
 
     /**

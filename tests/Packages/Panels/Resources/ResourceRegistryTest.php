@@ -20,13 +20,13 @@ it('refuses a class-string no service answers, naming the fix', function (): voi
     $registry = $this::getContainer()->get(ResourceRegistry::class);
 
     expect($registry->has($unregistered))->toBeFalse()
-        ->and(fn (): Resource => $registry->get($unregistered))
+        ->and(fn(): Resource => $registry->get($unregistered))
         ->toThrow(LogicException::class, "The resource {$unregistered} is not a registered service — register it in the application (or bundle) service configuration so the panels compiler pass can see it.");
 });
 
 it('refuses a locator answering with something other than a resource', function (): void {
-    $registry = new ResourceRegistry(new ServiceLocator([ArticleResource::class => static fn (): stdClass => new stdClass()]));
+    $registry = new ResourceRegistry(new ServiceLocator([ArticleResource::class => static fn(): stdClass => new stdClass()]));
 
-    expect(fn (): Resource => $registry->get(ArticleResource::class))
+    expect(fn(): Resource => $registry->get(ArticleResource::class))
         ->toThrow(LogicException::class, 'The resource locator returned a non-resource service for ' . ArticleResource::class . '.');
 });

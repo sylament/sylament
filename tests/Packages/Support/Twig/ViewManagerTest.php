@@ -43,13 +43,13 @@ describe('registration', function (): void {
 
             public function renderHooks(ViewManager $view): void
             {
-                $view->registerRenderHook('fixture::partial', static fn (): string => '<p>before the failure</p>');
+                $view->registerRenderHook('fixture::partial', static fn(): string => '<p>before the failure</p>');
 
                 if (++$this->calls === 1) {
                     throw new RuntimeException('The provider failed.');
                 }
 
-                $view->registerRenderHook('fixture::partial', static fn (): string => '<p>after the failure</p>');
+                $view->registerRenderHook('fixture::partial', static fn(): string => '<p>after the failure</p>');
             }
         };
         $view = new ViewManager(
@@ -59,14 +59,14 @@ describe('registration', function (): void {
             currentOverrides: new FixedOverrides(),
         );
 
-        expect(fn (): Markup => $view->renderHook('fixture::partial'))->toThrow(RuntimeException::class, 'The provider failed.');
+        expect(fn(): Markup => $view->renderHook('fixture::partial'))->toThrow(RuntimeException::class, 'The provider failed.');
 
-        expect(new Crawler((string) $view->renderHook('fixture::partial'))->filter('p')->each(static fn (Crawler $item): string => $item->text()))
+        expect(new Crawler((string) $view->renderHook('fixture::partial'))->filter('p')->each(static fn(Crawler $item): string => $item->text()))
             ->toBe(['before the failure', 'after the failure']);
     });
 
     it('refuses a registration outside a provider, naming both routes', function (): void {
-        expect(fn (): Crawler => $this->visit('/_tests/support/register-render-hook'))
+        expect(fn(): Crawler => $this->visit('/_tests/support/register-render-hook'))
             ->toThrow(LogicException::class, "The render hook [fixture::request] was registered outside a RenderHookProvider: register an app-wide hook in a RenderHookProvider's renderHooks(), or one panel's through Panel::renderHook()");
     });
 });
@@ -80,15 +80,15 @@ describe('rendering', function (): void {
             templateRenderer: $container->get(TemplateRenderer::class),
             currentOverrides: new FixedOverrides([
                 'fixture::order' => [
-                    '' => [0 => static fn (): string => '<li>panel</li>'],
-                    'fixture-scope-a' => [1 => static fn (): string => '<li>panel scoped</li>'],
-                    'fixture-scope-b' => [1 => static fn (): string => '<li>panel scoped</li>'],
+                    '' => [0 => static fn(): string => '<li>panel</li>'],
+                    'fixture-scope-a' => [1 => static fn(): string => '<li>panel scoped</li>'],
+                    'fixture-scope-b' => [1 => static fn(): string => '<li>panel scoped</li>'],
                 ],
             ]),
         );
 
         $items = new Crawler((string) $view->renderHook('fixture::order', scopes: ['fixture-scope-a', 'fixture-scope-b']))
-            ->filter('li')->each(static fn (Crawler $item): string => $item->text());
+            ->filter('li')->each(static fn(Crawler $item): string => $item->text());
 
         expect($items)->toBe(['app-wide', 'panel', 'app-wide scoped', 'panel scoped']);
     });
@@ -100,7 +100,7 @@ describe('rendering', function (): void {
             invoker: $container->get(Invoker::class),
             templateRenderer: $container->get(TemplateRenderer::class),
             currentOverrides: new FixedOverrides([
-                'fixture::panel' => ['fixture-scope-b' => [0 => static fn (): string => '<p>panel</p>']],
+                'fixture::panel' => ['fixture-scope-b' => [0 => static fn(): string => '<p>panel</p>']],
             ]),
         );
 
@@ -123,7 +123,7 @@ describe('rendering', function (): void {
         $view = $this::getContainer()->get(ViewManager::class);
 
         $returns = new Crawler((string) $view->renderHook('fixture::returns'))
-            ->filter('p.fixture-return')->each(static fn (Crawler $item): string => $item->text());
+            ->filter('p.fixture-return')->each(static fn(Crawler $item): string => $item->text());
 
         expect($returns)->toBe(['string', 'markup', 'template']);
     });
@@ -131,7 +131,7 @@ describe('rendering', function (): void {
     it('refuses a hook that returns anything else, naming the hook', function (): void {
         $view = $this::getContainer()->get(ViewManager::class);
 
-        expect(fn (): string => (string) $view->renderHook('fixture::invalid'))
+        expect(fn(): string => (string) $view->renderHook('fixture::invalid'))
             ->toThrow(LogicException::class, 'The render hook [fixture::invalid] returned int');
     });
 });

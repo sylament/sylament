@@ -18,6 +18,5 @@ class Charter
         #[ORM\Id]
         #[ORM\Column]
         public ?int $id,
-    ) {
-    }
+    ) {}
 }

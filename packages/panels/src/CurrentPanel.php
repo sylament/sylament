@@ -15,8 +15,7 @@ class CurrentPanel
         private readonly RequestStack $requests,
         private readonly PanelRegistry $registry,
         private readonly ComponentManager $components,
-    ) {
-    }
+    ) {}
 
     public function get(): ?Panel
     {

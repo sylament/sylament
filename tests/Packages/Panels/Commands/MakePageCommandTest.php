@@ -10,8 +10,8 @@ use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 beforeEach(function (): void {
     $this->source = $this->mapMakerNamespace();
     $this->templates = $this::makerProject() . '/templates';
-    $this->tester = fn () => $this->makerTester(new MakePageCommand($this::getContainer()->get(PanelRegistry::class), $this::getContainer()->get(ManagerRegistry::class), $this->templates));
-    $this->resourceMaker = fn () => $this->registeredMakerTester('make:sylament-resource')->execute([
+    $this->tester = fn() => $this->makerTester(new MakePageCommand($this::getContainer()->get(PanelRegistry::class), $this::getContainer()->get(ManagerRegistry::class), $this->templates));
+    $this->resourceMaker = fn() => $this->registeredMakerTester('make:sylament-resource')->execute([
         'model' => 'Atelier',
         '--model-namespace' => 'Sylament\Tests\Fixtures\Entity',
         '--panel' => 'makers',
@@ -47,12 +47,12 @@ it("goes in the panel's convention, with the reminder, when the panel discovers 
 it('refuses a name that is no class name, and an existing page unless --force, before it writes', function (): void {
     $tester = ($this->tester)();
 
-    expect(fn () => $tester->execute(['name' => 'Not A Name', '--panel' => 'makers'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'The page name must be a class name, such as "Settings".')
-        ->and(fn () => $tester->execute(['name' => "Settings\n", '--panel' => 'makers'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'The page name must be a class name, such as "Settings".');
+    expect(fn() => $tester->execute(['name' => 'Not A Name', '--panel' => 'makers'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'The page name must be a class name, such as "Settings".')
+        ->and(fn() => $tester->execute(['name' => "Settings\n", '--panel' => 'makers'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'The page name must be a class name, such as "Settings".');
 
     $tester->execute(['name' => 'Settings', '--panel' => 'makers'], ['interactive' => false]);
 
-    expect(fn () => $tester->execute(['name' => 'Settings', '--panel' => 'makers'], ['interactive' => false]))
+    expect(fn() => $tester->execute(['name' => 'Settings', '--panel' => 'makers'], ['interactive' => false]))
         ->toThrow(RuntimeCommandException::class, "{$this->source}/Sylament/Makers/Pages/Settings.php, {$this->templates}/sylament/makers/pages/settings.html.twig already exist: run the command again with --force to overwrite them.");
 
     $tester->execute(['name' => 'Settings', '--panel' => 'makers', '--force' => true], ['interactive' => false]);
@@ -98,7 +98,7 @@ it('writes the pages that read no mapping without DoctrineBundle, and refuses a 
 
     expect("{$this->source}/Sylament/Makers/Resources/Ateliers/Pages/Preview.php")->toBeFile()
         ->and("{$this->source}/Sylament/Makers/Resources/Ateliers/Pages/EditTwice.php")->toBeFile()
-        ->and(fn () => $tester->execute(['name' => 'ManageApprentices', '--panel' => 'makers', '--resource' => 'Atelier', '--type' => 'managerelated']))
+        ->and(fn() => $tester->execute(['name' => 'ManageApprentices', '--panel' => 'makers', '--resource' => 'Atelier', '--type' => 'managerelated']))
         ->toThrow(RuntimeCommandException::class, 'doctrine/doctrine-bundle')
         ->and("{$this->source}/Sylament/Makers/Resources/Ateliers/Pages/ManageApprentices.php")->not->toBeFile();
 });
@@ -108,7 +108,7 @@ it('refuses a related-records page whose title attribute the related entity maps
     $tester = ($this->tester)();
     $tester->setInputs(['apprentices', "id') . phpinfo() . ('"]);
 
-    expect(fn () => $tester->execute(['name' => 'ManageApprentices', '--panel' => 'makers', '--resource' => 'AtelierResource', '--type' => 'managerelated']))
+    expect(fn() => $tester->execute(['name' => 'ManageApprentices', '--panel' => 'makers', '--resource' => 'AtelierResource', '--type' => 'managerelated']))
         ->toThrow(RuntimeCommandException::class, 'maps no "id\') . phpinfo() . (\'" field.')
         ->and("{$this->source}/Sylament/Makers/Resources/Ateliers/Pages/ManageApprentices.php")->not->toBeFile();
 });
@@ -128,7 +128,7 @@ it('refuses a view page, an unknown type and a resource page type without a reso
     ($this->resourceMaker)();
     $tester = ($this->tester)();
 
-    expect(fn () => $tester->execute(['name' => 'Anything', '--panel' => 'makers', ...$input], ['interactive' => false]))->toThrow(RuntimeCommandException::class, $message);
+    expect(fn() => $tester->execute(['name' => 'Anything', '--panel' => 'makers', ...$input], ['interactive' => false]))->toThrow(RuntimeCommandException::class, $message);
 })->with([
     'a view page' => [['--resource' => 'AtelierResource', '--type' => 'view'], 'A view page is not supported yet: Sylament has no ViewRecord page.'],
     'an unknown type' => [['--resource' => 'AtelierResource', '--type' => 'wizard'], 'Unknown page type "wizard": the types are custom, create, edit and managerelated.'],

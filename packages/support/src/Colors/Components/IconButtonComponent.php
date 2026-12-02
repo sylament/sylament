@@ -14,8 +14,7 @@ class IconButtonComponent implements HasColor, HasDefaultGrayColor
 {
     public function __construct(
         private readonly ColorManager $colors,
-    ) {
-    }
+    ) {}
 
     /**
      * Since the icon button doesn't contain text, the icon is imperative for the user to

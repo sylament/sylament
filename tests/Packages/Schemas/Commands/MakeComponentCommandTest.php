@@ -10,7 +10,7 @@ use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 beforeEach(function (): void {
     $this->source = $this->mapMakerNamespace();
     $this->templates = $this::makerProject() . '/templates';
-    $this->tester = fn () => $this->makerTester(new MakeComponentCommand($this->templates));
+    $this->tester = fn() => $this->makerTester(new MakeComponentCommand($this->templates));
 });
 
 it('writes a component class in App\Sylament\Schemas\Components, with its own make(), and its template under the templates directory', function (): void {
@@ -42,7 +42,7 @@ it('refuses an existing component and its template unless --force, before it wri
     $tester = ($this->tester)();
     $tester->execute(['name' => 'Callout'], ['interactive' => false]);
 
-    expect(fn () => $tester->execute(['name' => 'Callout'], ['interactive' => false]))
+    expect(fn() => $tester->execute(['name' => 'Callout'], ['interactive' => false]))
         ->toThrow(RuntimeCommandException::class, "{$this->source}/Sylament/Schemas/Components/Callout.php, {$this->templates}/sylament/schemas/components/callout.html.twig already exist: run the command again with --force to overwrite them.");
 
     file_put_contents("{$this->templates}/sylament/schemas/components/callout.html.twig", 'edited');

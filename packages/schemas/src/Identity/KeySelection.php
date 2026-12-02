@@ -20,8 +20,7 @@ final readonly class KeySelection
         private IdentifierFields $fields,
         public array $expressions,
         private array $resultAliases,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<array-key, mixed> $row one scalar result row, every value raw

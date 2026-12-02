@@ -32,20 +32,20 @@ class NotificationOverrideHost implements InteractsWithActions
     {
         return Action::make('retitled')
             ->successNotificationTitle('Saved')
-            ->successNotification(static fn (Notification $notification): Notification => $notification->title('Saved twice')->body('Both copies'));
+            ->successNotification(static fn(Notification $notification): Notification => $notification->title('Saved twice')->body('Both copies'));
     }
 
     public function keptAction(): Action
     {
         return Action::make('kept')
             ->successNotificationTitle('Saved')
-            ->successNotification(static fn (): null => null);
+            ->successNotification(static fn(): null => null);
     }
 
     public function titledAction(): Action
     {
         return Action::make('titled')
-            ->successNotification(static fn (Notification $notification): Notification => $notification->title('Saved at last'));
+            ->successNotification(static fn(Notification $notification): Notification => $notification->title('Saved at last'));
     }
 
     public function untitledAction(): Action
@@ -64,7 +64,7 @@ class NotificationOverrideHost implements InteractsWithActions
     {
         return Action::make('untitledByClosure')
             ->successNotificationTitle('Saved')
-            ->successNotification(static fn (Notification $notification): Notification => $notification->title(null));
+            ->successNotification(static fn(Notification $notification): Notification => $notification->title(null));
     }
 
     public function failureReplacedAction(): Action
@@ -78,14 +78,14 @@ class NotificationOverrideHost implements InteractsWithActions
     {
         return $this->failing('failureRetitled')
             ->failureNotificationTitle('Not saved')
-            ->failureNotification(static fn (Notification $notification): Notification => $notification->title('Not saved twice')->body('Neither copy'));
+            ->failureNotification(static fn(Notification $notification): Notification => $notification->title('Not saved twice')->body('Neither copy'));
     }
 
     public function failureKeptAction(): Action
     {
         return $this->failing('failureKept')
             ->failureNotificationTitle('Not saved')
-            ->failureNotification(static fn (): null => null);
+            ->failureNotification(static fn(): null => null);
     }
 
     public function failureUntitledAction(): Action

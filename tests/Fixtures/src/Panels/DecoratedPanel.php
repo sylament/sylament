@@ -9,6 +9,4 @@ use Sylament\Panels\Panel;
 /**
  * A `Panel` subclass with no attribute; the `decorated_components` environment decorates `Panel` with it.
  */
-final class DecoratedPanel extends Panel
-{
-}
+final class DecoratedPanel extends Panel {}

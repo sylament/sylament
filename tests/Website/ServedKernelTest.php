@@ -152,8 +152,8 @@ beforeEach(function () use ($state): void {
         preg_match_all('/data-live-name-value="Docs:ActionExample"[^>]*data-live-props-value="([^"]*)"/', $page, $matches);
 
         $props = array_values(array_filter(
-            array_map(static fn (string $value): array => json_decode(html_entity_decode($value), true, flags: JSON_THROW_ON_ERROR), $matches[1]),
-            static fn (array $props): bool => $props['example'] === "x/{$example}",
+            array_map(static fn(string $value): array => json_decode(html_entity_decode($value), true, flags: JSON_THROW_ON_ERROR), $matches[1]),
+            static fn(array $props): bool => $props['example'] === "x/{$example}",
         ));
 
         expect($props)->toHaveCount(1);
@@ -171,9 +171,9 @@ beforeEach(function () use ($state): void {
         );
     };
 
-    $this->setCookies = static fn (array $response): array => array_values(array_filter(
+    $this->setCookies = static fn(array $response): array => array_values(array_filter(
         $response['headers'],
-        static fn (string $header): bool => mb_stripos($header, 'set-cookie:') === 0,
+        static fn(string $header): bool => mb_stripos($header, 'set-cookie:') === 0,
     ));
 });
 
@@ -243,7 +243,7 @@ it('refuses an example outside the source root, even signed with the right secre
         return $props;
     };
     $headers = ['X-Requested-With: XMLHttpRequest', 'Accept: application/vnd.live-component+html', 'Content-Type: application/x-www-form-urlencoded'];
-    $post = fn (array $props): array => ($this->send)(
+    $post = fn(array $props): array => ($this->send)(
         $this->secret,
         'POST',
         '/_components/Docs:ActionExample/mountAction',
@@ -315,7 +315,7 @@ it('loads no compile-only class while it answers', function (): void {
     }
 
     expect($loaded)->toContain(ActionExample::class)
-        ->and(array_values(array_filter($loaded, static fn (string $name): bool => preg_match('/^(PhpParser\\\\|League\\\\CommonMark\\\\|Sylament\\\\Website\\\\(Command|Output|Page)\\\\|Sylament\\\\Website\\\\Example\\\\(ExampleLoader|ExampleRenderer|ShownCode)$)/', $name) === 1)))->toBe([]);
+        ->and(array_values(array_filter($loaded, static fn(string $name): bool => preg_match('/^(PhpParser\\\\|League\\\\CommonMark\\\\|Sylament\\\\Website\\\\(Command|Output|Page)\\\\|Sylament\\\\Website\\\\Example\\\\(ExampleLoader|ExampleRenderer|ShownCode)$)/', $name) === 1)))->toBe([]);
 });
 
 it('writes nothing but its cache and logs to stderr', function (): void {

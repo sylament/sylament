@@ -90,7 +90,7 @@ describe('the write', function (): void {
     it('throws for a records() row it has nowhere to write, which updateStateUsing() makes editable', function (): void {
         $tester = $this->createLiveComponent(RecordsLaneCellsTable::class);
 
-        expect(fn () => $tester->call('updateTableColumnState', ['column' => 'title', 'record' => 'north', 'input' => 'Upper shelf']))
+        expect(fn() => $tester->call('updateTableColumnState', ['column' => 'title', 'record' => 'north', 'input' => 'Upper shelf']))
             ->toThrow(LogicException::class, 'The editable column [title] has no record to write to on the records() lane; give it updateStateUsing().');
     });
 });
@@ -121,8 +121,8 @@ describe('a changed identifier', function (): void {
         expect(preg_grep('/^UPDATE \w+ SET note = /', $this->statementsRun()))->toHaveCount(1)
             ->and($this->reload($line)->note)->toBe('Moved');
     })->with([
-        'scalar fields' => fn (): array => [OrderLine::class, new OrderLine(order: 7, line: 2, note: 'Kept')],
-        'an association plus a scalar' => fn (): array => [InvoiceLine::class, new InvoiceLine(new Invoice(7), line: 2, note: 'Kept')],
+        'scalar fields' => fn(): array => [OrderLine::class, new OrderLine(order: 7, line: 2, note: 'Kept')],
+        'an association plus a scalar' => fn(): array => [InvoiceLine::class, new InvoiceLine(new Invoice(7), line: 2, note: 'Kept')],
     ]);
 
     it('refuses a select over the association half by the type its record holds', function (): void {

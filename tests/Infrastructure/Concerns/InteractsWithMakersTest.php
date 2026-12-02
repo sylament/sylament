@@ -26,5 +26,5 @@ it('fails the case when a maker left a file in the fixture project', function ()
     $fingerprint = new ReflectionProperty(TestCase::class, 'fixtureTree');
     $fingerprint->setValue($this, [...($fingerprint->getValue($this) ?? []), '/planted.php' => '0:0']);
 
-    expect(fn () => $this->unmapMakerNamespaces())->toThrow(LogicException::class, 'A maker wrote into tests/Fixtures');
+    expect(fn() => $this->unmapMakerNamespaces())->toThrow(LogicException::class, 'A maker wrote into tests/Fixtures');
 });

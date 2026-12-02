@@ -21,8 +21,7 @@ class PrefilledLedgerEntry
         #[ORM\Id]
         #[ORM\Column(length: 32)]
         public string $folio,
-    ) {
-    }
+    ) {}
 
     #[ORM\PrePersist]
     public function fillFolio(): void

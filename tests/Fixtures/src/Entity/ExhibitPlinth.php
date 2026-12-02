@@ -24,6 +24,5 @@ class ExhibitPlinth
         public int $bay,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

@@ -54,7 +54,7 @@ describe('required()', function (): void {
             TextInput::make('note')->required(false),
         );
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.code' => ['This value should not be blank.']]);
         });
     });
@@ -63,13 +63,13 @@ describe('required()', function (): void {
         $schema = $this->host->mapping(Hidden::make('flagged')->default(false), TextInput::make('body'), TextInput::make('count')->required())->record(ColumnKindSample::class);
         $this->host->data = ['flagged' => false, 'body' => " \t", 'count' => '0'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.body' => ['This value should not be blank.']]);
         });
 
         $this->host->data = ['flagged' => null, 'body' => 'Text', 'count' => '0'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.flagged' => ['This value should not be blank.']]);
         });
     });
@@ -81,18 +81,18 @@ describe('required()', function (): void {
 
         expect($this->host->getErrorsForSchemaStatePath('data.name'))->toBe($requires ? ['This value should not be blank.'] : []);
     })->with([
-        'undeclared' => [fn (): TextInput => TextInput::make('name'), true],
-        'required(false)' => [fn (): TextInput => TextInput::make('name')->required(false), false],
-        'nullable()' => [fn (): TextInput => TextInput::make('name')->nullable(), false],
+        'undeclared' => [fn(): TextInput => TextInput::make('name'), true],
+        'required(false)' => [fn(): TextInput => TextInput::make('name')->required(false), false],
+        'nullable()' => [fn(): TextInput => TextInput::make('name')->nullable(), false],
     ]);
 
     it('undeclares with required(null), so a field a closure declared optional takes its requirement from the record again', function (): void {
-        $schema = $this->host->mapping(TextInput::make('name')->required(static fn (): bool => false)->required(null))->record(Product::class);
+        $schema = $this->host->mapping(TextInput::make('name')->required(static fn(): bool => false)->required(null))->record(Product::class);
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.name' => ['This value should not be blank.']]);
         })
-            ->and($this->renderSchemaComponent(Section::make()->record(Product::class)->components([TextInput::make('name')->required(static fn (): bool => false)->required(null)])))
+            ->and($this->renderSchemaComponent(Section::make()->record(Product::class)->components([TextInput::make('name')->required(static fn(): bool => false)->required(null)])))
             ->toContainElement('label ' . Selectors::REQUIRED_MARK, '*')
             ->toContainElement('input[name="name"][required]');
     });
@@ -105,14 +105,14 @@ describe('isRequiredByRecord()', function (): void {
 
         expect($this->host->getErrorsForSchemaStatePath($path))->toBe($requires ? ['This value should not be blank.'] : []);
     })->with([
-        'a non-nullable property' => [fn (): TextInput => TextInput::make('name'), Product::class, 'data.name', true],
-        'a non-nullable property of the class a section frames, read at the path inside that frame' => [fn (): Section => Section::make()->statePath('mooring')->record(BerthMooring::class)->components([TextInput::make('label')]), Product::class, 'data.mooring.label', true],
-        'a non-nullable property, on a field built with new outside the container' => [fn (): TextInput => new TextInput()->name('name')->statePath('name'), Product::class, 'data.name', true],
-        'a non-nullable property the field leaves undehydrated' => [fn (): TextInput => TextInput::make('name')->dehydrated(false), Product::class, 'data.name', true],
-        'a nullable property' => [fn (): TextInput => TextInput::make('title'), CappedHeadline::class, 'data.title', false],
-        'a path the record does not declare' => [fn (): TextInput => TextInput::make('nickname'), Product::class, 'data.nickname', false],
-        'a collection' => [fn (): TextInput => TextInput::make('jars'), Larder::class, 'data.jars', false],
-        'no record' => [fn (): TextInput => TextInput::make('name'), null, 'data.name', false],
+        'a non-nullable property' => [fn(): TextInput => TextInput::make('name'), Product::class, 'data.name', true],
+        'a non-nullable property of the class a section frames, read at the path inside that frame' => [fn(): Section => Section::make()->statePath('mooring')->record(BerthMooring::class)->components([TextInput::make('label')]), Product::class, 'data.mooring.label', true],
+        'a non-nullable property, on a field built with new outside the container' => [fn(): TextInput => new TextInput()->name('name')->statePath('name'), Product::class, 'data.name', true],
+        'a non-nullable property the field leaves undehydrated' => [fn(): TextInput => TextInput::make('name')->dehydrated(false), Product::class, 'data.name', true],
+        'a nullable property' => [fn(): TextInput => TextInput::make('title'), CappedHeadline::class, 'data.title', false],
+        'a path the record does not declare' => [fn(): TextInput => TextInput::make('nickname'), Product::class, 'data.nickname', false],
+        'a collection' => [fn(): TextInput => TextInput::make('jars'), Larder::class, 'data.jars', false],
+        'no record' => [fn(): TextInput => TextInput::make('name'), null, 'data.name', false],
     ]);
 
     it('marks a field its record requires with the asterisk and the native required attribute, and one over a nullable target with neither', function (): void {
@@ -132,13 +132,13 @@ describe('isRequiredByRecord()', function (): void {
         )->record(Berth::class);
         $this->host->data = ['mooring' => ['pier' => '', 'label' => ''], 'name' => ''];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.name' => ['This value should not be blank.']]);
         });
 
         $this->host->data = ['mooring' => ['pier' => 'P1', 'label' => ''], 'name' => ''];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.mooring.label' => ['This value should not be blank.'],
                 'data.name' => ['This value should not be blank.'],
@@ -150,7 +150,7 @@ describe('isRequiredByRecord()', function (): void {
         $schema = $this->host->mapping(Repeater::make('jars')->relationship()->components([TextInput::make('label'), TextInput::make('sealedOn')]))->record(new Larder('Pantry'));
         $this->host->data = ['jars' => ['added' => ['label' => '', 'sealedOn' => '']]];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.jars.added.label' => ['This value should not be blank.']]);
         });
     });
@@ -159,7 +159,7 @@ describe('isRequiredByRecord()', function (): void {
         $schema = $this->host->mapping(Select::make('flagged')->boolean())->record(ColumnKindSample::class);
         $this->host->data = ['flagged' => ''];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.flagged' => ['This value should not be blank.']]);
         });
     });
@@ -184,7 +184,7 @@ describe('nullable()', function (): void {
         $overridden = $this->host->mapping(TextInput::make('name')->nullable()->required());
         $this->host->data = ['name' => ''];
 
-        expect(fn () => $this->host->validateSchema($overridden))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($overridden))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.name' => ['This value should not be blank.']]);
         });
     });
@@ -194,12 +194,12 @@ describe('constraint()', function (): void {
     it('builds the constraints it was handed, a closure returning one or a list, in order, evaluating each condition first and skipping a closure that returns nothing', function (): void {
         $field = TextInput::make('code')
             ->constraint(new Regex('/^a/'))
-            ->constraint(static fn (): array => [new Length(max: 3), new Type('string')])
+            ->constraint(static fn(): array => [new Length(max: 3), new Type('string')])
             ->constraint(new Email(), false)
-            ->constraint(static fn (): Constraint => throw new LogicException('A constraint under a false condition was built.'), false)
-            ->constraint(static fn (): ?Constraint => null)
-            ->constraints([new NotEqualTo('x'), static fn (): Json => new Json()], static fn (): bool => true)
-            ->constraints(static fn (): array => [new Uuid()], false);
+            ->constraint(static fn(): Constraint => throw new LogicException('A constraint under a false condition was built.'), false)
+            ->constraint(static fn(): ?Constraint => null)
+            ->constraints([new NotEqualTo('x'), static fn(): Json => new Json()], static fn(): bool => true)
+            ->constraints(static fn(): array => [new Uuid()], false);
 
         expect(array_map(get_class(...), Schema::make()->statePath('data')->components([$field])->getValidationConstraints()['data.code']))
             ->toBe([Regex::class, Length::class, Type::class, NotEqualTo::class, Json::class]);
@@ -217,14 +217,14 @@ describe('constraint()', function (): void {
         );
         $this->host->data = ['short' => '', 'email' => '', 'amount' => '', 'slug' => '', 'site' => '', 'code' => '', 'name' => ''];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.name' => ['This value should not be blank.']]);
         });
 
         $this->host->data['code'] = 'y';
         $this->host->data['name'] = 'Ada';
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.code' => ['This value is not valid.']]);
         });
     });
@@ -246,11 +246,11 @@ describe('validationMessages()', function (): void {
             TextInput::make('code')->minLength(5)->validationMessages([Length::class => ['minMessage' => 'Too short.']]),
             TextInput::make('slug')->constraint(new Regex('/^x/'))->validationMessages([Regex::class => 'Start with x.']),
             TextInput::make('email')->email()->validationMessages([Email::class => 'Not an email.']),
-            TextInput::make('city')->required()->validationMessages([RequiredValue::class => static fn (): string => '']),
+            TextInput::make('city')->required()->validationMessages([RequiredValue::class => static fn(): string => '']),
         );
         $this->host->data = ['name' => '', 'code' => 'ab', 'slug' => 'y', 'email' => 'z', 'city' => ''];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.name' => ['Name it.'],
                 'data.code' => ['Too short.'],
@@ -265,7 +265,7 @@ describe('validationMessages()', function (): void {
         $schema = $this->host->mapping(TextInput::make('code')->minLength(5)->validationMessages([Length::class => ['minMessage' => t('validation.too_short', [], 'fixtures-forms')]]));
         $this->host->data = ['code' => 'ab'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.code' => ['Use at least 5 characters (translated).']]);
         });
     });
@@ -275,7 +275,7 @@ describe('validationMessages()', function (): void {
         $schema = $this->host->mapping(TextInput::make('slug')->constraint($regex)->validationMessages([Regex::class => 'Start with x.']));
         $this->host->data = ['slug' => 'y'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.slug' => ['Start with x.']]);
         })
             ->and($regex->message)->toBe('This value is not valid.');
@@ -284,7 +284,7 @@ describe('validationMessages()', function (): void {
     it('refuses a message option the constraint lacks, naming the field, the constraint and the options it has', function (): void {
         $schema = $this->host->mapping(TextInput::make('code')->minLength(2)->validationMessages([Length::class => ['message' => 'Too short.']]));
 
-        expect(fn () => $schema->getValidationConstraints())
+        expect(fn() => $schema->getValidationConstraints())
             ->toThrow(LogicException::class, 'Sylament cannot apply a validation message to [data.code] because Symfony\Component\Validator\Constraints\Length has no [message] message option. Use one of: [maxMessage], [minMessage], [exactMessage], [charsetMessage].');
     });
 
@@ -292,13 +292,13 @@ describe('validationMessages()', function (): void {
         $schema = $this->host->mapping(CheckboxList::make('codes')->options(['ab' => 'AB', 'abc' => 'ABC'])->nestedRecursiveConstraint(new Length(max: 2))->validationMessages([Length::class => ['maxMessage' => 'Short codes only.']]));
         $this->host->data = ['codes' => ['abc']];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.codes' => ['Short codes only.']]);
         });
 
         $refused = $this->host->mapping(CheckboxList::make('codes')->options(['ab' => 'AB'])->nestedRecursiveConstraint(new Length(max: 2))->validationMessages([All::class => 'Short codes only.']));
 
-        expect(fn () => $refused->getValidationConstraints())->toThrow(LogicException::class, 'because Symfony\Component\Validator\Constraints\All has no [message] message option.');
+        expect(fn() => $refused->getValidationConstraints())->toThrow(LogicException::class, 'because Symfony\Component\Validator\Constraints\All has no [message] message option.');
     });
 });
 
@@ -316,21 +316,21 @@ describe('format sugar', function (): void {
 
         expect($this->host->getErrorsForSchemaStatePath('data.value'))->toBe([$message]);
     })->with([
-        'string()' => [fn (): TextInput => TextInput::make('value')->string(), 'x', 12, 'This value should be of type string.'],
-        'json()' => [fn (): TextInput => TextInput::make('value')->json(), '{"a":1}', '{a', 'This value should be valid JSON.'],
-        'macAddress()' => [fn (): TextInput => TextInput::make('value')->macAddress(), '00:1A:2B:3C:4D:5E', '00:1A:2B', 'This value is not a valid MAC address.'],
-        'ip(), an IPv6 address' => [fn (): TextInput => TextInput::make('value')->ip(), '::1', '300.0.0.1', 'This value is not a valid IP address.'],
-        'ip(), an IPv4 address' => [fn (): TextInput => TextInput::make('value')->ip(), '127.0.0.1', 'localhost', 'This value is not a valid IP address.'],
-        'ipv4()' => [fn (): TextInput => TextInput::make('value')->ipv4(), '127.0.0.1', '::1', 'This value is not a valid IP address.'],
-        'ipv6()' => [fn (): TextInput => TextInput::make('value')->ipv6(), '::1', '127.0.0.1', 'This value is not a valid IP address.'],
-        'uuid(), the nil UUID' => [fn (): TextInput => TextInput::make('value')->uuid(), '00000000-0000-0000-0000-000000000000', 'not-a-uuid', 'This value is not a valid UUID.'],
-        'ulid()' => [fn (): TextInput => TextInput::make('value')->ulid(), '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'not-a-ulid', 'This value is not a valid ULID.'],
-        'hexColor(), refusing a named colour' => [fn (): TextInput => TextInput::make('value')->hexColor(), '#a1b2c3', 'red', 'This value is not a valid CSS color.'],
-        'hexColor(), refusing an rgb() colour' => [fn (): TextInput => TextInput::make('value')->hexColor(), '#abc', 'rgb(0, 0, 0)', 'This value is not a valid CSS color.'],
-        'alpha()' => [fn (): TextInput => TextInput::make('value')->alpha(), 'Ada', 'Ada1', 'This value may only contain letters.'],
-        'alphaDash()' => [fn (): TextInput => TextInput::make('value')->alphaDash(), 'ada-1_b', 'ada 1', 'This value may only contain letters, numbers, dashes and underscores.'],
-        'alphaNum()' => [fn (): TextInput => TextInput::make('value')->alphaNum(), 'Ada1', 'Ada-1', 'This value may only contain letters and numbers.'],
-        'ascii()' => [fn (): TextInput => TextInput::make('value')->ascii(), 'Ada', 'Žofia', 'This value may only contain ASCII characters.'],
+        'string()' => [fn(): TextInput => TextInput::make('value')->string(), 'x', 12, 'This value should be of type string.'],
+        'json()' => [fn(): TextInput => TextInput::make('value')->json(), '{"a":1}', '{a', 'This value should be valid JSON.'],
+        'macAddress()' => [fn(): TextInput => TextInput::make('value')->macAddress(), '00:1A:2B:3C:4D:5E', '00:1A:2B', 'This value is not a valid MAC address.'],
+        'ip(), an IPv6 address' => [fn(): TextInput => TextInput::make('value')->ip(), '::1', '300.0.0.1', 'This value is not a valid IP address.'],
+        'ip(), an IPv4 address' => [fn(): TextInput => TextInput::make('value')->ip(), '127.0.0.1', 'localhost', 'This value is not a valid IP address.'],
+        'ipv4()' => [fn(): TextInput => TextInput::make('value')->ipv4(), '127.0.0.1', '::1', 'This value is not a valid IP address.'],
+        'ipv6()' => [fn(): TextInput => TextInput::make('value')->ipv6(), '::1', '127.0.0.1', 'This value is not a valid IP address.'],
+        'uuid(), the nil UUID' => [fn(): TextInput => TextInput::make('value')->uuid(), '00000000-0000-0000-0000-000000000000', 'not-a-uuid', 'This value is not a valid UUID.'],
+        'ulid()' => [fn(): TextInput => TextInput::make('value')->ulid(), '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'not-a-ulid', 'This value is not a valid ULID.'],
+        'hexColor(), refusing a named colour' => [fn(): TextInput => TextInput::make('value')->hexColor(), '#a1b2c3', 'red', 'This value is not a valid CSS color.'],
+        'hexColor(), refusing an rgb() colour' => [fn(): TextInput => TextInput::make('value')->hexColor(), '#abc', 'rgb(0, 0, 0)', 'This value is not a valid CSS color.'],
+        'alpha()' => [fn(): TextInput => TextInput::make('value')->alpha(), 'Ada', 'Ada1', 'This value may only contain letters.'],
+        'alphaDash()' => [fn(): TextInput => TextInput::make('value')->alphaDash(), 'ada-1_b', 'ada 1', 'This value may only contain letters, numbers, dashes and underscores.'],
+        'alphaNum()' => [fn(): TextInput => TextInput::make('value')->alphaNum(), 'Ada1', 'Ada-1', 'This value may only contain letters and numbers.'],
+        'ascii()' => [fn(): TextInput => TextInput::make('value')->ascii(), 'Ada', 'Žofia', 'This value may only contain ASCII characters.'],
     ]);
 
     it('checks activeUrl() with the constraint that resolves the host, which the suite never runs against the network', function (): void {
@@ -342,7 +342,7 @@ describe('format sugar', function (): void {
         $schema = $this->host->mapping(TextInput::make('code')->regex('/^\d+$/')->alpha()->validationMessages([Alpha::class => 'Letters only.']));
         $this->host->data = ['code' => '1!'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.code' => ['This value is not valid.', 'Letters only.']]);
         });
     });
@@ -353,7 +353,7 @@ describe('regex()', function (): void {
         $schema = $this->host->mapping(TextInput::make('code')->regex('/^a/')->regex('/^b/'), TextInput::make('slug')->regex('/^a/')->regex(null));
         $this->host->data = ['code' => 'a1', 'slug' => 'z'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.code' => ['This value is not valid.']]);
         });
 
@@ -366,7 +366,7 @@ describe('regex()', function (): void {
         $schema = $this->host->mapping(TextInput::make('code')->notRegex('/^\d/'), TextInput::make('slug')->notRegex('/^\d/'));
         $this->host->data = ['code' => '1a', 'slug' => 'a1'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.code' => ['This value has a format that is not allowed.']]);
         });
     });
@@ -380,12 +380,12 @@ describe('in()', function (): void {
 
         expect($this->host->getErrorsForSchemaStatePath('data.value'))->toBe($passes ? [] : ['The value you selected is not a valid choice.']);
     })->with([
-        'a listed integer the wire sends as text' => [fn (): TextInput => TextInput::make('value')->in([1, StringBackedLetter::B]), '1', true],
-        'a listed enum by its value' => [fn (): TextInput => TextInput::make('value')->in([1, StringBackedLetter::B]), 'b', true],
-        'a value a comma string lists' => [fn (): TextInput => TextInput::make('value')->in('a, b'), 'b', true],
-        'a value the list leaves out' => [fn (): TextInput => TextInput::make('value')->in([1, StringBackedLetter::B]), '2', false],
-        'a list switched off by its condition' => [fn (): TextInput => TextInput::make('value')->in([1], static fn (): bool => false), '2', true],
-        'a list switched off by a false condition' => [fn (): TextInput => TextInput::make('value')->in([1], false), '2', true],
+        'a listed integer the wire sends as text' => [fn(): TextInput => TextInput::make('value')->in([1, StringBackedLetter::B]), '1', true],
+        'a listed enum by its value' => [fn(): TextInput => TextInput::make('value')->in([1, StringBackedLetter::B]), 'b', true],
+        'a value a comma string lists' => [fn(): TextInput => TextInput::make('value')->in('a, b'), 'b', true],
+        'a value the list leaves out' => [fn(): TextInput => TextInput::make('value')->in([1, StringBackedLetter::B]), '2', false],
+        'a list switched off by its condition' => [fn(): TextInput => TextInput::make('value')->in([1], static fn(): bool => false), '2', true],
+        'a list switched off by a false condition' => [fn(): TextInput => TextInput::make('value')->in([1], false), '2', true],
     ]);
 
     it('keeps a null member and the text form of every scalar in the list it builds, once each', function (): void {
@@ -396,7 +396,7 @@ describe('in()', function (): void {
         $schema = $this->host->mapping(TextInput::make('code')->notIn('a, b'), TextInput::make('slug')->notIn('a, b'));
         $this->host->data = ['code' => 'b', 'slug' => 'c'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.code' => ['This value is not allowed.']]);
         });
     });
@@ -410,7 +410,7 @@ describe('in()', function (): void {
         );
         $this->host->data = ['listed' => 'z', 'offered' => 'a', 'optionless' => 'z', 'many' => ['a', 'b']];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.offered' => ['The value you selected is not a valid choice.'],
                 'data.many' => ['One or more of the given values is invalid.'],
@@ -430,7 +430,7 @@ describe('startsWith()', function (): void {
         );
         $this->host->data = ['code' => 'abc', 'site' => 'x.org', 'slug' => 'abx', 'host' => 'x.com', 'tag' => 'cd1'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.site' => ['This value must end with one of: .com.'],
                 'data.slug' => ['This value must not start with any of: ab.'],
@@ -448,7 +448,7 @@ describe('filled()', function (): void {
     it('refuses a blank value without marking the field required', function (): void {
         $schema = $this->host->mapping(TextInput::make('code')->filled());
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.code' => ['This value should not be blank.']]);
         })
             ->and($this->renderSchemaComponent(TextInput::make('code')->filled()))
@@ -471,7 +471,7 @@ describe('multipleOf()', function (): void {
         'a decimal multiple a float remainder would miss' => [0.1, '0.3', null],
         'a zero divisor' => [0, '0', 'This value should be a multiple of 0.'],
         'a non-numeric value' => [3, 'x', 'This value should be of type numeric.'],
-        'a divisor its closure leaves out' => [fn (): Closure => static fn (): ?int => null, '10', null],
+        'a divisor its closure leaves out' => [fn(): Closure => static fn(): ?int => null, '10', null],
     ]);
 });
 
@@ -483,23 +483,23 @@ describe('value comparison', function (): void {
 
         expect($this->host->getErrorsForSchemaStatePath('data.amount'))->toBe($message === null ? [] : [$message]);
     })->with([
-        'gt(), numeric text above' => [fn (): TextInput => TextInput::make('amount')->gt('bound'), '10', '9', null],
-        'gt(), numeric text below' => [fn (): TextInput => TextInput::make('amount')->gt('bound'), '5', '9', 'This value should be greater than "9".'],
-        'gte(), an equal value' => [fn (): TextInput => TextInput::make('amount')->gte('bound'), '9', '9', null],
-        'lt(), a value above' => [fn (): TextInput => TextInput::make('amount')->lt('bound'), '10', '9', 'This value should be less than "9".'],
-        'lte(), a value above' => [fn (): TextInput => TextInput::make('amount')->lte('bound'), '10', '9', 'This value should be less than or equal to "9".'],
-        'gt(), text after its sibling' => [fn (): TextInput => TextInput::make('amount')->gt('bound'), 'b', 'a', null],
-        'gt(), text before its sibling' => [fn (): TextInput => TextInput::make('amount')->gt('bound'), 'a', 'b', 'This value should be greater than "b".'],
-        'gt(), a blank sibling' => [fn (): TextInput => TextInput::make('amount')->gt('bound'), '5', '', null],
-        'gt(), a null sibling' => [fn (): TextInput => TextInput::make('amount')->gt('bound'), '5', null, null],
-        'gt(), a sibling no component holds' => [fn (): TextInput => TextInput::make('amount')->gt('missing'), '5', '9', null],
+        'gt(), numeric text above' => [fn(): TextInput => TextInput::make('amount')->gt('bound'), '10', '9', null],
+        'gt(), numeric text below' => [fn(): TextInput => TextInput::make('amount')->gt('bound'), '5', '9', 'This value should be greater than "9".'],
+        'gte(), an equal value' => [fn(): TextInput => TextInput::make('amount')->gte('bound'), '9', '9', null],
+        'lt(), a value above' => [fn(): TextInput => TextInput::make('amount')->lt('bound'), '10', '9', 'This value should be less than "9".'],
+        'lte(), a value above' => [fn(): TextInput => TextInput::make('amount')->lte('bound'), '10', '9', 'This value should be less than or equal to "9".'],
+        'gt(), text after its sibling' => [fn(): TextInput => TextInput::make('amount')->gt('bound'), 'b', 'a', null],
+        'gt(), text before its sibling' => [fn(): TextInput => TextInput::make('amount')->gt('bound'), 'a', 'b', 'This value should be greater than "b".'],
+        'gt(), a blank sibling' => [fn(): TextInput => TextInput::make('amount')->gt('bound'), '5', '', null],
+        'gt(), a null sibling' => [fn(): TextInput => TextInput::make('amount')->gt('bound'), '5', null, null],
+        'gt(), a sibling no component holds' => [fn(): TextInput => TextInput::make('amount')->gt('missing'), '5', '9', null],
     ]);
 
     it('rewrites the messages of gte() and minValue() together, since both build the one class a message is keyed on', function (): void {
         $schema = $this->host->mapping(TextInput::make('amount')->numeric()->minValue(5)->gte('bound')->validationMessages([GreaterThanOrEqual::class => 'Too small.']), TextInput::make('bound'));
         $this->host->data = ['amount' => '3', 'bound' => '4'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.amount' => ['Too small.', 'Too small.']]);
         });
     });
@@ -513,7 +513,7 @@ describe('value comparison', function (): void {
         );
         $this->host->data = ['password' => 's3cret', 'passwordConfirmation' => '', 'echo' => 'secret', 'hint' => 's3cret'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.password' => ['This value must match Repeat password.'],
                 'data.echo' => ['Type it again.'],
@@ -530,14 +530,14 @@ describe('value comparison', function (): void {
         $labelled = $this->host->mapping(TextInput::make('pin')->confirmed(), TextInput::make('pin_confirmation')->label(new Markup('<b>Pin</b> &amp; again', 'UTF-8')));
         $this->host->data = ['pin' => '1234', 'pin_confirmation' => '4321'];
 
-        expect(fn () => $this->host->validateSchema($labelled))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($labelled))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.pin' => ['This value must match Pin & again.']]);
         });
 
         $unlabelled = $this->host->mapping(TextInput::make('pin')->confirmed());
         $this->host->data = ['pin' => '1234'];
 
-        expect(fn () => $this->host->validateSchema($unlabelled))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($unlabelled))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.pin' => ['This value must match Pin confirmation.']]);
         });
     });
@@ -548,7 +548,7 @@ describe('cross-field arms', function (): void {
         $schema = $this->host->mapping(TextInput::make('password')->trim()->same('again'), TextInput::make('again')->trim());
         $this->host->data = ['password' => ' s3cret ', 'again' => ' s3cret '];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.password' => ['This value must match Again.']]);
         });
     });
@@ -557,7 +557,7 @@ describe('cross-field arms', function (): void {
         $schema = $this->host->mapping(TextInput::make('password')->same('again'), TextInput::make('amount')->gt('bound'), TextInput::make('again'), TextInput::make('bound'));
         $this->host->data = ['password' => 's3cret', 'again' => 's3', 'amount' => '5', 'bound' => '9'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect(array_keys($exception->getErrors()))->toBe(['data.password', 'data.amount']);
         });
 
@@ -568,7 +568,7 @@ describe('cross-field arms', function (): void {
     });
 
     it('builds no cross-field constraint for a field no live host holds, and no distinct() one for a field outside a repeater', function (): void {
-        $components = static fn (): array => [
+        $components = static fn(): array => [
             TextInput::make('amount')->gt('bound'),
             TextInput::make('password')->same('bound'),
             TextInput::make('note')->requiredIf('bound', '9'),
@@ -596,14 +596,14 @@ describe('conditional requirement', function (): void {
             expect($this->host->getErrorsForSchemaStatePath('data.note'))->toBe($errors);
         }
     })->with([
-        'requiredIf()' => [fn (): TextInput => TextInput::make('note')->requiredIf('plan', 'pro'), ['plan' => 'pro'], ['plan' => 'free']],
-        'requiredUnless()' => [fn (): TextInput => TextInput::make('note')->requiredUnless('plan', 'free'), ['plan' => 'pro'], ['plan' => 'free']],
-        'requiredIfAccepted()' => [fn (): TextInput => TextInput::make('note')->requiredIfAccepted('terms'), ['terms' => true], ['terms' => false]],
-        'requiredIfDeclined()' => [fn (): TextInput => TextInput::make('note')->requiredIfDeclined('terms'), ['terms' => false], ['terms' => true]],
-        'requiredWith()' => [fn (): TextInput => TextInput::make('note')->requiredWith('phone, fax'), ['phone' => '', 'fax' => '1'], ['phone' => '', 'fax' => '']],
-        'requiredWithAll()' => [fn (): TextInput => TextInput::make('note')->requiredWithAll(['phone', 'fax']), ['phone' => '1', 'fax' => '2'], ['phone' => '1', 'fax' => '']],
-        'requiredWithout()' => [fn (): TextInput => TextInput::make('note')->requiredWithout(['phone', 'fax']), ['phone' => '1', 'fax' => ''], ['phone' => '1', 'fax' => '2']],
-        'requiredWithoutAll()' => [fn (): TextInput => TextInput::make('note')->requiredWithoutAll(['phone', 'fax']), ['phone' => '', 'fax' => ''], ['phone' => '', 'fax' => '2']],
+        'requiredIf()' => [fn(): TextInput => TextInput::make('note')->requiredIf('plan', 'pro'), ['plan' => 'pro'], ['plan' => 'free']],
+        'requiredUnless()' => [fn(): TextInput => TextInput::make('note')->requiredUnless('plan', 'free'), ['plan' => 'pro'], ['plan' => 'free']],
+        'requiredIfAccepted()' => [fn(): TextInput => TextInput::make('note')->requiredIfAccepted('terms'), ['terms' => true], ['terms' => false]],
+        'requiredIfDeclined()' => [fn(): TextInput => TextInput::make('note')->requiredIfDeclined('terms'), ['terms' => false], ['terms' => true]],
+        'requiredWith()' => [fn(): TextInput => TextInput::make('note')->requiredWith('phone, fax'), ['phone' => '', 'fax' => '1'], ['phone' => '', 'fax' => '']],
+        'requiredWithAll()' => [fn(): TextInput => TextInput::make('note')->requiredWithAll(['phone', 'fax']), ['phone' => '1', 'fax' => '2'], ['phone' => '1', 'fax' => '']],
+        'requiredWithout()' => [fn(): TextInput => TextInput::make('note')->requiredWithout(['phone', 'fax']), ['phone' => '1', 'fax' => ''], ['phone' => '1', 'fax' => '2']],
+        'requiredWithoutAll()' => [fn(): TextInput => TextInput::make('note')->requiredWithoutAll(['phone', 'fax']), ['phone' => '', 'fax' => ''], ['phone' => '', 'fax' => '2']],
     ]);
 
     it("matches the declared values with the sibling's own strictness", function (mixed $sibling, mixed $declared, bool $requires): void {
@@ -631,7 +631,7 @@ describe('conditional requirement', function (): void {
         )->record(Product::class);
         $this->host->data = ['note' => '', 'code' => '', 'name' => '', 'plan' => 'pro'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.note' => ['This value should not be blank.'],
                 'data.code' => ['This value should not be blank.'],
@@ -654,13 +654,13 @@ describe('conditional requirement', function (): void {
         );
         $this->host->data = ['muted' => false, 'alerts' => false, 'digest' => false, 'agree' => false, 'plan' => 'pro'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.agree' => ['This value should not be blank.']]);
         });
 
         $this->host->data = ['muted' => null, 'alerts' => null, 'digest' => null, 'agree' => true, 'plan' => 'pro'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.muted' => ['This value should not be null.'],
                 'data.alerts' => ['This value should not be null.'],
@@ -678,7 +678,7 @@ describe('conditional requirement', function (): void {
         );
         $this->host->data = ['code' => 'x', 'coupon' => 'x', 'voucher' => 'x', 'plan' => 'pro'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.code' => ['This value is prohibited.'],
                 'data.coupon' => ['This value is prohibited.'],
@@ -695,7 +695,7 @@ describe('conditional requirement', function (): void {
         $schema = $this->host->mapping(TextInput::make('email')->prohibits('phone'), TextInput::make('phone')->label(t('field.phone', [], 'fixtures-forms')));
         $this->host->data = ['email' => 'ada@example.com', 'phone' => '1'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.email' => ['This value cannot be combined with Phone number (translated).']]);
         });
     });
@@ -704,13 +704,13 @@ describe('conditional requirement', function (): void {
         $schema = $this->host->mapping(TextInput::make('email')->prohibits(['phone', 'fax']), TextInput::make('phone'), TextInput::make('fax')->label('Fax line'));
         $this->host->data = ['email' => 'ada@example.com', 'phone' => '1', 'fax' => '2'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.email' => ['This value cannot be combined with Phone, Fax line.']]);
         });
 
         $this->host->data = ['email' => 'ada@example.com', 'phone' => '', 'fax' => '2'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.email' => ['This value cannot be combined with Fax line.']]);
         });
 
@@ -732,7 +732,7 @@ describe('distinct()', function (): void {
             'z' => ['code' => '2', 'tags' => ['c']],
         ]];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.items.x.code' => ['This value is already used by another item.'],
                 'data.items.x.tags' => ['This value is already used by another item.'],
@@ -746,7 +746,7 @@ describe('distinct()', function (): void {
         $optional = $this->host->mapping(Repeater::make('items')->components([Toggle::make('primary')->distinct()]));
         $this->host->data = ['items' => ['x' => ['primary' => true], 'y' => ['primary' => true], 'z' => ['primary' => false]]];
 
-        expect(fn () => $this->host->validateSchema($optional))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($optional))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.items.x.primary' => ['Only one item may be selected.'],
                 'data.items.y.primary' => ['Only one item may be selected.'],
@@ -760,7 +760,7 @@ describe('distinct()', function (): void {
         $required = $this->host->mapping(Repeater::make('items')->components([Toggle::make('primary')->required()->distinct()]));
         $this->host->data = ['items' => ['x' => ['primary' => false], 'y' => ['primary' => false]]];
 
-        expect(fn () => $this->host->validateSchema($required))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($required))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.items.x.primary' => ['At least one item must be selected.'],
                 'data.items.y.primary' => ['At least one item must be selected.'],
@@ -779,7 +779,7 @@ describe('unique()', function (): void {
 
         $this->host->data = ['name' => 'Desk'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.name' => ['This value is already taken.']]);
         });
     });
@@ -789,12 +789,12 @@ describe('unique()', function (): void {
         $schema = $this->host->mapping($field())->record($this->reload($lamp));
         $this->host->data = ['name' => 'Lamp'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.name' => ['This value is already taken.']]);
         });
     })->with([
-        'ignoreRecord: false' => [fn (): TextInput => TextInput::make('name')->unique(ignoreRecord: false)],
-        'uniqueValidationIgnoresRecordByDefault(false)' => [fn (): TextInput => TextInput::make('name')->unique()->uniqueValidationIgnoresRecordByDefault(false)],
+        'ignoreRecord: false' => [fn(): TextInput => TextInput::make('name')->unique(ignoreRecord: false)],
+        'uniqueValidationIgnoresRecordByDefault(false)' => [fn(): TextInput => TextInput::make('name')->unique()->uniqueValidationIgnoresRecordByDefault(false)],
     ]);
 
     it('excludes nothing for a record never flushed, so a create page refuses a value another row holds', function (): void {
@@ -802,7 +802,7 @@ describe('unique()', function (): void {
         $schema = $this->host->mapping(TextInput::make('name')->unique())->record(new Product('Lamp'));
         $this->host->data = ['name' => 'Lamp'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.name' => ['This value is already taken.']]);
         });
     });
@@ -812,7 +812,7 @@ describe('unique()', function (): void {
         $schema = $this->host->mapping(TextInput::make('name')->unique(), TextInput::make('title')->unique(entity: Product::class, property: 'name'));
         $this->host->data = ['name' => 'Lamp', 'title' => 'Lamp'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.title' => ['This value is already taken.']]);
         });
     });
@@ -822,18 +822,18 @@ describe('unique()', function (): void {
         $schema = $this->host->mapping(TextInput::make('name')->unique(entity: Product::class, ignorable: $this->reload($lamp)), TextInput::make('title')->unique(entity: Product::class, property: 'name'));
         $this->host->data = ['name' => 'Lamp', 'title' => 'Lamp'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.title' => ['This value is already taken.']]);
         });
     });
 
     it('narrows the probe through modifyQueryUsing, handing it the query builder with the closure injection a field keeps', function (): void {
         $this->seed(new Product('Lamp'));
-        $narrowed = static fn (QueryBuilder $query, TextInput $component): QueryBuilder => $query->andWhere('record.name <> :spared')->setParameter('spared', $component->getName() === 'name' ? 'Lamp' : '');
+        $narrowed = static fn(QueryBuilder $query, TextInput $component): QueryBuilder => $query->andWhere('record.name <> :spared')->setParameter('spared', $component->getName() === 'name' ? 'Lamp' : '');
         $schema = $this->host->mapping(TextInput::make('name')->unique(entity: Product::class, modifyQueryUsing: $narrowed), TextInput::make('title')->unique(entity: Product::class, property: 'name', modifyQueryUsing: $narrowed));
         $this->host->data = ['name' => 'Lamp', 'title' => 'Lamp'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.title' => ['This value is already taken.']]);
         })
             ->and($this->statementsRun())->toHaveCount(2);
@@ -848,7 +848,7 @@ describe('unique()', function (): void {
 
         $schema = $this->host->mapping(TextInput::make('name')->unique(entity: Article::class, property: 'title', ignoreRecord: false))->record($this->reload($lamp));
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(ValidationException::class);
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(ValidationException::class);
     });
 
     it('answers a unique() on a key half during field validation, ahead of the record check', function (): void {
@@ -856,7 +856,7 @@ describe('unique()', function (): void {
         $schema = $this->host->mapping(TextInput::make('order')->unique(), TextInput::make('line'))->record(new OrderLine(order: 0, line: 0));
         $this->host->data = ['order' => '1', 'line' => '1'];
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.order' => ['This value is already taken.']]);
         });
     });
@@ -866,7 +866,7 @@ describe('unique()', function (): void {
         $schema = $this->host->mapping(TextInput::make('name')->unique(entity: Product::class)->validationMessages([UniqueValue::class => 'Pick another name.']));
         $this->host->data = ['name' => 'Lamp'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.name' => ['Pick another name.']]);
         });
     });
@@ -878,7 +878,7 @@ describe('exists()', function (): void {
         $schema = $this->host->mapping(TextInput::make('name')->exists(), TextInput::make('title')->exists(entity: Product::class, property: 'name'))->record(Product::class);
         $this->host->data = ['name' => 'Lamp', 'title' => 'Desk'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.title' => ['The selected value does not exist.']]);
         });
     });
@@ -895,7 +895,7 @@ describe('date comparison', function (): void {
             return;
         }
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception) use ($errors): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception) use ($errors): void {
             expect($exception->getErrors())->toBe(['data.endsAt' => $errors]);
         });
     })->with([
@@ -915,7 +915,7 @@ describe('date comparison', function (): void {
         );
         $this->host->data = ['startsAt' => '2026-06-01', 'endsAt' => '2026-03-01', 'reviewedAt' => '2027-01-01'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.endsAt' => ['This value must be after 2026-06-01 00:00:00.'],
                 'data.reviewedAt' => ['This value must be before 2026-01-01 00:00:00.'],
@@ -948,7 +948,7 @@ describe('date comparison', function (): void {
             'flagged' => '2000-01-01',
         ];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toHaveKeys(['data.period.endsAt', 'data.closedAt', 'data.auditedAt', 'data.noted', 'data.flagged'])
                 ->and($exception->getErrors()['data.period.endsAt'])->toBe(['This value must be after 2026-06-01 00:00:00.'])
                 ->and($exception->getErrors()['data.closedAt'])->toBe(['This value must be after 2026-06-01 00:00:00.'])
@@ -972,7 +972,7 @@ describe('date comparison', function (): void {
         $schema = $this->host->mapping(TextInput::make('startsAt')->required(), TextInput::make('endsAt')->before('startsAt'));
         $this->host->data = ['startsAt' => '', 'endsAt' => '2026-03-01'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.startsAt' => ['This value should not be blank.']]);
         });
     });

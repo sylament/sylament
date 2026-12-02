@@ -47,8 +47,7 @@ final class Trail
     public function __construct(
         private readonly string $root,
         private ?array $tracked = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param list<Status> $statuses
@@ -59,11 +58,11 @@ final class Trail
             return $unaudited ? Status::Todo : throw new UnexpectedValueException('has no Surface row');
         }
 
-        $only = static fn (Status ...$allowed): bool => [] === array_diff(
-            array_map(static fn (Status $status): string => $status->value, $statuses),
-            array_map(static fn (Status $status): string => $status->value, $allowed),
+        $only = static fn(Status ...$allowed): bool => [] === array_diff(
+            array_map(static fn(Status $status): string => $status->value, $statuses),
+            array_map(static fn(Status $status): string => $status->value, $allowed),
         );
-        $has = static fn (Status $status): bool => in_array($status, $statuses, true);
+        $has = static fn(Status $status): bool => in_array($status, $statuses, true);
 
         return match (true) {
             !$unaudited && $only(Status::Skipped) => Status::Skipped,
@@ -293,11 +292,11 @@ final class Trail
      */
     public function packageStatus(string $package): Status
     {
-        $statuses = array_map(static fn (DetailFile $file): Status => $file->status(), $this->packageFiles($package));
+        $statuses = array_map(static fn(DetailFile $file): Status => $file->status(), $this->packageFiles($package));
         $unaudited = false;
 
         foreach ($this->unportedTables($package) as $table) {
-            array_push($statuses, ...array_map(static fn (Row $row): Status => $row->status, $table->rows));
+            array_push($statuses, ...array_map(static fn(Row $row): Status => $row->status, $table->rows));
             $unaudited = $unaudited || $table->unaudited;
         }
 
@@ -527,7 +526,7 @@ final class Trail
         $violations = [];
         $sources = array_filter(
             $this->tracked(),
-            static fn (string $path): bool => 1 === preg_match('#^packages/.+\.php$|^tests/.+\.php$|^docs/internals/[^/]+\.md$#', $path),
+            static fn(string $path): bool => 1 === preg_match('#^packages/.+\.php$|^tests/.+\.php$|^docs/internals/[^/]+\.md$#', $path),
         );
 
         foreach ($sources as $source) {
@@ -556,7 +555,7 @@ final class Trail
 
                 $headings = array_map(self::normalizeTitle(...), array_column(self::headings($this->read($path)), 'text'));
 
-                if ([] === array_filter($headings, static fn (string $heading): bool => str_contains($heading, $title))) {
+                if ([] === array_filter($headings, static fn(string $heading): bool => str_contains($heading, $title))) {
                     $violations[] = "{$at}: {$path} has no heading containing \"{$title}\"";
                 }
             }
@@ -767,7 +766,7 @@ final class Trail
             $violations[] = "{$headerLine}: the table header is \"| " . implode(' | ', $header) . ' |", not "| ' . implode(' | ', $expected) . ' |"';
         }
 
-        if (!isset($lines[1]) || [] !== array_filter(self::cells($lines[1]), static fn (string $cell): bool => 1 !== preg_match('/^:?-+:?$/', $cell))) {
+        if (!isset($lines[1]) || [] !== array_filter(self::cells($lines[1]), static fn(string $cell): bool => 1 !== preg_match('/^:?-+:?$/', $cell))) {
             $violations[] = "{$headerLine}: the table has no --- separator row under its header";
         }
 
@@ -795,7 +794,7 @@ final class Trail
             if (in_array($cells[0], self::UNAUDITED, true)) {
                 $unaudited = true;
 
-                if ([] !== array_filter(array_slice($cells, 1), static fn (string $cell): bool => '—' !== $cell)) {
+                if ([] !== array_filter(array_slice($cells, 1), static fn(string $cell): bool => '—' !== $cell)) {
                     $violations[] = "{$number}: an unaudited row has — in every other cell";
                 }
 
@@ -920,7 +919,7 @@ final class Trail
      */
     private static function isStringList(mixed $value): bool
     {
-        return is_array($value) && array_is_list($value) && [] === array_filter($value, static fn (mixed $item): bool => !is_string($item));
+        return is_array($value) && array_is_list($value) && [] === array_filter($value, static fn(mixed $item): bool => !is_string($item));
     }
 
     private static function replaceIndex(string $content, string $path, string $table): string
@@ -948,7 +947,7 @@ final class Trail
      */
     private function ownableFiles(): array
     {
-        return array_values(array_filter($this->tracked(), static fn (string $path): bool => 1 === preg_match(self::OWNABLE, $path)));
+        return array_values(array_filter($this->tracked(), static fn(string $path): bool => 1 === preg_match(self::OWNABLE, $path)));
     }
 
     /**
@@ -986,7 +985,7 @@ final class Trail
     private function trailPaths(): array
     {
         $paths = array_map(
-            fn (string $file): string => mb_substr($file, mb_strlen($this->root) + 1),
+            fn(string $file): string => mb_substr($file, mb_strlen($this->root) + 1),
             [...glob($this->root . '/docs/progress/*.md') ?: [], ...glob($this->root . '/docs/progress/*/*.md') ?: []],
         );
         sort($paths);
@@ -1170,8 +1169,8 @@ final class Trail
         }
 
         $sections = array_values(array_map(
-            static fn (array $heading): string => $heading['text'],
-            array_filter(self::headings($markdown), static fn (array $heading): bool => 2 === $heading['level']),
+            static fn(array $heading): string => $heading['text'],
+            array_filter(self::headings($markdown), static fn(array $heading): bool => 2 === $heading['level']),
         ));
 
         return [
@@ -1197,7 +1196,7 @@ final class Trail
         }
 
         ['tables' => $tables, 'violations' => $found] = self::scanTables($markdown, 'Unported');
-        $violations = array_map(static fn (string $violation): string => "{$readme}:{$violation}", $found);
+        $violations = array_map(static fn(string $violation): string => "{$readme}:{$violation}", $found);
         $vendor = realpath($this->root . '/vendor/filament');
 
         foreach ($tables as $table) {
@@ -1231,7 +1230,7 @@ final class Trail
         $indexes = ['docs/progress/README.md' => $this->renderRootIndex(...)];
 
         foreach ($this->packages() as $package) {
-            $indexes[$this->readme($package)] = fn (): string => $this->renderPackageIndex($package);
+            $indexes[$this->readme($package)] = fn(): string => $this->renderPackageIndex($package);
         }
 
         return $indexes;

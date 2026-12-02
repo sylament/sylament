@@ -79,7 +79,7 @@ describe('applySort()', function (): void {
         $query = $this->entityManager()->createQueryBuilder()->select('seedling')->from(Seedling::class, 'seedling');
         TextColumn::make('garden.name')->sortable(['garden.name', 'name'])->applySort($query, 'desc');
 
-        expect(array_map(static fn (Seedling $seedling): string => $seedling->name, $query->getQuery()->getResult()))->toBe(['Oak', 'Ash', 'Elm']);
+        expect(array_map(static fn(Seedling $seedling): string => $seedling->name, $query->getQuery()->getResult()))->toBe(['Oak', 'Ash', 'Elm']);
     });
 
     it('hands a sortable(query:) closure the builder and the direction, ordering nothing itself', function (): void {
@@ -106,7 +106,7 @@ describe('applySort()', function (): void {
             $query = $this->entityManager()->createQueryBuilder()->select('atelier')->from(Atelier::class, 'atelier');
             $column->table(Table::make(new ProductTable($this->entityManager()))->query($query))->applySort($query, 'desc');
 
-            return array_map(static fn (Atelier $atelier): string => $atelier->name, $query->getQuery()->getResult());
+            return array_map(static fn(Atelier $atelier): string => $atelier->name, $query->getQuery()->getResult());
         };
 
         expect($sorted(TextColumn::make('easels_count')->counts('easels')->sortable()))->toBe(['Alpha', 'Mike', 'Zulu'])
@@ -122,12 +122,12 @@ describe('applySort()', function (): void {
 
         $query = $this->entityManager()->createQueryBuilder()->select('atelier')->from(Atelier::class, 'atelier');
         TextColumn::make('raised')
-            ->counts(['easels as raised' => static fn (string $alias, QueryBuilder $query): QueryBuilder => $query->andWhere("{$alias}.position > 1")])
+            ->counts(['easels as raised' => static fn(string $alias, QueryBuilder $query): QueryBuilder => $query->andWhere("{$alias}.position > 1")])
             ->sortable()
             ->table(Table::make(new ProductTable($this->entityManager()))->query($query))
             ->applySort($query, 'desc');
 
-        expect(array_map(static fn (Atelier $atelier): string => $atelier->name, $query->getQuery()->getResult()))->toBe(['Zulu', 'Alpha', 'Mike']);
+        expect(array_map(static fn(Atelier $atelier): string => $atelier->name, $query->getQuery()->getResult()))->toBe(['Zulu', 'Alpha', 'Mike']);
     });
 });
 
@@ -144,7 +144,7 @@ describe('applySearchConstraint()', function (): void {
         $query->where($group);
 
         expect($group->count())->toBe(2)
-            ->and(array_map(static fn (Seedling $seedling): string => $seedling->name, $query->getQuery()->getResult()))->toBe(['Kewpie', 'Oak']);
+            ->and(array_map(static fn(Seedling $seedling): string => $seedling->name, $query->getQuery()->getResult()))->toBe(['Kewpie', 'Oak']);
     });
 
     it("joins what a search closure returns to the group, and nothing for a closure answering nothing or the builder it narrowed", function (): void {
@@ -157,9 +157,9 @@ describe('applySearchConstraint()', function (): void {
 
             return $query->expr()->eq('product.name', $query->expr()->literal($search));
         })->applySearchConstraint($query, $group, 'Lamp');
-        TextColumn::make('id')->searchable(query: static fn (): string => 'product.id = 7')->applySearchConstraint($query, $group, 'Lamp');
-        TextColumn::make('code')->searchable(query: static fn (): null => null)->applySearchConstraint($query, $group, 'Lamp');
-        TextColumn::make('size')->searchable(query: static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("product.name <> ''"))->applySearchConstraint($query, $group, 'Lamp');
+        TextColumn::make('id')->searchable(query: static fn(): string => 'product.id = 7')->applySearchConstraint($query, $group, 'Lamp');
+        TextColumn::make('code')->searchable(query: static fn(): null => null)->applySearchConstraint($query, $group, 'Lamp');
+        TextColumn::make('size')->searchable(query: static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("product.name <> ''"))->applySearchConstraint($query, $group, 'Lamp');
 
         expect($handed)->toBe([$query, 'Lamp', 'Lamp'])
             ->and((string) $group)->toBe("product.name = 'Lamp' OR product.id = 7")

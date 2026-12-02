@@ -34,8 +34,7 @@ class RecordsPerPageReadingTable implements InteractsWithTable
 
     public function __construct(
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -43,7 +42,7 @@ class RecordsPerPageReadingTable implements InteractsWithTable
             ->records(function (int|string|null $recordsPerPage): array {
                 $this->hookLog->record('recordsPerPage ' . var_export($recordsPerPage, true));
 
-                return array_map(static fn (string $name): array => ['__key' => mb_strtolower($name), 'name' => $name], ['Ash', 'Birch', 'Cedar', 'Elm', 'Fir', 'Larch', 'Oak']);
+                return array_map(static fn(string $name): array => ['__key' => mb_strtolower($name), 'name' => $name], ['Ash', 'Birch', 'Cedar', 'Elm', 'Fir', 'Larch', 'Oak']);
             })
             ->columns([
                 TextColumn::make('name'),

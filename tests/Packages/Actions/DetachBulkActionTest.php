@@ -28,12 +28,12 @@ beforeEach(function (): void {
     $this->wisley->addPlant($this->rock);
     $this->seed($this->kew, $this->rock, $this->moss, $this->fern, $this->wisley);
 
-    $this->table = fn (array $variants = []): Testable => $this->createLiveComponent(
+    $this->table = fn(array $variants = []): Testable => $this->createLiveComponent(
         AttachableRelationTable::class,
         AttachableRelationTable::props($this->entityManager(), $this->kew, 'plants', variants: $variants),
     );
     $this->plantsOf = function (Garden $garden): array {
-        $names = array_map(static fn (Plant $plant): string => $plant->name, $this->reload($garden)->plants->toArray());
+        $names = array_map(static fn(Plant $plant): string => $plant->name, $this->reload($garden)->plants->toArray());
         sort($names);
 
         return $names;
@@ -79,7 +79,7 @@ it('detaches composite-keyed rows by their keys, and only those rows', function 
         ->callAction(TestAction::make('detach')->table()->bulk())
         ->assertNotified('Detached');
 
-    expect(array_map(fn (object $record): string => RecordKey::of($this->entityManager(), $record), $this->reload($manifest)->{$relation}->toArray()))
+    expect(array_map(fn(object $record): string => RecordKey::of($this->entityManager(), $record), $this->reload($manifest)->{$relation}->toArray()))
         ->toBe([RecordKey::of($this->entityManager(), $kept)]);
 })->with([
     'scalar fields' => [static function (): array {
@@ -200,7 +200,7 @@ it('toasts a failure for a one-to-many the mapping forbids dissociating, detachi
 });
 
 it('refuses a selection of neither entities nor keys as the developer error it is', function (): void {
-    expect(fn (): Testable => ($this->table)(['arrayRecords'])
+    expect(fn(): Testable => ($this->table)(['arrayRecords'])
         ->selectTableRecords(['0'])
         ->callAction(TestAction::make('detach')->table()->bulk()))
         ->toThrow(LogicException::class, 'DetachBulkAction can only detach entities or their keys, got array.')
@@ -208,7 +208,7 @@ it('refuses a selection of neither entities nor keys as the developer error it i
 });
 
 it('refuses a table that declares no relationship', function (): void {
-    expect(fn (): Testable => ($this->table)(['queryOnly'])
+    expect(fn(): Testable => ($this->table)(['queryOnly'])
         ->selectTableRecords([$this->rock])
         ->callAction(TestAction::make('detach')->table()->bulk()))
         ->toThrow(LogicException::class, 'The action [detach] detaches selected records from a relationship, which only a table declaring relationship() can supply.')

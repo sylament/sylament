@@ -11,7 +11,7 @@ it("serves the panel's pages under its path", function (): void {
 });
 
 it('refuses a domain that is no literal host, naming the provider-constructor route for a per-environment one', function (string $domain): void {
-    expect(fn (): Panel => Panel::make()->id('routing-literal')->domains(['admin.routing.test', $domain]))->toThrow(
+    expect(fn(): Panel => Panel::make()->id('routing-literal')->domains(['admin.routing.test', $domain]))->toThrow(
         LogicException::class,
         sprintf('The domain "%s" of panel "routing-literal" is no literal host: give the host alone, without a scheme, a port, a path or a placeholder. For a domain that differs per environment, inject the value into the panel provider\'s constructor', $domain),
     );
@@ -29,7 +29,7 @@ it('takes any host a request can name, an underscore or an IP address included',
 });
 
 it('refuses a domain that is no literal host before the panel has an id', function (): void {
-    expect(fn (): Panel => Panel::make()->domain('admin.routing.test:8000'))->toThrow(LogicException::class, 'The domain "admin.routing.test:8000" is no literal host: give the host alone');
+    expect(fn(): Panel => Panel::make()->domain('admin.routing.test:8000'))->toThrow(LogicException::class, 'The domain "admin.routing.test:8000" is no literal host: give the host alone');
 });
 
 describe('route names and URLs', function (): void {

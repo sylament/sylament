@@ -15,8 +15,7 @@ class PanelIconFinder implements IconFinderInterface
 {
     public function __construct(
         private readonly PanelRegistry $registry,
-    ) {
-    }
+    ) {}
 
     public function icons(): iterable
     {

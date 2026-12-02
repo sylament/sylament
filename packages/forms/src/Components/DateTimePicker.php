@@ -121,7 +121,7 @@ class DateTimePicker extends Field implements Contracts\HasAffixes
     {
         $this->maxDate = $date;
 
-        $this->beforeOrEqual(static fn (DateTimePicker $component): ?string => $component->getMaxDate());
+        $this->beforeOrEqual(static fn(DateTimePicker $component): ?string => $component->getMaxDate());
 
         return $this;
     }
@@ -130,7 +130,7 @@ class DateTimePicker extends Field implements Contracts\HasAffixes
     {
         $this->minDate = $date;
 
-        $this->afterOrEqual(static fn (DateTimePicker $component): ?string => $component->getMinDate());
+        $this->afterOrEqual(static fn(DateTimePicker $component): ?string => $component->getMinDate());
 
         return $this;
     }

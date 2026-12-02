@@ -43,19 +43,19 @@ it('registers every component, at each level under Components/, and the schema a
     }
 
     expect($classes)->toContain(Section::class, Tab::class, Step::class)
-        ->and(array_values(array_filter($classes, fn (string $class): bool => !$this::getContainer()->has($class))))->toBe([]);
+        ->and(array_values(array_filter($classes, fn(string $class): bool => !$this::getContainer()->has($class))))->toBe([]);
 });
 
 it('registers every colour policy public, so ColorManager resolves it by class-string', function (): void {
     $policies = array_map(
-        static fn (string $path): string => 'Sylament\Schemas\Colors\Components\\' . basename($path, '.php'),
+        static fn(string $path): string => 'Sylament\Schemas\Colors\Components\\' . basename($path, '.php'),
         glob(dirname(__DIR__, 3) . '/packages/schemas/src/Colors/Components/*.php') ?: [],
     );
 
     $container = $this::getContainer()->get('service_container');
 
     expect($policies)->toContain(IconComponent::class, TextComponent::class)
-        ->and(array_values(array_filter($policies, fn (string $policy): bool => !$container->has($policy))))->toBe([]);
+        ->and(array_values(array_filter($policies, fn(string $policy): bool => !$container->has($policy))))->toBe([]);
 });
 
 it('registers its property accessor, record type reader and association reader under their sylament_schemas ids, each aliased by its class', function (): void {

@@ -25,8 +25,8 @@ beforeEach(function (): void {
     $this->writeCheckProject($this->project);
     $this->output = new BufferedOutput();
     $this->io = new SymfonyStyle(new ArrayInput([]), $this->output);
-    $this->display = fn (): string => (string) preg_replace('/\s+/', ' ', $this->output->fetch());
-    $this->run = fn (array $checks, ?PanelRegistry $panels = null): array => $this::checkRunner($this->project, panelRegistry: $panels ?? new PanelRegistry([]), checks: $checks)->run($this->io);
+    $this->display = fn(): string => (string) preg_replace('/\s+/', ' ', $this->output->fetch());
+    $this->run = fn(array $checks, ?PanelRegistry $panels = null): array => $this::checkRunner($this->project, panelRegistry: $panels ?? new PanelRegistry([]), checks: $checks)->run($this->io);
 });
 
 it('prints each finding with its message and repair under its severity, errors first, and returns them in that order', function (): void {
@@ -35,7 +35,7 @@ it('prints each finding with its message and repair under its severity, errors f
         new FindingCheck([new Finding(Severity::Error, 'An error.', 'Error fix.')]),
     ]);
 
-    expect(array_map(static fn (Finding $finding): Severity => $finding->severity, $findings))->toBe([Severity::Error, Severity::Warning, Severity::Note])
+    expect(array_map(static fn(Finding $finding): Severity => $finding->severity, $findings))->toBe([Severity::Error, Severity::Warning, Severity::Note])
         ->and(($this->display)())->toMatch('/\[ERROR\] An error\. Error fix\..*\[WARNING\] A warning\. Warning fix\..*\[NOTE\] A note\..*Note fix\./');
 });
 
@@ -78,13 +78,13 @@ it("reports a package whose assets/package.json cannot be read once, as a warnin
     $runner = $this::checkRunner($this->project, $packages, new PanelRegistry([]), checks: [new ControllerRegistrationCheck(), new PackageImportCheck(), new SymfonyUxKeywordCheck()]);
 
     $findings = $runner->run($this->io);
-    $unreadable = array_values(array_filter($findings, static fn (Finding $finding): bool => str_contains($finding->message, 'could not be read')));
-    $others = array_values(array_filter($findings, static fn (Finding $finding): bool => ! str_contains($finding->message, 'could not be read')));
+    $unreadable = array_values(array_filter($findings, static fn(Finding $finding): bool => str_contains($finding->message, 'could not be read')));
+    $others = array_values(array_filter($findings, static fn(Finding $finding): bool => ! str_contains($finding->message, 'could not be read')));
 
     expect($unreadable)->toHaveCount(1)
         ->and($unreadable[0]->severity)->toBe($severity)
         ->and($unreadable[0]->message)->toContain("The assets/package.json of {$broken} could not be read")
-        ->and(array_map(static fn (Finding $finding): string => $finding->message, $others))->toHaveCount(1)->each->toContain('select controller of sylament/forms');
+        ->and(array_map(static fn(Finding $finding): string => $finding->message, $others))->toHaveCount(1)->each->toContain('select controller of sylament/forms');
 })->with([
     'a plugin' => ['acme/fake-plugin', Severity::Warning],
     'a Sylament package' => ['sylament/tables', Severity::Error],

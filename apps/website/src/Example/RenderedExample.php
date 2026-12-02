@@ -16,6 +16,5 @@ final readonly class RenderedExample
         public bool $framed,
         public string $code,
         public string $language,
-    ) {
-    }
+    ) {}
 }

@@ -16,7 +16,7 @@ it('lays its content out in the columns of every call: an int counts from lg, ea
     $section = Section::make('Folded')
         ->columns(['md' => 2])
         ->columns(3)
-        ->columns(static fn (): array => ['xl' => 6])
+        ->columns(static fn(): array => ['xl' => 6])
         ->components([Text::make('a')]);
 
     expect($this->renderSchemaComponent($section))
@@ -25,6 +25,6 @@ it('lays its content out in the columns of every call: an int counts from lg, ea
 });
 
 it('lays its content out from lg in the count a closure answers with', function (): void {
-    expect($this->renderSchemaComponent(Section::make('Counted')->columns(static fn (): int => 4)->components([Text::make('a')])))
+    expect($this->renderSchemaComponent(Section::make('Counted')->columns(static fn(): int => 4)->components([Text::make('a')])))
         ->toContainElement(Selectors::SECTION_CONTENT . SupportSelectors::columns('lg', 4));
 });

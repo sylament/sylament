@@ -54,7 +54,7 @@ class CopyAction extends Action
             ->icon($this->resolveIcon(FormsIconAlias::COMPONENTS_TEXT_INPUT_ACTIONS_COPY, 'heroicons:clipboard-document-list-20-solid'))
             ->defaultColor('gray')
             ->liveComponentClickHandlerEnabled(false)
-            ->extraAttributes(static fn (CopyAction $action, mixed $state): array => [
+            ->extraAttributes(static fn(CopyAction $action, mixed $state): array => [
                 'data-action' => 'sylament--forms--text-input#copy',
                 'class' => 'sy-fo-text-input-copy',
                 'data-sylament--forms--text-input-message-param' => $action->getCopyMessage($state),

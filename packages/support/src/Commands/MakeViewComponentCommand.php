@@ -29,8 +29,7 @@ abstract class MakeViewComponentCommand extends AbstractMaker
 
     public function __construct(
         private readonly string $templatesDirectory,
-    ) {
-    }
+    ) {}
 
     /**
      * The namespace the class goes in, below the application's root namespace (`Sylament\Forms\Components`).
@@ -63,9 +62,7 @@ abstract class MakeViewComponentCommand extends AbstractMaker
         $this->configureForceOption($command);
     }
 
-    public function configureDependencies(DependencyBuilder $dependencies): void
-    {
-    }
+    public function configureDependencies(DependencyBuilder $dependencies): void {}
 
     public function generate(InputInterface $input, ConsoleStyle $io, Generator $generator): void
     {

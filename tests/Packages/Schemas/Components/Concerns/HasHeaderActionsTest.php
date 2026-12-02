@@ -11,8 +11,8 @@ it('shows the actions of every call after its heading, a closure giving one or s
     $render = $this->renderSchemaComponent(Section::make('Shipping')
         ->headerActions([Action::make('edit')])
         ->headerActions([
-            static fn (): Action => Action::make('copy'),
-            static fn (): array => [Action::make('print'), ActionGroup::make([Action::make('export')])->label('More')],
+            static fn(): Action => Action::make('copy'),
+            static fn(): array => [Action::make('print'), ActionGroup::make([Action::make('export')])->label('More')],
         ])
         ->components([Text::make('Body')]));
 

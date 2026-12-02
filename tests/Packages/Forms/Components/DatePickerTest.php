@@ -21,7 +21,7 @@ it('cuts a bound carrying a time to its date for the min attribute, while the co
 
     expect($this->renderSchemaComponent(DatePicker::make('publishedOn')->minDate(new DateTimeImmutable('2026-01-01 08:00:00'))))
         ->toContainElement('input[name="publishedOn"][min="2026-01-01"]')
-        ->and(fn () => $host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        ->and(fn() => $host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.publishedOn' => ['This value must be on or after 2026-01-01 08:00:00.']]);
         });
 });

@@ -222,6 +222,6 @@ final class TestDatabase
      */
     private static function withSidecars(string $file): array
     {
-        return [$file, ...array_map(static fn (string $suffix): string => $file . $suffix, self::SQLITE_SIDECARS)];
+        return [$file, ...array_map(static fn(string $suffix): string => $file . $suffix, self::SQLITE_SIDECARS)];
     }
 }

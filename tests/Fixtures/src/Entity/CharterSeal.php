@@ -18,6 +18,5 @@ class CharterSeal
         public Charter $charter,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

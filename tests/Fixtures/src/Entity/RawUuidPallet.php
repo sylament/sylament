@@ -23,6 +23,5 @@ class RawUuidPallet
         public string $lane,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

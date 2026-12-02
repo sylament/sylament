@@ -18,6 +18,5 @@ final readonly class Table
         public array $rows,
         public bool $unaudited,
         public int $line,
-    ) {
-    }
+    ) {}
 }

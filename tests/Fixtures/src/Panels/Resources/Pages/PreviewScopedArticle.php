@@ -37,9 +37,9 @@ final class PreviewScopedArticle extends Page
     public function getHeaderActions(): array
     {
         return [
-            Action::make('editor')->url(fn (): string => $this->getResourceUrl('edit')),
-            Action::make('listing')->url(fn (): string => $this->getResourceUrl('index')),
-            Action::make('featured')->url(fn (): string => $this->getResourceUrl('edit', ['record' => 'featured'])),
+            Action::make('editor')->url(fn(): string => $this->getResourceUrl('edit')),
+            Action::make('listing')->url(fn(): string => $this->getResourceUrl('index')),
+            Action::make('featured')->url(fn(): string => $this->getResourceUrl('edit', ['record' => 'featured'])),
         ];
     }
 }

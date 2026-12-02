@@ -190,7 +190,7 @@ trait HasHint
     public function getHintActions(): array
     {
         return array_values(array_filter(array_map(
-            fn (Action|Closure|null $hintAction): ?Action => $this->evaluate($hintAction),
+            fn(Action|Closure|null $hintAction): ?Action => $this->evaluate($hintAction),
             $this->hintActions,
         )));
     }

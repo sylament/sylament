@@ -24,7 +24,7 @@ class DetachAction extends Action
 
         $this->label(new TranslatableMessage('detach.single.label', [], 'sylament-actions'));
 
-        $this->modalHeading(fn (): TranslatableMessage => ($title = $this->getRecordTitle()) === null
+        $this->modalHeading(fn(): TranslatableMessage => ($title = $this->getRecordTitle()) === null
             ? new TranslatableMessage('detach.single.modal.heading_bare', [], 'sylament-actions')
             : new TranslatableMessage('detach.single.modal.heading', ['label' => $title], 'sylament-actions'));
 

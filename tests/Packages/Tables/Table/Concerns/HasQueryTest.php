@@ -29,7 +29,7 @@ describe('the query lane', function (): void {
             return $this->entityManager()->createQueryBuilder()->select('product')->from(Product::class, 'product')->orderBy('product.name');
         });
 
-        $names = static fn (QueryBuilder $query): array => array_map(static fn (Product $product): string => $product->name, $query->getQuery()->getResult());
+        $names = static fn(QueryBuilder $query): array => array_map(static fn(Product $product): string => $product->name, $query->getQuery()->getResult());
 
         $narrowed = $table->getQuery()?->andWhere("product.name = 'Lamp'") ?? throw new LogicException('The table has no query.');
 
@@ -56,7 +56,7 @@ describe('the query lane', function (): void {
                 $query->andWhere("product.name <> 'Lantern'");
             });
 
-        $names = static fn (QueryBuilder $query): array => array_map(static fn (Product $product): string => $product->name, $query->getQuery()->getResult());
+        $names = static fn(QueryBuilder $query): array => array_map(static fn(Product $product): string => $product->name, $query->getQuery()->getResult());
 
         $listed = $names($table->getQuery() ?? throw new LogicException('The table has no query.'));
         $resolved = $names($table->getQuery(isResolvingRecord: true) ?? throw new LogicException('The table has no query.'));
@@ -191,14 +191,14 @@ describe('the relation-scoped table', function (): void {
 
         $table = Table::make(new ProductTable($this->entityManager()))
             ->query($this->entityManager()->createQueryBuilder()->select('product')->from(Product::class, 'product'))
-            ->relationship(fn (): Relationship => throw new LogicException('The relationship was evaluated.'));
+            ->relationship(fn(): Relationship => throw new LogicException('The relationship was evaluated.'));
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
             ->and([$table->isRelationshipBaseQuery(), $table->getQuery()?->getRootEntities()])->toBe([false, [Product::class]]);
     });
 
     it('refuses to render a table whose relationship answers no owner', function (): void {
-        expect(fn () => $this->createLiveComponent(SeedlingGardenTable::class, ['variants' => ['ownerless']])->render())
+        expect(fn() => $this->createLiveComponent(SeedlingGardenTable::class, ['variants' => ['ownerless']])->render())
             ->toThrow(RuntimeError::class, 'Table [' . SeedlingGardenTable::class . '] must have [records()], [query()] or [relationship()].');
     });
 });

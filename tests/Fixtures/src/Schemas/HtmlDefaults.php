@@ -14,11 +14,10 @@ final readonly class HtmlDefaults implements ConfiguresDefaults
 {
     public function __construct(
         private KernelInterface $kernel,
-    ) {
-    }
+    ) {}
 
     public function configureDefaults(): void
     {
-        DefaultedHtml::configureUsing(fn (DefaultedHtml $html): DefaultedHtml => $html->content("{$html->getContent()}, defaulted in the {$this->kernel->getEnvironment()} environment"));
+        DefaultedHtml::configureUsing(fn(DefaultedHtml $html): DefaultedHtml => $html->content("{$html->getContent()}, defaulted in the {$this->kernel->getEnvironment()} environment"));
     }
 }

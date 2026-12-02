@@ -22,11 +22,11 @@ it('passes an absolute URL and a fragment through', function (string $href): voi
 ]);
 
 it('refuses a link out of docs/public', function (): void {
-    expect(fn (): string => new LinkRewriter()->rewrite('../../README.md', 'forms/text-input', 7))
+    expect(fn(): string => new LinkRewriter()->rewrite('../../README.md', 'forms/text-input', 7))
         ->toThrow(CompileError::class, 'forms/text-input.md:7: the link ../../README.md leaves docs/public/');
 });
 
 it('refuses a relative link to anything but a page', function (): void {
-    expect(fn (): string => new LinkRewriter()->rewrite('logo.svg', 'forms/text-input', 7))
+    expect(fn(): string => new LinkRewriter()->rewrite('logo.svg', 'forms/text-input', 7))
         ->toThrow(CompileError::class, 'forms/text-input.md:7: the link logo.svg is not a .md page in docs/public/');
 });

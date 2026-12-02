@@ -37,7 +37,7 @@ it("places a blank cell wherever the record row places its actions and its check
     $this->seed(new LarderJar('Apricot', seal: JarSeal::Wax, position: 1), new LarderJar('Bramble', seal: JarSeal::Wax, position: 2), new LarderJar('Cherry', seal: JarSeal::Wax, position: 4));
 
     $crawler = $this->createLiveComponent(SummarizedJarTable::class, ['variants' => ['actions'], 'actionsPosition' => $actionsPosition, 'checkboxPosition' => $checkboxPosition])->render()->crawler();
-    $blanks = static fn (Crawler $cells): array => $cells->each(static fn (Crawler $cell): bool => $cell->text() === '');
+    $blanks = static fn(Crawler $cells): array => $cells->each(static fn(Crawler $cell): bool => $cell->text() === '');
     $head = $blanks($crawler->filter(Selectors::HEADER_CELLS));
 
     expect($head)->toContain(true)
@@ -59,14 +59,14 @@ it("stamps each cell with its column's responsive pair, the row header with the 
     $this->seed(new LarderJar('Apricot', position: 1), new LarderJar('Bramble', position: 2), new LarderJar('Cherry', position: 4));
 
     $row = $this->createLiveComponent(SummarizedJarTable::class, ['variants' => ['responsive', 'actions'], 'actionsPosition' => 'AfterCells'])->render()->crawler()->filter(Selectors::summaryRow('page'));
-    $sum = $row->filter('td')->reduce(fn (Crawler $cell): bool => $this::textSummaries($cell) === ['Sum 3']);
-    $pads = $row->children()->reduce(static fn (Crawler $cell): bool => $cell->children()->count() === 0 && $cell->text() === '');
+    $sum = $row->filter('td')->reduce(fn(Crawler $cell): bool => $this::textSummaries($cell) === ['Sum 3']);
+    $pads = $row->children()->reduce(static fn(Crawler $cell): bool => $cell->children()->count() === 0 && $cell->text() === '');
 
     expect($row)->toContainElement(Selectors::SUMMARY_HEADING . Selectors::hiddenFrom('lg'), 'This page')
         ->and($sum)->toHaveCount(1)
         ->and($sum->matches(Selectors::visibleFrom('md')))->toBeTrue()
         ->and($row->filter(Selectors::summarizer('range'))->closest('td')?->matches(Selectors::RESPONSIVE))->toBeFalse()
-        ->and($pads->each(static fn (Crawler $pad): bool => $pad->matches('td' . Selectors::CELL)))->toBe([true, true]);
+        ->and($pads->each(static fn(Crawler $pad): bool => $pad->matches('td' . Selectors::CELL)))->toBe([true, true]);
 });
 
 it("heads a group's row with the group's title in a cell of its own while only the groups show", function (): void {

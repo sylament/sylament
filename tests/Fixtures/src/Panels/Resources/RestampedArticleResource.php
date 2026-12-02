@@ -30,11 +30,11 @@ final class RestampedArticleResource extends Resource
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn (): QueryBuilder => $this->getRecordQuery()->andWhere("record.title NOT LIKE 'Withdrawn%'"))
+            ->query(fn(): QueryBuilder => $this->getRecordQuery()->andWhere("record.title NOT LIKE 'Withdrawn%'"))
             ->columns([
                 TextColumn::make('title'),
             ])
-            ->recordUrl(static fn (Article $record): string => "/list-pages/clippings/{$record->id}")
+            ->recordUrl(static fn(Article $record): string => "/list-pages/clippings/{$record->id}")
             ->recordActions([
                 DeleteAction::make(),
             ]);

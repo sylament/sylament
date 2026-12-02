@@ -80,7 +80,7 @@ it('places the actions cell where its position says, the two positions on each s
     $this->seed($lamp = new Product('Lamp'));
 
     $crawler = $this->createLiveComponent(PositionedRecordActionsProductTable::class, ['position' => $position, 'selectable' => $selectable, 'checkboxPosition' => $checkboxPosition])->render()->crawler();
-    $kinds = static fn (Crawler $cell): string => match (true) {
+    $kinds = static fn(Crawler $cell): string => match (true) {
         $cell->matches(Selectors::SELECTION_CELL) => 'checkbox',
         $cell->matches('th[aria-label="Actions"]') || $cell->filter(Selectors::RECORD_ACTIONS)->count() > 0 => 'actions',
         default => 'name',
@@ -101,6 +101,6 @@ it('places the actions cell where its position says, the two positions on each s
 ]);
 
 it('refuses a member that is neither an action nor a group', function (): void {
-    expect(fn (): Table => new AlignedColumnsTable()->getTable()->pushRecordActions(['open']))
+    expect(fn(): Table => new AlignedColumnsTable()->getTable()->pushRecordActions(['open']))
         ->toThrow(InvalidArgumentException::class, 'Table record actions must be an instance of [Sylament\Actions\Action] or [Sylament\Actions\ActionGroup], got [string].');
 });

@@ -193,14 +193,14 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
              *
              * @return array<string, mixed>|null
              */
-            static fn (BaseFileUpload $component, string $file, string|array|null $storedFileNames): ?array => $component->getUploadedFile($file, $storedFileNames),
+            static fn(BaseFileUpload $component, string $file, string|array|null $storedFileNames): ?array => $component->getUploadedFile($file, $storedFileNames),
         );
 
-        $this->getUploadedFileNameForStorageUsing(static fn (BaseFileUpload $component, TemporaryUploadedFile $file): string => $component->shouldPreserveFilenames()
+        $this->getUploadedFileNameForStorageUsing(static fn(BaseFileUpload $component, TemporaryUploadedFile $file): string => $component->shouldPreserveFilenames()
             ? $file->getClientOriginalName()
             : new Ulid()->toBase32() . '.' . $file->getClientOriginalExtension());
 
-        $this->saveUploadedFileUsing(static fn (BaseFileUpload $component, TemporaryUploadedFile $file): ?string => $component->saveUploadedFile($file));
+        $this->saveUploadedFileUsing(static fn(BaseFileUpload $component, TemporaryUploadedFile $file): ?string => $component->saveUploadedFile($file));
     }
 
     /**
@@ -729,7 +729,7 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
     {
         $constraints = array_values(array_filter(
             parent::buildValidationConstraints(),
-            static fn (Constraint $constraint): bool => ! $constraint instanceof File,
+            static fn(Constraint $constraint): bool => ! $constraint instanceof File,
         ));
 
         $minFiles = $this->getMinFiles();
@@ -788,7 +788,7 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
             ...$constraints,
             ...array_values(array_filter(
                 parent::buildValidationConstraints(),
-                static fn (Constraint $constraint): bool => $constraint instanceof File,
+                static fn(Constraint $constraint): bool => $constraint instanceof File,
             )),
         ]);
     }
@@ -1002,7 +1002,7 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
             try {
                 $size = $storage->fileSize($file);
                 $type = $storage->mimeType($file);
-            } catch (UnableToRetrieveMetadata | UnableToCheckFileExistence) {
+            } catch (UnableToRetrieveMetadata|UnableToCheckFileExistence) {
                 return null;
             }
         }
@@ -1126,7 +1126,7 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
 
         uksort(
             $rawState,
-            static fn (string|int $a, string|int $b): int => ($positions[$a] ?? -1) <=> ($positions[$b] ?? -1),
+            static fn(string|int $a, string|int $b): int => ($positions[$a] ?? -1) <=> ($positions[$b] ?? -1),
         );
 
         $this->rawState($rawState);

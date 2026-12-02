@@ -23,6 +23,5 @@ class TrellisVine
     public function __construct(
         #[ORM\Column(length: 40)]
         public string $name = '',
-    ) {
-    }
+    ) {}
 }

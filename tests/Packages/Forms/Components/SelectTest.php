@@ -55,7 +55,7 @@ describe('native render', function (): void {
     it('renders one option per entry, a group as an optgroup, the placeholder first, and the field bound by its id, name and model', function (): void {
         $select = $this->renderSchemaComponent(Select::make('plant')->options(['Ferns' => ['fern' => 'Fern', 'bracken' => 'Bracken'], 'moss' => 'Moss']))->filter(Selectors::NATIVE_SELECT);
 
-        expect($select->filter('option')->each(static fn (Crawler $option): array => [$option->attr('value'), $option->text()]))->toBe([
+        expect($select->filter('option')->each(static fn(Crawler $option): array => [$option->attr('value'), $option->text()]))->toBe([
             ['', 'Select an option'],
             ['fern', 'Fern'],
             ['bracken', 'Bracken'],
@@ -85,12 +85,12 @@ describe('native render', function (): void {
             ->render()
             ->crawler();
 
-        expect($render->filter('select[name="single"] option[selected]')->each(static fn (Crawler $option): ?string => $option->attr('value')))->toBe(['1'])
-            ->and($render->filter('select[name="grouped"] optgroup option[selected]')->each(static fn (Crawler $option): ?string => $option->attr('value')))->toBe(['bracken'])
-            ->and($render->filter('select[name="multiple"] option[selected]')->each(static fn (Crawler $option): ?string => $option->attr('value')))->toBe(['a', 'b'])
-            ->and($render->filter('select[name="code"] option[selected]')->each(static fn (Crawler $option): ?string => $option->attr('value')))->toBe(['1'])
-            ->and($render->filter('select[name="codes"] option[selected]')->each(static fn (Crawler $option): ?string => $option->attr('value')))->toBe(['1'])
-            ->and($render->filter('select[name="single"] option[disabled]')->each(static fn (Crawler $option): ?string => $option->attr('value')))->toBe(['3']);
+        expect($render->filter('select[name="single"] option[selected]')->each(static fn(Crawler $option): ?string => $option->attr('value')))->toBe(['1'])
+            ->and($render->filter('select[name="grouped"] optgroup option[selected]')->each(static fn(Crawler $option): ?string => $option->attr('value')))->toBe(['bracken'])
+            ->and($render->filter('select[name="multiple"] option[selected]')->each(static fn(Crawler $option): ?string => $option->attr('value')))->toBe(['a', 'b'])
+            ->and($render->filter('select[name="code"] option[selected]')->each(static fn(Crawler $option): ?string => $option->attr('value')))->toBe(['1'])
+            ->and($render->filter('select[name="codes"] option[selected]')->each(static fn(Crawler $option): ?string => $option->attr('value')))->toBe(['1'])
+            ->and($render->filter('select[name="single"] option[disabled]')->each(static fn(Crawler $option): ?string => $option->attr('value')))->toBe(['3']);
     });
 
     it('marks the select invalid once the field has an error', function (): void {
@@ -130,7 +130,7 @@ describe('JS control render', function (): void {
     it('hands the controller the options as label, value and disabled flag, a group as its label and options', function (): void {
         $select = Select::make('plant')
             ->options(['Ferns' => ['fern' => 'Fern'], 'moss' => new Markup('<b>Moss</b>', 'UTF-8')])
-            ->disableOptionWhen(static fn (mixed $value): bool => $value === 'moss')
+            ->disableOptionWhen(static fn(mixed $value): bool => $value === 'moss')
             ->native(false);
 
         expect($this->selectControllerValue($this->renderSchemaComponent($select), 'options'))->toBe([
@@ -140,10 +140,10 @@ describe('JS control render', function (): void {
     });
 
     it('hands the controller the shape a transformOptionsForJsUsing() closure gives, and refuses a select whose closure was removed', function (): void {
-        $select = Select::make('plant')->options(['fern' => 'Fern'])->native(false)->transformOptionsForJsUsing(static fn (array $options): array => array_map(static fn (string $label): array => ['text' => $label], array_values($options)));
+        $select = Select::make('plant')->options(['fern' => 'Fern'])->native(false)->transformOptionsForJsUsing(static fn(array $options): array => array_map(static fn(string $label): array => ['text' => $label], array_values($options)));
 
         expect($this->selectControllerValue($this->renderSchemaComponent($select), 'options'))->toBe([['text' => 'Fern']])
-            ->and(fn () => $this->renderSchemaComponent(Select::make('plant')->options(['fern' => 'Fern'])->native(false)->transformOptionsForJsUsing(null)))
+            ->and(fn() => $this->renderSchemaComponent(Select::make('plant')->options(['fern' => 'Fern'])->native(false)->transformOptionsForJsUsing(null)))
             ->toThrow(RuntimeError::class, 'The [data.plant] select has no transformOptionsForJsUsing() closure, so its options cannot reach the JS control.');
     });
 
@@ -171,7 +171,7 @@ describe('JS control render', function (): void {
     });
 
     it('describes a required, enabled JS control to a screen reader as needing an option, where a required plain native select needs no description', function (): void {
-        $select = static fn (): Select => Select::make('plant')->options(['fern' => 'Fern'])->required();
+        $select = static fn(): Select => Select::make('plant')->options(['fern' => 'Fern'])->required();
         $description = Selectors::FIELD_WRAPPER . ' span' . SupportSelectors::SCREEN_READER_ONLY . '[id="schema.plant-required"]';
 
         expect($this->renderSchemaComponent($select()->native(false)))
@@ -187,15 +187,15 @@ describe('JS control render', function (): void {
 
         expect($this->selectControllerValue($render->filter('select[name="chosen"]'), 'selectedOptions'))->toBe([['value' => 'moss', 'label' => 'Moss']])
             ->and($this->selectControllerValue($render->filter('select[name="searchable"]'), 'selectedOptions'))->toBe([['value' => 'yew', 'label' => 'Yew']])
-            ->and($render->filter('select[name="searchable"] option[selected]')->each(static fn (Crawler $option): array => [$option->attr('value'), $option->text()]))->toBe([['yew', 'Yew']])
-            ->and($render->filter('select[name="codes"] option[selected]')->each(static fn (Crawler $option): array => [$option->attr('value'), $option->text()]))->toBe([['001', '001']]);
+            ->and($render->filter('select[name="searchable"] option[selected]')->each(static fn(Crawler $option): array => [$option->attr('value'), $option->text()]))->toBe([['yew', 'Yew']])
+            ->and($render->filter('select[name="codes"] option[selected]')->each(static fn(Crawler $option): array => [$option->attr('value'), $option->text()]))->toBe([['001', '001']]);
     });
 
     it('reads a scoped option map once per render, and pays the selected-record query on the JS branch alone', function (bool $isNative, int $statements): void {
         $this->seed($fern = new Garden('Fern'), $moss = new Garden('Moss'));
 
         $host = new RecordMappingHost();
-        [$select] = $host->mapping(Select::make('garden')->relationship('garden', 'name', modifyQueryUsing: static fn (QueryBuilder $query): QueryBuilder => $query)->native($isNative))->record(Seedling::class)->getComponents();
+        [$select] = $host->mapping(Select::make('garden')->relationship('garden', 'name', modifyQueryUsing: static fn(QueryBuilder $query): QueryBuilder => $query)->native($isNative))->record(Seedling::class)->getComponents();
         $host->data['garden'] = (string) $fern->id;
 
         $this->seed();
@@ -211,7 +211,7 @@ describe('JS control render', function (): void {
 
     it('re-renders a select whose options follow a live field with the options the field now picks', function (): void {
         $tester = $this->createLiveComponent(SelectForm::class);
-        $options = static fn (Crawler $render): array => $render->filter('select[name="species"] option:not([value=""])')->each(static fn (Crawler $option): ?string => $option->attr('value'));
+        $options = static fn(Crawler $render): array => $render->filter('select[name="species"] option:not([value=""])')->each(static fn(Crawler $option): ?string => $option->attr('value'));
 
         expect($options($tester->render()->crawler()))->toBe(['mint'])
             ->and($options($tester->fillForm(['kind' => 'tree'])->render()->crawler()))->toBe(['oak']);
@@ -227,11 +227,11 @@ describe('enum', function (): void {
     });
 
     it('labels enum options from translated HasLabel messages and from a translatable enum', function (): void {
-        $native = fn (string $enum): array => $this->renderSchemaComponent(Select::make('status')->options($enum))
+        $native = fn(string $enum): array => $this->renderSchemaComponent(Select::make('status')->options($enum))
             ->filter(Selectors::NATIVE_SELECT . ' option')
-            ->each(static fn (Crawler $option): array => [$option->attr('value'), $option->text()]);
+            ->each(static fn(Crawler $option): array => [$option->attr('value'), $option->text()]);
         $control = $this->renderSchemaComponent(Select::make('status')->options(SelfTranslatedStatus::class)->native(false));
-        $search = Select::make('status')->searchable()->getSearchResultsUsing(static fn (): array => [
+        $search = Select::make('status')->searchable()->getSearchResultsUsing(static fn(): array => [
             'draft' => TranslatedStatus::Draft->getLabel(),
             'archived' => SelfTranslatedStatus::Archived,
         ]);
@@ -251,7 +251,7 @@ describe('enum', function (): void {
 
 describe('boolean()', function (): void {
     it('offers Yes and No under a dash placeholder, and the labels it is given', function (): void {
-        $options = static fn (Crawler $render): array => $render->filter('option')->each(static fn (Crawler $option): array => [$option->attr('value'), $option->text()]);
+        $options = static fn(Crawler $render): array => $render->filter('option')->each(static fn(Crawler $option): array => [$option->attr('value'), $option->text()]);
 
         expect($options($this->renderSchemaComponent(Select::make('done')->boolean())))->toBe([['', '-'], ['1', 'Yes'], ['0', 'No']])
             ->and($options($this->renderSchemaComponent(Select::make('done')->boolean('Done', 'Open', 'Either'))))->toBe([['', 'Either'], ['1', 'Done'], ['0', 'Open']]);
@@ -291,15 +291,15 @@ describe('multiple()', function (): void {
 
         $this->seed();
 
-        expect($select->getOptionLabelsFromRelationship(['A~1', ...array_map(static fn (int $index): string => "Z~{$index}", range(1, 500))]))->toBe(['A~1' => 'Basil'])
+        expect($select->getOptionLabelsFromRelationship(['A~1', ...array_map(static fn(int $index): string => "Z~{$index}", range(1, 500))]))->toBe(['A~1' => 'Basil'])
             ->and($this->statementsRun())->toHaveCount(2);
     });
 
     it('lists no option of a to-many relationship until the user types, unless it is preloaded', function (): void {
         $this->seed(new Plant('Fern'), new Plant('Moss'));
-        $options = fn (Select $select): array => $this->renderSchemaComponent(Group::make([$select])->record(Garden::class))
+        $options = fn(Select $select): array => $this->renderSchemaComponent(Group::make([$select])->record(Garden::class))
             ->filter(Selectors::JS_CONTROL . ' option:not([value=""])')
-            ->each(static fn (Crawler $option): string => $option->text());
+            ->each(static fn(Crawler $option): string => $option->text());
 
         expect($options(Select::make('plants')->multiple()->relationship('plants', 'name')))->toBe([])
             ->and($options(Select::make('plants')->multiple()->relationship('plants', 'name')->preload()))->toBe(['Fern', 'Moss']);
@@ -316,7 +316,7 @@ describe('multiple()', function (): void {
         $schema->fill($garden);
         $host->data['plants'] = [(string) $moss->id];
 
-        expect($schema->getData()->plants->map(static fn (Plant $plant): string => $plant->name)->getValues())->toBe(['Moss']);
+        expect($schema->getData()->plants->map(static fn(Plant $plant): string => $plant->name)->getValues())->toBe(['Moss']);
     });
 
     it('searches by default, unless searchable(false) says otherwise', function (): void {
@@ -344,8 +344,8 @@ describe('getOptionLabel()', function (): void {
     ]);
 
     it('answers the translation of a message the label closure gives, and of a translatable enum it gives', function (): void {
-        expect(Select::make('status')->getOptionLabelUsing(static fn (): mixed => TranslatedStatus::Published->getLabel())->getOptionLabel())->toBe('Published (translated)')
-            ->and(Select::make('status')->getOptionLabelUsing(static fn (): SelfTranslatedStatus => SelfTranslatedStatus::Deleted)->getOptionLabel())->toBe('Deleted (translated)');
+        expect(Select::make('status')->getOptionLabelUsing(static fn(): mixed => TranslatedStatus::Published->getLabel())->getOptionLabel())->toBe('Published (translated)')
+            ->and(Select::make('status')->getOptionLabelUsing(static fn(): SelfTranslatedStatus => SelfTranslatedStatus::Deleted)->getOptionLabel())->toBe('Deleted (translated)');
     });
 });
 
@@ -403,7 +403,7 @@ describe('validation', function (): void {
 
         $host = new RecordMappingHost();
         [$select] = $host->mapping(Select::make('plant')->options(['fern' => 'Fern']))->getComponents();
-        $constraints = static fn (): array => array_map(get_class(...), $select->getValidationConstraints());
+        $constraints = static fn(): array => array_map(get_class(...), $select->getValidationConstraints());
 
         $host->data['plant'] = $blank;
         $blankConstraints = $constraints();
@@ -424,7 +424,7 @@ describe('validation', function (): void {
 
         $host = new RecordMappingHost();
         [$select] = $host->mapping(Select::make('plants')->multiple()->options(['fern' => 'Fern']))->getComponents();
-        $constraints = static fn (): array => array_map(get_class(...), $select->getValidationConstraints());
+        $constraints = static fn(): array => array_map(get_class(...), $select->getValidationConstraints());
 
         $host->data['plants'] = [];
         $blankConstraints = $constraints();
@@ -472,7 +472,7 @@ describe('validation', function (): void {
     });
 
     it('refuses to validate a filled select with neither options nor the label closure of its multiplicity', function (string $field, mixed $state, string $closure): void {
-        expect(fn () => $this->createLiveComponent(SelectForm::class)->fillForm([$field => $state])->call('save'))
+        expect(fn() => $this->createLiveComponent(SelectForm::class)->fillForm([$field => $state])->call('save'))
             ->toThrow(LogicException::class, "Sylament failed to validate the [data.{$field}] select because it has neither an options() nor a {$closure}() configuration.");
     })->with([
         'a single select' => ['unusable', 'fern', 'getOptionLabelUsing'],
@@ -572,15 +572,15 @@ describe('validation', function (): void {
             ->and($errors($unknown))->toBe(["data.{$component->getName()}" => [$message]]);
     })->with([
         'a single selection' => [
-            fn (): Select => Select::make('garden')->relationship('garden', 'name')->searchable(),
+            fn(): Select => Select::make('garden')->relationship('garden', 'name')->searchable(),
             Seedling::class,
-            fn (Garden $garden): array => [(string) $garden->id, '999999'],
+            fn(Garden $garden): array => [(string) $garden->id, '999999'],
             'The value you selected is not a valid choice.',
         ],
         'a multiple selection' => [
-            fn (): Select => Select::make('plants')->multiple()->relationship('plants', 'name'),
+            fn(): Select => Select::make('plants')->multiple()->relationship('plants', 'name'),
             Garden::class,
-            fn (Garden $garden, Plant $plant): array => [[(string) $plant->id], [(string) $plant->id, '999999']],
+            fn(Garden $garden, Plant $plant): array => [[(string) $plant->id], [(string) $plant->id, '999999']],
             'One or more of the given values is invalid.',
         ],
     ]);
@@ -601,7 +601,7 @@ describe('search', function (): void {
         $this->createLiveComponent(SelectRelationshipForm::class)
             ->call('callSchemaComponentMethod', ['componentKey' => "form.{$field}", 'method' => 'getSearchResultsForJs', 'arguments' => ['search' => 'Fern']]);
 
-        $searches = array_values(array_filter($this->statementsRun(), static fn (string $sql): bool => str_contains($sql, ' LIKE ')));
+        $searches = array_values(array_filter($this->statementsRun(), static fn(string $sql): bool => str_contains($sql, ' LIKE ')));
 
         expect($searches)->toHaveCount(1)
             ->and(str_contains($searches[0], 'LOWER('))->toBe($isLowered);
@@ -636,7 +636,7 @@ describe('preload()', function (): void {
         $this->seed(new Garden('Moss'), new Garden('Fern'), new Garden('Ferret'));
 
         $render = $this->createLiveComponent(SelectRelationshipForm::class)->render()->crawler();
-        $options = static fn (string $field): array => $render->filter("select[name=\"{$field}\"] option:not([value=\"\"])")->each(static fn (Crawler $option): string => $option->text());
+        $options = static fn(string $field): array => $render->filter("select[name=\"{$field}\"] option:not([value=\"\"])")->each(static fn(Crawler $option): string => $option->text());
 
         expect($options('searched'))->toBe([])
             ->and($options('preloaded'))->toBe(['Fern', 'Ferret'])
@@ -645,7 +645,7 @@ describe('preload()', function (): void {
     });
 
     it('lists fifty options unless optionsLimit() says otherwise', function (): void {
-        $this->seed(...array_map(static fn (int $index): Garden => new Garden(sprintf('Garden %02d', $index)), range(1, 51)));
+        $this->seed(...array_map(static fn(int $index): Garden => new Garden(sprintf('Garden %02d', $index)), range(1, 51)));
 
         $render = $this->renderSchemaComponent(Group::make([Select::make('garden')->relationship('garden', 'name')->searchable()->preload()])->record(Seedling::class));
 
@@ -660,12 +660,12 @@ describe('dynamic options', function (): void {
 
         expect([$this->selectControllerValue($render, 'dynamicSearchResults'), $this->selectControllerValue($render, 'initialNoOptionsMessage')])->toBe($flags);
     })->with([
-        'a static map' => [static fn (): Select => Select::make('garden')->options(['fern' => 'Fern'])->searchable(), ['false', 'true']],
-        'a search closure' => [static fn (): Select => Select::make('garden')->searchable()->getSearchResultsUsing(static fn (): array => []), ['true', 'false']],
-        'a searchable relationship' => [static fn (): Select => Select::make('garden')->relationship('garden', 'name')->searchable(), ['true', 'false']],
-        'a preloaded relationship' => [static fn (): Select => Select::make('garden')->relationship('garden', 'name')->searchable()->preload(), ['true', 'true']],
-        'a preloaded search closure' => [static fn (): Select => Select::make('garden')->searchable()->getSearchResultsUsing(static fn (): array => [])->preload(), ['true', 'true']],
-        'a relationship with no search column' => [static fn (): Select => Select::make('garden')->relationship('garden', 'name')->searchable([]), ['false', 'false']],
+        'a static map' => [static fn(): Select => Select::make('garden')->options(['fern' => 'Fern'])->searchable(), ['false', 'true']],
+        'a search closure' => [static fn(): Select => Select::make('garden')->searchable()->getSearchResultsUsing(static fn(): array => []), ['true', 'false']],
+        'a searchable relationship' => [static fn(): Select => Select::make('garden')->relationship('garden', 'name')->searchable(), ['true', 'false']],
+        'a preloaded relationship' => [static fn(): Select => Select::make('garden')->relationship('garden', 'name')->searchable()->preload(), ['true', 'true']],
+        'a preloaded search closure' => [static fn(): Select => Select::make('garden')->searchable()->getSearchResultsUsing(static fn(): array => [])->preload(), ['true', 'true']],
+        'a relationship with no search column' => [static fn(): Select => Select::make('garden')->relationship('garden', 'name')->searchable([]), ['false', 'false']],
     ]);
 
     it('answers no search result to a client that asks a select no search closure answers for', function (): void {
@@ -680,7 +680,7 @@ describe('dynamic options', function (): void {
 
 describe('option actions', function (): void {
     it('puts a gray create button in the suffix once a create form is declared, and none while the select is disabled', function (): void {
-        $select = static fn (): Select => Select::make('plant')->options(['fern' => 'Fern'])->createOptionUsing(static fn (): string => 'fern');
+        $select = static fn(): Select => Select::make('plant')->options(['fern' => 'Fern'])->createOptionUsing(static fn(): string => 'fern');
         $render = $this->renderSchemaComponent($select()->createOptionForm([TextInput::make('name')]));
 
         expect($render)->toContainButtons(SupportSelectors::SUFFIX_ACTIONS . SupportSelectors::SMALL_ICON_BUTTON . SupportSelectors::GRAY, ['Create'])
@@ -694,10 +694,10 @@ describe('option actions', function (): void {
         $chrome = static function (Testable $tester): array {
             $dialog = $tester->render()->crawler()->filter('dialog[open]');
 
-            return [$dialog->filter('#' . $dialog->attr('aria-labelledby'))->text(), $dialog->filter('footer button')->each(static fn (Crawler $button): string => $button->text())];
+            return [$dialog->filter('#' . $dialog->attr('aria-labelledby'))->text(), $dialog->filter('footer button')->each(static fn(Crawler $button): string => $button->text())];
         };
         $tester = $this->createLiveComponent(SelectOptionActionForm::class)->fillForm(['plant' => 'fern', 'plants' => ['fern']]);
-        $triggers = static fn (string $field): string => sprintf('button[data-live-context-param=\'{"schemaComponent":"form.%s"}\']', $field);
+        $triggers = static fn(string $field): string => sprintf('button[data-live-context-param=\'{"schemaComponent":"form.%s"}\']', $field);
         $render = $tester->render()->crawler();
 
         expect($render)->toContainButtons($triggers('plant'), ['Create', 'Edit'])
@@ -832,7 +832,7 @@ describe('option actions', function (): void {
         $this->seed($fern = new Garden('Fern'), $moss = new Garden('Moss'));
         $host = new RecordMappingHost();
         [$select] = $host->mapping(
-            Select::make('garden')->relationship('garden', 'name', modifyQueryUsing: static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("record.name <> 'Moss'"))->searchable(),
+            Select::make('garden')->relationship('garden', 'name', modifyQueryUsing: static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("record.name <> 'Moss'"))->searchable(),
         )->record(Seedling::class)->getComponents();
 
         $host->data['garden'] = (string) $moss->id;
@@ -865,7 +865,7 @@ describe('option actions', function (): void {
     });
 
     it("writes what the create action's mutateDataUsing() answers, and refuses a path it adds that no component maps", function (string $field, array $data, ?string $written): void {
-        $create = fn () => $this->createLiveComponent(SelectRelationshipForm::class)->callAction(TestAction::make('createOption')->schemaComponent($field), data: $data);
+        $create = fn() => $this->createLiveComponent(SelectRelationshipForm::class)->callAction(TestAction::make('createOption')->schemaComponent($field), data: $data);
 
         if ($written === null) {
             expect($create)->toThrow(LogicException::class, "The [data.unmapped] select's [createOption] action added [nickname] in mutateDataUsing(), but no component of its schema maps those paths, so the default write would drop them. Map each with a component — a Hidden one for a value the user should not type, with required(false) where the record would otherwise require it — or take the write over with createOptionUsing().")
@@ -876,7 +876,7 @@ describe('option actions', function (): void {
 
         $create();
 
-        expect(array_map(static fn (Garden $garden): string => $garden->name, $this->entityManager()->getRepository(Garden::class)->findAll()))->toBe([$written]);
+        expect(array_map(static fn(Garden $garden): string => $garden->name, $this->entityManager()->getRepository(Garden::class)->findAll()))->toBe([$written]);
     })->with([
         'an unmapped path added' => ['unmapped', ['name' => 'Rose'], null],
         'a Hidden path set' => ['hiddenMapped', [], 'Hidden fern'],
@@ -894,16 +894,16 @@ describe('option actions', function (): void {
     });
 
     it("runs the manage-level modifier, then the action's own, each replacing the action only when it answers one, the edit action's as the create action's", function (): void {
-        $select = static fn (): Select => Select::make('plant')->options(['fern' => 'Fern'])->createOptionForm([TextInput::make('name')])->createOptionUsing(static fn (): string => 'fern');
+        $select = static fn(): Select => Select::make('plant')->options(['fern' => 'Fern'])->createOptionForm([TextInput::make('name')])->createOptionUsing(static fn(): string => 'fern');
 
-        expect($this->renderSchemaComponent($select()->manageOptionActions(static fn (Action $action): Action => $action->label('Add a plant'))->createOptionAction(static function (Action $action): void {
+        expect($this->renderSchemaComponent($select()->manageOptionActions(static fn(Action $action): Action => $action->label('Add a plant'))->createOptionAction(static function (Action $action): void {
             $action->color('danger');
         })))->toContainButtons(SupportSelectors::SUFFIX_ACTIONS . SupportSelectors::color('danger'), ['Add a plant'])
-            ->and($this->renderSchemaComponent($select()->createOptionAction(static fn (): Action => Action::make('createOption')->label('Plant something'))))->toContainButtons(SupportSelectors::SUFFIX_ACTIONS, ['Plant something'])
-            ->and(fn () => $this->renderSchemaComponent($select()->createOptionAction(static fn (): string => 'not an action')))
+            ->and($this->renderSchemaComponent($select()->createOptionAction(static fn(): Action => Action::make('createOption')->label('Plant something'))))->toContainButtons(SupportSelectors::SUFFIX_ACTIONS, ['Plant something'])
+            ->and(fn() => $this->renderSchemaComponent($select()->createOptionAction(static fn(): string => 'not an action')))
             ->toThrow(RuntimeError::class, 'An option action modifier on ' . Select::class . ' must return an ' . Action::class . ' instance or null.')
             ->and($this->renderSchemaComponent(
-                Select::make('plant')->options(['fern' => 'Fern'])->editOptionForm([TextInput::make('name')])->editOptionAction(static fn (Action $action): Action => $action->label('Revise')),
+                Select::make('plant')->options(['fern' => 'Fern'])->editOptionForm([TextInput::make('name')])->editOptionAction(static fn(Action $action): Action => $action->label('Revise')),
                 ['plant' => 'fern'],
             ))->toContainButtons(SupportSelectors::SUFFIX_ACTIONS, ['Revise']);
     });
@@ -944,7 +944,7 @@ describe('option actions', function (): void {
     });
 
     it('refuses by name a created option whose identifier is incomplete, writing nothing', function (string $record, string $field, array $data, string $class, string $advice): void {
-        expect(fn () => $this->createLiveComponent(SelectBerthForm::class, ['record' => $record])->callAction(TestAction::make('createOption')->schemaComponent($field), data: $data))
+        expect(fn() => $this->createLiveComponent(SelectBerthForm::class, ['record' => $record])->callAction(TestAction::make('createOption')->schemaComponent($field), data: $data))
             ->toThrow(LogicException::class, "The [{$field}] select created a [{$class}] whose identifier is incomplete, so no option could name it. Put every identifier field in createOptionForm().{$advice}")
             ->and($this->entityManager()->getRepository($class)->count([]))->toBe(0);
     })->with([
@@ -967,19 +967,19 @@ describe('relationship search and labels', function (): void {
 
         $this->seed(...$moorings);
         [$select] = new RecordMappingHost()->mapping(
-            Select::make('mooring')->relationship('mooring', 'label', modifyQueryUsing: static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("record.label <> 'Hidden'"))->searchable(['pier', 'label']),
+            Select::make('mooring')->relationship('mooring', 'label', modifyQueryUsing: static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("record.label <> 'Hidden'"))->searchable(['pier', 'label']),
         )->record(Berth::class)->getComponents();
 
         expect(array_values($select->getSearchResults('north')))->toBe(['North view', 'Quiet']);
 
-        $searches = array_values(array_filter($this->statementsRun(), static fn (string $sql): bool => str_contains($sql, ' LIKE ')));
+        $searches = array_values(array_filter($this->statementsRun(), static fn(string $sql): bool => str_contains($sql, ' LIKE ')));
 
         expect($searches)->toHaveCount(1);
     });
 
     it('answers no search result, without a statement, for a relationship with no column to search', function (): void {
         [$select] = new RecordMappingHost()->mapping(
-            Select::make('garden')->relationship('garden')->getOptionLabelFromRecordUsing(static fn (Garden $garden): string => $garden->name)->searchable(),
+            Select::make('garden')->relationship('garden')->getOptionLabelFromRecordUsing(static fn(Garden $garden): string => $garden->name)->searchable(),
         )->record(Seedling::class)->getComponents();
         $this->seed(new Garden('Fern'));
 
@@ -989,11 +989,11 @@ describe('relationship search and labels', function (): void {
 
     it('caps the search results at optionsLimit(), or at the limit the scope set, which the control then speaks, and lists the map of a select with no search column in full', function (): void {
         $this->seed(new Garden('Fern'), new Garden('Fernando'), new Garden('Ferret'));
-        $limitedToOne = static fn (QueryBuilder $query): QueryBuilder => $query->setMaxResults(1);
+        $limitedToOne = static fn(QueryBuilder $query): QueryBuilder => $query->setMaxResults(1);
         [$limited, $scoped, $untitled] = new RecordMappingHost()->mapping(
             Select::make('limited')->relationship('garden', 'name')->searchable()->optionsLimit(2),
             Select::make('scoped')->relationship('garden', 'name', modifyQueryUsing: $limitedToOne)->searchable()->optionsLimit(2),
-            Select::make('untitled')->relationship('garden')->getOptionLabelFromRecordUsing(static fn (Garden $garden): string => $garden->name)->searchable()->preload()->optionsLimit(1),
+            Select::make('untitled')->relationship('garden')->getOptionLabelFromRecordUsing(static fn(Garden $garden): string => $garden->name)->searchable()->preload()->optionsLimit(1),
         )->record(Seedling::class)->getComponents();
 
         expect(array_values($limited->getSearchResults('fer')))->toBe(['Fern', 'Fernando'])
@@ -1004,7 +1004,7 @@ describe('relationship search and labels', function (): void {
             Select::make('garden')->relationship('garden', 'name', modifyQueryUsing: $limitedToOne)->searchable()->preload()->optionsLimit(2),
         ])->record(Seedling::class));
 
-        expect($render->filter(Selectors::JS_CONTROL . ' option:not([value=""])')->each(static fn (Crawler $option): string => $option->text()))->toBe(['Fern'])
+        expect($render->filter(Selectors::JS_CONTROL . ' option:not([value=""])')->each(static fn(Crawler $option): string => $option->text()))->toBe(['Fern'])
             ->and($this->selectControllerValue($render, 'optionsLimit'))->toBe('1');
     });
 
@@ -1012,19 +1012,19 @@ describe('relationship search and labels', function (): void {
         $this->seed(new Garden('Moss'), new Garden('Fern'));
         [$titled, $ordered, $labelled] = new RecordMappingHost()->mapping(
             Select::make('titled')->relationship('garden', 'name')->searchable(),
-            Select::make('ordered')->relationship('garden', 'name', modifyQueryUsing: static fn (QueryBuilder $query): QueryBuilder => $query->orderBy('record.name', SortDirection::Descending))->searchable(),
-            Select::make('labelled')->relationship('garden', 'name')->getOptionLabelFromRecordUsing(static fn (Garden $garden): string => "{$garden->name} garden")->searchable()->preload(),
+            Select::make('ordered')->relationship('garden', 'name', modifyQueryUsing: static fn(QueryBuilder $query): QueryBuilder => $query->orderBy('record.name', SortDirection::Descending))->searchable(),
+            Select::make('labelled')->relationship('garden', 'name')->getOptionLabelFromRecordUsing(static fn(Garden $garden): string => "{$garden->name} garden")->searchable()->preload(),
         )->record(Seedling::class)->getComponents();
 
         expect(array_values($titled->getSearchResults('')))->toBe(['Fern', 'Moss'])
-            ->and(array_filter($this->statementsRun(), static fn (string $sql): bool => str_contains($sql, 'ORDER BY')))->toHaveCount(1)
+            ->and(array_filter($this->statementsRun(), static fn(string $sql): bool => str_contains($sql, 'ORDER BY')))->toHaveCount(1)
             ->and(array_values($ordered->getSearchResults('')))->toBe(['Moss', 'Fern']);
 
         $read = count($this->statementsRun());
 
         expect(array_values($labelled->getSearchResults('')))->toEqualCanonicalizing(['Moss garden', 'Fern garden'])
             ->and(array_values($labelled->getOptions()))->toEqualCanonicalizing(['Moss garden', 'Fern garden'])
-            ->and(array_filter(array_slice($this->statementsRun(), $read), static fn (string $sql): bool => str_contains($sql, 'ORDER BY')))->toBe([]);
+            ->and(array_filter(array_slice($this->statementsRun(), $read), static fn(string $sql): bool => str_contains($sql, 'ORDER BY')))->toBe([]);
     });
 
     it('hands the scope the typed term as $search, and null outside a search', function (): void {
@@ -1050,24 +1050,24 @@ describe('relationship search and labels', function (): void {
 
         expect($component->getOptionLabelFromRelationship())->toBe($label);
     })->with([
-        'the title attribute' => [fn (): Select => Select::make('garden')->relationship('garden', 'name'), 'Fern'],
-        'the record-label callback' => [fn (): Select => Select::make('garden')->relationship('garden', 'name')->getOptionLabelFromRecordUsing(static fn (Garden $garden): string => "{$garden->name} garden"), 'Fern garden'],
-        'a scope that hides it' => [fn (): Select => Select::make('garden')->relationship('garden', 'name', modifyQueryUsing: static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("record.name <> 'Fern'")), null],
+        'the title attribute' => [fn(): Select => Select::make('garden')->relationship('garden', 'name'), 'Fern'],
+        'the record-label callback' => [fn(): Select => Select::make('garden')->relationship('garden', 'name')->getOptionLabelFromRecordUsing(static fn(Garden $garden): string => "{$garden->name} garden"), 'Fern garden'],
+        'a scope that hides it' => [fn(): Select => Select::make('garden')->relationship('garden', 'name', modifyQueryUsing: static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("record.name <> 'Fern'")), null],
     ]);
 
     it('labels only the scoped rows of a list in no particular order, drops a nested array or an object from it, and runs no statement when nothing scalar is left', function (): void {
         $this->seed($fern = new Garden('Fern'), $moss = new Garden('Moss'));
         [$select] = new RecordMappingHost()->mapping(
-            Select::make('garden')->relationship('garden', 'name', modifyQueryUsing: static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("record.name <> 'Moss'")),
+            Select::make('garden')->relationship('garden', 'name', modifyQueryUsing: static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("record.name <> 'Moss'")),
         )->record(Seedling::class)->getComponents();
 
         expect($select->getOptionLabelsFromRelationship([(string) $fern->id, (string) $moss->id, ['nested'], new stdClass()]))->toBe([$fern->id => 'Fern'])
-            ->and(array_filter($this->statementsRun(), static fn (string $sql): bool => str_contains($sql, 'ORDER BY')))->toBe([]);
+            ->and(array_filter($this->statementsRun(), static fn(string $sql): bool => str_contains($sql, 'ORDER BY')))->toBe([]);
 
         $this->seed();
 
         expect($select->getOptions())->toBe([$fern->id => 'Fern'])
-            ->and(array_filter($this->statementsRun(), static fn (string $sql): bool => str_contains($sql, 'ORDER BY')))->toHaveCount(1);
+            ->and(array_filter($this->statementsRun(), static fn(string $sql): bool => str_contains($sql, 'ORDER BY')))->toHaveCount(1);
 
         $this->seed();
 
@@ -1084,7 +1084,7 @@ describe('search columns', function (): void {
             Select::make('embedded')->relationship('parent', 'name')->searchable(['origin.nursery']),
         )->record(PropagatedCutting::class)->getComponents();
 
-        expect(fn (): array => $hop->getSearchResults('rose'))->toThrow(LogicException::class, 'The [hop] field searches relationship("parent") by [parent.name], which is not a mapped field of ' . PropagatedCutting::class . ". A search column must be a field the target entity maps (or an embeddable's, as address.city) — searching through an association or a virtual property is not supported.")
+        expect(fn(): array => $hop->getSearchResults('rose'))->toThrow(LogicException::class, 'The [hop] field searches relationship("parent") by [parent.name], which is not a mapped field of ' . PropagatedCutting::class . ". A search column must be a field the target entity maps (or an embeddable's, as address.city) — searching through an association or a virtual property is not supported.")
             ->and(array_values($embedded->getSearchResults('kew')))->toBe(['Rose']);
     });
 
@@ -1101,12 +1101,12 @@ describe('search columns', function (): void {
         )->record(LighthouseLog::class)->getComponents();
 
         expect(array_values($select->getOptions()))->toEqualCanonicalizing(['Zeta', 'Alpha'])
-            ->and(array_filter($this->statementsRun(), static fn (string $sql): bool => str_contains($sql, 'ORDER BY')))->toBe([]);
+            ->and(array_filter($this->statementsRun(), static fn(string $sql): bool => str_contains($sql, 'ORDER BY')))->toBe([]);
 
         $this->seed();
 
         expect($named->getOptions())->toHaveCount(2)
-            ->and(array_filter($this->statementsRun(), static fn (string $sql): bool => str_contains($sql, 'ORDER BY')))->toHaveCount(1);
+            ->and(array_filter($this->statementsRun(), static fn(string $sql): bool => str_contains($sql, 'ORDER BY')))->toHaveCount(1);
     });
 });
 
@@ -1149,15 +1149,15 @@ describe('ignoreRecord', function (): void {
 
         expect(array_values($select->getOptions()))->toBe($labels);
     })->with([
-        'a create form bound to the class' => [fn (): string => PropagatedCutting::class, 'parent', 'name', fn (): array => [new PropagatedCutting('Rose'), new PropagatedCutting('Bud')], ['Bud', 'Rose']],
-        'a record whose generated id is pending' => [fn (): PropagatedCutting => new PropagatedCutting('Sprig'), 'parent', 'name', fn (): array => [new PropagatedCutting('Rose'), new PropagatedCutting('Bud')], ['Bud', 'Rose']],
-        'a record whose assigned key is still blank' => [fn (): CaselessHandle => new CaselessHandle(''), 'alias', 'handle', fn (): array => [new CaselessHandle('north'), new CaselessHandle('south')], ['north', 'south']],
+        'a create form bound to the class' => [fn(): string => PropagatedCutting::class, 'parent', 'name', fn(): array => [new PropagatedCutting('Rose'), new PropagatedCutting('Bud')], ['Bud', 'Rose']],
+        'a record whose generated id is pending' => [fn(): PropagatedCutting => new PropagatedCutting('Sprig'), 'parent', 'name', fn(): array => [new PropagatedCutting('Rose'), new PropagatedCutting('Bud')], ['Bud', 'Rose']],
+        'a record whose assigned key is still blank' => [fn(): CaselessHandle => new CaselessHandle(''), 'alias', 'handle', fn(): array => [new CaselessHandle('north'), new CaselessHandle('south')], ['north', 'south']],
     ]);
 
     it('refuses by name a bound record of another class than the target', function (): void {
         [$select] = new RecordMappingHost()->mapping(Select::make('garden')->relationship('garden', 'name', ignoreRecord: true))->record(new Seedling('Sprout'))->getComponents();
 
-        expect(fn (): array => $select->getOptions())->toThrow(LogicException::class, 'The [garden] field declares relationship("garden", ignoreRecord: true), which needs a self-referential association: the bound record is a ' . Seedling::class . ' while the options are ' . Garden::class . ', so its identifier names no row this query could exclude.');
+        expect(fn(): array => $select->getOptions())->toThrow(LogicException::class, 'The [garden] field declares relationship("garden", ignoreRecord: true), which needs a self-referential association: the bound record is a ' . Seedling::class . ' while the options are ' . Garden::class . ', so its identifier names no row this query could exclude.');
     });
 
     it('validates an untouched selection naming the bound record, as a stored self-parent does, and refuses a key no row holds, searchable or not', function (bool $isSearchable): void {
@@ -1174,7 +1174,7 @@ describe('ignoreRecord', function (): void {
 
         $host->data['parent'] = '999999';
 
-        expect(fn (): object => $schema->getData())->toThrow(ValidationException::class);
+        expect(fn(): object => $schema->getData())->toThrow(ValidationException::class);
     })->with([
         'a select listing every option' => [false],
         'a searchable select' => [true],
@@ -1191,17 +1191,17 @@ describe('composite relationship targets', function (): void {
             ->and($this->statementsRun())->toHaveCount($statements);
     })->with([
         'a single identifier' => [
-            fn (): Select => Select::make('plants')->multiple()->relationship('plants', 'name'),
+            fn(): Select => Select::make('plants')->multiple()->relationship('plants', 'name'),
             Garden::class,
-            fn (): array => [new Plant('Fern')],
-            fn (array $entities): array => [(string) $entities[0]->id, ...array_map(static fn (int $index): string => (string) (1_000_000 + $index), range(1, 500))],
+            fn(): array => [new Plant('Fern')],
+            fn(array $entities): array => [(string) $entities[0]->id, ...array_map(static fn(int $index): string => (string) (1_000_000 + $index), range(1, 500))],
             1,
         ],
         'an association plus a scalar' => [
-            fn (): Select => Select::make('allotment')->relationship('allotment', 'number'),
+            fn(): Select => Select::make('allotment')->relationship('allotment', 'number'),
             Seedling::class,
-            fn (): array => [new Allotment(new Garden('Plot'), 1)],
-            fn (array $entities): array => ["{$entities[0]->garden->id}~1", ...array_map(static fn (int $index): string => "999999~{$index}", range(1, 500))],
+            fn(): array => [new Allotment(new Garden('Plot'), 1)],
+            fn(array $entities): array => ["{$entities[0]->garden->id}~1", ...array_map(static fn(int $index): string => "999999~{$index}", range(1, 500))],
             2,
         ],
     ]);
@@ -1240,7 +1240,7 @@ describe('composite relationship targets', function (): void {
 });
 
 it('translates the labels of boolean() and the max-items message given as messages', function (): void {
-    $options = static fn (Crawler $render): array => $render->filter('option')->each(static fn (Crawler $option): array => [$option->attr('value'), $option->text()]);
+    $options = static fn(Crawler $render): array => $render->filter('option')->each(static fn(Crawler $option): array => [$option->attr('value'), $option->text()]);
 
     expect($options($this->renderSchemaComponent(Select::make('done')->boolean(t('select.yes', [], 'fixtures-forms'), t('select.no', [], 'fixtures-forms'), t('select.either', [], 'fixtures-forms')))))
         ->toBe([['', 'Either (translated)'], ['1', 'Done (translated)'], ['0', 'Open (translated)']])

@@ -48,9 +48,9 @@ trait HasRelationship
         $this->modifyRelationshipQueryUsing = $modifyQueryUsing;
         $this->cachedRelationshipOptions = null;
 
-        $this->options(static fn (self $component): array => $component->getOptionsFromRelationship());
+        $this->options(static fn(self $component): array => $component->getOptionsFromRelationship());
 
-        $this->loadStateFromRelationshipsUsing(static fn (self $component, object $record): mixed => $component->getStateFromRelationship($record));
+        $this->loadStateFromRelationshipsUsing(static fn(self $component, object $record): mixed => $component->getStateFromRelationship($record));
 
         $this->saveRelationshipsUsing(static function (self $component, object $record, mixed $state): void {
             $component->saveStateToRelationship($record, $state);
@@ -406,7 +406,7 @@ trait HasRelationship
             }
         }
 
-        $removed = array_values(array_filter($current, static fn (object $member): bool => ! in_array($member, $desired, true)));
+        $removed = array_values(array_filter($current, static fn(object $member): bool => ! in_array($member, $desired, true)));
 
         if ($removed !== []) {
             $this->assertOwningSideKeepsTheRecord($target);

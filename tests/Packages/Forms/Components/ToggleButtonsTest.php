@@ -24,7 +24,7 @@ describe('rendering', function (): void {
     it('renders one input wired by its id to the button label right after it, per option', function (bool $grouped): void {
         $render = $this->renderSchemaComponent(ToggleButtons::make('level')->options(['low' => 'Low', 'high' => 'High'])->grouped($grouped));
 
-        expect($render->filter(Selectors::TOGGLE_BUTTONS_OPTION)->each(static fn (Crawler $label): string => $label->attr('for') . ': ' . $label->text()))
+        expect($render->filter(Selectors::TOGGLE_BUTTONS_OPTION)->each(static fn(Crawler $label): string => $label->attr('for') . ': ' . $label->text()))
             ->toBe(['schema.level-low: Low', 'schema.level-high: High'])
             ->and($render)->toContainElement('input#schema\.level-low[value="low"]' . SchemasSelectors::boundTo('data.level') . ' + label[for="schema.level-low"]')
             ->toContainElement('input#schema\.level-high[value="high"]' . SchemasSelectors::boundTo('data.level') . ' + label[for="schema.level-high"]');
@@ -78,7 +78,7 @@ describe('rendering', function (): void {
             ->and($render->filter('[role="radiogroup"][aria-labelledby="form.confirmed-label"]:not([aria-invalid])'))->toHaveCount(1)
             ->and($render->filter('input[data-model$="data.groupedCode"][aria-invalid="true"]'))->toHaveCount(2)
             ->and($render->filter('[role="radiogroup"][aria-labelledby="form.groupedCode-label"]:not([aria-invalid])'))->toHaveCount(1)
-            ->and($render->filter('[role="radiogroup"][aria-invalid]')->each(static fn (Crawler $group): string => $group->attr('aria-labelledby') . '=' . $group->attr('aria-invalid')))
+            ->and($render->filter('[role="radiogroup"][aria-invalid]')->each(static fn(Crawler $group): string => $group->attr('aria-labelledby') . '=' . $group->attr('aria-invalid')))
             ->toBe(['form.size-label=true', 'form.level-label=true'])
             ->and($render->filter('[role="group"][aria-invalid]'))->toHaveCount(0)
             ->and($render)->toContainElement('[role="radiogroup"][aria-labelledby="form.level-label"][aria-describedby="form.level-error form.level-required"]')
@@ -86,7 +86,7 @@ describe('rendering', function (): void {
     });
 
     it('describes its group and every input by its helper text and required description, and marks a single, required, enabled group aria-required, never a multiple or a disabled one', function (bool $grouped): void {
-        $field = static fn (): ToggleButtons => ToggleButtons::make('level')->options(['low' => 'Low', 'high' => 'High'])->helperText('Pick one.')->required()->grouped($grouped);
+        $field = static fn(): ToggleButtons => ToggleButtons::make('level')->options(['low' => 'Low', 'high' => 'High'])->helperText('Pick one.')->required()->grouped($grouped);
         $described = '[aria-describedby="schema.level-helper-text schema.level-required"]';
         $single = $this->renderSchemaComponent($field());
 
@@ -97,8 +97,8 @@ describe('rendering', function (): void {
     })->with('variants');
 
     it('marks each enabled input of a single, required field required, none of a multiple or a disabled field, and keeps them inside a collapsible section', function (bool $grouped): void {
-        $field = static fn (): ToggleButtons => ToggleButtons::make('level')->options(['low' => 'Low', 'high' => 'High'])->disableOptionWhen(static fn (string $value): bool => $value === 'high')->required()->grouped($grouped);
-        $required = static fn (Crawler $render): array => $render->filter('input[value="low"], input[value="high"]')->each(static fn (Crawler $input): ?string => $input->attr('required'));
+        $field = static fn(): ToggleButtons => ToggleButtons::make('level')->options(['low' => 'Low', 'high' => 'High'])->disableOptionWhen(static fn(string $value): bool => $value === 'high')->required()->grouped($grouped);
+        $required = static fn(Crawler $render): array => $render->filter('input[value="low"], input[value="high"]')->each(static fn(Crawler $input): ?string => $input->attr('required'));
 
         expect($required($this->renderSchemaComponent($field())))->toBe(['', null])
             ->and($required($this->renderSchemaComponent($field()->multiple())))->toBe([null, null])
@@ -107,7 +107,7 @@ describe('rendering', function (): void {
     })->with('variants');
 
     it("marks a refused option disabled on its input and its label's class, not by a label attribute, and every option of a disabled field", function (bool $grouped): void {
-        $render = $this->renderSchemaComponent(ToggleButtons::make('level')->options(['low' => 'Low', 'high' => 'High'])->disableOptionWhen(fn (string $value): bool => $value === 'high')->grouped($grouped));
+        $render = $this->renderSchemaComponent(ToggleButtons::make('level')->options(['low' => 'Low', 'high' => 'High'])->disableOptionWhen(fn(string $value): bool => $value === 'high')->grouped($grouped));
 
         expect($render)
             ->toContainElement('input[value="high"][disabled] + label' . SupportSelectors::DISABLED . '[aria-disabled="true"]:not([disabled])', 'High')
@@ -129,7 +129,7 @@ describe('rendering', function (): void {
     it('shows no label text and names each button by its label stripped of tags, keeping its icon', function (bool $grouped): void {
         $render = $this->renderSchemaComponent(ToggleButtons::make('level')->options(['bold' => new Markup('<b>Bold</b> ', 'UTF-8'), 'plain' => 'Plain'])->icons(['bold' => 'support:star'])->hiddenButtonLabels()->grouped($grouped));
 
-        expect($render->filter(Selectors::TOGGLE_BUTTONS_OPTION)->each(static fn (Crawler $label): string => $label->attr('aria-label') . ': ' . $label->text()))
+        expect($render->filter(Selectors::TOGGLE_BUTTONS_OPTION)->each(static fn(Crawler $label): string => $label->attr('aria-label') . ': ' . $label->text()))
             ->toBe(['Bold: Star', 'Plain: '])
             ->and($this->renderSchemaComponent(ToggleButtons::make('level')->options(['plain' => 'Plain'])->grouped($grouped)))
             ->toContainElement(Selectors::TOGGLE_BUTTONS_OPTION . ':not([aria-label])', 'Plain');
@@ -186,7 +186,7 @@ describe('grouped', function (): void {
         $options = ['low' => 'Low', 'high' => 'High'];
         $single = $this->renderSchemaComponent(ToggleButtons::make('level')->options($options)->grouped()->autofocus());
 
-        expect($single->filter('[autofocus]')->each(static fn (Crawler $node): string => $node->nodeName() . ':' . $node->attr('value')))->toBe(['input:low'])
+        expect($single->filter('[autofocus]')->each(static fn(Crawler $node): string => $node->nodeName() . ':' . $node->attr('value')))->toBe(['input:low'])
             ->and($this->renderSchemaComponent(ToggleButtons::make('level')->options($options)->grouped()->autofocus()->multiple()))->not->toContainElement('[autofocus]')
             ->and($this->renderSchemaComponent(ToggleButtons::make('level')->options($options)->grouped()))->not->toContainElement('[autofocus]');
     });
@@ -197,7 +197,7 @@ describe('multiple()', function (): void {
         $tester = $this->createLiveComponent(BoolFieldsForm::class);
 
         expect($tester->component()->data['channels'])->toBe([])
-            ->and($tester->render()->crawler()->filter('input[value="email"], input[value="sms"]')->each(static fn (Crawler $input): ?string => $input->attr('data-model')))
+            ->and($tester->render()->crawler()->filter('input[value="email"], input[value="sms"]')->each(static fn(Crawler $input): ?string => $input->attr('data-model')))
             ->toBe(['norender|data.channels', 'norender|data.channels']);
     });
 });
@@ -221,7 +221,7 @@ describe('boolean()', function (): void {
         expect($this->renderSchemaComponent(ToggleButtons::make('confirmed')->boolean()))
             ->toContainElement('input[value="1"] + label' . SupportSelectors::color('success'), 'check-20-solid Yes')
             ->toContainElement('input[value="0"] + label' . SupportSelectors::color('danger'), 'x-mark-20-solid No')
-            ->and($this->renderSchemaComponent(ToggleButtons::make('confirmed')->boolean('On', 'Off'))->filter(Selectors::TOGGLE_BUTTONS_OPTION)->each(static fn (Crawler $label): string => $label->text()))
+            ->and($this->renderSchemaComponent(ToggleButtons::make('confirmed')->boolean('On', 'Off'))->filter(Selectors::TOGGLE_BUTTONS_OPTION)->each(static fn(Crawler $label): string => $label->text()))
             ->toBe(['check-20-solid On', 'x-mark-20-solid Off']);
     });
 
@@ -267,22 +267,22 @@ describe('validation', function (): void {
         $schema = $this->host->mapping($field());
         $this->host->data = ['pick' => $raw];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception) use ($message): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception) use ($message): void {
             expect($exception->getErrors())->toBe(['data.pick' => [$message]]);
         });
     })->with([
-        'a stray value' => [fn (): ToggleButtons => ToggleButtons::make('pick')->options(['low' => 'Low']), 'tampered', 'The value you selected is not a valid choice.'],
-        'a list holding a stray value' => [fn (): ToggleButtons => ToggleButtons::make('pick')->options(['low' => 'Low'])->multiple(), ['low', 'tampered'], 'One or more of the given values is invalid.'],
-        'an option disabled though listed' => [fn (): ToggleButtons => ToggleButtons::make('pick')->options(['low' => 'Low', 'high' => 'High'])->disableOptionWhen(fn (string $value): bool => $value === 'high'), 'high', 'The value you selected is not a valid choice.'],
-        'a value no enum case matches' => [fn (): ToggleButtons => ToggleButtons::make('pick')->enum(StringBackedLetter::class), 'z', 'The value you selected is not a valid choice.'],
-        'a list no enum case matches' => [fn (): ToggleButtons => ToggleButtons::make('pick')->enum(StringBackedLetter::class)->multiple(), ['z'], 'One or more of the given values is invalid.'],
+        'a stray value' => [fn(): ToggleButtons => ToggleButtons::make('pick')->options(['low' => 'Low']), 'tampered', 'The value you selected is not a valid choice.'],
+        'a list holding a stray value' => [fn(): ToggleButtons => ToggleButtons::make('pick')->options(['low' => 'Low'])->multiple(), ['low', 'tampered'], 'One or more of the given values is invalid.'],
+        'an option disabled though listed' => [fn(): ToggleButtons => ToggleButtons::make('pick')->options(['low' => 'Low', 'high' => 'High'])->disableOptionWhen(fn(string $value): bool => $value === 'high'), 'high', 'The value you selected is not a valid choice.'],
+        'a value no enum case matches' => [fn(): ToggleButtons => ToggleButtons::make('pick')->enum(StringBackedLetter::class), 'z', 'The value you selected is not a valid choice.'],
+        'a list no enum case matches' => [fn(): ToggleButtons => ToggleButtons::make('pick')->enum(StringBackedLetter::class)->multiple(), ['z'], 'One or more of the given values is invalid.'],
     ]);
 
     it("refuses a multiple field's raw state that is not a list", function (): void {
         $schema = $this->host->mapping(ToggleButtons::make('pick')->options(['low' => 'Low'])->multiple());
         $this->host->data = ['pick' => 'low'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.pick' => ['This value should be of type array.']]);
         });
     });
@@ -291,7 +291,7 @@ describe('validation', function (): void {
         $schema = $this->host->mapping(ToggleButtons::make('pick')->options(['low' => 'Low']), ToggleButtons::make('needed')->options(['low' => 'Low'])->required());
         $this->host->data = ['pick' => '', 'needed' => ''];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.needed' => ['This value should not be blank.']]);
         });
     });
@@ -304,7 +304,7 @@ describe('validation', function (): void {
         );
         $this->host->data = ['listed' => 'low', 'unlisted' => 'high', 'free' => 'high'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.listed' => ['The value you selected is not a valid choice.']]);
         });
     });
@@ -317,14 +317,14 @@ describe('validation', function (): void {
 
         $this->host->data = ['pick' => 'low'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(LogicException::class, 'Sylament failed to validate the [data.pick] toggle buttons because it has no options() configuration.');
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(LogicException::class, 'Sylament failed to validate the [data.pick] toggle buttons because it has no options() configuration.');
     });
 
     it('applies nested constraints to each item of a multiple field', function (): void {
         $schema = $this->host->mapping(ToggleButtons::make('pick')->options(['a' => 'A', 'bb' => 'BB'])->multiple()->nestedRecursiveConstraints([new Length(max: 1)]));
         $this->host->data = ['pick' => ['a', 'bb']];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.pick' => ['This value is too long. It should have 1 character or less.']]);
         });
 
@@ -336,7 +336,7 @@ describe('validation', function (): void {
 
 describe('required()', function (): void {
     it('describes a required, enabled field to a screen reader as needing at least one option', function (): void {
-        $field = static fn (): ToggleButtons => ToggleButtons::make('level')->options(['low' => 'Low'])->required();
+        $field = static fn(): ToggleButtons => ToggleButtons::make('level')->options(['low' => 'Low'])->required();
         $description = Selectors::FIELD_WRAPPER . ' span' . SupportSelectors::SCREEN_READER_ONLY . '[id="schema.level-required"]';
 
         expect($this->renderSchemaComponent($field()))->toContainElement($description, 'Select at least one option.')
@@ -353,7 +353,7 @@ describe('required()', function (): void {
         );
         $host->data = ['single' => null, 'many' => [], 'no' => 0, 'submittedNo' => '0'];
 
-        expect(fn () => $host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.single' => ['This value should not be blank.'],
                 'data.many' => ['This value should not be blank.'],

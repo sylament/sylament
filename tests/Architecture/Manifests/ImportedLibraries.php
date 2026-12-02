@@ -31,7 +31,7 @@ final class ImportedLibraries
      */
     public static function specifiersIn(string $source): array
     {
-        return array_values(array_filter(self::allSpecifiersIn($source), static fn (string $specifier): bool => 1 !== preg_match('#^(?:\.|/|[a-z][a-z0-9+.-]*:)#i', $specifier)));
+        return array_values(array_filter(self::allSpecifiersIn($source), static fn(string $specifier): bool => 1 !== preg_match('#^(?:\.|/|[a-z][a-z0-9+.-]*:)#i', $specifier)));
     }
 
     /**
@@ -39,7 +39,7 @@ final class ImportedLibraries
      */
     public static function relativeSpecifiersIn(string $source): array
     {
-        return array_values(array_filter(self::allSpecifiersIn($source), static fn (string $specifier): bool => str_starts_with($specifier, '.')));
+        return array_values(array_filter(self::allSpecifiersIn($source), static fn(string $specifier): bool => str_starts_with($specifier, '.')));
     }
 
     /**
@@ -65,7 +65,7 @@ final class ImportedLibraries
 
         foreach (self::workspaces($packages) as $package => $assets) {
             $imported = array_values(array_diff(self::importedBy($assets), self::EXEMPT));
-            $declared = array_keys(array_filter(self::importmap($assets), static fn (string $constraint): bool => !str_starts_with($constraint, self::PATH_PREFIX)));
+            $declared = array_keys(array_filter(self::importmap($assets), static fn(string $constraint): bool => !str_starts_with($constraint, self::PATH_PREFIX)));
             $declared = array_values(array_diff($declared, ['@hotwired/stimulus']));
 
             foreach (array_diff($imported, $declared) as $name) {
@@ -124,7 +124,7 @@ final class ImportedLibraries
 
         foreach ($declarations as $name => $byPackage) {
             if (count(array_unique($byPackage)) > 1) {
-                $conflicts[] = "{$name}: " . implode(', ', array_map(static fn (string $package, string $constraint): string => "{$package} {$constraint}", array_keys($byPackage), $byPackage));
+                $conflicts[] = "{$name}: " . implode(', ', array_map(static fn(string $package, string $constraint): string => "{$package} {$constraint}", array_keys($byPackage), $byPackage));
             }
         }
 

@@ -40,8 +40,7 @@ class EditableLarderJarTable implements InteractsWithTable
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     #[Required]
     public function setTableColumnStateLogger(#[Autowire(service: WriteLog::class)] LoggerInterface $logger): void
@@ -57,7 +56,7 @@ class EditableLarderJarTable implements InteractsWithTable
                 TextInputColumn::make('label')
                     ->constraint(new Length(max: 12))
                     ->validationMessages([Length::class => ['maxMessage' => 'Keep the label to {{ limit }} characters.']])
-                    ->disabled(static fn (LarderJar $record): bool => $record->seal === JarSeal::Wax)
+                    ->disabled(static fn(LarderJar $record): bool => $record->seal === JarSeal::Wax)
                     ->beforeStateUpdated(function (TextInputColumn $column, LarderJar $record, mixed $state): void {
                         $this->hookLog->record(sprintf('before the label of %s: %s replaces %s', $record->label, var_export($state, true), var_export($column->getState(), true)));
                     })

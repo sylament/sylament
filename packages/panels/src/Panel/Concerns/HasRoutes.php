@@ -194,7 +194,7 @@ trait HasRoutes
      */
     public function getRootPage(): ?string
     {
-        return array_find($this->getPages(), static fn (string $page): bool => mb_trim($page::getRoutePath(), '/') === '');
+        return array_find($this->getPages(), static fn(string $page): bool => mb_trim($page::getRoutePath(), '/') === '');
     }
 
     /**
@@ -204,7 +204,7 @@ trait HasRoutes
     {
         $host = $this->getRouteUrlGenerator()->getContext()->getHost();
 
-        return array_find($this->domains, static fn (string $domain): bool => mb_strtolower($domain) === $host)
+        return array_find($this->domains, static fn(string $domain): bool => mb_strtolower($domain) === $host)
             ?? array_first($this->domains)
             ?? throw new LogicException(sprintf('Panel "%s" has no domain to name its routes after.', $this->getId()));
     }

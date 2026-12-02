@@ -17,14 +17,14 @@ it('closes the records with a header row naming the summarized columns, a row fo
     $crawler = $tester->render()->crawler();
     $header = $crawler->filter(Selectors::summaryRow('header'));
 
-    expect($crawler->filter(Selectors::BODY_ROW)->each(static fn (Crawler $row): string => (string) $row->attr('id')))->toBe([
+    expect($crawler->filter(Selectors::BODY_ROW)->each(static fn(Crawler $row): string => (string) $row->attr('id')))->toBe([
         $crawler->filter(Selectors::ROW)->eq(0)->attr('id'),
         $crawler->filter(Selectors::ROW)->eq(1)->attr('id'),
         "{$hostId}.table.summary.header",
         "{$hostId}.table.summary.page",
         "{$hostId}.table.summary.all",
     ])
-        ->and($header->children()->each(static fn (Crawler $cell): string => $cell->nodeName() . ' ' . $cell->attr('scope') . ' ' . $cell->text()))->toBe(['th col Summary', 'th col Position', 'th col Sealed on', 'th col Seal', 'th col Larder'])
+        ->and($header->children()->each(static fn(Crawler $cell): string => $cell->nodeName() . ' ' . $cell->attr('scope') . ' ' . $cell->text()))->toBe(['th col Summary', 'th col Position', 'th col Sealed on', 'th col Seal', 'th col Larder'])
         ->and($crawler->filter(Selectors::summaryRow('page') . ' ' . Selectors::SUMMARY_HEADING)->text())->toBe('This page')
         ->and($crawler->filter(Selectors::summaryRow('all') . ' ' . Selectors::SUMMARY_HEADING)->text())->toBe('All larder jars');
 });
@@ -43,7 +43,7 @@ it('leaves a blank cell, no column header, over a column nothing summarizes or w
 
     $cells = $this->createLiveComponent(SummarizedJarTable::class, ['variants' => $variants])->render()->crawler()->filter(Selectors::summaryRow('header'))->children();
 
-    expect($cells->each(static fn (Crawler $cell): string => $cell->nodeName() . ' ' . $cell->text()))->toBe($header);
+    expect($cells->each(static fn(Crawler $cell): string => $cell->nodeName() . ' ' . $cell->text()))->toBe($header);
 })->with([
     'nothing summarized there' => [['positionOnly'], ['th Summary', 'th Position', 'td ', 'td ', 'td ']],
     'every summarizer hidden, the row for every record off' => [['sealedOnHidden', 'noAllRow'], ['th Summary', 'th Position', 'td ', 'th Seal', 'th Larder']],

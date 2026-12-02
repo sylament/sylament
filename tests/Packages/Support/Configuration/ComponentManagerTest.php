@@ -9,18 +9,18 @@ use Sylament\Support\Configuration\ComponentManager;
 use Sylament\Tests\Fixtures\Schemas\SetUpHtml;
 
 it('applies a during: registration to that call alone and returns its result, removing it even when the call throws', function (): void {
-    $configure = fn (Html $html): Html => $html->content('<p>Configured</p>');
+    $configure = fn(Html $html): Html => $html->content('<p>Configured</p>');
 
-    $made = Html::configureUsing($configure, during: fn (): Html => Html::make('<p>Made</p>'));
+    $made = Html::configureUsing($configure, during: fn(): Html => Html::make('<p>Made</p>'));
 
-    expect(fn (): mixed => Html::configureUsing($configure, during: fn (): never => throw new RuntimeException('The call failed.')))
+    expect(fn(): mixed => Html::configureUsing($configure, during: fn(): never => throw new RuntimeException('The call failed.')))
         ->toThrow(RuntimeException::class, 'The call failed.')
         ->and($this->renderSchemaComponent($made))->toContainElement('p', 'Configured')
         ->and($this->renderSchemaComponent(Html::make('<p>Made</p>')))->toContainElement('p', 'Made');
 });
 
 it('configures root class first, setUp() at the class declaring it and each class after its closures, important closures last', function (): void {
-    $append = fn (string $step): Closure => fn (Html $html): Html => $html->content("{$html->getContent()} {$step}");
+    $append = fn(string $step): Closure => fn(Html $html): Html => $html->content("{$html->getContent()} {$step}");
 
     ViewComponent::configureUsing($append('important'), isImportant: true);
     Html::configureUsing($append('html'));
@@ -44,7 +44,7 @@ it('resolves the booted manager, and creates one when none is booted', function 
 });
 
 it('runs request closures after the base closures of the same class, and important ones last', function (): void {
-    $append = fn (string $step): Closure => fn (Html $html): Html => $html->content("{$html->getContent()} {$step}");
+    $append = fn(string $step): Closure => fn(Html $html): Html => $html->content("{$html->getContent()} {$step}");
     $manager = $this::getContainer()->get(ComponentManager::class);
 
     SetUpHtml::configureUsing($append('subclass'));
@@ -62,7 +62,7 @@ it('runs request closures after the base closures of the same class, and importa
 });
 
 it('forgets request registrations on reset and keeps base ones', function (): void {
-    $append = fn (string $step): Closure => fn (Html $html): Html => $html->content("{$html->getContent()} {$step}");
+    $append = fn(string $step): Closure => fn(Html $html): Html => $html->content("{$html->getContent()} {$step}");
     $manager = $this::getContainer()->get(ComponentManager::class);
 
     Html::configureUsing($append('base'));
@@ -79,12 +79,12 @@ it('forgets request registrations on reset and keeps base ones', function (): vo
 });
 
 it('removes a request registration through the closure it returns', function (): void {
-    $append = fn (string $step): Closure => fn (Html $html): Html => $html->content("{$html->getContent()} {$step}");
+    $append = fn(string $step): Closure => fn(Html $html): Html => $html->content("{$html->getContent()} {$step}");
     $manager = $this::getContainer()->get(ComponentManager::class);
 
     Html::configureUsing($append('base'));
-    $remove = $manager->withinRequest(fn (): mixed => Html::configureUsing($append('request')));
-    $made = $manager->withinRequest(fn (): mixed => Html::configureUsing($append('during'), during: fn (): Html => Html::make('made')));
+    $remove = $manager->withinRequest(fn(): mixed => Html::configureUsing($append('request')));
+    $made = $manager->withinRequest(fn(): mixed => Html::configureUsing($append('during'), during: fn(): Html => Html::make('made')));
 
     expect($this->renderViewComponent($made)->text())->toBe('made base request during');
 
@@ -94,12 +94,12 @@ it('removes a request registration through the closure it returns', function ():
 });
 
 it('keeps a later request registration when an earlier request remover runs after reset', function (): void {
-    $append = fn (string $step): Closure => fn (Html $html): Html => $html->content("{$html->getContent()} {$step}");
+    $append = fn(string $step): Closure => fn(Html $html): Html => $html->content("{$html->getContent()} {$step}");
     $manager = $this::getContainer()->get(ComponentManager::class);
 
-    $remove = $manager->withinRequest(fn (): mixed => Html::configureUsing($append('earlier')));
+    $remove = $manager->withinRequest(fn(): mixed => Html::configureUsing($append('earlier')));
     $manager->reset();
-    $manager->withinRequest(fn (): mixed => Html::configureUsing($append('later')));
+    $manager->withinRequest(fn(): mixed => Html::configureUsing($append('later')));
 
     $remove();
 

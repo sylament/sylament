@@ -28,6 +28,5 @@ class ColumnKindSample
         public bool $flagged = false,
         #[ORM\Column]
         public DateTimeImmutable $loggedAt = new DateTimeImmutable('2001-01-01 00:00:00'),
-    ) {
-    }
+    ) {}
 }

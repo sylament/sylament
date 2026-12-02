@@ -17,5 +17,5 @@ it('holds a reader with no entity manager in a schema made with new, which refus
     $reader = new Schema()->getAssociationReader();
 
     expect($reader->hasEntityManager())->toBeFalse()
-        ->and(fn () => $reader->flush(new Product('Lamp')))->toThrow(LogicException::class, 'The sylament AssociationReader has no Doctrine EntityManager');
+        ->and(fn() => $reader->flush(new Product('Lamp')))->toThrow(LogicException::class, 'The sylament AssociationReader has no Doctrine EntityManager');
 });

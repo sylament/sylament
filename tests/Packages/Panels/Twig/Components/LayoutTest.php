@@ -18,7 +18,7 @@ it("wraps the page's live root in the one main landmark the skip link targets, t
         ->and($page->filter(Selectors::SKIP_LINK)->attr('data-turbo'))->toBe('false')
         ->and($page->filter(Selectors::MAIN)->count())->toBe(1)
         ->and($page->filter(Selectors::MAIN . Selectors::SKIP_LINK_TARGET . ' ' . Selectors::PAGE)->count())->toBe(1)
-        ->and(array_map(fn (string $selector): int => $page->filter($selector)->count(), ['#sy-pa-topbar', Selectors::SIDEBAR, Selectors::SKIP_LINK_TARGET]))->toBe([1, 1, 1])
+        ->and(array_map(fn(string $selector): int => $page->filter($selector)->count(), ['#sy-pa-topbar', Selectors::SIDEBAR, Selectors::SKIP_LINK_TARGET]))->toBe([1, 1, 1])
         ->and($page->filter(Selectors::LIVE_TOPBAR . ' ' . Selectors::TOPBAR . ' ' . SupportSelectors::THEME_SWITCHER)->count())->toBe(1)
         ->and($page->filter(Selectors::LIVE_SIDEBAR . ' ' . Selectors::NAVIGATION)->count())->toBe(1)
         ->and($page->filter(Selectors::LIVE_TOPBAR . ' ' . Selectors::PAGE . ', ' . Selectors::LIVE_SIDEBAR . ' ' . Selectors::PAGE)->count())->toBe(0)
@@ -33,7 +33,7 @@ it("renders the shell of the panel serving the page live, its markup the static 
     $this::getContainer()->get('request_stack')->push($request);
     $static = $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => $this::getContainer()->get(PanelRegistry::class)->get($panelId)])->crawler();
 
-    $roots = array_values(array_filter([Selectors::TOPBAR_ROOT, Selectors::SIDEBAR], fn (string $root): bool => $live->filter($root)->count() > 0));
+    $roots = array_values(array_filter([Selectors::TOPBAR_ROOT, Selectors::SIDEBAR], fn(string $root): bool => $live->filter($root)->count() > 0));
 
     foreach ($live->filter(Selectors::LOGO) as $logo) {
         $link = $logo->parentNode;
@@ -49,8 +49,8 @@ it("renders the shell of the panel serving the page live, its markup the static 
 
     expect($live->filter(Selectors::LIVE_TOPBAR . ', ' . Selectors::LIVE_SIDEBAR)->count())->toBe(count($roots))
         ->and($static->filter('[data-live-name-value^="SylamentPanels:Live"]')->count())->toBe(0)
-        ->and(array_map(fn (string $root): string => static::withoutLiveAttributes($live->filter($root)), $roots))
-        ->toBe(array_map(fn (string $root): string => static::withoutLiveAttributes($static->filter($root)), $roots));
+        ->and(array_map(fn(string $root): string => static::withoutLiveAttributes($live->filter($root)), $roots))
+        ->toBe(array_map(fn(string $root): string => static::withoutLiveAttributes($static->filter($root)), $roots));
 })->with([
     'a topbar over a sidebar' => ['/shell/shelf', 'shell'],
     'the icon rail' => ['/panel-rail/notes-page', 'panel-rail'],
@@ -66,8 +66,8 @@ it('renders the static shell for a panel built by hand, though the request carri
     $layout = $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => Panel::make()->id('shell')->brandName('Handmade')->homeUrl('/handmade')->navigationItems([NavigationItem::make('Handmade')->url('/handmade')])])->crawler();
 
     expect($layout->filter('[data-controller~="live"]'))->toHaveCount(0)
-        ->and($layout->filter(Selectors::SIDEBAR . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text()))->toBe(['Handmade'])
-        ->and($layout->filter(Selectors::LOGO)->each(fn (Crawler $logo): array => [$logo->text(), $logo->closest('a')?->attr('href')]))->toBe([['Handmade', null], ['Handmade', null]]);
+        ->and($layout->filter(Selectors::SIDEBAR . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text()))->toBe(['Handmade'])
+        ->and($layout->filter(Selectors::LOGO)->each(fn(Crawler $logo): array => [$logo->text(), $logo->closest('a')?->attr('href')]))->toBe([['Handmade', null], ['Handmade', null]]);
 });
 
 it("wires the drawer to the shell root, opened by the topbar's toggle and closed by the overlay or Escape", function (): void {
@@ -81,12 +81,12 @@ it("wires the drawer to the shell root, opened by the topbar's toggle and closed
         ->and($page->filter($root . ' ' . Selectors::SIDEBAR)->count())->toBe(1)
         ->and($page->filter($overlay . ' ' . Selectors::SIDEBAR)->count())->toBe(0)
         ->and($page->filter(Selectors::SIDEBAR . ' [data-action~="click->sylament--panels--sidebar#close"]')->count())->toBe(0)
-        ->and($page->filter(Selectors::TOPBAR . ', ' . $overlay)->each(fn (Crawler $element): string => $element->matches(Selectors::TOPBAR) ? 'topbar' : 'overlay'))->toBe(['topbar', 'overlay']);
+        ->and($page->filter(Selectors::TOPBAR . ', ' . $overlay)->each(fn(Crawler $element): string => $element->matches(Selectors::TOPBAR) ? 'topbar' : 'overlay'))->toBe(['topbar', 'overlay']);
 });
 
 it("carries the panel's brand to the logo at the topbar's start and in the sidebar header", function (): void {
     $page = $this->visit('/panel-branded');
-    $logos = fn (string $scope): array => $page->filter($scope . ' ' . Selectors::LOGO)->each(fn (Crawler $logo): array => [$logo->attr('src'), $logo->attr('alt')]);
+    $logos = fn(string $scope): array => $page->filter($scope . ' ' . Selectors::LOGO)->each(fn(Crawler $logo): array => [$logo->attr('src'), $logo->attr('alt')]);
     $expected = [['/brand/acme.svg', 'Acme logo'], ['/brand/acme-dark.svg', 'Acme logo']];
 
     expect($logos(Selectors::TOPBAR . ' .sy-pa-topbar-start'))->toBe($expected)
@@ -94,7 +94,7 @@ it("carries the panel's brand to the logo at the topbar's start and in the sideb
 });
 
 it("links the logo of the panel serving the page to its home URL, else to the panel's URL, and leaves a panel without a logo or a brand name without a link", function (): void {
-    $links = fn (string $uri, string $scope): array => $this->visit($uri)->filter($scope . ' ' . Selectors::LOGO)->each(fn (Crawler $logo): ?string => $logo->closest('a')?->attr('href'));
+    $links = fn(string $uri, string $scope): array => $this->visit($uri)->filter($scope . ' ' . Selectors::LOGO)->each(fn(Crawler $logo): ?string => $logo->closest('a')?->attr('href'));
 
     expect($links('/panel-branded', Selectors::TOPBAR))->toBe(['/welcome', '/welcome'])
         ->and($links('/panel-branded', Selectors::SIDEBAR))->toBe(['/welcome', '/welcome'])
@@ -105,7 +105,7 @@ it("links the logo of the panel serving the page to its home URL, else to the pa
 it("carries on its root only the shell's own attributes, none named after a layout prop", function (): void {
     $root = $this->visit('/shell/shelf')->filter('body > .sy-pa-body')->getNode(0);
 
-    expect(array_map(static fn (object $attribute): string => $attribute->name, iterator_to_array($root?->attributes ?? [], preserve_keys: false)))->toBe(['class', 'data-controller', 'data-action']);
+    expect(array_map(static fn(object $attribute): string => $attribute->name, iterator_to_array($root?->attributes ?? [], preserve_keys: false)))->toBe(['class', 'data-controller', 'data-action']);
 });
 
 it("assembles the panel's navigation once for the sidebar it draws", function (): void {
@@ -121,9 +121,9 @@ it("assembles the panel's navigation once for the sidebar it draws", function ()
     };
     $assembled->items([NavigationItem::make('Home')->url('/home')]);
 
-    $panel = Panel::make()->id('panel-counted')->navigation(fn (): NavigationBuilder => $assembled);
+    $panel = Panel::make()->id('panel-counted')->navigation(fn(): NavigationBuilder => $assembled);
 
     $sidebar = $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => $panel])->crawler()->filter(Selectors::NAVIGATION);
 
-    expect([$sidebar->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text()), $assembled->calls])->toBe([['Home'], 1]);
+    expect([$sidebar->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text()), $assembled->calls])->toBe([['Home'], 1]);
 });

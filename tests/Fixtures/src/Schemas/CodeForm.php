@@ -42,7 +42,7 @@ class CodeForm implements InteractsWithActions, InteractsWithSchemas
             ->components([
                 TextInput::make('code')
                     ->required()
-                    ->suffixAction(Action::make('clear')->action(fn (Set $set): mixed => $set('code', null))),
+                    ->suffixAction(Action::make('clear')->action(fn(Set $set): mixed => $set('code', null))),
             ]);
     }
 

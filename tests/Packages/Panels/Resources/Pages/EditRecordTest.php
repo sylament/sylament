@@ -85,10 +85,10 @@ it('refuses an edited composite key and keeps the row under its key', function (
         ->assertHasFormErrors(['line']);
 
     expect($this->entityManager()->getRepository($line::class)->findAll())
-        ->sequence(fn ($stored) => $stored->toBeRecord(line: 2, note: 'First'));
+        ->sequence(fn($stored) => $stored->toBeRecord(line: 2, note: 'First'));
 })->with([
-    'scalar fields' => fn (): array => [EditOrderLine::class, new OrderLine(order: 7, line: 2, note: 'First')],
-    'an association plus a scalar' => fn (): array => [EditInvoiceLine::class, new InvoiceLine(new Invoice(7), line: 2, note: 'First')],
+    'scalar fields' => fn(): array => [EditOrderLine::class, new OrderLine(order: 7, line: 2, note: 'First')],
+    'an association plus a scalar' => fn(): array => [EditInvoiceLine::class, new InvoiceLine(new Invoice(7), line: 2, note: 'First')],
 ]);
 
 it('submits its form to save, through a Save submit button beside a gray Cancel link to the listing', function (): void {
@@ -121,9 +121,9 @@ it('marks its root with the edit page, its resource and its record', function (o
 
     expect($page->filter(Selectors::PAGE . '.sy-pa-resource-edit-record-page.' . $resourceClass . "[class~=\"sy-pa-resource-record-{$key}\"]"))->toHaveCount(1);
 })->with([
-    'a single identifier' => fn (): array => [new Article('Draft'), '/admin/articles/%s/edit', 'sy-pa-resource-articles'],
-    'a slashed slug' => fn (): array => [new VettedBinder(), '/edit-shapes/binders/sheeted/%s/edit', 'sy-pa-resource-binders-sheeted'],
-    'scalar fields' => fn (): array => [new OrderLine(order: 7, line: 2, note: 'First'), '/admin/order-lines/%s/edit', 'sy-pa-resource-order-lines'],
+    'a single identifier' => fn(): array => [new Article('Draft'), '/admin/articles/%s/edit', 'sy-pa-resource-articles'],
+    'a slashed slug' => fn(): array => [new VettedBinder(), '/edit-shapes/binders/sheeted/%s/edit', 'sy-pa-resource-binders-sheeted'],
+    'scalar fields' => fn(): array => [new OrderLine(order: 7, line: 2, note: 'First'), '/admin/order-lines/%s/edit', 'sy-pa-resource-order-lines'],
 ]);
 
 it('shows a title and a crumb of its own', function (): void {
@@ -195,7 +195,7 @@ describe('a save', function (): void {
         $tester = $this->createLiveComponent(EditLoggedHerb::class, ['record' => $herb->id, 'panelId' => 'edit-shapes'])
             ->fillForm(['name' => EditLoggedHerb::UNMAPPED_NAME]);
 
-        expect(fn () => $tester->call('save'))->toThrow(LogicException::class, sprintf('The resource page [%s] added [status] in mutateFormDataBeforeSave(), but no component of its form maps those paths', EditLoggedHerb::class))
+        expect(fn() => $tester->call('save'))->toThrow(LogicException::class, sprintf('The resource page [%s] added [status] in mutateFormDataBeforeSave(), but no component of its form maps those paths', EditLoggedHerb::class))
             ->and($this->reload($herb))->toBeRecord(name: 'Mint', latinName: 'Mentha');
     });
 
@@ -297,8 +297,8 @@ describe('its header actions', function (): void {
 
         expect($this->entityManager()->getRepository(CompanionHerb::class)->findBy([], ['id' => 'ASC']))
             ->sequence(
-                fn ($stored) => $stored->toBeRecord(name: 'Mint', latinName: 'Mentha'),
-                fn ($stored) => $stored->toBeRecord(name: 'Thyme', latinName: 'Thymus'),
+                fn($stored) => $stored->toBeRecord(name: 'Mint', latinName: 'Mentha'),
+                fn($stored) => $stored->toBeRecord(name: 'Thyme', latinName: 'Thymus'),
             );
     });
 
@@ -340,7 +340,7 @@ describe('its header actions', function (): void {
 
         $rename = TestAction::make('rename')->schemaComponent('form-actions', schema: 'formActions');
         $sow = TestAction::make('sow')->schemaComponent('form-actions', schema: 'formActions');
-        $page = fn () => $this->createLiveComponent(EditActionedHerb::class, ['record' => $herb->id, 'panelId' => 'edit-shapes']);
+        $page = fn() => $this->createLiveComponent(EditActionedHerb::class, ['record' => $herb->id, 'panelId' => 'edit-shapes']);
 
         $page()->callAction($rename, data: ['name' => 'Mint'])->assertHasNoFormErrors();
         $page()->callAction($rename, data: ['name' => 'Sage'])->assertHasFormErrors(['name']);

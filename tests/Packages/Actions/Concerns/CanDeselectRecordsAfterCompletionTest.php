@@ -23,8 +23,8 @@ it('clears the selection once it ran when told to, even after halting, and keeps
 ]);
 
 it('runs when told to clear a selection it has no table to clear', function (Closure $bind): void {
-    expect($bind(BulkAction::make('tidy')->deselectRecordsAfterCompletion()->action(static fn (): string => 'tidied'))->call())->toBe('tidied');
+    expect($bind(BulkAction::make('tidy')->deselectRecordsAfterCompletion()->action(static fn(): string => 'tidied'))->call())->toBe('tidied');
 })->with([
-    'no host' => [static fn (BulkAction $action): BulkAction => $action],
-    'a host that is no table' => [static fn (BulkAction $action): BulkAction => $action->liveComponent(new MountedActionsHost())],
+    'no host' => [static fn(BulkAction $action): BulkAction => $action],
+    'a host that is no table' => [static fn(BulkAction $action): BulkAction => $action->liveComponent(new MountedActionsHost())],
 ]);

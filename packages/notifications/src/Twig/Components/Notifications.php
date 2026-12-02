@@ -22,8 +22,7 @@ class Notifications
 
     public function __construct(
         private readonly SessionNotifications $sessionNotifications,
-    ) {
-    }
+    ) {}
 
     public function mount(Alignment|string|null $alignment = null, VerticalAlignment|string|null $verticalAlignment = null): void
     {

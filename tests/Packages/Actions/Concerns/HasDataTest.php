@@ -14,7 +14,7 @@ it("hands its action its modal form's data as its mutation returns it", function
 });
 
 it('refuses a mutation that does not answer an array keyed by field name', function (string $action): void {
-    expect(fn () => $this->createLiveComponent(HookedModalHost::class)->callAction($action, data: ['name' => 'lamp']))
+    expect(fn() => $this->createLiveComponent(HookedModalHost::class)->callAction($action, data: ['name' => 'lamp']))
         ->toThrow(TypeError::class, Action::class . '::mutateDataUsing() must return an array keyed by field name.');
 })->with([
     'a list' => ['listing'],

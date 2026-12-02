@@ -8,7 +8,7 @@ use Symfony\Component\DomCrawler\Crawler;
 
 it('wraps a cell in a link to its url, in a new tab when asked', function (): void {
     $crawler = $this->createLiveComponent(ColumnChromeTable::class)->render()->crawler();
-    $wrapper = static fn (string $key, string $column): Crawler => $crawler->filter(Selectors::cell($key, $column) . ' ' . Selectors::CELL_WRAPPER);
+    $wrapper = static fn(string $key, string $column): Crawler => $crawler->filter(Selectors::cell($key, $column) . ' ' . Selectors::CELL_WRAPPER);
 
     expect($wrapper('lamp', 'link')->matches('a[href="/shelves/top"]:not([target])'))->toBeTrue()
         ->and($wrapper('lamp', 'newTab')->matches('a[href="/shelves/new"][target="_blank"]'))->toBeTrue()
@@ -19,7 +19,7 @@ it('wraps a cell in a link to its url, in a new tab when asked', function (): vo
 
 it('moves the links inside the cell when the url closure declares `$state`, and onto the wrapper when it does not', function (): void {
     $crawler = $this->createLiveComponent(ColumnChromeTable::class)->render()->crawler();
-    $hrefs = static fn (Crawler $links): array => $links->each(static fn (Crawler $link): ?string => $link->attr('href'));
+    $hrefs = static fn(Crawler $links): array => $links->each(static fn(Crawler $link): ?string => $link->attr('href'));
 
     expect($crawler->filter(Selectors::cell('lamp', 'tags') . ' ' . Selectors::CELL_WRAPPER)->nodeName())->toBe('div')
         ->and($hrefs($crawler->filter(Selectors::cell('lamp', 'tags') . ' ' . Selectors::TEXT_COLUMN . ' a')))->toBe(['/tags/oak', '/tags/ash'])

@@ -33,7 +33,7 @@ it('registers the panel, the dashboard, the relation group, every navigation obj
     $classes = array_values(array_diff($classes, [NavigationBuilder::class]));
 
     expect($classes)->toContain(NavigationItem::class, GlobalSearch::class)
-        ->and(array_values(array_filter($classes, fn (string $class): bool => !$this::getContainer()->has($class))))->toBe([]);
+        ->and(array_values(array_filter($classes, fn(string $class): bool => !$this::getContainer()->has($class))))->toBe([]);
 });
 
 it('serves every controller its manifest names through AssetMapper as @sylament/panels', function (): void {
@@ -42,7 +42,7 @@ it('serves every controller its manifest names through AssetMapper as @sylament/
     $assets = $this::getContainer()->get(AssetMapperInterface::class);
 
     expect(array_map(
-        static fn (array $controller): ?string => $assets->getAssetFromSourcePath("{$workspace}/{$controller['main']}")?->logicalPath,
+        static fn(array $controller): ?string => $assets->getAssetFromSourcePath("{$workspace}/{$controller['main']}")?->logicalPath,
         $manifest['symfony']['controllers'],
     ))->toBe([
         'global-search' => '@sylament/panels/controllers/global_search_controller.js',
@@ -76,8 +76,8 @@ it("tags every check class by the bundle's own definitions, leaving no autoconfi
     $bundle->getContainerExtension()?->load([], $container);
 
     $expected = array_values(array_map(
-        static fn (string $path): string => 'Sylament\\Panels\\Checks\\' . basename($path, '.php'),
-        array_filter(glob(dirname(__DIR__, 3) . '/packages/panels/src/Checks/*Check.php') ?: [], static fn (string $path): bool => basename($path) !== 'Check.php'),
+        static fn(string $path): string => 'Sylament\\Panels\\Checks\\' . basename($path, '.php'),
+        array_filter(glob(dirname(__DIR__, 3) . '/packages/panels/src/Checks/*Check.php') ?: [], static fn(string $path): bool => basename($path) !== 'Check.php'),
     ));
     $tagged = array_keys($container->findTaggedServiceIds('sylament.panels.check'));
     sort($tagged);
@@ -85,7 +85,7 @@ it("tags every check class by the bundle's own definitions, leaving no autoconfi
 
     expect($tagged)->toHaveCount(12)
         ->and($tagged)->toBe($expected)
-        ->and(array_filter($tagged, static fn (string $id): bool => $container->getDefinition($id)->isAutoconfigured()))->toBe([])
+        ->and(array_filter($tagged, static fn(string $id): bool => $container->getDefinition($id)->isAutoconfigured()))->toBe([])
         ->and($container->getAutoconfiguredInstanceof())->not->toHaveKey(Check::class)
         ->and($container->getDefinition('sylament_panels.check_command')->getClass())->toBe(CheckCommand::class)
         ->and($container->getDefinition('sylament_panels.check_command')->hasTag('console.command'))->toBeTrue();
@@ -144,7 +144,7 @@ it('compiles the makers in a kernel that runs MakerBundle without DoctrineBundle
     $container->compile();
 
     expect($makers)->toHaveCount(5)
-        ->and(array_map(static fn (string $id): mixed => $container->getDefinition($id)->getArgument(1), [
+        ->and(array_map(static fn(string $id): mixed => $container->getDefinition($id)->getArgument(1), [
             'sylament_panels.make_resource_command',
             'sylament_panels.make_page_command',
             'sylament_panels.make_relation_manager_command',

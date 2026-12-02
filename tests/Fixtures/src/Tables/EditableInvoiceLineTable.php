@@ -34,8 +34,7 @@ class EditableInvoiceLineTable implements InteractsWithActions, InteractsWithSch
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function schemas(): array
     {

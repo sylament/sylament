@@ -19,8 +19,7 @@ class SchemaExtension extends AbstractExtension
 {
     public function __construct(
         private readonly ComponentExtension $componentExtension,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<TwigFunction>

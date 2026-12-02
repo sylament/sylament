@@ -102,16 +102,16 @@ it('removes every filter', function (): void {
 });
 
 it('fails asserting that a table filter exists when the table has none of that name', function (): void {
-    expect(fn () => $this->createLiveComponent(FilterableLarderJarTable::class)->assertTableFilterExists('shelf'))
+    expect(fn() => $this->createLiveComponent(FilterableLarderJarTable::class)->assertTableFilterExists('shelf'))
         ->toThrow(AssertionFailedError::class, 'Failed asserting that a table filter with name [shelf] exists on the [' . FilterableLarderJarTable::class . '] component.');
 });
 
 it("fails asserting a filter's configuration it does not have", function (): void {
-    $isMultiple = static fn (BaseFilter $filter): bool => ($filter instanceof SelectFilter) && $filter->isMultiple();
+    $isMultiple = static fn(BaseFilter $filter): bool => ($filter instanceof SelectFilter) && $filter->isMultiple();
 
     $tester = $this->createLiveComponent(FilterableLarderJarTable::class)->assertTableFilterExists('seals', $isMultiple);
 
-    expect(fn () => $tester->assertTableFilterExists('seal', $isMultiple))
+    expect(fn() => $tester->assertTableFilterExists('seal', $isMultiple))
         ->toThrow(AssertionFailedError::class, 'Failed asserting that a table filter with name [seal] and provided configuration exists on the [' . FilterableLarderJarTable::class . '] component.');
 });
 

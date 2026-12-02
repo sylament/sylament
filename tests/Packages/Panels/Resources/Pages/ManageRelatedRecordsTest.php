@@ -30,8 +30,8 @@ beforeEach(function (): void {
 
     $this->seed($this->pantry, $this->cellar);
 
-    $this->page = fn (string $class): Testable => $this->createLiveComponent($class, ['record' => $this->pantry->id, 'panelId' => 'related']);
-    $this->labels = static fn (Crawler $page): array => $page->filter(TablesSelectors::columnCells('label'))->each(static fn (Crawler $cell): string => $cell->text());
+    $this->page = fn(string $class): Testable => $this->createLiveComponent($class, ['record' => $this->pantry->id, 'panelId' => 'related']);
+    $this->labels = static fn(Crawler $page): array => $page->filter(TablesSelectors::columnCells('label'))->each(static fn(Crawler $cell): string => $cell->text());
 });
 
 it('lists the jars of the larder its URL names and of no other, inside the page chrome its root is classed for', function (): void {
@@ -54,7 +54,7 @@ it('heads the page "Manage <owner> <relationship title>", titles its document so
 
     expect($crawler->filter(Selectors::PAGE_HEADING)->text())->toBe($heading)
         ->and($crawler->filter(Selectors::DOCUMENT_TITLE)->text())->toStartWith($documentTitle)
-        ->and($crawler->filter(SupportSelectors::BREADCRUMB)->each(static fn (Crawler $crumb): string => $crumb->text()))->toBe(['Larders', 'Pantry', $breadcrumb]);
+        ->and($crawler->filter(SupportSelectors::BREADCRUMB)->each(static fn(Crawler $crumb): string => $crumb->text()))->toBe(['Larders', 'Pantry', $breadcrumb]);
 })->with([
     'neither' => ['jars', 'Manage Pantry Preserve Jars', 'Manage Larder Preserve Jars', 'Preserve Jars'],
     'a title' => ['shelf', 'Pantry shelf', 'Pantry shelf', 'Jar shelf'],
@@ -65,8 +65,8 @@ it("lists itself in its record's band under the association's name with the stac
     $page = $this->visit("/related/stocked-larders/{$this->pantry->id}/jars");
     $items = $page->filter(Selectors::SUB_NAVIGATION . ' a');
 
-    expect($items->each(static fn (Crawler $item): string => $item->filter(Selectors::NAVIGATION_ITEM_LABEL)->text()))->toBe(['Jars', 'Jars', 'Bin store'])
-        ->and($items->each(static fn (Crawler $item): string => $item->filter(SupportSelectors::ICON . ' title')->text()))->toBe(['rectangle-stack', 'check-circle', 'rectangle-stack'])
+    expect($items->each(static fn(Crawler $item): string => $item->filter(Selectors::NAVIGATION_ITEM_LABEL)->text()))->toBe(['Jars', 'Jars', 'Bin store'])
+        ->and($items->each(static fn(Crawler $item): string => $item->filter(SupportSelectors::ICON . ' title')->text()))->toBe(['rectangle-stack', 'check-circle', 'rectangle-stack'])
         ->and($page->filter(Selectors::ACTIVE_SUB_NAVIGATION_ITEM)->text())->toBe('rectangle-stack Jars')
         ->and($page->filter(Selectors::pageWithSubNavigation()))->toHaveCount(1);
 });

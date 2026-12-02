@@ -31,8 +31,7 @@ class SortInjectingRecordsTable implements InteractsWithTable
 
     public function __construct(
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -40,7 +39,7 @@ class SortInjectingRecordsTable implements InteractsWithTable
             TextColumn::make('label')->sortable(),
             TextColumn::make('note'),
             TextColumn::make('secret')->sortable()->hidden(),
-            TextColumn::make('2024')->state(static fn (array $record): mixed => $record['tally'] ?? null)->sortable(),
+            TextColumn::make('2024')->state(static fn(array $record): mixed => $record['tally'] ?? null)->sortable(),
         ];
 
         if ($this->offersShelf) {

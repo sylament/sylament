@@ -15,6 +15,5 @@ final class ShelfItem
     public function __construct(
         public string $name,
         public int|string|Stringable|null $id = null,
-    ) {
-    }
+    ) {}
 }

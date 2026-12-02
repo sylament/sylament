@@ -7,7 +7,7 @@ use Symfony\Component\DomCrawler\Crawler;
 
 it("preconnects to Google's two origins and links its stylesheet for the family", function (): void {
     $links = new Crawler('<head>' . new GoogleFontProvider()->getHtml('Open Sans') . '</head>')->filter('link')->each(
-        fn (Crawler $link): array => [$link->attr('rel'), $link->attr('href'), $link->attr('crossorigin')],
+        fn(Crawler $link): array => [$link->attr('rel'), $link->attr('href'), $link->attr('crossorigin')],
     );
 
     expect($links)->toBe([

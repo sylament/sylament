@@ -59,7 +59,7 @@ describe('the binding', function (): void {
         $section = Section::make()->record(Invoice::class);
         Schema::make()->components([$section])->getComponents();
 
-        expect(fn (): ?object => $section->getRecordInstance())->toThrow(
+        expect(fn(): ?object => $section->getRecordInstance())->toThrow(
             LogicException::class,
             'Cannot map a new record for ' . Section::class . ': ' . Invoice::class . ' requires constructor arguments, so the mapper cannot build it. Give the constructor defaults, or hand the component a record built with its arguments, through record().',
         );
@@ -208,7 +208,7 @@ describe('the relationship hooks', function (): void {
     it('runs the load hook with the record injected by name and by type, and answers its value, on a record never persisted', function (): void {
         $article = new Article(title: 'Unsaved');
         $section = Section::make()->statePath('author')->loadStateFromRelationshipsUsing(
-            fn (object $record, Article $typed, Component $component): array => ['name' => $record->title, 'same' => $typed === $record, 'component' => $component::class],
+            fn(object $record, Article $typed, Component $component): array => ['name' => $record->title, 'same' => $typed === $record, 'component' => $component::class],
         );
         Schema::make()->components([$section])->getComponents();
 

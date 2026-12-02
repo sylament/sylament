@@ -184,7 +184,7 @@ class ActionGroup extends ViewComponent
     protected function cloneActions(): void
     {
         $this->actions(array_map(
-            static fn (Action|ActionGroup $action): Action|ActionGroup => $action->getClone(),
+            static fn(Action|ActionGroup $action): Action|ActionGroup => $action->getClone(),
             $this->actions,
         ));
     }
@@ -216,9 +216,9 @@ class ActionGroup extends ViewComponent
                     $singleActions = [];
                 }
 
-                $actionLists[] = array_filter($action->getActions(), static fn (Action|ActionGroup $childAction): bool => $childAction->isVisible())
+                $actionLists[] = array_filter($action->getActions(), static fn(Action|ActionGroup $childAction): bool => $childAction->isVisible())
                         |> array_values(...)
-                        |> (fn (array $x): array => $this->stampTriggerTemplates($x, true, ));
+                        |> (fn(array $x): array => $this->stampTriggerTemplates($x, true, ));
             } else {
                 $singleActions[] = $action;
             }
@@ -330,7 +330,7 @@ class ActionGroup extends ViewComponent
             return true;
         }
 
-        return array_all($this->actions, fn (Action|ActionGroup $action): bool => !$action->isVisible());
+        return array_all($this->actions, fn(Action|ActionGroup $action): bool => !$action->isVisible());
     }
 
     public function liveComponent(?InteractsWithActions $liveComponent = null): static
@@ -402,7 +402,7 @@ class ActionGroup extends ViewComponent
 
         return [
             'actions' => array_map(
-                static fn (Action|self $action): array => $action->toArray(),
+                static fn(Action|self $action): array => $action->toArray(),
                 $this->getActions(),
             ),
             'color' => $this->getColor(),

@@ -23,8 +23,7 @@ class IconExtension extends AbstractExtension
 {
     public function __construct(
         private readonly IconManager $icons,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<TwigFunction>

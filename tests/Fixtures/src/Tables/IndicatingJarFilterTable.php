@@ -36,8 +36,7 @@ class IndicatingJarFilterTable implements InteractsWithSchemas, InteractsWithTab
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string>
@@ -55,14 +54,14 @@ class IndicatingJarFilterTable implements InteractsWithSchemas, InteractsWithTab
                 TextColumn::make('label'),
             ])
             ->filters([
-                Filter::make('worded')->indicateUsing(static fn (): string => 'Worded chip'),
-                Filter::make('built')->indicateUsing(static fn (): Indicator => Indicator::make('Built chip')->color('success')),
-                Filter::make('listed')->indicateUsing(static fn (): array => ['First chip', 'Second chip']),
-                Filter::make('fielded')->indicateUsing(static fn (array $state): array => ($state['isActive'] ?? false) ? [Indicator::make('Field chip')->removeField('isActive')] : []),
+                Filter::make('worded')->indicateUsing(static fn(): string => 'Worded chip'),
+                Filter::make('built')->indicateUsing(static fn(): Indicator => Indicator::make('Built chip')->color('success')),
+                Filter::make('listed')->indicateUsing(static fn(): array => ['First chip', 'Second chip']),
+                Filter::make('fielded')->indicateUsing(static fn(array $state): array => ($state['isActive'] ?? false) ? [Indicator::make('Field chip')->removeField('isActive')] : []),
                 Filter::make('pinned')
-                    ->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere('jar.seal IS NOT NULL'))
-                    ->indicateUsing(static fn (array $state): array => ($state['isActive'] ?? false) ? [Indicator::make('Pinned chip')->removable(false)] : []),
-                Filter::make('waxed')->indicator('Wax only')->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("jar.seal = 'wax'")),
+                    ->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('jar.seal IS NOT NULL'))
+                    ->indicateUsing(static fn(array $state): array => ($state['isActive'] ?? false) ? [Indicator::make('Pinned chip')->removable(false)] : []),
+                Filter::make('waxed')->indicator('Wax only')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("jar.seal = 'wax'")),
                 TernaryFilter::make('sealed')->attribute('seal')->indicator(new Markup('<b>Seal</b> &amp; lid', 'UTF-8')),
             ]);
     }

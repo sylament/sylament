@@ -197,7 +197,7 @@ class InstallCommand extends Command
      */
     private function isDefaultPanel(string $id): bool
     {
-        return array_filter($this->panelRegistry->all(), static fn (Panel $panel, string $panelId): bool => ($panelId !== $id) && $panel->isDefault(), ARRAY_FILTER_USE_BOTH) === [];
+        return array_filter($this->panelRegistry->all(), static fn(Panel $panel, string $panelId): bool => ($panelId !== $id) && $panel->isDefault(), ARRAY_FILTER_USE_BOTH) === [];
     }
 
     /**
@@ -250,7 +250,7 @@ class InstallCommand extends Command
                 return false;
             }
 
-            $io->writeln(sprintf('Required in importmap.php, as `importmap:require` writes it: %s.', implode(', ', array_map(static fn (PackageRequireOptions $options): string => ($options->path === null) ? "{$options->importName}@{$options->versionConstraint}" : $options->importName, $requires))));
+            $io->writeln(sprintf('Required in importmap.php, as `importmap:require` writes it: %s.', implode(', ', array_map(static fn(PackageRequireOptions $options): string => ($options->path === null) ? "{$options->importName}@{$options->versionConstraint}" : $options->importName, $requires))));
         }
 
         $this->addMissingControllers($io, $controllers);

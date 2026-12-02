@@ -11,7 +11,7 @@ use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\Router;
 
 beforeEach(function (): void {
-    $this->router = static fn (array $names): Router => new Router(new ClosureLoader(), static function () use ($names): RouteCollection {
+    $this->router = static fn(array $names): Router => new Router(new ClosureLoader(), static function () use ($names): RouteCollection {
         $routes = new RouteCollection();
 
         foreach ($names as $name) {

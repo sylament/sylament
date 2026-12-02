@@ -82,12 +82,12 @@ describe('getSchema()', function (): void {
     });
 
     it('throws naming the host when no method builds the schema', function (): void {
-        expect(fn (): Schema => new SchemaResolutionHost(new HookLog())->getSchema('missing'))
+        expect(fn(): Schema => new SchemaResolutionHost(new HookLog())->getSchema('missing'))
             ->toThrow(RuntimeException::class, 'Schema missing does not exist on component ' . SchemaResolutionHost::class . ' — expected a missing() or missingSchema() method.');
     });
 
     it('throws when the method returns no schema', function (): void {
-        expect(fn (): Schema => new SchemaResolutionHost(new HookLog())->getSchema('title'))
+        expect(fn(): Schema => new SchemaResolutionHost(new HookLog())->getSchema('title'))
             ->toThrow(RuntimeException::class, 'Schema must be an instance of ' . Schema::class);
     });
 });
@@ -334,7 +334,7 @@ describe('callSchemaComponentMethod()', function (): void {
     ]);
 
     it('throws naming the method and the component for a result JSON cannot carry', function (): void {
-        expect(fn () => $this->createLiveComponent(ComponentSeamForm::class)->call('callSchemaComponentMethod', ['componentKey' => 'form.greeter', 'method' => 'rawBytes']))
+        expect(fn() => $this->createLiveComponent(ComponentSeamForm::class)->call('callSchemaComponentMethod', ['componentKey' => 'form.greeter', 'method' => 'rawBytes']))
             ->toThrow(LogicException::class, 'The method "rawBytes" on schema component "form.greeter" returned a value that is not JSON-serialisable; a browser-callable method must.');
     });
 });
@@ -401,19 +401,19 @@ describe('validateSchema()', function (): void {
     it('throws without announcing the failure on a host built outside the container', function (): void {
         $schema = $this->host->mapping(TextInput::make('label')->required())->record($mooring = new BerthMooring())->fill($mooring);
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.label' => ['This value should not be blank.']]);
         });
     });
 
     it('validates the value each component rewrites for validation', function (): void {
         $schema = $this->host->mapping(
-            TextInput::make('code')->maxLength(3)->mutateStateForValidationUsing(fn (?string $state): string => str_replace('-', '', (string) $state)),
+            TextInput::make('code')->maxLength(3)->mutateStateForValidationUsing(fn(?string $state): string => str_replace('-', '', (string) $state)),
             TextInput::make('reference')->maxLength(3),
         );
         $this->host->data = ['code' => 'A-B-C', 'reference' => 'A-B-C'];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.reference' => ['This value is too long. It should have 3 characters or less.']]);
         });
     });
@@ -426,12 +426,12 @@ describe('validateSchema()', function (): void {
         );
         $this->host->data = ['kind' => 'invoice', 'reference' => '', 'code' => ''];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(ValidationException::class)
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(ValidationException::class)
             ->and($this->host->getErrorsForSchemaStatePath('data.reference'))->toBe(['This value should not be blank.']);
 
         $this->host->data['kind'] = 'note';
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(ValidationException::class)
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(ValidationException::class)
             ->and($this->host->getErrorsForSchemaStatePath('data.reference'))->toBe([])
             ->and($this->host->getErrorsForSchemaStatePath('data.code'))->toBe(['This value should not be blank.']);
     });
@@ -439,7 +439,7 @@ describe('validateSchema()', function (): void {
     it('refuses to validate on a host holding no validator, naming its setter, while such a host still maps a record unchecked', function (): void {
         $host = new RecordMappingHost();
 
-        expect(fn () => $host->validateSchema($host->mapping(TextInput::make('code')->required())))
+        expect(fn() => $host->validateSchema($host->mapping(TextInput::make('code')->required())))
             ->toThrow(LogicException::class, 'setSchemaStateValidator()');
 
         $card = new VettedCard();
@@ -453,7 +453,7 @@ describe('validateSchema()', function (): void {
     it('refuses to validate a schema registered under no key', function (): void {
         $schema = $this->host->makeSchema()->statePath('data')->components([TextInput::make('code')->required()]);
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(LogicException::class, 'Cannot validate a schema without a key');
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(LogicException::class, 'Cannot validate a schema without a key');
     });
 
     it('brings an error back when a fixed field breaks again before any submit, announcing only the submit', function (): void {
@@ -487,7 +487,7 @@ describe('validateSchema()', function (): void {
         );
         $this->host->data = ['quantity' => '', 'code' => '', 'terms' => ''];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.code' => ['This value should not be blank.'],
                 'data.terms' => ['This value should be true.'],
@@ -522,7 +522,7 @@ describe('validateSchemaRecord()', function (): void {
         $schema = $this->host->mapping(TextInput::make('slot'), TextInput::make('label'))->record($mooring = new BerthMooring())->fill($mooring);
         $this->host->data = ['slot' => '   ', 'label' => 'Pierless'];
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.slot' => ['This value should not be blank.']]);
         })
             ->and($this->host->getErrorsForSchemaStatePath('data.slot'))->toBe(['This value should not be blank.']);
@@ -542,7 +542,7 @@ describe('validateSchemaRecord()', function (): void {
         $schema = $this->host->mapping(TextInput::make('scope'), TextInput::make('label'))->record($bulletin = new StampedBulletin())->fill($bulletin);
         $this->host->data = ['scope' => '   ', 'label' => 'Spaced'];
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.scope' => ['This value should not be blank.']]);
         });
     });
@@ -551,7 +551,7 @@ describe('validateSchemaRecord()', function (): void {
         $schema = $this->host->mapping(Group::make([TextInput::make('label')])->relationship('spine'))->record($volume = new BoundVolume())->fill($volume);
         $this->host->data = ['spine' => ['label' => 'Unnumbered']];
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data' => ['This value should not be blank.']]);
         })
             ->and($this->host->getErrorsForSchemaStatePath('data'))->toBe(['This value should not be blank.']);
@@ -569,7 +569,7 @@ describe('validateSchemaRecord()', function (): void {
         $this->host->data['pots'][$itemKey]['bay'] = 'north';
         $this->host->data['pots'][$itemKey]['plant'] = 'thyme';
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception) use ($itemKey): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception) use ($itemKey): void {
             expect($exception->getErrors())->toBe(["data.pots.{$itemKey}.bay" => ['This value is already used.']]);
         })
             ->and($this->statementsRun())->toHaveCount(1);
@@ -581,13 +581,13 @@ describe('validateSchemaRecord()', function (): void {
         $schema = $this->host->mapping(TextInput::make('code'), TextInput::make('title'))->record(new CappedHeadline(slug: 'new'));
         $this->host->data = ['code' => 'H1', 'title' => 'Far too long'];
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.title' => ['This value is too long. It should have 5 characters or less.']]);
         });
 
         $this->host->data['title'] = 'Short';
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.code' => ['This value is already used.']]);
         });
     });
@@ -596,7 +596,7 @@ describe('validateSchemaRecord()', function (): void {
         $schema = $this->host->makeSchema()->statePath('data')->components([TextInput::make('title')])->record(new VettedCard());
         $this->host->data = ['title' => 'Fine'];
 
-        expect(fn () => $schema->getData())->toThrow(LogicException::class, 'Cannot validate a schema without a key');
+        expect(fn() => $schema->getData())->toThrow(LogicException::class, 'Cannot validate a schema without a key');
     });
 
     it("files a violation no component maps at a pathless schema's empty path", function (): void {
@@ -605,7 +605,7 @@ describe('validateSchemaRecord()', function (): void {
         $schema = $this->host->makeSchema()->record(new CappedHeadline(code: 'H2', title: 'New', slug: 'news'));
         $this->host->cacheSchema('schema', $schema);
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['' => ['This value is already used.']]);
         })
             ->and($this->host->getErrorsForSchemaStatePath(''))->toBe(['This value is already used.']);
@@ -631,22 +631,22 @@ describe('validateSchemaRecord()', function (): void {
         $schema = $this->host->mapping(...array_map(TextInput::make(...), $mapped))->record($candidate($this->entityManager()));
         $this->host->data = $state;
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception) use ($expected): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception) use ($expected): void {
             expect($exception->getErrors())->toBe($expected);
         })
             ->and($this->statementsRun())->toHaveCount(1)
             ->and($this->entityManager()->isOpen())->toBeTrue();
     })->with([
-        'scalar fields' => fn (): array => [
+        'scalar fields' => fn(): array => [
             new OrderLine(order: 1, line: 1, note: 'Stored'),
-            fn (): OrderLine => new OrderLine(order: 0, line: 0),
+            fn(): OrderLine => new OrderLine(order: 0, line: 0),
             ['order', 'line', 'note'],
             ['order' => '1', 'line' => '1', 'note' => 'Copy'],
             ['data.order' => ['This value is already used.'], 'data.line' => ['This value is already used.']],
         ],
-        'an association plus a scalar' => fn (): array => [
+        'an association plus a scalar' => fn(): array => [
             new InvoiceLine(new Invoice(7), line: 1, note: 'Stored'),
-            fn (EntityManagerInterface $entityManager): InvoiceLine => new InvoiceLine($entityManager->getReference(Invoice::class, 7), line: 0),
+            fn(EntityManagerInterface $entityManager): InvoiceLine => new InvoiceLine($entityManager->getReference(Invoice::class, 7), line: 0),
             ['line', 'note'],
             ['line' => '1', 'note' => 'Copy'],
             ['data.line' => ['This value is already used.']],
@@ -659,18 +659,18 @@ describe('validateSchemaRecord()', function (): void {
         $schema = $this->host->mapping(TextInput::make('note'))->record($candidate($this->entityManager()));
         $this->host->data = ['note' => 'Copy'];
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data' => ['This value is already used.']]);
         })
             ->and($this->host->getErrorsForSchemaStatePath('data'))->toBe(['This value is already used.']);
     })->with([
-        'scalar fields' => fn (): array => [
+        'scalar fields' => fn(): array => [
             new OrderLine(order: 1, line: 1, note: 'Stored'),
-            fn (): OrderLine => new OrderLine(order: 1, line: 1),
+            fn(): OrderLine => new OrderLine(order: 1, line: 1),
         ],
-        'an association plus a scalar' => fn (): array => [
+        'an association plus a scalar' => fn(): array => [
             new InvoiceLine(new Invoice(7), line: 1, note: 'Stored'),
-            fn (EntityManagerInterface $entityManager): InvoiceLine => new InvoiceLine($entityManager->getReference(Invoice::class, 7), line: 1),
+            fn(EntityManagerInterface $entityManager): InvoiceLine => new InvoiceLine($entityManager->getReference(Invoice::class, 7), line: 1),
         ],
     ]);
 
@@ -688,20 +688,20 @@ describe('validateSchemaRecord()', function (): void {
         $schema = $this->host->mapping(...array_map(TextInput::make(...), array_keys($state)))->record($record());
         $this->host->data = $state;
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception) use ($expected): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception) use ($expected): void {
             expect($exception->getErrors())->toBe($expected);
         })
             ->and($this->statementsRun())->toBe([]);
     })->with([
-        'scalar fields' => [fn (): BerthMooring => new BerthMooring(), ['pier' => '   ', 'slot' => '   ', 'label' => 'North'], ['data.pier' => ['This value should not be blank.']]],
-        'an association plus a scalar' => [fn (): BerthCleat => new BerthCleat(), ['slot' => '   ', 'label' => 'North'], ['data.slot' => ['This value should not be blank.']]],
+        'scalar fields' => [fn(): BerthMooring => new BerthMooring(), ['pier' => '   ', 'slot' => '   ', 'label' => 'North'], ['data.pier' => ['This value should not be blank.']]],
+        'an association plus a scalar' => [fn(): BerthCleat => new BerthCleat(), ['slot' => '   ', 'label' => 'North'], ['data.slot' => ['This value should not be blank.']]],
     ]);
 
     it('refuses a key field the form maps but does not dehydrate, whose typed value never reaches the record', function (): void {
         $schema = $this->host->mapping(TextInput::make('pier')->dehydrated(false), TextInput::make('slot'))->record(new BerthMooring());
         $this->host->data = ['pier' => 'P1', 'slot' => 'S1'];
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.pier' => ['This value should not be blank.']]);
         });
     });
@@ -718,7 +718,7 @@ describe('validateSchemaRecord()', function (): void {
 
         $entityManager = $this->entityManager();
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception) use ($keyField): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception) use ($keyField): void {
             expect($exception->getErrors())->toBe(["data.{$keyField}" => ['This value cannot be changed.']]);
         })
             ->and($record->{$keyField})->toBe($storedKey)
@@ -726,9 +726,9 @@ describe('validateSchemaRecord()', function (): void {
             ->and($entityManager->find($record::class, $entityManager->getClassMetadata($record::class)->getIdentifierValues($record)))->toBe($record)
             ->and($this->reload($record)->{$otherField})->toBe('Stored');
     })->with([
-        'a generated identifier' => fn (): array => [new Article('Stored'), 'id', 'title', '99'],
-        'scalar fields' => fn (): array => [new OrderLine(order: 1, line: 1, note: 'Stored'), 'line', 'note', '2'],
-        'an association plus a scalar' => fn (): array => [new InvoiceLine(new Invoice(7), line: 1, note: 'Stored'), 'line', 'note', '2'],
+        'a generated identifier' => fn(): array => [new Article('Stored'), 'id', 'title', '99'],
+        'scalar fields' => fn(): array => [new OrderLine(order: 1, line: 1, note: 'Stored'), 'line', 'note', '2'],
+        'an association plus a scalar' => fn(): array => [new InvoiceLine(new Invoice(7), line: 1, note: 'Stored'), 'line', 'note', '2'],
     ]);
 
     it('takes the stored key typed back as a string for no change', function (): void {
@@ -747,11 +747,11 @@ describe('validateSchemaRecord()', function (): void {
     it("gates a blank string in front of the state run only, so a constraint a field adds passes it while the record's own still refuses it", function (): void {
         $card = new VettedCard();
         $schema = $this->host->mapping(Section::make()->statePath('author')->components([
-            TextInput::make('name')->constraint(new Type('alpha'))->dehydrateStateUsing(fn (?string $state): string => $state ?? ''),
+            TextInput::make('name')->constraint(new Type('alpha'))->dehydrateStateUsing(fn(?string $state): string => $state ?? ''),
         ]))->record($card);
         $this->host->data = ['author' => ['name' => '']];
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.author.name' => ['The author name is too short.']]);
         })
             ->and($card->author->name)->toBe('');
@@ -771,7 +771,7 @@ describe('validateSchemaRecord()', function (): void {
         $this->host->data['sheets'][$kept]['heading'] = 'Overlong';
         $this->host->data['sheets']['added'] = ['heading' => 'Overlong too'];
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception) use ($kept): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception) use ($kept): void {
             expect($exception->getErrors())->toBe([
                 "data.sheets.{$kept}.heading" => ['A sheet heading is too long.'],
                 'data.sheets.added.heading' => ['A sheet heading is too long.'],
@@ -789,10 +789,10 @@ describe('validateSchemaRecord()', function (): void {
         $schema = $this->host->mapping(Repeater::make('sheets')->relationship()->components([TextInput::make('code'), TextInput::make('heading')]))->record($binder);
         $schema->fill($binder);
 
-        $beta = array_find_key($this->host->data['sheets'], static fn (array $item): bool => $item['code'] === 'beta');
+        $beta = array_find_key($this->host->data['sheets'], static fn(array $item): bool => $item['code'] === 'beta');
         $this->host->data['sheets'][$beta]['heading'] = 'Overlong';
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception) use ($beta): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception) use ($beta): void {
             expect($exception->getErrors())->toBe(["data.sheets.{$beta}.heading" => ['A sheet heading is too long.']]);
         });
     });
@@ -808,7 +808,7 @@ describe('validateSchemaRecord()', function (): void {
         $schema->fill($binder);
         $this->host->data['sheets']['added'] = ['heading' => 'Three'];
 
-        expect(fn () => $schema->getData())->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $schema->getData())->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.sheets' => ['A binder holds two sheets at most.'],
                 'data' => ['A sheet cannot stay a draft.'],
@@ -831,7 +831,7 @@ describe('the validation identity', function (): void {
     });
 
     it("files a component's child schema under that component, leaving the root schema's errors alone", function (): void {
-        expect(fn () => $this->host->validateSchema($this->schema))->toThrow(ValidationException::class);
+        expect(fn() => $this->host->validateSchema($this->schema))->toThrow(ValidationException::class);
 
         $this->host->data['city'] = 'Prague';
         $this->host->validateSchema($this->details);
@@ -840,7 +840,7 @@ describe('the validation identity', function (): void {
     });
 
     it("drops a component's child schema errors when its root schema validates", function (): void {
-        expect(fn () => $this->host->validateSchema($this->details))->toThrow(ValidationException::class)
+        expect(fn() => $this->host->validateSchema($this->details))->toThrow(ValidationException::class)
             ->and($this->host->getErrorsForSchemaStatePath('data.city'))->toBe(['This value should not be blank.']);
 
         $this->host->data = ['code' => 'X1', 'city' => 'Prague'];
@@ -850,8 +850,8 @@ describe('the validation identity', function (): void {
     });
 
     it('reads a message two schemas hold for one path once, and nothing for no path or an unknown one', function (): void {
-        expect(fn () => $this->host->validateSchema($this->schema))->toThrow(ValidationException::class)
-            ->and(fn () => $this->host->validateSchema($this->details))->toThrow(ValidationException::class)
+        expect(fn() => $this->host->validateSchema($this->schema))->toThrow(ValidationException::class)
+            ->and(fn() => $this->host->validateSchema($this->details))->toThrow(ValidationException::class)
             ->and($this->host->getErrorsForSchemaStatePath('data.city'))->toBe(['This value should not be blank.'])
             ->and($this->host->getErrorConstraintsForSchemaStatePath('data.city'))->toBe([RequiredValue::class])
             ->and($this->host->getErrorsForSchemaStatePath(null))->toBe([])

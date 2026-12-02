@@ -13,14 +13,12 @@ use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 
 beforeEach(function (): void {
     $this->source = $this->mapMakerNamespace();
-    $this->provider = static fn (string $id, bool $default = false, array $pages = [], array $resources = []): PanelProvider => new class ($id, $default, $pages, $resources) extends PanelProvider {
+    $this->provider = static fn(string $id, bool $default = false, array $pages = [], array $resources = []): PanelProvider => new class ($id, $default, $pages, $resources) extends PanelProvider {
         /**
          * @param array<string, string> $pages each namespace => its directory
          * @param array<string, string> $resources each namespace => its directory
          */
-        public function __construct(private readonly string $id, private readonly bool $default, private readonly array $pages, private readonly array $resources)
-        {
-        }
+        public function __construct(private readonly string $id, private readonly bool $default, private readonly array $pages, private readonly array $resources) {}
 
         public function panel(Panel $panel): Panel
         {
@@ -41,15 +39,15 @@ beforeEach(function (): void {
             return $panel;
         }
     };
-    $this->tester = fn (PanelRegistry $registry) => $this->makerTester(new MakePageCommand($registry, $this::getContainer()->get(ManagerRegistry::class), $this::makerProject() . '/templates'));
+    $this->tester = fn(PanelRegistry $registry) => $this->makerTester(new MakePageCommand($registry, $this::getContainer()->get(ManagerRegistry::class), $this::makerProject() . '/templates'));
 });
 
 it('asks for the install command when no panel exists, and names the panels when --panel names none of them', function (): void {
     $empty = ($this->tester)(new PanelRegistry([]));
     $some = ($this->tester)(new PanelRegistry([($this->provider)('blog')]));
 
-    expect(fn () => $empty->execute(['name' => 'Settings'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'Sylament has not been installed yet: run `php bin/console sylament:install --panels`.')
-        ->and(fn () => $some->execute(['name' => 'Settings', '--panel' => 'shop'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'No panel has the ID "shop"; the panels are: blog.');
+    expect(fn() => $empty->execute(['name' => 'Settings'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'Sylament has not been installed yet: run `php bin/console sylament:install --panels`.')
+        ->and(fn() => $some->execute(['name' => 'Settings', '--panel' => 'shop'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'No panel has the ID "shop"; the panels are: blog.');
 });
 
 it("takes the only panel, else the default one, and fails when several exist and none is the default", function (): void {
@@ -62,7 +60,7 @@ it("takes the only panel, else the default one, and fails when several exist and
 
     expect("{$this->source}/Sylament/Pages/Settings.php")->toBeFile()
         ->and("{$this->source}/Sylament/Pages/Billing.php")->toBeFile()
-        ->and(fn () => $noDefault->execute(['name' => 'Other'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'Several panels exist and none is the default, so pass --panel with one of: blog, shop.');
+        ->and(fn() => $noDefault->execute(['name' => 'Other'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'Several panels exist and none is the default, so pass --panel with one of: blog, shop.');
 });
 
 it('offers the panels with the default one preselected when several exist', function (): void {
@@ -123,7 +121,7 @@ it("picks among the namespaces a panel discovers resources in by --resource-name
     $maker->execute([...$arguments, '--resource-namespace' => 'app\resources\back'], ['interactive' => false]);
 
     expect($this::makerProject() . '/back/Ateliers/AtelierResource.php')->toBeFile()
-        ->and(fn () => $maker->execute([...$arguments, '--resource-namespace' => 'App\Elsewhere'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'The "blog" panel does not discover resources in App\Elsewhere; it discovers them in: App\Resources\Front, App\Resources\Back.');
+        ->and(fn() => $maker->execute([...$arguments, '--resource-namespace' => 'App\Elsewhere'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'The "blog" panel does not discover resources in App\Elsewhere; it discovers them in: App\Resources\Front, App\Resources\Back.');
 });
 
 it('writes a namespace it is told to when the panel discovers none, where Composer maps it', function (): void {

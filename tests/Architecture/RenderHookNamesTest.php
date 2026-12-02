@@ -38,8 +38,8 @@ it('refuses a constant whose value it cannot read, by name, in both directions',
         'panels/src/Twig/PanelsRenderHook.php' => "<?php\n\nclass PanelsRenderHook\n{\n    public const string BODY_START = 'panels::body.start';\n\n    {$declaration}\n}\n",
     ]);
 
-    expect(static fn (): array => RenderHookNames::unrendered($packages))->toThrow(LogicException::class, 'PanelsRenderHook::FOOTER')
-        ->and(static fn (): array => RenderHookNames::unknown($packages))->toThrow(LogicException::class, 'PanelsRenderHook::FOOTER');
+    expect(static fn(): array => RenderHookNames::unrendered($packages))->toThrow(LogicException::class, 'PanelsRenderHook::FOOTER')
+        ->and(static fn(): array => RenderHookNames::unknown($packages))->toThrow(LogicException::class, 'PanelsRenderHook::FOOTER');
 })->with([
     'double-quoted' => ['public const string FOOTER = "panels::footer";'],
     'computed' => ["public const string FOOTER = self::BODY_START . '.footer';"],

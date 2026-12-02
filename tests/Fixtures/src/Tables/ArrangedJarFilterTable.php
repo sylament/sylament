@@ -70,8 +70,7 @@ class ArrangedJarFilterTable implements InteractsWithActions, InteractsWithSchem
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string>
@@ -89,12 +88,12 @@ class ArrangedJarFilterTable implements InteractsWithActions, InteractsWithSchem
                 TextColumn::make('label')->searchable(isIndividual: true),
             ])
             ->filters([
-                Filter::make('labelled')->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("jar.label <> ''")),
+                Filter::make('labelled')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("jar.label <> ''")),
                 SelectFilter::make('seal')->options(['wax' => 'Wax', 'screw' => 'Screw']),
                 Filter::make('pinned')
-                    ->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere('jar.seal IS NOT NULL'))
-                    ->indicateUsing(static fn (array $state): array => ($state['isActive'] ?? false) ? [Indicator::make('Pinned')->removable(false)] : []),
-            ], layout: array_find(FiltersLayout::cases(), fn (FiltersLayout $layout): bool => $layout->name === $this->layout)
+                    ->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('jar.seal IS NOT NULL'))
+                    ->indicateUsing(static fn(array $state): array => ($state['isActive'] ?? false) ? [Indicator::make('Pinned')->removable(false)] : []),
+            ], layout: array_find(FiltersLayout::cases(), fn(FiltersLayout $layout): bool => $layout->name === $this->layout)
                 ?? throw new LogicException(sprintf('No filters layout is named [%s].', $this->layout)))
             ->pushFilters([
                 Filter::make('flags')->form([
@@ -131,9 +130,9 @@ class ArrangedJarFilterTable implements InteractsWithActions, InteractsWithSchem
 
         if ($this->has('customized')) {
             $table
-                ->filtersTriggerAction(static fn (Action $action): Action => $action->extraAttributes(['data-customized' => 'trigger']))
-                ->filtersApplyAction(static fn (Action $action): Action => $action->label('Filter jars'))
-                ->filtersRemoveAllAction(static fn (Action $action): Action => $action->label('Clear jar filters')->extraAttributes(['data-customized' => 'remove-all']));
+                ->filtersTriggerAction(static fn(Action $action): Action => $action->extraAttributes(['data-customized' => 'trigger']))
+                ->filtersApplyAction(static fn(Action $action): Action => $action->label('Filter jars'))
+                ->filtersRemoveAllAction(static fn(Action $action): Action => $action->label('Clear jar filters')->extraAttributes(['data-customized' => 'remove-all']));
         }
 
         if ($this->has('paged')) {
@@ -152,7 +151,7 @@ class ArrangedJarFilterTable implements InteractsWithActions, InteractsWithSchem
      */
     private function stock(array $records): void
     {
-        $this->hookLog->record('stocked ' . implode(', ', array_map(static fn (mixed $jar): string => $jar instanceof LarderJar ? $jar->label : get_debug_type($jar), $records)));
+        $this->hookLog->record('stocked ' . implode(', ', array_map(static fn(mixed $jar): string => $jar instanceof LarderJar ? $jar->label : get_debug_type($jar), $records)));
     }
 
     private function has(string $variant): bool

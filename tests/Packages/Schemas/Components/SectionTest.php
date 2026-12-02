@@ -28,7 +28,7 @@ it('keys itself by the ASCII slug of its heading, and has no key, so no id, with
 });
 
 describe('slots', function (): void {
-    $slotted = static fn (): Section => Section::make('Shipping')
+    $slotted = static fn(): Section => Section::make('Shipping')
         ->label('Label')
         ->beforeLabel([Text::make('Before')])
         ->afterLabel([Text::make('After')])
@@ -77,7 +77,7 @@ describe('slots', function (): void {
     it('lays every slot out inline, while its content keeps its grid', function () use ($slotted): void {
         $render = $this->renderSchemaComponent($slotted());
 
-        expect($render->filter(Selectors::SCHEMA . SupportSelectors::INLINE)->each(static fn (Crawler $schema): string => $schema->text()))
+        expect($render->filter(Selectors::SCHEMA . SupportSelectors::INLINE)->each(static fn(Crawler $schema): string => $schema->text()))
             ->toBe(['Before', 'After', 'Above', 'Header end', 'Footer', 'Below'])
             ->and($render)->toContainElement(Selectors::SECTION_CONTENT . ':not(' . SupportSelectors::INLINE . ')', 'Body');
     });

@@ -9,6 +9,4 @@ use Sylament\Schemas\Components\Html;
 /**
  * An `Html` subclass that adds nothing, so a test can tell what reaches a subclass from what `Html` itself gets.
  */
-final class ExtendedHtml extends Html
-{
-}
+final class ExtendedHtml extends Html {}

@@ -120,7 +120,7 @@ class MemoDefaultsHost implements InteractsWithActions, InteractsWithSchemas
             return null;
         }
 
-        return static fn (Schema $schema): Schema => $schema->components([
+        return static fn(Schema $schema): Schema => $schema->components([
             TextInput::make('subject'),
         ]);
     }

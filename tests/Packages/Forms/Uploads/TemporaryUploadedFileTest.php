@@ -13,7 +13,7 @@ beforeEach(function (): void {
 });
 
 it('answers the metadata of the upload it was stored from, and the same once resolved from its sidecar', function (): void {
-    $metadata = static fn ($file): array => [
+    $metadata = static fn($file): array => [
         $file->getToken(),
         $file->getFilename(),
         $file->getPath(),

@@ -20,7 +20,7 @@ it('leaves a hidden filter out of the form, the chips and the query, though it h
 
     expect($crawler)->toContainElement(Selectors::filterGroup('sealed'))
         ->and($crawler->filter(Selectors::filterGroup($hidden))->count())->toBe(0)
-        ->and($crawler->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn (Crawler $chip): string => $chip->text()))->toBe(['Sealed jars']);
+        ->and($crawler->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Sealed jars']);
 })->with([
     'hidden' => ['hiddenOutright'],
     'not visible' => ['invisible'],

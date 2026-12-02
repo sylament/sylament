@@ -54,7 +54,7 @@ it('gates a string that trims to nothing, multibyte spaces included, and nothing
 ]);
 
 it('keeps a subclass of an implicit constraint', function (): void {
-    $handle = new class () extends NotBlank {};
+    $handle = new class extends NotBlank {};
 
     expect(PresenceGate::apply('', [$handle, new Email()]))->toBe([$handle]);
 });

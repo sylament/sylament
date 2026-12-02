@@ -41,8 +41,7 @@ class AggregatingAtelierTable implements InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -54,7 +53,7 @@ class AggregatingAtelierTable implements InteractsWithTable
             TextColumn::make('easels_max_position')->max('easels', 'position'),
             TextColumn::make('easels_min_position')->min('easels', 'position'),
             TextColumn::make('easels_sum_position')->sum('easels', 'position'),
-            TextColumn::make('raised')->counts(['easels as raised' => static fn (QueryBuilder $query, string $alias): QueryBuilder => $query->andWhere("{$alias}.position > 1")]),
+            TextColumn::make('raised')->counts(['easels as raised' => static fn(QueryBuilder $query, string $alias): QueryBuilder => $query->andWhere("{$alias}.position > 1")]),
             TextColumn::make('easel_total')->counts('easels'),
             TextColumn::make('numbered')->counts('easels as positioned'),
             TextColumn::make('stocks_pigment_count')->counts(['stocks.pigment']),
@@ -62,15 +61,15 @@ class AggregatingAtelierTable implements InteractsWithTable
         ];
 
         $table
-            ->query(fn (): QueryBuilder => $this->entityManager->createQueryBuilder()->select('atelier')->from(Atelier::class, 'atelier'))
+            ->query(fn(): QueryBuilder => $this->entityManager->createQueryBuilder()->select('atelier')->from(Atelier::class, 'atelier'))
             ->columns([
                 TextColumn::make('name'),
-                ...array_values(array_filter($aggregates, fn (TextColumn $column): bool => in_array($column->getName(), $this->columns, true))),
+                ...array_values(array_filter($aggregates, fn(TextColumn $column): bool => in_array($column->getName(), $this->columns, true))),
             ])
             ->defaultSort('name');
 
         if ($this->scoped) {
-            $table->modifyQueryUsing(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("atelier.name <> 'West'"));
+            $table->modifyQueryUsing(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("atelier.name <> 'West'"));
         }
 
         return $table;

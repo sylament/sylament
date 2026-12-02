@@ -24,8 +24,7 @@ class Modals
     public function __construct(
         #[Autowire(service: 'ux.twig_component.component_stack')]
         private readonly ComponentStack $componentStack,
-    ) {
-    }
+    ) {}
 
     public function mount(?InteractsWithActions $liveComponent = null): void
     {

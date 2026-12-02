@@ -17,7 +17,7 @@ it('asks the registry for a manager or a connection only by name or by class', f
     $packagesDirectory = dirname(__DIR__, 2) . '/packages';
     $callers = array_values(array_filter(
         ShippedSource::files(),
-        static fn (string $file): bool => ShippedSource::callsRegistryDefault((string) file_get_contents($packagesDirectory . '/' . $file)),
+        static fn(string $file): bool => ShippedSource::callsRegistryDefault((string) file_get_contents($packagesDirectory . '/' . $file)),
     ));
 
     expect($callers)->toBe([]);

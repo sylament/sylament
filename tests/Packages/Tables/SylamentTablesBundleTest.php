@@ -46,20 +46,20 @@ it('registers every column, summarizer, filter and group at each level its globs
     }
 
     expect($classes)->toContain(TextColumn::class, Sum::class, BaseFilter::class, Indicator::class, Group::class)
-        ->and(array_values(array_filter($classes, fn (string $class): bool => !$this::getContainer()->has($class))))->toBe([]);
+        ->and(array_values(array_filter($classes, fn(string $class): bool => !$this::getContainer()->has($class))))->toBe([]);
 });
 
 it('registers every colour policy public at both levels they nest to, so ColorManager resolves each by class-string', function (): void {
     $root = dirname(__DIR__, 3) . '/packages/tables/src/Colors/Components';
     $policies = array_map(
-        static fn (string $path): string => 'Sylament\Tables\Colors\Components\\' . str_replace('/', '\\', mb_substr($path, mb_strlen($root) + 1, -4)),
+        static fn(string $path): string => 'Sylament\Tables\Colors\Components\\' . str_replace('/', '\\', mb_substr($path, mb_strlen($root) + 1, -4)),
         [...glob("{$root}/*/*.php") ?: [], ...glob("{$root}/*/*/*.php") ?: []],
     );
 
     $container = $this::getContainer()->get('service_container');
 
     expect($policies)->toContain(IconComponent::class, ItemComponent::class, ItemIconComponent::class)
-        ->and(array_values(array_filter($policies, fn (string $policy): bool => !$container->has($policy))))->toBe([]);
+        ->and(array_values(array_filter($policies, fn(string $policy): bool => !$container->has($policy))))->toBe([]);
 });
 
 it('serves every controller its manifest names through AssetMapper as @sylament/tables', function (): void {
@@ -68,7 +68,7 @@ it('serves every controller its manifest names through AssetMapper as @sylament/
     $assets = $this::getContainer()->get(AssetMapperInterface::class);
 
     expect(array_map(
-        static fn (array $controller): ?string => $assets->getAssetFromSourcePath("{$workspace}/{$controller['main']}")?->logicalPath,
+        static fn(array $controller): ?string => $assets->getAssetFromSourcePath("{$workspace}/{$controller['main']}")?->logicalPath,
         $manifest['symfony']['controllers'],
     ))->toBe([
         'column-manager' => '@sylament/tables/controllers/column_manager_controller.js',

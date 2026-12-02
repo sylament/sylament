@@ -20,7 +20,7 @@ it('renders one template once however often its getter is read', function (): vo
 });
 
 it('refuses a template on a component built without the container, naming its class and the template', function (): void {
-    expect(fn (): mixed => new Html()->content(template('@Fixtures/support/counted-greeting.html.twig'))->getContent())
+    expect(fn(): mixed => new Html()->content(template('@Fixtures/support/counted-greeting.html.twig'))->getContent())
         ->toThrow(LogicException::class, 'The [' . Html::class . '] was built without the container, so it cannot render the template "@Fixtures/support/counted-greeting.html.twig"');
 });
 

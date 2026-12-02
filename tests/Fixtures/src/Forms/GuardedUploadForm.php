@@ -60,7 +60,7 @@ class GuardedUploadForm implements InteractsWithSchemas
             })
             ->components([
                 FileUpload::make('document')->preventFilePathTampering(),
-                FileUpload::make('shared')->preventFilePathTampering(allowFilePathUsing: static fn (string $file): bool => str_starts_with($file, 'public/')),
+                FileUpload::make('shared')->preventFilePathTampering(allowFilePathUsing: static fn(string $file): bool => str_starts_with($file, 'public/')),
                 FileUpload::make('open'),
             ]);
     }

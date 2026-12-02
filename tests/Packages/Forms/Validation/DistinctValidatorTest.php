@@ -8,7 +8,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 it("answers by the value's type: a scalar a sibling holds loosely, a list any sibling's list meets, a second ticked box, and no ticked box while one is required", function (mixed $value, Distinct $constraint, ?string $message): void {
     $violations = $this::getContainer()->get(ValidatorInterface::class)->validate($value, $constraint);
 
-    expect(array_map(static fn ($violation): string => (string) $violation->getMessage(), iterator_to_array($violations)))->toBe($message === null ? [] : [$message]);
+    expect(array_map(static fn($violation): string => (string) $violation->getMessage(), iterator_to_array($violations)))->toBe($message === null ? [] : [$message]);
 })->with([
     'a scalar a sibling holds in another spelling' => ['1', new Distinct(mode: Distinct::SCALAR, siblingValues: [1, 'b']), 'This value is already used by another item.'],
     'a scalar no sibling holds' => ['a', new Distinct(mode: Distinct::SCALAR, siblingValues: ['b']), null],

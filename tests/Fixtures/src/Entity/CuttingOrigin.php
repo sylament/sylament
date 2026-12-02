@@ -16,6 +16,5 @@ class CuttingOrigin
     public function __construct(
         #[ORM\Column]
         public string $nursery = '',
-    ) {
-    }
+    ) {}
 }

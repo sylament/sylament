@@ -98,9 +98,7 @@ trait HasGlobalSearch
         return static::$globalSearchResultsLimit;
     }
 
-    public function modifyGlobalSearchQuery(QueryBuilder $query, string $search): void
-    {
-    }
+    public function modifyGlobalSearchQuery(QueryBuilder $query, string $search): void {}
 
     /**
      * @return list<GlobalSearchResult>
@@ -132,7 +130,7 @@ trait HasGlobalSearch
                 url: $url,
                 details: $this->getGlobalSearchResultDetails($record),
                 actions: array_map(
-                    fn (Action $action): Action => $action->hasRecord() ? $action : $action->record($record),
+                    fn(Action $action): Action => $action->hasRecord() ? $action : $action->record($record),
                     $this->getGlobalSearchResultActions($record),
                 ),
             );

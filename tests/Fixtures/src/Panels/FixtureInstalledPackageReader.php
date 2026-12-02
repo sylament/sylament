@@ -19,8 +19,7 @@ class FixtureInstalledPackageReader extends InstalledPackageReader
      */
     public function __construct(
         private readonly array $packages,
-    ) {
-    }
+    ) {}
 
     /**
      * @param list<string>|array<string, array{type?: string, requires?: list<string>, keywords?: list<string>, psr4?: array<string, list<string>>, isDev?: bool}> $packages a list of names, or each name with what differs from a plain package of the `symfony-ux` keyword

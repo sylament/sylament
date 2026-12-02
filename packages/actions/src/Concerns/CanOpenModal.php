@@ -455,7 +455,7 @@ trait CanOpenModal
     {
         return array_filter(
             $this->getModalFooterActions(),
-            fn (Action|ActionGroup $action): bool => $action->isVisible(),
+            fn(Action|ActionGroup $action): bool => $action->isVisible(),
         );
     }
 

@@ -94,7 +94,7 @@ it('names every class the generated components use, the enum included', function
     $uses = ($this->generate)(TypeSampler::class)['uses'];
 
     expect(array_unique($uses))->toContain(ShelfZone::class)
-        ->and(array_map(static fn (string $class): string => mb_substr($class, (int) mb_strrpos($class, '\\') + 1), array_values(array_unique($uses))))->toEqualCanonicalizing(['TextInput', 'TextColumn', 'Textarea', 'Toggle', 'IconColumn', 'DatePicker', 'DateTimePicker', 'TimePicker', 'Select', 'ShelfZone']);
+        ->and(array_map(static fn(string $class): string => mb_substr($class, (int) mb_strrpos($class, '\\') + 1), array_values(array_unique($uses))))->toEqualCanonicalizing(['TextInput', 'TextColumn', 'Textarea', 'Toggle', 'IconColumn', 'DatePicker', 'DateTimePicker', 'TimePicker', 'Select', 'ShelfZone']);
 });
 
 it('imports no form component for a timestamp the form leaves out', function (): void {

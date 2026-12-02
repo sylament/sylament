@@ -39,12 +39,12 @@ class TranslatedRecordHost implements InteractsWithActions
         return Product::class;
     }
 
-    public function getDefaultActionRecordLabel(Action $action): TranslatableInterface|null
+    public function getDefaultActionRecordLabel(Action $action): ?TranslatableInterface
     {
         return $action->getName() === 'labelled' ? new TranslatableMessage('record.label', [], 'fixtures-actions') : null;
     }
 
-    public function getDefaultActionRecordTitle(Action $action): TranslatableInterface|null
+    public function getDefaultActionRecordTitle(Action $action): ?TranslatableInterface
     {
         return $action->getName() === 'titled' ? new TranslatableMessage('record.title', [], 'fixtures-actions') : null;
     }

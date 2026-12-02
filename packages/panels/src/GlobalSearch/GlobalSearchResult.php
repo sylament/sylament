@@ -27,7 +27,7 @@ class GlobalSearchResult
         array $actions = [],
     ) {
         $this->actions = array_map(
-            fn (Action $action): Action => $action
+            fn(Action $action): Action => $action
                 ->defaultTemplate(Action::LINK_TEMPLATE)
                 ->defaultSize(Size::Small),
             $actions,
@@ -39,7 +39,7 @@ class GlobalSearchResult
      */
     public function getVisibleActions(): array
     {
-        return array_filter($this->actions, fn (Action $action): bool => $action->isVisible());
+        return array_filter($this->actions, fn(Action $action): bool => $action->isVisible());
     }
 
     public function hasDetailLabels(): bool

@@ -17,8 +17,7 @@ readonly class DefaultGlobalSearchProvider implements GlobalSearchProvider
         private CurrentPanel $currentPanel,
         private PanelRegistry $panels,
         private ResourceRegistry $resources,
-    ) {
-    }
+    ) {}
 
     /**
      * The contract's `null` arm is for a custom provider that answers nothing
@@ -33,7 +32,7 @@ readonly class DefaultGlobalSearchProvider implements GlobalSearchProvider
 
         usort(
             $resources,
-            fn (Resource $a, Resource $b): int => ($a->getGlobalSearchSort() ?? 0) <=> ($b->getGlobalSearchSort() ?? 0),
+            fn(Resource $a, Resource $b): int => ($a->getGlobalSearchSort() ?? 0) <=> ($b->getGlobalSearchSort() ?? 0),
         );
 
         foreach ($resources as $resource) {

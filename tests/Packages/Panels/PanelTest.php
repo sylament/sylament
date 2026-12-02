@@ -15,7 +15,7 @@ it('runs a panel configureUsing() closure after the id is set', function (): voi
         function (Panel $panel) use (&$seen): void {
             $seen = $panel->getId();
         },
-        during: fn (): Panel => Panel::make()->id('panel-configured'),
+        during: fn(): Panel => Panel::make()->id('panel-configured'),
     );
 
     expect($seen)->toBe('panel-configured');

@@ -203,9 +203,7 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
     }
 
     #[LiveListener('refresh-page')]
-    public function refresh(): void
-    {
-    }
+    public function refresh(): void {}
 
     public function getTitle(): string|Markup
     {
@@ -358,8 +356,8 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
                 ->sort(static::getNavigationSort())
                 ->badge(static::getNavigationBadge(), color: static::getNavigationBadgeColor())
                 ->badgeTooltip(static::getNavigationBadgeTooltip())
-                ->url(fn (UrlGeneratorInterface $urlGenerator): string => $urlGenerator->generate($routeName))
-                ->activeWhen(fn (RequestStack $requestStack): bool => $requestStack->getCurrentRequest()?->attributes->get('_route') === $routeName),
+                ->url(fn(UrlGeneratorInterface $urlGenerator): string => $urlGenerator->generate($routeName))
+                ->activeWhen(fn(RequestStack $requestStack): bool => $requestStack->getCurrentRequest()?->attributes->get('_route') === $routeName),
         ];
     }
 

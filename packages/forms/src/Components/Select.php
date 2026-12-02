@@ -160,8 +160,8 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
         $this->placeholder(new TranslatableMessage('components.select.placeholder', domain: 'sylament-forms'));
 
         $this->suffixActions([
-            static fn (Select $component): ?Action => $component->getCreateOptionAction(),
-            static fn (Select $component): ?Action => $component->getEditOptionAction(),
+            static fn(Select $component): ?Action => $component->getCreateOptionAction(),
+            static fn(Select $component): ?Action => $component->getEditOptionAction(),
         ]);
     }
 
@@ -404,9 +404,9 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
 
         $this->shouldIgnoreRelationshipRecord = $ignoreRecord;
 
-        $this->getSearchResultsUsing(static fn (Select $component, ?string $search): array => $component->getSearchResultsFromRelationship($search));
+        $this->getSearchResultsUsing(static fn(Select $component, ?string $search): array => $component->getSearchResultsFromRelationship($search));
 
-        $this->getOptionLabelUsing(static fn (Select $component): string|Markup|null => $component->getOptionLabelFromRelationship());
+        $this->getOptionLabelUsing(static fn(Select $component): string|Markup|null => $component->getOptionLabelFromRelationship());
 
         $this->getSelectedRecordUsing(static function (Select $component, mixed $state): ?object {
             if (! is_int($state) && ! is_string($state)) {
@@ -426,14 +426,14 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
             return is_object($record) ? $record : null;
         });
 
-        $this->getOptionLabelsUsing(static fn (Select $component, array $values): array => $component->getOptionLabelsFromRelationship($values));
+        $this->getOptionLabelsUsing(static fn(Select $component, array $values): array => $component->getOptionLabelsFromRelationship($values));
 
         $this->createOptionUsing(static function (Select $component, Schema $schema, Action $action): string {
             $component->refuseUnmappedOptionData($schema, $action, 'createOptionUsing');
 
             $reader = $component->getAssociationReader();
             $record = $schema->getData($action->getData());
-            $refusal = static fn (): LogicException => new LogicException(sprintf(
+            $refusal = static fn(): LogicException => new LogicException(sprintf(
                 'The [%s] select created a [%s] whose identifier is incomplete, so no option could name it. Put every identifier field in createOptionForm().%s',
                 (string) $component->getName(),
                 $record::class,
@@ -459,7 +459,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
             return $reader->getRecordKey($record);
         });
 
-        $this->fillEditOptionActionFormUsing(static fn (Select $component): ?object => $component->getSelectedRecord());
+        $this->fillEditOptionActionFormUsing(static fn(Select $component): ?object => $component->getSelectedRecord());
 
         $this->updateOptionUsing(static function (Select $component, Schema $schema, Action $action): void {
             $component->refuseUnmappedOptionData($schema, $action, 'updateOptionUsing');
@@ -767,7 +767,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
 
         $action = Action::make($this->getCreateOptionActionName())
             ->label(new TranslatableMessage('components.select.actions.create_option.label', domain: 'sylament-forms'))
-            ->schema(static fn (Select $component, Schema $schema): array|Schema|null => $component->getCreateOptionActionForm(
+            ->schema(static fn(Select $component, Schema $schema): array|Schema|null => $component->getCreateOptionActionForm(
                 $schema->record($component->hasRelationship()
                     ? $component->getRelationshipTarget()->targetClass
                     : ($component->getRecord() ?? $component->getRecordClass())),
@@ -809,7 +809,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
             ->iconButton()
             ->modalHeading($this->getCreateOptionModalHeading() ?? new TranslatableMessage('components.select.actions.create_option.modal.heading', domain: 'sylament-forms'))
             ->modalSubmitActionLabel(new TranslatableMessage('components.select.actions.create_option.modal.actions.create.label', domain: 'sylament-forms'))
-            ->extraModalFooterActions(static fn (Action $action, Select $component): array => $component->isMultiple() ? [
+            ->extraModalFooterActions(static fn(Action $action, Select $component): array => $component->isMultiple() ? [
                 $action->makeModalSubmitAction('createAnother', arguments: ['another' => true])
                     ->label(new TranslatableMessage('components.select.actions.create_option.modal.actions.create_another.label', domain: 'sylament-forms')),
             ] : []);
@@ -908,10 +908,10 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
 
         $action = Action::make($this->getEditOptionActionName())
             ->label(new TranslatableMessage('components.select.actions.edit_option.label', domain: 'sylament-forms'))
-            ->schema(static fn (Select $component, Schema $schema): array|Schema|null => $component->getEditOptionActionForm(
+            ->schema(static fn(Select $component, Schema $schema): array|Schema|null => $component->getEditOptionActionForm(
                 $schema->record($component->getSelectedRecord()),
             ))
-            ->fillForm(static fn (Select $component): object|array|null => $component->getEditOptionActionFormData())
+            ->fillForm(static fn(Select $component): object|array|null => $component->getEditOptionActionFormData())
             ->action(static function (Action $action, Select $component, array $data, Schema $schema): void {
                 $updateOptionUsing = $component->getUpdateOptionUsing() ?? throw new LogicException(sprintf(
                     'The [%s] select declares an editOptionForm() but no updateOptionUsing() closure, so a submitted edit would have nowhere to be written. Call updateOptionUsing(), or declare relationship(), which installs a Doctrine default.',
@@ -934,7 +934,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
             ->iconButton()
             ->modalHeading($this->getEditOptionModalHeading() ?? new TranslatableMessage('components.select.actions.edit_option.modal.heading', domain: 'sylament-forms'))
             ->modalSubmitActionLabel(new TranslatableMessage('components.select.actions.edit_option.modal.actions.save.label', domain: 'sylament-forms'))
-            ->visible(fn (): bool => filled($this->getState()));
+            ->visible(fn(): bool => filled($this->getState()));
 
         return $this->applyOptionActionModifiers($action, $this->modifyEditOptionActionUsing);
     }
@@ -1068,7 +1068,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
         }
 
         $resolved = $this->requireArrayFromClosure($this->evaluate($this->getOptionLabelsUsing, [
-            'values' => fn (): array => wrap($this->getState()),
+            'values' => fn(): array => wrap($this->getState()),
         ]), 'getOptionLabelsUsing');
 
         foreach ($resolved as $value => $label) {

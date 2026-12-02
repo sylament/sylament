@@ -15,7 +15,7 @@ it("guards the action changes of a page in a panel that turns the alerts on, a p
 });
 
 it("tells the guard of a page and of a simple page whether the panel navigates with Turbo Drive, and what to ask before it leaves", function (): void {
-    $arm = fn (string $uri, string $root): array => [
+    $arm = fn(string $uri, string $root): array => [
         $this->visit($uri)->filter($root . ' ' . Selectors::UNSAVED_CHANGES_GUARD)->attr('data-sylament--panels--unsaved-changes-spa-value'),
         $this->visit($uri)->filter($root . ' ' . Selectors::UNSAVED_CHANGES_GUARD)->attr('data-sylament--panels--unsaved-changes-message-value'),
     ];

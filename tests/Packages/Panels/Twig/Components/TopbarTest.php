@@ -26,16 +26,16 @@ it("mounts the global search as the one live root inside the live topbar, beside
     $page = $this->visit('/admin/articles');
     $end = Selectors::TOPBAR . ' .sy-pa-topbar-end ';
 
-    expect($page->filter(Selectors::LIVE_TOPBAR . ' ' . TablesSelectors::LIVE_PROPS)->each(fn (Crawler $root): bool => $root->matches($end . Selectors::GLOBAL_SEARCH)))->toBe([true])
+    expect($page->filter(Selectors::LIVE_TOPBAR . ' ' . TablesSelectors::LIVE_PROPS)->each(fn(Crawler $root): bool => $root->matches($end . Selectors::GLOBAL_SEARCH)))->toBe([true])
         ->and($page->filter(Selectors::GLOBAL_SEARCH . ' ' . Selectors::USER_MENU_TRIGGER)->count())->toBe(0)
-        ->and($page->filter($end . Selectors::GLOBAL_SEARCH . ', ' . $end . Selectors::USER_MENU_TRIGGER)->each(fn (Crawler $element): string => $element->matches(Selectors::GLOBAL_SEARCH) ? 'search' : 'user menu'))->toBe(['search', 'user menu']);
+        ->and($page->filter($end . Selectors::GLOBAL_SEARCH . ', ' . $end . Selectors::USER_MENU_TRIGGER)->each(fn(Crawler $element): string => $element->matches(Selectors::GLOBAL_SEARCH) ? 'search' : 'user menu'))->toBe(['search', 'user menu']);
 });
 
 it("renders an end block in the topbar's end, ahead of the user menu", function (): void {
     $topbar = $this->renderTwigComponent('SylamentPanels:Topbar', blocks: ['end' => '<a href="/help">Help</a>'])->crawler();
     $end = '.sy-pa-topbar-end ';
 
-    expect($topbar->filter($end . 'a[href="/help"], ' . $end . Selectors::USER_MENU_TRIGGER)->each(fn (Crawler $element): string => $element->text() === 'Help' ? 'end' : 'user menu'))->toBe(['end', 'user menu']);
+    expect($topbar->filter($end . 'a[href="/help"], ' . $end . Selectors::USER_MENU_TRIGGER)->each(fn(Crawler $element): string => $element->text() === 'Help' ? 'end' : 'user menu'))->toBe(['end', 'user menu']);
 });
 
 it("renders Filament's topbar positions at the bar's start and end, around the logo and around the global search mount", function (): void {
@@ -73,7 +73,7 @@ it("re-renders top navigation's badges on refresh-topbar and on the window's sy:
 
     $topbar = $this->createLiveComponent('SylamentPanels:LiveTopbar');
     $root = $topbar->render()->crawler()->filter(Selectors::LIVE_TOPBAR);
-    $badge = fn (Crawler $render): string => $render->filter(Selectors::TOPBAR . ' a[href="/drafts"] ' . SupportSelectors::BADGE)->text();
+    $badge = fn(Crawler $render): string => $render->filter(Selectors::TOPBAR . ' a[href="/drafts"] ' . SupportSelectors::BADGE)->text();
 
     $this->seed(new Article('Second'));
 

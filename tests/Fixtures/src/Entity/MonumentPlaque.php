@@ -22,6 +22,5 @@ class MonumentPlaque
         public readonly string $locale,
         #[ORM\Column]
         public string $inscription = '',
-    ) {
-    }
+    ) {}
 }

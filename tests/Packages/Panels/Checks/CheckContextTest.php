@@ -12,7 +12,7 @@ use Sylament\Tests\Infrastructure\WorkerDirectory;
 beforeEach(function (): void {
     $this->project = WorkerDirectory::path() . '/storage/check-context';
     $this->writeCheckProject($this->project);
-    $this->context = fn (?PanelRegistry $panels = null) => $this::checkContext($this->project, panelRegistry: $panels ?? new PanelRegistry([]));
+    $this->context = fn(?PanelRegistry $panels = null) => $this::checkContext($this->project, panelRegistry: $panels ?? new PanelRegistry([]));
     $this->brokenPanels = new PanelRegistry([new class extends PanelProvider {
         public function panel(Panel $panel): Panel
         {
@@ -46,7 +46,7 @@ it('reports a source that fails once, as the first reader, and tells every later
 it('reads the panels before the routes, so a provider that throws is one failure and never also a routing one', function (): void {
     $context = ($this->context)($this->brokenPanels);
 
-    expect(fn () => $context->getRoutes())->toThrow(SourceUnavailable::class, 'The panels could not be built');
+    expect(fn() => $context->getRoutes())->toThrow(SourceUnavailable::class, 'The panels could not be built');
 });
 
 it('reads controllers.json as nothing when it is missing and as no package when it is blank', function (): void {
@@ -63,7 +63,7 @@ it('reads controllers.json as nothing when it is missing and as no package when 
 it('fails the source of a controllers.json that is no JSON object, naming the file and the part', function (string $contents, string $cause): void {
     file_put_contents("{$this->project}/assets/controllers.json", $contents);
 
-    expect(fn () => ($this->context)()->getApplicationControllers())->toThrow(SourceUnavailable::class, "assets/controllers.json could not be read: assets/controllers.json {$cause}");
+    expect(fn() => ($this->context)()->getApplicationControllers())->toThrow(SourceUnavailable::class, "assets/controllers.json could not be read: assets/controllers.json {$cause}");
 })->with([
     'invalid JSON' => ['{"controllers": ', 'is no valid JSON'],
     'no object at all' => ['1', 'holds no object.'],
@@ -89,7 +89,7 @@ it("reads a package whose assets/package.json fails as no section, recording the
     expect($sections['sylament/forms']['controllers'] ?? null)->toHaveKey('select')
         ->and($sections['sylament/tables'])->toBeNull()
         ->and($sections['acme/fake-plugin'])->toBeNull()
-        ->and(array_map(static fn (SourceUnavailable $failure): Severity => $failure->severity, $failures))->toBe(['sylament/tables' => Severity::Error, 'acme/fake-plugin' => Severity::Warning])
+        ->and(array_map(static fn(SourceUnavailable $failure): Severity => $failure->severity, $failures))->toBe(['sylament/tables' => Severity::Error, 'acme/fake-plugin' => Severity::Warning])
         ->and($failures['sylament/tables']->getMessage())->toStartWith('The assets/package.json of sylament/tables could not be read: ');
 });
 

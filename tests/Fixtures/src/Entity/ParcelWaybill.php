@@ -18,8 +18,7 @@ class ParcelWaybill
         #[ORM\OneToOne]
         #[ORM\JoinColumn(referencedColumnName: 'sku')]
         public SkuParcel $parcel,
-    ) {
-    }
+    ) {}
 
     public function getId(): string
     {

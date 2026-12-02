@@ -8,7 +8,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 it('takes letters and combining marks of any script, and refuses a digit, a dash or a trailing newline', function (string $value, bool $passes): void {
     $violations = $this::getContainer()->get(ValidatorInterface::class)->validate($value, new Alpha());
 
-    expect(array_map(static fn ($violation): string => (string) $violation->getMessage(), iterator_to_array($violations)))->toBe($passes ? [] : ['This value may only contain letters.']);
+    expect(array_map(static fn($violation): string => (string) $violation->getMessage(), iterator_to_array($violations)))->toBe($passes ? [] : ['This value may only contain letters.']);
 })->with([
     'ascii letters' => ['Ada', true],
     'multibyte letters' => ['Žofia', true],

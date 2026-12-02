@@ -20,6 +20,5 @@ class CipherStrongbox
         public Cipher $cipher,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

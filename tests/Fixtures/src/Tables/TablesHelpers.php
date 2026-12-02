@@ -61,6 +61,6 @@ trait TablesHelpers
      */
     protected static function textSummaries(Crawler $crawler): array
     {
-        return $crawler->filter(Selectors::summarizer('text'))->each(static fn (Crawler $body): string => mb_trim($body->filter(Selectors::summarizerLabel('text'))->text('') . ' ' . $body->filter(Selectors::summarizerFigure('text'))->text('')));
+        return $crawler->filter(Selectors::summarizer('text'))->each(static fn(Crawler $body): string => mb_trim($body->filter(Selectors::summarizerLabel('text'))->text('') . ' ' . $body->filter(Selectors::summarizerFigure('text'))->text('')));
     }
 }

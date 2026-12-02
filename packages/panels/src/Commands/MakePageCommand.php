@@ -70,8 +70,7 @@ class MakePageCommand extends AbstractMaker
         private readonly PanelRegistry $panelRegistry,
         private readonly ?ManagerRegistry $managerRegistry,
         private readonly string $templatesDirectory,
-    ) {
-    }
+    ) {}
 
     public static function getCommandName(): string
     {
@@ -96,9 +95,7 @@ class MakePageCommand extends AbstractMaker
         $this->configureForceOption($command);
     }
 
-    public function configureDependencies(DependencyBuilder $dependencies): void
-    {
-    }
+    public function configureDependencies(DependencyBuilder $dependencies): void {}
 
     public function interact(InputInterface $input, ConsoleStyle $io, Command $command): void
     {
@@ -110,7 +107,7 @@ class MakePageCommand extends AbstractMaker
         if ((! is_string($input->getOption('resource'))) && $io->confirm('Would you like to create this page in a resource?', false)) {
             $input->setOption('resource', $io->askQuestion(new Question('Which resource would you like to create this page in?')
                 ->setAutocompleterValues($this->getPanel($input)->getResources())
-                ->setValidator(static fn (mixed $value): string => (is_string($value) && (mb_trim($value) !== '')) ? mb_trim($value) : throw new RuntimeCommandException('Name the resource.'))));
+                ->setValidator(static fn(mixed $value): string => (is_string($value) && (mb_trim($value) !== '')) ? mb_trim($value) : throw new RuntimeCommandException('Name the resource.'))));
         }
 
         if (is_string($input->getOption('resource'))) {
@@ -126,7 +123,7 @@ class MakePageCommand extends AbstractMaker
             return;
         }
 
-        $namespaces = array_values(array_unique(array_map(static fn (string $namespace): string => mb_trim($namespace, '\\'), $this->getPanel($input)->getPageNamespaces())));
+        $namespaces = array_values(array_unique(array_map(static fn(string $namespace): string => mb_trim($namespace, '\\'), $this->getPanel($input)->getPageNamespaces())));
 
         if (count($namespaces) > 1) {
             $chosen = $io->choice('Which namespace would you like to create the page in?', $namespaces, $namespaces[0]);
@@ -199,7 +196,7 @@ class MakePageCommand extends AbstractMaker
     private function ask(ConsoleStyle $io, string $question): string
     {
         $answer = $io->askQuestion(new Question($question)
-            ->setValidator(static fn (mixed $value): string => (is_string($value) && (mb_trim($value) !== '')) ? mb_trim($value) : throw new RuntimeCommandException('Answer the question.')));
+            ->setValidator(static fn(mixed $value): string => (is_string($value) && (mb_trim($value) !== '')) ? mb_trim($value) : throw new RuntimeCommandException('Answer the question.')));
 
         return is_string($answer) ? $answer : throw new RuntimeCommandException('Answer the question.');
     }

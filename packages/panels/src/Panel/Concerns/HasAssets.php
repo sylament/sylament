@@ -37,7 +37,7 @@ trait HasAssets
 
         $this->assets[$package] = [
             ...($this->assets[$package] ?? []),
-            ...array_map(static fn (Css $stylesheet): Css => $stylesheet->package($package), $stylesheets),
+            ...array_map(static fn(Css $stylesheet): Css => $stylesheet->package($package), $stylesheets),
         ];
 
         return $this;

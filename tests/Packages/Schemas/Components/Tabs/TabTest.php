@@ -57,7 +57,7 @@ it('shows its badge icon before its badge, or after it when told', function (): 
 
 it('scopes the query it is handed in place, keeping no other builder its scope returns, and leaves it as it was without one', function (): void {
     $this->seed(new Article('Published'), new Article('Draft'));
-    $articles = fn (): QueryBuilder => $this->entityManager()->createQueryBuilder()->select('a.title')->from(Article::class, 'a')->orderBy('a.title');
+    $articles = fn(): QueryBuilder => $this->entityManager()->createQueryBuilder()->select('a.title')->from(Article::class, 'a')->orderBy('a.title');
     $scoped = $articles();
     $unscoped = $articles();
     $drafts = $articles()->where("a.title = 'Draft'");

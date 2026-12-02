@@ -24,7 +24,7 @@ beforeEach(function (): void {
     $this->thistle->garden = $this->kew;
     $this->seed($this->kew, $this->bramble, $this->thistle);
 
-    $this->table = fn (?string $titleAttribute = 'name', array $variants = []): Testable => $this->createLiveComponent(
+    $this->table = fn(?string $titleAttribute = 'name', array $variants = []): Testable => $this->createLiveComponent(
         AssociableRelationTable::class,
         AssociableRelationTable::props($this->entityManager(), $this->kew, 'seedlings', $titleAttribute, $variants),
     );
@@ -35,7 +35,7 @@ it('puts a danger "Dissociate" with the x-mark on each row, confirmed in a modal
     $trigger = $tester->render()->crawler()->filter(Selectors::trigger('dissociate') . SupportSelectors::color('danger') . ':not(' . Selectors::BULK_ONLY . ')');
     $modal = $tester->mountAction(TestAction::make('dissociate')->table($this->bramble))->render()->crawler();
 
-    expect($trigger->each(static fn (Crawler $button): string => $button->filter(SupportSelectors::LINK_LABEL)->text()))->toBe(['Dissociate', 'Dissociate'])
+    expect($trigger->each(static fn(Crawler $button): string => $button->filter(SupportSelectors::LINK_LABEL)->text()))->toBe(['Dissociate', 'Dissociate'])
         ->and($trigger->first()->filter(SupportSelectors::ICON)->text())->toBe('x-mark-20-solid')
         ->and($modal->filter(SupportSelectors::MODAL_HEADING)->text())->toBe($heading)
         ->and($modal->filter(SupportSelectors::MODAL_ICON)->text())->toBe('x-mark')
@@ -53,7 +53,7 @@ it("nulls the row's seedling's garden in one flush, keeping the seedling, toasts
     $commits = array_count_values($this->statementsRun())['"COMMIT"'] ?? 0;
 
     expect($commits)->toBe(1)
-        ->and($tester->render()->crawler()->filter(TablesSelectors::TEXT_COLUMN)->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['Thistle'])
+        ->and($tester->render()->crawler()->filter(TablesSelectors::TEXT_COLUMN)->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['Thistle'])
         ->and($this->reload($this->bramble)->garden)->toBeNull()
         ->and($this->reload($this->bramble)->name)->toBe('Bramble')
         ->and($this->reload($this->thistle)->garden?->id)->toBe($this->kew->id);
@@ -68,7 +68,7 @@ it('nulls a foreign key onto a composite-keyed owner whole, and only on the row'
         ->assertNotified('Dissociated');
 
     expect($this->reload($gone)->{$property})->toBeNull()
-        ->and(array_map(static fn (Seedling $seedling): string => $seedling->name, $this->reload($owner)->seedlings->toArray()))->toBe(['Kept']);
+        ->and(array_map(static fn(Seedling $seedling): string => $seedling->name, $this->reload($owner)->seedlings->toArray()))->toBe(['Kept']);
 })->with([
     'an owner keyed by scalar fields' => [static function (): array {
         $terrace = new Terrace(estate: 4, number: 1);
@@ -93,14 +93,14 @@ it("refuses a one-to-many the mapping forbids dissociating with the association 
     $plot->garden = $this->reload($this->kew);
     $this->seed($plot);
 
-    expect(fn (): Testable => $this->createLiveComponent(AssociableRelationTable::class, AssociableRelationTable::props($this->entityManager(), $this->kew, 'plots', null))
+    expect(fn(): Testable => $this->createLiveComponent(AssociableRelationTable::class, AssociableRelationTable::props($this->entityManager(), $this->kew, 'plots', null))
         ->callAction(TestAction::make('dissociate')->table($plot)))
         ->toThrow(LogicException::class, sprintf('[%s::$plots] declares orphanRemoval, so a record removed from it is deleted rather than dissociated', Garden::class))
         ->and($this->reload($plot)->garden?->id)->toBe($this->kew->id);
 });
 
 it('refuses a table that declares no relationship', function (): void {
-    expect(fn (): Testable => ($this->table)(variants: ['queryOnly'])->callAction(TestAction::make('dissociate')->table($this->bramble)))
+    expect(fn(): Testable => ($this->table)(variants: ['queryOnly'])->callAction(TestAction::make('dissociate')->table($this->bramble)))
         ->toThrow(LogicException::class, 'The action [dissociate] dissociates a record through a relationship, which only a table declaring relationship() can supply.')
         ->and($this->reload($this->bramble)->garden?->id)->toBe($this->kew->id);
 });

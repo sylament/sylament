@@ -110,7 +110,7 @@ it('skips a rule Claude Code already loaded for the agent', function (): void {
 });
 
 it('skips a rule the agent has printed whole with cat', function (string $command, array $printed): void {
-    $output = mb_trim(implode('', array_map(fn (string $rule): string => (string) file_get_contents("{$this->root}/.claude/rules/{$rule}"), $printed)));
+    $output = mb_trim(implode('', array_map(fn(string $rule): string => (string) file_get_contents("{$this->root}/.claude/rules/{$rule}"), $printed)));
     RuleHookFixture::context($this->hook, RuleHookFixture::bash(str_replace('{root}', $this->root, $command), $this->root, response: ['stdout' => $output]));
 
     expect(RuleHookFixture::context($this->hook, RuleHookFixture::bash('cat packages/forms/tests/Unit/TextInputTest.php | head', $this->root)))->toBeNull();
@@ -130,7 +130,7 @@ it('skips a rule the same command prints whole before touching its files', funct
 
 it('loads a rule the agent has seen only part of', function (string $command, string $event, ?array $response): void {
     $rule = mb_trim((string) file_get_contents($this->root . '/.claude/rules/tests.md'));
-    $response = null === $response ? null : array_map(static fn (mixed $value): mixed => '{rule}' === $value ? $rule : $value, $response);
+    $response = null === $response ? null : array_map(static fn(mixed $value): mixed => '{rule}' === $value ? $rule : $value, $response);
     RuleHookFixture::context($this->hook, RuleHookFixture::bash($command, $this->root, event: $event, response: $response));
 
     expect(RuleHookFixture::context($this->hook, RuleHookFixture::bash('cat packages/forms/tests/Unit/TextInputTest.php | head', $this->root)))->toContain('- tests rule');
@@ -246,7 +246,7 @@ it('delivers every rule of this repository whole through a Bash read of a file i
         $content = (string) file_get_contents($rule);
         preg_match('/\A---\n(.*?)\n---\n(.*)\z/s', $content, $parts);
         $globs = Yaml::parse($parts[1])['paths'];
-        $covered = array_values(array_filter($tracked, static fn (string $file): bool => array_any($globs, static fn (string $glob): bool => RuleHook::globMatches($glob, $file))));
+        $covered = array_values(array_filter($tracked, static fn(string $file): bool => array_any($globs, static fn(string $glob): bool => RuleHook::globMatches($glob, $file))));
         $agent = basename($rule, '.md');
 
         foreach ($rules as $other) {

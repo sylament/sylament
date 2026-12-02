@@ -32,7 +32,7 @@ it('refuses a name that is no class name before it writes anything', function (s
     $source = $this->mapMakerNamespace();
     $tester = $this->registeredMakerTester('make:sylament-fixture-sticker');
 
-    expect(fn () => $tester->execute(['name' => $name], ['interactive' => false]))
+    expect(fn() => $tester->execute(['name' => $name], ['interactive' => false]))
         ->toThrow(RuntimeCommandException::class, 'The sticker name must be a class name, optionally in a sub-namespace, such as "Star".')
         ->and("{$source}/Sylament")->not->toBeDirectory();
 })->with(['a path segment with a dash' => ['gold-star'], 'a leading digit' => ['1Star'], 'an empty segment' => ['Admin//Star'], 'a trailing newline' => ["Star\n"]]);

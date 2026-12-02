@@ -22,6 +22,5 @@ class LarderCrock
         public string $shelf = '',
         #[ORM\Column(length: 40)]
         public string $label = '',
-    ) {
-    }
+    ) {}
 }

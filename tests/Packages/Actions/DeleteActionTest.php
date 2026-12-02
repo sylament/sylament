@@ -41,8 +41,8 @@ it('deletes a composite-keyed row, and only that row', function (string $table, 
         ->assertCanSeeTableRecords([$sameHead, $sameLine])
         ->assertCanNotSeeTableRecords([$line]);
 })->with([
-    'scalar fields' => fn (): array => [OrderLineTable::class, new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)],
-    'an association plus a scalar' => fn (): array => [InvoiceLineTable::class, new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)],
+    'scalar fields' => fn(): array => [OrderLineTable::class, new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)],
+    'an association plus a scalar' => fn(): array => [InvoiceLineTable::class, new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)],
 ]);
 
 it('offers each row a danger "Delete" beside a trash icon, and deletes only once its confirmation is confirmed', function (): void {
@@ -81,7 +81,7 @@ it("deletes a records() row's entity through the manager that maps its class", f
         ->callAction(TestAction::make(DeleteAction::class)->table($gone))
         ->assertNotified('Deleted');
 
-    expect(array_map(static fn (Observatory $observatory): string => $observatory->name, $this->entityManagerFor(Observatory::class)->getRepository(Observatory::class)->findAll()))->toBe([$kept->name]);
+    expect(array_map(static fn(Observatory $observatory): string => $observatory->name, $this->entityManagerFor(Observatory::class)->getRepository(Observatory::class)->findAll()))->toBe([$kept->name]);
 });
 
 it('hands the record to the using() that replaces its delete, and toasts by its answer', function (string $action, string $toast): void {
@@ -102,11 +102,11 @@ it('refuses to delete from an instance the container did not build', function ()
     $action = new DeleteAction();
     $action->setIconManager($this::getContainer()->get(IconManager::class));
 
-    expect(fn (): mixed => $action->name('delete')->configure()->record(new Product('Lamp'))->call())
+    expect(fn(): mixed => $action->name('delete')->configure()->record(new Product('Lamp'))->call())
         ->toThrow(LogicException::class, 'DeleteAction needs the container-built instance — register it as a service so the manager registry is injected.');
 });
 
 it('refuses to delete a record no Doctrine manager handles', function (): void {
-    expect(fn (): mixed => DeleteAction::make()->record(new IdlessTicket('T-1'))->call())
+    expect(fn(): mixed => DeleteAction::make()->record(new IdlessTicket('T-1'))->call())
         ->toThrow(LogicException::class, 'No Doctrine manager handles ' . IdlessTicket::class . '.');
 });

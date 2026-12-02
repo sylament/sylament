@@ -14,8 +14,8 @@ beforeEach(function (): void {
         'vendor/sylament/support/assets/dist/utils/index.js' => "export {};\n",
         'vendor/acme/other/assets/package.json' => json_encode(['symfony' => ['importmap' => ['@acme/other' => 'path:%PACKAGE%/dist/index.js']]], JSON_THROW_ON_ERROR),
     ]);
-    $this->importmap = fn (string $entry): int|false => file_put_contents("{$this->project}/importmap.php", "<?php\n\nreturn [\n    {$entry}\n];\n");
-    $this->check = fn (): array => $this::findings(new PackageImportCheck(), $this->project, ['sylament/support', 'acme/other']);
+    $this->importmap = fn(string $entry): int|false => file_put_contents("{$this->project}/importmap.php", "<?php\n\nreturn [\n    {$entry}\n];\n");
+    $this->check = fn(): array => $this::findings(new PackageImportCheck(), $this->project, ['sylament/support', 'acme/other']);
 });
 
 it('finds nothing when the entry resolves, in the logical form of a linked install or the path form of a mirrored one', function (string $entry): void {

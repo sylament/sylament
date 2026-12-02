@@ -74,7 +74,7 @@ it('drives the form element and its submit button from one method name', functio
         ->call('plant')
         ->assertRedirect();
 
-    expect($this->entityManager()->getRepository(Plant::class)->findAll())->sequence(fn ($plant) => $plant->toBeRecord(name: 'Fern'));
+    expect($this->entityManager()->getRepository(Plant::class)->findAll())->sequence(fn($plant) => $plant->toBeRecord(name: 'Fern'));
 });
 
 it('aligns the row of every page that keeps the static, by one call on any page class', function (): void {

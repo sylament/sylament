@@ -31,8 +31,7 @@ final readonly class FilesystemRegistry
         private ServiceLocator $storages,
         private ?string $defaultDiskName = null,
         private int $temporaryUrlExpiryMinutes = 30,
-    ) {
-    }
+    ) {}
 
     public function get(?string $name = null): FilesystemOperator
     {

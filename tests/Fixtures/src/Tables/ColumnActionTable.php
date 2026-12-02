@@ -28,13 +28,12 @@ class ColumnActionTable implements InteractsWithActions, InteractsWithTable
 
     public function __construct(
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
         return $table
-            ->records(fn (): array => [
+            ->records(fn(): array => [
                 ['__key' => 'lamp', 'name' => 'Lamp'],
             ])
             ->columns([

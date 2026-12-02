@@ -41,7 +41,7 @@ it('resolves the six default colours with nothing registered, painting a filled 
 it('merges registrations in order, generating a palette from a colour and converting a shade map to oklch', function (): void {
     $colors = $this::getContainer()->get(ColorManager::class)
         ->register(['primary' => Color::Rose, 'brand' => Color::Teal])
-        ->register(fn (): array => ['brand' => '#ff0000', 'ink' => array_fill_keys(ColorManager::SHADES, '#000000')]);
+        ->register(fn(): array => ['brand' => '#ff0000', 'ink' => array_fill_keys(ColorManager::SHADES, '#000000')]);
 
     expect($colors->getColor('primary'))->toBe(Color::Rose)
         ->and($colors->getColor('brand'))->toBe(Color::generatePalette('#ff0000'))
@@ -64,7 +64,7 @@ it("layers the current scope's colours over the registered ones, keeping each sc
     $scope = new SwitchableOverrides();
     $colors = new ColorManager($this::getContainer(), $scope)->register(['primary' => Color::Rose]);
     $badge = new BadgeComponent($colors);
-    $read = static fn (): array => [$colors->getColor('primary'), $colors->getComponentClasses(ButtonComponent::class, 'primary'), $colors->getComponentCustomStyles($badge, Color::Teal)];
+    $read = static fn(): array => [$colors->getColor('primary'), $colors->getComponentClasses(ButtonComponent::class, 'primary'), $colors->getComponentCustomStyles($badge, Color::Teal)];
 
     $appWide = $read();
     [$scope->scopeKey, $scope->colors] = ['panel:a', ['primary' => Color::Yellow, 'brand' => Color::Teal, 'gray' => Color::Red]];
@@ -93,26 +93,26 @@ it("layers the current scope's colours over the registered ones, keeping each sc
 it('refuses a shade map that does not fill the shade grid exactly, registered or inline, when it is first read', function (array $registered, Closure $read, string $message): void {
     $colors = $this::getContainer()->get(ColorManager::class)->register($registered);
 
-    expect(fn (): mixed => $read($colors))->toThrow(InvalidArgumentException::class, $message);
+    expect(fn(): mixed => $read($colors))->toThrow(InvalidArgumentException::class, $message);
 })->with([
     'a registered palette missing a shade' => [
         ['brand' => array_diff_key(Color::Teal, [950 => true])],
-        fn (ColorManager $colors): array => $colors->getColors(),
+        fn(ColorManager $colors): array => $colors->getColors(),
         'The color palette [brand] is missing the shades [950].',
     ],
     'a registered palette with a shade off the grid' => [
         ['brand' => Color::Teal + [975 => Color::Teal[950]]],
-        fn (ColorManager $colors): array => $colors->getColors(),
+        fn(ColorManager $colors): array => $colors->getColors(),
         'The color palette [brand] carries the shade [975], which is outside the shade grid',
     ],
     'an inline palette missing a shade' => [
         [],
-        fn (ColorManager $colors): array => $colors->getComponentCustomStyles(BadgeComponent::class, array_diff_key(Color::Teal, [50 => true])),
+        fn(ColorManager $colors): array => $colors->getComponentCustomStyles(BadgeComponent::class, array_diff_key(Color::Teal, [50 => true])),
         'The color palette passed to [' . BadgeComponent::class . '] is missing the shades [50].',
     ],
     'an inline palette with a shade off the grid' => [
         [],
-        fn (ColorManager $colors): array => $colors->getComponentCustomStyles(BadgeComponent::class, Color::Teal + [975 => Color::Teal[950]]),
+        fn(ColorManager $colors): array => $colors->getComponentCustomStyles(BadgeComponent::class, Color::Teal + [975 => Color::Teal[950]]),
         'The color palette passed to [' . BadgeComponent::class . '] carries the shade [975], which is outside the shade grid',
     ],
 ]);
@@ -151,12 +151,12 @@ it('emits only the two colour classes for an unregistered colour or a policy ans
 it('refuses a map slot outside the eight for a named colour and writes it out unchecked for an inline palette', function (): void {
     $colors = $this::getContainer()->get(ColorManager::class);
 
-    expect(fn (): array => $colors->getComponentClasses(new OffSlotColorPolicy(), 'primary'))->toThrow(LogicException::class, 'Invalid color mapping key [border].')
+    expect(fn(): array => $colors->getComponentClasses(new OffSlotColorPolicy(), 'primary'))->toThrow(LogicException::class, 'Invalid color mapping key [border].')
         ->and($colors->getComponentCustomStyles(new OffSlotColorPolicy(), Color::Rose))->toContain('--sy-border: var(--sy-color-600)');
 });
 
 it('refuses a class-string that resolves to no colour policy, naming it', function (): void {
-    expect(fn (): array => $this::getContainer()->get(ColorManager::class)->getComponentClasses(StaticInstanceRegistry::class, 'primary'))
+    expect(fn(): array => $this::getContainer()->get(ColorManager::class)->getComponentClasses(StaticInstanceRegistry::class, 'primary'))
         ->toThrow(LogicException::class, 'The color component [' . StaticInstanceRegistry::class . '] must resolve to a service implementing');
 });
 

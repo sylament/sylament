@@ -292,7 +292,7 @@ describe('image editor', function (): void {
         $crawler = $this->renderSchemaComponent(FileUpload::make('photo')->imageEditor());
         $editor = $crawler->filter(Selectors::FILE_UPLOAD_EDITOR);
 
-        expect($editor->filter('input[type="text"]')->each(static fn ($input): ?string => $input->attr('aria-label')))->toBe(['X', 'Y', 'Width', 'Height', 'Rotation'])
+        expect($editor->filter('input[type="text"]')->each(static fn($input): ?string => $input->attr('aria-label')))->toBe(['X', 'Y', 'Width', 'Height', 'Rotation'])
             ->and($editor)->toContainButtons(SupportSelectors::BUTTON_GROUP . ' button', [
                 'Drag mode "move"', 'Drag mode "crop"', 'Zoom in', 'Zoom out', 'Zoom image to 100%',
                 'Move image to left', 'Move image to right', 'Move image up', 'Move image down',
@@ -301,7 +301,7 @@ describe('image editor', function (): void {
             ->and($editor->filter('button[aria-label="Zoom in"]')->attr('data-action'))->toBe('click->sylament--forms--file-upload#editorZoom')
             ->and($editor->filter('button[aria-label="Zoom in"]')->attr('data-sylament--forms--file-upload-ratio-param'))->toBe('0.1')
             ->and($editor->filter('button[aria-label="Flip image vertically"]')->attr('data-sylament--forms--file-upload-axis-param'))->toBe('y')
-            ->and($editor->filter('.sy-fo-file-upload-editor-control-panel-footer button')->each(static fn ($button): string => $button->text()))->toBe(['Cancel', 'Reset', 'Save']);
+            ->and($editor->filter('.sy-fo-file-upload-editor-control-panel-footer button')->each(static fn($button): string => $button->text()))->toBe(['Cancel', 'Reset', 'Save']);
     });
 
     it('offers a button per aspect ratio once it has two, dropping one it cannot read', function (): void {
@@ -309,7 +309,7 @@ describe('image editor', function (): void {
             ->filter(Selectors::FILE_UPLOAD_EDITOR);
 
         expect($editor)->toContainElement('.sy-fo-file-upload-editor-control-panel-group-title', 'Aspect ratios')
-            ->and($editor->filter('[title^="Set aspect ratio to"]')->each(static fn ($button): array => [
+            ->and($editor->filter('[title^="Set aspect ratio to"]')->each(static fn($button): array => [
                 $button->attr('title'),
                 $button->attr('data-sylament--forms--file-upload-ratio-param'),
             ]))->toBe([
@@ -330,7 +330,7 @@ describe('image editor', function (): void {
     });
 
     it('refuses a mode Cropper.js cannot configure', function (): void {
-        expect(fn (): FileUpload => FileUpload::make('photo')->imageEditorMode(4))->toThrow(InvalidArgumentException::class, 'must be either 1, 2 or 3');
+        expect(fn(): FileUpload => FileUpload::make('photo')->imageEditorMode(4))->toThrow(InvalidArgumentException::class, 'must be either 1, 2 or 3');
     });
 
     it('opens itself for a lone ratio, as a crop-only editor saving first', function (): void {
@@ -341,18 +341,18 @@ describe('image editor', function (): void {
             'imageEditorExplicitlyEnabled' => false,
             'automaticallyOpenImageEditorForAspectRatio' => 2,
         ])
-            ->and($crawler->filter(Selectors::FILE_UPLOAD_EDITOR . '.sy-fo-file-upload-editor-crop-only button')->each(static fn ($button): string => $button->text()))->toBe(['Save', 'Cancel']);
+            ->and($crawler->filter(Selectors::FILE_UPLOAD_EDITOR . '.sy-fo-file-upload-editor-crop-only button')->each(static fn($button): string => $button->text()))->toBe(['Save', 'Cancel']);
     });
 
     it('refuses to open itself without exactly one ratio on a single field', function (Closure $field, string $message): void {
-        expect(fn () => $this->renderSchemaComponent($field()))->toThrow(function (RuntimeError $error) use ($message): void {
+        expect(fn() => $this->renderSchemaComponent($field()))->toThrow(function (RuntimeError $error) use ($message): void {
             expect($error->getPrevious())->toBeInstanceOf(InvalidArgumentException::class)
                 ->and($error->getPrevious()->getMessage())->toContain($message);
         });
     })->with([
-        'a multiple field' => [fn (): FileUpload => FileUpload::make('photo')->multiple()->imageAspectRatio('2:1')->automaticallyOpenImageEditorForAspectRatio(), 'cannot be used when [multiple()] is enabled'],
-        'no ratio' => [fn (): FileUpload => FileUpload::make('photo')->automaticallyOpenImageEditorForAspectRatio(), 'requires [imageAspectRatio()]'],
-        'two ratios' => [fn (): FileUpload => FileUpload::make('photo')->imageAspectRatio(['2:1', '3:1'])->automaticallyOpenImageEditorForAspectRatio(), 'has multiple allowed aspect ratios'],
+        'a multiple field' => [fn(): FileUpload => FileUpload::make('photo')->multiple()->imageAspectRatio('2:1')->automaticallyOpenImageEditorForAspectRatio(), 'cannot be used when [multiple()] is enabled'],
+        'no ratio' => [fn(): FileUpload => FileUpload::make('photo')->automaticallyOpenImageEditorForAspectRatio(), 'requires [imageAspectRatio()]'],
+        'two ratios' => [fn(): FileUpload => FileUpload::make('photo')->imageAspectRatio(['2:1', '3:1'])->automaticallyOpenImageEditorForAspectRatio(), 'has multiple allowed aspect ratios'],
     ]);
 
     it('crops in a circle when the accepted types admit a PNG, and refuses to render one that admits none', function (?array $types, bool $renders): void {
@@ -363,7 +363,7 @@ describe('image editor', function (): void {
         }
 
         if (!$renders) {
-            expect(fn () => $this->renderSchemaComponent($field))->toThrow(function (RuntimeError $error): void {
+            expect(fn() => $this->renderSchemaComponent($field))->toThrow(function (RuntimeError $error): void {
                 expect($error->getPrevious())->toBeInstanceOf(InvalidArgumentException::class)
                     ->and($error->getPrevious()->getMessage())->toContain('must admit image/png or image/*');
             });

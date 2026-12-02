@@ -21,7 +21,7 @@ it('passes a string and a Markup through untouched', function (): void {
 });
 
 it('refuses a message on a component built without the container, naming its class', function (): void {
-    expect(fn (): mixed => new Text()->translateText(new TranslatableMessage('plain', [], 'fixtures-support')))
+    expect(fn(): mixed => new Text()->translateText(new TranslatableMessage('plain', [], 'fixtures-support')))
         ->toThrow(LogicException::class, 'The [' . Text::class . '] was built without the container');
 });
 

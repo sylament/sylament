@@ -19,8 +19,7 @@ final class ComponentResolver implements StaticInstance
 
     public function __construct(
         private readonly ?ContainerInterface $components = null,
-    ) {
-    }
+    ) {}
 
     public static function resolve(): self
     {

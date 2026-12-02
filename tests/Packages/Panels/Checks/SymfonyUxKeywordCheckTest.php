@@ -8,7 +8,7 @@ use Sylament\Tests\Infrastructure\WorkerDirectory;
 
 beforeEach(function (): void {
     $this->project = WorkerDirectory::path() . '/storage/check-keyword';
-    $this->check = fn (array $keywords, array $symfony, string $package = 'acme/fake-plugin'): array => (function () use ($keywords, $symfony, $package): array {
+    $this->check = fn(array $keywords, array $symfony, string $package = 'acme/fake-plugin'): array => (function () use ($keywords, $symfony, $package): array {
         $this->dumpProjectFiles($this->project, ["vendor/{$package}/assets/package.json" => json_encode(['symfony' => $symfony], JSON_THROW_ON_ERROR)]);
 
         return $this::findings(new SymfonyUxKeywordCheck(), $this->project, [

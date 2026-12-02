@@ -11,6 +11,5 @@ class CardBinding
 {
     public function __construct(
         public string $material,
-    ) {
-    }
+    ) {}
 }

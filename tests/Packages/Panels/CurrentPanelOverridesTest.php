@@ -14,7 +14,7 @@ it("gives each panel's page its own palette, shades and alias icons on loads in 
     $client = $this::getContainer()->get('test.client');
     $client->disableReboot();
 
-    $outside = fn (): array => PalettePage::look(new Crawler($this::getContainer()->get('twig')->createTemplate(<<<'TWIG'
+    $outside = fn(): array => PalettePage::look(new Crawler($this::getContainer()->get('twig')->createTemplate(<<<'TWIG'
         <html><head>{{ sylament_styles() }}</head><body>
         <twig:SylamentSupport:Button color="primary" data-palette="button">Go</twig:SylamentSupport:Button>
         <twig:SylamentSupport:Badge color="primary" data-palette="badge">New</twig:SylamentSupport:Badge>

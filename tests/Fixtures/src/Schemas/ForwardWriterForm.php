@@ -50,9 +50,9 @@ class ForwardWriterForm implements InteractsWithSchemas
             ->statePath('data')
             ->components([
                 TextInput::make('loud')
-                    ->afterStateUpdated(static fn (Set $set, ?string $state): mixed => $set('echoed', mb_strtolower((string) $state), shouldCallUpdatedHooks: true)),
+                    ->afterStateUpdated(static fn(Set $set, ?string $state): mixed => $set('echoed', mb_strtolower((string) $state), shouldCallUpdatedHooks: true)),
                 TextInput::make('quiet')
-                    ->afterStateUpdated(static fn (Set $set, ?string $state): mixed => $set('muted', mb_strtolower((string) $state))),
+                    ->afterStateUpdated(static fn(Set $set, ?string $state): mixed => $set('muted', mb_strtolower((string) $state))),
                 TextInput::make('echoed')
                     ->afterStateUpdated(function (?string $state): void {
                         $this->hookLog->record("echoed: {$state}");

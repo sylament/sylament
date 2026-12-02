@@ -11,6 +11,5 @@ final class IdlessTicket
 {
     public function __construct(
         public string $code,
-    ) {
-    }
+    ) {}
 }

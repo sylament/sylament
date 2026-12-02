@@ -70,7 +70,7 @@ describe('validation', function (): void {
         $this->host->data = ['terms' => 'yes', 'consent' => 'yes'];
 
         expect($schema->getStateSnapshot())->toBe(['terms' => true, 'consent' => true])
-            ->and(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+            ->and(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
                 expect($exception->getErrors())->toBe([
                     'data.terms' => ['This value should be of type bool.'],
                     'data.consent' => ['Tick the box or leave it.'],
@@ -98,7 +98,7 @@ describe('required()', function (): void {
         );
         $this->host->data = ['terms' => false, 'consent' => false];
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe([
                 'data.terms' => ['This value should not be blank.'],
                 'data.consent' => ['Tick the box.'],
@@ -118,7 +118,7 @@ describe('required()', function (): void {
 
         $render = $this->renderSchemaComponent(Section::make()->record(ParcelLabel::class)->components([Checkbox::make('stack'), TextInput::make('weight')]));
 
-        expect(fn () => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.weight' => ['This value should not be blank.']]);
         })
             ->and($render)->toContainElement('label[for="schema.weight"] ' . Selectors::REQUIRED_MARK)

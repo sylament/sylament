@@ -11,6 +11,4 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
  * tester sets and the catalogue words its chips in it.
  */
 #[AsLiveComponent(name: 'Tables:LocalisedSearchableLarderTable', template: '@Fixtures/tables/table.html.twig', route: 'sylament_tests_tables_localised_live')]
-class LocalisedSearchableLarderTable extends SearchableLarderTable
-{
-}
+class LocalisedSearchableLarderTable extends SearchableLarderTable {}

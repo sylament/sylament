@@ -39,8 +39,7 @@ class ClickableCellsLarderJarTable implements InteractsWithActions, InteractsWit
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -49,7 +48,7 @@ class ClickableCellsLarderJarTable implements InteractsWithActions, InteractsWit
             ->columns([
                 TextColumn::make('label')
                     ->sortable()
-                    ->url(static fn (LarderJar $record): string => "/labels/{$record->id}", shouldOpenInNewTab: true),
+                    ->url(static fn(LarderJar $record): string => "/labels/{$record->id}", shouldOpenInNewTab: true),
                 TextColumn::make('position')->action(Action::make('restack')->action(function (LarderJar $record): void {
                     $this->hookLog->record("restack {$record->label}");
                 })),
@@ -60,14 +59,14 @@ class ClickableCellsLarderJarTable implements InteractsWithActions, InteractsWit
                     }),
                 TextColumn::make('maker')
                     ->state('Acme')
-                    ->url(static fn (string $state): string => "/makers/{$state}"),
+                    ->url(static fn(string $state): string => "/makers/{$state}"),
                 TextColumn::make('sealedOn')->disabledClick(),
                 TextColumn::make('seal')
                     ->label(new Markup('<em>Seal</em>', 'UTF-8'))
                     ->sortable(),
             ])
             ->defaultSort('label')
-            ->recordUrl(static fn (LarderJar $record): string => "/jars/{$record->id}");
+            ->recordUrl(static fn(LarderJar $record): string => "/jars/{$record->id}");
 
         return $this->replacesColumns ? $table->columns([TextColumn::make('note')->state('Fragile')]) : $table;
     }

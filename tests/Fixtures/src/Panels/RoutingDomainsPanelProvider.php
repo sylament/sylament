@@ -21,8 +21,7 @@ final class RoutingDomainsPanelProvider extends PanelProvider
 {
     public function __construct(
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function panel(Panel $panel): Panel
     {

@@ -66,16 +66,16 @@ class KeyValue extends Field
         });
 
         $this->registerActions([
-            fn (KeyValue $component): Action => $component->getAddAction(),
-            fn (KeyValue $component): Action => $component->getDeleteAction(),
-            fn (KeyValue $component): Action => $component->getReorderAction(),
+            fn(KeyValue $component): Action => $component->getAddAction(),
+            fn(KeyValue $component): Action => $component->getDeleteAction(),
+            fn(KeyValue $component): Action => $component->getReorderAction(),
         ]);
     }
 
     public function getAddAction(): Action
     {
         $action = Action::make($this->getAddActionName())
-            ->label(fn (KeyValue $component): string => $component->getAddActionLabel())
+            ->label(fn(KeyValue $component): string => $component->getAddActionLabel())
             ->color('gray')
             ->action(function (KeyValue $component): void {
                 $rows = $component->getRawRows();
@@ -86,7 +86,7 @@ class KeyValue extends Field
                 $component->callAfterStateUpdatedHooks();
             })
             ->link()
-            ->visible(fn (KeyValue $component): bool => $component->isAddable());
+            ->visible(fn(KeyValue $component): bool => $component->isAddable());
 
         return $this->applyActionModifier($this->modifyAddActionUsing, $action);
     }
@@ -106,7 +106,7 @@ class KeyValue extends Field
     public function getDeleteAction(): Action
     {
         $action = Action::make($this->getDeleteActionName())
-            ->label(fn (KeyValue $component): string => $component->getDeleteActionLabel())
+            ->label(fn(KeyValue $component): string => $component->getDeleteActionLabel())
             ->icon($this->resolveIcon(FormsIconAlias::COMPONENTS_KEY_VALUE_ACTIONS_DELETE, 'heroicons:trash-20-solid'))
             ->color('danger')
             ->action(function (array $arguments, KeyValue $component): void {
@@ -121,7 +121,7 @@ class KeyValue extends Field
             })
             ->iconButton()
             ->size(Size::Small)
-            ->visible(fn (KeyValue $component): bool => $component->isDeletable());
+            ->visible(fn(KeyValue $component): bool => $component->isDeletable());
 
         return $this->applyActionModifier($this->modifyDeleteActionUsing, $action);
     }
@@ -141,7 +141,7 @@ class KeyValue extends Field
     public function getReorderAction(): Action
     {
         $action = Action::make($this->getReorderActionName())
-            ->label(fn (KeyValue $component): string => $component->getReorderActionLabel())
+            ->label(fn(KeyValue $component): string => $component->getReorderActionLabel())
             ->icon($this->resolveIcon(FormsIconAlias::COMPONENTS_KEY_VALUE_ACTIONS_REORDER, 'heroicons:arrows-up-down-20-solid'))
             ->color('gray')
             ->action(function (array $arguments, KeyValue $component): void {
@@ -170,7 +170,7 @@ class KeyValue extends Field
             ->extraAttributes(['data-sortable-handle' => true], merge: true)
             ->iconButton()
             ->size(Size::Small)
-            ->visible(fn (KeyValue $component): bool => $component->isReorderable());
+            ->visible(fn(KeyValue $component): bool => $component->isReorderable());
 
         return $this->applyActionModifier($this->modifyReorderActionUsing, $action);
     }

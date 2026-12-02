@@ -10,8 +10,7 @@ readonly class ActionCalled
 {
     public function __construct(
         protected Action $action,
-    ) {
-    }
+    ) {}
 
     public function getAction(): Action
     {

@@ -23,9 +23,9 @@ it('draws no band for a page that declares no sub-navigation, and one for a page
 });
 
 it('folds its band into groups, the ungrouped items first under no label and then a group per label, each listing its visible items in sort order', function (): void {
-    $groups = $this->visit('/navigation-band/banded')->filter(Selectors::SUB_NAVIGATION . ' ' . Selectors::NAVIGATION_GROUP)->each(fn (Crawler $group): array => [
+    $groups = $this->visit('/navigation-band/banded')->filter(Selectors::SUB_NAVIGATION . ' ' . Selectors::NAVIGATION_GROUP)->each(fn(Crawler $group): array => [
         $group->attr('data-group-label'),
-        $group->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text()),
+        $group->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text()),
     ]);
 
     expect($groups)->toBe([
@@ -38,7 +38,7 @@ it('folds its band into groups, the ungrouped items first under no label and the
 it("nests a band item under its parent by key or label, in a group an enum case names, and titles a listed page's badge with its tooltip", function (): void {
     $group = $this->visit('/navigation-tree/card-index')->filter(Selectors::SUB_NAVIGATION . ' ' . Selectors::NAVIGATION_GROUP);
 
-    expect([$group->attr('data-group-label'), $group->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text())])->toBe(['Novels', ['Loan desk', 'Card Index Page']])
+    expect([$group->attr('data-group-label'), $group->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text())])->toBe(['Novels', ['Loan desk', 'Card Index Page']])
         ->and($group->filter(Selectors::NAVIGATION_ITEM_WITH_ACTIVE_CHILD . ' ' . Selectors::NAVIGATION_CHILD_ITEMS . ' a[aria-current="page"]')->attr('href'))->toBe('/navigation-tree/card-index')
         ->and($group->filter(SupportSelectors::BADGE)->attr('title'))->toBe('Two on loan');
 });
@@ -57,7 +57,7 @@ it("builds a listed page's item from its navigation statics, linked to the page'
 });
 
 it('marks the item of the page rendering the band, on arrival and after a live request re-renders it', function (): void {
-    $current = fn (Crawler $page): array => $page->filter(Selectors::ACTIVE_SUB_NAVIGATION_ITEM . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn (Crawler $label): string => $label->text());
+    $current = fn(Crawler $page): array => $page->filter(Selectors::ACTIVE_SUB_NAVIGATION_ITEM . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text());
 
     expect($current($this->visit('/navigation-band/banded')))->toBe(['Overview'])
         ->and($current($this->createLiveComponent(BandedPlainPage::class, ['panelId' => 'navigation-band'])->call('refresh')->render()->crawler()))->toBe(['Overview']);
@@ -73,9 +73,9 @@ it("draws the band at the page's own position over its panel's, and at the start
 });
 
 it("refuses to list a resource page in a plain page's band, and to link a page while built outside any panel", function (): void {
-    expect(fn (): array => new BandedPlainPage()->generateNavigationItems([EditBandedArticle::class]))
+    expect(fn(): array => new BandedPlainPage()->generateNavigationItems([EditBandedArticle::class]))
         ->toThrow(LogicException::class, 'The page [' . BandedPlainPage::class . '] lists the resource page [' . EditBandedArticle::class . '] in its sub-navigation')
-        ->and(fn (): array => new BandedPlainPage()->generateNavigationItems([TopBandedPlainPage::class]))
+        ->and(fn(): array => new BandedPlainPage()->generateNavigationItems([TopBandedPlainPage::class]))
         ->toThrow(LogicException::class, 'The page [' . BandedPlainPage::class . '] builds sub-navigation outside any panel, so the route of [' . TopBandedPlainPage::class . '] cannot be generated.');
 });
 
@@ -83,7 +83,7 @@ describe('on a record page', function (): void {
     it("draws the band its resource builds, each sibling linked under the record's key by its own resource, and leaves out a page no resource routes", function (): void {
         $this->seed($article = new Article('Draft'));
 
-        $band = $this->visit("/navigation-band/banded-articles/{$article->id}/edit")->filter(Selectors::SUB_NAVIGATION . ' a')->each(fn (Crawler $item): array => [
+        $band = $this->visit("/navigation-band/banded-articles/{$article->id}/edit")->filter(Selectors::SUB_NAVIGATION . ' a')->each(fn(Crawler $item): array => [
             $item->filter(Selectors::NAVIGATION_ITEM_LABEL)->text(),
             $item->attr('href'),
             $item->attr('aria-current'),

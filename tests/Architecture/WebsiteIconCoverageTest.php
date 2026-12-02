@@ -17,7 +17,7 @@ it('commits every heroicon shipped code names', function (): void {
 
     expect($missing)->toBe([], sprintf(
         "Import the missing icons:\nphp apps/website/bin/docs ux:icons:import %s",
-        implode(' ', array_map(static fn (string $name): string => 'heroicons:' . $name, $missing)),
+        implode(' ', array_map(static fn(string $name): string => 'heroicons:' . $name, $missing)),
     ));
 });
 

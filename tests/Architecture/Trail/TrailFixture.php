@@ -71,7 +71,7 @@ final class TrailFixture
      */
     public static function greenTree(): array
     {
-        $readme = static fn (string $title, string $unported): string => "# {$title} — port trail\n\nPorts it.\n\n## Files\n\n" . Trail::INDEX_START . "\n" . Trail::INDEX_END . "\n\n## Unported\n\n| Filament | Status | Blocked by | Detail |\n| --- | --- | --- | --- |\n{$unported}";
+        $readme = static fn(string $title, string $unported): string => "# {$title} — port trail\n\nPorts it.\n\n## Files\n\n" . Trail::INDEX_START . "\n" . Trail::INDEX_END . "\n\n## Unported\n\n| Filament | Status | Blocked by | Detail |\n| --- | --- | --- | --- |\n{$unported}";
 
         return [
             'packages/alpha/src/Widget.php' => "<?php\n// The engine question is in " . self::docs('alpha/widget.md') . ', section "Widget waits on the engine".' . "\n",
@@ -114,7 +114,7 @@ final class TrailFixture
      */
     public static function tracked(array $files): array
     {
-        return array_values(array_filter(array_keys($files), static fn (string $path): bool => !str_starts_with($path, 'vendor/') && !str_ends_with($path, '/')));
+        return array_values(array_filter(array_keys($files), static fn(string $path): bool => !str_starts_with($path, 'vendor/') && !str_ends_with($path, '/')));
     }
 
     /**
@@ -122,6 +122,6 @@ final class TrailFixture
      */
     private static function yamlList(array $entries): string
     {
-        return [] === $entries ? ' []' : implode('', array_map(static fn (string $entry): string => "\n  - {$entry}", $entries));
+        return [] === $entries ? ' []' : implode('', array_map(static fn(string $entry): string => "\n  - {$entry}", $entries));
     }
 }

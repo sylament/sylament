@@ -35,8 +35,7 @@ final readonly class PageWriter
         private LinkRewriter $linkRewriter,
         private AlertConverter $alertConverter,
         private Filesystem $filesystem = new Filesystem(),
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<int, RenderedExample> $examplesByLine     each tag's example, keyed by the tag's line
@@ -77,7 +76,7 @@ final readonly class PageWriter
             'title' => $page->title,
             'description' => $page->description,
             'editUrl' => self::EDIT_URL . $page->path . '.md',
-        ], static fn (?string $value): bool => $value !== null);
+        ], static fn(?string $value): bool => $value !== null);
 
         $this->filesystem->dumpFile(
             "{$out}/content/docs/{$page->path}.md",
@@ -118,7 +117,7 @@ final readonly class PageWriter
     public static function fence(RenderedExample $example): string
     {
         preg_match_all('/`+/', $example->code, $runs);
-        $fence = str_repeat('`', max([3, ...array_map(static fn (string $run): int => mb_strlen($run) + 1, $runs[0])]));
+        $fence = str_repeat('`', max([3, ...array_map(static fn(string $run): int => mb_strlen($run) + 1, $runs[0])]));
 
         return "{$fence}{$example->language}\n{$example->code}\n{$fence}";
     }
@@ -134,8 +133,8 @@ final readonly class PageWriter
         preg_match_all(self::INLINE_LINK, $masked, $inline, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
         preg_match_all(self::REFERENCE_LINK, $masked, $reference, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
 
-        $links = array_map(static fn (array $match): array => [$match['href'][0], $match['href'][1], $match['end'][1]], [...$inline, ...$reference]);
-        usort($links, static fn (array $first, array $second): int => $second[1] <=> $first[1]);
+        $links = array_map(static fn(array $match): array => [$match['href'][0], $match['href'][1], $match['end'][1]], [...$inline, ...$reference]);
+        usort($links, static fn(array $first, array $second): int => $second[1] <=> $first[1]);
 
         foreach ($links as [$href, $start, $end]) {
             $line = $page->bodyLine + mb_substr_count(mb_strcut($markdown, 0, $start), "\n");
@@ -163,7 +162,7 @@ final readonly class PageWriter
      */
     private function maskCode(string $markdown): string
     {
-        $blank = static fn (string $code): string => preg_replace('/[^\n]/', ' ', $code) ?? throw new LogicException('Could not mask code.');
+        $blank = static fn(string $code): string => preg_replace('/[^\n]/', ' ', $code) ?? throw new LogicException('Could not mask code.');
         $lines = explode("\n", $markdown);
         $fence = null;
 
@@ -180,7 +179,7 @@ final readonly class PageWriter
             }
         }
 
-        return preg_replace_callback('/(`+)(?!`).*?(?<!`)\1(?!`)/', static fn (array $span): string => $blank($span[0]), implode("\n", $lines))
+        return preg_replace_callback('/(`+)(?!`).*?(?<!`)\1(?!`)/', static fn(array $span): string => $blank($span[0]), implode("\n", $lines))
             ?? throw new LogicException('Could not mask the code spans.');
     }
 

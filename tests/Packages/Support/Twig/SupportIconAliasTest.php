@@ -14,7 +14,7 @@ it('swaps the icon of its own control for the one an application registers under
     $rendered = $this->renderTwigComponent($component, $props, content: $content)->crawler();
 
     expect($rendered)->toContainElement($icon, 'Heart')
-        ->and(array_count_values($rendered->filter('svg')->each(fn (Crawler $svg): string => $svg->text()))['Heart'] ?? 0)->toBe(1);
+        ->and(array_count_values($rendered->filter('svg')->each(fn(Crawler $svg): string => $svg->text()))['Heart'] ?? 0)->toBe(1);
 })->with([
     'the section collapse button' => [SupportIconAlias::SECTION_COLLAPSE_BUTTON, 'SylamentSupport:Section', ['heading' => 'Details', 'collapsible' => true], null, SupportSelectors::SECTION_COLLAPSE_BUTTON . ' svg'],
     'the modal close button' => [SupportIconAlias::MODAL_CLOSE_BUTTON, 'SylamentSupport:Modal', ['heading' => 'Delete order'], null, SupportSelectors::MODAL_CLOSE_BUTTON . ' svg'],

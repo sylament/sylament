@@ -28,10 +28,10 @@ describe('equals', function (): void {
         $query = $em->createQueryBuilder()->select('l')->from($line::class, 'l');
         $query->where(IdentifierConstraint::equals($query, 'l', $line::class, RecordKey::of($em, $line), 'key'));
 
-        expect($query->getQuery()->getResult())->sequence(fn ($found) => $found->toBeRecord(line: 2, note: 'wanted'));
+        expect($query->getQuery()->getResult())->sequence(fn($found) => $found->toBeRecord(line: 2, note: 'wanted'));
     })->with([
-        'scalar fields' => fn (): array => [new OrderLine(order: 7, line: 2, note: 'wanted'), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)],
-        'an association plus a scalar' => fn (): array => [new InvoiceLine($seven = new Invoice(7), line: 2, note: 'wanted'), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)],
+        'scalar fields' => fn(): array => [new OrderLine(order: 7, line: 2, note: 'wanted'), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)],
+        'an association plus a scalar' => fn(): array => [new InvoiceLine($seven = new Invoice(7), line: 2, note: 'wanted'), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)],
     ]);
 
     it('refuses a malformed key without running a statement', function (string $class, string $key): void {
@@ -59,7 +59,7 @@ describe('equals', function (): void {
         $query->where(IdentifierConstraint::equals($query, 's', ShortlinkSlot::class, 'sy~5000000000', 'key'));
 
         match (TestPlatform::current()) {
-            TestPlatform::PostgreSql => expect(fn (): mixed => $query->getQuery()->getResult())->toThrow(DriverException::class),
+            TestPlatform::PostgreSql => expect(fn(): mixed => $query->getQuery()->getResult())->toThrow(DriverException::class),
             TestPlatform::Sqlite, TestPlatform::MySql => expect($query->getQuery()->getResult())->toBe([]),
         };
     });
@@ -75,12 +75,12 @@ describe('notEquals', function (): void {
 
         $malformed = $em->createQueryBuilder()->select('l')->from($line::class, 'l');
 
-        expect(array_map(fn (object $found): string => RecordKey::of($em, $found), $query->getQuery()->getResult()))->toEqualCanonicalizing(['7~3', '8~2'])
+        expect(array_map(fn(object $found): string => RecordKey::of($em, $found), $query->getQuery()->getResult()))->toEqualCanonicalizing(['7~3', '8~2'])
             ->and(IdentifierConstraint::notEquals($malformed, 'l', $line::class, '07~2', 'key'))->toBeNull()
             ->and($malformed->getParameters())->toBeEmpty();
     })->with([
-        'scalar fields' => fn (): array => [new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)],
-        'an association plus a scalar' => fn (): array => [new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)],
+        'scalar fields' => fn(): array => [new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)],
+        'an association plus a scalar' => fn(): array => [new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)],
     ]);
 });
 
@@ -92,11 +92,11 @@ describe('in', function (): void {
         $query = $em->createQueryBuilder()->select('l')->from($line::class, 'l');
         $query->where(IdentifierConstraint::in($query, 'l', $line::class, ['7~2', '8~2', '7~2', '07~3'], 'keys'));
 
-        expect(array_map(fn (object $found): string => RecordKey::of($em, $found), $query->getQuery()->getResult()))->toEqualCanonicalizing(['7~2', '8~2'])
+        expect(array_map(fn(object $found): string => RecordKey::of($em, $found), $query->getQuery()->getResult()))->toEqualCanonicalizing(['7~2', '8~2'])
             ->and($query->getParameters())->toHaveCount(4);
     })->with([
-        'scalar fields' => fn (): array => [new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)],
-        'an association plus a scalar' => fn (): array => [new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)],
+        'scalar fields' => fn(): array => [new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)],
+        'an association plus a scalar' => fn(): array => [new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)],
     ]);
 
     it('matches nothing for an empty list or one with no well-formed key', function (array $keys): void {
@@ -118,13 +118,13 @@ describe('in', function (): void {
         $query = $this->entityManager()->createQueryBuilder()->select('p')->from(Product::class, 'p');
         $query->where(IdentifierConstraint::in($query, 'p', Product::class, [$first->id, (string) $second->id], 'keys'));
 
-        expect(array_map(fn (Product $product): string => $product->name, $query->getQuery()->getResult()))->toEqualCanonicalizing(['first', 'second']);
+        expect(array_map(fn(Product $product): string => $product->name, $query->getQuery()->getResult()))->toEqualCanonicalizing(['first', 'second']);
     });
 
     it('runs a composite list of more keys than SQLite nests an expression deep', function (): void {
         $this->seed(new OrderLine(order: 7, line: 2), new OrderLine(order: 9, line: 4));
 
-        $keys = array_map(static fn (int $line): string => "1~{$line}", range(1, 1_499));
+        $keys = array_map(static fn(int $line): string => "1~{$line}", range(1, 1_499));
         $query = $this->entityManager()->createQueryBuilder()->select('l')->from(OrderLine::class, 'l');
         $query->where(IdentifierConstraint::in($query, 'l', OrderLine::class, [...$keys, '7~2', '9~4'], 'keys'));
 
@@ -135,14 +135,14 @@ describe('in', function (): void {
         $query = $this->entityManager()->createQueryBuilder()->select('l')->from(OrderLine::class, 'l');
         IdentifierConstraint::in($query, 'l', OrderLine::class, ['7~2'], 'keys');
 
-        expect(fn (): string => IdentifierConstraint::in($query, 'l', OrderLine::class, ['8~2'], 'keys'))
+        expect(fn(): string => IdentifierConstraint::in($query, 'l', OrderLine::class, ['8~2'], 'keys'))
             ->toThrow(LogicException::class, 'The parameter base [keys] is already bound on this query builder');
     });
 
     it('refuses a parameter base ending in an index of its own', function (): void {
         $query = $this->entityManager()->createQueryBuilder()->select('l')->from(OrderLine::class, 'l');
 
-        expect(fn (): string => IdentifierConstraint::in($query, 'l', OrderLine::class, ['7~2'], 'keys_1'))
+        expect(fn(): string => IdentifierConstraint::in($query, 'l', OrderLine::class, ['7~2'], 'keys_1'))
             ->toThrow(LogicException::class, 'The parameter base [keys_1] ends in an index of its own');
     });
 
@@ -158,10 +158,10 @@ describe('in', function (): void {
 
         expect($parameter)->not->toBeFalse()
             ->and($parameter?->getType())->toBe($type)
-            ->and(array_map(fn (object $found): string => RecordKey::of($em, $found), $query->getQuery()->getResult()))->toBe([$key]);
+            ->and(array_map(fn(object $found): string => RecordKey::of($em, $found), $query->getQuery()->getResult()))->toBe([$key]);
     })->with([
-        'a single uuid, as an array of bytes' => fn (): array => [new RawUuidCrate(Uuid::fromString('a1b2c3d4-0000-4000-8000-000000000001')), new RawUuidCrate(Uuid::fromString('a1b2c3d4-0000-4000-8000-000000000002')), ArrayParameterType::BINARY],
-        'a uuid half, as bytes' => fn (): array => [new RawUuidPallet(Uuid::fromString('b1b2c3d4-0000-4000-8000-000000000001'), 'north'), new RawUuidPallet(Uuid::fromString('b1b2c3d4-0000-4000-8000-000000000001'), 'south'), ParameterType::BINARY],
+        'a single uuid, as an array of bytes' => fn(): array => [new RawUuidCrate(Uuid::fromString('a1b2c3d4-0000-4000-8000-000000000001')), new RawUuidCrate(Uuid::fromString('a1b2c3d4-0000-4000-8000-000000000002')), ArrayParameterType::BINARY],
+        'a uuid half, as bytes' => fn(): array => [new RawUuidPallet(Uuid::fromString('b1b2c3d4-0000-4000-8000-000000000001'), 'north'), new RawUuidPallet(Uuid::fromString('b1b2c3d4-0000-4000-8000-000000000001'), 'south'), ParameterType::BINARY],
     ]);
 });
 
@@ -175,13 +175,13 @@ describe('notIn', function (): void {
 
         $nothing = $em->createQueryBuilder()->select('l')->from($line::class, 'l');
 
-        expect(array_map(fn (object $found): string => RecordKey::of($em, $found), $query->getQuery()->getResult()))->toEqualCanonicalizing(['7~3', '8~2'])
+        expect(array_map(fn(object $found): string => RecordKey::of($em, $found), $query->getQuery()->getResult()))->toEqualCanonicalizing(['7~3', '8~2'])
             ->and(IdentifierConstraint::notIn($nothing, 'l', $line::class, [], 'keys'))->toBeNull()
             ->and(IdentifierConstraint::notIn($nothing, 'l', $line::class, ['seven'], 'keys'))->toBeNull()
             ->and($nothing->getParameters())->toBeEmpty();
     })->with([
-        'scalar fields' => fn (): array => [new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)],
-        'an association plus a scalar' => fn (): array => [new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)],
+        'scalar fields' => fn(): array => [new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)],
+        'an association plus a scalar' => fn(): array => [new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)],
     ]);
 });
 
@@ -196,10 +196,10 @@ describe('inColumns', function (): void {
         expect($sql)->toBe($predicate)
             ->and((int) $query->where($sql)->fetchOne())->toBe($count);
     })->with([
-        'a single identifier' => fn (): array => [[new Product('first'), new Product('second')], Product::class, ['1', 'abc', '2', '2'], 'id IN (:keys)', 2],
-        'scalar fields' => fn (): array => [[new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3)], OrderLine::class, ['7~2', '07~3'], '(order_number = :keys_0_0 AND line_number = :keys_0_1)', 1],
-        'an association plus a scalar' => fn (): array => [[new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3)], InvoiceLine::class, ['7~2', '7~3'], '((invoice_id = :keys_0_0 AND line = :keys_0_1) OR (invoice_id = :keys_1_0 AND line = :keys_1_1))', 2],
-        'no well-formed key' => fn (): array => [[new OrderLine(order: 7, line: 2)], OrderLine::class, ['07~2'], '1 = 0', 0],
+        'a single identifier' => fn(): array => [[new Product('first'), new Product('second')], Product::class, ['1', 'abc', '2', '2'], 'id IN (:keys)', 2],
+        'scalar fields' => fn(): array => [[new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3)], OrderLine::class, ['7~2', '07~3'], '(order_number = :keys_0_0 AND line_number = :keys_0_1)', 1],
+        'an association plus a scalar' => fn(): array => [[new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3)], InvoiceLine::class, ['7~2', '7~3'], '((invoice_id = :keys_0_0 AND line = :keys_0_1) OR (invoice_id = :keys_1_0 AND line = :keys_1_1))', 2],
+        'no well-formed key' => fn(): array => [[new OrderLine(order: 7, line: 2)], OrderLine::class, ['07~2'], '1 = 0', 0],
     ]);
 
     it('binds a single identifier as an array of its own type, and each field of a composite one as its own type', function (): void {
@@ -241,10 +241,10 @@ describe('correlate', function (): void {
 
         $query = $em->createQueryBuilder()->select('o')->from($line::class, 'o')->where(sprintf('EXISTS (%s)', $inner->getDQL()));
 
-        expect(array_map(fn (object $found): string => RecordKey::of($em, $found), $query->getQuery()->getResult()))->toBe(['7~2']);
+        expect(array_map(fn(object $found): string => RecordKey::of($em, $found), $query->getQuery()->getResult()))->toBe(['7~2']);
     })->with([
-        'scalar fields' => fn (): array => [new OrderLine(order: 7, line: 2, note: 'wanted'), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)],
-        'an association plus a scalar' => fn (): array => [new InvoiceLine($seven = new Invoice(7), line: 2, note: 'wanted'), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)],
+        'scalar fields' => fn(): array => [new OrderLine(order: 7, line: 2, note: 'wanted'), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)],
+        'an association plus a scalar' => fn(): array => [new InvoiceLine($seven = new Invoice(7), line: 2, note: 'wanted'), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)],
     ]);
 });
 
@@ -262,8 +262,8 @@ describe('groupBy', function (): void {
         expect(IdentifierConstraint::groupBy($query, 'l', $class))->toBe($paths)
             ->and($query->getQuery()->getScalarResult())->toHaveCount(3);
     })->with([
-        'scalar fields' => fn (): array => [[new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)], OrderLine::class, ['l.order', 'l.line']],
-        'an association plus a scalar' => fn (): array => [[new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)], InvoiceLine::class, ['l.invoice', 'l.line']],
+        'scalar fields' => fn(): array => [[new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)], OrderLine::class, ['l.order', 'l.line']],
+        'an association plus a scalar' => fn(): array => [[new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)], InvoiceLine::class, ['l.invoice', 'l.line']],
     ]);
 });
 
@@ -275,10 +275,10 @@ describe('orderBy', function (): void {
         $query = $em->createQueryBuilder()->select('l')->from($line::class, 'l');
         IdentifierConstraint::orderBy($query, 'l', $line::class, 'desc');
 
-        expect(array_map(fn (object $found): string => RecordKey::of($em, $found), $query->getQuery()->getResult()))->toBe(['8~2', '7~3', '7~2']);
+        expect(array_map(fn(object $found): string => RecordKey::of($em, $found), $query->getQuery()->getResult()))->toBe(['8~2', '7~3', '7~2']);
     })->with([
-        'scalar fields' => fn (): array => [new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)],
-        'an association plus a scalar' => fn (): array => [new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)],
+        'scalar fields' => fn(): array => [new OrderLine(order: 7, line: 2), new OrderLine(order: 7, line: 3), new OrderLine(order: 8, line: 2)],
+        'an association plus a scalar' => fn(): array => [new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3), new InvoiceLine(new Invoice(8), line: 2)],
     ]);
 
     it('appends only the identifier fields the query does not order by yet', function (string $class, string $ordered, string $direction, string $dql): void {
@@ -301,8 +301,8 @@ describe('chunk', function (): void {
             ->and(array_merge(...$chunks))->toBe(array_values(array_unique(array_map(strval(...), $keys))));
     })->with([
         'a single identifier, 2 000 per statement' => [Product::class, range(1, 2_001), [2_000, 1]],
-        'two fields, 500 per statement' => [OrderLine::class, array_map(static fn (int $line): string => "1~{$line}", range(1, 501)), [500, 1]],
-        'three fields, 500 per statement' => [AisleSeat::class, array_map(static fn (int $seat): string => "main~1~{$seat}", range(1, 501)), [500, 1]],
+        'two fields, 500 per statement' => [OrderLine::class, array_map(static fn(int $line): string => "1~{$line}", range(1, 501)), [500, 1]],
+        'three fields, 500 per statement' => [AisleSeat::class, array_map(static fn(int $seat): string => "main~1~{$seat}", range(1, 501)), [500, 1]],
         'repeated keys' => [OrderLine::class, ['1~2', '1~2', '1~3'], [2]],
         'an empty list' => [OrderLine::class, [], []],
     ]);
@@ -313,7 +313,7 @@ describe('batch', function (): void {
         expect(array_map(count(...), IdentifierConstraint::batch($this->entityManager(), $class, $keys)))->toBe($sizes);
     })->with([
         'a single identifier' => [Product::class, range(1, 2_001), [2_001]],
-        'a composite identifier' => [OrderLine::class, array_map(static fn (int $line): string => "1~{$line}", range(1, 501)), [500, 1]],
+        'a composite identifier' => [OrderLine::class, array_map(static fn(int $line): string => "1~{$line}", range(1, 501)), [500, 1]],
         'an empty list' => [OrderLine::class, [], []],
     ]);
 });
@@ -321,7 +321,7 @@ describe('batch', function (): void {
 describe('operations', function (): void {
     it('writes each operation in the DQL the contract states', function (string $class, array $keys, array $dql): void {
         $em = $this->entityManager();
-        $builder = static fn () => $em->createQueryBuilder()->select('r')->from($class, 'r');
+        $builder = static fn() => $em->createQueryBuilder()->select('r')->from($class, 'r');
         $equals = $builder();
         $ordered = $builder();
         IdentifierConstraint::orderBy($ordered, 'r', $class, 'asc');
@@ -336,7 +336,7 @@ describe('operations', function (): void {
             'groupBy' => IdentifierConstraint::groupBy($builder(), 'r', $class),
             'orderBy' => mb_substr($ordered->getDQL(), (int) mb_strpos($ordered->getDQL(), 'ORDER BY')),
         ])->toBe($dql)
-            ->and(array_map(static fn ($parameter): string => $parameter->getName(), $equals->getParameters()->toArray()))
+            ->and(array_map(static fn($parameter): string => $parameter->getName(), $equals->getParameters()->toArray()))
             ->toBe(count($dql['groupBy']) === 1 ? ['sylament_record_key'] : ['sylament_record_key_0', 'sylament_record_key_1']);
     })->with([
         'a single identifier' => [Product::class, ['1', '2'], [

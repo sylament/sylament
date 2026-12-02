@@ -11,6 +11,5 @@ final readonly class LinePart
 {
     public function __construct(
         public string $label,
-    ) {
-    }
+    ) {}
 }

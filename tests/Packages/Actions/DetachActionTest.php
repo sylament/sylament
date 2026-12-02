@@ -28,7 +28,7 @@ beforeEach(function (): void {
     $this->wisley->addPlant($this->rock);
     $this->seed($this->kew, $this->rock, $this->moss, $this->wisley);
 
-    $this->plantsOf = fn (Garden $garden): array => array_map(static fn (Plant $plant): string => $plant->name, $this->reload($garden)->plants->toArray());
+    $this->plantsOf = fn(Garden $garden): array => array_map(static fn(Plant $plant): string => $plant->name, $this->reload($garden)->plants->toArray());
 });
 
 it('puts a danger "Detach" with the x-mark on each row, confirmed in a modal headed by the record title, with the x-mark and a "Detach" submit', function (?string $titleAttribute, string $heading): void {
@@ -36,7 +36,7 @@ it('puts a danger "Detach" with the x-mark on each row, confirmed in a modal hea
     $trigger = $tester->render()->crawler()->filter(Selectors::trigger('detach') . SupportSelectors::color('danger') . ':not(' . Selectors::BULK_ONLY . ')');
     $modal = $tester->mountAction(TestAction::make('detach')->table($this->rock))->render()->crawler();
 
-    expect($trigger->each(static fn (Crawler $button): string => $button->filter(SupportSelectors::LINK_LABEL)->text()))->toBe(['Detach', 'Detach'])
+    expect($trigger->each(static fn(Crawler $button): string => $button->filter(SupportSelectors::LINK_LABEL)->text()))->toBe(['Detach', 'Detach'])
         ->and($trigger->first()->filter(SupportSelectors::ICON)->text())->toBe('x-mark-20-solid')
         ->and($modal->filter(SupportSelectors::MODAL_HEADING)->text())->toBe($heading)
         ->and($modal->filter(SupportSelectors::MODAL_ICON)->text())->toBe('x-mark')
@@ -67,7 +67,7 @@ it('detaches a plant from the side Doctrine persists when the table lists the in
 });
 
 it('refuses a table that declares no relationship', function (): void {
-    expect(fn (): Testable => $this->createLiveComponent(AttachableRelationTable::class, AttachableRelationTable::props($this->entityManager(), $this->kew, 'plants', variants: ['queryOnly']))
+    expect(fn(): Testable => $this->createLiveComponent(AttachableRelationTable::class, AttachableRelationTable::props($this->entityManager(), $this->kew, 'plants', variants: ['queryOnly']))
         ->callAction(TestAction::make('detach')->table($this->rock)))
         ->toThrow(LogicException::class, 'The action [detach] detaches a record from a relationship, which only a table declaring relationship() can supply.')
         ->and(($this->plantsOf)($this->kew))->toEqualCanonicalizing(['Moss', 'Rock']);
@@ -76,7 +76,7 @@ it('refuses a table that declares no relationship', function (): void {
 it('detaches a composite-keyed row, and only that row', function (Closure $scene, string $relation, string $titleAttribute): void {
     [$owner, $gone, $kept] = $scene();
     $this->seed($owner, $gone, ...$kept);
-    $key = fn (object $record): string => RecordKey::of($this->entityManager(), $record);
+    $key = fn(object $record): string => RecordKey::of($this->entityManager(), $record);
 
     $this->createLiveComponent(AttachableRelationTable::class, AttachableRelationTable::props($this->entityManager(), $owner, $relation, $titleAttribute))
         ->callAction(TestAction::make('detach')->table($gone))
@@ -121,7 +121,7 @@ it("refuses a one-to-many the mapping forbids dissociating with the association 
     $row->garden = $this->reload($this->kew);
     $this->seed($row);
 
-    expect(fn (): Testable => $this->createLiveComponent(AttachableRelationTable::class, AttachableRelationTable::props($this->entityManager(), $this->kew, 'rows', null))
+    expect(fn(): Testable => $this->createLiveComponent(AttachableRelationTable::class, AttachableRelationTable::props($this->entityManager(), $this->kew, 'rows', null))
         ->callAction(TestAction::make('detach')->table($row)))
         ->toThrow(LogicException::class, 'is mapped with a `nullable: false` join column, so a [' . GardenRow::class . '] cannot be dissociated from its [' . Garden::class . ']; make the column nullable or use DeleteAction.')
         ->and($this->reload($row)->garden?->id)->toBe($this->kew->id);

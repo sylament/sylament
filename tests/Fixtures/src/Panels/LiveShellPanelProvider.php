@@ -21,8 +21,7 @@ final class LiveShellPanelProvider extends PanelProvider
 {
     public function __construct(
         private readonly ManagerRegistry $managerRegistry,
-    ) {
-    }
+    ) {}
 
     public function panel(Panel $panel): Panel
     {
@@ -31,9 +30,9 @@ final class LiveShellPanelProvider extends PanelProvider
             ->path('panel-live-shell')
             ->pages([PublishingDeskPage::class, LiveShellLayoutPage::class])
             ->navigationItems([
-                NavigationItem::make('Drafts')->group('Desk')->badge(fn (): string => (string) count($this->managerRegistry->getRepository(Article::class)->findAll()))->url('/drafts'),
+                NavigationItem::make('Drafts')->group('Desk')->badge(fn(): string => (string) count($this->managerRegistry->getRepository(Article::class)->findAll()))->url('/drafts'),
                 NavigationItem::make('Main desk')->url('/main-desk')
-                    ->activeWhen(static fn (RequestStack $requests): bool => $requests->getMainRequest()?->attributes->get('_route') === 'sylament.panel-live-shell.pages.publishing-desk'),
+                    ->activeWhen(static fn(RequestStack $requests): bool => $requests->getMainRequest()?->attributes->get('_route') === 'sylament.panel-live-shell.pages.publishing-desk'),
             ]);
     }
 }

@@ -128,7 +128,7 @@ class RelationGroup extends Component
 
         return array_filter(
             $managers,
-            fn (string|RelationManagerConfiguration $manager): bool => $this->normalizeRelationManagerClass($manager)::canViewForRecord($ownerRecord, $pageClass),
+            fn(string|RelationManagerConfiguration $manager): bool => $this->normalizeRelationManagerClass($manager)::canViewForRecord($ownerRecord, $pageClass),
         );
     }
 

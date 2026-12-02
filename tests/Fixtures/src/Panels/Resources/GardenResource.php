@@ -58,9 +58,9 @@ final class GardenResource extends Resource
             'rows' => HiddenRowsRelationManager::class,
             'plants' => TaggedPlantsRelationManager::make(['tag' => 'B']),
             'beds' => RelationGroup::make('Beds', [SeedlingsRelationManager::class, TaggedPlantsRelationManager::class])
-                ->badge(static fn (Garden $garden): int => $garden->seedlings->count())
-                ->badgeColor(static fn (?string $badge): string => $badge === '1' ? 'warning' : 'gray')
-                ->badgeTooltip(static fn (?string $badge): string => "{$badge} sown")
+                ->badge(static fn(Garden $garden): int => $garden->seedlings->count())
+                ->badgeColor(static fn(?string $badge): string => $badge === '1' ? 'warning' : 'gray')
+                ->badgeTooltip(static fn(?string $badge): string => "{$badge} sown")
                 ->icon('heroicons:rectangle-stack'),
             'fallow' => RelationGroup::make('Fallow', [HiddenRowsRelationManager::class]),
         ];

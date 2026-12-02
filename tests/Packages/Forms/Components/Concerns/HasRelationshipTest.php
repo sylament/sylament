@@ -68,14 +68,14 @@ describe('relationship()', function (): void {
 
         expect($schema->getData()->{$field})->toBeNull();
     })->with([
-        'a single generated id' => ['garden', fn (): Select => Select::make('garden')->relationship('garden', 'name'), fn (): array => [new Garden('Fern'), new Garden('Moss')]],
-        'two scalars' => ['terrace', fn (): Select => Select::make('terrace')->relationship('terrace', 'number'), fn (): array => [new Terrace(1, 1), new Terrace(1, 2)]],
-        'an association plus a scalar' => ['allotment', fn (): Select => Select::make('allotment')->relationship('allotment', 'number'), function (): array {
+        'a single generated id' => ['garden', fn(): Select => Select::make('garden')->relationship('garden', 'name'), fn(): array => [new Garden('Fern'), new Garden('Moss')]],
+        'two scalars' => ['terrace', fn(): Select => Select::make('terrace')->relationship('terrace', 'number'), fn(): array => [new Terrace(1, 1), new Terrace(1, 2)]],
+        'an association plus a scalar' => ['allotment', fn(): Select => Select::make('allotment')->relationship('allotment', 'number'), function (): array {
             $garden = new Garden('Plot');
 
             return [new Allotment($garden, 1), new Allotment($garden, 2)];
         }],
-        'an association alone' => ['vent', fn (): Select => Select::make('vent')->relationship('vent')->getOptionLabelFromRecordUsing(static fn (GreenhouseVent $vent): string => $vent->greenhouse->id->toRfc4122()), function (): array {
+        'an association alone' => ['vent', fn(): Select => Select::make('vent')->relationship('vent')->getOptionLabelFromRecordUsing(static fn(GreenhouseVent $vent): string => $vent->greenhouse->id->toRfc4122()), function (): array {
             $held = new Greenhouse(Uuid::v7());
             $picked = new Greenhouse(Uuid::v7());
 
@@ -88,9 +88,9 @@ describe('relationship()', function (): void {
         $garden = $this->entityManager()->find(Garden::class, $garden->id);
         $schema = new RecordMappingHost()->mapping(CheckboxList::make('plants')->relationship(titleAttribute: 'name'))->record($garden);
 
-        expect($schema->getData(['plants' => ['', (string) $fern->id]])->plants->map(static fn (Plant $plant): string => $plant->name)->getValues())->toBe(['Fern']);
+        expect($schema->getData(['plants' => ['', (string) $fern->id]])->plants->map(static fn(Plant $plant): string => $plant->name)->getValues())->toBe(['Fern']);
 
-        expect(fn (): object => $schema->getData(['plants' => [['fern']]]))->toThrow(LogicException::class, 'The [plants] field submitted array where the [plants] relationship expected an entity identifier.');
+        expect(fn(): object => $schema->getData(['plants' => [['fern']]]))->toThrow(LogicException::class, 'The [plants] field submitted array where the [plants] relationship expected an entity identifier.');
     });
 
     it('scopes the option map through modifyQueryUsing, whether it answers the builder or nothing, and refuses any other answer by name', function (): void {
@@ -101,38 +101,38 @@ describe('relationship()', function (): void {
             return $list->getOptions();
         };
 
-        expect($options(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("record.name <> 'Moss'")))->toBe([$fern->id => 'Fern'])
+        expect($options(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("record.name <> 'Moss'")))->toBe([$fern->id => 'Fern'])
             ->and($options(static function (QueryBuilder $query): void {
                 $query->andWhere("record.name <> 'Moss'");
             }))->toBe([$fern->id => 'Fern'])
-            ->and(fn (): array => $options(static fn (): string => 'record.name'))->toThrow(LogicException::class, "The [plants] field's relationship modifyQueryUsing returned string. Return the QueryBuilder it was handed, or nothing at all — anything else would drop the scoping without a trace.");
+            ->and(fn(): array => $options(static fn(): string => 'record.name'))->toThrow(LogicException::class, "The [plants] field's relationship modifyQueryUsing returned string. Return the QueryBuilder it was handed, or nothing at all — anything else would drop the scoping without a trace.");
     });
 
     it('refuses a relationship with neither a title attribute nor a label callback, naming the call', function (): void {
         [$list] = new RecordMappingHost()->mapping(CheckboxList::make('plants')->relationship())->record(Garden::class)->getComponents();
         $this->seed(new Plant('Fern'));
 
-        expect(fn (): array => $list->getOptions())->toThrow(LogicException::class, 'The [plants] field declares relationship("plants") without a titleAttribute, so its options have nothing to be labelled by. Pass the property that labels the target entity as relationship()\'s second argument.');
+        expect(fn(): array => $list->getOptions())->toThrow(LogicException::class, 'The [plants] field declares relationship("plants") without a titleAttribute, so its options have nothing to be labelled by. Pass the property that labels the target entity as relationship()\'s second argument.');
     });
 
     it('refuses a field whose multiple() contradicts the association, declared on either side of relationship()', function (Closure $select, string $recordClass, string $message): void {
         $record = new $recordClass();
         $schema = new RecordMappingHost()->mapping($select())->record($record);
 
-        expect(fn (): mixed => $schema->fill($record))->toThrow(LogicException::class, $message);
+        expect(fn(): mixed => $schema->fill($record))->toThrow(LogicException::class, $message);
     })->with([
         'a to-many association without multiple()' => [
-            fn (): Select => Select::make('plants')->relationship('plants', 'name'),
+            fn(): Select => Select::make('plants')->relationship('plants', 'name'),
             Garden::class,
             'The [plants] field declares relationship("plants"), but that association holds a collection of ' . Plant::class . ' while the field speaks a single value — every selection but one would be dropped. Call multiple() on this field, or point relationship() at a to-one association.',
         ],
         'a to-one association with multiple() declared first' => [
-            fn (): Select => Select::make('garden')->multiple()->relationship('garden', 'name'),
+            fn(): Select => Select::make('garden')->multiple()->relationship('garden', 'name'),
             Seedling::class,
             'The [garden] field declares relationship("garden") alongside multiple(), but that association holds a single ' . Garden::class . ' rather than a collection, so a list of selections could not map it. Drop multiple(), or point relationship() at a to-many association.',
         ],
         'a to-one association with multiple() declared after' => [
-            fn (): Select => Select::make('garden')->relationship('garden', 'name')->multiple(),
+            fn(): Select => Select::make('garden')->relationship('garden', 'name')->multiple(),
             Seedling::class,
             'The [garden] field declares relationship("garden") alongside multiple(), but that association holds a single ' . Garden::class . ' rather than a collection, so a list of selections could not map it. Drop multiple(), or point relationship() at a to-many association.',
         ],
@@ -148,21 +148,21 @@ describe('the three closures', function (): void {
 
         expect(array_keys($select->getOptions()))->toBe($keys($entities));
     })->with([
-        'a single generated id' => [Seedling::class, 'garden', 'name', fn (): array => [new Garden('Fern')], fn (array $entities): array => [$entities[0]->id]],
-        'two scalars' => [Seedling::class, 'terrace', 'number', fn (): array => [new Terrace(1, 2)], fn (): array => ['1~2']],
-        'an association plus a scalar' => [Seedling::class, 'allotment', 'number', fn (): array => [new Allotment(new Garden('Plot'), 3)], fn (array $entities): array => ["{$entities[0]->garden->id}~3"]],
+        'a single generated id' => [Seedling::class, 'garden', 'name', fn(): array => [new Garden('Fern')], fn(array $entities): array => [$entities[0]->id]],
+        'two scalars' => [Seedling::class, 'terrace', 'number', fn(): array => [new Terrace(1, 2)], fn(): array => ['1~2']],
+        'an association plus a scalar' => [Seedling::class, 'allotment', 'number', fn(): array => [new Allotment(new Garden('Plot'), 3)], fn(array $entities): array => ["{$entities[0]->garden->id}~3"]],
         'a single identity derived from a numbered record' => [CharterSealClause::class, 'seal', 'note', function (): array {
             $charter = new Charter(5);
 
             return [$charter, new CharterSeal($charter, 'Wax')];
-        }, fn (): array => [5]],
+        }, fn(): array => [5]],
     ]);
 
     it("labels a clone's options by the clone's own configuration, not the field it was cloned from", function (): void {
         $this->seed($fern = new Plant('Fern'));
         [$list] = new RecordMappingHost()->mapping(CheckboxList::make('plants')->relationship(titleAttribute: 'name'))->record(Garden::class)->getComponents();
 
-        $clone = $list->getClone()->getOptionLabelFromRecordUsing(static fn (Plant $record): string => mb_strtoupper($record->name));
+        $clone = $list->getClone()->getOptionLabelFromRecordUsing(static fn(Plant $record): string => mb_strtoupper($record->name));
 
         expect($clone->getOptions())->toBe([$fern->id => 'FERN'])
             ->and($list->getOptions())->toBe([$fern->id => 'Fern']);
@@ -172,7 +172,7 @@ describe('the three closures', function (): void {
         $this->seed($fern = new Plant('Fern'));
         [$list, $scoped] = new RecordMappingHost()->mapping(
             CheckboxList::make('plants')->relationship(titleAttribute: 'name'),
-            CheckboxList::make('scoped')->relationship('plants', 'name', modifyQueryUsing: static fn (QueryBuilder $query): QueryBuilder => $query),
+            CheckboxList::make('scoped')->relationship('plants', 'name', modifyQueryUsing: static fn(QueryBuilder $query): QueryBuilder => $query),
         )->record(Garden::class)->getComponents();
 
         $list->getOptions();
@@ -195,7 +195,7 @@ describe('the three closures', function (): void {
         $this->seed($ivy = new Plant('Ivy'));
 
         expect($list->relationship(titleAttribute: 'name')->getOptions())->toEqualCanonicalizing([$fern->id => 'Fern', $moss->id => 'Moss', $ivy->id => 'Ivy'])
-            ->and($list->getOptionLabelFromRecordUsing(static fn (Plant $record): string => "{$record->name} plant")->getOptions())->toEqualCanonicalizing([$fern->id => 'Fern plant', $moss->id => 'Moss plant', $ivy->id => 'Ivy plant']);
+            ->and($list->getOptionLabelFromRecordUsing(static fn(Plant $record): string => "{$record->name} plant")->getOptions())->toEqualCanonicalizing([$fern->id => 'Fern plant', $moss->id => 'Moss plant', $ivy->id => 'Ivy plant']);
     });
 });
 
@@ -217,12 +217,12 @@ describe('saving a to-many selection', function (): void {
         expect($schema->getData()->plants)->toBe($collection);
 
         $this->entityManager()->flush();
-        $writes = array_values(array_filter($this->statementsRun(), static fn (string $sql): bool => str_starts_with($sql, 'INSERT') || str_starts_with($sql, 'DELETE')));
+        $writes = array_values(array_filter($this->statementsRun(), static fn(string $sql): bool => str_starts_with($sql, 'INSERT') || str_starts_with($sql, 'DELETE')));
 
         $this->entityManager()->clear();
 
-        expect(array_map(static fn (string $sql): string => implode(' ', array_slice(explode(' ', $sql), 0, 3)), $writes))->toBe(['DELETE FROM garden_plant', 'INSERT INTO garden_plant'])
-            ->and($this->reload($garden)->plants->map(static fn (Plant $plant): string => $plant->name)->getValues())->toEqualCanonicalizing(['Moss', 'Ivy'])
+        expect(array_map(static fn(string $sql): string => implode(' ', array_slice(explode(' ', $sql), 0, 3)), $writes))->toBe(['DELETE FROM garden_plant', 'INSERT INTO garden_plant'])
+            ->and($this->reload($garden)->plants->map(static fn(Plant $plant): string => $plant->name)->getValues())->toEqualCanonicalizing(['Moss', 'Ivy'])
             ->and($this->reload($fern)->name)->toBe('Fern');
     });
 });
@@ -241,17 +241,17 @@ describe('an inverse-side many-to-many', function (): void {
         $host = $this->validatingRecordMappingHost();
         $schema = $host->mapping(CheckboxList::make('gardens')->relationship(titleAttribute: 'name'))->record($plant);
         $schema->fill($plant);
-        $host->data['gardens'] = array_map(static fn (string $name): string => (string) $gardens[$name]->id, $picked);
+        $host->data['gardens'] = array_map(static fn(string $name): string => (string) $gardens[$name]->id, $picked);
         $schema->getData();
         $this->entityManager()->flush();
-        $written = array_values(array_filter($this->statementsRun(), static fn (string $sql): bool => str_starts_with($sql, 'INSERT') || str_starts_with($sql, 'DELETE')));
+        $written = array_values(array_filter($this->statementsRun(), static fn(string $sql): bool => str_starts_with($sql, 'INSERT') || str_starts_with($sql, 'DELETE')));
         $schema->fill($plant);
         $refilled = $host->data['gardens'];
         $this->entityManager()->clear();
 
-        expect(array_map(static fn (string $sql): string => implode(' ', array_slice(explode(' ', $sql), 0, 3)), $written))->toEqualCanonicalizing($writes)
-            ->and($refilled)->toEqualCanonicalizing(array_map(static fn (string $name): string => (string) $gardens[$name]->id, $picked))
-            ->and(array_map(fn (Garden $garden): array => $this->reload($garden)->plants->map(static fn (Plant $plant): string => $plant->name)->getValues(), $gardens))->toBe(array_map(static fn (string $name): array => in_array($name, $picked, true) ? ['Fern'] : [], ['North' => 'North', 'South' => 'South', 'East' => 'East']));
+        expect(array_map(static fn(string $sql): string => implode(' ', array_slice(explode(' ', $sql), 0, 3)), $written))->toEqualCanonicalizing($writes)
+            ->and($refilled)->toEqualCanonicalizing(array_map(static fn(string $name): string => (string) $gardens[$name]->id, $picked))
+            ->and(array_map(fn(Garden $garden): array => $this->reload($garden)->plants->map(static fn(Plant $plant): string => $plant->name)->getValues(), $gardens))->toBe(array_map(static fn(string $name): array => in_array($name, $picked, true) ? ['Fern'] : [], ['North' => 'North', 'South' => 'South', 'East' => 'East']));
     })->with([
         'one member swapped for another' => [['South', 'East'], ['DELETE FROM garden_plant', 'INSERT INTO garden_plant']],
         'every member dropped' => [[], ['DELETE FROM garden_plant', 'DELETE FROM garden_plant']],
@@ -264,14 +264,14 @@ describe('an inverse-side many-to-many', function (): void {
         $packet->addVault($north);
         $this->seed($packet, $north, $south = new SeedVault('South'));
         $packet = $this->entityManager()->find(SeedPacket::class, $packet->id);
-        $writes = fn (): array => array_values(array_filter($this->statementsRun(), static fn (string $sql): bool => !str_starts_with($sql, 'SELECT')));
+        $writes = fn(): array => array_values(array_filter($this->statementsRun(), static fn(string $sql): bool => !str_starts_with($sql, 'SELECT')));
 
         $host = $this->validatingRecordMappingHost();
         $schema = $host->mapping(CheckboxList::make('vaults')->relationship(titleAttribute: 'name'))->record($packet);
         $schema->fill($packet);
         $host->data['vaults'] = [];
 
-        expect(fn (): object => $schema->getData())->toThrow(LogicException::class, '[' . SeedVault::class . '::$packets] declares orphanRemoval, so a member dropped from it is deleted rather than unlinked — deselecting one in the [vaults] field would delete the record this form is saving rather than its join row. Put the field on the owning side of the association, or drop orphanRemoval.');
+        expect(fn(): object => $schema->getData())->toThrow(LogicException::class, '[' . SeedVault::class . '::$packets] declares orphanRemoval, so a member dropped from it is deleted rather than unlinked — deselecting one in the [vaults] field would delete the record this form is saving rather than its join row. Put the field on the owning side of the association, or drop orphanRemoval.');
 
         $this->entityManager()->flush();
 
@@ -281,10 +281,10 @@ describe('an inverse-side many-to-many', function (): void {
         $schema->getData();
         $this->entityManager()->flush();
 
-        $added = array_values(array_filter($writes(), static fn (string $sql): bool => str_starts_with($sql, 'INSERT') || str_starts_with($sql, 'DELETE')));
+        $added = array_values(array_filter($writes(), static fn(string $sql): bool => str_starts_with($sql, 'INSERT') || str_starts_with($sql, 'DELETE')));
         $this->entityManager()->clear();
 
-        expect(array_map(static fn (string $sql): string => implode(' ', array_slice(explode(' ', $sql), 0, 3)), $added))->toBe(['INSERT INTO seedvault_seedpacket'])
+        expect(array_map(static fn(string $sql): string => implode(' ', array_slice(explode(' ', $sql), 0, 3)), $added))->toBe(['INSERT INTO seedvault_seedpacket'])
             ->and([$this->reload($north)->packets->count(), $this->reload($south)->packets->count()])->toBe([1, 1]);
     });
 });
@@ -307,21 +307,21 @@ describe('a composite-keyed owner', function (): void {
         $schema->getData();
         $this->entityManager()->flush();
         $saved = array_slice($this->statementsRun(), $read);
-        $writes = array_values(array_filter($saved, static fn (string $sql): bool => str_starts_with($sql, 'INSERT') || str_starts_with($sql, 'DELETE')));
+        $writes = array_values(array_filter($saved, static fn(string $sql): bool => str_starts_with($sql, 'INSERT') || str_starts_with($sql, 'DELETE')));
 
         $this->entityManager()->clear();
 
         expect($saved)->toHaveCount(4)
-            ->and(array_map(static fn (string $sql): string => implode(' ', array_slice(explode(' ', $sql), 0, 3)), $writes))->toBe(["INSERT INTO {$joinTable}"])
-            ->and($this->reload($owner)->plants->map(static fn (Plant $plant): string => $plant->name)->getValues())->toEqualCanonicalizing(['Fern', 'Moss']);
+            ->and(array_map(static fn(string $sql): string => implode(' ', array_slice(explode(' ', $sql), 0, 3)), $writes))->toBe(["INSERT INTO {$joinTable}"])
+            ->and($this->reload($owner)->plants->map(static fn(Plant $plant): string => $plant->name)->getValues())->toEqualCanonicalizing(['Fern', 'Moss']);
     })->with([
-        'two scalars' => [fn (): Terrace => new Terrace(1, 2), 'terrace_plant'],
-        'an association plus a scalar' => [fn (): Allotment => new Allotment(new Garden('Plot'), 3), 'allotment_plant'],
+        'two scalars' => [fn(): Terrace => new Terrace(1, 2), 'terrace_plant'],
+        'an association plus a scalar' => [fn(): Allotment => new Allotment(new Garden('Plot'), 3), 'allotment_plant'],
     ]);
 });
 
 it('translates a record label given as a message', function (): void {
     $this->seed(new Plant('Fern'));
 
-    expect($this->renderSchemaComponent(Group::make([CheckboxList::make('plants')->relationship('plants', 'name')->getOptionLabelFromRecordUsing(static fn (Plant $record): TranslatableMessage => t('record.label', ['name' => $record->name], 'fixtures-forms'))])->record(Garden::class))->filter('[role="group"] label')->text())->toBe('Plant Fern (translated)');
+    expect($this->renderSchemaComponent(Group::make([CheckboxList::make('plants')->relationship('plants', 'name')->getOptionLabelFromRecordUsing(static fn(Plant $record): TranslatableMessage => t('record.label', ['name' => $record->name], 'fixtures-forms'))])->record(Garden::class))->filter('[role="group"] label')->text())->toBe('Plant Fern (translated)');
 });

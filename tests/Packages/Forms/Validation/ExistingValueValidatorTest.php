@@ -46,7 +46,7 @@ it('refuses to probe when it was built without the association reader, naming th
         ->setConstraintValidatorFactory(new ConstraintValidatorFactory([ExistingValueValidator::class => new ExistingValueValidator()]))
         ->getValidator();
 
-    expect(fn (): ConstraintViolationListInterface => $validator->validate('Lamp', new ExistingValue(Product::class, 'name')))
+    expect(fn(): ConstraintViolationListInterface => $validator->validate('Lamp', new ExistingValue(Product::class, 'name')))
         ->toThrow(LogicException::class, 'Sylament\Forms\Validation\ExistingValueValidator is a container service — SylamentFormsBundle registers it with its AssociationReader; a validator built with `new` cannot probe the database.');
 });
 
@@ -57,14 +57,14 @@ it('probes a scalar identifier half as the ordinary column it is', function (obj
     expect($validator->validate(2, new ExistingValue($line::class, 'line')))->toHaveCount(0)
         ->and($validator->validate(3, new ExistingValue($line::class, 'line')))->toHaveCount(1);
 })->with([
-    'two scalar fields' => fn (): OrderLine => new OrderLine(order: 1, line: 2),
-    'an association plus a scalar' => fn (): InvoiceLine => new InvoiceLine(new Invoice(7), line: 2),
+    'two scalar fields' => fn(): OrderLine => new OrderLine(order: 1, line: 2),
+    'an association plus a scalar' => fn(): InvoiceLine => new InvoiceLine(new Invoice(7), line: 2),
 ]);
 
 it('refuses an identifier association as the unmapped field it is, rather than probing by key', function (): void {
     $this->seed(new InvoiceLine(new Invoice(7), line: 2));
 
-    expect(fn () => $this::getContainer()->get(ValidatorInterface::class)->validate('7', new ExistingValue(InvoiceLine::class, 'invoice')))
+    expect(fn() => $this::getContainer()->get(ValidatorInterface::class)->validate('7', new ExistingValue(InvoiceLine::class, 'invoice')))
         ->toThrow(LogicException::class, 'exists() probes [Sylament\Tests\Fixtures\Entity\InvoiceLine] by [invoice], which is not a mapped field of that entity. Name a field it maps: [line], [note].')
         ->and($this->statementsRun())->toBe([]);
 });

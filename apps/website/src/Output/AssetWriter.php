@@ -64,7 +64,7 @@ final class AssetWriter
         $this->filesystem->copy($this->liveController(), "{$out}/public/sylament/vendor/live_controller.js");
         $this->filesystem->dumpFile($out . '/public' . DocsPanelProvider::BOOTSTRAP, $this->bootstrap());
         $this->filesystem->dumpFile("{$out}/head.json", json_encode(
-            array_map(static fn (array $entry): array => array_replace($entry, ['attrs' => (object) $entry['attrs']]), $this->head(self::STARLIGHT_LAYERS)),
+            array_map(static fn(array $entry): array => array_replace($entry, ['attrs' => (object) $entry['attrs']]), $this->head(self::STARLIGHT_LAYERS)),
             JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
         ) . "\n");
     }
@@ -130,7 +130,7 @@ final class AssetWriter
     {
         return implode("\n", array_map(function (array $entry): string {
             $attributes = implode('', array_map(
-                fn (string $name, string $value): string => " {$name}=\"{$this->escape($value)}\"",
+                fn(string $name, string $value): string => " {$name}=\"{$this->escape($value)}\"",
                 array_keys($entry['attrs']),
                 $entry['attrs'],
             ));
@@ -162,7 +162,7 @@ final class AssetWriter
             }
         }
 
-        $json = static fn (array $controllers): string => json_encode($controllers, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        $json = static fn(array $controllers): string => json_encode($controllers, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
         return <<<JS
             import { Application } from "@hotwired/stimulus";
@@ -262,7 +262,7 @@ final class AssetWriter
             }
         }
 
-        usort($controllers, static fn (array $first, array $second): int => $first[0] <=> $second[0]);
+        usort($controllers, static fn(array $first, array $second): int => $first[0] <=> $second[0]);
 
         return $controllers;
     }

@@ -56,30 +56,30 @@ it("calls a column's action on a record given as an object or as its key", funct
 });
 
 it('fails asserting that a table column exists when the table has none of that name', function (): void {
-    expect(fn () => $this->createLiveComponent(BrowsableProductTable::class)->assertTableColumnExists('price'))
+    expect(fn() => $this->createLiveComponent(BrowsableProductTable::class)->assertTableColumnExists('price'))
         ->toThrow(AssertionFailedError::class, 'Failed asserting that a table column with name [price] exists on the [' . BrowsableProductTable::class . '] component.');
 });
 
 it("fails asserting a column's configuration for the record it is checked against", function (): void {
     $this->seed($lamp = new Product('Lamp'), $desk = new Product('Desk'));
 
-    $isLamp = static fn (Column $column): bool => $column->getState() === 'Lamp';
+    $isLamp = static fn(Column $column): bool => $column->getState() === 'Lamp';
 
     $tester = $this->createLiveComponent(BrowsableProductTable::class)->assertTableColumnExists('name', $isLamp, $lamp);
 
-    expect(fn () => $tester->assertTableColumnExists('name', $isLamp, $desk))
+    expect(fn() => $tester->assertTableColumnExists('name', $isLamp, $desk))
         ->toThrow(AssertionFailedError::class, 'Failed asserting that a column with the name [name] and provided configuration exists on the [' . BrowsableProductTable::class . '] component.');
 });
 
 it('checks a column against a record given as its key or as an array record', function (): void {
-    $isLamp = static fn (Column $column): bool => $column->getState() === 'Lamp';
+    $isLamp = static fn(Column $column): bool => $column->getState() === 'Lamp';
 
     $tester = $this->createLiveComponent(RecordsLaneDeletingTable::class)
         ->assertTableColumnExists('name', $isLamp, 'lamp')
         ->assertTableColumnExists('name', $isLamp, ['__key' => 'lamp', 'name' => 'Vase']);
 
-    expect(fn () => $tester->assertTableColumnExists('name', $isLamp, ['__key' => 'vase', 'name' => 'Lamp']))
+    expect(fn() => $tester->assertTableColumnExists('name', $isLamp, ['__key' => 'vase', 'name' => 'Lamp']))
         ->toThrow(AssertionFailedError::class, 'Failed asserting that a column with the name [name] and provided configuration exists on the [' . RecordsLaneDeletingTable::class . '] component.')
-        ->and(fn () => $tester->assertTableColumnExists('name', $isLamp, 'urn'))
+        ->and(fn() => $tester->assertTableColumnExists('name', $isLamp, 'urn'))
         ->toThrow(LogicException::class, 'The [' . RecordsLaneDeletingTable::class . '] table has no record with key [urn].');
 });

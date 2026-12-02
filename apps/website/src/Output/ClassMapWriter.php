@@ -14,8 +14,7 @@ final readonly class ClassMapWriter
 {
     public function __construct(
         private Filesystem $filesystem = new Filesystem(),
-    ) {
-    }
+    ) {}
 
     public function write(string $out): void
     {

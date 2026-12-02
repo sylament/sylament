@@ -28,8 +28,7 @@ final class EditLoggedHerb extends EditRecord
     public function __construct(
         private readonly HookLog $hookLog,
         private readonly KeyReadsRecordingAssociationReader $reader,
-    ) {
-    }
+    ) {}
 
     public function form(Schema $schema): Schema
     {

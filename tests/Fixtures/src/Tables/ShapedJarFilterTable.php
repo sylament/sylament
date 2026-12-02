@@ -40,8 +40,7 @@ class ShapedJarFilterTable implements InteractsWithSchemas, InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string>
@@ -54,7 +53,7 @@ class ShapedJarFilterTable implements InteractsWithSchemas, InteractsWithTable
     public function table(Table $table): Table
     {
         $seals = ['wax' => 'Wax', 'screw' => 'Screw'];
-        $keepsNoJar = static fn (QueryBuilder $query): QueryBuilder => $query->andWhere('jar.id < 0');
+        $keepsNoJar = static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('jar.id < 0');
 
         return $table
             ->query($this->entityManager->createQueryBuilder()->select('jar')->from(LarderJar::class, 'jar'))
@@ -64,10 +63,10 @@ class ShapedJarFilterTable implements InteractsWithSchemas, InteractsWithTable
             ->filtersFormColumns(3)
             ->filters([
                 SealedJarFilter::make()->columnSpan(2),
-                Filter::make('waxed')->toggle()->columnStart(2)->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("jar.seal = 'wax'")),
-                Filter::make('screwed')->toggle()->checkbox()->columnSpan(static fn (Group $component): int => 3),
-                Filter::make('kept')->resetState(['isActive' => true])->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("jar.label <> ''")),
-                Filter::make('owned')->modifyFormFieldUsing(static fn (Checkbox $field): Checkbox => $field->label('Mine only')),
+                Filter::make('waxed')->toggle()->columnStart(2)->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("jar.seal = 'wax'")),
+                Filter::make('screwed')->toggle()->checkbox()->columnSpan(static fn(Group $component): int => 3),
+                Filter::make('kept')->resetState(['isActive' => true])->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("jar.label <> ''")),
+                Filter::make('owned')->modifyFormFieldUsing(static fn(Checkbox $field): Checkbox => $field->label('Mine only')),
                 BaseFilter::make('bare'),
                 Filter::make('stocked')
                     ->form([
@@ -77,12 +76,12 @@ class ShapedJarFilterTable implements InteractsWithSchemas, InteractsWithTable
                     ->columns(2)
                     ->columnSpanFull()
                     ->resetState(['state' => 'open'])
-                    ->modifyFormFieldUsing(static fn (Checkbox $field): Checkbox => $field->label('Never shown'))
-                    ->indicateUsing(static fn (array $state): array => array_filter([
+                    ->modifyFormFieldUsing(static fn(Checkbox $field): Checkbox => $field->label('Never shown'))
+                    ->indicateUsing(static fn(array $state): array => array_filter([
                         'state' => is_string($state['state'] ?? null) ? "State: {$state['state']}" : null,
                         'note' => is_string($state['note'] ?? null) && $state['note'] !== '' ? "Note: {$state['note']}" : null,
                     ])),
-                Filter::make('drafted')->indicateUsing(static fn (Filter $filter): array => ($filter->getFormState()['isActive'] ?? false)
+                Filter::make('drafted')->indicateUsing(static fn(Filter $filter): array => ($filter->getFormState()['isActive'] ?? false)
                     ? [sprintf('Applied %s, drafted on', ($filter->getState()['isActive'] ?? false) ? 'on' : 'off')]
                     : []),
                 SelectFilter::make('kind')->attribute('seal')->placeholder('Any seal')->indicator('Seal kind')->options(['Sealed' => $seals]),

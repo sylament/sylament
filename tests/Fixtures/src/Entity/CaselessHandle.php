@@ -21,6 +21,5 @@ class CaselessHandle
         #[ORM\ManyToOne(cascade: ['persist'])]
         #[ORM\JoinColumn(referencedColumnName: 'handle')]
         public ?self $alias = null,
-    ) {
-    }
+    ) {}
 }

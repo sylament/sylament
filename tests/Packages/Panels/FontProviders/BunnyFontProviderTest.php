@@ -6,8 +6,8 @@ use Sylament\Panels\FontProviders\BunnyFontProvider;
 use Symfony\Component\DomCrawler\Crawler;
 
 it("preconnects to Bunny and links its stylesheet for the family's kebab-cased name, or the URL it is handed", function (): void {
-    $links = fn (?string $url): array => new Crawler('<head>' . new BunnyFontProvider()->getHtml('Inter Variable', $url) . '</head>')->filter('link')->each(
-        fn (Crawler $link): array => [$link->attr('rel'), $link->attr('href')],
+    $links = fn(?string $url): array => new Crawler('<head>' . new BunnyFontProvider()->getHtml('Inter Variable', $url) . '</head>')->filter('link')->each(
+        fn(Crawler $link): array => [$link->attr('rel'), $link->attr('href')],
     );
 
     expect($links(null))->toBe([

@@ -8,7 +8,7 @@ use Sylament\Schemas\Schema;
 use Sylament\Tests\Fixtures\Schemas\Selectors;
 
 it('builds its children afresh for the copy, keyed where the copy is, and leaves the original as it was', function (): void {
-    $schema = Schema::make()->key('form')->components(static fn (Schema $container): array => [
+    $schema = Schema::make()->key('form')->components(static fn(Schema $container): array => [
         Fieldset::make("In {$container->getKey()}")->key('street')->components([Text::make('a')]),
     ]);
 

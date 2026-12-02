@@ -28,8 +28,7 @@ class ModalChromeHost implements InteractsWithActions
 
     public function __construct(
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function headedAction(): Action
     {
@@ -75,7 +74,7 @@ class ModalChromeHost implements InteractsWithActions
     {
         return $this->recording('compose')
             ->modalHeading('Compose')
-            ->extraModalFooterActions(fn (Action $action): array => [
+            ->extraModalFooterActions(fn(Action $action): array => [
                 $action->makeModalSubmitAction('another', arguments: ['another' => true])->label('Compose another'),
                 $this->recording('saveDraft'),
                 ActionGroup::make([

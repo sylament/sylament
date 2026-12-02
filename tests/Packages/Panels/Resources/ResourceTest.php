@@ -67,7 +67,7 @@ it('hands back the schema and the table it is given when the resource configures
 });
 
 it('refuses to guess a record class it was not given, naming the resource and the property', function (): void {
-    expect(fn (): string => $this::getContainer()->get(BareResource::class)->getRecordClass())
+    expect(fn(): string => $this::getContainer()->get(BareResource::class)->getRecordClass())
         ->toThrow(LogicException::class, 'The resource [' . BareResource::class . '] must declare its record class — set the $recordClass static property.');
 });
 
@@ -80,9 +80,9 @@ it('builds a fresh record query on every call, selecting the record class as `re
 });
 
 it('throws from the first crumb of any page of a parentless resource with no index page', function (): void {
-    expect(fn (): mixed => $this::getContainer()->get(NoIndexResource::class)->getIndexUrl())
+    expect(fn(): mixed => $this::getContainer()->get(NoIndexResource::class)->getIndexUrl())
         ->toThrow(LogicException::class, 'The resource [' . NoIndexResource::class . '] does not have an [index] page. Define [getIndexUrl()] for alternative routing.')
-        ->and(fn (): mixed => $this->visit('/resource-routes/no-index/create'))
+        ->and(fn(): mixed => $this->visit('/resource-routes/no-index/create'))
         ->toThrow(RuntimeError::class, 'The resource [' . NoIndexResource::class . '] does not have an [index] page.');
 });
 
@@ -179,7 +179,7 @@ describe('record title', function (): void {
 
         $page = $this->visit("/admin/articles/{$article->id}/edit");
 
-        expect($page->filter(SupportSelectors::BREADCRUMB)->each(static fn ($crumb): string => $crumb->text()))->toBe(['Articles', 'article', 'Edit']);
+        expect($page->filter(SupportSelectors::BREADCRUMB)->each(static fn($crumb): string => $crumb->text()))->toBe(['Articles', 'article', 'Edit']);
     });
 });
 
@@ -190,9 +190,9 @@ describe('record resolution', function (): void {
 
         expect($resource->resolveRecordRouteBinding($resource->getRecordRouteKey($record)))->toEqual($this->reload($record));
     })->with([
-        'a single identifier' => fn (): array => [ArticleResource::class, new Article('Wanted'), new Article('Other')],
-        'scalar fields' => fn (): array => [OrderLineResource::class, new OrderLine(order: 7, line: 2, note: 'Wanted'), new OrderLine(order: 7, line: 3)],
-        'an association plus a scalar' => fn (): array => [InvoiceLineResource::class, new InvoiceLine($seven = new Invoice(7), line: 2, note: 'Wanted'), new InvoiceLine($seven, line: 3)],
+        'a single identifier' => fn(): array => [ArticleResource::class, new Article('Wanted'), new Article('Other')],
+        'scalar fields' => fn(): array => [OrderLineResource::class, new OrderLine(order: 7, line: 2, note: 'Wanted'), new OrderLine(order: 7, line: 3)],
+        'an association plus a scalar' => fn(): array => [InvoiceLineResource::class, new InvoiceLine($seven = new Invoice(7), line: 2, note: 'Wanted'), new InvoiceLine($seven, line: 3)],
     ]);
 
     it('answers no record for a well-formed key naming no row, in one statement', function (): void {
@@ -218,7 +218,7 @@ describe('record resolution', function (): void {
         $page = $this->visit("/resource-routes/scoped-articles/{$alpha->id}/edit");
 
         expect($page->filter(Selectors::field('title'))->attr('value'))->toBe('Alpha')
-            ->and(fn (): mixed => $this->visit("/resource-routes/scoped-articles/{$beta->id}/edit"))->toThrow(NotFoundHttpException::class);
+            ->and(fn(): mixed => $this->visit("/resource-routes/scoped-articles/{$beta->id}/edit"))->toThrow(NotFoundHttpException::class);
 
         $this->createLiveComponent(ListScopedArticles::class, ['panelId' => 'resource-routes'])
             ->assertCanSeeTableRecords([$alpha])
@@ -238,7 +238,7 @@ describe('record resolution', function (): void {
     it('resolves the key against the query a modifier answers with', function (): void {
         $this->seed($alpha = new Article('Alpha'), $beta = new Article('Beta'));
         $resource = $this::getContainer()->get(ArticleResource::class);
-        $betaOnly = fn (): QueryBuilder => $this->entityManager()->createQueryBuilder()->select('kept')->from(Article::class, 'kept')->where("kept.title = 'Beta'");
+        $betaOnly = fn(): QueryBuilder => $this->entityManager()->createQueryBuilder()->select('kept')->from(Article::class, 'kept')->where("kept.title = 'Beta'");
 
         expect($resource->resolveRecordRouteBinding((string) $alpha->id, $betaOnly))->toBeNull()
             ->and($resource->resolveRecordRouteBinding((string) $beta->id, $betaOnly)?->title)->toBe('Beta');
@@ -258,7 +258,7 @@ describe('record resolution', function (): void {
     });
 
     it('refuses a modifier answering anything but a query builder or null, naming the resource and the answer', function (): void {
-        expect(fn (): ?object => $this::getContainer()->get(ArticleResource::class)->resolveRecordRouteBinding('1', static fn (): string => 'record'))
+        expect(fn(): ?object => $this::getContainer()->get(ArticleResource::class)->resolveRecordRouteBinding('1', static fn(): string => 'record'))
             ->toThrow(LogicException::class, 'The query modifier passed to [' . ArticleResource::class . '::resolveRecordRouteBinding()] must return a query builder or null; it returned string.');
     });
 
@@ -267,19 +267,19 @@ describe('record resolution', function (): void {
         $resource = $this::getContainer()->get(ArticleResource::class);
         $em = $this->entityManager();
 
-        expect($resource->resolveRecordRouteBinding((string) $hooked->id, static fn (): QueryBuilder => $em->createQueryBuilder()->select('h')->from(HookedArticle::class, 'h')))
+        expect($resource->resolveRecordRouteBinding((string) $hooked->id, static fn(): QueryBuilder => $em->createQueryBuilder()->select('h')->from(HookedArticle::class, 'h')))
             ->toBeInstanceOf(HookedArticle::class);
 
         $this->seed();
 
-        expect($resource->resolveRecordRouteBinding('abc', static fn (): QueryBuilder => $em->createQueryBuilder()->select('p')->from(SkuParcel::class, 'p')))->toBeNull()
+        expect($resource->resolveRecordRouteBinding('abc', static fn(): QueryBuilder => $em->createQueryBuilder()->select('p')->from(SkuParcel::class, 'p')))->toBeNull()
             ->and($this->statementsRun())->toBe([]);
     });
 
     it('refuses a query naming no root alias to resolve against', function (): void {
         $em = $this->entityManager();
 
-        expect(fn (): ?object => $this::getContainer()->get(ArticleResource::class)->resolveRecordRouteBinding('1', static fn (): QueryBuilder => $em->createQueryBuilder()))
+        expect(fn(): ?object => $this::getContainer()->get(ArticleResource::class)->resolveRecordRouteBinding('1', static fn(): QueryBuilder => $em->createQueryBuilder()))
             ->toThrow(LogicException::class, 'The record query of resource [' . ArticleResource::class . '] names no root alias to resolve a record against.');
     });
 });
@@ -288,9 +288,9 @@ describe('route key', function (): void {
     it("refuses to key a record of another class, and a resource declaring no record class refuses for want of one", function (): void {
         $this->seed($line = new OrderLine(order: 7, line: 2));
 
-        expect(fn (): string => $this::getContainer()->get(ArticleResource::class)->getRecordRouteKey($line))
+        expect(fn(): string => $this::getContainer()->get(ArticleResource::class)->getRecordRouteKey($line))
             ->toThrow(LogicException::class, 'Resource [' . ArticleResource::class . '] speaks for [' . Article::class . ']; it cannot key a [' . OrderLine::class . '].')
-            ->and(fn (): string => $this::getContainer()->get(BareResource::class)->getRecordRouteKey($line))
+            ->and(fn(): string => $this::getContainer()->get(BareResource::class)->getRecordRouteKey($line))
             ->toThrow(LogicException::class, 'must declare its record class');
     });
 });
@@ -317,25 +317,25 @@ describe('custom route key', function (): void {
     });
 
     it('refuses a blank value on the way out', function (): void {
-        expect(fn (): string => $this::getContainer()->get(TitleKeyedArticleResource::class)->getRecordRouteKey(new Article('')))
+        expect(fn(): string => $this::getContainer()->get(TitleKeyedArticleResource::class)->getRecordRouteKey(new Article('')))
             ->toThrow(LogicException::class, 'The route key of [' . Article::class . '] is not a printable value.');
     });
 
     it('lets a route key that cannot be read through, where a record title falls back', function (): void {
-        expect(fn (): string => $this::getContainer()->get(IdKeyedArticleResource::class)->getRecordRouteKey(new Article('Unsaved')))
+        expect(fn(): string => $this::getContainer()->get(IdKeyedArticleResource::class)->getRecordRouteKey(new Article('Unsaved')))
             ->toThrow(UninitializedPropertyException::class);
     });
 
     it('raises on a value the column holds twice', function (): void {
         $this->seed(new Article('Twin'), new Article('Twin'));
 
-        expect(fn (): ?object => $this::getContainer()->get(TitleKeyedArticleResource::class)->resolveRecordRouteBinding('Twin'))
+        expect(fn(): ?object => $this::getContainer()->get(TitleKeyedArticleResource::class)->resolveRecordRouteBinding('Twin'))
             ->toThrow(NonUniqueResultException::class);
     });
 
     it('binds a non-numeric value against a numeric column as it is, which the platform matches no row for or refuses', function (): void {
         $this->seed(new Article('Alpha'));
-        $resolve = fn (): ?object => $this::getContainer()->get(IdKeyedArticleResource::class)->resolveRecordRouteBinding('abc');
+        $resolve = fn(): ?object => $this::getContainer()->get(IdKeyedArticleResource::class)->resolveRecordRouteBinding('abc');
 
         match (TestPlatform::current()) {
             TestPlatform::PostgreSql => expect($resolve)->toThrow(DriverException::class),
@@ -346,7 +346,7 @@ describe('custom route key', function (): void {
     it('refuses on first use a name that cannot name one record, before any statement runs', function (string $resource, string $reason): void {
         $this->seed(new Article('Alpha'));
 
-        expect(fn (): ?object => $this::getContainer()->get($resource)->resolveRecordRouteBinding('1'))
+        expect(fn(): ?object => $this::getContainer()->get($resource)->resolveRecordRouteBinding('1'))
             ->toThrow(LogicException::class, $reason)
             ->and($this->statementsRun())->toBe([]);
     })->with([
@@ -381,9 +381,9 @@ describe('urls', function (): void {
 
         expect($this::getContainer()->get($resource)->getUrl('edit', ['record' => $record], isAbsolute: false))->toBe($path);
     })->with([
-        'a single identifier' => fn (): array => [ArticleResource::class, new Article('Alpha'), '/admin/articles/1/edit'],
-        'scalar fields' => fn (): array => [OrderLineResource::class, new OrderLine(order: 7, line: 2), '/admin/order-lines/7~2/edit'],
-        'an association plus a scalar' => fn (): array => [InvoiceLineResource::class, new InvoiceLine(new Invoice(7), line: 2), '/admin/invoice-lines/7~2/edit'],
+        'a single identifier' => fn(): array => [ArticleResource::class, new Article('Alpha'), '/admin/articles/1/edit'],
+        'scalar fields' => fn(): array => [OrderLineResource::class, new OrderLine(order: 7, line: 2), '/admin/order-lines/7~2/edit'],
+        'an association plus a scalar' => fn(): array => [InvoiceLineResource::class, new InvoiceLine(new Invoice(7), line: 2), '/admin/invoice-lines/7~2/edit'],
     ]);
 
     it('generates for the panel it is handed, by object or by id, and the default panel otherwise', function (): void {
@@ -397,7 +397,7 @@ describe('urls', function (): void {
     });
 
     it('refuses a panel id no panel is registered under', function (): void {
-        expect(fn (): string => $this::getContainer()->get(ArticleResource::class)->getUrl('create', panel: 'x'))
+        expect(fn(): string => $this::getContainer()->get(ArticleResource::class)->getUrl('create', panel: 'x'))
             ->toThrow(LogicException::class, 'No panel with the ID "x" is registered.');
     });
 
@@ -425,7 +425,7 @@ describe('urls', function (): void {
 
         expect($render->filter(Selectors::HEADER_ACTIONS . ' a[href]')->attr('href'))->toBe('http://localhost/resource-routes/scoped-articles/create')
             ->and($render->filter(SupportSelectors::LINKED_BREADCRUMB)->attr('href'))->toBe('http://localhost/resource-routes/scoped-articles')
-            ->and(fn (): mixed => $this->createLiveComponent(ListScopedArticles::class)->render())
+            ->and(fn(): mixed => $this->createLiveComponent(ListScopedArticles::class)->render())
             ->toThrow(RuntimeError::class, 'Unable to generate a URL for the named route "sylament.admin.resources.scoped-articles.index"');
     });
 });
@@ -480,7 +480,7 @@ describe('navigation', function (): void {
 
         $poems = $this->visit('/navigation-tree/card-index')->filter(Selectors::navigationGroup('Poems'));
 
-        expect($children->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(static fn ($label): string => $label->text()))->toBe(['Card Index Page', 'Shelf'])
+        expect($children->filter(Selectors::NAVIGATION_ITEM_LABEL)->each(static fn($label): string => $label->text()))->toBe(['Card Index Page', 'Shelf'])
             ->and($poems->filter(Selectors::NAVIGATION_ITEM_LABEL)->text())->toBe('Shelf')
             ->and($poems->filter('a[href="/navigation-tree/shelved-articles"] svg')->text())->toBe('Heart');
     });
@@ -488,7 +488,7 @@ describe('navigation', function (): void {
     it('contributes no item for a resource with no index page', function (): void {
         $page = $this->visit('/resource-routes/articles');
 
-        expect($page->filter(Selectors::NAVIGATION_ITEM . ' a')->each(static fn ($link): ?string => $link->attr('href')))
+        expect($page->filter(Selectors::NAVIGATION_ITEM . ' a')->each(static fn($link): ?string => $link->attr('href')))
             ->toBe(['/resource-routes/articles', '/resource-routes/scoped-articles', '/resource-routes/title-keyed-articles', '/resource-routes/articles-archive']);
     });
 
@@ -502,12 +502,12 @@ describe('navigation', function (): void {
 
 describe('built outside the container', function (): void {
     it('refuses whatever needs a service, naming the resource', function (Closure $call): void {
-        expect(fn (): mixed => $call(new ArticleResource()))
+        expect(fn(): mixed => $call(new ArticleResource()))
             ->toThrow(LogicException::class, 'The resource [' . ArticleResource::class . '] was built outside the container, so it holds no injected services; register it as an autowired service.');
     })->with([
-        'its record query' => [static fn (ArticleResource $resource): QueryBuilder => $resource->getRecordQuery()],
-        'a URL' => [static fn (ArticleResource $resource): string => $resource->getUrl()],
-        'a record title' => [static fn (ArticleResource $resource): string => $resource->getRecordTitle(new Article('Alpha'))],
+        'its record query' => [static fn(ArticleResource $resource): QueryBuilder => $resource->getRecordQuery()],
+        'a URL' => [static fn(ArticleResource $resource): string => $resource->getUrl()],
+        'a record title' => [static fn(ArticleResource $resource): string => $resource->getRecordTitle(new Article('Alpha'))],
     ]);
 
     it('still derives what needs no service', function (): void {
@@ -528,7 +528,7 @@ describe('a record class another manager maps', function (): void {
     });
 
     it('refuses a record class no manager maps, naming it', function (): void {
-        expect(fn (): mixed => $this::getContainer()->get(UnmappedRecordResource::class)->getRecordQuery())
+        expect(fn(): mixed => $this::getContainer()->get(UnmappedRecordResource::class)->getRecordQuery())
             ->toThrow(LogicException::class, 'No Doctrine manager handles stdClass.');
     });
 });

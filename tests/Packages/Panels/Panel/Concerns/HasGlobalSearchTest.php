@@ -11,14 +11,14 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 
 it('refuses a provider class that is no provider, naming it and the contract', function (): void {
-    expect(fn (): Panel => Panel::make()->globalSearch(ArrayObject::class))
+    expect(fn(): Panel => Panel::make()->globalSearch(ArrayObject::class))
         ->toThrow(InvalidArgumentException::class, sprintf('Global search provider ArrayObject does not implement the [%s] interface.', GlobalSearchProvider::class));
 });
 
 it("searches through the panel's provider: the default one over its resources, a custom one's own answer, and none with search off", function (): void {
     $this->seed(new Article('Moon'));
 
-    $search = fn (string $panel): Crawler => $this->createLiveComponent(GlobalSearch::class, ['panelId' => $panel])->set('search', 'Moon')->render()->crawler();
+    $search = fn(string $panel): Crawler => $this->createLiveComponent(GlobalSearch::class, ['panelId' => $panel])->set('search', 'Moon')->render()->crawler();
 
     expect($this->globalSearchCategories($search('search')))->toMatchArray(['articles' => ['Moon']])
         ->and($this->globalSearchCategories($search('search-custom')))->toBe(['Shelf' => ['Shelf of Moon']])
@@ -45,7 +45,7 @@ it('tunes the field by its debounce, key bindings and suffix, and by a half-seco
         return [
             $search->filter(Selectors::GLOBAL_SEARCH_INPUT)->attr('data-model'),
             json_decode((string) $search->filter(Selectors::GLOBAL_SEARCH_CONTROLLER)->attr('data-sylament--panels--global-search-key-bindings-value'), true),
-            $search->filter(SupportSelectors::INLINE_SUFFIX)->each(fn (Crawler $suffix): string => $suffix->text()),
+            $search->filter(SupportSelectors::INLINE_SUFFIX)->each(fn(Crawler $suffix): string => $suffix->text()),
         ];
     };
 

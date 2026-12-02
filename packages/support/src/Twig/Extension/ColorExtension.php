@@ -31,8 +31,7 @@ class ColorExtension extends AbstractExtension
         private readonly Packages $packages,
         private readonly AssetMapperInterface $assetMapper,
         private readonly array $stylesheets = [],
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<TwigFunction>
@@ -178,7 +177,7 @@ class ColorExtension extends AbstractExtension
             }
 
             $swapClasses[] = ".sy-color-{$safeName} {\n" . implode("\n", array_map(
-                fn (int $shade): string => "    --sy-color-{$shade}: var(--sy-{$safeName}-{$shade});",
+                fn(int $shade): string => "    --sy-color-{$shade}: var(--sy-{$safeName}-{$shade});",
                 array_keys($palette),
             )) . "\n}";
         }

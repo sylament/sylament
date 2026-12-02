@@ -38,7 +38,7 @@ describe('the trigger', function (): void {
     });
 
     it('translates the create action label around a translated record label', function (): void {
-        $action = fn (): CreateAction => CreateAction::make()->recordClass(CappedHeadline::class)->recordLabel(t('record.label', [], 'fixtures-actions'));
+        $action = fn(): CreateAction => CreateAction::make()->recordClass(CappedHeadline::class)->recordLabel(t('record.label', [], 'fixtures-actions'));
 
         expect($this->renderViewComponent($action()))->toContainElement('button', 'New crate')
             ->and($this->renderTwigComponent('SylamentActions:ActionModal', ['action' => $action(), 'id' => 'create-modal'])->crawler())
@@ -89,7 +89,7 @@ describe('the modal', function (): void {
             ->assertActionNotMounted()
             ->assertNotified('Created');
 
-        expect(array_map(static fn (string $statement): string => implode(' ', array_slice(explode(' ', $statement), 0, 3)), array_values(array_filter($this->statementsRun(), static fn (string $statement): bool => !str_starts_with($statement, 'SELECT')))))->toBe(['"START TRANSACTION"', 'INSERT INTO CappedHeadline', '"COMMIT"'])
+        expect(array_map(static fn(string $statement): string => implode(' ', array_slice(explode(' ', $statement), 0, 3)), array_values(array_filter($this->statementsRun(), static fn(string $statement): bool => !str_starts_with($statement, 'SELECT')))))->toBe(['"START TRANSACTION"', 'INSERT INTO CappedHeadline', '"COMMIT"'])
             ->and($this->reload(new CappedHeadline('MOON')))->toBeRecord(title: 'Moon', slug: 'moon');
     });
 
@@ -133,14 +133,14 @@ describe('the modal', function (): void {
     });
 
     it('refuses by name a record class whose constructor requires arguments, advising using()', function (): void {
-        expect(fn () => $this->createLiveComponent(RecordActionsHost::class)->callAction('createProduct', data: ['name' => 'Lamp']))
+        expect(fn() => $this->createLiveComponent(RecordActionsHost::class)->callAction('createProduct', data: ['name' => 'Lamp']))
             ->toThrow(LogicException::class, 'Cannot map a new record for the [createProduct] action: ' . Product::class . " requires constructor arguments, so the mapper cannot build it. Give the constructor defaults, or build it in the action's using() closure.");
 
         expect($this->entityManager()->getRepository(Product::class)->count())->toBe(0);
     });
 
     it('refuses by name a create that nothing names a record class for, advising where one comes from', function (): void {
-        expect(fn () => $this->createLiveComponent(RecordActionsHost::class)->callAction('createClassless', data: ['title' => 'Moon']))
+        expect(fn() => $this->createLiveComponent(RecordActionsHost::class)->callAction('createClassless', data: ['title' => 'Moon']))
             ->toThrow(LogicException::class, 'The action [createClassless] creates a record but nothing names its class — call recordClass(), host it on a query() table or a resource page, or bind the schema with record().');
     });
 
@@ -156,14 +156,14 @@ describe('the modal', function (): void {
 
 describe('a key the modal leaves blank', function (): void {
     it('is refused by name after persist(), and nothing is written', function (): void {
-        expect(fn () => $this->createLiveComponent(RecordActionsHost::class)->callAction('createMooring', data: ['label' => 'East']))
+        expect(fn() => $this->createLiveComponent(RecordActionsHost::class)->callAction('createMooring', data: ['label' => 'East']))
             ->toThrow(LogicException::class, 'The [createMooring] action built a [' . QuayMooring::class . '] whose identifier is still blank after persist(), so it was not saved.');
 
         expect($this->entityManager()->getRepository(QuayMooring::class)->count())->toBe(0);
     });
 
     it("is refused by name even when its whole key flattens to '', which Doctrine cannot detach", function (): void {
-        expect(fn () => $this->createLiveComponent(RecordActionsHost::class)->callAction('createLocket', data: ['label' => 'Gold']))
+        expect(fn() => $this->createLiveComponent(RecordActionsHost::class)->callAction('createLocket', data: ['label' => 'Gold']))
             ->toThrow(LogicException::class, 'The [createLocket] action built a [' . ClaspedLocket::class . '] whose identifier is still blank after persist(), so it was not saved.');
 
         expect($this->entityManager()->getRepository(ClaspedLocket::class)->count())->toBe(0);
@@ -190,7 +190,7 @@ describe('a key the modal leaves blank', function (): void {
     });
 
     it('typed as whitespace under validateRecordKey(false), is refused by name with advice to switch the key rules back on', function (): void {
-        expect(fn () => $this->createLiveComponent(RecordActionsHost::class)->callAction('createLooseMooring', data: ['pier' => ' ', 'slot' => ' ', 'label' => 'East']))
+        expect(fn() => $this->createLiveComponent(RecordActionsHost::class)->callAction('createLooseMooring', data: ['pier' => ' ', 'slot' => ' ', 'label' => 'East']))
             ->toThrow(LogicException::class, 'The schema switches the key rules off with validateRecordKey(false), so a key field it maps is not refused while blank; switch them back on to have the blank field refused under it.');
 
         expect($this->entityManager()->getRepository(QuayMooring::class)->count())->toBe(0);
@@ -206,7 +206,7 @@ describe('a create on a relationship', function (): void {
             ->assertActionNotMounted()
             ->assertNotified('Created');
 
-        expect(array_map(static fn (string $statement): string => implode(' ', array_slice(explode(' ', $statement), 0, 3)), array_values(array_filter($this->statementsRun(), static fn (string $statement): bool => !str_starts_with($statement, 'SELECT')))))->toBe(['"START TRANSACTION"', 'INSERT INTO LarderCrock', '"COMMIT"']);
+        expect(array_map(static fn(string $statement): string => implode(' ', array_slice(explode(' ', $statement), 0, 3)), array_values(array_filter($this->statementsRun(), static fn(string $statement): bool => !str_starts_with($statement, 'SELECT')))))->toBe(['"START TRANSACTION"', 'INSERT INTO LarderCrock', '"COMMIT"']);
 
         $this->createLiveComponent(LarderCrockTable::class)
             ->callAction(TestAction::make('createAnnexed')->table(), data: ['shelf' => 'top', 'label' => 'Pickle'])
@@ -228,11 +228,11 @@ describe('a create on a relationship', function (): void {
             ->callAction($action, data: ['name' => 'Fern'])
             ->assertActionNotMounted();
 
-        expect(array_map(static fn (string $statement): string => implode(' ', array_slice(explode(' ', $statement), 0, 3)), array_values(array_filter($this->statementsRun(), static fn (string $statement): bool => !str_starts_with($statement, 'SELECT')))))->toBe(['"START TRANSACTION"', 'INSERT INTO Plant', "INSERT INTO {$joinTable}", '"COMMIT"'])
-            ->and($this->reload($owner)->plants->map(static fn (Plant $plant): string => $plant->name)->toArray())->toBe(['Fern']);
+        expect(array_map(static fn(string $statement): string => implode(' ', array_slice(explode(' ', $statement), 0, 3)), array_values(array_filter($this->statementsRun(), static fn(string $statement): bool => !str_starts_with($statement, 'SELECT')))))->toBe(['"START TRANSACTION"', 'INSERT INTO Plant', "INSERT INTO {$joinTable}", '"COMMIT"'])
+            ->and($this->reload($owner)->plants->map(static fn(Plant $plant): string => $plant->name)->toArray())->toBe(['Fern']);
     })->with([
-        'scalar fields' => fn (): array => ['createTerracePlant', new Terrace(estate: 7, number: 2), 'terrace_plant'],
-        'an association plus a scalar' => fn (): array => ['createAllotmentPlant', new Allotment(new Garden(), number: 2), 'allotment_plant'],
+        'scalar fields' => fn(): array => ['createTerracePlant', new Terrace(estate: 7, number: 2), 'terrace_plant'],
+        'an association plus a scalar' => fn(): array => ['createAllotmentPlant', new Allotment(new Garden(), number: 2), 'allotment_plant'],
     ]);
 
     it('refuses a key taken under the owner as a field error', function (): void {
@@ -268,7 +268,7 @@ describe('a create on a relationship', function (): void {
         if ($refusal === null) {
             $tester->callAction($action, data: $data)->assertHasFormErrors(['label']);
         } else {
-            expect(fn () => $tester->callAction($action, data: $data))->toThrow($refusal, $message);
+            expect(fn() => $tester->callAction($action, data: $data))->toThrow($refusal, $message);
         }
 
         $managed = $this->entityManager()->find(CharmSatchel::class, $satchel->id);
@@ -287,7 +287,7 @@ describe('a create on a relationship', function (): void {
         $lighthouse->lamp = new Product('Beacon');
         $this->seed($lighthouse->lamp, $lighthouse);
 
-        expect(fn () => $this->createLiveComponent(RecordActionsHost::class)->callAction('createSpare', data: ['name' => 'Lamp']))
+        expect(fn() => $this->createLiveComponent(RecordActionsHost::class)->callAction('createSpare', data: ['name' => 'Lamp']))
             ->toThrow(LogicException::class, 'Cannot map a new record for the [createSpare] action: ' . Product::class . " requires constructor arguments, so the mapper cannot build it. Give the constructor defaults, or build it in the action's using() closure.");
 
         expect($this->entityManager()->getRepository(Product::class)->count())->toBe(1);
@@ -297,8 +297,8 @@ describe('a create on a relationship', function (): void {
 describe('setUp()', function (): void {
     it('clears a record a configureUsing() closure on Action bound', function (): void {
         $configured = Action::configureUsing(
-            fn (Action $action): Action => $action->record(new CappedHeadline('PAGE')),
-            during: fn (): array => [CreateAction::make(), Action::make('open')],
+            fn(Action $action): Action => $action->record(new CappedHeadline('PAGE')),
+            during: fn(): array => [CreateAction::make(), Action::make('open')],
         );
 
         expect($configured[0]->getRecord())->toBeNull()

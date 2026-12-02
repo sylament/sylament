@@ -26,6 +26,5 @@ final readonly class RepeaterSiblingContext
         public string $fieldPath,
         public string $itemsPrefix,
         public array $siblingKeys,
-    ) {
-    }
+    ) {}
 }

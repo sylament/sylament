@@ -36,7 +36,7 @@ it('renders a template given as its text, and one a closure returns with the rec
     expect($this->renderSchemaComponent(TextInput::make('vat')->helperText(template('@Fixtures/forms/templated-help.html.twig', ['record' => new Product('Desk')]))))
         ->toContainElement(Selectors::CONTENT_COLUMN . ' ' . SchemasSelectors::TEXT, 'VAT for Desk')
         ->and($this->renderSchemaComponent(Section::make()->record(new Product('Lamp'))->components([
-            TextInput::make('vat')->helperText(static fn (Product $record): Template => template('@Fixtures/forms/templated-help.html.twig', ['record' => $record])),
+            TextInput::make('vat')->helperText(static fn(Product $record): Template => template('@Fixtures/forms/templated-help.html.twig', ['record' => $record])),
         ])))
         ->toContainElement(Selectors::CONTENT_COLUMN . ' ' . SchemasSelectors::TEXT, 'VAT for Lamp');
 });

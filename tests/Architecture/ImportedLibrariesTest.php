@@ -27,7 +27,7 @@ it('reads the bare specifiers a built module imports', function (string $source,
 it('reports each clause a planted workspace breaks', function (): void {
     $packages = WorkerDirectory::path() . '/' . uniqid('imported-libraries-', true);
     $filesystem = new Filesystem();
-    $manifest = static fn (array $importmap): string => json_encode(['name' => 'planted', 'symfony' => ['importmap' => $importmap]], JSON_THROW_ON_ERROR);
+    $manifest = static fn(array $importmap): string => json_encode(['name' => 'planted', 'symfony' => ['importmap' => $importmap]], JSON_THROW_ON_ERROR);
 
     try {
         $filesystem->dumpFile("{$packages}/alpha/assets/package.json", $manifest(['@hotwired/stimulus' => '^3.0.0', 'lib-declared' => '^1.0.0', 'lib-shared' => '^2.0.0', 'lib-local' => 'path:%PACKAGE%/vendor/lib.js']));
@@ -56,7 +56,7 @@ it('refuses a scan with no workspace or a TypeScript workspace without built Jav
     try {
         $filesystem->mkdir("{$packages}/alpha/assets/dist");
 
-        expect(static fn (): array => ImportedLibraries::importmapMismatches($packages))->toThrow(UnexpectedValueException::class, 'has an assets/package.json');
+        expect(static fn(): array => ImportedLibraries::importmapMismatches($packages))->toThrow(UnexpectedValueException::class, 'has an assets/package.json');
 
         $filesystem->dumpFile("{$packages}/alpha/assets/package.json", json_encode(['name' => 'planted'], JSON_THROW_ON_ERROR));
         $filesystem->dumpFile("{$packages}/alpha/assets/src/styles/index.css", '');
@@ -66,7 +66,7 @@ it('refuses a scan with no workspace or a TypeScript workspace without built Jav
 
         $filesystem->dumpFile("{$packages}/alpha/assets/src/controllers/a_controller.ts", '');
 
-        expect(static fn (): array => ImportedLibraries::importmapMismatches($packages))->toThrow(UnexpectedValueException::class, 'has no built JavaScript in dist/');
+        expect(static fn(): array => ImportedLibraries::importmapMismatches($packages))->toThrow(UnexpectedValueException::class, 'has no built JavaScript in dist/');
     } finally {
         $filesystem->remove($packages);
     }

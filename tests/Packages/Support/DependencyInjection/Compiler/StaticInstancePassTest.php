@@ -16,6 +16,6 @@ it('tags each StaticInstance definition, skipping one whose class cannot load', 
 
     new StaticInstancePass()->process($container);
 
-    expect(fn (): bool => class_exists(LiveCollectionType::class))->toThrow(Error::class, 'Class "Symfony\Component\Form\AbstractType" not found')
+    expect(fn(): bool => class_exists(LiveCollectionType::class))->toThrow(Error::class, 'Class "Symfony\Component\Form\AbstractType" not found')
         ->and(array_keys($container->findTaggedServiceIds(StaticInstance::class)))->toBe(['manager']);
 });

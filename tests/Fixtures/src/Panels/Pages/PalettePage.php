@@ -64,7 +64,7 @@ final class PalettePage extends Page
     public static function look(Crawler $page): array
     {
         $style = $page->filter('head style')->count() > 0 ? $page->filter('head style')->text() : '';
-        $classes = static fn (string $selector): array => array_values(array_filter(explode(' ', (string) $page->filter($selector)->attr('class'))));
+        $classes = static fn(string $selector): array => array_values(array_filter(explode(' ', (string) $page->filter($selector)->attr('class'))));
 
         return [
             'primary' => preg_match('/--sy-primary-500: ([^;]+);/', $style, $match) === 1 ? $match[1] : 'default',

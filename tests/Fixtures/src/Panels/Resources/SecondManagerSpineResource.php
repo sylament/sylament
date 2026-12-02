@@ -25,8 +25,7 @@ final class SecondManagerSpineResource extends Resource
 
     public function __construct(
         private readonly SecondManager $secondManager,
-    ) {
-    }
+    ) {}
 
     public function getEntityManager(): EntityManagerInterface
     {

@@ -26,7 +26,7 @@ final class ActionsRenderHooks extends RenderHookProvider
             ActionsRenderHook::MODAL_CUSTOM_CONTENT_FOOTER_BEFORE,
             ActionsRenderHook::MODAL_CUSTOM_CONTENT_FOOTER_AFTER,
         ] as $name) {
-            $view->registerRenderHook($name, static fn (array $data): string => sprintf('<p data-hook="%s">%s</p>', $name, self::actionName($data)), scopes: RenderHooksHost::class);
+            $view->registerRenderHook($name, static fn(array $data): string => sprintf('<p data-hook="%s">%s</p>', $name, self::actionName($data)), scopes: RenderHooksHost::class);
         }
     }
 

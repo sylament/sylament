@@ -33,7 +33,7 @@ describe('the table', function (): void {
     it('builds its table once in a request, however many reads ask for it', function (): void {
         $this->createLiveComponent(InjectingRecordsTable::class)->callAction(TestAction::make('inspect')->table('lamp'));
 
-        expect(array_values(array_filter($this::getContainer()->get(HookLog::class)->hooks, static fn (string $hook): bool => !str_starts_with($hook, '{'))))
+        expect(array_values(array_filter($this::getContainer()->get(HookLog::class)->hooks, static fn(string $hook): bool => !str_starts_with($hook, '{'))))
             ->toBe(['table built', 'inspected']);
     });
 
@@ -82,7 +82,7 @@ describe('records', function (): void {
         $cell = $crawler->filter(Selectors::cell((string) $cellar->id, 'jars_count'));
 
         expect($cell->count() === 0 ? null : $cell->text())->toBe($count)
-            ->and(array_filter($this->statementsRun(), static fn (string $statement): bool => str_contains($statement, 'GROUP BY')))->toHaveCount($batches);
+            ->and(array_filter($this->statementsRun(), static fn(string $statement): bool => str_contains($statement, 'GROUP BY')))->toHaveCount($batches);
     })->with([
         'grouped, only the groups showing' => [['groupsOnly' => true, 'tableGrouping' => 'name'], null, 0],
         'groups only, nothing grouped' => [['groupsOnly' => true], '2', 1],
@@ -99,9 +99,9 @@ describe('records', function (): void {
             expect($footer->text())->toContain($overview);
         }
     })->with([
-        'a paginated query' => fn (): array => [array_map(static fn (int $number): Product => new Product("P{$number}"), range(10, 21)), ProductTable::class, [], 'Showing 1 to 10 of 12 results'],
-        'a page a records() closure returns' => fn (): array => [[], ShapedRecordsTable::class, ['shape' => 'page'], 'Showing 1 to 2 of 12 results'],
-        'rows a records() closure returns on a paginated table' => fn (): array => [[], ShapedRecordsTable::class, ['shape' => 'arrays'], null],
+        'a paginated query' => fn(): array => [array_map(static fn(int $number): Product => new Product("P{$number}"), range(10, 21)), ProductTable::class, [], 'Showing 1 to 10 of 12 results'],
+        'a page a records() closure returns' => fn(): array => [[], ShapedRecordsTable::class, ['shape' => 'page'], 'Showing 1 to 2 of 12 results'],
+        'rows a records() closure returns on a paginated table' => fn(): array => [[], ShapedRecordsTable::class, ['shape' => 'arrays'], null],
     ]);
 
     it('keys an array row by its __key or else the key it arrived under, and an object row by its id, a uuid printed', function (): void {
@@ -118,17 +118,17 @@ describe('records', function (): void {
 
     it('finds a row by its key on the page a records() closure returns', function (): void {
         $this->createLiveComponent(ShapedRecordsTable::class, ['shape' => 'page'])
-            ->assertTableColumnExists('name', static fn (TextColumn $column): bool => $column->getState() === 'Vase', record: 'vase');
+            ->assertTableColumnExists('name', static fn(TextColumn $column): bool => $column->getState() === 'Vase', record: 'vase');
     });
 
     it('keeps the last of two rows that arrive under one key', function (): void {
         $crawler = $this->createLiveComponent(ShapedRecordsTable::class, ['shape' => 'generator'])->render()->crawler();
 
-        expect($crawler->filter(Selectors::ROW)->each(static fn (Crawler $row): string => $row->text()))->toBe(['Lantern']);
+        expect($crawler->filter(Selectors::ROW)->each(static fn(Crawler $row): string => $row->text()))->toBe(['Lantern']);
     });
 
     it('refuses rows it cannot key, naming what it was handed', function (string $shape, string $message): void {
-        expect(fn (): mixed => $this->createLiveComponent(ShapedRecordsTable::class, ['shape' => $shape])->render())
+        expect(fn(): mixed => $this->createLiveComponent(ShapedRecordsTable::class, ['shape' => $shape])->render())
             ->toThrow(static function (RuntimeError $error) use ($message): void {
                 expect($error->getPrevious())->toBeInstanceOf(LogicException::class)
                     ->and($error->getPrevious()?->getMessage())->toBe($message);
@@ -144,7 +144,7 @@ describe('records', function (): void {
     it('refuses to key an object row with no id to read, as it refuses one whose id is blank', function (): void {
         $host = $this->createLiveComponent(ShapedRecordsTable::class)->component();
 
-        expect(fn (): string => $host->getTableRecordKey(new stdClass()))
+        expect(fn(): string => $host->getTableRecordKey(new stdClass()))
             ->toThrow(LogicException::class, 'Object records must expose a readable non-blank [id] for identification; [stdClass] does not. Give it one, or use array records with a [__key] entry.');
     });
 
@@ -153,7 +153,7 @@ describe('records', function (): void {
 
         $tester = $this->createLiveComponent(ShapedRecordsTable::class, ['shape' => 'besideQuery']);
 
-        expect($tester->render()->crawler()->filter(Selectors::ROW)->each(static fn (Crawler $row): string => $row->text()))->toBe(['Lamp', 'Vase']);
+        expect($tester->render()->crawler()->filter(Selectors::ROW)->each(static fn(Crawler $row): string => $row->text()))->toBe(['Lamp', 'Vase']);
 
         $tester->assertCountTableRecords(2);
 
@@ -168,7 +168,7 @@ describe('records', function (): void {
             ->filterTable('short')
             ->set('tableRecordsPerPage', '5');
 
-        $injected = array_values(array_filter($this::getContainer()->get(HookLog::class)->hooks, static fn (string $hook): bool => str_starts_with($hook, '{')));
+        $injected = array_values(array_filter($this::getContainer()->get(HookLog::class)->hooks, static fn(string $hook): bool => str_starts_with($hook, '{')));
 
         expect(json_decode(end($injected), true, flags: JSON_THROW_ON_ERROR))->toBe([
             'columnSearches' => ['maker.name' => 'Acme'],
@@ -205,8 +205,8 @@ describe('record keys', function (): void {
             ->and($host->getTableRecord(null))->toBeNull()
             ->and($this->statementsRun())->toHaveCount($statements + 1);
     })->with([
-        'scalar fields' => fn (): array => [new OrderLine(order: 7, line: 2, note: 'Fragile'), new OrderLine(order: 7, line: 3, note: 'Sturdy')],
-        'an association plus a scalar' => fn (): array => [new InvoiceLine($seven = new Invoice(7), line: 2, note: 'Fragile'), new InvoiceLine($seven, line: 3, note: 'Sturdy')],
+        'scalar fields' => fn(): array => [new OrderLine(order: 7, line: 2, note: 'Fragile'), new OrderLine(order: 7, line: 3, note: 'Sturdy')],
+        'an association plus a scalar' => fn(): array => [new InvoiceLine($seven = new Invoice(7), line: 2, note: 'Fragile'), new InvoiceLine($seven, line: 3, note: 'Sturdy')],
     ]);
 
     it('keys every row by the key its host overrides and resolves that key back', function (string $lane, string $prefix): void {
@@ -228,7 +228,7 @@ describe('record keys', function (): void {
     it('refuses on its first render a query whose rows its host keys otherwise than the table reads keys back', function (): void {
         $this->seed($lamp = new Product('Lamp'));
 
-        expect(fn (): mixed => $this->createLiveComponent(KeyOverridingProductTable::class, ['keyPrefix' => 'sku-'])->render())
+        expect(fn(): mixed => $this->createLiveComponent(KeyOverridingProductTable::class, ['keyPrefix' => 'sku-'])->render())
             ->toThrow(RuntimeError::class, sprintf('Table [%s] keys a [%s] row as [sku-%d] through getTableRecordKey(), but its query reads every key back through RecordKey, which keys that row as [%d]', KeyOverridingProductTable::class, Product::class, $lamp->id, $lamp->id));
     });
 
@@ -243,7 +243,7 @@ describe('record keys', function (): void {
 
 describe('record resolution', function (): void {
     it("resolves a row action's record within the filters, whatever the search, the page or the sort", function (): void {
-        $jars = array_map(static fn (int $number): LarderJar => new LarderJar(sprintf('J%02d', $number), seal: JarSeal::Wax), range(1, 11));
+        $jars = array_map(static fn(int $number): LarderJar => new LarderJar(sprintf('J%02d', $number), seal: JarSeal::Wax), range(1, 11));
         $this->seed($unsealed = new LarderJar('J12'), ...$jars);
 
         $tester = $this->createLiveComponent(FilteredLarderJarTable::class)
@@ -274,7 +274,7 @@ describe('record resolution', function (): void {
 
         $tester->callMountedAction();
 
-        expect($tester->render()->crawler()->filter(Selectors::columnCells('name'))->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['Desk'])
+        expect($tester->render()->crawler()->filter(Selectors::columnCells('name'))->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['Desk'])
             ->and($tester->component()->getTableRecord((string) $desk->id))->toBeInstanceOf(Product::class)
             ->and($tester->component()->getTableRecord((string) $lamp->id))->toBeNull();
     });
@@ -295,7 +295,7 @@ describe('record resolution', function (): void {
         expect($resolved)->toBeInstanceOf(Larder::class)
             ->and($resolved->jars)->toBeInstanceOf(PersistentCollection::class)
             ->and($resolved->jars->isInitialized())->toBeTrue()
-            ->and($resolved->jars->map(static fn (LarderJar $jar): string => $jar->label)->toArray())->toBe(['Apricot', 'Bramble', 'Cherry'])
+            ->and($resolved->jars->map(static fn(LarderJar $jar): string => $jar->label)->toArray())->toBe(['Apricot', 'Bramble', 'Cherry'])
             ->and($this->statementsRun())->toHaveCount($statements + 1);
     });
 });
@@ -318,7 +318,7 @@ describe('the query', function (): void {
             ->render()
             ->crawler();
 
-        expect($crawler->filter(Selectors::columnCells('label'))->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['Bramble', 'Almond', 'Banana', 'Apricot']);
+        expect($crawler->filter(Selectors::columnCells('label'))->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['Bramble', 'Almond', 'Banana', 'Apricot']);
     });
 
     it("runs every filter's base query before any filter's query, so a join one filter adds serves another declared before it", function (): void {
@@ -337,7 +337,7 @@ describe('the query', function (): void {
             ->render()
             ->crawler();
 
-        expect($crawler->filter(Selectors::columnCells('label'))->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['Apricot']);
+        expect($crawler->filter(Selectors::columnCells('label'))->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['Apricot']);
     });
 
     it('fetch-joins the to-one a shown column reads on the page alone, never on the count or a resolved record', function (): void {
@@ -353,10 +353,10 @@ describe('the query', function (): void {
         $afterwards = array_slice($this->statementsRun(), count($page));
 
         expect($rendered->filter(Selectors::cell((string) $jar->id, 'supplier.name'))->text())->toBe('Acme')
-            ->and(array_filter($page, static fn (string $statement): bool => str_contains($statement, 'LEFT JOIN')))->not->toBe([])
+            ->and(array_filter($page, static fn(string $statement): bool => str_contains($statement, 'LEFT JOIN')))->not->toBe([])
             ->and($resolved)->toBeInstanceOf(LarderJar::class)
             ->and($afterwards)->toHaveCount(2)
-            ->and(array_filter($afterwards, static fn (string $statement): bool => str_contains($statement, 'JOIN')))->toBe([]);
+            ->and(array_filter($afterwards, static fn(string $statement): bool => str_contains($statement, 'JOIN')))->toBe([]);
     });
 
     it('joins nothing for a to-one column the developer hid, the user toggled off, or a table showing only its groups', function (array $props): void {
@@ -366,7 +366,7 @@ describe('the query', function (): void {
         $crawler = $this->createLiveComponent(FilteredLarderJarTable::class, $props)->render()->crawler();
 
         expect($this->statementsRun())->not->toBe([])
-            ->and(array_filter($this->statementsRun(), static fn (string $statement): bool => str_contains($statement, 'JOIN')))->toBe([])
+            ->and(array_filter($this->statementsRun(), static fn(string $statement): bool => str_contains($statement, 'JOIN')))->toBe([])
             ->and($crawler->filter(Selectors::TABLE))->toHaveCount(1);
     })->with([
         'hidden by the developer' => [['maker' => 'hidden']],
@@ -377,7 +377,7 @@ describe('the query', function (): void {
 
 describe('the all-records count', function (): void {
     it('answers from the page it has read, with no second count', function (): void {
-        $this->seed(...array_map(static fn (int $number): Product => new Product("P{$number}"), range(10, 21)));
+        $this->seed(...array_map(static fn(int $number): Product => new Product("P{$number}"), range(10, 21)));
 
         $host = $this->createLiveComponent(ProductTable::class)->component();
         $host->getTableRecords();
@@ -400,7 +400,7 @@ describe('the all-records count', function (): void {
 
         expect($this->statementsRun())->toHaveCount($statements + 1);
     })->with([
-        'a search and a filter' => fn (): array => [[new LarderJar('Apricot', seal: JarSeal::Wax), new LarderJar('Almond'), new LarderJar('Cherry', seal: JarSeal::Wax)], FilteredLarderJarTable::class, ['tableSearch' => 'a'], 1],
+        'a search and a filter' => fn(): array => [[new LarderJar('Apricot', seal: JarSeal::Wax), new LarderJar('Almond'), new LarderJar('Cherry', seal: JarSeal::Wax)], FilteredLarderJarTable::class, ['tableSearch' => 'a'], 1],
         'a fetch-joined collection' => function (): array {
             $cellar = new Larder('Cellar');
             $cellar->addJar(new LarderJar('Apricot'));
@@ -408,14 +408,14 @@ describe('the all-records count', function (): void {
 
             return [[$cellar, new Larder('Annex')], JarredLarderTable::class, ['fetchesJars' => true], 2];
         },
-        'an identity derived from an association' => fn (): array => [[new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3)], InvoiceLineTable::class, [], 2],
+        'an identity derived from an association' => fn(): array => [[new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3)], InvoiceLineTable::class, [], 2],
     ]);
 
     it('counts the rows of a records() closure, and refuses to count a page that carries no total', function (): void {
         $this->createLiveComponent(ShapedRecordsTable::class, ['shape' => 'arrays'])->assertCountTableRecords(2);
         $this->createLiveComponent(ShapedRecordsTable::class, ['shape' => 'page'])->assertCountTableRecords(12);
 
-        expect(fn (): mixed => $this->createLiveComponent(ShapedRecordsTable::class, ['shape' => 'simplePage'])->assertCountTableRecords(1))
+        expect(fn(): mixed => $this->createLiveComponent(ShapedRecordsTable::class, ['shape' => 'simplePage'])->assertCountTableRecords(1))
             ->toThrow(LogicException::class, 'Table [' . ShapedRecordsTable::class . '] cannot count its records: a simple-paginated records() closure carries no total.');
     });
 
@@ -425,18 +425,18 @@ describe('the all-records count', function (): void {
         $tester = $this->createLiveComponent(KeyShapedPagedTable::class, ['root' => $root, 'walker' => true, 'tableRecordsPerPage' => 'all']);
 
         expect($tester->render()->crawler()->filter(Selectors::row('7~2')))->toHaveCount(1)
-            ->and(fn (): mixed => $tester->assertCountTableRecords(1))
+            ->and(fn(): mixed => $tester->assertCountTableRecords(1))
             ->toThrow(LogicException::class, 'Cannot read table [' . KeyShapedPagedTable::class . ']: the record class [' . $line::class . '] is keyed by more than one field or by an association, and the table query sets its own output walker');
     })->with([
-        'scalar fields' => fn (): array => ['orderLine', new OrderLine(order: 7, line: 2)],
-        'an association plus a scalar' => fn (): array => ['invoiceLine', new InvoiceLine(new Invoice(7), line: 2)],
+        'scalar fields' => fn(): array => ['orderLine', new OrderLine(order: 7, line: 2)],
+        'an association plus a scalar' => fn(): array => ['invoiceLine', new InvoiceLine(new Invoice(7), line: 2)],
     ]);
 });
 
 describe('the URL', function (): void {
     it('seeds the sort, the search and the page its URL names, the seeded search keeping the seeded page', function (): void {
-        $this->seed(new Product('A01'), ...array_map(static fn (int $number): Product => new Product(sprintf('P%02d', $number)), range(1, 12)));
-        $names = static fn (Crawler $page): array => $page->filter(Selectors::columnCells('name'))->each(static fn (Crawler $cell): string => $cell->text());
+        $this->seed(new Product('A01'), ...array_map(static fn(int $number): Product => new Product(sprintf('P%02d', $number)), range(1, 12)));
+        $names = static fn(Crawler $page): array => $page->filter(Selectors::columnCells('name'))->each(static fn(Crawler $cell): string => $cell->text());
 
         $bound = $this->visit(TablePageController::url('Tables:RememberingProductTable') . '?search=P&sort=name:desc&shelfPage=2');
         $unbound = $this->visit(TablePageController::url('Tables:ProductTable') . '?search=P&page=2');
@@ -447,7 +447,7 @@ describe('the URL', function (): void {
     });
 
     it("prefixes only the page parameter, by its host's identifier and never its table's", function (): void {
-        $this->seed(...array_map(static fn (int $number): Product => new Product(sprintf('P%02d', $number)), range(1, 12)));
+        $this->seed(...array_map(static fn(int $number): Product => new Product(sprintf('P%02d', $number)), range(1, 12)));
 
         $page = $this->visit(TablePageController::url('Tables:RememberingProductTable') . '?ledgerPage=2&page=2');
 

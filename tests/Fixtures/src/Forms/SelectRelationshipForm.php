@@ -78,22 +78,22 @@ class SelectRelationshipForm implements InteractsWithActions, InteractsWithSchem
                 Select::make('filledByHand')
                     ->relationship('garden', 'name')
                     ->editOptionForm($nameForm)
-                    ->fillEditOptionActionFormUsing(static fn (): array => ['name' => self::CUSTOM_LABEL]),
+                    ->fillEditOptionActionFormUsing(static fn(): array => ['name' => self::CUSTOM_LABEL]),
                 Select::make('searched')->relationship('garden', 'name')->searchable(),
                 Select::make('preloaded')->relationship('garden', 'name')->searchable()->preload()->optionsLimit(2),
                 Select::make('caseless')->relationship('garden', 'name')->searchable()->forceSearchCaseInsensitive(),
                 Select::make('caseful')->relationship('garden', 'name')->searchable()->forceSearchCaseInsensitive(false),
                 Select::make('scoped')
-                    ->relationship('garden', 'name', modifyQueryUsing: static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("record.name <> 'Moss'"))
+                    ->relationship('garden', 'name', modifyQueryUsing: static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("record.name <> 'Moss'"))
                     ->searchable(),
                 Select::make('labelledBefore')
-                    ->getOptionLabelUsing(static fn (): string => self::CUSTOM_LABEL)
+                    ->getOptionLabelUsing(static fn(): string => self::CUSTOM_LABEL)
                     ->relationship('garden', 'name')
                     ->searchable(),
                 Select::make('labelledAfter')
                     ->relationship('garden', 'name')
                     ->searchable()
-                    ->getOptionLabelUsing(static fn (): string => self::CUSTOM_LABEL),
+                    ->getOptionLabelUsing(static fn(): string => self::CUSTOM_LABEL),
                 Select::make('createdBefore')
                     ->createOptionUsing(function (): string {
                         $this->hookLog->record('created by hand');
@@ -113,17 +113,17 @@ class SelectRelationshipForm implements InteractsWithActions, InteractsWithSchem
                 Select::make('unmapped')
                     ->relationship('garden', 'name')
                     ->createOptionForm($nameForm)
-                    ->createOptionAction(static fn (Action $action): Action => $action->mutateDataUsing(static fn (array $data): array => [...$data, 'nickname' => 'Ferny'])),
+                    ->createOptionAction(static fn(Action $action): Action => $action->mutateDataUsing(static fn(array $data): array => [...$data, 'nickname' => 'Ferny'])),
                 Select::make('hiddenMapped')
                     ->relationship('garden', 'name')
                     ->createOptionForm([Hidden::make('name')->required(false)])
-                    ->createOptionAction(static fn (Action $action): Action => $action->mutateDataUsing(static fn (array $data): array => [...$data, 'name' => 'Hidden fern'])),
+                    ->createOptionAction(static fn(Action $action): Action => $action->mutateDataUsing(static fn(array $data): array => [...$data, 'name' => 'Hidden fern'])),
                 Select::make('overwritten')
                     ->relationship('garden', 'name')
                     ->createOptionForm($nameForm)
-                    ->createOptionAction(static fn (Action $action): Action => $action->mutateDataUsing(static fn (array $data): array => [...$data, 'name' => mb_strtoupper(is_string($data['name'] ?? null) ? $data['name'] : '')]))
+                    ->createOptionAction(static fn(Action $action): Action => $action->mutateDataUsing(static fn(array $data): array => [...$data, 'name' => mb_strtoupper(is_string($data['name'] ?? null) ? $data['name'] : '')]))
                     ->editOptionForm($nameForm)
-                    ->editOptionAction(static fn (Action $action): Action => $action->mutateDataUsing(static fn (array $data): array => [...$data, 'name' => mb_strtoupper(is_string($data['name'] ?? null) ? $data['name'] : '')])),
+                    ->editOptionAction(static fn(Action $action): Action => $action->mutateDataUsing(static fn(array $data): array => [...$data, 'name' => mb_strtoupper(is_string($data['name'] ?? null) ? $data['name'] : '')])),
             ]);
     }
 

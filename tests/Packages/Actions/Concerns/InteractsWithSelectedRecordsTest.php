@@ -23,7 +23,7 @@ describe('reading the selection', function (): void {
     });
 
     it('refuses either reader to an action that does not access the selection', function (string $reader): void {
-        expect(fn (): mixed => Action::make('archive')->{$reader}())
+        expect(fn(): mixed => Action::make('archive')->{$reader}())
             ->toThrow(LogicException::class, 'The action [archive] is attempting to access the selected records from the table, but it is not using [accessSelectedRecords()], so they are not available.');
     })->with([
         'the records' => ['getSelectedRecords'],
@@ -31,12 +31,12 @@ describe('reading the selection', function (): void {
     ]);
 
     it('refuses the selection to an action whose host has no table', function (): void {
-        expect(fn (): mixed => $this->createLiveComponent(TablelessBulkHost::class)->callAction('archiveSelected'))
+        expect(fn(): mixed => $this->createLiveComponent(TablelessBulkHost::class)->callAction('archiveSelected'))
             ->toThrow(LogicException::class, 'The action [archiveSelected] accesses selected records but its live component is not a table host — implement ' . InteractsWithTable::class . '.');
     });
 
     it('refuses the selection to an action with no host', function (): void {
-        expect(fn (): mixed => BulkAction::make('archive')->getSelectedRecords())->toThrow(RuntimeException::class, 'Action is not part of LiveComponent');
+        expect(fn(): mixed => BulkAction::make('archive')->getSelectedRecords())->toThrow(RuntimeException::class, 'Action is not part of LiveComponent');
     });
 });
 

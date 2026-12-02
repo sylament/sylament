@@ -129,7 +129,7 @@ describe('updateTableColumnState', function (): void {
         $tester = $this->createLiveComponent(RecordsLaneCellsTable::class);
         $tester->call('applyTableColumnManager', ['state' => array_reverse($tester->component()->tableColumns)]);
 
-        $headers = $tester->render()->crawler()->filter(Selectors::TABLE . ' th')->each(static fn (Crawler $header): string => $header->text());
+        $headers = $tester->render()->crawler()->filter(Selectors::TABLE . ' th')->each(static fn(Crawler $header): string => $header->text());
 
         expect(array_search('Plain', $headers, true))->toBeLessThan(array_search('Title', $headers, true));
 
@@ -201,7 +201,7 @@ describe('the refusal', function (): void {
     it("lets an exception the application's own write closure throws propagate", function (): void {
         $tester = $this->createLiveComponent(RecordsLaneCellsTable::class);
 
-        expect(fn () => $tester->call('updateTableColumnState', ['column' => 'note', 'record' => 'north', 'input' => 'explode']))
+        expect(fn() => $tester->call('updateTableColumnState', ['column' => 'note', 'record' => 'north', 'input' => 'explode']))
             ->toThrow(RuntimeException::class, 'The ledger is locked.');
     });
 });

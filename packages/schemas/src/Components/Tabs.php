@@ -290,7 +290,7 @@ class Tabs extends Component
     {
         return array_values(array_filter(
             $this->getChildSchema()?->getComponents(withHidden: false) ?? [],
-            static fn (object $component): bool => $component instanceof Tab,
+            static fn(object $component): bool => $component instanceof Tab,
         ));
     }
 
@@ -349,7 +349,7 @@ class Tabs extends Component
 
     public function hasLazyLoadedBadges(): bool
     {
-        return array_any($this->getTabs(), fn (Tab $tab): bool => $tab->isBadgeLazyLoaded());
+        return array_any($this->getTabs(), fn(Tab $tab): bool => $tab->isBadgeLazyLoaded());
     }
 
     /**

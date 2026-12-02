@@ -24,8 +24,7 @@ final readonly class TestDatabaseMiddleware implements Middleware
      */
     public function __construct(
         private Closure $doctrine,
-    ) {
-    }
+    ) {}
 
     public function wrap(DriverInterface $driver): DriverInterface
     {

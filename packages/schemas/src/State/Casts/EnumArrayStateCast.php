@@ -52,7 +52,7 @@ class EnumArrayStateCast implements StateCast
     {
         $items = array_map($castItem, wrap($state));
 
-        return array_values(array_filter($items, fn (BackedEnum|string|null $item): bool => $item !== null));
+        return array_values(array_filter($items, fn(BackedEnum|string|null $item): bool => $item !== null));
     }
 
     /**

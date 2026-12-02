@@ -14,8 +14,7 @@ class EnvironmentHtml extends Html
 {
     public function __construct(
         private readonly KernelInterface $kernel,
-    ) {
-    }
+    ) {}
 
     protected function setUp(): void
     {

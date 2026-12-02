@@ -34,7 +34,7 @@ class PropertyDrivenTabsHost implements InteractsWithSchemas
             Tabs::make('Orders')
                 ->liveComponentProperty('activeTab')
                 ->persistTab()
-                ->tabs(static fn (): array => [
+                ->tabs(static fn(): array => [
                     'open' => Tab::make()->badge('7')->lazyLoadedBadge()->components([Text::make('Orders awaiting dispatch')]),
                     'closed' => Tab::make('Archived')->components([Text::make('Orders delivered')->key('delivered')]),
                 ]),

@@ -200,7 +200,7 @@ class Schema extends ViewComponent
         return [
             ...parent::getExtraTemplateData(),
             'visibleChildren' => array_map(
-                static fn (Component|Action|ActionGroup $childComponent): array => [
+                static fn(Component|Action|ActionGroup $childComponent): array => [
                     'component' => $childComponent,
                     'isAction' => ($childComponent instanceof Action) || ($childComponent instanceof ActionGroup),
                 ],

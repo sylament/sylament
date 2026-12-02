@@ -41,13 +41,12 @@ class LockableReorderLarderJarTable implements InteractsWithTable
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
         if ($this->has('arrayRecords')) {
-            $table->records(static fn (): array => [
+            $table->records(static fn(): array => [
                 ['__key' => 'plum', 'label' => 'Plum', 'position' => 1],
             ]);
         } else {
@@ -55,7 +54,7 @@ class LockableReorderLarderJarTable implements InteractsWithTable
         }
 
         if ($this->has('scoped')) {
-            $table->modifyQueryUsing(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("jar.label <> 'Spare'"));
+            $table->modifyQueryUsing(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("jar.label <> 'Spare'"));
         }
 
         return $table
@@ -66,7 +65,7 @@ class LockableReorderLarderJarTable implements InteractsWithTable
             ->defaultSort('position')
             ->paginated([2])
             ->paginatedWhileReordering($this->has('paginatedWhileReordering'))
-            ->reorderable('position', condition: fn (): bool => !$this->locked, direction: $this->has('desc') ? 'desc' : null)
+            ->reorderable('position', condition: fn(): bool => !$this->locked, direction: $this->has('desc') ? 'desc' : null)
             ->beforeReordering(function (array $order): void {
                 $this->hookLog->record('before ' . implode(',', array_filter($order, is_string(...))));
             })

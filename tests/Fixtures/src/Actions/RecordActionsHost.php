@@ -59,7 +59,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $log,
     ) {
-        $this->resolveRecordUsing(fn (string $key): ?Product => $this->entityManager->find(Product::class, (int) $key));
+        $this->resolveRecordUsing(fn(string $key): ?Product => $this->entityManager->find(Product::class, (int) $key));
     }
 
     public function schemas(): array
@@ -87,7 +87,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
     {
         return CreateAction::make('createRelabelled')
             ->recordClass(CappedHeadline::class)
-            ->createAnotherAction(fn (Action $action): Action => $action->label('Create & add another'))
+            ->createAnotherAction(fn(Action $action): Action => $action->label('Create & add another'))
             ->schema($this->headlineFields());
     }
 
@@ -96,7 +96,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
         return CreateAction::make('createUsing')
             ->recordClass(CappedHeadline::class)
             ->schema($this->headlineFields())
-            ->mutateDataUsing(fn (array $data): array => [...$data, 'body' => 'Added by the hook'])
+            ->mutateDataUsing(fn(array $data): array => [...$data, 'body' => 'Added by the hook'])
             ->using(function (array $data, Schema $schema, Schema $form, string $recordClass): CappedHeadline {
                 $code = $data['code'] ?? null;
                 $this->log->record(sprintf('using() made a %s from %s', $recordClass, implode(', ', array_keys($data))));
@@ -118,7 +118,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
                 TextInput::make('title'),
                 Hidden::make('slug'),
             ])
-            ->mutateDataUsing(fn (array $data): array => [...$data, 'title' => 'Hook', 'slug' => 'hooked']);
+            ->mutateDataUsing(fn(array $data): array => [...$data, 'title' => 'Hook', 'slug' => 'hooked']);
     }
 
     public function createUnmappedAction(): CreateAction
@@ -126,7 +126,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
         return CreateAction::make('createUnmapped')
             ->recordClass(CappedHeadline::class)
             ->schema($this->headlineFields())
-            ->mutateDataUsing(fn (array $data): array => [...$data, 'body' => 'Dropped', 'meta' => ['source' => 'hook']]);
+            ->mutateDataUsing(fn(array $data): array => [...$data, 'body' => 'Dropped', 'meta' => ['source' => 'hook']]);
     }
 
     public function createBesidePageAction(): CreateAction
@@ -159,7 +159,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
     {
         return CreateAction::make('createLooseMooring')
             ->recordClass(QuayMooring::class)
-            ->schema(fn (Schema $schema): Schema => $schema
+            ->schema(fn(Schema $schema): Schema => $schema
                 ->validateRecordKey(false)
                 ->components([
                     TextInput::make('pier')->required(false),
@@ -200,7 +200,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
     {
         return CreateAction::make('createCrock')
             ->recordClass(LarderCrock::class)
-            ->relationship(fn (): Relationship => new Relationship($this->firstLarder(), 'crocks'))
+            ->relationship(fn(): Relationship => new Relationship($this->firstLarder(), 'crocks'))
             ->schema($this->crockFields());
     }
 
@@ -215,7 +215,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
     {
         return CreateAction::make('createCrockPicked')
             ->recordClass(LarderCrock::class)
-            ->relationship(fn (): Relationship => new Relationship($this->firstLarder(), 'crocks'))
+            ->relationship(fn(): Relationship => new Relationship($this->firstLarder(), 'crocks'))
             ->schema([
                 Select::make('larder')->relationship(titleAttribute: 'name'),
                 ...$this->crockFields(),
@@ -241,7 +241,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
     {
         return CreateAction::make('createSpare')
             ->recordClass(Product::class)
-            ->relationship(fn (): Relationship => new Relationship($this->first(Lighthouse::class), 'spares'))
+            ->relationship(fn(): Relationship => new Relationship($this->first(Lighthouse::class), 'spares'))
             ->schema([TextInput::make('name')]);
     }
 
@@ -311,7 +311,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
     public function editBareAction(): EditAction
     {
         return EditAction::make('editBare')
-            ->record(fn (): ?Product => $this->entityManager->getRepository(Product::class)->findOneBy([]));
+            ->record(fn(): ?Product => $this->entityManager->getRepository(Product::class)->findOneBy([]));
     }
 
     public function editUntitledAction(): EditAction
@@ -358,7 +358,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
     public function getDefaultActionSchemaResolver(Action $action): ?Closure
     {
         return $action->getName() === 'viewResolved'
-            ? fn (Schema $schema): Schema => $schema->components([TextInput::make('name')])
+            ? fn(Schema $schema): Schema => $schema->components([TextInput::make('name')])
             : null;
     }
 
@@ -392,7 +392,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
     {
         return CreateAction::make($name)
             ->recordClass(SatchelCharm::class)
-            ->relationship(fn (): Relationship => new Relationship($this->first(CharmSatchel::class), 'charms'))
+            ->relationship(fn(): Relationship => new Relationship($this->first(CharmSatchel::class), 'charms'))
             ->schema($fields);
     }
 
@@ -403,7 +403,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
     {
         return CreateAction::make($name)
             ->recordClass(Plant::class)
-            ->relationship(fn (): Relationship => new Relationship($this->first($ownerClass), 'plants'))
+            ->relationship(fn(): Relationship => new Relationship($this->first($ownerClass), 'plants'))
             ->schema([TextInput::make('name')]);
     }
 

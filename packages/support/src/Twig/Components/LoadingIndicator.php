@@ -23,8 +23,7 @@ class LoadingIndicator
 
     public function __construct(
         private readonly LoadingIndicatorContract $loadingIndicator,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $attributes

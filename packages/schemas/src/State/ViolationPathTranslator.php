@@ -31,9 +31,7 @@ final readonly class ViolationPathTranslator
      *                                                the prefix a record path is
      *                                                relative to
      */
-    public function __construct(private array $recordPathMap, private ?string $rootStatePath)
-    {
-    }
+    public function __construct(private array $recordPathMap, private ?string $rootStatePath) {}
 
     /**
      * The absolute state path owning this violation, or null when no declared

@@ -24,7 +24,7 @@ final class EndsWithValidator extends ConstraintValidator
         }
 
         if (is_string($value) || is_numeric($value)) {
-            $matches = array_any($constraint->values, fn (string $candidate): bool => str_ends_with((string) $value, $candidate));
+            $matches = array_any($constraint->values, fn(string $candidate): bool => str_ends_with((string) $value, $candidate));
 
             if ($matches === $constraint->match) {
                 return;

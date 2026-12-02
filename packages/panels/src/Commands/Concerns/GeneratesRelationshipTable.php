@@ -52,7 +52,7 @@ trait GeneratesRelationshipTable
         $mapping = $metadata->hasAssociation($relationship) ? $metadata->getAssociationMapping($relationship) : null;
 
         if ((! $mapping instanceof AssociationMapping) || (! $mapping->isToMany())) {
-            $toMany = array_keys(array_filter($metadata->getAssociationMappings(), static fn (AssociationMapping $mapping): bool => $mapping->isToMany()));
+            $toMany = array_keys(array_filter($metadata->getAssociationMappings(), static fn(AssociationMapping $mapping): bool => $mapping->isToMany()));
 
             throw new RuntimeCommandException(sprintf('%s maps no to-many association "%s"; its to-many associations are: %s.', $recordClass, $relationship, ($toMany === []) ? 'none' : implode(', ', $toMany)));
         }
@@ -102,7 +102,7 @@ trait GeneratesRelationshipTable
         [$link, $unlink, $bulkUnlink] = $isAttach
             ? [AttachAction::class, DetachAction::class, DetachBulkAction::class]
             : [AssociateAction::class, DissociateAction::class, DissociateBulkAction::class];
-        $line = static fn (string $action, string $indent): string => "\n{$indent}" . u($action)->afterLast('\\')->toString() . '::make(),';
+        $line = static fn(string $action, string $indent): string => "\n{$indent}" . u($action)->afterLast('\\')->toString() . '::make(),';
 
         $form = ["            TextInput::make('{$titleAttribute}')\n                ->required()\n                ->maxLength(255),"];
         $table = ["                TextColumn::make('{$titleAttribute}')\n                    ->searchable(),"];
@@ -145,9 +145,9 @@ trait GeneratesRelationshipTable
     private function getAccessorNotes(string $recordClass, string $relationship): array
     {
         $singulars = new EnglishInflector()->singularize(u($relationship)->camel()->title()->toString());
-        $missing = array_values(array_filter(['add', 'remove'], static fn (string $prefix): bool => ! array_any($singulars, static fn (string $singular): bool => method_exists($recordClass, $prefix . $singular))));
-        $missing = array_map(static fn (string $prefix): string => $prefix . $singulars[0], $missing);
+        $missing = array_values(array_filter(['add', 'remove'], static fn(string $prefix): bool => ! array_any($singulars, static fn(string $singular): bool => method_exists($recordClass, $prefix . $singular))));
+        $missing = array_map(static fn(string $prefix): string => $prefix . $singulars[0], $missing);
 
-        return ($missing === []) ? [] : [sprintf('%s has no %s: a to-many association is written through its adder and remover, so add them or the records the actions attach are not saved.', $recordClass, implode(' and no ', array_map(static fn (string $method): string => "{$method}()", $missing)))];
+        return ($missing === []) ? [] : [sprintf('%s has no %s: a to-many association is written through its adder and remover, so add them or the records the actions attach are not saved.', $recordClass, implode(' and no ', array_map(static fn(string $method): string => "{$method}()", $missing)))];
     }
 }

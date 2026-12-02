@@ -8,7 +8,7 @@ use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Bundle\MakerBundle\MakerBundle;
 
 beforeEach(function (): void {
-    $this->check = fn (array $packages, array $bundles, bool $isDebug = true): array => $this::findings(new MakerBundleCheck(), WorkerDirectory::path() . '/storage/check-maker', $packages, bundles: $bundles, isDebug: $isDebug);
+    $this->check = fn(array $packages, array $bundles, bool $isDebug = true): array => $this::findings(new MakerBundleCheck(), WorkerDirectory::path() . '/storage/check-maker', $packages, bundles: $bundles, isDebug: $isDebug);
 });
 
 it('notes that MakerBundle is not installed, in debug only, as advice and never as an error', function (): void {

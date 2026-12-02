@@ -30,7 +30,7 @@ final class SimpleKnobsPanelProvider extends PanelProvider
             ->darkModeBrandLogo('/images/acme-dark.svg')
             ->brandLogoHeight('2rem')
             ->maxContentWidth(Width::SixExtraLarge)
-            ->simplePageMaxContentWidth(static fn (): Width => Width::TwoExtraLarge)
+            ->simplePageMaxContentWidth(static fn(): Width => Width::TwoExtraLarge)
             ->unsavedChangesAlerts()
             ->pages([CardSimplePage::class, BareSimplePage::class, TokenWidthSimplePage::class, NotesPage::class])
             ->resources([ArticleResource::class]);

@@ -24,6 +24,5 @@ class SatchelCharm
         #[ORM\Column(length: 32)]
         #[Assert\Length(max: 5)]
         public string $label = '',
-    ) {
-    }
+    ) {}
 }

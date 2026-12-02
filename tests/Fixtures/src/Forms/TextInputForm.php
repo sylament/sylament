@@ -44,10 +44,10 @@ final class TextInputForm implements InteractsWithSchemas
             ->components([
                 TextInput::make('email')->email(),
                 TextInput::make('site')->url(),
-                TextInput::make('lazy')->email(static fn (): bool => false)->tel(static fn (): bool => false)->url(static fn (): bool => false),
+                TextInput::make('lazy')->email(static fn(): bool => false)->tel(static fn(): bool => false)->url(static fn(): bool => false),
                 TextInput::make('age')->integer(),
                 TextInput::make('price')->numeric()->minValue(1)->maxValue(10),
-                TextInput::make('quantity')->numeric()->maxValue(static fn (): string => ''),
+                TextInput::make('quantity')->numeric()->maxValue(static fn(): string => ''),
                 TextInput::make('delta')->numeric()->minValue(0),
                 TextInput::make('amount')->required()->numeric()->minValue(1),
                 TextInput::make('phone')->tel(),

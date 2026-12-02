@@ -15,6 +15,5 @@ class PreserveSpot
     public function __construct(
         #[ORM\Column]
         public int $position = 0,
-    ) {
-    }
+    ) {}
 }

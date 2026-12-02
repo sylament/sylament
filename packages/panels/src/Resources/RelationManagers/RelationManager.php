@@ -271,7 +271,7 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
     protected function makeTable(): Table
     {
         return $this->makeBaseRelationshipTable()
-            ->heading(fn (): string|TranslatableInterface => static::getTitle($this->getOwnerRecord(), $this->getPageClass()));
+            ->heading(fn(): string|TranslatableInterface => static::getTitle($this->getOwnerRecord(), $this->getPageClass()));
     }
 
     protected function getResourceRegistry(): ResourceRegistry

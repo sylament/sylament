@@ -14,10 +14,10 @@ use Twig\Error\RuntimeError;
 it('renders a dialog per mounted frame of the host it is handed, in stack order and inside nothing, and nothing at all for an empty stack', function (): void {
     $host = $this->createLiveComponent(ActionStackHost::class)->mountAction('confirm')->mountAction('details')->mountAction('notes')->component();
     $rendered = $this->renderTwigComponent('SylamentActions:Modals', ['liveComponent' => $host])->crawler();
-    [$confirm, $details, $notes] = $rendered->filter('dialog')->each(static fn (Crawler $dialog): ?string => $dialog->attr('id'));
+    [$confirm, $details, $notes] = $rendered->filter('dialog')->each(static fn(Crawler $dialog): ?string => $dialog->attr('id'));
 
-    expect($rendered->filter('dialog h2')->each(static fn (Crawler $heading): string => $heading->text()))->toBe(['Confirm the run', 'Details', 'Notes'])
-        ->and($rendered->filter('body')->children()->each(static fn (Crawler $frame): ?string => $frame->attr('id')))
+    expect($rendered->filter('dialog h2')->each(static fn(Crawler $heading): string => $heading->text()))->toBe(['Confirm the run', 'Details', 'Notes'])
+        ->and($rendered->filter('body')->children()->each(static fn(Crawler $frame): ?string => $frame->attr('id')))
         ->toBe(["{$confirm}-w-confirm", "{$details}-w-details", "{$notes}-w-notes"])
         ->and(mb_trim($this->renderTwigComponent('SylamentActions:Modals', ['liveComponent' => $this->createLiveComponent(ActionStackHost::class)->component()])->toString()))->toBe('');
 });
@@ -63,7 +63,7 @@ it('finds its host through a component it is nested in', function (): void {
 });
 
 it('refuses to render outside a host it is not handed, naming both ways to give it one', function (): void {
-    expect(fn () => $this->renderTwigComponent('SylamentActions:Modals'))->toThrow(function (RuntimeError $error): void {
+    expect(fn() => $this->renderTwigComponent('SylamentActions:Modals'))->toThrow(function (RuntimeError $error): void {
         expect($error->getPrevious())->toBeInstanceOf(LogicException::class)
             ->and($error->getPrevious()?->getMessage())->toContain('place it inside a live component implementing')->toContain(':liveComponent="this"');
     });

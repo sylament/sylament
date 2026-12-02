@@ -48,9 +48,9 @@ describe('live binding', function (): void {
         expect($this->renderSchemaComponent($section()))
             ->toContainElement("input[data-model=\"{$modifier}data.city\"]");
     })->with([
-        'live' => ['', fn (): Section => Section::make('Address')->live()->components([TextInput::make('city')])],
-        'on blur' => ['on(change)|', fn (): Section => Section::make('Address')->live(onBlur: true)->components([TextInput::make('city')])],
-        'debounced' => ['debounce(300)|', fn (): Section => Section::make('Address')->live(debounce: 300)->components([TextInput::make('city')])],
+        'live' => ['', fn(): Section => Section::make('Address')->live()->components([TextInput::make('city')])],
+        'on blur' => ['on(change)|', fn(): Section => Section::make('Address')->live(onBlur: true)->components([TextInput::make('city')])],
+        'debounced' => ['debounce(300)|', fn(): Section => Section::make('Address')->live(debounce: 300)->components([TextInput::make('city')])],
     ]);
 
     it('binds the fields of a nested schema at its own liveness over the one around it', function (): void {

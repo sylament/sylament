@@ -22,8 +22,7 @@ final class ManuscriptKey
         public readonly mixed $held = null,
         private readonly string $code = 'MS-7',
         private readonly string $secret = 'quill',
-    ) {
-    }
+    ) {}
 
     public function getCode(): string
     {

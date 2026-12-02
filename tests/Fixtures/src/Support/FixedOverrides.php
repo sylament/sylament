@@ -24,8 +24,7 @@ final readonly class FixedOverrides implements CurrentOverrides
         private ?string $scopeKey = null,
         private array $colors = [],
         private array $icons = [],
-    ) {
-    }
+    ) {}
 
     public function getScopeKey(): ?string
     {

@@ -26,6 +26,5 @@ class TramTariff
         public string $zone,
         #[ORM\Column]
         public string $label = '',
-    ) {
-    }
+    ) {}
 }

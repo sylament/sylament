@@ -140,7 +140,7 @@ trait TestsForms
             $errors = $this->getFormErrors($host, $schema);
 
             Assert::assertTrue($errors === [], 'Component has errors: ' . implode(', ', array_map(
-                static fn (string $path, array $messages): string => '"' . $path . '" => ["' . implode('", "', $messages) . '"]',
+                static fn(string $path, array $messages): string => '"' . $path . '" => ["' . implode('", "', $messages) . '"]',
                 array_keys($errors),
                 $errors,
             )));

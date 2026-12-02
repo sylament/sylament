@@ -57,7 +57,7 @@ trait HasData
      */
     protected static function assertFieldKeyedData(mixed $data, string $hook): void
     {
-        if (!is_array($data) || !array_all(array_keys($data), static fn (int|string $field): bool => is_string($field))) {
+        if (!is_array($data) || !array_all(array_keys($data), static fn(int|string $field): bool => is_string($field))) {
             throw new TypeError(sprintf('%s::%s() must return an array keyed by field name.', static::class, $hook));
         }
     }

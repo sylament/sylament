@@ -12,10 +12,10 @@ use Symfony\Component\Validator\Constraints\Choice;
 
 describe('disableOptionWhen()', function (): void {
     it('disables the options a predicate names by value or by label, every option for true, and any option one of its merged predicates names, a later unmerged predicate replacing them', function (): void {
-        $disabled = fn (Radio $radio): array => $this->renderSchemaComponent($radio)->filter(Selectors::RADIO)->each(static fn (Crawler $input): array => [$input->attr('value'), $input->attr('disabled') !== null]);
-        $radio = static fn (): Radio => Radio::make('plan')->options(['basic' => 'Basic', 'pro' => 'Pro', 'team' => 'Team']);
-        $byValue = static fn (string $value): bool => $value === 'pro';
-        $byLabel = static fn (string $label): bool => $label === 'Team';
+        $disabled = fn(Radio $radio): array => $this->renderSchemaComponent($radio)->filter(Selectors::RADIO)->each(static fn(Crawler $input): array => [$input->attr('value'), $input->attr('disabled') !== null]);
+        $radio = static fn(): Radio => Radio::make('plan')->options(['basic' => 'Basic', 'pro' => 'Pro', 'team' => 'Team']);
+        $byValue = static fn(string $value): bool => $value === 'pro';
+        $byLabel = static fn(string $label): bool => $label === 'Team';
 
         expect($disabled($radio()->disableOptionWhen($byValue)))->toBe([['basic', false], ['pro', true], ['team', false]])
             ->and($disabled($radio()->disableOptionWhen($byLabel)))->toBe([['basic', false], ['pro', false], ['team', true]])
@@ -25,9 +25,9 @@ describe('disableOptionWhen()', function (): void {
     });
 
     it('clears its predicates for null, while a merged null leaves the registered ones in force', function (): void {
-        $disabled = fn (Radio $radio): array => $this->renderSchemaComponent($radio)->filter(Selectors::RADIO)->each(static fn (Crawler $input): array => [$input->attr('value'), $input->attr('disabled') !== null]);
-        $radio = static fn (): Radio => Radio::make('plan')->options(['basic' => 'Basic', 'pro' => 'Pro', 'team' => 'Team']);
-        $byValue = static fn (string $value): bool => $value === 'pro';
+        $disabled = fn(Radio $radio): array => $this->renderSchemaComponent($radio)->filter(Selectors::RADIO)->each(static fn(Crawler $input): array => [$input->attr('value'), $input->attr('disabled') !== null]);
+        $radio = static fn(): Radio => Radio::make('plan')->options(['basic' => 'Basic', 'pro' => 'Pro', 'team' => 'Team']);
+        $byValue = static fn(string $value): bool => $value === 'pro';
 
         expect($disabled($radio()->disableOptionWhen($byValue)->disableOptionWhen(null)))->toBe([['basic', false], ['pro', false], ['team', false]])
             ->and($disabled($radio()->disableOptionWhen($byValue)->disableOptionWhen(null, merge: true)))->toBe([['basic', false], ['pro', true], ['team', false]]);
@@ -39,7 +39,7 @@ describe('enabled options', function (): void {
         $host = $this->validatingRecordMappingHost();
         $schema = $host->mapping(Select::make('plant')
             ->options(['Ferns' => ['fern' => 'Fern', 'moss' => 'Moss'], 'ivy' => 'Ivy'])
-            ->disableOptionWhen(static fn (string $value): bool => $value === 'moss'));
+            ->disableOptionWhen(static fn(string $value): bool => $value === 'moss'));
         $host->data['plant'] = $state;
 
         try {

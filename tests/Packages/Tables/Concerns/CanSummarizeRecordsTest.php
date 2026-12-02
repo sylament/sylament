@@ -18,10 +18,10 @@ use Symfony\Component\DomCrawler\Crawler;
 
 describe('the datasets', function (): void {
     it("sums the whole searched set on the all-table row and the page's records on the page row, which a search to one page drops", function (): void {
-        $this->seed(...array_map(static fn (string $label, int $position): LarderJar => new LarderJar($label, position: $position), ['Apricot', 'Bramble', 'Apple', 'Cherry', 'Avocado'], [1, 2, 3, 4, 5]));
+        $this->seed(...array_map(static fn(string $label, int $position): LarderJar => new LarderJar($label, position: $position), ['Apricot', 'Bramble', 'Apple', 'Cherry', 'Avocado'], [1, 2, 3, 4, 5]));
 
         $tester = $this->createLiveComponent(SummarizedJarTable::class, ['variants' => ['positionOnly']]);
-        $figures = fn (string $scope): array => $this::textSummaries($tester->render()->crawler()->filter(Selectors::summaryRow($scope)));
+        $figures = fn(string $scope): array => $this::textSummaries($tester->render()->crawler()->filter(Selectors::summaryRow($scope)));
 
         expect($figures('page'))->toBe(['Sum 3'])
             ->and($figures('all'))->toBe(['Sum 15']);
@@ -67,7 +67,7 @@ describe('the datasets', function (): void {
         expect($this::textSummaries($crawler->filter(Selectors::summaryRow('page'))))->toBe(['Sum 3'])
             ->and($this::textSummaries($crawler->filter(Selectors::summaryRow('all'))))->toBe(['Sum 6']);
     })->with([
-        'scalar fields' => [OrderLine::class, fn (): array => [new OrderLine(7, 1), new OrderLine(7, 2), new OrderLine(8, 3)]],
+        'scalar fields' => [OrderLine::class, fn(): array => [new OrderLine(7, 1), new OrderLine(7, 2), new OrderLine(8, 3)]],
         'an association and a scalar' => [InvoiceLine::class, function (): array {
             $invoice = new Invoice(7);
 
@@ -121,7 +121,7 @@ describe('the group rows', function (): void {
         $this->seed(new LarderJar('Apricot', seal: JarSeal::Wax, position: 1), new LarderJar('Bramble', seal: JarSeal::Screw, position: 2));
 
         $crawler = $this->createLiveComponent(SummarizedJarTable::class, ['variants' => ['positionOnly'], 'tableGrouping' => 'seal'])->render()->crawler();
-        $kinds = $crawler->filter(Selectors::BODY_ROW)->each(fn (Crawler $row): string => match (true) {
+        $kinds = $crawler->filter(Selectors::BODY_ROW)->each(fn(Crawler $row): string => match (true) {
             $row->matches(Selectors::GROUP_HEADER_ROW) => 'heading ' . $row->attr('data-sy-group'),
             $row->matches(Selectors::ROW) => 'record',
             $row->matches(Selectors::GROUP_SUMMARY_ROW) => implode(', ', $this::textSummaries($row)),
@@ -133,7 +133,7 @@ describe('the group rows', function (): void {
     });
 
     it('closes the group a page ends only once the next page starts another, reading the one record past the page to tell', function (array $seals, array $closed): void {
-        $this->seed(...array_map(static fn (JarSeal $seal, int $position): LarderJar => new LarderJar(seal: $seal, position: $position), $seals, [1, 2, 4]));
+        $this->seed(...array_map(static fn(JarSeal $seal, int $position): LarderJar => new LarderJar(seal: $seal, position: $position), $seals, [1, 2, 4]));
 
         $crawler = $this->createLiveComponent(SummarizedJarTable::class, ['variants' => ['positionOnly'], 'tableGrouping' => 'seal'])->render()->crawler();
 
@@ -185,7 +185,7 @@ describe('the group rows', function (): void {
         $cellar->addJar(new LarderJar('Damson'));
         $this->seed($attic, $atticToo, $cellar);
 
-        $page = fn (int $page): Crawler => $this->createLiveComponent(SummarizedLarderTable::class, ['variants' => ['joined', 'handOnly'], 'tableGrouping' => 'name', 'tablePage' => $page])->render()->crawler();
+        $page = fn(int $page): Crawler => $this->createLiveComponent(SummarizedLarderTable::class, ['variants' => ['joined', 'handOnly'], 'tableGrouping' => 'name', 'tablePage' => $page])->render()->crawler();
 
         expect($page(1)->filter(Selectors::GROUP_SUMMARY_ROW))->toHaveCount(0)
             ->and($page(2)->filter(Selectors::groupSummaryRow('Attic')))->toHaveCount(1);

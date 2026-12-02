@@ -28,8 +28,7 @@ class FlaggedSampleFilterTable implements InteractsWithSchemas, InteractsWithTab
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string>

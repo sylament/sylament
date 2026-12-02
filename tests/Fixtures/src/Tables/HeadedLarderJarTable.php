@@ -57,8 +57,7 @@ class HeadedLarderJarTable implements InteractsWithActions, InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -74,7 +73,7 @@ class HeadedLarderJarTable implements InteractsWithActions, InteractsWithTable
             ->description($this->heading === null ? null : 'The jars on the shelf')
             ->rootHeadingLevel($this->rootHeadingLevel)
             ->striped()
-            ->recordClasses(static fn (LarderJar $record): array => ['jar-sealed' => $record->seal instanceof JarSeal])
+            ->recordClasses(static fn(LarderJar $record): array => ['jar-sealed' => $record->seal instanceof JarSeal])
             ->headerActions($this->creates ? [Action::make('create')] : [])
             ->header($this->templatedHeader ? template('@Fixtures/tables/table-header.html.twig', ['title' => 'The whole shelf']) : null);
     }

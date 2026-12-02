@@ -8,7 +8,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 it('passes a value starting with any listed prefix, or with none of them when negated, and refuses a value that is no text either way', function (mixed $value, bool $match, ?string $message): void {
     $violations = $this::getContainer()->get(ValidatorInterface::class)->validate($value, new StartsWith(values: ['ab', '12'], match: $match));
 
-    expect(array_map(static fn ($violation): string => (string) $violation->getMessage(), iterator_to_array($violations)))->toBe($message === null ? [] : [$message]);
+    expect(array_map(static fn($violation): string => (string) $violation->getMessage(), iterator_to_array($violations)))->toBe($message === null ? [] : [$message]);
 })->with([
     'text starting with the second prefix' => ['abc', true, null],
     'a number starting with a prefix' => [123, true, null],

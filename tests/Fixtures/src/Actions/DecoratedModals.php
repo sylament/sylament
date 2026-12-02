@@ -15,6 +15,4 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 #[When(env: 'decorated_components')]
 #[AsDecorator(decorates: Modals::class)]
 #[AsTwigComponent(name: 'SylamentActions:Modals', template: '@SylamentActions/components/Modals/index.html.twig')]
-final class DecoratedModals extends Modals
-{
-}
+final class DecoratedModals extends Modals {}

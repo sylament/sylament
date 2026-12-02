@@ -13,8 +13,7 @@ final readonly class Finding
         public Severity $severity,
         public string $message,
         public string $fix,
-    ) {
-    }
+    ) {}
 
     /**
      * @param iterable<self> $findings

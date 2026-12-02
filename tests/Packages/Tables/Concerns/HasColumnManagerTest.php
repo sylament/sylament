@@ -16,7 +16,7 @@ describe('mounting', function (): void {
 
         $crawler = $this->createLiveComponent(ColumnManagerProductTable::class)->render()->crawler();
 
-        expect($crawler->filter(Selectors::HEADER_CELLS)->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['ID', 'Name'])
+        expect($crawler->filter(Selectors::HEADER_CELLS)->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['ID', 'Name'])
             ->and($crawler->filter(Selectors::cell('1', 'code')))->toHaveCount(0)
             ->and($crawler)->toContainElement(Selectors::cell('1', 'name'), 'Lamp')
             ->and($crawler)->toContainElement(Selectors::columnManagerCheckbox('id') . '[checked][disabled]')
@@ -37,7 +37,7 @@ describe('mounting', function (): void {
 
         $page = $this->visit($url, client: $client);
 
-        expect($page->filter(Selectors::HEADER_CELLS)->each(static fn (Crawler $cell): string => $cell->text()))->toBe($headers);
+        expect($page->filter(Selectors::HEADER_CELLS)->each(static fn(Crawler $cell): string => $cell->text()))->toBe($headers);
     })->with([
         'a usable state' => [ColumnManagerProductTable::class, [
             ['type' => 'column', 'name' => 'id', 'isToggled' => true, 'isToggledHiddenByDefault' => null],
@@ -72,7 +72,7 @@ describe('mounting', function (): void {
     });
 
     it('refuses to mount reorderable columns one of which has a blank label, naming it', function (): void {
-        expect(fn () => $this->createLiveComponent(ColumnManagerProductTable::class, ['variants' => ['reorderable', 'blankLabel']])->render())
+        expect(fn() => $this->createLiveComponent(ColumnManagerProductTable::class, ['variants' => ['reorderable', 'blankLabel']])->render())
             ->toThrow(LogicException::class, 'The table column [name] has a blank label. All columns must have labels when they are reorderable.');
     });
 });
@@ -89,11 +89,11 @@ describe('the draft', function (): void {
         $drafted = $tester->render()->crawler();
         $applied = $tester->call('applyTableColumnManager')->render()->crawler();
 
-        expect($drafted->filter(Selectors::COLUMN_MANAGER_ITEM_LABEL)->each(static fn (Crawler $label): string => $label->text()))->toBe(['Code', 'Name', 'ID'])
+        expect($drafted->filter(Selectors::COLUMN_MANAGER_ITEM_LABEL)->each(static fn(Crawler $label): string => $label->text()))->toBe(['Code', 'Name', 'ID'])
             ->and($drafted)->toContainElement(Selectors::columnManagerCheckbox('code') . '[checked]')
             ->and($drafted)->toContainElement(Selectors::columnManagerCheckbox('name') . ':not([checked])')
-            ->and($drafted->filter(Selectors::HEADER_CELLS)->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['ID', 'Name'])
-            ->and($applied->filter(Selectors::HEADER_CELLS)->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['Code', 'ID'])
+            ->and($drafted->filter(Selectors::HEADER_CELLS)->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['ID', 'Name'])
+            ->and($applied->filter(Selectors::HEADER_CELLS)->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['Code', 'ID'])
             ->and($applied->filter(Selectors::cell('1', 'name')))->toHaveCount(0)
             ->and($applied)->toContainElement(Selectors::cell('1', 'code'), 'LAMP');
     });
@@ -107,9 +107,9 @@ describe('the draft', function (): void {
         $drafted = $tester->render()->crawler();
         $applied = $tester->call('applyTableColumnManager')->render()->crawler();
 
-        expect($drafted->filter(Selectors::COLUMN_MANAGER_ITEM_LABEL)->each(static fn (Crawler $label): string => $label->text()))->toBe(['ID', 'Name', 'Code'])
+        expect($drafted->filter(Selectors::COLUMN_MANAGER_ITEM_LABEL)->each(static fn(Crawler $label): string => $label->text()))->toBe(['ID', 'Name', 'Code'])
             ->and($drafted)->toContainElement(Selectors::columnManagerCheckbox('id') . '[checked][disabled]')
-            ->and($applied->filter(Selectors::HEADER_CELLS)->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['ID', 'Name'])
+            ->and($applied->filter(Selectors::HEADER_CELLS)->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['ID', 'Name'])
             ->and($tester->component()->tableColumns[0])->toBe(['type' => 'column', 'name' => 'id', 'isToggled' => true, 'isToggledHiddenByDefault' => null]);
     });
 
@@ -126,8 +126,8 @@ describe('the draft', function (): void {
             ->render()
             ->crawler();
 
-        expect($crawler->filter(Selectors::HEADER_CELLS)->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['Name', 'Note'])
-            ->and($crawler->filter(Selectors::COLUMN_MANAGER_ITEM_LABEL)->each(static fn (Crawler $label): string => $label->text()))->toBe(['ID', 'Name', 'Note'])
+        expect($crawler->filter(Selectors::HEADER_CELLS)->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['Name', 'Note'])
+            ->and($crawler->filter(Selectors::COLUMN_MANAGER_ITEM_LABEL)->each(static fn(Crawler $label): string => $label->text()))->toBe(['ID', 'Name', 'Note'])
             ->and($crawler)->toContainElement(Selectors::columnManagerCheckbox('id') . ':not([checked]):not([disabled])');
     });
 
@@ -152,7 +152,7 @@ describe('the draft', function (): void {
 describe('applying and resetting', function (): void {
     it('applies a state it is handed, the default state for a malformed one, and resets to the declared toggles and order', function (): void {
         $this->seed(new Product('Lamp'));
-        $headers = static fn (Crawler $crawler): array => $crawler->filter(Selectors::HEADER_CELLS)->each(static fn (Crawler $cell): string => $cell->text());
+        $headers = static fn(Crawler $crawler): array => $crawler->filter(Selectors::HEADER_CELLS)->each(static fn(Crawler $cell): string => $cell->text());
         $reordered = [
             ['type' => 'column', 'name' => 'code', 'isToggled' => true, 'isToggledHiddenByDefault' => true],
             ['type' => 'column', 'name' => 'name', 'isToggled' => false, 'isToggledHiddenByDefault' => false],
@@ -168,12 +168,12 @@ describe('applying and resetting', function (): void {
         expect($applied)->toBe(['Code', 'ID'])
             ->and($malformed)->toBe(['ID', 'Name'])
             ->and($headers($reset))->toBe(['ID', 'Name'])
-            ->and($reset->filter(Selectors::COLUMN_MANAGER_ITEM_LABEL)->each(static fn (Crawler $label): string => $label->text()))->toBe(['ID', 'Name', 'Code']);
+            ->and($reset->filter(Selectors::COLUMN_MANAGER_ITEM_LABEL)->each(static fn(Crawler $label): string => $label->text()))->toBe(['ID', 'Name', 'Code']);
     });
 
     it('reads a second apply within one request afresh, the visible columns following the state it applied', function (): void {
         $host = new ColumnManagerProductTable($this->entityManager());
-        $state = static fn (bool $name): array => [
+        $state = static fn(bool $name): array => [
             ['type' => 'column', 'name' => 'id', 'isToggled' => true, 'isToggledHiddenByDefault' => null],
             ['type' => 'column', 'name' => 'name', 'isToggled' => $name, 'isToggledHiddenByDefault' => false],
             ['type' => 'column', 'name' => 'code', 'isToggled' => true, 'isToggledHiddenByDefault' => true],
@@ -202,14 +202,14 @@ describe('the order', function (): void {
         $reordered = $tester->render()->crawler();
         $declared = $tester->set('variants', [])->render()->crawler();
 
-        expect($reordered->filter(Selectors::HEADER_CELLS)->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['Code', 'Name', 'ID'])
-            ->and($declared->filter(Selectors::HEADER_CELLS)->each(static fn (Crawler $cell): string => $cell->text()))->toBe(['ID', 'Name', 'Code'])
+        expect($reordered->filter(Selectors::HEADER_CELLS)->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['Code', 'Name', 'ID'])
+            ->and($declared->filter(Selectors::HEADER_CELLS)->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['ID', 'Name', 'Code'])
             ->and(array_column($client->getRequest()->getSession()->get('sylament.tables.' . md5(ColumnManagerProductTable::class) . '_columns'), 'name'))->toBe(['code', 'name', 'id']);
     });
 
     it('appends a column declared later after a custom order, and places it where it is declared once the order is dragged back to the declared one', function (array $orders, array $headers): void {
         $this->seed(new Product('Lamp'));
-        $state = static fn (string ...$names): array => array_map(static fn (string $name): array => ['type' => 'column', 'name' => $name, 'isToggled' => true, 'isToggledHiddenByDefault' => $name === 'id' ? null : $name === 'code'], $names);
+        $state = static fn(string ...$names): array => array_map(static fn(string $name): array => ['type' => 'column', 'name' => $name, 'isToggled' => true, 'isToggledHiddenByDefault' => $name === 'id' ? null : $name === 'code'], $names);
         $tester = $this->createLiveComponent(ColumnManagerProductTable::class, ['variants' => ['reorderable']]);
 
         foreach ($orders as $order) {
@@ -218,7 +218,7 @@ describe('the order', function (): void {
 
         $crawler = $tester->set('variants', ['reorderable', 'noteAdded'])->render()->crawler();
 
-        expect($crawler->filter(Selectors::HEADER_CELLS)->each(static fn (Crawler $cell): string => $cell->text()))->toBe($headers);
+        expect($crawler->filter(Selectors::HEADER_CELLS)->each(static fn(Crawler $cell): string => $cell->text()))->toBe($headers);
     })->with([
         'a custom order' => [[['code', 'id', 'name']], ['Code', 'ID', 'Name', 'Note']],
         'an order dragged back to the declared one' => [[['code', 'id', 'name'], ['id', 'name', 'code']], ['ID', 'Name', 'Note', 'Code']],
@@ -234,7 +234,7 @@ describe('the session', function (): void {
 
         $page = $this->visit(TablePageController::url('Tables:' . new ReflectionClass($host)->getShortName()), client: $client);
 
-        expect($page->filter(Selectors::HEADER_CELLS)->each(static fn (Crawler $cell): string => $cell->text()))->toBe($headers);
+        expect($page->filter(Selectors::HEADER_CELLS)->each(static fn(Crawler $cell): string => $cell->text()))->toBe($headers);
     })->with([
         'persisted' => [ColumnManagerProductTable::class, ['ID']],
         'not persisted' => [UnpersistedColumnManagerProductTable::class, ['ID', 'Name']],

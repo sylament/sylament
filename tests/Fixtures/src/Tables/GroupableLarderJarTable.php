@@ -55,8 +55,7 @@ class GroupableLarderJarTable implements InteractsWithActions, InteractsWithTabl
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -65,7 +64,7 @@ class GroupableLarderJarTable implements InteractsWithActions, InteractsWithTabl
             Group::make('sealedOn')->date(),
             Group::make('supplier.name')
                 ->titlePrefixedWithLabel(false)
-                ->getDescriptionFromRecordUsing($this->has('described') ? static fn (string $title, LarderJar $record, string $column, InteractsWithTable $liveComponent): string => "{$title} by {$column}, first {$record->label}, grouped by {$liveComponent->getTableGroupingColumn()}" : null),
+                ->getDescriptionFromRecordUsing($this->has('described') ? static fn(string $title, LarderJar $record, string $column, InteractsWithTable $liveComponent): string => "{$title} by {$column}, first {$record->label}, grouped by {$liveComponent->getTableGroupingColumn()}" : null),
             Group::make('larder.name'),
             'label',
         ];
@@ -128,7 +127,7 @@ class GroupableLarderJarTable implements InteractsWithActions, InteractsWithTabl
         };
 
         if ($this->has('relabelledTrigger')) {
-            $table->groupRecordsTriggerAction(static fn (Action $action): Action => $action->label('Regroup'));
+            $table->groupRecordsTriggerAction(static fn(Action $action): Action => $action->label('Regroup'));
         }
 
         if ($this->has('paged')) {

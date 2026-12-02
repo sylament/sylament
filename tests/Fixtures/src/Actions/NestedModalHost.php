@@ -50,6 +50,6 @@ class NestedModalHost implements InteractsWithActions
     {
         return Action::make($name)
             ->requiresConfirmation()
-            ->action(fn () => $this->hookLog->record($name));
+            ->action(fn() => $this->hookLog->record($name));
     }
 }

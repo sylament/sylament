@@ -87,8 +87,8 @@ class Wizard extends Component
         }, isInheritable: false);
 
         $this->registerActions([
-            fn (Wizard $component): Action => $component->getNextAction(),
-            fn (Wizard $component): Action => $component->getPreviousAction(),
+            fn(Wizard $component): Action => $component->getNextAction(),
+            fn(Wizard $component): Action => $component->getPreviousAction(),
         ]);
     }
 
@@ -270,7 +270,7 @@ class Wizard extends Component
     {
         return array_values(array_filter(
             $this->getChildSchema()?->getComponents(withActions: false, withHidden: false) ?? [],
-            static fn (Component|Action|ActionGroup $component): bool => $component instanceof Step,
+            static fn(Component|Action|ActionGroup $component): bool => $component instanceof Step,
         ));
     }
 
@@ -405,7 +405,7 @@ class Wizard extends Component
         } while ($component instanceof Component);
 
         $containerInheritanceKey = $this->getContainer()->getInheritanceKey();
-        $absolute = static fn (string $key): string => filled($containerInheritanceKey) ? "{$containerInheritanceKey}.{$key}" : $key;
+        $absolute = static fn(string $key): string => filled($containerInheritanceKey) ? "{$containerInheritanceKey}.{$key}" : $key;
         $candidate = $key;
 
         for ($ordinal = 2; in_array($absolute($candidate), $takenKeys, strict: true); $ordinal++) {

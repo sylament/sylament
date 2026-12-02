@@ -17,6 +17,5 @@ class Product
     public function __construct(
         #[ORM\Column]
         public string $name,
-    ) {
-    }
+    ) {}
 }

@@ -21,8 +21,7 @@ final class GreetingAPanelProvider extends PanelProvider
         private readonly BuildTimeRead $buildTimeRead,
         private readonly ResourceRegistry $resources,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function panel(Panel $panel): Panel
     {

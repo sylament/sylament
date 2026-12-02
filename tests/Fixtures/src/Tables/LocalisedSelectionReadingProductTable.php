@@ -11,6 +11,4 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
  * tester sets and the selection banner's count texts come out in it.
  */
 #[AsLiveComponent(name: 'Tables:LocalisedSelectionReadingProductTable', template: '@Fixtures/tables/table-with-modals.html.twig', route: 'sylament_tests_tables_localised_live')]
-class LocalisedSelectionReadingProductTable extends SelectionReadingProductTable
-{
-}
+class LocalisedSelectionReadingProductTable extends SelectionReadingProductTable {}

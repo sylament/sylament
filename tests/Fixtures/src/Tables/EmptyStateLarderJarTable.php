@@ -48,8 +48,7 @@ class EmptyStateLarderJarTable implements InteractsWithActions, InteractsWithTab
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -73,7 +72,7 @@ class EmptyStateLarderJarTable implements InteractsWithActions, InteractsWithTab
             ->pushEmptyStateActions([Action::make('donate')])
             ->emptyState(match ($this->templatedEmptyState) {
                 'direct' => template('@Fixtures/tables/templated-empty-state.html.twig', ['label' => 'jars']),
-                'closure' => static fn (Table $table): Template => template('@Fixtures/tables/templated-empty-state.html.twig', ['label' => $table->getPluralRecordLabel()]),
+                'closure' => static fn(Table $table): Template => template('@Fixtures/tables/templated-empty-state.html.twig', ['label' => $table->getPluralRecordLabel()]),
                 default => $this->replacesEmptyState ? new Markup('<p class="jar-shelf-note">Nothing on this shelf yet.</p>', 'UTF-8') : null,
             });
     }

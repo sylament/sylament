@@ -62,7 +62,7 @@ class RepeaterHost implements InteractsWithActions, InteractsWithSchemas
                 Repeater::make('lines')
                     ->cloneable()
                     ->reorderableWithButtons()
-                    ->addBetweenAction(static fn (Action $action): Action => $action->visible())
+                    ->addBetweenAction(static fn(Action $action): Action => $action->visible())
                     ->extraItemActions([
                         Action::make('inspect')->action(function (array $schemaState, Repeater $component): void {
                             $this->hookLog->record(sprintf('inspect %s on %s', json_encode($schemaState, JSON_THROW_ON_ERROR), $component->getName()));
@@ -82,11 +82,11 @@ class RepeaterHost implements InteractsWithActions, InteractsWithSchemas
                 Repeater::make('folded')
                     ->collapsed()
                     ->cloneable()
-                    ->addBetweenAction(static fn (Action $action): Action => $action->visible())
+                    ->addBetweenAction(static fn(Action $action): Action => $action->visible())
                     ->components([TextInput::make('name')]),
                 Repeater::make('bounded')
                     ->minItems(2)
-                    ->maxItems(static fn (): int => 3)
+                    ->maxItems(static fn(): int => 3)
                     ->components([TextInput::make('name')]),
                 Repeater::make('unbounded')
                     ->maxItems(2)

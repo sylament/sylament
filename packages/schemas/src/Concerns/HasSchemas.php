@@ -293,7 +293,7 @@ trait HasSchemas
     private function argumentsMatchSignature(ReflectionMethod $reflection, array $arguments): bool
     {
         $parameterNames = array_map(
-            static fn (ReflectionParameter $parameter): string => $parameter->getName(),
+            static fn(ReflectionParameter $parameter): string => $parameter->getName(),
             $reflection->getParameters(),
         );
 
@@ -567,7 +567,7 @@ trait HasSchemas
 
         $this->validatedSchemas = array_values(array_filter(
             $this->validatedSchemas,
-            static fn (string $key): bool => !str_starts_with($key, $prefix),
+            static fn(string $key): bool => !str_starts_with($key, $prefix),
         ));
 
         foreach (array_keys($this->schemaValidationErrors) as $key) {
@@ -675,7 +675,7 @@ trait HasSchemas
         }
 
         $translator = $schema->getRecordViolationPathTranslator();
-        $field = array_find_key($candidates, static fn (string $message, string $field): bool => $translator->translate($field) !== null);
+        $field = array_find_key($candidates, static fn(string $message, string $field): bool => $translator->translate($field) !== null);
 
         return $field === null ? [] : [$field => $candidates[$field]];
     }
@@ -709,7 +709,7 @@ trait HasSchemas
 
         foreach ($byRecord as $prefix => $recordCandidates) {
             $own = $prefix === '' ? null : $translator->translate($prefix);
-            $mapped = array_filter($recordCandidates, static fn (string $field): bool => ($translation = $translator->translate($field)) !== null && $translation !== $own, ARRAY_FILTER_USE_KEY);
+            $mapped = array_filter($recordCandidates, static fn(string $field): bool => ($translation = $translator->translate($field)) !== null && $translation !== $own, ARRAY_FILTER_USE_KEY);
             $refusals = [...$refusals, ...($mapped === [] ? array_slice($recordCandidates, 0, 1, true) : $mapped)];
         }
 

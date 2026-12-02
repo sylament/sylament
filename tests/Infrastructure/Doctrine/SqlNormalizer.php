@@ -43,9 +43,9 @@ final class SqlNormalizer
             return $sql;
         }
 
-        $aliases = implode('|', array_map(static fn (string $alias): string => preg_quote($alias, '/'), array_keys($results)));
+        $aliases = implode('|', array_map(static fn(string $alias): string => preg_quote($alias, '/'), array_keys($results)));
 
-        return preg_replace_callback('/\b(?:' . $aliases . ')\b/', static fn (array $match): string => $results[$match[0]], $sql)
+        return preg_replace_callback('/\b(?:' . $aliases . ')\b/', static fn(array $match): string => $results[$match[0]], $sql)
             ?? throw new RuntimeException(preg_last_error_msg());
     }
 }

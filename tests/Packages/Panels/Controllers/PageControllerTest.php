@@ -36,7 +36,7 @@ describe('document', function (): void {
 
     it("stamps the theme and the sidebar's stored state from storage in a head script each, and writes no script in the body", function (): void {
         $page = $this->visit('/panel-routing');
-        $count = fn (string $key): int => $page->filter('head script')->reduce(fn (Crawler $script): bool => str_contains($script->text(), $key))->count();
+        $count = fn(string $key): int => $page->filter('head script')->reduce(fn(Crawler $script): bool => str_contains($script->text(), $key))->count();
 
         expect([$count('sylament.theme'), $count('sylament.panels.sidebar.desktopOpen')])->toBe([1, 1])
             ->and($page->filter('body script')->count())->toBe(0);
@@ -46,7 +46,7 @@ describe('document', function (): void {
         $this::bootKernel(['environment' => 'registered_colors']);
 
         $head = $this->visit('/panel-routing')->filter('head > script, head > style')->each(
-            fn (Crawler $element): string => match (true) {
+            fn(Crawler $element): string => match (true) {
                 $element->nodeName() === 'style' => 'style',
                 str_contains($element->text(), 'sylament.theme') => 'theme',
                 str_contains($element->text(), 'sylament.panels.sidebar.desktopOpen') => 'sidebar',
@@ -58,7 +58,7 @@ describe('document', function (): void {
     });
 
     it('tells the sidebar script whether the panel collapses its sidebar on a wide screen', function (): void {
-        $collapsible = fn (string $uri): ?string => $this->visit($uri)->filter('head script[data-collapsible]')->attr('data-collapsible');
+        $collapsible = fn(string $uri): ?string => $this->visit($uri)->filter('head script[data-collapsible]')->attr('data-collapsible');
 
         expect([$collapsible('/panel-routing'), $collapsible('/panel-rail/notes-page'), $collapsible('/panel-topbarless')])->toBe(['false', 'true', 'true']);
     });
@@ -73,7 +73,7 @@ describe('document', function (): void {
     });
 
     it('fails a page naming a layout no component registers', function (): void {
-        expect(fn (): mixed => $this->visit('/panel-routing/missing-layout'))->toThrow(RuntimeError::class, 'Unknown component "App:MissingLayout"');
+        expect(fn(): mixed => $this->visit('/panel-routing/missing-layout'))->toThrow(RuntimeError::class, 'Unknown component "App:MissingLayout"');
     });
 
     it('nonces the two head scripts, the importmap and the palette styles under a CSP bundle', function (): void {
@@ -82,8 +82,8 @@ describe('document', function (): void {
         $head = $this->visit('/panel-routing')->filter('head');
         $script = '[nonce="fixture-script-nonce"]';
 
-        expect($head->filter('script' . $script)->reduce(fn (Crawler $script): bool => str_contains($script->text(), 'sylament.theme')))->toHaveCount(1)
-            ->and($head->filter('script' . $script)->reduce(fn (Crawler $script): bool => str_contains($script->text(), 'sylament.panels.sidebar.desktopOpen')))->toHaveCount(1)
+        expect($head->filter('script' . $script)->reduce(fn(Crawler $script): bool => str_contains($script->text(), 'sylament.theme')))->toHaveCount(1)
+            ->and($head->filter('script' . $script)->reduce(fn(Crawler $script): bool => str_contains($script->text(), 'sylament.panels.sidebar.desktopOpen')))->toHaveCount(1)
             ->and($head->filter('script[type="importmap"]' . $script))->toHaveCount(1)
             ->and($head->filter('script[type="module"]' . $script))->toHaveCount(1)
             ->and($head->filter('style[nonce="fixture-style-nonce"]'))->toHaveCount(2)
@@ -103,7 +103,7 @@ describe('document', function (): void {
 
     it("prints the panel's head in order: favicon, panel marker, sheets, palette, font HTML, root style, then the entries", function (): void {
         $labels = $this->visit('/panel-appearance')->filter('head > link, head > meta[name="sylament-panel"], head > style, head > script[type="importmap"]')->each(
-            fn (Crawler $element): string => match (true) {
+            fn(Crawler $element): string => match (true) {
                 $element->nodeName() === 'meta' => 'marker',
                 $element->nodeName() === 'script' => 'importmap',
                 $element->nodeName() === 'style' => str_contains($element->text(), '@layer theme') ? 'root' : 'palette',
@@ -123,9 +123,9 @@ describe('document', function (): void {
     it("prints Sylament's sheet, the fonts sheet, the app-wide sheets, the panel's sheets, then the palette, each sheet tracked for Turbo, identically on every page of the panel", function (): void {
         $this::bootKernel(['environment' => 'registered_stylesheets']);
 
-        $tracked = fn (string $uri): array => $this->visit($uri)->filter('head [data-turbo-track]')->each(fn (Crawler $element): string => $element->outerHtml());
+        $tracked = fn(string $uri): array => $this->visit($uri)->filter('head [data-turbo-track]')->each(fn(Crawler $element): string => $element->outerHtml());
         $head = $this->visit('/panel-stylesheets')->filter('head > link[rel="stylesheet"], head > style');
-        $labels = $head->each(fn (Crawler $element): string => match (true) {
+        $labels = $head->each(fn(Crawler $element): string => match (true) {
             $element->nodeName() === 'style' => str_contains($element->text(), '@layer theme') ? 'root' : 'palette',
             str_contains((string) $element->attr('href'), 'support/styles/index') => 'sylament',
             str_contains((string) $element->attr('href'), 'support/styles/fonts') => 'fonts',
@@ -136,7 +136,7 @@ describe('document', function (): void {
         });
 
         expect($labels)->toBe(['sylament', 'fonts', 'app-wide zeta', 'app-wide alpha', 'panel', 'panel', 'panel', 'palette', 'root'])
-            ->and($head->filter('link')->each(fn (Crawler $link): ?string => $link->attr('data-turbo-track')))->toBe(array_fill(0, 7, 'reload'))
+            ->and($head->filter('link')->each(fn(Crawler $link): ?string => $link->attr('data-turbo-track')))->toBe(array_fill(0, 7, 'reload'))
             ->and($tracked('/panel-stylesheets/notes-page'))->toBe($tracked('/panel-stylesheets'));
     });
 
@@ -151,15 +151,15 @@ describe('document', function (): void {
     });
 
     it("tracks the panel's sheets, styles and marker for Turbo, identically on every page of the panel and apart from another panel's", function (): void {
-        $tracked = fn (string $uri): array => $this->visit($uri)->filter('head [data-turbo-track]')->each(
-            fn (Crawler $element): array => [$element->attr('data-turbo-track'), $element->outerHtml()],
+        $tracked = fn(string $uri): array => $this->visit($uri)->filter('head [data-turbo-track]')->each(
+            fn(Crawler $element): array => [$element->attr('data-turbo-track'), $element->outerHtml()],
         );
 
         $dashboard = $tracked('/panel-appearance');
         $notes = $tracked('/panel-appearance/notes-page');
         $compact = $tracked('/panel-compact');
 
-        expect(array_map(fn (array $element): string => preg_replace('/\s.*/s', '', $element[1]) ?? '', $dashboard))->toBe(['<meta', '<link', '<link', '<style', '<style'])
+        expect(array_map(fn(array $element): string => preg_replace('/\s.*/s', '', $element[1]) ?? '', $dashboard))->toBe(['<meta', '<link', '<link', '<style', '<style'])
             ->and(array_unique(array_column([...$dashboard, ...$compact], 0)))->toBe(['reload'])
             ->and($notes)->toBe($dashboard)
             ->and($this->visit('/panel-appearance/notes-page')->filter('head meta[name="sylament-panel"]')->attr('content'))->toBe('panel-appearance')
@@ -167,7 +167,7 @@ describe('document', function (): void {
     });
 
     it("layers the panel's root variables under Sylament's theme layer and leaves the palette unlayered", function (): void {
-        $styles = $this->visit('/panel-appearance')->filter('head style')->each(fn (Crawler $style): string => mb_trim($style->text()));
+        $styles = $this->visit('/panel-appearance')->filter('head style')->each(fn(Crawler $style): string => mb_trim($style->text()));
 
         expect($styles)->toHaveCount(2)
             ->and($styles[0])->toStartWith(':root {')
@@ -185,7 +185,7 @@ describe('document', function (): void {
 
         expect($page->filter('head meta[name="fixture-override"]'))->toHaveCount(1)
             ->and($page->filter(Selectors::DOCUMENT_TITLE)->text())->toBe('Slugged Settings Page')
-            ->and($page->filter('body > p.fixture-override, body ' . Selectors::NAVIGATION)->each(fn (Crawler $element): string => $element->nodeName()))->toBe(['p', 'nav'])
+            ->and($page->filter('body > p.fixture-override, body ' . Selectors::NAVIGATION)->each(fn(Crawler $element): string => $element->nodeName()))->toBe(['p', 'nav'])
             ->and($page->filter('body ' . Selectors::PAGE))->toHaveCount(1);
     });
 
@@ -230,11 +230,11 @@ describe('document', function (): void {
     });
 
     it("prints the spa controller last on the body with the panel's mode and exceptions, which a page's own body attributes cannot undo, and the switch off in a panel that never calls spa()", function (): void {
-        $values = fn (Crawler $body): array => [
+        $values = fn(Crawler $body): array => [
             $body->attr('data-sylament--panels--spa-enabled-value'),
             $body->attr('data-sylament--panels--spa-url-exceptions-value'),
         ];
-        $tokens = fn (Crawler $body): array => explode(' ', (string) $body->attr('data-controller'));
+        $tokens = fn(Crawler $body): array => explode(' ', (string) $body->attr('data-controller'));
 
         $on = $this->visit('/spa/spa-body-page')->filter('body');
         $plain = $this->visit('/spa/notes-page')->filter('body');
@@ -249,7 +249,7 @@ describe('document', function (): void {
     });
 
     it('stops Turbo prefetching on hover unless the panel is spa() and asks for it', function (): void {
-        $meta = fn (string $uri): ?string => $this->visit($uri)->filter('head meta[name="turbo-prefetch"]')->extract(['content'])[0] ?? null;
+        $meta = fn(string $uri): ?string => $this->visit($uri)->filter('head meta[name="turbo-prefetch"]')->extract(['content'])[0] ?? null;
 
         expect([$meta('/panel-routing'), $meta('/spa/notes-page'), $meta('/spa-prefetching')])->toBe(['false', 'false', null]);
     });
@@ -259,7 +259,7 @@ describe('document', function (): void {
 
         $this::bootKernel(['environment' => 'csp']);
 
-        $nonce = fn (string $uri): ?string => $this->visit($uri)->filter('head meta[name="csp-nonce"]')->attr('nonce');
+        $nonce = fn(string $uri): ?string => $this->visit($uri)->filter('head meta[name="csp-nonce"]')->attr('nonce');
 
         expect([$nonce('/spa/notes-page'), $nonce('/panel-routing')])->toBe(['fixture-style-nonce', 'fixture-style-nonce'])
             ->and($this->visit('/panel-routing')->filter('head meta[name="csp-nonce"][content]'))->toHaveCount(0);
@@ -316,31 +316,30 @@ describe('props', function (): void {
 
 describe('refusals', function (): void {
     it('answers an HTTP exception the page throws at mount as itself, and any other as its template error, untouched', function (): void {
-        expect(fn (): mixed => $this->visit('/admin/articles/999999/edit'))->toThrow(NotFoundHttpException::class)
-            ->and(fn (): mixed => $this->visit('/panel-branded/faulty'))->toThrow(RuntimeError::class, 'The page could not load its figures.');
+        expect(fn(): mixed => $this->visit('/admin/articles/999999/edit'))->toThrow(NotFoundHttpException::class)
+            ->and(fn(): mixed => $this->visit('/panel-branded/faulty'))->toThrow(RuntimeError::class, 'The page could not load its figures.');
     });
 
     it('refuses a page that names a width of no shipped type', function (): void {
-        expect(fn () => $this->visit('/panel-routing/mistyped-width'))->toThrow(LogicException::class, sprintf('The page %s names a int under `maxContentWidth` in its layout data;', MistypedWidthPage::class));
+        expect(fn() => $this->visit('/panel-routing/mistyped-width'))->toThrow(LogicException::class, sprintf('The page %s names a int under `maxContentWidth` in its layout data;', MistypedWidthPage::class));
     });
 
     it('refuses a request whose route names no panel, or a page that is no Page, naming the default to add', function (array $attributes, string $message): void {
         $request = new Request(attributes: $attributes);
         $this::getContainer()->get('request_stack')->push($request);
 
-        expect(fn () => $this::getContainer()->get(PageController::class)($request))->toThrow(LogicException::class, $message);
+        expect(fn() => $this::getContainer()->get(PageController::class)($request))->toThrow(LogicException::class, $message);
     })->with([
         'no panel' => [['_sylament_page' => NotesPage::class], 'Panel page routes must carry a `_sylament_panel` default that resolves to a registered panel.'],
         'no page' => [['_sylament_panel' => 'panel-routing', '_sylament_page' => Article::class], 'Panel page routes must carry a `_sylament_page` default naming a Page subclass.'],
     ]);
 
     it('refuses a page that is no registered service, naming the registration to add', function (): void {
-        $unregistered = new class extends Page {
-        };
+        $unregistered = new class extends Page {};
         $request = new Request(attributes: ['_sylament_panel' => 'panel-routing', '_sylament_page' => $unregistered::class]);
         $this::getContainer()->get('request_stack')->push($request);
 
-        expect(fn () => $this::getContainer()->get(PageController::class)($request))
+        expect(fn() => $this::getContainer()->get(PageController::class)($request))
             ->toThrow(LogicException::class, sprintf('The page %s is not a registered service — register it in the application (or bundle) service configuration', $unregistered::class));
     });
 });

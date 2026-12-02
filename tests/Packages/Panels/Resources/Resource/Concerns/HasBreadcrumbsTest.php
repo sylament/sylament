@@ -17,7 +17,7 @@ it("crumbs a resource's listing by the breadcrumb it declares, else by its plura
 
     $crumbs = $this->visit("/nested/stocked-larders/{$pantry->id}/larder-bins/B1/larder-bin-notes/{$note->id}/edit")
         ->filter(SupportSelectors::BREADCRUMB)
-        ->each(static fn (Crawler $crumb): string => $crumb->text());
+        ->each(static fn(Crawler $crumb): string => $crumb->text());
 
     expect($crumbs)->toContain('Larder Bins', 'Notes')
         ->not->toContain('Larder Bin Notes');

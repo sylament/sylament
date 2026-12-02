@@ -32,8 +32,7 @@ class FetchJoinedLarderTable implements InteractsWithActions, InteractsWithTable
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -46,7 +45,7 @@ class FetchJoinedLarderTable implements InteractsWithActions, InteractsWithTable
             ->trackDeselectedRecords(false)
             ->toolbarActions([
                 BulkAction::make('archive')->fetchSelectedRecords(false)->action(function (array $records): void {
-                    $keys = array_map(static fn (mixed $key): string => is_string($key) ? $key : get_debug_type($key), $records);
+                    $keys = array_map(static fn(mixed $key): string => is_string($key) ? $key : get_debug_type($key), $records);
                     sort($keys, SORT_NATURAL);
 
                     $this->hookLog->record('archive read ' . implode(', ', $keys));

@@ -33,8 +33,7 @@ class FilterableLarderJarTable implements InteractsWithSchemas, InteractsWithTab
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string>
@@ -57,8 +56,8 @@ class FilterableLarderJarTable implements InteractsWithSchemas, InteractsWithTab
                 TernaryFilter::make('sealedOn')->nullable(),
                 SelectFilter::make('seal')->options($seals),
                 SelectFilter::make('seals')->attribute('seal')->multiple()->options($seals),
-                SelectFilter::make('supplier')->options(fn (): array => $this->suppliers()),
-                Filter::make('labelled')->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere("jar.label <> ''")),
+                SelectFilter::make('supplier')->options(fn(): array => $this->suppliers()),
+                Filter::make('labelled')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("jar.label <> ''")),
             ]);
     }
 

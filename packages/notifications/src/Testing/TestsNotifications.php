@@ -90,13 +90,13 @@ class TestsNotifications
     private static function findSentNotification(array $sent, Notification|string|null $notification): ?array
     {
         if (is_string($notification)) {
-            return array_find($sent, fn (array $sentNotification): bool => ($sentNotification['title'] ?? null) === $notification);
+            return array_find($sent, fn(array $sentNotification): bool => ($sentNotification['title'] ?? null) === $notification);
         }
 
         if ($notification instanceof Notification) {
             $expectedNotification = except($notification->toArray(), ['id']);
 
-            return array_find($sent, fn (array $sentNotification): bool => except($sentNotification, ['id']) === $expectedNotification);
+            return array_find($sent, fn(array $sentNotification): bool => except($sentNotification, ['id']) === $expectedNotification);
         }
 
         return null;

@@ -36,8 +36,7 @@ final class RuleHook
     public function __construct(
         private readonly string $root,
         private readonly string $stateDirectory,
-    ) {
-    }
+    ) {}
 
     public static function globMatches(string $glob, string $path): bool
     {
@@ -85,7 +84,7 @@ final class RuleHook
             return null;
         }
 
-        $context = $this->withState($input, fn (array $state): array => $this->contextFor([...$state, ...array_fill_keys($read, 'loaded')], $touched));
+        $context = $this->withState($input, fn(array $state): array => $this->contextFor([...$state, ...array_fill_keys($read, 'loaded')], $touched));
 
         if ('' === $context) {
             return null;
@@ -105,7 +104,7 @@ final class RuleHook
         $file = $this->relative($this->field($input, 'file_path'));
 
         if (null !== $file && str_starts_with($file, '.claude/rules/')) {
-            $this->withState($input, static fn (array $state): array => [[...$state, $file => 'loaded'], null]);
+            $this->withState($input, static fn(array $state): array => [[...$state, $file => 'loaded'], null]);
         }
 
         return null;
@@ -129,7 +128,7 @@ final class RuleHook
      */
     private function contextFor(array $state, array $rules): array
     {
-        $new = array_values(array_filter($rules, static fn (array $rule): bool => 'loaded' !== ($state[$rule['file']] ?? null)));
+        $new = array_values(array_filter($rules, static fn(array $rule): bool => 'loaded' !== ($state[$rule['file']] ?? null)));
         $texts = [];
         $deferred = [];
 
@@ -145,7 +144,7 @@ final class RuleHook
             }
         }
 
-        $unpointed = array_values(array_filter($deferred, static fn (string $file): bool => 'pointed' !== ($state[$file] ?? null)));
+        $unpointed = array_values(array_filter($deferred, static fn(string $file): bool => 'pointed' !== ($state[$file] ?? null)));
 
         foreach ($deferred as $file) {
             $state[$file] = 'pointed';
@@ -356,12 +355,12 @@ final class RuleHook
     private function covers(array $globs, string $path): bool
     {
         $area = 1 === preg_match('/[*?\[{]/', $path) || is_dir($this->root . '/' . $path);
-        return array_any($globs, fn (string $glob): bool => $area ? $this->reaches($glob, $path) : self::globMatches($glob, $path));
+        return array_any($globs, fn(string $glob): bool => $area ? $this->reaches($glob, $path) : self::globMatches($glob, $path));
     }
 
     private function reaches(string $glob, string $area): bool
     {
-        $fixed = array_find_key(explode('/', mb_ltrim($glob, '/')), static fn (string $segment): bool => str_contains($segment, '**'));
+        $fixed = array_find_key(explode('/', mb_ltrim($glob, '/')), static fn(string $segment): bool => str_contains($segment, '**'));
 
         if (null === $fixed || count(explode('/', $area)) < $fixed) {
             return false;
@@ -372,7 +371,7 @@ final class RuleHook
 
         return array_any(
             $this->trackedFiles(),
-            static fn (string $file): bool => (1 === preg_match($below, $file) || 1 === preg_match($itself, $file)) && self::globMatches($glob, $file),
+            static fn(string $file): bool => (1 === preg_match($below, $file) || 1 === preg_match($itself, $file)) && self::globMatches($glob, $file),
         );
     }
 

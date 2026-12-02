@@ -24,8 +24,7 @@ final readonly class TemporaryUploadedFile implements JsonSerializable, Stringab
         private string $clientOriginalName,
         private ?string $mimeType,
         private int $size,
-    ) {
-    }
+    ) {}
 
     public function getToken(): string
     {

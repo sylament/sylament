@@ -45,8 +45,7 @@ class SchemaModalHost implements InteractsWithActions, InteractsWithSchemas
 
     public function __construct(
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function schemas(): array
     {

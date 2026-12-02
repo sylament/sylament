@@ -116,7 +116,7 @@ trait CanBeValidated
 
     public function nullable(bool|Closure $condition = true): static
     {
-        $this->required(static fn (Field $component): bool => ! $component->evaluate($condition));
+        $this->required(static fn(Field $component): bool => ! $component->evaluate($condition));
 
         return $this;
     }
@@ -173,8 +173,8 @@ trait CanBeValidated
     public function dateComparisonRule(string $rule, string|Closure $date, bool $isStatePathAbsolute = false): static
     {
         $this->constraint(
-            static fn (Field $component): ?DateComparison => $component->buildDateComparisonConstraint($rule, $date, $isStatePathAbsolute),
-            static fn (Field $component): bool => (bool) $component->evaluate($date),
+            static fn(Field $component): ?DateComparison => $component->buildDateComparisonConstraint($rule, $date, $isStatePathAbsolute),
+            static fn(Field $component): bool => (bool) $component->evaluate($date),
         );
 
         return $this;
@@ -254,7 +254,7 @@ trait CanBeValidated
     public function confirmed(bool|Closure $condition = true): static
     {
         $this->constraint(
-            static fn (Field $component): ?MatchesField => $component->buildMatchesFieldConstraint($component->getStatePath() . '_confirmation', isStatePathAbsolute: true, match: true),
+            static fn(Field $component): ?MatchesField => $component->buildMatchesFieldConstraint($component->getStatePath() . '_confirmation', isStatePathAbsolute: true, match: true),
             $condition,
         );
 
@@ -283,7 +283,7 @@ trait CanBeValidated
 
                 return new $constraintClass(value: $sibling);
             },
-            static fn (Field $component): bool => (bool) $component->evaluate($statePath),
+            static fn(Field $component): bool => (bool) $component->evaluate($statePath),
         );
 
         return $this;
@@ -292,8 +292,8 @@ trait CanBeValidated
     private function matchingComparisonRule(string|Closure $statePath, bool $isStatePathAbsolute, bool $match): static
     {
         $this->constraint(
-            static fn (Field $component): ?MatchesField => $component->buildMatchesFieldConstraint((string) $component->evaluate($statePath), $isStatePathAbsolute, $match),
-            static fn (Field $component): bool => (bool) $component->evaluate($statePath),
+            static fn(Field $component): ?MatchesField => $component->buildMatchesFieldConstraint((string) $component->evaluate($statePath), $isStatePathAbsolute, $match),
+            static fn(Field $component): bool => (bool) $component->evaluate($statePath),
         );
 
         return $this;
@@ -464,12 +464,12 @@ trait CanBeValidated
     public function notRegex(string|Closure|null $pattern): static
     {
         $this->constraint(
-            static fn (Field $component): Regex => new Regex(
+            static fn(Field $component): Regex => new Regex(
                 pattern: (string) $component->evaluate($pattern),
                 message: 'This value has a format that is not allowed.',
                 match: false,
             ),
-            static fn (Field $component): bool => filled($component->evaluate($pattern)),
+            static fn(Field $component): bool => filled($component->evaluate($pattern)),
         );
 
         return $this;
@@ -556,7 +556,7 @@ trait CanBeValidated
         if (! $condition) {
             $values = null;
         } elseif ($condition instanceof Closure) {
-            $values = static fn (Field $component): array|string|Closure|null => $component->evaluateClosureArm($condition) ? $values : null;
+            $values = static fn(Field $component): array|string|Closure|null => $component->evaluateClosureArm($condition) ? $values : null;
         }
 
         $this->inValidationConstraintValues = $values;
@@ -570,7 +570,7 @@ trait CanBeValidated
     public function notIn(array|string|Closure $values, bool|Closure $condition = true): static
     {
         $this->constraint(
-            static fn (Field $component): Choice => new Choice(
+            static fn(Field $component): Choice => new Choice(
                 choices: $component->doubleChoiceSpellings($component->evaluate($values)),
                 multiple: $component->hasInValidationOnMultipleValues(),
                 strict: true,
@@ -656,8 +656,8 @@ trait CanBeValidated
     public function requiredIf(string|Closure $statePath, mixed $stateValues, bool $isStatePathAbsolute = false): static
     {
         return $this->conditionalPresenceRule(
-            static fn (Field $component): bool => $component->matchesConditionValues($component->resolveSiblingRawState((string) $component->evaluate($statePath), $isStatePathAbsolute), $component->evaluate($stateValues)),
-            static fn (Field $component): bool => (bool) $component->evaluate($statePath),
+            static fn(Field $component): bool => $component->matchesConditionValues($component->resolveSiblingRawState((string) $component->evaluate($statePath), $isStatePathAbsolute), $component->evaluate($stateValues)),
+            static fn(Field $component): bool => (bool) $component->evaluate($statePath),
             isProhibition: false,
         );
     }
@@ -665,8 +665,8 @@ trait CanBeValidated
     public function requiredUnless(string|Closure $statePath, mixed $stateValues, bool $isStatePathAbsolute = false): static
     {
         return $this->conditionalPresenceRule(
-            static fn (Field $component): bool => ! $component->matchesConditionValues($component->resolveSiblingRawState((string) $component->evaluate($statePath), $isStatePathAbsolute), $component->evaluate($stateValues)),
-            static fn (Field $component): bool => (bool) $component->evaluate($statePath),
+            static fn(Field $component): bool => ! $component->matchesConditionValues($component->resolveSiblingRawState((string) $component->evaluate($statePath), $isStatePathAbsolute), $component->evaluate($stateValues)),
+            static fn(Field $component): bool => (bool) $component->evaluate($statePath),
             isProhibition: false,
         );
     }
@@ -674,8 +674,8 @@ trait CanBeValidated
     public function requiredIfAccepted(string|Closure $statePath, bool $isStatePathAbsolute = false): static
     {
         return $this->conditionalPresenceRule(
-            static fn (Field $component): bool => in_array($component->resolveSiblingRawState((string) $component->evaluate($statePath), $isStatePathAbsolute), self::ACCEPTED_VALUES, strict: true),
-            static fn (Field $component): bool => (bool) $component->evaluate($statePath),
+            static fn(Field $component): bool => in_array($component->resolveSiblingRawState((string) $component->evaluate($statePath), $isStatePathAbsolute), self::ACCEPTED_VALUES, strict: true),
+            static fn(Field $component): bool => (bool) $component->evaluate($statePath),
             isProhibition: false,
         );
     }
@@ -683,8 +683,8 @@ trait CanBeValidated
     public function requiredIfDeclined(string|Closure $statePath, bool $isStatePathAbsolute = false): static
     {
         return $this->conditionalPresenceRule(
-            static fn (Field $component): bool => in_array($component->resolveSiblingRawState((string) $component->evaluate($statePath), $isStatePathAbsolute), self::DECLINED_VALUES, strict: true),
-            static fn (Field $component): bool => (bool) $component->evaluate($statePath),
+            static fn(Field $component): bool => in_array($component->resolveSiblingRawState((string) $component->evaluate($statePath), $isStatePathAbsolute), self::DECLINED_VALUES, strict: true),
+            static fn(Field $component): bool => (bool) $component->evaluate($statePath),
             isProhibition: false,
         );
     }
@@ -695,8 +695,8 @@ trait CanBeValidated
     public function requiredWith(string|array|Closure $statePaths, bool $isStatePathAbsolute = false): static
     {
         return $this->conditionalPresenceRule(
-            static fn (Field $component): bool => array_any($component->resolveSiblingStatePaths($statePaths, $isStatePathAbsolute), static fn (string $path): bool => filled($component->resolveSiblingRawState($path, isStatePathAbsolute: true))),
-            static fn (Field $component): bool => (bool) $component->evaluate($statePaths),
+            static fn(Field $component): bool => array_any($component->resolveSiblingStatePaths($statePaths, $isStatePathAbsolute), static fn(string $path): bool => filled($component->resolveSiblingRawState($path, isStatePathAbsolute: true))),
+            static fn(Field $component): bool => (bool) $component->evaluate($statePaths),
             isProhibition: false,
         );
     }
@@ -707,8 +707,8 @@ trait CanBeValidated
     public function requiredWithAll(string|array|Closure $statePaths, bool $isStatePathAbsolute = false): static
     {
         return $this->conditionalPresenceRule(
-            static fn (Field $component): bool => array_all($component->resolveSiblingStatePaths($statePaths, $isStatePathAbsolute), static fn (string $path): bool => filled($component->resolveSiblingRawState($path, isStatePathAbsolute: true))),
-            static fn (Field $component): bool => (bool) $component->evaluate($statePaths),
+            static fn(Field $component): bool => array_all($component->resolveSiblingStatePaths($statePaths, $isStatePathAbsolute), static fn(string $path): bool => filled($component->resolveSiblingRawState($path, isStatePathAbsolute: true))),
+            static fn(Field $component): bool => (bool) $component->evaluate($statePaths),
             isProhibition: false,
         );
     }
@@ -719,8 +719,8 @@ trait CanBeValidated
     public function requiredWithout(string|array|Closure $statePaths, bool $isStatePathAbsolute = false): static
     {
         return $this->conditionalPresenceRule(
-            static fn (Field $component): bool => array_any($component->resolveSiblingStatePaths($statePaths, $isStatePathAbsolute), static fn (string $path): bool => blank($component->resolveSiblingRawState($path, isStatePathAbsolute: true))),
-            static fn (Field $component): bool => (bool) $component->evaluate($statePaths),
+            static fn(Field $component): bool => array_any($component->resolveSiblingStatePaths($statePaths, $isStatePathAbsolute), static fn(string $path): bool => blank($component->resolveSiblingRawState($path, isStatePathAbsolute: true))),
+            static fn(Field $component): bool => (bool) $component->evaluate($statePaths),
             isProhibition: false,
         );
     }
@@ -731,8 +731,8 @@ trait CanBeValidated
     public function requiredWithoutAll(string|array|Closure $statePaths, bool $isStatePathAbsolute = false): static
     {
         return $this->conditionalPresenceRule(
-            static fn (Field $component): bool => array_all($component->resolveSiblingStatePaths($statePaths, $isStatePathAbsolute), static fn (string $path): bool => blank($component->resolveSiblingRawState($path, isStatePathAbsolute: true))),
-            static fn (Field $component): bool => (bool) $component->evaluate($statePaths),
+            static fn(Field $component): bool => array_all($component->resolveSiblingStatePaths($statePaths, $isStatePathAbsolute), static fn(string $path): bool => blank($component->resolveSiblingRawState($path, isStatePathAbsolute: true))),
+            static fn(Field $component): bool => (bool) $component->evaluate($statePaths),
             isProhibition: false,
         );
     }
@@ -747,8 +747,8 @@ trait CanBeValidated
     public function prohibitedIf(string|Closure $statePath, mixed $stateValues, bool $isStatePathAbsolute = false): static
     {
         return $this->conditionalPresenceRule(
-            static fn (Field $component): bool => $component->matchesConditionValues($component->resolveSiblingRawState((string) $component->evaluate($statePath), $isStatePathAbsolute), $component->evaluate($stateValues)),
-            static fn (Field $component): bool => (bool) $component->evaluate($statePath),
+            static fn(Field $component): bool => $component->matchesConditionValues($component->resolveSiblingRawState((string) $component->evaluate($statePath), $isStatePathAbsolute), $component->evaluate($stateValues)),
+            static fn(Field $component): bool => (bool) $component->evaluate($statePath),
             isProhibition: true,
         );
     }
@@ -756,8 +756,8 @@ trait CanBeValidated
     public function prohibitedUnless(string|Closure $statePath, mixed $stateValues, bool $isStatePathAbsolute = false): static
     {
         return $this->conditionalPresenceRule(
-            static fn (Field $component): bool => ! $component->matchesConditionValues($component->resolveSiblingRawState((string) $component->evaluate($statePath), $isStatePathAbsolute), $component->evaluate($stateValues)),
-            static fn (Field $component): bool => (bool) $component->evaluate($statePath),
+            static fn(Field $component): bool => ! $component->matchesConditionValues($component->resolveSiblingRawState((string) $component->evaluate($statePath), $isStatePathAbsolute), $component->evaluate($stateValues)),
+            static fn(Field $component): bool => (bool) $component->evaluate($statePath),
             isProhibition: true,
         );
     }
@@ -780,7 +780,7 @@ trait CanBeValidated
 
                 $filled = array_values(array_filter(
                     $component->resolveSiblingStatePaths($statePaths, $isStatePathAbsolute),
-                    static fn (string $path): bool => filled($component->resolveSiblingRawState($path, isStatePathAbsolute: true)),
+                    static fn(string $path): bool => filled($component->resolveSiblingRawState($path, isStatePathAbsolute: true)),
                 ));
 
                 if ($filled === []) {
@@ -789,7 +789,7 @@ trait CanBeValidated
 
                 return new Prohibited(others: implode(', ', array_map($component->getSiblingLabel(...), $filled)));
             },
-            static fn (Field $component): bool => (bool) $component->evaluate($statePaths),
+            static fn(Field $component): bool => (bool) $component->evaluate($statePaths),
         );
 
         return $this;
@@ -906,12 +906,12 @@ trait CanBeValidated
             return null;
         }
 
-        return fn (QueryBuilder $query): mixed => $this->evaluate($modifyQueryUsing, ['query' => $query], [QueryBuilder::class => $query]);
+        return fn(QueryBuilder $query): mixed => $this->evaluate($modifyQueryUsing, ['query' => $query], [QueryBuilder::class => $query]);
     }
 
     public function filled(bool|Closure $condition = true): static
     {
-        $this->constraint(static fn (Field $component): Constraint => $component->getRequiredConstraint(), $condition);
+        $this->constraint(static fn(Field $component): Constraint => $component->getRequiredConstraint(), $condition);
 
         return $this;
     }
@@ -956,7 +956,7 @@ trait CanBeValidated
      */
     public function distinct(bool|Closure $condition = true): static
     {
-        $this->constraint(static fn (Field $component): ?Distinct => $component->buildDistinctConstraint(), $condition);
+        $this->constraint(static fn(Field $component): ?Distinct => $component->buildDistinctConstraint(), $condition);
 
         return $this;
     }
@@ -980,7 +980,7 @@ trait CanBeValidated
         }
 
         $siblingValues = array_map(
-            fn (int|string $siblingKey): mixed => $this->resolveSiblingRawState("{$context->itemsPrefix}{$siblingKey}.{$context->fieldPath}", isStatePathAbsolute: true),
+            fn(int|string $siblingKey): mixed => $this->resolveSiblingRawState("{$context->itemsPrefix}{$siblingKey}.{$context->fieldPath}", isStatePathAbsolute: true),
             $context->siblingKeys,
         );
 
@@ -1058,7 +1058,7 @@ trait CanBeValidated
         // value the caller asked to match — `requiredIf('other', null)` means "when the
         // sibling is null", which the live bag cannot distinguish from an absent key.
         $values = array_map(
-            static fn (mixed $value): mixed => match (true) {
+            static fn(mixed $value): mixed => match (true) {
                 $value instanceof BackedEnum => $value->value,
                 is_bool($value) && ! $isStrict && $isList => $value ? '1' : '',
                 is_bool($value) && ! $isStrict => $value ? 'true' : 'false',
@@ -1087,7 +1087,7 @@ trait CanBeValidated
         }
 
         return array_values(array_map(
-            fn (mixed $statePath): string => $this->resolveRelativeStatePath((string) $statePath, $isStatePathAbsolute),
+            fn(mixed $statePath): string => $this->resolveRelativeStatePath((string) $statePath, $isStatePathAbsolute),
             wrap($statePaths),
         ));
     }
@@ -1253,7 +1253,7 @@ trait CanBeValidated
 
         foreach ($this->validationMessages as $constraintClass => $options) {
             $evaluated = array_filter(array_map(
-                fn (string|TranslatableInterface|Closure $message): string => (string) $this->translateText($this->evaluate($message)),
+                fn(string|TranslatableInterface|Closure $message): string => (string) $this->translateText($this->evaluate($message)),
                 is_array($options) ? $options : ['message' => $options],
             ));
 
@@ -1362,7 +1362,7 @@ trait CanBeValidated
     private function applyValidationMessagesTo(Constraint $constraint, array $messages): Constraint
     {
         if ($constraint instanceof All || $constraint instanceof AtLeastOneOf || $constraint instanceof Sequentially || $constraint instanceof When) {
-            $nested = array_map(fn (Constraint $nested): Constraint => $this->applyValidationMessagesTo($nested, $messages), $constraint->getNestedConstraints());
+            $nested = array_map(fn(Constraint $nested): Constraint => $this->applyValidationMessagesTo($nested, $messages), $constraint->getNestedConstraints());
 
             if ($nested !== $constraint->constraints) {
                 $constraint = clone $constraint;

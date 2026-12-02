@@ -18,8 +18,7 @@ final readonly class FindingCheck implements Check
      */
     public function __construct(
         private array $findings,
-    ) {
-    }
+    ) {}
 
     public function check(CheckContext $context): iterable
     {

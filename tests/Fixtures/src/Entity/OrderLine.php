@@ -22,6 +22,5 @@ class OrderLine
         public int $line,
         #[ORM\Column]
         public string $note = '',
-    ) {
-    }
+    ) {}
 }

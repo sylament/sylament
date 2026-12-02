@@ -55,8 +55,7 @@ class GroupedLarderJarTable implements InteractsWithActions, InteractsWithTable
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -74,7 +73,7 @@ class GroupedLarderJarTable implements InteractsWithActions, InteractsWithTable
                 Group::make('marked')
                     ->column('label')
                     ->collapsible()
-                    ->getTitleFromRecordUsing(static fn (LarderJar $record): Markup => new Markup("<b>{$record->label}</b>", 'UTF-8')),
+                    ->getTitleFromRecordUsing(static fn(LarderJar $record): Markup => new Markup("<b>{$record->label}</b>", 'UTF-8')),
             ])
             ->defaultGroup($this->defaultGroup)
             ->groupsOnly($this->groupsOnly)

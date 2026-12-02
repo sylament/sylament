@@ -15,12 +15,12 @@ use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 
 it('is built through the container, so a closure it evaluates takes a service', function (): void {
-    expect(RelationGroup::make(static fn (StaticInstanceRegistry $registry): string => $registry::class)->getLabel())->toBe(StaticInstanceRegistry::class);
+    expect(RelationGroup::make(static fn(StaticInstanceRegistry $registry): string => $registry::class)->getLabel())->toBe(StaticInstanceRegistry::class);
 });
 
 it('evaluates a closure list of managers, and keeps those the record may see, under their keys, once it knows the owner and the page', function (): void {
     $configured = TaggedPlantsRelationManager::make(['tag' => 'B']);
-    $group = RelationGroup::make('Beds', static fn (): array => ['seedlings' => SeedlingsRelationManager::class, 'rows' => HiddenRowsRelationManager::class, 'plants' => $configured]);
+    $group = RelationGroup::make('Beds', static fn(): array => ['seedlings' => SeedlingsRelationManager::class, 'rows' => HiddenRowsRelationManager::class, 'plants' => $configured]);
 
     expect($group->getManagers())->toBe(['seedlings' => SeedlingsRelationManager::class, 'rows' => HiddenRowsRelationManager::class, 'plants' => $configured])
         ->and($group->ownerRecord(new Garden('Kitchen'))->pageClass(EditGarden::class)->getManagers())->toBe(['seedlings' => SeedlingsRelationManager::class, 'plants' => $configured]);
@@ -29,7 +29,7 @@ it('evaluates a closure list of managers, and keeps those the record may see, un
 it('hands its closures the owner, by name and by its class, and the page class', function (): void {
     $garden = new Garden('Kitchen');
 
-    $label = RelationGroup::make(static fn (object $ownerRecord, Garden $garden, string $pageClass): string => sprintf('%s, %s, %s', $ownerRecord::class, $garden->name, $pageClass))
+    $label = RelationGroup::make(static fn(object $ownerRecord, Garden $garden, string $pageClass): string => sprintf('%s, %s, %s', $ownerRecord::class, $garden->name, $pageClass))
         ->ownerRecord($garden)
         ->pageClass(EditGarden::class)
         ->getLabel();
@@ -41,7 +41,7 @@ it('takes the tab its tab() callback returns, and keeps its own when the callbac
     $raised = Tab::make('Raised beds');
     $given = null;
 
-    $replaced = RelationGroup::make('Beds')->tab(static fn (Tab $tab): Tab => $raised)->getTabComponent();
+    $replaced = RelationGroup::make('Beds')->tab(static fn(Tab $tab): Tab => $raised)->getTabComponent();
     $kept = RelationGroup::make('Beds')->tab(static function (Tab $tab) use (&$given): void {
         $given = $tab;
     })->getTabComponent();

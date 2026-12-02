@@ -61,7 +61,7 @@ final class IndistinctRepeaterHost implements InteractsWithSchemas
                 Repeater::make('loose')
                     ->reorderable(false)
                     ->components([
-                        Select::make('pick')->options(self::OPTIONS)->fixIndistinctState(static fn (): bool => false),
+                        Select::make('pick')->options(self::OPTIONS)->fixIndistinctState(static fn(): bool => false),
                     ]),
                 Select::make('solo')->options(self::OPTIONS)->fixIndistinctState(),
             ]);

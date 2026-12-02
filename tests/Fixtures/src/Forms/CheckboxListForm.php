@@ -53,7 +53,7 @@ class CheckboxListForm implements InteractsWithSchemas
                 CheckboxList::make('tags')
                     ->options([...$plants, 'ivy' => 'Ivy'])
                     ->descriptions(['fern' => 'Feathery fronds'])
-                    ->disableOptionWhen(static fn (string $value): bool => $value === 'ivy'),
+                    ->disableOptionWhen(static fn(string $value): bool => $value === 'ivy'),
                 CheckboxList::make('numbered')->options([1 => 'One', 2 => 'Two']),
                 CheckboxList::make('codes')->options(['01' => 'Zero one', 1 => 'One']),
                 CheckboxList::make('chosen')->options($plants)->required(),

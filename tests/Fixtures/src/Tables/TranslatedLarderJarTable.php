@@ -60,8 +60,8 @@ class TranslatedLarderJarTable extends HeadedLarderJarTable implements Interacts
             ->filters([
                 Filter::make('sealed')
                     ->label(t('filter.label', [], 'fixtures-tables'))
-                    ->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere('jar.seal IS NOT NULL'))
-                    ->indicateUsing(static fn (): Indicator => Indicator::make(t('filter.chip', [], 'fixtures-tables'))),
+                    ->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('jar.seal IS NOT NULL'))
+                    ->indicateUsing(static fn(): Indicator => Indicator::make(t('filter.chip', [], 'fixtures-tables'))),
                 TernaryFilter::make('wrapped')
                     ->attribute('seal')
                     ->trueLabel(t('filter.true', [], 'fixtures-tables'))

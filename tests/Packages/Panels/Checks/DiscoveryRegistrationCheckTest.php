@@ -13,10 +13,10 @@ use Sylament\Tests\Infrastructure\WorkerDirectory;
 
 beforeEach(function (): void {
     $this->alpha = dirname(__DIR__, 3) . '/Fixtures/src/Panels/Discovery/Alpha';
-    $this->panel = fn (): Panel => Panel::make()->id('shelf')
+    $this->panel = fn(): Panel => Panel::make()->id('shelf')
         ->discoverResources(in: "{$this->alpha}/Resources", for: 'Sylament\\Tests\\Fixtures\\Panels\\Discovery\\Alpha\\Resources')
         ->discoverPages(in: $this->alpha, for: 'Sylament\\Tests\\Fixtures\\Panels\\Discovery\\Alpha');
-    $this->check = fn (DiscoverableComponents $components, ?Panel $panel = null): array => $this::findings(new DiscoveryRegistrationCheck($components), WorkerDirectory::path() . '/storage/check-discovery', panelRegistry: $this::panelRegistryOf($panel ?? ($this->panel)()));
+    $this->check = fn(DiscoverableComponents $components, ?Panel $panel = null): array => $this::findings(new DiscoveryRegistrationCheck($components), WorkerDirectory::path() . '/storage/check-discovery', panelRegistry: $this::panelRegistryOf($panel ?? ($this->panel)()));
 });
 
 it('finds nothing when the services list every class a panel discovers', function (): void {
@@ -27,7 +27,7 @@ it('warns about each resource and page in a discovery directory that no service 
     $findings = ($this->check)(new DiscoverableComponents([], []));
 
     expect($findings)->toHaveCount(3)
-        ->and(array_map(static fn ($finding): Severity => $finding->severity, $findings))->toBe([Severity::Warning, Severity::Warning, Severity::Warning])
+        ->and(array_map(static fn($finding): Severity => $finding->severity, $findings))->toBe([Severity::Warning, Severity::Warning, Severity::Warning])
         ->and($findings[0]->message)->toContain('Archive/ShelfResource.php', ShelfResource::class, 'a resource', 'panel "shelf" discovers')
         ->and($findings[1]->message)->toContain('Resources/LedgerResource.php', LedgerResource::class)
         ->and($findings[2]->message)->toContain('Pages/DeskPage.php', 'a page')

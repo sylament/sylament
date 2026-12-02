@@ -94,8 +94,8 @@ class WizardForm implements InteractsWithSchemas
                     ->startOnStep($this->startStep)
                     ->components([
                         Step::make('Account')
-                            ->beforeValidation(fn (Get $get) => $this->recordHook('beforeValidation', $get))
-                            ->afterValidation(fn (Get $get) => $this->recordHook('afterValidation', $get))
+                            ->beforeValidation(fn(Get $get) => $this->recordHook('beforeValidation', $get))
+                            ->afterValidation(fn(Get $get) => $this->recordHook('afterValidation', $get))
                             ->components([TextInput::make('name')->required()->maxLength(10)]),
                         Step::make('Survey')
                             ->hidden()

@@ -24,6 +24,5 @@ class BenchPot
         public string $slot = '',
         #[ORM\Column(length: 40)]
         public string $plant = '',
-    ) {
-    }
+    ) {}
 }

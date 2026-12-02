@@ -42,8 +42,8 @@ it('describes the field with its keyboard instructions and leaves its status reg
 
 it('names the results region the field controls and puts the text the status region announces for it on it, for no, one and several results', function (): void {
     $this->seed(new Article('Moon landing'), new Article('Moon harvest'));
-    $render = fn (string $panelId, string $term): Crawler => $this->createLiveComponent(GlobalSearch::class, ['panelId' => $panelId])->set('search', $term)->render()->crawler();
-    $message = fn (Crawler $search): ?string => $search->filter(Selectors::GLOBAL_SEARCH_RESULTS)->attr('data-message');
+    $render = fn(string $panelId, string $term): Crawler => $this->createLiveComponent(GlobalSearch::class, ['panelId' => $panelId])->set('search', $term)->render()->crawler();
+    $message = fn(Crawler $search): ?string => $search->filter(Selectors::GLOBAL_SEARCH_RESULTS)->attr('data-message');
 
     $several = $render('search', 'Moon');
     $results = $several->filter(Selectors::GLOBAL_SEARCH_RESULTS);
@@ -68,17 +68,17 @@ it('lists each category under its heading, every result a link that closes the p
     $this->seed($landing = new Article('Moon landing'), $harvest = new Article('Harvest moon'));
 
     $search = $this->createLiveComponent(GlobalSearch::class, ['panelId' => 'search'])->set('search', 'moon')->render()->crawler();
-    $group = $search->filter(Selectors::GLOBAL_SEARCH_RESULT_GROUP)->reduce(fn (Crawler $group): bool => $group->filter(Selectors::GLOBAL_SEARCH_RESULT_GROUP_HEADING)->text() === 'annotated articles');
+    $group = $search->filter(Selectors::GLOBAL_SEARCH_RESULT_GROUP)->reduce(fn(Crawler $group): bool => $group->filter(Selectors::GLOBAL_SEARCH_RESULT_GROUP_HEADING)->text() === 'annotated articles');
 
-    $results = $group->filter('.sy-pa-global-search-result')->each(fn (Crawler $result): array => [
+    $results = $group->filter('.sy-pa-global-search-result')->each(fn(Crawler $result): array => [
         $result->filter(Selectors::GLOBAL_SEARCH_RESULT_LINK)->attr('href'),
         $result->filter(Selectors::GLOBAL_SEARCH_RESULT_LINK)->attr('data-action'),
         $result->filter(Selectors::GLOBAL_SEARCH_RESULT_HEADING . ' b')->text(),
-        $result->filter('dt')->each(fn (Crawler $label): string => $label->text()),
-        $result->filter('dd')->each(fn (Crawler $value): string => $value->text()),
-        $result->filter('.sy-pa-global-search-result-actions ' . SupportSelectors::SMALL_LINK)->each(fn (Crawler $action): string => (string) $action->attr('href')),
+        $result->filter('dt')->each(fn(Crawler $label): string => $label->text()),
+        $result->filter('dd')->each(fn(Crawler $value): string => $value->text()),
+        $result->filter('.sy-pa-global-search-result-actions ' . SupportSelectors::SMALL_LINK)->each(fn(Crawler $action): string => (string) $action->attr('href')),
     ]);
-    usort($results, static fn (array $one, array $other): int => strcmp($one[2], $other[2]));
+    usort($results, static fn(array $one, array $other): int => strcmp($one[2], $other[2]));
 
     expect($results)->toBe([
         ["http://localhost/search/annotated-article-searches/{$harvest->id}", 'sylament--panels--global-search#close', 'Harvest moon', [], ['Harvest moon'], ["/open/{$harvest->id}", '/pinned/Pinned']],
@@ -101,7 +101,7 @@ it('searches the panel it mounted on in every live request after', function (): 
     $search = $this->createLiveComponent(GlobalSearch::class)->set('search', 'Moon')->render()->crawler();
 
     expect(array_keys($this->globalSearchCategories($search)))->toContain('annotated articles')
-        ->and(array_unique($search->filter(Selectors::GLOBAL_SEARCH_RESULT_LINK)->each(fn (Crawler $link): string => mb_substr((string) $link->attr('href'), 0, 24))))->toBe(['http://localhost/search/']);
+        ->and(array_unique($search->filter(Selectors::GLOBAL_SEARCH_RESULT_LINK)->each(fn(Crawler $link): string => mb_substr((string) $link->attr('href'), 0, 24))))->toBe(['http://localhost/search/']);
 });
 
 it('renders no results panel for a provider answering nothing at all', function (): void {
@@ -115,8 +115,8 @@ it('translates the title and the detail values a provider hands it as messages, 
     $search = $this->createLiveComponent(GlobalSearch::class, ['panelId' => 'search-custom'])->set('search', ShelfGlobalSearchProvider::CATALOGUE_TERM)->render()->crawler();
 
     expect($search->filter(Selectors::GLOBAL_SEARCH_RESULT_HEADING)->text())->toBe('Shelf of catalogue (translated)')
-        ->and($search->filter('dt')->each(fn (Crawler $label): string => $label->text()))->toBe(['Count:', '2024:'])
-        ->and($search->filter('dd')->each(fn (Crawler $value): string => $value->text()))->toBe(['2 words (translated)', 'Year']);
+        ->and($search->filter('dt')->each(fn(Crawler $label): string => $label->text()))->toBe(['Count:', '2024:'])
+        ->and($search->filter('dd')->each(fn(Crawler $value): string => $value->text()))->toBe(['2 words (translated)', 'Year']);
 });
 
 it("renders Filament's positions at the start and the end of its live root, on the page and on its own live re-render", function (): void {

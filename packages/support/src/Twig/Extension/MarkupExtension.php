@@ -48,7 +48,7 @@ class MarkupExtension extends AbstractExtension
     {
         return [
             new TwigTest('sy_filled', filled(...)),
-            new TwigTest('sy_markup', static fn (mixed $value): bool => $value instanceof Markup),
+            new TwigTest('sy_markup', static fn(mixed $value): bool => $value instanceof Markup),
         ];
     }
 

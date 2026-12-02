@@ -11,8 +11,7 @@ final readonly class ResourceRegistry
 {
     public function __construct(
         private ContainerInterface $resources,
-    ) {
-    }
+    ) {}
 
     /**
      * @param class-string<Resource> $class

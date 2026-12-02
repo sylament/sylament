@@ -87,7 +87,7 @@ class KeyValueRowsHost implements InteractsWithActions, InteractsWithSchemas
                     }),
                 KeyValue::make('locked')->reorderable()->disabled(),
                 Checkbox::make('allowAdd'),
-                KeyValue::make('gated')->addable(static fn (Get $get): bool => (bool) $get('allowAdd')),
+                KeyValue::make('gated')->addable(static fn(Get $get): bool => (bool) $get('allowAdd')),
             ]);
     }
 }

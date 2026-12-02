@@ -49,7 +49,7 @@ trait CanBeHidden
 
     public function hiddenWhenAllChildComponentsHidden(): static
     {
-        $this->hidden(static fn (Component $component): bool => array_all($component->getChildSchemas(), fn (Schema $childSchema): bool => $childSchema->getComponents(withHidden: false) === []));
+        $this->hidden(static fn(Component $component): bool => array_all($component->getChildSchemas(), fn(Schema $childSchema): bool => $childSchema->getComponents(withHidden: false) === []));
 
         return $this;
     }

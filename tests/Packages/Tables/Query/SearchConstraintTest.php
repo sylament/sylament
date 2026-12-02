@@ -32,7 +32,7 @@ describe('a head shared with a join alias', function (): void {
             ->from(Garden::class, 'garden')
             ->leftJoin('garden.seedlings', 'seedlings');
 
-        expect(fn (): string|Comparison => SearchConstraint::forColumn($query, 'seedlings.name', 'oak', forceCaseInsensitive: false))->toThrow(
+        expect(fn(): string|Comparison => SearchConstraint::forColumn($query, 'seedlings.name', 'oak', forceCaseInsensitive: false))->toThrow(
             LogicException::class,
             "The searchable path [seedlings.name] begins with [seedlings], an alias the query fetch-joins as a collection, so a search would narrow each row's [seedlings] rather than choose rows. Alias that join something the path does not begin with; a table column can also take its search over with searchable(query:).",
         );
@@ -77,10 +77,10 @@ describe('a head shared with a join alias', function (): void {
         $query->where(SearchConstraint::forColumn($query, 'seedlings.name', 'Oak', forceCaseInsensitive: false));
 
         $gardens = $query->getQuery()->getResult();
-        $names = array_map(static fn (Seedling $seedling): string => $seedling->name, $gardens[0]->seedlings->toArray());
+        $names = array_map(static fn(Seedling $seedling): string => $seedling->name, $gardens[0]->seedlings->toArray());
         sort($names);
 
-        expect(array_map(static fn (Garden $garden): string => $garden->name, $gardens))->toBe(['Kew'])
+        expect(array_map(static fn(Garden $garden): string => $garden->name, $gardens))->toBe(['Kew'])
             ->and($names)->toBe(['Ash', 'Oak']);
     });
 });

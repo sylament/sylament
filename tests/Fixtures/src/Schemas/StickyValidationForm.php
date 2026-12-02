@@ -48,11 +48,11 @@ class StickyValidationForm implements InteractsWithSchemas
             ->statePath('data')
             ->components([
                 TextInput::make('title')
-                    ->afterStateUpdated(fn (Set $set, ?string $state): mixed => $set('slug', $state === null ? null : mb_strtolower($state))),
+                    ->afterStateUpdated(fn(Set $set, ?string $state): mixed => $set('slug', $state === null ? null : mb_strtolower($state))),
                 TextInput::make('slug')->required(),
                 Section::make()
                     ->key('details')
-                    ->visible(fn (): bool => $this->showDetails)
+                    ->visible(fn(): bool => $this->showDetails)
                     ->components([
                         TextInput::make('city')->required(),
                     ]),

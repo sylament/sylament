@@ -67,8 +67,7 @@ class SummarizedJarTable implements InteractsWithActions, InteractsWithTable
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-    }
+    ) {}
 
     public function table(Table $table): Table
     {
@@ -90,7 +89,7 @@ class SummarizedJarTable implements InteractsWithActions, InteractsWithTable
         }
 
         if ($this->has('scoped')) {
-            $positionSummarizers[] = Sum::make()->label('Past 1')->query(static fn (QueryBuilder $query): QueryBuilder => $query->andWhere('jar.position > 1'));
+            $positionSummarizers[] = Sum::make()->label('Past 1')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('jar.position > 1'));
         }
 
         $sealedOnSummarizers = [
@@ -99,7 +98,7 @@ class SummarizedJarTable implements InteractsWithActions, InteractsWithTable
         ];
 
         if ($this->has('ownCount')) {
-            $sealedOnSummarizers[] = Count::make()->label('Own count')->query(static fn (QueryBuilder $query): QueryBuilder => $query);
+            $sealedOnSummarizers[] = Count::make()->label('Own count')->query(static fn(QueryBuilder $query): QueryBuilder => $query);
         }
 
         $others = !$this->has('positionOnly') && !$this->has('unsummarized');
@@ -125,7 +124,7 @@ class SummarizedJarTable implements InteractsWithActions, InteractsWithTable
             ->summaries(pageCondition: !$this->has('noPageRow'), allTableCondition: !$this->has('noAllRow'));
 
         if ($this->has('records')) {
-            $table->records(static fn (): array => [
+            $table->records(static fn(): array => [
                 ['id' => 1, 'label' => 'Apricot', 'position' => 1],
                 ['id' => 2, 'label' => 'Bramble', 'position' => 2],
             ]);
@@ -139,9 +138,9 @@ class SummarizedJarTable implements InteractsWithActions, InteractsWithTable
 
         if ($this->has('actions')) {
             $table
-                ->recordActions([Action::make('relabel')], position: array_find(RecordActionsPosition::cases(), fn (RecordActionsPosition $position): bool => $position->name === $this->actionsPosition))
+                ->recordActions([Action::make('relabel')], position: array_find(RecordActionsPosition::cases(), fn(RecordActionsPosition $position): bool => $position->name === $this->actionsPosition))
                 ->toolbarActions([BulkAction::make('archive')])
-                ->recordCheckboxPosition(array_find(RecordCheckboxPosition::cases(), fn (RecordCheckboxPosition $position): bool => $position->name === $this->checkboxPosition));
+                ->recordCheckboxPosition(array_find(RecordCheckboxPosition::cases(), fn(RecordCheckboxPosition $position): bool => $position->name === $this->checkboxPosition));
         }
 
         return $table;

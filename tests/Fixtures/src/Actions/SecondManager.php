@@ -20,8 +20,7 @@ final class SecondManager
 
     public function __construct(
         private readonly EntityManagerInterface $registryManager,
-    ) {
-    }
+    ) {}
 
     public function get(): EntityManager
     {

@@ -117,7 +117,7 @@ final class IdentifierConstraint
     public static function correlate(QueryBuilder $query, string $alias, string $class, string $outerAlias): string
     {
         return implode(' AND ', array_map(
-            static fn (string $field): string => sprintf('%s.%s = %s.%s', $alias, $field, $outerAlias, $field),
+            static fn(string $field): string => sprintf('%s.%s = %s.%s', $alias, $field, $outerAlias, $field),
             IdentifierFields::of($query->getEntityManager(), $class)->names,
         ));
     }
@@ -339,7 +339,7 @@ final class IdentifierConstraint
      */
     private static function paths(string $alias, IdentifierFields $fields): array
     {
-        return array_map(static fn (string $field): string => "{$alias}.{$field}", $fields->names);
+        return array_map(static fn(string $field): string => "{$alias}.{$field}", $fields->names);
     }
 
     /**
@@ -349,7 +349,7 @@ final class IdentifierConstraint
      */
     private static function strings(array $keys): array
     {
-        return array_map(static fn (int|string $key): string => (string) $key, $keys);
+        return array_map(static fn(int|string $key): string => (string) $key, $keys);
     }
 
     /**

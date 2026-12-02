@@ -52,7 +52,7 @@ class RadioForm implements InteractsWithSchemas
                 Radio::make('plan')
                     ->options(['basic' => 'Basic', 'pro' => 'Pro', 'legacy' => 'Legacy'])
                     ->descriptions(['pro' => 'For teams'])
-                    ->disableOptionWhen(static fn (string $value): bool => $value === 'legacy'),
+                    ->disableOptionWhen(static fn(string $value): bool => $value === 'legacy'),
                 Radio::make('priority')->options([1 => 'Low', 2 => 'High']),
                 Radio::make('code')->options(['01' => 'Zero one', 1 => 'One']),
                 Radio::make('subscribed')->boolean()->required(),

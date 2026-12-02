@@ -11,7 +11,7 @@ Two routes: the docs site for a `docs/public/` page and its previews, and the pe
 1. Have Docker running and a gitignored `apps/website/.dev.vars` holding `APP_SECRET=sylament-docs-development` and `LOCAL_DEV=1`.
 2. Build and serve: `composer docs:compile && pnpm --dir apps/website build && pnpm --dir apps/website exec wrangler dev`.
 3. On every page you added or changed, check that the console shows no errors or unhandled rejections, that each interaction the page claims works, and click every button a preview shows, because a button can render and still answer 500 on a click.
-4. When done, delete `.playwright-mcp/` and any response-body files the Playwright MCP saved in this repo's root.
+4. When done, delete the Playwright MCP's output folder: `var/playwright-mcp/` where `.claude/settings.local.json` sets `PLAYWRIGHT_MCP_OUTPUT_DIR` to it, else `.playwright-mcp/` in this repo's root, with any response-body files saved beside it.
 
 ## The peer demo
 
@@ -40,7 +40,7 @@ Read `../demo/CLAUDE.md` first. It holds the layout, the card bases and template
 3. After editing a demo PHP class mid-pass, wait a few seconds and make one warm-up request: opcache revalidates every 2 seconds (`opcache.revalidate_freq`), so the first request can still run the old code.
 4. When counting live requests, scope the count to the card under test by its `data-live-name-value`: the tables page carries a polling card (`LazyLoadedTableCard`, `poll('10s')`) that adds requests of its own.
 5. If a CLI database command hangs with "could not initiate GSSAPI security context", prefix it with `PGGSSENCMODE=disable`; libpq's GSSAPI negotiation against the docker Postgres can stall each connect for about a minute, in a sandboxed shell or after a VPN left a Kerberos realm behind.
-6. When done, delete `.playwright-mcp/` and any response-body files the Playwright MCP saved in this repo's root. Both repos gitignore `.playwright-mcp`, so this is cleanup, not a commit guard.
+6. When done, delete the Playwright MCP's output folder in this repo as the docs-site pass's step 4 says; it is gitignored, so this is cleanup, not a commit guard.
 
 ### 4. Reset
 

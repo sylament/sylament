@@ -1,7 +1,7 @@
 ---
 paths:
   - "packages/*/src/**/*.php"
-description: How shipped PHP is written, from closure evaluation and typing to construction, static instances, trait placement, record identity, helpers and comments.
+description: How shipped PHP is written, from closure evaluation and typing to traits, identity and comments.
 ---
 # PHP rules
 

@@ -61,7 +61,7 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 - `composer test:mysql` and `composer test:postgresql` green at landing; an inner loop may stay on SQLite.
 - `pnpm test:types` and `pnpm test:lint` green.
 - `composer format` applied; no hand-formatting.
-- A user-facing feature lands with its `docs/public/` page and examples before its trail row flips to done, and a change to a done feature with no page writes one.
+- Public docs are written in dedicated passes, never with the feature: a feature lands without a `docs/public/` page, and a change that makes an existing page wrong fixes it.
 - Closing a milestone: run the `docs-audit` skill.
 - Instruction files current: a change that makes a rule or skill wrong, or sets a convention for files no rule covers, updates or creates the `.claude/rules/` or `.claude/skills/` file in the same change (shape: `.claude/rules/instructions.md`).
 
@@ -71,28 +71,27 @@ Rules in `.claude/rules/` load after any tool call that touches a file their `pa
 
 | File | Paths | Covers |
 | --- | --- | --- |
-| `bundles.md` | `packages/*/src/*Bundle.php`, `packages/*/src/DependencyInjection/**` | How a bundle class wires its services, config tree, asset path and component registration. |
-| `catalogues.md` | `packages/*/translations/**` | How a package's translation catalogues are named, keyed and written, which domains a package may name, and how validator messages differ. |
-| `colors.md` | `packages/*/src/Colors/**`, `packages/support/src/Twig/Extension/ColorExtension.php` | How a colour is named, how a contrast policy picks its shade, and how policies are registered. |
-| `css.md` | `packages/*/assets/src/styles/**` | How component stylesheets are written, scoped and coloured, and what support's CSS build generates. |
+| `bundles.md` | `packages/*/src/*Bundle.php`, `packages/*/src/DependencyInjection/**` | How a bundle wires its services, config tree, asset path and components. |
+| `catalogues.md` | `packages/*/translations/**` | How translation catalogues are named and keyed, which domains a package names, validator messages. |
+| `colors.md` | `packages/*/src/Colors/**`, `packages/support/src/Twig/Extension/ColorExtension.php` | How a colour is named, how a contrast policy picks its shade, and how policies register. |
+| `css.md` | `packages/*/assets/src/styles/**` | How component stylesheets are written, scoped and coloured, and what the CSS build generates. |
 | `docs.md` | `/docs/progress/**`, `/docs/internals/**` | Where documentation lives, and the rules every docs file follows. |
-| `frontend.md` | `packages/*/assets/**/*.{ts,mjs,json}`, `/package.json`, `/pnpm-workspace.yaml`, `/tsconfig.base.json`, `/biome.json` | TypeScript, the asset workspaces, the JS build script, how Stimulus controllers and support's `@sylament/support` module ship, and how third-party libraries reach the browser. |
+| `frontend.md` | `packages/*/assets/**/*.{ts,mjs,json}`, `/package.json`, `/pnpm-workspace.yaml`, `/tsconfig.base.json`, `/biome.json` | TypeScript, the asset workspaces, the JS build, and how controllers and libraries ship. |
 | `instructions.md` | `/CLAUDE.md`, `/.claude/**` | How instruction files are placed, scoped, sized and kept free of history. |
-| `manifests.md` | `/composer.json`, `packages/*/composer.json`, `packages/*/assets/package.json`, `packages/*/.gitignore`, `/apps/website/{package.json,docker/Dockerfile}` | What each manifest and ignore file declares, when a dependency is a require or a suggest, and which omissions are deliberate. |
+| `manifests.md` | `/composer.json`, `packages/*/composer.json`, `packages/*/assets/package.json`, `packages/*/.gitignore`, `/apps/website/{package.json,docker/Dockerfile}` | What manifests and ignore files declare, require versus suggest, and deliberate omissions. |
 | `panels.md` | `packages/panels/src/**/*.php` | How a shipped panel page or relation manager declares itself a live component. |
-| `php.md` | `packages/*/src/**/*.php` | How shipped PHP is written, from closure evaluation and typing to construction, static instances, trait placement, record identity, helpers and comments. |
+| `php.md` | `packages/*/src/**/*.php` | How shipped PHP is written, from closure evaluation and typing to traits, identity and comments. |
 | `public-docs.md` | `/docs/public/**`, `/apps/website/**` | How docs pages, their examples, previews and the site shell are written. |
-| `stability.md` | `packages/*/src/**`, `packages/*/templates/**`, `packages/*/assets/src/**`, `packages/*/translations/**` | What each shipped surface promises extenders, how a new name is marked, and how a promised name is deprecated. |
-| `test-database.md` | `/tests/Fixtures/src/Entity/**`, `/tests/Fixtures/src/SecondaryEntity/**`, `/tests/Infrastructure/Doctrine/**`, `/tests/Fixtures/src/*/Doctrine/**`, `/tests/Fixtures/config/packages/*.php` | How the root suite prepares its database, where its entities and Doctrine fixtures live, and how it counts statements and cleans up after a server test. |
-| `test-infrastructure.md` | `/tests/Fixtures/**`, `/tests/Infrastructure/**`, `/tests/TestCase.php`, `/tests/TestCaseTest.php`, `/tests/Pest.php`, `/phpunit.dist.xml` | How the root suite's kernel, configuration, fixture areas, writable paths, database and base class are laid out and kept apart between concurrent runs. |
-| `test-kinds.md` | `/tests/Packages/**`, `/tests/Infrastructure/**`, `/tests/Fixtures/src/**`, `/tests/Datasets/**`, `/tests/TestCase.php`, `/tests/TestCaseTest.php`, `/tests/Pest.php` | How a test that boots the kernel drives a live host, a render or a page, reads what a request did, and covers the database on every platform. |
-| `test-locales.md` | `/tests/Fixtures/translations/**`, `/tests/Fixtures/config/routes/*.php` | How a fixture names its own domain and overrides a shipped one for one locale, how a test reaches a key in the default domain, and where a localised live route lives. |
-| `test-renders.md` | `/tests/Packages/**`, `/tests/Fixtures/src/*/Selectors.php` | How a root-suite test queries a render, what it asserts first, and where a selector it shares is defined. |
-| `test-scope.md` | `/tests/Packages/**` | How much a package test covers, how a bug is pinned, and what never gets a test. |
-| `testing-api.md` | `packages/*/src/Testing/**` | When a testing-API helper is ported, what visibility and status it keeps, how it guards a suggested package, and what stays out of it. |
+| `stability.md` | `packages/*/src/**`, `packages/*/templates/**`, `packages/*/assets/src/**`, `packages/*/translations/**` | What each shipped surface promises extenders, and how names are marked and deprecated. |
+| `test-database.md` | `/tests/Fixtures/src/Entity/**`, `/tests/Fixtures/src/SecondaryEntity/**`, `/tests/Infrastructure/Doctrine/**`, `/tests/Fixtures/src/*/Doctrine/**`, `/tests/Fixtures/config/packages/*.php` | The root suite's database, entities and Doctrine fixtures, statement counts and cleanup. |
+| `test-infrastructure.md` | `/tests/Fixtures/**`, `/tests/Infrastructure/**`, `/tests/TestCase.php`, `/tests/TestCaseTest.php`, `/tests/Pest.php`, `/phpunit.dist.xml` | The root suite's kernel, configuration, fixture areas, writable paths and run isolation. |
+| `test-kinds.md` | `/tests/Packages/**`, `/tests/Infrastructure/**`, `/tests/Fixtures/src/**`, `/tests/Datasets/**`, `/tests/TestCase.php`, `/tests/TestCaseTest.php`, `/tests/Pest.php` | How a booted-kernel test drives a live host, a render or a page, and covers the database. |
+| `test-locales.md` | `/tests/Fixtures/translations/**`, `/tests/Fixtures/config/routes/*.php` | Fixture translation domains, per-locale overrides, default-domain keys and localised routes. |
+| `test-scope.md` | `/tests/Packages/**`, `/tests/Fixtures/src/*/Selectors.php` | How much a package test covers, how it asserts a render, and what never gets a test. |
+| `testing-api.md` | `packages/*/src/Testing/**` | How a testing-API helper is ported, its visibility and status, and its package guards. |
 | `tests.md` | `/tests/**` | Where a root-suite test lives, and what every test file follows. |
-| `trail.md` | `/docs/progress/**` | How a port-trail file is shaped, where status lives, what each file owns, and how its prose and tables are written. |
-| `twig.md` | `packages/*/templates/**` | Template layout, component invocation, props and attribute rendering in the bundles' Twig templates. |
+| `trail.md` | `/docs/progress/**` | How a port-trail file is shaped, where status lives, what it owns, and how it is written. |
+| `twig.md` | `packages/*/templates/**` | Template layout, component invocation, props and attributes in the bundles' templates. |
 | `website-server.md` | `/apps/website/**`, `/docs/public/**/*.php`, `/.dockerignore` | What the stateless docs server may do, and what reaches it. |
 
 ## Where a new fact goes

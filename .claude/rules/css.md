@@ -1,7 +1,7 @@
 ---
 paths:
   - "packages/*/assets/src/styles/**"
-description: How component stylesheets are written, scoped and coloured, and what support's CSS build generates.
+description: How component stylesheets are written, scoped and coloured, and what the CSS build generates.
 ---
 # CSS rules
 

@@ -2,7 +2,7 @@
 paths:
   - "packages/*/src/*Bundle.php"
   - "packages/*/src/DependencyInjection/**"
-description: "How a bundle class wires its services, config tree, asset path and component registration."
+description: How a bundle wires its services, config tree, asset path and components.
 ---
 # Bundle rules
 

@@ -1,7 +1,7 @@
 ---
 paths:
   - "packages/*/templates/**"
-description: Template layout, component invocation, props and attribute rendering in the bundles' Twig templates.
+description: Template layout, component invocation, props and attributes in the bundles' templates.
 ---
 # Twig rules
 

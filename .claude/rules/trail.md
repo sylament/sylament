@@ -1,7 +1,7 @@
 ---
 paths:
   - "/docs/progress/**"
-description: How a port-trail file is shaped, where status lives, what each file owns, and how its prose and tables are written.
+description: How a port-trail file is shaped, where status lives, what it owns, and how it is written.
 ---
 # Port-trail rules
 

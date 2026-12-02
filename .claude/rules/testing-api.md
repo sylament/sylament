@@ -1,7 +1,7 @@
 ---
 paths:
   - "packages/*/src/Testing/**"
-description: When a testing-API helper is ported, what visibility and status it keeps, how it guards a suggested package, and what stays out of it.
+description: How a testing-API helper is ported, its visibility and status, and its package guards.
 ---
 # Testing-API rules
 

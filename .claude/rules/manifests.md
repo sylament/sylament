@@ -5,7 +5,7 @@ paths:
   - "packages/*/assets/package.json"
   - "packages/*/.gitignore"
   - "/apps/website/{package.json,docker/Dockerfile}"
-description: What each manifest and ignore file declares, when a dependency is a require or a suggest, and which omissions are deliberate.
+description: What manifests and ignore files declare, require versus suggest, and deliberate omissions.
 ---
 # Manifest rules
 

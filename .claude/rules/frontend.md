@@ -5,7 +5,7 @@ paths:
   - "/pnpm-workspace.yaml"
   - "/tsconfig.base.json"
   - "/biome.json"
-description: TypeScript, the asset workspaces, the JS build script, how Stimulus controllers and support's `@sylament/support` module ship, and how third-party libraries reach the browser.
+description: TypeScript, the asset workspaces, the JS build, and how controllers and libraries ship.
 ---
 # Frontend rules
 

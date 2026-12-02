@@ -48,7 +48,7 @@ The compiler picks the kind from the file, and keeps one name as either `<name>.
 ## Checking a page
 
 - **`composer docs:check` compiles every page into a temporary directory and keeps nothing,** and runs in `composer test`; `composer docs:compile` writes `var/docs/build/` and, through `asset-map:compile`, the gitignored `apps/website/public/assets/`; the site build copies both.
-- **Run the browser pass by hand on every page you add or change:** `composer docs:compile && pnpm --dir apps/website build && pnpm --dir apps/website exec wrangler dev`, then check that the console shows no errors or unhandled rejections and that each interaction the page claims works; it needs Docker running and a gitignored `apps/website/.dev.vars` holding `APP_SECRET=sylament-docs-development` and `LOCAL_DEV=1`, and it is never a CI job, because the project takes no browser dependency for it.
+- **Run the `browser-pass` skill on every page you add or change,** by hand: no gate runs a controller or a click, and it is never a CI job, because the project takes no browser dependency for it.
 - **Example files are PHP and Twig the gates cover:** PHPStan, PHP-CS-Fixer, Rector and Twig-CS-Fixer include `docs/public/`, so `composer format` formats them.
 
 ## The compiler and the shell

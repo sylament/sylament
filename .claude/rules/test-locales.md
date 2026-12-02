@@ -2,7 +2,7 @@
 paths:
   - "/tests/Fixtures/translations/**"
   - "/tests/Fixtures/config/routes/*.php"
-description: How a fixture names its own domain and overrides a shipped one for one locale, how a test reaches a key in the default domain, and where a localised live route lives.
+description: Fixture translation domains, per-locale overrides, default-domain keys and localised routes.
 ---
 # Test locale rules
 

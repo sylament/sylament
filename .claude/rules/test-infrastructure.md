@@ -6,7 +6,7 @@ paths:
   - "/tests/TestCaseTest.php"
   - "/tests/Pest.php"
   - "/phpunit.dist.xml"
-description: How the root suite's kernel, configuration, fixture areas, writable paths, database and base class are laid out and kept apart between concurrent runs.
+description: The root suite's kernel, configuration, fixture areas, writable paths and run isolation.
 ---
 # Test infrastructure rules
 

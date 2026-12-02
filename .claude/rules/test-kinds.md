@@ -7,7 +7,7 @@ paths:
   - "/tests/TestCase.php"
   - "/tests/TestCaseTest.php"
   - "/tests/Pest.php"
-description: How a test that boots the kernel drives a live host, a render or a page, reads what a request did, and covers the database on every platform.
+description: How a booted-kernel test drives a live host, a render or a page, and covers the database.
 ---
 # Kernel test rules
 
@@ -16,7 +16,7 @@ description: How a test that boots the kernel drives a live host, a render or a 
 - **One base class, no `Unit/`/`Integration/` split, no marker:** every test under `tests/Packages/` boots the kernel before it runs (`tests/Pest.php`), so a component `make()`d anywhere in the test, a helper's argument or a closure dataset row included, is container-built, while a plain dataset row is built when the file loads, before any boot; call `bootKernel()` only to boot another environment (`$this::bootKernel(['environment' => 'registered_colors'])`), which replaces the hook's kernel, never to get the container.
 - **Behaviour is the default kind:** drive a component as its user does, rendering it or calling it, and assert what comes out.
 - **Drive a live host through `$this->createLiveComponent()` and the testing API** (`fillForm()`, `callAction()`, `assertFormSet()`), never through UX's `TestLiveComponent` itself, because the tester answers a failed validation as a browser sees it and rethrows any other exception the host threw.
-- **Render a schema component through `$this->renderSchemaComponent()`,** which places it in a schema as a page renders it, so the markup asserted is the markup a page shows; render any other view component through `$this->renderViewComponent()` and a `<twig:>` component through UX's `$this->renderTwigComponent()`, so no area grows a render path of its own, and an area helper that first builds what a component needs (`TablesHelpers::renderSummarizer()`) ends in one of them; how the markup is then asserted is in `test-renders.md`.
+- **Render a schema component through `$this->renderSchemaComponent()`,** which places it in a schema as a page renders it, so the markup asserted is the markup a page shows; render any other view component through `$this->renderViewComponent()` and a `<twig:>` component through UX's `$this->renderTwigComponent()`, so no area grows a render path of its own, and an area helper that first builds what a component needs (`TablesHelpers::renderSummarizer()`) ends in one of them; how the markup is then asserted is in `test-scope.md`.
 - **Open a page through `$this->visit()`,** a GET through its route: any answer but a success rethrows the exception behind it, so a broken page fails with its cause, not an error page's markup, and a redirect, never followed, fails naming its `Location`.
 - **Read what the tester's requests left in the session on its own client** (`createLiveComponent(…, client: $client)`, then `$client->followRedirect()` after a redirect, or `$this->visit($uri, client: $client)`): `test.client` is not shared, so `visit()` without `client:` opens a session without the flash or remembered state they left, and a second tester's mount reads none either, since the tester mounts outside any request.
 - **Read what a request did from a fixture service through `$this::getContainer()` after the call** (`HookLog`), never from a `LiveProp` kept for the test: the client reboots the kernel before every request after its first, so the container read after a call is the one that call ran in.

@@ -2,7 +2,7 @@
 paths:
   - "packages/*/src/Colors/**"
   - "packages/support/src/Twig/Extension/ColorExtension.php"
-description: "How a colour is named, how a contrast policy picks its shade, and how policies are registered."
+description: How a colour is named, how a contrast policy picks its shade, and how policies register.
 ---
 # Colour rules
 

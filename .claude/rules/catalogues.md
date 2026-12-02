@@ -1,7 +1,7 @@
 ---
 paths:
   - "packages/*/translations/**"
-description: How a package's translation catalogues are named, keyed and written, which domains a package may name, and how validator messages differ.
+description: How translation catalogues are named and keyed, which domains a package names, validator messages.
 ---
 # Catalogue rules
 

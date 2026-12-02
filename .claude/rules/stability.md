@@ -4,7 +4,7 @@ paths:
   - "packages/*/templates/**"
   - "packages/*/assets/src/**"
   - "packages/*/translations/**"
-description: What each shipped surface promises extenders, how a new name is marked, and how a promised name is deprecated.
+description: What each shipped surface promises extenders, and how names are marked and deprecated.
 ---
 # Stability rules
 

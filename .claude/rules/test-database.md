@@ -5,7 +5,7 @@ paths:
   - "/tests/Infrastructure/Doctrine/**"
   - "/tests/Fixtures/src/*/Doctrine/**"
   - "/tests/Fixtures/config/packages/*.php"
-description: How the root suite prepares its database, where its entities and Doctrine fixtures live, and how it counts statements and cleans up after a server test.
+description: The root suite's database, entities and Doctrine fixtures, statement counts and cleanup.
 ---
 # Test database rules
 

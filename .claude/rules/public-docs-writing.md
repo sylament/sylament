@@ -27,6 +27,7 @@ A page's path tells its type.
 - **Testing page** (`<package>/testing.md`): one `##` per task, then `## All testing methods` as a table; its code is fenced, because no example kind runs a test.
 - **Guide** (a folder of its own, such as `styling/`): one task that crosses packages.
 - **Coming from Filament:** what carries over, what Symfony provides instead and the names that differ, and never a row for what was not ported.
+- **List every new page in the navigation list as `public-docs.md` says, and create a folder only with its first real page,** because an empty group promises pages that do not exist.
 
 ## Page shape
 
@@ -35,7 +36,7 @@ A page's path tells its type.
 - **Head a section that shows how to do something with a gerund phrase holding the feature's own word (`## Validating the length`), and one that defines or lists with a noun phrase (`## What a color can be`), in sentence case, never "Introduction", "Overview", "Basics" or "Usage",** because a heading is read alone in the sidebar, in search and by an AI retriever.
 - **Order sections from what most applications set to what few do, never alphabetically,** because a developer reads down until the need appears.
 - **Open every section with a sentence that names its subject (the class, the method or the concept), never with "it" or "this field",** because a section is often read alone.
-- **Give a section one example, and cover a method few applications set as a row of the page's final `## More options` table (method, what it does),** because too many examples make a page hard to skim.
+- **Give every section exactly one example, and cover a method few applications set as a row of the page's final `## More options` table (method, what it does),** because a developer tries a capability in its example, and more than one makes a page hard to skim.
 - **Stop a section when its task is done: give a reason in at most one sentence, describe an argument only when the example does not show it, say that a method takes a closure only where its example passes one, since nearly every method takes one, and never list the types a signature accepts or note what a method does not do,** because explanation distracts a developer who is doing.
 - **Use at most two callouts on a page, each a `[!WARNING]` or `[!CAUTION]` for data loss, a security risk or a silent failure,** because a notice that appears often is skipped.
 - **Label a link with the title of the page it opens, and link a target once per page outside its `## More options` table,** because link text is read without its sentence.

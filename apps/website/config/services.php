@@ -23,7 +23,7 @@ return static function (ContainerConfigurator $container): void {
             '../src/CompileError.php',
             ...$served
                 ? ['../src/Command/', '../src/Output/', '../src/Page/', '../src/Example/']
-                : ['../src/Example/{Example,RenderedExample}.php', '../src/Page/{Page,Tag}.php', '../src/Http/', '../src/Session/'],
+                : ['../src/Example/{Example,RenderedExample}.php', '../src/Page/{Page,Tag,Navigation,NavigationGroup}.php', '../src/Http/', '../src/Session/'],
         ]);
 
     foreach (ExampleClassLoader::pageClasses() as $page) {

@@ -27,39 +27,39 @@ it('reads the title and description from frontmatter', function (): void {
 });
 
 it('collects an Example tag with its attributes and line', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/text-input.md', "---\ntitle: Text input\n---\n\nIntro.\n\n<Example name=\"forms/text-input/simple\" />\n\nOutro.\n");
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/text-input.md', "---\ntitle: Text input\ndescription: A page.\n---\n\nIntro.\n\n<Example name=\"forms/text-input/simple\" />\n\nOutro.\n");
 
     $page = new PageParser()->parse($this->sourceRoot, 'forms/text-input.md');
 
-    expect($page->tags)->toEqual([new Tag('Example', ['name' => 'forms/text-input/simple'], 7)]);
+    expect($page->tags)->toEqual([new Tag('Example', ['name' => 'forms/text-input/simple'], 8)]);
 });
 
 it('refuses an unknown tag naming its line', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<Exampel name=\"x\" />\n");
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Exampel name=\"x\" />\n");
 
     expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
-        ->toThrow(CompileError::class, 'forms/x.md:5: unknown tag <Exampel>');
+        ->toThrow(CompileError::class, 'forms/x.md:6: unknown tag <Exampel>');
 });
 
 it('refuses an Example without a name', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<Example />\n");
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Example />\n");
 
     expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
-        ->toThrow(CompileError::class, 'forms/x.md:5: <Example> needs a non-empty name');
+        ->toThrow(CompileError::class, 'forms/x.md:6: <Example> needs a non-empty name');
 });
 
 it('refuses a tag that does not stand alone between blank lines', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\nIntro.\n<Example name=\"forms/x/simple\" />\n");
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\nIntro.\n<Example name=\"forms/x/simple\" />\n");
 
     expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
-        ->toThrow(CompileError::class, 'forms/x.md:6: <Example> must stand alone, with a blank line before and after it');
+        ->toThrow(CompileError::class, 'forms/x.md:7: <Example> must stand alone, with a blank line before and after it');
 });
 
 it('refuses a tag in a table cell naming the table line', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n| Option | Type |\n| --- | --- |\n| items | <Example name=\"x\" /> |\n");
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n| Option | Type |\n| --- | --- |\n| items | <Example name=\"x\" /> |\n");
 
     expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
-        ->toThrow(CompileError::class, 'forms/x.md:5: <Example> must stand alone, with a blank line before and after it');
+        ->toThrow(CompileError::class, 'forms/x.md:6: <Example> must stand alone, with a blank line before and after it');
 });
 
 it('refuses a page without a title', function (): void {
@@ -71,7 +71,7 @@ it('refuses a page without a title', function (): void {
 
 it('leaves tags and Twig inside a code fence alone', function (): void {
     $fence = "```twig\n<Example name=\"nope\" />\n{% if x %}\n<twig:SylamentSupport:Button />\n{% endif %}\n```\n";
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n" . $fence);
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n" . $fence);
 
     $page = new PageParser()->parse($this->sourceRoot, 'forms/x.md');
 
@@ -80,57 +80,71 @@ it('leaves tags and Twig inside a code fence alone', function (): void {
 });
 
 it('refuses a tag inside an HTML block naming its line', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<div>\n<Example name=\"forms/x/simple\" />\n</div>\n");
-
-    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
-        ->toThrow(CompileError::class, 'forms/x.md:6: <Example> must stand alone, with a blank line before and after it');
-});
-
-it('refuses a tag written in lowercase', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<example name=\"forms/x/simple\" />\n");
-
-    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
-        ->toThrow(CompileError::class, 'forms/x.md:5: <Example> must stand alone, with a blank line before and after it');
-});
-
-it('refuses a lone closing tag', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\nIntro.\n\n</Example>\n");
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<div>\n<Example name=\"forms/x/simple\" />\n</div>\n");
 
     expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
         ->toThrow(CompileError::class, 'forms/x.md:7: <Example> must stand alone, with a blank line before and after it');
 });
 
-it('refuses a closing tag inside a paragraph', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\nIntro </Example> text.\n");
+it('refuses a tag written in lowercase', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<example name=\"forms/x/simple\" />\n");
 
     expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
-        ->toThrow(CompileError::class, 'forms/x.md:5: <Example> must stand alone, with a blank line before and after it');
+        ->toThrow(CompileError::class, 'forms/x.md:6: <Example> must stand alone, with a blank line before and after it');
+});
+
+it('refuses a lone closing tag', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\nIntro.\n\n</Example>\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:8: <Example> must stand alone, with a blank line before and after it');
+});
+
+it('refuses a closing tag inside a paragraph', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\nIntro </Example> text.\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:6: <Example> must stand alone, with a blank line before and after it');
 });
 
 it('accepts a tag on its own between blank lines after a details element', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<details>\n<summary>More</summary>\n\n<Example name=\"forms/x/simple\" />\n\n</details>\n");
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<details>\n<summary>More</summary>\n\n<Example name=\"forms/x/simple\" />\n\n</details>\n");
 
     expect(new PageParser()->parse($this->sourceRoot, 'forms/x.md')->tags)->toHaveCount(1);
 });
 
 it('refuses an attribute the tag does not have', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<Example name=\"x\" foo=\"1\" />\n");
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"x\" foo=\"1\" />\n");
 
     expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
-        ->toThrow(CompileError::class, 'forms/x.md:5: <Example> has no attribute foo');
+        ->toThrow(CompileError::class, 'forms/x.md:6: <Example> has no attribute foo');
 });
 
 it('collects the bare submit attribute of an Example', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<Example name=\"a/b/c\" submit />\n");
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"a/b/c\" submit />\n");
 
     $page = new PageParser()->parse($this->sourceRoot, 'forms/x.md');
 
-    expect($page->tags)->toEqual([new Tag('Example', ['name' => 'a/b/c', 'submit' => true], 5)]);
+    expect($page->tags)->toEqual([new Tag('Example', ['name' => 'a/b/c', 'submit' => true], 6)]);
 });
 
 it('refuses a submit attribute that carries a value', function (): void {
-    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\n<Example name=\"a/b/c\" submit=\"x\" />\n");
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"a/b/c\" submit=\"x\" />\n");
 
     expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
-        ->toThrow(CompileError::class, "forms/x.md:5: <Example>'s submit takes no value");
+        ->toThrow(CompileError::class, "forms/x.md:6: <Example>'s submit takes no value");
+});
+
+it('refuses a page without a description', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\n---\n\nBody.\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:1: the frontmatter needs a non-empty description');
+});
+
+it('refuses a description of more than one line', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: |\n  One line.\n  Another.\n---\n\nBody.\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:1: the frontmatter needs a one-line description');
 });

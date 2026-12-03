@@ -29,9 +29,9 @@ beforeEach(function (): void {
 });
 
 it('wraps a preview and its code in one example block, keeping its live root', function (): void {
-    $page = ($this->page)('forms/text-input', "---\ntitle: Text input\n---\n\nIntro.\n\n<Example name=\"forms/text-input/simple\" />\n\nOutro.\n");
+    $page = ($this->page)('forms/text-input', "---\ntitle: Text input\ndescription: A page.\n---\n\nIntro.\n\n<Example name=\"forms/text-input/simple\" />\n\nOutro.\n");
 
-    $this->writer->write($page, [7 => new RenderedExample(
+    $this->writer->write($page, [8 => new RenderedExample(
         html: "<div data-controller=\"live sylament--forms--text-input\">\n\n    <input id=\"docs_forms_text-input_1.name\">\n</div>\n",
         framed: false,
         code: "TextInput::make('name')",
@@ -59,10 +59,10 @@ it('wraps a preview and its code in one example block, keeping its live root', f
 });
 
 it('ends a page with a live example with one notifications host outside the content styles', function (): void {
-    $page = ($this->page)('actions/modals', "---\ntitle: Modals\n---\n\n<Example name=\"actions/modals/a\" />\n\n<Example name=\"actions/modals/b\" />\n");
+    $page = ($this->page)('actions/modals', "---\ntitle: Modals\ndescription: A page.\n---\n\n<Example name=\"actions/modals/a\" />\n\n<Example name=\"actions/modals/b\" />\n");
     $live = fn(string $id): RenderedExample => new RenderedExample(html: "<div id=\"{$id}\" data-controller=\"live\"></div>", framed: false, code: 'Action::make()', language: 'php');
 
-    $this->writer->write($page, [5 => $live('a'), 7 => $live('b')], $this->out, notificationsHost: '<div class="sy-no" role="status"></div>');
+    $this->writer->write($page, [6 => $live('a'), 8 => $live('b')], $this->out, notificationsHost: '<div class="sy-no" role="status"></div>');
 
     $written = ($this->written)('actions/modals');
 
@@ -71,33 +71,33 @@ it('ends a page with a live example with one notifications host outside the cont
 });
 
 it('gives a page with no live example no notifications host', function (): void {
-    $page = ($this->page)('forms/x', "---\ntitle: X\n---\n\n<Example name=\"forms/x/a\" />\n");
+    $page = ($this->page)('forms/x', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"forms/x/a\" />\n");
 
-    $this->writer->write($page, [5 => new RenderedExample(html: '<span data-controller="sylament--support--section">x</span>', framed: false, code: 'X::make()', language: 'php')], $this->out, notificationsHost: '<div class="sy-no" role="status"></div>');
+    $this->writer->write($page, [6 => new RenderedExample(html: '<span data-controller="sylament--support--section">x</span>', framed: false, code: 'X::make()', language: 'php')], $this->out, notificationsHost: '<div class="sy-no" role="status"></div>');
 
     expect(($this->written)('forms/x'))->not->toContain('role="status"')->not->toContain('sy-docs-notifications');
 });
 
 it('gives a page whose only live root sits in a frame no notifications host', function (): void {
-    $page = ($this->page)('panels/pages', "---\ntitle: Pages\n---\n\n<Example name=\"panels/pages/notes\" />\n");
+    $page = ($this->page)('panels/pages', "---\ntitle: Pages\ndescription: A page.\n---\n\n<Example name=\"panels/pages/notes\" />\n");
 
-    $this->writer->write($page, [5 => new RenderedExample(html: '<!DOCTYPE html><html><body data-controller="live"></body></html>', framed: true, code: 'final class Notes extends Page {}', language: 'php')], $this->out, notificationsHost: '<div class="sy-no" role="status"></div>');
+    $this->writer->write($page, [6 => new RenderedExample(html: '<!DOCTYPE html><html><body data-controller="live"></body></html>', framed: true, code: 'final class Notes extends Page {}', language: 'php')], $this->out, notificationsHost: '<div class="sy-no" role="status"></div>');
 
     expect(($this->written)('panels/pages'))->not->toContain('role="status"');
 });
 
 it('refuses a live example when it is given no notifications host', function (): void {
-    $page = ($this->page)('forms/x', "---\ntitle: X\n---\n\n<Example name=\"forms/x/a\" />\n");
+    $page = ($this->page)('forms/x', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"forms/x/a\" />\n");
 
-    expect(fn() => $this->writer->write($page, [5 => new RenderedExample(html: '<div data-controller="live"></div>', framed: false, code: 'X::make()', language: 'php')], $this->out))
+    expect(fn() => $this->writer->write($page, [6 => new RenderedExample(html: '<div data-controller="live"></div>', framed: false, code: 'X::make()', language: 'php')], $this->out))
         ->toThrow(LogicException::class, 'forms/x.md holds a live example but no notifications host was given');
 });
 
 it('frames a page', function (): void {
-    $page = ($this->page)('panels/pages', "---\ntitle: Pages\n---\n\n<Example name=\"panels/pages/settings\" />\n");
+    $page = ($this->page)('panels/pages', "---\ntitle: Pages\ndescription: A page.\n---\n\n<Example name=\"panels/pages/settings\" />\n");
     $framed = new RenderedExample(html: '<!DOCTYPE html><html></html>', framed: true, code: 'final class Settings extends Page {}', language: 'php');
 
-    $this->writer->write($page, [5 => $framed], $this->out);
+    $this->writer->write($page, [6 => $framed], $this->out);
 
     expect(($this->written)('panels/pages'))
         ->toContain("<div class=\"sy-docs-example\">\n<iframe class=\"sy-docs-frame\" src=\"/docs-frames/panels/pages/1.html\" title=\"Pages preview\" loading=\"lazy\"></iframe>\n\n```php\nfinal class Settings extends Page {}\n```\n\n</div>")
@@ -119,17 +119,17 @@ it('writes the edit URL of the source page', function (): void {
 });
 
 it('fences code holding backticks with a longer fence', function (): void {
-    $page = ($this->page)('forms/x', "---\ntitle: X\n---\n\n<Example name=\"forms/x/fence\" />\n");
+    $page = ($this->page)('forms/x', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"forms/x/fence\" />\n");
 
-    $this->writer->write($page, [5 => new RenderedExample(html: '<span>x</span>', framed: false, code: "{# ``` #}\n<span>x</span>", language: 'twig')], $this->out);
+    $this->writer->write($page, [6 => new RenderedExample(html: '<span>x</span>', framed: false, code: "{# ``` #}\n<span>x</span>", language: 'twig')], $this->out);
 
     expect(($this->written)('forms/x'))->toContain("````twig\n{# ``` #}\n<span>x</span>\n````");
 });
 
 it('converts an alert after placing the examples', function (): void {
-    $page = ($this->page)('forms/x', "---\ntitle: X\n---\n\n> [!TIP]\n> Read on.\n\n<Example name=\"forms/x/simple\" />\n");
+    $page = ($this->page)('forms/x', "---\ntitle: X\ndescription: A page.\n---\n\n> [!TIP]\n> Read on.\n\n<Example name=\"forms/x/simple\" />\n");
 
-    $this->writer->write($page, [8 => new RenderedExample(html: '<span>x</span>', framed: false, code: 'X::make()', language: 'php')], $this->out);
+    $this->writer->write($page, [9 => new RenderedExample(html: '<span>x</span>', framed: false, code: 'X::make()', language: 'php')], $this->out);
 
     expect(($this->written)('forms/x'))
         ->toContain(":::tip\nRead on.\n:::")
@@ -137,8 +137,8 @@ it('converts an alert after placing the examples', function (): void {
 });
 
 it('rewrites a link to a page that exists', function (): void {
-    ($this->page)('tables/index', "---\ntitle: Tables\n---\n");
-    $page = ($this->page)('forms/x', "---\ntitle: X\n---\n\nSee [the `tables` index](../tables/index.md#top), not `[code](nowhere.md)`.\n\n[ref]: ../tables/index.md\n[^note]: A footnote, not a link.\n");
+    ($this->page)('tables/index', "---\ntitle: Tables\ndescription: A page.\n---\n");
+    $page = ($this->page)('forms/x', "---\ntitle: X\ndescription: A page.\n---\n\nSee [the `tables` index](../tables/index.md#top), not `[code](nowhere.md)`.\n\n[ref]: ../tables/index.md\n[^note]: A footnote, not a link.\n");
 
     $this->writer->write($page, [], $this->out);
 
@@ -149,36 +149,36 @@ it('rewrites a link to a page that exists', function (): void {
 });
 
 it('fails naming the line of a link to a missing page', function (): void {
-    $page = ($this->page)('forms/x', "---\ntitle: X\n---\n\nIntro.\n\nSee [select](select.md).\n");
+    $page = ($this->page)('forms/x', "---\ntitle: X\ndescription: A page.\n---\n\nIntro.\n\nSee [select](select.md).\n");
 
     expect(fn() => $this->writer->write($page, [], $this->out))
-        ->toThrow(CompileError::class, 'forms/x.md:7: the link select.md targets forms/select.md, which does not exist');
+        ->toThrow(CompileError::class, 'forms/x.md:8: the link select.md targets forms/select.md, which does not exist');
 });
 
 it('fails naming the second example for an id already on the page', function (): void {
-    $page = ($this->page)('forms/x', "---\ntitle: X\n---\n\n<Example name=\"forms/x/a\" />\n\n<Example name=\"forms/x/b\" />\n");
+    $page = ($this->page)('forms/x', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"forms/x/a\" />\n\n<Example name=\"forms/x/b\" />\n");
     $inline = fn(string $html): RenderedExample => new RenderedExample(html: $html, framed: false, code: 'X::make()', language: 'php');
 
-    expect(fn() => $this->writer->write($page, [5 => $inline('<input id="tableFiltersForm.shelf">'), 7 => $inline('<div><input id="tableFiltersForm.shelf"></div>')], $this->out))
-        ->toThrow(CompileError::class, 'forms/x.md:7: the id "tableFiltersForm.shelf" is already on the page');
+    expect(fn() => $this->writer->write($page, [6 => $inline('<input id="tableFiltersForm.shelf">'), 8 => $inline('<div><input id="tableFiltersForm.shelf"></div>')], $this->out))
+        ->toThrow(CompileError::class, 'forms/x.md:8: the id "tableFiltersForm.shelf" is already on the page');
 });
 
 it('refuses a tag inside a list', function (): void {
-    $page = ($this->page)('forms/x', "---\ntitle: X\n---\n\n- <Example name=\"forms/x/a\" />\n");
+    $page = ($this->page)('forms/x', "---\ntitle: X\ndescription: A page.\n---\n\n- <Example name=\"forms/x/a\" />\n");
 
-    expect(fn() => $this->writer->write($page, [5 => new RenderedExample(html: '<span>x</span>', framed: false, code: 'X::make()', language: 'php')], $this->out))
-        ->toThrow(CompileError::class, 'forms/x.md:5: <Example> must start its line, outside any list or quote');
+    expect(fn() => $this->writer->write($page, [6 => new RenderedExample(html: '<span>x</span>', framed: false, code: 'X::make()', language: 'php')], $this->out))
+        ->toThrow(CompileError::class, 'forms/x.md:6: <Example> must start its line, outside any list or quote');
 });
 
 it('refuses a hand-written aside naming its line', function (): void {
-    $page = ($this->page)('forms/x', "---\ntitle: X\n---\n\nIntro.\n\n:::note\nHello.\n:::\n");
+    $page = ($this->page)('forms/x', "---\ntitle: X\ndescription: A page.\n---\n\nIntro.\n\n:::note\nHello.\n:::\n");
 
     expect(fn() => $this->writer->write($page, [], $this->out))
-        ->toThrow(CompileError::class, 'forms/x.md:7: write a callout as a GitHub alert (> [!NOTE]), never as :::');
+        ->toThrow(CompileError::class, 'forms/x.md:8: write a callout as a GitHub alert (> [!NOTE]), never as :::');
 });
 
 it('lets a ::: line stand inside a code fence', function (): void {
-    $page = ($this->page)('forms/x', "---\ntitle: X\n---\n\n```md\n:::note\n:::\n```\n");
+    $page = ($this->page)('forms/x', "---\ntitle: X\ndescription: A page.\n---\n\n```md\n:::note\n:::\n```\n");
 
     $this->writer->write($page, [], $this->out);
 

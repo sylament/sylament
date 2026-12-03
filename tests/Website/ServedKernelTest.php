@@ -35,6 +35,7 @@ beforeEach(function () use ($state): void {
 
         foreach ([
             'index.md' => "---\ntitle: Sylament\ndescription: A page.\n---\n\n<Example name=\"x/notify\" />\n\n<Example name=\"x/save\" />\n\n<Example name=\"x/settings\" />\n",
+            'navigation.yaml' => "- index\n",
             'x/notify.php' => "<?php\n\nuse Sylament\\Actions\\Action;\nuse Sylament\\Notifications\\Notification;\n\nreturn Action::make('notify')->action(fn () => Notification::make()->title('Done')->send());\n",
             'x/save.php' => "<?php\n\nuse Sylament\\Actions\\Action;\nuse Sylament\\Notifications\\Notification;\n\nreturn Action::make('save')->action(fn () => Notification::make()->title('Saved')->send())->successRedirectUrl('/docs/');\n",
             'x/settings.php' => "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class ServedKernelTestSettings extends Page\n{\n}\n\nreturn ServedKernelTestSettings::class;\n",
@@ -315,7 +316,7 @@ it('loads no compile-only class while it answers', function (): void {
     }
 
     expect($loaded)->toContain(ActionExample::class)
-        ->and(array_values(array_filter($loaded, static fn(string $name): bool => preg_match('/^(PhpParser\\\\|League\\\\CommonMark\\\\|Sylament\\\\Website\\\\(Command|Output|Page)\\\\|Sylament\\\\Website\\\\Example\\\\(ExampleLoader|ExampleRenderer|ShownCode)$)/', $name) === 1)))->toBe([]);
+        ->and(array_values(array_filter($loaded, static fn(string $name): bool => preg_match('/^(PhpParser\\\\|Symfony\\\\Component\\\\Yaml\\\\|League\\\\CommonMark\\\\|Sylament\\\\Website\\\\(Command|Output|Page)\\\\|Sylament\\\\Website\\\\Example\\\\(ExampleLoader|ExampleRenderer|ShownCode)$)/', $name) === 1)))->toBe([]);
 });
 
 it('writes nothing but its cache and logs to stderr', function (): void {

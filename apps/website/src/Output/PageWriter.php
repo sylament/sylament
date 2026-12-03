@@ -72,11 +72,11 @@ final readonly class PageWriter
             $markdown = mb_rtrim($markdown) . "\n\n<div class=\"not-content sy-docs-notifications\" data-pagefind-ignore>\n" . mb_trim(Html::collapseBlankLines($notificationsHost)) . "\n</div>\n";
         }
 
-        $frontMatter = array_filter([
+        $frontMatter = [
             'title' => $page->title,
             'description' => $page->description,
             'editUrl' => self::EDIT_URL . $page->path . '.md',
-        ], static fn(?string $value): bool => $value !== null);
+        ];
 
         $this->filesystem->dumpFile(
             "{$out}/content/docs/{$page->path}.md",

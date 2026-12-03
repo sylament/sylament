@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sylament\Website\Output;
+
+use Sylament\Website\Page\Navigation;
+use Sylament\Website\Page\NavigationGroup;
+use Sylament\Website\Page\Page;
+use Symfony\Component\Filesystem\Filesystem;
+
+/**
+ * Writes `sidebar.json`, the sidebar Starlight shows, in the order of the navigation list.
+ */
+final readonly class SidebarWriter
+{
+    public function __construct(
+        private Filesystem $filesystem = new Filesystem(),
+    ) {}
+
+    public function write(Navigation $navigation, string $out): void
+    {
+        $items = array_map(
+            fn(Page|NavigationGroup $entry): array => $entry instanceof NavigationGroup
+                ? ['label' => $entry->label, 'items' => array_map($this->item(...), $entry->pages)]
+                : $this->item($entry),
+            $navigation->entries,
+        );
+
+        $this->filesystem->dumpFile("{$out}/sidebar.json", json_encode($items, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n");
+    }
+
+    /**
+     * @return array{slug: string}
+     */
+    private function item(Page $page): array
+    {
+        $path = $page->path === 'index' ? '' : (string) preg_replace('#/index$#', '', $page->path);
+
+        return ['slug' => $path === '' ? 'docs' : "docs/{$path}"];
+    }
+}

@@ -47,6 +47,18 @@ A section is small, can be checked against the diff that caused it, and is the u
 A new page is a different job: it needs a place in the tree, an opening, a first example and a browser pass, and its shape decides where the names of several later changes go.
 It is therefore written in a docs pass, and a feature whose page does not exist yet lands without one instead of creating a page as a by-product.
 
+## Why the order is a list
+
+Starlight can generate a sidebar group from a folder, and it sorts the pages of that folder by file id, which is alphabetical, while a package's pages are meant to run from its overview through its shared-options page and its components, the most used first, to its testing page.
+Starlight's own way to change that order is a `sidebar.order` number in each page's frontmatter, which would put a Starlight key into every page and spread one order over as many files as there are pages.
+The order is content: which package comes first, and which of its components most applications reach for, is a decision about the docs and not about how a shell presents them.
+It therefore lives with the pages, in `docs/public/navigation.yaml`, as one list that the change adding a page edits and a reviewer reads whole.
+The compiler reads the list and writes its order twice, to `sidebar.json`, which the shell reads and hands to Starlight unchanged, and to `llms.txt`, so the sidebar and the index an AI agent reads cannot disagree, and a replaced shell would receive the same order.
+The list is checked in `composer test`, through `docs:check`: the compile fails on a page the list lacks, on a listed page that has no file, on a page listed twice and on a group without pages, where an order kept in the shell's configuration would be read by the site build alone.
+A sidebar entry names its page by slug and carries no label, so Starlight labels it with the page's title, and the list holds no second copy of a title.
+`llms.txt` writes the pages that stand outside a group first, under one heading, so the compile also refuses such a page after a group: the sidebar would show it where it is listed, and `llms.txt` before every group.
+A group without pages is refused, and a folder is created only with its first page, because an empty group in a sidebar promises pages that do not exist.
+
 ## Why headings are gerund or noun phrases
 
 A heading is read alone, in the sidebar, in a search result and by an AI retriever that matches a question against heading text, so it holds the feature's own word and is never a generic label such as "Usage".

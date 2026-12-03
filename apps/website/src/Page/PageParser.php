@@ -70,8 +70,12 @@ final readonly class PageParser
             throw new CompileError($relativeFile, 1, 'the frontmatter needs a non-empty title');
         }
 
-        if ($description !== null && ! is_string($description)) {
-            throw new CompileError($relativeFile, 1, 'the frontmatter description must be a string');
+        if (! is_string($description) || $description === '') {
+            throw new CompileError($relativeFile, 1, 'the frontmatter needs a non-empty description');
+        }
+
+        if (preg_match('/\R/', $description) === 1) {
+            throw new CompileError($relativeFile, 1, 'the frontmatter needs a one-line description');
         }
 
         $tags = [];

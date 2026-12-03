@@ -13,6 +13,8 @@ use Sylament\Website\Output\AssetWriter;
 use Sylament\Website\Output\ClassMapWriter;
 use Sylament\Website\Output\LlmsWriter;
 use Sylament\Website\Output\PageWriter;
+use Sylament\Website\Output\SidebarWriter;
+use Sylament\Website\Page\NavigationReader;
 use Sylament\Website\Page\Page;
 use Sylament\Website\Page\PageParser;
 use Sylament\Website\Page\Tag;
@@ -48,6 +50,8 @@ final class CompileCommand extends Command
         private readonly PageWriter $pageWriter,
         private readonly AssetWriter $assetWriter,
         private readonly LlmsWriter $llmsWriter,
+        private readonly NavigationReader $navigationReader,
+        private readonly SidebarWriter $sidebarWriter,
         private readonly ClassMapWriter $classMapWriter,
         private readonly Filesystem $filesystem = new Filesystem(),
     ) {
@@ -104,6 +108,8 @@ final class CompileCommand extends Command
             $pages[] = $this->pageParser->parse($this->sourceRoot, $file->getRelativePathname());
         }
 
+        $navigation = $this->navigationReader->read($this->sourceRoot, $pages);
+
         $this->filesystem->mkdir(["{$directory}/content/docs", "{$directory}/public"]);
         $this->assetWriter->writeAssets($directory);
         $notificationsHost = $this->exampleRenderer->renderNotificationsHost();
@@ -124,7 +130,8 @@ final class CompileCommand extends Command
             $this->llmsWriter->writePage($page, $examplesByLine, $directory);
         }
 
-        $this->llmsWriter->writeIndex($pages, $directory);
+        $this->llmsWriter->writeIndex($navigation, $directory);
+        $this->sidebarWriter->write($navigation, $directory);
         $this->classMapWriter->write($directory);
 
         return count($pages);

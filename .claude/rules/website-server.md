@@ -34,6 +34,7 @@ description: What the stateless docs server may do and what reaches it, and how 
   4. the bootstrap module, which registers UX's `live` controller, then every controller a package's `symfony.controllers` declares (the file upload's excepted) under its StimulusBundle identifier, wakes the backend once when the document holds a live root, and bridges Starlight's `data-theme` to Sylament's `.dark`.
 
   The compiler writes it to `head.json`, which `shell/astro.config.mjs` hands to Starlight, and into every frame with Sylament's own layer order.
+- **Never write a sidebar entry in the shell:** the compiler writes `sidebar.json` from `docs/public/navigation.yaml`, and `shell/astro.config.mjs` only reads it and hands it to Starlight, so an entry added there would be missing from `llms.txt`.
 - **Map every bare specifier a dist file imports in `config/importmap.php`:** a third-party library as an exact-version jsDelivr `+esm` URL, `@symfony/ux-live-component` and `@sylament/support` as their copies under `/sylament/`; `ImportmapTest` fails on a missing one.
 - **Never add Starlight's Tailwind plugin:** its layer order reuses Sylament's Tailwind layer names; the look goes in through Starlight's variables in `shell/src/styles/docs.css`, which reads the tokens in `tokens.css`, with as few rules and component overrides as possible.
 - **Start every `docs.css` selector at a Starlight structure, and let none match inside `.not-content`:** the file is unlayered, so it beats Sylament's own layers, and a preview must keep the panel's look.

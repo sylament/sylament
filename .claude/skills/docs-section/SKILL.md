@@ -9,7 +9,7 @@ What a page must be is in two rule files, and this skill is the order of work.
 Read both whole before the first edit, because the rule hook can deliver one and only point to the other:
 
 - `.claude/rules/public-docs-writing.md`: what the pages owe, page types, page shape, examples, voice;
-- `.claude/rules/public-docs.md`: placement, the `<Example>` tag, example kinds, previews, checks.
+- `.claude/rules/public-docs.md`: placement, the navigation list, the `<Example>` tag, example kinds, previews, checks.
 
 ## Two entries
 
@@ -17,7 +17,7 @@ Read both whole before the first edit, because the rule hook can deliver one and
 Run steps 1 and 2 for each name the change adds or changes, then:
 
 - **its home page exists:** write or update its section (steps 3 to 6);
-- **its home page does not exist:** write nothing for it and report it under "Names left", because only a docs pass creates a page.
+- **its home page does not exist:** write no section for it and report it under "Names left", because only a docs pass creates a page; step 2.4 says what the pages of the other components that have it still get.
 
 **A name the change removes** skips steps 1 to 3, because its method and its trail row can be gone with it.
 Grep for it across pages and example files (`grep -rnF '<name>' docs/public`), delete its sentences, its `## More options` rows and its calls in examples on every page that holds it, and run steps 4 and 5 on each page you changed.
@@ -28,7 +28,8 @@ A page that does not exist yet is created at step 3, before its first section is
 
 - **a.** `ls` the folder the page goes in, and read one page of the same type for its frontmatter and tags, never for its wording, because an older page can predate the rules.
 - **b.** Create the page from its type's line under "Page types" in the writing rule; a component page starts from the skeleton at the end of this skill.
-- **c.** Write the opening, then the first section (the capability most applications set) by the parts of step 3, then the `## More options` table, with a row for each name whose home is another page and for each name of this page that few applications set.
+- **c.** Add the page to `docs/public/navigation.yaml`, because the compile fails on a page the list lacks; what the list accepts and where the page goes in it are in the "List every page" and "Order the groups" lines under "Pages" in `public-docs.md`. Then add a link to it on each page that lists its siblings: the introduction (`docs/public/index.md`) today, and its package's overview once that exists.
+- **d.** Write the opening, then the first section (the capability most applications set) by the parts of step 3, then the `## More options` table, with a row for each name whose home is another page and for each name of this page that few applications set.
 
 Each further section of that page is another run, so list the names that still need one under "Names left".
 
@@ -68,7 +69,7 @@ Each further section of that page is another run, so list the names that still n
 
    - one class: that class's page;
    - the base class of a kind (`Field`): that kind's shared-options page;
-   - several classes, few or many, that share no base class declaring it: the concept's page when it exists, else the page of the most used of them, which is the one listed first in the sidebar when each of them has a page, and otherwise the more general component (`TextInput` before `Textarea` before `DateTimePicker`, a field before a table column). When that component has no page yet, the name has no home: report it under "Names left" and never pick another page, because the home would move once that page is written. Name your pick in the hand-back.
+   - several classes, few or many, that share no base class declaring it: the concept's page when it exists, else the page of the most used of them, which is the one listed first in the sidebar when each of them has a page, and otherwise the more general component (`TextInput` before `Textarea` before `DateTimePicker`, a field before a table column). When that component has no page yet, the name has no home yet: never write its section on another page, because the home would move once that page is written, and report it under "Names left"; step 2.4's unlinked row still applies. Name your pick in the hand-back.
 4. **What a name gets on a page that is not its home,** and where a closure-injection name (`$get`, `$state`, `$record`) goes, is in the "Give each name one home" line under "What the pages owe" in the writing rule. Before you link a `## More options` row, check with step 2.1's grep that the home explains the name. A name whose home does not explain it yet still gets its row, without the link, and you report it under "Names left" as "home page lacks its section".
 
 ## 3. Write the section
@@ -102,7 +103,7 @@ bash .claude/skills/docs-section/self-check.sh docs/public/<package>/<topic>.md
 
 ## 5. Check the page
 
-1. Run `composer format`, then `composer docs:check`, which must end with `Checked <n> pages.`; a failure names the tag or the example file.
+1. Run `composer format`, then `composer docs:check`, which must end with `Checked <n> pages.`; a failure names the tag, the example file, the page for its frontmatter, or `navigation.yaml` for the list.
 2. Run the `browser-pass` skill on the page, and try in the preview each thing the section says happens.
 3. Report a check you did not run as not run, with the reason, never as passed.
 

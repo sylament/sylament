@@ -57,7 +57,7 @@ it('wakes the backend once when the document holds a live root, swallowing a fai
 });
 
 it('keeps the live root of a framed page document', function (): void {
-    $page = new Page(path: 'panels/pages', title: 'Pages', description: null, markdown: '', tags: [], bodyLine: 1);
+    $page = new Page(path: 'panels/pages', title: 'Pages', description: 'A page.', markdown: '', tags: [], bodyLine: 1);
     $document = '<!DOCTYPE html><html><head><meta charset="UTF-8"><script type="importmap">{"imports":{}}</script></head>'
         . '<body><div id="docs_panels_pages_1" data-controller="live sylament--panels--sidebar"></div></body></html>';
 
@@ -68,7 +68,7 @@ it('keeps the live root of a framed page document', function (): void {
 });
 
 it('refuses to frame anything but a whole document', function (): void {
-    $page = new Page(path: 'panels/pages', title: 'Pages', description: null, markdown: '', tags: [], bodyLine: 1);
+    $page = new Page(path: 'panels/pages', title: 'Pages', description: 'A page.', markdown: '', tags: [], bodyLine: 1);
 
     expect(fn() => $this->writer->writeFrame($page, 1, new RenderedExample(html: '<div></div>', framed: true, code: '', language: 'php'), $this->out))
         ->toThrow(LogicException::class, 'frames only a whole document');

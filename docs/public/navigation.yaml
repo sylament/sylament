@@ -1,0 +1,19 @@
+- index
+- label: Panels
+  pages:
+    - panels/pages
+- label: Forms
+  pages:
+    - forms/text-input
+- label: Tables
+  pages:
+    - tables/columns
+- label: Schemas
+  pages:
+    - schemas/layout
+- label: Actions
+  pages:
+    - actions/modals
+- label: Styling
+  pages:
+    - styling/colors

@@ -16,6 +16,14 @@ beforeEach(function (): void {
     $this->filesystem->mkdir($this->source);
 
     $this->compile = function (array $files, array $arguments = []) use ($root): Process {
+        if (! isset($files['navigation.yaml'])) {
+            $listed = array_map(
+                static fn(string $path): string => '- ' . mb_substr($path, 0, -3) . "\n",
+                array_values(array_filter(array_keys($files), static fn(string $path): bool => str_ends_with($path, '.md'))),
+            );
+            $files['navigation.yaml'] = $listed === [] ? "[]\n" : implode('', $listed);
+        }
+
         foreach ($files as $path => $contents) {
             $this->filesystem->dumpFile("{$this->source}/{$path}", $contents);
         }
@@ -86,14 +94,14 @@ it('compiles one page of every kind with exit 0', function (): void {
         ->and("{$this->build}/public/docs-frames/forms/kinds/5.html")->not->toBeFile()
         ->and((string) file_get_contents("{$this->build}/content/docs/index.md"))->toContain('[the kinds](/docs/forms/kinds/)')
         ->and(file_get_contents("{$this->build}/public/docs-frames/forms/kinds/4.html"))->toContain('data-controller="live')
-        ->and(file_get_contents("{$this->build}/public/llms.txt"))->toContain("## Docs\n\n- [Kinds](/docs/forms/kinds.md): Every kind of example.")
+        ->and(file_get_contents("{$this->build}/public/llms.txt"))->toContain("- [Kinds](/docs/forms/kinds.md): Every kind of example.")
         ->and(file_get_contents("{$this->build}/public/docs/forms/kinds.md"))->toContain("```php\nuse Sylament\\Forms\\Components\\TextInput;\n\nTextInput::make('name')->label('Full name')\n```")
         ->not->toContain('sy-docs-preview');
 });
 
 it('leaves no duplicate id on a page with two same-named fields', function (): void {
     $process = ($this->compile)([
-        'forms/two.md' => "---\ntitle: Two\n---\n\n<Example name=\"forms/two/first\" />\n\n<Example name=\"forms/two/second\" />\n",
+        'forms/two.md' => "---\ntitle: Two\ndescription: A page.\n---\n\n<Example name=\"forms/two/first\" />\n\n<Example name=\"forms/two/second\" />\n",
         'forms/two/first.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('name');\n",
         'forms/two/second.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('name')->label('Other name');\n",
     ]);
@@ -107,7 +115,7 @@ it('leaves no duplicate id on a page with two same-named fields', function (): v
 
 it('leaves no duplicate id when one example shows twice on a page', function (): void {
     $process = ($this->compile)([
-        'forms/twice.md' => "---\ntitle: Twice\n---\n\n<Example name=\"forms/twice/name\" />\n\n<Example name=\"forms/twice/name\" />\n",
+        'forms/twice.md' => "---\ntitle: Twice\ndescription: A page.\n---\n\n<Example name=\"forms/twice/name\" />\n\n<Example name=\"forms/twice/name\" />\n",
         'forms/twice/name.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('name');\n",
     ]);
 
@@ -120,21 +128,21 @@ it('leaves no duplicate id when one example shows twice on a page', function ():
 
 it('fails naming the second example when its ids are already on the page', function (): void {
     $process = ($this->compile)([
-        'tables/filters.md' => "---\ntitle: Filters\n---\n\n<Example name=\"tables/filters/shelf\" />\n\n<Example name=\"tables/filters/shelf\" />\n",
+        'tables/filters.md' => "---\ntitle: Filters\ndescription: A page.\n---\n\n<Example name=\"tables/filters/shelf\" />\n\n<Example name=\"tables/filters/shelf\" />\n",
         'tables/filters/shelf.php' => "<?php\n\nuse Sylament\\Tables\\Columns\\TextColumn;\nuse Sylament\\Tables\\Filters\\SelectFilter;\nuse Sylament\\Tables\\Table;\n\nreturn fn (Table \$table): Table => \$table\n    ->records(fn (): array => [['__key' => '1', 'name' => 'Lamp', 'shelf' => 'top']])\n    ->columns([TextColumn::make('name')])\n    ->filters([SelectFilter::make('shelf')->options(['top' => 'Top'])]);\n",
     ]);
 
     expect($process->getExitCode())->toBe(1)
-        ->and($process->getErrorOutput())->toContain('tables/filters.md:7: the id "tableFiltersForm.shelf" is already on the page');
+        ->and($process->getErrorOutput())->toContain('tables/filters.md:8: the id "tableFiltersForm.shelf" is already on the page');
 });
 
 it('fails naming path and line for an unknown tag', function (): void {
     $process = ($this->compile)([
-        'forms/bad.md' => "---\ntitle: Bad\n---\n\n<Exampel name=\"forms/bad/x\" />\n",
+        'forms/bad.md' => "---\ntitle: Bad\ndescription: A page.\n---\n\n<Exampel name=\"forms/bad/x\" />\n",
     ]);
 
     expect($process->getExitCode())->toBe(1)
-        ->and($process->getErrorOutput())->toContain('forms/bad.md:5: unknown tag <Exampel>')
+        ->and($process->getErrorOutput())->toContain('forms/bad.md:6: unknown tag <Exampel>')
         ->and("{$this->build}/content/docs/forms/bad.md")->not->toBeFile();
 });
 
@@ -142,12 +150,12 @@ it('fails naming the example file when it throws', function (): void {
     $this->filesystem->dumpFile("{$this->build}/content/docs/kept.md", 'An earlier compile.');
 
     $process = ($this->compile)([
-        'forms/bad.md' => "---\ntitle: Bad\n---\n\n<Example name=\"forms/bad/boom\" />\n",
+        'forms/bad.md' => "---\ntitle: Bad\ndescription: A page.\n---\n\n<Example name=\"forms/bad/boom\" />\n",
         'forms/bad/boom.php' => "<?php\n\nthrow new RuntimeException('boom in {$this->source}/forms/bad/boom.php');\n",
     ]);
 
     expect($process->getExitCode())->toBe(1)
-        ->and($process->getErrorOutput())->toContain('forms/bad.md:5: forms/bad/boom: boom in forms/bad/boom.php')
+        ->and($process->getErrorOutput())->toContain('forms/bad.md:6: forms/bad/boom: boom in forms/bad/boom.php')
         ->not->toContain($this->source)
         ->and("{$this->build}/content/docs/forms/bad.md")->not->toBeFile()
         ->and("{$this->build}/content/docs/kept.md")->toBeFile();
@@ -157,7 +165,7 @@ it('fails naming the page example file when it throws as it loads', function ():
     $this->filesystem->dumpFile("{$this->build}/content/docs/kept.md", 'An earlier compile.');
 
     $process = ($this->compile)([
-        'panels/boom.md' => "---\ntitle: Boom\n---\n\n<Example name=\"panels/boom/page\" />\n",
+        'panels/boom.md' => "---\ntitle: Boom\ndescription: A page.\n---\n\n<Example name=\"panels/boom/page\" />\n",
         'panels/boom/page.php' => "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\nthrow new RuntimeException('boom in {$this->source}/panels/boom/page.php');\n\n#[AsLiveComponent]\nfinal class CompileCommandTestBoomPage extends Page\n{\n}\n\nreturn CompileCommandTestBoomPage::class;\n",
     ]);
 
@@ -170,7 +178,7 @@ it('fails naming the page example file when it throws as it loads', function ():
 
 it('fails naming the line of an example that does not parse', function (): void {
     $process = ($this->compile)([
-        'forms/bad.md' => "---\ntitle: Bad\n---\n\n<Example name=\"forms/bad/broken\" />\n",
+        'forms/bad.md' => "---\ntitle: Bad\ndescription: A page.\n---\n\n<Example name=\"forms/bad/broken\" />\n",
         'forms/bad/broken.php' => "<?php\n\nreturn TextInput::make('name')\n    ->label(;\n",
     ]);
 
@@ -193,7 +201,7 @@ it('refuses an explicit --out holding something else and deletes nothing', funct
     $this->filesystem->remove($out);
     $this->filesystem->dumpFile("{$out}/sentinel.txt", 'Mine.');
 
-    $process = ($this->compile)(['index.md' => "---\ntitle: Home\n---\n\nHi.\n"], ['--out', $out]);
+    $process = ($this->compile)(['index.md' => "---\ntitle: Home\ndescription: A page.\n---\n\nHi.\n"], ['--out', $out]);
 
     expect($process->getExitCode())->toBe(1)
         ->and($process->getErrorOutput())->toContain($out)
@@ -207,7 +215,7 @@ it('replaces an explicit --out that holds an earlier build', function (): void {
     $this->filesystem->dumpFile("{$out}/head.json", '[]');
     $this->filesystem->dumpFile("{$out}/stale.txt", 'Old.');
 
-    $process = ($this->compile)(['index.md' => "---\ntitle: Home\n---\n\nHi.\n"], ['--out', $out]);
+    $process = ($this->compile)(['index.md' => "---\ntitle: Home\ndescription: A page.\n---\n\nHi.\n"], ['--out', $out]);
 
     expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
         ->and("{$out}/stale.txt")->not->toBeFile()
@@ -215,7 +223,7 @@ it('replaces an explicit --out that holds an earlier build', function (): void {
 });
 
 it('leaves no build directory behind on --check', function (): void {
-    $process = ($this->compile)(['index.md' => "---\ntitle: Home\n---\n\nHi.\n"], ['--check']);
+    $process = ($this->compile)(['index.md' => "---\ntitle: Home\ndescription: A page.\n---\n\nHi.\n"], ['--check']);
 
     expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
         ->and($this->build)->not->toBeDirectory()
@@ -227,7 +235,7 @@ it('refuses an explicit --out holding only a VCS directory', function (): void {
     $this->filesystem->remove($out);
     $this->filesystem->dumpFile("{$out}/.git/HEAD", 'ref: refs/heads/main');
 
-    $process = ($this->compile)(['index.md' => "---\ntitle: Home\n---\n\nHi.\n"], ['--out', $out]);
+    $process = ($this->compile)(['index.md' => "---\ntitle: Home\ndescription: A page.\n---\n\nHi.\n"], ['--out', $out]);
 
     expect($process->getExitCode())->toBe(1)
         ->and("{$out}/.git/HEAD")->toBeFile();
@@ -235,7 +243,7 @@ it('refuses an explicit --out holding only a VCS directory', function (): void {
 
 it('writes the example class map', function (): void {
     $process = ($this->compile)([
-        'index.md' => "---\ntitle: Sylament\n---\n\nHello.\n",
+        'index.md' => "---\ntitle: Sylament\ndescription: A page.\n---\n\nHello.\n",
         'pages/map.php' => "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class CompileCommandTestMapPage extends Page\n{\n}\n\nreturn CompileCommandTestMapPage::class;\n",
     ]);
 
@@ -277,7 +285,7 @@ it('keeps live roots in the docs tree and writes no frame for an action', functi
 
 it('renders a schema example inside a live Docs:SchemaExample root, with a submit button when asked', function (): void {
     $process = ($this->compile)([
-        'index.md' => "---\ntitle: Sylament\n---\n\n<Example name=\"forms/live/plain\" />\n\n<Example name=\"forms/live/plain\" submit />\n",
+        'index.md' => "---\ntitle: Sylament\ndescription: A page.\n---\n\n<Example name=\"forms/live/plain\" />\n\n<Example name=\"forms/live/plain\" submit />\n",
         'forms/live/plain.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('name')->required();\n",
     ], ['--out', dirname($this->build) . '/schema-tree']);
 
@@ -289,4 +297,37 @@ it('renders a schema example inside a live Docs:SchemaExample root, with a submi
     expect($roots->count())->toBe(2)
         ->and($page->filter('button[data-live-action-param="submit"]')->count())->toBe(1)
         ->and(($this->ids)($page->html()))->toBe(array_unique(($this->ids)($page->html())));
+});
+
+it('writes llms.txt in navigation order with one heading per group, and sidebar.json beside head.json', function (): void {
+    $process = ($this->compile)([
+        'index.md' => "---\ntitle: Sylament\ndescription: The start.\n---\n\nHello.\n",
+        'forms/index.md' => "---\ntitle: Forms\ndescription: The forms package.\n---\n\nForms.\n",
+        'forms/text-input.md' => "---\ntitle: Text input\ndescription: A single-line field.\n---\n\nText.\n",
+        'tables/columns.md' => "---\ntitle: Columns\ndescription: Table columns.\n---\n\nColumns.\n",
+        'navigation.yaml' => "- index\n- label: Tables\n  pages:\n    - tables/columns\n- label: Forms\n  pages:\n    - forms/index\n    - forms/text-input\n",
+    ]);
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput());
+
+    $llms = (string) file_get_contents("{$this->build}/public/llms.txt");
+    $sidebar = json_decode((string) file_get_contents("{$this->build}/sidebar.json"), true, flags: JSON_THROW_ON_ERROR);
+
+    expect($llms)->toStartWith("# Sylament\n\n> Sylament is a server-driven UI framework for Symfony: you describe forms, tables, actions and admin panels as PHP objects, and it renders them with Twig and keeps them live with Symfony UX Live Components.\n\nSylament is still under active development: until 1.0, any API may change between releases. Each entry links its page as Markdown, with every example's code in place of its live preview.\n\n## Docs\n\n- [Sylament](/docs/index.md): The start.\n\n## Tables\n\n- [Columns](/docs/tables/columns.md): Table columns.\n\n## Forms\n\n- [Forms](/docs/forms/index.md): The forms package.\n- [Text input](/docs/forms/text-input.md): A single-line field.\n")
+        ->and($sidebar)->toBe([
+            ['slug' => 'docs'],
+            ['label' => 'Tables', 'items' => [['slug' => 'docs/tables/columns']]],
+            ['label' => 'Forms', 'items' => [['slug' => 'docs/forms'], ['slug' => 'docs/forms/text-input']]],
+        ]);
+});
+
+it('fails naming the page when the navigation lacks a page file', function (): void {
+    $process = ($this->compile)([
+        'index.md' => "---\ntitle: Home\ndescription: A page.\n---\n\nHi.\n",
+        'forms/textarea.md' => "---\ntitle: Textarea\ndescription: A page.\n---\n\nHi.\n",
+        'navigation.yaml' => "- index\n",
+    ]);
+
+    expect($process->getExitCode())->toBe(1)
+        ->and($process->getErrorOutput())->toContain('navigation.yaml:1: the page [forms/textarea] is not listed');
 });

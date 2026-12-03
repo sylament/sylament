@@ -15,7 +15,7 @@ final readonly class Page
     public function __construct(
         public string $path,
         public string $title,
-        public ?string $description,
+        public string $description,
         public string $markdown,
         public array $tags,
         public int $bodyLine,

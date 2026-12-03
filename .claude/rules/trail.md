@@ -25,6 +25,7 @@ description: How a port-trail file is shaped, where status lives, what it owns, 
 - **Cite code by symbol or heading, never by line number,** because an edit or a `composer update` moves the line, and the citation then points at other code without failing anything.
 - **Renaming or moving a heading also fixes the code comments and `docs/internals/` lines that cite it by its quoted title,** because `TrailFilesTest` fails on a stale title as `DocumentationFilesTest` fails on a stale link.
 - **When a change alters, renames or removes a member, trait or behaviour, grep `docs/progress/`, `docs/internals/`, `docs/public/` and code comments for the member's, trait's and file's names, never a phrase, and fix each stale hit in the same change,** because a sentence that paraphrases the member escapes a phrase grep.
+- **Update `docs/public/getting-started/coming-from-filament.md` in the same change as a `renames.md` or `translations.md` row for a name an application developer types, its "Names that differ" table for a rename and its "What Symfony provides instead" table for an idiom,** because a developer coming from Filament looks the name up there.
 - **Keep a file under 80 KB** (aim for 60) by splitting along the code it owns, never by size alone, so it can be read in one call; the checks fail past 90 KB.
 
 Background: `docs/internals/trail.md`.

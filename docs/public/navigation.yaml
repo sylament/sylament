@@ -1,4 +1,8 @@
 - index
+- label: Getting started
+  pages:
+    - getting-started/installation
+    - getting-started/coming-from-filament
 - label: Panels
   pages:
     - panels/pages

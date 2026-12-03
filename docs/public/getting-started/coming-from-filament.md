@@ -1,0 +1,66 @@
+---
+title: Coming from Filament
+description: What a Filament developer keeps in Sylament, what Symfony provides in Laravel's place, and the names that differ.
+---
+
+Sylament keeps most class, method and argument names of Filament's components and panels, and builds them on Symfony in place of Laravel.
+
+## What carries over
+
+Class names, method names and closure parameters carry over from Filament, with the changes each item names.
+
+- **Most components** keep Filament's class names, and their namespaces start with `Sylament\` where Filament's start with `Filament\`: `Filament\Forms\Components\TextInput` is `Sylament\Forms\Components\TextInput`.
+- **The panel classes** sit under `Sylament\Panels\`: `Filament\Panel` is `Sylament\Panels\Panel`, and `Filament\Resources\Resource` is `Sylament\Panels\Resources\Resource`.
+- **Some classes** sit in another namespace, among them `Get` and `Set`, which are in `Sylament\Schemas\State\`, and `FusedGroup`, which is in `Sylament\Forms\Components\`.
+- **`make()` and most fluent methods** keep Filament's names and arguments.
+- **Closure parameters** such as `$state`, `$get`, `$set`, `$record`, `$component` and `$operation` keep their names, and `$livewire` is `$liveComponent`.
+- **A panel** is configured in the `panel()` method of a `PanelProvider` subclass, and lists its resources and pages with `resources()` and `pages()`.
+- **Route names** start with `sylament.` where Filament's start with `filament.`, as in `sylament.admin.pages.dashboard`.
+
+## What Symfony provides instead
+
+Where Filament uses a Laravel package, Sylament uses its Symfony, Twig or Doctrine counterpart, or a PHP type.
+
+| Filament | Sylament |
+| --- | --- |
+| Eloquent models and their query `Builder` | Entities of the [Doctrine ORM](https://www.doctrine-project.org/projects/doctrine-orm/en/current/index.html): `query()` takes a Doctrine `QueryBuilder`. A table's `modifyQueryUsing()` and the `modifyQueryUsing:` closure of `unique()`, `exists()` and `Select::relationship()` receive one. |
+| Livewire components | [Symfony UX Live Components](https://symfony.com/bundles/ux-live-component): a panel page is a live component marked `#[AsLiveComponent]`, `getLivewire()` is `getLiveComponent()`, and the `Livewire` schema component is `LiveComponent`. |
+| Blade views | [Twig](https://twig.symfony.com/doc/3.x/) templates: `view()` is `template()`, `viewData()` is `templateData()`, and `modalContent()` takes `template('posts/preview.html.twig')` from `Sylament\Support` in place of `view()`. |
+| Laravel validation rules | Constraints of the Symfony [Validation](https://symfony.com/doc/current/validation.html) component: `constraints([new Length(max: 255)])` in place of `rules(['max:255'])`. |
+| `__()` and the `lang/` files | Symfony [Translations](https://symfony.com/doc/current/translation.html): a label takes a `TranslatableMessage`. Each package keeps its messages in a domain of its own (`sylament-actions`), keyed as Filament's language files nest them. |
+| Service providers and `app()` | The [Service Container](https://symfony.com/doc/current/service_container.html): panel providers, resources, pages and relation managers are services that autoconfiguration registers. A resource's `form()` and `table()` are instance methods, so they can use what its constructor receives. |
+| Artisan's `make:filament-*` commands | The [MakerBundle](https://symfony.com/bundles/SymfonyMakerBundle) makers `make:sylament-panel`, `make:sylament-resource`, `make:sylament-page`, `make:sylament-relation-manager`, `make:sylament-theme`, `make:sylament-field`, `make:sylament-column` and `make:sylament-component`. |
+| Blade Icons | [Symfony UX Icons](https://symfony.com/bundles/ux-icons): an icon is an Iconify name, such as `heroicons:envelope`. |
+| `HtmlString` and other `Htmlable` values | Twig's `Markup`: `label()` takes a `Twig\Markup` for a label that holds HTML. |
+| Carbon dates | PHP's `DateTimeInterface`: `minDate()` takes a `DateTimeInterface` or a string. |
+| Filesystem disks | Flysystem storages from `league/flysystem-bundle`: `disk()` takes a storage name from `flysystem.storages`, and `sylament.default_filesystem_disk` names the default one. |
+
+## Names that differ
+
+Each name in the table replaces Filament's name on the classes or commands it lists.
+
+| Filament | Sylament | On |
+| --- | --- | --- |
+| `InteractsWithActions` (trait), `HasActions` (interface) | `HasActions` (trait), `InteractsWithActions` (interface) | a live component that hosts actions |
+| `InteractsWithSchemas` (trait), `HasSchemas` (interface) | `HasSchemas` (trait), `InteractsWithSchemas` (interface) | a live component that hosts schemas |
+| `InteractsWithTable` (trait), `HasTable` (interface) | `HasTable` (trait), `InteractsWithTable` (interface) | a live component that hosts a table |
+| `rule()`, `rules()` | `constraint()`, `constraints()` | fields |
+| `rules()` | `constraints()` | editable table columns |
+| `nestedRecursiveRule()`, `nestedRecursiveRules()` | `nestedRecursiveConstraint()`, `nestedRecursiveConstraints()` | `Select`, `CheckboxList`, `ToggleButtons`, `TagsInput` and `FileUpload` |
+| `validationMessages()` keys such as `'required'` and `'max'` | constraint classes such as `RequiredValue::class` and `Length::class` | fields and editable table columns |
+| `unique()` and `exists()` arguments `table:`, `column:` and `modifyRuleUsing:` | `entity:`, `property:` and `modifyQueryUsing:` | fields |
+| `model()` | `record()` | `Schema` and its components |
+| `model()` | `recordClass()` | `Action` |
+| `modelLabel()`, `pluralModelLabel()` | `recordLabel()`, `pluralRecordLabel()` | `Action` and `Table` |
+| the `$model` closure parameter | `$recordClass` | `Action` and `ActionGroup` |
+| `$model`, `$modelLabel`, `$pluralModelLabel` | `$recordClass`, `$recordLabel`, `$pluralRecordLabel` | `Resource` |
+| `getModelLabel()`, `getPluralModelLabel()` | `getRecordLabel()`, `getPluralRecordLabel()` | `Resource` |
+| `getEloquentQuery()` | `getRecordQuery()` | `Resource` |
+| `getGlobalSearchEloquentQuery()` | `getGlobalSearchRecordQuery()` | `Resource` |
+| `associateRecordWithParent()` on `CreateRecord` | `attachRecordToParent()` | `Resource` |
+| the `livewireComponents:` argument of `hiddenOn()` and `visibleOn()` | `hosts:` | table columns, filters and summarizers |
+| `formBefore()` | `contentBefore()` | `Section` |
+| `$view`, `$defaultView` | `$template`, `$defaultTemplate` | a component class and a panel page |
+| `make:filament-form-field` | `make:sylament-field` | the console |
+| `make:filament-table-column` | `make:sylament-column` | the console |
+| `make:filament-schema-component` | `make:sylament-component` | the console |

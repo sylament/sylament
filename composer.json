@@ -39,6 +39,7 @@
         "pestphp/pest": "^5.0",
         "phpstan/phpstan": "^2.2",
         "rector/rector": "^2.4",
+        "shipmonk/composer-dependency-analyser": "^1.8",
         "spaze/phpstan-disallowed-calls": "^4.15",
         "symfony/cache": "^8.2",
         "symfony/css-selector": "^8.2",
@@ -97,6 +98,7 @@
         "format:twig": "twig-cs-fixer fix",
         "test": [
             "@test:pest",
+            "@test:dependencies",
             "@docs:check",
             "@test:lint",
             "@test:rector",
@@ -116,6 +118,7 @@
             "@putenv XDEBUG_MODE=off",
             "pest --parallel --max-processes=8"
         ],
+        "test:dependencies": "@php tests/Architecture/Manifests/check-dependencies.php",
         "test:static": [
             "phpstan analyse",
             "phpstan analyse -c phpstan.tests.neon"

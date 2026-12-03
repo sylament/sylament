@@ -47,13 +47,8 @@ it('keeps the two guarded integrations as suggestions', function (): void {
         ->not->toHaveKey('sylament/tables');
 });
 
-it("requires the extensions and packages tables' src calls unconditionally", function (): void {
-    expect(PackageManifest::of('tables')['require'])
-        ->toHaveKey('ext-intl')
-        ->toHaveKey('ext-mbstring')
-        ->toHaveKey('sylament/forms', 'self.version')
-        ->toHaveKey('symfony/html-sanitizer')
-        ->toHaveKey('symfony/validator');
+it("requires forms at its own version from tables, whose src resolves it unconditionally", function (): void {
+    expect(PackageManifest::of('tables')['require'])->toHaveKey('sylament/forms', 'self.version');
 });
 
 it("keeps tables' markdown converter a suggestion, behind the guard markdown() throws from", function (): void {

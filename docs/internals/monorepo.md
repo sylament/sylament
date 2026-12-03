@@ -26,7 +26,7 @@ The job pushes with `ACCESS_TOKEN`, an environment secret of the `split` environ
 
 The split action copies a package's files over a clone of its split repository and pushes a new commit, so an older run that finished last would publish older code on top of a newer one. The job therefore runs one split per package at a time (a `concurrency` group per package, which queues every waiting split instead of letting a newer one replace it, so a later push never cancels a tag's), and a branch run whose commit `main` has moved past skips its push, as the deploy does, because the newer run publishes that package.
 
-Every package must therefore be self-contained. It declares its own dependencies, because a split repository cannot inherit them through a sibling. Each package's `.gitattributes` export-ignores `/assets/tsconfig.json` and, where the package has them, `/assets/scripts` and the TypeScript sources under `/assets/src/controllers` and `/assets/src/utils`; `/assets/src/styles` ships, because a custom theme compiles it ([stability.md](stability.md#stylesheet-entries)).
+Every package must therefore be self-contained. It declares its own dependencies, because a split repository cannot inherit them through a sibling; `composer test:dependencies` checks each package's PHP against its own manifest ([dependencies.md](dependencies.md#the-dependency-check)). Each package's `.gitattributes` export-ignores `/assets/tsconfig.json` and, where the package has them, `/assets/scripts` and the TypeScript sources under `/assets/src/controllers` and `/assets/src/utils`; `/assets/src/styles` ships, because a custom theme compiles it ([stability.md](stability.md#stylesheet-entries)).
 
 ## Editing a package manifest
 

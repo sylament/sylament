@@ -4,7 +4,7 @@ The reasoning behind `.claude/rules/manifests.md`: what each package's `composer
 
 ## Why a package declares what a sibling already pulls in
 
-The monorepo resolves every package out of one root `vendor/`, so a class autoloads whether or not the importing package's manifest names its vendor. Nothing in the monorepo fails when a line is missing. The failure appears only after the `split-monorepo` job in `.github/workflows/ci.yml` publishes the package alone and someone installs it. For example, every package requires `sylament/support`, but each still declares its own `symfony/ux-twig-component` or `symfony/ux-live-component`.
+The monorepo resolves every package out of one root `vendor/`, so a class autoloads whether or not the importing package's manifest names its vendor, and only [the dependency check](#the-dependency-check) fails when a line is missing. Otherwise the failure appears only after the `split-monorepo` job in `.github/workflows/ci.yml` publishes the package alone and someone installs it. For example, every package requires `sylament/support`, but each still declares its own `symfony/ux-twig-component` or `symfony/ux-live-component`.
 
 Four things count as using a package:
 - a PHP symbol imported by `src/`, such as `actions`' `Twig\Components\Modals` type-hinting `AsTwigComponent` and `ComponentStack`;
@@ -97,13 +97,16 @@ No manifest declares any of them, not even as a `suggest`, which is how Symfony'
 Only an application's test suite loads a tester, and that suite has installed PHPUnit and the test tooling to run at all; a `require` would push them into every production install, and a `suggest` would advertise as optional what the tester cannot run without.
 It stays safe because no bundle registers a class that imports them: every bundle's component glob names component levels only, and the two test-mode services, actions' `ExceptionRecorder` and notifications' `NotificationRecorder`, import neither and exist only under `framework.test`.
 
-## Known gaps
+## The dependency check
 
-The rule is broken in a few places, and no decision covers these imports. Each is safe today only through a sibling, which is the hazard the rule exists for. None is recorded as a deliberate omission:
-- `actions`, `forms` and `panels` call `mb_*` functions without declaring `ext-mbstring`. `schemas`, `support` and `tables` declare it.
-- `forms` imports `Symfony\Component\PropertyAccess\Exception\AccessException` without declaring `symfony/property-access`.
-- `panels` imports `Symfony\Contracts\Service\Attribute\Required` without declaring `symfony/service-contracts`.
-- `actions`' notifications guard degrades silently, by design (see the table).
+`composer test:dependencies`, part of `composer test`, runs `shipmonk/composer-dependency-analyser` once per package (`tests/Architecture/Manifests/check-dependencies.php`), against the root `vendor/`, which it links beside the package's `composer.json` for the run, since the analyser reads the `vendor/` beside the manifest it is given.
+It reports every class, function, constant or extension the package's `src/` uses that its own manifest does not declare, in any position (a parent, a parameter type, an attribute, a static call), and every requirement nothing uses.
+`composer-dependency-analyser.php` makes it read the rule as this file states it:
+- each sibling resolves through `vendor/sylament/<pkg>`, because the root autoload maps every package to `packages/*/src`, outside `vendor/`, where the analyser would read a sibling as the package's own code and never report it undeclared;
+- its tables restate the deliberate omissions of `.claude/rules/manifests.md`, the test tooling of `src/Testing` and the console imports of support's `src/Commands`, the guarded optionals above, exempt only while the manifest still names them, and the requirements no PHP symbol shows (a catalogue's loader and formatter, a Twig tag, the JavaScript a dist file imports); an entry nothing matches fails the run, so a list that drifts from the code shows.
+
+It does not see a Twig tag a template needs or a library a dist file imports (`ManifestTest` reads the dist imports), a guarded optional used outside its guard, since the exemption covers the whole package, or a sibling's free function called alone.
+`actions`' notifications guard degrades silently, by design (see the table).
 
 ## Third-party grants
 
@@ -123,6 +126,7 @@ The rule is broken in a few places, and no decision covers these imports. Each i
 | `filament/filament` | Filament's source under `vendor/filament/`, read before designing anything and diffed against; no shipped code imports it. | root `require-dev` (`^5.0`) |
 | `nikic/php-parser` | The PHP parser Symfony's `PhpAstExtractor` reads with, for the Architecture gate that diffs each package's message keys against its catalogue, and the one `FilamentDeprecationsTest` reads `vendor/filament` and `packages/*/src` with, to find a shipped member Filament marks `@deprecated`; and the docs compiler (`apps/website/`) uses it to slice each example's shown code and to find the classes example files declare; no shipped code imports it. | root `require-dev` (`^5.0`) |
 | `ekino/phpstan-banned-code` | The PHPStan rule `phpstan.tests.neon` runs over every `*Test.php`, configured to ban a function declaration; no shipped code imports it. | root `require-dev` (`^3.2`) |
+| `shipmonk/composer-dependency-analyser` | `composer test:dependencies`: a package's `src/` against its own manifest ([the dependency check](#the-dependency-check)); no shipped code imports it. | root `require-dev` (`^1.8`) |
 | `spaze/phpstan-disallowed-calls` | PHPStan rules configured in `phpstan.neon.dist`: no `new AssociationReader()` outside `CanAccessAssociations`' fallback, no registry asked for its default manager or connection, and no `Sylament\Tests\` name outside `tests/`; no shipped code imports it. | root `require-dev` (`^4.15`) |
 | `astro` | The static-site framework the website shell in `apps/website/` builds with; site build only, never shipped by a package. | `apps/website/package.json` `dependencies`, pinned to an exact version |
 | `@astrojs/starlight` | The docs theme the website shell presents the compiled pages with, replaceable because the pages reach it as plain Markdown; site build only, never shipped by a package. | `apps/website/package.json` `dependencies`, pinned to an exact version |

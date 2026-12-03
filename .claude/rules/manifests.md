@@ -9,7 +9,7 @@ description: What manifests and ignore files declare, require versus suggest, an
 ---
 # Manifest rules
 
-- **A dependency inherited through a sibling counts as undeclared.** The one root `vendor/` autoloads the class whether or not the manifest names it, so no gate here fails and the break shows only in the split repository.
+- **A dependency inherited through a sibling counts as undeclared.** The one root `vendor/` autoloads the class whether or not the manifest names it, so only `composer test:dependencies` fails here, and only for what a PHP symbol shows.
 - **"Uses" means** a PHP symbol `src/` imports, a Twig tag a shipped template cannot parse without (`{% props %}` needs `symfony/ux-twig-component`), a PHP extension a call needs (`ext-intl` for `NumberFormatter`), or a Composer package whose JavaScript a shipped dist file imports (`@symfony/ux-live-component` needs `symfony/ux-live-component`, which serves it to the importmap), declared in the package that makes the call, since inheriting it is the same split hazard.
 - **Unconditional use is a `require`.** An import that some code path always reaches fatals without the package.
 - **A guarded optional is a `suggest`.** It is code that is dead without the package (a `class_exists`/`interface_exists`/`instanceof` branch, or a service nothing instantiates without it), so the symbol is never resolved.
@@ -27,6 +27,7 @@ description: What manifests and ignore files declare, require versus suggest, an
 - **Keep every ignore a package's own files need in its `.gitignore`** (`/assets/node_modules`), never only in the root one: the split publishes each package with its own `.gitignore`, and a standalone checkout of it never sees the root's.
 - **Put a third-party library a dist file imports in `devDependencies` (its types, the CSS build), never in `dependencies`;** the application's importmap (`frontend.md`) supplies the copy the browser runs, never `node_modules`.
 - **Put a JS peer in both `peerDependencies` and `devDependencies`.** The workspace sets `autoInstallPeers: false` and `strictPeerDependencies: true`, so a peer nobody installs fails the build.
+- **Change `composer-dependency-analyser.php`'s tables with the omissions below and the guarded optionals,** because the dependency check reads them, and fails on an entry nothing matches.
 
 ## Deliberate omissions
 

@@ -44,7 +44,7 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 
 | Task | Command |
 | --- | --- |
-| everything on SQLite: the root suite, the docs check, PHP-CS-Fixer and Rector dry-runs, PHPStan, Twig lint | `composer test` |
+| everything on SQLite: the root suite, the docs check, PHP-CS-Fixer and Rector dry-runs, PHPStan, Twig lint, dependencies | `composer test` |
 | the root suite in parallel, in one process; one package of it, one file of it | `composer test:pest`, `XDEBUG_MODE=off vendor/bin/pest`; `vendor/bin/pest tests/Packages/<Pkg>`, `vendor/bin/pest tests/Packages/<Pkg>/<path>Test.php` |
 | MySQL, PostgreSQL: `composer test:pest` on a server | `composer test:mysql`, `composer test:postgresql` (skill: `server-gates`) |
 | one tool | `composer test:static` (PHPStan), `test:lint` (PHP-CS-Fixer), `test:rector`, `test:twig` |

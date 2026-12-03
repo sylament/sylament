@@ -38,6 +38,7 @@
         "pestphp/pest": "^5.0",
         "phpstan/phpstan": "^2.2",
         "rector/rector": "^2.4",
+        "spaze/phpstan-disallowed-calls": "^4.15",
         "symfony/cache": "^8.2",
         "symfony/css-selector": "^8.2",
         "symfony/doctrine-bridge": "^8.2",

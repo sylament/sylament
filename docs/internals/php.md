@@ -221,10 +221,9 @@ Two architecture checks keep the default out, one per way code obtains it:
   An object built with `new` and handed a manager (`RecordReplicator`, `KeySelection`) is no definition and never appears; its caller resolved the manager.
   It does not see an injected property, which shipped code never takes, since a service arrives through the constructor or a `#[Required]` setter.
   Nor does it see an inline factory whose native return type names no class, as the registry's own `getConnection()` returns `object`.
-- **What the source asks a registry.** `DefaultManagerCallTest` reads shipped source through PHP's tokenizer, so a comment or a string never counts, and refuses a `getManager()` or `resetManager()` call with no argument, which only a registry has.
-  It also refuses a no-argument `getConnection()` on a variable or property whose name contains `registry`, because an entity manager has a `getConnection()` too and only types could tell the two apart.
-  A call chained onto a result (`$registry->getManager($name)->getConnection()`) names no receiver and passes.
-  A registry held under a name without `registry` would pass as well; the container check narrows that gap, since it refuses a manager or a connection handed to any shipped constructor, factory, method call or controller argument, wrapped or not.
+- **What the source asks a registry.** PHPStan's `disallowedMethodCalls` (`spaze/phpstan-disallowed-calls`, configured in `phpstan.neon.dist`) refuses a `ManagerRegistry::getManager()` or `resetManager()` and a `ConnectionRegistry::getConnection()` called without its name argument, anywhere outside `tests/`.
+  It goes by the receiver's type, so a registry under any name and a call chained onto a result are caught, while an entity manager's own `getConnection()` passes.
+  A receiver PHPStan cannot type fails level max on its own (`method.nonObject`, `method.notFound`), so an untyped registry call never passes unseen.
 
 In the root suite the second manager's connection reaches the same database as the default's, so a raw query over the wrong connection still finds its table; the two checks cover how code obtains that connection ([test-infrastructure.md](test-infrastructure.md#the-secondary-manager)).
 

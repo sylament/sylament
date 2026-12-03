@@ -196,10 +196,10 @@ A recorder of the suite's own is not needed: DoctrineBundle's profiling already 
 
 The Doctrine rig sits in `tests/Infrastructure/Doctrine/` and `tests/Infrastructure/PHPUnit/` (`Sylament\Tests\Infrastructure\Doctrine\`, `\PHPUnit\`), beside the root suite's own infrastructure, which builds on it. The root `composer.json` `autoload-dev` entry for `Sylament\Tests\` covers it, so it needs no autoload entry or package of its own.
 
-It is dev-only. The root `tests/` belongs to no package, so none of it ships in a split package, and nothing under any `src/` imports it. Two consequences follow:
+It is dev-only. The root `tests/` belongs to no package, so none of it ships in a split package, and nothing under any `src/` imports it: PHPStan's `disallowedNamespaces` refuses a `Sylament\Tests\` name anywhere outside `tests/`. Two consequences follow:
 
 - PHPStan analyses it at level max like shipped code, because it sits under `tests/`, whose infrastructure it covers.
-- The architecture tests that scan `packages/*/src` (`StaticAnalysisSuppressionTest`, `AssociationReaderConstructionTest`, `DefaultManagerCallTest`) do not see it, and `ManagerInjectionTest` reports only a method that a class outside `Sylament\Tests\` declares.
+- `StaticAnalysisSuppressionTest`, which scans `packages/*/src`, does not see it, PHPStan's `disallowedMethodCalls` allows everything under `tests/`, and `ManagerInjectionTest` reports only a method that a class outside `Sylament\Tests\` declares.
   The infrastructure is free to use what those checks forbid in shipped code, such as asking the registry for its default manager.
 
 The root suite pins the pieces at their mirrored paths (`tests/Infrastructure/Doctrine/<Class>Test.php`), against the world's database, each only for the behaviour the suite relies on.

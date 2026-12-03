@@ -1,3 +1,6 @@
+includes:
+    - vendor/spaze/phpstan-disallowed-calls/extension.neon
+
 parameters:
     level: max
 
@@ -42,7 +45,35 @@ parameters:
         - tests/Pest.php
         - tests/Expectations
 
+    # PHPStan never analyses a trait nothing uses, so the exemption names the one unused trait, never all of them.
     ignoreErrors:
         -
-            identifiers:
-                - trait.unused
+            identifier: trait.unused
+            path: packages/actions/src/Concerns/HasId.php
+
+    disallowedMethodCalls:
+        -
+            method: 'Sylament\Schemas\State\AssociationReader::__construct()'
+            message: 'rebind the held reader with withEntityManager(), since new drops an application''s subclass or decorator'
+            allowIn:
+                - packages/schemas/src/Components/Concerns/CanAccessAssociations.php
+                - tests/*
+        -
+            method:
+                - 'Doctrine\Persistence\ManagerRegistry::getManager()'
+                - 'Doctrine\Persistence\ManagerRegistry::resetManager()'
+                - 'Doctrine\Persistence\ConnectionRegistry::getConnection()'
+            message: 'name the manager or connection, since the default may serve another database'
+            allowIn:
+                - tests/*
+            allowParamsAnywhereAnyValue:
+                -
+                    position: 1
+                    name: name
+
+    disallowedNamespaces:
+        -
+            namespace: 'Sylament\Tests\*'
+            message: 'the root tests/ ships in no package'
+            allowIn:
+                - tests/*

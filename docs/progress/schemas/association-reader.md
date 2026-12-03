@@ -110,7 +110,7 @@ public function withEntityManager(EntityManagerInterface $entityManager): static
 
 It exists for the write seams that read through the manager they flush through, which rebind the reader they already hold rather than constructing one: `CreateAction`, `EditAction` and `ReplicateAction` their mounted schema's reader — `ReplicateAction`'s arm without a schema the action's own — tables' editable cell its table's, and the resource create and edit pages their form's.
 Built with `new`, each would drop a subclassed `sylament_schemas.association_reader` service — the service an application may decorate — and the container's property accessor with it.
-[`AssociationReaderConstructionTest`](../../../tests/Architecture/AssociationReaderConstructionTest.php) keeps it so: in `packages/*/src` only `CanAccessAssociations`' manager-less fallback constructs a reader.
+PHPStan's `disallowedMethodCalls` in [`phpstan.neon.dist`](../../../phpstan.neon.dist) keeps it so: outside `tests/`, only `CanAccessAssociations`' manager-less fallback constructs a reader.
 
 The pin stays beside the [per-class lookup](#an-unpinned-reader-asks-the-registry-for-the-manager-of-each-class-it-reads) because a registry answers the first manager whose mapping knows a class, so it cannot pick a second manager over the same mapping — the shape a table whose `query()` runs on another manager has ([below](#what-the-taken-key-probe-cannot-see)) — and only the caller knows which manager it will flush through.
 A reader taking its manager per call instead would have to change the host contract the record check runs under, inside `getData()`, through `InteractsWithSchemas::validateSchemaRecord()`.

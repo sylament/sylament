@@ -1,8 +1,10 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/png/sylament-banner-dark.png">
-    <img src="brand/png/sylament-banner-light.png" alt="Sylament: admin panels for Symfony, in plain PHP" width="100%">
-  </picture>
+  <a href="https://sylament.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="brand/png/sylament-banner-dark.png">
+      <img src="brand/png/sylament-banner-light.png" alt="Sylament: admin panels for Symfony, in plain PHP" width="100%">
+    </picture>
+  </a>
 </p>
 
 <p align="center">

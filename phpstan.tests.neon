@@ -1,0 +1,28 @@
+# A second run over the test files alone, which phpstan.neon.dist leaves out: a test file declares no function,
+# because a run of one file never loads another file's (docs/internals/testing.md).
+includes:
+    - vendor/ekino/phpstan-banned-code/extension.neon
+
+parameters:
+    customRulesetUsed: true
+
+    phpVersion:
+        min: 80500
+        max: 80699
+
+    paths:
+        - tests
+
+    # Every file but one whose name ends in Test.php.
+    excludePaths:
+        - '*[!t].php'
+        - '*[!s]t.php'
+        - '*[!e]st.php'
+        - '*[!T]est.php'
+
+    banned_code:
+        nodes!:
+            -
+                type: Stmt_Function
+                functions: null
+        use_from_tests: false

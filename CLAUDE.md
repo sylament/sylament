@@ -67,35 +67,7 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 
 ## Rule files
 
-Rules in `.claude/rules/` load after any tool call that touches a file their `paths:` match: Claude Code loads them for Read, Edit, Write and a plain single-file view (`cat`, `sed -n`, `grep -n`), and the rule hook (`tests/Architecture/Rules/`) for other Bash commands. A rule arrives after the call that touched its files, so read it before you create a file it covers. A lane in a worktree outside the repo gets none, so its plan task names the rules it reads first.
-
-| File | Paths | Covers |
-| --- | --- | --- |
-| `bundles.md` | `packages/*/src/*Bundle.php`, `packages/*/src/DependencyInjection/**` | How a bundle wires its services, config tree, asset path and components. |
-| `catalogues.md` | `packages/*/translations/**` | How translation catalogues are named and keyed, which domains a package names, validator messages. |
-| `ci.md` | `/.github/**` | How the CI workflow pins its actions and scopes its secrets. |
-| `colors.md` | `packages/*/src/Colors/**`, `packages/support/src/Twig/Extension/ColorExtension.php` | How a colour is named, how a contrast policy picks its shade, and how policies register. |
-| `css.md` | `packages/*/assets/src/styles/**` | How component stylesheets are written, scoped and coloured, and what the CSS build generates. |
-| `docs.md` | `/docs/progress/**`, `/docs/internals/**` | Where documentation lives, and the rules every docs file follows. |
-| `frontend.md` | `packages/*/assets/**/*.{ts,mjs,json}`, `packages/*/assets/dist/**`, `/package.json`, `/pnpm-workspace.yaml`, `/tsconfig.base.json`, `/biome.json` | TypeScript, the asset workspaces, the JS build, and how controllers and libraries ship. |
-| `instructions.md` | `/CLAUDE.md`, `/.claude/**` | How instruction files are placed, scoped, sized and kept free of history. |
-| `makers.md` | `packages/*/src/Commands/**` | How a maker keeps its runs apart, what its stubs may call and how it refuses an unported option. |
-| `manifests.md` | `/composer.json`, `packages/*/composer.json`, `packages/*/assets/package.json`, `packages/*/.gitignore`, `/apps/website/{package.json,docker/Dockerfile}` | What manifests and ignore files declare, and when a dependency is a require or a suggest. |
-| `panels.md` | `packages/panels/src/**/*.php` | How a shipped panel page or relation manager declares itself a live component. |
-| `php.md` | `packages/*/src/**/*.php` | How shipped PHP is written, from closure evaluation and typing to traits, identity and comments. |
-| `public-docs.md` | `/docs/public/**`, `/apps/website/**` | How docs pages, their examples, previews and the site shell are written. |
-| `security.md` | `packages/*/src/{Columns,Components,Concerns,Filters,Query,State,Uploads}/**`, `packages/actions/src/*.php`, `packages/panels/src/{Pages,Resources,Twig/Components}/**` | What code that reads a live request may trust, and how it resolves what the client names. |
-| `stability.md` | `packages/*/src/**`, `packages/*/templates/**`, `packages/*/assets/src/**`, `packages/*/translations/**` | What each shipped surface promises extenders, and how names are marked and deprecated. |
-| `test-database.md` | `/tests/Fixtures/src/Entity/**`, `/tests/Fixtures/src/SecondaryEntity/**`, `/tests/Infrastructure/Doctrine/**`, `/tests/Fixtures/src/*/Doctrine/**`, `/tests/Fixtures/config/packages/*.php` | The root suite's database, entities and Doctrine fixtures, statement counts and cleanup. |
-| `test-infrastructure.md` | `/tests/Fixtures/**`, `/tests/Infrastructure/**`, `/tests/TestCase.php`, `/tests/TestCaseTest.php`, `/tests/Pest.php`, `/phpunit.dist.xml` | The root suite's kernel, configuration, fixture areas, writable paths and run isolation. |
-| `test-kinds.md` | `/tests/Packages/**`, `/tests/Infrastructure/**`, `/tests/Fixtures/src/**`, `/tests/Datasets/**`, `/tests/TestCase.php`, `/tests/TestCaseTest.php`, `/tests/Pest.php` | How a booted-kernel test drives a live host, a render or a page, and covers the database. |
-| `test-locales.md` | `/tests/Fixtures/translations/**`, `/tests/Fixtures/config/routes/*.php` | Fixture translation domains, per-locale overrides, default-domain keys and localised routes. |
-| `test-scope.md` | `/tests/Packages/**`, `/tests/Fixtures/src/*/Selectors.php` | How much a package test covers, how it asserts a render, and what never gets a test. |
-| `testing-api.md` | `packages/*/src/Testing/**` | How a testing-API helper is ported, its visibility and status, and its package guards. |
-| `tests.md` | `/tests/**` | Where a root-suite test lives, and what every test file follows. |
-| `trail.md` | `/docs/progress/**` | How a port-trail file is shaped, where status lives, what it owns, and how it is written. |
-| `twig.md` | `packages/*/templates/**` | Template layout, component invocation, props and attributes in the bundles' templates. |
-| `website-server.md` | `/apps/website/**`, `/docs/public/**/*.php`, `/.dockerignore` | What the stateless docs server may do, and what reaches it. |
+Rules in `.claude/rules/` load after any tool call that touches a file their `paths:` match: Claude Code loads them for Read, Edit, Write and a plain single-file view (`cat`, `sed -n`, `grep -n`), and the rule hook (`tests/Architecture/Rules/`) for other Bash commands. A rule arrives after the call that touched its files, so before you create a file, `ls` the folder it goes in: the hook loads the rules covering the files there. A lane in a worktree outside the repo gets none, so its plan task names the rules it reads first, matched by their `paths:` (`grep -A8 '^paths:' .claude/rules/*.md`).
 
 ## Where a new fact goes
 

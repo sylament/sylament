@@ -45,7 +45,7 @@ These facts were verified with live probes on Claude Code 2.1.291, the Bash and 
 
 ## Decisions
 
-**Path-scoped rules, with an index in the root file.** A rule that loads when its file is touched needs no judgment from the agent, cannot be skipped, and arrives exactly when it is relevant. An index alone, where the agent must notice a table, judge that its task matches a row and spend a read, misses most often when a change drifts into a new area mid-task. The index still earns its place: a planner reads rules before any file is touched, and lanes outside the repository have nothing else.
+**Path-scoped rules, with no index in the root file.** A rule that loads when its file is touched needs no judgment from the agent, cannot be skipped, and arrives exactly when it is relevant. An index alone, where the agent must notice a table, judge that its task matches a row and spend a read, misses most often when a change drifts into a new area mid-task. An index of every rule, its globs and its description in the root file would serve planners, who name a lane's rules before any file is touched, and agents about to create a file; it was dropped because it cost about 40% of a file every session and every subagent loads, and both needs are met without it: a planner reads the same globs from the rules' own frontmatter, and an `ls` of the folder a new file goes in loads its rules through the hook, which counts a folder as touching the tracked files under it.
 
 **A hook loads rules for Bash commands.** Agents read through Bash far more than through Read: across 176 transcripts there were about 7,500 Bash reads against 489 Read calls. Of the 6,581 Bash reads that touched a rule-covered file, 73% started with `cd … &&`, which loads a rule only when one plain view of one file follows it, and most of the rest were piped, which loads none. Planners and reviewers, who read and never edit, therefore often worked without the rules, and implementers got them only with their first edit. `RuleHook` (`tests/Architecture/Rules/`), registered in `.claude/settings.json`, closes that gap:
 - On `PostToolUse` and `PostToolUseFailure` for Bash, it finds the project paths the command names and adds each rule covering one that the agent has not loaded yet, through `additionalContext`.
@@ -72,7 +72,6 @@ These facts were verified with live probes on Claude Code 2.1.291, the Bash and 
 **The check.** `tests/Architecture/InstructionFilesTest.php` enforces:
 - the budgets
 - that every rule is scoped by anchored globs that each match a tracked file
-- that the root index agrees with the frontmatter
 - that no tracked `CLAUDE.md` exists below the root
 - that instruction files carry no history markers
 

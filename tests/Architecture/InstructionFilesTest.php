@@ -160,37 +160,3 @@ it('keeps history out of every instruction file', function (): void {
 
     expect($violations)->toBe([], "Instruction files carry rules, never history — move these to docs/:\n" . implode("\n", $violations));
 });
-
-it('finds an index row for a rule that does not exist', function (): void {
-    expect(InstructionFiles::indexRowsWithoutRule("| File | Paths | Covers |\n| --- | --- | --- |\n| `php.md` | `packages/*/src/**/*.php` | PHP. |\n| `gone.md` | `/gone/**` | Gone. |\n"))
-        ->toBe(['gone.md']);
-});
-
-it('lists every rule file in the CLAUDE.md index with its paths and description', function (): void {
-    $claude = InstructionFiles::fileContent('CLAUDE.md');
-    $section = (string) preg_replace('/\A.*?^## Rule files$(.*?)(?=^## |\z).*\z/ms', '$1', $claude);
-    $violations = [];
-
-    foreach (InstructionFiles::ruleFiles() as $file) {
-        try {
-            $frontmatter = InstructionFiles::frontmatter(InstructionFiles::fileContent($file));
-        } catch (ParseException) {
-            continue;
-        }
-
-        $paths = is_array($frontmatter['paths'] ?? null) ? $frontmatter['paths'] : [];
-        $globs = implode(', ', array_map(static fn(mixed $glob): string => '`' . (is_string($glob) ? $glob : '') . '`', $paths));
-        $description = is_string($frontmatter['description'] ?? null) ? $frontmatter['description'] : '';
-        $row = '| `' . mb_substr($file, mb_strlen('.claude/rules/')) . "` | {$globs} | {$description} |";
-
-        if (!str_contains($section, $row)) {
-            $violations[] = "missing or stale index row: {$row}";
-        }
-    }
-
-    foreach (InstructionFiles::indexRowsWithoutRule($section) as $name) {
-        $violations[] = "index row for a rule that does not exist: {$name}";
-    }
-
-    expect($violations)->toBe([], implode("\n", $violations));
-});

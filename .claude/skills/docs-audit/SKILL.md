@@ -19,7 +19,7 @@ This skill is the judgment half: are the sentences still true, and what did the 
    - HEAD is the milestone's last commit.
    - `git diff --name-only BASE..HEAD` is the work list.
 3. **Map each changed file to everything that documents it:**
-   - the rules whose `paths:` match it (the "Rule files" index in `CLAUDE.md` lists every glob)
+   - the rules whose `paths:` match it (`grep -A8 '^paths:' .claude/rules/*.md` lists every glob)
    - the skills that name it or the commands it changes
    - the trail file whose `owns:` covers it (`grep -rlF -- '- <path>' docs/progress`, or the nearest directory entry)
    - the `docs/internals/` file that explains its subsystem
@@ -33,7 +33,7 @@ This skill is the judgment half: are the sentences still true, and what did the 
    - one home per fact
    - each rule followed by one clause of why
    - no history
-   - a convention for files no rule covers gets a new rule file and its index row
+   - a convention for files no rule covers gets a new rule file
 
    Then re-run step 1.
 7. **Report** the corrections (old → current), the additions, and anything left for the maintainer's call.

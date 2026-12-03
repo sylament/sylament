@@ -28,7 +28,7 @@ git worktree add ../sylament-worktrees/<lane> -b <lane> <sha>
 
 A lane agent starts in the main checkout, because an agent cannot be started in another directory, so it gets the main checkout's `CLAUDE.md`. Its reads inside the worktree trigger no `.claude/rules/` file, since the worktree lies outside the project.
 
-1. Every plan task names the rule files its lane needs on a `Rules:` line, by matching its files against the `paths:` in the "Rule files" table of `CLAUDE.md`.
+1. Every plan task names the rule files its lane needs on a `Rules:` line, by matching its files against each rule's `paths:` (`grep -A8 '^paths:' .claude/rules/*.md`).
 2. The lane reads those files **from its worktree** (`../sylament-worktrees/<lane>/.claude/rules/<file>`) before its first edit, so it follows the rules as they stand at its base.
 3. Give it absolute paths to anything it needs from the main checkout, such as a plan under `docs/superpowers/`, which is gitignored and so absent from the worktree; it reads the main checkout but writes only its worktree.
 

@@ -139,3 +139,22 @@ which are deliberately strict about which package declares what. Nor does it mak
 adoption automatic: a new dependency is proposed and agreed, never added in
 passing. A package we adopt is a package every consumer installs — the ecosystem
 is the default, not a free pass.
+
+### Dev tools: the same rungs, a wider circle
+
+The checks and machinery around the code climb the same rungs, but the circle is
+wider: a well-known dev tool beats a check of our own whoever maintains it,
+because a dev tool never ships, so it costs an install in this repository and
+nothing in an application.
+
+A tool replaces a check when its shipped rules, configured, catch every fault the
+check's planted cases plant. Configuring a shipped rule is using the tool; a rule
+we write inside it (a PHPStan rule class, a GritQL plugin, a Pest closure) is
+still our own code. A tool that misses a planted fault replaces only the part it
+catches, and the rest stays ours.
+
+"Well-known" means a 1.0 or later release, a release within the last year and
+installs in the hundreds of thousands a month; a pre-1.0 tool does not qualify,
+however good. Each vendor is still signed off one at a time, with a row in
+[the grants table](dependencies.md#third-party-grants). What a package requires
+at runtime stays inside the Symfony circle.

@@ -147,7 +147,7 @@ Symfony applications usually get a clean database per test, across kernel reboot
 - **Fresh identity counters.** A rolled-back insert still consumes MySQL's `AUTO_INCREMENT` value and PostgreSQL's sequence value, so identifiers would restart at 1 on SQLite alone, and a test leaning on one would pass on SQLite and fail only at the server gates.
 - **DDL inside a test.** `FailingWrite` creates a table and a trigger while the test runs, and MySQL commits implicitly before such a statement, which ends the wrapping transaction and leaves the test's rows to the next test.
 
-It is also a third-party package from outside the circle the project builds on ([dependencies.md](dependencies.md#third-party-grants)), so the suite keeps its own preparation.
+A trial on these pins confirmed both, and found a third: with two connections to one SQLite database, the bundle's transaction on one holds the lock the other waits for, so a case that writes through the `secondary` manager deadlocks. The suite therefore keeps its own preparation.
 
 ### Platform-pinned managers
 

@@ -80,8 +80,8 @@ tasks:
     vars:
       RUN: '{{.RUN | default .SYLAMENT_TEST_RUN | default "default"}}'
     preconditions:
-      - sh: '[[ "{{.RUN}}" =~ ^[A-Za-z0-9_-]+$ ]]'
-        msg: RUN must be a run name, such as default
+      - sh: '[[ "{{.RUN}}" =~ ^[a-z0-9_]{1,16}$ ]]'
+        msg: RUN must be a run name, 1 to 16 characters of a-z, 0-9 and _
     cmds:
       - rm -rf var/tests/{{.RUN}}/cache
 
@@ -90,8 +90,8 @@ tasks:
     requires:
       vars: [RUN]
     preconditions:
-      - sh: '[[ "{{.RUN}}" =~ ^[A-Za-z0-9_-]+$ ]]'
-        msg: RUN must be a run name, such as default
+      - sh: '[[ "{{.RUN}}" =~ ^[a-z0-9_]{1,16}$ ]]'
+        msg: RUN must be a run name, 1 to 16 characters of a-z, 0-9 and _
     cmds:
       - >-
         docker compose exec -T mysql mysql -uroot -psylament -N -e "SELECT CONCAT('DROP DATABASE \`', schema_name, '\`;')
@@ -146,8 +146,8 @@ tasks:
     requires:
       vars: [RUN]
     preconditions:
-      - sh: '[[ "{{.RUN}}" =~ ^[A-Za-z0-9_-]+$ ]]'
-        msg: RUN must be a run name, such as default
+      - sh: '[[ "{{.RUN}}" =~ ^[a-z0-9_]{1,16}$ ]]'
+        msg: RUN must be a run name, 1 to 16 characters of a-z, 0-9 and _
     cmds:
       - rm -rf var/tests/{{.RUN}}
 

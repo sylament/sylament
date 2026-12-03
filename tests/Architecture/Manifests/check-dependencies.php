@@ -27,7 +27,7 @@ foreach (glob("{$root}/packages/*/composer.json") ?: [] as $manifest) {
             escapeshellarg(PHP_BINARY),
             escapeshellarg("{$root}/vendor/bin/composer-dependency-analyser"),
             escapeshellarg($manifest),
-            escapeshellarg("{$root}/composer-dependency-analyser.php"),
+            escapeshellarg("{$root}/.dependency-analyser.php"),
         ), $code);
     } finally {
         unlink($link);

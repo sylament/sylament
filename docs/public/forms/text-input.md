@@ -29,6 +29,15 @@ The full name must hold 3 to 100 characters, and submitting the preview empty or
 
 <Example name="forms/text-input/validated" submit />
 
+## Limiting the value
+
+`minValue()` and `maxValue()` set the smallest and the largest number the field accepts, and the browser receives them as the `min` and `max` attributes.
+Your server compares the submitted value with both bounds when the form is validated.
+Use them on a field marked `numeric()` or `integer()`, because other text is compared character by character.
+The quantity must lie between 1 and 20, and a value outside the bounds shows a message beneath the field when the form is submitted.
+
+<Example name="forms/text-input/value-bounds" submit />
+
 ## Hiding a password
 
 `password()` hides what the user types.

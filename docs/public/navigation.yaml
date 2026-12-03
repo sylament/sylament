@@ -9,6 +9,7 @@
 - label: Forms
   pages:
     - forms/text-input
+    - forms/textarea
 - label: Tables
   pages:
     - tables/columns

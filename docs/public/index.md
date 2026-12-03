@@ -19,6 +19,7 @@ If you know Filament, read [Coming from Filament](getting-started/coming-from-fi
 ## Components and guides
 
 - [Text input](forms/text-input.md): a single-line field for text, email addresses and passwords.
+- [Textarea](forms/textarea.md): a multi-line field for longer text such as messages and notes.
 - [Layout](schemas/layout.md): sections and tabs that group the fields of a form.
 - [Table columns](tables/columns.md): a table of records with text columns, badges and formatted prices.
 - [Modals](actions/modals.md): an action that asks for confirmation before it runs.

@@ -42,6 +42,8 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 
 ## Commands
 
+`task --list` shows every command below and the one-liners for the database servers, test-run directories and the site, from `Taskfile.yaml`; go-task is optional, since each task only runs a script or a one-liner you can copy.
+
 | Task | Command |
 | --- | --- |
 | everything on SQLite: the root suite, the docs check, PHP-CS-Fixer and Rector dry-runs, PHPStan, Twig lint, dependencies | `composer test` |

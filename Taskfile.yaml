@@ -1,0 +1,232 @@
+# Read by go-task (https://taskfile.dev): `task --list`. Nothing requires it; each task's cmds run as they are without it.
+version: '3'
+
+set: [pipefail]
+
+tasks:
+  default:
+    silent: true
+    cmds:
+      - task --list
+
+  setup:
+    desc: Install the Composer, asset-workspace and website dependencies
+    aliases: [s]
+    cmds:
+      - composer install
+      - pnpm install
+      - pnpm --dir apps/website install
+
+  update:
+    desc: Update the Composer dependencies within their constraints
+    aliases: [u]
+    cmds:
+      - composer update {{.CLI_ARGS}}
+
+  check:
+    desc: Run every gate the definition of done runs on SQLite, the PHP ones and the asset ones
+    aliases: [c]
+    cmds:
+      - task: test
+      - task: assets:types
+      - task: assets:lint
+
+  test:
+    desc: Run the root suite, the dependency, docs, fixer, Rector, PHPStan and Twig checks on SQLite
+    cmds:
+      - composer test
+
+  format:
+    desc: Apply Rector, PHP-CS-Fixer and Twig-CS-Fixer
+    aliases: [f]
+    cmds:
+      - composer format
+
+  assets:build:
+    desc: Type-check and build every asset workspace into its dist/
+    aliases: [b]
+    cmds:
+      - pnpm build
+
+  assets:clean:
+    desc: Remove every asset workspace's dist/
+    cmds:
+      - pnpm clean
+
+  assets:format:
+    desc: Apply Biome to the asset sources
+    cmds:
+      - pnpm format
+
+  assets:lint:
+    desc: Run Biome's check over the asset sources, warnings included
+    cmds:
+      - pnpm test:lint
+
+  assets:types:
+    desc: Type-check every asset workspace
+    aliases: [tsc]
+    cmds:
+      - pnpm test:types
+
+  assets:watch:
+    desc: Rebuild every asset workspace on change
+    aliases: [w]
+    cmds:
+      - pnpm watch
+
+  cache:clear:
+    desc: 'Remove one test run''s cache (RUN=<name>, default $SYLAMENT_TEST_RUN, else "default")'
+    vars:
+      RUN: '{{.RUN | default .SYLAMENT_TEST_RUN | default "default"}}'
+    preconditions:
+      - sh: '[[ "{{.RUN}}" =~ ^[A-Za-z0-9_-]+$ ]]'
+        msg: RUN must be a run name, such as default
+    cmds:
+      - rm -rf var/tests/{{.RUN}}/cache
+
+  db:drop:
+    desc: Drop one test run's MySQL and PostgreSQL databases (RUN=<name>)
+    requires:
+      vars: [RUN]
+    preconditions:
+      - sh: '[[ "{{.RUN}}" =~ ^[A-Za-z0-9_-]+$ ]]'
+        msg: RUN must be a run name, such as default
+    cmds:
+      - >-
+        docker compose exec -T mysql mysql -uroot -psylament -N -e "SELECT CONCAT('DROP DATABASE \`', schema_name, '\`;')
+        FROM information_schema.schemata WHERE schema_name REGEXP '^sylament_test_{{.RUN}}(-[0-9]+)?\$'" </dev/null
+        | docker compose exec -T mysql mysql -uroot -psylament
+      - >-
+        printf '%s\n' "SELECT format('DROP DATABASE %I', datname) FROM pg_database WHERE datname ~ '^sylament_test_{{.RUN}}(-[0-9]+)?\$'" '\gexec'
+        | docker compose exec -T postgresql psql -U postgres -q
+
+  db:stop:
+    desc: Stop the MySQL and PostgreSQL servers, keeping their data
+    cmds:
+      - docker compose stop
+
+  db:up:
+    desc: Start the MySQL and PostgreSQL servers from compose.yaml and wait until they are healthy
+    cmds:
+      - docker compose up -d --wait
+
+  docs:check:
+    desc: Check that the public docs compile
+    cmds:
+      - composer docs:check -- {{.CLI_ARGS}}
+
+  docs:compile:
+    desc: Compile the public docs into the site's pages, previews and AI exports
+    cmds:
+      - composer docs:compile
+
+  docs:index:
+    desc: Regenerate the port-trail indexes
+    cmds:
+      - composer docs:index -- {{.CLI_ARGS}}
+
+  format:lint:
+    desc: Apply PHP-CS-Fixer
+    cmds:
+      - composer format:lint -- {{.CLI_ARGS}}
+
+  format:rector:
+    desc: Apply Rector
+    cmds:
+      - composer format:rector -- {{.CLI_ARGS}}
+
+  format:twig:
+    desc: Apply Twig-CS-Fixer
+    cmds:
+      - composer format:twig -- {{.CLI_ARGS}}
+
+  runs:remove:
+    desc: Remove one finished test run's directory, 1 to 7 GB (RUN=<name>)
+    requires:
+      vars: [RUN]
+    preconditions:
+      - sh: '[[ "{{.RUN}}" =~ ^[A-Za-z0-9_-]+$ ]]'
+        msg: RUN must be a run name, such as default
+    cmds:
+      - rm -rf var/tests/{{.RUN}}
+
+  site:build:
+    desc: Compile the public docs, then build the Starlight site
+    cmds:
+      - task: docs:compile
+      - pnpm --dir apps/website build
+
+  site:dev:
+    desc: Run Astro's dev server over the last docs compile
+    cmds:
+      - pnpm --dir apps/website dev
+
+  site:image:
+    desc: Build the website's container image, as CI does
+    cmds:
+      - docker build -f apps/website/docker/Dockerfile -t sylament-website .
+
+  site:preview:
+    desc: Serve the built site and its PHP container under wrangler dev
+    cmds:
+      - pnpm --dir apps/website preview
+
+  site:smoke:
+    desc: 'Smoke-test a running site: -- <base-url> var/docs/build [--health]'
+    cmds:
+      - php apps/website/bin/smoke {{.CLI_ARGS}}
+
+  test:dependencies:
+    desc: Check that each package declares what its src/ and templates/ use
+    aliases: [deps]
+    cmds:
+      - composer test:dependencies -- {{.CLI_ARGS}}
+
+  test:lint:
+    desc: Run PHP-CS-Fixer as a dry run
+    aliases: [cs]
+    cmds:
+      - composer test:lint -- {{.CLI_ARGS}}
+
+  test:mysql:
+    desc: 'Run the root suite on MySQL; -- <path> runs part of it'
+    aliases: [tm]
+    cmds:
+      - composer test:mysql -- {{.CLI_ARGS}}
+
+  test:pest:
+    desc: 'Run the root suite in parallel on SQLite; -- <path> runs part of it'
+    aliases: [t]
+    cmds:
+      - composer test:pest -- {{.CLI_ARGS}}
+
+  test:postgresql:
+    desc: 'Run the root suite on PostgreSQL; -- <path> runs part of it'
+    aliases: [tp]
+    cmds:
+      - composer test:postgresql -- {{.CLI_ARGS}}
+
+  test:rector:
+    desc: Run Rector as a dry run
+    cmds:
+      - composer test:rector -- {{.CLI_ARGS}}
+
+  test:servers:
+    desc: Start the servers, then run the root suite on MySQL and then on PostgreSQL
+    aliases: [ts]
+    cmds:
+      - task: db:up
+      - task: test:mysql
+      - task: test:postgresql
+
+  test:static:
+    desc: Run PHPStan over the code, then over the tests
+    aliases: [stan]
+    cmds:
+      - composer test:static -- {{.CLI_ARGS}}
+
+  test:twig:
+    desc: Run Twig-CS-Fixer's lint
+    cmds:
+      - composer test:twig -- {{.CLI_ARGS}}

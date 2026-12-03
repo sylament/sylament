@@ -1,6 +1,6 @@
 # The monorepo
 
-How the nine bundles share one Composer project, why the two lockfiles are treated differently, and what the split to per-package repositories requires.
+How the nine bundles share one Composer project, why the two lockfiles are treated differently, what the split to per-package repositories requires, and what the Taskfile lists.
 
 ## One vendor through path repositories
 
@@ -27,6 +27,14 @@ The job pushes with `ACCESS_TOKEN`, an environment secret of the `split` environ
 The split action copies a package's files over a clone of its split repository and pushes a new commit, so an older run that finished last would publish older code on top of a newer one. The job therefore runs one split per package at a time (a `concurrency` group per package, which queues every waiting split instead of letting a newer one replace it, so a later push never cancels a tag's), and a branch run whose commit `main` has moved past skips its push, as the deploy does, because the newer run publishes that package.
 
 Every package must therefore be self-contained. It declares its own dependencies, because a split repository cannot inherit them through a sibling; `composer test:dependencies` checks each package's PHP against its own manifest ([dependencies.md](dependencies.md#the-dependency-check)). Each package's `.gitattributes` export-ignores `/assets/tsconfig.json` and, where the package has them, `/assets/scripts` and the TypeScript sources under `/assets/src/controllers` and `/assets/src/utils`; `/assets/src/styles` ships, because a custom theme compiles it ([stability.md](stability.md#stylesheet-entries)).
+
+## The Taskfile
+
+A contributor's commands live in three manifests (the root `composer.json` and `package.json`, and `apps/website/package.json`) and in one-liners only a skill or CI named, such as starting the database servers or dropping one run's databases. `Taskfile.yaml` lists them all for `task --list`, each with a description, the frequent ones with a short alias.
+
+It is an index, not their home. Each task runs a script, a tool's own command or a shell one-liner, and CI, `CLAUDE.md` and the skills keep calling the scripts, so nothing requires go-task: a contributor without it reads the command from the file. That is also why go-task has no row in the [grants table](dependencies.md#third-party-grants), which records what a manifest or the image declares. Moving the commands into the Taskfile would have made go-task a requirement of CI and of every contributor, and `pnpm -r build` needs each workspace's own scripts anyway.
+
+A task carries its script's name, so the docs and the listing share one vocabulary; the root pnpm scripts sit under `assets:`, since `test:lint` already names PHP-CS-Fixer in Composer, and the website's under `site:`. An index drifts when a script is added and its task is not, so `TaskfileTest` fails on a manifest script no task runs. No scan checks that a `task` command named in the instruction files exists, because the browser-pass skill names the demo's own tasks.
 
 ## Editing a package manifest
 

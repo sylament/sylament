@@ -185,9 +185,9 @@ final class DocumentationFiles
     }
 
     /**
-     * @return list<array-key> the script names the root manifest defines
+     * @return list<array-key> the script names the manifest at this repository path defines
      */
-    private static function scripts(string $manifest): array
+    public static function scripts(string $manifest): array
     {
         $decoded = json_decode((string) file_get_contents(self::repositoryRoot() . '/' . $manifest), true, flags: JSON_THROW_ON_ERROR);
 

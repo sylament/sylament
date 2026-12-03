@@ -7,17 +7,16 @@
  * A workspace whose package.json declares "types" also gets the declarations of that entry and of
  * every module it reaches, emitted with stripInternal, so an @internal export never reaches them.
  *
- * Usage: node scripts/build-js.mjs [--watch]
+ * Every workspace runs this one script from its own assets/ directory, which is the workspace it
+ * builds: node ../../support/assets/scripts/build-js.mjs [--watch] (support: node scripts/build-js.mjs).
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
 import ts from 'typescript';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const root = path.join(here, '..');
+const root = process.cwd();
 const srcDir = path.join(root, 'src');
 const distDir = path.join(root, 'dist');
 const watch = process.argv.includes('--watch');

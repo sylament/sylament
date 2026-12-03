@@ -17,7 +17,7 @@ it('reads the names a declaration file exports and the modules it re-exports who
     ]);
 });
 
-it('reports each copy and divergent build script a planted tree holds', function (): void {
+it('reports each copy a planted tree holds', function (): void {
     $packages = WorkerDirectory::path() . '/' . uniqid('shared-module-', true);
     $filesystem = new Filesystem();
     $manifest = json_encode(['name' => 'planted'], JSON_THROW_ON_ERROR);
@@ -25,16 +25,13 @@ it('reports each copy and divergent build script a planted tree holds', function
     try {
         foreach (['support', 'alpha', 'beta'] as $package) {
             $filesystem->dumpFile("{$packages}/{$package}/assets/package.json", $manifest);
-            $filesystem->dumpFile("{$packages}/{$package}/assets/scripts/build-js.mjs", 'beta' === $package ? "// edited\n" : "// build\n");
         }
 
         $filesystem->dumpFile("{$packages}/support/assets/src/utils/live_host.ts", '');
         $filesystem->dumpFile("{$packages}/alpha/assets/src/utils/live_host.ts", '');
         $filesystem->dumpFile("{$packages}/alpha/assets/src/utils/select.ts", '');
-        $filesystem->remove("{$packages}/alpha/assets/scripts");
 
-        expect(SharedModule::copiedUtilities($packages))->toBe(['alpha/assets/src/utils/live_host.ts'])
-            ->and(SharedModule::divergentBuildScripts($packages))->toBe(['alpha has no assets/scripts/build-js.mjs', "beta/assets/scripts/build-js.mjs differs from support's"]);
+        expect(SharedModule::copiedUtilities($packages))->toBe(['alpha/assets/src/utils/live_host.ts']);
     } finally {
         $filesystem->remove($packages);
     }
@@ -61,11 +58,5 @@ describe('the shared module of the asset workspaces', function (): void {
             ->and((string) $declaration)->not->toContain('ReorderAnnouncer')
             ->and((string) $declaration)->not->toContain('readMoveControl')
             ->and((string) $declaration)->not->toContain('orderBeforeDrag');
-    });
-
-    it('builds every workspace with one build script', function () use ($packages): void {
-        $divergent = SharedModule::divergentBuildScripts($packages);
-
-        expect($divergent)->toBe([], "A workspace's build script differs from support's: change scripts/build-js.mjs in every workspace at once (.claude/rules/frontend.md):\n" . implode("\n", $divergent));
     });
 });

@@ -11,14 +11,12 @@ use UnexpectedValueException;
 
 /**
  * Checks that the code the asset workspaces share exists once: support's `@sylament/support` utilities, which a copy
- * would turn into a second module instance, its declarations' public exports, and the build script every workspace
- * runs; Biome's `noRestrictedImports` refuses an import of another package's file by path.
+ * would turn into a second module instance, and its declarations' public exports; Biome's `noRestrictedImports`
+ * refuses an import of another package's file by path.
  */
 final class SharedModule
 {
     private const string OWNER = 'support';
-
-    private const string BUILD_SCRIPT = 'scripts/build-js.mjs';
 
     /**
      * @return list<string> each file under another workspace's `src/utils/` named like one of support's utilities,
@@ -82,45 +80,10 @@ final class SharedModule
     }
 
     /**
-     * @return list<string> each workspace whose build script differs from support's, or that has none
-     *
-     * @throws JsonException
-     */
-    public static function divergentBuildScripts(string $packages): array
-    {
-        $workspaces = ImportedLibraries::workspaces($packages);
-        $reference = self::read($workspaces[self::OWNER] . '/' . self::BUILD_SCRIPT);
-        $divergent = [];
-
-        foreach ($workspaces as $package => $assets) {
-            $path = "{$assets}/" . self::BUILD_SCRIPT;
-
-            if (!is_file($path)) {
-                $divergent[] = "{$package} has no assets/" . self::BUILD_SCRIPT;
-            } elseif (self::read($path) !== $reference) {
-                $divergent[] = "{$package}/assets/" . self::BUILD_SCRIPT . ' differs from ' . self::OWNER . "'s";
-            }
-        }
-
-        return $divergent;
-    }
-
-    /**
      * @return iterable<SplFileInfo>
      */
     private static function utilities(string $assets): iterable
     {
         return is_dir("{$assets}/src/utils") ? Finder::create()->files()->in("{$assets}/src/utils")->sortByName() : [];
-    }
-
-    private static function read(string $path): string
-    {
-        $contents = is_file($path) ? file_get_contents($path) : false;
-
-        if (false === $contents) {
-            throw new UnexpectedValueException("Unable to read {$path}.");
-        }
-
-        return $contents;
     }
 }

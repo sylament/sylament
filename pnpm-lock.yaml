@@ -227,9 +227,6 @@ importers:
       '@symfony/ux-live-component':
         specifier: 'catalog:'
         version: 3.2.0(@hotwired/stimulus@3.2.2)
-      esbuild:
-        specifier: 'catalog:'
-        version: 0.28.2
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -254,9 +251,6 @@ importers:
       cropperjs:
         specifier: ^1.5.13
         version: 1.6.3
-      esbuild:
-        specifier: 'catalog:'
-        version: 0.28.2
       filepond:
         specifier: ^4.32.12
         version: 4.32.12
@@ -296,9 +290,6 @@ importers:
       '@hotwired/stimulus':
         specifier: 'catalog:'
         version: 3.2.2
-      esbuild:
-        specifier: 'catalog:'
-        version: 0.28.2
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -314,9 +305,6 @@ importers:
       '@symfony/ux-live-component':
         specifier: 'catalog:'
         version: 3.2.0(@hotwired/stimulus@3.2.2)
-      esbuild:
-        specifier: 'catalog:'
-        version: 0.28.2
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -332,9 +320,6 @@ importers:
       '@symfony/ux-live-component':
         specifier: 'catalog:'
         version: 3.2.0(@hotwired/stimulus@3.2.2)
-      esbuild:
-        specifier: 'catalog:'
-        version: 0.28.2
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -390,9 +375,6 @@ importers:
       '@symfony/ux-live-component':
         specifier: 'catalog:'
         version: 3.2.0(@hotwired/stimulus@3.2.2)
-      esbuild:
-        specifier: 'catalog:'
-        version: 0.28.2
       typescript:
         specifier: 'catalog:'
         version: 6.0.3

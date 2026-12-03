@@ -5,8 +5,8 @@
   "scripts": {
     "clean": "rm -rf dist",
     "build": "pnpm clean && pnpm test:types && pnpm build:js",
-    "build:js": "node scripts/build-js.mjs",
-    "watch": "node scripts/build-js.mjs --watch",
+    "build:js": "node ../../support/assets/scripts/build-js.mjs",
+    "watch": "node ../../support/assets/scripts/build-js.mjs --watch",
     "test:types": "tsc --noEmit"
   },
   "symfony": {
@@ -79,7 +79,6 @@
     "@symfony/ux-live-component": "catalog:",
     "@types/sortablejs": "catalog:",
     "cropperjs": "^1.5.13",
-    "esbuild": "catalog:",
     "filepond": "^4.32.12",
     "filepond-plugin-file-validate-size": "^2.2.8",
     "filepond-plugin-file-validate-type": "^1.2.9",

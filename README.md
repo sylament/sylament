@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/svg/sylament-wordmark-white.svg">
-    <img src="brand/svg/sylament-wordmark-black.svg" alt="Sylament" width="320">
+    <source media="(prefers-color-scheme: dark)" srcset="brand/png/sylament-banner-dark.png">
+    <img src="brand/png/sylament-banner-light.png" alt="Sylament: admin panels for Symfony, in plain PHP" width="100%">
   </picture>
 </p>
 

@@ -18,7 +18,8 @@ Sylament's mascot: a beaver who builds. She is a she, and her name is said "sill
 
 ## Using her
 
-- She belongs on the website: the coming-soon page, error pages, empty states, talks and stickers.
+- She belongs on the website (the coming-soon page, error pages, empty states), on the repository's README banner and social preview, and on talks and stickers.
+- The banner and the social preview (`brand/png/sylament-banner-light.png`, `brand/png/sylament-banner-dark.png`, `brand/png/sylament-social-preview.png`) show the master's left figure from the belt up. It is the one place she is cut, and only because the card's edge and the picture's edge hide the cut.
 - She never appears on a docs page, never inside the panel, which is the users' own application, and never in place of the logo, the favicon or the avatar.
 - Keep her whole: never recolour, stretch or redraw her, never crop through her face, and keep her white rim, which is what holds her on a dark ground.
 - Her head reads down to 64 px. The coming-soon sign needs about 300 px of width for its words to read.

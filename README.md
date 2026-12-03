@@ -20,17 +20,18 @@ Sylament is a server-driven UI (SDUI) framework.
 You describe a screen as PHP objects (a table and its columns, a form and its fields, an action and its modal), and the server renders it and keeps it live as users search, sort and click.
 Logic and validation stay in one place, there is no frontend to build, and a new field or column is one line of code.
 
-| Package | What it gives you |
-| --- | --- |
-| [`sylament/panels`](https://github.com/sylament/panels) | Resources, pages, relation managers and navigation, ready to run |
-| [`sylament/tables`](https://github.com/sylament/tables) | Browse, search, sort and filter records, with actions on one row or many |
-| [`sylament/forms`](https://github.com/sylament/forms) | Fields from text inputs to selects, repeaters and file uploads, with validation |
-| [`sylament/actions`](https://github.com/sylament/actions) | Buttons that open a modal to confirm or fill in a form, then run your code |
-| [`sylament/notifications`](https://github.com/sylament/notifications) | Messages that tell users what an action did |
-| [`sylament/schemas`](https://github.com/sylament/schemas) | The layouts, such as sections and tabs, that every screen is built from |
-| [`sylament/support`](https://github.com/sylament/support) | The shared base: icons, colours and styling |
-| [`sylament/infolists`](https://github.com/sylament/infolists) | Coming soon |
-| [`sylament/widgets`](https://github.com/sylament/widgets) | Coming soon |
+<table>
+  <tr><th width="200">Package</th><th width="800">What it gives you</th></tr>
+  <tr><td><a href="https://github.com/sylament/panels"><code>sylament/panels</code></a></td><td>Resources, pages, relation managers and navigation, ready to run</td></tr>
+  <tr><td><a href="https://github.com/sylament/tables"><code>sylament/tables</code></a></td><td>Browse, search, sort and filter records, with actions on one row or many</td></tr>
+  <tr><td><a href="https://github.com/sylament/forms"><code>sylament/forms</code></a></td><td>Fields from text inputs to selects, repeaters and file uploads, with validation</td></tr>
+  <tr><td><a href="https://github.com/sylament/actions"><code>sylament/actions</code></a></td><td>Buttons that open a modal to confirm or fill in a form, then run your code</td></tr>
+  <tr><td><a href="https://github.com/sylament/notifications"><code>sylament/notifications</code></a></td><td>Messages that tell users what an action did</td></tr>
+  <tr><td><a href="https://github.com/sylament/schemas"><code>sylament/schemas</code></a></td><td>The layouts, such as sections and tabs, that every screen is built from</td></tr>
+  <tr><td><a href="https://github.com/sylament/support"><code>sylament/support</code></a></td><td>The shared base: icons, colours and styling</td></tr>
+  <tr><td><a href="https://github.com/sylament/infolists"><code>sylament/infolists</code></a></td><td>Coming soon</td></tr>
+  <tr><td><a href="https://github.com/sylament/widgets"><code>sylament/widgets</code></a></td><td>Coming soon</td></tr>
+</table>
 
 <p align="center">
   <a href="https://sylament.com/docs/"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-sylament.com-8e42a5?style=for-the-badge"></a>

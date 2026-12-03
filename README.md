@@ -22,15 +22,15 @@ Logic and validation stay in one place, there is no frontend to build, and a new
 
 | Package | What it gives you |
 | --- | --- |
-| [**`sylament/panels`**](https://github.com/sylament/panels) | Resources, pages, relation managers and navigation, ready to run |
-| [**`sylament/tables`**](https://github.com/sylament/tables) | Browse, search, sort and filter records, with actions on one row or many |
-| [**`sylament/forms`**](https://github.com/sylament/forms) | Fields from text inputs to selects, repeaters and file uploads, with validation |
-| [**`sylament/actions`**](https://github.com/sylament/actions) | Buttons that open a modal to confirm or fill in a form, then run your code |
-| [**`sylament/notifications`**](https://github.com/sylament/notifications) | Messages that tell users what an action did |
-| [**`sylament/schemas`**](https://github.com/sylament/schemas) | The layouts, such as sections and tabs, that every screen is built from |
-| [**`sylament/support`**](https://github.com/sylament/support) | The shared base: icons, colours and styling |
-| [**`sylament/infolists`**](https://github.com/sylament/infolists) | Coming soon |
-| [**`sylament/widgets`**](https://github.com/sylament/widgets) | Coming soon |
+| [`sylament/panels`](https://github.com/sylament/panels) | Resources, pages, relation managers and navigation, ready to run |
+| [`sylament/tables`](https://github.com/sylament/tables) | Browse, search, sort and filter records, with actions on one row or many |
+| [`sylament/forms`](https://github.com/sylament/forms) | Fields from text inputs to selects, repeaters and file uploads, with validation |
+| [`sylament/actions`](https://github.com/sylament/actions) | Buttons that open a modal to confirm or fill in a form, then run your code |
+| [`sylament/notifications`](https://github.com/sylament/notifications) | Messages that tell users what an action did |
+| [`sylament/schemas`](https://github.com/sylament/schemas) | The layouts, such as sections and tabs, that every screen is built from |
+| [`sylament/support`](https://github.com/sylament/support) | The shared base: icons, colours and styling |
+| [`sylament/infolists`](https://github.com/sylament/infolists) | Coming soon |
+| [`sylament/widgets`](https://github.com/sylament/widgets) | Coming soon |
 
 <p align="center">
   <a href="https://sylament.com/docs/"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-sylament.com-8e42a5?style=for-the-badge"></a>

@@ -1,13 +1,83 @@
 # The website
 
-Why the public docs are a PHP compiler in front of a replaceable Starlight shell, why its pages are served from Cloudflare in front of a stateless PHP backend, and why each part works as it does. The owner's one-time steps are in [Operating the site](#operating-the-site). The rules an author follows are in `.claude/rules/public-docs.md`, and the rules for the server in `.claude/rules/website-server.md`.
+Why the public docs' pages are written as they are, why the docs are a PHP compiler in front of a replaceable Starlight shell, why its pages are served from Cloudflare in front of a stateless PHP backend, and why each part works as it does. The owner's one-time steps are in [Operating the site](#operating-the-site). The rules an author follows are in `.claude/rules/public-docs.md` and `.claude/rules/public-docs-writing.md`, and the rules for the compiler, the shell and the server in `.claude/rules/website-server.md`.
 
 ## What the docs have to do
 
-The docs live in this repository, in `docs/public/`, so the change that alters a feature also changes its page, and the rendered site is where they are read.
+The docs live in this repository, in `docs/public/`, so the change that alters a feature also changes the section that documents it, and the rendered site is where they are read.
 Every documented API shows its code beside the result Sylament renders from that same code: no screenshots, and no second copy of the code that could drift from what the preview shows.
 A reader can try each example: type into a field and see validation, sort and search a table, open an action's modal and confirm it, so what a browser cannot do alone runs against a real Sylament backend.
 A broken page or example has to fail `composer test`, before merge, not in a site build after it.
+
+## Why the pages are written for Symfony developers, and Filament has one page
+
+The pages address a Symfony developer who builds an application with Sylament: someone who knows Symfony, Twig and Doctrine and may never have opened Filament.
+A page therefore defines Sylament's own terms where it first uses them and links to Symfony's, Twig's or Doctrine's documentation for what those projects own, which is the split Astro's writing guide makes for the tools Astro builds on.
+A comparison with Filament teaches that developer nothing, and a sentence that explains a feature by its difference from Filament can only be read by someone who knows the other side.
+The projects that serve readers arriving from another tool keep that material on a page of its own, as Astro's migration guides and Pest's guide for PHPUnit users do, so Filament is named on one page, and a developer who comes from it finds everything in one place.
+That page is not a section of the introduction, because the introduction is the page every Symfony developer reads, and a section there would put Filament in front of exactly the developers the pages are written for; one sentence of the introduction links to it instead.
+A page names the real owner of a thing for the same reason: the colour palettes are Tailwind's, and saying so tells a Symfony developer where their values come from.
+
+No page says what Sylament lacks or what is planned.
+Google's developer style guide and GitLab's documentation style guide both rule out writing about future features, because the sentence turns false as soon as the plan changes, and no release exists whose number a note could name.
+A generated list of what is still to do would be a list of Filament's surface by construction, since the port trail's rows are Filament's classes, so the trail stays the backlog and the pages say what Sylament has.
+The introduction's sentence on stability is not such a note: it states what holds today.
+
+## Why a name has one home, and getters are not owed
+
+A page owes every name an application developer types to build with Sylament, because a name no page shows can only be found by reading the source.
+It owes the name once its trail row is done, because a developer takes a page as a promise and an unfinished behaviour cannot keep one.
+
+Each name is explained on one page, the page of the class or concept that declares it, and every other page links there.
+Django's guide for documentation writers asks for the same thing, a link to the reference in place of a second copy, because the copy nobody updates is the one that goes stale.
+A method that only a few components share has no declaring page of its own, so its home is the page of its concept when one exists, and otherwise the page of the most used component that has it; the others give it a row of their `## More options` table, which keeps the method findable on each page without a second explanation.
+Another page may still use the name in an example, since an example shows where a feature fits and explains nothing.
+A section that sits on a page other than its home, because its home has not been written, stays there until a docs pass writes that page: moving it nowhere would leave its names on no page at all.
+
+What the pages name is what developers come to rely on, which is also how Symfony UX defines the public surface of Live Components, so the choice of what a page names is deliberate.
+A getter reads back what a fluent method set; an application configures a component and Sylament's templates read it, so a page that listed getters would name twice as much and show nothing more that a developer types to build.
+A method an application overrides in a class it extends, such as a page's `getHeaderActions()`, is typed by the developer and is owed whatever its prefix.
+`@internal` members carry no promise at all.
+The names an application uses to restyle or override a component (blocks, partial paths, `sy-` classes, render hooks, controller identifiers, browser events) are promised names with a different reader, the developer who customises, and they get pages of their own so that a component page stays the length of what most applications need.
+
+## Why a section lands with its change, and a new page waits
+
+Google's documentation guide asks for the documentation change in the same change as the code, and Django asks a feature's patch to contain its documentation, because documentation that trails the code drifts from it and nothing fails when it does.
+A section is small, can be checked against the diff that caused it, and is the unit the `docs-section` skill writes, so a change that adds, changes or removes a name an application developer types updates that name's section when its page exists.
+A new page is a different job: it needs a place in the tree, an opening, a first example and a browser pass, and its shape decides where the names of several later changes go.
+It is therefore written in a docs pass, and a feature whose page does not exist yet lands without one instead of creating a page as a by-product.
+
+## Why headings are gerund or noun phrases
+
+A heading is read alone, in the sidebar, in a search result and by an AI retriever that matches a question against heading text, so it holds the feature's own word and is never a generic label such as "Usage".
+Every guide that prescribes a heading's form separates sections that show how to do something from sections that define or list, and none heads a definition with a task.
+For the task sections the guides disagree on the verb: Google's developer style guide and Diátaxis prefer the infinitive or the imperative, while GitHub's content model requires the gerund and Symfony's own documentation uses it ("Creating Form Classes", "Rendering Forms").
+The gerund was chosen because the pages are written for Symfony developers, who read that form in Symfony's documentation, and because Google's objection to it is translation, which pages published in English only do not have.
+A section that defines or lists takes a noun phrase, and all headings are in sentence case, as Google's guide prescribes.
+
+## Why a page never points at its preview
+
+The compiler writes every page a second time as Markdown, with each example's code in place of its preview, and `llms.txt` lists those copies, because coding agents ask for Markdown and often read a single section picked for one question.
+The copy holds no preview, so "the preview below" points at nothing there, and a sentence that tells the developer to try something without saying what happens leaves an agent, and a developer who only reads, without the result.
+The sentence before an example therefore says what the example shows and what the user sees, in words that survive without the preview, and no sentence uses "below", "above" or "as shown".
+Cloudflare's style guide for AI consumption asks for the same thing: the answer belongs in the main flow of the text.
+The word "preview" itself is not banned, since a page must still say where a preview differs from an application, for lack of a saved record, a stored upload or a signed-in user; a developer would otherwise take the preview's no-op for the behaviour.
+A section opens with a sentence that names its subject for the same reason: read alone, "it" has nothing to refer to.
+
+## Why the voice rules are the ones a grep can check
+
+No prose linter runs in `composer test`.
+Vale is the established one, and it is a dependency outside the circle the project builds on, so it needs sign-off; a check of our own in its place would be an invention where a tool exists.
+The voice rules are therefore the ones that can be checked mechanically, and the `docs-section` skill carries them as greps whose hits a writer reads.
+Each is a fixed list or a single form.
+"You" is the developer and "the user" a person using their application, the split Google's developer style guide makes, and "we" is out, as Symfony's documentation standards require.
+The banned words come from the list in Symfony's documentation standards: each belittles a developer who does not find the thing easy.
+"Should" is out because it leaves open whether a step can be skipped, and Astro's writing guide avoids it as well.
+The spelling is American because Symfony's documentation standards and Google's guide prescribe it, and one dialect can be checked where two cannot.
+"For example" and "that is" replace the Latin abbreviations, as Google's guide asks.
+Contractions are left out entirely: Google's guide recommends them and Symfony's standards allow them, and "none" was chosen because it needs no judgement about which ones are allowed.
+A sentence is split at about 25 words, the length at which GOV.UK's content guidance finds sentences become hard to follow, and each sentence has a line of its own, as the Semantic Line Breaks specification asks, so a diff shows one changed line for one changed sentence.
+Rules that need judgement, such as avoiding the passive voice, are left to review, because no pattern decides them.
 
 ## Why a PHP compiler and a replaceable shell
 

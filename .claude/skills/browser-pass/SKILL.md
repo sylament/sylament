@@ -9,9 +9,19 @@ Two routes: the docs site for a `docs/public/` page and its previews, and the pe
 ## The docs site
 
 1. Have Docker running and a gitignored `apps/website/.dev.vars` holding `APP_SECRET=sylament-docs-development` and `LOCAL_DEV=1`.
-2. Build and serve: `composer docs:compile && pnpm --dir apps/website build && pnpm --dir apps/website exec wrangler dev`.
+2. Build and serve: `composer docs:compile && pnpm --dir apps/website build && pnpm --dir apps/website exec wrangler dev`. `wrangler dev` is a server, not a gate: start it in the background, wait until `curl` gets a 200 from `/docs/`, and stop it when the pass is done. Never check a static copy of the build instead, because it has no backend and its previews answer nothing.
 3. On every page you added or changed, check that the console shows no errors or unhandled rejections, that each interaction the page claims works, and click every button a preview shows, because a button can render and still answer 500 on a click.
 4. When done, delete `var/playwright-mcp/`, where `.claude/settings.json` sends the Playwright MCP's screenshots, logs and saved responses.
+
+### When the Playwright MCP is held
+
+When the Playwright MCP answers "Browser is already in use", because another session holds its browser, or does not connect, drive headless system Chrome from a script of your own:
+
+1. Serve on ports no other session holds, `pnpm --dir apps/website exec wrangler dev --port <free> --inspector-port <free>`, because two `wrangler dev` runs on the default ports collide.
+2. Write the script as an ES module in the session's scratchpad, never in the repository. Import `chromium` from the `playwright-core` that the MCP's `npx` run left in the npm cache (`~/.npm/_npx/<hash>/node_modules/playwright-core/index.mjs`, by its `file://` URL, since Node resolves no bare specifier from the scratchpad), and start it with `chromium.launch({ channel: 'chrome' })`, which runs the installed Google Chrome and downloads no browser.
+3. Before loading a page, subscribe to its `console` messages of type `error`, its `pageerror` events and every `response` with a status of 400 or above; load it with `waitUntil: 'networkidle'`.
+4. Click each visible button of every inline preview (`.sy-docs-preview`) and of every page example's frame (`page.frameLocator('iframe.sy-docs-frame')`), wait for the network to settle after each click, then script whatever else the page claims, such as filling a field or confirming a modal.
+5. Print what happened per page and read it against what the page claims, because the script cannot tell a promised answer from a defect: a 422 on a `submit` request is validation refusing an invalid form.
 
 ## The peer demo
 

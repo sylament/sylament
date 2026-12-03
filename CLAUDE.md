@@ -50,7 +50,7 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 | one tool | `composer test:static` (PHPStan), `test:lint` (PHP-CS-Fixer), `test:rector`, `test:twig` |
 | apply Rector, PHP-CS-Fixer and Twig-CS-Fixer | `composer format` |
 | regenerate the port-trail indexes | `composer docs:index` |
-| compile or check the public docs; build the site; run it locally | `composer docs:compile`, `docs:check`; `pnpm --dir apps/website build`, `pnpm --dir apps/website exec wrangler dev` (setup: `public-docs.md`) |
+| compile or check the public docs; build the site; run it locally | `composer docs:compile`, `docs:check`; `pnpm --dir apps/website build`, `pnpm --dir apps/website exec wrangler dev` (setup: `website-server.md`) |
 | build or watch every asset workspace | `pnpm build`, `pnpm watch` |
 | TypeScript, Biome check, Biome fix | `pnpm test:types`, `pnpm test:lint`, `pnpm format` |
 
@@ -61,7 +61,7 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 - `composer test:mysql` and `composer test:postgresql` green at a landing that changes a `.php`, `.twig` or `composer.json` file, or whose `composer update` moved a `doctrine/*` package; an inner loop may stay on SQLite.
 - `pnpm test:types` and `pnpm test:lint` green.
 - `composer format` applied; no hand-formatting.
-- Public docs are written in dedicated passes, never with the feature: a feature lands without a `docs/public/` page, and a change that makes an existing page wrong fixes it.
+- A change that adds, changes or removes a name an application developer types updates its section in `docs/public/` in the same change, through the `docs-section` skill, when the page that section belongs to exists; a new page is written in a dedicated docs pass, so a feature whose page does not exist yet lands without one.
 - Closing a milestone: run the `docs-audit` skill.
 - Instruction files current: a change that makes a rule or skill wrong, or sets a convention for files no rule covers, updates or creates the `.claude/rules/` or `.claude/skills/` file in the same change (shape: `.claude/rules/instructions.md`).
 

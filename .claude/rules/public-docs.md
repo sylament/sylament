@@ -1,21 +1,22 @@
 ---
 paths:
   - "/docs/public/**"
-  - "/apps/website/**"
-description: How docs pages, their examples, previews and the site shell are written.
+  - "/apps/website/src/**"
+description: How docs pages are placed, tagged and checked, and how their examples and previews work.
 ---
 # Public docs rules
+
+What a page owes, its shape, the sentences around an example and its voice are in `public-docs-writing.md`; the compiler's kernel, the head contract and the shell are in `website-server.md`.
 
 ## Pages
 
 - **Put a page at `docs/public/<package>/<topic>.md`, its examples in `docs/public/<package>/<topic>/`, and a cross-package guide in a folder of its own;** the site serves it at `/docs/<package>/<topic>/` (an `index.md` at its folder's URL), and the sidebar groups pages by top-level folder.
 - **Give every page YAML frontmatter with a non-empty `title` and, optionally, a one-line string `description`;** the compile fails without the title, and the description feeds `llms.txt`.
 - **Write the body in plain GitHub-flavoured Markdown, never MDX, Markdoc or a Starlight component,** so the shell stays replaceable; the one Starlight token, `not-content`, is the compiler's to write.
-- **Write callouts as GitHub alerts** (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), which the compiler turns into Starlight asides, never as `:::note`.
+- **Write callouts as GitHub alerts** (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), which the compiler turns into Starlight asides, never as `:::note`; which of these kinds a page may use, and how many, is in `public-docs-writing.md`.
 - **Link another page by its relative `.md` path** (`../schemas/layout.md`), never by a site URL; the compiler rewrites it to the URL and fails on a target that does not exist or leaves `docs/public/`.
 - **Write a capitalised tag-like word in prose as code** (`Collection<User>`): the compiler reads `<Name…` in a paragraph as a misplaced tag and fails.
 - **Write every page fresh, never ported from Filament's docs, and verify each class, method, argument and behaviour it names in `packages/*/src/` before writing it,** because a reader takes a page as a promise, and a plausible claim the code does not back misleads every one of them.
-- **Document only behaviour that is done (a row still in progress only for its done part), and say plainly when a behaviour needs an application's own data** (a saved record, a stored upload, a signed-in user), since a preview runs against a stateless server that holds none.
 
 ## The `<Example>` tag
 
@@ -50,22 +51,5 @@ The compiler picks the kind from the file, and keeps one name as either `<name>.
 - **`composer docs:check` compiles every page into a temporary directory and keeps nothing,** and runs in `composer test`; `composer docs:compile` writes `var/docs/build/` and, through `asset-map:compile`, the gitignored `apps/website/public/assets/`; the site build copies both.
 - **Run the `browser-pass` skill on every page you add or change,** by hand: no gate runs a controller or a click, and it is never a CI job, because the project takes no browser dependency for it.
 - **Example files are PHP and Twig the gates cover:** PHPStan, PHP-CS-Fixer, Rector and Twig-CS-Fixer include `docs/public/`, so `composer format` formats them.
-
-## The compiler and the shell
-
-- **The compiler lives in `apps/website/` (`Sylament\Website\`) and renders examples through its own kernel, a default install of Sylament's bundles, never the root suite's fixture kernel;** the fixture kernel overrides templates and draws placeholder icons, and a preview must show what an application renders. Configure it only as an application would.
-- **Keep the head contract in its order, written once by `AssetWriter`:**
-  1. `<style>@layer starlight, properties, theme, base, components, utilities;</style>`, without which Starlight's later layers override Sylament's previews;
-  2. the importmap from `apps/website/config/importmap.php`, which must map `@symfony/ux-live-component`, because support's live-host module imports it and a missing entry stops every controller;
-  3. support's `index.css` and `fonts.css`;
-  4. the bootstrap module, which registers UX's `live` controller, then every controller a package's `symfony.controllers` declares (the file upload's excepted) under its StimulusBundle identifier, wakes the backend once when the document holds a live root, and bridges Starlight's `data-theme` to Sylament's `.dark`.
-
-  The compiler writes it to `head.json`, which `shell/astro.config.mjs` hands to Starlight, and into every frame with Sylament's own layer order.
-- **Map every bare specifier a dist file imports in `config/importmap.php`:** a third-party library as an exact-version jsDelivr `+esm` URL, `@symfony/ux-live-component` and `@sylament/support` as their copies under `/sylament/`; `ImportmapTest` fails on a missing one.
-- **Never add Starlight's Tailwind plugin:** its layer order reuses Sylament's Tailwind layer names; the look goes in through Starlight's variables in `shell/src/styles/docs.css`, which reads the tokens in `tokens.css`, with as few rules and component overrides as possible.
-- **Start every `docs.css` selector at a Starlight structure, and let none match inside `.not-content`:** the file is unlayered, so it beats Sylament's own layers, and a preview must keep the panel's look.
-- **Keep `--force` on the site build:** Astro's content cache keeps a page's link to the code-block stylesheet, whose name changes with every code-block setting.
-- **Pin `astro`, `@astrojs/starlight` and `wrangler` to exact versions in `apps/website/package.json`, and commit `apps/website/pnpm-lock.yaml` with it;** Starlight is pre-1.0 and its minors break, and the site installs on its own (`pnpm --dir apps/website install`), outside the root workspace, whose lockfile must not grow Astro's tree.
-- **Never edit or commit what `shell/scripts/sync.mjs` copies in** (`shell/src/content/docs/docs/`, `shell/src/assets/brand/`, `shell/public/{assets,sylament,docs-frames,docs}/`, `shell/public/llms.txt`, `shell/public/favicon.svg`); every build regenerates it, and a brand file reaches the site only this way, from `brand/`.
 
 Background: `docs/internals/website.md`.

@@ -13,12 +13,12 @@
 
 **Build admin panels, internal tools and whole applications on Symfony, in plain PHP: no templates, no JavaScript, no API endpoints to write.**
 
-> [!WARNING]
-> Sylament is still under active development: until 1.0, any API may change between releases.
-
 Sylament is a server-driven UI (SDUI) framework.
 You describe a screen as PHP objects (a table and its columns, a form and its fields, an action and its modal), and the server renders it and keeps it live as users search, sort and click.
 Logic and validation stay in one place, there is no frontend to build, and a new field or column is one line of code.
+
+> [!WARNING]
+> Sylament is still under active development: until 1.0, any API may change between releases.
 
 <table>
   <tr><th width="200">Package</th><th width="800">What it gives you</th></tr>

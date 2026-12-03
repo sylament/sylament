@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Tests\Architecture\Source;
 
+use Sylament\Tests\Architecture\CaseExactPaths;
 use Sylament\Tests\Architecture\TrackedFiles;
 
 use function dirname;
@@ -47,9 +48,11 @@ final class WebsiteIcons
      */
     public static function missing(string $root, array $names): array
     {
+        $exactPaths = new CaseExactPaths();
+
         return array_values(array_filter(
             $names,
-            static fn(string $name): bool => !is_file($root . '/' . self::DIRECTORY . '/' . $name . '.svg'),
+            static fn(string $name): bool => !$exactPaths->exists($root . '/' . self::DIRECTORY . '/' . $name . '.svg'),
         ));
     }
 

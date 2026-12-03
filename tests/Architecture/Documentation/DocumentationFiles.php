@@ -127,7 +127,8 @@ final class DocumentationFiles
     }
 
     /**
-     * @return list<string> each repository path the content names in backticks that neither exists nor is ignored
+     * @return list<string> each repository path the content names in backticks that neither exists nor is ignored;
+     *                      `vendor/` is ignored yet installed wherever the suite runs, so a path into it is checked
      */
     public static function missingPaths(string $content): array
     {
@@ -138,7 +139,7 @@ final class DocumentationFiles
         preg_match_all('/`((?:packages|docs|\.claude|tests|vendor\/filament)\/[^`\s]*|CLAUDE\.md|composer\.json|package\.json|pnpm-workspace\.yaml|biome\.json|tsconfig\.base\.json)`/', $content, $matches);
 
         foreach (array_unique($matches[1]) as $path) {
-            if (1 === preg_match('/[*{}<>$]|\.\.\./', $path) || $exactPaths->exists($root . '/' . mb_rtrim($path, '/')) || self::isIgnored($path)) {
+            if (1 === preg_match('/[*{}<>$]|\.\.\./', $path) || $exactPaths->exists($root . '/' . mb_rtrim($path, '/')) || (!str_starts_with($path, 'vendor/') && self::isIgnored($path))) {
                 continue;
             }
 

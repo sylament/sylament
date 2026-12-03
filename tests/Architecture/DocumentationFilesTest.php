@@ -78,8 +78,8 @@ it('keeps milestone labels out of docs/', function (): void {
 });
 
 it('finds a named path that does not exist or differs in case', function (): void {
-    expect(DocumentationFiles::missingPaths('`CLAUDE.md`, `docs/internals/no-such-file.md`, `docs/Internals/principles.md`, `packages/*/src/` and `docs/superpowers/plan.md`'))
-        ->toBe(['docs/internals/no-such-file.md', 'docs/Internals/principles.md']);
+    expect(DocumentationFiles::missingPaths('`CLAUDE.md`, `docs/internals/no-such-file.md`, `docs/Internals/principles.md`, `vendor/filament/no-such-package/`, `packages/*/src/` and `docs/superpowers/plan.md`'))
+        ->toBe(['docs/internals/no-such-file.md', 'docs/Internals/principles.md', 'vendor/filament/no-such-package/']);
 });
 
 it('names only repository paths that exist in the instruction files', function (): void {

@@ -32,8 +32,10 @@ Logic and validation stay in one place, there is no frontend to build, and a new
 | [**`sylament/infolists`**](https://github.com/sylament/infolists) | Coming soon |
 | [**`sylament/widgets`**](https://github.com/sylament/widgets) | Coming soon |
 
-<a href="https://sylament.com/docs/"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-sylament.com-8e42a5?style=for-the-badge"></a>
-<img alt="Demo: coming soon" src="https://img.shields.io/badge/Demo-coming%20soon-lightgrey?style=for-the-badge">
+<p align="center">
+  <a href="https://sylament.com/docs/"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-sylament.com-8e42a5?style=for-the-badge"></a>
+  <img alt="Demo: coming soon" src="https://img.shields.io/badge/Demo-coming%20soon-lightgrey?style=for-the-badge">
+</p>
 
 ## Credits
 

@@ -6,14 +6,13 @@ namespace Sylament\Tests\Architecture\Manifests;
 
 use JsonException;
 use SplFileInfo;
-use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Finder\Finder;
 use UnexpectedValueException;
 
 /**
  * Checks that the code the asset workspaces share exists once: support's `@sylament/support` utilities, which a copy
- * or a dist import of another package's file by path would turn into a second module instance, its declarations'
- * public exports, and the build script every workspace runs.
+ * would turn into a second module instance, its declarations' public exports, and the build script every workspace
+ * runs; Biome's `noRestrictedImports` refuses an import of another package's file by path.
  */
 final class SharedModule
 {
@@ -57,32 +56,6 @@ final class SharedModule
         sort($copies);
 
         return $copies;
-    }
-
-    /**
-     * @return list<string> each relative specifier a dist file imports that resolves outside its own package
-     *
-     * @throws JsonException
-     */
-    public static function relativeImportsLeavingPackage(string $packages): array
-    {
-        $imports = [];
-
-        foreach (ImportedLibraries::workspaces($packages) as $assets) {
-            $package = Path::canonicalize(dirname($assets));
-
-            foreach (ImportedLibraries::distFiles($assets) as $path => $source) {
-                foreach (ImportedLibraries::relativeSpecifiersIn($source) as $specifier) {
-                    if (!Path::isBasePath($package, Path::join(dirname($path), $specifier))) {
-                        $imports[] = mb_substr($path, mb_strlen($packages) + 1) . " imports {$specifier}";
-                    }
-                }
-            }
-        }
-
-        sort($imports);
-
-        return $imports;
     }
 
     /**

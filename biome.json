@@ -28,7 +28,18 @@
       "style": {
         "useConst": "error",
         "useImportType": "error",
-        "noNonNullAssertion": "error"
+        "noNonNullAssertion": "error",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": ["../../../**", "./**/../../../**", "../*/../../../**"],
+                "message": "Import another package's code from its module (@sylament/support), never by a path that leaves this package."
+              }
+            ]
+          }
+        }
       },
       "suspicious": {
         "noExplicitAny": "error"

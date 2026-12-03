@@ -35,14 +35,6 @@ final class ImportedLibraries
     }
 
     /**
-     * @return list<string> the relative specifiers the module imports, in the order they first appear
-     */
-    public static function relativeSpecifiersIn(string $source): array
-    {
-        return array_values(array_filter(self::allSpecifiersIn($source), static fn(string $specifier): bool => str_starts_with($specifier, '.')));
-    }
-
-    /**
      * @return array<string, list<string>> each package that has an asset workspace => the bare specifiers its dist
      *                                     imports
      *

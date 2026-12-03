@@ -57,16 +57,7 @@
     },
     "autoload": {
         "psr-4": {
-            "Sylament\\Actions\\": "packages/actions/src/",
-            "Sylament\\Forms\\": "packages/forms/src/",
-            "Sylament\\Infolists\\": "packages/infolists/src/",
-            "Sylament\\Notifications\\": "packages/notifications/src/",
-            "Sylament\\Panels\\": "packages/panels/src/",
-            "Sylament\\Schemas\\": "packages/schemas/src/",
-            "Sylament\\Support\\": "packages/support/src/",
-            "Sylament\\Tables\\": "packages/tables/src/",
-            "Sylament\\Website\\": "apps/website/src/",
-            "Sylament\\Widgets\\": "packages/widgets/src/"
+            "Sylament\\Website\\": "apps/website/src/"
         }
     },
     "autoload-dev": {

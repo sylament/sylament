@@ -305,7 +305,7 @@ The namespace move and the Rules → Constraints vocabulary rename are recorded 
 
 Filament throws Laravel's `Illuminate\Validation\ValidationException` and Livewire's runtime catches it into the error bag.
 Sylament has no such runtime, so `Sylament\Schemas\Exceptions\ValidationException` extends `UnprocessableEntityHttpException`, carrying `array<string, list<string>>` messages keyed by absolute state path: ux-live-component's `LiveComponentSubscriber::onKernelException` re-renders the **mutated** component on any `HttpException`, and the client morphs the 422 response in — so the keep-modal-open loop is pure server state, with no bespoke JS.
-`symfony/http-kernel` stays an ambient dependency (the documented deliberate omission).
+`schemas` declares `symfony/http-kernel` for it.
 Reverses only if ux-live-component drops the exception-to-re-render pipeline.
 
 ### validateSchema() runs Symfony's validator per state path instead of Livewire's whole-component validate

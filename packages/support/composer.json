@@ -16,13 +16,18 @@
         "php": "^8.5",
         "ext-intl": "*",
         "ext-mbstring": "*",
+        "psr/container": "^1.1 || ^2.0",
         "symfony/asset": "^8.2",
         "symfony/asset-mapper": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/http-kernel": "^8.2",
         "symfony/service-contracts": "^3.6",
         "symfony/stimulus-bundle": "^3.1",
         "symfony/string": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.6",
+        "symfony/twig-bridge": "^8.2",
         "symfony/ux-icons": "^3.5",
         "symfony/ux-live-component": "^3.5",
         "symfony/ux-twig-component": "^3.5",
@@ -32,6 +37,7 @@
     "suggest": {
         "league/flysystem": "The storage contract FilesystemRegistry hands out; sylament/forms requires it for file uploads.",
         "league/flysystem-bundle": "Wires named storages under flysystem.storages; FilesystemRegistry resolves them by that name.",
+        "symfony/console": "The commands behind the make:sylament-* makers, which symfony/maker-bundle requires.",
         "symfony/maker-bundle": "The make:sylament-* makers; they register only when MakerBundle is in the kernel."
     },
     "autoload": {

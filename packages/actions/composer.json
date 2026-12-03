@@ -16,12 +16,17 @@
         "php": "^8.5",
         "ext-intl": "*",
         "ext-mbstring": "*",
+        "doctrine/collections": "^2.2 || ^3.1",
+        "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.7",
+        "doctrine/persistence": "^3.3.1 || ^4",
         "sylament/forms": "self.version",
         "sylament/schemas": "self.version",
         "sylament/support": "self.version",
+        "symfony/dependency-injection": "^8.2",
         "symfony/event-dispatcher-contracts": "^3.6",
         "symfony/http-foundation": "^8.2",
+        "symfony/http-kernel": "^8.2",
         "symfony/property-access": "^8.2",
         "symfony/service-contracts": "^3.6",
         "symfony/string": "^8.2",
@@ -29,11 +34,15 @@
         "symfony/translation-contracts": "^3.6",
         "symfony/ux-live-component": "^3.5",
         "symfony/ux-twig-component": "^3.5",
-        "symfony/yaml": "^8.2"
+        "symfony/yaml": "^8.2",
+        "twig/twig": "^3.27"
     },
     "suggest": {
+        "phpunit/phpunit": "The testing API in src/Testing, which only an application's test suite loads.",
         "sylament/notifications": "Turns an action's success and failure notification titles into rendered toasts.",
-        "sylament/tables": "Resolves mounted actions from a table context and binds their records."
+        "sylament/tables": "Resolves mounted actions from a table context and binds their records.",
+        "symfony/browser-kit": "KernelBrowser, which the testing API in src/Testing drives a live host through, runs on it.",
+        "symfony/framework-bundle": "KernelBrowser, which the testing API in src/Testing drives a live host through."
     },
     "autoload": {
         "psr-4": {

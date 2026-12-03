@@ -22,6 +22,8 @@
         "sylament/actions": "self.version",
         "sylament/schemas": "self.version",
         "sylament/support": "self.version",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
         "symfony/http-foundation": "^8.2",
         "symfony/property-access": "^8.2",
         "symfony/service-contracts": "^3.6",
@@ -29,12 +31,15 @@
         "symfony/string": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.6",
+        "symfony/twig-bridge": "^8.2",
         "symfony/uid": "^8.2",
         "symfony/ux-twig-component": "^3.5",
         "symfony/validator": "^8.2",
-        "symfony/yaml": "^8.2"
+        "symfony/yaml": "^8.2",
+        "twig/twig": "^3.27"
     },
     "suggest": {
+        "phpunit/phpunit": "The testing API in src/Testing, which only an application's test suite loads.",
         "symfony/maker-bundle": "The make:sylament-* makers; they register only when MakerBundle is in the kernel.",
         "symfony/security-bundle": "To validate a TextInput::currentPassword() field against the signed-in user, whose validator this bundle registers",
         "symfony/security-core": "To use TextInput::currentPassword(), which appends the UserPassword constraint"

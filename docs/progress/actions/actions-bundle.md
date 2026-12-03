@@ -215,11 +215,12 @@ Closing the gap is a modal-side read of the marker, in `support`, not a change h
 
 ### Every package declares what its own source needs, transitives notwithstanding
 
-The rule and its omissions are in [`.claude/rules/manifests.md`](../../../.claude/rules/manifests.md) and [`docs/internals/dependencies.md`](../../internals/dependencies.md#the-transitive-guarantees-behind-the-omissions); this entry records how they land on `sylament/actions`.
+The rule is in [`.claude/rules/manifests.md`](../../../.claude/rules/manifests.md) and [`docs/internals/dependencies.md`](../../internals/dependencies.md#every-use-is-declared-a-siblings-requirement-notwithstanding); this entry records how it lands on `sylament/actions`.
 
 - `symfony/ux-twig-component`: [`Modals`](../../../packages/actions/src/Twig/Components/Modals.php) type-hints `AsTwigComponent` and `ComponentStack`, so `actions` declares it rather than leaning on `support` to keep providing it.
 - `symfony/ux-live-component`: [`HasActions`](../../../packages/actions/src/Concerns/HasActions.php) uses `ComponentToolsTrait` and `#[LiveProp]` / `#[LiveAction]`.
 - `symfony/string`: [`HasLabel`](../../../packages/actions/src/Concerns/HasLabel.php) imports `u()`.
+- `twig/twig`, `doctrine/dbal`, `doctrine/persistence`, `doctrine/collections`, `symfony/dependency-injection` and `symfony/http-kernel`: names its own `src/` imports, declared though `support`, `schemas` or the ORM requires each too.
 - `symfony/service-contracts` and `symfony/event-dispatcher-contracts`: the `#[Required]` setters and [`HasLifecycleHooks`](../../../packages/actions/src/Concerns/HasLifecycleHooks.php)' dispatcher.
 - `doctrine/orm`: `Action` and the record actions import `Doctrine\ORM` classes (`QueryBuilder`, `EntityManagerInterface`) directly, at the `^3.7` constraint `schemas`, `forms`, `tables` and `panels` carry.
 - `sylament/schemas`: [`BelongsToSchemaComponent`](../../../packages/actions/src/Concerns/BelongsToSchemaComponent.php) type-hints `Schemas\Components\Component` and `Schemas\Schema`, and `schemas` requires `sylament/actions` back ([its manifest](../../../packages/schemas/composer.json)).
@@ -233,7 +234,7 @@ Two integrations stay a `suggest` behind a guard.
 `sylament/notifications`: [`CanNotify`](can-notify.md#the-notification-arm-is-a-guarded-soft-integration-not-a-require) sends a real toast behind a `class_exists()` guard, because `sylament/notifications` requires `sylament/actions` (its notifications carry `Action`s) and a require back would close a composer cycle; Filament's `filament/actions` requires `filament/notifications` outright.
 A test on a kernel that registers both bundles keeps that reference honest.
 
-The monorepo resolves every package out of one root `vendor/`, so dropping a require would fail nothing here and break only the split repository.
+The monorepo resolves every package out of one root `vendor/`, so a dropped require breaks no test here; `composer test:dependencies` reports it before the split repository would.
 [`ManifestTest`](../../../tests/Architecture/ManifestTest.php) therefore reads `composer.json` and asserts the three `sylament/*` requires and the two suggestions directly.
 
 ### Livewire-specific provider responsibilities are dropped, not ported

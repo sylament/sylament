@@ -1,7 +1,7 @@
-# A second run over the test files alone, which phpstan.neon.dist leaves out: a test file declares no function,
-# because a run of one file never loads another file's (docs/internals/testing.md).
+# A second run over the test files alone, which the root phpstan.neon.dist leaves out: a test file declares no
+# function, because a run of one file never loads another file's (docs/internals/testing.md).
 includes:
-    - vendor/ekino/phpstan-banned-code/extension.neon
+    - ../vendor/ekino/phpstan-banned-code/extension.neon
 
 parameters:
     customRulesetUsed: true
@@ -11,7 +11,7 @@ parameters:
         max: 80699
 
     paths:
-        - tests
+        - .
 
     # Every file but one whose name ends in Test.php.
     excludePaths:

@@ -112,7 +112,7 @@
         "test:dependencies": "@php tests/Architecture/Manifests/check-dependencies.php",
         "test:static": [
             "phpstan analyse",
-            "phpstan analyse -c phpstan.tests.neon"
+            "phpstan analyse -c tests/phpstan.neon.dist"
         ],
         "test:lint": "php-cs-fixer --dry-run --diff fix",
         "test:rector": "rector --dry-run",

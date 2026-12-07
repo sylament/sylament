@@ -1,8 +1,8 @@
 <p align="center">
   <a href="https://sylament.com">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="brand/png/sylament-banner-dark.png">
-      <img src="brand/png/sylament-banner-light.png" alt="Sylament: admin panels for Symfony, in plain PHP" width="100%">
+      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/sylament/sylament/blob/main/brand/png/sylament-banner-dark.png?raw=true">
+      <img src="https://github.com/sylament/sylament/blob/main/brand/png/sylament-banner-light.png?raw=true" alt="Sylament: admin panels for Symfony, in plain PHP" width="100%">
     </picture>
   </a>
 </p>

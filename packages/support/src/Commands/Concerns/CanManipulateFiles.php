@@ -85,7 +85,7 @@ trait CanManipulateFiles
             }
         }
 
-        if (($prefix === null) || ($directory === null)) {
+        if ($prefix === null) {
             throw new RuntimeCommandException(sprintf('No PSR-4 prefix of composer.json covers %s, so the command cannot tell where its file goes.', $class));
         }
 

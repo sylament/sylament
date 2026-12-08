@@ -5,7 +5,8 @@ declare(strict_types=1);
 
 /*
  * Replays a running docs server: the readiness route, one panel route and a re-render of every live
- * root the compile wrote, each expecting 200 and no `Set-Cookie`.
+ * root the compile wrote, each expecting 200 and no `Set-Cookie`, then creates an author in one
+ * preview, expecting it back with the returned props and gone with the compiled ones.
  *
  *   php apps/website/bin/smoke <base-url> <build-dir> [--health] [--panel=/docs-preview/notes]
  *

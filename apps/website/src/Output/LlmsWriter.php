@@ -31,9 +31,14 @@ final readonly class LlmsWriter
             $examplesByLine[$tag->line] ?? throw new LogicException(sprintf('No example was rendered for %s.md:%d.', $page->path, $tag->line)),
         ));
 
+        $featureTags = implode('', array_map(
+            static fn(array $row): string => $row['label'] . ': ' . implode(', ', array_map(static fn(array $link): string => "[{$link['label']}]({$link['href']})", $row['links'])) . "\n\n",
+            PageWriter::featureTags($page),
+        ));
+
         $this->filesystem->dumpFile(
             "{$out}/public/docs/{$page->path}.md",
-            "# {$page->title}\n\n{$page->description}\n\n" . $body,
+            "# {$page->title}\n\n{$page->description}\n\n" . $featureTags . $body,
         );
     }
 

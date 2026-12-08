@@ -22,12 +22,20 @@ final readonly class SidebarWriter
     {
         $items = array_map(
             fn(Page|NavigationGroup $entry): array => $entry instanceof NavigationGroup
-                ? ['label' => $entry->label, 'items' => array_map($this->item(...), $entry->pages)]
+                ? ['label' => $entry->label, 'items' => array_map($this->groupItem(...), $entry->pages)]
                 : $this->item($entry),
             $navigation->entries,
         );
 
         $this->filesystem->dumpFile("{$out}/sidebar.json", json_encode($items, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n");
+    }
+
+    /**
+     * @return array{slug: string, label?: string}
+     */
+    private function groupItem(Page $page): array
+    {
+        return preg_match('#^[^/]+/index$#', $page->path) === 1 ? [...$this->item($page), 'label' => 'Overview'] : $this->item($page);
     }
 
     /**

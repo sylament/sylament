@@ -7,7 +7,5 @@ use Sylament\Forms\Components\TextInput;
 return [
     TextInput::make('name')
         ->label('Full name')
-        ->required()
-        ->minLength(3)
-        ->maxLength(100),
+        ->required(),
 ];

@@ -16,6 +16,7 @@ use League\CommonMark\Node\Inline\Newline;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Parser\MarkdownParser;
 use LogicException;
+use Sylament\Forms\Components\Field;
 use Sylament\Website\CompileError;
 
 final readonly class PageParser
@@ -78,6 +79,24 @@ final readonly class PageParser
             throw new CompileError($relativeFile, 1, 'the frontmatter needs a one-line description');
         }
 
+        $component = null;
+
+        if (array_key_exists('component', $frontMatter)) {
+            $component = $frontMatter['component'];
+
+            if (! is_string($component) || $component === '') {
+                throw new CompileError($relativeFile, 1, "the frontmatter's component needs a class name");
+            }
+
+            if (! class_exists($component)) {
+                throw new CompileError($relativeFile, 1, "the frontmatter's component {$component} is no class");
+            }
+
+            if (! is_subclass_of($component, Field::class)) {
+                throw new CompileError($relativeFile, 1, sprintf("the frontmatter's component %s is no subclass of %s", $component, Field::class));
+            }
+        }
+
         $tags = [];
 
         foreach ($document->iterator() as $node) {
@@ -107,6 +126,7 @@ final readonly class PageParser
             tags: $tags,
             // The body is the source's suffix after the frontmatter and the blank lines that follow it.
             bodyLine: mb_substr_count($source, "\n") - mb_substr_count($input->getContent(), "\n") + 1,
+            component: $component,
         );
     }
 

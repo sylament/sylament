@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use Sylament\Forms\Components\Select;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\CompileError;
 use Sylament\Website\Example\RenderedExample;
 use Sylament\Website\Output\PageWriter;
 use Sylament\Website\Page\AlertConverter;
+use Sylament\Website\Page\FieldFeatures;
 use Sylament\Website\Page\LinkRewriter;
 use Sylament\Website\Page\Page;
 use Sylament\Website\Page\PageParser;
@@ -183,4 +185,41 @@ it('lets a ::: line stand inside a code fence', function (): void {
     $this->writer->write($page, [], $this->out);
 
     expect(($this->written)('forms/x'))->toContain(":::note\n:::");
+});
+
+it('writes the feature tags of a field page as site URLs', function (): void {
+    ($this->page)('forms/fields', "---\ntitle: Field features\ndescription: A page.\n---\n");
+    ($this->page)('forms/validation', "---\ntitle: Validation\ndescription: A page.\n---\n");
+    $page = ($this->page)('forms/select', "---\ntitle: Select\ndescription: A page.\ncomponent: Sylament\\Forms\\Components\\Select\n---\n\nBody.\n");
+
+    $this->writer->write($page, [], $this->out);
+
+    preg_match('/\A---\n(.*?)\n---\n/s', ($this->written)('forms/select'), $frontMatter);
+
+    expect(Yaml::parse($frontMatter[1] ?? '')['featureTags'] ?? null)->toBe(array_map(static fn(array $row): array => [
+        'label' => $row['label'],
+        'links' => array_map(static function (array $tag): array {
+            [$path, $anchor] = explode('#', $tag['target'], 2);
+
+            return ['label' => $tag['label'], 'href' => '/docs/' . mb_substr($path, 0, -3) . '/#' . $anchor];
+        }, $row['tags']),
+    ], FieldFeatures::rows(Select::class)));
+});
+
+it('writes no feature tags for a page that names no component', function (): void {
+    $page = ($this->page)('forms/x', "---\ntitle: X\ndescription: A page.\n---\n\nBody.\n");
+
+    $this->writer->write($page, [], $this->out);
+
+    preg_match('/\A---\n(.*?)\n---\n/s', ($this->written)('forms/x'), $frontMatter);
+
+    expect(Yaml::parse($frontMatter[1] ?? ''))->not->toHaveKey('featureTags');
+});
+
+it('fails when the page a feature tag links does not exist', function (): void {
+    ($this->page)('forms/fields', "---\ntitle: Field features\ndescription: A page.\n---\n");
+    $page = ($this->page)('forms/select', "---\ntitle: Select\ndescription: A page.\ncomponent: Sylament\\Forms\\Components\\Select\n---\n\nBody.\n");
+
+    expect(fn() => $this->writer->write($page, [], $this->out))
+        ->toThrow(CompileError::class, 'forms/select.md:1: the link validation.md#common-constraints targets forms/validation.md, which does not exist');
 });

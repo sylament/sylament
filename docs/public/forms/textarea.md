@@ -1,6 +1,7 @@
 ---
 title: Textarea
 description: A multi-line field for longer text such as messages and notes.
+component: Sylament\Forms\Components\Textarea
 ---
 
 `Textarea` is a multi-line form field for longer text such as messages and notes, and the forms package (`sylament/forms`) provides it.
@@ -17,18 +18,13 @@ The notes field starts four lines high and grows as the user adds lines.
 
 <Example name="forms/textarea/autosize" />
 
-## More options
-
 | Method | What it does |
 | --- | --- |
-| `cols()` | Sets the width of the field in characters. |
-| `disableGrammarly()` | Asks the Grammarly browser extension to leave the field alone. |
-| `minLength()` | Sets the fewest characters the field accepts. See [Text input](text-input.md#validating-the-value). |
-| `maxLength()` | Sets the most characters the field accepts. See [Text input](text-input.md#validating-the-value). |
-| `length()` | Requires an exact length. |
-| `autocomplete()` | Sets the browser's autocomplete hint for the field. |
-| `readOnly()` | Shows the value without letting the user change it. |
-| `readOnlyOn()` | Makes the field read-only during the operations you name, such as `edit`. |
-| `trim()` | Removes the whitespace around the value before it is validated and saved. |
-| `stripCharacters()` | Removes the given characters from the value before it is validated and saved. |
-| `extraInputAttributes()` | Adds HTML attributes to the `<textarea>` element. |
+| `cols()` | Sets the `cols` attribute, a width in characters, which shows only where your own CSS lifts the field's full width. |
+
+## Turning off Grammarly
+
+`disableGrammarly()` asks the Grammarly browser extension to leave the field alone, for text that is no prose, such as code or a list of keywords.
+The keywords field looks like any other, and the extension marks nothing in it.
+
+<Example name="forms/textarea/grammarly" />

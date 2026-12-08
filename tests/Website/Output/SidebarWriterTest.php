@@ -33,8 +33,14 @@ it('writes the introduction as docs', function (): void {
     expect(($this->written)(new Navigation([($this->page)('index')])))->toBe([['slug' => 'docs']]);
 });
 
-it('writes a group as a label with its items', function (): void {
+it('writes a group as a label with its items, its package overview labeled Overview', function (): void {
     $navigation = new Navigation([new NavigationGroup('Forms', [($this->page)('forms/index'), ($this->page)('forms/text-input')])]);
 
-    expect(($this->written)($navigation))->toBe([['label' => 'Forms', 'items' => [['slug' => 'docs/forms'], ['slug' => 'docs/forms/text-input']]]]);
+    expect(($this->written)($navigation))->toBe([['label' => 'Forms', 'items' => [['slug' => 'docs/forms', 'label' => 'Overview'], ['slug' => 'docs/forms/text-input']]]]);
+});
+
+it('labels no deeper index page Overview', function (): void {
+    $navigation = new Navigation([new NavigationGroup('Styling', [($this->page)('styling/themes/index')])]);
+
+    expect(($this->written)($navigation))->toBe([['label' => 'Styling', 'items' => [['slug' => 'docs/styling/themes']]]]);
 });

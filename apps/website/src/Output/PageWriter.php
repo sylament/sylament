@@ -10,6 +10,7 @@ use LogicException;
 use Sylament\Website\CompileError;
 use Sylament\Website\Example\RenderedExample;
 use Sylament\Website\Page\AlertConverter;
+use Sylament\Website\Page\FieldFeatures;
 use Sylament\Website\Page\LinkRewriter;
 use Sylament\Website\Page\Page;
 use Sylament\Website\Page\Tag;
@@ -78,6 +79,13 @@ final readonly class PageWriter
             'editUrl' => self::EDIT_URL . $page->path . '.md',
         ];
 
+        if ($page->component !== null) {
+            $frontMatter['featureTags'] = array_map(fn(array $row): array => [
+                'label' => $row['label'],
+                'links' => array_map(fn(array $link): array => ['label' => $link['label'], 'href' => $this->siteUrl($page, $link['href'], 1)], $row['links']),
+            ], self::featureTags($page));
+        }
+
         $this->filesystem->dumpFile(
             "{$out}/content/docs/{$page->path}.md",
             "---\n" . Yaml::dump($frontMatter) . "---\n\n" . $this->alertConverter->convert($markdown),
@@ -112,6 +120,27 @@ final readonly class PageWriter
     }
 
     /**
+     * The rows of tags under a field page's title, each link relative to the page's folder, as its body writes one.
+     *
+     * @return list<array{label: string, links: list<array{label: string, href: string}>}> none for a page that names no component
+     */
+    public static function featureTags(Page $page): array
+    {
+        if ($page->component === null) {
+            return [];
+        }
+
+        return array_map(static fn(array $row): array => [
+            'label' => $row['label'],
+            'links' => array_map(static function (array $tag) use ($page): array {
+                [$target, $fragment] = explode('#', $tag['target'], 2);
+
+                return ['label' => $tag['label'], 'href' => Path::makeRelative($target, dirname($page->path)) . '#' . $fragment];
+            }, $row['tags']),
+        ], FieldFeatures::rows($page->component));
+    }
+
+    /**
      * A fenced code block, its fence longer than any run of backticks in the code.
      */
     public static function fence(RenderedExample $example): string
@@ -137,23 +166,36 @@ final readonly class PageWriter
         usort($links, static fn(array $first, array $second): int => $second[1] <=> $first[1]);
 
         foreach ($links as [$href, $start, $end]) {
-            $line = $page->bodyLine + mb_substr_count(mb_strcut($markdown, 0, $start), "\n");
-            $url = $this->linkRewriter->rewrite($href, $page->path, $line);
+            $url = $this->siteUrl($page, $href, $page->bodyLine + mb_substr_count(mb_strcut($markdown, 0, $start), "\n"));
 
-            if ($url === $href) {
-                continue;
+            if ($url !== $href) {
+                $markdown = mb_strcut($markdown, 0, $start) . $url . mb_strcut($markdown, $end);
             }
-
-            $target = Path::canonicalize(dirname($page->path . '.md') . '/' . explode('#', $href, 2)[0]);
-
-            if (! is_file("{$this->sourceRoot}/{$target}")) {
-                throw new CompileError($page->path . '.md', $line, "the link {$href} targets {$target}, which does not exist");
-            }
-
-            $markdown = mb_strcut($markdown, 0, $start) . $url . mb_strcut($markdown, $end);
         }
 
         return $markdown;
+    }
+
+    /**
+     * A relative page link's site URL, once its target exists; any other href unchanged.
+     *
+     * @param int $line the link's line in the page's file, for the error
+     */
+    private function siteUrl(Page $page, string $href, int $line): string
+    {
+        $url = $this->linkRewriter->rewrite($href, $page->path, $line);
+
+        if ($url === $href) {
+            return $url;
+        }
+
+        $target = Path::canonicalize(dirname($page->path . '.md') . '/' . explode('#', $href, 2)[0]);
+
+        if (! is_file("{$this->sourceRoot}/{$target}")) {
+            throw new CompileError($page->path . '.md', $line, "the link {$href} targets {$target}, which does not exist");
+        }
+
+        return $url;
     }
 
     /**

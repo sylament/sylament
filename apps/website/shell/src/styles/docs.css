@@ -146,6 +146,64 @@ h1#_top,
   }
 }
 
+/* 10. The feature tags under a field page's title */
+.content-panel > .sl-container > .sy-docs-tags {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  gap: 0.45rem 0.85rem;
+  margin-top: 0.75rem;
+}
+
+.content-panel > .sl-container > .sy-docs-tags > dt {
+  color: var(--site-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.content-panel > .sl-container > .sy-docs-tags > dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.content-panel > .sl-container > .sy-docs-tags > dd > a {
+  display: inline-flex;
+  padding: 0.05rem 0.6rem;
+  border: 2px solid var(--site-outline);
+  border-radius: var(--site-radius-full);
+  box-shadow: 2px 2px 0 var(--site-shadow);
+  background-color: var(--site-chip);
+  color: var(--site-heading);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.content-panel > .sl-container > .sy-docs-tags > dd > a:first-child {
+  border-color: var(--site-link);
+  box-shadow: 2px 2px 0 var(--site-link);
+  background-color: var(--site-card);
+  color: var(--site-link);
+}
+
+.content-panel > .sl-container > .sy-docs-tags > dd > a:hover {
+  box-shadow: 3px 3px 0 var(--site-shadow);
+  transform: translate(-1px, -1px);
+}
+
+.content-panel > .sl-container > .sy-docs-tags > dd > a:first-child:hover {
+  box-shadow: 3px 3px 0 var(--site-link);
+}
+
+.content-panel > .sl-container > .sy-docs-tags > dd > a:focus-visible {
+  outline: 3px solid var(--site-link);
+  outline-offset: 2px;
+}
+
 /* The live examples */
 .sy-docs-example {
   display: flex;

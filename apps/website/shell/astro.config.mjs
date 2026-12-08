@@ -19,6 +19,7 @@ export default defineConfig({
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/sylament/sylament" }],
       head,
       customCss: ["./src/styles/tokens.css", "./src/styles/docs.css"],
+      components: { PageTitle: "./src/components/PageTitle.astro" },
       expressiveCode: {
         styleOverrides: {
           borderColor: "var(--site-outline)",

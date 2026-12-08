@@ -38,16 +38,9 @@ These names and their palettes are listed in [Colors](../styling/colors.md).
 ## Formatting values
 
 `money()` formats a number as an amount in the currency you name, as the price column does with `EUR`.
+`date()` formats the value as a date, `dateTime()` as a date and time, and `numeric()` as a plain number.
 
 ## Adding a description
 
 `description()` adds a second, smaller line under the value.
 Its closure can take the row's `$record`, so the line can combine several of the record's values.
-
-## More options
-
-| Method | What it does |
-| --- | --- |
-| `date()` | Formats the value as a date. |
-| `dateTime()` | Formats the value as a date and time. |
-| `numeric()` | Formats the value as a plain number. |

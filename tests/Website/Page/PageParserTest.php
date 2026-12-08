@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Sylament\Forms\Components\Field;
+use Sylament\Forms\Components\Select;
+use Sylament\Schemas\Components\Section;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\CompileError;
 use Sylament\Website\Page\PageParser;
@@ -148,3 +151,28 @@ it('refuses a description of more than one line', function (): void {
     expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
         ->toThrow(CompileError::class, 'forms/x.md:1: the frontmatter needs a one-line description');
 });
+
+it('reads the form field a page names in its component key', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/select.md', "---\ntitle: Select\ndescription: A page.\ncomponent: Sylament\\Forms\\Components\\Select\n---\n\nBody.\n");
+
+    expect(new PageParser()->parse($this->sourceRoot, 'forms/select.md')->component)->toBe(Select::class);
+});
+
+it('reads no component from a page without the key', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\nBody.\n");
+
+    expect(new PageParser()->parse($this->sourceRoot, 'forms/x.md')->component)->toBeNull();
+});
+
+it('refuses a component that is no form field', function (string $component, string $message): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\ncomponent: {$component}\n---\n\nBody.\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:1: ' . $message);
+})->with([
+    'an empty value' => ['', "the frontmatter's component needs a class name"],
+    'a list' => ['[Select]', "the frontmatter's component needs a class name"],
+    'no class' => ['Sylament\Forms\Components\Selectt', "the frontmatter's component Sylament\\Forms\\Components\\Selectt is no class"],
+    'a component that is no field' => [Section::class, "the frontmatter's component Sylament\\Schemas\\Components\\Section is no subclass of Sylament\\Forms\\Components\\Field"],
+    'the field base class' => [Field::class, "the frontmatter's component Sylament\\Forms\\Components\\Field is no subclass of Sylament\\Forms\\Components\\Field"],
+]);

@@ -18,8 +18,12 @@ If you know Filament, read [Coming from Filament](getting-started/coming-from-fi
 
 ## Components and guides
 
+- [Forms](forms/index.md): the fields of a form, and where a form lives in a panel.
+- [Field features](forms/fields.md): the label, helper text, default value and other features form fields share.
 - [Text input](forms/text-input.md): a single-line field for text, email addresses and passwords.
+- [Select](forms/select.md): a field for choosing one or several options from a list.
 - [Textarea](forms/textarea.md): a multi-line field for longer text such as messages and notes.
+- [Validation](forms/validation.md): the constraints a field checks, such as a required value or a length.
 - [Layout](schemas/layout.md): sections and tabs that group the fields of a form.
 - [Table columns](tables/columns.md): a table of records with text columns, badges and formatted prices.
 - [Modals](actions/modals.md): an action that asks for confirmation before it runs.

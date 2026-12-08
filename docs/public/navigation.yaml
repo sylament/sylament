@@ -8,8 +8,12 @@
     - panels/pages
 - label: Forms
   pages:
+    - forms/index
+    - forms/fields
     - forms/text-input
+    - forms/select
     - forms/textarea
+    - forms/validation
 - label: Tables
   pages:
     - tables/columns

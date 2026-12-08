@@ -1,0 +1,23 @@
+---
+import Default from "@astrojs/starlight/components/PageTitle.astro";
+
+const { featureTags } = Astro.locals.starlightRoute.entry.data;
+---
+
+<Default><slot /></Default>
+{
+  featureTags && (
+    <dl class="sy-docs-tags" data-pagefind-ignore>
+      {featureTags.map((row) => (
+        <>
+          <dt>{row.label}</dt>
+          <dd>
+            {row.links.map((link) => (
+              <a href={link.href}>{link.label}</a>
+            ))}
+          </dd>
+        </>
+      ))}
+    </dl>
+  )
+}

@@ -317,7 +317,7 @@ it('writes llms.txt in navigation order with one heading per group, and sidebar.
         ->and($sidebar)->toBe([
             ['slug' => 'docs'],
             ['label' => 'Tables', 'items' => [['slug' => 'docs/tables/columns']]],
-            ['label' => 'Forms', 'items' => [['slug' => 'docs/forms'], ['slug' => 'docs/forms/text-input']]],
+            ['label' => 'Forms', 'items' => [['slug' => 'docs/forms', 'label' => 'Overview'], ['slug' => 'docs/forms/text-input']]],
         ]);
 });
 

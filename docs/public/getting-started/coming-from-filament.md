@@ -46,7 +46,7 @@ Each name in the table replaces Filament's name on the classes or commands it li
 | `InteractsWithTable` (trait), `HasTable` (interface) | `HasTable` (trait), `InteractsWithTable` (interface) | a live component that hosts a table |
 | `rule()`, `rules()` | `constraint()`, `constraints()` | fields |
 | `rules()` | `constraints()` | editable table columns |
-| `nestedRecursiveRule()`, `nestedRecursiveRules()` | `nestedRecursiveConstraint()`, `nestedRecursiveConstraints()` | `Select`, `CheckboxList`, `ToggleButtons`, `TagsInput` and `FileUpload` |
+| `nestedRecursiveRule()`, `nestedRecursiveRules()` | `nestedRecursiveConstraint()`, `nestedRecursiveConstraints()` | fields that hold a list, as [Validation](../forms/validation.md#validating-each-value) names them |
 | `validationMessages()` keys such as `'required'` and `'max'` | constraint classes such as `RequiredValue::class` and `Length::class` | fields and editable table columns |
 | `unique()` and `exists()` arguments `table:`, `column:` and `modifyRuleUsing:` | `entity:`, `property:` and `modifyQueryUsing:` | fields |
 | `model()` | `record()` | `Schema` and its components |

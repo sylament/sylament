@@ -1,6 +1,6 @@
 # The website
 
-Why the public docs' pages are written as they are, why the docs are a PHP compiler in front of a replaceable Starlight shell, why its pages are served from Cloudflare in front of a stateless PHP backend, and why each part works as it does. The owner's one-time steps are in [Operating the site](#operating-the-site). The rules an author follows are in `.claude/rules/public-docs.md` and `.claude/rules/public-docs-writing.md`, and the rules for the compiler, the shell and the server in `.claude/rules/website-server.md`.
+Why the public docs' pages are written as they are, why the docs are a PHP compiler in front of a replaceable Starlight shell, why its pages are served from Cloudflare in front of a stateless PHP backend, and why each part works as it does. The owner's one-time steps are in [Operating the site](#operating-the-site). The rules an author follows are in `.claude/rules/public-docs.md`, `.claude/rules/public-docs-writing.md` and, for the forms pages, `.claude/rules/public-docs-forms.md`, and the rules for the compiler, the shell and the server in `.claude/rules/website-server.md`.
 
 ## What the docs have to do
 
@@ -30,7 +30,8 @@ It owes the name once its trail row is done, because a developer takes a page as
 
 Each name is explained on one page, the page of the class or concept that declares it, and every other page links there.
 Django's guide for documentation writers asks for the same thing, a link to the reference in place of a second copy, because the copy nobody updates is the one that goes stale.
-A method that only a few components share has no declaring page of its own, so its home is the page of its concept when one exists, and otherwise the page of the most used component that has it; the others give it a row of their `## More options` table, which keeps the method findable on each page without a second explanation.
+A method that only a few components share has no declaring page of its own, so its home is the page of its concept when one exists, and otherwise the page of the most used component that has it; the others name it in the section it fits, linked to its home, which keeps the method findable on each page without a second explanation.
+Form fields are the exception, for the reasons in [Why shared field features have one page](#why-shared-field-features-have-one-page).
 Another page may still use the name in an example, since an example shows where a feature fits and explains nothing.
 A section that sits on a page other than its home, because its home has not been written, stays there until a docs pass writes that page: moving it nowhere would leave its names on no page at all.
 
@@ -39,6 +40,32 @@ A getter reads back what a fluent method set; an application configures a compon
 A method an application overrides in a class it extends, such as a page's `getHeaderActions()`, is typed by the developer and is owed whatever its prefix.
 `@internal` members carry no promise at all.
 The names an application uses to restyle or override a component (blocks, partial paths, `sy-` classes, render hooks, controller identifiers, browser events) are promised names with a different reader, the developer who customises, and they get pages of their own so that a component page stays the length of what most applications need.
+
+## Why shared field features have one page
+
+A form field inherits most of its names from `Field` and shares many of the rest with a few other fields through traits: affixes, read-only, trimming, a step, attributes on the input.
+Homed on the most used component that has them, those names moved whenever a page was written, had no home while that component had no page, landed on Select for features that act only inside a repeater, and filled each other composer's page with a row per name (twelve for affixes alone).
+Field features (`forms/fields.md`) holds them instead, one section per feature, each naming the fields that have it, and Validation (`forms/validation.md`) holds every constraint.
+The page runs to about the size of the Select page, so it is neither thin nor a dump.
+The alternatives lost on measurable points: the overview would grow from one screen into the longest forms page with two purposes, a page per feature would average eight lines and double the sidebar, and copies on every field page drift, as Filament's tags input shows by composing affixes its page never documents.
+Mantine's input page and MUI's form control point to a shared base page the same way, and Diátaxis asks reference to follow the structure of the machinery, here the class tree.
+
+Both pages open with a group of what every field has (`## Common features`, `## Common constraints`), a `###` per feature, and then give a `##` to each feature only some fields have, so the page's own outline tells a developer which sections apply to every field.
+A field page shows its features as tags under its title: "Common features" and a tag per section of Field features its field has, then "Common constraints" and a tag per section of Validation, because a field's developer must learn that a feature exists without a row per name, and a list under the title is seen before the first example.
+Nobody writes the tags: the page names its class in its `component` frontmatter, and the compiler maps the class's traits to sections through its section map, so a trait that gains a composer changes the tags of every field page it reaches with no page edit.
+The compiler writes them into the page's frontmatter, and the shell's one component override, Starlight's `PageTitle`, renders them beneath the title and above the title block's rule, where Starlight renders no Markdown; a replaced shell renders the same data its own way or ignores it.
+The Markdown copy carries the same tags as a line of links, because an AI agent reads no HTML.
+The tags take the site's outlined sticker look in the grey of inline code, with the common tag of each row outlined in the link color, so the page keeps one yellow, the current sidebar item.
+The fields a section names are a fact the code also holds, so `tests/Architecture/FieldFeaturesTest.php` derives them from it, and the first trait to gain a composer fails the suite until the section says so.
+`disabled()`, `hidden()`, `visible()`, `default()` and `live()` are declared by schemas for every component, and still have sections there, because a form developer looks for them among the field's features and no schemas page explains them to that reader.
+Three kinds of names stay off the page: the options family on Select until a second option field has a page, since its examples need an option field; a name that behaves differently per field, since a shared section would fill with exceptions; and a name that acts only inside a repeater, which belongs to the Repeater page.
+A feature graduates to a page of its own once its section passes about one screen, and the page splits past about 250 lines, 20 sections or 16 previews, the sizes past which a reference page stops being skimmable on a phone, whose table of contents is a dropdown.
+
+## Why every name lives in its feature's section
+
+A page has no table of leftover options at its end: each name sits in the section of the feature it belongs to, because a developer looks for a name beside the feature it changes, and a table at the end of a page collects names from every feature into one list that a developer reading a section never reaches.
+A rarer name gets an example of its own after its section's main one, because a developer tries a name in its preview, and a name with a preview shows what it does faster than a sentence; two mirror methods, such as `prefixAction()` and `suffixAction()`, share one, since the second preview would show nothing new.
+Only a name no preview can show becomes a row of a small table that ends its section: one that acts only when the form creates, edits or views a record, a timing, an action the docs host cannot run, or a name with no visible effect.
 
 ## Why a section lands with its change, and a new page waits
 
@@ -49,13 +76,14 @@ It is therefore written in a docs pass, and a feature whose page does not exist 
 
 ## Why the order is a list
 
-Starlight can generate a sidebar group from a folder, and it sorts the pages of that folder by file id, which is alphabetical, while a package's pages are meant to run from its overview through its shared-options page and its components, the most used first, to its testing page.
+Starlight can generate a sidebar group from a folder, and it sorts the pages of that folder by file id, which is alphabetical, while a package's pages are meant to run from its overview through its features page and its components, the most used first, and its concept pages, to its testing page.
 Starlight's own way to change that order is a `sidebar.order` number in each page's frontmatter, which would put a Starlight key into every page and spread one order over as many files as there are pages.
 The order is content: which package comes first, and which of its components most applications reach for, is a decision about the docs and not about how a shell presents them.
 It therefore lives with the pages, in `docs/public/navigation.yaml`, as one list that the change adding a page edits and a reviewer reads whole.
 The compiler reads the list and writes its order twice, to `sidebar.json`, which the shell reads and hands to Starlight unchanged, and to `llms.txt`, so the sidebar and the index an AI agent reads cannot disagree, and a replaced shell would receive the same order.
 The list is checked in `composer test`, through `docs:check`: the compile fails on a page the list lacks, on a listed page that has no file, on a page listed twice and on a group without pages, where an order kept in the shell's configuration would be read by the site build alone.
 A sidebar entry names its page by slug and carries no label, so Starlight labels it with the page's title, and the list holds no second copy of a title.
+A package's overview is the one exception: inside its group, whose label is the package's name, the compiler labels it Overview, because its title is that same name and the sidebar would read "Forms > Forms"; the title still heads the page, the tab, search and `llms.txt`.
 `llms.txt` writes the pages that stand outside a group first, under one heading, so the compile also refuses such a page after a group: the sidebar would show it where it is listed, and `llms.txt` before every group.
 A group without pages is refused, and a folder is created only with its first page, because an empty group in a sidebar promises pages that do not exist.
 
@@ -230,7 +258,7 @@ An exact entry exempts nothing newer, and since pnpm compares each version's own
 The website has two kinds of page, Starlight's docs and the standalone page at `/`, and both read one file, `shell/src/styles/tokens.css`: the Plum scale and the `--site-*` roles, light by default and dark under `data-theme="dark"`, inside `@media screen` so that print keeps the light values.
 A value the panel owns (its greys, its radii, its font) is read through the panel's `--sy-*` variable with the same value as the fallback, because the docs load support's stylesheet and the page at `/` does not: linking 360 KB of panel CSS there for five greys was the alternative.
 
-`docs.css` sets Starlight's variables first, since they carry the colours, both font stacks and the heading sizes without a selector, and adds a rule only where no variable reaches: the heading face, the 3 px structural lines, the search box, the two yellow current items, the card around the table of contents, the wordmark's height and inline code's corner.
+`docs.css` sets Starlight's variables first, since they carry the colours, both font stacks and the heading sizes without a selector, and adds a rule only where no variable reaches: the heading face, the 3 px structural lines, the search box, the two yellow current items, the card around the table of contents, the wordmark's height, inline code's corner and the feature tags under a field page's title.
 The file is unlayered, as Starlight loads custom CSS, so it beats Starlight's layers without repeating their selectors, and for the same reason it would beat Sylament's own layers inside a preview.
 Every selector therefore starts at a Starlight structure and none may match inside `.not-content`; a preview keeps the panel's look, and the check for it is a browser one, comparing a preview's computed styles before and after a change to this file.
 A heading size is set only from 50em up, where Starlight raises its own, because an unlayered value would otherwise override Starlight's smaller phone sizes as well.

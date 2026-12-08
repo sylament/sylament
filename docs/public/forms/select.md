@@ -1,0 +1,242 @@
+---
+title: Select
+description: A field for choosing one or several options from a list.
+component: Sylament\Forms\Components\Select
+---
+
+`Select` is a form field for choosing one or several options from a list, and the forms package (`sylament/forms`) provides it.
+Create one with `Select::make()` and the name of its state, the value the field holds.
+Pass `options()` an array of values and their labels.
+Your server accepts only those values when the form is validated.
+The example shows a status field with three options.
+
+<Example name="forms/select/simple" />
+
+## Changing the placeholder
+
+`Select` shows "Select an option" while nothing is chosen: as the first, empty option of the browser's list, and on the dropdown control's button.
+Choosing the empty option, or the clear button of the dropdown control, clears the field.
+`placeholder()`, which [Field features](fields.md#adding-a-placeholder) explains for every field, replaces the text.
+The plan field reads "Choose a plan" until you choose an option.
+
+<Example name="forms/select/placeholder" />
+
+`selectablePlaceholder(false)` removes the empty option and the clear button, so the user cannot clear the field once an option is chosen.
+A native select then shows its first option while the field holds no value, so give the field a `default()`.
+The plan field starts on "Free" and offers no empty choice.
+
+<Example name="forms/select/selectable-placeholder" />
+
+## Taking the options from an enum
+
+`options()` also accepts the class name of a backed enum, and each case becomes an option whose value is the case's backing value.
+An option's label comes from the case's `getLabel()` method when the enum implements `Sylament\Support\Contracts\HasLabel`, and is the case name otherwise.
+The field's state is then the enum case, as `enum()` makes it on any field.
+The example shows a status field whose options are the cases of a `PostStatus` enum, labeled by its `getLabel()` method.
+
+<Example name="forms/select/enum" />
+
+## Searching the options
+
+`searchable()` adds a search box to the field's list, and typing filters the options by their labels in the browser.
+A searchable select replaces the browser's own `<select>` element with Sylament's dropdown control.
+The example shows a country field whose list narrows as you type.
+
+<Example name="forms/select/searchable" />
+
+`searchPrompt()` replaces the "Start typing to search..." text of the search box, and `noSearchResultsMessage()` the message shown when the typed text matches no option.
+`noOptionsMessage()` replaces the message shown when the list holds no option at all.
+The country field's search box reads "Search countries", typing "xy" shows "No country matches your search.", and the empty assignee list shows its own message.
+
+<Example name="forms/select/search-messages" />
+
+`searchValues()` also matches what the user types against the option values, and `searchLabels(false)` stops matching it against the labels.
+Typing "czk" in the currency field offers Czech koruna by its value, `CZK`.
+
+<Example name="forms/select/search-values" />
+
+`optionsLimit()` sets how many options the dropdown control lists at once, 50 by default, and typing searches every option.
+The country field lists its first five countries, and typing "slo" finds Slovakia.
+
+<Example name="forms/select/options-limit" />
+
+## Selecting multiple options
+
+`multiple()` lets the user choose several options, and the field's state becomes the list of their values.
+The chosen options show as chips, each with a button that removes it, and the list has a search box without a call to `searchable()`.
+Your server checks each value of the list against the options.
+The example shows a tags field where you can choose several tags.
+
+<Example name="forms/select/multiple" />
+
+`reorderable()` lets the user drag the chips into order, and the field's state keeps that order.
+The skills field starts with three chips, which you can drag into a new order.
+
+<Example name="forms/select/reorderable" />
+
+`maxItemsMessage()` replaces the message the dropdown control shows when the user chooses more options than `maxItems()` allows, a limit that [Validation](validation.md#limiting-the-number-of-items) explains.
+The tags field accepts two tags, and a third choice shows "Choose at most two tags." in the list.
+
+<Example name="forms/select/max-items-message" />
+
+## Taking the options from a relationship
+
+`relationship()` takes the options from an association of the form's Doctrine entity, as Doctrine's [Association Mapping](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/association-mapping.html) defines it.
+Its first argument names the association, and its second the property of the related entity that labels each option.
+The create and edit pages of a resource, which [Forms](index.md) describes, save the chosen entity to the association when they save the record.
+A to-many association needs `multiple()`, and the entity needs an adder and a remover for it, such as `addTag()` and `removeTag()`, as `make:entity` generates them.
+`searchable()` searches the label property in your database, and a `multiple()` select searches without it.
+A searching select lists no option until the user types, unless `preload()` lists the first 50.
+A single select without `searchable()` lists every row of the related table.
+The example shows the form of a post resource, which chooses one author and several tags:
+
+```php
+use App\Entity\Post;
+use Sylament\Forms\Components\Select;
+use Sylament\Panels\Resources\Resource;
+use Sylament\Schemas\Schema;
+
+final class PostResource extends Resource
+{
+    protected static ?string $recordClass = Post::class;
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            Select::make('author')
+                ->relationship('author', 'name')
+                ->searchable()
+                ->preload(),
+            Select::make('tags')
+                ->relationship('tags', 'name')
+                ->multiple()
+                ->preload(),
+        ]);
+    }
+}
+```
+
+> [!WARNING]
+> `relationship()` replaces the closures of `getSearchResultsUsing()`, `getOptionLabelUsing()`, `getOptionLabelsUsing()`, `getSelectedRecordUsing()`, `createOptionUsing()`, `updateOptionUsing()` and `fillEditOptionActionFormUsing()` that are set before it.
+> Call those methods after `relationship()`, or the field ignores them.
+
+| Method | What it does |
+| --- | --- |
+| `relationship(modifyQueryUsing: …)` | Narrows the related entities through a closure that receives the Doctrine `QueryBuilder` as `$query`, whose root alias is `record`. |
+| `relationship(ignoreRecord: true)` | Leaves the edited entity out of the options of an association to its own class. |
+| `searchable(['name', 'email'])` | Searches the listed properties of the related entity in place of the label property. |
+| `getOptionLabelFromRecordUsing()` | Builds each option's label from the related entity, received as `$record`, in place of the label property. |
+| `forceSearchCaseInsensitive()` | Makes the database search ignore case. |
+| `getSelectedRecordUsing()` | Returns the entity that the stored value stands for. |
+
+## Creating and editing options from the field
+
+With `relationship()`, `createOptionForm()` adds a button beside the field that opens a modal holding the fields you pass.
+Submitting the modal saves a new related entity, selects it in the field and adds it to the options.
+The new entity is saved when the user submits the modal, even if the user then leaves the main form unsaved.
+The related entity must have a constructor without required arguments, and each modal field must match one of its writable properties.
+A select without `relationship()`, or whose entity takes constructor arguments, saves the option through `createOptionUsing()`.
+The example adds a button that creates an author with a name and an email address:
+
+```php
+use Sylament\Forms\Components\Select;
+use Sylament\Forms\Components\TextInput;
+
+Select::make('author')
+    ->relationship('author', 'name')
+    ->createOptionForm([
+        TextInput::make('name')
+            ->required(),
+        TextInput::make('email')
+            ->email()
+            ->required(),
+    ]);
+```
+
+| Method | What it does |
+| --- | --- |
+| `editOptionForm()` | Adds a button that edits the chosen related entity of a single select in a modal. |
+| `manageOptionForm()` | Sets one form for both `createOptionForm()` and `editOptionForm()`. |
+| `createOptionUsing()` | Saves the new option yourself: the closure receives the modal's values as `$data` and returns the new option's value. |
+| `updateOptionUsing()` | Saves the edited option yourself: the closure receives the modal's values as `$data`. |
+| `fillEditOptionActionFormUsing()` | Returns the values that fill the edit modal. |
+| `createOptionModalHeading()` | Replaces the heading of the modal that creates an option. |
+| `editOptionModalHeading()` | Replaces the heading of the modal that edits an option. |
+| `createOptionAction()` | Changes the action behind the create button, received as `$action`. |
+| `editOptionAction()` | Changes the action behind the edit button, received as `$action`. |
+| `manageOptionActions()` | Changes both option actions, received as `$action`. |
+
+## Searching options on your server
+
+`getSearchResultsUsing()` makes a `searchable()` select ask your server for the options that match what the user types.
+Use it for a list too long to send to the browser.
+Its closure receives the typed text as `$search` and returns the matching options, keyed by value.
+`getOptionLabelUsing()` returns the label of the stored value, received as `$value`, which the field shows and your server uses to accept a submitted value.
+On a `multiple()` select, `getOptionLabelsUsing()` returns the labels of the stored values, received as `$values`.
+Each search waits for one second after the last keystroke, which `searchDebounce()` changes in milliseconds.
+The example searches four people by name, and typing "gr" offers Grace Hopper.
+
+<Example name="forms/select/search-results" />
+
+The example keeps the people in a constant, where an application queries its database in both closures.
+
+| Method | What it does |
+| --- | --- |
+| `searchingMessage()` | Replaces the message shown while your server searches. |
+
+## Grouping the options
+
+`options()` groups options under a heading when you pass a nested array: each key of the outer array labels the group of options it holds.
+The example shows a team field whose options are grouped under "Engineering" and "Operations".
+
+<Example name="forms/select/grouped" />
+
+## Disabling options
+
+`disableOptionWhen()` disables each option for which its closure returns `true`.
+The closure receives the option's value as `$value` and its label as `$label`.
+Your server refuses a disabled option when a request submits it.
+The example shows a priority field whose "Urgent" option cannot be chosen.
+
+<Example name="forms/select/disabled-options" />
+
+| Method | What it does |
+| --- | --- |
+| `disableOptionsWhenSelectedInSiblingRepeaterItems()` | Inside a repeater, disables an option that another item already holds, in place of any `disableOptionWhen()`. |
+| `fixIndistinctState()` | Inside a repeater, takes a value chosen in one item away from every other item that holds it. |
+
+## Offering a yes-or-no choice
+
+`boolean()` sets the options to "Yes" and "No", and the field's state to `true`, `false`, or `null` while nothing is chosen.
+Its `trueLabel`, `falseLabel` and `placeholder` arguments replace the three labels the user sees.
+The example shows a "Featured" field with a "-" placeholder and the options "Yes" and "No".
+
+<Example name="forms/select/boolean" />
+
+## Using the dropdown control
+
+`Select` renders the browser's own `<select>` element unless `searchable()`, `multiple()` or `allowHtml()` replaces it with Sylament's dropdown control.
+`native(false)` renders the dropdown control for any select.
+The example shows a timezone field that opens Sylament's dropdown in place of the browser's list.
+
+<Example name="forms/select/custom-control" />
+
+`allowHtml()` renders the option labels as HTML in the dropdown control.
+The severity field shows the first word of each option in bold.
+
+<Example name="forms/select/html-labels" />
+
+> [!WARNING]
+> `allowHtml()` renders every label as it is, so escape any text a user entered before it reaches a label.
+> An unescaped label can run a script in your panel.
+
+`position()` opens the dropdown control always above the field (`'top'`) or always beneath it (`'bottom'`).
+Without it, the dropdown opens beneath the field and flips when the screen has no room.
+The timezone field opens its list above the field.
+
+<Example name="forms/select/position" />
+
+`wrapOptionLabels(false)` keeps each option label of the dropdown control on one line.
+The shipping field shows each long label on one line, ending in an ellipsis where the dropdown is too narrow.
+
+<Example name="forms/select/unwrapped-labels" />

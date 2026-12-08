@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\Testing\TestAction;
+use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\DomCrawler\Crawler;
@@ -11,6 +13,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 beforeEach(function (): void {
     DocsKernel::useSource(WorkerDirectory::path() . '/website/schema-example', [
         'forms/validated.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn [\n    TextInput::make('name')->required()->minLength(3),\n    TextInput::make('city')->live(),\n];\n",
+        'forms/actions.php' => "<?php\n\nuse Sylament\\Actions\\Action;\nuse Sylament\\Forms\\Components\\TextInput;\nuse Sylament\\Schemas\\State\\Set;\n\nreturn TextInput::make('code')\n    ->hintActions([\n        Action::make('generate')\n            ->action(fn(Set \$set) => \$set('code', 'ABC-123')),\n        Action::make('explain')\n            ->modalHeading('Explain the code')\n            ->schema([TextInput::make('note')->required()])\n            ->action(fn(array \$data, Set \$set) => \$set('code', \$data['note'])),\n    ]);\n",
         'forms/searched.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\n\nreturn Select::make('assignee')\n    ->searchable()\n    ->getSearchResultsUsing(fn(string \$search): array => ['grace-hopper' => \"Grace Hopper ({\$search})\"]);\n",
     ]);
 
@@ -55,6 +58,31 @@ it('answers a field method the browser calls by the field key, which starts with
     expect($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'))->toBe([
         ['componentKey' => 'docs_page_1.assignee', 'method' => 'getSearchResultsForJs', 'fileKey' => null, 'result' => [['label' => 'Grace Hopper (gr)', 'value' => 'grace-hopper', 'isDisabled' => false]]],
     ]);
+});
+
+describe('a field action', function (): void {
+    beforeEach(function (): void {
+        $this->actionHost = fn() => $this->createLiveComponent('Docs:SchemaExample', ['example' => 'forms/actions', 'key' => 'docs_page_1']);
+    });
+
+    it('runs its closure when the browser mounts it by the field key', function (): void {
+        ($this->actionHost)()
+            ->callAction(TestAction::make('generate')->schemaComponent('code', schema: 'docs_page_1'))
+            ->assertFormSet(['code' => 'ABC-123']);
+    });
+
+    it('opens its modal on the page and runs with the modal fields, keeping them apart from the form', function (): void {
+        $tester = ($this->actionHost)()
+            ->mountAction(TestAction::make('explain')->schemaComponent('code', schema: 'docs_page_1'));
+
+        expect($tester->render()->crawler())->toContainElement(SupportSelectors::MODAL_HEADING, 'Explain the code')
+            ->toContainElement(SupportSelectors::OPEN_MODAL . ' input[id="mountedActionSchema0.note"]');
+
+        $tester->fillForm(['note' => 'Printed on the label'])
+            ->callMountedAction()
+            ->assertHasNoFormErrors()
+            ->assertFormSet(['code' => 'Printed on the label']);
+    });
 });
 
 it('hands the browser a state path for every field, since a live root only sets a model it was rendered with', function (): void {

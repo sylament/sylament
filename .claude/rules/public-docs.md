@@ -31,7 +31,7 @@ What a page owes, its shape, the sentences around an example and its voice are i
 
 The compiler picks the kind from the file, and keeps one name as either `<name>.php` or `<name>.html.twig`, never both.
 
-- **Schema:** the file returns a schema component or a non-empty list of them; it renders inline, in a schema keyed per example so its ids are unique on the page.
+- **Schema:** the file returns a schema component or a non-empty list of them; it renders inline, in a schema keyed per example so its ids are unique on the page, and its components' actions (a hint or affix action with a closure or a modal) run on the server, their modals opening over the whole docs page.
 - **Table:** the file returns a closure whose first parameter is typed `Table` and whose body only returns the configured table (`fn (Table $table): Table => $table->…`); it renders inline. Give it rows through `records()`, since the docs kernel has no Doctrine.
 - **Action:** the file returns an `Action`; it renders as its real button inline, and its modal opens over the whole docs page as in an application.
 - **Page:** the file declares a `Page` subclass marked `#[AsLiveComponent]` and returns its class name (`return Notes::class;`); it renders in a frame, through a docs panel that registers every page example by itself. Use a page example only when the reader needs the whole panel (navigation, layout), and show components inline everywhere else; keep each class name unique across `docs/public/`, which the compile checks.

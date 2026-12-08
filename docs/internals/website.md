@@ -158,6 +158,7 @@ The compile only proves the icons the pages drew, so `WebsiteIconCoverageTest` c
 
 A schema, table or action example needs a live host (`Docs:SchemaExample`, `Docs:TableExample`, `Docs:ActionExample`) to be live component roots.
 The compiler renders them through the kernel's test client, and the served kernel answers their live requests through the same classes, so the shown code stays the example file's configuration while the preview behaves as an application's does.
+Each host mounts actions as an application's page does, the schema host those of its components (a hint or affix action with a closure or a modal), so an example that holds one shows it working rather than a button that answers 500.
 
 ## Why the head contract
 

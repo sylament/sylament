@@ -87,8 +87,6 @@ Write the parts in this order.
 7. **The section's rarer names,** after its main example and before the next heading: an example of its own for each name a preview can show, with the sentence before it saying what the user sees (mirror methods share one: show one, name the other in that sentence), then a closing table with the columns `Method` and `What it does` for the names no preview can show, as the "Give every section one main example" line in the writing rule lists them. A name that fits no section of the page gets a section of its own.
 8. **Stop there,** by the "Stop a section" and "End a page" lines under "Page shape" in the writing rule.
 
-**Known limit:** a schema example cannot hold an action that runs on the server (a `hintAction()` or a `suffixAction()` with a modal or a closure), because its host mounts no actions: the button renders and answers 500 on a click. Show such an action as an action example, a file that returns the `Action`, or as a closing-table row; an action with only a `url()` renders as a link and works in a schema example.
-
 ## 4. Self-check
 
 Run the script on every page you changed, whole and as it is. Each hit is read, never fixed blindly: the script finds candidates, and the rule line decides.

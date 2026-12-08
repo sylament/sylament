@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Sylament\Website\Host;
 
 use LogicException;
+use Sylament\Actions\Concerns\HasActions;
+use Sylament\Actions\Contracts\InteractsWithActions;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Concerns\HasSchemas;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
@@ -19,12 +21,14 @@ use Symfony\UX\TwigComponent\Attribute\PostMount;
 
 /**
  * Hosts a schema example as a live form: the components its file returns, bound to `data`,
- * validated by `submit()` when the example asks for a submit button.
+ * validated by `submit()` when the example asks for a submit button, with their actions
+ * mounted and their modals opened over the page.
  */
 #[AsLiveComponent(name: 'Docs:SchemaExample', template: '@Docs/host/SchemaExample.html.twig')]
-final class SchemaExample implements InteractsWithSchemas
+class SchemaExample implements InteractsWithActions, InteractsWithSchemas
 {
     use DefaultActionTrait;
+    use HasActions;
     use HasSchemas {
         getSchema as private getDeclaredSchema;
         resolveSchemaByName as private resolveDeclaredSchemaByName;

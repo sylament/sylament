@@ -8,6 +8,7 @@ use RuntimeException;
 use Sylament\Website\Example\ExampleClassLoader;
 use Sylament\Website\Kernel;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Finder\Finder;
 
 /**
  * The docs application's own kernel, booted by `tests/Website/` through `KERNEL_CLASS` so a
@@ -27,8 +28,8 @@ final class DocsKernel extends Kernel
     }
 
     /**
-     * Registers the example files of `$files` (path under the source root => contents) as the
-     * docs source, and points the kernel's writable directory at the run's own.
+     * Registers the example files of `$files` (path under the source root => contents) and the
+     * real fixtures as the docs source, and points the kernel's writable directory at the run's own.
      *
      * @param array<string, string> $files
      */
@@ -37,7 +38,7 @@ final class DocsKernel extends Kernel
         $filesystem = new Filesystem();
         $filesystem->remove($directory);
 
-        foreach ($files as $path => $contents) {
+        foreach ([...self::fixtures(), ...$files] as $path => $contents) {
             $filesystem->dumpFile("{$directory}/source/{$path}", $contents);
         }
 
@@ -47,6 +48,24 @@ final class DocsKernel extends Kernel
         ExampleClassLoader::register(self::$source);
 
         $_SERVER['KERNEL_CLASS'] = $_ENV['KERNEL_CLASS'] = self::class;
+    }
+
+    /**
+     * The real `docs/public/fixtures/` files (path under the source root => contents): the docs
+     * kernel maps their entities, so every source root it boots on carries them.
+     *
+     * @return array<string, string>
+     */
+    public static function fixtures(): array
+    {
+        $root = dirname(__DIR__, 3) . '/docs/public';
+        $files = [];
+
+        foreach (Finder::create()->files()->in("{$root}/fixtures")->sortByName() as $file) {
+            $files['fixtures/' . $file->getRelativePathname()] = $file->getContents();
+        }
+
+        return $files;
     }
 
     public static function restore(): void

@@ -20,6 +20,9 @@ class Author
     #[ORM\Column]
     private string $email = '';
 
+    #[ORM\Column(nullable: true)]
+    private ?string $editor = null;
+
     public function getName(): string
     {
         return $this->name;
@@ -38,5 +41,15 @@ class Author
     public function setEmail(string $email): void
     {
         $this->email = $email;
+    }
+
+    public function getEditor(): ?string
+    {
+        return $this->editor;
+    }
+
+    public function setEditor(?string $editor): void
+    {
+        $this->editor = $editor;
     }
 }

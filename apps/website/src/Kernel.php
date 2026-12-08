@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Website;
 
+use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Sylament\Actions\SylamentActionsBundle;
 use Sylament\Forms\SylamentFormsBundle;
 use Sylament\Infolists\SylamentInfolistsBundle;
@@ -54,6 +55,7 @@ class Kernel extends BaseKernel
     {
         return [
             new FrameworkBundle(),
+            new DoctrineBundle(),
             new TwigBundle(),
             new TwigComponentBundle(),
             new UXIconsBundle(),

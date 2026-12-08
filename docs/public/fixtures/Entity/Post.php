@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -18,6 +19,12 @@ class Post
 
     #[ORM\Column]
     private string $title = '';
+
+    #[ORM\Column]
+    private string $status = 'draft';
+
+    #[ORM\Column]
+    private DateTimeImmutable $publishedAt;
 
     #[ORM\ManyToOne]
     private ?Author $author = null;
@@ -41,6 +48,26 @@ class Post
     public function setTitle(string $title): void
     {
         $this->title = $title;
+    }
+
+    public function getStatus(): string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(string $status): void
+    {
+        $this->status = $status;
+    }
+
+    public function getPublishedAt(): DateTimeImmutable
+    {
+        return $this->publishedAt;
+    }
+
+    public function setPublishedAt(DateTimeImmutable $publishedAt): void
+    {
+        $this->publishedAt = $publishedAt;
     }
 
     public function getAuthor(): ?Author

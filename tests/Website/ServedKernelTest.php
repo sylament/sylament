@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Entity\Author;
+use App\Entity\Post;
+use App\Entity\Tag;
+use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\Host\ActionExample;
 use Symfony\Component\Filesystem\Filesystem;
@@ -34,6 +38,7 @@ beforeEach(function () use ($state): void {
         $filesystem->remove($root);
 
         foreach ([
+            ...DocsKernel::fixtures(),
             'index.md' => "---\ntitle: Sylament\ndescription: A page.\n---\n\n<Example name=\"x/notify\" />\n\n<Example name=\"x/save\" />\n\n<Example name=\"x/settings\" />\n",
             'navigation.yaml' => "- index\n",
             'x/notify.php' => "<?php\n\nuse Sylament\\Actions\\Action;\nuse Sylament\\Notifications\\Notification;\n\nreturn Action::make('notify')->action(fn () => Notification::make()->title('Done')->send());\n",
@@ -328,6 +333,49 @@ it('writes nothing but its cache and logs to stderr', function (): void {
 
     expect($entries)->toBe(['cache'])
         ->and($server['process']->getErrorOutput())->toContain('[warning]');
+});
+
+it('maps the docs fixtures through one in-memory SQLite connection', function (): void {
+    $script = <<<'PHP'
+        use App\Entity\Post;
+        use Sylament\Website\Example\ExampleClassLoader;
+        use Sylament\Website\Kernel;
+
+        require 'vendor/autoload.php';
+
+        $source = (string) getenv('SYLAMENT_DOCS_SOURCE');
+        ExampleClassLoader::register($source);
+        $kernel = new Kernel($source, 'prod', false);
+        $kernel->boot();
+
+        $manager = $kernel->getContainer()->get('doctrine')->getManagerForClass(Post::class);
+
+        echo json_encode([
+            'params' => $manager->getConnection()->getParams(),
+            'known' => array_map(
+                static fn ($metadata): string => $metadata->getName(),
+                $manager->getMetadataFactory()->getAllMetadata(),
+            ),
+        ], JSON_THROW_ON_ERROR);
+        PHP;
+
+    ($this->compiled)();
+
+    $process = new Process([PHP_BINARY, '-r', $script], $this->repository, [
+        'SYLAMENT_DOCS_SOURCE' => "{$this->root}/source",
+        'SYLAMENT_DOCS_VAR' => "{$this->root}/var-mapping",
+        'APP_SECRET' => $this->secret,
+        'XDEBUG_MODE' => 'off',
+    ]);
+    $process->setTimeout(300);
+    $process->run();
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput());
+
+    $result = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+
+    expect($result['params'])->toMatchArray(['driver' => 'pdo_sqlite', 'memory' => true])
+        ->and($result['known'])->toEqualCanonicalizing([Author::class, Post::class, Tag::class]);
 });
 
 describe('bin/smoke', function (): void {

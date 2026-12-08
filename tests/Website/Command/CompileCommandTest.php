@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Filesystem\Filesystem;
@@ -24,7 +25,7 @@ beforeEach(function (): void {
             $files['navigation.yaml'] = $listed === [] ? "[]\n" : implode('', $listed);
         }
 
-        foreach ($files as $path => $contents) {
+        foreach ([...DocsKernel::fixtures(), ...$files] as $path => $contents) {
             $this->filesystem->dumpFile("{$this->source}/{$path}", $contents);
         }
 

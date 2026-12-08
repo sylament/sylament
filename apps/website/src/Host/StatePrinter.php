@@ -17,6 +17,12 @@ final class StatePrinter
     private const string INDENT = '    ';
 
     /**
+     * Each level indents every line beneath it, so a crafted state's output would otherwise grow
+     * with the square of its depth.
+     */
+    private const int MAX_DEPTH = 8;
+
+    /**
      * @param array<array-key, mixed> $state
      */
     public function format(array $state): string
@@ -31,6 +37,10 @@ final class StatePrinter
     {
         if ($array === []) {
             return '[]';
+        }
+
+        if ($depth >= self::MAX_DEPTH) {
+            return '[…]';
         }
 
         $isList = array_is_list($array);

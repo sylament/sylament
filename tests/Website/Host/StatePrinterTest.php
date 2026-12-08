@@ -28,3 +28,17 @@ it('prints a state as PHP literals', function (array $state, string $printed): v
     'a date' => [['published_at' => new DateTimeImmutable('2026-12-08 10:30:00')], "[\n    'published_at' => new DateTimeImmutable('2026-12-08 10:30:00'),\n]"],
     'any other object, by its short class name' => [['author' => new stdClass()], "[\n    'author' => stdClass {…},\n]"],
 ]);
+
+it('prints an array past eight levels of nesting as […], so a crafted state cannot grow the response by the square of its depth', function (): void {
+    $state = 'leaf';
+
+    for ($level = 0; $level < 500; $level++) {
+        $state = ['a' => $state];
+    }
+
+    $printed = new StatePrinter()->format($state);
+
+    expect($printed)->toContain("'a' => […],")
+        ->and(mb_substr_count($printed, "\n"))->toBe(16)
+        ->and(mb_strlen($printed))->toBeLessThan(500);
+});

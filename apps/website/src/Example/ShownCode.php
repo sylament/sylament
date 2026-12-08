@@ -6,7 +6,9 @@ namespace Sylament\Website\Example;
 
 use LogicException;
 use PhpParser\Node;
+use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\Closure;
@@ -94,7 +96,11 @@ final readonly class ShownCode
         $shown = $classes;
         $expression = $returned?->expr;
 
-        if ($expression instanceof Expr && ! $this->namesDeclaredClass($expression, $declared)) {
+        if ($this->isPlainList($expression)) {
+            foreach ($expression->items as $item) {
+                $shown[] = $this->slice($source, $item->value);
+            }
+        } elseif ($expression instanceof Expr && ! $this->namesDeclaredClass($expression, $declared)) {
             $shown[] = $this->slice($source, $this->takesTable($expression) ? $this->closureResult($name, $expression) : $expression);
         }
 
@@ -107,6 +113,19 @@ final readonly class ShownCode
             ...($uses === [] ? [] : [implode("\n", $uses)]),
             ...$shown,
         ]);
+    }
+
+    /**
+     * Whether the expression is a non-empty list with neither a key nor a spread, which a schema example
+     * returns for several components: each is shown on its own, as a single component is.
+     *
+     * @phpstan-assert-if-true Array_ $expression
+     */
+    private function isPlainList(?Expr $expression): bool
+    {
+        return $expression instanceof Array_
+            && $expression->items !== []
+            && array_all($expression->items, static fn(ArrayItem $item): bool => !$item->key instanceof Expr && ! $item->unpack && ! $item->byRef);
     }
 
     /**

@@ -80,6 +80,25 @@ it('shows a page example as its class', function (): void {
         ->toBe("use Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n{$class}");
 });
 
+it('shows a returned list as its components one after another, without brackets or commas', function (): void {
+    $file = $this->sourceRoot . '/list.php';
+    new Filesystem()->dumpFile($file, "<?php\n\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn [\n    TextInput::make('quantity')\n        ->integer(),\n    Select::make('currency')\n        ->options([\n            'eur' => 'Euro',\n        ]),\n];\n");
+
+    expect(new ShownCode()->of('list', $file))
+        ->toBe("use Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\n\nTextInput::make('quantity')\n    ->integer()\n\nSelect::make('currency')\n    ->options([\n        'eur' => 'Euro',\n    ])");
+});
+
+it('shows a returned list with a key or a spread as written', function (string $list): void {
+    $file = $this->sourceRoot . '/list-' . md5($list) . '.php';
+    new Filesystem()->dumpFile($file, "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn {$list};\n");
+
+    expect(new ShownCode()->of('list', $file))
+        ->toBe("use Sylament\\Forms\\Components\\TextInput;\n\n{$list}");
+})->with([
+    'a key' => "[\n    'name' => TextInput::make('name'),\n]",
+    'a spread' => "[\n    ...[TextInput::make('name')],\n]",
+]);
+
 it('shows a twig example as its template', function (): void {
     $file = $this->sourceRoot . '/badge.html.twig';
     $template = "{# A badge #}\n<twig:SylamentSupport:Badge color=\"success\">New</twig:SylamentSupport:Badge>\n";

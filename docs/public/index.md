@@ -10,8 +10,8 @@ Sylament is still under active development: until 1.0, any API may change betwee
 Every preview is rendered by Sylament from the code shown beneath it.
 The previews run against a live Sylament backend, so anything that needs the server works in them as in an application.
 For example, you can open an action's modal and confirm it, and the notification the action sends appears in the corner of the page.
-A preview holds no data of its own, so where the code would save or delete a record, the preview changes nothing.
-Its page then says what the code does in an application.
+A preview that needs stored data reads and writes a small blog of posts, authors and tags.
+Where a preview differs from an application, its page says how.
 
 Read [Installation](getting-started/installation.md) to add Sylament to an application.
 If you know Filament, read [Coming from Filament](getting-started/coming-from-filament.md).

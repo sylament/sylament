@@ -10,7 +10,7 @@ The example shows a red "Delete post" button whose modal asks before anything is
 
 <Example name="actions/modals/confirm" />
 
-The preview holds no posts, so nothing is deleted.
+The closure only sends the notification, where an application deletes the post before it.
 
 ## Labeling the button
 

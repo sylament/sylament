@@ -58,6 +58,27 @@ it('serves the same page classes from an exported map', function (): void {
         ->and(class_exists('ExampleClassLoaderTestMappedPage'))->toBeTrue();
 });
 
+it('lists the classes of a directory without requiring their files, from a parsed or an exported map', function (): void {
+    $sourceRoot = WorkerDirectory::path() . '/website/example-class-loader-directory';
+    $filesystem = new Filesystem();
+    $filesystem->dumpFile($sourceRoot . '/fixtures/Entity/Shelf.php', "<?php\n\nfinal class ExampleClassLoaderTestShelfEntity\n{\n}\n");
+    $filesystem->dumpFile($sourceRoot . '/fixtures/Entity/Book.php', "<?php\n\nfinal class ExampleClassLoaderTestBookEntity\n{\n}\n");
+    $filesystem->dumpFile($sourceRoot . '/fixtures/Other/Lamp.php', "<?php\n\nfinal class ExampleClassLoaderTestLamp\n{\n}\n");
+
+    ExampleClassLoader::reset();
+    ExampleClassLoader::register($sourceRoot);
+
+    $classes = ExampleClassLoader::classesIn($sourceRoot . '/fixtures/Entity');
+    $map = ExampleClassLoader::exportMap();
+
+    ExampleClassLoader::reset();
+    ExampleClassLoader::registerMap($sourceRoot, $map);
+
+    expect($classes)->toBe(['ExampleClassLoaderTestBookEntity', 'ExampleClassLoaderTestShelfEntity'])
+        ->and(ExampleClassLoader::classesIn($sourceRoot . '/fixtures/Entity'))->toBe($classes)
+        ->and(class_exists('ExampleClassLoaderTestBookEntity', autoload: false))->toBeFalse();
+});
+
 it('refuses an example file outside the source root with a client error', function (): void {
     $directory = WorkerDirectory::path() . '/website/example-class-loader-outside';
     $filesystem = new Filesystem();

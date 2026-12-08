@@ -22,7 +22,7 @@ beforeEach(function (): void {
         assert($docs instanceof EntityManager);
 
         $manager = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]), $docs->getConfiguration());
-        new SchemaTool($manager)->createSchema($manager->getMetadataFactory()->getAllMetadata());
+        new SchemaTool($manager)->createSchema(array_map($manager->getClassMetadata(...), [Author::class, Post::class, Tag::class]));
         new BlogFixtures()->load($manager);
 
         return $manager;

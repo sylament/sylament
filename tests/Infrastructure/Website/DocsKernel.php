@@ -68,6 +68,16 @@ final class DocsKernel extends Kernel
         return $files;
     }
 
+    /**
+     * A container dumps every path under its directory's ancestors relative to its own file, so
+     * two source roots that compile alike would share the class the process declared first, and
+     * with it the first root's paths.
+     */
+    protected function getContainerClass(): string
+    {
+        return parent::getContainerClass() . hash('xxh3', $this->getCacheDir());
+    }
+
     public static function restore(): void
     {
         self::$source = null;

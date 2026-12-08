@@ -147,6 +147,28 @@ final class ExampleClassLoader
     }
 
     /**
+     * Read from the registered files, never by including one: a test process boots docs kernels
+     * on several source roots, each holding a copy of the class already declared from the first.
+     *
+     * @return list<class-string>
+     */
+    public static function classesIn(string $directory): array
+    {
+        $directory = realpath($directory) ?: throw new LogicException(sprintf('The directory %s does not exist.', $directory));
+        $classes = [];
+
+        foreach (self::$classes as ['class' => $class, 'file' => $file]) {
+            if (Path::isBasePath($directory, $file)) {
+                $classes[] = $class;
+            }
+        }
+
+        sort($classes);
+
+        return $classes;
+    }
+
+    /**
      * Requires the example file the first time it is asked for, and answers what that
      * returned every time, so a file that declares a class is never required twice.
      *

@@ -6,7 +6,6 @@ use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\Database\FixtureDatabase;
 use Sylament\Website\Example\ExampleClassLoader;
-use Sylament\Website\Kernel;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -57,7 +56,7 @@ beforeEach(function (): void {
         ExampleClassLoader::reset();
         ExampleClassLoader::register("{$this->directory}/source");
 
-        $kernel = new Kernel("{$this->directory}/source", 'prod', false);
+        $kernel = DocsKernel::served();
 
         try {
             return $kernel->handle(Request::create(

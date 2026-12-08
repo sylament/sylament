@@ -20,11 +20,28 @@ final class DocsKernel extends Kernel
     private static ?string $source = null;
 
     /**
-     * The environment and debug flag `KernelTestCase` passes are ignored: the docs kernel is always `docs`.
+     * `KernelTestCase` passes its own environment, which the docs app does not define, so every
+     * environment but `prod`, the one `served()` asks for, boots `docs` with debug on.
      */
-    public function __construct()
+    public function __construct(string $environment = 'docs', bool $debug = true)
     {
-        parent::__construct(self::$source ?? throw new RuntimeException('Call DocsKernel::useSource() before booting it.'));
+        $served = $environment === 'prod';
+
+        parent::__construct(
+            self::$source ?? throw new RuntimeException('Call DocsKernel::useSource() before booting it.'),
+            $served ? 'prod' : 'docs',
+            debug: $served ? $debug : true,
+        );
+    }
+
+    /**
+     * The kernel `public/index.php` serves (`prod`, debug off) over the source `useSource()`
+     * registered, for a test that sends it a request in the test process; built as a bare
+     * `Kernel`, it would share the container class of every other root served in the process.
+     */
+    public static function served(): self
+    {
+        return new self('prod', debug: false);
     }
 
     /**

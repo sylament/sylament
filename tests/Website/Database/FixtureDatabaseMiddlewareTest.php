@@ -8,7 +8,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
-use Sylament\Website\Kernel;
 use Symfony\Component\HttpFoundation\Request;
 
 beforeEach(function (): void {
@@ -31,7 +30,7 @@ afterEach(function (): void {
 
 it('seeds only when a query runs', function (): void {
     $_SERVER['APP_SECRET'] = 'fixture-database-middleware-test';
-    $kernel = new Kernel("{$this->directory}/source", 'prod', false);
+    $kernel = DocsKernel::served();
 
     try {
         expect($kernel->handle(Request::create('/health'))->getStatusCode())->toBe(200);

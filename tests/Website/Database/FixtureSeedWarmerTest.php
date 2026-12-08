@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\Database\FixtureSeedWarmer;
+use Symfony\Component\Process\Process;
 
 beforeEach(function (): void {
     $this->directory = WorkerDirectory::path() . '/website/fixture-seed-warmer';
@@ -40,4 +41,21 @@ it('records the schema, the seed and the mapped tables', function (): void {
     ));
 
     expect($inserts)->toBe(['Author' => 4, 'Tag' => 5, 'Post' => 12, 'post_tag' => 22]);
+});
+
+it("warms beside Doctrine's metadata warmer in the image's warm-up", function (): void {
+    $source = (string) realpath("{$this->directory}/source");
+
+    // The image's step: `prod` without debug on a fresh var directory, and no `APP_SECRET`.
+    $process = new Process([PHP_BINARY, 'apps/website/bin/docs', 'cache:warmup', '--env=prod'], dirname(__DIR__, 3), [
+        'SYLAMENT_DOCS_SOURCE' => $source,
+        'SYLAMENT_DOCS_VAR' => "{$this->directory}/served-var",
+        'APP_ENV' => false,
+        'XDEBUG_MODE' => 'off',
+    ]);
+    $process->setTimeout(300);
+    $process->run();
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput() . $process->getOutput())
+        ->and("{$this->directory}/served-var/cache/prod/" . hash('xxh3', $source) . '/' . FixtureSeedWarmer::FILE)->toBeFile();
 });

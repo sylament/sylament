@@ -48,8 +48,11 @@ final readonly class FixtureSeedWarmer implements CacheWarmerInterface
             throw new LogicException(sprintf('No entity manager maps %s.', Post::class));
         }
 
-        $schemaTool = new SchemaTool($docs);
-        $metadata = array_map($docs->getClassMetadata(...), ExampleClassLoader::classesIn($this->entityDirectory));
+        // A manager of its own reads the metadata: loaded into the docs manager at boot, it would make
+        // Doctrine's metadata warmer refuse to run in the same `cache:warmup`.
+        $mapping = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]), $docs->getConfiguration());
+        $schemaTool = new SchemaTool($mapping);
+        $metadata = array_map($mapping->getClassMetadata(...), ExampleClassLoader::classesIn($this->entityDirectory));
         $tables = array_map(
             static fn(Table $table): string => $table->getObjectName()->getUnqualifiedName()->getValue(),
             $schemaTool->getSchemaFromMetadata($metadata)->getTables(),

@@ -60,6 +60,29 @@ it('wraps a preview and its code in one example block, keeping its live root', f
         MD);
 });
 
+it('writes an example without a preview as a bare code block', function (): void {
+    $page = ($this->page)('styling/colors', "---\ntitle: Colors\ndescription: A page.\n---\n\nIntro.\n\n<Example name=\"styling/colors/panel\" no-preview />\n\nOutro.\n");
+
+    $this->writer->write($page, [8 => new RenderedExample(
+        html: null,
+        framed: false,
+        code: 'final class AdminPanelProvider {}',
+        language: 'php',
+    )], $this->out);
+
+    expect(($this->written)('styling/colors'))->toContain(<<<'MD'
+        Intro.
+
+        ```php
+        final class AdminPanelProvider {}
+        ```
+
+        Outro.
+        MD)
+        ->not->toContain('sy-docs-example')
+        ->not->toContain('sy-docs-notifications');
+});
+
 it('ends a page with a live example with one notifications host outside the content styles', function (): void {
     $page = ($this->page)('actions/modals', "---\ntitle: Modals\ndescription: A page.\n---\n\n<Example name=\"actions/modals/a\" />\n\n<Example name=\"actions/modals/b\" />\n");
     $live = fn(string $id): RenderedExample => new RenderedExample(html: "<div id=\"{$id}\" data-controller=\"live\"></div>", framed: false, code: 'Action::make()', language: 'php');

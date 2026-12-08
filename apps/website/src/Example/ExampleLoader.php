@@ -23,6 +23,37 @@ final class ExampleLoader
      */
     public function load(string $sourceRoot, string $name, string $pagePath, int $line): Example
     {
+        $file = $this->locate($sourceRoot, $name, $pagePath, $line);
+
+        if (str_ends_with($file, '.html.twig')) {
+            $source = file_get_contents($file);
+
+            if ($source === false) {
+                throw new LogicException(sprintf('Could not read %s.', $file));
+            }
+
+            return new Example($name, $file, ExampleKind::Twig, $source);
+        }
+
+        $value = ExampleClassLoader::requireOnce($file, $sourceRoot);
+
+        $kind = $this->kindOf($value, $file) ?? throw new CompileError($pagePath, $line, sprintf(
+            'the example "%s" returns %s, which is no example: return a schema component or a list of them, a closure taking a Table, an Action, or the class name of a Page the file declares',
+            $name,
+            get_debug_type($value),
+        ));
+
+        return new Example($name, $file, $kind, $value);
+    }
+
+    /**
+     * The example's file, `<name>.php` or `<name>.html.twig`, found without running it.
+     *
+     * @param string $pagePath the page naming the example, for the error
+     * @param int    $line     the line of its `<Example>` tag
+     */
+    public function locate(string $sourceRoot, string $name, string $pagePath, int $line): string
+    {
         if (str_contains($name, '..') || str_starts_with($name, '/')) {
             throw new CompileError($pagePath, $line, sprintf('the example name "%s" leaves the source root', $name));
         }
@@ -35,28 +66,14 @@ final class ExampleLoader
         }
 
         if ($twigFile !== false) {
-            $source = file_get_contents($twigFile);
-
-            if ($source === false) {
-                throw new LogicException(sprintf('Could not read %s.', $twigFile));
-            }
-
-            return new Example($name, $twigFile, ExampleKind::Twig, $source);
+            return $twigFile;
         }
 
         if ($phpFile === false) {
             throw new CompileError($pagePath, $line, sprintf('no example "%1$s": write %1$s.php or %1$s.html.twig', $name));
         }
 
-        $value = ExampleClassLoader::requireOnce($phpFile, $sourceRoot);
-
-        $kind = $this->kindOf($value, $phpFile) ?? throw new CompileError($pagePath, $line, sprintf(
-            'the example "%s" returns %s, which is no example: return a schema component or a list of them, a closure taking a Table, an Action, or the class name of a Page the file declares',
-            $name,
-            get_debug_type($value),
-        ));
-
-        return new Example($name, $phpFile, $kind, $value);
+        return $phpFile;
     }
 
     private function kindOf(mixed $value, string $file): ?ExampleKind

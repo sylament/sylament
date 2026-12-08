@@ -301,6 +301,18 @@ it('renders a schema example inside a live Docs:SchemaExample root, with a submi
         ->and(($this->ids)($page->html()))->toBe(array_unique(($this->ids)($page->html())));
 });
 
+it('shows a no-preview example as its code alone and never runs it', function (): void {
+    $process = ($this->compile)([
+        'index.md' => "---\ntitle: Sylament\ndescription: A page.\n---\n\n<Example name=\"forms/code/unrunnable\" no-preview />\n",
+        'forms/code/unrunnable.php' => "<?php\n\nuse App\\Docs\\Missing;\n\nreturn Missing::make('name');\n",
+    ], ['--out', dirname($this->build) . '/code-tree']);
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and((string) file_get_contents(dirname($this->build) . '/code-tree/content/docs/index.md'))
+        ->toContain("```php\nuse App\\Docs\\Missing;\n\nMissing::make('name')\n```")
+        ->not->toContain('sy-docs-preview');
+});
+
 it('writes llms.txt in navigation order with one heading per group, and sidebar.json beside head.json', function (): void {
     $process = ($this->compile)([
         'index.md' => "---\ntitle: Sylament\ndescription: The start.\n---\n\nHello.\n",

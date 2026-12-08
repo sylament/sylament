@@ -131,6 +131,21 @@ it('collects the bare submit attribute of an Example', function (): void {
     expect($page->tags)->toEqual([new Tag('Example', ['name' => 'a/b/c', 'submit' => true], 6)]);
 });
 
+it('collects the bare no-preview attribute of an Example', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"a/b/c\" no-preview />\n");
+
+    $page = new PageParser()->parse($this->sourceRoot, 'forms/x.md');
+
+    expect($page->tags)->toEqual([new Tag('Example', ['name' => 'a/b/c', 'no-preview' => true], 6)]);
+});
+
+it('refuses an Example with both submit and no-preview', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"a/b/c\" submit no-preview />\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:6: <Example> takes submit or no-preview, never both');
+});
+
 it('refuses a submit attribute that carries a value', function (): void {
     $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"a/b/c\" submit=\"x\" />\n");
 

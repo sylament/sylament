@@ -71,11 +71,13 @@ final class AssetWriter
 
     public function writeFrame(Page $page, int $number, RenderedExample $example, string $out): void
     {
-        if (! str_starts_with(mb_ltrim($example->html), '<!DOCTYPE')) {
+        $html = $example->html ?? throw new LogicException(sprintf('%s.md frames example %d, which has no preview.', $page->path, $number));
+
+        if (! str_starts_with(mb_ltrim($html), '<!DOCTYPE')) {
             throw new LogicException(sprintf('%s.md frames only a whole document, but example %d is a fragment.', $page->path, $number));
         }
 
-        $this->filesystem->dumpFile($out . '/public' . self::frameUrl($page, $number), $this->framePage($example->html));
+        $this->filesystem->dumpFile($out . '/public' . self::frameUrl($page, $number), $this->framePage($html));
     }
 
     /**

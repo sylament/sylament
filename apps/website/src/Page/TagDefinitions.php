@@ -12,7 +12,14 @@ final class TagDefinitions
      * Each tag a page may use, with its attributes: `true` marks a required non-empty value, `false` an optional bare flag.
      */
     private const array TAGS = [
-        'Example' => ['name' => true, 'submit' => false],
+        'Example' => ['name' => true, 'submit' => false, 'no-preview' => false],
+    ];
+
+    /**
+     * Pairs of a tag's attributes that never go together: `no-preview` leaves no preview to submit.
+     */
+    private const array EXCLUSIVE = [
+        'Example' => [['submit', 'no-preview']],
     ];
 
     /**
@@ -32,6 +39,12 @@ final class TagDefinitions
 
             if (! $required && $value !== true) {
                 throw new CompileError($path, $tag->line, "<{$tag->name}>'s {$attribute} takes no value");
+            }
+        }
+
+        foreach (self::EXCLUSIVE[$tag->name] ?? [] as [$first, $second]) {
+            if (isset($tag->attributes[$first], $tag->attributes[$second])) {
+                throw new CompileError($path, $tag->line, "<{$tag->name}> takes {$first} or {$second}, never both");
             }
         }
 

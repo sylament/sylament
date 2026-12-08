@@ -56,6 +56,10 @@ final readonly class PageWriter
         $markdown = self::replaceTags($page, self::rewriteLinks($page, fn(string $href, int $line): string => $this->siteUrl($page, $href, $line)), function (Tag $tag, int $number) use ($page, $examplesByLine, &$idsOnPage, &$hasLiveRoot): string {
             $example = $examplesByLine[$tag->line] ?? throw new LogicException(sprintf('No example was rendered for %s.md:%d.', $page->path, $tag->line));
 
+            if ($example->html === null) {
+                return self::fence($example);
+            }
+
             if ($example->framed) {
                 $preview = sprintf('<iframe class="sy-docs-frame" src="%s" title="%s preview" loading="lazy"></iframe>', AssetWriter::frameUrl($page, $number), htmlspecialchars($page->title, ENT_QUOTES));
             } else {

@@ -149,6 +149,10 @@ final class CompileCommand extends Command
         }
 
         try {
+            if (isset($tag->attributes['no-preview'])) {
+                return $this->exampleRenderer->renderCode($name, $this->exampleLoader->locate($this->sourceRoot, $name, $page->path . '.md', $tag->line));
+            }
+
             $example = $this->exampleLoader->load($this->sourceRoot, $name, $page->path . '.md', $tag->line);
 
             return $this->exampleRenderer->render($example, 'docs_' . str_replace('/', '_', $page->path) . '_' . $number, submit: isset($tag->attributes['submit']));

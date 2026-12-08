@@ -189,6 +189,16 @@ A schema host finds a component's schema by the first segment of the component's
 A notification an interaction sends appears in a host at the end of the page, inside the preview wrapper so Starlight's text styles do not reach it, and below Starlight's sticky header through a rule in `docs.css`.
 A controller that needs data an application owns, such as a saved record, has nothing to act on in a preview, and a page says so.
 
+## Why a code-only example is parsed, never run
+
+Every PHP snippet a page shows is an example file, because a file under `docs/public/` passes PHPStan, PHP-CS-Fixer and Rector, so a rename or a changed signature fails a gate, while a fenced block drifts unseen; only what is not PHP is fenced, and a test, until a testing page settles how its gate runs.
+A tag marked `no-preview` shows such a file's code alone, for a file the docs kernel cannot or must not run: a resource's form needs a stored record, a panel provider has no preview, and `autofocus()` would take the docs page's focus.
+The compiler parses the file and never requires it, because requiring adds no check PHPStan lacks for these shapes, and it would need a kind for a provider class that exists only to be refused a preview.
+The shown code is read from the file alone, never from what the file returns, so it is the same with or without a preview, and an example gains one later by dropping the attribute.
+A class the file returns by name shows whole, a resource or a panel provider as a page does: slicing out one method would need a way to name it, would print `use` lines for a class header it cuts away, and still could not be copied, while the whole class tells a developer where a call goes.
+A class an example only uses, such as an entity or an enum the section does not explain, lives in `docs/public/fixtures/` at the path of its `App\` namespace: the example class loader already autoloads every class under `docs/public/`, in the compile and in the image, and the gates already cover the folder, so the example imports it as an application does and its shown code stays free of it.
+A section's main example is an example even when no preview can show it, and a rarer name no preview can show gets a closing-table row, which is shorter, unless its call fits no row (a class to extend, setup, several lines), because code alone teaches only what a row cannot.
+
 ## Why a preview sits on a tint
 
 A preview and its code are two blocks: the code keeps Expressive Code's outlined frame, and the preview sits on the code frame's background colour, padded and with the same corner, without an outline of its own.

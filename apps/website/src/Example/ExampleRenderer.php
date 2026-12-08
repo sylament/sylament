@@ -76,8 +76,23 @@ final readonly class ExampleRenderer
         return new RenderedExample(
             html: $html,
             framed: $example->kind === ExampleKind::Page,
-            code: $this->shownCode->of($example),
+            code: $this->shownCode->of($example->name, $example->file),
             language: $example->kind === ExampleKind::Twig ? 'twig' : 'php',
+        );
+    }
+
+    /**
+     * The example's code alone, for a tag marked `no-preview`: the file is sliced, never run.
+     *
+     * @param string $file the file `ExampleLoader::locate()` found
+     */
+    public function renderCode(string $name, string $file): RenderedExample
+    {
+        return new RenderedExample(
+            html: null,
+            framed: false,
+            code: $this->shownCode->of($name, $file),
+            language: str_ends_with($file, '.html.twig') ? 'twig' : 'php',
         );
     }
 

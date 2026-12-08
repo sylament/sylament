@@ -302,7 +302,7 @@ Each preview keeps its own log, so two previews on one page never see each other
 
 **The replay filter.** Replay accepts only `INSERT INTO`, `UPDATE` and `DELETE FROM` naming a table the docs entity manager maps, join tables included, and the same check decides which statements are recorded.
 A log entry of another shape, a statement outside the filter, or one that fails on replay answers 400 with "Reload the page to start again.": the last is a tab left open across a deploy whose schema no longer has a column the log names, which must not answer 500.
-The signature already blocks a forged log, so the filter matters only if `APP_SECRET` leaks; it then limits a forged log to writes on the fixture tables of one request's database.
+The signature already blocks a forged log, so the filter matters only if `APP_SECRET` leaks; it then limits a forged log to statements on the fixture tables of one request's database, though not their cost, since a statement that starts as a write may still carry a recursive `SELECT`, a cartesian product or `zeroblob()`.
 
 **The cap.** The log is capped at 16 KiB of JSON, about 190 writes at the 85 bytes a probe's writes averaged, which leaves most of the Worker's 64 KiB body cap for the other props and the input.
 The write that would cross it is refused before it runs, with 413 and the same text, because the alternative, dropping the oldest writes, would change the ids later writes refer to.
@@ -323,7 +323,7 @@ The metadata the throwaway manager loads reaches the shared metadata cache, and 
 **What it costs.** Measured in the image, FrankenPHP in classic mode capped to Cloudflare's `basic` instance (¼ vCPU, 1 GiB) on emulated amd64, as medians of 300 requests: registering DoctrineBundle costs nothing a request can measure, a schema re-render takes 4–5 ms and a table's 9–12 ms, seeding adds about 2.5 ms at the probe's 24 posts and 6.3 ms at 120, and replaying 20 writes about 1 ms.
 The p95 of 65–85 ms is the quota's throttling, which `/health` shows too, not Doctrine.
 A fresh container's first Doctrine request costs 300–400 ms once; the wake request touches no database, so the first database interaction after a cold start pays it.
-FrankenPHP's worker mode would keep the connection, and with it a preview's writes, across requests; the smoke step's write check fails if that ever happens.
+FrankenPHP's worker mode would keep no write either, since `kernel.reset` drops each request's database before the next request starts; what it would keep is process-wide static state, such as the example values `ExampleClassLoader` memoises, which the smoke does not see, so the smoke's write check proves only that a write does not outlive its request and that replay restores it.
 
 ## Why previews keep a static first paint
 

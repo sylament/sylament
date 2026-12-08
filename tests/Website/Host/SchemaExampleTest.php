@@ -222,4 +222,13 @@ describe('a record or resource example', function (): void {
             ['label' => 'Grace Hopper', 'value' => 'grace', 'isDisabled' => false],
         ]);
     });
+
+    it('refuses a record on a resource example, which binds its own, with a client error', function (): void {
+        DocsKernel::useSource(WorkerDirectory::path() . '/website/schema-example-recorded-resource', [
+            'forms/recorded.php' => "<?php\n\nnamespace App\\Sylament\\Resources\\Authors;\n\nuse App\\Entity\\Author;\nuse Sylament\\Forms\\Components\\TextInput;\nuse Sylament\\Panels\\Resources\\Resource;\nuse Sylament\\Schemas\\Schema;\n\nfinal class SchemaExampleTestRecordedResource extends Resource\n{\n    protected static ?string \$recordClass = Author::class;\n\n    public function form(Schema \$schema): Schema\n    {\n        return \$schema\n            ->components([\n                TextInput::make('name'),\n            ]);\n    }\n}\n\nreturn SchemaExampleTestRecordedResource::class;\n",
+        ]);
+
+        expect(fn() => $this->createLiveComponent('Docs:SchemaExample', ['example' => 'forms/recorded', 'key' => 'docs_page_1', 'record' => 'Post'])->render())
+            ->toThrow(BadRequestHttpException::class, 'A resource example binds its own record.');
+    });
 });

@@ -111,6 +111,10 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
                 throw new LogicException(sprintf('The schema example %s returns %s, which names no resource.', $this->example, $value));
             }
 
+            if ($this->record !== '') {
+                throw new BadRequestHttpException('A resource example binds its own record.');
+            }
+
             $resource = $this->resources->get($value);
 
             return $resource->form($schema->statePath('data')->record($resource->getRecordClass()));

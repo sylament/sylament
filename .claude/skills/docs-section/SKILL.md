@@ -10,6 +10,7 @@ Read each that covers the page whole before the first edit, because the rule hoo
 
 - `.claude/rules/public-docs-writing.md`: what the pages owe, page types, page shape, examples, voice;
 - `.claude/rules/public-docs.md`: placement, the navigation list, the `<Example>` tag, example kinds, previews, checks;
+- `.claude/rules/public-docs-examples.md`: what an example file calls, names and declares, and how its code is laid out;
 - `.claude/rules/public-docs-forms.md`, for a page under `forms/`: the homes of the fields' shared names, the Field features and Validation shapes, a field page's feature tags.
 
 ## Two entries
@@ -80,7 +81,7 @@ Write the parts in this order.
 1. **Placement,** by the "Order sections" line under "Page shape" in the writing rule. A section whose names need another section's names (value bounds need the numeric kind of input) is set by fewer applications than that section, so it goes after it. No page has a `## More options` section.
 2. **Heading and subject sentence,** by "Page shape" in the writing rule. The sentence names the methods and says what they change for the user.
 3. **Behavior,** in one to three sentences: what the browser receives and what your server checks, each verified in step 1.7. What a section leaves out is in the "Stop a section" line under "Page shape" in the writing rule.
-4. **The example file,** at `docs/public/<package>/<topic>/<capability>.php`. `ls` the page's example folder and copy the shape of a neighbor. Call only the section's names and what they cannot work without, on a field an application would have (`quantity`, `price`). Add `submit` to the tag when the behavior shows on submit, and import every icon the example draws.
+4. **The example file,** at `docs/public/<package>/<topic>/<capability>.php`. `ls` the page's example folder and copy the shape of a neighbor. Write it by the examples rule (`public-docs-examples.md`): what it calls, what it names, its closures and its layout. Add `submit` to the tag when the behavior shows on submit, and import every icon the example draws.
 5. **The sentence before the tag,** by the "Make the last sentence" line under "Examples" in the writing rule: "The quantity must lie between 1 and 20, and a value outside the bounds shows a message beneath the field when the form is submitted."
 6. **The sentence after the tag,** only when the "Say in the sentence after an example" line under "Examples" in the writing rule asks for one.
 7. **The section's rarer names,** after its main example and before the next heading: an example of its own for each name a preview can show, with the sentence before it saying what the user sees (mirror methods share one: show one, name the other in that sentence), then a closing table with the columns `Method` and `What it does` for the names no preview can show, as the "Give every section one main example" line in the writing rule lists them. A name that fits no section of the page gets a section of its own.

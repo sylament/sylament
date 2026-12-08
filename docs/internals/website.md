@@ -1,6 +1,6 @@
 # The website
 
-Why the public docs' pages are written as they are, why the docs are a PHP compiler in front of a replaceable Starlight shell, why its pages are served from Cloudflare in front of a stateless PHP backend, and why each part works as it does. The owner's one-time steps are in [Operating the site](#operating-the-site). The rules an author follows are in `.claude/rules/public-docs.md`, `.claude/rules/public-docs-writing.md` and, for the forms pages, `.claude/rules/public-docs-forms.md`, and the rules for the compiler, the shell and the server in `.claude/rules/website-server.md`.
+Why the public docs' pages are written as they are, why the docs are a PHP compiler in front of a replaceable Starlight shell, why its pages are served from Cloudflare in front of a stateless PHP backend, and why each part works as it does. The owner's one-time steps are in [Operating the site](#operating-the-site). The rules an author follows are in `.claude/rules/public-docs.md`, `.claude/rules/public-docs-writing.md`, `.claude/rules/public-docs-examples.md` and, for the forms pages, `.claude/rules/public-docs-forms.md`, and the rules for the compiler, the shell and the server in `.claude/rules/website-server.md`.
 
 ## What the docs have to do
 
@@ -103,6 +103,22 @@ The sentence before an example therefore says what the example shows and what th
 Cloudflare's style guide for AI consumption asks for the same thing: the answer belongs in the main flow of the text.
 The word "preview" itself is not banned, since a page must still say where a preview differs from an application, for lack of a saved record, a stored upload or a signed-in user; a developer would otherwise take the preview's no-op for the behaviour.
 A section opens with a sentence that names its subject for the same reason: read alone, "it" has nothing to refer to.
+
+## Why examples are written as they are
+
+An example is copied as it stands and often read before the sentences around it, so a developer must understand it at first glance.
+A constant value of a class an application extends is set through its property, the shortest correct form, and the getter that reads it is named for a computed value.
+Getters throughout would take four times the lines for constants and hide a trap: `Page::getNavigationLabel()` is static and reads `$title`, so a page that overrides only `getTitle()` leaves its sidebar entry on the humanized class name.
+A closure shows the feature's contract and hands the work to a named method, because plumbing only the docs need, such as filtering a constant array by hand, buries the contract the section teaches.
+A service reaches an example through its class's constructor and `$this`, because the `Invoker` refuses a private service and an application's repositories are private, so a closure parameter typed with one throws once copied; `static` would take `$this` away, so closures carry none.
+A closure parameter is typed as the component passes it, because the `Invoker` calls closures from a `strict_types` file, where a narrower type turns a value the component does pass into a `TypeError`.
+One component is returned bare and several as a list, so each count has one shape and a single component takes two lines fewer.
+An example prefers its section's names over other features' calls without a strict limit: a `label()` that spells an acronym or a kind of input that keeps a field realistic can stay, so the rule guides an author rather than forbids.
+
+Every call on a fluent builder gets its own line and a nested array one entry per line, because a developer scans an example downward, one setting per line, and the column is narrow: a code block shows at most 87 characters, in a window 1,600 pixels wide or more, and fewer on a laptop, where the page's outline takes room (79 at 1,400 pixels, 65 at 1,280), so a line stays within the 80 characters Google's style guide sets for code samples.
+No check enforces the chain layout.
+PHP-CS-Fixer has no fixer that splits a chain, and Symplify's `MethodChainingNewlineFixer` does not fit: it skips a chain that starts at a static call (`TextInput::make('website')->url()`) or a variable (`$schema->components()`), splits chains the rule keeps (`$this->users->find($id)->getName()`), and runs only inside Easy Coding Standard, whose PHP_CodeSniffer constants it reads.
+A compile check of our own could enforce it, and the owner chose a rule read by eye instead.
 
 ## Why the voice rules are the ones a grep can check
 

@@ -1,0 +1,34 @@
+---
+paths:
+  - "/docs/public/**/*.php"
+  - "/docs/public/**/*.html.twig"
+description: What an example file of the public docs calls, names and declares, and how its code is laid out.
+---
+# Public docs examples rules
+
+These lines govern the example files under `docs/public/`; the sentences around an example are in `public-docs-writing.md`, and the `<Example>` tag, the example kinds and the shapes the compile refuses in `public-docs.md`.
+
+## What an example calls
+
+- **Prefer in an example its section's names and what they need to work, and in a page's first example only `make()` and what the component needs to render; add another feature's call only where the example would read wrong without it (a `label()` that spells an acronym),** because each extra call is one more name to read past.
+- **Set a constant value of a class an application extends through its property (`$title`, `$subheading`, `$navigationIcon`), and name the method that reads it (`getTitle()`) in the same section for a value computed in code,** because the property is the shortest correct form and only the method can compute.
+- **Show in a closure the feature's contract, what it receives and what it returns, and hand the work to a named method an application would have; write no logic the feature does not need (string matching, array plumbing) and no guard for a case the section does not discuss,** because a developer must understand an example at first glance.
+- **Reach a service as an application does, through the constructor of its class and `$this`, never as a closure parameter typed with the service,** because the closure evaluator refuses a private service, which an application's repositories are, so the copied example would throw.
+- **Write no `static` on an example's closures,** because a closure in a class reaches its services through `$this`, which `static` removes.
+- **Type a closure parameter as the component passes it, never narrower, and leave its return type to `composer format`,** because a narrower type turns a value the component does pass into a `TypeError`, and Rector adds the return type.
+
+## What an example names and declares
+
+- **Name things in an example as an application would (`email`, `price`, `Order`), never `foo`, `bar` or `test`,** because a realistic example shows where the feature fits.
+- **Keep one value for one name across a page's examples (a post's status is `'in_review'` on every example of `forms/select.md`),** because a developer compares the examples of a page.
+- **Return one component bare and several as a list,** because one shape per count reads the same on every page, and a single component then needs two lines fewer.
+- **Declare a class in an example only when the section's feature lives in it (an enum's `getLabel()`), in the namespace an application gives it (`App\Enum`),** because the shown code holds every class the file declares, and a developer copies it as it stands.
+- **Give an example of a field that the form's state leaves out (a disabled one) a second field whose value the state keeps,** because a submitted state holding nothing reads like a broken preview.
+
+## How an example is laid out
+
+- **Put every call on a fluent builder (a component or action made by `make()`, and `$schema`, `$table`, `$panel` and `$action`) on its own line, a single call included, and leave a call that configures nothing (`$users->find($value)?->getName()`) as an application writes it,** because a developer scans an example downward, one setting per line; no formatter splits a chain, so check it by eye.
+- **Write an array nested in another array, a `match` or a closure one entry per line,** because a developer scans downward and the code column is narrow; PHP-CS-Fixer keeps a multi-line array but never splits a one-line one.
+- **Keep a line within 80 characters, unless it cannot be split (a property's type and value) or its length is the feature (a long option label),** because a line longer than the code column hides its end until the developer scrolls.
+
+Background: `docs/internals/website.md`, "Why examples are written as they are".

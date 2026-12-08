@@ -6,7 +6,7 @@ description: How docs pages are placed, tagged and checked, and how their exampl
 ---
 # Public docs rules
 
-What a page owes, its shape, the sentences around an example and its voice are in `public-docs-writing.md`; the compiler's kernel, the head contract and the shell are in `website-server.md`.
+What a page owes, its shape, the sentences around an example and its voice are in `public-docs-writing.md`, what an example file calls, names and how it is laid out in `public-docs-examples.md`; the compiler's kernel, the head contract and the shell are in `website-server.md`.
 
 ## Pages
 

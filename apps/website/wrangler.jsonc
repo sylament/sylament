@@ -11,7 +11,7 @@
     "directory": "./shell/dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/_components/*", "/docs-preview", "/docs-preview/*", "/_wake"]
+    "run_worker_first": ["/_components/*", "/docs-preview", "/docs-preview/*", "/_wake", "/docs/*", "/docs.md"]
   },
   "containers": [
     {

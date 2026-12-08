@@ -47,13 +47,13 @@ final readonly class PageWriter
         $idsOnPage = [];
         $hasLiveRoot = false;
 
-        foreach (explode("\n", $this->maskCode($page->markdown)) as $index => $line) {
+        foreach (explode("\n", self::maskCode($page->markdown)) as $index => $line) {
             if (str_starts_with($line, ':::')) {
                 throw new CompileError($page->path . '.md', $page->bodyLine + $index, 'write a callout as a GitHub alert (> [!NOTE]), never as :::');
             }
         }
 
-        $markdown = self::replaceTags($page, $this->rewriteLinks($page), function (Tag $tag, int $number) use ($page, $examplesByLine, &$idsOnPage, &$hasLiveRoot): string {
+        $markdown = self::replaceTags($page, self::rewriteLinks($page, fn(string $href, int $line): string => $this->siteUrl($page, $href, $line)), function (Tag $tag, int $number) use ($page, $examplesByLine, &$idsOnPage, &$hasLiveRoot): string {
             $example = $examplesByLine[$tag->line] ?? throw new LogicException(sprintf('No example was rendered for %s.md:%d.', $page->path, $tag->line));
 
             if ($example->framed) {
@@ -77,6 +77,11 @@ final readonly class PageWriter
             'title' => $page->title,
             'description' => $page->description,
             'editUrl' => self::EDIT_URL . $page->path . '.md',
+            'markdownUrl' => self::markdownUrl($page),
+            'head' => [
+                ['tag' => 'link', 'attrs' => ['rel' => 'alternate', 'type' => 'text/markdown', 'href' => self::markdownUrl($page)]],
+                ['tag' => 'link', 'attrs' => ['rel' => 'describedby', 'type' => 'text/plain', 'href' => '/llms.txt']],
+            ],
         ];
 
         if ($page->component !== null) {
@@ -152,12 +157,22 @@ final readonly class PageWriter
     }
 
     /**
-     * Rewrites each relative page link in the body, outside code, to its site URL, once its target exists.
+     * The URL of the page's Markdown copy, which `LlmsWriter` writes.
      */
-    private function rewriteLinks(Page $page): string
+    public static function markdownUrl(Page $page): string
+    {
+        return "/docs/{$page->path}.md";
+    }
+
+    /**
+     * Replaces the href of each link in the body, outside code, with what `$rewrite` gives for it.
+     *
+     * @param Closure(string $href, int $line): string $rewrite takes the href and its line in the page's file
+     */
+    public static function rewriteLinks(Page $page, Closure $rewrite): string
     {
         $markdown = $page->markdown;
-        $masked = $this->maskCode($markdown);
+        $masked = self::maskCode($markdown);
 
         preg_match_all(self::INLINE_LINK, $masked, $inline, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
         preg_match_all(self::REFERENCE_LINK, $masked, $reference, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
@@ -166,7 +181,7 @@ final readonly class PageWriter
         usort($links, static fn(array $first, array $second): int => $second[1] <=> $first[1]);
 
         foreach ($links as [$href, $start, $end]) {
-            $url = $this->siteUrl($page, $href, $page->bodyLine + mb_substr_count(mb_strcut($markdown, 0, $start), "\n"));
+            $url = $rewrite($href, $page->bodyLine + mb_substr_count(mb_strcut($markdown, 0, $start), "\n"));
 
             if ($url !== $href) {
                 $markdown = mb_strcut($markdown, 0, $start) . $url . mb_strcut($markdown, $end);
@@ -202,7 +217,7 @@ final readonly class PageWriter
      * Blanks fenced code and code spans byte for byte, newlines kept, so a link inside code is never
      * rewritten and every offset still points into the unmasked text.
      */
-    private function maskCode(string $markdown): string
+    private static function maskCode(string $markdown): string
     {
         $blank = static fn(string $code): string => preg_replace('/[^\n]/', ' ', $code) ?? throw new LogicException('Could not mask code.');
         $lines = explode("\n", $markdown);

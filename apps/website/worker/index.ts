@@ -13,6 +13,7 @@ const INACTIVITY_TIMEOUT_MS = 10 * 60 * 1000;
 const MAX_BODY_BYTES = 65_536;
 const WAKE_PATH = "/_wake";
 const BACKEND_PATHS = [/^\/_components\//, /^\/docs-preview(\/|$)/];
+const DOCS_ROOT_COPY = "/docs.md";
 
 export class Backend extends DurableObject<Env> {
   private starting: Promise<void> | undefined;
@@ -178,6 +179,61 @@ async function forwardToBackend(request: Request, env: Env): Promise<Response> {
   return stateless;
 }
 
+/** Whether the request asks for Markdown at least as much as for HTML, which no browser does. */
+function prefersMarkdown(request: Request): boolean {
+  const quality = new Map<string, number>();
+  for (const range of (request.headers.get("Accept") ?? "").split(",")) {
+    const [type = "", ...parameters] = range.split(";").map((part) => part.trim().toLowerCase());
+    const q = parameters.find((parameter) => parameter.startsWith("q="));
+    quality.set(type, q ? Number(q.slice(2)) : 1);
+  }
+
+  const markdown = quality.get("text/markdown") ?? 0;
+  const html = quality.get("text/html") ?? quality.get("text/*") ?? quality.get("*/*") ?? 0;
+  return markdown > 0 && markdown >= html;
+}
+
+/**
+ * Finds a page's Markdown copy at the path an agent asks for, the page's URL with `.md` in place of
+ * its trailing slash, where an overview's copy is not: that one is its folder's `index.md`.
+ */
+async function markdownCopy(request: Request, env: Env, path: string): Promise<Response | null> {
+  for (const candidate of [path, `${path.slice(0, -3)}/index.md`]) {
+    const asset = await env.ASSETS.fetch(new Request(new URL(candidate, request.url), request));
+    if (asset.status === 404) {
+      await asset.body?.cancel();
+      continue;
+    }
+
+    const copy = new Response(asset.body, asset);
+    const page = new URL(candidate.replace(/(\/index)?\.md$/, "/"), request.url);
+    copy.headers.set("Content-Type", "text/markdown; charset=utf-8");
+    // A search engine then lists the page, never its copy.
+    copy.headers.set("Link", `<${page.href}>; rel="canonical"`);
+    if (candidate !== new URL(request.url).pathname) copy.headers.set("Content-Location", candidate);
+    return copy;
+  }
+
+  return null;
+}
+
+/** Serves a docs page as its Markdown copy to a request that prefers Markdown, and a copy by either of its paths. */
+async function serveDocs(request: Request, env: Env, pathname: string): Promise<Response> {
+  if (pathname.endsWith(".md")) {
+    return (await markdownCopy(request, env, pathname)) ?? env.ASSETS.fetch(request);
+  }
+
+  if (!pathname.endsWith("/")) return env.ASSETS.fetch(request);
+
+  const copy = prefersMarkdown(request)
+    ? await markdownCopy(request, env, `${pathname.slice(0, -1)}.md`)
+    : null;
+  const asset = copy ?? (await env.ASSETS.fetch(request));
+  const response = new Response(asset.body, asset);
+  response.headers.append("Vary", "Accept");
+  return response;
+}
+
 export default {
   fetch(request: Request, env: Env): Promise<Response> | Response {
     const pathname = new URL(request.url).pathname;
@@ -191,6 +247,11 @@ export default {
 
     if (BACKEND_PATHS.some((pattern) => pattern.test(pathname))) {
       return forwardToBackend(request, env);
+    }
+
+    const reads = request.method === "GET" || request.method === "HEAD";
+    if (reads && (pathname === DOCS_ROOT_COPY || pathname.startsWith("/docs/"))) {
+      return serveDocs(request, env, pathname);
     }
 
     return env.ASSETS.fetch(request);

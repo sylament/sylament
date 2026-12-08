@@ -194,11 +194,40 @@ The cost is that Containers has no spend cap and no instance limit, which is why
 The Worker serves static assets first and forwards only the backend paths to the container pool, so a preview posts to its own origin: no CORS, no preflight, no second domain to configure.
 Showing every preview in an iframe served by PHP would lose the inline flow and the static first paint.
 `run_worker_first` names the paths the Worker takes before the static assets, and the Worker forwards only the paths on its own list to PHP and hands everything else to the assets, so a new backend path is a deliberate edit in both.
+The docs paths are Worker-first too, for the reason in [Why an agent is led to the Markdown copy](#why-an-agent-is-led-to-the-markdown-copy), and none of them is on the list that reaches PHP.
 The Worker also owns what a client must not choose: it caps the body, and sets every forwarded header the front controller trusts.
 It addresses the pool through the `eu` jurisdiction, which `LOCAL_DEV` turns off only under `wrangler dev`.
 It refuses to start a container without `APP_SECRET`, since that container would sign and verify with another secret than the compile.
 It destroys a running container whose image is not the deployed one, because Wrangler never restarts a running container on deploy; through that roll-over a recompile, whose new pages change the image, restarts every container and so delivers a changed Worker secret.
 The front controller trusts those headers from any address because only the Worker reaches the container, so a header the Worker left through would let a client spoof its host or address; it therefore sets `X-Forwarded-For` from `CF-Connecting-IP` itself, since Cloudflare appends to an inbound one and only its own client address is true.
+
+## Why an agent is led to the Markdown copy
+
+An agent that fetches a page's URL receives HTML unless something tells it of the copy.
+Its fetch tool turns that HTML into text, where a code block loses its line breaks, because the code frame marks each line as an element with no newline between them, and where the sidebar, the table of contents and every preview's text surround the prose.
+Four things lead to the copy, because agents differ in what they read.
+The Worker answers a page's URL with the copy when the request's `Accept` header ranks `text/markdown` at least as high as HTML, which the fetch tools of coding agents such as Claude Code do and no browser does, and it marks both answers `Vary: Accept`.
+The page's head links the copy as `rel="alternate"` of the type `text/markdown`, and `llms.txt` as `rel="describedby"`.
+The title block links the copy in the page's body, as "View as Markdown", because a tool that converts HTML keeps the body and drops the head; the button beside it copies the same file for a developer who pastes a page into a chat.
+`llms.txt` states the two ways of asking.
+The compiler writes the copy's path into the page's frontmatter, as `markdownUrl` for the title block and as the page's `head` entries, so the shell computes no path.
+
+An agent also guesses, by replacing a page's trailing slash with `.md`.
+That path exists for every page but an overview, whose copy is its folder's `index.md`, as its source is.
+The Worker therefore answers `/docs/forms.md` and `/docs.md` with those copies and names the real path in `Content-Location`, and the copies keep the paths that mirror `docs/public/`.
+
+Every link in `llms.txt` and in a copy is absolute, where a page's own links are site paths.
+A copy loses its URL when it is pasted into a chat, cut into chunks by an indexer or served at its page's URL, and a relative link then resolves against nothing or against the wrong folder.
+The cost is that the copies of a local build link to the public site.
+
+This is why `/docs/*` and `/docs.md` are Worker-first although nothing under them reaches PHP: static assets cannot choose a file by a request header.
+Every docs view therefore runs the Worker, which Cloudflare bills per request, and a failing Worker would take the pages down with the previews, so its part there is kept to choosing a file.
+Cloudflare can convert a zone's HTML to Markdown for such a request, and that stays off: it would convert the page an agent already struggles with, where the compiled copy holds each example's code in place of its preview.
+No file holds every page (`llms-full.txt`), because it would grow with the docs past what an agent can load, and an agent with one question reads one page.
+
+A copy answers with `Content-Type: text/markdown; charset=utf-8`, since a client may otherwise read its UTF-8 as another charset, and with its page as `rel="canonical"` in a `Link` header, so a search engine lists the page and never the copy.
+The Worker sets both, because the canonical page is computed from the copy's path, which a rule in `shell/public/_headers` cannot do; that file gives `llms.txt` its charset and keeps the frames of page examples out of search indexes.
+`robots.txt` allows every crawler, names the sitemap, and disallows the backend paths, where a crawler's request would start a container.
 
 ## Why the server is stateless
 

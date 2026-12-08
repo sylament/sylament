@@ -95,7 +95,8 @@ it('compiles one page of every kind with exit 0', function (): void {
         ->and("{$this->build}/public/docs-frames/forms/kinds/5.html")->not->toBeFile()
         ->and((string) file_get_contents("{$this->build}/content/docs/index.md"))->toContain('[the kinds](/docs/forms/kinds/)')
         ->and(file_get_contents("{$this->build}/public/docs-frames/forms/kinds/4.html"))->toContain('data-controller="live')
-        ->and(file_get_contents("{$this->build}/public/llms.txt"))->toContain("- [Kinds](/docs/forms/kinds.md): Every kind of example.")
+        ->and(file_get_contents("{$this->build}/public/llms.txt"))->toContain('- [Kinds](https://sylament.com/docs/forms/kinds.md): Every kind of example.')
+        ->and(file_get_contents("{$this->build}/public/docs/index.md"))->toContain('[the kinds](https://sylament.com/docs/forms/kinds.md)')
         ->and(file_get_contents("{$this->build}/public/docs/forms/kinds.md"))->toContain("```php\nuse Sylament\\Forms\\Components\\TextInput;\n\nTextInput::make('name')->label('Full name')\n```")
         ->not->toContain('sy-docs-preview');
 });
@@ -314,7 +315,7 @@ it('writes llms.txt in navigation order with one heading per group, and sidebar.
     $llms = (string) file_get_contents("{$this->build}/public/llms.txt");
     $sidebar = json_decode((string) file_get_contents("{$this->build}/sidebar.json"), true, flags: JSON_THROW_ON_ERROR);
 
-    expect($llms)->toStartWith("# Sylament\n\n> Sylament is a server-driven UI framework for Symfony: you describe forms, tables, actions and admin panels as PHP objects, and it renders them with Twig and keeps them live with Symfony UX Live Components.\n\nSylament is still under active development: until 1.0, any API may change between releases. Each entry links its page as Markdown, with every example's code in place of its live preview.\n\n## Docs\n\n- [Sylament](/docs/index.md): The start.\n\n## Tables\n\n- [Columns](/docs/tables/columns.md): Table columns.\n\n## Forms\n\n- [Forms](/docs/forms/index.md): The forms package.\n- [Text input](/docs/forms/text-input.md): A single-line field.\n")
+    expect($llms)->toStartWith("# Sylament\n\n> Sylament is a server-driven UI framework for Symfony: you describe forms, tables, actions and admin panels as PHP objects, and it renders them with Twig and keeps them live with Symfony UX Live Components.\n\nSylament is still under active development: until 1.0, any API may change between releases. Each entry links its page as Markdown, with every example's code in place of its live preview. A page's own URL serves the same Markdown to a request that sends `Accept: text/markdown`, as does that URL with `.md` in place of its trailing slash.\n\n## Docs\n\n- [Sylament](https://sylament.com/docs/index.md): The start.\n\n## Tables\n\n- [Columns](https://sylament.com/docs/tables/columns.md): Table columns.\n\n## Forms\n\n- [Forms](https://sylament.com/docs/forms/index.md): The forms package.\n- [Text input](https://sylament.com/docs/forms/text-input.md): A single-line field.\n")
         ->and($sidebar)->toBe([
             ['slug' => 'docs'],
             ['label' => 'Tables', 'items' => [['slug' => 'docs/tables/columns']]],

@@ -11,6 +11,7 @@ export const collections = {
     schema: docsSchema({
       extend: z.object({
         featureTags: z.array(z.object({ label: z.string(), links: z.array(link) })).optional(),
+        markdownUrl: z.string().optional(),
       }),
     }),
   }),

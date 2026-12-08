@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 use Sylament\Forms\Components\Textarea;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Sylament\Website\Example\RenderedExample;
 use Sylament\Website\Output\LlmsWriter;
 use Sylament\Website\Page\FieldFeatures;
+use Sylament\Website\Page\LinkRewriter;
+use Sylament\Website\Page\Navigation;
+use Sylament\Website\Page\NavigationGroup;
 use Sylament\Website\Page\Page;
 use Sylament\Website\Page\PageParser;
 use Symfony\Component\Filesystem\Filesystem;
@@ -16,31 +20,58 @@ beforeEach(function (): void {
     $this->filesystem = new Filesystem();
     $this->filesystem->remove([$this->sourceRoot, $this->out]);
 
+    $this->writer = new LlmsWriter(new LinkRewriter());
     $this->page = function (string $path, string $source): Page {
         $this->filesystem->dumpFile("{$this->sourceRoot}/{$path}.md", $source);
 
         return new PageParser()->parse($this->sourceRoot, "{$path}.md");
     };
-    $this->written = fn(string $path): string => (string) file_get_contents("{$this->out}/public/docs/{$path}.md");
+    $this->written = fn(string $path): string => (string) file_get_contents("{$this->out}/public/{$path}");
 });
 
-it("writes a field page's feature tags as a line of relative links per row, between the description and the body", function (): void {
+it("writes a field page's feature tags as a line of absolute links per row, between the description and the body", function (): void {
     $page = ($this->page)('forms/textarea', "---\ntitle: Textarea\ndescription: A multi-line field.\ncomponent: Sylament\\Forms\\Components\\Textarea\n---\n\nBody.\n");
 
-    new LlmsWriter()->writePage($page, [], $this->out);
+    $this->writer->writePage($page, [], $this->out);
 
     $lines = array_map(static fn(array $row): string => $row['label'] . ': ' . implode(', ', array_map(
-        static fn(array $tag): string => "[{$tag['label']}](" . basename($tag['target']) . ')',
+        static fn(array $tag): string => "[{$tag['label']}](https://sylament.com/docs/{$tag['target']})",
         $row['tags'],
     )) . "\n\n", FieldFeatures::rows(Textarea::class));
 
-    expect(($this->written)('forms/textarea'))->toBe("# Textarea\n\nA multi-line field.\n\n" . implode('', $lines) . "Body.\n");
+    expect(($this->written)('docs/forms/textarea.md'))->toBe("# Textarea\n\nA multi-line field.\n\n" . implode('', $lines) . "Body.\n");
 });
 
 it('writes no feature tags for a page that names no component', function (): void {
     $page = ($this->page)('forms/x', "---\ntitle: X\ndescription: A page.\n---\n\nBody.\n");
 
-    new LlmsWriter()->writePage($page, [], $this->out);
+    $this->writer->writePage($page, [], $this->out);
 
-    expect(($this->written)('forms/x'))->toBe("# X\n\nA page.\n\nBody.\n");
+    expect(($this->written)('docs/forms/x.md'))->toBe("# X\n\nA page.\n\nBody.\n");
+});
+
+it("links another page by the absolute URL of its Markdown copy, and leaves an example's code and any other link as written", function (): void {
+    $page = ($this->page)('forms/select', "---\ntitle: Select\ndescription: A page.\n---\n\n"
+        . "See [Field features](fields.md#adding-a-placeholder), [Forms](index.md), [Layout](../schemas/layout.md), [its options](#options) and [Symfony](https://symfony.com/doc).\n\n"
+        . "<Example name=\"forms/select/simple\" />\n");
+
+    $this->writer->writePage($page, [8 => new RenderedExample(html: '<select></select>', framed: false, code: '// [a link](fields.md) in code', language: 'php')], $this->out);
+
+    expect(($this->written)('docs/forms/select.md'))->toBe("# Select\n\nA page.\n\n"
+        . 'See [Field features](https://sylament.com/docs/forms/fields.md#adding-a-placeholder), [Forms](https://sylament.com/docs/forms/index.md), '
+        . "[Layout](https://sylament.com/docs/schemas/layout.md), [its options](#options) and [Symfony](https://symfony.com/doc).\n\n"
+        . "```php\n// [a link](fields.md) in code\n```\n");
+});
+
+it('lists every page in the index by the absolute URL of its Markdown copy, and says how any page is served as Markdown', function (): void {
+    $introduction = ($this->page)('index', "---\ntitle: Introduction\ndescription: The docs.\n---\n\nBody.\n");
+    $forms = ($this->page)('forms/index', "---\ntitle: Forms\ndescription: The fields.\n---\n\nBody.\n");
+
+    $this->writer->writeIndex(new Navigation([$introduction, new NavigationGroup('Forms', [$forms])]), $this->out);
+
+    expect(($this->written)('llms.txt'))
+        ->toStartWith("# Sylament\n\n> Sylament is ")
+        ->toContain('`Accept: text/markdown`')
+        ->toContain('with `.md` in place of its trailing slash')
+        ->toEndWith("\n## Docs\n\n- [Introduction](https://sylament.com/docs/index.md): The docs.\n\n## Forms\n\n- [Forms](https://sylament.com/docs/forms/index.md): The fields.\n");
 });

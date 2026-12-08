@@ -148,7 +148,37 @@ h1#_top,
   }
 }
 
-/* 10. The feature tags under a field page's title */
+/* 10. The Markdown links under a page's title */
+.content-panel > .sl-container > .sy-docs-markdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.content-panel > .sl-container > .sy-docs-markdown > :is(a, button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--site-muted);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.content-panel > .sl-container > .sy-docs-markdown > :is(a, button):hover {
+  color: var(--site-link);
+}
+
+.content-panel > .sl-container > .sy-docs-markdown > :is(a, button):focus-visible {
+  outline: 3px solid var(--site-link);
+  outline-offset: 2px;
+}
+
+/* 11. The feature tags under a field page's title */
 .content-panel > .sl-container > .sy-docs-tags {
   display: grid;
   grid-template-columns: max-content 1fr;

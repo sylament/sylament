@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /_components/
+Disallow: /docs-preview
+
+Sitemap: https://sylament.com/sitemap-index.xml

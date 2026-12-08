@@ -101,7 +101,7 @@ The compiler writes every page a second time as Markdown, with each example's co
 The copy holds no preview, so "the preview below" points at nothing there, and a sentence that tells the developer to try something without saying what happens leaves an agent, and a developer who only reads, without the result.
 The sentence before an example therefore says what the example shows and what the user sees, in words that survive without the preview, and no sentence uses "below", "above" or "as shown".
 Cloudflare's style guide for AI consumption asks for the same thing: the answer belongs in the main flow of the text.
-The word "preview" itself is not banned, since a page must still say where a preview differs from an application, for lack of a saved record, a stored upload or a signed-in user; a developer would otherwise take the preview's no-op for the behaviour.
+The word "preview" itself is not banned, since a page must still say where a preview differs from an application, for lack of a stored upload or a signed-in user, or for what its host sets without showing it, such as the fixture entity a `record` attribute binds; a developer would otherwise take the preview's no-op or its host's setup for the behaviour.
 A section opens with a sentence that names its subject for the same reason: read alone, "it" has nothing to refer to.
 
 ## Why examples are written as they are
@@ -188,12 +188,13 @@ Ids must be unique across the page, so each schema is keyed per example and each
 A schema host finds a component's schema by the first segment of the component's key, for a method the browser calls (a server search), an action and the revalidation after a failed submit, so the schema host names its form by the example key as well as `form`, because a form keyed but not named by it leaves each of these lookups without a component.
 
 A notification an interaction sends appears in a host at the end of the page, inside the preview wrapper so Starlight's text styles do not reach it, and below Starlight's sticky header through a rule in `docs.css`.
-A controller that needs data an application owns, such as a saved record, has nothing to act on in a preview, and a page says so.
+A preview that needs stored data reads the docs fixtures' blog, which every request seeds afresh ([why](#why-previews-seed-an-in-memory-database-and-replay-their-writes)), so a relationship select, a table over a query and a resource's form run the application's code on real rows; a controller that needs what only an application holds, such as a stored upload or a signed-in user, has nothing to act on in a preview, and a page says so.
 
 ## Why a code-only example is parsed, never run
 
 Every PHP snippet a page shows is an example file, because a file under `docs/public/` passes PHPStan, PHP-CS-Fixer and Rector, so a rename or a changed signature fails a gate, while a fenced block drifts unseen; only what is not PHP is fenced, and a test, until a testing page settles how its gate runs.
-A tag marked `no-preview` shows such a file's code alone, for a file the docs kernel cannot or must not run: a resource's form needs a stored record, a panel provider has no preview, and `autofocus()` would take the docs page's focus.
+A tag marked `no-preview` shows such a file's code alone, for a file the docs kernel cannot or must not run: a panel provider has no preview, `autofocus()` would take the docs page's focus, and a panel page over data outside Doctrine would need a whole panel for one table, while a table example over the fixtures already previews its sorting and searching.
+A resource example is not among them: the container builds the resource, constructor services included, and its `form()` renders inline on a schema bound to its record class, which shows the field in its real context without a panel; a resource's `table()` is not previewed, since no example needs it, and a resource example refuses `submit`, because an application saves a resource's record through its page, never through `getState()`.
 The compiler parses the file and never requires it, because requiring adds no check PHPStan lacks for these shapes, and it would need a kind for a provider class that exists only to be refused a preview.
 The shown code is read from the file alone, never from what the file returns, so it is the same with or without a preview, and an example gains one later by dropping the attribute.
 A class the file returns by name shows whole, a resource or a panel provider as a page does: slicing out one method would need a way to name it, would print `use` lines for a class header it cuts away, and still could not be copied, while the whole class tells a developer where a call goes.
@@ -270,10 +271,59 @@ The Worker sets both, because the canonical page is computed from the copy's pat
 ## Why the server is stateless
 
 Any container of the pool answers any request, a cold one starts from nothing, and there is nothing to leak, back up or migrate, so the pool's size is the whole cost.
+The server keeps nothing between requests, the database included: each request that queries builds its own in-memory SQLite database from the docs fixtures when its connection first opens and drops it with the request, and a preview carries the writes it made in a signed prop of its own, which the next request replays ([why](#why-previews-seed-an-in-memory-database-and-replay-their-writes)).
 `Notification::send()` always goes through the session's flash bag, which a live response pulls in the same request, so the served kernel gives a request-scoped session in memory that is never stored and never sent; "no session" would make every `send()` throw.
 A subscriber then strips any cookie a response still carries, the Worker deletes `Set-Cookie` from every backend response as a second guard, and a test pins that a live action that sends a notification answers without `Set-Cookie`.
 A notification therefore lives only within its request, which is the docs' case, since nothing redirects, and the notifications package keeps Filament's session delivery unchanged.
 Uploads are off, because nothing may be stored.
+
+## Why previews seed an in-memory database and replay their writes
+
+A preview of a stored-data feature has to run exactly the application's code, a `relationship('author', 'name')` select, a table over a Doctrine query, a resource's `form()`, so the docs kernel maps the docs fixtures' entities (`App\Entity` in `docs/public/fixtures/Entity/`) on one `pdo_sqlite` connection with `memory: true`.
+A database that lives in memory dies with its request, which keeps the server stateless, and the price is that every request that queries must build it again.
+The connection runs DBAL's `EnableForeignKeys` middleware, because SQLite otherwise leaves orphan join rows and accepts what an application's database refuses, and a preview must refuse it too.
+A host reaches the record's manager through `ManagerRegistry` by the record's class, as Sylament's own code does, never as the default manager.
+
+**Seeding.** `FixtureSeedWarmer`, a cache warmer that is not optional, runs `BlogFixtures` through the ORM once per container build on a throwaway in-memory connection that records its statements, and writes the schema's DDL, the seed's recorded statements and the mapped table names to `docs_fixtures.php` in the cache directory.
+The image's `cache:warmup` bakes the file in, so nothing is copied into the image; the compile's debug kernel rebuilds its container, and with it the file, whenever a `.php` or `.md` file under the source root changes.
+`FixtureDatabaseMiddleware` then runs the DDL, the seed and the preview's logged writes on the raw driver connection when the connection first opens, in that order, so a request that never queries pays nothing; a missing file throws, with no fallback.
+Two other ways were weighed: running the fixtures through the ORM on every request costs about twice as much as replaying recorded SQL (5.6 ms against 2.5 ms for a probe of 24 posts), and cannot run inside the connection's opening, so every request of a database example would seed eagerly; a committed SQL dump goes stale at the first mapping change, and only a broken preview would show it.
+The seed is a list of recorded statements, as a preview's log is, so one replay routine serves both.
+
+**Recording.** The same middleware records a write at the DBAL statement level: an `INSERT`, `UPDATE` or `DELETE`, its SQL and its parameters with their `ParameterType`, which are scalars by the time they reach the driver.
+A Doctrine flush listener was the other candidate, and it misses writes that bypass the unit of work: `DeleteBulkAction` deletes through a DQL query builder, `DissociateBulkAction` updates through DBAL and DQL, and a many-to-many change reaches a listener as a collection update, a second shape to translate.
+A probe of an insert, an update, a many-to-many add and remove, a delete, a DQL bulk delete and an insert after a delete recorded seven statements, and replayed onto a fresh seed they reproduced every row and id, the AUTOINCREMENT counters included.
+A write enters the log only after it succeeds and only once its transaction commits, savepoints included, and a statement outside any transaction counts as committed at once, because a statement the database refused or a rollback undid would, replayed, shift every later id.
+The seed and the replay run on the driver connection before the recording wrapper exists, so they are never recorded again and the log does not double.
+
+**Carrying the log.** Each schema, table and action host keeps its log in a `writes` `LiveProp` that is not writable, so UX signs it, through the `KeepsWrites` trait: its `hydrateWith` hands the log to the request's `FixtureDatabase` while UX hydrates the host, before any hook or query runs, and dehydration writes back the received log plus this request's committed writes.
+A connection opened before the handover throws a `LogicException`, which pins that order, since a log handed over after the seed ran would never be replayed.
+Each preview keeps its own log, so two previews on one page never see each other's writes, and a page reload, which serves the compiled props again, starts from the seed; a page example carries no log, since none touches the database.
+
+**The replay filter.** Replay accepts only `INSERT INTO`, `UPDATE` and `DELETE FROM` naming a table the docs entity manager maps, join tables included, and the same check decides which statements are recorded.
+A log entry of another shape, a statement outside the filter, or one that fails on replay answers 400 with "Reload the page to start again.": the last is a tab left open across a deploy whose schema no longer has a column the log names, which must not answer 500.
+The signature already blocks a forged log, so the filter matters only if `APP_SECRET` leaks; it then limits a forged log to writes on the fixture tables of one request's database.
+
+**The cap.** The log is capped at 16 KiB of JSON, about 190 writes at the 85 bytes a probe's writes averaged, which leaves most of the Worker's 64 KiB body cap for the other props and the input.
+The write that would cross it is refused before it runs, with 413 and the same text, because the alternative, dropping the oldest writes, would change the ids later writes refer to.
+
+**The answers a reader sees.** UX shows an error response in its modal, and debug is off in `prod`, so the served kernel overrides TwigBundle's 400 and 413 error templates (`templates/bundles/TwigBundle/Exception/`) with that fixed text, never the exception's message, instead of Symfony's generic page.
+A host's first query often runs while its template renders, a table's rows for one, and Twig wraps any exception thrown there in a `RuntimeError`, which would turn the replay's 400 or the cap's 413 into a 500; `RenderedHttpExceptionSubscriber` therefore answers an HTTP exception Twig wrapped as that exception, ahead of UX's exception subscriber and Symfony's error listener.
+
+**Resetting.** `FixtureDatabase` is the one owner of the request's database: on `kernel.reset` it closes the docs connection through the registry, clears the entity manager and both logs, and `ExampleRenderer` resets it before each example, so every compiled example starts from the seed although the compile renders them all in one kernel without a reboot.
+The middleware closes nothing, since a driver middleware never holds DBAL's wrapper connection.
+
+**Every source root carries the fixtures.** DoctrineBundle refuses a mapping directory that does not exist when it builds the container, and the warmer loads `BlogFixtures` at every build, so the kernel has no branch without fixtures, and a test's temporary source root holds a copy of the real `docs/public/fixtures/`.
+The warmer lists the docs entities through the example class map (`ExampleClassLoader::classesIn()`) rather than `getAllMetadata()`, which requires every mapping file again and fails with "Cannot redeclare class" in a process that holds two source roots.
+
+**Why the warmer reads metadata through a manager of its own.** On a fresh container the kernel's boot runs the non-optional warmers, and `cache:warmup` then runs DoctrineBundle's optional metadata warmer in the same process, which refuses to run on a manager whose metadata factory has already loaded a class.
+The warmer therefore builds a throwaway entity manager over the docs manager's configuration to read the metadata and another to run the fixtures, and never asks the docs manager for metadata; `FixtureSeedWarmerTest` warms beside Doctrine's warmer as the image does.
+The metadata the throwaway manager loads reaches the shared metadata cache, and a later cache hit fires no `loadClassMetadata` event on the docs manager's event manager; that is harmless while no listener changes the docs mapping.
+
+**What it costs.** Measured in the image, FrankenPHP in classic mode capped to Cloudflare's `basic` instance (¼ vCPU, 1 GiB) on emulated amd64, as medians of 300 requests: registering DoctrineBundle costs nothing a request can measure, a schema re-render takes 4–5 ms and a table's 9–12 ms, seeding adds about 2.5 ms at the probe's 24 posts and 6.3 ms at 120, and replaying 20 writes about 1 ms.
+The p95 of 65–85 ms is the quota's throttling, which `/health` shows too, not Doctrine.
+A fresh container's first Doctrine request costs 300–400 ms once; the wake request touches no database, so the first database interaction after a cold start pays it.
+FrankenPHP's worker mode would keep the connection, and with it a preview's writes, across requests; the smoke step's write check fails if that ever happens.
 
 ## Why previews keep a static first paint
 
@@ -302,11 +352,16 @@ The image holds a production `vendor/` with the Symfony cache warmed at build, b
 Finding the page classes an example declares takes `nikic/php-parser`, which is a dev-only grant, and a served kernel that parsed PHP would need it in production.
 The compile therefore writes `example-classes.php`, and the front controller registers that map instead of parsing, so the image installs with `--no-dev` and holds neither the parser nor `league/commonmark`.
 
+The map also records, for each class, whether every `<Example>` tag naming its file is marked `no-preview`, which the loader reads from the pages themselves.
+The kernel registers no such class: a page example shown as code alone stays out of the docs panel, so it joins no frame's sidebar and gets no route, and a code-only resource is never built or run.
+Because the map now depends on the pages, the compile's debug kernel watches `.md` files under the source root as well as `.php`, so a page edit, such as a tag gaining `no-preview`, rebuilds the container and its routes; the price is that every page edit rebuilds it.
+
 ## Why a smoke script replays the compiled pages
 
 Every gate but one runs on a development checkout, whose `vendor/` holds the require-dev packages, while the image holds a `--no-dev` install, a Caddyfile and a `php.ini` no test reads.
 An example that calls a guarded optional such as `TextColumn::markdown()` therefore compiles, passes `docs:check` and the served-kernel tests, builds into an image whose warmup never runs it, and answers 500 on every interaction of its host behind a page that looks fine.
 `apps/website/bin/smoke`, beside `bin/docs` as the app's other entry point, closes that gap: given a running server and the compiled build directory, it fetches one panel route and re-renders every live root the compile wrote, sending the request the live controller sends, and expects 200 and no `Set-Cookie` from each.
+It then creates an author through the create-option action of `forms/select/create-option-form`'s preview, and expects the author in that response, back in a re-render with the props the response returned, and gone in a re-render with the compiled props, which proves both the replay and that nothing outlived its request.
 CI's `website` job runs it against the image it built, and the deploy job runs it against the public site, where it also proves that the GitHub secret the pages were signed with is the one the Worker holds.
 It is plain PHP with stream contexts and no dependency, so it runs on a runner that has only the checkout's PHP.
 `/health` is checked only on request, because the Worker never routes it from outside.
@@ -418,7 +473,7 @@ If every root answers 400, choose and export a new value, set it in the environm
 
 ## A red smoke step
 
-The `website-deploy` job ends by fetching one panel route and re-rendering every live root of the compiled build against `https://sylament.com`, and it fails when any answers anything but 200 or sets a cookie.
+The `website-deploy` job ends by fetching one panel route, re-rendering every live root of the compiled build and creating an author in one preview against `https://sylament.com`, and it fails when any answers anything but 200, sets a cookie, or loses the author with the returned props or keeps it with the compiled ones.
 It runs the replay up to ten times, 30 seconds apart, starting a new one only after a failed check, because for a few minutes after a deploy some requests still reach the previous Worker version or a container that has not rolled over to the new image; a red step is therefore a failure that outlasted the rollout.
 Any other exit code of the script, such as a usage error, ends the step at once, and the step is stopped after 15 minutes.
 Every request carries `User-Agent: Mozilla/5.0 (compatible; sylament-smoke; +https://sylament.com)`, the form crawlers use, since PHP sends none and Browser Integrity Check challenges a missing or non-standard agent.
@@ -429,7 +484,7 @@ A red step after a green `wrangler deploy` means one of four things, and the ste
 - **Every request answers 403:** a zone security feature challenged the runner, such as Browser Integrity Check, Bot Fight Mode or a WAF custom rule.
   The smoke sends a User-Agent, though Browser Integrity Check also challenges a non-standard one, so look for the rule that fired in the zone's Security events, and turn it off or exempt the backend paths.
 - **Roots answer 429:** a rate-limiting rule blocked the runner's address through every replay, so running the job again changes nothing until the rule changes.
-  The smoke sends one request per live root plus one, 400 ms apart, at most 25 in 10 seconds; find the rule in the zone's Security events and raise its limit above what one replay sends in its period.
+  The smoke sends one request per live root plus five (the panel route and the author's four), 400 ms apart, at most 25 in 10 seconds; find the rule in the zone's Security events and raise its limit above what one replay sends in its period.
 - **The panel route or one root answers 5xx, or none answers:** the deploy broke the site, most often an example that needs a package a `--no-dev` install lacks, or a container that did not start.
   Read the Worker's logs in the dashboard, and revert the commit or fix it forward.
 

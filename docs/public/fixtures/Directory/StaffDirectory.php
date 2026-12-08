@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Directory;
+
+/**
+ * An in-memory stand-in for the client of an LDAP or HR system, holding four people keyed by
+ * their directory id.
+ */
+final class StaffDirectory
+{
+    private const array PEOPLE = [
+        'ada-lovelace' => 'Ada Lovelace',
+        'alan-turing' => 'Alan Turing',
+        'grace-hopper' => 'Grace Hopper',
+        'katherine-johnson' => 'Katherine Johnson',
+    ];
+
+    /**
+     * @return array<string, string> each matching person's name, keyed by their directory id
+     */
+    public function search(string $search): array
+    {
+        return array_filter(
+            self::PEOPLE,
+            static fn(string $name): bool => mb_stripos($name, $search) !== false,
+        );
+    }
+
+    public function findName(int|string $key): ?string
+    {
+        return self::PEOPLE[$key] ?? null;
+    }
+}

@@ -91,9 +91,9 @@ A to-many association needs `multiple()`, and the entity needs an adder and a re
 `searchable()` searches the label property in your database, and a `multiple()` select searches without it.
 A searching select lists no option until the user types, unless `preload()` lists the first 50.
 A single select without `searchable()` lists every row of the related table.
-The example shows the form of a post resource, which chooses one author and several tags.
+The example shows the form of a post resource, which chooses one of four authors and several of five tags.
 
-<Example name="forms/select/relationship" no-preview />
+<Example name="forms/select/relationship" />
 
 > [!WARNING]
 > `relationship()` replaces the closures of `getSearchResultsUsing()`, `getOptionLabelUsing()`, `getOptionLabelsUsing()`, `getSelectedRecordUsing()`, `createOptionUsing()`, `updateOptionUsing()` and `fillEditOptionActionFormUsing()` that are set before it.
@@ -116,8 +116,11 @@ The new entity is saved when the user submits the modal, even if the user then l
 The related entity must have a constructor without required arguments, and each modal field must match one of its writable properties.
 A select without `relationship()`, or whose entity takes constructor arguments, saves the option through `createOptionUsing()`.
 The example adds a button that creates an author with a name and an email address.
+Create one, and the field selects the new author and lists it with the others.
 
-<Example name="forms/select/create-option-form" no-preview />
+<Example name="forms/select/create-option-form" record="Post" />
+
+The preview binds the form to a post.
 
 | Method | What it does |
 | --- | --- |
@@ -140,11 +143,10 @@ Its closure receives the typed text as `$search` and returns the matching option
 `getOptionLabelUsing()` returns the label of the stored value, received as `$value`, which the field shows and your server uses to accept a submitted value.
 On a `multiple()` select, `getOptionLabelsUsing()` returns the labels of the stored values, received as `$values`.
 Each search waits for one second after the last keystroke, which `searchDebounce()` changes in milliseconds.
-The example searches four people by name, and typing "gr" offers Grace Hopper.
+The example shows an author resource whose editor field asks a directory service, such as the application's LDAP or HR system.
+Typing "gr" offers Grace Hopper.
 
 <Example name="forms/select/search-results" />
-
-The example keeps the people in a constant, where an application queries its database in both closures.
 
 | Method | What it does |
 | --- | --- |

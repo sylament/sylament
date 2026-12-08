@@ -2,22 +2,36 @@
 
 declare(strict_types=1);
 
-use Sylament\Forms\Components\Select;
+namespace App\Sylament\Resources\Authors;
 
-final class Staff
+use App\Directory\StaffDirectory;
+use App\Entity\Author;
+use Sylament\Forms\Components\Select;
+use Sylament\Panels\Resources\Resource;
+use Sylament\Schemas\Schema;
+
+final class AuthorResource extends Resource
 {
-    public const array NAMES = [
-        'ada-lovelace' => 'Ada Lovelace',
-        'alan-turing' => 'Alan Turing',
-        'grace-hopper' => 'Grace Hopper',
-        'katherine-johnson' => 'Katherine Johnson',
-    ];
+    protected static ?string $recordClass = Author::class;
+
+    public function __construct(
+        private readonly StaffDirectory $staff,
+    ) {}
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Select::make('editor')
+                    ->searchable()
+                    ->getSearchResultsUsing(
+                        fn(string $search): array => $this->staff->search($search),
+                    )
+                    ->getOptionLabelUsing(
+                        fn(int|string $value): ?string => $this->staff->findName($value),
+                    ),
+            ]);
+    }
 }
 
-return Select::make('assignee')
-    ->searchable()
-    ->getSearchResultsUsing(static fn(string $search): array => array_filter(
-        Staff::NAMES,
-        static fn(string $name): bool => str_contains(mb_strtolower($name), mb_strtolower($search)),
-    ))
-    ->getOptionLabelUsing(static fn(?string $value): ?string => Staff::NAMES[(string) $value] ?? null);
+return AuthorResource::class;

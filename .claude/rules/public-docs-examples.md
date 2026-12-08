@@ -25,6 +25,8 @@ These lines govern the example files under `docs/public/`; the sentences around 
 - **Declare a class in an example only when the section's feature lives in it (an enum's `getLabel()`), in the namespace an application gives it (`App\Enum`),** because the shown code holds every class the file declares, and a developer copies it as it stands.
 - **Put a class an example only uses (an entity, a plain enum) in `docs/public/fixtures/`, one per file at the path of its namespace below `App\` (`fixtures/Entity/Post.php` for `App\Entity\Post`), and import it,** because the compiler autoloads every class under `docs/public/` and the gates cover it, while no shown code holds it.
 - **Give an example of a field that the form's state leaves out (a disabled one) a second field whose value the state keeps,** because a submitted state holding nothing reads like a broken preview.
+- **Read stored data in an example from the docs fixtures' blog (posts, authors and tags, seeded by `fixtures/DataFixtures/BlogFixtures.php`), and name things freely in an example without a database,** because a developer then follows the same records from page to page.
+- **Seed as many records as an example's feature needs and no more (twelve posts give a table of ten rows its second page), in a fixed order with fixed values,** because every record is a row to read past, and the compile and every live request must seed the same ids.
 
 ## How an example is laid out
 

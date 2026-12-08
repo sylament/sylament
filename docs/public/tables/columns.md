@@ -19,7 +19,7 @@ The preview sets the table's query to the posts, as a resource does.
 ## Supplying the records
 
 A table reads its records from the Doctrine query a resource sets, and `records()` gives it records from outside Doctrine through a closure.
-The closure returns the records.
+The closure returns a list of records, each an object or an array keyed by the names the columns read.
 The table tells rows apart by the keys of that list, or by a `__key` entry in a record when it has one.
 The example shows a panel page that lists releases from a `ReleaseFeed` service its constructor receives.
 

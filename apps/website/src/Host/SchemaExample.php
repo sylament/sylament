@@ -8,12 +8,15 @@ use LogicException;
 use Sylament\Actions\Concerns\HasActions;
 use Sylament\Actions\Contracts\InteractsWithActions;
 use Sylament\Forms\Components\BaseFileUpload;
+use Sylament\Panels\Resources\Resource;
+use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Concerns\HasSchemas;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Schemas\Schema;
 use Sylament\Website\Example\ExampleClassLoader;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
@@ -22,8 +25,10 @@ use Symfony\UX\TwigComponent\Attribute\PostMount;
 
 /**
  * Hosts a schema example as a live form: the components its file returns, bound to `data`,
- * with their actions mounted and their modals opened over the page. When the example asks for a
- * submit button, `submit()` reads the form's state as an application does, and the response prints it.
+ * with their actions mounted and their modals opened over the page, or the `form()` of the
+ * resource a resource example returns the name of, bound to the resource's record class. When the
+ * example asks for a submit button, `submit()` reads the form's state as an application does, and
+ * the response prints it.
  */
 #[AsLiveComponent(name: 'Docs:SchemaExample', template: '@Docs/host/SchemaExample.html.twig')]
 class SchemaExample implements InteractsWithActions, InteractsWithSchemas
@@ -52,6 +57,12 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
     public bool $submit = false;
 
     /**
+     * The fixture entity the form is bound to, by its short name (`Post`), or none.
+     */
+    #[LiveProp]
+    public string $record = '';
+
+    /**
      * @var array<string, mixed>
      */
     #[LiveProp(writable: true)]
@@ -67,6 +78,7 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
         #[Autowire(param: 'sylament_docs.source_root')]
         private readonly string $sourceRoot,
         private readonly StatePrinter $statePrinter,
+        private readonly ResourceRegistry $resources,
     ) {}
 
     /**
@@ -92,6 +104,17 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
     public function form(Schema $schema): Schema
     {
         $value = ExampleClassLoader::requireOnce("{$this->sourceRoot}/{$this->example}.php", $this->sourceRoot);
+
+        if (is_string($value)) {
+            if (! is_subclass_of($value, Resource::class)) {
+                throw new LogicException(sprintf('The schema example %s returns %s, which names no resource.', $this->example, $value));
+            }
+
+            $resource = $this->resources->get($value);
+
+            return $resource->form($schema->statePath('data')->record($resource->getRecordClass()));
+        }
+
         $components = [];
 
         // The file's components are memoised for the whole compile, so each host binds clones:
@@ -104,7 +127,13 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
             $components[] = $component->getClone();
         }
 
-        return $schema->statePath('data')->components($components);
+        $schema->statePath('data')->components($components);
+
+        if ($this->record !== '') {
+            $schema->record(ExampleClassLoader::fixtureEntityClass($this->record) ?? throw new BadRequestHttpException('The record names no fixture entity.'));
+        }
+
+        return $schema;
     }
 
     public function getSchema(string $name = 'schema'): Schema

@@ -51,6 +51,12 @@ it('classifies each kind of example', function (string $name, string $file, stri
         "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class ExampleLoaderTestPage extends Page\n{\n}\n\nreturn ExampleLoaderTestPage::class;\n",
         ExampleKind::Page,
     ],
+    'a resource declared in the file' => [
+        'kinds/resource',
+        'kinds/resource.php',
+        "<?php\n\nuse Sylament\\Panels\\Resources\\Resource;\n\nfinal class ExampleLoaderTestResource extends Resource\n{\n}\n\nreturn ExampleLoaderTestResource::class;\n",
+        ExampleKind::Resource,
+    ],
     'a twig template' => [
         'kinds/template',
         'kinds/template.html.twig',

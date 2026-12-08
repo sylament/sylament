@@ -146,6 +146,28 @@ it('refuses an Example with both submit and no-preview', function (): void {
         ->toThrow(CompileError::class, 'forms/x.md:6: <Example> takes submit or no-preview, never both');
 });
 
+it('collects the record attribute of an Example as its value', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"a/b/c\" record=\"Post\" />\n");
+
+    $page = new PageParser()->parse($this->sourceRoot, 'forms/x.md');
+
+    expect($page->tags)->toEqual([new Tag('Example', ['name' => 'a/b/c', 'record' => 'Post'], 6)]);
+});
+
+it('refuses an Example with both record and no-preview', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"a/b/c\" record=\"Post\" no-preview />\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:6: <Example> takes record or no-preview, never both');
+});
+
+it('refuses a bare record attribute', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"a/b/c\" record />\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:6: <Example> needs a non-empty record');
+});
+
 it('refuses a submit attribute that carries a value', function (): void {
     $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"a/b/c\" submit=\"x\" />\n");
 

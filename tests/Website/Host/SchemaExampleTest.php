@@ -6,6 +6,8 @@ use Sylament\Actions\Testing\TestAction;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Sylament\Website\Example\ExampleLoader;
+use Sylament\Website\Example\ExampleRenderer;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -15,6 +17,7 @@ beforeEach(function (): void {
         'forms/validated.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn [\n    TextInput::make('name')->required()->minLength(3),\n    TextInput::make('city')->live(),\n];\n",
         'forms/actions.php' => "<?php\n\nuse Sylament\\Actions\\Action;\nuse Sylament\\Forms\\Components\\TextInput;\nuse Sylament\\Schemas\\State\\Set;\n\nreturn TextInput::make('code')\n    ->hintActions([\n        Action::make('generate')\n            ->action(fn(Set \$set) => \$set('code', 'ABC-123')),\n        Action::make('explain')\n            ->modalHeading('Explain the code')\n            ->schema([TextInput::make('note')->required()])\n            ->action(fn(array \$data, Set \$set) => \$set('code', \$data['note'])),\n    ]);\n",
         'forms/upload.php' => "<?php\n\nuse Sylament\\Forms\\Components\\FileUpload;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn [\n    TextInput::make('title')->required(),\n    FileUpload::make('attachment'),\n];\n",
+        'forms/author.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\n\nreturn Select::make('author')\n    ->relationship('author', 'name')\n    ->searchable()\n    ->preload();\n",
         'forms/searched.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\n\nreturn Select::make('assignee')\n    ->searchable()\n    ->getSearchResultsUsing(fn(string \$search): array => ['grace-hopper' => \"Grace Hopper ({\$search})\"]);\n",
     ]);
 
@@ -167,4 +170,56 @@ it('refuses a forged example that names a file outside the source root', functio
 
     expect(fn() => $this->createLiveComponent('Docs:SchemaExample', ['example' => '../outside', 'key' => 'docs_page_1'])->render())
         ->toThrow(BadRequestHttpException::class);
+});
+
+describe('a record or resource example', function (): void {
+    beforeEach(function (): void {
+        $this->authorOptions = static fn(string $html): array => array_column(new Crawler($html)->filter('option[value]:not([value=""])')->each(static fn(Crawler $option): array => [(string) $option->attr('value'), $option->text()]), 1, 0);
+    });
+
+    it('binds a record example to its fixture entity', function (): void {
+        $tester = $this->createLiveComponent('Docs:SchemaExample', ['example' => 'forms/author', 'key' => 'docs_page_1', 'record' => 'Post']);
+
+        expect(($this->authorOptions)((string) $tester->render()))->toBe(['1' => 'Ada Lovelace', '3' => 'Alan Turing', '2' => 'Grace Hopper', '4' => 'Katherine Johnson']);
+
+        $tester->call('callSchemaComponentMethod', ['componentKey' => 'docs_page_1.author', 'method' => 'getSearchResultsForJs', 'arguments' => ['search' => 'gr']]);
+
+        expect($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result')[0]['result'])->toBe([
+            ['label' => 'Grace Hopper', 'value' => '2', 'isDisabled' => false],
+        ]);
+    });
+
+    it('refuses a record that names no fixture entity with a client error', function (): void {
+        expect(fn() => $this->createLiveComponent('Docs:SchemaExample', ['example' => 'forms/author', 'key' => 'docs_page_1', 'record' => 'Nope'])->render())
+            ->toThrow(BadRequestHttpException::class);
+    });
+
+    it('lists the same option values compiled and live', function (): void {
+        $example = $this::getContainer()->get(ExampleLoader::class)->load($this::getContainer()->getParameter('sylament_docs.source_root'), 'forms/author', 'forms.md', 1);
+        $compiled = $this::getContainer()->get(ExampleRenderer::class)->render($example, 'docs_page_1', record: 'Post');
+
+        $live = (string) $this->createLiveComponent('Docs:SchemaExample', ['example' => 'forms/author', 'key' => 'docs_page_1', 'record' => 'Post'])
+            ->refresh()
+            ->render();
+
+        expect(($this->authorOptions)((string) $compiled->html))->toBe(['1' => 'Ada Lovelace', '3' => 'Alan Turing', '2' => 'Grace Hopper', '4' => 'Katherine Johnson'])
+            ->and(($this->authorOptions)($live))->toBe(($this->authorOptions)((string) $compiled->html));
+    });
+
+    it("renders a resource example's form with its constructor services", function (): void {
+        DocsKernel::useSource(WorkerDirectory::path() . '/website/schema-example-resource', [
+            'fixtures/Roster/SchemaExampleTestRoster.php' => "<?php\n\nnamespace App\\Roster;\n\nfinal class SchemaExampleTestRoster\n{\n    /**\n     * @return array<string, string>\n     */\n    public function search(string \$search): array\n    {\n        return array_filter(['grace' => 'Grace Hopper', 'alan' => 'Alan Turing'], static fn(string \$name): bool => str_contains(mb_strtolower(\$name), mb_strtolower(\$search)));\n    }\n}\n",
+            'forms/editor.php' => "<?php\n\nnamespace App\\Sylament\\Resources\\Authors;\n\nuse App\\Entity\\Author;\nuse App\\Roster\\SchemaExampleTestRoster;\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Panels\\Resources\\Resource;\nuse Sylament\\Schemas\\Schema;\n\nfinal class SchemaExampleTestAuthorResource extends Resource\n{\n    protected static ?string \$recordClass = Author::class;\n\n    public function __construct(\n        private readonly SchemaExampleTestRoster \$roster,\n    ) {}\n\n    public function form(Schema \$schema): Schema\n    {\n        return \$schema\n            ->components([\n                Select::make('editor')\n                    ->searchable()\n                    ->getSearchResultsUsing(fn(string \$search): array => \$this->roster->search(\$search)),\n            ]);\n    }\n}\n\nreturn SchemaExampleTestAuthorResource::class;\n",
+        ]);
+
+        $tester = $this->createLiveComponent('Docs:SchemaExample', ['example' => 'forms/editor', 'key' => 'docs_page_1']);
+
+        expect($tester->render()->crawler()->filter('[id="docs_page_1.editor"]')->count())->toBe(1);
+
+        $tester->call('callSchemaComponentMethod', ['componentKey' => 'docs_page_1.editor', 'method' => 'getSearchResultsForJs', 'arguments' => ['search' => 'gr']]);
+
+        expect($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result')[0]['result'])->toBe([
+            ['label' => 'Grace Hopper', 'value' => 'grace', 'isDisabled' => false],
+        ]);
+    });
 });

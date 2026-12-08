@@ -10,5 +10,6 @@ enum ExampleKind: string
     case Table = 'table';
     case Action = 'action';
     case Page = 'page';
+    case Resource = 'resource';
     case Twig = 'twig';
 }

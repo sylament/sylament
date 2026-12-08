@@ -346,3 +346,83 @@ it('fails naming the page when the navigation lacks a page file', function (): v
     expect($process->getExitCode())->toBe(1)
         ->and($process->getErrorOutput())->toContain('navigation.yaml:1: the page [forms/textarea] is not listed');
 });
+
+describe('a record-bound or resource example', function (): void {
+    beforeEach(function (): void {
+        $this->postSelect = "<?php\n\nuse Sylament\\Forms\\Components\\Select;\n\nreturn Select::make('author')\n    ->relationship('author', 'name')\n    ->preload();\n";
+        $this->resource = "<?php\n\nnamespace App\\Sylament\\Resources\\Posts;\n\nuse App\\Entity\\Post;\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Panels\\Resources\\Resource;\nuse Sylament\\Schemas\\Schema;\n\nfinal class CompileCommandTestPostResource extends Resource\n{\n    protected static ?string \$recordClass = Post::class;\n\n    public function form(Schema \$schema): Schema\n    {\n        return \$schema\n            ->components([\n                Select::make('tags')\n                    ->relationship('tags', 'name')\n                    ->multiple()\n                    ->preload(),\n            ]);\n    }\n}\n\nreturn CompileCommandTestPostResource::class;\n";
+    });
+
+    it("renders a record example bound to its entity and a resource example's form", function (): void {
+        $process = ($this->compile)([
+            'forms/posts.md' => "---\ntitle: Posts\ndescription: A page.\n---\n\n<Example name=\"forms/posts/author\" record=\"Post\" />\n\n<Example name=\"forms/posts/resource\" />\n",
+            'forms/posts/author.php' => $this->postSelect,
+            'forms/posts/resource.php' => $this->resource,
+        ]);
+
+        expect($process->getExitCode())->toBe(0, $process->getErrorOutput());
+
+        $page = (string) file_get_contents("{$this->build}/content/docs/forms/posts.md");
+
+        expect($page)->toContain('Grace Hopper')
+            ->toContain('symfony')
+            ->and(new Crawler($page)->filter('[data-live-name-value="Docs:SchemaExample"]')->count())->toBe(2);
+    });
+
+    it('fails naming the fixture entities for a record that is none of them', function (): void {
+        $process = ($this->compile)([
+            'forms/posts.md' => "---\ntitle: Posts\ndescription: A page.\n---\n\n<Example name=\"forms/posts/author\" record=\"Nope\" />\n",
+            'forms/posts/author.php' => $this->postSelect,
+        ]);
+
+        expect($process->getExitCode())->toBe(1)
+            ->and($process->getErrorOutput())->toContain('forms/posts.md:6: the record "Nope" is no entity of fixtures/Entity/');
+    });
+
+    it('fails for a record on an action example', function (): void {
+        $process = ($this->compile)([
+            'forms/posts.md' => "---\ntitle: Posts\ndescription: A page.\n---\n\n<Example name=\"forms/posts/publish\" record=\"Post\" />\n",
+            'forms/posts/publish.php' => "<?php\n\nuse Sylament\\Actions\\Action;\n\nreturn Action::make('publish');\n",
+        ]);
+
+        expect($process->getExitCode())->toBe(1)
+            ->and($process->getErrorOutput())->toContain('forms/posts.md:6: the action example "forms/posts/publish" cannot take record: only a schema or table example binds one');
+    });
+
+    it('fails for submit on a resource example', function (): void {
+        $process = ($this->compile)([
+            'forms/posts.md' => "---\ntitle: Posts\ndescription: A page.\n---\n\n<Example name=\"forms/posts/resource\" submit />\n",
+            'forms/posts/resource.php' => $this->resource,
+        ]);
+
+        expect($process->getExitCode())->toBe(1)
+            ->and($process->getErrorOutput())->toContain('forms/posts.md:6: the resource example "forms/posts/resource" cannot take submit: its page saves the record');
+    });
+});
+
+it('keeps a no-preview page example out of the docs panel', function (): void {
+    $process = ($this->compile)([
+        'panels/pages.md' => "---\ntitle: Pages\ndescription: A page.\n---\n\n<Example name=\"panels/pages/notes\" />\n\n<Example name=\"panels/pages/drafts\" no-preview />\n",
+        'panels/pages/notes.php' => (string) file_get_contents(dirname(__DIR__, 3) . '/docs/public/panels/pages/notes.php'),
+        'panels/pages/drafts.php' => "<?php\n\nnamespace App\\Panels\\Pages;\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class CompileCommandTestDrafts extends Page\n{\n    protected static ?string \$slug = 'drafts';\n\n    protected static ?string \$navigationLabel = 'Drafts';\n}\n\nreturn CompileCommandTestDrafts::class;\n",
+    ]);
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput());
+
+    $frame = (string) file_get_contents("{$this->build}/public/docs-frames/panels/pages/1.html");
+    $router = new Process([PHP_BINARY, 'apps/website/bin/docs', 'debug:router', '--format=json'], dirname(__DIR__, 3), [
+        'SYLAMENT_DOCS_SOURCE' => $this->source,
+        'SYLAMENT_DOCS_VAR' => dirname($this->build),
+        'APP_ENV' => false,
+        'XDEBUG_MODE' => 'off',
+    ]);
+    $router->mustRun();
+
+    $paths = array_column(json_decode($router->getOutput(), true, flags: JSON_THROW_ON_ERROR), 'path');
+
+    expect(new Crawler($frame)->filter('a[href$="/docs-preview/notes"]')->count())->toBeGreaterThan(0)
+        ->and($frame)->not->toContain('/docs-preview/drafts')
+        ->not->toContain('Drafts')
+        ->and($paths)->toContain('/docs-preview/notes')
+        ->not->toContain('/docs-preview/drafts');
+});

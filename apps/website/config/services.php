@@ -26,8 +26,8 @@ return static function (ContainerConfigurator $container): void {
                 : ['../src/Example/{Example,RenderedExample}.php', '../src/Page/{Page,Tag,Navigation,NavigationGroup}.php', '../src/Http/', '../src/Session/'],
         ]);
 
-    foreach (ExampleClassLoader::pageClasses() as $page) {
-        $services->set($page, $page);
+    foreach ([...ExampleClassLoader::pageClasses(), ...ExampleClassLoader::resourceClasses(), ...ExampleClassLoader::fixtureServiceClasses()] as $class) {
+        $services->set($class, $class);
     }
 
     // The compile reports every exception it rethrows itself, so its tester stays quiet; the

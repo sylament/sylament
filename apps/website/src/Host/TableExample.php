@@ -5,23 +5,28 @@ declare(strict_types=1);
 namespace Sylament\Website\Host;
 
 use Closure;
+use Doctrine\ORM\QueryBuilder;
+use Doctrine\Persistence\ManagerRegistry;
 use LogicException;
 use Sylament\Actions\Concerns\HasActions;
 use Sylament\Actions\Contracts\InteractsWithActions;
 use Sylament\Schemas\Concerns\HasSchemas;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
+use Sylament\Schemas\State\RecordManager;
 use Sylament\Tables\Concerns\HasTable;
 use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tables\Table;
 use Sylament\Website\Example\ExampleClassLoader;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
  * Hosts a table example, with the filters form and action modals a table needs: the closure
- * its file returns configures the table.
+ * its file returns configures the table, after the host sets the query of the fixture entity a
+ * `record` example names, as a resource's list page sets its record query.
  */
 #[AsLiveComponent(name: 'Docs:TableExample', template: '@Docs/host/TableExample.html.twig')]
 final class TableExample implements InteractsWithActions, InteractsWithSchemas, InteractsWithTable
@@ -38,9 +43,16 @@ final class TableExample implements InteractsWithActions, InteractsWithSchemas, 
     #[LiveProp]
     public string $example = '';
 
+    /**
+     * The fixture entity whose records the table lists, by its short name (`Post`), or none.
+     */
+    #[LiveProp]
+    public string $record = '';
+
     public function __construct(
         #[Autowire(param: 'sylament_docs.source_root')]
         private readonly string $sourceRoot,
+        private readonly ManagerRegistry $managerRegistry,
     ) {}
 
     /**
@@ -57,6 +69,15 @@ final class TableExample implements InteractsWithActions, InteractsWithSchemas, 
 
         if (! $configure instanceof Closure) {
             throw new LogicException(sprintf('The table example %s returns %s, not a closure.', $this->example, get_debug_type($configure)));
+        }
+
+        if ($this->record !== '') {
+            $class = ExampleClassLoader::fixtureEntityClass($this->record) ?? throw new BadRequestHttpException('The record names no fixture entity.');
+
+            $table->query(fn(): QueryBuilder => RecordManager::of($this->managerRegistry, $class)
+                ->createQueryBuilder()
+                ->select('record')
+                ->from($class, 'record'));
         }
 
         $configured = $configure($table);

@@ -6,6 +6,9 @@ namespace Sylament\Website\Command;
 
 use LogicException;
 use Sylament\Website\CompileError;
+use Sylament\Website\Example\Example;
+use Sylament\Website\Example\ExampleClassLoader;
+use Sylament\Website\Example\ExampleKind;
 use Sylament\Website\Example\ExampleLoader;
 use Sylament\Website\Example\ExampleRenderer;
 use Sylament\Website\Example\RenderedExample;
@@ -154,14 +157,35 @@ final class CompileCommand extends Command
             }
 
             $example = $this->exampleLoader->load($this->sourceRoot, $name, $page->path . '.md', $tag->line);
+            $record = $tag->attributes['record'] ?? null;
+            $submit = isset($tag->attributes['submit']);
 
-            return $this->exampleRenderer->render($example, 'docs_' . str_replace('/', '_', $page->path) . '_' . $number, submit: isset($tag->attributes['submit']));
+            if (is_string($record)) {
+                $this->checkRecord($page, $tag, $example, $record);
+            }
+
+            if ($submit && $example->kind === ExampleKind::Resource) {
+                throw new CompileError($page->path . '.md', $tag->line, sprintf('the resource example "%s" cannot take submit: its page saves the record', $name));
+            }
+
+            return $this->exampleRenderer->render($example, 'docs_' . str_replace('/', '_', $page->path) . '_' . $number, submit: $submit, record: is_string($record) ? $record : null);
         } catch (Throwable $throwable) {
             if ($throwable instanceof CompileError) {
                 throw $throwable;
             }
 
             throw new CompileError($page->path . '.md', $tag->line, $name . ': ' . str_replace([$this->sourceRoot . '/', $this->repositoryRoot . '/'], '', $throwable->getMessage()), $throwable);
+        }
+    }
+
+    private function checkRecord(Page $page, Tag $tag, Example $example, string $record): void
+    {
+        if (! in_array($example->kind, [ExampleKind::Schema, ExampleKind::Table], true)) {
+            throw new CompileError($page->path . '.md', $tag->line, sprintf('the %s example "%s" cannot take record: only a schema or table example binds one', $example->kind->value, $example->name));
+        }
+
+        if (ExampleClassLoader::fixtureEntityClass($record) === null) {
+            throw new CompileError($page->path . '.md', $tag->line, sprintf('the record "%s" is no entity of fixtures/Entity/', $record));
         }
     }
 }

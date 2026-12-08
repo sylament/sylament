@@ -11,6 +11,7 @@ use ReflectionFunction;
 use ReflectionNamedType;
 use Sylament\Actions\Action;
 use Sylament\Panels\Pages\Page;
+use Sylament\Panels\Resources\Resource;
 use Sylament\Schemas\Components\Component;
 use Sylament\Tables\Table;
 use Sylament\Website\CompileError;
@@ -38,7 +39,7 @@ final class ExampleLoader
         $value = ExampleClassLoader::requireOnce($file, $sourceRoot);
 
         $kind = $this->kindOf($value, $file) ?? throw new CompileError($pagePath, $line, sprintf(
-            'the example "%s" returns %s, which is no example: return a schema component or a list of them, a closure taking a Table, an Action, or the class name of a Page the file declares',
+            'the example "%s" returns %s, which is no example: return a schema component or a list of them, a closure taking a Table, an Action, or the class name of a Page or a Resource the file declares',
             $name,
             get_debug_type($value),
         ));
@@ -82,7 +83,8 @@ final class ExampleLoader
             $value instanceof Component, $this->isComponentList($value) => ExampleKind::Schema,
             $value instanceof Closure && $this->takesTable($value) => ExampleKind::Table,
             $value instanceof Action => ExampleKind::Action,
-            is_string($value) && $this->isPageDeclaredIn($value, $file) => ExampleKind::Page,
+            is_string($value) && $this->isDeclaredIn($value, Page::class, $file) => ExampleKind::Page,
+            is_string($value) && $this->isDeclaredIn($value, Resource::class, $file) => ExampleKind::Resource,
             default => null,
         };
     }
@@ -102,9 +104,12 @@ final class ExampleLoader
         return $type instanceof ReflectionNamedType && is_a($type->getName(), Table::class, allow_string: true);
     }
 
-    private function isPageDeclaredIn(string $class, string $file): bool
+    /**
+     * @param class-string $parent
+     */
+    private function isDeclaredIn(string $class, string $parent, string $file): bool
     {
-        return is_subclass_of($class, Page::class)
+        return is_subclass_of($class, $parent)
             && new ReflectionClass($class)->getFileName() === $file;
     }
 }

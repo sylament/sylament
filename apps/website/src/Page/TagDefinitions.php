@@ -8,18 +8,24 @@ use Sylament\Website\CompileError;
 
 final class TagDefinitions
 {
+    private const string REQUIRED = 'required';
+
+    private const string OPTIONAL = 'optional';
+
+    private const string FLAG = 'flag';
+
     /**
-     * Each tag a page may use, with its attributes: `true` marks a required non-empty value, `false` an optional bare flag.
+     * Each tag a page may use, with its attributes: a required or optional non-empty value, or a bare flag.
      */
     private const array TAGS = [
-        'Example' => ['name' => true, 'submit' => false, 'no-preview' => false],
+        'Example' => ['name' => self::REQUIRED, 'record' => self::OPTIONAL, 'submit' => self::FLAG, 'no-preview' => self::FLAG],
     ];
 
     /**
-     * Pairs of a tag's attributes that never go together: `no-preview` leaves no preview to submit.
+     * Pairs of a tag's attributes that never go together: `no-preview` leaves no preview to submit or bind.
      */
     private const array EXCLUSIVE = [
-        'Example' => [['submit', 'no-preview']],
+        'Example' => [['submit', 'no-preview'], ['record', 'no-preview']],
     ];
 
     /**
@@ -35,9 +41,9 @@ final class TagDefinitions
         $attributes = self::attributesOf($tag->name) ?? throw new CompileError($path, $tag->line, "unknown tag <{$tag->name}>");
 
         foreach ($tag->attributes as $attribute => $value) {
-            $required = $attributes[$attribute] ?? throw new CompileError($path, $tag->line, "<{$tag->name}> has no attribute {$attribute}");
+            $kind = $attributes[$attribute] ?? throw new CompileError($path, $tag->line, "<{$tag->name}> has no attribute {$attribute}");
 
-            if (! $required && $value !== true) {
+            if ($kind === self::FLAG && $value !== true) {
                 throw new CompileError($path, $tag->line, "<{$tag->name}>'s {$attribute} takes no value");
             }
         }
@@ -48,7 +54,11 @@ final class TagDefinitions
             }
         }
 
-        foreach (array_keys(array_filter($attributes)) as $attribute) {
+        foreach ($attributes as $attribute => $kind) {
+            if ($kind === self::FLAG || ($kind === self::OPTIONAL && ! isset($tag->attributes[$attribute]))) {
+                continue;
+            }
+
             $value = $tag->attributes[$attribute] ?? '';
 
             if (! is_string($value) || $value === '') {
@@ -58,7 +68,7 @@ final class TagDefinitions
     }
 
     /**
-     * @return array<string, bool>|null null for a tag no page may use
+     * @return array<string, self::REQUIRED|self::OPTIONAL|self::FLAG>|null null for a tag no page may use
      */
     private static function attributesOf(string $tag): ?array
     {

@@ -17,7 +17,7 @@ if ($sourceRoot === false || ! is_dir($sourceRoot)) {
 $classMap = getenv('SYLAMENT_DOCS_CLASS_MAP');
 
 if (is_string($classMap) && is_readable($classMap)) {
-    /** @var array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool}> $map */
+    /** @var array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool, codeOnly: bool}> $map */
     $map = require $classMap;
 
     ExampleClassLoader::registerMap($sourceRoot, $map);

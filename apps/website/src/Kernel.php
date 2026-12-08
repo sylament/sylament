@@ -93,7 +93,8 @@ class Kernel extends BaseKernel
     }
 
     /**
-     * The page examples are routes too, so a page added under the source root rebuilds them.
+     * The page examples are routes too, so a page added under the source root, or a page's tag
+     * marking one `no-preview`, rebuilds them.
      */
     public function loadRoutes(LoaderInterface $loader): RouteCollection
     {
@@ -140,6 +141,6 @@ class Kernel extends BaseKernel
 
     private function getSourceResource(): DirectoryResource
     {
-        return new DirectoryResource($this->sourceRoot, '/\.php$/');
+        return new DirectoryResource($this->sourceRoot, '/\.(php|md)$/');
     }
 }

@@ -103,3 +103,49 @@ it('refuses a missing example file with a client error, as it refuses one outsid
 
     expect(fn(): mixed => ExampleClassLoader::requireOnce($directory . '/source/missing.php', $directory . '/source'))->toThrow(BadRequestHttpException::class);
 });
+
+it('leaves out of the pages one whose file every tag shows with no-preview, from a parsed or an exported map', function (): void {
+    $sourceRoot = WorkerDirectory::path() . '/website/example-class-loader-code-only';
+    $filesystem = new Filesystem();
+    $filesystem->remove($sourceRoot);
+
+    $page = static fn(string $class): string => "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class {$class} extends Page\n{\n}\n\nreturn {$class}::class;\n";
+    $filesystem->dumpFile($sourceRoot . '/panels/pages/code.php', $page('ExampleClassLoaderTestCodePage'));
+    $filesystem->dumpFile($sourceRoot . '/panels/pages/shown.php', $page('ExampleClassLoaderTestShownPage'));
+    $filesystem->dumpFile($sourceRoot . '/panels/pages/unnamed.php', $page('ExampleClassLoaderTestUnnamedPage'));
+    $filesystem->dumpFile($sourceRoot . '/panels/pages.md', "---\ntitle: Pages\ndescription: A page.\n---\n\n<Example name=\"panels/pages/code\" no-preview />\n\n<Example name=\"panels/pages/shown\" />\n\n<Example name=\"panels/pages/shown\" no-preview />\n\n```md\n<Example name=\"panels/pages/unnamed\" no-preview />\n```\n");
+
+    ExampleClassLoader::reset();
+    ExampleClassLoader::register($sourceRoot);
+
+    $pages = ExampleClassLoader::pageClasses();
+    $map = ExampleClassLoader::exportMap();
+
+    ExampleClassLoader::reset();
+    ExampleClassLoader::registerMap($sourceRoot, $map);
+
+    expect($pages)->toBe(['ExampleClassLoaderTestShownPage', 'ExampleClassLoaderTestUnnamedPage'])
+        ->and(ExampleClassLoader::pageClasses())->toBe($pages);
+});
+
+it('lists the resources, the fixture services and the fixture entities without requiring their files', function (): void {
+    $sourceRoot = WorkerDirectory::path() . '/website/example-class-loader-resources';
+    $filesystem = new Filesystem();
+    $filesystem->remove($sourceRoot);
+    $filesystem->dumpFile($sourceRoot . '/forms/resource.php', "<?php\n\nuse Sylament\\Panels\\Resources\\Resource;\n\nabstract class ExampleClassLoaderTestBaseResource extends Resource\n{\n}\n\nfinal class ExampleClassLoaderTestResource extends ExampleClassLoaderTestBaseResource\n{\n}\n\nreturn ExampleClassLoaderTestResource::class;\n");
+    $filesystem->dumpFile($sourceRoot . '/fixtures/Entity/Lamp.php', "<?php\n\nnamespace App\\Entity;\n\nfinal class Lamp\n{\n}\n");
+    $filesystem->dumpFile($sourceRoot . '/fixtures/Enum/Shade.php', "<?php\n\nnamespace App\\Enum;\n\nenum Shade: string\n{\n    case Dark = 'dark';\n}\n");
+    $filesystem->dumpFile($sourceRoot . '/fixtures/DataFixtures/LampFixtures.php', "<?php\n\nnamespace App\\DataFixtures;\n\nfinal class LampFixtures\n{\n}\n");
+    $filesystem->dumpFile($sourceRoot . '/fixtures/Directory/LampCatalogue.php', "<?php\n\nnamespace App\\Directory;\n\nfinal class LampCatalogue\n{\n}\n");
+
+    ExampleClassLoader::reset();
+    ExampleClassLoader::register($sourceRoot);
+
+    expect(ExampleClassLoader::resourceClasses())->toBe(['ExampleClassLoaderTestResource'])
+        ->and(ExampleClassLoader::fixtureServiceClasses())->toBe(['App\Directory\LampCatalogue'])
+        ->and(ExampleClassLoader::fixtureEntityClass('Lamp'))->toBe('App\Entity\Lamp')
+        ->and(ExampleClassLoader::fixtureEntityClass('Shade'))->toBeNull()
+        ->and(ExampleClassLoader::fixtureEntityClass('Nope'))->toBeNull()
+        ->and(class_exists('ExampleClassLoaderTestResource', autoload: false))->toBeFalse()
+        ->and(class_exists('App\Directory\LampCatalogue', autoload: false))->toBeFalse();
+});

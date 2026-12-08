@@ -13,20 +13,26 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 use Sylament\Panels\Pages\Page;
+use Sylament\Panels\Resources\Resource;
 use Sylament\Website\CompileError;
+use Sylament\Website\Page\PageParser;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Throwable;
 
 /**
- * Autoloads the classes example files declare, so a Page example is a class the kernel
+ * Autoloads the classes example files declare, so a Page or Resource example is a class the kernel
  * can register before it boots, and requires every example file once.
+ *
+ * Each class's entry says whether it is no concrete class (`abstract`: an abstract class, an
+ * interface, a trait or an enum), and whether every `<Example>` tag naming its file is marked
+ * `no-preview` (`codeOnly`), so the kernel never registers, and so never runs, a file shown as code alone.
  */
 final class ExampleClassLoader
 {
     /**
-     * @var array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool}>
+     * @var array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool, codeOnly: bool}>
      */
     private static array $classes = [];
 
@@ -42,6 +48,7 @@ final class ExampleClassLoader
     public static function register(string $sourceRoot): void
     {
         self::$sourceRoot = $sourceRoot;
+        $codeOnly = self::codeOnlyFiles($sourceRoot);
         $parser = new ParserFactory()->createForHostVersion();
         $nodeFinder = new NodeFinder();
 
@@ -77,7 +84,8 @@ final class ExampleClassLoader
                     'class' => $class,
                     'file' => $path,
                     'parent' => $classLike instanceof Class_ ? $classLike->extends?->toString() : null,
-                    'abstract' => $classLike instanceof Class_ && $classLike->isAbstract(),
+                    'abstract' => ! $classLike instanceof Class_ || $classLike->isAbstract(),
+                    'codeOnly' => isset($codeOnly[$path]),
                 ];
             }
         }
@@ -86,7 +94,7 @@ final class ExampleClassLoader
     }
 
     /**
-     * @return array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool}> the parsed classes, each file relative to the source root
+     * @return array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool, codeOnly: bool}> the parsed classes, each file relative to the source root
      */
     public static function exportMap(): array
     {
@@ -101,7 +109,7 @@ final class ExampleClassLoader
     /**
      * Registers an exported map instead of parsing, so the server never loads the parser.
      *
-     * @param array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool}> $map
+     * @param array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool, codeOnly: bool}> $map
      */
     public static function registerMap(string $sourceRoot, array $map): void
     {
@@ -133,17 +141,60 @@ final class ExampleClassLoader
      */
     public static function pageClasses(): array
     {
-        $pages = [];
+        /** @var list<class-string<Page>> */
+        return self::previewedSubclassesOf(Page::class);
+    }
 
-        foreach (self::$classes as ['class' => $class, 'abstract' => $abstract]) {
-            if (! $abstract && self::extendsPage($class)) {
-                $pages[] = $class;
+    /**
+     * Read as the pages are, so the container builds each resource example with its constructor services.
+     *
+     * @return list<class-string<Resource>>
+     */
+    public static function resourceClasses(): array
+    {
+        /** @var list<class-string<Resource>> */
+        return self::previewedSubclassesOf(Resource::class);
+    }
+
+    /**
+     * The classes under `fixtures/` an example's class may take in its constructor: every concrete
+     * class outside `Entity/`, `Enum/` and `DataFixtures/`, which hold no service.
+     *
+     * @return list<class-string>
+     */
+    public static function fixtureServiceClasses(): array
+    {
+        $fixtures = self::fixturesDirectory();
+        $services = [];
+
+        foreach (self::$classes as ['class' => $class, 'file' => $file, 'abstract' => $abstract]) {
+            if ($abstract || ! Path::isBasePath($fixtures, $file)) {
+                continue;
             }
+
+            if (array_any(['Entity', 'Enum', 'DataFixtures'], static fn(string $directory): bool => Path::isBasePath("{$fixtures}/{$directory}", $file))) {
+                continue;
+            }
+
+            $services[] = $class;
         }
 
-        sort($pages);
+        sort($services);
 
-        return $pages;
+        return $services;
+    }
+
+    /**
+     * The fixture entity a `record` attribute names by its short name (`Post`), or null for a name
+     * no class of `fixtures/Entity/` carries.
+     *
+     * @return class-string|null
+     */
+    public static function fixtureEntityClass(string $name): ?string
+    {
+        $class = 'App\\Entity\\' . $name;
+
+        return in_array($class, self::classesIn(self::fixturesDirectory() . '/Entity'), true) ? $class : null;
     }
 
     /**
@@ -211,21 +262,73 @@ final class ExampleClassLoader
     }
 
     /**
-     * @phpstan-assert-if-true class-string<Page> $class
+     * @param class-string $parent
+     *
+     * @return list<class-string>
      */
-    private static function extendsPage(string $class): bool
+    private static function previewedSubclassesOf(string $parent): array
     {
-        $parent = self::$classes[mb_strtolower($class)]['parent'] ?? null;
+        $classes = [];
 
-        if ($parent === null) {
+        foreach (self::$classes as ['class' => $class, 'abstract' => $abstract, 'codeOnly' => $codeOnly]) {
+            if (! $abstract && ! $codeOnly && self::extends($class, $parent)) {
+                $classes[] = $class;
+            }
+        }
+
+        sort($classes);
+
+        return $classes;
+    }
+
+    /**
+     * @param class-string $parent
+     */
+    private static function extends(string $class, string $parent): bool
+    {
+        $declaredParent = self::$classes[mb_strtolower($class)]['parent'] ?? null;
+
+        if ($declaredParent === null) {
             return false;
         }
 
-        if (isset(self::$classes[mb_strtolower($parent)])) {
-            return self::extendsPage($parent);
+        if (isset(self::$classes[mb_strtolower($declaredParent)])) {
+            return self::extends($declaredParent, $parent);
         }
 
-        return is_a($parent, Page::class, allow_string: true);
+        return is_a($declaredParent, $parent, allow_string: true);
+    }
+
+    private static function fixturesDirectory(): string
+    {
+        $sourceRoot = self::$sourceRoot ?? throw new LogicException('No example classes are registered to find the fixtures in.');
+
+        return realpath($sourceRoot . '/fixtures') ?: throw new LogicException(sprintf('The docs source root %s holds no fixtures/ directory.', $sourceRoot));
+    }
+
+    /**
+     * The example files every `<Example>` tag naming them marks `no-preview`, keyed by their resolved
+     * path; a file no tag names is not among them.
+     *
+     * @return array<string, true>
+     */
+    private static function codeOnlyFiles(string $sourceRoot): array
+    {
+        $pageParser = new PageParser();
+        $previewed = [];
+
+        foreach (new Finder()->files()->in($sourceRoot)->name('*.md')->sortByName() as $page) {
+            foreach ($pageParser->parse($sourceRoot, $page->getRelativePathname())->tags as $tag) {
+                $name = $tag->attributes['name'] ?? null;
+                $file = is_string($name) ? realpath("{$sourceRoot}/{$name}.php") : false;
+
+                if ($file !== false) {
+                    $previewed[$file] = ($previewed[$file] ?? false) || ! isset($tag->attributes['no-preview']);
+                }
+            }
+        }
+
+        return array_fill_keys(array_keys(array_filter($previewed, static fn(bool $shown): bool => ! $shown)), true);
     }
 
     /**

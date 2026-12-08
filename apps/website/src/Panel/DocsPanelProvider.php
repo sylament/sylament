@@ -9,9 +9,9 @@ use Sylament\Panels\PanelProvider;
 use Sylament\Website\Example\ExampleClassLoader;
 
 /**
- * Serves every page example at `/docs-preview/<slug>`, with the head contract's importmap and
- * bootstrap module, so a page PHP serves has its controllers. `AssetWriter::framePage()` swaps
- * the compiled frame's importmap for the head contract's and adds the contract's bootstrap
+ * Serves every page example with a preview at `/docs-preview/<slug>`, with the head contract's
+ * importmap and bootstrap module, so a page PHP serves has its controllers. `AssetWriter::framePage()`
+ * swaps the compiled frame's importmap for the head contract's and adds the contract's bootstrap
  * script beside the inline import, and both name the same module, which the browser runs once.
  */
 final class DocsPanelProvider extends PanelProvider

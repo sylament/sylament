@@ -362,11 +362,12 @@ describe('a record-bound or resource example', function (): void {
 
         expect($process->getExitCode())->toBe(0, $process->getErrorOutput());
 
-        $page = (string) file_get_contents("{$this->build}/content/docs/forms/posts.md");
+        $roots = new Crawler((string) file_get_contents("{$this->build}/content/docs/forms/posts.md"))->filter('[data-live-name-value="Docs:SchemaExample"]');
+        $options = static fn(Crawler $root): array => array_column($root->filter('option[value]:not([value=""])')->each(static fn(Crawler $option): array => [(string) $option->attr('value'), $option->text()]), 1, 0);
 
-        expect($page)->toContain('Grace Hopper')
-            ->toContain('symfony')
-            ->and(new Crawler($page)->filter('[data-live-name-value="Docs:SchemaExample"]')->count())->toBe(2);
+        expect($roots->count())->toBe(2)
+            ->and($options($roots->eq(0)))->toBe(['1' => 'Ada Lovelace', '3' => 'Alan Turing', '2' => 'Grace Hopper', '4' => 'Katherine Johnson'])
+            ->and($options($roots->eq(1)))->toBe(['4' => 'doctrine', '1' => 'php', '2' => 'symfony', '5' => 'testing', '3' => 'twig']);
     });
 
     it('fails naming the fixture entities for a record that is none of them', function (): void {

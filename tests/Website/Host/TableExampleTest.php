@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 beforeEach(function (): void {
     DocsKernel::useSource(WorkerDirectory::path() . '/website/table-example', [
@@ -35,4 +36,9 @@ it("lists a record example's posts, sorted, searched and paged", function (): vo
         ->sortTable('title')
         ->assertCanSeeTableRecords([9, 7, 11, 1, 3, 5, 8, 10, 12, 4], inOrder: true)
         ->assertCanNotSeeTableRecords([2, 6]);
+});
+
+it('refuses a record that names no fixture entity with a client error', function (): void {
+    expect(fn() => $this->createLiveComponent('Docs:TableExample', ['example' => 'tables/posts', 'record' => 'Nope'])->render())
+        ->toThrow(BadRequestHttpException::class);
 });

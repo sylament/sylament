@@ -135,7 +135,7 @@ final class ExampleClassLoader
 
     /**
      * Read from the parsed `extends` chain, so the container can register the pages without
-     * requiring any other example file before the kernel boots.
+     * requiring any other example file before the kernel boots; a page shown only as code is left out.
      *
      * @return list<class-string<Page>>
      */
@@ -332,8 +332,8 @@ final class ExampleClassLoader
     }
 
     /**
-     * A page class loads while the container compiles, before any page names its example, so a
-     * throw there names the example file.
+     * A page or resource class, or a fixture service, loads while the container compiles, before any
+     * page names its example, so a throw there names the example file.
      */
     private static function autoload(string $class): void
     {

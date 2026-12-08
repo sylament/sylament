@@ -135,6 +135,20 @@ it('drops the writes of a rolled-back transaction and savepoint', function (): v
         ->toBe(['kept', 'after the savepoint']);
 });
 
+it('keeps the writes of a released savepoint once its transaction commits', function (): void {
+    $connection = ($this->connection)();
+
+    $connection->beginTransaction();
+    $connection->insert('Tag', ['name' => 'outer']);
+    $connection->beginTransaction();
+    $connection->insert('Tag', ['name' => 'savepoint']);
+    $connection->commit();
+    $connection->commit();
+
+    expect(array_map(static fn(array $write): mixed => $write[1][1][0], ($this->database)()->writes()))
+        ->toBe(['outer', 'savepoint']);
+});
+
 it('keeps no write the database refused', function (): void {
     $connection = ($this->connection)();
     $connection->insert('Tag', ['name' => 'kept']);

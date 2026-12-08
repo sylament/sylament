@@ -26,7 +26,7 @@ In an application, the browser stops the submit of an empty text input before it
 `markAsRequired()` shows the asterisk without a constraint on your server, for a value your own code checks.
 It also sets the `required` attribute on an input that takes it, such as a text input or a native select.
 `markAsRequired(false)` drops both from a `required()` field, whose value your server still requires.
-The company field shows the asterisk, and submitting the preview empty shows no message, because your server checks nothing.
+The company field shows the asterisk, but your server checks nothing, so submitting the preview empty shows no message and your code receives `null`.
 
 <Example name="forms/validation/marked-as-required" submit />
 

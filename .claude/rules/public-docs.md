@@ -25,7 +25,7 @@ What a page owes, its shape, the sentences around an example and its voice are i
 
 - **Write `<Example name="<package>/<topic>/<example>" />` as one self-closing tag at the start of its own line, with a blank line before and after, outside any list or quote;** CommonMark parses only that shape as an HTML block, and the compiler fails on any other.
 - **`name` is the example's path under `docs/public/` without its extension, and two bare attributes (no value) may follow it: `submit` adds a submit button to a schema example, which validates and, when valid, prints what `getState()` returns under "Your code receives" until the next edit (a form holding a file upload only validates, since `getState()` would store the upload), and `no-preview` shows the file's code alone and never runs it;** an unknown tag or attribute fails the compile, and so do both together, since `no-preview` leaves nothing to submit.
-- **Add `submit` to an example whose feature shows as a validation message or changes what your code receives (a value trimmed, cast, reordered or left out), and say in the last sentence before the tag what your code then receives,** because the printed state is the only place that effect shows, and the Markdown copy has no preview.
+- **Add `submit` to an example whose feature shows as a validation message or changes what your code receives (a value trimmed, cast, reordered or left out), and say in the last sentence before the tag which message shows or what your code then receives,** because the message or the printed state is the only place that effect shows, and the Markdown copy has no preview.
 - **Declare a new tag once, with its attributes, in `TagDefinitions`,** so the page check validates it like `<Example>`.
 
 ## Example kinds

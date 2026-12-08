@@ -33,8 +33,9 @@ The plan field starts on "Free" and offers no empty choice.
 An option's label comes from the case's `getLabel()` method when the enum implements `Sylament\Support\Contracts\HasLabel`, and is the case name otherwise.
 The field's state is then the enum case, as `enum()` makes it on any field.
 The example shows a status field whose options are the cases of a `PostStatus` enum, labeled by its `getLabel()` method.
+Choose "In review" and submit, and your code receives `PostStatus::InReview`.
 
-<Example name="forms/select/enum" />
+<Example name="forms/select/enum" submit />
 
 ## Searching the options
 
@@ -66,13 +67,15 @@ The country field lists its first five countries, and typing "slo" finds Slovaki
 The chosen options show as chips, each with a button that removes it, and the list has a search box without a call to `searchable()`.
 Your server checks each value of the list against the options.
 The example shows a tags field where you can choose several tags.
+Choose two and submit, and your code receives their values as a list, such as `['bug', 'docs']`.
 
-<Example name="forms/select/multiple" />
+<Example name="forms/select/multiple" submit />
 
 `reorderable()` lets the user drag the chips into order, and the field's state keeps that order.
 The skills field starts with three chips, which `default()` sets only for the preview, and you can drag them into a new order.
+Submit it, and your code receives the values in the order of the chips, such as `['symfony', 'php', 'twig']`.
 
-<Example name="forms/select/reorderable" />
+<Example name="forms/select/reorderable" submit />
 
 `maxItemsMessage()` replaces the message the dropdown control shows when the user chooses more options than `maxItems()` allows, a limit that [Validation](validation.md#limiting-the-number-of-items) explains.
 The tags field accepts two tags, and a third choice shows "Choose at most two tags." in the list.
@@ -173,8 +176,9 @@ The example shows a priority field whose "Urgent" option cannot be chosen.
 `boolean()` sets the options to "Yes" and "No", and the field's state to `true`, `false`, or `null` while nothing is chosen.
 Its `trueLabel`, `falseLabel` and `placeholder` arguments replace the three labels the user sees.
 The example shows a "Featured" field with a "-" placeholder and the options "Yes" and "No".
+Choose "Yes" and submit, and your code receives `true`.
 
-<Example name="forms/select/boolean" />
+<Example name="forms/select/boolean" submit />
 
 ## Using the dropdown control
 

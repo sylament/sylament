@@ -57,17 +57,19 @@ The example shows an API key field with a note in the warning color, an icon wit
 
 `default()` gives any field a value when the form is filled without a record, such as a form that creates one.
 The user can change the value, and the form validates and saves it like a value the user entered.
-The example shows a quantity of 1 and the currency "Euro" chosen when the form opens.
+The example opens with a quantity of 1 and the currency "Euro".
+Submit it unchanged, and your code receives `1` and `'eur'`.
 
-<Example name="forms/fields/default" />
+<Example name="forms/fields/default" submit />
 
 ### Disabling a field
 
 `disabled()` stops the user from changing any field, and leaves the field's value out of what the form saves.
 Your server still checks the field's constraints, so a required disabled field needs a value.
 You can read the invoice number, which `default()` fills only for the preview, but not change it, and you can type a customer reference.
+Submit the form, and your code receives the customer reference without the invoice number.
 
-<Example name="forms/fields/disabled" />
+<Example name="forms/fields/disabled" submit />
 
 | Method | What it does |
 | --- | --- |
@@ -92,8 +94,9 @@ The example shows a city field whose options follow the country you choose.
 A hidden field is neither rendered, saved nor validated, so a required field the user cannot see never blocks the submit.
 The field the condition reads must be live, or the form shows the change only with the next request.
 The example shows a gift message field that appears when you switch the gift toggle on.
+Submit with the toggle off, and your code receives `'is_gift' => false` and no gift message.
 
-<Example name="forms/fields/hidden" />
+<Example name="forms/fields/hidden" submit />
 
 | Method | What it does |
 | --- | --- |
@@ -132,8 +135,9 @@ The example focuses the title field when the page loads.
 The browser receives the case's backing value.
 A field with options lists the enum's cases when you give it no `options()`.
 The status field lists the three cases of an `OrderStatus` enum, "Pending", "Shipped" and "Delivered", and starts on "Pending", set as the case `OrderStatus::Pending`.
+Submit it, and your code receives the case `OrderStatus::Pending`, not the string `'pending'`.
 
-<Example name="forms/fields/enum" />
+<Example name="forms/fields/enum" submit />
 
 ## Adding affixes
 
@@ -163,8 +167,9 @@ The website field has a button before its input that opens example.com in a new 
 A read-only field is still saved, unlike a disabled one.
 The `readonly` attribute holds back only the browser, so a value that must never change needs a check on your server.
 The example shows an order number, which `default()` fills only for the preview, that you can select and cannot edit.
+Submit the form, and your code still receives `'SY-2041'`.
 
-<Example name="forms/fields/read-only" />
+<Example name="forms/fields/read-only" submit />
 
 | Method | What it does |
 | --- | --- |
@@ -175,7 +180,7 @@ The example shows an order number, which `default()` fills only for the preview,
 `TagsInput`, `Textarea` and `TextInput` take `trim()`, which removes the whitespace around the value, and `stripCharacters()`, which removes the characters you pass from anywhere in it.
 Both act on your server, before the value is validated and saved.
 The example checks each value with `regex()` once the spaces are removed.
-Submitting " ada_l " as the username and "811 01" as the postcode shows no message.
+Submit `ada_l` with spaces around it as the username and `811 01` as the postcode, and your code receives `'ada_l'` and `'81101'`.
 
 <Example name="forms/fields/trimming" submit />
 

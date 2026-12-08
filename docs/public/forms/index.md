@@ -9,6 +9,7 @@ A field is a schema component: it sits in a schema, the list of components a for
 The example shows a contact form as an application builds it, in a section of two columns with an icon beside its heading.
 Its fields are [text inputs](text-input.md) for the name, email address and company, a [select](select.md) for the topic and a [textarea](textarea.md) for the message.
 Submitting it empty shows an error beneath each required field.
+Fill it in and submit, and your code receives one array that holds each field's value under its name.
 
 <Example name="forms/index/contact" submit />
 

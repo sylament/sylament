@@ -1,6 +1,8 @@
 <div {{ attributes }}>
     {{ sy_render_schema('form') }}
     {% if this.submit %}
-        <twig:SylamentSupport:Button type="submit" data-action="live#action" data-live-action-param="submit">Submit</twig:SylamentSupport:Button>
+        <div class="sy-docs-submit">
+            <twig:SylamentSupport:Button type="submit" data-action="live#action" data-live-action-param="submit">Submit</twig:SylamentSupport:Button>
+        </div>
     {% endif %}
 </div>

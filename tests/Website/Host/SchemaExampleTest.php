@@ -52,10 +52,11 @@ it('keys the fields by the example key, so two examples on a page share no id', 
     expect($crawler->filter('input[id="docs_page_1.name"]')->count())->toBe(1);
 });
 
-it('shows the submit button only when the example asks for it', function (bool $submit): void {
+it('shows the submit button only when the example asks for it, in the row docs.css spaces from the form', function (bool $submit): void {
     $html = (string) ($this->host)($submit)->render();
 
-    expect(new Crawler($html)->filter('button[data-live-action-param="submit"]')->count())->toBe($submit ? 1 : 0);
+    expect(new Crawler($html)->filter('.sy-docs-submit > button[data-live-action-param="submit"]')->count())->toBe($submit ? 1 : 0)
+        ->and(new Crawler($html)->filter('button[data-live-action-param="submit"]')->count())->toBe($submit ? 1 : 0);
 })->with([true, false]);
 
 it('refuses a forged example that names a file outside the source root', function (): void {

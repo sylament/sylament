@@ -89,6 +89,7 @@ it('compiles one page of every kind with exit 0', function (): void {
         ->and($page)->toContain('id="docs_forms_kinds_1.name"')
         ->toContain('src="/docs-frames/forms/kinds/4.html"')
         ->toContain('data-controller="live')
+        ->and(new Crawler($page)->filter('.sy-docs-preview > .sy-docs-row')->count())->toBe(1)
         ->and(mb_substr_count($page, 'sy-docs-notifications'))->toBe(1)
         ->and(new Crawler($page)->filter('.sy-docs-notifications [data-controller~="sylament--notifications--notifications"][data-action~="sy:notification@window->sylament--notifications--notifications#receive"]')->count())->toBe(1)
         ->and("{$this->build}/public/docs-frames/forms/kinds/5.html")->not->toBeFile()

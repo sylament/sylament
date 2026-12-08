@@ -171,6 +171,17 @@ Ids must be unique across the page, so each schema is keyed per example and each
 A notification an interaction sends appears in a host at the end of the page, inside the preview wrapper so Starlight's text styles do not reach it, and below Starlight's sticky header through a rule in `docs.css`.
 A controller that needs data an application owns, such as a saved record, has nothing to act on in a preview, and a page says so.
 
+## Why a preview sits on a tint
+
+A preview and its code are two blocks: the code keeps Expressive Code's outlined frame, and the preview sits on the code frame's background colour, padded and with the same corner, without an outline of its own.
+Before, a preview's edge depended on its content, so bare fields and buttons stood on the page with nothing marking where the preview began, while a section or a table brought Sylament's card; one card around preview and code together was tried and rejected, since two separate blocks read more cleanly.
+A panel page's frame keeps its hairline and takes the same corner.
+
+The submit button a schema example asks for sits 24 px under the form and at its end, in a row the host template writes, since the button is the host's and not the example's: the schema's own gap stops at its last component, so without the row the button would touch the form.
+A Twig example's top-level elements sit in a wrapping row with a gap, which the compiler writes around the template, because inline components otherwise wrap onto lines with no space between them and the template, being the shown code, cannot carry a layout element.
+
+Expressive Code's copy button stays as it is, although on a touch screen it covers the end of a long first line: wrapping every code block breaks names mid-word, and keeping an empty row for the button costs each block 40 px on a phone.
+
 ## Why the site is served from Cloudflare
 
 The static pages are Astro's output, served from Cloudflare's edge without waking anything, so a page stays readable while the backend sleeps or fails and only an interaction waits.
@@ -260,11 +271,13 @@ A value the panel owns (its greys, its radii, its font) is read through the pane
 
 `docs.css` sets Starlight's variables first, since they carry the colours, both font stacks and the heading sizes without a selector, and adds a rule only where no variable reaches: the heading face, the 3 px structural lines, the search box, the two yellow current items, the card around the table of contents, the wordmark's height, inline code's corner and the feature tags under a field page's title.
 The file is unlayered, as Starlight loads custom CSS, so it beats Starlight's layers without repeating their selectors, and for the same reason it would beat Sylament's own layers inside a preview.
-Every selector therefore starts at a Starlight structure and none may match inside `.not-content`; a preview keeps the panel's look, and the check for it is a browser one, comparing a preview's computed styles before and after a change to this file.
+Every selector therefore starts at a Starlight structure or at an element the compiler or a docs host writes (`sy-docs-`), and none restyles Sylament's markup, placing a notification below the sticky header excepted; a preview keeps the panel's look, and the check for it is a browser one, comparing a preview's computed styles before and after a change to this file.
 A heading size is set only from 50em up, where Starlight raises its own, because an unlayered value would otherwise override Starlight's smaller phone sizes as well.
+The docs column is 50rem wide instead of Starlight's 45rem, so a line of text holds about 108 characters and a wide screen keeps less of the gap Starlight leaves after the left sidebar; a column wide enough to close that gap would stretch a line past 115 characters.
 
 The code frame's outline, corner, padding and line height are Expressive Code's own style settings in `shell/astro.config.mjs`, not rules.
 Its shadow is set in `customizeTheme`, because Starlight writes that one value into each theme, which a style setting cannot override.
+A titled block keeps Expressive Code's tab and the bar it sits in, the bar a terminal block draws its dots in, but not the line Starlight draws along the active tab's top, which stacked under the frame's outline as a second stripe; `customizeTheme` turns that line off beside the shadow.
 Expressive Code's `borderRadius` is the corner inside the border, so the outer corner the design names is that value plus the border's width.
 The syntax colours stay Starlight's.
 

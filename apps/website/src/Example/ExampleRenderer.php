@@ -61,7 +61,7 @@ final readonly class ExampleRenderer
                 ExampleKind::Table => $this->createLiveComponent('Docs:TableExample', $example, $key)->render()->toString(),
                 ExampleKind::Action => $this->renderAction($example, $key),
                 ExampleKind::Page => $this->renderPage($example),
-                ExampleKind::Twig => $this->twig->createTemplate($this->stringValue($example), $example->name)->render(),
+                ExampleKind::Twig => '<div class="sy-docs-row">' . $this->twig->createTemplate($this->stringValue($example), $example->name)->render() . '</div>',
             };
         } catch (Throwable $throwable) {
             $icon = $this->missingIcon($throwable);

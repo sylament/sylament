@@ -28,11 +28,13 @@ export default defineConfig({
           codeLineHeight: "1.5rem",
           codePaddingBlock: "1rem",
         },
-        // Starlight sets the frame's shadow per theme, which a style override above cannot reach.
+        // Starlight sets the frame's shadow per theme, which a style override above cannot reach, and
+        // marks a titled block's tab with a top line that would stack under the frame's outline.
         customizeTheme: (theme) => {
           theme.styleOverrides.frames = {
             ...theme.styleOverrides.frames,
             frameBoxShadowCssValue: "var(--site-pop-6)",
+            editorActiveTabIndicatorTopColor: "transparent",
           };
           return theme;
         },

@@ -56,6 +56,16 @@ it('wakes the backend once when the document holds a live root, swallowing a fai
         ->and($bootstrap)->toMatch('#fetch\("/_wake".*?\)\.catch\(#s');
 });
 
+it('clears the state a preview printed on the first input or change inside that preview', function (): void {
+    $this->writer->writeAssets($this->out);
+
+    $bootstrap = (string) file_get_contents("{$this->out}/public/sylament/bootstrap.js");
+
+    expect($bootstrap)->toContain('event.target.closest?.(".sy-docs-preview")?.querySelector(".sy-docs-state")?.replaceChildren()')
+        ->toContain('document.addEventListener("input", clearReceivedState);')
+        ->toContain('document.addEventListener("change", clearReceivedState);');
+});
+
 it('keeps the live root of a framed page document', function (): void {
     $page = new Page(path: 'panels/pages', title: 'Pages', description: 'A page.', markdown: '', tags: [], bodyLine: 1);
     $document = '<!DOCTYPE html><html><head><meta charset="UTF-8"><script type="importmap">{"imports":{}}</script></head>'

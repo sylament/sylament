@@ -149,7 +149,8 @@ final class AssetWriter
      * because the server accepts no upload: each one loads on its own, so a library that fails to load
      * stops only the controller importing it, and a `lazy` one loads once its element is on the page. A
      * document holding a live root wakes the backend once, so the first click rarely meets a cold
-     * container. Then it follows Starlight's theme, which a frame reads from the page that embeds it.
+     * container. Then it follows Starlight's theme, which a frame reads from the page that embeds it, and
+     * clears the state a submit printed in a preview once the user edits a field of that preview.
      */
     private function bootstrap(): string
     {
@@ -220,6 +221,13 @@ final class AssetWriter
 
             followTheme();
             new MutationObserver(followTheme).observe(themed, { attributes: true, attributeFilter: ["data-theme"] });
+
+            const clearReceivedState = (event) => {
+                event.target.closest?.(".sy-docs-preview")?.querySelector(".sy-docs-state")?.replaceChildren();
+            };
+
+            document.addEventListener("input", clearReceivedState);
+            document.addEventListener("change", clearReceivedState);
 
             JS;
     }

@@ -7,6 +7,7 @@ namespace Sylament\Website\Host;
 use LogicException;
 use Sylament\Actions\Concerns\HasActions;
 use Sylament\Actions\Contracts\InteractsWithActions;
+use Sylament\Forms\Components\BaseFileUpload;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Concerns\HasSchemas;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
@@ -21,8 +22,8 @@ use Symfony\UX\TwigComponent\Attribute\PostMount;
 
 /**
  * Hosts a schema example as a live form: the components its file returns, bound to `data`,
- * validated by `submit()` when the example asks for a submit button, with their actions
- * mounted and their modals opened over the page.
+ * with their actions mounted and their modals opened over the page. When the example asks for a
+ * submit button, `submit()` reads the form's state as an application does, and the response prints it.
  */
 #[AsLiveComponent(name: 'Docs:SchemaExample', template: '@Docs/host/SchemaExample.html.twig')]
 class SchemaExample implements InteractsWithActions, InteractsWithSchemas
@@ -56,9 +57,16 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
     #[LiveProp(writable: true)]
     public array $data = [];
 
+    /**
+     * What the last valid submit's `getState()` returned, printed; no `LiveProp`, so only that
+     * submit's response shows it.
+     */
+    public ?string $receivedState = null;
+
     public function __construct(
         #[Autowire(param: 'sylament_docs.source_root')]
         private readonly string $sourceRoot,
+        private readonly StatePrinter $statePrinter,
     ) {}
 
     /**
@@ -112,7 +120,16 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
     #[LiveAction]
     public function submit(): void
     {
-        $this->validateSchema($this->getSchema('form'));
+        $schema = $this->getSchema('form');
+
+        // `getState()` would run a file upload's dehydration hook, which stores the upload.
+        if (array_any($schema->getFlatComponents(withActions: false), static fn(mixed $component): bool => $component instanceof BaseFileUpload)) {
+            $this->validateSchema($schema);
+
+            return;
+        }
+
+        $this->receivedState = $this->statePrinter->format($schema->getState());
     }
 
     private function getFormName(): string

@@ -275,6 +275,29 @@ h1#_top,
   margin-block-start: 1.5rem;
 }
 
+/* What a valid submit's state holds; the region stays empty, and takes no space, until then */
+.sy-docs-state > p {
+  margin: 1.5rem 0 0.5rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--sl-color-gray-5);
+  color: var(--site-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.sy-docs-state > pre {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: var(--site-radius-lg);
+  background: var(--site-page);
+  color: var(--site-text);
+  font-family: var(--site-font-mono);
+  font-size: var(--sl-text-code-sm);
+  line-height: 1.7;
+}
+
 .sy-docs-frame {
   display: block;
   width: 100%;

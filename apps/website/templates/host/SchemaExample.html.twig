@@ -4,6 +4,12 @@
         <div class="sy-docs-submit">
             <twig:SylamentSupport:Button type="submit" data-action="live#action" data-live-action-param="submit">Submit</twig:SylamentSupport:Button>
         </div>
+        <div class="sy-docs-state" aria-live="polite">
+            {%- if this.receivedState is not null -%}
+                <p>Your code receives</p>
+                <pre>{{ this.receivedState }}</pre>
+            {%- endif -%}
+        </div>
     {% endif %}
     <twig:SylamentActions:Modals />
 </div>

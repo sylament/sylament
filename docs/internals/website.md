@@ -200,6 +200,15 @@ A class the file returns by name shows whole, a resource or a panel provider as 
 A class an example only uses, such as an entity or an enum the section does not explain, lives in `docs/public/fixtures/` at the path of its `App\` namespace: the example class loader already autoloads every class under `docs/public/`, in the compile and in the image, and the gates already cover the folder, so the example imports it as an application does and its shown code stays free of it.
 A section's main example is an example even when no preview can show it, and a rarer name no preview can show gets a closing-table row, which is shorter, unless its call fits no row (a class to extend, setup, several lines), because code alone teaches only what a row cannot.
 
+## Why a submit prints what your code receives
+
+A schema example with `submit` does what an application does on submit: it calls `getState()`, which validates, and a valid submit prints what it returns under the Submit button, because a trimmed, cast, reordered or left-out value shows nowhere else, and a valid submit that printed nothing looked like a broken preview.
+The state prints inline, never in a modal: nearly every such example teaches the gap between what the form shows and what the state holds (`  ada_l ` against `'ada_l'`, a disabled field on screen and absent from the state), which a modal would cover while it shows the state, and Sylament's own modal would make a docs-only output read as the form's behavior.
+Its caption is "Your code receives", never `getState()`, which no page names, nor "Submitted values", since what the browser submits is the untrimmed text; without a caption, the printed array could not be told from what the browser sent.
+The state prints as PHP literals, a string in quotes so trimmed whitespace shows and an enum case by the short class name its example imports, through a printer of the website's own: Symfony's VarExporter prints an enum fully qualified and any other object as hydrator code.
+The printed state lives in a plain property, never a `LiveProp`, so only the valid submit's response shows it, and the bootstrap module clears it on the first `input` or `change` inside its preview, because a field that is not live sends no request when it is edited, so only the browser knows the state went stale; a failed submit shows its errors alone, never beside an earlier state.
+A form holding a file upload only validates, because `getState()` runs the upload's dehydration hook, which stores the file.
+
 ## Why a preview sits on a tint
 
 A preview and its code are two blocks: the code keeps Expressive Code's outlined frame, and the preview sits on the code frame's background colour, padded and with the same corner, without an outline of its own.

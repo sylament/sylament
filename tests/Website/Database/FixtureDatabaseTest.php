@@ -88,6 +88,8 @@ it('refuses a log entry of another shape, or a parameter type DBAL lacks', funct
     expect(fn() => ($this->database)()->receiveWrites([['DELETE FROM Tag WHERE id = ?', [1 => [['nested'], 'INTEGER']]]]))
         ->toThrow(BadRequestHttpException::class, 'Reload the page to start again.')
         ->and(fn() => ($this->database)()->receiveWrites(['DELETE FROM Tag']))
+        ->toThrow(BadRequestHttpException::class, 'Reload the page to start again.')
+        ->and(fn() => ($this->database)()->receiveWrites([['DELETE FROM Tag WHERE id = ?', [[5, 'INTEGER']]]]))
         ->toThrow(BadRequestHttpException::class, 'Reload the page to start again.');
 
     ($this->database)()->receiveWrites([['DELETE FROM Tag WHERE id = ?', [1 => [5, 'DECIMAL']]]]);

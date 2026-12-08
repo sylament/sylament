@@ -263,6 +263,11 @@ final class FixtureDatabase implements ResetInterface
         $params = [];
 
         foreach ($write[1] as $key => $param) {
+            // PDO binds a positional parameter from 1 and refuses key 0, a negative one or "" with a ValueError.
+            if (is_int($key) ? $key < 1 : $key === '') {
+                throw new BadRequestHttpException(self::RELOAD);
+            }
+
             if (! is_array($param) || ! array_is_list($param) || count($param) !== 2 || (! is_scalar($param[0]) && $param[0] !== null) || ! is_string($param[1])) {
                 throw new BadRequestHttpException(self::RELOAD);
             }

@@ -14,8 +14,14 @@ return [
         ->live(),
     Select::make('city')
         ->options(fn(Get $get): array => match ($get('country')) {
-            'sk' => ['bratislava' => 'Bratislava', 'kosice' => 'Košice'],
-            'cz' => ['prague' => 'Prague', 'brno' => 'Brno'],
+            'sk' => [
+                'bratislava' => 'Bratislava',
+                'kosice' => 'Košice',
+            ],
+            'cz' => [
+                'prague' => 'Prague',
+                'brno' => 'Brno',
+            ],
             default => [],
         }),
 ];

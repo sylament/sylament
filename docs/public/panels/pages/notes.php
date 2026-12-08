@@ -22,13 +22,14 @@ final class Notes extends Page
 
     public function content(Schema $schema): Schema
     {
-        return $schema->components([
-            Section::make('Pinned')
-                ->components([
-                    Text::make('Release notes go out on Friday.'),
-                    Text::make('The staging database is reset every night.'),
-                ]),
-        ]);
+        return $schema
+            ->components([
+                Section::make('Pinned')
+                    ->components([
+                        Text::make('Release notes go out on Friday.'),
+                        Text::make('The staging database resets every night.'),
+                    ]),
+            ]);
     }
 }
 

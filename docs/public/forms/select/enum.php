@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace App\Enum;
+
 use Sylament\Forms\Components\Select;
 use Sylament\Support\Contracts\HasLabel;
 

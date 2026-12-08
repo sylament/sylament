@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 use Sylament\Forms\Components\TextInput;
 
-return [
-    TextInput::make('name')
-        ->label('Full name')
-        ->required(),
-];
+return TextInput::make('name')
+    ->label('Full name')
+    ->required();

@@ -6,7 +6,7 @@ component: Sylament\Forms\Components\TextInput
 
 `TextInput` is a single-line form field for text, email addresses, URLs, phone numbers and passwords, and the forms package (`sylament/forms`) provides it.
 Create one with `TextInput::make()` and the name of the state it holds.
-The example shows a required full-name field with a placeholder, and an email field with an envelope icon and a line of help beneath it.
+The example shows a name field: the label "Name", taken from the field's name, above a single-line input.
 
 <Example name="forms/text-input/simple" />
 

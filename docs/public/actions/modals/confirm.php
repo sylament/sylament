@@ -11,9 +11,9 @@ return Action::make('delete')
     ->color('danger')
     ->requiresConfirmation()
     ->modalHeading('Delete this post?')
-    ->modalDescription('Readers following a link to it will see a "not found" page.')
+    ->modalDescription('Links to the post will lead to a "not found" page.')
     ->modalSubmitActionLabel('Delete')
-    ->action(static function (): void {
+    ->action(function (): void {
         Notification::make()
             ->title('Post deleted')
             ->success()

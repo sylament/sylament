@@ -65,7 +65,7 @@ The example shows a quantity of 1 and the currency "Euro" chosen when the form o
 
 `disabled()` stops the user from changing any field, and leaves the field's value out of what the form saves.
 Your server still checks the field's constraints, so a required disabled field needs a value.
-The example shows an invoice number that you can read and cannot change.
+You can read the invoice number, which `default()` fills only for the preview, but not change it, and you can type a customer reference.
 
 <Example name="forms/fields/disabled" />
 
@@ -167,7 +167,7 @@ The website field has a button before its input that opens example.com in a new 
 `DatePicker`, `DateTimePicker`, `Textarea`, `TextInput` and `TimePicker` take `readOnly()`, which shows the value and stops the user from changing it.
 A read-only field is still saved, unlike a disabled one.
 The `readonly` attribute holds back only the browser, so a value that must never change needs a check on your server.
-The example shows an order number that you can select and cannot edit.
+The example shows an order number, which `default()` fills only for the preview, that you can select and cannot edit.
 
 <Example name="forms/fields/read-only" />
 

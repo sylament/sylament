@@ -10,4 +10,4 @@ return Select::make('priority')
         'normal' => 'Normal',
         'urgent' => 'Urgent',
     ])
-    ->disableOptionWhen(static fn(string $value): bool => $value === 'urgent');
+    ->disableOptionWhen(fn(string $value): bool => $value === 'urgent');

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace App\Enum;
+
 use Sylament\Forms\Components\Select;
 
 enum OrderStatus: string
@@ -11,8 +13,6 @@ enum OrderStatus: string
     case Delivered = 'delivered';
 }
 
-return [
-    Select::make('status')
-        ->enum(OrderStatus::class)
-        ->default(OrderStatus::Pending),
-];
+return Select::make('status')
+    ->enum(OrderStatus::class)
+    ->default(OrderStatus::Pending);

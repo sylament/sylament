@@ -22,12 +22,16 @@ The example declares it in the `App\Panels\Pages` namespace.
 
 `$title` sets the page's title, shown as its heading and in the browser's tab.
 `$subheading` adds a line under the heading.
+Override `getTitle()` or `getSubheading()` instead for a value your page computes when it renders.
+The sidebar reads `$title` from a static method that never sees the page.
+A page that overrides `getTitle()` therefore also sets `$navigationLabel`, or overrides `getNavigationLabel()`.
 
 ## Listing the page in the sidebar
 
 A panel lists a page in its sidebar once its provider passes the class to `pages()`: `$panel->pages([Notes::class])`.
-`$navigationIcon` sets the icon beside the page's entry.
+`$navigationIcon` sets the icon beside the page's entry, and an override of the static `getNavigationIcon()` returns one your code chooses.
 The entry's label is the page's title unless you set `$navigationLabel`.
+For a translated label, override the static `getNavigationLabel()` and return a `TranslatableMessage`, one of Symfony's [translatable objects](https://symfony.com/doc/current/translation.html#translatable-objects).
 
 ## Filling the page
 

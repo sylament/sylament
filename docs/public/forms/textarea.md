@@ -6,7 +6,7 @@ component: Sylament\Forms\Components\Textarea
 
 `Textarea` is a multi-line form field for longer text such as messages and notes, and the forms package (`sylament/forms`) provides it.
 Create one with `Textarea::make()` and the name of the state it holds.
-The example shows a required message field that has a placeholder and accepts at most 500 characters.
+The example shows a message field: the label "Message", taken from the field's name, above a multi-line input.
 
 <Example name="forms/textarea/simple" />
 

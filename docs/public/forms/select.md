@@ -70,7 +70,7 @@ The example shows a tags field where you can choose several tags.
 <Example name="forms/select/multiple" />
 
 `reorderable()` lets the user drag the chips into order, and the field's state keeps that order.
-The skills field starts with three chips, which you can drag into a new order.
+The skills field starts with three chips, which `default()` sets only for the preview, and you can drag them into a new order.
 
 <Example name="forms/select/reorderable" />
 

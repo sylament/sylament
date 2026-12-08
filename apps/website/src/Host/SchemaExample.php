@@ -27,6 +27,7 @@ final class SchemaExample implements InteractsWithSchemas
     use DefaultActionTrait;
     use HasSchemas {
         getSchema as private getDeclaredSchema;
+        resolveSchemaByName as private resolveDeclaredSchemaByName;
     }
 
     /**
@@ -67,9 +68,13 @@ final class SchemaExample implements InteractsWithSchemas
         $this->getSchema('form')->fill();
     }
 
+    /**
+     * Names the form by the example key, the first segment of every component key; `form`
+     * names it too.
+     */
     public function schemas(): array
     {
-        return ['form'];
+        return [$this->getFormName()];
     }
 
     public function form(Schema $schema): Schema
@@ -92,14 +97,27 @@ final class SchemaExample implements InteractsWithSchemas
 
     public function getSchema(string $name = 'schema'): Schema
     {
-        $schema = $this->getDeclaredSchema($name);
+        return $this->isFormName($name) ? $this->getDeclaredSchema('form')->key($this->getFormName()) : $this->getDeclaredSchema($name);
+    }
 
-        return $this->key === '' ? $schema : $schema->key($this->key);
+    public function resolveSchemaByName(string $name): ?Schema
+    {
+        return $this->isFormName($name) ? $this->getSchema($name) : $this->resolveDeclaredSchemaByName($name);
     }
 
     #[LiveAction]
     public function submit(): void
     {
         $this->validateSchema($this->getSchema('form'));
+    }
+
+    private function getFormName(): string
+    {
+        return $this->key === '' ? 'form' : $this->key;
+    }
+
+    private function isFormName(string $name): bool
+    {
+        return in_array($name, ['form', $this->getFormName()], true);
     }
 }

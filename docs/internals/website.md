@@ -183,6 +183,7 @@ The docs panel carries the head contract's importmap and assets, so a panel page
 Inline previews share one page, which brings two constraints the compiler enforces.
 Markdown ends an HTML block at a blank line and turns the rest into paragraph fragments, so every blank line inside a preview is removed, with `<textarea>` and `<pre>` content encoded so its newlines survive.
 Ids must be unique across the page, so each schema is keyed per example and each live root gets a real id, and the compile fails on any duplicate that remains.
+A schema host finds a component's schema by the first segment of the component's key, for a method the browser calls (a server search), an action and the revalidation after a failed submit, so the schema host names its form by the example key as well as `form`, because a form keyed but not named by it leaves each of these lookups without a component.
 
 A notification an interaction sends appears in a host at the end of the page, inside the preview wrapper so Starlight's text styles do not reach it, and below Starlight's sticky header through a rule in `docs.css`.
 A controller that needs data an application owns, such as a saved record, has nothing to act on in a preview, and a page says so.

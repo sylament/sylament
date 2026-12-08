@@ -39,6 +39,7 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
         getSchema as private getDeclaredSchema;
         resolveSchemaByName as private resolveDeclaredSchemaByName;
     }
+    use KeepsWrites;
 
     /**
      * The example's name relative to the source root, never its absolute path, which the

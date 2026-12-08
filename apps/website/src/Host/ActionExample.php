@@ -28,6 +28,7 @@ class ActionExample implements InteractsWithActions, InteractsWithSchemas
         getAction as private getDeclaredAction;
     }
     use HasSchemas;
+    use KeepsWrites;
 
     /**
      * The example's name relative to the source root, never its absolute path, which the

@@ -35,6 +35,7 @@ final class TableExample implements InteractsWithActions, InteractsWithSchemas, 
     use HasActions;
     use HasSchemas;
     use HasTable;
+    use KeepsWrites;
 
     /**
      * The example's name relative to the source root, never its absolute path, which the

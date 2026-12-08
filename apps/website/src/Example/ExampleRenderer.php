@@ -10,6 +10,7 @@ use Sylament\Actions\Action;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Panels\Pages\Page;
 use Sylament\Website\CompileError;
+use Sylament\Website\Database\FixtureDatabase;
 use Sylament\Website\Panel\DocsPanelProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -48,6 +49,7 @@ final readonly class ExampleRenderer
         private Closure $client,
         private ShownCode $shownCode,
         private RequestStack $requestStack,
+        private FixtureDatabase $fixtureDatabase,
     ) {}
 
     /**
@@ -56,6 +58,9 @@ final readonly class ExampleRenderer
      */
     public function render(Example $example, string $key, bool $submit = false, ?string $record = null): RenderedExample
     {
+        // A mount signs the database's log into the host's props, so each example starts from the seed.
+        $this->fixtureDatabase->reset();
+
         try {
             $html = match ($example->kind) {
                 ExampleKind::Schema => $this->createLiveComponent('Docs:SchemaExample', $example, $key, ['key' => $key, 'submit' => $submit, 'record' => $record ?? ''])->render()->toString(),

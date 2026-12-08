@@ -23,6 +23,7 @@ These lines govern the example files under `docs/public/`; the sentences around 
 - **Keep one value for one name across a page's examples (a post's status is `'in_review'` on every example of `forms/select.md`),** because a developer compares the examples of a page.
 - **Return one component bare and several as a list,** because one shape per count reads the same on every page, and a single component then needs two lines fewer.
 - **Declare a class in an example only when the section's feature lives in it (an enum's `getLabel()`), in the namespace an application gives it (`App\Enum`),** because the shown code holds every class the file declares, and a developer copies it as it stands.
+- **Put a class an example only uses (an entity, a plain enum) in `docs/public/fixtures/`, one per file at the path of its namespace below `App\` (`fixtures/Entity/Post.php` for `App\Entity\Post`), and import it,** because the compiler autoloads every class under `docs/public/` and the gates cover it, while no shown code holds it.
 - **Give an example of a field that the form's state leaves out (a disabled one) a second field whose value the state keeps,** because a submitted state holding nothing reads like a broken preview.
 
 ## How an example is laid out

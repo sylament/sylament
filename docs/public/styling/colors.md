@@ -34,18 +34,10 @@ sylament:
         danger: '#e11d48'
 ```
 
-For one panel, pass them to `colors()` in its provider:
+For one panel, pass them to `colors()` in the `panel()` method of its provider.
+The example makes the admin panel's primary color teal.
 
-```php
-use Sylament\Support\Colors\Color;
-
-return $panel
-    ->id('admin')
-    ->path('admin')
-    ->colors([
-        'primary' => Color::Teal,
-    ]);
-```
+<Example name="styling/colors/panel" no-preview />
 
 A panel that `sylament:install` creates already names `'primary' => Color::Plum` there.
 

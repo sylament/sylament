@@ -88,33 +88,9 @@ A to-many association needs `multiple()`, and the entity needs an adder and a re
 `searchable()` searches the label property in your database, and a `multiple()` select searches without it.
 A searching select lists no option until the user types, unless `preload()` lists the first 50.
 A single select without `searchable()` lists every row of the related table.
-The example shows the form of a post resource, which chooses one author and several tags:
+The example shows the form of a post resource, which chooses one author and several tags.
 
-```php
-use App\Entity\Post;
-use Sylament\Forms\Components\Select;
-use Sylament\Panels\Resources\Resource;
-use Sylament\Schemas\Schema;
-
-final class PostResource extends Resource
-{
-    protected static ?string $recordClass = Post::class;
-
-    public function form(Schema $schema): Schema
-    {
-        return $schema->components([
-            Select::make('author')
-                ->relationship('author', 'name')
-                ->searchable()
-                ->preload(),
-            Select::make('tags')
-                ->relationship('tags', 'name')
-                ->multiple()
-                ->preload(),
-        ]);
-    }
-}
-```
+<Example name="forms/select/relationship" no-preview />
 
 > [!WARNING]
 > `relationship()` replaces the closures of `getSearchResultsUsing()`, `getOptionLabelUsing()`, `getOptionLabelsUsing()`, `getSelectedRecordUsing()`, `createOptionUsing()`, `updateOptionUsing()` and `fillEditOptionActionFormUsing()` that are set before it.
@@ -136,22 +112,9 @@ Submitting the modal saves a new related entity, selects it in the field and add
 The new entity is saved when the user submits the modal, even if the user then leaves the main form unsaved.
 The related entity must have a constructor without required arguments, and each modal field must match one of its writable properties.
 A select without `relationship()`, or whose entity takes constructor arguments, saves the option through `createOptionUsing()`.
-The example adds a button that creates an author with a name and an email address:
+The example adds a button that creates an author with a name and an email address.
 
-```php
-use Sylament\Forms\Components\Select;
-use Sylament\Forms\Components\TextInput;
-
-Select::make('author')
-    ->relationship('author', 'name')
-    ->createOptionForm([
-        TextInput::make('name')
-            ->required(),
-        TextInput::make('email')
-            ->email()
-            ->required(),
-    ]);
-```
+<Example name="forms/select/create-option-form" no-preview />
 
 | Method | What it does |
 | --- | --- |

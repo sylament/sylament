@@ -20,7 +20,7 @@ A component's status is its row in the port trail; what to build next is decided
 | `vendor/filament/` | Filament's source |
 | `docs/progress/` | the port trail: status and reasoning per component |
 | `docs/internals/` | the reasoning behind the rules, and the dev-only infrastructure |
-| `docs/public/` | the public docs: `.md` pages, their examples beside them |
+| `docs/public/` | the public docs: `.md` pages, their examples beside them, and in `fixtures/` the classes the examples share |
 | `apps/website/` | the website (`Sylament\Website\`): compiler, served kernel, Worker, image, Astro + Starlight `shell/` |
 | `brand/` | the logo: SVGs (`*-currentcolor.svg` for code), PNGs, favicons; the mascot |
 

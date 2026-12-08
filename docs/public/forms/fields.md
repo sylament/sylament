@@ -122,21 +122,16 @@ Submitting the preview with "123" as the VAT number shows the message and, benea
 
 Every field except `FileUpload`, `Hidden`, `KeyValue` and `Repeater` takes `autofocus()`, which focuses its input when the page loads, so the user can type at once.
 Give it to one field per page, because the browser focuses only the first that asks.
-The example focuses the title field when the page loads:
+The example focuses the title field when the page loads.
 
-```php
-use Sylament\Forms\Components\TextInput;
-
-TextInput::make('title')
-    ->autofocus();
-```
+<Example name="forms/fields/autofocus" no-preview />
 
 ### Casting the value to an enum
 
 `enum()` gives any field a backed enum, so your code reads and writes the field's value as an enum case.
 The browser receives the case's backing value.
 A field with options lists the enum's cases when you give it no `options()`.
-The status field lists the cases of an `OrderStatus` enum and starts on "Pending", set as the case `OrderStatus::Pending`.
+The status field lists the three cases of an `OrderStatus` enum, "Pending", "Shipped" and "Delivered", and starts on "Pending", set as the case `OrderStatus::Pending`.
 
 <Example name="forms/fields/enum" />
 

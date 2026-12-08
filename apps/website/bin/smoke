@@ -55,6 +55,16 @@ final class Smoke
             $this->rerender($root);
         }
 
+        $createOptionRoots = array_values(array_filter($roots, fn(array $root): bool => ($this->decodeProps($root['props'])['example'] ?? null) === 'forms/select/create-option-form'));
+
+        if ($roots !== []) {
+            if ($createOptionRoots === []) {
+                $this->fail('create-option', 'no live root of forms/select/create-option-form found');
+            } else {
+                $this->createOption($createOptionRoots[0]);
+            }
+        }
+
         if ($this->failures !== []) {
             fwrite(STDERR, sprintf("\n%d of the checks failed against %s.\n", count($this->failures), $this->baseUrl));
 
@@ -78,19 +88,124 @@ final class Smoke
             return;
         }
 
-        // The request the live controller makes for a re-render: a multipart `data` field holding the
-        // props exactly as the page carries them (the raw value needs no re-encoding) and no updates.
-        $boundary = '----smoke' . bin2hex(random_bytes(8));
-        $body = "--{$boundary}\r\nContent-Disposition: form-data; name=\"data\"\r\n\r\n"
-            . '{"props":' . $root['props'] . ',"updated":{}}'
-            . "\r\n--{$boundary}--\r\n";
+        $this->check($root['label'], $this->post($root, '', $root['props'], []));
+    }
 
-        $this->check($root['label'], $this->send('POST', $this->baseUrl . $root['url'], [
+    /**
+     * Creates an author through the preview's create-option action, which is two requests (mount, then
+     * call), and proves the write comes back with the returned props and is gone with the page's own:
+     * a server that kept state across requests would still list it.
+     *
+     * @param array{label: string, url: string, props: ?string, page: string} $root
+     */
+    private function createOption(array $root): void
+    {
+        $label = 'create-option (' . $root['label'] . ')';
+        $props = (string) $root['props'];
+        $key = $this->decodeProps($props)['key'] ?? null;
+
+        if (! is_string($key)) {
+            $this->fail($label, "the root's props carry no key");
+
+            return;
+        }
+
+        $mounted = $this->post($root, '/mountAction', $props, [], [
+            'name' => 'createOption',
+            'arguments' => new stdClass(),
+            'context' => ['schemaComponent' => $key . '.author'],
+        ]);
+
+        $mountedProps = $this->returnedProps($mounted);
+
+        if ($mounted['status'] !== 200 || $mountedProps === null) {
+            $this->fail($label, sprintf('the mount answered status %d%s', $mounted['status'], $mountedProps === null ? ' without props' : ''));
+
+            return;
+        }
+
+        $created = $this->post($root, '/callMountedAction', $mountedProps, [
+            'mountedActionsData.0' => ['name' => 'Smoke Author', 'email' => 'smoke@example.com'],
+        ], ['arguments' => new stdClass()]);
+
+        $createdProps = $this->returnedProps($created);
+
+        if ($created['status'] !== 200 || ! str_contains($created['body'], 'Smoke Author') || $createdProps === null) {
+            $this->fail($label, sprintf('the call answered status %d and %s the new author', $created['status'], str_contains($created['body'], 'Smoke Author') ? 'showed' : 'did not show'));
+
+            return;
+        }
+
+        $replayed = $this->post($root, '', $createdProps, []);
+
+        if ($replayed['status'] !== 200 || ! str_contains($replayed['body'], 'Smoke Author')) {
+            $this->fail($label, 'a re-render with the returned props lost the new author');
+
+            return;
+        }
+
+        $fresh = $this->post($root, '', $props, []);
+
+        if ($fresh['status'] !== 200 || str_contains($fresh['body'], 'Smoke Author')) {
+            $this->fail($label, 'a re-render with the compiled props still shows the new author, so the server kept state across requests');
+
+            return;
+        }
+
+        fwrite(STDOUT, sprintf("ok    %s\n", $label));
+    }
+
+    /**
+     * @return array<array-key, mixed>
+     */
+    private function decodeProps(?string $props): array
+    {
+        $decoded = $props === null ? null : json_decode($props, true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    private function fail(string $label, string $problem): void
+    {
+        $this->failures[] = $label;
+        fwrite(STDERR, sprintf("FAIL  %s: %s\n", $label, $problem));
+    }
+
+    /**
+     * @param array{status: int, headers: list<string>, body: string} $response
+     */
+    private function returnedProps(array $response): ?string
+    {
+        if (preg_match('/\sdata-live-props-value="([^"]*)"/', $response['body'], $match) !== 1) {
+            return null;
+        }
+
+        return html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5);
+    }
+
+    /**
+     * @param array{label: string, url: string, props: ?string, page: string} $root
+     * @param array<string, mixed> $updated
+     * @param array<string, mixed> $arguments
+     *
+     * @return array{status: int, headers: list<string>, body: string}
+     */
+    private function post(array $root, string $action, ?string $props, array $updated, array $arguments = []): array
+    {
+        // The request the live controller makes: a multipart `data` field holding the props exactly as
+        // the page carries them (the raw value needs no re-encoding), the updated models and the
+        // action's arguments.
+        $boundary = '----smoke' . bin2hex(random_bytes(8));
+        $data = '{"props":' . $props . ',"updated":' . json_encode($updated === [] ? new stdClass() : $updated, JSON_THROW_ON_ERROR)
+            . ($arguments === [] ? '' : ',"args":' . json_encode($arguments, JSON_THROW_ON_ERROR)) . '}';
+        $body = "--{$boundary}\r\nContent-Disposition: form-data; name=\"data\"\r\n\r\n{$data}\r\n--{$boundary}--\r\n";
+
+        return $this->send('POST', $this->baseUrl . $root['url'] . $action, [
             'Accept: application/vnd.live-component+html',
             'X-Requested-With: XMLHttpRequest',
             'X-Live-Url: ' . $root['page'],
             'Content-Type: multipart/form-data; boundary=' . $boundary,
-        ], $body));
+        ], $body);
     }
 
     /**

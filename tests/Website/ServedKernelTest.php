@@ -39,10 +39,11 @@ beforeEach(function () use ($state): void {
 
         foreach ([
             ...DocsKernel::fixtures(),
-            'index.md' => "---\ntitle: Sylament\ndescription: A page.\n---\n\n<Example name=\"x/notify\" />\n\n<Example name=\"x/save\" />\n\n<Example name=\"x/settings\" />\n",
+            'index.md' => "---\ntitle: Sylament\ndescription: A page.\n---\n\n<Example name=\"x/notify\" />\n\n<Example name=\"x/save\" />\n\n<Example name=\"x/settings\" />\n\n<Example name=\"forms/select/create-option-form\" record=\"Post\" />\n",
             'navigation.yaml' => "- index\n",
             'x/notify.php' => "<?php\n\nuse Sylament\\Actions\\Action;\nuse Sylament\\Notifications\\Notification;\n\nreturn Action::make('notify')->action(fn () => Notification::make()->title('Done')->send());\n",
             'x/save.php' => "<?php\n\nuse Sylament\\Actions\\Action;\nuse Sylament\\Notifications\\Notification;\n\nreturn Action::make('save')->action(fn () => Notification::make()->title('Saved')->send())->successRedirectUrl('/docs/');\n",
+            'forms/select/create-option-form.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn Select::make('author')\n    ->relationship('author', 'name')\n    ->createOptionForm([\n        TextInput::make('name')->required(),\n        TextInput::make('email')->email()->required(),\n    ]);\n",
             'x/settings.php' => "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class ServedKernelTestSettings extends Page\n{\n}\n\nreturn ServedKernelTestSettings::class;\n",
         ] as $path => $contents) {
             $filesystem->dumpFile("{$root}/source/{$path}", $contents);
@@ -398,7 +399,8 @@ describe('bin/smoke', function (): void {
             ->and($process->getOutput())->toContain('ok    GET /health')
             ->and($process->getOutput())->toContain('ok    GET /docs-preview/served-kernel-test-settings')
             ->and($process->getOutput())->toContain('ok    POST /_components/Docs:ActionExample (content/docs/index.md)')
-            ->and($process->getOutput())->toContain('ok    POST /_components/ServedKernelTestSettings (public/docs-frames/index/3.html)');
+            ->and($process->getOutput())->toContain('ok    POST /_components/ServedKernelTestSettings (public/docs-frames/index/3.html)')
+            ->and($process->getOutput())->toContain('ok    create-option (');
     });
 
     it('fails, naming each root, against a server holding another secret', function (): void {

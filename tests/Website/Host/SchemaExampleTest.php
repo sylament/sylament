@@ -18,6 +18,7 @@ beforeEach(function (): void {
         'forms/actions.php' => "<?php\n\nuse Sylament\\Actions\\Action;\nuse Sylament\\Forms\\Components\\TextInput;\nuse Sylament\\Schemas\\State\\Set;\n\nreturn TextInput::make('code')\n    ->hintActions([\n        Action::make('generate')\n            ->action(fn(Set \$set) => \$set('code', 'ABC-123')),\n        Action::make('explain')\n            ->modalHeading('Explain the code')\n            ->schema([TextInput::make('note')->required()])\n            ->action(fn(array \$data, Set \$set) => \$set('code', \$data['note'])),\n    ]);\n",
         'forms/upload.php' => "<?php\n\nuse Sylament\\Forms\\Components\\FileUpload;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn [\n    TextInput::make('title')->required(),\n    FileUpload::make('attachment'),\n];\n",
         'forms/author.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\n\nreturn Select::make('author')\n    ->relationship('author', 'name')\n    ->searchable()\n    ->preload();\n",
+        'forms/create-option.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn Select::make('author')\n    ->relationship('author', 'name')\n    ->createOptionForm([\n        TextInput::make('name')->required(),\n        TextInput::make('email')->email()->required(),\n    ]);\n",
         'forms/searched.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\n\nreturn Select::make('assignee')\n    ->searchable()\n    ->getSearchResultsUsing(fn(string \$search): array => ['grace-hopper' => \"Grace Hopper ({\$search})\"]);\n",
     ]);
 
@@ -231,4 +232,23 @@ describe('a record or resource example', function (): void {
         expect(fn() => $this->createLiveComponent('Docs:SchemaExample', ['example' => 'forms/recorded', 'key' => 'docs_page_1', 'record' => 'Post'])->render())
             ->toThrow(BadRequestHttpException::class, 'A resource example binds its own record.');
     });
+});
+
+it("answers the smoke's create-option requests", function (): void {
+    // The two payloads bin/smoke sends, raw as the testing API's hydrating helpers cannot drive a
+    // database-backed host: the mount names the action and the field's context, the call carries the
+    // modal's data and the props the mount returned.
+    $client = $this::getContainer()->get('test.client');
+    $client->disableReboot();
+
+    $tester = $this->createLiveComponent('Docs:SchemaExample', ['example' => 'forms/create-option', 'key' => 'docs_page_1', 'record' => 'Post'], client: $client);
+    $tester->render();
+
+    $mounted = $tester->call('mountAction', ['name' => 'createOption', 'arguments' => [], 'context' => ['schemaComponent' => 'docs_page_1.author']]);
+    $created = $mounted
+        ->set('mountedActionsData.0', ['name' => 'Smoke Author', 'email' => 'smoke@example.com'])
+        ->call('callMountedAction', ['arguments' => []]);
+
+    expect((string) $created->render())->toContain('Smoke Author')
+        ->and((string) $created->refresh()->render())->toContain('Smoke Author');
 });

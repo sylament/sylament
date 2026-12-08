@@ -150,7 +150,8 @@ final class AssetWriter
      * stops only the controller importing it, and a `lazy` one loads once its element is on the page. A
      * document holding a live root wakes the backend once, so the first click rarely meets a cold
      * container. Then it follows Starlight's theme, which a frame reads from the page that embeds it, and
-     * clears the state a submit printed in a preview once the user edits a field of that preview.
+     * clears the state a submit printed in a preview at the first write to that preview's model, which a field's
+     * input and a controller's `component.set()` both make, though only the first fires a DOM event.
      */
     private function bootstrap(): string
     {
@@ -222,12 +223,9 @@ final class AssetWriter
             followTheme();
             new MutationObserver(followTheme).observe(themed, { attributes: true, attributeFilter: ["data-theme"] });
 
-            const clearReceivedState = (event) => {
-                event.target.closest?.(".sy-docs-preview")?.querySelector(".sy-docs-state")?.replaceChildren();
-            };
-
-            document.addEventListener("input", clearReceivedState);
-            document.addEventListener("change", clearReceivedState);
+            document.addEventListener("live:connect", (event) => {
+                event.detail.component.on("model:set", () => event.target.querySelector(".sy-docs-state")?.replaceChildren());
+            });
 
             JS;
     }

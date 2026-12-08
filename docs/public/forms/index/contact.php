@@ -8,6 +8,7 @@ use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Section;
 
 return Section::make('Contact us')
+    ->icon('heroicons:chat-bubble-left-right')
     ->description('We answer every message within two working days.')
     ->columns(2)
     ->components([

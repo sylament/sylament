@@ -13,7 +13,7 @@ A page's type follows what it documents; the shape of its sections and its voice
 - **Features page** (`<package>/<kinds>.md`, such as Field features, `forms/fields.md`), the home of the names every component of a kind has or several share: a group of what every component of the kind has (`## Common features`: one sentence and no example, then a `###` per feature, each with its main example), then a `##` per feature only some have, from common to rare, each opening with a sentence that names the components that have it, or, when fewer lack it, those as "Every Sylament <kind> except …" (each class as inline code, subclasses included), and showing it on one of them, because a developer of any component scans one page for what it can do, and the opening tells whether a section applies.
 - **Concept page** (`<package>/<concept>.md`, such as `actions/modals.md`), the home of one task or idea that crosses a package's components: a first sentence defining the concept and naming the package that provides it, the smallest example on the most used component, then a gerund `##` per task; it is the home of the closure-injection names its context passes, takes no `component` key, and takes a features page's groups when only some components have its names (Validation's `## Common constraints`), because a developer looks for every name of a task in one place.
 - **Package overview** (`<package>/index.md`, titled with the package's name): a first sentence on what the package lets you build and its Composer name, the facts of its line on the introduction, then where it lives in an application, one realistic example (a form as an application builds it) using only names its listed or linked pages explain, and its pages in the sidebar's order under a heading that names what it lists (`## Pages of the forms package`), a list that takes no example, within one screen.
-- **Testing page** (`<package>/testing.md`): one `##` per task, then `## All testing methods` as a table; its code is fenced, because no example kind runs a test.
+- **Testing page** (`<package>/testing.md`): one `##` per task, then `## All testing methods` as a table; each test is a `no-preview` example whose file declares a PHPUnit test class (`App\Tests\…`, extending `KernelTestCase`) and returns its name, because PHPUnit is what a Symfony application runs by default, and PHPStan, PHP-CS-Fixer and Rector then check every name, though no example kind runs a test.
 
 ## Other pages
 
@@ -26,6 +26,7 @@ A page's type follows what it documents; the shape of its sections and its voice
 
 ## Size
 
-- **Give a feature a page of its own once its section passes about one screen (40 lines), split a features or concept page past about 250 lines, 20 sections or 20 previews, and merge a page split off one back once it falls under about 40 lines,** because a page past those sizes stops being skimmable, and one under them is too thin to stand alone.
+- **Keep a features or concept page whole whatever its length, and split a section of it that passes about one screen (40 lines) into a section per kind of name,** because the page's value is the one place a developer looks.
+- **Give a feature of a component page a page of its own once its section passes about one screen, and merge such a page back once it falls under about 40 lines,** because a long section buries the rest of the component, and a page under that is too thin to stand alone.
 
 Background: `docs/internals/website.md`.

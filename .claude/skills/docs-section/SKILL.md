@@ -4,7 +4,7 @@ description: Use when a change adds, changes or removes a name an application de
 ---
 # Docs section
 
-One run writes one section: one capability of a component (the names an application sets together to get one result), or the opening of a page.
+One run writes one section: one capability of a component (the names an application sets together to get one result, or alternatives that check one kind of value, such as `ipv4()` and `ipv6()`), or the opening of a page.
 What a page must be is in the rule files below, and this skill is the order of work.
 Read each that covers the page whole before the first edit, because the rule hook can deliver one and only point to the others:
 
@@ -32,14 +32,14 @@ A page that does not exist yet is created at step 3, before its first section is
 
 - **a.** `ls` the folder the page goes in, and read one page of the same type for its frontmatter and `<Example>` tags, never for its wording, because an older page can predate the rules.
 - **b.** Create the page from its type's line in `public-docs-page-types.md`, a page under `forms/` also by "Shapes" in the forms rule; a component page starts from `skeleton.md` beside this skill.
-- **c.** Add the page to `docs/public/navigation.yaml`, because the compile fails on a page the list lacks; what the list accepts and where the page goes in it are in `public-docs-navigation.md`. Then add a link to it on its package's overview (`<package>/index.md`) when that exists, and when it is its package's overview or first page, or a guide folder's first page, add or move the link of its line under `## Packages` on the introduction (`docs/public/index.md`), as `public-docs-page-types.md` says.
+- **c.** Add the page to `docs/public/navigation.yaml`, because the compile fails on a page the list lacks; what the list accepts and where the page goes in it are in `public-docs-navigation.md`. Then add a link to it on its package's overview (`<package>/index.md`) when that exists, and when it is its package's overview or first page, or a guide folder's first page, add or move the link of its line under `## Packages` on the introduction, as `public-docs-page-types.md` says.
 - **d.** Write the opening, then the first section (the capability most applications set) by the parts of step 3. A field page names its class in the frontmatter's `component` key, from which the compiler writes its feature tags ("Shapes" in the forms rule).
 
 Each further section of that page is another run, so list the names that still need one under "Names left".
 
 ## 1. List the owed names
 
-1. **Open the declaring class** under `packages/<package>/src/`, and list its public methods that return `static` and the traits it uses. Open each trait's file (follow the import, since a trait can live in another package) and list its public methods that return `static` too, because most fluent methods of a component are declared in traits. Read an abstract parent between the class and its kind's base class (`BaseFileUpload` for `FileUpload`) as the class itself. Skip the kind's base class (`Field`, `Column`, `Action`), whose names live on the kind's features page, except a name that behaves differently on this class (an override such as `Checkbox::getRequiredConstraint()` shows it) or that a row of the class's own Surface table covers (Radio's `columns()`). For a class an application extends (`Page`, `Resource`), list also the properties a subclass sets and the methods it overrides, public or protected and whatever they return (`$title`, `content()`, `getHeaderActions()`). For any other kind of name (a config key, a command, a `<twig:>` tag, a constant), the declaring file is the one that defines it.
+1. **Open the declaring class** under `packages/<package>/src/`, and list its public methods that return `static` and the traits it uses. Open each trait's file (follow the import, since a trait can live in another package) and list its public methods that return `static` too, because most fluent methods of a component are declared in traits. Read an abstract parent between the class and its kind's base class (`BaseFileUpload` for `FileUpload`) as the class itself. Skip the kind's base class (`Field`, `Column`, `Action`), whose names live on the kind's features page, except a name that behaves differently on this class (an override such as `Checkbox::getRequiredConstraint()` shows it) or that a row of the class's own Surface table covers (Radio's `columns()`). For a class an application extends (`Page`, `Resource`), list also the properties a subclass sets, each with the method that reads it, the methods `stability.md` calls seams, whatever they return (`content()`, `getHeaderActions()`, `getRecordQuery()`), and those an application calls (`getUrl()`). For any other kind of name (a config key, a command, a `<twig:>` tag, a constant), the declaring file is the one that defines it.
 2. **Drop what is never owed,** by the lines under "What the pages owe" in the writing rule (getters, `@internal` members, restyling names). A public method that only the framework calls (`mutateDehydratedState()`, `getDefaultStateCasts()`) is not a name an application types. A method an application overrides is no getter, whatever its name starts with: `getHeaderActions()` is owed, because the application writes it.
 3. **Find the trail file that owns each declaring file,** which for a trait's method is the trait's file, not the component's:
 
@@ -79,7 +79,7 @@ Each further section of that page is another run, so list the names that still n
    Read the hits before counting them: a hit that is a trait counts as its own composers (rerun the grep for it), and an abstract class as its concrete subclasses.
 
    - one class: that class's page;
-   - components of one kind: by "Homes" in the writing rule, the kind's features page or the concept, family or per-component home a line there gives it, and for fields the forms rule's "Homes" (Field features, Validation, the options family's lead page, each field page, or the Repeater page); a component of another kind that also composes the trait names it on its own page, linked there;
+   - components of one kind: by "Homes" in the writing rule, the kind's features page or the concept, family or per-component home a line there gives it, and for fields the forms rule's "Homes"; a component of another kind that also composes the trait names it on its own page, linked there;
    - components of several kinds: the concept's page when it exists, else the page of the most used of them, which is the one listed first in the sidebar when each of them has a page, and otherwise the more general component (a field before a table column).
 
    When the home page does not exist yet, the name has no home yet: never write its section on another page, because the home would move once that page is written, and report it under "Names left"; step 2.4's unlinked row still applies. Name your pick in the hand-back.
@@ -89,13 +89,13 @@ Each further section of that page is another run, so list the names that still n
 
 Write the parts in this order, each by the rule line named in quotes: "Page shape" and "Homes" are in the writing rule, the lines on an example's sentences in the examples rule.
 
-1. **Placement,** by "Order sections". A section whose names need another section's names (value bounds need the numeric kind of input) is set by fewer applications than that section, so it goes after it. No page has a `## More options` section. A new `##` on Field features or Validation also goes into `FieldFeatures::SECTIONS` (`apps/website/src/Page/FieldFeatures.php`) at the same place, with its label and traits.
+1. **Placement,** by "Order sections". A section whose names need another section's names (value bounds need the numeric kind of input) is set by fewer applications than that section, so it goes after it. A new `##` on Field features or Validation also goes into `FieldFeatures::SECTIONS` (`apps/website/src/Page/FieldFeatures.php`) at the same place, with its label and traits.
 2. **Heading and subject sentence,** by "Page shape": the sentence names the methods and says what they change for the user.
 3. **Behavior:** each fact the section's names add that its example does not show, a paragraph each, verified in step 1.7: what the browser does and what your server checks, where the user or your code notices the difference. What a section leaves out is in "Stop a section".
 4. **The example file,** at `docs/public/<package>/<topic>/<capability>.php`. `ls` the page's example folder and copy the shape of a neighbor. Write it by the examples rule (`public-docs-examples.md`): what it calls, what it names, its closures and its layout. Give the tag `submit` by "Add `submit`" (`public-docs.md`) or `no-preview` by "Show PHP", and import every icon the example draws.
 5. **The sentence before the tag,** by "Make the last sentence". With `submit`, it says what your code receives: "Submit `ada_l` with spaces around it as the username, and your code receives `'ada_l'`."
 6. **The sentence after the tag,** only when "Say in the sentence after an example" asks for one.
-7. **The section's rarer names,** after its main example and before the next heading: an example of its own for each name a preview can show, with the sentence before it saying what the user sees (mirror methods share one: show one, name the other in that sentence), then a closing table with the columns `Method` and `What it does` for the names no preview can show, as "Give every section one main example" lists them, and a `no-preview` example for one whose call no row fits. A name that fits no section of the page gets a section of its own.
+7. **The section's rarer names,** after its main example and before the next heading: an example of its own for each name a preview can show, with the sentence before it saying what the user sees (mirror methods share one: show one, name the other in that sentence), then a closing table with the columns `Method` and `What it does` for the names no preview can show, as "Give every section one main example" lists them, and a `no-preview` example for one whose call no row fits.
 8. **Stop there,** by "Stop a section" and "End a page".
 
 ## 4. Self-check
@@ -139,5 +139,5 @@ Names left: <name>: home page <path> does not exist | home page lacks its sectio
 Not owed: <name>: getter | internal | framework hook | restyling name
 Checks: self-check script: <hits read, what changed>; composer docs:check: <its last line>; browser pass: <what you saw in each preview> | not run: <why>
 Stale mentions: <file>: <what changed>
-Decisions: <each place a rule or this skill did not settle, and what you chose>
+Decisions: <each place a rule or this skill did not settle, the section order and the sidebar place included, and what you chose>
 ```

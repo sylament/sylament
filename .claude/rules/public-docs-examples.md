@@ -30,6 +30,8 @@ These lines govern the example files under `docs/public/`; the sentences around 
 - **Read stored data in an example from the docs fixtures' blog (posts, authors and tags, seeded by `fixtures/DataFixtures/BlogFixtures.php`), and name things freely in an example without a database,** because a developer then follows the same records from page to page.
 - **Seed as many records as an example's feature needs and no more (twelve posts give a table of ten rows its second page), in a fixed order with fixed values,** because every record is a row to read past, and the compile and every live request must seed the same ids.
 
+- **Wire a live action or a Stimulus controller in an example's Twig with Symfony UX's helpers (`live_action()`, `stimulus_controller()`, `stimulus_action()`), never hand-written `data-` attributes,** because an application copies the example, and the helpers are the form UX documents and keeps working across its releases.
+
 ## How an example is laid out
 
 - **Put every call on a fluent builder (a component or action made by `make()`, and `$schema`, `$table`, `$panel` and `$action`) on its own line, a single call included, and leave a call that configures nothing (`$users->find($value)?->getName()`) as an application writes it,** because a developer scans an example downward, one setting per line; no formatter splits a chain, so check it by eye.

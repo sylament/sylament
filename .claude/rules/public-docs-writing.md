@@ -6,7 +6,7 @@ description: Who a public docs page is for, what it owes, and its shape, its exa
 # Public docs writing rules
 
 A page is written for a Symfony developer who builds an application with Sylament and may never have used Filament.
-Placement, frontmatter, links, tags, example kinds, previews, checks and verifying names in the source are in `public-docs.md`, example files in `public-docs-examples.md`, and the shapes of the introduction, the getting-started pages, a package overview and a testing page in `public-docs-page-types.md`; when a change owes a section is in `CLAUDE.md`, and how to write one in the `docs-section` skill.
+The other `.claude/rules/public-docs*.md` files hold placement, examples, navigation and the special page types, the `docs-section` skill lists them and the order of work, and `CLAUDE.md` says when a change owes a section.
 
 ## What the pages owe
 
@@ -14,7 +14,7 @@ Placement, frontmatter, links, tags, example kinds, previews, checks and verifyi
 - **Give each name one home, the page of the class or concept that declares it:** a name the components of one kind share belongs on the kind's shared pages, as `public-docs-forms.md` assigns them for fields, one that a few components share on its concept's page or else on the page of the most used component that has it, a closure-injection name every closure of a context receives (`$get`, `$state`, `$record`) on its concept's page, and one only a single method's closure receives (`$search`, `$data`) in that method's section; other pages name a shared method in the section it fits, linked to its home once the home explains it (a field page leaves it to its feature tags), and any page may use a name in an example without explaining it again, because the copy nobody updates is the one that goes stale.
 - **Leave a section whose home page does not exist yet where it is,** because only a docs pass creates a page, and removing the section would leave its names on no page.
 - **Document no getter that reads back what a fluent method set (`getLabel()`, `isRequired()`) and no `@internal` member, and keep the names used to restyle or override (blocks, partial paths, `sy-` classes, render hooks, controller identifiers, browser events) for the customization pages, which a docs pass creates,** because what a page names is what developers come to rely on.
-- **Describe only what the code does today, and of a trail row still in progress only its done part: no "coming soon", "planned", "not yet" or "added in" note, no mention of a feature Sylament lacks, no list of what is still to do, written or generated, and no sentence or step on Sylament's version or release status,** because a promise turns false when the plan changes, and the pre-1.0 notice is the compiler's (`public-docs.md`).
+- **Describe only what the code does today, and of a trail row still in progress only its done part: no "coming soon", "planned", "not yet" or "added in" note, no mention of a feature Sylament lacks, no list of what is still to do, written or generated, and no sentence or step on Sylament's version or release status,** because a promise turns false when the plan changes, and the compiler writes the pre-1.0 notice (`public-docs.md`).
 - **Name Filament only on `getting-started/coming-from-filament.md`, in the introduction's one sentence that links to it and in the navigation list; everywhere else never compare with it, explain a difference from it or expect the developer to know it, and name the real owner of a thing** (the palettes are Tailwind's), because most Symfony developers have never used Filament.
 
 ## Page types
@@ -33,10 +33,11 @@ A page's path tells its type.
 - **Order sections from what most applications set to what few do, never alphabetically,** because a developer reads down until the need appears.
 - **Open every section with a sentence that names its subject (the class, the method or the concept), never with "it" or "this field",** because a section is often read alone.
 - **Give every section one main example, then an example for each rarer name a preview can show, mirror methods (`prefixAction()`, `suffixAction()`) sharing one, and end the section with a `Method | What it does` table holding only what no preview can show (an operation-scoped name, a timing, an upload, an invisible effect), save a call no row fits (a class to extend, setup, several lines), which takes a `no-preview` example; give a name that fits no section a section of its own, and no page a `## More options` table,** because a developer tries each name beside its feature.
+- **Give each feature, step or fact a paragraph of its own, the sentence before an `<Example>` joining its feature's paragraph,** because a developer scans for where the next one starts.
 - **Stop a section when its task is done: give a reason in at most one sentence, describe an argument only when the example does not show it, say that a method takes a closure only where its example passes one, since nearly every method takes one, and never list the types a signature accepts or note what a method does not do,** because explanation distracts a developer who is doing.
 - **Use at most two callouts on a page, each a `[!WARNING]` or `[!CAUTION]` for data loss, a security risk or a silent failure,** because a notice that appears often is skipped.
 - **Label a link with the title of the page it opens, and link a target once per page outside a closing table and an overview's list of pages,** because link text is read without its sentence.
-- **End a page on its last section, with no closing links or summary, save the quickstart's `## Next steps`,** because a page stops when its task is done.
+- **End a page on its last section, with no closing links or summary,** because a page stops when its task is done.
 
 ## Examples
 
@@ -56,7 +57,7 @@ A page's path tells its type.
 - **Spell in American English (color, behavior, labeled),** because Symfony's documentation does, and one dialect can be checked.
 - **Write a minimum version as `PHP 8.5+`, never "8.5 or a later 8.x release",** because it is the form developers expect, and Composer names the next major itself.
 - **Write "for example" and "that is", never "e.g." or "i.e.",** because the abbreviations are misread.
-- **Write every class, method, property, argument and config key as inline code, a method with its parentheses and without its class (`label()`) unless it is called statically (`TextInput::make()`) or two classes on the page share the name,** because code font marks what to type.
+- **Write every class, method, property, argument and config key as inline code, a method with its parentheses and without its class (`label()`) unless called statically (`TextInput::make()`) or two classes on the page share its name,** because code font marks what to type.
 - **Define a Sylament term where a page first uses it, and link to Symfony's, Twig's or Doctrine's documentation for what they own,** because the developer knows Symfony and not this toolkit.
 - **Split a sentence that passes about 25 words, and write one sentence per line, never breaking one across lines,** because a long sentence is harder to follow, and a diff then shows one changed line per changed sentence.
 

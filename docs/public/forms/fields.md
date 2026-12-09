@@ -165,7 +165,6 @@ The website field has a button before its input that opens example.com in a new 
 
 `DatePicker`, `DateTimePicker`, `Textarea`, `TextInput` and `TimePicker` take `readOnly()`, which shows the value and stops the user from changing it.
 A read-only field is still saved, unlike a disabled one.
-The `readonly` attribute holds back only the browser, so a value that must never change needs a check on your server.
 The example shows an order number, which `default()` fills only for the preview, that you can select and cannot edit.
 Submit the form, and your code still receives `'SY-2041'`.
 
@@ -174,6 +173,11 @@ Submit the form, and your code still receives `'SY-2041'`.
 | Method | What it does |
 | --- | --- |
 | `readOnlyOn()` | Makes the field read-only only when the form creates, edits or views a record, as you name it. |
+
+> [!WARNING]
+> The `readonly` attribute holds back only the browser.
+> A crafted request can still change a read-only field's value, and your code then receives the changed value.
+> Check on your server any value that must never change.
 
 ## Trimming the value
 
@@ -206,7 +210,7 @@ The example shows a rating field whose arrows move by 0.5.
 
 ## Adding attributes to the input
 
-`extraInputAttributes()` adds HTML attributes to the input of a `Checkbox`, `CheckboxList`, `DatePicker`, `DateTimePicker`, `FileUpload`, `Radio`, `Select`, `TagsInput`, `Textarea`, `TextInput`, `TimePicker`, `Toggle` or `ToggleButtons`.
+Every Sylament field except `Hidden`, `KeyValue`, `Repeater` and `ViewField` takes `extraInputAttributes()`, which adds HTML attributes to its input.
 The attributes win over those the field sets itself, and a second call replaces the first unless you pass `merge: true`.
 A `Select` that uses the dropdown control keeps the attributes on its hidden `<select>` element.
 The example shows a license key field in which the browser marks no spelling mistakes.

@@ -93,6 +93,11 @@ final class Selectors
     public const string FILTERS = '.sy-ta-filters';
 
     /**
+     * The filters form, whichever host keys it.
+     */
+    public const string FILTERS_FORM = '[data-sylament--schemas--schema-schema-key-value^="tableFiltersForm."]';
+
+    /**
      * The dialog of the modal filters layout.
      */
     public const string FILTERS_MODAL = 'dialog[id$=".table.filters"]';
@@ -500,11 +505,11 @@ final class Selectors
     }
 
     /**
-     * The group holding a filter's fields in the filters form, by the filter's name.
+     * The group holding a filter's fields in the filters form, by the filter's name, whichever host keys the form.
      */
     public static function filterGroup(string $filter): string
     {
-        return "[id=\"tableFiltersForm.{$filter}\"]";
+        return "[id^=\"tableFiltersForm.\"][id\$=\".{$filter}\"]";
     }
 
     /**
@@ -512,7 +517,7 @@ final class Selectors
      */
     public static function filterField(string $filter, string $field): string
     {
-        return "[id=\"tableFiltersForm.{$filter}.{$field}\"]";
+        return "[id^=\"tableFiltersForm.\"][id\$=\".{$filter}.{$field}\"]";
     }
 
     /**
@@ -520,7 +525,7 @@ final class Selectors
      */
     public static function filterFieldLabel(string $filter, string $field): string
     {
-        return "label[for=\"tableFiltersForm.{$filter}.{$field}\"]";
+        return "label[for^=\"tableFiltersForm.\"][for\$=\".{$filter}.{$field}\"]";
     }
 
     /**

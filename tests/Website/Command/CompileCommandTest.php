@@ -130,14 +130,19 @@ it('leaves no duplicate id when one example shows twice on a page', function ():
         ->and(array_unique($ids))->toBe($ids);
 });
 
-it('fails naming the second example when its ids are already on the page', function (): void {
+it('leaves no duplicate id on a page with two table examples filtering on one name', function (): void {
+    $example = "<?php\n\nuse Sylament\\Tables\\Columns\\TextColumn;\nuse Sylament\\Tables\\Filters\\SelectFilter;\nuse Sylament\\Tables\\Table;\n\nreturn fn (Table \$table): Table => \$table\n    ->records(fn (): array => [['__key' => '1', 'name' => 'Lamp', 'shelf' => 'top']])\n    ->columns([TextColumn::make('name')])\n    ->filters([SelectFilter::make('shelf')->options(['top' => 'Top'])]);\n";
     $process = ($this->compile)([
-        'tables/filters.md' => "---\ntitle: Filters\ndescription: A page.\n---\n\n<Example name=\"tables/filters/shelf\" />\n\n<Example name=\"tables/filters/shelf\" />\n",
-        'tables/filters/shelf.php' => "<?php\n\nuse Sylament\\Tables\\Columns\\TextColumn;\nuse Sylament\\Tables\\Filters\\SelectFilter;\nuse Sylament\\Tables\\Table;\n\nreturn fn (Table \$table): Table => \$table\n    ->records(fn (): array => [['__key' => '1', 'name' => 'Lamp', 'shelf' => 'top']])\n    ->columns([TextColumn::make('name')])\n    ->filters([SelectFilter::make('shelf')->options(['top' => 'Top'])]);\n",
+        'tables/filters.md' => "---\ntitle: Filters\ndescription: A page.\n---\n\n<Example name=\"tables/filters/first\" />\n\n<Example name=\"tables/filters/second\" />\n",
+        'tables/filters/first.php' => $example,
+        'tables/filters/second.php' => $example,
     ]);
 
-    expect($process->getExitCode())->toBe(1)
-        ->and($process->getErrorOutput())->toContain('tables/filters.md:8: the id "tableFiltersForm.shelf" is already on the page');
+    $ids = ($this->ids)((string) file_get_contents("{$this->build}/content/docs/tables/filters.md"));
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and(array_filter($ids, static fn(string $id): bool => str_starts_with($id, 'tableFiltersForm.') && str_ends_with($id, '.shelf')))->toHaveCount(2)
+        ->and(array_unique($ids))->toBe($ids);
 });
 
 it('fails naming path and line for an unknown tag', function (): void {

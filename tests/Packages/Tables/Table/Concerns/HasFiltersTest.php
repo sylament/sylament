@@ -6,7 +6,6 @@ use Sylament\Actions\Testing\TestAction;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
-use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\ArrangedJarFilterTable;
 use Sylament\Tests\Fixtures\Tables\FilterableLarderJarTable;
@@ -57,7 +56,7 @@ describe('the layouts', function (): void {
         });
 
         expect($placement)->toBe($order)
-            ->and($crawler)->toContainElement(Selectors::FILTERS . ' ' . SchemasSelectors::schemaKeyed('tableFiltersForm') . SupportSelectors::columns('sm', 2) . SupportSelectors::columns('2xl', 5))
+            ->and($crawler)->toContainElement(Selectors::FILTERS . ' ' . Selectors::FILTERS_FORM . SupportSelectors::columns('sm', 2) . SupportSelectors::columns('2xl', 5))
             ->and($crawler->filter(Selectors::FILTERS_TRIGGER))->toHaveCount(0);
     })->with([
         'above the content' => ['AboveContent', ['chip', 'filters', 'table']],
@@ -65,7 +64,7 @@ describe('the layouts', function (): void {
     ]);
 
     it('lays the filters form out in one column in the dropdown, and in the count it is given whatever the layout', function (string $layout, array $variants, int $columns): void {
-        $form = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => $layout, 'variants' => $variants])->render()->crawler()->filter(SchemasSelectors::schemaKeyed('tableFiltersForm'));
+        $form = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => $layout, 'variants' => $variants])->render()->crawler()->filter(Selectors::FILTERS_FORM);
 
         expect($form)->toContainElement(SupportSelectors::columns('lg', $columns))
             ->and($form->filter(SupportSelectors::columns('sm', 2)))->toHaveCount(0);
@@ -226,4 +225,31 @@ describe('the selection', function (): void {
         'deselecting' => [[], 0, 'stocked Plum'],
         'keeping the selection' => [['keepsSelection'], 1, 'stocked Plum, Fig'],
     ]);
+});
+
+describe('the filters form id', function (): void {
+    it('gives two table hosts on one page no id in common, though both hold a filter of one name', function (): void {
+        $filterIds = fn(): array => $this->createLiveComponent(FilterableLarderJarTable::class)
+            ->render()
+            ->crawler()
+            ->filter(Selectors::FILTERS . ' [id]')
+            ->each(static fn(Crawler $node): string => (string) $node->attr('id'));
+
+        $first = $filterIds();
+        $second = $filterIds();
+
+        expect($first)->not->toBeEmpty()
+            ->and(array_intersect($first, $second))->toBe([]);
+    });
+
+    it('resolves a filter field a browser names by its key under the host id, on the request after the one that rendered it', function (): void {
+        $tester = $this->createLiveComponent(FilterableLarderJarTable::class);
+        $key = 'tableFiltersForm.' . $tester->component()->getSchemasHostId() . '.seal.value';
+
+        $tester->call('callSchemaComponentMethod', ['componentKey' => $key, 'method' => 'getOptionsForJs']);
+
+        expect($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'))->toBe([
+            ['componentKey' => $key, 'method' => 'getOptionsForJs', 'fileKey' => null, 'result' => [['label' => 'Wax', 'value' => 'wax', 'isDisabled' => false], ['label' => 'Screw', 'value' => 'screw', 'isDisabled' => false]]],
+        ]);
+    });
 });

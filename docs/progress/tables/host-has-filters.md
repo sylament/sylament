@@ -18,7 +18,7 @@ It calls `getTableStateMainRequest()`, `isPersistedTableFilterBag()` and `persis
 | [`$tableFilters` / `$tableDeferredFilters` + `modifyTableFiltersProp()`](../../../packages/tables/src/Concerns/HasFilters.php) | [`Concerns\HasFilters`](../../../vendor/filament/tables/src/Concerns/HasFilters.php) | done | — | [diverges](#the-filter-bags-are-arrays-never-null-and-carry-no-getters) · [semantics](#the-two-filter-bags-round-trip-differently-and-the-difference-is-the-whole-deferredlive-split) |
 | [`getTableFilterState()` / `getTableFilterFormState()`](../../../packages/tables/src/Concerns/HasFilters.php) | [`Concerns\HasFilters`](../../../vendor/filament/tables/src/Concerns/HasFilters.php) | done | — | [diverges](#one-filter-slice-is-a-plain-array-read-not-a-propertyaccessor-walk) |
 | [`parseTableFilterName()`](../../../packages/tables/src/Concerns/HasFilters.php) | [`Concerns\HasFilters`](../../../vendor/filament/tables/src/Concerns/HasFilters.php) | done | — | [diverges](#one-filter-slice-is-a-plain-array-read-not-a-propertyaccessor-walk) |
-| [`getTableFiltersForm()` + the `#[PostHydrate(priority: 10)]` re-cache](../../../packages/tables/src/Concerns/HasFilters.php) | [`Concerns\HasFilters::getTableFiltersForm()`](../../../vendor/filament/tables/src/Concerns/HasFilters.php) | done | — | [semantics](#the-two-filter-bags-round-trip-differently-and-the-difference-is-the-whole-deferredlive-split) · [diverges](#the-live-mode-filter-hook-is-a-per-field-afterstateupdated-not-the-props-onupdated) |
+| [`getTableFiltersForm()` + the `#[PostHydrate(priority: 10)]` re-cache](../../../packages/tables/src/Concerns/HasFilters.php) | [`Concerns\HasFilters::getTableFiltersForm()`](../../../vendor/filament/tables/src/Concerns/HasFilters.php) | done | — | [semantics](#the-two-filter-bags-round-trip-differently-and-the-difference-is-the-whole-deferredlive-split) · [diverges](#the-filters-form-is-keyed-per-host-while-its-name-stays-for-lookups) · [diverges](#the-live-mode-filter-hook-is-a-per-field-afterstateupdated-not-the-props-onupdated) |
 | [`mountTableFilters()`, the `#[PostMount]` fill](../../../packages/tables/src/Concerns/HasFilters.php) | [`InteractsWithTable::bootedInteractsWithTable()`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) | done | — | [semantics](#a-seeded-filter-bag-fills-the-form-instead-of-the-declared-defaults) · [semantics](can-persist-table-state.md#the-session-key-is-the-host-class-so-two-instances-of-one-page-share-it) |
 | [`mountTableFiltersFromQueryString()`, the `#[PostMount(priority: 20)]` seed](../../../packages/tables/src/Concerns/HasFilters.php) | [`InteractsWithTable::bootedInteractsWithTable()`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) | done | — | [diverges](#the-filter-bag-seeds-itself-from-the-query-string-because-ux-refuses-to) |
 | [`applyTableFilters()`, `removeTableFilter()`, `removeTableFilters()`, `resetTableFiltersForm()`, `updatedTableFilters()`, `handleTableFilterUpdates()`](../../../packages/tables/src/Concerns/HasFilters.php) | [`Concerns\HasFilters`](../../../vendor/filament/tables/src/Concerns/HasFilters.php) | done | — | [semantics](#filter-mutations-reset-the-page-and-flush-the-record-cache) · [semantics](#updatedtablefilters-fires-for-a-whole-prop-write-never-for-a-field-inside-it) · [diverges](#a-reset-state-that-names-a-field-with-null-is-honoured) · [diverges](#removetablefilter-carries-no-isremovingallfilters-parameter) · [diverges](#the-live-mode-filter-hook-is-a-per-field-afterstateupdated-not-the-props-onupdated) |
@@ -169,6 +169,19 @@ They part for a field that keeps a bool its state does not cast, such as a `Hidd
 
 Filament's `removeTableFilter()` takes a third parameter, `bool $isRemovingAllFilters = false`, which `removeTableFilters()` passes to borrow the body without the tail.
 The port splits the body into the private `resetTableFilterState()` instead, so the public action's signature is exactly the two `#[LiveArg]`s a chip sends and no client can ask it to skip its own tail.
+
+### The filters form is keyed per host, while its name stays for lookups
+
+The filters form is named `tableFiltersForm`, as in Filament.
+A component's id is its key here (`HasId::getId()` falls back to it), and `cacheSchema()` keys a schema by its name, so two hosts holding a filter of one name would render the same `tableFiltersForm.<filter>.<field>` id.
+`getTableFiltersForm()` therefore re-keys the cached schema `tableFiltersForm.` followed by `getSchemasHostId()`, and the ids read `tableFiltersForm.<host id>.<filter>.<field>`.
+
+The schema's *name* stays `tableFiltersForm` in the cache, in `getSchema()` and `hasCachedSchema()`, and in the testing helpers, because `getSchemaComponent()` resolves a key a browser sends by its first segment, which is still `tableFiltersForm`; `getComponent(isAbsoluteKey: true)` then walks the rest, host id included.
+`schemasHostId` is a `LiveProp` the client cannot write: unique per host, the same across one host's re-renders, and covered by UX's checksum.
+An application's host gets a random one at mount, and the docs host is seeded with its compile key, so compiled ids are deterministic.
+
+A test selects a filter's group or field by the id's prefix and suffix (`Selectors::filterGroup()`, `filterField()`), never by a host id.
+The fixture check was a render of two `FilterableLarderJarTable` hosts, which before the change shared ten ids (`tableFiltersForm.seal`, `tableFiltersForm.seal.value`, …): an application with two filtered tables on one page had the duplicate too, not only the docs compiler.
 
 ### The live-mode filter hook is a per-field `afterStateUpdated`, not the prop's `onUpdated`
 

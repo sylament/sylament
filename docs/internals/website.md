@@ -1,6 +1,6 @@
 # The website
 
-Why the public docs' pages are written as they are, why the docs are a PHP compiler in front of a replaceable Starlight shell, why its pages are served from Cloudflare in front of a stateless PHP backend, and why each part works as it does. The owner's one-time steps are in [Operating the site](#operating-the-site). The rules an author follows are in `.claude/rules/public-docs.md`, `.claude/rules/public-docs-writing.md`, `.claude/rules/public-docs-examples.md` and, for the forms pages, `.claude/rules/public-docs-forms.md`, and the rules for the compiler, the shell and the server in `.claude/rules/website-server.md`.
+Why the public docs' pages are written as they are, why the docs are a PHP compiler in front of a replaceable Starlight shell, why its pages are served from Cloudflare in front of a stateless PHP backend, and why each part works as it does. The owner's one-time steps are in [Operating the site](#operating-the-site). The rules an author follows are in `.claude/rules/public-docs.md`, `.claude/rules/public-docs-writing.md`, `.claude/rules/public-docs-examples.md`, `.claude/rules/public-docs-navigation.md`, `.claude/rules/public-docs-page-types.md` and, for the forms pages, `.claude/rules/public-docs-forms.md`, and the rules for the compiler, the shell and the server in `.claude/rules/website-server.md`.
 
 ## What the docs have to do
 
@@ -23,6 +23,16 @@ Google's developer style guide and GitLab's documentation style guide both rule 
 A generated list of what is still to do would be a list of Filament's surface by construction, since the port trail's rows are Filament's classes, so the trail stays the backlog and the pages say what Sylament has.
 The introduction's sentence on stability is not such a note: it states what holds today.
 
+## Why the introduction explains Sylament and lists its packages
+
+The introduction is the page a newcomer reads to decide whether to adopt Sylament, before choosing any other page, so it says what Sylament is, how it works and which projects it builds on, each linked to its own documentation for a developer who has not used Live Components or Stimulus.
+It says when Sylament's design fits and where it fits less, since every interaction is a server round trip, and never names a missing feature, for the reason above.
+It explains the choice between a panel and Sylament without one before any command, because a developer makes that choice first and the installation splits on it.
+It has no code: a decision to adopt is not made from a fragment of a form, and the installation shows the first one.
+It lists the packages, not the pages: a list of every page repeats the sidebar and grows with each page, while a line per package, with what an application builds with it and its Composer name, explains how Sylament is split, which a developer without a panel needs.
+A package with code but no page keeps its line unlinked, with no marker, and gains the link with its first page; `infolists` and `widgets` get no line until they have code, because a line would describe what their empty bundles do not do.
+A package overview's first sentence holds the same two facts, and its list of pages follows the sidebar under a heading that names what it lists; that list takes no example, because it explains no name a preview could show.
+
 ## Why a name has one home, and getters are not owed
 
 A page owes every name an application developer types to build with Sylament, because a name no page shows can only be found by reading the source.
@@ -30,6 +40,7 @@ It owes the name once its trail row is done, because a developer takes a page as
 
 Each name is explained on one page, the page of the class or concept that declares it, and every other page links there.
 Django's guide for documentation writers asks for the same thing, a link to the reference in place of a second copy, because the copy nobody updates is the one that goes stale.
+A closure-injection name that every closure of a context receives (`$get`, `$set`, `$state`, `$record`) is explained once, on its concept's page, while a name that only one method's closure receives (`$search` for `getSearchResultsUsing()`, `$data` for `createOptionUsing()`) is that method's contract, which only its section can state: `getOptionLabelFromRecordUsing()`'s `$record` is the related entity, not the form's record.
 A method that only a few components share has no declaring page of its own, so its home is the page of its concept when one exists, and otherwise the page of the most used component that has it; the others name it in the section it fits, linked to its home, which keeps the method findable on each page without a second explanation.
 Form fields are the exception, for the reasons in [Why shared field features have one page](#why-shared-field-features-have-one-page).
 Another page may still use the name in an example, since an example shows where a feature fits and explains nothing.
@@ -59,8 +70,11 @@ A field page keeps both rows, because the tags are the only place it names the c
 The tags take the site's outlined sticker look in the grey of inline code, with the common tag of each row outlined in the link color, so the page keeps one yellow, the current sidebar item.
 The fields a section names are a fact the code also holds, so `tests/Architecture/FieldFeaturesTest.php` derives them from it, and the first trait to gain a composer fails the suite until the section says so.
 `disabled()`, `hidden()`, `visible()`, `default()` and `live()` are declared by schemas for every component, and still have sections there, because a form developer looks for them among the field's features and no schemas page explains them to that reader.
+Of the names every schema component has, one about the field itself (`id()`, `extraAttributes()`) belongs on Field features, one that places a component in a grid (`columnSpan()`) on the Layout page, and a state hook (`afterStateUpdated()`, `formatStateUsing()`) on the forms concept pages, because a developer looks for each beside the grid or the state it changes; a concept page applies to every field, so it takes no tag.
 Three kinds of names stay off the page: the options family on Select until a second option field has a page, since its examples need an option field; a name that behaves differently per field, since a shared section would fill with exceptions; and a name that acts only inside a repeater, which belongs to the Repeater page.
-A feature graduates to a page of its own once its section passes about one screen, and the page splits past about 250 lines, 20 sections or 16 previews, the sizes past which a reference page stops being skimmable on a phone, whose table of contents is a dropdown.
+A constraint that only one field has (`FileUpload`'s `maxSize()`) stays on that field's page, as a kind of input such as `email()` does, because its example needs that field.
+A feature graduates to a page of its own once its section passes about one screen, and the page splits past about 250 lines, 20 sections or 20 previews, the sizes past which a reference page stops being skimmable on a phone, whose table of contents is a dropdown.
+The preview limit stands beside the line limit because one section can hold several previews and a preview is far taller than its Markdown lines, so the lines alone do not bound what a phone reader scrolls; it is 20, the count Field features holds, since splitting that page would end the one place for every field feature.
 
 ## Why every name lives in its feature's section
 
@@ -123,6 +137,8 @@ No check enforces the chain layout.
 PHP-CS-Fixer has no fixer that splits a chain, and Symplify's `MethodChainingNewlineFixer` does not fit: it skips a chain that starts at a static call (`TextInput::make('website')->url()`) or a variable (`$schema->components()`), splits chains the rule keeps (`$this->users->find($id)->getName()`), and runs only inside Easy Coding Standard, whose PHP_CodeSniffer constants it reads.
 A compile check of our own could enforce it, and the owner chose a rule read by eye instead.
 
+A console block holds one command per line, with an empty line between commands, so each reads as its own step, and a copied block still runs, since the shell skips an empty line.
+
 ## Why the voice rules are the ones a grep can check
 
 No prose linter runs in `composer test`.
@@ -135,6 +151,8 @@ The banned words come from the list in Symfony's documentation standards: each b
 "Should" is out because it leaves open whether a step can be skipped, and Astro's writing guide avoids it as well.
 The spelling is American because Symfony's documentation standards and Google's guide prescribe it, and one dialect can be checked where two cannot.
 "For example" and "that is" replace the Latin abbreviations, as Google's guide asks.
+A minimum version is written `PHP 8.5+`, the form developers expect, because the packages' caret constraints exclude the next major, which Composer then reports itself.
+The voice greps skip text in double quotes, because a page quotes the application's messages verbatim ("This value should not be blank."), and a hit there was a false finding on every run.
 Contractions are left out entirely: Google's guide recommends them and Symfony's standards allow them, and "none" was chosen because it needs no judgement about which ones are allowed.
 A sentence is split at about 25 words, the length at which GOV.UK's content guidance finds sentences become hard to follow, and each sentence has a line of its own, as the Semantic Line Breaks specification asks, so a diff shows one changed line for one changed sentence.
 Rules that need judgement, such as avoiding the passive voice, are left to review, because no pattern decides them.

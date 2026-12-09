@@ -9,15 +9,16 @@ for page in "$@"; do
     [ -f "$page" ] || { echo "no such page: $page" >&2; exit 2; }
 
     check() { echo "== $1"; shift; grep "$@" "$page"; }
+    voice() { echo "== $1"; shift; sed -E 's/"[^"]*"/""/g' "$page" | grep "$@"; }
 
     echo "######## $page"
-    check 'person: "you" and "the user" only' -nwiE "the reader|we|our|let['’]s"
-    check '"must" or "can", present tense' -nwiE 'should|will'
-    check 'banned words' -nwiE 'basically|clearly|easy|easily|just|obviously|of course|simply|trivial'
+    voice 'person: "you" and "the user" only' -nwiE "the reader|we|our|let['’]s"
+    voice '"must" or "can", present tense' -nwiE 'should|will'
+    voice 'banned words' -nwiE 'basically|clearly|easy|easily|just|obviously|of course|simply|trivial'
     check 'pointing at an example or a preview' -nwiE 'below|above|as shown'
     check 'abbreviations' -niE '(e\.g|i\.e)\.'
-    check 'contractions' -niE "n['’]t|[a-z]['’](re|ll|ve|d|m)([^a-z]|$)"
-    check 'contractions with "is"' -nwiE "(it|that|there|here|what)['’]s"
+    voice 'contractions' -niE "n['’]t|[a-z]['’](re|ll|ve|d|m)([^a-z]|$)"
+    voice 'contractions with "is"' -nwiE "(it|that|there|here|what)['’]s"
     check 'British spellings' -niE 'colour|behaviour|favour|flavour|honour|humour|labour|neighbour|labell|cancell(ed|ing)|modell(ed|ing)|travell|grey|centre|licence|(anal|catal|paral)ys(e|ed|ing)([^a-z]|$)'
     echo '== British -ise forms'
     grep -nowiE '[a-z]{2,}[bcdghklmnprst]is(e|es|ed|ing|ation|ations)' "$page" | grep -viE 'advertis|compris|concis|enterpris|exercis|expertis|franchis|precis|premis|promis|surpris'

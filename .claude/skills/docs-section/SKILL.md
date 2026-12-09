@@ -32,7 +32,7 @@ A page that does not exist yet is created at step 3, before its first section is
 
 - **a.** `ls` the folder the page goes in, and read one page of the same type for its frontmatter and `<Example>` tags, never for its wording, because an older page can predate the rules.
 - **b.** Create the page from its type's line under "Page types" in the writing rule or in `public-docs-page-types.md`, or for Field features and Validation under "Shapes" in the forms rule; a component page starts from the skeleton at the end of this skill.
-- **c.** Add the page to `docs/public/navigation.yaml`, because the compile fails on a page the list lacks; what the list accepts and where the page goes in it are in `public-docs-navigation.md`. Then add a link to it on each page that lists its siblings: the introduction (`docs/public/index.md`), and its package's overview (`<package>/index.md`) when that exists.
+- **c.** Add the page to `docs/public/navigation.yaml`, because the compile fails on a page the list lacks; what the list accepts and where the page goes in it are in `public-docs-navigation.md`. Then add a link to it on its package's overview (`<package>/index.md`) when that exists, and when it is its package's overview or first page, or a guide folder's first page, add or move the link of its line under `## Packages` on the introduction (`docs/public/index.md`), as `public-docs-page-types.md` says.
 - **d.** Write the opening, then the first section (the capability most applications set) by the parts of step 3. A field page names its class in the frontmatter's `component` key, from which the compiler writes its feature tags ("Shapes" in the forms rule).
 
 Each further section of that page is another run, so list the names that still need one under "Names left".
@@ -97,7 +97,7 @@ Run the script on every page you changed, whole and as it is. Each hit is read, 
 bash .claude/skills/docs-section/self-check.sh docs/public/<package>/<topic>.md
 ```
 
-- **A hit inside inline code, a fenced block or a quoted message of the application is no finding.**
+- **The voice checks skip text in double quotes, a quoted message of the application;** a hit inside inline code or a fenced block is no finding either.
 - **`below` or `above` is a finding when it points at an example, a preview or another part of the page;** where it places something on the user's screen, keep it or write "beneath".
 - **A line over 25 words** holds a sentence to split, or two sentences that each need a line of their own.
 - **The script reads the page only,** so read the example file yourself for `foo`, `bar` and `test` names.

@@ -1,12 +1,12 @@
 ---
 paths:
   - "/docs/public/**/*.md"
-description: Who a public docs page is for, what it owes, which page each name lives on, and its shape and voice.
+description: Who a public docs page is for, what it owes, and its shape and voice.
 ---
 # Public docs writing rules
 
 A page is written for a Symfony developer who builds an application with Sylament and may never have used Filament.
-The `docs-section` skill lists every rule file and the order of work, and `CLAUDE.md` says when a change owes a section.
+The page each owed name lives on, its home, is in `public-docs-homes.md`; the `docs-section` skill lists every rule file and the order of work, and `CLAUDE.md` says when a change owes a section.
 
 ## What the pages owe
 
@@ -15,18 +15,6 @@ The `docs-section` skill lists every rule file and the order of work, and `CLAUD
 - **Document no getter that reads back what a fluent method set (`getLabel()`, `isRequired()`) and no `@internal` member, and keep the names used to restyle or override (blocks, partial paths, `sy-` classes, render hooks, controller identifiers, browser events, a component's overridable methods) for the customization pages, which a docs pass creates,** because what a page names is what developers come to rely on.
 - **Describe only what the code does today, and of a trail row still in progress only its done part: no "coming soon", "planned", "not yet" or "added in" note, no mention of a feature Sylament lacks, no list of what is still to do, written or generated, and no sentence or step on Sylament's version or release status,** because a promise turns false when the plan changes, and the compiler writes the pre-1.0 notice (`public-docs.md`).
 - **Name Filament only on `getting-started/coming-from-filament.md`, in the introduction's one sentence that links to it and in the navigation list; everywhere else never compare with it, explain a difference from it or expect the developer to know it, and name the real owner of a thing** (the palettes are Tailwind's), because most Symfony developers have never used Filament.
-
-## Homes
-
-- **Give each name one home and explain it only there: another page names it in the section it fits, linked to its home once the home explains it, and any page may use it in an example,** because the copy nobody updates is the one that goes stale.
-- **Home a name one class declares on that class's page,** because a developer looks for a method where its class is documented.
-- **Home a name every component of a kind has (its base class declares it, as `Field` does) or several components of the kind share through a trait on the kind's features page,** because a developer of any component looks for it in one place.
-- **Home a name that serves one task across components (constraints, a grid placement, a state hook) on that task's concept page,** because a developer looks for every name of a task in one place.
-- **Home the names a closure receives (`$get`, `$state`, `$record`) on Utility injection (`support/utility-injection.md`), one set per context, shown under a section whose example passes a closure by a `<UtilityInjection>` tag, a single method's names (`$search`, `$data`) as its extra; until the tag exists, name in the section only those its example's closure takes,** because a developer needs them where the closure is written, and one definition per set cannot drift.
-- **Home a family of names whose examples need one kind of component (the options family) on its most used component's page, and a name that acts only inside another component (a field inside a repeater) on that component's page,** because their examples need that component.
-- **Keep a name that behaves differently per component on each component's page,** because one shared section would fill with "on Select, it instead" sentences.
-- **Home a name that components of several kinds share on its concept's page (`color()` on Colors, `icon()` on Icons) when one is owed, else on the page of the most used component that has it,** because no kind's page owns it.
-- **Home a console command on the page of what it makes or sets up (`make:sylament-resource` on Resources, its options in an `Option | What it does` table; `sylament:install`, `sylament:check` and MakerBundle's setup on Installation), a `<twig:>` tag and its props on the page of what it displays (the notifications host), a config key or a global Twig function in the section of the task it serves (`sylament.colors` on Colors), and a panel method that registers a kind of class (`discoverResources()`) on that kind's page,** because a developer looks for it beside what it concerns.
 
 ## Page shape
 

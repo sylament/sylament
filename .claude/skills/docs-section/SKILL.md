@@ -8,7 +8,8 @@ One run writes one section: one capability of a component (the names an applicat
 What a page must be is in the rule files below, and this skill is the order of work.
 Read each that covers the page whole before the first edit, because the rule hook can deliver one and only point to the others:
 
-- `.claude/rules/public-docs-writing.md`: what the pages owe, which page each name lives on, page shape, voice;
+- `.claude/rules/public-docs-writing.md`: what the pages owe, page shape, voice;
+- `.claude/rules/public-docs-homes.md`: which page each name lives on, and what another page gives it;
 - `.claude/rules/public-docs.md`: placement, the `<Example>` tag, example kinds, previews, checks;
 - `.claude/rules/public-docs-navigation.md`: the navigation list, its groups and their order;
 - `.claude/rules/public-docs-page-types.md`: every page type and its shape, and when a page splits or merges;
@@ -41,19 +42,13 @@ Each further section of that page is another run, so list the names that still n
 
 1. **Open the declaring class** under `packages/<package>/src/`, and list its public methods that return `static` and the traits it uses. Open each trait's file (follow the import, since a trait can live in another package) and list its public methods that return `static` too, because most fluent methods of a component are declared in traits. Read an abstract parent between the class and its kind's base class (`BaseFileUpload` for `FileUpload`) as the class itself. Skip the kind's base class (`Field`, `Column`, `Action`), whose names live on the kind's features page, except a name that behaves differently on this class (an override such as `Checkbox::getRequiredConstraint()` shows it) or that a row of the class's own Surface table covers (Radio's `columns()`). For a class an application extends (`Page`, `Resource`), list also the properties a subclass sets, each with the method that reads it, the methods `stability.md` calls seams, whatever they return (`content()`, `getHeaderActions()`, `getRecordQuery()`), and those an application calls (`getUrl()`). For any other kind of name (a config key, a command, a `<twig:>` tag, a constant), the declaring file is the one that defines it.
 2. **Drop what is never owed,** by the lines under "What the pages owe" in the writing rule (getters, `@internal` members, restyling names). A public method that only the framework calls (`mutateDehydratedState()`, `getDefaultStateCasts()`) is not a name an application types. A method an application overrides is no getter, whatever its name starts with: `getHeaderActions()` is owed, because the application writes it.
-3. **Find the trail file that owns each declaring file,** which for a trait's method is the trait's file, not the component's:
+3. **Find the trail file that owns each declaring file,** which for a trait's method is the trait's file, not the component's, with the script beside this skill:
 
    ```sh
-   grep -rlF -- "- packages/schemas/src/Components/Concerns/CanStripCharactersFromState.php" docs/progress
+   bash .claude/skills/docs-section/owner.sh packages/schemas/src/Components/Concerns/CanStripCharactersFromState.php
    ```
 
-   Search all of `docs/progress`, because an owner can sit in another package's folder (that trait's is `docs/progress/forms/textarea.md`). No hit means a directory owns the file. Grep for the file's folder as a whole line, with its two leading spaces and its trailing slash, so that the entries of the files beneath it do not match:
-
-   ```sh
-   grep -rlxF -- "  - packages/forms/src/Components/TextInput/Actions/" docs/progress
-   ```
-
-   No hit again: repeat with the folder's parent, one level at a time, and stop at the first hit, which is the nearest owner (for `TextInput/Actions/CopyAction.php` it is `TextInput/`, in `docs/progress/forms/text-input.md`).
+   It searches all of `docs/progress`, because an owner can sit in another package's folder (that trait's is `docs/progress/forms/textarea.md`), and when no entry names the file, it prints the nearest folder's owner (for `TextInput/Actions/CopyAction.php` it is `TextInput/`, in `docs/progress/forms/text-input.md`).
 4. **Read the owner's whole `## Surface` table and find the row that covers each name.** A grep for the method is not enough: a row names one method (`rows()` / `getRows()`), several, a trait (`CanBeAutocapitalized`) or a capability ("Length constraints", "Read-only (`CanBeReadOnly`)"). A row in a component's file that only links a trait's own file (`has-step.md`) is a pointer, and the status that counts is the row in the owner's file.
 5. **Keep a name only when its row is `done`.** For `in progress`, read the row's entry under `## Details`, which names the gap, and keep what the row covers outside it. Drop a `todo`, `blocked` or `skipped` name, and never mention it on the page. A name that no row covers (its file's table can end with a `_rest not audited yet_` row) is not owed yet: write nothing for it and report it under "Names left" with "no trail row".
 6. **Read every entry the kept rows link in their Detail cell,** because behavior that is easy to get wrong is written there, and so are the other methods a name works with (the `numeric()` row links how it sets `step()`). Those methods belong to the same section when their home is this page. Take from a `diverges` entry what the code does, never the comparison.
@@ -68,7 +63,7 @@ Each further section of that page is another run, so list the names that still n
    ```
 
    A page that already explains it, rather than only calling it in an example or naming it in a row that links its home, is its home, and you update that section.
-2. **A method the class itself declares** lives on the class's page, `docs/public/<package>/<class-in-kebab-case>.md` (`TextInput`: `forms/text-input.md`), or on the page that already documents the class (``grep -rlF '`<Class>`' docs/public --include='*.md'``, keeping a page whose opening or a `##` opening names the class as its subject), unless "Homes" in the writing rule, or for a field the forms rule's, give it another (a field's constraint, such as `minValue()`, lives on Validation).
+2. **A method the class itself declares** lives on the class's page, `docs/public/<package>/<class-in-kebab-case>.md` (`TextInput`: `forms/text-input.md`), or on the page that already documents the class (``grep -rlF '`<Class>`' docs/public --include='*.md'``, keeping a page whose opening or a `##` opening names the class as its subject), unless the homes rule, or for a field the forms rule's "Homes", give it another (a field's constraint, such as `minValue()`, lives on Validation).
 3. **A method a trait declares** depends on who composes the trait. List the composers with a pattern that also matches the qualified form (`use Concerns\<Trait>;`) and the form that opens a block (`use <Trait> {`):
 
    ```sh
@@ -79,15 +74,15 @@ Each further section of that page is another run, so list the names that still n
    Read the hits before counting them: a hit that is a trait counts as its own composers (rerun the grep for it), and an abstract class as its concrete subclasses.
 
    - one class: that class's page;
-   - components of one kind: by "Homes" in the writing rule, the kind's features page or the concept, family or per-component home a line there gives it, and for fields the forms rule's "Homes"; a component of another kind that also composes the trait names it on its own page, linked there;
+   - components of one kind: by the homes rule, the kind's features page or the concept, family or per-component home a line there gives it, and for fields the forms rule's "Homes"; a component of another kind that also composes the trait names it on its own page, linked there;
    - components of several kinds: the concept's page when it exists, else the page of the most used of them, which is the one listed first in the sidebar when each of them has a page, and otherwise the more general component (a field before a table column).
 
    When the home page does not exist yet, the name has no home yet: never write its section on another page, because the home would move once that page is written, and report it under "Names left"; step 2.4's unlinked row still applies. Name your pick in the hand-back.
-4. **What a name gets on a page that is not its home,** and where a closure-injection name (`$get`, `$state`, `$record`) goes, is under "Homes" in the writing rule; on a field page, a name whose home is Field features or Validation gets nothing, since the page's feature tags link its section (forms rule). Before you link a name to its home, check with step 2.1's grep that the home explains it. A name whose home does not explain it yet is still named, without the link, and you report it under "Names left" as "home page lacks its section".
+4. **What a name gets on a page that is not its home,** and where a closure-injection name (`$get`, `$state`, `$record`) goes, is in the homes rule; on a field page, a name whose home is Field features or Validation gets nothing, since the page's feature tags link its section (forms rule). Before you link a name to its home, check with step 2.1's grep that the home explains it. A name whose home does not explain it yet is still named, without the link, and you report it under "Names left" as "home page lacks its section".
 
 ## 3. Write the section
 
-Write the parts in this order, each by the rule line named in quotes: "Page shape" and "Homes" are in the writing rule, the lines on an example's sentences in the examples rule.
+Write the parts in this order, each by the rule line named in quotes: "Page shape" is in the writing rule, the homes in the homes rule, the lines on an example's sentences in the examples rule.
 
 1. **Placement,** by "Order sections". A section whose names need another section's names (value bounds need the numeric kind of input) is set by fewer applications than that section, so it goes after it. A new `##` on Field features or Validation also goes into `FieldFeatures::SECTIONS` (`apps/website/src/Page/FieldFeatures.php`) at the same place, with its label and traits.
 2. **Heading and subject sentence,** by "Page shape": the sentence names the methods and says what they change for the user.
@@ -127,17 +122,4 @@ Grep every name of the unit across pages and example files, and for a new page i
 
 ## Hand back
 
-Fill in every line; write "none" where a line has nothing.
-
-```text
-Entry: feature change | docs pass
-Target: <capability or page>
-Page: <path>, updated | created | missing (nothing written)
-Names owed: <name>: <trail file>, row "<its Feature cell>", <status>
-Names covered: <name>: section "<heading>", main example | own example | closing-table row; tag | used in an example only
-Names left: <name>: home page <path> does not exist | home page lacks its section | row is <status> | no trail row | a further run of this page
-Not owed: <name>: getter | internal | framework hook | restyling name
-Checks: self-check script: <hits read, what changed>; composer docs:check: <its last line>; browser pass: <what you saw in each preview> | not run: <why>
-Stale mentions: <file>: <what changed>
-Decisions: <each place a rule or this skill did not settle, the section order and the sidebar place included, and what you chose>
-```
+Fill in every line of the template in `hand-back.md` beside this skill; write "none" where a line has nothing.

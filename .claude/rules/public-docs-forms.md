@@ -5,7 +5,7 @@ description: Which forms page each form field name lives on, the forms features 
 ---
 # Forms docs rules
 
-These lines bind the homes of `public-docs-writing.md` and the page types of `public-docs-page-types.md` to the forms pages, and win over them where they differ.
+These lines bind the homes of `public-docs-homes.md` and the page types of `public-docs-page-types.md` to the forms pages, and win over them where they differ.
 
 ## Homes
 

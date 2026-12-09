@@ -35,6 +35,23 @@ It lists the packages, not the pages: a list of every page repeats the sidebar a
 A package with code but no page keeps its line unlinked, with no marker, and gains the link with its first page; `infolists` and `widgets` get no line until they have code, because a line would describe what their empty bundles do not do.
 A package overview's first sentence holds the same two facts, and its list of pages follows the sidebar under a heading that names what it lists; that list takes no example, because it explains no name a preview could show.
 
+## Why Installation, Coming from Filament and the forms overview read as they do
+
+Installation's requirements list what the developer's application must have, not what Composer installs, because a developer checks a requirements list against the application they have; a minimum version is checked against the packages' constraints, and DoctrineBundle stays on the list without a clause, since no package requires it, so Composer never names it, while resources, `relationship()` and `unique()` throw without it.
+The install splits into two sections, with a panel and without one, rather than two tabs, because the two are different procedures, each needs an anchor the introduction links, and the Markdown copy has no tabs.
+The path without a panel still requires `sylament/panels`, because `sylament:install` lives there.
+The page shows what `sylament:install --panels` creates, the routes file and the provider in full, and leaves discovery to the panels pages, where pages and resources are introduced.
+Its access section names two `access_control` rules, because a rule on the panel's path guards its page loads only, while every save and action is a request to the live route under `/_components`, which no Sylament code guards ([routing.md](../progress/panels/routing.md#a-panels-access-rules-do-not-reach-its-live-requests)); a fresh application ran a panel's header action from an anonymous request until the second rule existed.
+
+Coming from Filament lists no maker: a developer finds them with `bin/console list make`, and each maker belongs on the page of what it makes; an "Artisan → MakerBundle" row was weighed and dropped for that reason.
+Its namespace bullet states the moves an application's imports meet, with their exceptions, rather than "among them", which leaves a developer guessing which import changes.
+
+The forms overview names each place a form lives in one sentence with a link, and shows no host's code, because a host's example is its whole class, four of them would end the overview's one screen, and each host's page holds its setup.
+
+A read-only field's page carries a warning, because a crafted request changed a `readOnly()` field's value in a test request and the form kept the new value, while a disabled field's value never reached the state.
+
+Select defines its dropdown control in its opening, because sections from the placeholder on speak of it, and its relationship sections follow the multiple and search sections whose names they use.
+
 ## Why a name has one home, and getters are not owed
 
 A page owes every name an application developer types to build with Sylament, because a name no page shows can only be found by reading the source.

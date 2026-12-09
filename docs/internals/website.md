@@ -55,6 +55,7 @@ A field page shows its features as tags under its title: "Common features" and a
 Nobody writes the tags: the page names its class in its `component` frontmatter, and the compiler maps the class's traits to sections through its section map, so a trait that gains a composer changes the tags of every field page it reaches with no page edit.
 The compiler writes them into the page's frontmatter, and the shell's one component override, Starlight's `PageTitle`, renders them beneath the title and above the title block's rule, where Starlight renders no Markdown; a replaced shell renders the same data its own way or ignores it.
 The Markdown copy carries the same tags as a line of links, because an AI agent reads no HTML.
+A field page keeps both rows, because the tags are the only place it names the constraints it takes: Text input's page never mentions `minLength()` or `minValue()`, which live on Validation, so a row of features alone would hide that a text input has length limits and value bounds.
 The tags take the site's outlined sticker look in the grey of inline code, with the common tag of each row outlined in the link color, so the page keeps one yellow, the current sidebar item.
 The fields a section names are a fact the code also holds, so `tests/Architecture/FieldFeaturesTest.php` derives them from it, and the first trait to gain a composer fails the suite until the section says so.
 `disabled()`, `hidden()`, `visible()`, `default()` and `live()` are declared by schemas for every component, and still have sections there, because a form developer looks for them among the field's features and no schemas page explains them to that reader.
@@ -111,6 +112,7 @@ A constant value of a class an application extends is set through its property, 
 Getters throughout would take four times the lines for constants and hide a trap: `Page::getNavigationLabel()` is static and reads `$title`, so a page that overrides only `getTitle()` leaves its sidebar entry on the humanized class name.
 A closure shows the feature's contract and hands the work to a named method, because plumbing only the docs need, such as filtering a constant array by hand, buries the contract the section teaches.
 A service reaches an example through its class's constructor and `$this`, because the `Invoker` refuses a private service and an application's repositories are private, so a closure parameter typed with one throws once copied; `static` would take `$this` away, so closures carry none.
+An example that holds a service is therefore the resource class an application writes, with the repository in its constructor and `form()` inline, never a separate form class, which Sylament does not have (`Resource.stub` writes `form()` inline), so the docs would invent the pattern and still need the resource that calls it.
 A closure parameter is typed as the component passes it, because the `Invoker` calls closures from a `strict_types` file, where a narrower type turns a value the component does pass into a `TypeError`.
 One component is returned bare and several as a list, because the compile needs one value, and the page shows a list's components one after another, without its brackets and commas, so a component reads the same alone or beside others.
 The brackets told a developer nothing about where the components go, which only `components([...])` on a resource shows, and cost two lines and an indent level against the 80-character line; the price is that the shown code of several components is no longer one PHP expression, so pasting them into a list needs the commas back, and keeping trailing commas instead would give a single component and several two shapes again.
@@ -126,6 +128,7 @@ A compile check of our own could enforce it, and the owner chose a rule read by 
 No prose linter runs in `composer test`.
 Vale is the established one, and it is a dependency outside the circle the project builds on, so it needs sign-off; a check of our own in its place would be an invention where a tool exists.
 The voice rules are therefore the ones that can be checked mechanically, and the `docs-section` skill carries them as greps whose hits a writer reads.
+The writing rules themselves live in rule files that load whenever a page is touched, not only in the skill, because an agent that edits a page without invoking the skill would otherwise see no writing rule.
 Each is a fixed list or a single form.
 "You" is the developer and "the user" a person using their application, the split Google's developer style guide makes, and "we" is out, as Symfony's documentation standards require.
 The banned words come from the list in Symfony's documentation standards: each belittles a developer who does not find the thing easy.
@@ -160,6 +163,8 @@ The compile only proves the icons the pages drew, so `WebsiteIconCoverageTest` c
 A schema, table or action example needs a live host (`Docs:SchemaExample`, `Docs:TableExample`, `Docs:ActionExample`) to be live component roots.
 The compiler renders them through the kernel's test client, and the served kernel answers their live requests through the same classes, so the shown code stays the example file's configuration while the preview behaves as an application's does.
 Each host mounts actions as an application's page does, the schema host those of its components (a hint or affix action with a closure or a modal), so an example that holds one shows it working rather than a button that answers 500.
+A host's `example` prop names the example relative to the docs source root (`tables/columns/text-columns`), which the kernel resolves against its `sylament_docs.source_root` parameter, never by absolute path, because the prop is printed in the page's HTML: an absolute path would publish the builder's home directory and make the output differ per machine.
+Compiled output is not byte-stable even so: each live host draws a random id (`HasSchemas`, `HasActions`), so two builds of the same source differ, and nothing may compare builds byte for byte.
 
 ## Why the head contract
 
@@ -188,27 +193,32 @@ Ids must be unique across the page, so each schema is keyed per example and each
 A schema host finds a component's schema by the first segment of the component's key, for a method the browser calls (a server search) and an action, and the schema it revalidates after a failed submit by its whole key among `schemas()`, so the schema host names its form by the example key as well as `form`, because a form keyed but not named by it leaves each of these lookups without its schema.
 
 A notification an interaction sends appears in a host at the end of the page, inside the preview wrapper so Starlight's text styles do not reach it, and below Starlight's sticky header through a rule in `docs.css`.
-A preview that needs stored data reads the docs fixtures' blog, which every request seeds afresh ([why](#why-previews-seed-an-in-memory-database-and-replay-their-writes)), so a relationship select, a table over a query and a resource's form run the application's code on real rows; a controller that needs what only an application holds, such as a stored upload or a signed-in user, has nothing to act on in a preview, and a page says so.
+A preview that needs stored data reads the docs fixtures' blog, which every request seeds afresh ([why](#why-previews-seed-an-in-memory-database-and-replay-their-writes)), so a relationship select, a table over a query and a resource's form run the application's code on real rows, and `record="Post"` on the tag binds a schema or table example to its entity, rather than binding one entity to every example, which would change and slow examples that have nothing to do with records, or a page's frontmatter key, which is too broad when most of a page's examples need no record; a controller that needs what only an application holds, such as a stored upload or a signed-in user, has nothing to act on in a preview, and a page says so.
 
 ## Why a code-only example is parsed, never run
 
 Every PHP snippet a page shows is an example file, because a file under `docs/public/` passes PHPStan, PHP-CS-Fixer and Rector, so a rename or a changed signature fails a gate, while a fenced block drifts unseen; only what is not PHP is fenced, and a test, until a testing page settles how its gate runs.
 A tag marked `no-preview` shows such a file's code alone, for a file the docs kernel cannot or must not run: a panel provider has no preview, `autofocus()` would take the docs page's focus, and a panel page over data outside Doctrine would need a whole panel for one table, while a table example over the fixtures already previews its sorting and searching.
 A resource example is not among them: the container builds the resource, constructor services included, and its `form()` renders inline on a schema bound to its record class, which shows the field in its real context without a panel; a resource's `table()` is not previewed, since no example needs it, and a resource example refuses `submit`, because an application saves a resource's record through its page, never through `getState()`.
+A frame around a whole panel create page was the other way to preview a resource, a panel for one field, and printing the record a resource's form holds would show only its class name (`Author {…}`).
+`no-preview` is a bare attribute, as `submit` is, never `preview="false"`, because in HTML any value of an attribute means true, so that spelling would read as on.
 The compiler parses the file and never requires it, because requiring adds no check PHPStan lacks for these shapes, and it would need a kind for a provider class that exists only to be refused a preview.
 The shown code is read from the file alone, never from what the file returns, so it is the same with or without a preview, and an example gains one later by dropping the attribute.
 A class the file returns by name shows whole, a resource or a panel provider as a page does: slicing out one method would need a way to name it, would print `use` lines for a class header it cuts away, and still could not be copied, while the whole class tells a developer where a call goes.
 A class an example only uses, such as an entity or an enum the section does not explain, lives in `docs/public/fixtures/` at the path of its `App\` namespace: the example class loader already autoloads every class under `docs/public/`, in the compile and in the image, and the gates already cover the folder, so the example imports it as an application does and its shown code stays free of it.
 A service an example's class takes through its constructor, such as `StaffDirectory`, lives there too: the docs kernel registers every concrete class of `fixtures/` outside `Entity/`, `Enum/` and `DataFixtures/` as an autowired service (`ExampleClassLoader::fixtureServiceClasses()`), as an application's `src/` glob does, so the example takes it as an application's class takes its own.
+The server-search example reads such a directory rather than the database: a `UserRepository` with the id in a plain integer column models a user as no Doctrine application does, and `relationship('user', 'name')` with a search closure of its own would leave `getOptionLabelUsing()` without its example.
 A section's main example is an example even when no preview can show it, and a rarer name no preview can show gets a closing-table row, which is shorter, unless its call fits no row (a class to extend, setup, several lines), because code alone teaches only what a row cannot.
 
 ## Why a submit prints what your code receives
 
 A schema example with `submit` does what an application does on submit: it calls `getState()`, which validates, and a valid submit prints what it returns under the Submit button, because a trimmed, cast, reordered or left-out value shows nowhere else, and a valid submit that printed nothing looked like a broken preview.
+`submit` alone turns the printing on: a second attribute such as `show-result` would never work alone, since there is no state without a submit, and a submit without it would leave a valid submit silent.
 The state prints inline, never in a modal: nearly every such example teaches the gap between what the form shows and what the state holds (`  ada_l ` against `'ada_l'`, a disabled field on screen and absent from the state), which a modal would cover while it shows the state, and Sylament's own modal would make a docs-only output read as the form's behavior.
-Its caption is "Your code receives", never `getState()`, which no page names, nor "Submitted values", since what the browser submits is the untrimmed text; without a caption, the printed array could not be told from what the browser sent.
+Its caption is "Your code receives", never `getState()`, which no page names, nor "Submitted values", since what the browser submits is the untrimmed text, nor "What the form saves", since the preview saves nothing; without a caption, the printed array could not be told from what the browser sent.
 The state prints as PHP literals, a string in quotes so trimmed whitespace shows and an enum case by the short class name its example imports, through a printer of the website's own: Symfony's VarExporter prints an enum fully qualified and any other object as code that rebuilds it.
 The printed state lives in a plain property, never a `LiveProp`, so only the valid submit's response shows it, and the bootstrap module clears it at the first write to its preview's model, through UX's `model:set` hook, because a field that is not live sends no request when it is edited, so only the browser knows the state went stale, and a control that writes through `component.set()`, such as Select's chips or a tags input, fires no DOM `input` or `change` to listen for; a failed submit shows its errors alone, never beside an earlier state.
+The clearing is one delegated listener in the bootstrap module, which already holds the docs' browser code, rather than a docs Stimulus controller, which would add a file, a registration and an identifier for one line of work.
 A form holding a file upload only validates, because `getState()` runs the upload's dehydration hook, which stores the file.
 
 ## Why a preview sits on a tint
@@ -226,7 +236,7 @@ Expressive Code's copy button stays as it is, although on a touch screen it cove
 
 The static pages are Astro's output, served from Cloudflare's edge without waking anything, so a page stays readable while the backend sleeps or fails and only an interaction waits.
 Cloudflare Containers keeps everything on one account and one domain, and the same platform offers a container per visitor, which the later demo needs.
-Cloud Run behind Firebase Hosting is the fallback, and the image is a standard one, so moving is configuration.
+Cloud Run behind Firebase Hosting is the fallback, and the image is a standard one, so moving is mostly configuration; that a LiveComponent POST passes through a Hosting rewrite to Cloud Run is unverified, so a move starts by trying one.
 The cost is that Containers has no spend cap and no instance limit, which is why the pool is fixed and the budget alert in [Operating the site](#operating-the-site) is the second guard.
 
 ## Why one Worker and one domain
@@ -282,6 +292,7 @@ Uploads are off, because nothing may be stored.
 
 A preview of a stored-data feature has to run exactly the application's code, a `relationship('author', 'name')` select, a table over a Doctrine query, a resource's `form()`, so the docs kernel maps the docs fixtures' entities (`App\Entity` in `docs/public/fixtures/Entity/`) on one `pdo_sqlite` connection with `memory: true`.
 A database that lives in memory dies with its request, which keeps the server stateless, and the price is that every request that queries must build it again.
+The ways around a database did not run the application's code: a create-option example without storage fails on submit, since a static `options()` select validates by `Choice` over its options, and a recording from the demo app goes stale with no gate to notice and is missing from the Markdown copy.
 The connection runs DBAL's `EnableForeignKeys` middleware, because SQLite otherwise leaves orphan join rows and accepts what an application's database refuses, and a preview must refuse it too.
 A host reaches the record's manager through `ManagerRegistry` by the record's class, as Sylament's own code does, never as the default manager.
 
@@ -299,6 +310,7 @@ The seed and the replay run on the driver connection before the recording wrappe
 
 **Carrying the log.** Each schema, table and action host keeps its log in a `writes` `LiveProp` that is not writable, so UX signs it, through the `KeepsWrites` trait: its `hydrateWith` hands the log to the request's `FixtureDatabase` while UX hydrates the host, before any hook or query runs, and dehydration writes back the received log plus this request's committed writes.
 A connection opened before the handover throws a `LogicException`, which pins that order, since a log handed over after the seed ran would never be replayed.
+A write lasts until the page reloads, never one request only, because a later submit or sort in the same preview would otherwise lose it, and a database per visitor would need sticky routing and a cookie, too heavy for the docs.
 Each preview keeps its own log, so two previews on one page never see each other's writes, and a page reload, which serves the compiled props again, starts from the seed; a page example carries no log, since none touches the database.
 
 **The replay filter.** Replay accepts only `INSERT INTO`, `UPDATE` and `DELETE FROM` naming a table the docs entity manager maps, join tables included, and the same check decides which statements are recorded.
@@ -325,7 +337,7 @@ The metadata the throwaway manager loads reaches the shared metadata cache, and 
 **What it costs.** Measured in the image, FrankenPHP in classic mode capped to Cloudflare's `basic` instance (¼ vCPU, 1 GiB) on emulated amd64, as medians of 300 requests: registering DoctrineBundle costs nothing a request can measure, a schema re-render takes 4–5 ms and a table's 9–12 ms, seeding adds about 2.5 ms at the probe's 24 posts and 6.3 ms at 120, and replaying 20 writes about 1 ms.
 The p95 of 65–85 ms is the quota's throttling, which `/health` shows too, not Doctrine.
 A fresh container's first Doctrine request costs 300–400 ms once; the wake request touches no database, so the first database interaction after a cold start pays it.
-FrankenPHP's worker mode would keep no write either, since `kernel.reset` drops each request's database before the next request starts; what it would keep is process-wide static state, such as the example values `ExampleClassLoader` memoises, which the smoke does not see, so the smoke's write check proves only that a write does not outlive its request and that replay restores it.
+FrankenPHP's worker mode would keep no write either, since `kernel.reset` drops each request's database before the next request starts; what it would keep is process-wide static state, such as the example values `ExampleClassLoader` memoises, which the smoke does not see, so the smoke's write check proves only that a write does not outlive its request and that replay restores it, and a guard for that state comes with a move to worker mode, not before.
 
 ## Why previews keep a static first paint
 
@@ -341,6 +353,8 @@ UX signs each live root's props when the page is compiled and verifies them on e
 Pages are static files signed once, so the secret is one long-lived `APP_SECRET`, kept as a GitHub Actions secret and a Worker secret, and not one per build or per container, which could not verify a page already served.
 A fixed development default, which only the `docs` environment has, lets `docs:check` and local work run with none, and the Operating section below says how that default can silently sign a deploy.
 The served `prod` environment has no default and refuses a live request without `APP_SECRET`, because a default in the repository would let anyone sign a forged `example` prop for a server started without one.
+The GitHub secret and the Worker secret can still differ, and the smoke step after each deploy is what catches it; CI does not upload the Worker's secret itself with `--secrets-file`, because that would change a model in which the owner sets the Worker's secret once, and it rests on a flag nobody verified.
+No fingerprint of the secret in the Worker's `start()` restarts a container on a changed secret: rotation already changes the image ([Operating the site](#operating-the-site), step 6), and the first deploy pipes one exported value to both sides, which prevents the mismatch such a label would catch.
 
 ## Why FrankenPHP, in classic mode
 
@@ -395,11 +409,13 @@ A value the panel owns (its greys, its radii, its font) is read through the pane
 The file is unlayered, as Starlight loads custom CSS, so it beats Starlight's layers without repeating their selectors, and for the same reason it would beat Sylament's own layers inside a preview.
 Every selector therefore starts at a Starlight structure or at an element the compiler or a docs host writes (`sy-docs-`), and none restyles Sylament's markup, placing a notification below the sticky header excepted; a preview keeps the panel's look, and the check for it is a browser one, comparing a preview's computed styles before and after a change to this file.
 A heading size is set only from 50em up, where Starlight raises its own, because an unlayered value would otherwise override Starlight's smaller phone sizes as well.
+Text stays aligned left, never justified: paragraphs full of method names in code font, which cannot stretch or break, widen the spaces around them, most on a phone; the hyphenation that would shrink those gaps split `hintIconTooltip()` into `hintIcon-` and `Tooltip()`, which a reader could copy wrongly; and WCAG 1.4.8 advises against justified text, whose uneven spacing is harder to read with dyslexia.
 The docs column is 50rem wide instead of Starlight's 45rem, so a line of text holds about 108 characters and a wide screen keeps less of the gap Starlight leaves after the left sidebar; a column wide enough to close that gap would stretch a line past 115 characters.
 
 The code frame's outline, corner, padding and line height are Expressive Code's own style settings in `shell/astro.config.mjs`, not rules.
 Its shadow is set in `customizeTheme`, because Starlight writes that one value into each theme, which a style setting cannot override.
 A titled block keeps Expressive Code's tab and the bar it sits in, the bar a terminal block draws its dots in, but not the line Starlight draws along the active tab's top, which stacked under the frame's outline as a second stripe; `customizeTheme` turns that line off beside the shadow.
+The tab stays inset from the frame's top, because flush with it the tab paints over the outline, at its top and down its left side.
 Expressive Code's `borderRadius` is the corner inside the border, so the outer corner the design names is that value plus the border's width.
 The syntax colours stay Starlight's.
 
@@ -472,6 +488,8 @@ If every root answers 400, choose and export a new value, set it in the environm
 
    Between steps 2 and 3 the live pages carry signatures of the old secret and their interactions fail; run both steps back to back.
    A Worker secret reaches a container only at its next start, while the recompile changes the pages and so the image, which the Worker rolls over to; that is why rotation, and not setting the Worker's secret alone, is the recovery for a mismatch.
+
+Removing a Worker with `wrangler delete` leaves its container application running and billing, because Wrangler only warns about it when run non-interactively: remove the application with `wrangler containers delete <id>` and its images with `wrangler containers images delete`.
 
 ## A red smoke step
 

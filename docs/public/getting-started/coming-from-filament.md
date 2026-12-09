@@ -11,7 +11,11 @@ Class names, method names and closure parameters carry over from Filament, with 
 
 - **Most components** keep Filament's class names, and their namespaces start with `Sylament\` where Filament's start with `Filament\`: `Filament\Forms\Components\TextInput` is `Sylament\Forms\Components\TextInput`.
 - **The panel classes** sit under `Sylament\Panels\`: `Filament\Panel` is `Sylament\Panels\Panel`, and `Filament\Resources\Resource` is `Sylament\Panels\Resources\Resource`.
-- **Some classes** sit in another namespace, among them `Get` and `Set`, which are in `Sylament\Schemas\State\`, and `FusedGroup`, which is in `Sylament\Forms\Components\`.
+- **A few namespaces change** beyond the prefix:
+  - `View\` is `Twig\`, as in `Sylament\Support\Twig\`, except for the color policies, which sit under `Colors\` (`Sylament\Support\Colors\Contracts\HasColor` is the `HasColor` of a color policy);
+  - `Get` and `Set` are in `Sylament\Schemas\State\`, and the state casts in `Sylament\Schemas\State\Casts\`;
+  - `ComponentManager` is in `Sylament\Support\Configuration\`;
+  - `FusedGroup` belongs to the forms package, as `Sylament\Forms\Components\FusedGroup`.
 - **`make()` and most fluent methods** keep Filament's names and arguments.
 - **Closure parameters** such as `$state`, `$get`, `$set`, `$record`, `$component` and `$operation` keep their names, and `$livewire` is `$liveComponent`.
 - **A panel** is configured in the `panel()` method of a `PanelProvider` subclass, and lists its resources and pages with `resources()` and `pages()`.
@@ -26,10 +30,10 @@ Where Filament uses a Laravel package, Sylament uses its Symfony, Twig or Doctri
 | Eloquent models and their query `Builder` | Entities of the [Doctrine ORM](https://www.doctrine-project.org/projects/doctrine-orm/en/current/index.html): `query()` takes a Doctrine `QueryBuilder`. A table's `modifyQueryUsing()` and the `modifyQueryUsing:` closure of `unique()`, `exists()` and `Select::relationship()` receive one. |
 | Livewire components | [Symfony UX Live Components](https://symfony.com/bundles/ux-live-component): a panel page is a live component marked `#[AsLiveComponent]`, `getLivewire()` is `getLiveComponent()`, and the `Livewire` schema component is `LiveComponent`. |
 | Blade views | [Twig](https://twig.symfony.com/doc/3.x/) templates: `view()` is `template()`, `viewData()` is `templateData()`, and `modalContent()` takes `template('posts/preview.html.twig')` from `Sylament\Support` in place of `view()`. |
+| Alpine.js | [Stimulus](https://stimulus.hotwired.dev/) controllers: the JavaScript of a custom field or component is a controller that its template wires up with [StimulusBundle](https://symfony.com/bundles/StimulusBundle)'s Twig helpers, in place of `x-data` and `x-on:`. |
 | Laravel validation rules | Constraints of the Symfony [Validation](https://symfony.com/doc/current/validation.html) component: `constraints([new Length(max: 255)])` in place of `rules(['max:255'])`. |
 | `__()` and the `lang/` files | Symfony [Translations](https://symfony.com/doc/current/translation.html): a label takes a `TranslatableMessage`. Each package keeps its messages in a domain of its own (`sylament-actions`), keyed as Filament's language files nest them. |
 | Service providers and `app()` | The [Service Container](https://symfony.com/doc/current/service_container.html): panel providers, resources, pages and relation managers are services that autoconfiguration registers. A resource's `form()` and `table()` are instance methods, so they can use what its constructor receives. |
-| Artisan's `make:filament-*` commands | The [MakerBundle](https://symfony.com/bundles/SymfonyMakerBundle) makers `make:sylament-panel`, `make:sylament-resource`, `make:sylament-page`, `make:sylament-relation-manager`, `make:sylament-theme`, `make:sylament-field`, `make:sylament-column` and `make:sylament-component`. |
 | Blade Icons | [Symfony UX Icons](https://symfony.com/bundles/ux-icons): an icon is an Iconify name, such as `heroicons:envelope`. |
 | `HtmlString` and other `Htmlable` values | Twig's `Markup`: `label()` takes a `Twig\Markup` for a label that holds HTML. |
 | Carbon dates | PHP's `DateTimeInterface`: `minDate()` takes a `DateTimeInterface` or a string. |
@@ -37,7 +41,7 @@ Where Filament uses a Laravel package, Sylament uses its Symfony, Twig or Doctri
 
 ## Names that differ
 
-Each name in the table replaces Filament's name on the classes or commands it lists.
+Each name in the table replaces Filament's name on the classes it lists.
 
 | Filament | Sylament | On |
 | --- | --- | --- |
@@ -61,6 +65,3 @@ Each name in the table replaces Filament's name on the classes or commands it li
 | the `livewireComponents:` argument of `hiddenOn()` and `visibleOn()` | `hosts:` | table columns, filters and summarizers |
 | `formBefore()` | `contentBefore()` | `Section` |
 | `$view`, `$defaultView` | `$template`, `$defaultTemplate` | a component class and a panel page |
-| `make:filament-form-field` | `make:sylament-field` | the console |
-| `make:filament-table-column` | `make:sylament-column` | the console |
-| `make:filament-schema-component` | `make:sylament-component` | the console |

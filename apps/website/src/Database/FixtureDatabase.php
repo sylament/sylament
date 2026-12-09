@@ -51,12 +51,14 @@ final class FixtureDatabase implements ResetInterface
 
     /**
      * @param Fixtures|null $fixtures the schema, seed and tables to build from, read from the warmed file in `$cacheDir` when null
+     * @param int|null $logLimit the most bytes the log may take as JSON, or null for a log no prop carries
      */
     public function __construct(
         private readonly ManagerRegistry $registry,
         #[Autowire('%kernel.cache_dir%')]
         private readonly string $cacheDir,
         private ?array $fixtures = null,
+        private readonly ?int $logLimit = self::LOG_LIMIT,
     ) {}
 
     /**
@@ -110,13 +112,13 @@ final class FixtureDatabase implements ResetInterface
      */
     public function admit(string $sql, array $params): void
     {
-        if ($this->table($sql) === null) {
+        if ($this->logLimit === null || $this->table($sql) === null) {
             return;
         }
 
         $log = [...$this->writes(), ...array_merge(...$this->pending), $this->record($sql, $params)];
 
-        if (mb_strlen(json_encode($log, JSON_THROW_ON_ERROR), '8bit') > self::LOG_LIMIT) {
+        if (mb_strlen(json_encode($log, JSON_THROW_ON_ERROR), '8bit') > $this->logLimit) {
             throw new HttpException(413, self::RELOAD);
         }
     }

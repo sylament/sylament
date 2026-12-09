@@ -58,7 +58,7 @@ final readonly class FixtureSeedWarmer implements CacheWarmerInterface
         sort($tables);
         $schema = $schemaTool->getCreateSchemaSql($metadata);
 
-        $database = new FixtureDatabase($this->registry, $cacheDir, ['schema' => $schema, 'seed' => [], 'tables' => $tables]);
+        $database = new FixtureDatabase($this->registry, $cacheDir, ['schema' => $schema, 'seed' => [], 'tables' => $tables], logLimit: null);
         $manager = new EntityManager(
             DriverManager::getConnection(
                 ['driver' => 'pdo_sqlite', 'memory' => true],

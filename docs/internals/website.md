@@ -306,6 +306,7 @@ The signature already blocks a forged log, so the filter matters only if `APP_SE
 
 **The cap.** The log is capped at 16 KiB of JSON, about 190 writes at the 85 bytes a probe's writes averaged, which leaves most of the Worker's 64 KiB body cap for the other props and the input.
 The write that would cross it is refused before it runs, with 413 and the same text, because the alternative, dropping the oldest writes, would change the ids later writes refer to.
+The warmer records the seed with no cap, because the seed lives in the warmed file and no prop carries it, so a seed past 16 KiB still builds.
 
 **The answers a reader sees.** UX shows an error response in its modal, and debug is off in `prod`, so the served kernel overrides TwigBundle's 400 and 413 error templates (`templates/bundles/TwigBundle/Exception/`) with that fixed text, never the exception's message, instead of Symfony's generic page.
 A host's first query often runs while its template renders, a table's rows for one, and Twig wraps any exception thrown there in a `RuntimeError`, which would turn the replay's 400 or the cap's 413 into a 500; `RenderedHttpExceptionSubscriber` therefore answers an HTTP exception Twig wrapped as that exception, ahead of UX's exception subscriber and Symfony's error listener.

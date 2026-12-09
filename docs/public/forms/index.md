@@ -4,8 +4,11 @@ description: Fields that collect and validate what the user enters, in a panel, 
 ---
 
 The forms package (`sylament/forms`) provides fields that collect and validate what the user enters, from text inputs and selects to file uploads.
+
 Create a field with its class's `make()` method and the name of the value it holds, then configure it with chained methods.
+
 A field is a schema component: it sits in a schema, the list of components a form renders, beside the sections and tabs of [Layout](../schemas/layout.md).
+
 The example shows a contact form as an application builds it, in a section of two columns with an icon beside its heading.
 Its fields are text inputs for the name, email address and company, a select for the topic and a textarea for the message.
 Submitting it empty shows an error beneath each required field.

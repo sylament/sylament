@@ -6,6 +6,7 @@ description: Forms, tables, actions and admin panels for Symfony, described in P
 Sylament is a server-driven UI framework for Symfony.
 You describe forms, tables, actions and admin panels as PHP objects.
 Sylament renders them with Twig and keeps them live with Symfony UX Live Components.
+
 To add it to an application, read [Installation](getting-started/installation.md).
 If you have used Filament, [Coming from Filament](getting-started/coming-from-filament.md) lists what carries over and the names that differ.
 
@@ -13,13 +14,18 @@ If you have used Filament, [Coming from Filament](getting-started/coming-from-fi
 
 A screen is a tree of PHP objects that you configure with fluent methods.
 A form holds its fields, a table its columns, and an action the modal it opens.
+
 Each object renders through a [Twig](https://twig.symfony.com/) template, so the browser receives HTML that your server built.
+
 The objects live inside a [Live Component](https://symfony.com/bundles/ux-live-component/current/index.html), which keeps their state between requests.
 When the user types into a live field, sorts a table or clicks an action, the browser sends a request to that component.
 Your server runs the change, and the page updates with the new HTML.
+
 Validation therefore runs on your server, through Symfony's [Validator](https://symfony.com/doc/current/validation.html), and an action's code runs there as well.
+
 What must happen in the browser alone, such as opening a dropdown or previewing an upload, is a [Stimulus](https://stimulus.hotwired.dev/) controller, which StimulusBundle registers.
 The JavaScript and stylesheets reach the browser through [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html).
+
 Forms and tables work with [Doctrine ORM](https://www.doctrine-project.org/projects/orm.html) entities: a table queries them, and a form reads an entity's properties and writes them back.
 
 ## Using Sylament with or without a panel
@@ -27,10 +33,12 @@ Forms and tables work with [Doctrine ORM](https://www.doctrine-project.org/proje
 A panel is a complete admin area, with a sidebar, a top bar and pages of your own.
 Its resources list, create and edit your entities.
 It serves its pages under its own path, such as `/admin`, and you configure it in one PHP class, its panel provider.
+
 Choose a panel for a back office or an internal tool, where the panel's layout and navigation are what the screens need.
 
 Without a panel, Sylament's forms, tables and actions render in your own templates and Live Components.
 Your application then keeps its own layout, routing and security, and Sylament adds only the components you place.
+
 Choose it for a form or a table that belongs to one of your own pages, such as a contact form or an account page.
 
 One application can have both: a panel for its staff, and forms of its own on its public pages.
@@ -42,6 +50,7 @@ Each screen is PHP configuration on your server, beside the entities and the con
 
 Every interaction is a request to your server, so the design fits less where a screen must react without one.
 A drawing canvas, a screen that works offline, or a document that several users edit at once needs a JavaScript application in the browser.
+
 A user on a slow connection also waits for each round trip, where a JavaScript application answers at once.
 
 ## Packages

@@ -111,8 +111,7 @@ The example shows the form of a post resource, which chooses one of four authors
 ## Creating and editing options from the field
 
 With `relationship()`, `createOptionForm()` adds a button beside the field that opens a modal holding the fields you pass.
-Submitting the modal saves a new related entity, selects it in the field and adds it to the options.
-The new entity is saved when the user submits the modal, even if the user then leaves the main form unsaved.
+Submitting the modal saves a new related entity, even if the user then leaves the main form unsaved.
 The related entity must have a constructor without required arguments, and each modal field must match one of its writable properties.
 A select without `relationship()`, or whose entity takes constructor arguments, saves the option through `createOptionUsing()`.
 The example adds a button that creates an author with a name and an email address.

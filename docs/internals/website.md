@@ -21,7 +21,9 @@ A page names the real owner of a thing for the same reason: the colour palettes 
 No page says what Sylament lacks or what is planned.
 Google's developer style guide and GitLab's documentation style guide both rule out writing about future features, because the sentence turns false as soon as the plan changes, and no release exists whose number a note could name.
 A generated list of what is still to do would be a list of Filament's surface by construction, since the port trail's rows are Filament's classes, so the trail stays the backlog and the pages say what Sylament has.
-The introduction's sentence on stability is not such a note: it states what holds today.
+Sylament's release status is stated once, by the compiler: a banner on every page and a line in each Markdown copy and in `llms.txt`, because a developer arrives from a search on any page, and a status sentence on a page turns false at the release and would have to be found page by page, where one constant is one deletion.
+No page names a version or a stability step for the same reason, so Installation keeps no `minimum-stability` step: its commands fail until the first tag, which the owner accepted, since nobody is expected to find Sylament before it.
+The banner is Starlight's own `banner` frontmatter key, which the compiler writes beside the page's other keys, so the shell needs no code for it.
 
 ## Why the introduction explains Sylament and lists its packages
 

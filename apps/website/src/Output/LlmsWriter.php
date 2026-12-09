@@ -47,7 +47,7 @@ final readonly class LlmsWriter
 
         $this->filesystem->dumpFile(
             "{$out}/public" . PageWriter::markdownUrl($page),
-            "# {$page->title}\n\n{$page->description}\n\n" . $featureTags . $body,
+            "# {$page->title}\n\n{$page->description}\n\n> " . PageWriter::PRE_RELEASE_NOTICE . "\n\n" . $featureTags . $body,
         );
     }
 
@@ -55,7 +55,7 @@ final readonly class LlmsWriter
     {
         $ungrouped = array_values(array_filter($navigation->entries, static fn(Page|NavigationGroup $entry): bool => $entry instanceof Page));
         $text = "# Sylament\n\n> Sylament is a server-driven UI framework for Symfony: you describe forms, tables, actions and admin panels as PHP objects, and it renders them with Twig and keeps them live with Symfony UX Live Components.\n\n"
-            . "Sylament is still under active development: until 1.0, any API may change between releases. Each entry links its page as Markdown, with every example's code in place of its live preview. "
+            . PageWriter::PRE_RELEASE_NOTICE . " Each entry links its page as Markdown, with every example's code in place of its live preview. "
             . "A page's own URL serves the same Markdown to a request that sends `Accept: text/markdown`, as does that URL with `.md` in place of its trailing slash.\n";
 
         if ($ungrouped !== []) {

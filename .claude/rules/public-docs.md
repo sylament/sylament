@@ -11,6 +11,7 @@ What a page owes, its shape, the sentences around an example and its voice are i
 ## Pages
 
 - **Put a page at `docs/public/<package>/<topic>.md`, a package's overview at `<package>/index.md`, a page's examples in `docs/public/<package>/<topic>/`, and a cross-package guide in a folder of its own;** the site serves it at `/docs/<package>/<topic>/` (an `index.md` at its folder's URL).
+- **Leave the pre-1.0 notice to the compiler:** `PageWriter::PRE_RELEASE_NOTICE` is every page's Starlight `banner`, the line under each Markdown copy's description and a sentence of `llms.txt`, so the release removes it in one place and no page holds a copy.
 - **Give every page YAML frontmatter with a non-empty `title` and a non-empty one-line `description`;** the compile fails without either, and the description feeds `llms.txt`.
 - **Give a form field's page a `component` key naming its class** (`Sylament\Forms\Components\Select`): the compiler derives the tags under its title and in its Markdown copy from it, and fails on a class that is no form field.
 - **Write the body in plain GitHub-flavoured Markdown, never MDX, Markdoc or a Starlight component,** so the shell stays replaceable; the one Starlight token, `not-content`, is the compiler's to write.

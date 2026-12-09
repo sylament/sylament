@@ -26,6 +26,12 @@ final readonly class PageWriter
 {
     public const string EDIT_URL = 'https://github.com/sylament/sylament/edit/main/docs/public/';
 
+    /**
+     * The one statement of Sylament's release status: every page's banner, each Markdown copy and `llms.txt`
+     * carry it, and no page repeats it, so the release deletes it here.
+     */
+    public const string PRE_RELEASE_NOTICE = 'Sylament is in development: until 1.0, any API may change between releases.';
+
     private const string INLINE_LINK = '/!?\[(?:[^\[\]\\\\]|\\\\.)*\]\(\s*<?(?<href>[^\s<>()]+)(?<end>)>?(?:\s+(?:"[^"]*"|\'[^\']*\'))?\s*\)/';
 
     private const string REFERENCE_LINK = '/^ {0,3}\[(?!\^)[^\]]+\]:[ \t]*<?(?<href>[^\s<>]+)(?<end>)/m';
@@ -82,6 +88,7 @@ final readonly class PageWriter
             'description' => $page->description,
             'editUrl' => self::EDIT_URL . $page->path . '.md',
             'markdownUrl' => self::markdownUrl($page),
+            'banner' => ['content' => htmlspecialchars(self::PRE_RELEASE_NOTICE)],
             'head' => [
                 ['tag' => 'link', 'attrs' => ['rel' => 'alternate', 'type' => 'text/markdown', 'href' => self::markdownUrl($page)]],
                 ['tag' => 'link', 'attrs' => ['rel' => 'describedby', 'type' => 'text/plain', 'href' => '/llms.txt']],

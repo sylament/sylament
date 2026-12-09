@@ -6,6 +6,7 @@ use Sylament\Forms\Components\Textarea;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\Example\RenderedExample;
 use Sylament\Website\Output\LlmsWriter;
+use Sylament\Website\Output\PageWriter;
 use Sylament\Website\Page\FieldFeatures;
 use Sylament\Website\Page\LinkRewriter;
 use Sylament\Website\Page\Navigation;
@@ -39,7 +40,7 @@ it("writes a field page's feature tags as a line of absolute links per row, betw
         $row['tags'],
     )) . "\n\n", FieldFeatures::rows(Textarea::class));
 
-    expect(($this->written)('docs/forms/textarea.md'))->toBe("# Textarea\n\nA multi-line field.\n\n" . implode('', $lines) . "Body.\n");
+    expect(($this->written)('docs/forms/textarea.md'))->toBe("# Textarea\n\nA multi-line field.\n\n> " . PageWriter::PRE_RELEASE_NOTICE . "\n\n" . implode('', $lines) . "Body.\n");
 });
 
 it('writes no feature tags for a page that names no component', function (): void {
@@ -47,7 +48,7 @@ it('writes no feature tags for a page that names no component', function (): voi
 
     $this->writer->writePage($page, [], $this->out);
 
-    expect(($this->written)('docs/forms/x.md'))->toBe("# X\n\nA page.\n\nBody.\n");
+    expect(($this->written)('docs/forms/x.md'))->toBe("# X\n\nA page.\n\n> " . PageWriter::PRE_RELEASE_NOTICE . "\n\nBody.\n");
 });
 
 it("links another page by the absolute URL of its Markdown copy, and leaves an example's code and any other link as written", function (): void {
@@ -57,7 +58,7 @@ it("links another page by the absolute URL of its Markdown copy, and leaves an e
 
     $this->writer->writePage($page, [8 => new RenderedExample(html: '<select></select>', framed: false, code: '// [a link](fields.md) in code', language: 'php')], $this->out);
 
-    expect(($this->written)('docs/forms/select.md'))->toBe("# Select\n\nA page.\n\n"
+    expect(($this->written)('docs/forms/select.md'))->toBe("# Select\n\nA page.\n\n> " . PageWriter::PRE_RELEASE_NOTICE . "\n\n"
         . 'See [Field features](https://sylament.com/docs/forms/fields.md#adding-a-placeholder), [Forms](https://sylament.com/docs/forms/index.md), '
         . "[Layout](https://sylament.com/docs/schemas/layout.md), [its options](#options) and [Symfony](https://symfony.com/doc).\n\n"
         . "```php\n// [a link](fields.md) in code\n```\n");
@@ -71,6 +72,7 @@ it('lists every page in the index by the absolute URL of its Markdown copy, and 
 
     expect(($this->written)('llms.txt'))
         ->toStartWith("# Sylament\n\n> Sylament is ")
+        ->toContain(PageWriter::PRE_RELEASE_NOTICE)
         ->toContain('`Accept: text/markdown`')
         ->toContain('with `.md` in place of its trailing slash')
         ->toEndWith("\n## Docs\n\n- [Introduction](https://sylament.com/docs/index.md): The docs.\n\n## Forms\n\n- [Forms](https://sylament.com/docs/forms/index.md): The fields.\n");

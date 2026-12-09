@@ -129,7 +129,7 @@ it('frames a page', function (): void {
         ->not->toContain('<!DOCTYPE html>');
 });
 
-it("writes the edit URL of the source page, and the URL of its Markdown copy for the title's link and the head", function (): void {
+it("writes the edit URL of the source page, the URL of its Markdown copy for the title's link and the head, and the pre-1.0 notice as its banner", function (): void {
     $page = ($this->page)('forms/text-input', "---\ntitle: 'Text input: basics'\ndescription: A single-line field.\n---\n\nBody.\n");
 
     $this->writer->write($page, [], $this->out);
@@ -141,6 +141,7 @@ it("writes the edit URL of the source page, and the URL of its Markdown copy for
         'description' => 'A single-line field.',
         'editUrl' => 'https://github.com/sylament/sylament/edit/main/docs/public/forms/text-input.md',
         'markdownUrl' => '/docs/forms/text-input.md',
+        'banner' => ['content' => PageWriter::PRE_RELEASE_NOTICE],
         'head' => [
             ['tag' => 'link', 'attrs' => ['rel' => 'alternate', 'type' => 'text/markdown', 'href' => '/docs/forms/text-input.md']],
             ['tag' => 'link', 'attrs' => ['rel' => 'describedby', 'type' => 'text/plain', 'href' => '/llms.txt']],

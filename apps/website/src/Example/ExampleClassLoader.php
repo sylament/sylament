@@ -141,7 +141,6 @@ final class ExampleClassLoader
      */
     public static function pageClasses(): array
     {
-        /** @var list<class-string<Page>> */
         return self::previewedSubclassesOf(Page::class);
     }
 
@@ -152,7 +151,6 @@ final class ExampleClassLoader
      */
     public static function resourceClasses(): array
     {
-        /** @var list<class-string<Resource>> */
         return self::previewedSubclassesOf(Resource::class);
     }
 
@@ -262,9 +260,11 @@ final class ExampleClassLoader
     }
 
     /**
-     * @param class-string $parent
+     * @template T of object
      *
-     * @return list<class-string>
+     * @param class-string<T> $parent
+     *
+     * @return list<class-string<T>>
      */
     private static function previewedSubclassesOf(string $parent): array
     {
@@ -282,7 +282,11 @@ final class ExampleClassLoader
     }
 
     /**
-     * @param class-string $parent
+     * @template T of object
+     *
+     * @param class-string<T> $parent
+     *
+     * @phpstan-assert-if-true class-string<T> $class
      */
     private static function extends(string $class, string $parent): bool
     {

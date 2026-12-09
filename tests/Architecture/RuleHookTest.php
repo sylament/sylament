@@ -264,7 +264,7 @@ it('delivers every rule of this repository whole through a Bash read of a file i
 
     new Filesystem()->remove($store);
 
-    expect($undelivered)->toBe([], 'The rule hook could not deliver these whole: a rule must fit within ' . RuleHook::CONTEXT_LIMIT . ' characters with its header, so split it by paths: ' . implode(', ', $undelivered));
+    expect($undelivered)->toBe([], 'The rule hook could not deliver these whole: a rule must fit within ' . RuleHook::CONTEXT_LIMIT . ' characters with its header, so split it as the Size line of .claude/rules/instructions.md allows: ' . implode(', ', $undelivered));
 });
 
 it('runs as a command and reports a failure on STDERR', function (): void {

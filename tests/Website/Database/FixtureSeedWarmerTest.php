@@ -62,9 +62,15 @@ it('records the schema, the seed and the mapped tables', function (): void {
 it("warms beside Doctrine's metadata warmer in the image's warm-up", function (): void {
     $source = (string) realpath("{$this->directory}/source");
     $process = ($this->warmUpAsTheImage)($source);
+    $cacheDir = "{$this->directory}/served-var/cache/prod/" . hash('xxh3', $source);
 
     expect($process->getExitCode())->toBe(0, $process->getErrorOutput() . $process->getOutput())
-        ->and("{$this->directory}/served-var/cache/prod/" . hash('xxh3', $source) . '/' . FixtureSeedWarmer::FILE)->toBeFile();
+        ->and("{$cacheDir}/" . FixtureSeedWarmer::FILE)->toBeFile()
+        ->and(array_keys((require "{$cacheDir}/doctrine/orm/default_metadata.php")[0]))->toEqualCanonicalizing([
+            'App__Entity__Author__CLASSMETADATA__',
+            'App__Entity__Post__CLASSMETADATA__',
+            'App__Entity__Tag__CLASSMETADATA__',
+        ]);
 });
 
 it('warms a seed past the limit of the log a preview carries, which the seed never joins', function (): void {

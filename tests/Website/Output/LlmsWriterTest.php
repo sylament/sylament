@@ -75,3 +75,17 @@ it('lists every page in the index by the absolute URL of its Markdown copy, and 
         ->toContain('with `.md` in place of its trailing slash')
         ->toEndWith("\n## Docs\n\n- [Introduction](https://sylament.com/docs/index.md): The docs.\n\n## Forms\n\n- [Forms](https://sylament.com/docs/forms/index.md): The fields.\n");
 });
+
+it("lists a subgroup as an item of its group holding its pages one level in, so a page after it stays the group's", function (): void {
+    $forms = ($this->page)('forms/index', "---\ntitle: Forms\ndescription: The fields.\n---\n\nBody.\n");
+    $select = ($this->page)('forms/select', "---\ntitle: Select\ndescription: A choice.\n---\n\nBody.\n");
+    $testing = ($this->page)('forms/testing', "---\ntitle: Testing forms\ndescription: The helpers.\n---\n\nBody.\n");
+
+    $this->writer->writeIndex(new Navigation([new NavigationGroup('Forms', [$forms, new NavigationGroup('Fields', [$select]), $testing])]), $this->out);
+
+    expect(($this->written)('llms.txt'))->toEndWith("\n## Forms\n\n"
+        . "- [Forms](https://sylament.com/docs/forms/index.md): The fields.\n"
+        . "- Fields\n"
+        . "  - [Select](https://sylament.com/docs/forms/select.md): A choice.\n"
+        . "- [Testing forms](https://sylament.com/docs/forms/testing.md): The helpers.\n");
+});

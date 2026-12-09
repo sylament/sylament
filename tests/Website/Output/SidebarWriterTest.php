@@ -44,3 +44,12 @@ it('labels no deeper index page Overview', function (): void {
 
     expect(($this->written)($navigation))->toBe([['label' => 'Styling', 'items' => [['slug' => 'docs/styling/themes']]]]);
 });
+
+it('writes a subgroup as a label with its items inside its group', function (): void {
+    $navigation = new Navigation([new NavigationGroup('Forms', [($this->page)('forms/index'), new NavigationGroup('Fields', [($this->page)('forms/fields')])])]);
+
+    expect(($this->written)($navigation))->toBe([['label' => 'Forms', 'items' => [
+        ['slug' => 'docs/forms', 'label' => 'Overview'],
+        ['label' => 'Fields', 'items' => [['slug' => 'docs/forms/fields']]],
+    ]]]);
+});

@@ -18,6 +18,8 @@ final readonly class NavigationReader
 
     private const string BAD_ENTRY = 'an entry must be a page path or a map with a label and pages';
 
+    private const int DEEPEST_GROUP = 1;
+
     /**
      * @param list<Page> $pages every page the source holds
      */
@@ -66,6 +68,28 @@ final readonly class NavigationReader
             return $byPath[$path] ?? throw new CompileError(self::FILE, 1, sprintf('the page [%s] is listed but has no file', $path));
         };
 
+        $group = static function (array $entry, int $depth) use ($page, &$group): NavigationGroup {
+            $label = $entry['label'] ?? null;
+            $paths = $entry['pages'] ?? null;
+
+            if (! is_string($label) || $label === '' || ! is_array($paths) || count($entry) !== 2) {
+                throw new CompileError(self::FILE, 1, self::BAD_ENTRY);
+            }
+
+            if ($paths === [] || ! array_is_list($paths)) {
+                throw new CompileError(self::FILE, 1, sprintf('the group [%s] needs a non-empty list of pages', $label));
+            }
+
+            if ($depth > self::DEEPEST_GROUP) {
+                throw new CompileError(self::FILE, 1, sprintf('the group [%s] sits in a subgroup, which holds pages only', $label));
+            }
+
+            return new NavigationGroup($label, array_map(
+                static fn(mixed $item): Page|NavigationGroup => is_array($item) ? $group($item, $depth + 1) : $page($item),
+                $paths,
+            ));
+        };
+
         $entries = [];
         $inGroup = false;
 
@@ -81,19 +105,8 @@ final readonly class NavigationReader
                 continue;
             }
 
-            $label = $entry['label'] ?? null;
-            $paths = $entry['pages'] ?? null;
-
-            if (! is_string($label) || $label === '' || ! is_array($paths) || count($entry) !== 2) {
-                throw new CompileError(self::FILE, 1, self::BAD_ENTRY);
-            }
-
-            if ($paths === [] || ! array_is_list($paths)) {
-                throw new CompileError(self::FILE, 1, sprintf('the group [%s] needs a non-empty list of pages', $label));
-            }
-
             $inGroup = true;
-            $entries[] = new NavigationGroup($label, array_map($page, $paths));
+            $entries[] = $group($entry, 0);
         }
 
         foreach ($byPath as $path => $_) {

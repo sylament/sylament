@@ -35,6 +35,21 @@ it('reads pages and groups in the listed order', function (): void {
         ->and($navigation->entries[2]->pages)->toBe([$this->pages[2], $this->pages[1]]);
 });
 
+it('reads a subgroup inside a group, in the listed order', function (): void {
+    $navigation = ($this->read)("- index\n- label: Forms\n  pages:\n    - label: Fields\n      pages:\n        - forms/textarea\n    - forms/text-input\n- label: Tables\n  pages:\n    - tables/columns\n");
+
+    expect($navigation->entries[1]->pages)->toHaveCount(2)
+        ->and($navigation->entries[1]->pages[0])->toBeInstanceOf(NavigationGroup::class)
+        ->and($navigation->entries[1]->pages[0]->label)->toBe('Fields')
+        ->and($navigation->entries[1]->pages[0]->pages)->toBe([$this->pages[2]])
+        ->and($navigation->entries[1]->pages[1])->toBe($this->pages[1]);
+});
+
+it('fails for a group inside a subgroup', function (): void {
+    expect(fn(): mixed => ($this->read)("- index\n- label: Forms\n  pages:\n    - forms/text-input\n    - label: Fields\n      pages:\n        - label: Long\n          pages:\n            - forms/textarea\n- label: Tables\n  pages:\n    - tables/columns\n"))
+        ->toThrow(CompileError::class, 'navigation.yaml:1: the group [Long] sits in a subgroup, which holds pages only');
+});
+
 it('fails for a page file the list lacks', function (): void {
     expect(fn(): mixed => ($this->read)("- index\n- forms/text-input\n- tables/columns\n"))
         ->toThrow(CompileError::class, 'navigation.yaml:1: the page [forms/textarea] is not listed');

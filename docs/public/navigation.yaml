@@ -9,11 +9,13 @@
 - label: Forms
   pages:
     - forms/index
-    - forms/fields
-    - forms/text-input
-    - forms/select
-    - forms/textarea
     - forms/validation
+    - label: Fields
+      pages:
+        - forms/fields
+        - forms/text-input
+        - forms/select
+        - forms/textarea
 - label: Tables
   pages:
     - tables/columns

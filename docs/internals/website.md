@@ -91,7 +91,7 @@ It is therefore written in a docs pass, and a feature whose page does not exist 
 
 ## Why the order is a list
 
-Starlight can generate a sidebar group from a folder, and it sorts the pages of that folder by file id, which is alphabetical, while a package's pages are meant to run from its overview through its features page and its components, the most used first, and its concept pages, to its testing page.
+Starlight can generate a sidebar group from a folder, and it sorts the pages of that folder by file id, which is alphabetical, while a package's pages are meant to run from its overview through its concept pages and its components, the most used first, to its testing page.
 Starlight's own way to change that order is a `sidebar.order` number in each page's frontmatter, which would put a Starlight key into every page and spread one order over as many files as there are pages.
 The order is content: which package comes first, and which of its components most applications reach for, is a decision about the docs and not about how a shell presents them.
 It therefore lives with the pages, in `docs/public/navigation.yaml`, as one list that the change adding a page edits and a reviewer reads whole.
@@ -101,6 +101,11 @@ A sidebar entry names its page by slug and carries no label, so Starlight labels
 A package's overview is the one exception: inside its group, whose label is the package's name, the compiler labels it Overview, because its title is that same name and the sidebar would read "Forms > Forms"; the title still heads the page, the tab, search and `llms.txt`.
 `llms.txt` writes the pages that stand outside a group first, under one heading, so the compile also refuses such a page after a group: the sidebar would show it where it is listed, and `llms.txt` before every group.
 A group without pages is refused, and a folder is created only with its first page, because an empty group in a sidebar promises pages that do not exist.
+
+Inside a package's group, the concept pages come first and the pages of one component kind sit in a subgroup, its features page first, because Forms will hold some twenty fields, and a flat group would bury Validation and the other concept pages beneath them.
+A kind gets its subgroup once it has a page beside its features page, since a subgroup of one page costs a click and helps nobody find anything.
+A subgroup holds pages only, one level deep, which Starlight's sidebar nests as it is given.
+`llms.txt` writes it as an item of its group's list with its pages one level in, so a page listed after it, such as a testing page, still reads as the group's, where a heading of its own would claim that page.
 
 ## Why headings are gerund or noun phrases
 

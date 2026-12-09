@@ -72,13 +72,18 @@ final readonly class LlmsWriter
     }
 
     /**
-     * @param list<Page> $pages
+     * A subgroup is an item of its group's list holding its pages one level in, so a page listed after it
+     * still reads as its group's.
+     *
+     * @param list<Page|NavigationGroup> $entries
      */
-    private function list(array $pages): string
+    private function list(array $entries, string $indent = ''): string
     {
         return implode('', array_map(
-            static fn(Page $page): string => "- [{$page->title}](" . self::SITE_URL . PageWriter::markdownUrl($page) . "): {$page->description}\n",
-            $pages,
+            fn(Page|NavigationGroup $entry): string => $entry instanceof NavigationGroup
+                ? "{$indent}- {$entry->label}\n" . $this->list($entry->pages, $indent . '  ')
+                : "{$indent}- [{$entry->title}](" . self::SITE_URL . PageWriter::markdownUrl($entry) . "): {$entry->description}\n",
+            $entries,
         ));
     }
 

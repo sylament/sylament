@@ -34,7 +34,6 @@ const brandAssets = join(site, "src", "assets", "brand");
 rmSync(brandAssets, { recursive: true, force: true });
 mkdirSync(brandAssets, { recursive: true });
 for (const file of [
-  "mascot/sylli-coming-soon.png",
   "svg/sylament-wordmark-black.svg",
   "svg/sylament-wordmark-white.svg",
   "svg/sylament-wordmark-currentcolor.svg",

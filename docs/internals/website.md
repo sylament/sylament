@@ -408,7 +408,9 @@ CI never has that cache; a local build did.
 
 Rubik and JetBrains Mono come from their `@fontsource-variable` packages, imported by `tokens.css` so Astro emits the woff2 files itself; Inter is support's own `fonts.css`, which the docs carry in their head and the page at `/` links by reading its address from `head.json`, so the two cannot drift.
 
-The logo and the mascot's image are not committed a second time: `sync.mjs` copies them from `brand/` into the gitignored `shell/src/assets/brand/`, as it copies the favicon, and Astro's image service writes the sizes a page needs.
+The logo is not committed a second time: `sync.mjs` copies the wordmarks from `brand/` into the gitignored `shell/src/assets/brand/`, as it copies the favicon.
+Sylli's coming-soon pose is committed in `shell/src/assets/` instead, because it was made for this page: `brand/mascot/` keeps only her sources, and an image made from them lives where it is used ([brand.md](brand.md#why-sylli-is-a-beaver-and-generated)).
+Astro's image service writes the sizes a page needs.
 The image is encoded at quality 90, as AVIF with a WebP fallback, because she is flat colour inside a hard dark line: Astro's default AVIF quality smears that line at the size the page shows her, and lossy WebP halves the colour resolution, which blurs the edge between two saturated fills.
 Its widths are the page's two layouts at one, two and three device pixels per CSS pixel, and the file's own width for a zoomed or denser screen.
 The docs pages show no mascot; her image is on the page at `/` only.

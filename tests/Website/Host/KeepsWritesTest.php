@@ -46,7 +46,6 @@ it('replays a created option in the next request and forgets it with fresh props
     $preview = ($this->createAuthor)(($this->host)('docs_page_1'), 'docs_page_1');
 
     expect(($this->authorNames)($preview))->toBe(['Ada Lovelace', 'Alan Turing', 'Grace Hopper', 'Katherine Johnson', 'Mary Somerville'])
-        ->and(($this->authorNames)($preview))->toContain('Mary Somerville')
         ->and(($this->authorNames)($reloaded))->toBe(['Ada Lovelace', 'Alan Turing', 'Grace Hopper', 'Katherine Johnson']);
 });
 

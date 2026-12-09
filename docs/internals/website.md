@@ -13,6 +13,7 @@ A broken page or example has to fail `composer test`, before merge, not in a sit
 
 The pages address a Symfony developer who builds an application with Sylament: someone who knows Symfony, Twig and Doctrine and may never have opened Filament.
 A page therefore defines Sylament's own terms where it first uses them and links to Symfony's, Twig's or Doctrine's documentation for what those projects own, which is the split Astro's writing guide makes for the tools Astro builds on.
+A new page whose subject is such a term (a resource, a panel) is linked from the term's first use on every other page, because that use is where its reader lacks the definition.
 A comparison with Filament teaches that developer nothing, and a sentence that explains a feature by its difference from Filament can only be read by someone who knows the other side.
 The projects that serve readers arriving from another tool keep that material on a page of its own, as Astro's migration guides and Pest's guide for PHPUnit users do, so Filament is named on one page, and a developer who comes from it finds everything in one place.
 That page is not a section of the introduction, because the introduction is the page every Symfony developer reads, and a section there would put Filament in front of exactly the developers the pages are written for; one sentence of the introduction links to it instead.
@@ -66,6 +67,8 @@ A name that only one method's closure receives (`$search` for `getSearchResultsU
 A method that components of several kinds share has no declaring page of its own, so its home is the page of its concept when one exists, and otherwise the page of the most used component that has it; the others name it in the section it fits, linked to its home, which keeps the method findable on each page without a second explanation.
 Each prebuilt action (`CreateAction`, `EditAction`, `DeleteAction`…) has a page of its own, as Filament's docs give it one, because a developer looks for the action by its name and each has its own defaults; the hooks several of them compose (`using()`, `mutateRecordDataUsing()`, the lifecycle hooks, halting, the success notification) live once on the actions features page, each section naming the actions that have it, where Filament's docs repeat each hook on every action's page, which the one-home rule rules out.
 The icon names that actions, columns, notifications, sections and tabs share (`icon()`, `iconColor()`, `iconSize()`, `iconPosition()`) have such a concept page, Icons under Styling beside Colors, which also holds the icon sets and the `sylament.icons` key, so an action's icon is never explained on a column's page.
+An enum's cases matter only to the method that takes them, so `GridDirection::Row` lives in `gridDirection()`'s section, while an interface an application's enums implement (`HasLabel`, `HasDescription`) serves every component that reads it, so it lives on Enums and each section that reads it names it.
+A home belongs to a declaration, not to a spelling: a filter's `label()` comes from a tables trait, not from `Field`, so it is explained on the filters' page and never linked to Field features, whose `label()` can behave differently.
 The names that the components of one kind share are the exception, for the reasons in [Why a kind's shared names have one page](#why-a-kinds-shared-names-have-one-page).
 Another page may still use the name in an example, since an example shows where a feature fits and explains nothing.
 A section that sits on a page other than its home, because its home has not been written, stays there until a docs pass writes that page: moving it nowhere would leave its names on no page at all.
@@ -74,6 +77,7 @@ What the pages name is what developers come to rely on, which is also how Symfon
 A getter reads back what a fluent method set; an application configures a component and Sylament's templates read it, so a page that listed getters would name twice as much and show nothing more that a developer types to build.
 A method an application overrides in a class it extends, such as a page's `getHeaderActions()`, is typed by the developer and is owed whatever its prefix.
 Which methods an application overrides is the seam definition of the stability rules (`docs/internals/stability.md`), so a page owes what the promise covers and no more: a class like `Resource` has some fifty overridable methods, and its machinery, which is no seam, belongs under `@internal`, not on a page.
+The seam test is written for protected methods and leaves a public one undecided, so a public method of such a class is owed on cues the class itself carries: its maker's stub writes it, its docblock or an exception asks for an override, or it reads a property a subclass sets, which an example names beside the property; any other public method, save one an application calls (`getUrl()`), is a framework hook the panel calls (`hasPage()`).
 A component an application subclasses only to change its behavior (a filter's `getDefaultName()`) is overridden, not configured, so those methods go to the customization pages with the other override names.
 `@internal` members carry no promise at all.
 The names an application uses to restyle or override a component (blocks, partial paths, `sy-` classes, render hooks, controller identifiers, browser events) are promised names with a different reader, the developer who customises, and they get pages of their own so that a component page stays the length of what most applications need.
@@ -82,6 +86,7 @@ The names an application uses to restyle or override a component (blocks, partia
 
 A component inherits most of its names from its kind's base class and shares many of the rest with a few siblings through traits: a form field from `Field`, a table column from `Column`, a filter from `BaseFilter`, an action from `Action`.
 Form fields met the problem first, and the answer below became the rule for every kind: a features page per kind holds what its components share, and a concept page holds a task that crosses them, so the homes do not depend on which component pages happen to exist.
+Each component has a page of its own beside its kind's features page, a table column or a filter as much as a field or a prebuilt action, so a component's own names never wait for a sibling's page or move when one is written; one page for all of a kind's components was weighed and dropped for that reason.
 
 A form field inherits most of its names from `Field` and shares many of the rest with a few other fields through traits: affixes, read-only, trimming, a step, attributes on the input.
 Homed on the most used component that has them, those names moved whenever a page was written, had no home while that component had no page, landed on Select for features that act only inside a repeater, and filled each other composer's page with a row per name (twelve for affixes alone).
@@ -106,12 +111,16 @@ A constraint that only one field has (`FileUpload`'s `maxSize()`) stays on that 
 A features or concept page is never split, whatever its length: it exists to be the one place a developer looks for what every field can do or how to validate, and splitting it would scatter again the homes it gathered; Starlight's table of contents carries the length, and a section of it past one screen becomes a section per kind of name instead.
 A split past about 250 lines, 20 sections or 20 previews was weighed and dropped: Field features already sits at that size, and Validation's owed constraint families would pass it at once.
 A feature of a component page graduates to a page of its own once its section passes about one screen, because a long section buries the rest of the component; the component page itself has no length limit, because every section on it is its own component's.
+A class an application extends (`Page`, `Resource`) has a page type of its own, because the application writes a subclass and never calls `make()`, so a component page's creation sentence and smallest example do not fit it; its opening shows the smallest subclass that renders.
 
 ## Why every name lives in its feature's section
 
 A page has no table of leftover options at its end: each name sits in the section of the feature it belongs to, because a developer looks for a name beside the feature it changes, and a table at the end of a page collects names from every feature into one list that a developer reading a section never reaches.
 A rarer name gets an example of its own after its section's main one, because a developer tries a name in its preview, and a name with a preview shows what it does faster than a sentence; two mirror methods, such as `prefixAction()` and `suffixAction()`, share one, since the second preview would show nothing new.
 Only a name no preview can show becomes a row of a small table that ends its section: one that acts only when the form creates, edits or views a record, a timing, an action the docs host cannot run, or a name with no visible effect.
+A previewable name the blog cannot show yet adds a property to a blog entity, such as the `bool` a ternary filter filters by, rather than losing its preview to a table row, because a property only the docs read costs less than a name a developer cannot try, and the seeded ids stay fixed.
+An argument is no name of its own: a sentence describes it, as Select's `boolean()` labels are, because an example per argument multiplies files for a fact one sentence carries.
+A section says when one of its names cancels another (`inline()` drops `columns()`), though it never notes what a method does not do, because a developer who sets both sees one vanish with no message.
 
 ## Why a section lands with its change, and a new page waits
 

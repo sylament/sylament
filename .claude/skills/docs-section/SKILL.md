@@ -40,19 +40,7 @@ Each further section of that page is another run, so list the names that still n
 
 ## 1. List the owed names
 
-1. **Open the declaring class** under `packages/<package>/src/`, and list its public methods that return `static` and the traits it uses. Open each trait's file (follow the import, since a trait can live in another package) and list its public methods that return `static` too, because most fluent methods of a component are declared in traits. Read an abstract parent between the class and its kind's base class (`BaseFileUpload` for `FileUpload`) as the class itself. Skip the kind's base class (`Field`, `Column`, `Action`), whose names live on the kind's features page, except a name that behaves differently on this class (an override such as `Checkbox::getRequiredConstraint()` shows it) or that a row of the class's own Surface table covers (Radio's `columns()`). For a class an application extends (`Page`, `Resource`), list also the properties a subclass sets, each with the method that reads it, the methods `stability.md` calls seams, whatever they return (`content()`, `getHeaderActions()`, `getRecordQuery()`), and those an application calls (`getUrl()`). For any other kind of name (a config key, a command, a `<twig:>` tag, a constant), the declaring file is the one that defines it.
-2. **Drop what is never owed,** by the lines under "What the pages owe" in the writing rule (getters, `@internal` members, restyling names). A public method that only the framework calls (`mutateDehydratedState()`, `getDefaultStateCasts()`) is not a name an application types. A method an application overrides is no getter, whatever its name starts with: `getHeaderActions()` is owed, because the application writes it.
-3. **Find the trail file that owns each declaring file,** which for a trait's method is the trait's file, not the component's, with the script beside this skill:
-
-   ```sh
-   bash .claude/skills/docs-section/owner.sh packages/schemas/src/Components/Concerns/CanStripCharactersFromState.php
-   ```
-
-   It searches all of `docs/progress`, because an owner can sit in another package's folder (that trait's is `docs/progress/forms/textarea.md`), and when no entry names the file, it prints the nearest folder's owner (for `TextInput/Actions/CopyAction.php` it is `TextInput/`, in `docs/progress/forms/text-input.md`).
-4. **Read the owner's whole `## Surface` table and find the row that covers each name.** A grep for the method is not enough: a row names one method (`rows()` / `getRows()`), several, a trait (`CanBeAutocapitalized`) or a capability ("Length constraints", "Read-only (`CanBeReadOnly`)"). A row in a component's file that only links a trait's own file (`has-step.md`) is a pointer, and the status that counts is the row in the owner's file.
-5. **Keep a name only when its row is `done`.** For `in progress`, read the row's entry under `## Details`, which names the gap, and keep what the row covers outside it. Drop a `todo`, `blocked` or `skipped` name, and never mention it on the page. A name that no row covers (its file's table can end with a `_rest not audited yet_` row) is not owed yet: write nothing for it and report it under "Names left" with "no trail row".
-6. **Read every entry the kept rows link in their Detail cell,** because behavior that is easy to get wrong is written there, and so are the other methods a name works with (the `numeric()` row links how it sets `step()`). Those methods belong to the same section when their home is this page. Take from a `diverges` entry what the code does, never the comparison.
-7. **Open each method and follow its value to where it acts** (a validation constraint, an attribute in the template under `packages/<package>/templates/`), because the trail describes and the code decides. A done name whose value lands beside it there (the `step` attribute beside `min` and `max`) joins the section in a docs pass when its home is this page; inside a feature change it stays out, because the unit there is the change's names.
+Follow `owed.md` beside this skill, steps 1.1 to 1.7: the names the declaring class, its traits and its parents give, those never owed, each name's owner and row, and the code that decides its behavior.
 
 ## 2. Find each name's home page
 
@@ -114,7 +102,7 @@ When another session shares the checkout, give `docs:check` your own `SYLAMENT_D
 
 ## 6. Fix stale mentions
 
-Grep every name of the unit across pages and example files, and for a new page its class too, as step 2.1 does without `--include`: ``grep -rnE '(->|::|`)<name>\(' docs/public``.
+Grep every name of the unit across pages and example files, and for a new page its class too, as step 2.1 does without `--include`: ``grep -rnE '(->|::|`)<name>\(' docs/public``, and a property with ``grep -rnF '`$<name>`' docs/public``. For a new page whose subject is a Sylament term (a resource, a panel), grep the term in prose too (``grep -rniwE '<term>s?' docs/public --include='*.md'``): its first use on each page where it means the subject is a mention below.
 
 - **A sentence or an example the change made false:** fix it in the same change.
 - **A row or a mention on another page that lacks the link to the section you wrote:** add the link.

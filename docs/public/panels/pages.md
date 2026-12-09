@@ -38,7 +38,7 @@ A panel lists a page in its sidebar once its provider passes the class to `pages
 `$navigationIcon` sets the icon beside the page's entry, and an override of the static `getNavigationIcon()` returns one your code chooses.
 
 The entry's label is the page's title unless you set `$navigationLabel`.
-For a translated label, override the static `getNavigationLabel()` and return a `TranslatableMessage`, one of Symfony's [translatable objects](https://symfony.com/doc/current/translation.html#translatable-objects).
+For a translated label, override the static `getNavigationLabel()` and return the label through Symfony's `t()`, which makes one of Symfony's [translatable objects](https://symfony.com/doc/current/translation.html#translatable-objects).
 
 ## Filling the page
 

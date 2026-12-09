@@ -11,10 +11,10 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Twig\Error\RuntimeError;
 
 /**
- * Answers an HTTP exception that Twig wrapped while a template rendered as that exception, before
- * UX (priority 20) and the error listener (0) read it: a host's first query often runs inside its
- * template, so a preview's replayed writes or its `record` fail there, and must answer the client
- * error they throw rather than a 500.
+ * Answers a client error (an HTTP exception below 500) that Twig wrapped while a template rendered
+ * as that exception, before UX (priority 20) and the error listener (0) read it: a host's first
+ * query often runs inside its template, so a preview's replayed writes or its `record` fail there,
+ * and must answer the client error they throw rather than a 500. A server error stays wrapped.
  */
 final readonly class RenderedHttpExceptionSubscriber implements EventSubscriberInterface
 {
@@ -28,7 +28,7 @@ final readonly class RenderedHttpExceptionSubscriber implements EventSubscriberI
         $throwable = $event->getThrowable();
         $previous = $throwable->getPrevious();
 
-        if ($throwable instanceof RuntimeError && $previous instanceof HttpExceptionInterface) {
+        if ($throwable instanceof RuntimeError && $previous instanceof HttpExceptionInterface && $previous->getStatusCode() < 500) {
             $event->setThrowable($previous);
         }
     }

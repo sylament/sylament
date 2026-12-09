@@ -6,10 +6,15 @@ use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\Database\FixtureDatabase;
 use Sylament\Website\Example\ExampleClassLoader;
+use Sylament\Website\Http\RenderedHttpExceptionSubscriber;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Event\ExceptionEvent;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\UX\TwigComponent\ComponentAttributes;
+use Twig\Error\RuntimeError;
 use Twig\Runtime\EscaperRuntime;
 
 beforeEach(function (): void {
@@ -120,4 +125,12 @@ it('answers a re-render whose log replays with 200, so the 400s above are the fa
 
     expect($response->getStatusCode())->toBe(200)
         ->and(new Crawler((string) $response->getContent())->filter('option')->each(static fn(Crawler $option): string => $option->text()))->toContain('Mary Somerville');
+});
+
+it('leaves a server error Twig wrapped to the error listener', function (): void {
+    $event = new ExceptionEvent($this::getContainer()->get('kernel'), Request::create('/'), HttpKernelInterface::MAIN_REQUEST, new RuntimeError('A template failed.', previous: new HttpException(500)));
+
+    new RenderedHttpExceptionSubscriber()->onKernelException($event);
+
+    expect($event->getThrowable())->toBeInstanceOf(RuntimeError::class);
 });

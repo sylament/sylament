@@ -14,6 +14,7 @@ use Sylament\Website\Page\FieldFeatures;
 use Sylament\Website\Page\LinkRewriter;
 use Sylament\Website\Page\Page;
 use Sylament\Website\Page\Tag;
+use Sylament\Website\Page\UtilitySet;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
@@ -45,7 +46,7 @@ final readonly class PageWriter
     ) {}
 
     /**
-     * @param array<int, RenderedExample> $examplesByLine     each tag's example, keyed by the tag's line
+     * @param array<int, RenderedExample|UtilitySet> $examplesByLine each tag's rendering, keyed by the tag's line
      * @param string|null                 $notificationsHost the host a notification sent by a live example appears in, written once at the end of a page that has one
      */
     public function write(Page $page, array $examplesByLine, string $out, ?string $notificationsHost = null): void
@@ -61,6 +62,10 @@ final readonly class PageWriter
 
         $markdown = self::replaceTags($page, self::rewriteLinks($page, fn(string $href, int $line): string => $this->siteUrl($page, $href, $line)), function (Tag $tag, int $number) use ($page, $examplesByLine, &$idsOnPage, &$hasLiveRoot): string {
             $example = $examplesByLine[$tag->line] ?? throw new LogicException(sprintf('No example was rendered for %s.md:%d.', $page->path, $tag->line));
+
+            if ($example instanceof UtilitySet) {
+                return UtilityInjectionTable::html($example);
+            }
 
             if ($example->html === null) {
                 return self::fence($example);

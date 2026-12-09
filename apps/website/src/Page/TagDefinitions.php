@@ -19,6 +19,7 @@ final class TagDefinitions
      */
     private const array TAGS = [
         'Example' => ['name' => self::REQUIRED, 'record' => self::OPTIONAL, 'submit' => self::FLAG, 'no-preview' => self::FLAG],
+        'UtilityInjection' => ['set' => self::REQUIRED, 'extras' => self::OPTIONAL],
     ];
 
     /**

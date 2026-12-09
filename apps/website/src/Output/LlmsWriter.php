@@ -11,6 +11,7 @@ use Sylament\Website\Page\Navigation;
 use Sylament\Website\Page\NavigationGroup;
 use Sylament\Website\Page\Page;
 use Sylament\Website\Page\Tag;
+use Sylament\Website\Page\UtilitySet;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
@@ -28,16 +29,18 @@ final readonly class LlmsWriter
     ) {}
 
     /**
-     * @param array<int, RenderedExample> $examplesByLine each tag's example, keyed by the tag's line
+     * @param array<int, RenderedExample|UtilitySet> $examplesByLine each tag's rendering, keyed by the tag's line
      */
     public function writePage(Page $page, array $examplesByLine, string $out): void
     {
         $body = PageWriter::replaceTags(
             $page,
             PageWriter::rewriteLinks($page, fn(string $href, int $line): string => $this->markdownUrl($page, $href, $line)),
-            static fn(Tag $tag): string => PageWriter::fence(
-                $examplesByLine[$tag->line] ?? throw new LogicException(sprintf('No example was rendered for %s.md:%d.', $page->path, $tag->line)),
-            ),
+            static function (Tag $tag) use ($page, $examplesByLine): string {
+                $rendered = $examplesByLine[$tag->line] ?? throw new LogicException(sprintf('No example was rendered for %s.md:%d.', $page->path, $tag->line));
+
+                return $rendered instanceof UtilitySet ? UtilityInjectionTable::markdown($rendered) : PageWriter::fence($rendered);
+            },
         );
 
         $featureTags = implode('', array_map(

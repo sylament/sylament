@@ -213,3 +213,30 @@ it('refuses a component that is no form field', function (string $component, str
     'a component that is no field' => [Section::class, "the frontmatter's component Sylament\\Schemas\\Components\\Section is no subclass of Sylament\\Forms\\Components\\Field"],
     'the field base class' => [Field::class, "the frontmatter's component Sylament\\Forms\\Components\\Field is no subclass of Sylament\\Forms\\Components\\Field"],
 ]);
+
+it('collects a UtilityInjection tag with its set and extras', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/select.md', "---\ntitle: Select\ndescription: A page.\n---\n\nIntro.\n\n<UtilityInjection set=\"field\" extras=\"Select::getSearchResultsUsing\" />\n\nOutro.\n");
+
+    expect(new PageParser()->parse($this->sourceRoot, 'forms/select.md')->tags)->toEqual([
+        new Tag('UtilityInjection', ['set' => 'field', 'extras' => 'Select::getSearchResultsUsing'], 8),
+    ]);
+});
+
+it('refuses a UtilityInjection tag that names no set, an empty extras or an unknown attribute', function (string $tag, string $message): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n{$tag}\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:6: ' . $message);
+})->with([
+    'no set' => ['<UtilityInjection />', '<UtilityInjection> needs a non-empty set'],
+    'an empty set' => ['<UtilityInjection set="" />', '<UtilityInjection> needs a non-empty set'],
+    'an empty extras' => ['<UtilityInjection set="field" extras="" />', '<UtilityInjection> needs a non-empty extras'],
+    'a name attribute' => ['<UtilityInjection set="field" name="x" />', '<UtilityInjection> has no attribute name'],
+]);
+
+it('refuses a UtilityInjection tag that does not stand alone', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\nIntro.\n<UtilityInjection set=\"field\" />\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:7: <UtilityInjection> must stand alone, with a blank line before and after it');
+});

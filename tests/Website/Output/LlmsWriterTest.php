@@ -13,6 +13,8 @@ use Sylament\Website\Page\Navigation;
 use Sylament\Website\Page\NavigationGroup;
 use Sylament\Website\Page\Page;
 use Sylament\Website\Page\PageParser;
+use Sylament\Website\Page\UtilityName;
+use Sylament\Website\Page\UtilitySet;
 use Symfony\Component\Filesystem\Filesystem;
 
 beforeEach(function (): void {
@@ -90,4 +92,33 @@ it("lists a subgroup as an item of its group holding its pages one level in, so 
         . "- Fields\n"
         . "  - [Select](https://sylament.com/docs/forms/select.md): A choice.\n"
         . "- [Testing forms](https://sylament.com/docs/forms/testing.md): The helpers.\n");
+});
+
+it('writes a UtilityInjection tag as a plain table, a union type in one cell, beside the examples keyed by their own lines', function (): void {
+    $page = ($this->page)('forms/select', "---\ntitle: Select\ndescription: A page.\n---\n\nIntro.\n\n<Example name=\"forms/select/simple\" no-preview />\n\n<UtilityInjection set=\"field\" />\n\nOutro.\n");
+
+    $this->writer->writePage($page, [
+        8 => new RenderedExample(html: null, framed: false, code: "Select::make('author')", language: 'php'),
+        10 => new UtilitySet('Names a closure can take', [new UtilityName('record', '?string|null', 'The record.')]),
+    ], $this->out);
+
+    expect(($this->written)('docs/forms/select.md'))->toContain(<<<'MD'
+        ```php
+        Select::make('author')
+        ```
+
+        Names a closure can take:
+
+        | Name | Type | Description |
+        | --- | --- | --- |
+        | `$record` | `?string\|null` | The record. |
+
+        Outro.
+        MD);
+});
+
+it('refuses a UtilityInjection tag that was given no rendering', function (): void {
+    $page = ($this->page)('forms/select', "---\ntitle: Select\ndescription: A page.\n---\n\n<UtilityInjection set=\"field\" />\n");
+
+    expect(fn() => $this->writer->writePage($page, [], $this->out))->toThrow(LogicException::class, 'No example was rendered for forms/select.md:6.');
 });

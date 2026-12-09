@@ -1,0 +1,191 @@
+<?php
+
+declare(strict_types=1);
+
+use Sylament\Forms\Components\Select;
+use Sylament\Schemas\Components\Component;
+use Sylament\Support\Evaluation\ClosureParameter;
+use Sylament\Tests\Fixtures\Schemas\UnnamedSchemaHost;
+use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Sylament\Website\CompileError;
+use Sylament\Website\Page\Tag;
+use Sylament\Website\Page\UtilityExtra;
+use Sylament\Website\Page\UtilityInjectionReader;
+use Sylament\Website\Page\UtilityName;
+use Sylament\Website\Page\UtilitySet;
+use Symfony\Component\Filesystem\Filesystem;
+
+const SOURCE_DATA = <<<'YAML'
+    sets:
+      field:
+        title: Names a field's closure can take
+        names:
+          - name: state
+            type: mixed
+            description: The state.
+          - name: record
+            type: 'object|array|null'
+            description: The record.
+    extras:
+      'Select::getSearchResultsUsing':
+        class: Sylament\Forms\Components\Select
+        names:
+          - name: search
+            type: string
+            description: The search.
+    YAML;
+
+beforeEach(function (): void {
+    $this->sourceRoot = WorkerDirectory::path() . '/website/utility-injection-reader';
+    $this->filesystem = new Filesystem();
+    $this->filesystem->remove($this->sourceRoot);
+
+    $this->write = fn(string $yaml) => $this->filesystem->dumpFile($this->sourceRoot . '/utility-injection.yaml', $yaml);
+    $this->resolve = fn(array $attributes): UtilitySet => new UtilityInjectionReader()->resolve($this->sourceRoot, new Tag('UtilityInjection', $attributes, 7), 'forms/select.md');
+});
+
+it("reads a set's title and names", function (): void {
+    ($this->write)(SOURCE_DATA);
+
+    expect(($this->resolve)(['set' => 'field']))->toEqual(new UtilitySet("Names a field's closure can take", [
+        new UtilityName('state', 'mixed', 'The state.'),
+        new UtilityName('record', 'object|array|null', 'The record.'),
+    ]));
+});
+
+it("adds an extra's names after the set's", function (): void {
+    ($this->write)(SOURCE_DATA);
+
+    $set = ($this->resolve)(['set' => 'field', 'extras' => 'Select::getSearchResultsUsing']);
+
+    expect(array_map(static fn(UtilityName $name): string => $name->name, $set->names))->toBe(['state', 'record', 'search'])
+        ->and($set->title)->toBe("Names a field's closure can take");
+});
+
+it('lists every set and extras the file defines', function (): void {
+    ($this->write)(SOURCE_DATA);
+    $reader = new UtilityInjectionReader();
+
+    expect(array_keys($reader->sets($this->sourceRoot)))->toBe(['field'])
+        ->and($reader->extras($this->sourceRoot))->toEqual(['Select::getSearchResultsUsing' => new UtilityExtra(Select::class, [new UtilityName('search', 'string', 'The search.')])]);
+});
+
+it('fails at the tag naming a set or extras the file does not define', function (array $attributes, string $message): void {
+    ($this->write)(SOURCE_DATA);
+
+    expect(fn(): UtilitySet => ($this->resolve)($attributes))->toThrow(CompileError::class, 'forms/select.md:7: ' . $message);
+})->with([
+    'an unknown set' => [['set' => 'fields'], 'unknown utility injection set "fields"; utility-injection.yaml defines field'],
+    'unknown extras' => [['set' => 'field', 'extras' => 'Select::getSearchResultUsing'], 'unknown utility injection extras "Select::getSearchResultUsing"; utility-injection.yaml defines Select::getSearchResultsUsing'],
+]);
+
+it('fails naming the data file when it is missing or malformed', function (?string $yaml, string $message): void {
+    if ($yaml !== null) {
+        ($this->write)($yaml);
+    }
+
+    expect(fn(): UtilitySet => ($this->resolve)(['set' => 'field']))->toThrow(CompileError::class, 'utility-injection.yaml:1: ' . $message);
+})->with([
+    'no file' => [null, 'the file is missing'],
+    'a list' => ["- field\n", 'the file must be a map of sets and extras'],
+    'no title' => ["sets:\n  field:\n    names: []\nextras: {}\n", 'the set [field] needs a title and names'],
+    'no names' => ["sets:\n  field:\n    title: T\n    names: []\nextras: {}\n", 'the set [field] needs a non-empty list of names'],
+    'a name with its dollar' => ["sets:\n  field:\n    title: T\n    names:\n      - { name: '\$state', type: mixed, description: D }\nextras: {}\n", 'the set [field] lists a name that needs a name without its $, a type and a description'],
+    'a name without a type' => ["sets:\n  field:\n    title: T\n    names:\n      - { name: state, description: D }\nextras: {}\n", 'the set [field] lists a name that needs a name without its $, a type and a description'],
+    'extras of no class' => ["sets: {}\nextras:\n  'Select::x':\n    class: Nope\n    names: []\n", 'the extras [Select::x] need the class that declares the method, and names'],
+]);
+
+describe('the data file of the docs', function (): void {
+    beforeEach(function (): void {
+        // The names below are components, so the container must be up before one is made.
+        $this::getContainer();
+        $this->docs = dirname(__DIR__, 3) . '/docs/public';
+        $this->type = static function (string $type, mixed $value): bool {
+            foreach (explode('|', mb_ltrim($type, '?')) as $part) {
+                $matches = match ($part) {
+                    'mixed' => true,
+                    'null' => $value === null,
+                    'int' => is_int($value),
+                    'string' => is_string($value),
+                    'bool' => is_bool($value),
+                    'array' => is_array($value),
+                    'object' => is_object($value),
+                    default => is_object($value) && array_any([$value::class, ...class_parents($value), ...class_implements($value)], static fn(string $class): bool => str_ends_with('\\' . $class, '\\' . $part)),
+                };
+
+                if ($matches) {
+                    return true;
+                }
+            }
+
+            return str_starts_with($type, '?') && $value === null;
+        };
+    });
+
+    it("resolves every name of every set through its context's own resolver, as a value of the type it lists", function (): void {
+        // A closure parameter nothing resolves silently gets null when it is nullable or optional, so
+        // evaluating a closure proves nothing: ask the resolver itself, which answers null for a name it does not know.
+        $drivers = [
+            'field' => function (): Closure {
+                $field = new UnnamedSchemaHost()->getSchema()->getComponents()[0];
+                $resolver = new ReflectionMethod(Component::class, 'resolveClosureDependencyForEvaluation');
+
+                return static fn(string $name): ?ClosureParameter => $resolver->invoke($field, $name, null);
+            },
+        ];
+        $sets = new UtilityInjectionReader()->sets($this->docs);
+
+        expect($sets)->not->toBe([]);
+
+        foreach ($sets as $id => $set) {
+            expect(array_key_exists($id, $drivers))->toBeTrue("no driver resolves the names of the set \"{$id}\": add one here");
+            $resolve = $drivers[$id]();
+
+            foreach ($set->names as $name) {
+                $resolved = $resolve($name->name);
+
+                expect($resolved)->toBeInstanceOf(ClosureParameter::class, "the set \"{$id}\" lists \${$name->name}, which its resolver does not know");
+                expect(($this->type)($name->type, $resolved?->getValue()))->toBeTrue("\${$name->name} of the set \"{$id}\" is listed as {$name->type}, but resolves to " . get_debug_type($resolved?->getValue()));
+            }
+        }
+    });
+
+    it('hands every name of every extras to the closure of the method it names, as a value of the type it lists', function (): void {
+        $drivers = [
+            'Select::getSearchResultsUsing' => function (): array {
+                $received = [];
+                $select = Select::make('author')
+                    ->options(['1' => 'Fern'])
+                    ->searchable()
+                    ->getSearchResultsUsing(static function (string $search) use (&$received): array {
+                        $received = ['search' => $search];
+
+                        return [];
+                    });
+                $select->getSearchResults('fern');
+
+                return $received;
+            },
+        ];
+        $extras = new UtilityInjectionReader()->extras($this->docs);
+
+        expect($extras)->not->toBe([]);
+
+        foreach ($extras as $id => $extra) {
+            expect(array_key_exists($id, $drivers))->toBeTrue("no driver runs the method of the extras \"{$id}\": add one here");
+            [$short, $method] = explode('::', $id);
+
+            expect($extra->class)->toEndWith('\\' . $short)
+                ->and(method_exists($extra->class, $method))->toBeTrue("{$extra->class} has no method {$method}()");
+
+            $received = $drivers[$id]();
+            $listed = array_column(array_map(static fn(UtilityName $name): array => ['name' => $name->name, 'type' => $name->type], $extra->names), 'type', 'name');
+
+            expect(array_keys($received))->toEqualCanonicalizing(array_keys($listed), "the closure of {$id} received different names than the extras list");
+
+            foreach ($received as $name => $value) {
+                expect(($this->type)($listed[$name], $value))->toBeTrue("\${$name} of {$id} is listed as {$listed[$name]}, but arrives as " . get_debug_type($value));
+            }
+        }
+    });
+});

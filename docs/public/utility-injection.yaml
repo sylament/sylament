@@ -1,0 +1,42 @@
+# The names a closure can take, by the context that evaluates it. Each `<UtilityInjection>` tag of a page
+# shows a set (`set="<id>"`) and, optionally, one method's own names (`extras="<ShortClass>::<method>"`).
+# A test resolves every name through the context's real closure resolver, so a name cannot drift from the code.
+# Descriptions are plain text: the site and the Markdown copy each escape them for their own format.
+sets:
+  field:
+    title: Names a form field's closure can take
+    names:
+      - name: get
+        type: Get
+        description: Reads the state of another field by its path.
+      - name: set
+        type: Set
+        description: Writes the state of another field by its path.
+      - name: state
+        type: mixed
+        description: This field's state, after its state casts.
+      - name: rawState
+        type: mixed
+        description: This field's state as the form holds it, before its state casts.
+      - name: record
+        type: 'object|array|null'
+        description: The record the form is bound to, or null when it is bound to none.
+      - name: operation
+        type: string
+        description: The operation the form runs under, such as create or edit.
+      - name: liveComponent
+        type: InteractsWithSchemas
+        description: The live component that holds the form.
+      - name: parentRepeaterItemIndex
+        type: int
+        description: The position of the repeater item this field sits in, or 0 outside a repeater.
+      - name: component
+        type: Field
+        description: The field itself.
+extras:
+  'Select::getSearchResultsUsing':
+    class: Sylament\Forms\Components\Select
+    names:
+      - name: search
+        type: string
+        description: The text the user typed into the search box.

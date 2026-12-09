@@ -12,6 +12,8 @@ use Sylament\Website\Page\FieldFeatures;
 use Sylament\Website\Page\LinkRewriter;
 use Sylament\Website\Page\Page;
 use Sylament\Website\Page\PageParser;
+use Sylament\Website\Page\UtilityName;
+use Sylament\Website\Page\UtilitySet;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Yaml\Yaml;
 
@@ -251,4 +253,39 @@ it('fails when the page a feature tag links does not exist', function (): void {
 
     expect(fn() => $this->writer->write($page, [], $this->out))
         ->toThrow(CompileError::class, 'forms/select.md:1: the link validation.md#common-constraints targets forms/validation.md, which does not exist');
+});
+
+it('writes a UtilityInjection tag as its collapsed table, beside the examples keyed by their own lines', function (): void {
+    $page = ($this->page)('forms/select', "---\ntitle: Select\ndescription: A page.\n---\n\nIntro.\n\n<Example name=\"forms/select/simple\" no-preview />\n\n<UtilityInjection set=\"field\" />\n\nOutro.\n");
+
+    $this->writer->write($page, [
+        8 => new RenderedExample(html: null, framed: false, code: "Select::make('author')", language: 'php'),
+        10 => new UtilitySet('Names a closure can take', [new UtilityName('state', 'mixed|null', 'The state.')]),
+    ], $this->out);
+
+    expect(($this->written)('forms/select'))->toContain(<<<'MD'
+        ```php
+        Select::make('author')
+        ```
+
+        <details class="sy-docs-utility-injection">
+        <summary>Names a closure can take</summary>
+        <table>
+        <thead>
+        <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+        <tr><td><code>$state</code></td><td><code>mixed|null</code></td><td>The state.</td></tr>
+        </tbody>
+        </table>
+        </details>
+
+        Outro.
+        MD);
+});
+
+it('refuses a UtilityInjection tag that was given no rendering', function (): void {
+    $page = ($this->page)('forms/select', "---\ntitle: Select\ndescription: A page.\n---\n\n<UtilityInjection set=\"field\" />\n");
+
+    expect(fn() => $this->writer->write($page, [], $this->out))->toThrow(LogicException::class, 'No example was rendered for forms/select.md:6.');
 });

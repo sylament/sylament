@@ -21,6 +21,8 @@ use Sylament\Website\Page\NavigationReader;
 use Sylament\Website\Page\Page;
 use Sylament\Website\Page\PageParser;
 use Sylament\Website\Page\Tag;
+use Sylament\Website\Page\UtilityInjectionReader;
+use Sylament\Website\Page\UtilitySet;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
@@ -54,6 +56,7 @@ final class CompileCommand extends Command
         private readonly AssetWriter $assetWriter,
         private readonly LlmsWriter $llmsWriter,
         private readonly NavigationReader $navigationReader,
+        private readonly UtilityInjectionReader $utilityInjectionReader,
         private readonly SidebarWriter $sidebarWriter,
         private readonly ClassMapWriter $classMapWriter,
         private readonly Filesystem $filesystem = new Filesystem(),
@@ -124,7 +127,7 @@ final class CompileCommand extends Command
                 $example = $this->render($page, $tag, $index + 1);
                 $examplesByLine[$tag->line] = $example;
 
-                if ($example->framed) {
+                if ($example instanceof RenderedExample && $example->framed) {
                     $this->assetWriter->writeFrame($page, $index + 1, $example, $directory);
                 }
             }
@@ -143,12 +146,16 @@ final class CompileCommand extends Command
     /**
      * Anything an example throws fails the compile at its tag, naming the example.
      */
-    private function render(Page $page, Tag $tag, int $number): RenderedExample
+    private function render(Page $page, Tag $tag, int $number): RenderedExample|UtilitySet
     {
+        if ($tag->name === 'UtilityInjection') {
+            return $this->utilityInjectionReader->resolve($this->sourceRoot, $tag, $page->path . '.md');
+        }
+
         $name = $tag->attributes['name'] ?? null;
 
         if ($tag->name !== 'Example' || ! is_string($name)) {
-            throw new LogicException(sprintf('%s.md:%d: the compile renders only an <Example> with a name.', $page->path, $tag->line));
+            throw new LogicException(sprintf('%s.md:%d: the compile renders only an <Example> with a name and a <UtilityInjection>.', $page->path, $tag->line));
         }
 
         try {

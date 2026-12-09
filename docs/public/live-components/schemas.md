@@ -26,9 +26,8 @@ The `<form>` element around it sends a click on "Send" to the `submit()` action.
 
 <Example name="live-components/schemas/template" no-preview />
 
-> [!WARNING]
-> Without `novalidate` on the `<form>`, the browser checks a `required()` field on its own and blocks the submit.
-> The request then never reaches your server, and the field's message never shows.
+The browser checks what it knows, such as a required field, before it sends the form.
+Your server then checks every constraint again, and shows each violation beneath its field.
 
 ## Loading Sylament's stylesheet
 

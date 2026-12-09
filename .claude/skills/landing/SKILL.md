@@ -11,7 +11,7 @@ description: "Use when landing work on main: a branch, a lane or an epic."
 3. **Rebuild the assets once.** When any `assets/src` changed, run one `pnpm build` on the final tip and commit `dist/` with it (`frontend.md`).
 4. **Regenerate and format** on the final tip: `composer docs:index`, then `composer format`.
 5. **Run the gates**, each run with its own `SYLAMENT_TEST_RUN`:
-   - `composer test`;
+   - `composer test`, after `vendor/bin/rector process --dry-run --clear-cache`, because Rector's cache keeps its verdict on a file that did not change, while a class added elsewhere can change it (a string now naming that class), and CI starts cold;
    - `pnpm test:types` and `pnpm test:lint`;
    - `composer test:mysql` and `composer test:postgresql` when the definition of done's condition holds (`server-gates` skill).
 6. **Closing a milestone or epic:** run the `docs-audit` skill.

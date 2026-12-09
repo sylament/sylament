@@ -15,13 +15,23 @@ Two routes: the docs site for a `docs/public/` page and its previews, and the pe
 
 ### When the Playwright MCP is held
 
-When the Playwright MCP answers "Browser is already in use", because another session holds its browser, or does not connect, drive headless system Chrome from a script of your own:
+When the Playwright MCP misses its 30-second connect window at session start, ask Martin for an `/mcp` reconnect early, rather than reporting the look as owed. When it answers "Browser is already in use", because another session holds its browser, or still does not connect, drive headless system Chrome from a script of your own:
 
 1. Serve on ports no other session holds, `pnpm --dir apps/website exec wrangler dev --port <free> --inspector-port <free>`, because two `wrangler dev` runs on the default ports collide.
 2. Write the script as an ES module in the session's scratchpad, never in the repository. Import `chromium` from the `playwright-core` that the MCP's `npx` run left in the npm cache (`~/.npm/_npx/<hash>/node_modules/playwright-core/index.mjs`, by its `file://` URL, since Node resolves no bare specifier from the scratchpad), and start it with `chromium.launch({ channel: 'chrome' })`, which runs the installed Google Chrome and downloads no browser.
 3. Before loading a page, subscribe to its `console` messages of type `error`, its `pageerror` events and every `response` with a status of 400 or above; load it with `waitUntil: 'networkidle'`.
 4. Click each visible button of every inline preview (`.sy-docs-preview`) and of every page example's frame (`page.frameLocator('iframe.sy-docs-frame')`), wait for the network to settle after each click, then script whatever else the page claims, such as filling a field or confirming a modal.
 5. Print what happened per page and read it against what the page claims, because the script cannot tell a promised answer from a defect: a 422 on a `submit` request is validation refusing an invalid form.
+
+## In either route
+
+- **Record what you saw per observable, never a bare pass or fail,** so the reader sees which claim each check covered; run a pass for any user-facing JavaScript or form change, because it catches what tests and reviews miss, such as FilePond's transform handing the upload seam a `Blob` where it expects a `File`.
+- **Select the modal as `dialog.sy-modal`,** because it carries no `role` and `[role="dialog"]` matches the profiler toolbar; screenshot a top-layer `<dialog>` instead of reading its layout, because its `offsetParent` is `null` and its `::backdrop` reads transparent.
+- **Click a forms toggle on `.sy-fo-toggle-track`,** because its input sits under the track.
+- **Expect Escape in `input[type=search]` to clear it natively,** as in Filament, and a live 422 to log a console error; neither is a defect.
+- **Force a layout read (`void document.documentElement.offsetHeight`) after toggling a theme class,** before trusting a `color-mix()` style or a screenshot.
+- **Type with `pressSequentially()` where a `beforeunload` prompt matters,** because `fill()` grants no user activation, so no prompt appears; select-all on macOS is `Meta+A`, and a screenshot takes an absolute scratchpad path.
+- **Log a live request's body through a `window.fetch` wrapper in `addInitScript()`,** because live-component bodies are multipart, which `request.postData()` does not show.
 
 ## The peer demo
 
@@ -55,3 +65,13 @@ Read `../demo/CLAUDE.md` first. It holds the layout, the card bases and template
 ### 4. Reset
 
 `symfony console app:demo:seed --fresh` truncates and reseeds, which undoes what cards over `query()` and the admin pages wrote during the pass.
+
+### 5. Demo traps
+
+- **Set `TEST_TOKEN=<tag>` before `doctrine:database:drop --env=test`,** because without it the drop takes the real `app_test`; restore that with `doctrine:database:create --env=test`, `doctrine:migrations:migrate --env=test`, then `task test`.
+- **Remove `var/cache/test` after adding pages or routes in a demo clone,** because the test kernel keeps its compiled routes.
+- **Run the demo's PHPUnit as `PGGSSENCMODE=disable XDEBUG_MODE=off symfony php vendor/bin/phpunit …`,** because with Xdebug on the Showcase bucket runs past 600 seconds, and without the GSS prefix every test errors as in §3.5.
+- **Reorder FilePond with the real mouse API,** because `dragTo()` is a no-op there, and keep upload files under the MCP's allowed roots.
+- **Check a live card with the demo's `createLiveComponent()` functional test when no browser tool connects.**
+- **Fix the cause when a monorepo type widening re-words an entry of the demo's PHPStan baseline, and drop the entry; never add one,** because the gate then fails on an old, unchanged error.
+- **Run `docker compose ps` in `../demo` before deciding who started a service, never `docker ps | head`,** because a truncated listing can hide Martin's own containers.

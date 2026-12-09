@@ -6,7 +6,7 @@ description: Who a public docs page is for, what it owes, and its shape, its exa
 # Public docs writing rules
 
 A page is written for a Symfony developer who builds an application with Sylament and may never have used Filament.
-Placement, frontmatter, links, tags, example kinds, previews, checks and verifying names in the source are in `public-docs.md`, an example file's code in `public-docs-examples.md`; when a change owes a section is in `CLAUDE.md`, and how to write one in the `docs-section` skill.
+Placement, frontmatter, links, tags, example kinds, previews, checks and verifying names in the source are in `public-docs.md`, example files in `public-docs-examples.md`; when a change owes a section is in `CLAUDE.md`, and how to write one in the `docs-section` skill.
 
 ## What the pages owe
 
@@ -44,7 +44,7 @@ A page's path tells its type.
 ## Examples
 
 - **Show PHP a developer copies as an `<Example>`, `no-preview` where no preview can show it, and fence only what is not PHP (a console command, YAML, CSS) and a test, checking every name in a fence by hand,** because only an example is compiled.
-- **Make the last sentence before every `<Example>` tag say what the example shows and what the user sees, naming `default()` where it only seeds the preview, and never point at an example or a preview with "below", "above" or "as shown",** because the Markdown copy of a page, which AI agents read, holds the code and no preview.
+- **Make the last sentence before every `<Example>` tag say what the example shows and what the user sees, with `submit` what your code receives, naming `default()` where it only seeds the preview, and never point at an example or a preview with "below", "above" or "as shown",** because the Markdown copy of a page, which AI agents read, holds the code and no preview.
 - **Say in the sentence after an example how its preview differs from an application: what it lacks (a stored upload, a signed-in user) and what its host sets unshown (a `record` entity),** because a developer otherwise takes the preview for the code: "The preview binds the form to a post."
 
 ## Voice

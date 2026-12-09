@@ -25,7 +25,7 @@ What a page owes, its shape, the sentences around an example and its voice are i
 
 - **Write `<Example name="<package>/<topic>/<example>" />` as one self-closing tag at the start of its own line, with a blank line before and after, outside any list or quote;** CommonMark parses only that shape as an HTML block, and the compiler fails on any other.
 - **`name` is the example's path under `docs/public/` without its extension, and `record="<Entity>"` and two bare attributes (no value) may follow it: `record` binds a schema or table example to that fixture entity, `submit` adds a submit button to a schema example, which validates and, when valid, prints what `getState()` returns under "Your code receives" until the next edit (a form holding a file upload only validates, since `getState()` would store the upload; a resource example takes none, since its page saves the record), and `no-preview` shows the file's code alone and never runs it;** an unknown tag, attribute or entity fails the compile, and so does `no-preview` with `submit` or `record`, which it never runs.
-- **Add `submit` to an example whose feature shows as a validation message or changes what your code receives (a value trimmed, cast, reordered or left out), and end the sentences before the tag with which message shows or what your code then receives,** because the message or the printed state is the only place that effect shows, and the Markdown copy has no preview.
+- **Add `submit` to an example whose feature shows as a validation message or changes what your code receives (a value trimmed, cast, reordered or left out),** because the message or the printed state is the only place that effect shows.
 - **Declare a new tag once, with its attributes, in `TagDefinitions`,** so the page check validates it like `<Example>`.
 
 ## Example kinds
@@ -48,7 +48,7 @@ The compiler picks the kind from the file, and keeps one name as either `<name>.
 
 - **A schema, a table, an action and a Twig example render inline; a page renders in an iframe document** (`/docs-frames/<page>/<n>.html`), because a panel page is a whole document, with its own layout and stylesheets.
 - **A frame is as wide as the docs column, so a panel page shows its mobile layout:** its sidebar starts off-canvas and opens through the toggle.
-- **Every preview runs against the live server,** so validation, sorting, searching and an action's modal work, and a notification appears in a host at the end of the page or frame; a preview reads the docs fixtures and keeps its writes until the page reloads, and an upload does not work.
+- **Every preview but a Twig one runs against the live server,** so validation, sorting, searching and an action's modal work, and a notification appears in a host at the end of the page or frame; a preview reads the docs fixtures and, outside a frame, keeps its writes until the page reloads, and an upload does not work.
 - **A file-upload preview keeps the native input,** because the bootstrap never registers `sylament--forms--file-upload` and the server refuses uploads; the page says uploading needs an application.
 - **Check a controller a page shows for the first time in the browser pass** before the page relies on it, since no gate runs a controller.
 

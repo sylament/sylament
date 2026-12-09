@@ -4,7 +4,7 @@ description: Use when checking a change in a browser, on the docs site under wra
 ---
 # Browser pass
 
-Two routes: the docs site for a `docs/public/` page and its previews, and the peer demo for what a preview cannot show, such as stored data and server round-trips. Drive either with the Playwright MCP headless, never Claude in Chrome, which Martin keeps out of this repo's browser checks.
+Two routes: the docs site for a `docs/public/` page and its previews, and the peer demo for what a preview cannot show, such as a stored upload, a signed-in user or data that outlives a page reload. Drive either with the Playwright MCP headless, never Claude in Chrome, which Martin keeps out of this repo's browser checks.
 
 ## The docs site
 
@@ -27,7 +27,7 @@ When the Playwright MCP answers "Browser is already in use", because another ses
 
 `../demo` is a separate git repo that consumes this monorepo through symlinked path repositories, so a code change here is live there at once. Run every command below from `../demo`, and commit demo changes in that repo, never here.
 
-The demo is an unofficial scratch space for checks the docs previews cannot make, such as server round-trips: no change owes it a card, its existing cards stay as they are, and a card you add is optional scratch.
+The demo is an unofficial scratch space for checks the docs previews cannot make, such as a stored upload or a signed-in user: no change owes it a card, its existing cards stay as they are, and a card you add is optional scratch.
 
 ### 1. Read the map
 

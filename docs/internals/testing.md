@@ -48,7 +48,7 @@ The mount data fixes what the live requests mint, not what the tester reads betw
 
 ## How does a docs host test reach the docs database?
 
-A `tests/Website/` host test boots the docs app's own kernel through `DocsKernel`, whose request database seeds itself when its connection opens and replays the log a host hands over while UX hydrates it ([the docs database](website.md#why-previews-seed-an-in-memory-database-and-replay-their-writes)). Three facts of that database shape how such a test drives a host.
+A `tests/Website/` host test boots the docs app's own kernel through `DocsKernel`, whose request database seeds itself when its connection opens and replays the log a host hands over while UX hydrates it ([the docs database](website.md#why-previews-seed-an-in-memory-database-and-replay-their-writes)). Two facts of that database shape how such a test drives a host, and a third, of the container, how it builds a served kernel.
 
 The handover throws once the connection is open, which pins that a log is replayed before any query. The testing API's helpers that hydrate the host in the test process, such as `callAction()` and `assertCanSeeTableRecords()`, hydrate it after the last request has already opened that process's database, so they throw on a host whose example queries; its tests drive raw requests through the tester's `call()` and `set()` instead, each of which hydrates the host inside a request of its own, as [above](#what-does-a-live-test-read-outside-a-request) does for a panel page.
 

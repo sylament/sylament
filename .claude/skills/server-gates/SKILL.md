@@ -1,6 +1,6 @@
 ---
 name: server-gates
-description: Use at every landing that changes PHP, Twig or a dependency, to run the MySQL and PostgreSQL gates.
+description: Use at every landing that changes PHP, Twig or a dependency, to run the MySQL and PostgreSQL gates, and before running a hand mutant or probe.
 ---
 # Server gates
 
@@ -50,3 +50,13 @@ task db:drop RUN=<run>
 ```
 
 Without go-task, run the two commands of `db:drop` in `Taskfile.yaml` with `{{.RUN}}` replaced. The pattern matches the run's own database and its workers' (`-<TEST_TOKEN>`), never another run whose name merely starts the same. Never `docker compose down -v` or a drop of every `sylament_test_%` database: another session's run may be using its own.
+
+## 6. Hand mutants and probes
+
+Mutation testing has no gate; a hand mutant is how a testing-API helper's failing case or a `fix:` re-pin is proved. Hand these lines to any agent that runs one.
+
+- **Run a trait mutant under its own `SYLAMENT_TEST_RUN` with `var/tests/<run>/cache` removed first, and prove it live with a sentinel throw,** because the compiled container `include_once`s the real trait, so a mutant can sit in place unseen and survive falsely.
+- **Back up with `cp`, restore with `cp`, then compare with `cmp`,** never `mv`, which keeps the old mtime so Twig keeps serving the mutated template, and never `git checkout --` inside a probe, which also reverts unrelated uncommitted edits.
+- **Bound every mutant run (`perl -e 'alarm shift; exec @ARGV' 120 …`), restore through `trap … EXIT`, and never run a hang-prone mutant against a database server,** because a mutant left in place reaches the next commit.
+- **To mutate without touching the source, copy the class into a scratch suite under `var/` and register a `prepend: true` autoloader from a scratch `phpunit.xml` whose bootstrap first requires `vendor/autoload.php`,** because Composer prepends its own loader too, so yours must register after it; `auto_prepend_file` does not work.
+- **Read a `return match (true) {` block's arms, not its subject line, in a pcov coverage compare,** because pcov marks that line non-executable, so the block reads as never run.

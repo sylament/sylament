@@ -10,7 +10,7 @@ owns:
 [`Commands\CheckCommand`](../../../packages/panels/src/Commands/CheckCommand.php) is `bin/console sylament:check`, which runs every class of [`Checks\`](../../../packages/panels/src/Checks/) against the application as it stands, prints each finding with its repair, and exits with a failure when an error remains.
 [`sylament:install`](install-command.md#the-command-checks-what-other-recipes-own-at-its-end-and-exits-with-a-failure-for-an-error) runs the same checks at its end on a fresh context.
 Filament has no counterpart: a Laravel package registers its own routes, views and translations, so the setups these checks name cannot fail silently there.
-The command and every class under `Checks\` are `@internal`, and the command's name is Internal as `sylament:install`'s is: no row of [stability.md](../../internals/stability.md) lists a console command yet.
+The command and every class under `Checks\` are `@internal`, while the command's name and options are Stable by row C7 of [stability.md](../../internals/stability.md#configuration-and-routing), as `sylament:install`'s are.
 
 ## Surface
 

@@ -13,6 +13,9 @@ Every row is a name a migrating user could **not** derive from [the translations
 
 | Filament | Sylament | Kind | Home | Why |
 | --- | --- | --- | --- | --- |
+| `make:filament-form-field` | `make:sylament-field` | console command | `Sylament\Forms\Commands\MakeFieldCommand` | Filament's own alias `make:filament-field` under the `sylament` prefix, without the package segment the three component makers drop. |
+| `make:filament-table-column` | `make:sylament-column` | console command | `Sylament\Tables\Commands\MakeColumnCommand` | Without the package segment, as Filament's alias `filament:column` and `make:sylament-field` have it. |
+| `make:filament-schema-component` | `make:sylament-component` | console command | `Sylament\Schemas\Commands\MakeComponentCommand` | Without the package segment, as Filament's alias `filament:component` and `make:sylament-field` have it. |
 | `Filament\Actions\Concerns\InteractsWithActions` | `HasActions` | trait | `Sylament\Actions\Concerns\HasActions` | [Swapped](#interface-and-trait-names-are-swapped): `Has*` is the house trait prefix. |
 | `Filament\Actions\Contracts\HasActions` | `InteractsWithActions` | interface | `Sylament\Actions\Contracts\InteractsWithActions` | [Swapped](#interface-and-trait-names-are-swapped): the interface names the behaviour the host implements. |
 | `Filament\Forms\Components\Contracts\HasValidationRules` | `HasValidationConstraints` | interface | `Sylament\Schemas\Components\Contracts\HasValidationConstraints` | Relocated into schemas, whose schema walk type-checks it and which may not reference a forms symbol; renamed per the [constraint vocabulary](#laravel-rule-vocabulary-becomes-symfony-constraint-vocabulary). |

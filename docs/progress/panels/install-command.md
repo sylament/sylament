@@ -11,7 +11,7 @@ owns:
 
 [`Commands\InstallCommand`](../../../packages/panels/src/Commands/InstallCommand.php) is `bin/console sylament:install [--panels] [--scaffold] [--force]`, the counterpart of Filament's `filament:install`, and prepares a first install until a Flex recipe does.
 It writes only what is missing, so a second run skips every file it wrote and changes no entry but the pin of a declared library a newer release in its range has reached, and it overwrites a file it writes only under `--force`.
-It, [`sylament:check`](check-command.md) and the [makers](makers.md), with their classes, are Internal: no row of [stability.md](../../internals/stability.md) lists a console command yet, so the names may change until the tooling rows do.
+Its name, arguments and options, like those of [`sylament:check`](check-command.md) and the [makers](makers.md), are Stable by row C7 of [stability.md](../../internals/stability.md#configuration-and-routing), and its class is `@internal`.
 
 ## Surface
 

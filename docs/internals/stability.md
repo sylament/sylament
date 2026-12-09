@@ -129,6 +129,7 @@ So row P2 lets a minor add the argument with an `UPGRADE` entry, and an override
 | **C4** | every other service id | Internal | anything | none | Drupal keeps subscriber service names private (https://www.drupal.org/node/2562903), and most of Sylament's services are machinery |
 | **C5** | route names and the per-panel naming scheme (`sylament.<panel>.pages.<slug>`, `sylament.<panel>.resources.<slug>.<page>`, `sylament.<panel>.home`, `sylament.<panel>.<name>` for a route a panel's `routes()` adds, and `sylament.<panel>.<domain>.…` for each of them on a panel with two or more domains) | Stable | add routes and optional parameters; never rename, save the one rename the scheme makes by construction: giving a panel its second domain renames each of its routes, so `$panel->route()` is the stable spelling | a deprecated route alias (`Symfony\Component\Routing\Alias::setDeprecated()`) | Sylius: route names cannot change (https://docs.sylius.com/public/open-source/release-cycle/backwards-compatibility-promise) |
 | **C6** | URL query parameter names and their value encoding: `page`, `sort`, `search`, `filters`, `grouping`, `tab`, and the per-table prefix (`ListRecords`) | Stable | add parameters; never rename or re-encode | the old name is read as a fallback and the URL rewritten to the new | bookmarks and e-mailed links carry these, the stored-reference reason Magento treats a renamed configuration path as MAJOR for (https://developer.adobe.com/commerce/php/development/versioning/code-changes) |
+| **C7** | console command names with their arguments and options: `sylament:install`, `sylament:check` and the `make:sylament-*` makers, while the command classes stay `@internal` (P12) | Stable | add commands, arguments and options; never rename or remove one | a renamed command keeps answering to its old name until the next major, with a `CHANGELOG` line; a renamed option keeps its old spelling beside the new one, marked deprecated (`InputOption::DEPRECATED`, `#[Option(deprecated: true)]`), which Console reports when it is used | deploy scripts, CI jobs and the docs' installation steps call these names, the stored-reference reason of C6 |
 
 ## Twig
 
@@ -285,6 +286,7 @@ A promise nobody can list is not usable, so each family names the command that l
 - `debug:config sylament` and `config:dump-reference sylament` (and `sylament_forms`) show the config tree and its defaults (C1);
 - `debug:container --tag=sylament.component` and the other tags list what each tag collects (C2), and `debug:container --deprecations` prints the deprecations raised while the container compiled;
 - `debug:router` lists the route names (C5);
+- `list sylament` and `list make` list the commands, and `help <command>` their arguments and options (C7);
 - `debug:asset-map` lists each package's `@sylament/<pkg>` path, so the stylesheet entries and controller files (S11, J1) are visible.
 
 A block (T4), a context variable (T5), a `sy-` class (S1) and a Contract item (J2–J5) are read from the shipped template or the trail file.

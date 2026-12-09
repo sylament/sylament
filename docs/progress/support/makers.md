@@ -9,7 +9,7 @@ owns:
 
 The `make:sylament-*` commands are [MakerBundle](https://symfony.com/bundles/SymfonyMakerBundle/current/index.html) makers, one set per package that owns what they generate ([panels](../panels/makers.md); forms, tables and schemas for their component makers).
 Support holds what two or more of them share: [`Concerns\CanManipulateFiles`](../../../packages/support/src/Commands/Concerns/CanManipulateFiles.php), the writer, and [`MakeViewComponentCommand`](../../../packages/support/src/Commands/MakeViewComponentCommand.php), the base of the three makers that generate a view component.
-Both are `@internal`, with the commands themselves: no row of [stability.md](../../internals/stability.md) lists a console command yet, so their names and options may change until the tooling rows do.
+Both are `@internal`, with the command classes themselves, while the commands' names, arguments and options are Stable by row C7 of [stability.md](../../internals/stability.md#configuration-and-routing).
 Only the part of MakerBundle that is not `@internal` is used: `MakerBundle` as the class a bundle looks for in the kernel, `AbstractMaker`, `InputConfiguration`, `ConsoleStyle`, `DependencyBuilder` as a signature type, `Generator::dumpFile()`, `writeChanges()`, `getRootDirectory()` and `getRootNamespace()`, and `RuntimeCommandException`.
 
 ## Surface

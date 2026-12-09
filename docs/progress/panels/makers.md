@@ -32,7 +32,7 @@ owns:
 # The panel makers (panels)
 
 `make:sylament-panel`, `make:sylament-resource`, `make:sylament-page`, `make:sylament-relation-manager` and `make:sylament-theme` are the counterparts of Filament's `make:filament-*` commands, written as [MakerBundle](https://symfony.com/bundles/SymfonyMakerBundle/current/index.html) makers (`AbstractMaker`) and registered only in a kernel that runs MakerBundle.
-Each is `@internal`, with its `Concerns/` and `FileGenerators/` classes and its `.stub` skeletons, and keeps Filament's class name and option names; the commands carry no [stability.md](../../internals/stability.md) row, as `sylament:install` carries none, so their names and options may change until the tooling rows do.
+Each is `@internal`, with its `Concerns/` and `FileGenerators/` classes and its `.stub` skeletons, and keeps Filament's class name and option names; the commands' names, arguments and options are Stable by row C7 of [stability.md](../../internals/stability.md#configuration-and-routing), as `sylament:install`'s are.
 What the makers share with the component makers of forms, tables and schemas, the file writer and the guard, is in [support's makers.md](../support/makers.md).
 
 ## Surface

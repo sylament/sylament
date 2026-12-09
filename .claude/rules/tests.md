@@ -26,6 +26,7 @@ description: Where a root-suite test lives, and what every test file follows.
 - **Give a `bin/docs` subprocess `'APP_ENV' => false`,** because `phpunit.dist.xml` sets `APP_ENV=test`, which `bin/docs` would read as the environment, one the docs app does not define, instead of `docs`.
 - **Declare no namespace in a test file** outside `tests/Architecture/`; Pest names the class from its path.
 - **A scan of the repository's files lives in `tests/Architecture/`,** since no class leads to it, and exists only for a rule no installed or well-known dev tool checks (`docs/internals/principles.md`, "Dev tools"), keeping one case that proves it can fail.
+- **Check a path's existence in a scan with `CaseExactPaths::exists()`, never `file_exists()`, `is_file()` or `realpath()`,** because macOS accepts a mis-cased path that CI's Linux rejects.
 - **Declare no function in a test file:** a run of one file loads no other test file, so a scan's helper is a static method of a class under `tests/Architecture/` and a test's helper a `TestCase` method, or a static method when it needs no container.
 - **Define an expectation more than one test file uses once, in `tests/Expectations/`** (`toBeRecord()` in `Records.php`), never in a test file: Pest loads that folder in every run before any test, while a test file's `expect()->extend()` exists only in a run that loaded that file.
 - **Define a dataset more than one test file uses once, in its area's `tests/Datasets/<Area>.php`** (`'trigger looks'` in `Actions.php`), for the same reason: Pest loads that folder in every run, and a dataset's name is global.
@@ -41,5 +42,13 @@ description: Where a root-suite test lives, and what every test file follows.
 - **Pure logic states its cases as a dataset,** and only for a dense algorithm where a table of inputs and outputs is the clearest statement (`Color::calculateContrastRatio()`).
 - **Derive a list a test must keep complete** (every component that offers a trait's behaviour) from `ComponentRegistry`, by the trait's contract where Filament has one (`componentsImplementing()`), else by the trait (`componentsUsing()`), never by typing it, so a new component is covered without anyone editing the test; name an exception with its reason, never the members; derive by the trait even where a contract exists when the behaviour hangs on the contract, since a list by contract agrees with a composer that drops it.
 - **Derive no list for a trait a shared base class carries without a contract:** every subclass inherits it, so nothing signals "offers it" and the list would be every component minus exceptions.
+- **Check each prop you pass to `createLiveComponent()` against the class's `#[LiveProp]`s, and assert its effect,** because the tester silently turns an unknown name into an attribute.
+
+## Running and debugging a test
+
+- **Rerun after `rm -rf var/tests/<run>/cache` when a result looks impossible, and before trusting that a deletion stays green,** because a run keeps its compiled container, routes and ux-icons glyphs across an SVG, `Kernel::build()` or compiler-pass edit.
+- **Escape regex metacharacters in a `--filter` title (`of\(\)`),** because Pest matches the filter as a regular expression.
+- **Put a scratch suite under the repo's gitignored `var/`, never the session scratchpad,** because Pest derives a test's namespace from its realpath.
+- **Read a 422 with no visible cause from the latest profile under `var/tests/<run>/cache/<env>/<platform>/profiler/`** (`gzdecode`, `unserialize`, then the validator collector), because the collector holds the violations the response did not show.
 
 Background: `docs/internals/testing.md`.

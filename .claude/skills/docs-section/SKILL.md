@@ -9,7 +9,9 @@ What a page must be is in the rule files below, and this skill is the order of w
 Read each that covers the page whole before the first edit, because the rule hook can deliver one and only point to the others:
 
 - `.claude/rules/public-docs-writing.md`: what the pages owe, page types, page shape, examples, voice;
-- `.claude/rules/public-docs.md`: placement, the navigation list, the `<Example>` tag, example kinds, previews, checks;
+- `.claude/rules/public-docs.md`: placement, the `<Example>` tag, example kinds, previews, checks;
+- `.claude/rules/public-docs-navigation.md`: the navigation list, its groups and their order;
+- `.claude/rules/public-docs-page-types.md`, for the introduction, a getting-started page, a package overview or a testing page: its shape;
 - `.claude/rules/public-docs-examples.md`: what an example file calls, names and declares, and how its code is laid out;
 - `.claude/rules/public-docs-forms.md`, for a page under `forms/`: the homes of the fields' shared names, the Field features and Validation shapes, a field page's feature tags.
 
@@ -29,8 +31,8 @@ Run steps 1 to 6 either way.
 A page that does not exist yet is created at step 3, before its first section is written, in this order:
 
 - **a.** `ls` the folder the page goes in, and read one page of the same type for its frontmatter and `<Example>` tags, never for its wording, because an older page can predate the rules.
-- **b.** Create the page from its type's line under "Page types" in the writing rule, or for Field features and Validation under "Shapes" in the forms rule; a component page starts from the skeleton at the end of this skill.
-- **c.** Add the page to `docs/public/navigation.yaml`, because the compile fails on a page the list lacks; what the list accepts and where the page goes in it are in the "List every page" and "Order the groups" lines under "Pages" in `public-docs.md`. Then add a link to it on each page that lists its siblings: the introduction (`docs/public/index.md`), and its package's overview (`<package>/index.md`) when that exists.
+- **b.** Create the page from its type's line under "Page types" in the writing rule or in `public-docs-page-types.md`, or for Field features and Validation under "Shapes" in the forms rule; a component page starts from the skeleton at the end of this skill.
+- **c.** Add the page to `docs/public/navigation.yaml`, because the compile fails on a page the list lacks; what the list accepts and where the page goes in it are in `public-docs-navigation.md`. Then add a link to it on each page that lists its siblings: the introduction (`docs/public/index.md`), and its package's overview (`<package>/index.md`) when that exists.
 - **d.** Write the opening, then the first section (the capability most applications set) by the parts of step 3. A field page names its class in the frontmatter's `component` key, from which the compiler writes its feature tags ("Shapes" in the forms rule).
 
 Each further section of that page is another run, so list the names that still need one under "Names left".

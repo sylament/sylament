@@ -6,7 +6,7 @@ description: Who a public docs page is for, what it owes, and its shape, its exa
 # Public docs writing rules
 
 A page is written for a Symfony developer who builds an application with Sylament and may never have used Filament.
-Placement, frontmatter, links, tags, example kinds, previews, checks and verifying names in the source are in `public-docs.md`, example files in `public-docs-examples.md`; when a change owes a section is in `CLAUDE.md`, and how to write one in the `docs-section` skill.
+Placement, frontmatter, links, tags, example kinds, previews, checks and verifying names in the source are in `public-docs.md`, example files in `public-docs-examples.md`, and the shapes of the introduction, the getting-started pages, a package overview and a testing page in `public-docs-page-types.md`; when a change owes a section is in `CLAUDE.md`, and how to write one in the `docs-section` skill.
 
 ## What the pages owe
 
@@ -22,11 +22,8 @@ Placement, frontmatter, links, tags, example kinds, previews, checks and verifyi
 A page's path tells its type.
 
 - **Component page** (`<package>/<component>.md`): a first sentence saying what the component is and which package provides it, a sentence on creating it, the smallest example, then one `##` per capability.
-- **Package overview** (`<package>/index.md`, titled with the package's name): what the package builds, where it lives in an application, one realistic example (a form as an application builds it) using only names its listed pages explain, and a linked list of its pages, within one screen.
-- **Testing page** (`<package>/testing.md`): one `##` per task, then `## All testing methods` as a table; its code is fenced, because no example kind runs a test.
 - **Guide** (a folder of its own, such as `styling/`): one task that crosses packages.
-- **Coming from Filament:** what carries over, what Symfony provides instead and the names that differ, and never a row for what was not ported.
-- **List every new page in the navigation list as `public-docs.md` says, and create a folder only with its first real page,** because an empty group promises pages that do not exist.
+- **List every new page in the navigation list as `public-docs-navigation.md` says, and create a folder only with its first real page,** because an empty group promises pages that do not exist.
 
 ## Page shape
 

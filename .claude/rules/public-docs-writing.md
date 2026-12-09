@@ -1,29 +1,31 @@
 ---
 paths:
   - "/docs/public/**/*.md"
-description: Who a public docs page is for, what it owes, and its shape, its examples and its voice.
+description: Who a public docs page is for, what it owes, which page each name lives on, and its shape and voice.
 ---
 # Public docs writing rules
 
 A page is written for a Symfony developer who builds an application with Sylament and may never have used Filament.
-The other `.claude/rules/public-docs*.md` files hold placement, examples, navigation and the special page types, the `docs-section` skill lists them and the order of work, and `CLAUDE.md` says when a change owes a section.
+The page types are in `public-docs-page-types.md` and the sentences around an example in `public-docs-examples.md`; the `docs-section` skill lists every rule file and the order of work, and `CLAUDE.md` says when a change owes a section.
 
 ## What the pages owe
 
 - **Document every name an application developer types to build with Sylament, once its trail row is done:** a component's `make()` and fluent methods, the properties and methods of a class an application extends (`$title`, `content()`, `getHeaderActions()`), the constants it passes (`Color::Teal`), closure-injection names, config keys, console commands, `<twig:>` tags and their props, global Twig functions (`sylament_styles()`), color names and `--sy-` tokens, the interfaces an application implements and the testing helpers, because a name no page shows can only be found by reading the source.
-- **Give each name one home, the page of the class or concept that declares it:** a name the components of one kind share belongs on the kind's shared pages, as `public-docs-forms.md` assigns them for fields, one that a few components share on its concept's page or else on the page of the most used component that has it, a closure-injection name every closure of a context receives (`$get`, `$state`, `$record`) on its concept's page, and one only a single method's closure receives (`$search`, `$data`) in that method's section; other pages name a shared method in the section it fits, linked to its home once the home explains it (a field page leaves it to its feature tags), and any page may use a name in an example without explaining it again, because the copy nobody updates is the one that goes stale.
 - **Leave a section whose home page does not exist yet where it is,** because only a docs pass creates a page, and removing the section would leave its names on no page.
 - **Document no getter that reads back what a fluent method set (`getLabel()`, `isRequired()`) and no `@internal` member, and keep the names used to restyle or override (blocks, partial paths, `sy-` classes, render hooks, controller identifiers, browser events) for the customization pages, which a docs pass creates,** because what a page names is what developers come to rely on.
 - **Describe only what the code does today, and of a trail row still in progress only its done part: no "coming soon", "planned", "not yet" or "added in" note, no mention of a feature Sylament lacks, no list of what is still to do, written or generated, and no sentence or step on Sylament's version or release status,** because a promise turns false when the plan changes, and the compiler writes the pre-1.0 notice (`public-docs.md`).
 - **Name Filament only on `getting-started/coming-from-filament.md`, in the introduction's one sentence that links to it and in the navigation list; everywhere else never compare with it, explain a difference from it or expect the developer to know it, and name the real owner of a thing** (the palettes are Tailwind's), because most Symfony developers have never used Filament.
 
-## Page types
+## Homes
 
-A page's path tells its type.
-
-- **Component page** (`<package>/<component>.md`): a first sentence saying what the component is and which package provides it, a sentence on creating it, the smallest example, then one `##` per capability.
-- **Guide** (a folder of its own, such as `styling/` or `live-components/`): one task that crosses packages.
-- **List every new page in the navigation list as `public-docs-navigation.md` says, and create a folder only with its first real page,** because an empty group promises pages that do not exist.
+- **Give each name one home and explain it only there: another page names it in the section it fits, linked to its home once the home explains it, and any page may use it in an example,** because the copy nobody updates is the one that goes stale.
+- **Home a name one class declares on that class's page,** because a developer looks for a method where its class is documented.
+- **Home a name every component of a kind has (its base class declares it, as `Field` does) or several components of the kind share through a trait on the kind's features page,** because a developer of any component looks for it in one place.
+- **Home a name that serves one task across components (constraints, a grid placement, a state hook) on that task's concept page, and a closure-injection name every closure of a context receives (`$get`, `$state`, `$record`) on its context's concept page,** because a developer looks for every name of a task in one place.
+- **Home a family of names whose examples need one kind of component (the options family) on its most used component's page, and a name that acts only inside another component (a field inside a repeater) on that component's page,** because their examples need that component.
+- **Keep a name that behaves differently per component on each component's page,** because one shared section would fill with "on Select, it instead" sentences.
+- **Home a name that components of several kinds share (`color()`, `icon()`) on its concept's page when one exists, else on the page of the most used component that has it, and a name only one method's closure receives (`$search`, `$data`) in that method's section,** because no kind's page owns it.
+- **Let a package's docs rule bind these homes to its pages (`public-docs-forms.md` for fields),** and follow it where it differs, because it names the real pages.
 
 ## Page shape
 
@@ -39,13 +41,6 @@ A page's path tells its type.
 - **Label a link with the title of the page it opens, and link a target once per page outside a closing table and an overview's list of pages,** because link text is read without its sentence.
 - **End a page on its last section, with no closing links or summary,** because a page stops when its task is done.
 
-## Examples
-
-- **Show PHP a developer copies as an `<Example>`, `no-preview` where no preview can show it, and fence only what is not PHP (a console command, YAML, CSS) and a test, checking every name in a fence by hand,** because only an example is compiled.
-- **Make the last sentence before every `<Example>` tag say what the example shows and what the user sees, with `submit` what your code receives, naming `default()` where it only seeds the preview, and never point at an example or a preview with "below", "above" or "as shown",** because the Markdown copy of a page, which AI agents read, holds the code and no preview.
-- **Say in the sentence after an example how its preview differs from an application: what it lacks (a stored upload, a signed-in user) and what its host sets unshown (a `record` entity),** because a developer otherwise takes the preview for the code: "The preview binds the form to a post."
-- **Put one command per line in a console block, with an empty line between commands,** because each reads as its own step, and a copied block still runs.
-
 ## Voice
 
 - **Write "you" for the developer, also when the developer tries a preview, and "the user" for a person using their application, never "the reader", "we", "our" or "let's",** because one sentence often holds both people.
@@ -55,7 +50,6 @@ A page's path tells its type.
 - **Write plain statements, with no jokes, metaphors, exclamation marks or contractions (don't, it's),** because developers skim for facts and many read English as a second language.
 - **Write about the thing and never about the text: no "This page", "In this guide" or closing summary,** because text about the text delays the answer.
 - **Spell in American English (color, behavior, labeled),** because Symfony's documentation does, and one dialect can be checked.
-- **Write a minimum version as `PHP 8.5+`, never "8.5 or a later 8.x release",** because it is the form developers expect, and Composer names the next major itself.
 - **Write "for example" and "that is", never "e.g." or "i.e.",** because the abbreviations are misread.
 - **Write every class, method, property, argument and config key as inline code, a method with its parentheses and without its class (`label()`) unless called statically (`TextInput::make()`) or two classes on the page share its name,** because code font marks what to type.
 - **Define a Sylament term where a page first uses it, and link to Symfony's, Twig's or Doctrine's documentation for what they own,** because the developer knows Symfony and not this toolkit.

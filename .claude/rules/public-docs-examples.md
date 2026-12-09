@@ -1,12 +1,20 @@
 ---
 paths:
+  - "/docs/public/**/*.md"
   - "/docs/public/**/*.php"
   - "/docs/public/**/*.html.twig"
-description: What an example file of the public docs calls, names and declares, and how its code is laid out.
+description: The sentences around a public docs example, and what an example file calls, names and declares, and how its code is laid out.
 ---
 # Public docs examples rules
 
-These lines govern the example files under `docs/public/`; the sentences around an example are in `public-docs-writing.md`, and the `<Example>` tag, the example kinds and the shapes the compile refuses in `public-docs.md`.
+These lines govern the example files under `docs/public/` and the sentences a page writes around them; the `<Example>` tag, the example kinds and the shapes the compile refuses are in `public-docs.md`.
+
+## The sentences around an example
+
+- **Show PHP a developer copies as an `<Example>`, `no-preview` where no preview can show it, and fence only what is not PHP (a console command, YAML, CSS) and a test, checking every name in a fence by hand,** because only an example is compiled.
+- **Make the last sentence before every `<Example>` tag say what the example shows and what the user sees, with `submit` what your code receives, naming `default()` where it only seeds the preview, and never point at an example or a preview with "below", "above" or "as shown",** because the Markdown copy of a page, which AI agents read, holds the code and no preview.
+- **Say in the sentence after an example how its preview differs from an application: what it lacks (a stored upload, a signed-in user) and what its host sets unshown (a `record` entity),** because a developer otherwise takes the preview for the code: "The preview binds the form to a post."
+- **Put one command per line in a console block, with an empty line between commands,** because each reads as its own step, and a copied block still runs.
 
 ## What an example calls
 

@@ -60,8 +60,8 @@ It owes the name once its trail row is done, because a developer takes a page as
 Each name is explained on one page, the page of the class or concept that declares it, and every other page links there.
 Django's guide for documentation writers asks for the same thing, a link to the reference in place of a second copy, because the copy nobody updates is the one that goes stale.
 A closure-injection name that every closure of a context receives (`$get`, `$set`, `$state`, `$record`) is explained once, on its concept's page, while a name that only one method's closure receives (`$search` for `getSearchResultsUsing()`, `$data` for `createOptionUsing()`) is that method's contract, which only its section can state: `getOptionLabelFromRecordUsing()`'s `$record` is the related entity, not the form's record.
-A method that only a few components share has no declaring page of its own, so its home is the page of its concept when one exists, and otherwise the page of the most used component that has it; the others name it in the section it fits, linked to its home, which keeps the method findable on each page without a second explanation.
-Form fields are the exception, for the reasons in [Why shared field features have one page](#why-shared-field-features-have-one-page).
+A method that components of several kinds share has no declaring page of its own, so its home is the page of its concept when one exists, and otherwise the page of the most used component that has it; the others name it in the section it fits, linked to its home, which keeps the method findable on each page without a second explanation.
+The names that the components of one kind share are the exception, for the reasons in [Why a kind's shared names have one page](#why-a-kinds-shared-names-have-one-page).
 Another page may still use the name in an example, since an example shows where a feature fits and explains nothing.
 A section that sits on a page other than its home, because its home has not been written, stays there until a docs pass writes that page: moving it nowhere would leave its names on no page at all.
 
@@ -71,7 +71,10 @@ A method an application overrides in a class it extends, such as a page's `getHe
 `@internal` members carry no promise at all.
 The names an application uses to restyle or override a component (blocks, partial paths, `sy-` classes, render hooks, controller identifiers, browser events) are promised names with a different reader, the developer who customises, and they get pages of their own so that a component page stays the length of what most applications need.
 
-## Why shared field features have one page
+## Why a kind's shared names have one page
+
+A component inherits most of its names from its kind's base class and shares many of the rest with a few siblings through traits: a form field from `Field`, a table column from `Column`, a filter from `BaseFilter`, an action from `Action`.
+Form fields met the problem first, and the answer below became the rule for every kind: a features page per kind holds what its components share, and a concept page holds a task that crosses them, so the homes do not depend on which component pages happen to exist.
 
 A form field inherits most of its names from `Field` and shares many of the rest with a few other fields through traits: affixes, read-only, trimming, a step, attributes on the input.
 Homed on the most used component that has them, those names moved whenever a page was written, had no home while that component had no page, landed on Select for features that act only inside a repeater, and filled each other composer's page with a row per name (twelve for affixes alone).
@@ -93,7 +96,8 @@ The fields a section names are a fact the code also holds, so `tests/Architectur
 Of the names every schema component has, one about the field itself (`id()`, `extraAttributes()`) belongs on Field features, one that places a component in a grid (`columnSpan()`) on the Layout page, and a state hook (`afterStateUpdated()`, `formatStateUsing()`) on the forms concept pages, because a developer looks for each beside the grid or the state it changes; a concept page applies to every field, so it takes no tag.
 Three kinds of names stay off the page: the options family on Select until a second option field has a page, since its examples need an option field; a name that behaves differently per field, since a shared section would fill with exceptions; and a name that acts only inside a repeater, which belongs to the Repeater page.
 A constraint that only one field has (`FileUpload`'s `maxSize()`) stays on that field's page, as a kind of input such as `email()` does, because its example needs that field.
-A feature graduates to a page of its own once its section passes about one screen, and the page splits past about 250 lines, 20 sections or 20 previews, the sizes past which a reference page stops being skimmable on a phone, whose table of contents is a dropdown.
+A feature graduates to a page of its own once its section passes about one screen, and a features or concept page splits past about 250 lines, 20 sections or 20 previews, the sizes past which a reference page stops being skimmable on a phone, whose table of contents is a dropdown.
+A component page has no such limit, because every section on it is its own component's, and a split would separate a component from its names; only a section past one screen leaves it, as a page of its own.
 The preview limit stands beside the line limit because one section can hold several previews and a preview is far taller than its Markdown lines, so the lines alone do not bound what a phone reader scrolls; it is 20, the count Field features holds, since splitting that page would end the one place for every field feature.
 
 ## Why every name lives in its feature's section

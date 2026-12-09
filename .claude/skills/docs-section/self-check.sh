@@ -11,11 +11,11 @@ for page in "$@"; do
     check() { echo "== $1"; shift; grep "$@" "$page"; }
     voice() { echo "== $1"; shift; sed -E 's/"[^"]*"/""/g' "$page" | grep "$@"; }
 
-    echo "######## $page"
+    echo "######## $page (voice checks skip \"quoted text\"; a hit in inline code or a fence is no finding)"
     voice 'person: "you" and "the user" only' -nwiE "the reader|we|our|let['’]s"
     voice '"must" or "can", present tense' -nwiE 'should|will'
     voice 'banned words' -nwiE 'basically|clearly|easy|easily|just|obviously|of course|simply|trivial'
-    check 'pointing at an example or a preview' -nwiE 'below|above|as shown'
+    check 'pointing at an example or a preview (a finding only then; placing something on the user'"'"'s screen, keep it or write "beneath")' -nwiE 'below|above|as shown'
     check 'abbreviations' -niE '(e\.g|i\.e)\.'
     voice 'contractions' -niE "n['’]t|[a-z]['’](re|ll|ve|d|m)([^a-z]|$)"
     voice 'contractions with "is"' -nwiE "(it|that|there|here|what)['’]s"
@@ -25,9 +25,10 @@ for page in "$@"; do
     check 'Filament' -n 'Filament'
     check 'the future' -nwiE 'coming soon|planned|not yet|added in'
     check 'text about the text' -nE '[Tt]his (page|guide|section)'
-    echo '== lines over 25 words'
+    echo '== lines over 25 words (a sentence to split, or two sentences that each need a line)'
     awk '!/^\|/ && NF > 25 { print FILENAME ":" NR ": " NF " words" }' "$page"
     echo "== callouts (at most 2): $(grep -c '^> \[!' "$page")"
+    echo '== not checked: names in the example files (foo, bar, test), and most of "Page shape" and "Voice"'
 done
 
 exit 0

@@ -1,0 +1,39 @@
+# Component page skeleton
+
+The shape a new component page starts from (`SKILL.md`, step b of a docs pass); every line in angle brackets is replaced.
+
+```markdown
+---
+title: <The component's name in words, in sentence case>
+description: <One line on what the component is for.>
+component: <On a field page, its class, such as Sylament\Forms\Components\Select.>
+---
+
+`<Class>` is <what the component is>, and the <package> package (`sylament/<package>`) provides it.
+
+Create one with `<Class>::make()`<, and what its argument names when it takes one>.
+
+<What the smallest example sets and what the user sees.>
+
+<Example name="<package>/<topic>/simple" />
+
+## <Gerund phrase holding the capability's own word>
+
+<Subject sentence: the names and what they change for the user.>
+
+<A fact the example does not show, a paragraph each.>
+
+<The sentence before the tag.>
+
+<Example name="<package>/<topic>/<capability>" />
+
+<The sentence after the tag, when the preview differs from an application.>
+
+<The sentence before a rarer name's example: what it sets and what the user sees.>
+
+<Example name="<package>/<topic>/<rarer-capability>" />
+
+| Method | What it does |
+| --- | --- |
+| `<method no preview can show>()` | <One clause.> |
+```

@@ -4,7 +4,7 @@ The shape a new component page starts from (`SKILL.md`, step b of a docs pass); 
 
 ```markdown
 ---
-title: <The component's name in words, in sentence case>
+title: <The component's name in words, in sentence case; when that name is its kind's own (`Filter`) or reads bare beside the kind's page (`Indicator`), what the user sees, in the singular (`Checkbox filter`, `Filter indicator`)>
 description: <One line on what the component is for.>
 component: <On a field page, its class, such as Sylament\Forms\Components\Select.>
 ---

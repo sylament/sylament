@@ -75,6 +75,7 @@ Another page may still use the name in an example, since an example shows where 
 A section that sits on a page other than its home, because its home has not been written, stays there until a docs pass writes that page: moving it nowhere would leave its names on no page at all.
 
 What the pages name is what developers come to rely on, which is also how Symfony UX defines the public surface of Live Components, so the choice of what a page names is deliberate.
+A setter that only `make()` calls with its argument (a filter's `name()`) is no name either: the developer types the value in `make()`, whose sentence says what it names.
 A getter reads back what a fluent method set; an application configures a component and Sylament's templates read it, so a page that listed getters would name twice as much and show nothing more that a developer types to build.
 A method an application overrides in a class it extends, such as a page's `getHeaderActions()`, is typed by the developer and is owed whatever its prefix.
 Which methods an application overrides is the seam definition of the stability rules (`docs/internals/stability.md`), so a page owes what the promise covers and no more: a class like `Resource` has some fifty overridable methods, and its machinery, which is no seam, belongs under `@internal`, not on a page.
@@ -88,6 +89,7 @@ The names an application uses to restyle or override a component (blocks, partia
 A component inherits most of its names from its kind's base class and shares many of the rest with a few siblings through traits: a form field from `Field`, a table column from `Column`, a filter from `BaseFilter`, an action from `Action`.
 Form fields met the problem first, and the answer below became the rule for every kind: a features page per kind holds what its components share, and a concept page holds a task that crosses them, so the homes do not depend on which component pages happen to exist.
 Each component has a page of its own beside its kind's features page, a table column or a filter as much as a field or a prebuilt action, so a component's own names never wait for a sibling's page or move when one is written; one page for all of a kind's components was weighed and dropped for that reason.
+Such a page takes its class's name as its title, unless the class is named after its kind or reads bare beside the kind's page, where the title names what the user sees in the singular (`Filter` gives "Checkbox filter", `Indicator` "Filter indicator"), because the sidebar lists it beside the kind's features page.
 
 A form field inherits most of its names from `Field` and shares many of the rest with a few other fields through traits: affixes, read-only, trimming, a step, attributes on the input.
 Homed on the most used component that has them, those names moved whenever a page was written, had no home while that component had no page, landed on Select for features that act only inside a repeater, and filled each other composer's page with a row per name (twelve for affixes alone).
@@ -155,6 +157,7 @@ A subgroup holds pages only, one level deep, which Starlight's sidebar nests as 
 ## Why headings are gerund or noun phrases
 
 A heading is read alone, in the sidebar, in a search result and by an AI retriever that matches a question against heading text, so it holds the feature's own word and is never a generic label such as "Usage".
+That word is one of its main method's name (`placeholder()` gives "Setting the placeholder", not "Setting the empty option"), because only the code fixes it, so two writers pick the same heading and anchor, and a developer searches for the word they type.
 Every guide that prescribes a heading's form separates sections that show how to do something from sections that define or list, and none heads a definition with a task.
 For the task sections the guides disagree on the verb: Google's developer style guide and Diátaxis prefer the infinitive or the imperative, while GitHub's content model requires the gerund and Symfony's own documentation uses it ("Creating Form Classes", "Rendering Forms").
 The gerund was chosen because the pages are written for Symfony developers, who read that form in Symfony's documentation, and because Google's objection to it is translation, which pages published in English only do not have.

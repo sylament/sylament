@@ -58,8 +58,8 @@ Follow `owed.md` beside this skill, steps 1.1 to 1.7: the names the declaring cl
    grep -rlE '^ +use ([A-Za-z]+\\)*<Trait>( \{|;)' packages/*/src
    ```
 
-   The pattern matches the trait's short name, and several packages declare a trait of one name (`HasActions`, `HasLabel`), so keep a file only when its `use` import, or its own namespace when it imports none, leads to your trait's file.
-   Read the hits before counting them: a hit that is a trait counts as its own composers (rerun the grep for it), and an abstract class as its concrete subclasses.
+   The pattern matches the trait's short name, and several packages declare a trait of one name (`HasActions`, `HasLabel`), so keep a file only when its `use` import, or its own namespace when it imports none, leads to your trait's file: ``grep -rlE '^use <its namespace, each backslash doubled>\\<Trait>;' packages/*/src``, plus the files of the trait's own namespace that use it unimported.
+   Read the hits before counting them: a hit that is a trait counts as its own composers (rerun the grep for it), an abstract class as its concrete subclasses, and a kind's base class, abstract or not (`BaseFilter`), as the kind's components.
 
    - one class: that class's page;
    - components of one kind: by the homes rule, the kind's features page or the concept, family or per-component home a line there gives it, and for fields the forms rule's "Homes"; a component of another kind that also composes the trait names it on its own page, linked there;
@@ -102,10 +102,10 @@ When another session shares the checkout, give `docs:check` your own `SYLAMENT_D
 
 ## 6. Fix stale mentions
 
-Grep every name of the unit across pages and example files, and for a new page its class too, as step 2.1 does without `--include`: ``grep -rnE '(->|::|`)<name>\(' docs/public``, and a property with ``grep -rnF '`$<name>`' docs/public``. For a new page whose subject is a Sylament term (a resource, a panel), grep the term in prose too (``grep -rniwE '<term>s?' docs/public --include='*.md'``): its first use on each page where it means the subject is a mention below.
+Grep every name of the unit across pages and example files, and for a new page its class too, as step 2.1 does without `--include`: ``grep -rnE '(->|::|`)<name>\(' docs/public``, and a property with ``grep -rnF '`$<name>`' docs/public``. For a new page whose subject is a Sylament term (a resource, a panel), grep the term in prose too (``grep -rniwE '<term>s?' docs/public --include='*.md'``): its first use on each page where it means the subject is a mention below, save on the introduction's `## Packages` lines, whose links `public-docs-page-types.md` fixes.
 
 - **A sentence or an example the change made false:** fix it in the same change.
-- **A row or a mention on another page that lacks the link to the section you wrote:** add the link.
+- **A row or a mention on another page that lacks the link to the section you wrote:** add the link, and on a row that names several components (a Coming from Filament row), one link per component whose home explains the name.
 - **A second explanation of the name on a page that is not its home:** report it, and leave that page's wording alone.
 
 ## Hand back

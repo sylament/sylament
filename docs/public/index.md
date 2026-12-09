@@ -4,7 +4,8 @@ description: Forms, tables, actions and admin panels for Symfony, described in P
 ---
 
 Sylament is a server-driven UI framework for Symfony.
-You describe forms, tables, actions and admin panels as PHP objects, and Sylament renders them with Twig and keeps them live with Symfony UX Live Components.
+You describe forms, tables, actions and admin panels as PHP objects.
+Sylament renders them with Twig and keeps them live with Symfony UX Live Components.
 To add it to an application, read [Installation](getting-started/installation.md).
 If you have used Filament, [Coming from Filament](getting-started/coming-from-filament.md) lists what carries over and the names that differ.
 

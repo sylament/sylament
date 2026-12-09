@@ -16,7 +16,7 @@ Its sidebar starts hidden and opens through its toggle.
 ## Declaring the page class
 
 Mark the class with `#[AsLiveComponent]`, with no arguments: the panel names the live component itself.
-The example declares it in the `App\Sylament\Pages` namespace, the one a panel discovers.
+The example declares it in the `App\Sylament\Pages` namespace.
 
 ## Titling the page
 

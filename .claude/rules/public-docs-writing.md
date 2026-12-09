@@ -22,7 +22,7 @@ Placement, frontmatter, links, tags, example kinds, previews, checks and verifyi
 A page's path tells its type.
 
 - **Component page** (`<package>/<component>.md`): a first sentence saying what the component is and which package provides it, a sentence on creating it, the smallest example, then one `##` per capability.
-- **Guide** (a folder of its own, such as `styling/`): one task that crosses packages.
+- **Guide** (a folder of its own, such as `styling/` or `live-components/`): one task that crosses packages.
 - **List every new page in the navigation list as `public-docs-navigation.md` says, and create a folder only with its first real page,** because an empty group promises pages that do not exist.
 
 ## Page shape

@@ -15,7 +15,7 @@ Sylament requires a Symfony application with:
 - [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html) and [StimulusBundle](https://symfony.com/bundles/StimulusBundle), with StimulusBundle's recipe applied
 
 Symfony Flex registers Sylament's bundles in `config/bundles.php`, and adds its JavaScript libraries to `importmap.php` and its Stimulus controllers to `assets/controllers.json`.
-StimulusBundle's recipe creates `assets/stimulus_bootstrap.js` and its entry in `importmap.php`, which `sylament:install` needs.
+StimulusBundle's recipe creates `assets/stimulus_bootstrap.js` and the `@symfony/stimulus-bundle` entry of `importmap.php`, which `sylament:install` needs.
 In a new application, `composer require webapp` installs and configures DoctrineBundle, AssetMapper and StimulusBundle.
 To create one, see [Installing & Setting up the Symfony Framework](https://symfony.com/doc/current/setup.html).
 
@@ -30,9 +30,9 @@ composer require sylament/panels
 php bin/console sylament:install --panels
 ```
 
-`sylament:install --panels` then sets up the panel in five steps:
+`sylament:install --panels` then sets up the panel:
 
-1. It checks StimulusBundle's setup, and stops when `assets/stimulus_bootstrap.js` or its entry in `importmap.php` is missing.
+1. It checks StimulusBundle's setup, and stops when `assets/stimulus_bootstrap.js` or the `@symfony/stimulus-bundle` entry of `importmap.php` is missing.
 2. It creates `assets/sylament.js`, which imports `assets/stimulus_bootstrap.js`, and declares it in `importmap.php` as the `sylament` entrypoint.
 3. It creates `config/routes/sylament_panels.yaml`, which imports the routes of every panel.
 4. It asks "What is the panel's ID?" and offers `admin`, the ID the next steps use; the ID is also the panel's path.

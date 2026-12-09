@@ -114,6 +114,8 @@ Typing "grace@" in the author field finds Grace Hopper by email address.
 
 <Example name="forms/select/search-properties" record="Post" />
 
+The preview binds the form to a post.
+
 | Method | What it does |
 | --- | --- |
 | `forceSearchCaseInsensitive()` | Makes the database search ignore case. |
@@ -240,4 +242,4 @@ The shipping field shows each long label on one line, ending in an ellipsis wher
 
 | Method | What it does |
 | --- | --- |
-| `transformOptionsForJsUsing()` | Replaces how the options become the list the dropdown control receives: the closure receives them as `$options` and returns one entry per option, with its `label`, `value` and `isDisabled`. |
+| `transformOptionsForJsUsing()` | Replaces how the options become the dropdown control's list. The closure receives them as `$options` and returns one entry per option, with its `label`, `value` and `isDisabled`. |

@@ -12,11 +12,12 @@ The example is a contact form whose "Send" button checks its three fields and ha
 
 `schemas()` names the component's schemas, and the method of each name, here `form()`, receives that schema and returns it with its components.
 `statePath('data')` keeps the fields' values in the `$data` property, which must be writable, because the browser writes into it each value the user types.
-`mount()` fills the schema once with `getSchema('form')->fill()`, which gives `$data` a key for each field and applies their defaults; without it, the browser cannot write the first value.
+`mount()` fills the schema once with `getSchema('form')->fill()`, which gives `$data` a key for each field and applies their defaults.
+Without it, the browser cannot write the first value the user types.
 `getSchema('form')->getState()` checks the fields' constraints and returns their values, keyed by field name, or shows each violation beneath its field and stops the action.
 Render the component in any template of your application with `<twig:ContactForm />`.
 `submit()` runs on your server through the live route under `/_components`, which an `access_control` rule on the page's path does not reach.
-[Installation](../getting-started/installation.md#restricting-access-to-the-panel) shows the rule that does.
+A rule on `/_components` covers every Live Component, so a component that only some users may use checks access in its own actions.
 
 ## Rendering the schema in the template
 

@@ -3,7 +3,7 @@ title: Modals
 description: Ask the user for confirmation or for values before an action runs.
 ---
 
-A confirmation modal asks the user before an action runs, and the actions package (`sylament/actions`) provides it.
+A modal asks the user for a confirmation or for values before an action runs, and the actions package (`sylament/actions`) provides it.
 An `Action` is a button that runs your code: create one with `Action::make()` and its name, and give the code to `action()` as a closure.
 `requiresConfirmation()` opens the modal when the user clicks the button, and the closure runs only once the user confirms.
 The example shows a red "Delete post" button whose modal asks before anything is deleted, and confirming it shows a "Post deleted" notification.

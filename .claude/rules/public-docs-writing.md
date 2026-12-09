@@ -19,7 +19,7 @@ The page each owed name lives on, its home, is in `public-docs-homes.md`; the `d
 ## Page shape
 
 - **Give a page one purpose, named by its title and by its first sentence,** because a developer arrives from a search and has read no other page.
-- **Show the smallest working example before the first `##`, or directly under the first one on a page of several components, and on a features page as its first `###`'s main example,** because most developers start from the example.
+- **Show the smallest working example before the first `##`, and on a features page as its first `###`'s main example,** because most developers start from the example.
 - **Head a section that shows how to do something with a gerund phrase holding the feature's own word (`## Validating the length`), and one that defines or lists with a noun phrase (`## What a color can be`), in sentence case, never "Introduction", "Overview", "Basics" or "Usage",** because a heading is read alone in the sidebar, in search and by an AI retriever.
 - **Order sections from what most applications set to what few do, never alphabetically,** because a developer reads down until the need appears.
 - **Open every section with a sentence that names its subject (the class, the method or the concept), never with "it" or "this field",** because a section is often read alone.

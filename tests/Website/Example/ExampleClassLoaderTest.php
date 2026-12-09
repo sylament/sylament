@@ -134,6 +134,7 @@ it('lists the resources, the fixture services and the fixture entities without r
     $filesystem->remove($sourceRoot);
     $filesystem->dumpFile($sourceRoot . '/forms/resource.php', "<?php\n\nuse Sylament\\Panels\\Resources\\Resource;\n\nabstract class ExampleClassLoaderTestBaseResource extends Resource\n{\n}\n\nfinal class ExampleClassLoaderTestResource extends ExampleClassLoaderTestBaseResource\n{\n}\n\nreturn ExampleClassLoaderTestResource::class;\n");
     $filesystem->dumpFile($sourceRoot . '/fixtures/Entity/Lamp.php', "<?php\n\nnamespace App\\Entity;\n\nfinal class Lamp\n{\n}\n");
+    $filesystem->dumpFile($sourceRoot . '/forms/bulb.php', "<?php\n\nnamespace App\\Entity;\n\nfinal class Bulb\n{\n}\n");
     $filesystem->dumpFile($sourceRoot . '/fixtures/Enum/Shade.php', "<?php\n\nnamespace App\\Enum;\n\nenum Shade: string\n{\n    case Dark = 'dark';\n}\n");
     $filesystem->dumpFile($sourceRoot . '/fixtures/DataFixtures/LampFixtures.php', "<?php\n\nnamespace App\\DataFixtures;\n\nfinal class LampFixtures\n{\n}\n");
     $filesystem->dumpFile($sourceRoot . '/fixtures/Directory/LampCatalogue.php', "<?php\n\nnamespace App\\Directory;\n\nfinal class LampCatalogue\n{\n}\n");
@@ -144,7 +145,7 @@ it('lists the resources, the fixture services and the fixture entities without r
     expect(ExampleClassLoader::resourceClasses())->toBe(['ExampleClassLoaderTestResource'])
         ->and(ExampleClassLoader::fixtureServiceClasses())->toBe(['App\Directory\LampCatalogue'])
         ->and(ExampleClassLoader::fixtureEntityClass('Lamp'))->toBe('App\Entity\Lamp')
-        ->and(ExampleClassLoader::fixtureEntityClass('Shade'))->toBeNull()
+        ->and(ExampleClassLoader::fixtureEntityClass('Bulb'))->toBeNull()
         ->and(ExampleClassLoader::fixtureEntityClass('Nope'))->toBeNull()
         ->and(class_exists('ExampleClassLoaderTestResource', autoload: false))->toBeFalse()
         ->and(class_exists('App\Directory\LampCatalogue', autoload: false))->toBeFalse();

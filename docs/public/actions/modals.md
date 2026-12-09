@@ -1,6 +1,6 @@
 ---
 title: Modals
-description: Ask the user for confirmation before an action runs.
+description: Ask the user for confirmation or for values before an action runs.
 ---
 
 A confirmation modal asks the user before an action runs, and the actions package (`sylament/actions`) provides it.
@@ -27,3 +27,13 @@ An action that destroys something takes the `danger` color, one of the names in 
 Canceling the modal closes it without running the closure.
 Confirming it runs the closure on your server, which is the place to delete the post in an application.
 The example's closure sends a notification, which needs `sylament/notifications`, a separate package that `sylament/actions` only suggests.
+
+## Adding a form to the modal
+
+`schema()` places form fields in the action's modal, which then opens when the user clicks the button.
+Submitting the modal checks the fields' constraints and shows each violation beneath its field, and the closure runs only when they pass.
+The closure receives the fields' values as `$data`, an array keyed by field name.
+The example shows an "Invite a member" button whose modal asks for an email address.
+Submitting a valid address shows "Invitation sent to" followed by that address.
+
+<Example name="actions/modals/form" />

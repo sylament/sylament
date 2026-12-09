@@ -1,9 +1,9 @@
 ---
 title: Forms
-description: Fields that collect and validate what the user enters, in panel pages and action modals.
+description: Fields that collect and validate what the user enters, in a panel, an action's modal or a Live Component of your own.
 ---
 
-The forms package (`sylament/forms`) provides the fields of a form, such as text inputs, selects, checkboxes, date pickers and file uploads.
+The forms package (`sylament/forms`) provides fields that collect and validate what the user enters, from text inputs and selects to file uploads.
 Create a field with its class's `make()` method and the name of the value it holds, then configure it with chained methods.
 A field is a schema component: it sits in a schema, the list of components a form renders, beside the sections and tabs of [Layout](../schemas/layout.md).
 The example shows a contact form as an application builds it, in a section of two columns with an icon beside its heading.
@@ -15,20 +15,18 @@ Fill it in and submit, and your code receives one array that holds each field's 
 
 ## Where a form lives
 
-A form can live on a resource's create and edit pages or in an action's modal.
-Both are parts of a panel, the admin area of your application.
-A resource is the set of panel pages that list, create and edit one Doctrine entity.
-Its `form()` method returns the fields of the create and edit pages, which validate the submitted values and save them to the entity.
-An action's `schema()` method places fields in its modal, and its `action()` closure receives the validated values.
-Each field turns the rules its methods set, such as `required()` or `email()`, into constraints of Symfony's validator, which [Validation](validation.md) explains.
-The form shows each violation beneath its field.
+A form lives in a Live Component, which keeps the fields' values between requests and checks their constraints on submit.
+Sylament provides four places for one:
 
-## Fields
+- the create and edit pages of a resource, the panel pages that list, create and edit one Doctrine entity;
+- a page of your own in a panel, as [Pages](../panels/pages.md#adding-a-form-to-the-page) shows;
+- an action's modal, as [Modals](../actions/modals.md#adding-a-form-to-the-modal) shows;
+- a Live Component of your own, outside a panel, as [Rendering a schema in a Live Component](../live-components/schemas.md) shows.
 
-The fields of the forms package, and the features and constraints they share, have these pages:
+## Pages of the forms package
 
+- [Validation](validation.md): the constraints a field checks, such as a required value or a length.
 - [Field features](fields.md): the label, helper text, default value and other features fields share.
 - [Text input](text-input.md): a single-line field for text, email addresses, URLs and passwords.
 - [Select](select.md): a field for choosing one or several options from a list.
 - [Textarea](textarea.md): a multi-line field for longer text such as messages and notes.
-- [Validation](validation.md): the constraints a field checks, such as a required value or a length.

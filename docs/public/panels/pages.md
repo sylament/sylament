@@ -16,7 +16,7 @@ Its sidebar starts hidden and opens through its toggle.
 ## Declaring the page class
 
 Mark the class with `#[AsLiveComponent]`, with no arguments: the panel names the live component itself.
-The example declares it in the `App\Panels\Pages` namespace.
+The example declares it in the `App\Sylament\Pages` namespace, the one a panel discovers.
 
 ## Titling the page
 
@@ -38,3 +38,15 @@ For a translated label, override the static `getNavigationLabel()` and return a 
 `content()` receives the page's schema and returns it with the components the page shows.
 The example's schema holds a section of text, one of the components in [Layout](../schemas/layout.md); form fields and actions fit there as well.
 `getHeaderActions()` returns the actions in the page's header, such as one that asks for confirmation as [Modals](../actions/modals.md) shows.
+
+## Adding a form to the page
+
+Form fields in `content()` make the page a form.
+`statePath('data')` keeps their values in the page's `$data` property, which must be writable, because the browser writes into it each value the user types.
+A header action reads the values with `$this->getSchema('content')->getState()`.
+The call checks the fields' constraints, shows each violation beneath its field, and returns the values when they pass.
+The example shows a "Settings" page with two fields, whose "Save" button stores their values and shows a "Settings saved" notification.
+
+<Example name="panels/pages/settings" />
+
+In the preview, `SiteSettings` stores nothing beyond the request that saves the values.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Panels\Pages;
+namespace App\Sylament\Pages;
 
 use BackedEnum;
 use Sylament\Panels\Pages\Page;

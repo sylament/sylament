@@ -4,28 +4,58 @@ description: Forms, tables, actions and admin panels for Symfony, described in P
 ---
 
 Sylament is a server-driven UI framework for Symfony.
-You describe a screen as PHP objects (a form and its fields, a table and its columns, an action and its modal), and Sylament renders it with Twig and keeps it live with Symfony UX Live Components.
-Sylament is still under active development: until 1.0, any API may change between releases.
+You describe forms, tables, actions and admin panels as PHP objects, and Sylament renders them with Twig and keeps them live with Symfony UX Live Components.
+To add it to an application, read [Installation](getting-started/installation.md).
+If you have used Filament, [Coming from Filament](getting-started/coming-from-filament.md) lists what carries over and the names that differ.
 
-Every preview is rendered by Sylament from the code shown beneath it.
-The previews run against a live Sylament backend, so anything that needs the server works in them as in an application.
-For example, you can open an action's modal and confirm it, and the notification the action sends appears in the corner of the page.
-A preview that needs stored data reads and writes a small blog of posts, authors and tags.
-Where a preview differs from an application, its page says how.
+## How Sylament works
 
-Read [Installation](getting-started/installation.md) to add Sylament to an application.
-If you know Filament, read [Coming from Filament](getting-started/coming-from-filament.md).
+A screen is a tree of PHP objects that you configure with fluent methods.
+A form holds its fields, a table its columns, and an action the modal it opens.
+Each object renders through a [Twig](https://twig.symfony.com/) template, so the browser receives HTML that your server built.
+The objects live inside a [Live Component](https://symfony.com/bundles/ux-live-component/current/index.html), which keeps their state between requests.
+When the user types into a live field, sorts a table or clicks an action, the browser sends a request to that component.
+Your server runs the change, and the page updates with the new HTML.
+Validation therefore runs on your server, through Symfony's [Validator](https://symfony.com/doc/current/validation.html), and an action's code runs there as well.
+What must happen in the browser alone, such as opening a dropdown or previewing an upload, is a [Stimulus](https://stimulus.hotwired.dev/) controller, which StimulusBundle registers.
+The JavaScript and stylesheets reach the browser through [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html).
+Forms and tables work with [Doctrine ORM](https://www.doctrine-project.org/projects/orm.html) entities: a table queries them, and a form reads an entity's properties and writes them back.
 
-## Components and guides
+## Using Sylament with or without a panel
 
-- [Forms](forms/index.md): the fields of a form, and where a form lives in a panel.
-- [Field features](forms/fields.md): the label, helper text, default value and other features form fields share.
-- [Text input](forms/text-input.md): a single-line field for text, email addresses and passwords.
-- [Select](forms/select.md): a field for choosing one or several options from a list.
-- [Textarea](forms/textarea.md): a multi-line field for longer text such as messages and notes.
-- [Validation](forms/validation.md): the constraints a field checks, such as a required value or a length.
-- [Layout](schemas/layout.md): sections and tabs that group the fields of a form.
-- [Table columns](tables/columns.md): a table of records with text columns, badges and formatted prices.
-- [Modals](actions/modals.md): an action that asks for confirmation before it runs.
-- [Pages](panels/pages.md): a page of your own inside a panel, with its place in the sidebar.
+A panel is a complete admin area, with a sidebar, a top bar and pages of your own.
+Its resources list, create and edit your entities.
+It serves its pages under its own path, such as `/admin`, and you configure it in one PHP class, its panel provider.
+Choose a panel for a back office or an internal tool, where the panel's layout and navigation are what the screens need.
+
+Without a panel, Sylament's forms, tables and actions render in your own templates and Live Components.
+Your application then keeps its own layout, routing and security, and Sylament adds only the components you place.
+Choose it for a form or a table that belongs to one of your own pages, such as a contact form or an account page.
+
+One application can have both: a panel for its staff, and forms of its own on its public pages.
+
+## When to use Sylament
+
+Sylament fits an application whose screens are mostly forms, tables and actions over Doctrine entities, built by a team that prefers PHP.
+Each screen is PHP configuration on your server, beside the entities and the constraints it works with.
+
+Every interaction is a request to your server, so the design fits less where a screen must react without one.
+A drawing canvas, a screen that works offline, or a document that several users edit at once needs a JavaScript application in the browser.
+A user on a slow connection also waits for each round trip, where a JavaScript application answers at once.
+
+## Packages
+
+Sylament is split into packages, each one a Symfony bundle that Composer installs.
+
+- Panels (`sylament/panels`): admin areas with navigation, pages of your own and resources over your entities, starting with [Pages](panels/pages.md).
+- [Forms](forms/index.md) (`sylament/forms`): fields that collect and validate what the user enters, from text inputs and selects to file uploads.
+- Tables (`sylament/tables`): tables of records with columns, sorting, searching, filters and pagination, starting with [Table columns](tables/columns.md).
+- Schemas (`sylament/schemas`): the layout components that arrange fields and content, such as sections and tabs, starting with [Layout](schemas/layout.md).
+- Actions (`sylament/actions`): buttons that run your code on your server, with a confirmation or a form in a modal, starting with [Modals](actions/modals.md).
+- Notifications (`sylament/notifications`): short messages that appear in a corner of the page, such as the one an action sends when it is done.
+- Support (`sylament/support`): what every other package builds on, such as icons, colors and the base of every component.
+
+Two guides cross the packages:
+
+- [Rendering a schema in a Live Component](live-components/schemas.md): a form in a Live Component of your own, without a panel.
 - [Colors](styling/colors.md): the palettes components paint with, for the whole application or for one panel.

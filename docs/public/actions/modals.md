@@ -31,7 +31,8 @@ The example's closure sends a notification, which needs `sylament/notifications`
 ## Adding a form to the modal
 
 `schema()` places form fields in the action's modal, which then opens when the user clicks the button.
-Submitting the modal checks the fields' constraints and shows each violation beneath its field, and the closure runs only when they pass.
+Submitting the modal checks the fields' constraints, first in the browser for those it knows, such as a required field, then on your server.
+The closure runs only when they pass.
 The closure receives the fields' values as `$data`, an array keyed by field name.
 The example shows an "Invite a member" button whose modal asks for an email address.
 Submitting a valid address shows "Invitation sent to" followed by that address.

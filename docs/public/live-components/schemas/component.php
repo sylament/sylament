@@ -31,6 +31,11 @@ final class ContactForm implements InteractsWithSchemas
         private readonly ContactInbox $inbox,
     ) {}
 
+    public function mount(): void
+    {
+        $this->getSchema('form')->fill();
+    }
+
     public function schemas(): array
     {
         return ['form'];

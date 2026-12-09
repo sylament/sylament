@@ -20,7 +20,7 @@ final class BlogFixtures
             ['Ada Lovelace', 'ada@example.com'],
             ['Grace Hopper', 'grace@example.com'],
             ['Alan Turing', 'alan@example.com'],
-            ['Katherine Johnson', 'katherine@example.com'],
+            ['Katherine Johnson', 'katherine@freelance.example'],
         ] as [$name, $email]) {
             $author = new Author();
             $author->setName($name);

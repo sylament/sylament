@@ -26,6 +26,11 @@ final class Settings extends Page
         private readonly SiteSettings $settings,
     ) {}
 
+    public function mount(): void
+    {
+        $this->getSchema('content')->fill();
+    }
+
     public function content(Schema $schema): Schema
     {
         return $schema

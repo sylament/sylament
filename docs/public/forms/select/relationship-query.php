@@ -9,5 +9,7 @@ return Select::make('author')
     ->relationship(
         'author',
         'name',
-        modifyQueryUsing: fn(QueryBuilder $query): QueryBuilder => $query->orderBy('record.name'),
+        modifyQueryUsing: fn(QueryBuilder $query): QueryBuilder => $query
+            ->andWhere('record.email LIKE :domain')
+            ->setParameter('domain', '%@example.com'),
     );

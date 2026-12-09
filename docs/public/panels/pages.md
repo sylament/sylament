@@ -43,6 +43,7 @@ The example's schema holds a section of text, one of the components in [Layout](
 
 Form fields in `content()` make the page a form.
 `statePath('data')` keeps their values in the page's `$data` property, which must be writable, because the browser writes into it each value the user types.
+`mount()` fills the schema once with `getSchema('content')->fill()`, which gives `$data` a key for each field and applies their defaults.
 A header action reads the values with `$this->getSchema('content')->getState()`.
 The call checks the fields' constraints, shows each violation beneath its field, and returns the values when they pass.
 The example shows a "Settings" page with two fields, whose "Save" button stores their values and shows a "Settings saved" notification.

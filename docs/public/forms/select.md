@@ -75,7 +75,7 @@ The country field lists its first five countries, and typing "slo" finds Slovaki
 Its first argument names the association, and its second the property of the related entity that labels each option.
 The create and edit pages of a resource, which [Forms](index.md#where-a-form-lives) describes, save the chosen entity to the association when they save the record.
 A to-many association needs `multiple()`, and the entity needs an adder and a remover for it, such as `addTag()` and `removeTag()`, as `make:entity` generates them.
-The example shows an author field that lists every author and starts on the post's author, Ada Lovelace.
+The example shows an author field that lists every author, ordered by name.
 
 <Example name="forms/select/relationship" record="Post" />
 
@@ -86,7 +86,7 @@ The preview binds the form to a post.
 > Call those methods after `relationship()`, or the field ignores them.
 
 `relationship()`'s `modifyQueryUsing` closure receives the Doctrine `QueryBuilder` of the options as `$query`, whose root alias is `record`, and returns it changed.
-The author field lists its authors by name, so Alan Turing comes second.
+The author field lists only the authors whose email address ends in `@example.com`, so Katherine Johnson is missing.
 
 <Example name="forms/select/relationship-query" record="Post" />
 
@@ -132,7 +132,7 @@ Create one, and the field selects the new author and lists it with the others.
 The preview binds the form to a post.
 
 `editOptionForm()` adds a button that edits the chosen related entity of a single select in a modal, which opens filled with that entity's values.
-The author field's edit button opens Ada Lovelace's name and email address, and saving a new name renames the option.
+Choose an author, and the edit button beside the field opens that author's name and email address; saving a new name renames the option.
 
 <Example name="forms/select/edit-option-form" record="Post" />
 

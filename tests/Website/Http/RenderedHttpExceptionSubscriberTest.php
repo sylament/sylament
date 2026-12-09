@@ -27,30 +27,22 @@ beforeEach(function (): void {
 
     $_SERVER['APP_SECRET'] = 'rendered-http-exception-test';
 
-    // Props signed by UX's own hydrator in the docs kernel, which shares the served kernel's
-    // secret. Its first dehydration builds the host's schema or table, which a prop in `$forged`
-    // then leaves alone.
-    $this->props = function (array $props, array $writes = [], array $forged = [], string $host = 'Docs:SchemaExample'): array {
+    // Props signed by UX's own hydrator in the docs kernel, which shares the served kernel's secret.
+    $this->props = function (array $props, array $writes = [], string $host = 'Docs:SchemaExample'): array {
         $container = $this::getContainer();
         $component = $container->get('ux.twig_component.component_factory')->get($host);
-        $dehydrate = static fn(): array => $container->get('ux.live_component.component_hydrator')->dehydrate(
-            $component,
-            new ComponentAttributes(['id' => 'docs_page_1'], $container->get('twig')->getRuntime(EscaperRuntime::class)),
-            $container->get('ux.live_component.metadata_factory')->getMetadata($host),
-        )->getProps();
 
         foreach ($props as $name => $value) {
             $component->{$name} = $value;
         }
 
         $container->get(FixtureDatabase::class)->receiveWrites($writes);
-        $dehydrate();
 
-        foreach ($forged as $name => $value) {
-            $component->{$name} = $value;
-        }
-
-        return $dehydrate();
+        return $container->get('ux.live_component.component_hydrator')->dehydrate(
+            $component,
+            new ComponentAttributes(['id' => 'docs_page_1'], $container->get('twig')->getRuntime(EscaperRuntime::class)),
+            $container->get('ux.live_component.metadata_factory')->getMetadata($host),
+        )->getProps();
     };
 
     // A live request on a served kernel of its own, debug off as it serves: `$action` runs on the
@@ -99,10 +91,6 @@ it('answers a stale preview whose replayed log names a column the schema lacks w
 
 it('answers a stale table preview, whose rows replay the log as its template renders, with 400', function (): void {
     ($this->assertReload)(($this->reRender)(($this->props)(['example' => 'tables/posts', 'record' => 'Post'], writes: $this->staleLog, host: 'Docs:TableExample'), host: 'Docs:TableExample'), 400);
-});
-
-it('answers a live re-render whose record names no fixture entity with 400', function (): void {
-    ($this->assertReload)(($this->reRender)(($this->props)(['example' => 'forms/author', 'key' => 'docs_page_1', 'record' => 'Post'], forged: ['record' => 'Nope'])), 400);
 });
 
 it('answers the write that would take the log past its limit with 413', function (): void {

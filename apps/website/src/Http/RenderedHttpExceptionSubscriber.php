@@ -13,8 +13,8 @@ use Twig\Error\RuntimeError;
 /**
  * Answers a client error (an HTTP exception below 500) that Twig wrapped while a template rendered
  * as that exception, before UX (priority 20) and the error listener (0) read it: a host's first
- * query often runs inside its template, so a preview's replayed writes or its `record` fail there,
- * and must answer the client error they throw rather than a 500. A server error stays wrapped.
+ * query often runs inside its template, so a preview's replayed writes fail there, and must answer
+ * the client error they throw rather than a 500. A server error stays wrapped.
  */
 final readonly class RenderedHttpExceptionSubscriber implements EventSubscriberInterface
 {

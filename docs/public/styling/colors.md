@@ -35,7 +35,7 @@ sylament:
 ```
 
 For one panel, pass them to `colors()` in the `panel()` method of its provider.
-The example makes the admin panel's primary color teal.
+The example makes the customer panel's primary color teal.
 
 <Example name="styling/colors/panel" no-preview />
 

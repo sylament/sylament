@@ -6,6 +6,9 @@
 - label: Panels
   pages:
     - panels/pages
+- label: Live Components
+  pages:
+    - live-components/schemas
 - label: Forms
   pages:
     - forms/index

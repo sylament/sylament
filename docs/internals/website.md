@@ -106,6 +106,7 @@ A package's overview is the one exception: inside its group, whose label is the 
 A group without pages is refused, and a folder is created only with its first page, because an empty group in a sidebar promises pages that do not exist.
 
 Inside a package's group, the concept pages come first and the pages of one component kind sit in a subgroup, its features page first, because Forms will hold some twenty fields, and a flat group would bury Validation and the other concept pages beneath them.
+Live Components follows Panels, because the two are the ways to host Sylament's components, and a developer chooses one before reading any package.
 A kind gets its subgroup once it has a page beside its features page, since a subgroup of one page costs a click and helps nobody find anything.
 A subgroup holds pages only, one level deep, which Starlight's sidebar nests as it is given.
 `llms.txt` writes it as an item of its group's list with its pages one level in, so a page listed after it, such as a testing page, still reads as the group's, where a heading of its own would claim that page.
@@ -142,6 +143,7 @@ An example prefers its section's names over other features' calls without a stri
 
 Every call on a fluent builder gets its own line and a nested array one entry per line, because a developer scans an example downward, one setting per line, and the column is narrow: a code block shows at most 87 characters, in a window 1,600 pixels wide or more, and fewer on a laptop, where the page's outline takes room (79 at 1,400 pixels, 65 at 1,280), so a line stays within the 80 characters Google's style guide sets for code samples.
 No check enforces the chain layout.
+A file a command writes, such as the panel provider of `sylament:install`, is shown exactly as the command writes it, its long lines included, and `InstallCommandTest` compares the two, because a shown copy of generated output drifts silently when the stub changes; Rector skips the one rule that would rewrite it.
 PHP-CS-Fixer has no fixer that splits a chain, and Symplify's `MethodChainingNewlineFixer` does not fit: it skips a chain that starts at a static call (`TextInput::make('website')->url()`) or a variable (`$schema->components()`), splits chains the rule keeps (`$this->users->find($id)->getName()`), and runs only inside Easy Coding Standard, whose PHP_CodeSniffer constants it reads.
 A compile check of our own could enforce it, and the owner chose a rule read by eye instead.
 

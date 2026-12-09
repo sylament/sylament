@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveEmptyClassMethodRector;
+use Rector\CodeQuality\Rector\Concat\DirnameDirConcatStringToDirectStringPathRector;
 use Rector\Php85\Rector\Property\AddOverrideAttributeToOverriddenPropertiesRector;
 
 return RectorConfig::configure()
@@ -33,4 +34,6 @@ return RectorConfig::configure()
         AddOverrideAttributeToOverriddenPropertiesRector::class,
         // The anonymous pages' empty mount() signatures are the route placeholders the test mounts.
         RemoveEmptyClassMethodRector::class => [__DIR__ . '/tests/Packages/Panels/Routing/PanelRouteLoaderTest.php'],
+        // The installation page shows the panel provider exactly as sylament:install writes it, which InstallCommandTest pins.
+        DirnameDirConcatStringToDirectStringPathRector::class => [__DIR__ . '/docs/public/getting-started/installation/panel-provider.php'],
     ]);

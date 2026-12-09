@@ -8,6 +8,7 @@ use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Support\Colors\Color;
+use Sylament\Tests\Architecture\Documentation\DocumentationFiles;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\AssetMapper\Exception\RuntimeException as AssetMapperRuntimeException;
 use Symfony\Component\Console\Command\Command;
@@ -199,6 +200,18 @@ it('creates a panel provider under the id it is given, its first letter lowercas
     'a panel beside others' => ['back-office', 'back-office', 'BackOfficePanelProvider', false],
     'a capitalised answer' => ['Reports', 'reports', 'ReportsPanelProvider', false],
 ]);
+
+it('writes the panel provider and the routes file that the installation page shows', function (): void {
+    $tester = $this->installCommand($this->project, panelRegistry: new PanelRegistry([]));
+    $tester->setInputs(['admin']);
+
+    expect($tester->execute(['--panels' => true]))->toBe(Command::SUCCESS);
+
+    $page = DocumentationFiles::repositoryRoot() . '/docs/public/getting-started/installation';
+
+    expect(file_get_contents("{$page}/panel-provider.php"))->toBe(file_get_contents("{$this->project}/src/Panels/AdminPanelProvider.php") . "\nreturn AdminPanelProvider::class;\n")
+        ->and(file_get_contents("{$page}.md"))->toContain("```yaml\n# config/routes/sylament_panels.yaml\n" . file_get_contents("{$this->project}/config/routes/sylament_panels.yaml") . "```\n");
+});
 
 it('writes the discovery calls of the directories and namespaces its panel owns, before the pages, the default panel with no panel id in them', function (string $id, string $class, bool $first, string $directory, string $namespace): void {
     $tester = $this->installCommand($this->project, panelRegistry: $first ? new PanelRegistry([]) : null);

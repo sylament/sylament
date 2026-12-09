@@ -8,17 +8,17 @@ use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 use Sylament\Support\Colors\Color;
 
-final class AdminPanelProvider extends PanelProvider
+final class CustomerPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
         return $panel
-            ->id('admin')
-            ->path('admin')
+            ->id('customer')
+            ->path('customer')
             ->colors([
                 'primary' => Color::Teal,
             ]);
     }
 }
 
-return AdminPanelProvider::class;
+return CustomerPanelProvider::class;

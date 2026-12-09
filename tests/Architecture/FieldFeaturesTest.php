@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Tests\Architecture;
 
 use Sylament\Forms\Components\Concerns\HasAffixes;
+use Sylament\Forms\Components\Concerns\HasExtraInputAttributes;
 use Sylament\Forms\Components\Select;
 use Sylament\Forms\Components\Textarea;
 use Sylament\Forms\Components\TextInput;
@@ -19,7 +20,7 @@ use Sylament\Website\Page\FieldFeatures as FieldFeatureTags;
  */
 
 it('names in each shared section exactly the fields that have its feature', function (): void {
-    expect(FieldFeatures::sectionMismatches(FieldFeatureTags::SECTIONS, array_column(FieldFeatureTags::GROUPS, 'target'), FieldFeatures::sectionPages(), FieldFeatures::fieldsWith(...)))->toBe([]);
+    expect(FieldFeatures::sectionMismatches(FieldFeatureTags::SECTIONS, array_column(FieldFeatureTags::GROUPS, 'target'), FieldFeatures::sectionPages(), FieldFeatures::fieldsWith(...), array_keys(FieldFeatures::fields())))->toBe([]);
 });
 
 it('names its field as the component of each field page', function (): void {
@@ -30,15 +31,19 @@ it('names its field as the component of each field page', function (): void {
 });
 
 it('finds a section that names the wrong fields, an unmapped section, a missing one and a field page naming no or another component', function (): void {
-    $sections = ['forms/fields.md#adding-affixes' => ['label' => 'Affixes', 'traits' => [HasAffixes::class => 'prefix()']]];
+    $sections = [
+        'forms/fields.md#adding-affixes' => ['label' => 'Affixes', 'traits' => [HasAffixes::class => 'prefix()']],
+        'forms/fields.md#adding-attributes-to-the-input' => ['label' => 'Input attributes', 'traits' => [HasExtraInputAttributes::class => 'extraInputAttributes()']],
+    ];
     $fieldsWith = static fn(string $trait): array => ['Select', 'TextInput'];
-    $fields = "## Common features\n\nEvery field has these.\n\n## Adding affixes\n\n`TextInput` takes `prefix()`.\n\n## Making a field read-only\n\n`TextInput` takes `readOnly()`.\n";
+    $fields = "## Common features\n\nEvery field has these.\n\n## Adding affixes\n\n`TextInput` takes `prefix()`.\n\n## Adding attributes to the input\n\nEvery Sylament field except `Hidden` takes `extraInputAttributes()`.\n\n## Making a field read-only\n\n`TextInput` takes `readOnly()`.\n";
 
-    expect(FieldFeatures::sectionMismatches($sections, ['forms/fields.md#common-features', 'forms/validation.md#common-constraints'], ['forms/fields.md' => $fields], $fieldsWith))
+    expect(FieldFeatures::sectionMismatches($sections, ['forms/fields.md#common-features', 'forms/validation.md#common-constraints'], ['forms/fields.md' => $fields], $fieldsWith, ['Hidden', 'Select', 'TextInput', 'Textarea']))
         ->toBe([
             "forms/fields.md#making-a-field-read-only: neither a group's common section nor one the map names",
             'forms/validation.md#common-constraints: no such section',
             'forms/fields.md#adding-affixes: the line naming `prefix()` names [TextInput], the code gives it to [Select, TextInput]',
+            'forms/fields.md#adding-attributes-to-the-input: the line naming `extraInputAttributes()` names [Select, TextInput, Textarea], the code gives it to [Select, TextInput]',
         ])
         ->and(FieldFeatures::componentMismatches(
             [Select::class => 'forms/select.md', TextInput::class => 'forms/text-input.md'],

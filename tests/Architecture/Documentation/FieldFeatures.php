@@ -97,16 +97,18 @@ final class FieldFeatures
     /**
      * Where a section's fields differ from the code: every section is either a group's common
      * section or one the map names, and for each trait or class of a mapped section, the first line that names its
-     * method names, as inline code, exactly the fields that have it.
+     * method names, as inline code, exactly the fields that have it, or, when it reads "Every Sylament field except", exactly
+     * the fields that lack it.
      *
      * @param array<string, array{label: string, traits: array<class-string, string>}> $sections
      * @param list<string>                        $common     each group's common section, as `<page>#<anchor>`
      * @param array<string, string>               $pages      the markdown of each page, by its path under `docs/public/`
      * @param Closure(class-string): list<string> $fieldsWith
+     * @param list<string>                        $fields     every registered field's short class name
      *
      * @return list<string>
      */
-    public static function sectionMismatches(array $sections, array $common, array $pages, Closure $fieldsWith): array
+    public static function sectionMismatches(array $sections, array $common, array $pages, Closure $fieldsWith, array $fields): array
     {
         $mismatches = [];
 
@@ -143,6 +145,12 @@ final class FieldFeatures
             foreach ($traits as $trait => $method) {
                 $line = array_find(explode("\n", $section), static fn(string $line): bool => str_contains($line, "`{$method}`"));
                 $named = $line === null ? [] : self::classNames($line);
+
+                if ($line !== null && str_contains($line, 'Every Sylament field except ')) {
+                    $named = array_values(array_diff($fields, $named));
+                    sort($named);
+                }
+
                 $expected = $fieldsWith($trait);
 
                 if ($named !== $expected) {

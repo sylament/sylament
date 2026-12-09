@@ -31,7 +31,7 @@ The example shows a panel page that lists releases from a `ReleaseFeed` service 
 Sorting, searching and paging ask the server for the records again, so a table that offers them needs a data source that can answer.
 A table over a Doctrine query sorts and searches in that query, as the posts table does.
 A `records()` closure receives the search text and the sort column and direction as `$search`, `$sortColumn` and `$sortDirection`, and returns the rows to show.
-The `Releases` page hands all three to its feed, which searches and sorts on its side.
+A `Releases` page that lists releases from a `ReleaseFeed` service hands all three to the feed, which searches and sorts on its side.
 
 ## Showing a badge
 

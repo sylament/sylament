@@ -1,0 +1,25 @@
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'cookie-notice'},
+    }))"
+>
+    Cookies
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal
+    id="cookie-notice"
+    heading="We use cookies"
+    :closeButton="false"
+>
+    The blog keeps one cookie to remember your theme.
+
+    <twig:block name="footer">
+        <twig:SylamentSupport:Button
+            onclick="window.dispatchEvent(new CustomEvent('sy:close-modal', {
+                detail: {id: 'cookie-notice'},
+            }))"
+        >
+            Understood
+        </twig:SylamentSupport:Button>
+    </twig:block>
+</twig:SylamentSupport:Modal>

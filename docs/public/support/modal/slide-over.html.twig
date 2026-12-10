@@ -1,0 +1,15 @@
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'post-settings'},
+    }))"
+>
+    Settings
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal
+    id="post-settings"
+    heading="Post settings"
+    slideOver
+>
+    Choose when the post goes live and who can comment on it.
+</twig:SylamentSupport:Modal>

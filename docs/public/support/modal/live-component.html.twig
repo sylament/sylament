@@ -1,0 +1,13 @@
+<div {{ attributes }} {{ live_action('close', event: 'sy:modal-dismissed') }}>
+    <twig:SylamentSupport:Button {{ ...live_action('open') }}>
+        Delete the draft
+    </twig:SylamentSupport:Button>
+
+    <twig:SylamentSupport:Modal
+        id="delete-draft"
+        heading="Delete the draft"
+        :open="isOpen"
+    >
+        The draft is deleted for good.
+    </twig:SylamentSupport:Modal>
+</div>

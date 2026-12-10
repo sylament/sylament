@@ -1,0 +1,15 @@
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'edit-invoice'},
+    }))"
+>
+    Edit the invoice
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal
+    id="edit-invoice"
+    heading="Edit the invoice"
+    width="3xl"
+>
+    The invoice lists each item with its price, and the total follows.
+</twig:SylamentSupport:Modal>

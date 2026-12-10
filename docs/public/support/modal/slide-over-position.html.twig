@@ -1,0 +1,16 @@
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'post-filters'},
+    }))"
+>
+    Filters
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal
+    id="post-filters"
+    heading="Filter the posts"
+    slideOver
+    slideOverPosition="start"
+>
+    Narrow the list by author, tag or publication date.
+</twig:SylamentSupport:Modal>

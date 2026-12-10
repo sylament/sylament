@@ -1,0 +1,24 @@
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'team-settings'},
+    }))"
+>
+    Team settings
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal id="team-settings" heading="Team settings" overlaid>
+    Rename the team, or remove a member from it.
+
+    <twig:SylamentSupport:Button
+        color="danger"
+        onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+            detail: {id: 'remove-member'},
+        }))"
+    >
+        Remove a member
+    </twig:SylamentSupport:Button>
+</twig:SylamentSupport:Modal>
+
+<twig:SylamentSupport:Modal id="remove-member" heading="Remove the member">
+    The member loses access to the team's posts.
+</twig:SylamentSupport:Modal>

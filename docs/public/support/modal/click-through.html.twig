@@ -1,0 +1,15 @@
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'writing-tips'},
+    }))"
+>
+    Show the tips
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal
+    id="writing-tips"
+    heading="Writing tips"
+    clickThrough
+>
+    Keep a paragraph to one idea.
+</twig:SylamentSupport:Modal>

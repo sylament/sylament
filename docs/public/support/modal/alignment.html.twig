@@ -1,0 +1,15 @@
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'payment-received'},
+    }))"
+>
+    Pay
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal
+    id="payment-received"
+    heading="Payment received"
+    description="A receipt is on its way to your inbox."
+    icon="heroicons:check-circle"
+    alignment="center"
+/>

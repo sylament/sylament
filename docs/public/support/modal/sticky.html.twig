@@ -1,0 +1,28 @@
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'terms'},
+    }))"
+>
+    Read the terms
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal
+    id="terms"
+    heading="Terms of service"
+    stickyHeader
+    stickyFooter
+>
+    {% for clause in 1..30 %}
+        <p>Clause {{ clause }} applies to every post you publish.</p>
+    {% endfor %}
+
+    <twig:block name="footer">
+        <twig:SylamentSupport:Button
+            onclick="window.dispatchEvent(new CustomEvent('sy:close-modal', {
+                detail: {id: 'terms'},
+            }))"
+        >
+            Accept
+        </twig:SylamentSupport:Button>
+    </twig:block>
+</twig:SylamentSupport:Modal>

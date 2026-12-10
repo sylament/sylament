@@ -1,0 +1,11 @@
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'archive-post'},
+    }))"
+>
+    Archive
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal id="archive-post" heading="Archive the post">
+    The post leaves the blog and stays in your archive.
+</twig:SylamentSupport:Modal>

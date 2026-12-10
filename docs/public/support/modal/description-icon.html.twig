@@ -1,0 +1,16 @@
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'discard-changes'},
+    }))"
+>
+    Discard
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal
+    id="discard-changes"
+    heading="Discard the changes?"
+    description="Your edits to this post are lost."
+    icon="heroicons:exclamation-triangle"
+>
+    The post returns to its last published version.
+</twig:SylamentSupport:Modal>

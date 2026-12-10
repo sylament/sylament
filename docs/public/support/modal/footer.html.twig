@@ -1,0 +1,25 @@
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'invite-member'},
+    }))"
+>
+    Invite
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal id="invite-member" heading="Invite a teammate">
+    The teammate receives an email with a link to join your workspace.
+
+    <twig:block name="footer">
+        <twig:SylamentSupport:Button>
+            Send the invitation
+        </twig:SylamentSupport:Button>
+        <twig:SylamentSupport:Button
+            color="gray"
+            onclick="window.dispatchEvent(new CustomEvent('sy:close-modal', {
+                detail: {id: 'invite-member'},
+            }))"
+        >
+            Cancel
+        </twig:SylamentSupport:Button>
+    </twig:block>
+</twig:SylamentSupport:Modal>

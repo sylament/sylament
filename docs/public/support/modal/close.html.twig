@@ -1,0 +1,19 @@
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'post-published'},
+    }))"
+>
+    Publish
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal id="post-published" heading="Post published">
+    Your post is live on the blog.
+
+    <twig:SylamentSupport:Button
+        onclick="window.dispatchEvent(new CustomEvent('sy:close-modal', {
+            detail: {id: 'post-published'},
+        }))"
+    >
+        Done
+    </twig:SylamentSupport:Button>
+</twig:SylamentSupport:Modal>

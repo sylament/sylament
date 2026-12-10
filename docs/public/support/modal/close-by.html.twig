@@ -1,0 +1,36 @@
+<twig:SylamentSupport:Button
+    color="danger"
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'delete-account'},
+    }))"
+>
+    Delete the account
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal
+    id="delete-account"
+    heading="Delete the account"
+    :closeByClickingAway="false"
+    :closeByEscaping="false"
+>
+    The account and every post in it are deleted for good.
+
+    <twig:block name="footer">
+        <twig:SylamentSupport:Button
+            color="danger"
+            onclick="window.dispatchEvent(new CustomEvent('sy:close-modal', {
+                detail: {id: 'delete-account'},
+            }))"
+        >
+            Delete
+        </twig:SylamentSupport:Button>
+        <twig:SylamentSupport:Button
+            color="gray"
+            onclick="window.dispatchEvent(new CustomEvent('sy:close-modal', {
+                detail: {id: 'delete-account'},
+            }))"
+        >
+            Cancel
+        </twig:SylamentSupport:Button>
+    </twig:block>
+</twig:SylamentSupport:Modal>

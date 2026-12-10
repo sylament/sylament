@@ -37,6 +37,12 @@
     - label: Twig components
       pages:
         - support/button
+        - support/link
+        - support/icon-button
+        - support/badge
+        - support/dropdown
+        - support/modal
+        - support/section
 - label: Styling
   pages:
     - styling/colors

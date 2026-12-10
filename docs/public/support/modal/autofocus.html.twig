@@ -1,0 +1,27 @@
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'rename-folder'},
+    }))"
+>
+    Rename
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal
+    id="rename-folder"
+    heading="Rename the folder"
+    :autofocus="false"
+>
+    The folder keeps its posts under the new name.
+
+    <twig:block name="footer">
+        <twig:SylamentSupport:Button>Rename</twig:SylamentSupport:Button>
+        <twig:SylamentSupport:Button
+            color="gray"
+            onclick="window.dispatchEvent(new CustomEvent('sy:close-modal', {
+                detail: {id: 'rename-folder'},
+            }))"
+        >
+            Cancel
+        </twig:SylamentSupport:Button>
+    </twig:block>
+</twig:SylamentSupport:Modal>

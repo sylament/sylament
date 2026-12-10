@@ -1,0 +1,18 @@
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'brand-colors'},
+    }))"
+>
+    Brand colors
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal
+    id="brand-colors"
+    heading="Brand colors"
+    :extraWindowAttributes="{style: ['border: 2px solid teal']}"
+    :extraOverlayAttributes="{
+        style: ['background-color: rgb(13 148 136 / 0.4)'],
+    }"
+>
+    The blog uses teal for links and buttons.
+</twig:SylamentSupport:Modal>

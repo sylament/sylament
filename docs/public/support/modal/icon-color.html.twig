@@ -1,0 +1,17 @@
+<twig:SylamentSupport:Button
+    color="danger"
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'delete-post'},
+    }))"
+>
+    Delete
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal
+    id="delete-post"
+    heading="Delete the post"
+    icon="heroicons:trash"
+    iconColor="danger"
+>
+    The post and its comments are deleted for good.
+</twig:SylamentSupport:Modal>

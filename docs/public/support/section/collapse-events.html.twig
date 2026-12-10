@@ -1,0 +1,23 @@
+<twig:SylamentSupport:Section
+    heading="Order notes"
+    collapsible
+    collapseId="order-notes"
+>
+    Leave the parcel at the front desk.
+</twig:SylamentSupport:Section>
+
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:collapse-section', {
+        detail: {id: 'order-notes'},
+    }))"
+>
+    Collapse the notes
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:expand-section', {
+        detail: {id: 'order-notes'},
+    }))"
+>
+    Expand the notes
+</twig:SylamentSupport:Button>

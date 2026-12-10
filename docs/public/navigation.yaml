@@ -47,6 +47,12 @@
         - schemas/section
         - schemas/tabs
         - schemas/wizard
+        - schemas/fieldset
+        - schemas/grid
+        - schemas/group
+        - schemas/flex
+        - schemas/text
+        - schemas/actions
 - label: Actions
   pages:
     - actions/modals

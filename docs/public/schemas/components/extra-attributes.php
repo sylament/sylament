@@ -6,12 +6,8 @@ use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Section;
 
 return Section::make('Shipping address')
-    ->description('Where the order is delivered.')
-    ->collapsible()
-    ->columns(2)
+    ->extraAttributes(['style' => 'max-width: 24rem'])
     ->components([
         TextInput::make('street'),
         TextInput::make('city'),
-        TextInput::make('postcode'),
-        TextInput::make('country'),
     ]);

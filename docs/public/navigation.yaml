@@ -41,6 +41,12 @@
 - label: Schemas
   pages:
     - schemas/layout
+    - label: Components
+      pages:
+        - schemas/components
+        - schemas/section
+        - schemas/tabs
+        - schemas/wizard
 - label: Actions
   pages:
     - actions/modals

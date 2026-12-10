@@ -9,17 +9,12 @@ use Sylament\Schemas\Components\Tabs\Tab;
 return Tabs::make('Account settings')
     ->tabs([
         Tab::make('Profile')
-            ->icon('heroicons:user')
             ->components([
                 TextInput::make('display_name'),
-                TextInput::make('website')
-                    ->url(),
+                TextInput::make('location'),
             ]),
         Tab::make('Security')
-            ->badge('New')
             ->components([
-                TextInput::make('new_password')
-                    ->password()
-                    ->revealable(),
+                TextInput::make('recovery_email'),
             ]),
     ]);

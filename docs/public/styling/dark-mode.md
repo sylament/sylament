@@ -6,18 +6,14 @@ description: Set the mode a page starts in, turn dark mode off or let the user s
 Every Sylament component has a light and a dark look, and a page shows the dark one while its mode is dark.
 
 The user can pick the mode, or leave it to the operating system.
-The example starts the newsroom panel in the dark mode, through `defaultThemeMode()`.
-
-<Example name="styling/dark-mode/default-mode" no-preview />
-
-## Setting the default mode
-
-`defaultThemeMode()` in the `panel()` method of a panel provider sets the mode a panel starts in for a user who has picked none.
-
-It takes a case of `Sylament\Panels\Enums\ThemeMode`: `System`, the default, `Light` or `Dark`.
-
 A page resolves its mode from the user's own pick first, then from its default mode.
 The `System` mode follows the operating system's light or dark setting, and changes with it.
+
+`defaultThemeMode()` in the `panel()` method of a panel provider sets the mode a panel starts in for a user who has picked none.
+It takes a case of `Sylament\Panels\Enums\ThemeMode`: `System`, the default, `Light` or `Dark`.
+The example starts the newsroom panel in the dark mode.
+
+<Example name="styling/dark-mode/default-mode" no-preview />
 
 ## Turning dark mode off
 

@@ -543,8 +543,9 @@ trait HasSchemas
     }
 
     /**
-     * The identity a schema's errors and stickiness are filed under: a root schema keeps
-     * the name the host registered it as, while a component's child schema takes that
+     * The identity a schema's errors and stickiness are filed under: a root schema keeps its
+     * key, the name the host registered it as unless the host re-keys it after caching (a
+     * table's filters form), while a component's child schema takes that
      * component's absolute key, which the sticky pass resolves back through
      * {@see getSchemaComponent()} and which can never collide with a root name.
      */

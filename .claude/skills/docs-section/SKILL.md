@@ -95,7 +95,7 @@ The script reads the page only: read the example files yourself for `foo`, `bar`
 ## 5. Check the page
 
 1. Run `composer format`, then `composer docs:check`, which must end with `Checked <n> pages.`; a failure names the tag, the example file, the page for its frontmatter, or `navigation.yaml` for the list.
-2. Stage your new files (`git add -N <file>`), then run `vendor/bin/phpstan analyse <your example files>` and `vendor/bin/pest tests/Architecture/DocumentationFilesTest.php tests/Architecture/FieldFeaturesTest.php`, which `docs:check` does not run: PHPStan checks the examples, the first test the anchors of tracked files' links, the second the Field features and Validation openers and map.
+2. Stage your new files (`git add -N <file>`), then run `vendor/bin/phpstan analyse <your example files>` and `vendor/bin/pest tests/Architecture/DocumentationFilesTest.php tests/Architecture/FieldFeaturesTest.php`, which `docs:check` does not run: PHPStan checks the examples, the first test the anchors of tracked files' links, the second the Field features and Validation openers and map. When you changed `docs/public/utility-injection.yaml`, also run `vendor/bin/pest tests/Website/Page/UtilityInjectionReaderTest.php`, which resolves every listed name.
 3. Run the `browser-pass` skill on the page, and try in the preview each thing the section says happens.
 4. Report a check you did not run as not run, with the reason, never as passed.
 

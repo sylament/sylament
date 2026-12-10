@@ -71,3 +71,4 @@ Each name in the table replaces Filament's name on the classes it lists.
 | `formBefore()` | `contentBefore()` | `Section` |
 | the `restoresFocus`, `extraModalWindowAttributeBag` and `extraModalOverlayAttributeBag` props | `returnsFocus`, `extraWindowAttributes` and `extraOverlayAttributes` | the [Modal](../support/modal.md) Twig component |
 | `$view`, `$defaultView` | `$template`, `$defaultTemplate` | a component class and a panel page |
+| the `labelTag` argument of `wrapEmbeddedHtml()` | the `labelAsHeading` prop | the field wrapper a custom field's template opens, as [Custom fields](../forms/custom-fields.md#labeling-a-group-of-inputs) explains |

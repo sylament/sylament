@@ -146,6 +146,49 @@ it('leaves no duplicate id on a page with two table examples filtering on one na
         ->and(array_unique($ids))->toBe($ids);
 });
 
+describe('a UtilityInjection tag', function (): void {
+    beforeEach(function (): void {
+        $this->utilityInjection = "sets:\n  field:\n    title: Names a field's closure can take\n    names:\n      - name: state\n        type: mixed\n        description: The state, after its casts.\n      - name: record\n        type: 'object|array|null'\n        description: The record, or null.\n"
+            . "extras:\n  'Select::getSearchResultsUsing':\n    class: Sylament\\Forms\\Components\\Select\n    names:\n      - name: search\n        type: string\n        description: The text typed into the search box.\n";
+        $this->field = "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('name');\n";
+        $this->page = static fn(string $tag): string => "---\ntitle: Pick\ndescription: A page.\n---\n\n<Example name=\"forms/pick/first\" />\n\n{$tag}\n\n<Example name=\"forms/pick/second\" />\n";
+    });
+
+    it('shows the names between two examples keyed by their own place on the page, in the site page and the Markdown copy', function (): void {
+        $process = ($this->compile)([
+            'utility-injection.yaml' => $this->utilityInjection,
+            'forms/pick.md' => ($this->page)('<UtilityInjection set="field" extras="Select::getSearchResultsUsing" />'),
+            'forms/pick/first.php' => $this->field,
+            'forms/pick/second.php' => $this->field,
+        ]);
+
+        $page = (string) file_get_contents("{$this->build}/content/docs/forms/pick.md");
+        $copy = (string) file_get_contents("{$this->build}/public/docs/forms/pick.md");
+
+        expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+            ->and(($this->ids)($page))->toContain('docs_forms_pick_1.name', 'docs_forms_pick_3.name')
+            ->and($page)->toContain('<summary>Names the closure of <code>getSearchResultsUsing()</code> can take</summary>')
+            ->and($page)->toContain('<tr><td><code>$search</code></td><td><code>string</code></td><td>The text typed into the search box.</td></tr>')
+            ->and(mb_strpos($page, '$search'))->toBeLessThan((int) mb_strpos($page, '$state'))
+            ->and($copy)->toContain("Names the closure of `getSearchResultsUsing()` can take:\n\n| Name | Type | Description |\n| --- | --- | --- |\n| `\$search` | `string` | The text typed into the search box. |\n| `\$state` | `mixed` | The state, after its casts. |\n| `\$record` | `object\\|array\\|null` | The record, or null. |");
+    });
+
+    it('fails at its line naming a set or extras the data file does not define', function (string $tag, string $message): void {
+        $process = ($this->compile)([
+            'utility-injection.yaml' => $this->utilityInjection,
+            'forms/pick.md' => ($this->page)($tag),
+            'forms/pick/first.php' => $this->field,
+            'forms/pick/second.php' => $this->field,
+        ]);
+
+        expect($process->getExitCode())->toBe(1)
+            ->and($process->getErrorOutput())->toContain('forms/pick.md:8: ' . $message);
+    })->with([
+        'an unknown set' => ['<UtilityInjection set="fields" />', 'unknown utility injection set "fields"; utility-injection.yaml defines field'],
+        'an unknown extras' => ['<UtilityInjection set="field" extras="Select::getSearchResultUsing" />', 'unknown utility injection extras "Select::getSearchResultUsing"; utility-injection.yaml defines Select::getSearchResultsUsing'],
+    ]);
+});
+
 it('fails naming path and line for an unknown tag', function (): void {
     $process = ($this->compile)([
         'forms/bad.md' => "---\ntitle: Bad\ndescription: A page.\n---\n\n<Exampel name=\"forms/bad/x\" />\n",

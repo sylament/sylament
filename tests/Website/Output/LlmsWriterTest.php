@@ -120,5 +120,5 @@ it('writes a UtilityInjection tag as a plain table, a union type in one cell, be
 it('refuses a UtilityInjection tag that was given no rendering', function (): void {
     $page = ($this->page)('forms/select', "---\ntitle: Select\ndescription: A page.\n---\n\n<UtilityInjection set=\"field\" />\n");
 
-    expect(fn() => $this->writer->writePage($page, [], $this->out))->toThrow(LogicException::class, 'No example was rendered for forms/select.md:6.');
+    expect(fn() => $this->writer->writePage($page, [], $this->out))->toThrow(LogicException::class, 'Nothing was rendered for the <UtilityInjection> tag at forms/select.md:6.');
 });

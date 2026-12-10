@@ -37,7 +37,7 @@ final readonly class LlmsWriter
             $page,
             PageWriter::rewriteLinks($page, fn(string $href, int $line): string => $this->markdownUrl($page, $href, $line)),
             static function (Tag $tag) use ($page, $examplesByLine): string {
-                $rendered = $examplesByLine[$tag->line] ?? throw new LogicException(sprintf('No example was rendered for %s.md:%d.', $page->path, $tag->line));
+                $rendered = $examplesByLine[$tag->line] ?? throw new LogicException(sprintf('Nothing was rendered for the <%s> tag at %s.md:%d.', $tag->name, $page->path, $tag->line));
 
                 return $rendered instanceof UtilitySet ? UtilityInjectionTable::markdown($rendered) : PageWriter::fence($rendered);
             },

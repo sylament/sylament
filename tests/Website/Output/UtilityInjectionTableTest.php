@@ -43,7 +43,7 @@ it('writes a plain table with a lead-in, escaping every pipe, the type of a unio
         | Name | Type | Description |
         | --- | --- | --- |
         | `$state` | `mixed` | The state, after its casts. |
-        | `$record` | `object\|array\|null` | The record, or null when <none> is bound & the form is "new". |
+        | `$record` | `object\|array\|null` | The record, or null when \<none\> is bound & the form is "new". |
         MD);
 });
 
@@ -52,3 +52,24 @@ it('keeps a pipe of a description and a line break in one cell', function (): vo
 
     expect($markdown)->toContain('| `$mode` | `string` | One of a \| b or c. |');
 });
+
+it("names the method of an extras in the heading instead of the set's title", function (): void {
+    $set = new UtilitySet("Names a field's closure can take", [new UtilityName('search', 'string', 'The search.')], 'getSearchResultsUsing');
+
+    expect(UtilityInjectionTable::html($set))->toContain("<summary>Names the closure of <code>getSearchResultsUsing()</code> can take</summary>\n")
+        ->and(UtilityInjectionTable::html($set))->not->toContain('field')
+        ->and(UtilityInjectionTable::markdown($set))->toStartWith("Names the closure of `getSearchResultsUsing()` can take:\n\n| Name |");
+});
+
+it('shows the plain text of a description and a title in the Markdown copy, whatever Markdown it holds', function (): void {
+    $markdown = UtilityInjectionTable::markdown(new UtilitySet('A *bold* [title] <b>', [
+        new UtilityName('mode', 'string', 'Backslash \\, tick `, star *, underscore _, brackets [ ], angles < >, pipe |.'),
+    ]));
+
+    expect($markdown)->toStartWith('A \*bold\* \[title\] \<b\>:' . "\n\n")
+        ->and($markdown)->toContain('| `$mode` | `string` | Backslash \\\\, tick \`, star \*, underscore \_, brackets \[ \], angles \< \>, pipe \|. |');
+});
+
+it('escapes each Markdown character of a description', function (string $character): void {
+    expect(UtilityInjectionTable::markdown(new UtilitySet('T', [new UtilityName('mode', 'string', "a{$character}b")])))->toContain("| a\\{$character}b |");
+})->with(['\\', '`', '*', '_', '[', ']', '<', '>', '|']);

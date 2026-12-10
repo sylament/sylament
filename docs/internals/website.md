@@ -265,6 +265,7 @@ The docs panel carries the head contract's importmap and assets, so a panel page
 Inline previews share one page, which brings two constraints the compiler enforces.
 Markdown ends an HTML block at a blank line and turns the rest into paragraph fragments, so every blank line inside a preview is removed, with `<textarea>` and `<pre>` content encoded so its newlines survive.
 Ids must be unique across the page, so each schema is keyed per example and each live root gets a real id, and the compile fails on any duplicate that remains.
+A table host takes the example key as its schemas host id, which keys its filters form, so two tables filtering on one name share no id and a compile of unchanged sources writes the same filters form ids; its table and action host ids stay random per mount.
 A schema host finds a component's schema by the first segment of the component's key, for a method the browser calls (a server search) and an action, and the schema it revalidates after a failed submit by its whole key among `schemas()`, so the schema host names its form by the example key as well as `form`, because a form keyed but not named by it leaves each of these lookups without its schema.
 
 A notification an interaction sends appears in a host at the end of the page, inside the preview wrapper so Starlight's text styles do not reach it, and below Starlight's sticky header through a rule in `docs.css`.
@@ -296,6 +297,17 @@ The state prints as PHP literals, a string in quotes so trimmed whitespace shows
 The printed state lives in a plain property, never a `LiveProp`, so only the valid submit's response shows it, and the bootstrap module clears it at the first write to its preview's model, through UX's `model:set` hook, because a field that is not live sends no request when it is edited, so only the browser knows the state went stale, and a control that writes through `component.set()`, such as Select's chips or a tags input, fires no DOM `input` or `change` to listen for; a failed submit shows its errors alone, never beside an earlier state.
 The clearing is one delegated listener in the bootstrap module, which already holds the docs' browser code, rather than a docs Stimulus controller, which would add a file, a registration and an identifier for one line of work.
 A form holding a file upload only validates, because `getState()` runs the upload's dehydration hook, which stores the file.
+
+## Why closure names come from one data file
+
+The names a closure can take live in one data file, `docs/public/utility-injection.yaml`, read by the compiler beside the pages, because a name defined once and shown by many tags cannot be copied wrong into a page, and one file keeps each description in one place for the site and the Markdown copy alike.
+A tag with `extras` lists the method's own names first and heads its table with the method instead of the set's title, because a reader comes to that table for what that method's closure takes; the method travels as data on the resolved set, so each output writes it as code in its own format.
+The site form is an HTML `<details>` holding an HTML `<table>` with no blank line inside, because Markdown inside a `<details>` renders as plain text unless a blank line precedes it, and a blank line would end the HTML block.
+In the Markdown copy a name and a type stay in code spans with every `|` escaped, because a row splits at a bare pipe before it reads the span, and `object|array|null` would otherwise become three cells.
+A title and a description in the Markdown copy backslash-escape every character Markdown reads inside a cell (`\`, `` ` ``, `*`, `_`, `[`, `]`, `<`, `>`, `|`), because the data file holds plain text and the copy must show it as written, while the site form escapes it as HTML.
+A test asks the context's real resolver for each listed name and checks the value against the listed type, because the invoker hands `null` to a nullable or optional parameter that nothing resolves, so running a closure with that parameter proves nothing and a misspelt name would pass.
+A set or an extras id with no driver in that test fails it, so a new set cannot be added unchecked.
+The test is one-way: it proves every listed name resolves, but it cannot find a name the resolver accepts and the file lacks, so the file lists the names a developer should write, Filament's where its docs teach one, and leaves out an alias (`$context` for `$operation`, `$selectedRecords` for `$records`); a new name in a resolver still needs its row by hand.
 
 ## Why a preview sits on a tint
 

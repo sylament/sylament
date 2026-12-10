@@ -6,10 +6,11 @@ use Sylament\Forms\Components\Select;
 
 return Select::make('tags')
     ->options([
-        'bug' => 'Bug',
-        'docs' => 'Documentation',
-        'feature' => 'Feature',
-        'security' => 'Security',
+        'php' => 'PHP',
+        'symfony' => 'Symfony',
+        'twig' => 'Twig',
+        'doctrine' => 'Doctrine',
+        'testing' => 'Testing',
     ])
     ->multiple()
     ->maxItems(2)

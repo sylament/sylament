@@ -10,7 +10,7 @@ use Sylament\Forms\Components\Select;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Schemas\Schema;
 
-final class AuthorResource extends Resource
+final class ServerSearchAuthorResource extends Resource
 {
     protected static ?string $recordClass = Author::class;
 
@@ -28,10 +28,10 @@ final class AuthorResource extends Resource
                         fn(string $search): array => $this->staff->search($search),
                     )
                     ->getOptionLabelUsing(
-                        fn(int|string $value): ?string => $this->staff->findName($value),
+                        fn(int|string|null $value): ?string => $this->staff->findName($value),
                     ),
             ]);
     }
 }
 
-return AuthorResource::class;
+return ServerSearchAuthorResource::class;

@@ -12,4 +12,5 @@ return Select::make('currency')
         'PLN' => 'Polish złoty',
     ])
     ->searchable()
-    ->searchValues();
+    ->searchValues()
+    ->searchLabels(false);

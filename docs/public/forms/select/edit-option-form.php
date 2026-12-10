@@ -11,6 +11,5 @@ return Select::make('author')
         TextInput::make('name')
             ->required(),
         TextInput::make('email')
-            ->email()
             ->required(),
     ]);

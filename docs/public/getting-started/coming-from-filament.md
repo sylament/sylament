@@ -37,6 +37,7 @@ Where Filament uses a Laravel package, Sylament uses its Symfony, Twig or Doctri
 | `configureUsing()` in a service provider's `boot()` | A service implementing `ConfiguresDefaults`, whose `configureDefaults()` runs once per kernel boot, as [Global settings](../support/global-settings.md) explains. |
 | The `FilamentColor`, `FilamentIcon` and `FilamentAsset` facades | Configuration: `sylament.colors`, `sylament.icons` and `sylament.stylesheets`, or the `ColorManager` and `IconManager` services, as [Colors](../styling/colors.md#changing-the-colors), [Icons](../styling/icons.md#replacing-sylaments-icons) and [Themes](../styling/themes.md#adding-a-stylesheet) explain. |
 | Vite | [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html) and a Tailwind CLI: `theme()` takes the compiled theme's AssetMapper path, as [Themes](../styling/themes.md) explains. |
+| Blade components such as `<x-filament::button>` | [Twig components](https://symfony.com/bundles/ux-twig-component/current/index.html) of the support package, such as `<twig:SylamentSupport:Button>`, as [Button](../support/button.md) shows: a prop is written in camelCase (`iconPosition`), and a nested name joins its parts (`<x-filament::input.wrapper>` is `<twig:SylamentSupport:InputWrapper>`, the [Input wrapper](../support/input-wrapper.md)). |
 | Blade Icons | [Symfony UX Icons](https://symfony.com/bundles/ux-icons): an icon is an Iconify name, such as `heroicons:envelope`, as [Icons](../styling/icons.md#naming-an-icon) explains. |
 | `HtmlString` and other `Htmlable` values | Twig's `Markup`: `label()` takes a `Twig\Markup` for a label that holds HTML, as [Text](../support/text.md#writing-html-in-a-text) explains. |
 | Carbon dates | PHP's `DateTimeInterface`: `minDate()` takes a `DateTimeInterface` or a string. |
@@ -67,4 +68,5 @@ Each name in the table replaces Filament's name on the classes it lists.
 | `associateRecordWithParent()` on `CreateRecord` | `attachRecordToParent()` | `Resource` |
 | the `livewireComponents:` argument of `hiddenOn()` and `visibleOn()` | `hosts:` | table columns, filters and summarizers |
 | `formBefore()` | `contentBefore()` | `Section` |
+| the `restoresFocus`, `extraModalWindowAttributeBag` and `extraModalOverlayAttributeBag` props | `returnsFocus`, `extraWindowAttributes` and `extraOverlayAttributes` | the [Modal](../support/modal.md) Twig component |
 | `$view`, `$defaultView` | `$template`, `$defaultTemplate` | a component class and a panel page |

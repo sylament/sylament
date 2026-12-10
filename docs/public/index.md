@@ -63,7 +63,7 @@ Sylament is split into packages, each one a Symfony bundle that Composer install
 - Schemas (`sylament/schemas`): the layout components that arrange fields and content, such as sections and tabs, starting with [Layout](schemas/layout.md).
 - Actions (`sylament/actions`): buttons that run your code on your server, with a confirmation or a form in a modal, starting with [Modals](actions/modals.md).
 - Notifications (`sylament/notifications`): short messages that appear in a corner of the page, such as the one an action sends when it is done.
-- Support (`sylament/support`): what every package shares, such as the values a closure receives, enums, text and global settings, starting with [Utility injection](support/utility-injection.md).
+- Support (`sylament/support`): what every package shares, such as the values a closure receives, enums, text, global settings and Twig components, starting with [Utility injection](support/utility-injection.md).
 
 Two guides cross the packages:
 

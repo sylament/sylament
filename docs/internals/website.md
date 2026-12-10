@@ -133,6 +133,14 @@ A section is small, can be checked against the diff that caused it, and is the u
 A new page is a different job: it needs a place in the tree, an opening, a first example and a browser pass, and its shape decides where the names of several later changes go.
 It is therefore written in a docs pass, and a feature whose page does not exist yet lands without one instead of creating a page as a by-product.
 
+## Why a docs pass with several writers works over skeletons
+
+A docs pass that writes a package's pages at once splits them among writers, one page each, under a lead.
+Each writer would otherwise place a name on a page another writer is still deciding, so the lead first fixes every name's home page and heading in a home table, reviewed before anyone writes, and gives each page a skeleton of its frontmatter and headings.
+A skeleton compiles and passes the link check, so a writer links the heading of a page still being written, and a link to a page a later pass writes waits in a ledger until that page lands.
+A writer edits only its own page and example folder and never compiles: `composer format` rewrites the whole tree and `docs:check` compiles every page, so either would act on the other writers' half-written pages, and a change a shared file needs comes back as text for the lead to apply once.
+A batch commits its pages with only their lines of the navigation list, staged as a file of their own, because the list holds every skeleton's line and a skeleton is never published.
+
 ## Why the order is a list
 
 Starlight can generate a sidebar group from a folder, and it sorts the pages of that folder by file id, which is alphabetical, while a package's pages are meant to run from its overview through its concept pages and its components, the most used first, to its testing page.

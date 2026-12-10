@@ -4,7 +4,7 @@ description: Use when a change adds, changes or removes a name an application de
 ---
 # Docs section
 
-One run writes one section: one capability of a component (the names an application sets together to get one result, or alternatives that check one kind of value, such as `ipv4()` and `ipv6()`), or the opening of a page.
+One run writes one section: one capability of a component (the names an application sets together to get one result, or alternatives that check one kind of value, such as `ipv4()` and `ipv6()`), or the opening of a page; in a docs pass with several writers, one run writes one page (`several-writers.md` beside this skill).
 What a page must be is in the rule files below, and this skill is the order of work.
 Read each that covers the page whole before the first edit, because the rule hook can deliver one and only point to the others:
 
@@ -38,6 +38,8 @@ A page that does not exist yet is created at step 3, before its first section is
 
 Each further section of that page is another run, so list the names that still need one under "Names left".
 
+**In a docs pass with several writers,** the lead runs steps a to c and step 5 for every page, and each writer writes one page whole: follow `several-writers.md` beside this skill.
+
 ## 1. List the owed names
 
 Follow `owed.md` beside this skill, steps 1.1 to 1.7: the names the declaring class, its traits and its parents give, those never owed, each name's owner and row, and the code that decides its behavior.
@@ -66,7 +68,7 @@ Follow `owed.md` beside this skill, steps 1.1 to 1.7: the names the declaring cl
    - components of several kinds: the concept's page when it exists, else the page of the most used of them, which is the one listed first in the sidebar when each of them has a page, and otherwise the more general component (a field before a table column).
 
    When the home page does not exist yet, the name has no home yet: never write its section on another page, because the home would move once that page is written, and report it under "Names left"; step 2.4's unlinked row still applies. Name your pick in the hand-back.
-4. **What a name gets on a page that is not its home,** and where a closure-injection name (`$get`, `$state`, `$record`) goes, is in the homes rule; on a field page, a name whose home is Field features or Validation gets nothing, since the page's feature tags link its section (forms rule). Before you link a name to its home, check with step 2.1's grep that the home explains it. A name whose home does not explain it yet is still named, without the link, and you report it under "Names left" as "home page lacks its section".
+4. **What a name gets on a page that is not its home,** and where a closure-injection name (`$get`, `$state`, `$record`) goes, is in the homes rule; on a field page, a name whose home is Field features or Validation gets nothing, since the page's feature tags link its section (forms rule). Before you link a name to its home, check with step 2.1's grep that the home explains it; in a docs pass with several writers, link the heading the home table fixes instead (`several-writers.md`). A name whose home does not explain it yet is still named, without the link, and you report it under "Names left" as "home page lacks its section".
 
 ## 3. Write the section
 

@@ -2,10 +2,22 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\Action;
 use Sylament\Forms\Components\Select;
-use Sylament\Schemas\Components\Component;
+use Sylament\Schemas\Components\Section;
+use Sylament\Schemas\Schema;
 use Sylament\Support\Evaluation\ClosureParameter;
+use Sylament\Tables\Columns\Summarizers\Sum;
+use Sylament\Tables\Columns\TextColumn;
+use Sylament\Tables\Filters\Filter;
+use Sylament\Tables\Grouping\Group;
+use Sylament\Tables\Table;
+use Sylament\Tests\Fixtures\Actions\InjectedNamesForm;
+use Sylament\Tests\Fixtures\Entity\LarderJar;
+use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Schemas\UnnamedSchemaHost;
+use Sylament\Tests\Fixtures\Tables\InjectingProductTable;
+use Sylament\Tests\Fixtures\Tables\SummarizerMountHost;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\CompileError;
 use Sylament\Website\Page\Tag;
@@ -157,13 +169,58 @@ describe('the data file of the docs', function (): void {
     it("resolves every name of every set through its context's own resolver, as a value of the type it lists", function (): void {
         // A closure parameter nothing resolves silently gets null when it is nullable or optional, so
         // evaluating a closure proves nothing: ask the resolver itself, which answers null for a name it does not know.
-        $drivers = [
-            'field' => function (): Closure {
-                $field = new UnnamedSchemaHost()->getSchema()->getComponents()[0];
-                $resolver = new ReflectionMethod(Component::class, 'resolveClosureDependencyForEvaluation');
+        $resolverOf = static function (object $object): Closure {
+            $resolver = new ReflectionMethod($object, 'resolveClosureDependencyForEvaluation');
 
-                return static fn(string $name): ?ClosureParameter => $resolver->invoke($field, $name, null);
+            return static fn(string $name): ?ClosureParameter => $resolver->invoke($object, $name, null);
+        };
+        $table = static fn(): Table => Table::make(new SummarizerMountHost())
+            ->columns([TextColumn::make('label')->summarize(Sum::make())])
+            ->filters([Filter::make('sealed')])
+            ->groups([Group::make('label')]);
+        $drivers = [
+            'field' => fn(): Closure => $resolverOf(new UnnamedSchemaHost()->getSchema()->getComponents()[0]),
+            'layout' => fn(): Closure => $resolverOf(Schema::make(new UnnamedSchemaHost())->components([Section::make('Details')])->getComponents()[0]),
+            'schema' => fn(): Closure => $resolverOf(new UnnamedSchemaHost()->getSchema()),
+            // No placement knows every name: a schema action has no table or selection, and a table action has no schema.
+            // A name is answered by the first action that resolves it to a value.
+            'action' => function () use ($resolverOf): Closure {
+                $inSchema = Schema::make(new InjectedNamesForm())
+                    ->operation('edit')
+                    ->statePath('data')
+                    ->components([Section::make('Notes')->components([Action::make('probe')])])
+                    ->getComponents()[0]->getChildSchema()->getComponents()[0];
+
+                $this->seed($product = new Product('Jam'));
+                $host = new InjectingProductTable($this->entityManager());
+                $host->selectedTableRecordKeys = [(string) $product->id];
+
+                $rowActions = $host->getTable()->getVisibleRecordActionsByRecordKey()[(string) $product->id];
+                $onRow = array_find($rowActions, static fn(object $action): bool => $action instanceof Action && $action->getName() === 'inspect');
+                $inBulk = $host->getTable()->getBulkAction('tally');
+
+                $resolvers = array_map($resolverOf, [$inSchema, $onRow, $inBulk]);
+
+                return static function (string $name) use ($resolvers): ?ClosureParameter {
+                    $answer = null;
+
+                    foreach ($resolvers as $resolve) {
+                        $resolved = $resolve($name);
+                        $answer = $resolved ?? $answer;
+
+                        if ($resolved?->getValue() !== null) {
+                            return $resolved;
+                        }
+                    }
+
+                    return $answer;
+                };
             },
+            'table' => fn(): Closure => $resolverOf($table()),
+            'column' => fn(): Closure => $resolverOf($table()->getColumn('label')),
+            'filter' => fn(): Closure => $resolverOf($table()->getFilter('sealed')),
+            'group' => fn(): Closure => $resolverOf($table()->getGroup('label')),
+            'summarizer' => fn(): Closure => $resolverOf($table()->getColumn('label')->getSummarizers()[0]->query($this->entityManager()->createQueryBuilder()->select('jar')->from(LarderJar::class, 'jar'))),
         ];
         $sets = new UtilityInjectionReader()->sets($this->docs);
 

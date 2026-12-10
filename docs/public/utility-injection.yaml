@@ -34,6 +34,171 @@ sets:
       - name: component
         type: Field
         description: The field itself.
+  layout:
+    title: Names a layout component's closure can take
+    names:
+      - name: get
+        type: Get
+        description: Reads the state of a field by its path.
+      - name: set
+        type: Set
+        description: Writes the state of a field by its path.
+      - name: state
+        type: mixed
+        description: This component's state, or null when it has no state path of its own.
+      - name: rawState
+        type: mixed
+        description: This component's state as the schema holds it, before its state casts, or null when it has no state path of its own.
+      - name: record
+        type: 'object|array|null'
+        description: The record the schema is bound to, or null when it is bound to none.
+      - name: operation
+        type: string
+        description: The operation the schema runs under, such as create or edit.
+      - name: liveComponent
+        type: InteractsWithSchemas
+        description: The live component that holds the schema.
+      - name: parentRepeaterItemIndex
+        type: int
+        description: The position of the repeater item this component sits in, or 0 outside a repeater.
+      - name: component
+        type: Component
+        description: The component itself.
+  schema:
+    title: Names a schema's closure can take
+    names:
+      - name: schema
+        type: Schema
+        description: The schema itself.
+      - name: liveComponent
+        type: 'InteractsWithSchemas|null'
+        description: The live component that holds the schema, or null when the schema was made without one.
+      - name: record
+        type: 'object|array|null'
+        description: The record the schema is bound to, or null when it is bound to none.
+  action:
+    title: Names an action's closure can take
+    names:
+      - name: action
+        type: Action
+        description: The action itself.
+      - name: arguments
+        type: array
+        description: The arguments the action was mounted with, empty when it got none.
+      - name: data
+        type: array
+        description: The data of the action's modal form, empty before the form is submitted or when the action has no form.
+      - name: record
+        type: 'object|array|null'
+        description: The record the action works on, such as the row of a table it sits in, or null when it works on none.
+      - name: recordClass
+        type: 'string|null'
+        description: The class of the records the action works on, or null when it knows none.
+      - name: liveComponent
+        type: InteractsWithActions
+        description: The live component that holds the action.
+      - name: mountedActions
+        type: array
+        description: Every action currently mounted on the live component, the parents of a nested modal included.
+      - name: table
+        type: 'Table|null'
+        description: The table the action sits in, or null when it sits in none.
+      - name: selectedRecords
+        type: array
+        description: The records selected in the table. Only an action that calls accessSelectedRecords(), such as a bulk action, receives it; otherwise the name is absent.
+      - name: selectedRecordsQuery
+        type: QueryBuilder
+        description: A query for the records selected in the table. Only an action that calls accessSelectedRecords(), such as a bulk action, receives it; otherwise the name is absent.
+      - name: schema
+        type: 'Schema|null'
+        description: The schema the action is placed in among its components, or null when it is placed in none, as a table action or a section's header action is.
+      - name: schemaComponent
+        type: 'Component|null'
+        description: The schema component the action belongs to, or null outside a schema.
+      - name: schemaComponentState
+        type: mixed
+        description: The state of the closest component around the action that has a state path, or of the component it belongs to; null when that component keeps none or the action is outside a schema.
+      - name: schemaState
+        type: 'array|null'
+        description: The state of the schema the action is placed in, such as the current repeater item, or null when it is placed in none.
+      - name: schemaGet
+        type: Get
+        description: Reads the state of a field of the schema by its path. An action outside a schema throws when its closure takes it.
+      - name: schemaSet
+        type: Set
+        description: Writes the state of a field of the schema by its path. An action outside a schema throws when its closure takes it.
+      - name: schemaOperation
+        type: 'string|null'
+        description: The operation of the schema the action is placed in, such as create or edit, or null outside a schema.
+  table:
+    title: Names a table's closure can take
+    names:
+      - name: table
+        type: Table
+        description: The table itself.
+      - name: liveComponent
+        type: InteractsWithTable
+        description: The live component that holds the table.
+  column:
+    title: Names a table column's closure can take
+    names:
+      - name: column
+        type: Column
+        description: The column itself.
+      - name: state
+        type: mixed
+        description: The state of the cell, or null when the column is outside a row.
+      - name: record
+        type: 'object|array|null'
+        description: The record of the row the cell is in, or null when the column is outside a row.
+      - name: rowLoop
+        type: 'stdClass|null'
+        description: The position of the row the cell is in, as iteration, index, remaining, count, first, last, odd, even, depth and parent, or null when the closure runs outside row rendering.
+      - name: liveComponent
+        type: InteractsWithTable
+        description: The live component that holds the table.
+      - name: table
+        type: Table
+        description: The table the column belongs to.
+  filter:
+    title: Names a table filter's closure can take
+    names:
+      - name: filter
+        type: BaseFilter
+        description: The filter itself.
+      - name: liveComponent
+        type: InteractsWithTable
+        description: The live component that holds the table.
+      - name: table
+        type: Table
+        description: The table the filter belongs to.
+  group:
+    title: Names a table group's closure can take
+    names:
+      - name: group
+        type: Group
+        description: The group itself.
+      - name: liveComponent
+        type: InteractsWithTable
+        description: The live component that holds the table.
+      - name: table
+        type: Table
+        description: The table the group belongs to.
+  summarizer:
+    title: Names a column summarizer's closure can take
+    names:
+      - name: summarizer
+        type: Summarizer
+        description: The summarizer itself.
+      - name: query
+        type: 'QueryBuilder|null'
+        description: The query the summary is computed from, or null when the table lists rows that were never queried.
+      - name: liveComponent
+        type: InteractsWithTable
+        description: The live component that holds the table.
+      - name: table
+        type: Table
+        description: The table the summarizer belongs to.
 extras:
   'Select::getSearchResultsUsing':
     class: Sylament\Forms\Components\Select

@@ -10,6 +10,7 @@ A field's state is the value its input holds in the form's Live Component.
 The form fills the state, the user edits it, and your server validates it.
 Then `getState()` dehydrates it, which turns what the form holds into the value your code receives.
 `getState()` checks the constraints before it dehydrates, so your code receives the state only when it is valid.
+A Live Component of your own calls `fill()` and `getState()` as [Rendering a schema in a Live Component](../live-components/schemas.md) shows.
 
 The example fills a title with `default()`, which [Field features](fields.md#setting-a-default-value) explains, and leaves the toggle off.
 Clear the title and submit, and the form shows a violation instead of a state.
@@ -109,7 +110,7 @@ Submit `9.90`, and your code receives `'price' => 990`.
 
 ## Nesting the state under a key
 
-`statePath()` on a layout component, such as `Section` or `Group`, nests the state of the fields inside it under a key.
+`statePath()` on a layout component, such as a [Section](../schemas/section.md) or a [Group](../schemas/group.md), nests the state of the fields inside it under a key.
 The fields keep their own names, and `getState()` returns them as an array under the key.
 A form fills from an array of the same shape.
 

@@ -58,6 +58,7 @@ A range input shows its middle value while the state is empty, and a user who le
 Give the field a matching `default()` ([Field features](fields.md#setting-a-default-value)) to avoid it.
 
 A field is no Live Component, so a `#[LiveAction]` it needs goes on the component that holds the form.
+A method of the field itself that the browser calls takes `#[Exposed]`, as [Custom schema components](../schemas/custom-components.md#exposing-a-method-to-the-browser) shows.
 
 ## Adding a configuration method
 
@@ -141,10 +142,11 @@ The example draws the `StarRating` field's stars as a group of radio buttons und
 
 `fieldWrapperView()` names the Twig component a field's template opens in place of the field wrapper, `SylamentForms:FieldWrapper`.
 The template opens it through `component.getFieldWrapperView`.
-Set it on a field, or on a schema for every field of the schema.
+Set it on a field, or on a schema or a layout component for the fields directly inside it.
+A field inside a layout component nested deeper takes that component's wrapper, or the default one.
 
 A wrapper of your own receives the field as its `field` prop, the `labelAsHeading`, `labelPrefix` and `labelSuffix` props, and the template's markup as its `content` block.
-It draws the slot schemas of [Field features](fields.md#adding-content-around-a-field) itself, with `sy_render_component()`.
+It draws the slot schemas of [Field features](fields.md#adding-content-around-a-field) itself, with `sy_render_component()`, which [Custom schema components](../schemas/custom-components.md#rendering-the-child-components) explains.
 
 The example opens the `Rating` field in a `CompactFieldWrapper` Twig component of your own.
 

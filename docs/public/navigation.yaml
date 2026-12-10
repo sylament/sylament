@@ -40,6 +40,7 @@
     - tables/columns
 - label: Schemas
   pages:
+    - schemas/index
     - schemas/layout
     - label: Components
       pages:

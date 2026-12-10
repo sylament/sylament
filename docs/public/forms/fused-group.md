@@ -11,7 +11,7 @@ The group draws one label, one line of helper text and one list of validation me
 
 Each fused field draws only its input, and screen readers announce its label, so give each a placeholder that tells the user what it holds.
 
-`columns()` sets the number of columns, as [Layout](../schemas/layout.md) explains.
+`columns()` sets the number of columns, as [Layout](../schemas/layout.md#setting-the-columns-per-breakpoint) explains.
 The example fuses a city input and a country select into one box, side by side in two columns at every viewport width.
 
 <Example name="forms/fused-group/simple" />

@@ -65,9 +65,10 @@ The example shows the length of the title, and the count changes half a second a
 
 ## Making every field of a section live
 
-`live()` on a layout component, such as a `Section`, makes every field inside it live.
+`live()` on a layout component, such as a [Section](../schemas/section.md), makes every field inside it live.
 `live()` on a schema, the list of components a form renders, does the same for every field of the form.
 A field inside needs no `live()` call of its own.
+A Live Component of your own declares its schema as [Rendering a schema in a Live Component](../live-components/schemas.md#declaring-the-components-schemas) shows.
 
 The section of the example makes both selects live, so choosing a country offers its cities with no `live()` call on the country select.
 

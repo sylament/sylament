@@ -123,6 +123,7 @@ The modal ignores a click away and Escape, so the user closes it with Delete, Ca
 When the user submits it, the form calls the Live Component action `submitHandler` names, and the browser's own submit is prevented.
 Use it in the template of a Live Component, because the action it names is the component's.
 [Rendering a schema in a Live Component](../live-components/schemas.md) shows the component and its `submit` action, which the example's modal calls.
+The template captures the schema before the modal's tag and prints it in the modal's body, as [Rendering a schema in a Live Component](../live-components/schemas.md#rendering-the-schema-in-the-template) explains.
 The example draws a Contact us button that opens a modal holding a form, whose Send button submits it.
 
 <Example name="support/modal/submit-handler" no-preview />

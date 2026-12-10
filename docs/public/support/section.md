@@ -5,7 +5,7 @@ description: Draw a section with a heading, a description and collapsible conten
 
 `<twig:SylamentSupport:Section>` is a [Twig component](https://symfony.com/bundles/ux-twig-component/current/index.html) of the support package (`sylament/support`) that draws a section: a card with a header and a body.
 Write it in any Twig template of your application, a panel page's included.
-The `Section` component of the schemas package draws the same section for you.
+The schemas package's [Section](../schemas/section.md) component draws the same section for you.
 
 `heading` sets the header's title, and the tag's body is the section's content.
 The example draws a Billing section with one line of content.

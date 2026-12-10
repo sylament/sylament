@@ -4,7 +4,7 @@ description: Draw a row of tabs in any Twig template, as buttons or as links, wi
 ---
 
 `<twig:SylamentSupport:Tabs>` is a [Twig component](https://symfony.com/bundles/ux-twig-component/current/index.html) of the support package (`sylament/support`) that draws a row of tabs, and `<twig:SylamentSupport:TabsItem>` draws one tab of it.
-Write them in any Twig template of your application, a panel page's included; a schema's Tabs component draws the same tabs for you.
+Write them in any Twig template of your application, a panel page's included; a schema's [Tabs](../schemas/tabs.md) component draws the same tabs for you.
 
 `Tabs` only draws the row.
 Your template or your code decides which tab is active and what a click shows.

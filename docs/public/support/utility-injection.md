@@ -42,6 +42,7 @@ Each `../` before the name removes one segment, so `$get('../../title')` reads a
 
 A path that starts with `/`, or one you pass with `isAbsolute: true`, is a full state path.
 It is read from the root of the [Live Component](https://symfony.com/bundles/ux-live-component/current/index.html) that holds the form, such as `/data.title` in a form whose state path is `data`.
+`statePath()` on a schema sets that path, as [Rendering a schema in a Live Component](../live-components/schemas.md#keeping-the-state-in-a-property) shows.
 A path that no field owns reads the Live Component's property at that path.
 
 Make the field you read live, as `live()` does, so that each change renders the form again and your closure runs with the new state.

@@ -9,6 +9,7 @@ It belongs to that entity alone, so a record other entities share is not one.
 
 A schema bound to a record with `record()` fills its fields from it when you pass the record to `fill()`.
 `getData()` checks the constraints, writes the validated state onto the record and returns it, and your code flushes it.
+[Rendering a schema in a Live Component](../live-components/schemas.md#binding-the-schema-to-a-record) shows `record()`, `fill()` and `getData()` in a Live Component of your own.
 
 A field whose name holds a dot, such as `seo.title`, keeps its state under `seo`.
 It reads and writes the `title` of the object that the record holds in `seo`.
@@ -26,7 +27,7 @@ To save a list of related records, use the one of [Repeater](repeater.md#saving-
 ## Saving a related record through a group
 
 `relationship()` on a layout component saves the fields inside it into the related record of a to-one association.
-`Group`, `Section`, `Fieldset`, `Grid` and `Flex` take it.
+[Group](../schemas/group.md), [Section](../schemas/section.md), [Fieldset](../schemas/fieldset.md), [Grid](../schemas/grid.md) and [Flex](../schemas/flex.md) take it.
 The association's name becomes the group's state path, so the fields nest under it.
 
 The group fills its fields from the related record, and leaves them empty while the record holds none.

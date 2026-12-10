@@ -5,7 +5,7 @@ description: Group inputs under a legend in any Twig template.
 
 `<twig:SylamentSupport:Fieldset>` is a [Twig component](https://symfony.com/bundles/ux-twig-component/current/index.html) of the support package (`sylament/support`) that draws a group of inputs in a bordered `<fieldset>` under a legend.
 Write it in any Twig template of your application, a panel page's included.
-The `Fieldset` component of the schemas package draws the same fieldset for you.
+The schemas package's [Fieldset](../schemas/fieldset.md) component draws the same fieldset for you.
 
 `label` sets the legend, and the tag's body is the content under it, laid out as you write it.
 The example draws an Address fieldset around two inputs, which a grid with a gap stacks.

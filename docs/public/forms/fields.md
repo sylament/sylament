@@ -80,7 +80,7 @@ Submit the form, and your code receives the customer reference without the invoi
 
 | Method | What it does |
 | --- | --- |
-| `disabledOn()` | Disables the field only on the operation you pass, `Operation::Create`, `Operation::Edit` or `Operation::View`, its value `'create'`, `'edit'` or `'view'`, or a list of them. |
+| `disabledOn()` | Disables the field only on the operation you pass, `Operation::Create`, `Operation::Edit` or `Operation::View`. |
 
 ### Hiding a field
 
@@ -166,7 +166,7 @@ The example narrows the wrapper of a postcode field with a `style` attribute.
 
 `record()` gives a field a record of its own in place of the form's.
 The field's closures receive that record as `$record`, or `null` when you pass a class name.
-`unique()` and `exists()`, which [Validation](validation.md#checking-the-database) explains, take their entity from the record's class.
+`unique()` and `exists()` that name no entity, which [Validation](validation.md#checking-the-database) explains, take it from the record's class.
 That class is the one of an entity or an object, or the class name you pass.
 The example checks the author's email against the `Author` entity, though the form binds no record.
 Submit `ada@example.com`, the email of a seeded author, and the field shows an error.

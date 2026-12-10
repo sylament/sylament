@@ -60,7 +60,7 @@ Sylament is split into packages, each one a Symfony bundle that Composer install
 - Panels (`sylament/panels`): admin areas with navigation, pages of your own and resources over your entities, starting with [Pages](panels/pages.md).
 - [Forms](forms/index.md) (`sylament/forms`): fields that collect and validate what the user enters, from text inputs and selects to file uploads.
 - Tables (`sylament/tables`): tables of records with columns, sorting, searching, filters and pagination, starting with [Table columns](tables/columns.md).
-- Schemas (`sylament/schemas`): the layout components that arrange fields and content, such as sections and tabs, starting with [Layout](schemas/layout.md).
+- [Schemas](schemas/index.md) (`sylament/schemas`): the components that arrange fields and content in sections, tabs, steps and grids, and schema components of your own.
 - Actions (`sylament/actions`): buttons that run your code on your server, with a confirmation or a form in a modal, starting with [Modals](actions/modals.md).
 - Notifications (`sylament/notifications`): short messages that appear in a corner of the page, such as the one an action sends when it is done.
 - Support (`sylament/support`): what every package shares, such as the values a closure receives, enums, text, global settings and Twig components, starting with [Utility injection](support/utility-injection.md).

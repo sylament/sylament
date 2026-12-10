@@ -44,7 +44,7 @@ For a translated label, override the static `getNavigationLabel()` and return th
 
 `content()` receives the page's schema and returns it with the components the page shows.
 
-The example's schema holds a section of text, one of the components in [Layout](../schemas/layout.md); form fields and actions fit there as well.
+The example's schema holds a [Section](../schemas/section.md) of [Text](../schemas/text.md) components; form fields and actions fit there as well.
 
 `getHeaderActions()` returns the actions in the page's header, such as one that asks for confirmation as [Modals](../actions/modals.md) shows.
 

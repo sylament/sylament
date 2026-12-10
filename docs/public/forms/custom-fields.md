@@ -75,6 +75,10 @@ Its `setUp()` gives every instance three as its default.
 
 <Example name="forms/custom-fields/star-rating" no-preview />
 
+| Method | What it does |
+| --- | --- |
+| `translateText()` | Returns the translation of a message, such as one `t()` makes, and any other text as it is. Call it in a getter that returns text, so the template never prints a message's id. |
+
 ## Building the input's attributes
 
 `sy_attrs()` renders the HTML attributes of the maps it receives, merged from left to right.

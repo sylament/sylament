@@ -103,10 +103,10 @@ sets:
       - name: table
         type: 'Table|null'
         description: The table the action sits in, or null when it sits in none.
-      - name: selectedRecords
+      - name: records
         type: array
         description: The records selected in the table. Only an action that calls accessSelectedRecords(), such as a bulk action, receives it; otherwise the name is absent.
-      - name: selectedRecordsQuery
+      - name: recordsQuery
         type: QueryBuilder
         description: A query for the records selected in the table. Only an action that calls accessSelectedRecords(), such as a bulk action, receives it; otherwise the name is absent.
       - name: schema

@@ -54,7 +54,7 @@ final readonly class ExampleRenderer
 
     /**
      * A table host takes the key as its schemas host id, which names its filters form, so a compile of unchanged
-     * sources writes the same ids; the host's id is random per mount otherwise.
+     * sources writes the same filters form ids; the host's id is random per mount otherwise.
      *
      * @param string      $key    unique on the page: the schema's key, or the live root's id
      * @param string|null $record the fixture entity a schema or table example binds, by its short name

@@ -269,7 +269,7 @@ final readonly class PageWriter
             $id = (string) $element->getAttribute('id');
 
             if (isset($idsOnPage[$id])) {
-                throw new CompileError($page->path . '.md', $tag->line, sprintf('the id "%s" is already on the page: give each example on it a distinct name or key', $id));
+                throw new CompileError($page->path . '.md', $tag->line, sprintf('the id "%s" is already on the page: an earlier example writes it too, so change it in one of them', $id));
             }
 
             $idsOnPage[$id] = true;

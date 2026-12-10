@@ -3,11 +3,18 @@ title: Colors
 description: Change the palettes components paint with, for the whole application or for one panel.
 ---
 
-A component takes its color by name, and the support package (`sylament/support`) resolves the name to a palette.
+A component takes its color by a name such as `danger`, and the support package (`sylament/support`) resolves the name to a palette of eleven shades.
 
-`color('danger')` on an action paints it with the palette named `danger`.
+`color()` sets the name, and the component picks the shades it paints from the palette.
+The example paints a delete action red, the palette named `danger`.
 
-Six names are registered by default.
+<Example name="styling/colors/action" />
+
+## Coloring a component
+
+`color()` colors an action, an action group, a notification, a tags input's tags, a schema's text and icon, and a table filter's indicator.
+
+Six names are registered by default:
 
 | Name | Default palette |
 | --- | --- |
@@ -20,15 +27,17 @@ Six names are registered by default.
 
 `gray` also paints the neutral surfaces, borders and text of the components.
 
-An action renders Sylament's Twig button and passes it the name from `color()`.
+The example shows an action in each of the six colors.
 
-The example shows that button in each of the six colors, named through its `color` prop.
+<Example name="styling/colors/names" />
 
-<Example name="styling/colors/defaults" />
+| Method | What it does |
+| --- | --- |
+| `defaultColor()` | Sets the color a component takes when `color()` sets none, for a component class of your own to call in its `setUp()` |
 
-## Changing a color
+## Changing the colors
 
-For the whole application, set the names you want to change under `sylament.colors`:
+Set the names you want to change under `sylament.colors`, and every component of the application paints with the new palettes:
 
 ```yaml
 # config/packages/sylament.yaml
@@ -38,39 +47,27 @@ sylament:
         danger: '#e11d48'
 ```
 
-For one panel, pass them to `colors()` in the `panel()` method of its provider.
+A name you leave out keeps its default palette.
+
+| Method | What it does |
+| --- | --- |
+| `register()` | Registers names and their colors from code, as `sylament.colors` does from configuration, on the `ColorManager` service your class takes in its constructor; call it before anything renders, because the palettes are read once |
+
+## Changing the colors of one panel
+
+`colors()` in the `panel()` method of a panel provider changes the names for that panel's pages.
 The example makes the customer panel's primary color teal.
 
 <Example name="styling/colors/panel" no-preview />
 
-A panel that `sylament:install` creates already names `'primary' => Color::Plum` there.
+A panel that `sylament:install` creates, as [Installation](../getting-started/installation.md#installing-sylament-with-a-panel) describes, already names `'primary' => Color::Plum` there.
 
-Each name resolves in three layers, a later one winning: the defaults, then `sylament.colors`, then the panel's `colors()`.
-
+Each name resolves in layers, a later one winning: the defaults, then `sylament.colors` and `register()`, then the panel's `colors()`.
 A panel that sets only `primary` keeps the application's `danger`.
-
-The panel's colors apply to its own pages, and the application's colors apply everywhere else.
-
-## What a color can be
-
-A color is one of three things.
-
-- **A palette constant** of `Sylament\Support\Colors\Color`, such as `Color::Teal`.
-  The class holds Tailwind CSS's 26 palettes, `Color::Slate` to `Color::Rose`, and `Color::Plum`, Sylament's own.
-- **One color** in hex (`'#0d9488'`), `rgb()` (`'rgb(13, 148, 136)'`) or `oklch()` (`'oklch(0.6 0.1 185)'`).
-  Sylament generates a palette from it that keeps its hue, with a lightness and saturation of its own for each shade.
-  The color you give is therefore not necessarily one of the shades.
-- **A shade map**, each shade to a color in any of those notations: `[50 => '#f0fdfa', 100 => '#ccfbf1', …, 950 => '#042f2e']`.
-
-A shade map must fill the shade grid exactly, with no shade missing and no other shade.
-The grid holds the eleven shades 50, 100, 200, 300, 400, 500, 600, 700, 800, 900 and 950.
-
-A map that misses one or adds one throws an `InvalidArgumentException` naming the palette (`The color palette [primary] is missing the shades [950].`).
-It throws the first time the palettes are read, which is the first render, not when the container compiles.
 
 ## Adding a color of your own
 
-`sylament.colors` takes any name of your own beside the six default names:
+`sylament.colors` takes a name of your own beside the six default names:
 
 ```yaml
 # config/packages/sylament.yaml
@@ -79,38 +76,47 @@ sylament:
         brand: '#0d9488'
 ```
 
-Then use the name wherever a component takes a color, for example `Action::make('publish')->color('brand')`.
+Pass `'brand'` to `color()` as you pass a default name.
+A panel's `colors()` takes a name of your own the same way.
 
-A panel's `colors()` takes new names the same way, for its own pages.
+The name reaches the browser through `sylament_styles()`, which prints its palette into the page, as [Themes](themes.md#linking-sylaments-styles-outside-a-panel) explains, and a panel's pages call it for you.
 
-A name of your own reaches the browser through `sylament_styles()`, which prints its palette into the page; a panel page calls it for you.
+> [!WARNING]
+> A name that nothing registered paints nothing: the component renders without a color, and no error says why.
 
-A name that nobody registered paints nothing: the component renders without a color, and no error says why.
+## What a color can be
 
-## Shades picked per palette
+A palette you register under a name is one of three things:
 
-Palettes do not share a lightness curve, so text readable on one palette's button can be unreadable on another's.
-A filled button therefore measures the contrast of each palette's shades, and picks its background and text shades per palette.
+- **A palette constant** of `Sylament\Support\Colors\Color`, such as `Color::Teal`.
+  The class holds the 26 palettes of Tailwind CSS's [Colors](https://tailwindcss.com/docs/colors), `Color::Slate` to `Color::Rose`, and `Color::Plum`, Sylament's own.
+- **One CSS color** in six-digit hex (`'#0d9488'`), comma-separated `rgb()` (`'rgb(13, 148, 136)'`) or `oklch()` with its lightness from 0 to 1 (`'oklch(0.6 0.1 185)'`, never `60%`).
+  Sylament generates a palette from it that keeps its hue, with a lightness and saturation of its own for each shade.
+  The color you give is therefore not necessarily one of the shades.
+- **A shade map**, each shade to a color in any of those notations: `[50 => '#f0fdfa', 100 => '#ccfbf1', …, 950 => '#042f2e']`.
 
-A filled button on Plum paints shade 600 with white text, in light and dark mode.
+`sylament.colors` and a panel's `colors()` take all three.
+`color()` takes a name, a palette constant or a shade map, and reads a string as a name.
+The example paints an action with Tailwind CSS's Teal palette, which no name holds.
 
-Amber is too pale for white text, so in light mode a filled button on it paints shade 400 with shade 900 text.
-In dark mode, it paints shade 600 with shade 950 text.
+<Example name="styling/colors/palette" />
 
-A color of your own gets the same treatment, so you choose a palette and the button picks its shades.
+A shade map must fill the eleven shades exactly: 50, 100, 200, 300, 400, 500, 600, 700, 800, 900 and 950.
+A map that misses a shade or adds another throws an `InvalidArgumentException` when a page renders, not when the container compiles.
+For a registered name, the message names it: `The color palette [primary] is missing the shades [950].`
 
-A few palettes have no readable pair in every state: on Red, a filled `danger` button's hover stays under the 4.5:1 contrast asked of text.
+| Method | What it does |
+| --- | --- |
+| `Color::all()` | Returns the 27 palettes, keyed by their lowercase names |
+| `Color::generatePalette()` | Returns the palette Sylament generates from one CSS color |
+| `Color::hex()`, `Color::rgb()` | Return the palette generated from a hex or an `rgb()` color, as `generatePalette()` does |
+| `ColorManager::SHADES` | Lists the eleven shades a shade map must fill |
 
-The example shows a filled Plum button beside a filled Amber button, each with the text shade picked for its palette.
+## Overriding a shade in CSS
 
-<Example name="styling/colors/contrast" />
-
-## Overriding shades in CSS
-
-Each shade of each palette is a CSS variable named `--sy-<name>-<shade>`, such as `--sy-primary-600`.
+Each shade of each registered name is a CSS variable named `--sy-<name>-<shade>`, such as `--sy-primary-600`.
 
 Sylament's stylesheet declares the six default palettes on `:root` inside its `theme` cascade layer.
-
 A rule in your own stylesheet, outside any layer, overrides them:
 
 ```css
@@ -119,6 +125,16 @@ A rule in your own stylesheet, outside any layer, overrides them:
 }
 ```
 
-A variable set in CSS changes the color painted but not the shade a component picks, because components measure the palette configured in PHP.
-
+A variable set in CSS changes the color painted but not the shade a component picks.
+Components measure the palette Sylament resolves on the server, from the defaults, `sylament.colors` and `colors()`.
 For more than a small change, change the color through `sylament.colors` or `colors()` instead, so the shades are picked for the new palette.
+
+## How a component picks its shades
+
+Palettes do not share a lightness curve, so text that reads well on one palette's button can be unreadable on another's.
+A filled button therefore measures the contrast of each palette's shades, and picks its background and text shades per palette.
+A color of your own gets the same treatment.
+
+The example shows a Plum button with white text beside an Amber one, which is too pale for white text and takes dark text instead.
+
+<Example name="styling/colors/contrast" />

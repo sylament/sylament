@@ -18,6 +18,14 @@ final class StaffDirectory
     ];
 
     /**
+     * @return array<string, string> every person's name, keyed by their directory id
+     */
+    public function all(): array
+    {
+        return self::PEOPLE;
+    }
+
+    /**
      * @return array<string, string> each matching person's name, keyed by their directory id
      */
     public function search(string $search): array

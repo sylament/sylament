@@ -28,6 +28,15 @@
 - label: Actions
   pages:
     - actions/modals
+- label: Support
+  pages:
+    - support/utility-injection
+    - support/enums
+    - support/text
+    - support/global-settings
 - label: Styling
   pages:
     - styling/colors
+    - styling/icons
+    - styling/themes
+    - styling/dark-mode

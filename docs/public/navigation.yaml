@@ -43,6 +43,11 @@
         - support/dropdown
         - support/modal
         - support/section
+        - support/tabs
+        - support/fieldset
+        - support/input-wrapper
+        - support/breadcrumbs
+        - support/loading-indicator
 - label: Styling
   pages:
     - styling/colors

@@ -1,0 +1,13 @@
+<twig:SylamentSupport:InputWrapper
+    :prefixActions="component.getPrefixActions"
+    :suffixActions="component.getSuffixActions"
+>
+    <input {{ sy_attrs({
+        class: 'sy-fo-input',
+        type: 'text',
+        id: component.getId,
+        name: component.getName,
+        'data-model': component.getDataModel,
+        value: component.getState ?? '',
+    }) }}>
+</twig:SylamentSupport:InputWrapper>

@@ -27,10 +27,13 @@
         - forms/date-time-picker
         - forms/radio
         - forms/checkbox-list
+        - forms/file-upload
+        - forms/repeater
         - forms/tags-input
         - forms/toggle-buttons
         - forms/key-value
         - forms/hidden
+        - forms/fused-group
         - forms/custom-fields
 - label: Tables
   pages:

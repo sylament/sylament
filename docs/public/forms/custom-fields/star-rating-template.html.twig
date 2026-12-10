@@ -1,0 +1,23 @@
+<twig:component
+    :is="component.getFieldWrapperView"
+    :field="component"
+    labelAsHeading
+>
+    <div {{ sy_attrs({
+        role: 'radiogroup',
+        'aria-labelledby': component.getId ~ '-label',
+    }, component.getAccessibilityAttributes) }}>
+        {% for star in 1..component.getStars %}
+            <input {{ sy_attrs({
+                type: 'radio',
+                id: component.getId ~ '-' ~ star,
+                name: component.getId,
+                value: star,
+                checked: component.getState == star,
+                'aria-label': star,
+                'data-model': component.getDataModel,
+                disabled: component.isDisabled,
+            }) }}>
+        {% endfor %}
+    </div>
+</twig:component>

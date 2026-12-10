@@ -1,0 +1,12 @@
+<twig:component :is="component.getFieldWrapperView" :field="component">
+    <input {{ sy_attrs({
+        type: 'range',
+        id: component.getId,
+        name: component.getName,
+        min: 1,
+        max: 5,
+        'data-model': component.getDataModel,
+        value: component.getState ?? '',
+        disabled: component.isDisabled,
+    }, component.getAccessibilityAttributes) }}>
+</twig:component>

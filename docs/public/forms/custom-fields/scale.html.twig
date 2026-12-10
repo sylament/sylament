@@ -1,0 +1,14 @@
+{% set scale = get.value('scale') %}
+
+<twig:component :is="component.getFieldWrapperView" :field="component">
+    <input {{ sy_attrs({
+        type: 'range',
+        id: component.getId,
+        name: component.getName,
+        min: 1,
+        max: scale is sy_filled ? scale : 5,
+        'data-model': component.getDataModel,
+        value: component.getState ?? '',
+        disabled: component.isDisabled,
+    }, component.getAccessibilityAttributes) }}>
+</twig:component>

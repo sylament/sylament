@@ -21,6 +21,7 @@
         - forms/text-input
         - forms/select
         - forms/textarea
+        - forms/custom-fields
 - label: Tables
   pages:
     - tables/columns

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Forms\Commands\MakeFieldCommand;
 use Sylament\Support\DependencyInjection\ComponentResolver;
+use Sylament\Tests\Architecture\Documentation\DocumentationFiles;
 use Sylament\Tests\Fixtures\Forms\Selectors;
 use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 
@@ -66,4 +67,13 @@ it('generates a field that renders unedited inside its wrapper, bound to its sta
     }
 
     expect($crawler)->toContainElement(Selectors::FIELD_WRAPPER . ' input[name="score"][value="4"][required][data-model][aria-describedby]');
+});
+
+it('writes the field class and the template that the custom fields page shows', function (): void {
+    ($this->tester)()->execute(['name' => 'Rating'], ['interactive' => false]);
+
+    $page = DocumentationFiles::repositoryRoot() . '/docs/public/forms/custom-fields';
+
+    expect(file_get_contents("{$page}/rating.php"))->toBe(file_get_contents("{$this->source}/Sylament/Forms/Components/Rating.php") . "\nreturn Rating::class;\n")
+        ->and(file_get_contents("{$page}/rating-template.html.twig"))->toBe(file_get_contents("{$this->templates}/sylament/forms/components/rating.html.twig"));
 });

@@ -350,3 +350,39 @@ extras:
       - name: action
         type: Action
         description: The action that opens the edit modal, to configure; the closure returns it, or nothing to keep it.
+  'CheckboxList::selectAllAction':
+    class: Sylament\Forms\Components\CheckboxList
+    names:
+      - name: action
+        type: Action
+        description: The action of the link that checks every option, to configure; the closure returns it, or nothing to keep it.
+  'CheckboxList::deselectAllAction':
+    class: Sylament\Forms\Components\CheckboxList
+    names:
+      - name: action
+        type: Action
+        description: The action of the link that unchecks every option, to configure; the closure returns it, or nothing to keep it.
+  'CheckboxList::getOptionDescriptionFromRecordUsing':
+    class: Sylament\Forms\Components\CheckboxList
+    names:
+      - name: record
+        type: object
+        description: The entity an option is made from; the closure returns the option's description, or null for none.
+  'KeyValue::addAction':
+    class: Sylament\Forms\Components\KeyValue
+    names:
+      - name: action
+        type: Action
+        description: The action that adds a row, to configure; the closure returns it, or nothing to keep it.
+  'KeyValue::deleteAction':
+    class: Sylament\Forms\Components\KeyValue
+    names:
+      - name: action
+        type: Action
+        description: The action that deletes a row, to configure; the closure returns it, or nothing to keep it.
+  'KeyValue::reorderAction':
+    class: Sylament\Forms\Components\KeyValue
+    names:
+      - name: action
+        type: Action
+        description: The action that moves the rows into a new order, to configure; the closure returns it, or nothing to keep it.

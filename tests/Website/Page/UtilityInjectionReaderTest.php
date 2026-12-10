@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Action;
+use Sylament\Forms\Components\CheckboxList;
 use Sylament\Forms\Components\Select;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Group as LayoutGroup;
@@ -17,8 +18,10 @@ use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Actions\InjectedNamesForm;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
+use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\Seedling;
+use Sylament\Tests\Fixtures\Forms\KeyValueRowsHost;
 use Sylament\Tests\Fixtures\Forms\SelectOptionActionForm;
 use Sylament\Tests\Fixtures\Schemas\Record\CatalogueCard;
 use Sylament\Tests\Fixtures\Schemas\RecordMappingHost;
@@ -276,6 +279,13 @@ describe('the data file of the docs', function (): void {
 
             return [$host, $host->getSchemaComponent('form.plant')];
         };
+        // A key-value field's actions are mounted the same way, on a row that the delete and reorder arguments name.
+        $keyValuePairs = function (): array {
+            $host = $this->createLiveComponent(KeyValueRowsHost::class)->component();
+            $host->data['pairs'] = [['key' => 'colour', 'value' => 'red']];
+
+            return [$host, $host->getSchemaComponent('form.pairs')];
+        };
         $drivers = [
             'Select::getSearchResultsUsing' => function (): array {
                 $received = [];
@@ -529,6 +539,68 @@ describe('the data file of the docs', function (): void {
                     $received = ['action' => $action];
                 });
                 $host->mountAction('editOption', context: ['schemaComponent' => 'form.plant']);
+
+                return $received;
+            },
+            // The bulk-toggle links run in the browser and are never mounted, so the list builds their actions, and runs the closure, as it renders them.
+            'CheckboxList::selectAllAction' => function (): array {
+                $received = [];
+                $this->renderSchemaComponent(CheckboxList::make('tags')->options(['fern' => 'Fern'])->bulkToggleable()->selectAllAction(static function (mixed $action) use (&$received): void {
+                    $received = ['action' => $action];
+                }));
+
+                return $received;
+            },
+            'CheckboxList::deselectAllAction' => function (): array {
+                $received = [];
+                $this->renderSchemaComponent(CheckboxList::make('tags')->options(['fern' => 'Fern'])->bulkToggleable()->deselectAllAction(static function (mixed $action) use (&$received): void {
+                    $received = ['action' => $action];
+                }));
+
+                return $received;
+            },
+            // A schema bound to a class leaves the field's own `$record` null, so only the option's entity fills it.
+            'CheckboxList::getOptionDescriptionFromRecordUsing' => function (): array {
+                $received = [];
+                $this->seed(new Plant('Fern'));
+                [$list] = new RecordMappingHost()->mapping(
+                    CheckboxList::make('plants')->relationship('plants', 'name')->getOptionDescriptionFromRecordUsing(static function (mixed $record) use (&$received): string {
+                        $received = ['record' => $record];
+
+                        return 'Feathery fronds';
+                    }),
+                )->record(Garden::class)->getComponents();
+                $list->getOptions();
+
+                return $received;
+            },
+            'KeyValue::addAction' => function () use ($keyValuePairs): array {
+                $received = [];
+                [$host, $pairs] = $keyValuePairs();
+                $pairs->addAction(static function (mixed $action) use (&$received): void {
+                    $received = ['action' => $action];
+                });
+                $host->mountAction('add', context: ['schemaComponent' => 'form.pairs']);
+
+                return $received;
+            },
+            'KeyValue::deleteAction' => function () use ($keyValuePairs): array {
+                $received = [];
+                [$host, $pairs] = $keyValuePairs();
+                $pairs->deleteAction(static function (mixed $action) use (&$received): void {
+                    $received = ['action' => $action];
+                });
+                $host->mountAction('delete', ['row' => 0], ['schemaComponent' => 'form.pairs']);
+
+                return $received;
+            },
+            'KeyValue::reorderAction' => function () use ($keyValuePairs): array {
+                $received = [];
+                [$host, $pairs] = $keyValuePairs();
+                $pairs->reorderAction(static function (mixed $action) use (&$received): void {
+                    $received = ['action' => $action];
+                });
+                $host->mountAction('reorder', ['items' => [0]], ['schemaComponent' => 'form.pairs']);
 
                 return $received;
             },

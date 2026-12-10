@@ -11,6 +11,7 @@ use Symfony\Component\DomCrawler\Crawler;
 beforeEach(function (): void {
     DocsKernel::useSource(WorkerDirectory::path() . '/website/example-renderer', [
         'tables/filtered.php' => "<?php\n\nuse Sylament\\Tables\\Columns\\TextColumn;\nuse Sylament\\Tables\\Filters\\SelectFilter;\nuse Sylament\\Tables\\Table;\n\nreturn fn (Table \$table): Table => \$table\n    ->records(fn (): array => [['__key' => '1', 'name' => 'Lamp', 'shelf' => 'top']])\n    ->columns([TextColumn::make('name')])\n    ->filters([SelectFilter::make('shelf')->options(['top' => 'Top'])]);\n",
+        'actions/delete.php' => "<?php\n\nuse Sylament\\Actions\\Action;\n\nreturn Action::make('delete')\n    ->requiresConfirmation();\n",
         'forms/author.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn Select::make('author')\n    ->relationship('author', 'name')\n    ->createOptionForm([\n        TextInput::make('name')->required(),\n        TextInput::make('email')->email()->required(),\n    ]);\n",
     ]);
 });
@@ -53,3 +54,19 @@ it("names a table's filters form by the example key, so every render writes the 
     expect($first)->toBe(['tableFiltersForm.docs_tables_1.shelf', 'tableFiltersForm.docs_tables_1.shelf.value'])
         ->and($second)->toBe($first);
 });
+
+it('writes the same markup for every render of a live example under one key', function (string $name, ?string $record): void {
+    $root = $this::getContainer()->getParameter('sylament_docs.source_root');
+    $example = $this::getContainer()->get(ExampleLoader::class)->load($root, $name, 'page.md', 1);
+    $renderer = $this::getContainer()->get(ExampleRenderer::class);
+
+    $first = (string) $renderer->render($example, 'docs_page_1', record: $record)->html;
+    $second = (string) $renderer->render($example, 'docs_page_1', record: $record)->html;
+
+    expect($first)->toContain('docs_page_1')
+        ->and($second)->toBe($first);
+})->with([
+    'schema' => ['forms/author', 'Post'],
+    'table' => ['tables/filtered', null],
+    'action' => ['actions/delete', null],
+]);

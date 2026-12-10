@@ -53,8 +53,9 @@ final readonly class ExampleRenderer
     ) {}
 
     /**
-     * A table host takes the key as its schemas host id, which names its filters form, so a compile of unchanged
-     * sources writes the same filters form ids; the host's id is random per mount otherwise.
+     * Every host takes the key as each of its host ids, which prefix its component keys, its modals' ids and a
+     * table's filters form, so a compile of unchanged sources writes the same pages; a host id is random per mount
+     * otherwise.
      *
      * @param string      $key    unique on the page: the schema's key, or the live root's id
      * @param string|null $record the fixture entity a schema or table example binds, by its short name
@@ -68,7 +69,7 @@ final readonly class ExampleRenderer
             $html = match ($example->kind) {
                 ExampleKind::Schema => $this->createLiveComponent('Docs:SchemaExample', $example, $key, ['key' => $key, 'submit' => $submit, 'record' => $record ?? ''])->render()->toString(),
                 ExampleKind::Resource => $this->createLiveComponent('Docs:SchemaExample', $example, $key, ['key' => $key])->render()->toString(),
-                ExampleKind::Table => $this->createLiveComponent('Docs:TableExample', $example, $key, ['record' => $record ?? '', 'schemasHostId' => $key])->render()->toString(),
+                ExampleKind::Table => $this->createLiveComponent('Docs:TableExample', $example, $key, ['record' => $record ?? '', 'tableHostId' => $key])->render()->toString(),
                 ExampleKind::Action => $this->renderAction($example, $key),
                 ExampleKind::Page => $this->renderPage($example),
                 ExampleKind::Twig => '<div class="sy-docs-row">' . $this->twig->createTemplate($this->stringValue($example), $example->name)->render() . '</div>',
@@ -157,7 +158,8 @@ final readonly class ExampleRenderer
 
     /**
      * Mounts the host on the example by its name, with the live root's id set, since the
-     * tester's placeholder id is the same for every root.
+     * tester's placeholder id is the same for every root, and the actions and schemas host ids
+     * every docs host has.
      *
      * @param array<string, mixed> $props further live props of the host
      */
@@ -167,7 +169,7 @@ final readonly class ExampleRenderer
 
         return new Testable(new TestLiveComponent(
             $this->componentFactory->metadataFor($name),
-            ['example' => $example->name, 'attributes' => ['id' => $key], ...$props],
+            ['example' => $example->name, 'attributes' => ['id' => $key], 'actionsHostId' => $key, 'schemasHostId' => $key, ...$props],
             $this->componentFactory,
             $client,
             $this->hydrator,

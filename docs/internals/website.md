@@ -265,7 +265,8 @@ The docs panel carries the head contract's importmap and assets, so a panel page
 Inline previews share one page, which brings two constraints the compiler enforces.
 Markdown ends an HTML block at a blank line and turns the rest into paragraph fragments, so every blank line inside a preview is removed, with `<textarea>` and `<pre>` content encoded so its newlines survive.
 Ids must be unique across the page, so each schema is keyed per example and each live root gets a real id, and the compile fails on any duplicate that remains.
-A table host takes the example key as its schemas host id, which keys its filters form, so two tables filtering on one name share no id and a compile of unchanged sources writes the same filters form ids; its table and action host ids stay random per mount.
+Every docs host takes the example key as each host id it has (actions, schemas and, on a table host, table), which prefix its component keys, its modals' ids and a table's filters form, so two tables filtering on one name share no id and a compile of unchanged sources writes the same inline previews.
+A framed panel page is the example's own class, mounted by its route, so its host ids stay random per mount and its frame differs between two compiles.
 A schema host finds a component's schema by the first segment of the component's key, for a method the browser calls (a server search) and an action, and the schema it revalidates after a failed submit by its whole key among `schemas()`, so the schema host names its form by the example key as well as `form`, because a form keyed but not named by it leaves each of these lookups without its schema.
 
 A notification an interaction sends appears in a host at the end of the page, inside the preview wrapper so Starlight's text styles do not reach it, and below Starlight's sticky header through a rule in `docs.css`.

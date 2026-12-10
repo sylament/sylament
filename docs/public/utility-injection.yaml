@@ -245,3 +245,108 @@ extras:
       - name: query
         type: QueryBuilder
         description: Only in the modifyQueryUsing closure, the query that looks for the records holding the value, under the alias record, to add conditions to.
+  'Field::saveRelationshipsUsing':
+    class: Sylament\Forms\Components\Field
+    names:
+      - name: record
+        type: object
+        description: The record the form's state is written onto, a new one when the form creates it.
+      - name: state
+        type: mixed
+        description: This field's value in the form's validated state, as your code receives it; the closure writes it onto the record in place of the form's own write.
+  'Field::loadStateFromRelationshipsUsing':
+    class: Sylament\Forms\Components\Field
+    names:
+      - name: record
+        type: object
+        description: The record the form is filled from; the closure returns this field's state in place of the value the form would read off it.
+  'Group::nullWhenBlank':
+    class: Sylament\Schemas\Components\Group
+    names:
+      - name: state
+        type: array
+        description: The group's part of the form's validated state, the values of the fields inside it keyed by name; the closure returns true to write null at the group's path in place of its fields.
+  'Select::disableOptionWhen':
+    class: Sylament\Forms\Components\Select
+    names:
+      - name: value
+        type: 'int|string'
+        description: The value of the option, as its key in the options array.
+      - name: label
+        type: 'string|Markup'
+        description: The label of the option.
+  'Select::relationship':
+    class: Sylament\Forms\Components\Select
+    names:
+      - name: query
+        type: QueryBuilder
+        description: Only in the modifyQueryUsing closure, the query that lists the options, under the alias record, to add conditions to; the closure returns it, or nothing to keep it.
+      - name: search
+        type: 'string|null'
+        description: Only in the modifyQueryUsing closure, the text the user typed into the search box, or null when the options are listed without a search.
+  'Select::getOptionLabelFromRecordUsing':
+    class: Sylament\Forms\Components\Select
+    names:
+      - name: record
+        type: object
+        description: The entity an option is made from; the closure returns the option's label.
+  'Select::getOptionLabelUsing':
+    class: Sylament\Forms\Components\Select
+    names:
+      - name: value
+        type: mixed
+        description: The selected value, after its state casts; the closure returns its label, or null when no option has it.
+  'Select::getOptionLabelsUsing':
+    class: Sylament\Forms\Components\Select
+    names:
+      - name: values
+        type: array
+        description: The selected values; the closure returns their labels keyed by value, leaving out a value no option has.
+  'Select::createOptionUsing':
+    class: Sylament\Forms\Components\Select
+    names:
+      - name: data
+        type: array
+        description: The values the user entered in the create modal, keyed by field name; the closure creates the option and returns its value.
+      - name: schema
+        type: Schema
+        description: The schema of the create modal's form.
+      - name: action
+        type: Action
+        description: The action whose modal creates the option.
+  'Select::updateOptionUsing':
+    class: Sylament\Forms\Components\Select
+    names:
+      - name: data
+        type: array
+        description: The values the user entered in the edit modal, keyed by field name; the closure saves them onto the selected option.
+      - name: schema
+        type: Schema
+        description: The schema of the edit modal's form, bound to the selected option's record.
+      - name: action
+        type: Action
+        description: The action whose modal edits the option.
+  'Select::createOptionForm':
+    class: Sylament\Forms\Components\Select
+    names:
+      - name: schema
+        type: Schema
+        description: The schema of the create modal's form; the closure returns its components.
+  'Select::editOptionForm':
+    class: Sylament\Forms\Components\Select
+    names:
+      - name: schema
+        type: Schema
+        description: The schema of the edit modal's form, bound to the selected option's record; the closure returns its components.
+  'Select::createOptionAction':
+    class: Sylament\Forms\Components\Select
+    names:
+      - name: action
+        type: Action
+        description: The action that opens the create modal, to configure; the closure returns it, or nothing to keep it.
+  'Select::editOptionAction':
+    class: Sylament\Forms\Components\Select
+    names:
+      - name: action
+        type: Action
+        description: The action that opens the edit modal, to configure; the closure returns it, or nothing to keep it.

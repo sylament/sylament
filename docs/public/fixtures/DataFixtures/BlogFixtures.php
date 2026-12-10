@@ -31,9 +31,16 @@ final class BlogFixtures
 
         $tags = [];
 
-        foreach (['php', 'symfony', 'twig', 'doctrine', 'testing'] as $name) {
+        foreach ([
+            ['php', 'The language, its releases and its features.'],
+            ['symfony', 'The framework, its components and its bundles.'],
+            ['twig', 'Templates, filters and components.'],
+            ['doctrine', 'Entities, mapping and queries.'],
+            ['testing', 'Unit, functional and end-to-end tests.'],
+        ] as [$name, $description]) {
             $tag = new Tag();
             $tag->setName($name);
+            $tag->setDescription($description);
             $manager->persist($tag);
             $tags[] = $tag;
         }

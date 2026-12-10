@@ -17,6 +17,9 @@ class Tag
     #[ORM\Column]
     private string $name = '';
 
+    #[ORM\Column(nullable: true)]
+    private ?string $description = null;
+
     public function getName(): string
     {
         return $this->name;
@@ -25,5 +28,15 @@ class Tag
     public function setName(string $name): void
     {
         $this->name = $name;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+
+    public function setDescription(?string $description): void
+    {
+        $this->description = $description;
     }
 }

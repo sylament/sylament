@@ -35,6 +35,9 @@ class Post
     #[ORM\ManyToMany(targetEntity: Tag::class)]
     private Collection $tags;
 
+    #[ORM\OneToOne(cascade: ['persist'])]
+    private ?PostSeo $seo = null;
+
     public function __construct()
     {
         $this->tags = new ArrayCollection();
@@ -98,5 +101,15 @@ class Post
     public function removeTag(Tag $tag): void
     {
         $this->tags->removeElement($tag);
+    }
+
+    public function getSeo(): ?PostSeo
+    {
+        return $this->seo;
+    }
+
+    public function setSeo(?PostSeo $seo): void
+    {
+        $this->seo = $seo;
     }
 }

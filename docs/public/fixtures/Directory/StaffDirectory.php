@@ -40,4 +40,18 @@ final class StaffDirectory
     {
         return self::PEOPLE[$key] ?? null;
     }
+
+    /**
+     * @param array<mixed> $keys the directory ids to look up
+     *
+     * @return array<string, string> the name of each person found, keyed by their directory id
+     */
+    public function findNames(array $keys): array
+    {
+        return array_filter(
+            self::PEOPLE,
+            static fn(string $key): bool => in_array($key, $keys, true),
+            ARRAY_FILTER_USE_KEY,
+        );
+    }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Sylament\Actions\Action;
 use Sylament\Forms\Components\Select;
 use Sylament\Forms\Components\TextInput;
+use Sylament\Schemas\Components\Group as LayoutGroup;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Schema;
 use Sylament\Support\Evaluation\ClosureParameter;
@@ -14,8 +15,13 @@ use Sylament\Tables\Filters\Filter;
 use Sylament\Tables\Grouping\Group;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Actions\InjectedNamesForm;
+use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\Product;
+use Sylament\Tests\Fixtures\Entity\Seedling;
+use Sylament\Tests\Fixtures\Forms\SelectOptionActionForm;
+use Sylament\Tests\Fixtures\Schemas\Record\CatalogueCard;
+use Sylament\Tests\Fixtures\Schemas\RecordMappingHost;
 use Sylament\Tests\Fixtures\Schemas\UnnamedSchemaHost;
 use Sylament\Tests\Fixtures\Tables\InjectingProductTable;
 use Sylament\Tests\Fixtures\Tables\SummarizerMountHost;
@@ -262,6 +268,14 @@ describe('the data file of the docs', function (): void {
     });
 
     it('hands every name of every extras to the closure of the method it names, as a value of the type it lists', function (): void {
+        // An option action runs its closures only once mounted on a live host, so the tester hydrates one in
+        // this process, where the driver swaps its own closure in before mounting and calling the action.
+        $optionSelect = function (): array {
+            $host = $this->createLiveComponent(SelectOptionActionForm::class)->component();
+            $host->data = ['plant' => 'fern'];
+
+            return [$host, $host->getSchemaComponent('form.plant')];
+        };
         $drivers = [
             'Select::getSearchResultsUsing' => function (): array {
                 $received = [];
@@ -345,6 +359,176 @@ describe('the data file of the docs', function (): void {
                 $host->mapping(TextInput::make('name')->exists(entity: Product::class, modifyQueryUsing: static function (mixed $query) use (&$received): void {
                     $received = ['query' => $query];
                 }))->getState();
+
+                return $received;
+            },
+            // A schema bound to a class builds the record it writes onto, or fills from the one handed over, while the field's own `$record` stays null.
+            'Field::saveRelationshipsUsing' => function (): array {
+                $received = [];
+                $host = $this->validatingRecordMappingHost();
+                $host->data = ['title' => 'Dune'];
+                $host->mapping(TextInput::make('title')->saveRelationshipsUsing(static function (mixed $record, string $state) use (&$received): void {
+                    $received = ['record' => $record, 'state' => $state];
+                }))->record(CatalogueCard::class)->getData();
+
+                return $received;
+            },
+            'Field::loadStateFromRelationshipsUsing' => function (): array {
+                $received = [];
+                $host = $this->validatingRecordMappingHost();
+                $host->mapping(TextInput::make('title')->loadStateFromRelationshipsUsing(static function (mixed $record) use (&$received): string {
+                    $received = ['record' => $record];
+
+                    return 'Dune';
+                }))->record(CatalogueCard::class)->fill(new CatalogueCard());
+
+                return $received;
+            },
+            'Group::nullWhenBlank' => function (): array {
+                $received = [];
+                $host = $this->validatingRecordMappingHost();
+                $host->data = ['author' => ['name' => 'Grace']];
+                $host->mapping(LayoutGroup::make([TextInput::make('name')])->statePath('author')->nullWhenBlank(static function (array $state) use (&$received): bool {
+                    $received = ['state' => $state];
+
+                    return true;
+                }))->record(new CatalogueCard())->getData();
+
+                return $received;
+            },
+            'Select::disableOptionWhen' => function (): array {
+                $received = [];
+                Select::make('status')
+                    ->options(['draft' => 'Draft'])
+                    ->disableOptionWhen(static function (int|string $value, mixed $label) use (&$received): bool {
+                        $received = ['value' => $value, 'label' => $label];
+
+                        return false;
+                    })
+                    ->getOptionsForJs();
+
+                return $received;
+            },
+            // `$query` is typed mixed, so only its name fills it, never the QueryBuilder the scope also hands over by type.
+            'Select::relationship' => function (): array {
+                $received = [];
+                [$select] = new RecordMappingHost()->mapping(
+                    Select::make('garden')->relationship('garden', 'name', modifyQueryUsing: static function (mixed $query, string $search) use (&$received): void {
+                        $received = ['query' => $query, 'search' => $search];
+                    })->searchable(),
+                )->record(Seedling::class)->getComponents();
+                $select->getSearchResults('fe');
+
+                return $received;
+            },
+            // A schema bound to a class leaves the field's own `$record` null, so only the option's entity fills it.
+            'Select::getOptionLabelFromRecordUsing' => function (): array {
+                $received = [];
+                $this->seed(new Garden('Fern'));
+                [$select] = new RecordMappingHost()->mapping(
+                    Select::make('garden')->relationship('garden')->getOptionLabelFromRecordUsing(static function (mixed $record) use (&$received): string {
+                        $received = ['record' => $record];
+
+                        return 'Fern';
+                    }),
+                )->record(Seedling::class)->getComponents();
+                $select->getOptions();
+
+                return $received;
+            },
+            'Select::getOptionLabelUsing' => function (): array {
+                $received = [];
+                $host = new RecordMappingHost();
+                [$select] = $host->mapping(Select::make('reviewer')->getOptionLabelUsing(static function (string $value) use (&$received): string {
+                    $received = ['value' => $value];
+
+                    return 'Ada Lovelace';
+                }))->getComponents();
+                $host->data = ['reviewer' => 'ada-lovelace'];
+                $select->getOptionLabel();
+
+                return $received;
+            },
+            'Select::getOptionLabelsUsing' => function (): array {
+                $received = [];
+                $host = new RecordMappingHost();
+                [$select] = $host->mapping(Select::make('reviewers')->multiple()->getOptionLabelsUsing(static function (array $values) use (&$received): array {
+                    $received = ['values' => $values];
+
+                    return ['ada-lovelace' => 'Ada Lovelace'];
+                }))->getComponents();
+                $host->data = ['reviewers' => ['ada-lovelace']];
+                $select->getOptionLabels();
+
+                return $received;
+            },
+            'Select::createOptionUsing' => function () use ($optionSelect): array {
+                $received = [];
+                [$host, $select] = $optionSelect();
+                $select->createOptionUsing(static function (array $data, mixed $schema, mixed $action) use (&$received): string {
+                    $received = ['data' => $data, 'schema' => $schema, 'action' => $action];
+
+                    return 'moss';
+                });
+                $host->mountAction('createOption', context: ['schemaComponent' => 'form.plant']);
+                $host->mountedActionsData[0] = ['subject' => 'Sprout'];
+                $host->callMountedAction();
+
+                return $received;
+            },
+            'Select::updateOptionUsing' => function () use ($optionSelect): array {
+                $received = [];
+                [$host, $select] = $optionSelect();
+                $select->updateOptionUsing(static function (array $data, mixed $schema, mixed $action) use (&$received): void {
+                    $received = ['data' => $data, 'schema' => $schema, 'action' => $action];
+                });
+                $host->mountAction('editOption', context: ['schemaComponent' => 'form.plant']);
+                $host->mountedActionsData[0] = ['subject' => 'Renamed'];
+                $host->callMountedAction();
+
+                return $received;
+            },
+            'Select::createOptionForm' => function () use ($optionSelect): array {
+                $received = [];
+                [$host, $select] = $optionSelect();
+                $select->createOptionForm(static function (mixed $schema) use (&$received): array {
+                    $received = ['schema' => $schema];
+
+                    return [TextInput::make('subject')];
+                });
+                $host->mountAction('createOption', context: ['schemaComponent' => 'form.plant']);
+
+                return $received;
+            },
+            'Select::editOptionForm' => function () use ($optionSelect): array {
+                $received = [];
+                [$host, $select] = $optionSelect();
+                $select->editOptionForm(static function (mixed $schema) use (&$received): array {
+                    $received = ['schema' => $schema];
+
+                    return [TextInput::make('subject')];
+                });
+                $host->mountAction('editOption', context: ['schemaComponent' => 'form.plant']);
+
+                return $received;
+            },
+            'Select::createOptionAction' => function () use ($optionSelect): array {
+                $received = [];
+                [$host, $select] = $optionSelect();
+                $select->createOptionAction(static function (mixed $action) use (&$received): void {
+                    $received = ['action' => $action];
+                });
+                $host->mountAction('createOption', context: ['schemaComponent' => 'form.plant']);
+
+                return $received;
+            },
+            'Select::editOptionAction' => function () use ($optionSelect): array {
+                $received = [];
+                [$host, $select] = $optionSelect();
+                $select->editOptionAction(static function (mixed $action) use (&$received): void {
+                    $received = ['action' => $action];
+                });
+                $host->mountAction('editOption', context: ['schemaComponent' => 'form.plant']);
 
                 return $received;
             },

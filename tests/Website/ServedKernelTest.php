@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Entity\Author;
 use App\Entity\Post;
+use App\Entity\PostSeo;
 use App\Entity\Tag;
 use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
@@ -376,7 +377,7 @@ it('maps the docs fixtures through one in-memory SQLite connection', function ()
     $result = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
 
     expect($result['params'])->toMatchArray(['driver' => 'pdo_sqlite', 'memory' => true])
-        ->and($result['known'])->toEqualCanonicalizing([Author::class, Post::class, Tag::class]);
+        ->and($result['known'])->toEqualCanonicalizing([Author::class, Post::class, PostSeo::class, Tag::class]);
 });
 
 describe('bin/smoke', function (): void {

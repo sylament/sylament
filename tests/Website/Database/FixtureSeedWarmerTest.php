@@ -48,7 +48,7 @@ it('records the schema, the seed and the mapped tables', function (): void {
 
     $fixtures = require "{$this->directory}/warmed/" . FixtureSeedWarmer::FILE;
 
-    expect($fixtures['tables'])->toBe(['Author', 'Post', 'Tag', 'post_tag'])
+    expect($fixtures['tables'])->toBe(['Author', 'Post', 'PostSeo', 'Tag', 'post_tag'])
         ->and($fixtures['schema'])->not->toBeEmpty()->each->toStartWith('CREATE ');
 
     $inserts = array_count_values(array_map(
@@ -69,6 +69,7 @@ it("warms beside Doctrine's metadata warmer in the image's warm-up", function ()
         ->and(array_keys((require "{$cacheDir}/doctrine/orm/default_metadata.php")[0]))->toEqualCanonicalizing([
             'App__Entity__Author__CLASSMETADATA__',
             'App__Entity__Post__CLASSMETADATA__',
+            'App__Entity__PostSeo__CLASSMETADATA__',
             'App__Entity__Tag__CLASSMETADATA__',
         ]);
 });

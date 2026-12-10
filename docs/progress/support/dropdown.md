@@ -122,6 +122,7 @@ Both declarations do work Filament's root does not have to do, because the posit
 
 This is a hold rather than a proof: Floating UI would compute coordinates against a different offsetParent perfectly well, so neither declaration is *shown* to be required.
 Nothing asks for parity here, and reaching it would change the layout of every dropdown to fix no observed defect, so the rule stays.
+Its one cost is a panel inside a scrolling parent, which the parent clips and scrolls to fit, so such a consumer sets `teleport`, as the Tabs overflow dropdown does ([diverges](../schemas/tabs.md#the-overflow-dropdown-rides-on-supports-dropdown-and-renders-its-active-trigger-server-side)).
 A `teleport` panel uses the fixed strategy and resolves against the viewport, so `relative` on the wrapper does nothing for it either way ([semantics](../actions/action-group.md#dropdownteleport-is-a-positioning-strategy-not-a-dom-move-in-either-codebase)).
 
 ### The panel scrolls only when a max-height is set, and the gate is a CSS variable

@@ -92,6 +92,7 @@ describe('client mode', function (): void {
             ->toContainElement(Selectors::tabsTarget('triggerTab'), 'chevron-downOpen 3')
             ->toContainElement(Selectors::tabsTarget('triggerTab') . '[aria-current="true"]', 'chevron-downClosed')
             ->toContainElement(Selectors::tabsTarget('dropdown') . ' ' . Selectors::tabsTarget('moreButton'), 'ellipsis-horizontal')
+            ->toContainElement(Selectors::tabsTarget('dropdown') . '[data-sylament--support--dropdown-teleport-value="true"]')
             ->toContainButtons(Selectors::tabsTarget('moreButton'), ['More tabs'])
             ->toContainButtons(Selectors::tabsTarget('triggerTab'), ['More tabs: Open', 'More tabs: Closed'])
             ->toContainElement(Selectors::tabsTarget('dropdownItem'), 'Open 3')

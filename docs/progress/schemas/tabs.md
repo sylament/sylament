@@ -204,8 +204,9 @@ Reverse it by spreading the extra attributes after the wiring.
 ### The overflow dropdown rides on support's `Dropdown`, and renders its active trigger server-side
 
 `scrollable(false)` ports whole, onto support's [`Dropdown`](../support/dropdown.md)/[`DropdownItem`](../support/dropdown-item.md) rather than Filament's `x-float` panel: the trigger tabs, the ellipsis "more" button and the dropdown list are all in the DOM from the server, and the controller decides what is visible after measuring.
-Two differences fall out of the shared chrome.
+Three differences fall out of the shared chrome.
 The active trigger tab renders `sy-active` **and** `aria-current="true"` server-side (Filament binds only the class, in Alpine) because support's `TabsItem` derives `aria-current` from `active`; and the nav's `sy-invisible` guard is added by the controller before its first measurement rather than rendered, so a no-JS page keeps a visible nav.
+The dropdown sets `teleport`, which Filament's panel does without: support's `Dropdown` wrapper is `relative` ([diverges](../support/dropdown.md#the-root-is-a-positioned-shrink-to-fit-box-where-filaments-carries-no-rule-at-all)), so an `absolute` panel would be clipped by the nav, whose `overflow-x: auto` makes it scroll to fit the panel, while the `fixed` strategy positions the panel against the viewport and outside the nav's clip.
 
 ### The active overflow trigger names itself with a port-added message
 

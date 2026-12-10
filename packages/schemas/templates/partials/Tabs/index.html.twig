@@ -31,7 +31,7 @@
         {% set dropdown %}
             {% if not isServerDriven and not isScrollable %}
                 {% block tabs_dropdown %}
-                    <twig:SylamentSupport:Dropdown placement="bottom-start" :offset="8" {{ ...stimulus_target(controller, 'dropdown') }}>
+                    <twig:SylamentSupport:Dropdown placement="bottom-start" :offset="8" :teleport="true" {{ ...stimulus_target(controller, 'dropdown') }}>
                         <twig:block name="trigger">
                             {% for tab in tabs %}
                                 {% set tabKey = tab.getKey(false) %}

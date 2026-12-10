@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Sylament\Schemas\Commands\MakeComponentCommand;
 use Sylament\Schemas\Components\Text;
 use Sylament\Support\DependencyInjection\ComponentResolver;
+use Sylament\Tests\Architecture\Documentation\DocumentationFiles;
 use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 
 beforeEach(function (): void {
@@ -68,4 +69,13 @@ it('generates a component that renders unedited, wrapping its child schema', fun
     }
 
     expect($crawler)->toContainElement('div#wrapper', 'Inside');
+});
+
+it('writes the component class and the template that the custom components page shows', function (): void {
+    ($this->tester)()->execute(['name' => 'Card'], ['interactive' => false]);
+
+    $page = DocumentationFiles::repositoryRoot() . '/docs/public/schemas/custom-components';
+
+    expect(file_get_contents("{$page}/card.php"))->toBe(file_get_contents("{$this->source}/Sylament/Schemas/Components/Card.php") . "\nreturn Card::class;\n")
+        ->and(file_get_contents("{$page}/card-template.html.twig"))->toBe(file_get_contents("{$this->templates}/sylament/schemas/components/card.html.twig"));
 });

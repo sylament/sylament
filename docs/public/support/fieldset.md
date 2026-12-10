@@ -7,8 +7,8 @@ description: Group inputs under a legend in any Twig template.
 Write it in any Twig template of your application, a panel page's included.
 The `Fieldset` component of the schemas package draws the same fieldset for you.
 
-`label` sets the legend, and the tag's body is the content under it.
-The example draws an Address fieldset around two inputs.
+`label` sets the legend, and the tag's body is the content under it, laid out as you write it.
+The example draws an Address fieldset around two inputs, which a grid with a gap stacks.
 
 <Example name="support/fieldset/fieldset" />
 

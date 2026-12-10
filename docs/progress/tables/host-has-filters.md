@@ -185,9 +185,9 @@ An application with two filtered tables on one page needs the host id as much as
 
 The key is also the identity a validation pass files the form under, and that is where the per-host key has a limit.
 `HasSchemas::getSchemaValidationKey()` files a root schema under its own key, which for the filters form is `tableFiltersForm.<host id>`.
-`revalidateValidatedSchemas()` resolves a filed key through `hasCachedSchema()`, `schemas()` and `getSchemaComponent()`, and none of them finds `tableFiltersForm.<host id>`: the cache and `schemas()` know the name `tableFiltersForm`, and `getSchemaComponent()` resolves a component's key, which the schema's own key is not.
+`revalidateValidatedSchemas()` resolves a filed key through `hasCachedSchema()`, `schemas()` and `getSchemaComponent()`, and none of them finds `tableFiltersForm.<host id>`: the cache knows only the name `tableFiltersForm`, `schemas()` lists only the host's declared root schemas, and `getSchemaComponent()` resolves a component's key, which the schema's own key is not.
 So a validated filters form would have its sticky errors cleared on the next request instead of re-validated.
-The limit is latent, because nothing validates the filters form: Filament's `HasFilters` never calls `validate()` or `getState()` on it, and the port reads it through `fill()`, `getComponentByStatePath()` and `getComponents()` only.
+The limit is latent, because nothing validates the filters form: Filament's `HasFilters` never calls `validate()` or `getState()` on it, and nothing in the port calls either on it.
 A filter's own group is not affected, because a child schema is filed under its component's absolute key, which `getSchemaComponent()` resolves by its first segment.
 
 ### The live-mode filter hook is a per-field `afterStateUpdated`, not the prop's `onUpdated`

@@ -125,6 +125,17 @@ A split past about 250 lines, 20 sections or 20 previews was weighed and dropped
 A feature of a component page graduates to a page of its own once its section passes about one screen, because a long section buries the rest of the component; the component page itself has no length limit, because every section on it is its own component's.
 A class an application extends (`Page`, `Resource`) has a page type of its own, because the application writes a subclass and never calls `make()`, so a component page's creation sentence and smallest example do not fit it; its opening shows the smallest subclass that renders.
 
+## Why each Twig tag has a page of its own
+
+Support's `<twig:SylamentSupport:*>` tags are a public API of their own, props and slots an application writes into its templates, and several render under more than one PHP component (a `Section` under a schema's `Section`, a button under an action and a file upload), so no PHP component's page owns one; each gets a page in a Twig components subgroup of Support, while `Icon` and `ThemeSwitcher` live on the Styling page of what they draw.
+One page for every tag was weighed and dropped, since some dozen sections of props would pass any screen, and so was Customization, since an application writes these tags to build, not to override.
+A tag's page follows a component page's shape, with props described in sentences and a `Prop | What it does` closing table, because a Twig preview renders with no context: a prop that takes a PHP object (a modal's `footerActions`) or works only in a Live Component (`submitHandler`) shows in a row or a `no-preview` example.
+A page's title is the tag's name in words ("Section"), even where a schema component's page has the same title, because the sidebar and `llms.txt` list each under its group and the first sentence names the tag; a "tag" in every title was weighed and dropped as a repeated word under a label that says it already.
+What runs an action on a click (an attribute spread with `live_action()` or `stimulus_action()`) passes through every clickable tag alike, so it is explained once, on Button, and the other pages link there.
+An example writes a `true` prop bare (`disabled`), as HTML writes its boolean attributes, because Symfony UX passes a bare attribute as `true`; the shipped templates keep the colon form their own rule sets.
+The events and classes an application writes to drive or compose a tag (`sy:open-modal`, `sy-dropdown-list`) live on its page, unlike the other events and `sy-` classes, which the customization pages keep, because a static page cannot open a modal or group a dropdown's items without them.
+A Twig example opens a modal with an inline handler calling `window.dispatchEvent()`, because no Stimulus helper dispatches a window event and a modal rendered open would cover the docs page as it loads; the `window.` matters, since an inline handler's bare `dispatchEvent()` is its element's and a `CustomEvent` does not bubble.
+
 ## Why every name lives in its feature's section
 
 A page has no table of leftover options at its end: each name sits in the section of the feature it belongs to, because a developer looks for a name beside the feature it changes, and a table at the end of a page collects names from every feature into one list that a developer reading a section never reaches.

@@ -34,6 +34,9 @@
     - support/enums
     - support/text
     - support/global-settings
+    - label: Twig components
+      pages:
+        - support/button
 - label: Styling
   pages:
     - styling/colors

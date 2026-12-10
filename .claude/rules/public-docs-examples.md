@@ -40,6 +40,7 @@ These lines govern the example files under `docs/public/` and the sentences a pa
 - **Read stored data in an example from the docs fixtures' blog (posts, authors and tags, seeded by `fixtures/DataFixtures/BlogFixtures.php`), and name things freely in an example without a database,** because a developer then follows the same records from page to page.
 - **Seed as many records as an example's feature needs and no more (twelve posts give a table of ten rows its second page), in a fixed order with fixed values, and give a blog entity a property a previewable name needs (a `bool` for `TernaryFilter`) rather than moving the name to a closing table,** because every record is a row to read past, and the compile and every live request must seed the same ids.
 
+- **Write a `true` prop of a `<twig:>` tag in an example bare (`<twig:SylamentSupport:Button disabled>`) and an evaluated one with a colon (`:color="post.color"`),** because a bare attribute reads as HTML, and Symfony UX passes it as `true`.
 - **Wire a live action or a Stimulus controller in an example's Twig with Symfony UX's helpers (`live_action()`, `stimulus_controller()`, `stimulus_action()`), never hand-written `data-` attributes,** because an application copies the example, and the helpers are the form UX documents and keeps working across its releases.
 
 ## How an example is laid out

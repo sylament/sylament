@@ -49,7 +49,7 @@ The compiler picks the kind from the file, and keeps one name as either `<name>.
 - **A schema, a table, an action and a Twig example render inline; a page renders in an iframe document** (`/docs-frames/<page>/<n>.html`), because a panel page is a whole document, with its own layout and stylesheets.
 - **A frame is as wide as the docs column, so a panel page shows its mobile layout:** its sidebar starts off-canvas and opens through the toggle.
 - **Every preview but a Twig one runs against the live server,** so validation, sorting, searching and an action's modal work, and a notification appears in a host at the end of the page or frame; a preview reads the docs fixtures and, outside a frame, keeps its writes until the page reloads, and an upload does not work.
-- **A file-upload preview keeps the native input,** because the bootstrap never registers `sylament--forms--file-upload` and the server refuses uploads; the page says uploading needs an application.
+- **Show a file upload's examples as `no-preview`,** because the bootstrap never registers `sylament--forms--file-upload` and the server refuses uploads, so a preview would show neither the field's look nor an upload.
 - **Check a controller a page shows for the first time in the browser pass** before the page relies on it, since no gate runs a controller.
 
 ## Checking a page

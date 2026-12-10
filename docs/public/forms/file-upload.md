@@ -13,10 +13,7 @@ Your code receives the path of the stored file as a string, or a list of paths w
 A field with no file gives `null`, or an empty list with `multiple()`.
 The example shows a field named `attachment` with a drop area where the user adds a file.
 
-<Example name="forms/file-upload/simple" />
-
-The preview keeps the browser's own file input, because the docs site stores no upload.
-Uploading needs an application.
+<Example name="forms/file-upload/simple" no-preview />
 
 ## Choosing the disk
 
@@ -90,11 +87,9 @@ The example accepts a contract of 10 to 2048 kilobytes.
 The browser stops the user at the maximum with a message that names the field's label.
 Your server checks both counts when the form is saved.
 The example takes one to three attachments.
-Submit it without a file, and the field shows Symfony's message for too few items: "This collection should contain 1 element or more."
+Saved without a file, the form shows Symfony's message for too few items: "This collection should contain 1 element or more."
 
-<Example name="forms/file-upload/file-count" submit />
-
-The preview cannot hold an upload, so it shows only the minimum.
+<Example name="forms/file-upload/file-count" no-preview />
 
 ## Validating the image aspect ratio
 

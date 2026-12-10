@@ -63,9 +63,9 @@ Sylament is split into packages, each one a Symfony bundle that Composer install
 - Schemas (`sylament/schemas`): the layout components that arrange fields and content, such as sections and tabs, starting with [Layout](schemas/layout.md).
 - Actions (`sylament/actions`): buttons that run your code on your server, with a confirmation or a form in a modal, starting with [Modals](actions/modals.md).
 - Notifications (`sylament/notifications`): short messages that appear in a corner of the page, such as the one an action sends when it is done.
-- Support (`sylament/support`): what every other package builds on, such as icons, colors and the base of every component.
+- Support (`sylament/support`): what every package shares, such as the values a closure receives, enums, text and global settings, starting with [Utility injection](support/utility-injection.md).
 
 Two guides cross the packages:
 
 - [Rendering a schema in a Live Component](live-components/schemas.md): a form in a Live Component of your own, without a panel.
-- [Colors](styling/colors.md): the palettes components paint with, for the whole application or for one panel.
+- Styling, starting with [Colors](styling/colors.md): the colors, icons, themes and dark mode of every component, for the whole application or for one panel.

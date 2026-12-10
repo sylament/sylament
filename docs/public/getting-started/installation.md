@@ -106,6 +106,6 @@ php bin/console sylament:install --scaffold
 
 `sylament:install --scaffold` runs the first three steps of the install with a panel, and creates no panel.
 
-It then checks that `templates/base.html.twig` loads Sylament's stylesheet through `{{ sylament_styles() }}`, and prints the line to add to its `<head>` when it does not.
+It then checks that `templates/base.html.twig` loads Sylament's stylesheet through `{{ sylament_styles() }}`, which [Themes](../styling/themes.md#linking-sylaments-styles-outside-a-panel) explains, and prints the line to add to its `<head>` when it does not.
 
 To place a form in a Live Component of your own, see [Rendering a schema in a Live Component](../live-components/schemas.md).

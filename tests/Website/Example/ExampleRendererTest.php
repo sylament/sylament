@@ -10,6 +10,7 @@ use Symfony\Component\DomCrawler\Crawler;
 
 beforeEach(function (): void {
     DocsKernel::useSource(WorkerDirectory::path() . '/website/example-renderer', [
+        'tables/filtered.php' => "<?php\n\nuse Sylament\\Tables\\Columns\\TextColumn;\nuse Sylament\\Tables\\Filters\\SelectFilter;\nuse Sylament\\Tables\\Table;\n\nreturn fn (Table \$table): Table => \$table\n    ->records(fn (): array => [['__key' => '1', 'name' => 'Lamp', 'shelf' => 'top']])\n    ->columns([TextColumn::make('name')])\n    ->filters([SelectFilter::make('shelf')->options(['top' => 'Top'])]);\n",
         'forms/author.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn Select::make('author')\n    ->relationship('author', 'name')\n    ->createOptionForm([\n        TextInput::make('name')->required(),\n        TextInput::make('email')->email()->required(),\n    ]);\n",
     ]);
 });
@@ -38,4 +39,17 @@ it('starts each compiled example from the seed', function (): void {
 
     expect($authorNames((string) $first->html))->toBe(['Ada Lovelace', 'Alan Turing', 'Grace Hopper', 'Katherine Johnson'])
         ->and($authorNames((string) $second->html))->toBe(['Ada Lovelace', 'Alan Turing', 'Grace Hopper', 'Katherine Johnson']);
+});
+
+it("names a table's filters form by the example key, so every render writes the same ids", function (): void {
+    $root = $this::getContainer()->getParameter('sylament_docs.source_root');
+    $example = $this::getContainer()->get(ExampleLoader::class)->load($root, 'tables/filtered', 'tables.md', 1);
+    $renderer = $this::getContainer()->get(ExampleRenderer::class);
+    $ids = static fn(string $html): array => new Crawler($html)->filter('[id^="tableFiltersForm."]')->each(static fn(Crawler $element): string => (string) $element->attr('id'));
+
+    $first = $ids((string) $renderer->render($example, 'docs_tables_1')->html);
+    $second = $ids((string) $renderer->render($example, 'docs_tables_1')->html);
+
+    expect($first)->toBe(['tableFiltersForm.docs_tables_1.shelf', 'tableFiltersForm.docs_tables_1.shelf.value'])
+        ->and($second)->toBe($first);
 });

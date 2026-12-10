@@ -142,6 +142,7 @@ it('leaves no duplicate id on a page with two table examples filtering on one na
 
     expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
         ->and(array_filter($ids, static fn(string $id): bool => str_starts_with($id, 'tableFiltersForm.') && str_ends_with($id, '.shelf')))->toHaveCount(2)
+        ->and($ids)->toContain('tableFiltersForm.docs_tables_filters_1.shelf.value', 'tableFiltersForm.docs_tables_filters_2.shelf.value')
         ->and(array_unique($ids))->toBe($ids);
 });
 

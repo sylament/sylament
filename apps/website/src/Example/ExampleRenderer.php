@@ -53,6 +53,9 @@ final readonly class ExampleRenderer
     ) {}
 
     /**
+     * A table host takes the key as its schemas host id, which names its filters form, so a compile of unchanged
+     * sources writes the same ids; the host's id is random per mount otherwise.
+     *
      * @param string      $key    unique on the page: the schema's key, or the live root's id
      * @param string|null $record the fixture entity a schema or table example binds, by its short name
      */
@@ -65,7 +68,7 @@ final readonly class ExampleRenderer
             $html = match ($example->kind) {
                 ExampleKind::Schema => $this->createLiveComponent('Docs:SchemaExample', $example, $key, ['key' => $key, 'submit' => $submit, 'record' => $record ?? ''])->render()->toString(),
                 ExampleKind::Resource => $this->createLiveComponent('Docs:SchemaExample', $example, $key, ['key' => $key])->render()->toString(),
-                ExampleKind::Table => $this->createLiveComponent('Docs:TableExample', $example, $key, ['record' => $record ?? ''])->render()->toString(),
+                ExampleKind::Table => $this->createLiveComponent('Docs:TableExample', $example, $key, ['record' => $record ?? '', 'schemasHostId' => $key])->render()->toString(),
                 ExampleKind::Action => $this->renderAction($example, $key),
                 ExampleKind::Page => $this->renderPage($example),
                 ExampleKind::Twig => '<div class="sy-docs-row">' . $this->twig->createTemplate($this->stringValue($example), $example->name)->render() . '</div>',

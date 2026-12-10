@@ -5,8 +5,8 @@ description: Wrap an input of your own in the box Sylament's inputs sit in, with
 
 `<twig:SylamentSupport:InputWrapper>` is a [Twig component](https://symfony.com/bundles/ux-twig-component/current/index.html) of the support package (`sylament/support`) that draws the box around an input.
 The box has rounded corners and a thin gray ring, which turns the primary color while the input has focus.
-Write it in any Twig template of your application, the template of a form field of your own included.
-A form's `TextInput`, `Select` and `Textarea` draw the same box for you.
+Write it in any Twig template of your application, the template of a form field of your own included, as [Custom fields](../forms/custom-fields.md) explains.
+A form's [Text input](../forms/text-input.md), [Select](../forms/select.md) and [Textarea](../forms/textarea.md) draw the same box for you.
 
 The tag's body is the input.
 Give the input the forms package's `sy-fo-input` class, which draws it without a border and padded to fill the box.

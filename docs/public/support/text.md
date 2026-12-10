@@ -24,7 +24,7 @@ The example passes 60 to its helper text as the `%count%` parameter, and the use
 
 A text an enum returns for its cases can be a message too, as [Enums](enums.md#labeling-the-cases) shows.
 
-A field's `translateLabel()` translates a string label instead.
+A field's `translateLabel()` translates a string label instead, as [Field features](../forms/fields.md#labeling-a-field) shows.
 
 ## Writing HTML in a text
 
@@ -39,7 +39,7 @@ The example puts emphasis in a helper text, and the user reads "title case" in i
 > [!WARNING]
 > A `Markup` is printed as it is, so build one only from HTML you wrote, never from text a user entered.
 
-Select's `allowHtml()` shows its string option labels as HTML.
+[Select](../forms/select.md#allowing-html-in-option-labels)'s `allowHtml()` shows its string option labels as HTML.
 
 ## Rendering a template as a text
 

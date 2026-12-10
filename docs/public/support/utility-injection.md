@@ -45,6 +45,7 @@ It is read from the root of the [Live Component](https://symfony.com/bundles/ux-
 A path that no field owns reads the Live Component's property at that path.
 
 Make the field you read live, as `live()` does, so that each change renders the form again and your closure runs with the new state.
+[Reactive fields](../forms/reactive-fields.md) explains `live()`.
 The example shows the title as the placeholder of an SEO title field, and the placeholder follows the title as the user types it.
 
 <Example name="support/utility-injection/get" />
@@ -66,7 +67,7 @@ The example shows the title as the placeholder of an SEO title field, and the pl
 
 `$set` writes the state of another field of the form, by a path it reads as `$get` does.
 
-The example copies the title into the SEO title field each time the user changes the title, through `afterStateUpdated()`.
+The example copies the title into the SEO title field each time the user changes the title, through `afterStateUpdated()`, which [Reactive fields](../forms/reactive-fields.md#running-code-when-a-field-changes) explains.
 
 <Example name="support/utility-injection/set" />
 

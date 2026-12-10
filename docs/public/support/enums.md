@@ -7,7 +7,7 @@ Four interfaces of the support package (`sylament/support`) let a backed enum gi
 
 The interfaces live in the `Sylament\Support\Contracts` namespace.
 Implement one on the enum, then hand the enum to a component.
-Pass its class name to an option field's `options()`, or show a case as the state of a table column.
+Pass its class name to an option field's `options()`, as [Select](../forms/select.md#taking-the-options-from-an-enum) shows, or show a case as the state of a table column.
 
 `HasLabel` gives each case the text the user reads.
 The example shows a visibility field whose options are the cases of a `PostVisibility` enum, each labeled by its `getLabel()` method.
@@ -20,6 +20,7 @@ Submit it with "Anyone with the link" selected, and your code receives `'visibil
 `HasLabel` declares `getLabel()`, which returns the text a component shows for a case.
 
 `Select`, `Radio`, `CheckboxList`, `ToggleButtons` and a table's `SelectColumn` label their options with it.
+The field pages are [Select](../forms/select.md), [Radio](../forms/radio.md), [Checkbox list](../forms/checkbox-list.md) and [Toggle buttons](../forms/toggle-buttons.md).
 A `TextColumn` labels a cell whose state is a case, and a table group labels its title.
 An `IconColumn` reads it as the text a screen reader announces for a case's icon.
 A panel's navigation group named by a case takes its label too.
@@ -42,7 +43,7 @@ The preview has no translations, so each label shows its message as written.
 `ToggleButtons` paints the selected option's button in its case's color.
 A `TextColumn` paints a cell whose state is a case, and an `IconColumn` paints the case's icon.
 
-A color map the field sets through `colors()` replaces the enum's colors for every option, the options it leaves out included.
+A color map the field sets through `colors()`, as [Toggle buttons](../forms/toggle-buttons.md#coloring-the-options) shows, replaces the enum's colors for every option, the options it leaves out included.
 A column's own `color()` wins over the case's color in each cell it colors.
 
 The example colors the options of a `ReviewDecision` enum, and selecting one paints its button green to approve, amber to revise or red to reject.
@@ -57,7 +58,7 @@ The example colors the options of a `ReviewDecision` enum, and selecting one pai
 A `TextColumn` shows it beside the text of a cell whose state is a case, and an `IconColumn` shows it as the cell's icon.
 A panel's navigation group named by a case shows it beside the group's label.
 
-An icon map the field sets through `icons()` replaces the enum's icons for every option, the options it leaves out included.
+An icon map the field sets through `icons()`, as [Toggle buttons](../forms/toggle-buttons.md#giving-the-options-icons) shows, replaces the enum's icons for every option, the options it leaves out included.
 A column's own `icon()` wins over the case's icon in each cell it sets one for.
 
 The example gives each case of a `PostLayout` enum an icon on its button.
@@ -74,7 +75,7 @@ A case whose `getDescription()` returns `null` shows no description.
 
 Like a label, a description can be a message, which the field translates.
 
-Descriptions the field sets through `descriptions()` replace the enum's descriptions for every option, the options they leave out included.
+Descriptions the field sets through `descriptions()`, as [Radio](../forms/radio.md#describing-the-options) shows, replace the enum's descriptions for every option, the options they leave out included.
 
 The example describes each case of a `CommentPolicy` enum under its radio option.
 

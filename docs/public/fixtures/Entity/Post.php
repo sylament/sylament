@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use SortDirection;
 
 #[ORM\Entity]
 class Post
@@ -38,9 +39,17 @@ class Post
     #[ORM\OneToOne(cascade: ['persist'])]
     private ?PostSeo $seo = null;
 
+    /**
+     * @var Collection<int, PostSection>
+     */
+    #[ORM\OneToMany(targetEntity: PostSection::class, mappedBy: 'post', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OrderBy(['position' => SortDirection::Ascending])]
+    private Collection $sections;
+
     public function __construct()
     {
         $this->tags = new ArrayCollection();
+        $this->sections = new ArrayCollection();
     }
 
     public function getTitle(): string
@@ -117,5 +126,28 @@ class Post
     {
         $this->seo ??= new PostSeo();
         $this->seo->setTitle($title);
+    }
+
+    /**
+     * @return Collection<int, PostSection>
+     */
+    public function getSections(): Collection
+    {
+        return $this->sections;
+    }
+
+    public function addSection(PostSection $section): void
+    {
+        if (! $this->sections->contains($section)) {
+            $this->sections->add($section);
+            $section->setPost($this);
+        }
+    }
+
+    public function removeSection(PostSection $section): void
+    {
+        if ($this->sections->removeElement($section)) {
+            $section->setPost(null);
+        }
     }
 }

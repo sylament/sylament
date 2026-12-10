@@ -386,3 +386,168 @@ extras:
       - name: action
         type: Action
         description: The action that moves the rows into a new order, to configure; the closure returns it, or nothing to keep it.
+  'FileUpload::deleteUploadedFileUsing':
+    class: Sylament\Forms\Components\FileUpload
+    names:
+      - name: file
+        type: 'string|TemporaryUploadedFile'
+        description: The file the user removed, already gone from the field's state; its stored path, or the temporary upload, already deleted, when it was never saved.
+  'FileUpload::getUploadedFileUsing':
+    class: Sylament\Forms\Components\FileUpload
+    names:
+      - name: file
+        type: string
+        description: The stored path of a file in the field's state; the closure returns the name, size, type and url the field shows for it, or null to show nothing.
+      - name: storedFileNames
+        type: 'string|array|null'
+        description: The original file names storeFileNamesIn() keeps, one name for a single file or names keyed by stored path for several; null or an empty array when it keeps none.
+  'FileUpload::getOpenableFileUrlUsing':
+    class: Sylament\Forms\Components\FileUpload
+    names:
+      - name: file
+        type: string
+        description: The stored path of a file in the field's state; the closure returns the URL its open link goes to, or null to keep the file's own URL.
+      - name: storedFileNames
+        type: 'string|array|null'
+        description: The original file names storeFileNamesIn() keeps, one name for a single file or names keyed by stored path for several; null or an empty array when it keeps none.
+  'FileUpload::getDownloadableFileUrlUsing':
+    class: Sylament\Forms\Components\FileUpload
+    names:
+      - name: file
+        type: string
+        description: The stored path of a file in the field's state; the closure returns the URL its download link goes to, or null to keep the file's own URL.
+      - name: storedFileNames
+        type: 'string|array|null'
+        description: The original file names storeFileNamesIn() keeps, one name for a single file or names keyed by stored path for several; null or an empty array when it keeps none.
+  'FileUpload::saveUploadedFileUsing':
+    class: Sylament\Forms\Components\FileUpload
+    names:
+      - name: file
+        type: TemporaryUploadedFile
+        description: An upload held in temporary storage, as the form is submitted; the closure stores it and returns its stored path, or null to leave it out of the state.
+  'FileUpload::getUploadedFileNameForStorageUsing':
+    class: Sylament\Forms\Components\FileUpload
+    names:
+      - name: file
+        type: TemporaryUploadedFile
+        description: The upload about to be stored, with its original name and extension; the closure returns the file name it is stored under in the directory.
+  'FileUpload::reorderUploadedFilesUsing':
+    class: Sylament\Forms\Components\FileUpload
+    names:
+      - name: rawState
+        type: array
+        description: The field's stored paths keyed by file key, in the order the user arranged them, as the form is submitted; the closure returns them in the order to keep.
+  'FileUpload::preventFilePathTampering':
+    class: Sylament\Forms\Components\FileUpload
+    names:
+      - name: file
+        type: string
+        description: Only in the allowFilePathUsing closure, a path in the field's state that the record does not hold; the closure returns true to accept it.
+  'Repeater::itemLabel':
+    class: Sylament\Forms\Components\Repeater
+    names:
+      - name: state
+        type: array
+        description: The item's values keyed by field name, dehydrated as the form would submit them but not validated.
+      - name: item
+        type: Schema
+        description: The schema of the item.
+      - name: key
+        type: string
+        description: The key of the item in the repeater's state.
+      - name: index
+        type: int
+        description: The position of the item in the repeater, counted from 0.
+  'Repeater::collapsed':
+    class: Sylament\Forms\Components\Repeater
+    names:
+      - name: item
+        type: Schema
+        description: The schema of the item the closure decides for; the closure returns true to show that item collapsed.
+  'Repeater::addAction':
+    class: Sylament\Forms\Components\Repeater
+    names:
+      - name: action
+        type: Action
+        description: The action that adds an item, to configure; the closure returns it, or nothing to keep it.
+  'Repeater::addBetweenAction':
+    class: Sylament\Forms\Components\Repeater
+    names:
+      - name: action
+        type: Action
+        description: The action that adds an item between two others, to configure; the closure returns it, or nothing to keep it.
+  'Repeater::cloneAction':
+    class: Sylament\Forms\Components\Repeater
+    names:
+      - name: action
+        type: Action
+        description: The action that clones an item, to configure; the closure returns it, or nothing to keep it.
+  'Repeater::collapseAction':
+    class: Sylament\Forms\Components\Repeater
+    names:
+      - name: action
+        type: Action
+        description: The action that collapses an item, to configure; the closure returns it, or nothing to keep it.
+  'Repeater::collapseAllAction':
+    class: Sylament\Forms\Components\Repeater
+    names:
+      - name: action
+        type: Action
+        description: The action that collapses every item, to configure; the closure returns it, or nothing to keep it.
+  'Repeater::deleteAction':
+    class: Sylament\Forms\Components\Repeater
+    names:
+      - name: action
+        type: Action
+        description: The action that deletes an item, to configure; the closure returns it, or nothing to keep it.
+  'Repeater::expandAction':
+    class: Sylament\Forms\Components\Repeater
+    names:
+      - name: action
+        type: Action
+        description: The action that expands an item, to configure; the closure returns it, or nothing to keep it.
+  'Repeater::expandAllAction':
+    class: Sylament\Forms\Components\Repeater
+    names:
+      - name: action
+        type: Action
+        description: The action that expands every item, to configure; the closure returns it, or nothing to keep it.
+  'Repeater::moveDownAction':
+    class: Sylament\Forms\Components\Repeater
+    names:
+      - name: action
+        type: Action
+        description: The action that moves an item down, to configure; the closure returns it, or nothing to keep it.
+  'Repeater::moveUpAction':
+    class: Sylament\Forms\Components\Repeater
+    names:
+      - name: action
+        type: Action
+        description: The action that moves an item up, to configure; the closure returns it, or nothing to keep it.
+  'Repeater::reorderAction':
+    class: Sylament\Forms\Components\Repeater
+    names:
+      - name: action
+        type: Action
+        description: The action that moves the items into a new order, to configure; the closure returns it, or nothing to keep it.
+  'Repeater::mutateRelationshipDataBeforeFillUsing':
+    class: Sylament\Forms\Components\Repeater
+    names:
+      - name: state
+        type: array
+        description: The values read off a related record, keyed by field name; the closure returns the values its item is filled with.
+  'Repeater::mutateRelationshipDataBeforeCreateUsing':
+    class: Sylament\Forms\Components\Repeater
+    names:
+      - name: state
+        type: array
+        description: The values of an added item, keyed by field name; the closure returns the values written onto its new related record, or null to create none.
+  'Repeater::mutateRelationshipDataBeforeSaveUsing':
+    class: Sylament\Forms\Components\Repeater
+    names:
+      - name: state
+        type: array
+        description: The values of an existing item, keyed by field name; the closure returns the values written onto its related record, or null to leave that record as it is.
+      - name: record
+        type: object
+        description: The related record the item was filled from, before the values are written onto it; a parameter typed with its class receives it too.

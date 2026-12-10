@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 use Sylament\Actions\Action;
 use Sylament\Forms\Components\CheckboxList;
+use Sylament\Forms\Components\FileUpload;
+use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\Select;
 use Sylament\Forms\Components\TextInput;
+use Sylament\Forms\Uploads\TemporaryUploads;
 use Sylament\Schemas\Components\Group as LayoutGroup;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Schema;
 use Sylament\Support\Evaluation\ClosureParameter;
+use Sylament\Support\Filesystem\FilesystemRegistry;
 use Sylament\Tables\Columns\Summarizers\Sum;
 use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tables\Filters\Filter;
@@ -17,10 +21,12 @@ use Sylament\Tables\Grouping\Group;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Actions\InjectedNamesForm;
 use Sylament\Tests\Fixtures\Entity\Garden;
+use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\Seedling;
+use Sylament\Tests\Fixtures\Forms\FileUploadFixtures;
 use Sylament\Tests\Fixtures\Forms\KeyValueRowsHost;
 use Sylament\Tests\Fixtures\Forms\SelectOptionActionForm;
 use Sylament\Tests\Fixtures\Schemas\Record\CatalogueCard;
@@ -285,6 +291,44 @@ describe('the data file of the docs', function (): void {
             $host->data['pairs'] = [['key' => 'colour', 'value' => 'red']];
 
             return [$host, $host->getSchemaComponent('form.pairs')];
+        };
+        // A file field lists its stored files, reading each one's metadata off the storage, so the path its state holds is written there first.
+        $storedAttachment = function (FileUpload $attachment): FileUpload {
+            $this::getContainer()->get(FilesystemRegistry::class)->get('primary.storage')->write('attachments/report.pdf', 'Quarterly figures');
+            $host = new RecordMappingHost();
+            [$field] = $host->mapping($attachment->storeFileNamesIn('attachmentName'))->getComponents();
+            $host->data = ['attachment' => ['a' => 'attachments/report.pdf'], 'attachmentName' => 'Q3 report.pdf'];
+
+            return $field;
+        };
+        // A new upload sits in the state as the token of a file the temporary store holds, which the field stores as the form is submitted.
+        $newAttachment = function (FileUpload $attachment): void {
+            $upload = $this::getContainer()->get(TemporaryUploads::class)->store(FileUploadFixtures::file('pixel.png', 'Photo.png'), 'data.attachment');
+            $host = $this->validatingRecordMappingHost();
+            $host->data = ['attachment' => ['a' => $upload->getToken()]];
+            $host->mapping($attachment)->getState();
+        };
+        // A repeater builds its actions, running every modifier, and asks each item's label and collapsed state as it renders.
+        $repeaterLines = function (Repeater $lines): void {
+            $this->renderSchemaComponent($lines->components([TextInput::make('name')]), ['lines' => ['a' => ['name' => 'Ada']]]);
+        };
+        $repeaterAction = static function (string $method) use ($repeaterLines): array {
+            $received = [];
+            $repeaterLines(Repeater::make('lines')->{$method}(static function (mixed $action) use (&$received): void {
+                $received = ['action' => $action];
+            }));
+
+            return $received;
+        };
+        // A relationship repeater runs its fill callback as the schema fills from the record, and its create and save callbacks as getData() maps the items back.
+        $larderJars = function (Repeater $jars): array {
+            $larder = new Larder('Cellar');
+            $larder->addJar(new LarderJar('Plums'));
+            $this->seed($larder);
+            $larder = $this->reload($larder);
+            $host = $this->validatingRecordMappingHost();
+
+            return [$host, $host->mapping($jars->relationship()->components([TextInput::make('label')]))->record($larder)->fill($larder)];
         };
         $drivers = [
             'Select::getSearchResultsUsing' => function (): array {
@@ -601,6 +645,155 @@ describe('the data file of the docs', function (): void {
                     $received = ['action' => $action];
                 });
                 $host->mountAction('reorder', ['items' => [0]], ['schemaComponent' => 'form.pairs']);
+
+                return $received;
+            },
+            'FileUpload::deleteUploadedFileUsing' => function () use ($storedAttachment): array {
+                $received = [];
+                $storedAttachment(FileUpload::make('attachment')->deleteUploadedFileUsing(static function (mixed $file) use (&$received): void {
+                    $received = ['file' => $file];
+                }))->deleteUploadedFile('a');
+
+                return $received;
+            },
+            'FileUpload::getUploadedFileUsing' => function () use ($storedAttachment): array {
+                $received = [];
+                $storedAttachment(FileUpload::make('attachment')->getUploadedFileUsing(static function (mixed $file, mixed $storedFileNames) use (&$received): array {
+                    $received = ['file' => $file, 'storedFileNames' => $storedFileNames];
+
+                    return ['name' => 'Q3 report.pdf'];
+                }))->getUploadedFiles();
+
+                return $received;
+            },
+            'FileUpload::getOpenableFileUrlUsing' => function () use ($storedAttachment): array {
+                $received = [];
+                $storedAttachment(FileUpload::make('attachment')->openable()->getOpenableFileUrlUsing(static function (mixed $file, mixed $storedFileNames) use (&$received): string {
+                    $received = ['file' => $file, 'storedFileNames' => $storedFileNames];
+
+                    return '/reports/q3';
+                }))->getUploadedFiles();
+
+                return $received;
+            },
+            'FileUpload::getDownloadableFileUrlUsing' => function () use ($storedAttachment): array {
+                $received = [];
+                $storedAttachment(FileUpload::make('attachment')->downloadable()->getDownloadableFileUrlUsing(static function (mixed $file, mixed $storedFileNames) use (&$received): string {
+                    $received = ['file' => $file, 'storedFileNames' => $storedFileNames];
+
+                    return '/reports/q3/download';
+                }))->getUploadedFiles();
+
+                return $received;
+            },
+            'FileUpload::saveUploadedFileUsing' => function () use ($newAttachment): array {
+                $received = [];
+                $newAttachment(FileUpload::make('attachment')->saveUploadedFileUsing(static function (mixed $file) use (&$received): string {
+                    $received = ['file' => $file];
+
+                    return 'attachments/photo.png';
+                }));
+
+                return $received;
+            },
+            // The default store step names the file it writes through this closure.
+            'FileUpload::getUploadedFileNameForStorageUsing' => function () use ($newAttachment): array {
+                $received = [];
+                $newAttachment(FileUpload::make('attachment')->getUploadedFileNameForStorageUsing(static function (mixed $file) use (&$received): string {
+                    $received = ['file' => $file];
+
+                    return 'photo.png';
+                }));
+
+                return $received;
+            },
+            'FileUpload::reorderUploadedFilesUsing' => function (): array {
+                $received = [];
+                $host = $this->validatingRecordMappingHost();
+                $host->data = ['attachments' => ['a' => 'attachments/report.pdf', 'b' => 'attachments/summary.pdf']];
+                $host->mapping(FileUpload::make('attachments')->multiple()->reorderable()->reorderUploadedFilesUsing(static function (array $rawState) use (&$received): array {
+                    $received = ['rawState' => $rawState];
+
+                    return $rawState;
+                }))->getState();
+
+                return $received;
+            },
+            // A form bound to no record holds no path of its own, so the submitted one reaches the closure.
+            'FileUpload::preventFilePathTampering' => function (): array {
+                $received = [];
+                $host = $this->validatingRecordMappingHost();
+                $host->data = ['attachment' => ['a' => 'templates/invoice.pdf']];
+                $host->mapping(FileUpload::make('attachment')->preventFilePathTampering(allowFilePathUsing: static function (mixed $file) use (&$received): bool {
+                    $received = ['file' => $file];
+
+                    return true;
+                }))->getState();
+
+                return $received;
+            },
+            'Repeater::itemLabel' => function () use ($repeaterLines): array {
+                $received = [];
+                $repeaterLines(Repeater::make('lines')->itemLabel(static function (mixed $state, mixed $item, mixed $key, mixed $index) use (&$received): string {
+                    $received = ['state' => $state, 'item' => $item, 'key' => $key, 'index' => $index];
+
+                    return 'Line';
+                }));
+
+                return $received;
+            },
+            'Repeater::collapsed' => function () use ($repeaterLines): array {
+                $received = [];
+                $repeaterLines(Repeater::make('lines')->collapsed(static function (mixed $item) use (&$received): bool {
+                    $received = ['item' => $item];
+
+                    return true;
+                }));
+
+                return $received;
+            },
+            'Repeater::addAction' => static fn(): array => $repeaterAction('addAction'),
+            'Repeater::addBetweenAction' => static fn(): array => $repeaterAction('addBetweenAction'),
+            'Repeater::cloneAction' => static fn(): array => $repeaterAction('cloneAction'),
+            'Repeater::collapseAction' => static fn(): array => $repeaterAction('collapseAction'),
+            'Repeater::collapseAllAction' => static fn(): array => $repeaterAction('collapseAllAction'),
+            'Repeater::deleteAction' => static fn(): array => $repeaterAction('deleteAction'),
+            'Repeater::expandAction' => static fn(): array => $repeaterAction('expandAction'),
+            'Repeater::expandAllAction' => static fn(): array => $repeaterAction('expandAllAction'),
+            'Repeater::moveDownAction' => static fn(): array => $repeaterAction('moveDownAction'),
+            'Repeater::moveUpAction' => static fn(): array => $repeaterAction('moveUpAction'),
+            'Repeater::reorderAction' => static fn(): array => $repeaterAction('reorderAction'),
+            'Repeater::mutateRelationshipDataBeforeFillUsing' => function () use ($larderJars): array {
+                $received = [];
+                $larderJars(Repeater::make('jars')->mutateRelationshipDataBeforeFillUsing(static function (mixed $state) use (&$received): array {
+                    $received = ['state' => $state];
+
+                    return $state;
+                }));
+
+                return $received;
+            },
+            'Repeater::mutateRelationshipDataBeforeCreateUsing' => function () use ($larderJars): array {
+                $received = [];
+                [$host, $schema] = $larderJars(Repeater::make('jars')->mutateRelationshipDataBeforeCreateUsing(static function (mixed $state) use (&$received): array {
+                    $received = ['state' => $state];
+
+                    return $state;
+                }));
+                $host->data['jars']['added'] = ['label' => 'Figs'];
+                $schema->getData();
+
+                return $received;
+            },
+            // `$record` is typed mixed, so only its name fills it, never the child the save also hands over by its class.
+            'Repeater::mutateRelationshipDataBeforeSaveUsing' => function () use ($larderJars): array {
+                $received = [];
+                [, $schema] = $larderJars(Repeater::make('jars')->mutateRelationshipDataBeforeSaveUsing(static function (mixed $state, mixed $record) use (&$received): array {
+                    $received = ['state' => $state, 'record' => $record];
+
+                    return $state;
+                }));
+                $schema->getData();
 
                 return $received;
             },

@@ -35,7 +35,7 @@ sets:
         type: Field
         description: The field itself.
   layout:
-    title: Names a layout component's closure can take
+    title: Names a schema component's closure can take
     names:
       - name: get
         type: Get
@@ -45,10 +45,10 @@ sets:
         description: Writes the state of a field by its path.
       - name: state
         type: mixed
-        description: This component's state, or null when it has no state path of its own.
+        description: This component's state, or, when it has no state path of its own, the state of the closest schema or component around it that has one, such as the whole form's; null when none has.
       - name: rawState
         type: mixed
-        description: This component's state as the schema holds it, before its state casts, or null when it has no state path of its own.
+        description: This component's state as the schema holds it, before its state casts, or, when it has no state path of its own, the state of the closest schema or component around it that has one; null when none has.
       - name: record
         type: 'object|array|null'
         description: The record the schema is bound to, or null when it is bound to none.
@@ -551,3 +551,39 @@ extras:
       - name: record
         type: object
         description: The related record the item was filled from, before the values are written onto it; a parameter typed with its class receives it too.
+  'Tab::badgeColor':
+    class: Sylament\Schemas\Components\Tabs\Tab
+    names:
+      - name: badge
+        type: 'string|null'
+        description: The tab's badge as text, a number cast to a string, or null when the tab has none; the closure returns the badge's color.
+  'Tab::badgeIcon':
+    class: Sylament\Schemas\Components\Tabs\Tab
+    names:
+      - name: badge
+        type: 'string|null'
+        description: The tab's badge as text, a number cast to a string, or null when the tab has none; the closure returns the icon drawn in the badge.
+  'Tab::badgeIconPosition':
+    class: Sylament\Schemas\Components\Tabs\Tab
+    names:
+      - name: badge
+        type: 'string|null'
+        description: The tab's badge as text, a number cast to a string, or null when the tab has none; the closure returns whether the badge's icon sits before or after its text.
+  'Tab::badgeTooltip':
+    class: Sylament\Schemas\Components\Tabs\Tab
+    names:
+      - name: badge
+        type: 'string|null'
+        description: The tab's badge as text, a number cast to a string, or null when the tab has none; the closure returns the badge's tooltip.
+  'Wizard::nextAction':
+    class: Sylament\Schemas\Components\Wizard
+    names:
+      - name: action
+        type: Action
+        description: The action of the Next button that moves to the next step, to configure; the closure returns it, or nothing to keep it.
+  'Wizard::previousAction':
+    class: Sylament\Schemas\Components\Wizard
+    names:
+      - name: action
+        type: Action
+        description: The action of the Back button that moves to the previous step, to configure; the closure returns it, or nothing to keep it.

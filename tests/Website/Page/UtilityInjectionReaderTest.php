@@ -11,6 +11,10 @@ use Sylament\Forms\Components\TextInput;
 use Sylament\Forms\Uploads\TemporaryUploads;
 use Sylament\Schemas\Components\Group as LayoutGroup;
 use Sylament\Schemas\Components\Section;
+use Sylament\Schemas\Components\Tabs;
+use Sylament\Schemas\Components\Tabs\Tab;
+use Sylament\Schemas\Components\Wizard;
+use Sylament\Schemas\Components\Wizard\Step;
 use Sylament\Schemas\Schema;
 use Sylament\Support\Evaluation\ClosureParameter;
 use Sylament\Support\Filesystem\FilesystemRegistry;
@@ -329,6 +333,25 @@ describe('the data file of the docs', function (): void {
             $host = $this->validatingRecordMappingHost();
 
             return [$host, $host->mapping($jars->relationship()->components([TextInput::make('label')]))->record($larder)->fill($larder)];
+        };
+        // Tabs read each tab's badge color, icon, icon position and tooltip as they render it, handing each the badge they show.
+        // `$badge` is typed string, so a badge that never arrived would throw rather than pass as null.
+        $tabBadge = function (string $method): array {
+            $received = [];
+            $this->renderSchemaComponent(Tabs::make('Orders')->tabs([Tab::make('Open')->badge(3)->{$method}(static function (string $badge) use (&$received): void {
+                $received = ['badge' => $badge];
+            })]));
+
+            return $received;
+        };
+        // A wizard builds its Next and Back actions, running each modifier, as it renders its footer.
+        $wizardAction = function (string $method): array {
+            $received = [];
+            $this->renderSchemaComponent(Wizard::make([Step::make('Account'), Step::make('Review')])->{$method}(static function (mixed $action) use (&$received): void {
+                $received = ['action' => $action];
+            }));
+
+            return $received;
         };
         $drivers = [
             'Select::getSearchResultsUsing' => function (): array {
@@ -797,6 +820,12 @@ describe('the data file of the docs', function (): void {
 
                 return $received;
             },
+            'Tab::badgeColor' => static fn(): array => $tabBadge('badgeColor'),
+            'Tab::badgeIcon' => static fn(): array => $tabBadge('badgeIcon'),
+            'Tab::badgeIconPosition' => static fn(): array => $tabBadge('badgeIconPosition'),
+            'Tab::badgeTooltip' => static fn(): array => $tabBadge('badgeTooltip'),
+            'Wizard::nextAction' => static fn(): array => $wizardAction('nextAction'),
+            'Wizard::previousAction' => static fn(): array => $wizardAction('previousAction'),
         ];
         $extras = new UtilityInjectionReader()->extras($this->docs);
 

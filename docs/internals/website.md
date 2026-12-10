@@ -518,6 +518,7 @@ Text stays aligned left, never justified: paragraphs full of method names in cod
 The docs column is 50rem wide instead of Starlight's 45rem, so a line of text holds about 108 characters and a wide screen keeps less of the gap Starlight leaves after the left sidebar; a column wide enough to close that gap would stretch a line past 115 characters.
 
 The code frame's outline, corner, padding and line height are Expressive Code's own style settings in `shell/astro.config.mjs`, not rules.
+A Twig block names its file in a first-line `{# path #}` comment, as a PHP or YAML block does with its own comment syntax; Expressive Code turns only `//`, `#`, `<!-- -->` and `/* */` comments into a file tab, so a small plugin in the same file reads Twig's, and a replaced shell still shows the comment as written.
 Its shadow is set in `customizeTheme`, because Starlight writes that one value into each theme, which a style setting cannot override.
 A titled block keeps Expressive Code's tab and the bar it sits in, the bar a terminal block draws its dots in, but not the line Starlight draws along the active tab's top, which stacked under the frame's outline as a second stripe; `customizeTheme` turns that line off beside the shadow.
 The tab stays inset from the frame's top, because flush with it the tab paints over the outline, at its top and down its left side.

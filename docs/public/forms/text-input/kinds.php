@@ -9,4 +9,6 @@ return [
         ->email(),
     TextInput::make('quantity')
         ->integer(),
+    TextInput::make('website')
+        ->url(),
 ];

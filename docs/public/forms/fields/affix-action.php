@@ -6,7 +6,6 @@ use Sylament\Actions\Action;
 use Sylament\Forms\Components\TextInput;
 
 return TextInput::make('website')
-    ->url()
     ->prefixAction(
         Action::make('visit')
             ->label('Visit the website')

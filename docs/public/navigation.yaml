@@ -13,6 +13,8 @@
   pages:
     - forms/index
     - forms/validation
+    - forms/reactive-fields
+    - forms/field-lifecycle
     - label: Fields
       pages:
         - forms/fields

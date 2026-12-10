@@ -6,6 +6,7 @@ namespace Sylament\Website\Page;
 
 use LogicException;
 use ReflectionClass;
+use Sylament\Forms\Components\Concerns\CanBeAccepted;
 use Sylament\Forms\Components\Concerns\CanBeAutocompleted;
 use Sylament\Forms\Components\Concerns\CanBeLengthConstrained;
 use Sylament\Forms\Components\Concerns\CanBeReadOnly;
@@ -19,6 +20,7 @@ use Sylament\Forms\Components\Field;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Concerns\CanStripCharactersFromState;
 use Sylament\Schemas\Components\Concerns\CanTrimState;
+use Sylament\Support\Components\Concerns\HasReorderAnimationDuration;
 
 /**
  * The tags under a form field's page title: per group, the section every field has, then each section of
@@ -51,9 +53,11 @@ final class FieldFeatures
         'forms/fields.md#suggesting-values' => ['label' => 'Suggested values', 'traits' => [HasDatalistOptions::class => 'datalist()', CanBeAutocompleted::class => 'autocomplete()']],
         'forms/fields.md#setting-the-step' => ['label' => 'Step', 'traits' => [HasStep::class => 'step()']],
         'forms/fields.md#adding-attributes-to-the-input' => ['label' => 'Input attributes', 'traits' => [HasExtraInputAttributes::class => 'extraInputAttributes()']],
+        'forms/fields.md#timing-the-reorder-animation' => ['label' => 'Reorder animation', 'traits' => [HasReorderAnimationDuration::class => 'reorderAnimationDuration()']],
         'forms/validation.md#limiting-the-length' => ['label' => 'Length limits', 'traits' => [CanBeLengthConstrained::class => 'minLength()']],
         'forms/validation.md#limiting-the-value' => ['label' => 'Value bounds', 'traits' => [TextInput::class => 'minValue()']],
         'forms/validation.md#limiting-the-number-of-items' => ['label' => 'Item limits', 'traits' => [CanLimitItemsCount::class => 'minItems()']],
+        'forms/validation.md#requiring-acceptance' => ['label' => 'Acceptance', 'traits' => [CanBeAccepted::class => 'accepted()']],
         'forms/validation.md#validating-each-value' => ['label' => 'Constraints on each value', 'traits' => [HasNestedRecursiveValidationConstraints::class => 'nestedRecursiveConstraint()']],
     ];
 

@@ -23,7 +23,8 @@ final class UtilityInjectionReader
     private array $read = [];
 
     /**
-     * The names a tag shows: its extras' first, then its set's, under the extras' method when it has one.
+     * The names a tag shows: its extras' first, then its set's, under the extras' method when it has one;
+     * a set name the extras redefine shows once, as the extras define it.
      */
     public function resolve(string $sourceRoot, Tag $tag, string $path): UtilitySet
     {
@@ -47,7 +48,10 @@ final class UtilityInjectionReader
             throw new CompileError($path, $tag->line, sprintf('unknown utility injection extras "%s"; %s defines %s', is_string($extrasId) ? $extrasId : '', self::FILE, implode(', ', array_keys($data['extras']))));
         }
 
-        return new UtilitySet($set->title, [...$extras->names, ...$set->names], explode('::', (string) $extrasId)[1]);
+        $redefined = array_map(static fn(UtilityName $name): string => $name->name, $extras->names);
+        $setNames = array_filter($set->names, static fn(UtilityName $name): bool => ! in_array($name->name, $redefined, true));
+
+        return new UtilitySet($set->title, [...$extras->names, ...$setNames], explode('::', (string) $extrasId)[1]);
     }
 
     /**

@@ -10,7 +10,7 @@ namespace Sylament\Website\Page;
 final readonly class UtilityExtra
 {
     /**
-     * @param class-string      $class the class that declares the method
+     * @param class-string      $class the class a page names the method on, which has it declared or inherited (`Field` for a field's)
      * @param list<UtilityName> $names
      */
     public function __construct(

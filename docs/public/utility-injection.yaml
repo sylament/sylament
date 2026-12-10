@@ -1,6 +1,6 @@
 # The names a closure can take, by the context that evaluates it. Each `<UtilityInjection>` tag of a page
 # shows a set (`set="<id>"`) and, optionally, one method's own names (`extras="<ShortClass>::<method>"`),
-# which come first under a heading that names the method.
+# which come first under a heading that names the method and replace a name of the set they redefine.
 # A test resolves every name through the context's real closure resolver, so a name cannot drift from the code.
 # Descriptions are plain text: the site and the Markdown copy each escape them for their own format.
 sets:
@@ -206,3 +206,42 @@ extras:
       - name: search
         type: string
         description: The text the user typed into the search box.
+  'Field::afterStateUpdated':
+    class: Sylament\Forms\Components\Field
+    names:
+      - name: old
+        type: mixed
+        description: This field's state before the update, after its state casts, or null when it was blank.
+      - name: oldRaw
+        type: mixed
+        description: This field's state before the update as the form held it, before its state casts.
+  'Field::dehydrateStateUsing':
+    class: Sylament\Forms\Components\Field
+    names:
+      - name: state
+        type: mixed
+        description: This field's state after its state casts, with an empty string as null; the closure returns the value your code receives instead.
+  'Field::mutateDehydratedStateUsing':
+    class: Sylament\Forms\Components\Field
+    names:
+      - name: state
+        type: mixed
+        description: This field's dehydrated value, after its state casts and dehydrateStateUsing(); the closure returns the value your code receives instead.
+  'Field::mutateStateForValidationUsing':
+    class: Sylament\Forms\Components\Field
+    names:
+      - name: state
+        type: mixed
+        description: The value about to be validated, taken from the form before its state casts; the closure returns the value to validate instead, and the state stays unchanged.
+  'Field::unique':
+    class: Sylament\Forms\Components\Field
+    names:
+      - name: query
+        type: QueryBuilder
+        description: Only in the modifyQueryUsing closure, the query that looks for another record holding the value, under the alias record, to add conditions to.
+  'Field::exists':
+    class: Sylament\Forms\Components\Field
+    names:
+      - name: query
+        type: QueryBuilder
+        description: Only in the modifyQueryUsing closure, the query that looks for the records holding the value, under the alias record, to add conditions to.

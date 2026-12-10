@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Actions\Action;
 use Sylament\Forms\Components\Select;
+use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Schema;
 use Sylament\Support\Evaluation\ClosureParameter;
@@ -73,6 +74,27 @@ it("puts an extra's names before the set's and carries the method it adds them t
     expect(array_map(static fn(UtilityName $name): string => $name->name, $set->names))->toBe(['search', 'state', 'record'])
         ->and($set->title)->toBe("Names a field's closure can take")
         ->and($set->method)->toBe('getSearchResultsUsing');
+});
+
+it('shows a set name an extra redefines once, as the extra defines it', function (): void {
+    ($this->write)(<<<'YAML'
+        sets:
+          field:
+            title: Names a field's closure can take
+            names:
+              - { name: state, type: mixed, description: The state. }
+              - { name: record, type: 'object|array|null', description: The record. }
+        extras:
+          'Field::dehydrateStateUsing':
+            class: Sylament\Forms\Components\Field
+            names:
+              - { name: state, type: mixed, description: The state to dehydrate. }
+        YAML);
+
+    expect(($this->resolve)(['set' => 'field', 'extras' => 'Field::dehydrateStateUsing'])->names)->toEqual([
+        new UtilityName('state', 'mixed', 'The state to dehydrate.'),
+        new UtilityName('record', 'object|array|null', 'The record.'),
+    ]);
 });
 
 it('names no method for a set without extras', function (): void {
@@ -252,6 +274,77 @@ describe('the data file of the docs', function (): void {
                         return [];
                     });
                 $select->getSearchResults('fern');
+
+                return $received;
+            },
+            'Field::afterStateUpdated' => function (): array {
+                $received = [];
+                $host = $this->validatingRecordMappingHost();
+                $host->mapping(TextInput::make('title')->afterStateUpdated(static function (string $old, string $oldRaw) use (&$received): void {
+                    $received = ['old' => $old, 'oldRaw' => $oldRaw];
+                }));
+                $host->data = ['title' => 'Draft'];
+                $host->persistOldState();
+                $host->data = ['title' => 'Final'];
+                $host->callAfterSchemaStateUpdated();
+
+                return $received;
+            },
+            'Field::dehydrateStateUsing' => function (): array {
+                $received = [];
+                $host = $this->validatingRecordMappingHost();
+                $host->data = ['title' => 'Draft'];
+                $host->mapping(TextInput::make('title')->dehydrateStateUsing(static function (string $state) use (&$received): string {
+                    $received = ['state' => $state];
+
+                    return $state;
+                }))->getState();
+
+                return $received;
+            },
+            'Field::mutateDehydratedStateUsing' => function (): array {
+                $received = [];
+                $host = $this->validatingRecordMappingHost();
+                $host->data = ['title' => 'Draft'];
+                $host->mapping(TextInput::make('title')->mutateDehydratedStateUsing(static function (string $state) use (&$received): string {
+                    $received = ['state' => $state];
+
+                    return $state;
+                }))->getState();
+
+                return $received;
+            },
+            'Field::mutateStateForValidationUsing' => function (): array {
+                $received = [];
+                $host = $this->validatingRecordMappingHost();
+                $host->data = ['title' => 'Draft'];
+                $host->mapping(TextInput::make('title')->required()->mutateStateForValidationUsing(static function (string $state) use (&$received): string {
+                    $received = ['state' => $state];
+
+                    return $state;
+                }))->getState();
+
+                return $received;
+            },
+            // `$query` is typed mixed, so only its name fills it, never the QueryBuilder that unique() and exists() also hand over by type.
+            'Field::unique' => function (): array {
+                $received = [];
+                $host = $this->validatingRecordMappingHost();
+                $host->data = ['name' => 'Desk'];
+                $host->mapping(TextInput::make('name')->unique(entity: Product::class, modifyQueryUsing: static function (mixed $query) use (&$received): void {
+                    $received = ['query' => $query];
+                }))->getState();
+
+                return $received;
+            },
+            'Field::exists' => function (): array {
+                $received = [];
+                $this->seed(new Product('Lamp'));
+                $host = $this->validatingRecordMappingHost();
+                $host->data = ['name' => 'Lamp'];
+                $host->mapping(TextInput::make('name')->exists(entity: Product::class, modifyQueryUsing: static function (mixed $query) use (&$received): void {
+                    $received = ['query' => $query];
+                }))->getState();
 
                 return $received;
             },

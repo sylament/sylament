@@ -1,5 +1,6 @@
 # The names a closure can take, by the context that evaluates it. Each `<UtilityInjection>` tag of a page
-# shows a set (`set="<id>"`) and, optionally, one method's own names (`extras="<ShortClass>::<method>"`).
+# shows a set (`set="<id>"`) and, optionally, one method's own names (`extras="<ShortClass>::<method>"`),
+# which come first under a heading that names the method.
 # A test resolves every name through the context's real closure resolver, so a name cannot drift from the code.
 # Descriptions are plain text: the site and the Markdown copy each escape them for their own format.
 sets:

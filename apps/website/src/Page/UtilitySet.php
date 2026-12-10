@@ -11,9 +11,11 @@ final readonly class UtilitySet
 {
     /**
      * @param list<UtilityName> $names
+     * @param string|null       $method the method whose extras lead the names, or null for the set alone
      */
     public function __construct(
         public string $title,
         public array $names,
+        public ?string $method = null,
     ) {}
 }

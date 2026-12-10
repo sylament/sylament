@@ -53,13 +53,36 @@ it("reads a set's title and names", function (): void {
     ]));
 });
 
-it("adds an extra's names after the set's", function (): void {
+it("puts an extra's names before the set's and carries the method it adds them to", function (): void {
     ($this->write)(SOURCE_DATA);
 
     $set = ($this->resolve)(['set' => 'field', 'extras' => 'Select::getSearchResultsUsing']);
 
-    expect(array_map(static fn(UtilityName $name): string => $name->name, $set->names))->toBe(['state', 'record', 'search'])
-        ->and($set->title)->toBe("Names a field's closure can take");
+    expect(array_map(static fn(UtilityName $name): string => $name->name, $set->names))->toBe(['search', 'state', 'record'])
+        ->and($set->title)->toBe("Names a field's closure can take")
+        ->and($set->method)->toBe('getSearchResultsUsing');
+});
+
+it('names no method for a set without extras', function (): void {
+    ($this->write)(SOURCE_DATA);
+
+    expect(($this->resolve)(['set' => 'field'])->method)->toBeNull();
+});
+
+it('reads the top-level keys in either order', function (): void {
+    ($this->write)("extras: {}\n" . mb_substr(SOURCE_DATA, 0, mb_strpos(SOURCE_DATA, 'extras:')));
+
+    expect(array_keys(new UtilityInjectionReader()->sets($this->sourceRoot)))->toBe(['field']);
+});
+
+it('parses the file once for every tag of a source root', function (): void {
+    ($this->write)(SOURCE_DATA);
+    $reader = new UtilityInjectionReader();
+    $first = $reader->resolve($this->sourceRoot, new Tag('UtilityInjection', ['set' => 'field'], 7), 'forms/select.md');
+
+    $this->filesystem->remove($this->sourceRoot . '/utility-injection.yaml');
+
+    expect($reader->resolve($this->sourceRoot, new Tag('UtilityInjection', ['set' => 'field'], 9), 'forms/select.md'))->toEqual($first);
 });
 
 it('lists every set and extras the file defines', function (): void {
@@ -79,7 +102,7 @@ it('fails at the tag naming a set or extras the file does not define', function 
     'unknown extras' => [['set' => 'field', 'extras' => 'Select::getSearchResultUsing'], 'unknown utility injection extras "Select::getSearchResultUsing"; utility-injection.yaml defines Select::getSearchResultsUsing'],
 ]);
 
-it('fails naming the data file when it is missing or malformed', function (?string $yaml, string $message): void {
+it('fails naming the data file and the entry when it is missing or malformed', function (?string $yaml, string $message): void {
     if ($yaml !== null) {
         ($this->write)($yaml);
     }
@@ -88,11 +111,20 @@ it('fails naming the data file when it is missing or malformed', function (?stri
 })->with([
     'no file' => [null, 'the file is missing'],
     'a list' => ["- field\n", 'the file must be a map of sets and extras'],
-    'no title' => ["sets:\n  field:\n    names: []\nextras: {}\n", 'the set [field] needs a title and names'],
-    'no names' => ["sets:\n  field:\n    title: T\n    names: []\nextras: {}\n", 'the set [field] needs a non-empty list of names'],
-    'a name with its dollar' => ["sets:\n  field:\n    title: T\n    names:\n      - { name: '\$state', type: mixed, description: D }\nextras: {}\n", 'the set [field] lists a name that needs a name without its $, a type and a description'],
-    'a name without a type' => ["sets:\n  field:\n    title: T\n    names:\n      - { name: state, description: D }\nextras: {}\n", 'the set [field] lists a name that needs a name without its $, a type and a description'],
-    'extras of no class' => ["sets: {}\nextras:\n  'Select::x':\n    class: Nope\n    names: []\n", 'the extras [Select::x] need the class that declares the method, and names'],
+    'a third key' => ["sets: {}\nextras: {}\nmore: {}\n", 'the file must be a map of sets and extras'],
+    'sets that are no map' => ["sets: field\nextras: {}\n", 'sets: must be a map of sets'],
+    'a set that is no map' => ["sets:\n  field: T\nextras: {}\n", 'sets.field: must be a map of title and names'],
+    'a set with another key' => ["sets:\n  field:\n    title: T\n    names: []\n    more: x\nextras: {}\n", 'sets.field.more: is no key of a set'],
+    'no title' => ["sets:\n  field:\n    names: []\nextras: {}\n", 'sets.field.title: needs a non-empty string'],
+    'no names' => ["sets:\n  field:\n    title: T\n    names: []\nextras: {}\n", 'sets.field.names: needs a non-empty list'],
+    'a name that is no map' => ["sets:\n  field:\n    title: T\n    names:\n      - state\nextras: {}\n", 'sets.field.names.0: must be a map of name, type and description'],
+    'a name with its dollar' => ["sets:\n  field:\n    title: T\n    names:\n      - { name: '\$state', type: mixed, description: D }\nextras: {}\n", 'sets.field.names.0.name: needs a name without its $'],
+    'a third name without a type' => ["sets:\n  field:\n    title: T\n    names:\n      - { name: a, type: mixed, description: D }\n      - { name: b, type: mixed, description: D }\n      - { name: state, description: D }\nextras: {}\n", 'sets.field.names.2.type: needs a non-empty string'],
+    'a name with another key' => ["sets:\n  field:\n    title: T\n    names:\n      - { name: state, type: mixed, description: D, more: x }\nextras: {}\n", 'sets.field.names.0.more: is no key of a name'],
+    'extras that are no map' => ["sets: {}\nextras: x\n", 'extras: must be a map of extras'],
+    'extras of no method' => ["sets: {}\nextras:\n  Select:\n    class: Sylament\\Forms\\Components\\Select\n    names: []\n", 'extras.Select: the id must be <ShortClass>::<method>'],
+    'extras of no class' => ["sets: {}\nextras:\n  'Select::x':\n    class: Nope\n    names: []\n", 'extras.Select::x.class: needs the name of an existing class'],
+    'extras without names' => ["sets: {}\nextras:\n  'Select::getSearchResultsUsing':\n    class: Sylament\\Forms\\Components\\Select\n", 'extras.Select::getSearchResultsUsing.names: needs a non-empty list'],
 ]);
 
 describe('the data file of the docs', function (): void {

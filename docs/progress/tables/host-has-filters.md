@@ -178,10 +178,17 @@ A component's id is its key here (`HasId::getId()` falls back to it), and `cache
 
 The schema's *name* stays `tableFiltersForm` in the cache, in `getSchema()` and `hasCachedSchema()`, and in the testing helpers, because `getSchemaComponent()` resolves a key a browser sends by its first segment, which is still `tableFiltersForm`; `getComponent(isAbsoluteKey: true)` then walks the rest, host id included.
 `schemasHostId` is a `LiveProp` the client cannot write: unique per host, the same across one host's re-renders, and covered by UX's checksum.
-An application's host gets a random one at mount, and the docs host is seeded with its compile key, so compiled ids are deterministic.
+An application's host gets a random one at mount.
 
 A test selects a filter's group or field by the id's prefix and suffix (`Selectors::filterGroup()`, `filterField()`), never by a host id.
-The fixture check was a render of two `FilterableLarderJarTable` hosts, which before the change shared ten ids (`tableFiltersForm.seal`, `tableFiltersForm.seal.value`, …): an application with two filtered tables on one page had the duplicate too, not only the docs compiler.
+An application with two filtered tables on one page needs the host id as much as the docs compiler does: without it, two hosts holding a filter of one name render the same `tableFiltersForm.<filter>.<field>` ids.
+
+The key is also the identity a validation pass files the form under, and that is where the per-host key has a limit.
+`HasSchemas::getSchemaValidationKey()` files a root schema under its own key, which for the filters form is `tableFiltersForm.<host id>`.
+`revalidateValidatedSchemas()` resolves a filed key through `hasCachedSchema()`, `schemas()` and `getSchemaComponent()`, and none of them finds `tableFiltersForm.<host id>`: the cache and `schemas()` know the name `tableFiltersForm`, and `getSchemaComponent()` resolves a component's key, which the schema's own key is not.
+So a validated filters form would have its sticky errors cleared on the next request instead of re-validated.
+The limit is latent, because nothing validates the filters form: Filament's `HasFilters` never calls `validate()` or `getState()` on it, and the port reads it through `fill()`, `getComponentByStatePath()` and `getComponents()` only.
+A filter's own group is not affected, because a child schema is filed under its component's absolute key, which `getSchemaComponent()` resolves by its first segment.
 
 ### The live-mode filter hook is a per-field `afterStateUpdated`, not the prop's `onUpdated`
 

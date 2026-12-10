@@ -184,6 +184,7 @@ A sidebar entry names its page by slug and carries no label, so Starlight labels
 A package's overview is the one exception: inside its group, whose label is the package's name, the compiler labels it Overview, because its title is that same name and the sidebar would read "Forms > Forms"; the title still heads the page, the tab, search and `llms.txt`.
 `llms.txt` writes the pages that stand outside a group first, under one heading, so the compile also refuses such a page after a group: the sidebar would show it where it is listed, and `llms.txt` before every group.
 A group without pages is refused, and a folder is created only with its first page, because an empty group in a sidebar promises pages that do not exist.
+Every group and subgroup is written collapsed, and Starlight opens the one holding the current page, because with a page per component the open groups ran to some sixty entries, so a developer scrolled past every package to reach the one they were reading.
 
 Inside a package's group, the concept pages come first and the pages of one component kind sit in a subgroup, its features page first and its custom-component page last, after a page that groups the kind's components, because Forms will hold some twenty fields, and a flat group would bury Validation and the other concept pages beneath them.
 Live Components follows Panels, because the two are the ways to host Sylament's components, and a developer chooses one before reading any package.

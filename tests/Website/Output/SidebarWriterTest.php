@@ -33,23 +33,23 @@ it('writes the introduction as docs', function (): void {
     expect(($this->written)(new Navigation([($this->page)('index')])))->toBe([['slug' => 'docs']]);
 });
 
-it('writes a group as a label with its items, its package overview labeled Overview', function (): void {
+it('writes a group as a collapsed label with its items, its package overview labeled Overview', function (): void {
     $navigation = new Navigation([new NavigationGroup('Forms', [($this->page)('forms/index'), ($this->page)('forms/text-input')])]);
 
-    expect(($this->written)($navigation))->toBe([['label' => 'Forms', 'items' => [['slug' => 'docs/forms', 'label' => 'Overview'], ['slug' => 'docs/forms/text-input']]]]);
+    expect(($this->written)($navigation))->toBe([['label' => 'Forms', 'collapsed' => true, 'items' => [['slug' => 'docs/forms', 'label' => 'Overview'], ['slug' => 'docs/forms/text-input']]]]);
 });
 
 it('labels no deeper index page Overview', function (): void {
     $navigation = new Navigation([new NavigationGroup('Styling', [($this->page)('styling/themes/index')])]);
 
-    expect(($this->written)($navigation))->toBe([['label' => 'Styling', 'items' => [['slug' => 'docs/styling/themes']]]]);
+    expect(($this->written)($navigation))->toBe([['label' => 'Styling', 'collapsed' => true, 'items' => [['slug' => 'docs/styling/themes']]]]);
 });
 
-it('writes a subgroup as a label with its items inside its group', function (): void {
+it('writes a subgroup as a collapsed label with its items inside its group', function (): void {
     $navigation = new Navigation([new NavigationGroup('Forms', [($this->page)('forms/index'), new NavigationGroup('Fields', [($this->page)('forms/fields')])])]);
 
-    expect(($this->written)($navigation))->toBe([['label' => 'Forms', 'items' => [
+    expect(($this->written)($navigation))->toBe([['label' => 'Forms', 'collapsed' => true, 'items' => [
         ['slug' => 'docs/forms', 'label' => 'Overview'],
-        ['label' => 'Fields', 'items' => [['slug' => 'docs/forms/fields']]],
+        ['label' => 'Fields', 'collapsed' => true, 'items' => [['slug' => 'docs/forms/fields']]],
     ]]]);
 });

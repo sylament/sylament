@@ -381,8 +381,8 @@ it('writes llms.txt in navigation order with one heading per group, and sidebar.
     expect($llms)->toStartWith("# Sylament\n\n> Sylament is a server-driven UI framework for Symfony: you describe forms, tables, actions and admin panels as PHP objects, and it renders them with Twig and keeps them live with Symfony UX Live Components.\n\n" . PageWriter::PRE_RELEASE_NOTICE . " Each entry links its page as Markdown, with every example's code in place of its live preview. A page's own URL serves the same Markdown to a request that sends `Accept: text/markdown`, as does that URL with `.md` in place of its trailing slash.\n\n## Docs\n\n- [Sylament](https://sylament.com/docs/index.md): The start.\n\n## Tables\n\n- [Columns](https://sylament.com/docs/tables/columns.md): Table columns.\n\n## Forms\n\n- [Forms](https://sylament.com/docs/forms/index.md): The forms package.\n- [Text input](https://sylament.com/docs/forms/text-input.md): A single-line field.\n")
         ->and($sidebar)->toBe([
             ['slug' => 'docs'],
-            ['label' => 'Tables', 'items' => [['slug' => 'docs/tables/columns']]],
-            ['label' => 'Forms', 'items' => [['slug' => 'docs/forms', 'label' => 'Overview'], ['slug' => 'docs/forms/text-input']]],
+            ['label' => 'Tables', 'collapsed' => true, 'items' => [['slug' => 'docs/tables/columns']]],
+            ['label' => 'Forms', 'collapsed' => true, 'items' => [['slug' => 'docs/forms', 'label' => 'Overview'], ['slug' => 'docs/forms/text-input']]],
         ]);
 });
 

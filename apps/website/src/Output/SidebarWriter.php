@@ -29,12 +29,13 @@ final readonly class SidebarWriter
     }
 
     /**
-     * @return array{label: string, items: list<array<string, mixed>>}
+     * @return array{label: string, collapsed: true, items: list<array<string, mixed>>}
      */
     private function group(NavigationGroup $group): array
     {
         return [
             'label' => $group->label,
+            'collapsed' => true,
             'items' => array_map(
                 fn(Page|NavigationGroup $entry): array => $entry instanceof NavigationGroup ? $this->group($entry) : $this->groupItem($entry),
                 $group->pages,

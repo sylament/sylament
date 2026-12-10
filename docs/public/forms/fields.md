@@ -119,6 +119,13 @@ The field shows its message and, beneath it, a line on where to find the number.
 
 <Example name="forms/fields/error-content" submit />
 
+`Schema::start()`, `Schema::center()`, `Schema::end()` and `Schema::between()` take a slot's content as a list and align it in the slot.
+The first three place it at the start, in the center or at the end, and `Schema::between()` spreads it to both ends.
+`afterLabel()` places its content at the end of its slot, and `Schema::start()` moves it beside the label.
+The example shows a bio field with a line of help at the start of the slot beneath its input and its length limit at the end.
+
+<Example name="forms/fields/aligned-content" />
+
 ### Focusing a field on load
 
 `autofocus()` focuses a field's input when the page loads, so the user can type at once, on every field but `FileUpload`, `Hidden`, `KeyValue` and `Repeater`.

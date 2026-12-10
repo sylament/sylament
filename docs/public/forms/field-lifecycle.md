@@ -120,6 +120,12 @@ Submit with the name `Ada`, and your code receives `'author' => ['name' => 'Ada'
 
 <Example name="forms/field-lifecycle/state-path" submit />
 
+`default()` on the layout component seeds the whole array when the form fills without a record.
+A field inside keeps the value the array gives its name, and a field whose name the array lacks takes its own default.
+The example shows the name field filled with `Ada` from the section's default, and the email field with its own, `ada@example.com`.
+
+<Example name="forms/field-lifecycle/state-path-default" />
+
 ## Running code before the state is dehydrated
 
 `beforeStateDehydrated()` runs a closure for work your code would otherwise do before it saves.

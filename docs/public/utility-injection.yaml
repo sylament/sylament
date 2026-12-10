@@ -265,7 +265,7 @@ extras:
     names:
       - name: state
         type: array
-        description: The group's part of the form's validated state, the values of the fields inside it keyed by name; the closure returns true to write null at the group's path in place of its fields.
+        description: The group's part of the form's state, the values of the fields inside it keyed by name, as the browser sent them while the form validates and dehydrated when getData() maps them; the closure returns true to write null at the group's path in place of its fields.
   'Select::disableOptionWhen':
     class: Sylament\Forms\Components\Select
     names:

@@ -36,9 +36,9 @@ final class StaffDirectory
         );
     }
 
-    public function findName(int|string $key): ?string
+    public function findName(int|string|null $key): ?string
     {
-        return self::PEOPLE[$key] ?? null;
+        return $key === null ? null : self::PEOPLE[$key] ?? null;
     }
 
     /**

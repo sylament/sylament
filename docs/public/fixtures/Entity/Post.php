@@ -112,4 +112,10 @@ class Post
     {
         $this->seo = $seo;
     }
+
+    public function changeSeoTitle(?string $title): void
+    {
+        $this->seo ??= new PostSeo();
+        $this->seo->setTitle($title);
+    }
 }

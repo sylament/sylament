@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
@@ -22,6 +23,28 @@ class Author
 
     #[ORM\Column(nullable: true)]
     private ?string $editor = null;
+
+    /**
+     * @var list<string>|null
+     */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $reviewers = null;
+
+    /**
+     * @return list<string>
+     */
+    public function getReviewers(): array
+    {
+        return $this->reviewers ?? [];
+    }
+
+    /**
+     * @param list<string> $reviewers
+     */
+    public function setReviewers(array $reviewers): void
+    {
+        $this->reviewers = $reviewers;
+    }
 
     public function getName(): string
     {

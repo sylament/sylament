@@ -1,0 +1,7 @@
+<div {{ sy_attrs(
+    component.getExtraAttributes,
+    component.getId ? {id: component.getId} : null,
+) }}>
+    <strong>{{ component.getHeading }}</strong>
+    {{ sy_render_component(component.getChildSchema) }}
+</div>

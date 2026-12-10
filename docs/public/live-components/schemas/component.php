@@ -49,7 +49,6 @@ final class ContactForm implements InteractsWithSchemas
                 TextInput::make('name')
                     ->required(),
                 TextInput::make('email')
-                    ->email()
                     ->required(),
                 Textarea::make('message')
                     ->required(),

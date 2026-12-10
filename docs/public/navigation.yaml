@@ -52,7 +52,12 @@
         - schemas/group
         - schemas/flex
         - schemas/text
+        - schemas/icon
         - schemas/actions
+        - schemas/html
+        - schemas/live-component
+        - schemas/embedded-schema
+        - schemas/custom-components
 - label: Actions
   pages:
     - actions/modals

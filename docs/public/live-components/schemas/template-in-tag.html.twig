@@ -1,0 +1,27 @@
+<div {{ attributes }}>
+    {% set form %}
+        {{ sy_render_schema('form') }}
+    {% endset %}
+
+    <twig:SylamentSupport:Button
+        onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+            detail: {id: 'contact-us'},
+        }))"
+    >
+        Contact us
+    </twig:SylamentSupport:Button>
+
+    <twig:SylamentSupport:Modal
+        id="contact-us"
+        heading="Contact us"
+        submitHandler="submit"
+    >
+        {{ form }}
+
+        <twig:block name="footer">
+            <twig:SylamentSupport:Button type="submit">
+                Send
+            </twig:SylamentSupport:Button>
+        </twig:block>
+    </twig:SylamentSupport:Modal>
+</div>

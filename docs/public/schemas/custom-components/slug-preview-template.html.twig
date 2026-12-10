@@ -1,0 +1,7 @@
+<div {{ sy_attrs(
+    stimulus_controller('slug-preview', {key: component.getKey}),
+    component.getExtraAttributes,
+    component.getId ? {id: component.getId} : null,
+) }}>
+    {{ sy_render_component(component.getChildSchema) }}
+</div>

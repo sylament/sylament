@@ -1,0 +1,6 @@
+<p {{ sy_attrs(
+    component.getExtraAttributes,
+    component.getId ? {id: component.getId} : null,
+) }}>
+    Total: {{ get.integer('quantity') * unitPrice }} {{ currency }}
+</p>

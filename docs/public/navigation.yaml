@@ -25,6 +25,12 @@
         - forms/toggle
         - forms/textarea
         - forms/date-time-picker
+        - forms/radio
+        - forms/checkbox-list
+        - forms/tags-input
+        - forms/toggle-buttons
+        - forms/key-value
+        - forms/hidden
         - forms/custom-fields
 - label: Tables
   pages:

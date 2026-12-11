@@ -1,0 +1,13 @@
+<div {{ attributes }}>
+    <ul>
+        {% for post in this.posts %}
+            <li>
+                {{ post.title }}
+
+                {{ sy_render_action('delete', {post: post.id}) }}
+            </li>
+        {% endfor %}
+    </ul>
+
+    <twig:SylamentActions:Modals />
+</div>

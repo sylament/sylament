@@ -4,23 +4,21 @@ declare(strict_types=1);
 
 use Sylament\Actions\Action;
 use Sylament\Forms\Components\TextInput;
-use Sylament\Notifications\Notification;
+use Symfony\Component\Translation\TranslatableMessage;
 
 use function Symfony\Component\Translation\t;
 
-return Action::make('invite')
-    ->label('Invite a member')
-    ->icon('heroicons:envelope')
+return Action::make('inviteMember')
     ->schema([
         TextInput::make('email')
             ->email()
             ->required(),
     ])
-    ->action(function (array $data): void {
-        Notification::make()
-            ->title(t('Invitation sent to %email%', [
+    ->successNotificationTitle(
+        fn(array $data): TranslatableMessage => t(
+            'Invitation sent to %email%',
+            [
                 '%email%' => $data['email'],
-            ]))
-            ->success()
-            ->send();
-    });
+            ],
+        ),
+    );

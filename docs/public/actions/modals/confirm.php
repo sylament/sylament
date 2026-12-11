@@ -3,19 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Action;
-use Sylament\Notifications\Notification;
 
-return Action::make('delete')
-    ->label('Delete post')
-    ->icon('heroicons:trash')
-    ->color('danger')
+return Action::make('publish')
     ->requiresConfirmation()
-    ->modalHeading('Delete this post?')
-    ->modalDescription('Links to the post will lead to a "not found" page.')
-    ->modalSubmitActionLabel('Delete')
-    ->action(function (): void {
-        Notification::make()
-            ->title('Post deleted')
-            ->success()
-            ->send();
-    });
+    ->successNotificationTitle('Post published');

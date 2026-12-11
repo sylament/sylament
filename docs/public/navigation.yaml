@@ -10,6 +10,7 @@
   pages:
     - live-components/schemas
     - live-components/tables
+    - live-components/actions
 - label: Forms
   pages:
     - forms/index
@@ -86,6 +87,11 @@
 - label: Actions
   pages:
     - actions/modals
+    - actions/bulk-actions
+    - label: Actions
+      pages:
+        - actions/actions
+        - actions/edit-action
 - label: Notifications
   pages:
     - notifications/notification

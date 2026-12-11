@@ -1,0 +1,11 @@
+<div {{ attributes }}>
+    {% set publish %}
+        {{ sy_render_action('publish') }}
+    {% endset %}
+
+    <twig:SylamentSupport:Section heading="Publishing">
+        {{ publish }}
+    </twig:SylamentSupport:Section>
+
+    <twig:SylamentActions:Modals />
+</div>

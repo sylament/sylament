@@ -149,6 +149,14 @@ An editable column takes `options()`, `step()` and a toggle's colors from the fi
 A custom filter has no page of its own, unlike a custom column: no maker or base class makes one, since it is a `Filter` with a form of its own, so its names (`form()`, `query()` reading `$data`, the indicators) are Filters' common features.
 A sort closure receives its direction as `asc` or `desc`, which Doctrine deprecates in `addOrderBy()`, so the examples hand it through `SortDirections::from()`: a ternary over the global `SortDirection` enum is string matching an example should not hold, and once pasted into a namespaced class the bare enum name resolves in that namespace and fails at the first sort.
 
+An action has the same split: Action features (`actions/actions.md`) holds what every action has under `## Common features`, and the hooks several prebuilt actions share (`using()`, `mutateRecordDataUsing()`) each in a section naming the actions that have it, because the closure names and the return rule differ per action, and one section shows them side by side.
+An action's modal, its selected records and its host each have a page of their own (Modals, Bulk actions, Rendering actions in a Live Component), because each is one thing an action opens, reads or needs, and its examples need that thing; `close()`, which closes a modal or a notification, stays on Action features, since it acts in both.
+An action's `color()` and `icon()` stay on Colors and Icons, since support's traits give them to several kinds.
+A prebuilt action's page has no section unless the action has a name of its own, or a behavior a preview of its own shows: what a developer compares between `EditAction` and `DeleteAction` is their defaults and what their default step writes or refuses, so those open every page as prose in one order, and a section for the write would hold no example of its own.
+Each page states the action's default name, because a test calls the action by it.
+A bulk variant (`DeleteBulkAction`) has a page of its own though it declares no name, as every component has (`Grid`, `ToggleColumn`): it extends `BulkAction`, not its single action, and its failure toasts and its delete by key differ, so a section on its single action's page would fill with "on `DeleteBulkAction`, instead" sentences.
+An action group shows in a schema's `Actions` row, because no example kind returns a group and a table clips a row group's dropdown.
+
 ## Why each Twig tag has a page of its own
 
 Support's `<twig:SylamentSupport:*>` tags are a public API of their own, props and slots an application writes into its templates, and several render under more than one PHP component (a `Section` under a schema's `Section`, a button under an action and a file upload), so no PHP component's page owns one; each gets a page in a Twig components subgroup of Support, while `Icon` and `ThemeSwitcher` live on the Styling page of what they draw.

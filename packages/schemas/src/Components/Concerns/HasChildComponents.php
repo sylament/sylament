@@ -201,17 +201,17 @@ trait HasChildComponents
             if (is_array($childComponents)) {
                 $this->childComponents[$key] = array_map(
                     static fn(Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface $component): Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface => match (true) {
-                        $component instanceof Component => $component->getClone(),
-                        $component instanceof Action, $component instanceof ActionGroup => clone $component,
+                        $component instanceof Component, $component instanceof Action, $component instanceof ActionGroup => $component->getClone(),
                         default => $component,
                     },
                     $childComponents,
                 );
-            } elseif ($childComponents instanceof Component) {
-                $this->childComponents[$key] = $childComponents->getClone();
-            } elseif (($childComponents instanceof Action) || ($childComponents instanceof ActionGroup)) {
-                $this->childComponents[$key] = clone $childComponents;
-            } elseif ($childComponents instanceof Schema) {
+            } elseif (
+                ($childComponents instanceof Component)
+                || ($childComponents instanceof Action)
+                || ($childComponents instanceof ActionGroup)
+                || ($childComponents instanceof Schema)
+            ) {
                 $this->childComponents[$key] = $childComponents->getClone();
             }
         }

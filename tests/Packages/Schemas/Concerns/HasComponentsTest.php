@@ -36,6 +36,13 @@ describe('components', function (): void {
             ->not->toContainElement(Selectors::COMPONENT_CELL . ' ' . Selectors::TEXT);
     });
 
+    it('gives the members of an action group child the context of the clone that holds them', function (): void {
+        $schema = Schema::make()->key('order')->components([ActionGroup::make([Action::make('publish'), Action::make('archive')]), Action::make('preview')]);
+
+        expect($this->renderViewComponent($schema->getClone()->key('copy')))
+            ->toContainButtons('button[data-live-context-param=\'{"schemaComponent":"copy"}\']', ['Publish', 'Archive', 'Preview']);
+    });
+
     it('renders a message child escaped, as the text it translates to', function (): void {
         $schema = Schema::make()->components([t('raw', ['x' => '<b>x</b>'], 'fixtures-schemas')]);
 

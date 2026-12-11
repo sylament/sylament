@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Action;
+use Sylament\Actions\ActionGroup;
+use Sylament\Schemas\Components\Actions;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\Schema;
@@ -29,6 +31,13 @@ describe('slots', function (): void {
         $section = Section::make('Order')->footer([template('@Fixtures/support/counted-greeting.html.twig', ['greeting' => 'Hello', 'count' => new RenderCount()])]);
 
         expect($this->renderSchemaComponent($section->getClone()))->toContainElement('footer p', 'Hello, render 1');
+    });
+
+    it('gives the members of an action group the context that mounts them, in a clone of the component too', function (): void {
+        $actions = Actions::make([ActionGroup::make([Action::make('publish'), Action::make('archive')]), Action::make('preview')]);
+
+        expect($this->renderSchemaComponent($actions->getClone()))
+            ->toContainButtons('button[data-live-context-param=\'{"schemaComponent":"schema"}\']', ['Publish', 'Archive', 'Preview']);
     });
 
     it('replaces what a slot held when it is given again, rather than adding to it', function (): void {

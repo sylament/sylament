@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Action;
+use Sylament\Actions\ActionGroup;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Forms\Components\DateTimePicker;
 use Sylament\Forms\Components\Hidden;
@@ -75,13 +76,15 @@ describe('item schemas', function (): void {
 
     it('gives each item its own action instances', function (): void {
         $host = new RecordMappingHost();
-        $repeater = $host->mapping(Repeater::make('lines')->components([TextInput::make('name'), Actions::make([Action::make('ping')])]))->getComponent('lines');
+        $repeater = $host->mapping(Repeater::make('lines')->components([TextInput::make('name'), Actions::make([Action::make('ping'), ActionGroup::make([Action::make('publish')])])]))->getComponent('lines');
         $host->data = ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]];
         $items = $repeater->getItems();
 
         expect($items['a']->getAction('ping'))->toBeInstanceOf(Action::class)
             ->and($items['a']->getAction('ping'))->not->toBe($items['b']->getAction('ping'))
-            ->and($items['b']->getAction('ping'))->not->toBe($repeater->getChildSchema()?->getAction('ping'));
+            ->and($items['b']->getAction('ping'))->not->toBe($repeater->getChildSchema()?->getAction('ping'))
+            ->and($items['a']->getAction('publish'))->toBeInstanceOf(Action::class)
+            ->and($items['a']->getAction('publish'))->not->toBe($items['b']->getAction('publish'));
 
         $this->createLiveComponent(RepeaterHost::class, ['data' => ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]]])
             ->callAction(TestAction::make('ping')->schemaComponent('lines.b'));

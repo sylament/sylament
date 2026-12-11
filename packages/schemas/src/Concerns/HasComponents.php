@@ -41,17 +41,12 @@ trait HasComponents
         return $this;
     }
 
-    /**
-     * Deep-clone this schema's own component definitions — components through
-     * {@see Component::getClone()}, actions and action groups as shallow copies.
-     */
     protected function cloneComponents(): static
     {
         if (!$this->components instanceof Closure) {
             $this->components = array_map(
                 static fn(Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface $component): Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface => match (true) {
-                    $component instanceof Component => $component->getClone(),
-                    $component instanceof Action, $component instanceof ActionGroup => clone $component,
+                    $component instanceof Component, $component instanceof Action, $component instanceof ActionGroup => $component->getClone(),
                     default => $component,
                 },
                 wrap($this->components),

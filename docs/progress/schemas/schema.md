@@ -54,7 +54,7 @@ The host contract it binds to is [`InteractsWithSchemas`](interacts-with-schemas
 | [`BelongsToParentComponent`](../../../packages/schemas/src/Concerns/BelongsToParentComponent.php) | [`Concerns/BelongsToParentComponent.php`](../../../vendor/filament/schemas/src/Concerns/BelongsToParentComponent.php) | done | — | [diverges](#parentcomponent-accepts-null-to-detach) |
 | [`CanBeEmbeddedInParentComponent`](../../../packages/schemas/src/Concerns/CanBeEmbeddedInParentComponent.php) | [`Concerns/CanBeEmbeddedInParentComponent.php`](../../../vendor/filament/schemas/src/Concerns/CanBeEmbeddedInParentComponent.php) | done | — | [detail](component.md#the-render-wrappers-client-half-waits-on-the-live-component-state-runtime) |
 | [`CanBeInline`](../../../packages/schemas/src/Concerns/CanBeInline.php) | [`Concerns/CanBeInline.php`](../../../vendor/filament/schemas/src/Concerns/CanBeInline.php) | done | — | — |
-| [`Cloneable`](../../../packages/schemas/src/Concerns/Cloneable.php) (`getClone()`, `afterCloned()`, `cloneComponents()`) | [`Concerns/Cloneable.php`](../../../vendor/filament/schemas/src/Concerns/Cloneable.php) | done | — | [diverges](#clonecomponents-never-stamps-the-original-and-always-resets-the-cache) |
+| [`Cloneable`](../../../packages/schemas/src/Concerns/Cloneable.php) (`getClone()`, `afterCloned()`, `cloneComponents()`) | [`Concerns/Cloneable.php`](../../../vendor/filament/schemas/src/Concerns/Cloneable.php) | done | — | [semantics](#a-clone-copies-each-action-and-action-group-through-its-own-getclone) · [diverges](#clonecomponents-never-stamps-the-original-and-always-resets-the-cache) |
 | [`components()` / `getComponents(bool $withActions = true, bool $withHidden = true)`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [semantics](#child-coercion-and-action-children-follow-filaments-unions) · [diverges](#getcomponents-preserves-the-callers-array-keys-instead-of-reindexing) · [diverges](#the-component-collection-keeps-a-single-cache-and-drops-the-flag-keyed-memoization) · [semantics](#a-message-child-is-an-escaped-text) |
 | [`getAction(string $actionName, ?string $nestedContainerKey = null)`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [semantics](#getaction-searches-visible-components-depth-first-by-nested-key) |
 | [`getComponent(string\|Closure $findComponentUsing, bool $withActions = true, bool $withHidden = false, bool $isAbsoluteKey = false)`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [diverges](#the-component-collection-keeps-a-single-cache-and-drops-the-flag-keyed-memoization) |
@@ -152,6 +152,13 @@ The [Repeater](../forms/repeater.md#the-item-pipeline-runs-children-first-and-be
 The walk stops there, because a component's own `getCustomFieldWrapperView()` reads only its own view: a field directly in a schema naming a view, or in the child schema of a component naming one, takes it, while a field in a `Group` inside that schema renders forms' `FieldWrapper`.
 A field resolves its wrapper in the [component tier](component.md#a-components-field-wrapper-resolves-its-own-view-then-its-containers-then-forms-default), and a [`FusedGroup`](../forms/fused-group.md#the-plain-wrapper-view-names-a-real-component) names the plain wrapper on its child schemas through this seam.
 
+### A clone copies each action and action group through its own `getClone()`
+
+`cloneComponents()` and the component tier's [`cloneChildComponents()`](../../../packages/schemas/src/Components/Concerns/HasChildComponents.php) copy an `Action` or `ActionGroup` child through its `getClone()`, as Filament's do.
+A group's [`getClone()`](../actions/action-group.md#getclone-rebuilds-the-flat-map-from-the-cloned-members-rather-than-cloning-it-separately) clones its members onto the copy, so a member reaches the schema the copy is placed in through its group, and its trigger carries the `schemaComponent` context a mount resolves it by.
+A bare `clone` copies the group alone and leaves its members on the original group, which no schema places when only its copies render (a docs example, every repeater item), so their triggers would carry no context and mount nothing, and every repeater item would share one member.
+Pinned through a group in a cloned schema, in a cloned `Actions` component and in a repeater's items.
+
 ## Divergences
 
 ### The schema() alias is not ported
@@ -199,7 +206,7 @@ Correct but not memoized; revisit if flat/state-path lookups become hot.
 Filament's [`HasComponents::cloneComponents()`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) stamps `container($this)` onto each **original** component child before copying it, mutating an instance the source schema still holds; ours only copies, because `getComponents()` re-stamps `container`/`schemaContainer` when it rebuilds its cache, so the stamp is redundant on the clone and damaging on the original.
 Filament resets its component caches only inside the non-`Closure` arm, so cloning a schema whose `components()` is a closure hands the clone the original's already-built component list, with the *original* as their container; ours resets `$cachedComponents` unconditionally.
 Both are pinned.
-Actions and action groups are shallow `clone`s here and in `cloneChildComponents()`, matching the component tier: `Action` has no `getClone()` ([action.md](../actions/action.md)).
+Its action arm copies each action and action group through its own `getClone()` without Filament's `schemaContainer($this)` stamp on the copy, which `getComponents()` makes ([semantics](#a-clone-copies-each-action-and-action-group-through-its-own-getclone)).
 
 ### `getState()` validates without a prepareForValidation mutation layer
 

@@ -39,6 +39,9 @@
 - label: Tables
   pages:
     - tables/records
+    - tables/grouping
+    - tables/summaries
+    - tables/column-manager
     - label: Columns
       pages:
         - tables/columns
@@ -49,6 +52,7 @@
         - tables/select-column
         - tables/toggle-column
         - tables/checkbox-column
+        - tables/text-input-column
         - tables/custom-columns
 - label: Schemas
   pages:

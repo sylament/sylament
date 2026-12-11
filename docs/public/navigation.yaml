@@ -38,7 +38,9 @@
         - forms/custom-fields
 - label: Tables
   pages:
+    - tables/table
     - tables/records
+    - tables/actions
     - tables/grouping
     - tables/summaries
     - tables/column-manager
@@ -54,6 +56,10 @@
         - tables/checkbox-column
         - tables/text-input-column
         - tables/custom-columns
+    - label: Filters
+      pages:
+        - tables/select-filter
+        - tables/ternary-filter
 - label: Schemas
   pages:
     - schemas/index

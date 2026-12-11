@@ -5,7 +5,7 @@ description: Show a value as text, a date, a number, an amount, a badge, a list,
 
 `TextColumn` is a table column of the tables package (`sylament/tables`) that shows the value of each row as text.
 
-Create one with `TextColumn::make()` and the name of a property of the table's records, and list it in the table's `columns()`.
+Create one with `TextColumn::make()` and the name of a property of the table's records, and list it in the table's `columns()`, as [Table](table.md) explains.
 The example lists the title of each post.
 
 <Example name="tables/text-column/simple" record="Post" />

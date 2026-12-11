@@ -5,7 +5,7 @@ description: Draw a spinning loading indicator, in a size you choose, in any Twi
 
 `<twig:SylamentSupport:LoadingIndicator>` is a [Twig component](https://symfony.com/bundles/ux-twig-component/current/index.html) of the support package (`sylament/support`) that draws a spinner, the graphic that tells the user something is loading.
 Write it in any Twig template of your application, a panel page's included.
-A lazy-loaded table draws the same spinner for you while its records load.
+A lazy-loaded table draws the same spinner for you while its records load, as [Records](../tables/records.md#loading-the-records-lazily) explains.
 
 The spinner turns for as long as it is on the page, and stands still when the user's system asks for reduced motion.
 

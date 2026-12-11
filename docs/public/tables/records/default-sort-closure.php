@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Doctrine\ORM\QueryBuilder;
+use Sylament\Schemas\Query\SortDirections;
 use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tables\Table;
 
@@ -13,6 +14,6 @@ return fn(Table $table): Table => $table
     ])
     ->defaultSort(
         fn(QueryBuilder $query, string $direction): QueryBuilder => $query
-            ->addOrderBy('record.status', $direction)
-            ->addOrderBy('record.views', 'desc'),
+            ->addOrderBy('record.status', SortDirections::from($direction))
+            ->addOrderBy('record.title', SortDirections::from($direction)),
     );

@@ -32,6 +32,7 @@ A string is escaped, so HTML in it shows as its tags.
 Wrap the HTML in a Twig `Markup` to show it as HTML.
 
 A field's `label()`, `helperText()` and `hint()`, and a section's or a table's `heading()` and `description()`, take a `Markup`, as does any method whose signature declares it.
+[Table](../tables/table.md#giving-the-table-a-heading) explains a table's `heading()` and `description()`.
 The example puts emphasis in a helper text, and the user reads "title case" in italics.
 
 <Example name="support/text/markup" />

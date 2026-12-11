@@ -189,10 +189,11 @@ Its email field has an envelope icon in the primary color.
 
 <Example name="forms/fields/affixes" />
 
-`inlinePrefix()` places the prefix inside the input's border, and `inlineSuffix()` the suffix, as the `isInline` argument of `prefix()`, `prefixIcon()` and `prefixAction()` does.
+`inlinePrefix()` drops the line between the prefix and the input, and `inlineSuffix()` the line before the suffix.
+The `isInline` argument of `prefix()`, `prefixIcon()` and `prefixAction()` does the same.
 
 Call `inlinePrefix()` or `inlineSuffix()` after those methods, since each resets it.
-The domain field shows "https://" inside its input.
+The domain field shows "https://" beside the text the user types, with no line between them.
 
 <Example name="forms/fields/inline-affix" />
 

@@ -62,7 +62,8 @@ The preview binds the table to the blog's posts.
 
 A closure in place of the column receives `$query` and `$direction`.
 It returns the name or path to sort by, or orders `$query` itself and returns it.
-The example orders the posts by status, and the most viewed first within each status.
+`SortDirections::from()`, from `Sylament\Schemas\Query\SortDirections`, turns `$direction` into the `SortDirection` that Doctrine's `addOrderBy()` takes.
+The example orders the posts by status, and by title within each status.
 
 <Example name="tables/records/default-sort-closure" record="Post" />
 

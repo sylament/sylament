@@ -26,7 +26,7 @@ Without `during:`, `configureUsing()` returns a closure that removes the setting
 ## Configuring a class and its subclasses
 
 `configureUsing()` on a class also configures every class that extends it, such as `Column::configureUsing()` for every column of every table.
-The example lets the user hide every column of every table.
+The example lets the user hide every column of every table, with the `toggleable()` that [Column features](../tables/columns.md#letting-the-user-toggle-a-column) explains.
 
 <Example name="support/global-settings/subclasses" no-preview />
 
@@ -37,6 +37,7 @@ Pass `isImportant: true`, and the setting runs after every setting made without 
 ## Configuring components for one panel
 
 A `configureUsing()` called in a panel's `bootUsing()` closure applies to every component built for that panel's request, and to that request only.
-The example gives the tables of the reports panel the page sizes 50 and 100, and the tables of every other panel keep theirs.
+The tables of every other panel keep their page sizes.
+The example gives the tables of the reports panel the page sizes 50 and 100, with the `paginationPageOptions()` that [Records](../tables/records.md#paginating-the-records) explains.
 
 <Example name="support/global-settings/panel" no-preview />

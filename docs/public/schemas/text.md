@@ -18,7 +18,7 @@ A `Template` renders a Twig template, as [Text](../support/text.md#rendering-a-t
 A string or a message among a schema's components becomes a `Text`.
 Call `Text::make()` yourself to set its size, its color or another of its names.
 
-`weight()` and `fontFamily()` set its font weight and font family, as they do on a table's text column (`TextColumn`).
+`weight()` and `fontFamily()` set its font weight and font family, as they do on a table's `TextColumn`, which [Text column](../tables/text-column.md#setting-the-font-weight-and-family) explains.
 [Component features](components.md) explains the names every schema component has, such as `hidden()`, `disabled()`, `record()` and `extraAttributes()`.
 
 ## Sizing the text

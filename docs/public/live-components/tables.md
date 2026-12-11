@@ -22,7 +22,7 @@ A table with none of the three sources of records throws a `LogicException` when
 
 A service reaches `table()` through the component's constructor, and a closure in the table calls it on `$this`.
 A closure parameter typed with a private service, which is Symfony's default, cannot be resolved.
-The example lists releases from a `ReleaseFeed` service, which its `records()` closure calls on `$this`.
+The example lists releases from a `ReleaseFeed` service, which its `records()` closure, explained in [Records](../tables/records.md#listing-records-from-outside-doctrine), calls on `$this`.
 
 <Example name="live-components/tables/declaring" no-preview />
 

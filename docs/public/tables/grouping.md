@@ -191,7 +191,7 @@ The preview binds the table to the blog's posts, rooted at the alias `record`.
 `orderQueryUsing()` sets how the query orders the rows by the group, in place of ordering by the group's property.
 The order must keep the rows of each group together, or a heading repeats.
 
-Doctrine's `addOrderBy()` takes a `SortDirection`, so the closure converts `$direction`, which is `asc` or `desc`.
+The closure hands `$direction` to Doctrine's `addOrderBy()` through `SortDirections::from()`.
 
 The example lists the posts in review first, then the drafts and the published posts, an order neither direction of the statuses gives.
 The user chooses Status in the Group by select, and page 1 holds the three posts in review, the three drafts and four published posts.

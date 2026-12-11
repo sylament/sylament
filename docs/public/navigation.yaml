@@ -38,6 +38,7 @@
         - forms/custom-fields
 - label: Tables
   pages:
+    - tables/index
     - tables/table
     - tables/records
     - tables/actions

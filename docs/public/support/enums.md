@@ -21,8 +21,9 @@ Submit it with "Anyone with the link" selected, and your code receives `'visibil
 
 `Select`, `Radio`, `CheckboxList`, `ToggleButtons` and a table's `SelectColumn` label their options with it.
 The field pages are [Select](../forms/select.md), [Radio](../forms/radio.md), [Checkbox list](../forms/checkbox-list.md) and [Toggle buttons](../forms/toggle-buttons.md).
-A `TextColumn` labels a cell whose state is a case, and a table group labels its title.
+A `TextColumn` labels a cell whose state is a case, and a table group labels its title, as [Grouping](../tables/grouping.md#setting-a-groups-title) explains.
 An `IconColumn` reads it as the text a screen reader announces for a case's icon.
+The column pages are [Select column](../tables/select-column.md), [Text column](../tables/text-column.md) and [Icon column](../tables/icon-column.md).
 A panel's navigation group named by a case takes its label too.
 
 An enum can implement Symfony's `TranslatableInterface` instead, and each component labels its cases by their translation.
@@ -41,7 +42,7 @@ The preview has no translations, so each label shows its message as written.
 `HasColor` declares `getColor()`, which returns the color of a case: a color name such as `'success'`, or a palette constant or shade map, as [Colors](../styling/colors.md#what-a-color-can-be) describes.
 
 `ToggleButtons` paints the selected option's button in its case's color.
-A `TextColumn` paints a cell whose state is a case, and an `IconColumn` paints the case's icon.
+A `TextColumn` paints a cell whose state is a case, and an `IconColumn` paints the case's icon, as [Column features](../tables/columns.md#coloring-the-value) explains.
 
 A color map the field sets through `colors()`, as [Toggle buttons](../forms/toggle-buttons.md#coloring-the-options) shows, replaces the enum's colors for every option, the options it leaves out included.
 A column's own `color()` wins over the case's color in each cell it colors.
@@ -55,7 +56,8 @@ The example colors the options of a `ReviewDecision` enum, and selecting one pai
 `HasIcon` declares `getIcon()`, which returns the icon of a case, named as [Icons](../styling/icons.md#naming-an-icon) describes.
 
 `ToggleButtons` shows it on each option's button.
-A `TextColumn` shows it beside the text of a cell whose state is a case, and an `IconColumn` shows it as the cell's icon.
+A `TextColumn` shows it beside the text of a cell whose state is a case, as [Text column](../tables/text-column.md#adding-an-icon) explains.
+An `IconColumn` shows it as the cell's icon.
 A panel's navigation group named by a case shows it beside the group's label.
 
 An icon map the field sets through `icons()`, as [Toggle buttons](../forms/toggle-buttons.md#giving-the-options-icons) shows, replaces the enum's icons for every option, the options it leaves out included.

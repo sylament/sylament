@@ -27,7 +27,7 @@ Where Filament uses a Laravel package, Sylament uses its Symfony, Twig or Doctri
 
 | Filament | Sylament |
 | --- | --- |
-| Eloquent models and their query `Builder` | Entities of the [Doctrine ORM](https://www.doctrine-project.org/projects/doctrine-orm/en/current/index.html): `query()` takes a Doctrine `QueryBuilder`. A table's `modifyQueryUsing()` and the `modifyQueryUsing:` closure of `unique()`, `exists()` and `Select::relationship()` receive one. |
+| Eloquent models and their query `Builder` | Entities of the [Doctrine ORM](https://www.doctrine-project.org/projects/doctrine-orm/en/current/index.html): `query()` takes a Doctrine `QueryBuilder`. A table's `modifyQueryUsing()`, which [Records](../tables/records.md#modifying-the-query) explains, and the `modifyQueryUsing:` closure of `unique()`, `exists()` and `Select::relationship()` receive one. |
 | Livewire components | [Symfony UX Live Components](https://symfony.com/bundles/ux-live-component): a panel page is a live component marked `#[AsLiveComponent]`, `getLivewire()` is `getLiveComponent()`, the `Livewire` schema component is `LiveComponent`, which [Live component](../schemas/live-component.md) explains. The `livewireProperty()` of `Tabs` is `liveComponentProperty()`, which [Tabs](../schemas/tabs.md#binding-the-active-tab-to-a-live-component-property) explains. The `notifications` component is the `<twig:SylamentNotifications:Notifications />` Twig component, which its `alignment` and `verticalAlignment` props place, as [Notification](../notifications/notification.md#showing-notifications-on-a-page) explains. |
 | Blade views | [Twig](https://twig.symfony.com/doc/3.x/) templates: `view()` is `template()` and `viewData()` is `templateData()`, which [Custom fields](../forms/custom-fields.md#rendering-a-template-as-a-field) explains, and `modalContent()` takes `template('posts/preview.html.twig')` from `Sylament\Support` in place of `view()`, which [Text](../support/text.md#rendering-a-template-as-a-text) explains. |
 | Alpine.js | [Stimulus](https://stimulus.hotwired.dev/) controllers in place of `x-data` and `x-on:`. A custom field's template wires up its controller with [StimulusBundle](https://symfony.com/bundles/StimulusBundle)'s Twig helpers, as [Custom fields](../forms/custom-fields.md#building-the-inputs-attributes) shows. |
@@ -51,15 +51,15 @@ Each name in the table replaces Filament's name on the classes it lists.
 | --- | --- | --- |
 | `InteractsWithActions` (trait), `HasActions` (interface) | `HasActions` (trait), `InteractsWithActions` (interface) | a live component that hosts actions |
 | `InteractsWithSchemas` (trait), `HasSchemas` (interface) | `HasSchemas` (trait), `InteractsWithSchemas` (interface) | a live component that hosts schemas |
-| `InteractsWithTable` (trait), `HasTable` (interface) | `HasTable` (trait), `InteractsWithTable` (interface) | a live component that hosts a table |
+| `InteractsWithTable` (trait), `HasTable` (interface) | `HasTable` (trait), `InteractsWithTable` (interface) | a live component that hosts a table, as [Rendering a table in a Live Component](../live-components/tables.md) explains |
 | `rule()`, `rules()` | `constraint()`, `constraints()` | fields |
-| `rules()` | `constraints()` | editable table columns |
+| `rules()` | `constraints()` | editable table columns, as [Column features](../tables/columns.md#validating-an-editable-column) explains |
 | `nestedRecursiveRule()`, `nestedRecursiveRules()` | `nestedRecursiveConstraint()`, `nestedRecursiveConstraints()` | fields that hold a list, as [Validation](../forms/validation.md#validating-each-value) names them |
 | `validationMessages()` keys such as `'required'` and `'max'` | constraint classes such as `RequiredValue::class` and `Length::class` | fields and editable table columns |
 | `unique()` and `exists()` arguments `table:`, `column:` and `modifyRuleUsing:` | `entity:`, `property:` and `modifyQueryUsing:` | fields |
 | `model()` | `record()` | `Schema` and its components, as [Rendering a schema in a Live Component](../live-components/schemas.md#binding-the-schema-to-a-record) and [Component features](../schemas/components.md#binding-a-component-to-another-record) explain |
 | `model()` | `recordClass()` | `Action` |
-| `modelLabel()`, `pluralModelLabel()` | `recordLabel()`, `pluralRecordLabel()` | `Action` and `Table` |
+| `modelLabel()`, `pluralModelLabel()` | `recordLabel()`, `pluralRecordLabel()` | `Action` and `Table`, as [Table](../tables/table.md#labeling-the-records) explains for a table |
 | the `$model` closure parameter | `$recordClass` | `Action` and `ActionGroup` |
 | the `$data` closure parameter | `$state` | `Repeater`'s `mutateRelationshipDataBeforeFillUsing()`, `mutateRelationshipDataBeforeCreateUsing()` and `mutateRelationshipDataBeforeSaveUsing()`, as [Repeater](../forms/repeater.md#saving-the-items-to-a-relationship) explains |
 | `$model`, `$modelLabel`, `$pluralModelLabel` | `$recordClass`, `$recordLabel`, `$pluralRecordLabel` | `Resource` |
@@ -67,7 +67,7 @@ Each name in the table replaces Filament's name on the classes it lists.
 | `getEloquentQuery()` | `getRecordQuery()` | `Resource` |
 | `getGlobalSearchEloquentQuery()` | `getGlobalSearchRecordQuery()` | `Resource` |
 | `associateRecordWithParent()` on `CreateRecord` | `attachRecordToParent()` | `Resource` |
-| the `livewireComponents:` argument of `hiddenOn()` and `visibleOn()` | `hosts:` | table columns, filters and summarizers |
+| the `livewireComponents:` argument of `hiddenOn()` and `visibleOn()` | `hosts:` | table columns, filters and summarizers, as [Column features](../tables/columns.md#hiding-a-column), [Filters](../tables/filters.md#hiding-a-filter) and [Summaries](../tables/summaries.md#hiding-a-summary) explain |
 | `formBefore()` | `contentBefore()` | `Section`, as [Section](../schemas/section.md#making-an-aside-section) explains |
 | the `restoresFocus`, `extraModalWindowAttributeBag` and `extraModalOverlayAttributeBag` props | `returnsFocus`, `extraWindowAttributes` and `extraOverlayAttributes` | the [Modal](../support/modal.md) Twig component |
 | `$view`, `$defaultView` | `$template`, `$defaultTemplate` | a component class and a panel page |

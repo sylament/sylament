@@ -61,6 +61,7 @@ The preview binds the table to the posts.
 A name that passes through a collection, such as `tags.name`, has no single value to sort by, so a sort by it throws a `LogicException`.
 A column whose value [`state()`](#computing-the-state-of-a-cell) computes has no property to sort by either, so it needs `query:` too.
 `query:` takes a closure that orders the table's query itself, and what it returns is ignored.
+The closure hands `$direction` to Doctrine's `addOrderBy()` through `SortDirections::from()`.
 The example sorts the tags column by how many tags a post has, through the `SIZE()` function of Doctrine's [Doctrine Query Language](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html).
 The query's root is aliased `record`, as a resource aliases it.
 

@@ -237,3 +237,13 @@ The preview binds the table to the blog's posts.
 | `visible()` | Shows the summarizer only while its condition is true, and a summarizer that `hidden()` hides stays hidden |
 | `hiddenOn()` | Hides the summarizer when the page or Live Component that hosts the table is an instance of one of the classes you pass |
 | `visibleOn()` | Shows the summarizer only when the host is an instance of a class, or of one of a list of classes |
+
+## Adding attributes to a summary
+
+`extraAttributes()` adds HTML attributes to the element that holds a summarizer's label and figure, and a `class` joins its own classes.
+A later call replaces the attributes of an earlier one unless it passes `merge: true`.
+The example gives the sum a `title`, which the browser shows when the user rests the pointer on the figure.
+
+<Example name="tables/summaries/attributes" record="Post" />
+
+The preview binds the table to the blog's posts.

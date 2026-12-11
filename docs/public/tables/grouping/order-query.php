@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Doctrine\ORM\QueryBuilder;
+use Sylament\Schemas\Query\SortDirections;
 use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tables\Grouping\Group;
 use Sylament\Tables\Table;
@@ -19,9 +20,7 @@ return fn(Table $table): Table => $table
                     ->addOrderBy(
                         "CASE record.status WHEN 'in_review' THEN 1 "
                         . "WHEN 'draft' THEN 2 ELSE 3 END",
-                        $direction === 'desc'
-                            ? SortDirection::Descending
-                            : SortDirection::Ascending,
+                        SortDirections::from($direction),
                     ),
             ),
     ]);

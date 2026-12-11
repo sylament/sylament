@@ -50,7 +50,9 @@ ENV APP_ENV=prod \
 
 # APP_SECRET is never baked in: `prod` has no default for it and warmup never resolves it, so the
 # build needs none and a container started without one refuses every live request.
-RUN php apps/website/bin/docs cache:warmup --env=prod \
+# Dumping a container that holds a docs panel and its components for every framed example passes PHP's
+# default 128 MB; a request loads the dumped container, so only the warmup takes the higher limit.
+RUN php -d memory_limit=512M apps/website/bin/docs cache:warmup --env=prod \
     && useradd --system --home-dir /app --shell /usr/sbin/nologin sylament \
     && chown -R sylament:sylament /app/var /config/caddy /data/caddy
 

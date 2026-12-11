@@ -157,6 +157,12 @@ Each page states the action's default name, because a test calls the action by i
 A bulk variant (`DeleteBulkAction`) has a page of its own though it declares no name, as every component has (`Grid`, `ToggleColumn`): it extends `BulkAction`, not its single action, and its failure toasts and its delete by key differ, so a section on its single action's page would fill with "on `DeleteBulkAction`, instead" sentences.
 An action group shows in a schema's `Actions` row, because no example kind returns a group and a table clips a row group's dropdown.
 
+A panel has the table's split: a `Panel` setting that serves a task lives on that task's page (Layout, Navigation, Global search, SPA mode, Plugins, and Styling for the styling methods), and Panel holds the rest, in Table's shape, because `panel()` receives the object as `table()` does, and one page would otherwise hold some 60 methods from 25 traits.
+The sidebar names a `Page` and a `Resource` each declare live once, on Navigation: the two classes declare separate copies with one meaning, which differ only in four ways (static or instance getters, the default label, the active route, a resource's need for an index page), and a sentence each says so, where two explanations would drift.
+A method that registers a kind of class, its DI tag and a resource's `getRelations()` live where that kind is documented, and the route names of a panel, its pages and its resources share one table on Panel, since they share one pattern.
+Each resource page class (`ListRecords`, `CreateRecord`, `EditRecord`) has a page of its own, as every component and every prebuilt action has: an application extends each alone, and the create and edit pages run their hooks in different orders (create mutates its data before `beforeCreate()`, edit runs `beforeSave()` first), so one shared section would fill with "on the edit page, instead" sentences; one page for the three was weighed and dropped for that reason.
+A panel provider is a `no-preview` example, because no example kind renders one, and its class is named per page so that no two pages declare one name.
+
 ## Why each Twig tag has a page of its own
 
 Support's `<twig:SylamentSupport:*>` tags are a public API of their own, props and slots an application writes into its templates, and several render under more than one PHP component (a `Section` under a schema's `Section`, a button under an action and a file upload), so no PHP component's page owns one; each gets a page in a Twig components subgroup of Support, while `Icon` and `ThemeSwitcher` live on the Styling page of what they draw.
@@ -300,7 +306,7 @@ A schema, table or action example needs a live host (`Docs:SchemaExample`, `Docs
 The compiler renders them through the kernel's test client, and the served kernel answers their live requests through the same classes, so the shown code stays the example file's configuration while the preview behaves as an application's does.
 Each host mounts actions as an application's page does, the schema host those of its components (a hint or affix action with a closure or a modal), so an example that holds one shows it working rather than a button that answers 500.
 A host's `example` prop names the example relative to the docs source root (`tables/text-column/date`), which the kernel resolves against its `sylament_docs.source_root` parameter, never by absolute path, because the prop is printed in the page's HTML: an absolute path would publish the builder's home directory and make the output differ per machine.
-Compiled output is not byte-stable even so: each live host draws a random id (`HasSchemas`, `HasActions`), so two builds of the same source differ, and nothing may compare builds byte for byte.
+Compiled output is not byte-stable even so: a repeater keys each item with a random UUID, so two builds of the same source differ on a page that shows one, and nothing may compare builds byte for byte.
 
 ## Why the head contract
 
@@ -318,16 +324,32 @@ Starlight's Tailwind plugin is ruled out for the same reason as the layer statem
 Inline is the default: fields, sections, tabs, dropdowns, tables with rows and an action's button all work inside the docs page, and a reader sees them in the flow of the text.
 An action's modal is a `<dialog>` in the top layer, which covers the whole host page, exactly as it does in an application.
 
-Only a panel page is framed.
+Only a panel page is framed: a page example, or the page of a resource example that its tag names with `page`.
 It is a whole document, with its own layout and stylesheets, so it renders in an iframe whose asset URLs are rewritten to the copies the site serves, and a frame is as wide as the docs column, so a panel in one shows its mobile layout.
-Panel pages are few on purpose: a reader needs a whole panel only for navigation and layout, and every other component shows inline.
-The docs panel carries the head contract's importmap and assets, so a panel page PHP serves, such as navigation inside the frame, has its controllers.
+Panel pages are few on purpose: a reader needs a whole panel only for navigation, layout and a resource's own pages, and every other component shows inline.
+Each docs panel carries the head contract's importmap and assets, so a panel page PHP serves, such as navigation inside the frame, has its controllers.
+
+Each framed example gets a docs panel of its own, at `/docs-preview/<example>`, holding only the classes its file declares: the pages of a page example (a navigation example's parent and child), or the resources of a resource example, its parent with a nested one.
+One panel registering every page example put each example's sidebar entry into every frame, so a navigation example's groups showed beside the Pages examples, and a resource could not join it without its entry showing in every frame too.
+The sidebar still keeps its collapsed groups by label under one storage key of the site's origin, so a group collapsed in one frame starts collapsed in any other frame holding a group of that label.
+A panel per docs page was weighed: it still mixes the examples of one page, which the section beside each frame does not explain.
+The panel's id is the example's name with dots for slashes and its path the name itself, so both are stable between compiles and the Worker already forwards them under `/docs-preview/`.
+The class map carries which resource files a tag frames, so the served kernel registers the same panels without reading the pages.
+No docs panel is the default, because nothing asks for one: a frame is a GET of its panel's own route, a panel page or relation manager names its panel in every live request it makes, and the compile builds a resource page's URL for its example's panel by id.
+
+A framed resource page is reached as an application reaches it, through the URL `getUrl()` builds for the page's key, so its breadcrumbs, header actions and relation managers run the panel's own code.
+A page whose route takes `{record}` shows the first record, by key, that the resource's own query lists, as `relationship` lists its entity's first record's association, so a resource whose query narrows its records still opens one it lists.
+The attribute is `page`, a key of `getPages()` as `getUrl('edit')` names one, so one value both opts into the frame and chooses the page, and the compile refuses a key the resource does not declare.
+Its pages and relation managers are services, as an application's are, so the panels' compiler passes tag them; a resource page stays out of every panel's `pages()`, where it would mount as a plain page whose breadcrumbs ask for an index route it lacks, and a file that returns one is refused with the attribute to use instead.
 
 Inline previews share one page, which brings two constraints the compiler enforces.
 Markdown ends an HTML block at a blank line and turns the rest into paragraph fragments, so every blank line inside a preview is removed, with `<textarea>` and `<pre>` content encoded so its newlines survive.
 Ids must be unique across the page, so each schema is keyed per example and each live root gets a real id, and the compile fails on any duplicate that remains.
 Every docs host takes the example key as each host id it has (actions, schemas and, on a table host, table), which prefix its component keys, its modals' ids and a table's filters form, so two tables filtering on one name share no id and a compile of unchanged sources writes the same inline previews.
-A framed panel page is the example's own class, mounted by its route, so its host ids stay random per mount and its frame differs between two compiles.
+A framed panel page is the example's own class, mounted by its route with the route's parameters only, so a subscriber of the docs kernel (`Panel\HostIdSeeder`) seeds the host ids of each live component a docs panel's request mounts, the page and a relation manager nested in it, from the panel's id and the component's name, in front of the mount data, which wins; two compiles of one source then write the same frames.
+It keeps two hosts of one frame apart by the component's name, never by a count, because the compile renders every frame in one kernel, and a relation manager a later live request mounts would count from zero again and take the page's id.
+It is a class of the docs kernel rather than a seam in `packages/`: a hook in `PageController`, which is final and internal, would be an extension point only the docs need and would reach the page alone, never a host nested in it, and route defaults on the docs kernel's import, the third way, set no table host id per page and reach no nested host either.
+It is tagged a scoped listener for live components (`ux.twig_component.scoped_listener`), as notifications' delivery subscriber is, because an unscoped `PreMountEvent` listener makes UX dispatch the event on every component's mount and takes the anonymous components' fast path away.
 A schema host finds a component's schema by the first segment of the component's key, for a method the browser calls (a server search) and an action, and the schema it revalidates after a failed submit by its whole key among `schemas()`, so the schema host names its form by the example key as well as `form`, because a form keyed but not named by it leaves each of these lookups without its schema.
 
 A notification an interaction sends appears in a host at the end of the page, inside the preview wrapper so Starlight's text styles do not reach it, and below Starlight's sticky header through a rule in `docs.css`.
@@ -344,8 +366,8 @@ Its writes need nothing of their own: a many-to-many writes its join table and a
 Every PHP snippet a page shows is an example file, because a file under `docs/public/` passes PHPStan, PHP-CS-Fixer and Rector, so a rename or a changed signature fails a gate, while a fenced block drifts unseen; only what is not PHP is fenced.
 A test is an example too: a `no-preview` file declaring a PHPUnit test class, which the static gates check like any example although nothing runs it; PHPUnit, because a Symfony application gets it by default, where this repository's own suite uses Pest; a test example kind that the suite runs was weighed and left until a page needs proof that its test passes, since the gates already catch the renames and signatures a fenced test would drift on.
 A tag marked `no-preview` shows such a file's code alone, for a file the docs kernel cannot or must not run: a panel provider has no preview, `autofocus()` would take the docs page's focus, and a panel page over data outside Doctrine would need a whole panel for one table, while a table example over the fixtures already previews its sorting and searching.
-A resource example is not among them: the container builds the resource, constructor services included, and its `form()` renders inline on a schema bound to its record class, which shows the field in its real context without a panel; a resource's `table()` is not previewed, since no example needs it, and a resource example refuses `submit`, because an application saves a resource's record through its page, never through `getState()`.
-A frame around a whole panel create page was the other way to preview a resource, a panel for one field, and printing the record a resource's form holds would show only its class name (`Author {…}`).
+A resource example is not among them: the container builds the resource, constructor services included, and its `form()` renders inline on a schema bound to its record class, which shows the field in its real context without a panel; a resource's `table()` previews only on its framed list page, and a resource example refuses `submit`, because an application saves a resource's record through its page, never through `getState()`.
+Inline stays a resource example's default and a frame is opt-in through `page`, because a section about a field needs the field in its context, not a panel around one form, while a section about a resource's pages (their header actions, tabs, relation managers) needs the page itself; printing the record a resource's form holds, the third way weighed, would show only its class name (`Author {…}`).
 `no-preview` is a bare attribute, as `submit` is, never `preview="false"`, because in HTML any value of an attribute means true, so that spelling would read as on.
 The compiler parses the file and never requires it, because requiring adds no check PHPStan lacks for these shapes, and it would need a kind for a provider class that exists only to be refused a preview.
 The shown code is read from the file alone, never from what the file returns, so it is the same with or without a preview, and an example gains one later by dropping the attribute.
@@ -468,7 +490,9 @@ The seed and the replay run on the driver connection before the recording wrappe
 **Carrying the log.** Each schema, table and action host keeps its log in a `writes` `LiveProp` that is not writable, so UX signs it, through the `KeepsWrites` trait: its `hydrateWith` hands the log to the request's `FixtureDatabase` while UX hydrates the host, before any hook or query runs, and dehydration writes back the received log plus this request's committed writes.
 A connection opened before the handover throws a `LogicException`, which pins that order, since a log handed over after the seed ran would never be replayed.
 A write lasts until the page reloads, never one request only, because a later submit or sort in the same preview would otherwise lose it, and a database per visitor would need sticky routing and a cookie, too heavy for the docs.
-Each preview keeps its own log, so two previews on one page never see each other's writes, and a page reload, which serves the compiled props again, starts from the seed; a page example carries no log, since none touches the database.
+Each preview keeps its own log, so two previews on one page never see each other's writes, and a page reload, which serves the compiled props again, starts from the seed.
+A frame carries no log: the page it shows is the example's own class or a resource's page, and the trait would have to sit in the example's shown code or on the classes `packages/` ships, so a frame keeps a write only in the response that made it.
+An edit page's save therefore shows its notification and its value, while the next request reads the fixtures again, and a create page's redirect lands on an edit URL whose record the next request lacks, which answers 404; a page says so in the sentence after such an example.
 
 **The replay filter.** Replay accepts only `INSERT INTO`, `UPDATE` and `DELETE FROM` naming a table the docs entity manager maps, join tables included, and the same check decides which statements are recorded.
 A log entry of another shape, a statement outside the filter, or one that fails on replay answers 400 with "Reload the page to start again.": the last is a tab left open across a deploy whose schema no longer has a column the log names, which must not answer 500.
@@ -525,8 +549,8 @@ The image holds a production `vendor/` with the Symfony cache warmed at build, b
 Finding the page classes an example declares takes `nikic/php-parser`, which is a dev-only grant, and a served kernel that parsed PHP would need it in production.
 The compile therefore writes `example-classes.php`, and the front controller registers that map instead of parsing, so the image installs with `--no-dev` and holds neither the parser nor `league/commonmark`.
 
-The map also records, for each class, whether every `<Example>` tag naming its file is marked `no-preview`, which the loader reads from the pages themselves.
-The kernel registers no such class: a page example shown as code alone stays out of the docs panel, so it joins no frame's sidebar and gets no route, and a code-only resource is never built or run.
+The map also records, for each class, whether every `<Example>` tag naming its file is marked `no-preview`, and whether a tag with a preview frames one of its resource's pages through `page`, both read by the loader from the pages themselves.
+The kernel registers no code-only class: a page example shown as code alone gets no docs panel and no route, and a code-only resource is never built or run; the served kernel registers from the map the same panels the compile registers from the pages.
 Because the map now depends on the pages, the compile's debug kernel watches `.md` files under the source root as well as `.php`, so a page edit, such as a tag gaining `no-preview`, rebuilds the container and its routes; the price is that every page edit rebuilds it.
 
 ## Why a smoke script replays the compiled pages

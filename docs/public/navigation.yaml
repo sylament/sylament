@@ -5,7 +5,11 @@
     - getting-started/coming-from-filament
 - label: Panels
   pages:
+    - panels/panel
     - panels/pages
+    - panels/layout
+    - panels/spa-mode
+    - panels/plugins
 - label: Live Components
   pages:
     - live-components/schemas

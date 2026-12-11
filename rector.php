@@ -35,5 +35,8 @@ return RectorConfig::configure()
         // The anonymous pages' empty mount() signatures are the route placeholders the test mounts.
         RemoveEmptyClassMethodRector::class => [__DIR__ . '/tests/Packages/Panels/Routing/PanelRouteLoaderTest.php'],
         // The installation page shows the panel provider exactly as sylament:install writes it, which InstallCommandTest pins.
-        DirnameDirConcatStringToDirectStringPathRector::class => [__DIR__ . '/docs/public/getting-started/installation/panel-provider.php'],
+        DirnameDirConcatStringToDirectStringPathRector::class => [
+            __DIR__ . '/docs/public/getting-started/installation/panel-provider.php',
+            __DIR__ . '/docs/public/panels/panel/editorial-panel-provider.php',
+        ],
     ]);

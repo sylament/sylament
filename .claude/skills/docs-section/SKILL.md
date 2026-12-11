@@ -19,6 +19,7 @@ Read each that covers the page whole before the first edit, because the rule hoo
 - `.claude/rules/public-docs-schemas.md`, for a page under `schemas/` or `live-components/schemas.md`: Component features, how a schema component page links it, the guide's names.
 - `.claude/rules/public-docs-tables.md`, for a page under `tables/` or `live-components/tables.md`: which page a table setting lives on, Column features and Filters, how a column or filter page links them, the guide's names.
 - `.claude/rules/public-docs-actions.md`, for a page under `actions/` or `live-components/actions.md`: which page an action name lives on, a prebuilt action's page, where an action group previews, the guide's names.
+- `.claude/rules/public-docs-panels.md`, for a page under `panels/`: which page a panel setting, a sidebar entry, a registration or a route name lives on, the resource pages, how a provider example is named.
 
 ## Two entries
 

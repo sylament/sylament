@@ -3,7 +3,10 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Commands\MakePanelCommand;
+use Sylament\Panels\Panel;
+use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
+use Sylament\Tests\Architecture\Documentation\DocumentationFiles;
 use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 
 beforeEach(function (): void {
@@ -46,4 +49,21 @@ it('asks for the id when it is given none, and refuses one that is no id as a co
 
     expect("{$this->project}/src/Panels/ShopPanelProvider.php")->toBeFile()
         ->and(fn() => ($this->tester)()->execute(['id' => '1blog'], ['interactive' => false]))->toThrow(RuntimeCommandException::class, 'The ID must start with a letter, followed by letters, digits, dashes and underscores only.');
+});
+
+it('writes the provider the panel page shows for a panel beside the default one', function (): void {
+    $default = new class extends PanelProvider {
+        public function panel(Panel $panel): Panel
+        {
+            return $panel
+                ->id('admin')
+                ->default();
+        }
+    };
+    $tester = $this->makerTester(new MakePanelCommand($this->installCommandObject($this->project, panelRegistry: new PanelRegistry([$default]))));
+
+    $tester->execute(['id' => 'editorial'], ['interactive' => false]);
+
+    expect(file_get_contents(DocumentationFiles::repositoryRoot() . '/docs/public/panels/panel/editorial-panel-provider.php'))
+        ->toBe(file_get_contents("{$this->project}/src/Panels/EditorialPanelProvider.php") . "\nreturn EditorialPanelProvider::class;\n");
 });

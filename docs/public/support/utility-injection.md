@@ -22,7 +22,8 @@ A parameter typed with a class receives the value of that class the component kn
 The component itself arrives through its own class or one it extends, such as `TextInput $field`.
 A form's record arrives through its class, such as `Post $post`.
 `Get` and `Set`, which read and write other fields, arrive through their classes too.
-An action receives its table through `Table`, and a bulk action the query of its selected records through `QueryBuilder`.
+An action receives its table through `Table`.
+A bulk action, or another action that calls `accessSelectedRecords()`, receives the query of its selected records through `QueryBuilder`, as [Bulk actions](../actions/bulk-actions.md#reading-the-selected-records) explains.
 
 A parameter that neither its name nor its type fills receives its default value, or `null` when it is nullable, untyped or `mixed`.
 A misspelled name therefore receives `null`.
@@ -101,6 +102,8 @@ A method whose closure receives a name of its own shows that name in its section
 <UtilityInjection set="schema" />
 
 <UtilityInjection set="action" />
+
+<UtilityInjection set="action-group" />
 
 <UtilityInjection set="table" />
 

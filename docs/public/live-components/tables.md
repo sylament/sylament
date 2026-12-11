@@ -68,8 +68,9 @@ A component with no schema of its own must override `schemas()` to return `[]`.
 The default list names a schema the component does not build, so its first render throws a `RuntimeException`.
 [Rendering a schema in a Live Component](schemas.md#declaring-the-components-schemas) explains the list.
 
-A table with a row, bulk or header action needs a component that hosts actions: implement `InteractsWithActions` and use the `HasActions` trait, both from `sylament/actions`.
-Write `<twig:SylamentActions:Modals />` once in the component's template, which draws the modal an action opens.
+A table with a row, bulk or header action needs a component that hosts actions, as [Rendering actions in a Live Component](actions.md) explains.
+Implement `InteractsWithActions` and use the `HasActions` trait, both from `sylament/actions`.
+Write `<twig:SylamentActions:Modals />` once in the component's template, which draws the modal an action opens, as [Rendering actions in a Live Component](actions.md#rendering-an-action-in-the-template) explains.
 The example is a posts table with a Published filter, as [Filters](../tables/filters.md) explains, and a delete action on each row.
 
 <Example name="live-components/tables/hosting" no-preview />

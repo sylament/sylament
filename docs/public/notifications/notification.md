@@ -7,7 +7,7 @@ description: Show the user a short message in a corner of the page after your co
 
 Create one with `Notification::make()`, set its text with `title()` and show it with `send()`.
 The page that shows it must render the notifications tag, which [Showing notifications on a page](#showing-notifications-on-a-page) explains.
-The example sends the notification from the `action()` closure of an `Action` of the actions package (`sylament/actions`).
+The example sends the notification from the `action()` closure of an `Action` of the actions package (`sylament/actions`), as [Action features](../actions/actions.md#running-code-when-the-action-is-clicked) explains.
 A click on its Publish post button shows a "Post published" notification.
 
 <Example name="notifications/notification/simple" />
@@ -103,9 +103,10 @@ The closure only sends the notification, where an application builds the export 
 ## Adding actions to a notification
 
 `actions()` draws actions of the actions package under the text of a notification, as small links.
-An `ActionGroup` draws a small link that opens its dropdown.
+An `ActionGroup`, which [Action group](../actions/action-group.md) explains, draws a small link that opens its dropdown.
 
 A notification carries no `action()` closure and no modal, so give each action `url()`, `dispatch()` or `close()`.
+[Action features](../actions/actions.md#opening-a-url) explains `url()`, [Action features](../actions/actions.md#dispatching-a-live-component-event) `dispatch()` and [Action features](../actions/actions.md#closing-the-modal-or-the-notification) `close()`.
 A click on an action with only an `action()` closure never runs that closure.
 
 The example gives the notification a View post link that opens in a new tab and a Dismiss link that closes it.

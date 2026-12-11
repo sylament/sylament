@@ -45,7 +45,7 @@ The example links the cells of each post to `/posts/` followed by the id of the 
 <UtilityInjection set="table" extras="Table::recordUrl" />
 
 `recordAction()` makes a click on a cell of a row run an action.
-It takes the name of a table action, or the class of a prebuilt one such as `EditAction`.
+It takes the name of a table action, or the class of a prebuilt one such as `EditAction`, which [Edit action](../actions/edit-action.md) explains.
 Its closure returns one of them for a record, or `null` for none.
 [Table actions](actions.md#adding-actions-to-each-row) explains `recordActions()`, which registers the actions of the rows.
 A name that no table action has calls the live action of that name on the Live Component.
@@ -81,7 +81,7 @@ It shows a document icon over the heading "No posts yet" and the line "Write a p
 
 `emptyStateActions()` draws actions under the description, and replaces those of an earlier call.
 A click on an action whose name another table action already has runs that other action, unless you pass `shouldOverwriteExistingActions: true`.
-The actions features page explains the methods of each action.
+[Action features](../actions/actions.md) explains the methods of each action.
 The example draws a New post button, and its name `create` also brings the default description.
 The empty table then reads "No records" and "Create a record to get started.".
 A click on the button shows a [Notification](../notifications/notification.md).

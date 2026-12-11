@@ -58,6 +58,7 @@ Form fields in `content()` make the page a form.
 A header action reads the values with `$this->getSchema('content')->getState()`.
 The call checks the fields' constraints, shows each violation beneath its field, and returns the values when they pass.
 
+`successNotificationTitle()` titles the notification the action sends once its closure returns, as [Action features](../actions/actions.md#sending-a-success-notification) explains.
 The example shows a "Settings" page with two fields, whose "Save" button stores their values and shows a "Settings saved" notification.
 
 <Example name="panels/pages/settings" />

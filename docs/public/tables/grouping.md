@@ -137,7 +137,7 @@ The example shows the icon button, whose dropdown holds the labeled Group by sel
 The preview binds the table to the blog's posts.
 
 `groupRecordsTriggerAction()` configures the button that opens the dropdown.
-The closure receives the button as `$action` and returns it, and the action's own methods, which the actions pages explain, restyle it.
+The closure receives the button as `$action` and returns it, and the action's own methods, which [Action features](../actions/actions.md) explains, restyle it.
 The example shows a button labeled Group in place of the icon button.
 
 <Example name="tables/grouping/trigger-action" record="Post" />

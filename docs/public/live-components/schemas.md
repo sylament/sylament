@@ -26,7 +26,8 @@ The component builds each listed schema on every request, which runs the `afterS
 It also checks a schema that failed validation again, so each message clears as the user fixes its field.
 A schema the list leaves out gets neither.
 
-A schema that holds an action needs the component to host actions as well: implement `InteractsWithActions` and use the `HasActions` trait, both from `sylament/actions`.
+A schema that holds an action needs the component to host actions as well, as [Rendering actions in a Live Component](actions.md) explains.
+Implement `InteractsWithActions` and use the `HasActions` trait, both from `sylament/actions`.
 
 `getSchema()` returns the schema of a name, in `mount()` or an action, and builds it once per request.
 The example holds a contact schema and a project schema, each with its own property, and `submit()` merges their states.
@@ -38,7 +39,7 @@ The example holds a contact schema and a project schema, each with its own prope
 | `operation()` | Sets the operation the schema runs under, a string such as `Operation::Edit->value`. The `disabledOn()` and `hiddenOn()` of its fields read it, as [Field features](../forms/fields.md#disabling-a-field) explains. |
 | `disabled()` | Disables every component of the schema. |
 | `rootHeadingLevel()` | Sets the HTML level of the schema's top headings, `2` by default. A heading inside a section takes the next level, and past `6` renders a `<p>`. |
-| `modifyActionsUsing()` | Takes a closure that receives each `Action` placed directly in the schema's `components()` and changes it. `modifyActionGroupsUsing()` does the same for an `ActionGroup`. |
+| `modifyActionsUsing()` | Takes a closure that receives each `Action` placed directly in the schema's `components()` and changes it. `modifyActionGroupsUsing()` does the same for an `ActionGroup`, which [Action group](../actions/action-group.md) explains. |
 | `Schema::make()` | Makes an empty schema bound to the Live Component you pass. The method of a name already receives one made for its component. |
 
 ## Keeping the state in a property

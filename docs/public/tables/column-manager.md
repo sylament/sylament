@@ -83,7 +83,7 @@ The preview binds the table to the posts.
 
 `columnManagerTriggerAction()` customizes the action behind the button that opens the manager, and `columnManagerApplyAction()` the Apply columns button.
 Each closure receives the action as `$action` and returns it, changed through the action's own methods.
-The actions features page explains those methods, such as `button()` and `label()`.
+[Action features](../actions/actions.md) explains those methods, such as `button()` and `label()`.
 The trigger is a gray icon button, and it opens the manager without a request to the server.
 The example draws the trigger as a button with the label Choose columns.
 

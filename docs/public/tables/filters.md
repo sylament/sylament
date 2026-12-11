@@ -325,7 +325,7 @@ The preview binds the table to the blog's posts.
 
 `filtersTriggerAction()`, `filtersApplyAction()` and `filtersRemoveAllAction()` configure the three actions of the filters.
 They are the button that opens the filters, Apply filters and Remove all filters, which sits after the chips.
-Each closure receives its `Action` as `$action`, changes it through the methods the actions features page explains, and returns it.
+Each closure receives its `Action` as `$action`, changes it through the methods [Action features](../actions/actions.md) explains, and returns it.
 Name the parameter `$action`.
 The example relabels Apply filters as "Show posts".
 Tick Published and click Show posts, and the table lists the six published posts.

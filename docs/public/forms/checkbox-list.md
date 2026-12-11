@@ -59,7 +59,7 @@ Click "Select all" and submit, and your code receives `['php', 'symfony', 'twig'
 An option disabled with `disableOptionWhen()` keeps its state, and counts as checked when the link decides its label.
 While a search hides options, the link acts on the options it shows.
 
-`selectAllAction()` and `deselectAllAction()` change the two links through the action's own methods, which the actions features page explains.
+`selectAllAction()` and `deselectAllAction()` change the two links through the action's own methods, which [Action features](../actions/actions.md) explains.
 The example shows the topics field with a link that reads "Select all topics", and "Clear all topics" once every topic is checked.
 
 <Example name="forms/checkbox-list/bulk-actions" />

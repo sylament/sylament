@@ -5,7 +5,7 @@ description: Draw a dropdown of items under a trigger in any Twig template, with
 
 `<twig:SylamentSupport:Dropdown>` is a [Twig component](https://symfony.com/bundles/ux-twig-component/current/index.html) of the support package (`sylament/support`) that draws a trigger and a panel.
 The panel opens under the trigger when the user clicks it.
-Write it in any Twig template of your application; an action group draws this dropdown for you.
+Write it in any Twig template of your application; an action group draws this dropdown for you, as [Action group](../actions/action-group.md) explains.
 
 Fill the tag's `trigger` and `content` slots with `<twig:block>`: `trigger` holds what the user clicks, and `content` holds the panel.
 A `<twig:SylamentSupport:DropdownItem>` is one row of the panel, and its body is its label.

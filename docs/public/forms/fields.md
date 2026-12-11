@@ -54,7 +54,7 @@ The example shows an information icon whose tooltip tells the user what to do wh
 
 <Example name="forms/fields/hint-icon" />
 
-`hintAction()` places an action there, such as a link to your help pages, and `hintActions()` places several.
+`hintAction()` places an action there, such as a link to your help pages, and `hintActions()` places several, each built as [Action features](../actions/actions.md) explains.
 The example shows a link to a guide.
 
 <Example name="forms/fields/hint-action" />

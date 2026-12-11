@@ -190,7 +190,7 @@ Create one, and the field selects the new author and lists it with the others.
 
 The preview binds the form to a post.
 
-`createOptionModalHeading()` replaces the modal's heading, and `createOptionAction()` changes the action behind the button through the action's own methods, which the actions features page explains.
+`createOptionModalHeading()` replaces the modal's heading, and `createOptionAction()` changes the action behind the button through the action's own methods, which [Action features](../actions/actions.md) explains.
 The author modal reads "Add an author" and its submit button "Add author".
 
 <Example name="forms/select/create-option-modal" record="Post" />

@@ -13,7 +13,7 @@ The example draws Heroicons' information icon in the default size and color.
 
 <Example name="schemas/icon/simple" />
 
-`tooltip()` gives an icon a tooltip, the text the browser shows while the user hovers over the icon.
+`tooltip()` gives an icon a tooltip, the text the browser shows while the user hovers over the icon, as [Action features](../actions/actions.md#adding-a-tooltip) explains.
 
 [Component features](components.md) explains the names every schema component has, such as `hidden()`, `visible()` and `record()`.
 

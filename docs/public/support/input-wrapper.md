@@ -63,7 +63,7 @@ The example draws a disabled username input holding `ada_l`.
 
 ## Adding actions
 
-`prefixActions` and `suffixActions` take a list of actions and draw their buttons in the prefix and in the suffix.
+`prefixActions` and `suffixActions` take a list of actions, which [Action features](../actions/actions.md) explains, and draw their buttons in the prefix and in the suffix.
 
 The buttons sit before the icon and the text in the prefix and after them in the suffix.
 

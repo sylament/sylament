@@ -181,7 +181,8 @@ The preview binds the table to the posts and links to `example.com`, where an ap
 
 `action()` turns the cell into a button, and a click runs what you give it.
 A closure runs with the row's record.
-An `Action` of the actions package opens as a row action does, as [Table actions](actions.md#adding-actions-to-each-row) explains.
+An `Action` of the actions package, which [Action features](../actions/actions.md) explains, opens as a row action does.
+[Table actions](actions.md#adding-actions-to-each-row) explains the row actions.
 A string names a method of the table's Live Component, which receives the record.
 A cell with both a plain `url()` and an `action()` opens the URL.
 The example sends a [Notification](../notifications/notification.md) when the user clicks a title.

@@ -4,7 +4,8 @@ description: Draw a badge in any Twig template, with a color, an icon or a delet
 ---
 
 `<twig:SylamentSupport:Badge>` is a [Twig component](https://symfony.com/bundles/ux-twig-component/current/index.html) of the support package (`sylament/support`) that draws a badge, a small pill holding a short label such as a status.
-Write it in any Twig template of your application, a panel page's included; an action shown as a badge draws the same badge for you.
+Write it in any Twig template of your application, a panel page's included.
+An action shown as a badge draws the same badge for you, as [Action features](../actions/actions.md#drawing-the-action-as-a-button-or-a-link) explains.
 
 The tag's body is the badge's label.
 The example draws a Published badge in the primary color.

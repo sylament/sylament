@@ -13,7 +13,9 @@ The example gives an edit action Heroicons' pencil icon.
 
 ## Naming an icon
 
-`icon()` gives an icon to an action, an action group, a [Notification](../notifications/notification.md#changing-the-icon), a [Section](../schemas/section.md), a tab of [Tabs](../schemas/tabs.md#adding-an-icon-to-a-tab), a panel's navigation item and group, and a relation manager group.
+`icon()` gives an icon to an action, an [Action group](../actions/action-group.md), a [Notification](../notifications/notification.md#changing-the-icon) and a [Section](../schemas/section.md).
+It also gives one to a tab of [Tabs](../schemas/tabs.md#adding-an-icon-to-a-tab), a panel's navigation item and group, and a relation manager group.
+[Action features](../actions/actions.md#drawing-the-action-as-a-button-or-a-link) explains the icon button, an action that draws only its icon.
 
 An icon name is `<set>:<icon>`, such as `heroicons:calendar`, from any set [Iconify](https://icon-sets.iconify.design/) publishes.
 Heroicons, the set Sylament draws its own icons from, names each icon in four variants.

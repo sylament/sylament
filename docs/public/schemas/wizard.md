@@ -88,7 +88,7 @@ The first runs before the step's components are validated, and the second after 
 A failed validation keeps the user on the step and skips `afterValidation()`.
 Neither closure runs on the last step, which has no Next.
 
-Throw `Halt`, from `Sylament\Support\Exceptions`, in either closure to keep the user on the step, with no message of its own.
+Throw `Halt`, from `Sylament\Support\Exceptions`, in either closure to keep the user on the step, with no message of its own, as [Action features](../actions/actions.md#halting-or-canceling-the-action) explains.
 The example is a Live Component, as [Rendering a schema in a Live Component](../live-components/schemas.md) explains, that takes a `CourierNetwork` service in its constructor.
 It halts the Address step when the service knows no courier for the city, so the user stays on that step.
 
@@ -122,7 +122,7 @@ The example makes the wizard skippable, so clicking Review in the header opens t
 
 `nextAction()` and `previousAction()` configure the Next and Back buttons.
 Each takes a closure that receives the default `Action` and returns it configured, or returns nothing to keep it.
-The example sets an action's `label()` and `icon()` on both buttons.
+The example sets an action's `label()` and `icon()` on both buttons, as [Action features](../actions/actions.md#labeling-an-action) and [Icons](../styling/icons.md#naming-an-icon) explain.
 Next reads Continue with an arrow after it, and Back reads Go back with an arrow before it.
 
 <Example name="schemas/wizard/actions" />

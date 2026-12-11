@@ -61,7 +61,7 @@ Its footer holds a Send the invitation button and a Cancel button that closes th
 
 | Prop | What it does |
 | --- | --- |
-| `footerActions` | Draws each `Action` object of its list as a button in the footer, as an action's modal does; a `footer` replaces them |
+| `footerActions` | Draws each `Action` object of its list as a button in the footer, as [Modals](../actions/modals.md#adding-actions-to-the-footer) explains for an action's modal; a `footer` replaces them |
 | `footerActionsAlignment` | Lays out the `footerActions` from the `'start'` or the `'end'` of the footer, or across it at `'center'` |
 
 ## Setting the width

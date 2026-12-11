@@ -78,9 +78,9 @@ The example labels the add link "Add header", the delete buttons "Remove header"
 ## Changing the row actions
 
 `addAction()`, `deleteAction()` and `reorderAction()` change the action behind the add link, the delete button and the drag handle.
-Each takes a closure that changes the action through its own methods, which the actions features page explains.
+Each takes a closure that changes the action through its own methods, which [Action features](../actions/actions.md) explains.
 The example puts a plus icon on the add link and colors the drag handle with the primary color.
-It also makes the delete button ask the user to confirm, so deleting a row opens a modal first.
+It also makes the delete button ask the user to confirm, as [Modals](../actions/modals.md) explains, so deleting a row opens a modal first.
 
 <Example name="forms/key-value/actions" />
 

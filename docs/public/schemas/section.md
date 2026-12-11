@@ -54,7 +54,7 @@ The example makes a Shipping address section remember its state: collapse it and
 ## Adding actions to the header and the footer
 
 `headerActions()` draws actions at the end of the header, and `footerActions()` draws them in the footer.
-Both take actions of the actions package (`sylament/actions`), whose methods the actions features page explains.
+Both take actions of the actions package (`sylament/actions`), whose methods [Action features](../actions/actions.md) explains.
 Each call adds to the actions of the earlier ones.
 A click on a header action does not collapse a collapsible section, and a collapsed section hides its footer.
 The example draws an Address book button at the end of the Shipping address header, which opens a page in a new tab.
@@ -68,7 +68,7 @@ The example draws a Save address button at the end of the footer, and a click on
 
 <Example name="schemas/section/footer-actions" />
 
-The closure only sends the notification, where an application saves the address before it.
+The action only sends the notification that `successNotificationTitle()` sets, as [Action features](../actions/actions.md#sending-a-success-notification) explains, where an application saves the address first.
 
 `afterHeader()` and `footer()` fill the end of the header and the footer with any components or actions instead.
 `afterHeader()` replaces what `headerActions()` draws, and `footer()` replaces the actions of `footerActions()` and their alignment.

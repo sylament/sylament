@@ -4,7 +4,8 @@ description: Draw a button in any Twig template, as a link or as the submit butt
 ---
 
 `<twig:SylamentSupport:Button>` is a [Twig component](https://symfony.com/bundles/ux-twig-component/current/index.html) of the support package (`sylament/support`) that draws a button.
-Write it in any Twig template of your application, a panel page's included; an action draws the same button for you.
+Write it in any Twig template of your application, a panel page's included.
+An action draws the same button for you, as [Action features](../actions/actions.md#drawing-the-action-as-a-button-or-a-link) explains.
 
 The tag's body is the button's label.
 The example draws a Save button in the primary color.

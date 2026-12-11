@@ -86,6 +86,7 @@
         - schemas/custom-components
 - label: Actions
   pages:
+    - actions/index
     - actions/modals
     - actions/bulk-actions
     - label: Actions

@@ -12,7 +12,8 @@ The example paints a delete action red, the palette named `danger`.
 
 ## Coloring a component
 
-`color()` colors an action, an action group, a [Notification](../notifications/notification.md#coloring-the-notification), the tags of a [Tags input](../forms/tags-input.md), a schema's [Text](../schemas/text.md) and [Icon](../schemas/icon.md), and a table filter's indicator.
+`color()` colors an action, an [Action group](../actions/action-group.md), a [Notification](../notifications/notification.md#coloring-the-notification), the tags of a [Tags input](../forms/tags-input.md), a schema's [Text](../schemas/text.md) and [Icon](../schemas/icon.md), and a table filter's indicator.
+[Action features](../actions/actions.md#drawing-the-action-as-a-button-or-a-link) explains the color an action draws in without one.
 [Filters](../tables/filters.md#indicating-the-filters-state) explains the indicator's color.
 
 Six names are registered by default:

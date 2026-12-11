@@ -214,7 +214,7 @@ The example shows four items in two columns on a wide screen.
 
 `extraItemActions()` takes a list of actions and shows each one as a button in the header of every item, before the clone and delete buttons.
 A closure of such an action that takes `$schemaState` receives the values of its item as an array.
-The action's methods are the ones the actions features page explains.
+The action's methods are the ones [Action features](../actions/actions.md) explains.
 The example's `default()` seeds two links for the preview, and it adds an action that opens the URL of its item in a new tab.
 
 <Example name="forms/repeater/extra-actions" />
@@ -224,10 +224,10 @@ The example's `default()` seeds two links for the preview, and it adds an action
 ## Changing the item actions
 
 `addAction()`, `deleteAction()` and `cloneAction()` change the add button, the delete button of each item and the clone button of each item.
-Each takes a closure that receives the action as `$action` and changes it through its own methods, which the actions features page explains.
+Each takes a closure that receives the action as `$action` and changes it through its own methods.
 A closure on an item action that takes `$arguments` finds the key of its item under `'item'`.
 The example puts a plus icon on the add button and colors the clone buttons with the primary color.
-It also makes the delete buttons ask the user to confirm, so deleting an item opens a modal first.
+It also makes the delete buttons ask the user to confirm, as [Modals](../actions/modals.md) explains, so deleting an item opens a modal first.
 
 <Example name="forms/repeater/item-actions" />
 

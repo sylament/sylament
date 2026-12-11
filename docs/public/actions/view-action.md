@@ -26,7 +26,7 @@ The action calls `disabledSchema()`, which disables every field, as [Modals](mod
 Filling the form needs the record the action is bound to.
 With a form and no bound record, the action throws a `LogicException` when its modal opens.
 Without `schema()`, the modal holds only its heading and the Close button, unless the page that shows the action gives it a form.
-A resource's list and edit pages in a panel give it a form built from the resource's form.
-On a resource that registers a view page, the action on the resource's other pages links to that page in place of the modal.
+A resource's list and edit pages in a panel give it a form built from the resource's form, as [Resources](../panels/resources.md#building-the-view-modals-infolist) explains.
+On a resource that registers a view page, the action on its other pages links there in place of the modal, as [Resources](../panels/resources.md#registering-the-resources-pages) explains.
 
 [Action features](actions.md) explains the names every action has, such as its label, its look and its notifications.

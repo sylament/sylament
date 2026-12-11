@@ -32,7 +32,7 @@ Forms and tables work with [Doctrine ORM](https://www.doctrine-project.org/proje
 
 A panel is a complete admin area, with a sidebar, a top bar and pages of your own.
 Its resources list, create and edit your entities.
-It serves its pages under its own path, such as `/admin`, and you configure it in one PHP class, its panel provider.
+It serves its pages under its own path, such as `/admin`, and you configure it in one PHP class, its panel provider, as [Panel](panels/panel.md) explains.
 
 Choose a panel for a back office or an internal tool, where the panel's layout and navigation are what the screens need.
 
@@ -57,7 +57,7 @@ A user on a slow connection also waits for each round trip, where a JavaScript a
 
 Sylament is split into packages, each one a Symfony bundle that Composer installs.
 
-- Panels (`sylament/panels`): admin areas with navigation, pages of your own and resources over your entities, starting with [Pages](panels/pages.md).
+- [Panels](panels/index.md) (`sylament/panels`): admin areas with navigation, pages of your own and resources over your entities.
 - [Forms](forms/index.md) (`sylament/forms`): fields that collect and validate what the user enters, from text inputs and selects to file uploads.
 - [Tables](tables/index.md) (`sylament/tables`): tables of records with columns, sorting, searching, filters and pagination, and columns of your own.
 - [Schemas](schemas/index.md) (`sylament/schemas`): the components that arrange fields and content in sections, tabs, steps and grids, and schema components of your own.

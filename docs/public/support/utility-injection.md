@@ -86,7 +86,7 @@ A closure parameter typed with a service receives it only when the service is [p
 A private service, which most of an application's services are, never reaches the closure.
 When the component can tell the service exists, it throws a `LogicException` that names this route.
 
-The example lists the reviewers a post can have from a `StaffDirectory` service, which the resource takes in its constructor.
+The example lists the reviewers a post can have from a `StaffDirectory` service, which the resource takes in its constructor, as [Resources](../panels/resources.md) explains.
 
 <Example name="support/utility-injection/service" />
 

@@ -5,7 +5,7 @@ description: "Configure a table: its heading, row links, empty state, record lab
 
 A `Table` lists records in rows, with a column for each value, and the tables package (`sylament/tables`) provides it.
 The `table()` method of a resource or of a Live Component receives a new `Table` and returns it configured.
-[Rendering a table in a Live Component](../live-components/tables.md#declaring-the-table) explains how a Live Component declares it.
+[Resources](../panels/resources.md#building-the-table) explains how a resource declares it, and [Rendering a table in a Live Component](../live-components/tables.md#declaring-the-table) how a Live Component does.
 
 `columns()` lists the columns of the table, and each call replaces the columns of the call before.
 [Column features](columns.md) explains what every column can do, and [Records](records.md) explains where the rows come from.

@@ -205,7 +205,7 @@ The preview frames the list page in a panel of its own.
 `getUrl()` returns the URL of one page of the resource, given its key in `getPages()`.
 Without a key it returns the URL of the index page, as `getIndexUrl()` does.
 Both throw a `LogicException` for a resource that registers no `index` page.
-On a nested resource, `getIndexUrl()` returns the parent's page that lists it instead, as Nested resources explains.
+On a nested resource, `getIndexUrl()` returns the parent's page that lists it instead, as [Nested resources](nested-resources.md#listing-the-nested-records-on-the-parent) explains.
 A page whose path holds `{record}` takes it in the `record` parameter, as the record or its route key.
 The URL is absolute, and `isAbsolute: false` returns the path alone.
 Panel's route table lists the route behind it.

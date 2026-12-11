@@ -22,7 +22,7 @@ A tab takes the columns of its [Tabs](tabs.md), and a step the columns of its [W
 ## Setting the columns of a whole form
 
 `columns()` on a `Schema` sets the columns of the components at the top of a form, which has one column without it.
-A resource's `form()`, which builds the form of its create and edit pages, receives the schema to call it on.
+A resource's `form()` receives the schema to call it on, and builds the form of its create and edit pages, as [Resources](../panels/resources.md#building-the-form) explains.
 The example lays out the title and the slug of a post in two columns from the `lg` breakpoint.
 
 <Example name="schemas/layout/form-columns" />

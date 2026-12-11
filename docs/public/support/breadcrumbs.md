@@ -4,7 +4,8 @@ description: Draw a trail of links down to the current page, in any Twig templat
 ---
 
 `<twig:SylamentSupport:Breadcrumbs>` is a [Twig component](https://symfony.com/bundles/ux-twig-component/current/index.html) of the support package (`sylament/support`) that draws a trail of links down to the current page.
-Write it in any Twig template of your application, a panel page's included; the header of a resource's page draws the same trail for you.
+Write it in any Twig template of your application, a panel page's included.
+The header of a resource's page draws the same trail for you, as [Resources](../panels/resources.md#labeling-the-breadcrumbs) explains.
 
 `breadcrumbs` is a map whose keys are the URLs and whose values are the labels, in the order the trail reads.
 The example draws a trail from the dashboard to a post being edited, each crumb a link.

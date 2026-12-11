@@ -24,7 +24,7 @@ The field pages are [Select](../forms/select.md), [Radio](../forms/radio.md), [C
 A `TextColumn` labels a cell whose state is a case, and a table group labels its title, as [Grouping](../tables/grouping.md#setting-a-groups-title) explains.
 An `IconColumn` reads it as the text a screen reader announces for a case's icon.
 The column pages are [Select column](../tables/select-column.md), [Text column](../tables/text-column.md) and [Icon column](../tables/icon-column.md).
-A panel's navigation group named by a case takes its label too.
+A panel's navigation group named by a case takes its label too, as [Navigation](../panels/navigation.md#grouping-the-entries) explains.
 
 An enum can implement Symfony's `TranslatableInterface` instead, and each component labels its cases by their translation.
 
@@ -87,8 +87,8 @@ The example describes each case of a `CommentPolicy` enum under its radio option
 
 `Collapsible` declares `isCollapsible()` and `isCollapsed()`, which decide whether the user can collapse a panel's navigation group named by a case, and whether it starts collapsed.
 
-A panel reads them for the groups it takes from an enum class passed to its `navigationGroups()`.
-Without the interface, such a group can collapse and starts expanded.
+A panel reads them for the groups it takes from an enum class passed to its `navigationGroups()`, as [Navigation](../panels/navigation.md#ordering-and-labeling-the-groups) explains.
+Without the interface, such a group starts expanded, and it can collapse unless the panel's `collapsibleNavigationGroups(false)` turns collapsing off, as [Navigation](../panels/navigation.md#collapsing-a-group) explains.
 
 The example lets every group of a `NavigationSection` enum collapse, and starts the `Settings` group collapsed.
 

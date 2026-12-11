@@ -57,7 +57,7 @@ A name you leave out keeps its default palette.
 
 ## Changing the colors of one panel
 
-`colors()` in the `panel()` method of a panel provider changes the names for that panel's pages.
+`colors()` in the `panel()` method of a panel provider, which [Panel](../panels/panel.md) explains, changes the names for that panel's pages.
 The example makes the customer panel's primary color teal.
 
 <Example name="styling/colors/panel" no-preview />

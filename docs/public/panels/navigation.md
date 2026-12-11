@@ -222,7 +222,7 @@ The example gives the Changelog item an outline calendar, and a solid one while 
 
 `$shouldRegisterNavigation = false` keeps a page out of the sidebar, and the page stays routed, so its URL still answers.
 It also keeps the page out of a band that `generateNavigationItems()` builds, as [Sub-navigation](sub-navigation.md#adding-sub-navigation-to-a-resources-record-pages) explains.
-A `SimplePage` sets it to false itself.
+A `SimplePage`, which [Pages](pages.md#showing-a-page-without-the-sidebar) explains, sets it to false itself.
 A resource has an entry only when its `getPages()` holds an `index` page.
 A resource nested under another has none whatever it sets, as [Nested resources](nested-resources.md) explains.
 The example declares Statements, which has an entry, and Receipts, which has none, so the sidebar of the Receipts page lists Statements alone.

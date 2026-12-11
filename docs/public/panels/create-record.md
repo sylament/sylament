@@ -201,7 +201,7 @@ It persists and flushes the record through the entity manager of the resource, a
 
 A record whose assigned key is still blank after `persist()` is refused with a `LogicException`.
 
-A create nested under a parent record attaches the record to the parent first, as [Nested resources](nested-resources.md) explains.
+A create nested under a parent record attaches the record to the parent first, as [Nested resources](nested-resources.md#reading-the-parent-record) explains.
 
 A value set before the call to the parent wins over the form, because the form is already mapped.
 The example sets the status of every new post to `in_review`, whatever the status field holds.

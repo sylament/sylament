@@ -39,7 +39,7 @@ The example adds the blog plugin to the journal panel.
 ## Registering what the plugin adds
 
 `register()` calls the setters of the `Panel` it receives, as a panel provider does.
-It adds resources and pages with `discoverResources()` and `discoverPages()`, which [Resources](resources.md#adding-the-resource-to-a-panel) and [Pages](pages.md) explain.
+It adds resources and pages with `discoverResources()` and `discoverPages()`, which [Resources](resources.md#adding-the-resource-to-a-panel) and [Pages](pages.md#adding-the-page-to-a-panel) explain.
 `plugin()` calls `register()` while the provider builds the panel, once per process, as the provider's `panel()` runs.
 What a plugin sets there holds for every request, and what depends on the request goes in `boot()`.
 A setter you chain on the plugin in the provider, before you add it, has run by then, so `register()` can read it.

@@ -32,8 +32,8 @@ A value it adds for a property no field names throws a `LogicException`.
 The default write needs a Doctrine entity class.
 A class whose constructor requires an argument throws a `LogicException` that names `using()`.
 Without `schema()`, the action cannot create the record, unless the page that shows the action gives it a form.
-A resource's list and edit pages in a panel give it the resource's form.
-On a resource that has a create page, the action links to the create page in place of the modal.
+A resource's list and edit pages in a panel give it the resource's form, as [Resources](../panels/resources.md#building-the-form) explains.
+On a resource that has a create page, the action links to the create page in place of the modal, as [Resources](../panels/resources.md#registering-the-resources-pages) explains.
 
 [Action features](actions.md) explains the names every action has, such as its label, its look and its notifications.
 

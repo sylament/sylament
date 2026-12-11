@@ -31,7 +31,8 @@ The record stays in the database with no owner, and the table no longer lists it
 The default write needs a table that declares `relationship()`, and on a table without one, confirming throws a `LogicException`.
 The relationship must be a one-to-many association, such as the posts of an author.
 [Detach action](detach-action.md) removes a record from a many-to-many association instead.
-A resource's relation manager in a panel supplies it, and the manager the maker writes for a one-to-many lists `DissociateAction` among its record actions.
+A resource's relation manager in a panel binds its table to the relationship.
+The manager the maker writes for a one-to-many lists `DissociateAction` among its record actions, as [Relation managers](../panels/relation-managers.md#writing-the-association) explains.
 The mapping must let a record lose its owner, or confirming throws a `LogicException` that names the fix and writes nothing.
 The mapping forbids it when the association declares `orphanRemoval`, or when the owner property is part of the record's identifier.
 It forbids it too when the join column is `nullable: false`, or when the setter or property does not accept `null`.

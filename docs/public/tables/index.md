@@ -8,7 +8,8 @@ Its columns show a value as text, an icon, an image or a color, or let the user 
 You can also build columns of your own.
 
 A table lives in a Live Component, which keeps its page, its search, its sort and its filters between requests.
-A resource lists its entity in one, and [Rendering a table in a Live Component](../live-components/tables.md) shows a Live Component of your own that holds one.
+A resource lists its entity in one, as [Resources](../panels/resources.md#building-the-table) explains.
+[Rendering a table in a Live Component](../live-components/tables.md) shows a Live Component of your own that holds one.
 A resource's or a Live Component's `table()` method receives the [Table](table.md) to configure.
 The table's records come from a Doctrine query or from rows you give it, as [Records](records.md) explains.
 

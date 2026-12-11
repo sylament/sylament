@@ -18,7 +18,7 @@ The example lets the pages of the metrics panel grow to the whole content area.
 `maxContentWidth()` sets how wide the content area of the panel's pages grows, and `simplePageMaxContentWidth()` does the same for simple pages.
 Both take a case of the `Width` enum.
 A simple page is a page without the sidebar, and a page can set its own width with `$maxContentWidth`, which wins over the panel's.
-[Pages](pages.md) explains a page's own width.
+[Pages](pages.md#setting-the-pages-width) explains a page's own width.
 Without `maxContentWidth()`, the content grows to `Width::SevenExtraLarge`, and a simple page's to `Width::Large` without `simplePageMaxContentWidth()`.
 The example limits the pages of the library panel to `Width::FiveExtraLarge` and its simple pages to `Width::Medium`.
 
@@ -100,7 +100,7 @@ The example hides the topbar of the console panel.
 
 `breadcrumbs(false)` hides the breadcrumbs that a page shows in its header, on every page of the panel.
 The pages of a resource fill the trail by default, as [Resources](resources.md#labeling-the-breadcrumbs) explains.
-A page of your own fills it with `getBreadcrumbs()`, as [Pages](pages.md) explains.
+A page of your own fills it with `getBreadcrumbs()`, as [Pages](pages.md#adding-breadcrumbs) explains.
 A page with no heading, subheading or header actions then draws no header at all.
 The example turns the breadcrumbs off on the learning panel.
 

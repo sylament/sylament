@@ -36,7 +36,7 @@ Pass `isImportant: true`, and the setting runs after every setting made without 
 
 ## Configuring components for one panel
 
-A `configureUsing()` called in a panel's `bootUsing()` closure applies to every component built for that panel's request, and to that request only.
+A `configureUsing()` called in a panel's `bootUsing()` closure, which [Panel](../panels/panel.md#running-code-when-the-panel-boots) explains, applies to every component built for that panel's request, and to that request only.
 The tables of every other panel keep their page sizes.
 The example gives the tables of the reports panel the page sizes 50 and 100, with the `paginationPageOptions()` that [Records](../tables/records.md#paginating-the-records) explains.
 

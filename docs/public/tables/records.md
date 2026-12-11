@@ -5,7 +5,7 @@ description: Choose the records a table lists from a Doctrine query or from rows
 
 Records are the rows a table lists, and the tables package (`sylament/tables`) takes them from a Doctrine query's results or from rows you give it.
 A table takes its records from `query()`, `records()` or `relationship()`, and when it has several, `records()` wins over `query()`, which wins over `relationship()`.
-A resource sets the query from its entity.
+A resource sets the query from its entity, as [Resources](../panels/resources.md#scoping-the-record-query) explains.
 A Live Component of your own sets it in `table()`, as [Rendering a table in a Live Component](../live-components/tables.md#declaring-the-table) explains.
 
 `query()` takes a Doctrine `QueryBuilder`, which Doctrine's [The QueryBuilder](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/query-builder.html) explains.

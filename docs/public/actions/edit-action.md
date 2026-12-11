@@ -32,7 +32,9 @@ A value it adds for a property no field names throws a `LogicException`.
 The default write needs a Doctrine entity.
 On a row of a `records()` table, as [Records](../tables/records.md#listing-records-from-outside-doctrine) explains, the action fills its form, and saving the form throws a `LogicException`.
 Without `schema()`, saving throws a `LogicException` too, unless the page that shows the action gives it a form.
-A resource's list and edit pages in a panel give it the resource's form.
-On a resource that has an edit page, the action on the resource's other pages links to the edit page in place of the modal.
+A resource's list page in a panel gives it the resource's form, as [Resources](../panels/resources.md#building-the-form) explains.
+The resource's edit page gives it the page's own form, so what the user types in the modal fills the form on the page.
+The modal's submit then writes nothing, though it shows the "Saved" notification, and the page's Save button saves the record.
+On a resource with an edit page, the action on its other pages links there in place of the modal, as [Resources](../panels/resources.md#registering-the-resources-pages) explains.
 
 [Action features](actions.md) explains the names every action has, such as its label, its look and its notifications.

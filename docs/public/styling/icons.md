@@ -14,7 +14,8 @@ The example gives an edit action Heroicons' pencil icon.
 ## Naming an icon
 
 `icon()` gives an icon to an action, an [Action group](../actions/action-group.md), a [Notification](../notifications/notification.md#changing-the-icon) and a [Section](../schemas/section.md).
-It also gives one to a tab of [Tabs](../schemas/tabs.md#adding-an-icon-to-a-tab), a panel's navigation item and group, and a relation manager group.
+It also gives one to a tab of [Tabs](../schemas/tabs.md#adding-an-icon-to-a-tab), and to a relation manager group, as [Relation managers](../panels/relation-managers.md#grouping-relation-managers-in-one-tab) explains.
+A panel's navigation item takes one, as [Navigation](../panels/navigation.md#adding-links-to-the-navigation) explains, and so does a navigation group, as [Navigation](../panels/navigation.md#ordering-and-labeling-the-groups) explains.
 [Action features](../actions/actions.md#drawing-the-action-as-a-button-or-a-link) explains the icon button, an action that draws only its icon.
 
 An icon name is `<set>:<icon>`, such as `heroicons:calendar`, from any set [Iconify](https://icon-sets.iconify.design/) publishes.
@@ -87,7 +88,7 @@ sylament:
         section.collapse-button: 'lucide:chevron-up'
 ```
 
-`icons()` in the `panel()` method of a panel provider replaces aliases for that panel's pages, and wins over `sylament.icons` there.
+`icons()` in the `panel()` method of a panel provider, which [Panel](../panels/panel.md) explains, replaces aliases for that panel's pages, and wins over `sylament.icons` there.
 The example gives the studio panel's modals a Lucide close icon.
 
 <Example name="styling/icons/panel" no-preview />
@@ -111,6 +112,9 @@ Each package declares its aliases as constants of a class named after it, so PHP
 | `sidebar.expand-button` | `PanelsIconAlias::SIDEBAR_EXPAND_BUTTON` |
 | `sidebar.group.collapse-button` | `PanelsIconAlias::SIDEBAR_GROUP_COLLAPSE_BUTTON` |
 | `sub-navigation.mobile-menu.button` | `PanelsIconAlias::SUB_NAVIGATION_MOBILE_MENU_BUTTON` |
+| `theme-switcher.dark-button` | `PanelsIconAlias::THEME_SWITCHER_DARK_BUTTON` |
+| `theme-switcher.light-button` | `PanelsIconAlias::THEME_SWITCHER_LIGHT_BUTTON` |
+| `theme-switcher.system-button` | `PanelsIconAlias::THEME_SWITCHER_SYSTEM_BUTTON` |
 | `topbar.group.toggle-button` | `PanelsIconAlias::TOPBAR_GROUP_TOGGLE_BUTTON` |
 | `topbar.open-sidebar-button` | `PanelsIconAlias::TOPBAR_OPEN_SIDEBAR_BUTTON` |
 | `user-menu.trigger` | `PanelsIconAlias::USER_MENU_TRIGGER` |

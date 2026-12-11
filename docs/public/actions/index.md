@@ -9,7 +9,8 @@ A bulk action runs on the rows the user selects in a table, and an action group 
 
 An action lives in a Live Component, which hosts its modal and runs its code when the user clicks.
 A table holds actions on its rows, in its header and in its toolbar, as [Table actions](../tables/actions.md) explains.
-A schema, a field and a notification hold actions too, and a resource's pages hold its create, edit and delete actions.
+A schema, a field and a notification hold actions too.
+A resource's pages hold its create, edit and delete actions, as [Resources](../panels/resources.md) explains.
 [Rendering actions in a Live Component](../live-components/actions.md) shows a Live Component of your own that holds one.
 
 The example lists the blog's posts as an application builds it.

@@ -5,6 +5,7 @@
     - getting-started/coming-from-filament
 - label: Panels
   pages:
+    - panels/index
     - panels/panel
     - panels/resources
     - panels/list-records

@@ -139,7 +139,7 @@ The example loads a `newsletter` entrypoint after Sylament's on the newsletter p
 `unsavedChangesAlerts()` makes the browser ask before the user leaves a page of the panel that holds unsaved edits.
 It asks on a resource's create or edit page whose form holds a change not saved yet.
 Outside SPA mode, it also asks on any page of the panel while a modal of the page's own actions is open.
-A page of your own asks for its form too once it uses the unsaved-changes trait Pages explains.
+A page of your own asks for its form too once it uses the unsaved-changes trait [Pages](pages.md#warning-about-unsaved-changes) explains.
 An action that redirects after it saves never asks.
 The example turns the warning on for the catalog panel.
 
@@ -168,7 +168,7 @@ It sets the locale of the translator and of the main request, so the text of the
 Take `CurrentPanel` in your service's constructor to call it.
 On the live requests of a Live Component of your own inside a panel page, no panel is current.
 In a Twig template, `sy_current_panel()` returns the same panel.
-A page's and a resource's `getPanel()`, which Pages and [Resources](resources.md#getting-the-url-of-a-resources-page) explain, return the panel too, and the default panel outside one.
+A page's and a resource's `getPanel()`, which [Pages](pages.md#linking-to-the-page) and [Resources](resources.md#getting-the-url-of-a-resources-page) explain, return the panel too, and the default panel outside one.
 A plugin's `get()` returns the plugin the current panel holds, as [Plugins](plugins.md#configuring-the-plugin-per-panel) explains.
 The example returns the ID of the panel a request runs in, in a service of your application.
 

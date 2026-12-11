@@ -6,7 +6,7 @@ description: Build your own version of Sylament's stylesheet, add stylesheets an
 A theme is your own build of Sylament's stylesheet, which Tailwind CSS compiles from Sylament's source with your changes.
 A page then links the theme in place of the stylesheet Sylament ships.
 
-`theme()` in the `panel()` method of a panel provider links a compiled theme on every page of the panel.
+`theme()` in the `panel()` method of a panel provider, which [Panel](../panels/panel.md) explains, links a compiled theme on every page of the panel.
 It takes the compiled file's AssetMapper path, such as `'styles/backoffice-theme.css'`, a URL, or a `Theme` asset.
 The example links the backoffice panel's compiled theme.
 
@@ -100,11 +100,13 @@ The example adds a stylesheet for post cards to the blog panel.
 
 <Example name="styling/themes/assets" no-preview />
 
+Every page of the panel fails to render, naming the stylesheet, when its path is neither an absolute URL nor an asset AssetMapper serves.
+
 ## Changing the font
 
 `font()` in the `panel()` method of a panel provider sets the font of the panel's pages, which is Inter by default.
 
-It loads the font you name from [Bunny Fonts](https://fonts.bunny.net/).
+It loads the font you name from [Bunny Fonts](https://fonts.bunny.net/), through `BunnyFontProvider`.
 The example sets the magazine panel's font to Lora.
 
 <Example name="styling/themes/font" no-preview />

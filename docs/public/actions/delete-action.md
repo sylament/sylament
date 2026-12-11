@@ -21,7 +21,7 @@ The preview binds the table to the blog's posts, and a deleted post stays gone u
 
 Confirming removes the record with the Doctrine entity manager that maps its class, then flushes.
 `using()` replaces the removal, as [Action features](actions.md#using-your-own-code-in-place-of-the-default) explains.
-On a resource's edit page in a panel, a confirmed delete sends the user to the resource's list.
+On a resource's edit page in a panel, a confirmed delete sends the user to the resource's list, as [Edit record](../panels/edit-record.md#adding-actions-to-the-header) explains.
 
 The default delete needs a Doctrine entity, and confirming the delete of a record whose class no Doctrine manager maps throws a `LogicException`.
 A delete the database refuses, such as an author that posts still reference, fails the request and deletes nothing.

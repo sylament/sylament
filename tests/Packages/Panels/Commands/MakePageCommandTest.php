@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 use Doctrine\Persistence\ManagerRegistry;
 use Sylament\Panels\Commands\MakePageCommand;
+use Sylament\Panels\Panel;
+use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
+use Sylament\Tests\Architecture\Documentation\DocumentationFiles;
 use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 
 beforeEach(function (): void {
@@ -145,3 +148,22 @@ it('refuses a view page, an unknown type and a resource page type without a reso
     'an unknown type' => [['--resource' => 'AtelierResource', '--type' => 'wizard'], 'Unknown page type "wizard": the types are custom, create, edit and managerelated.'],
     'a create page of no resource' => [['--type' => 'create'], 'A create page belongs to a resource: pass --resource.'],
 ]);
+
+it('writes the page class and the template that the pages page shows', function (): void {
+    $default = new class extends PanelProvider {
+        public function panel(Panel $panel): Panel
+        {
+            return $panel
+                ->id('admin')
+                ->default();
+        }
+    };
+    $tester = $this->makerTester(new MakePageCommand(new PanelRegistry([$default]), $this::getContainer()->get(ManagerRegistry::class), $this->templates));
+
+    $tester->execute(['name' => 'Reports'], ['interactive' => false]);
+
+    $page = DocumentationFiles::repositoryRoot() . '/docs/public/panels/pages';
+
+    expect(file_get_contents("{$page}/reports.php"))->toBe(file_get_contents("{$this->source}/Sylament/Pages/Reports.php") . "\nreturn Reports::class;\n")
+        ->and(file_get_contents("{$page}/reports-template.html.twig"))->toBe(file_get_contents("{$this->templates}/sylament/pages/reports.html.twig"));
+});

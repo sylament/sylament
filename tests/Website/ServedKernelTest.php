@@ -385,6 +385,28 @@ it("serves a framed resource's record page and its relation manager through the 
         ->and(($this->setCookies)($response))->toBe([]);
 });
 
+it("keeps a framed page's links, and its live re-render's, on the origin the request came through", function (): void {
+    $absolute = static fn(string $html): array => array_values(array_filter(
+        new Crawler($html)->filter('[href]')->each(static fn(Crawler $element): string => (string) $element->attr('href')),
+        static fn(string $link): bool => preg_match('#^(https?:)?//#', $link) === 1,
+    ));
+    $page = ($this->send)($this->secret, 'GET', '/docs-preview/x/posts/posts/1/edit', ['X-Forwarded-Host: sylament.com']);
+    $root = new Crawler($page['body'])->filter('[data-live-name-value="ServedKernelTestEditPost"]');
+    $rerendered = ($this->send)(
+        $this->secret,
+        'POST',
+        (string) $root->attr('data-live-url-value'),
+        ['X-Forwarded-Host: sylament.com', 'X-Requested-With: XMLHttpRequest', 'Accept: application/vnd.live-component+html', 'Content-Type: application/x-www-form-urlencoded'],
+        http_build_query(['data' => '{"props":' . html_entity_decode((string) $root->attr('data-live-props-value'), ENT_QUOTES | ENT_HTML5) . ',"updated":{}}']),
+    );
+
+    expect($page['status'])->toBe(200)
+        ->and($rerendered['status'])->toBe(200)
+        ->and(new Crawler($rerendered['body'])->filter('a[href="/docs-preview/x/posts/posts"]')->count())->toBeGreaterThan(0)
+        ->and($absolute($page['body']))->toBe([])
+        ->and($absolute($rerendered['body']))->toBe([]);
+});
+
 it('loads no compile-only class while it answers', function (): void {
     ($this->liveRequest)($this->secret);
     ($this->send)($this->secret, 'GET', '/docs-preview/x/settings/served-kernel-test-settings');

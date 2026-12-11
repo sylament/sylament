@@ -92,6 +92,7 @@
       pages:
         - actions/actions
         - actions/edit-action
+        - actions/action-group
 - label: Notifications
   pages:
     - notifications/notification

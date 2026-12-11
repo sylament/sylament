@@ -30,6 +30,9 @@ class Post
     #[ORM\Column(options: ['default' => 0])]
     private int $views = 0;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $featured = false;
+
     #[ORM\ManyToOne(inversedBy: 'posts')]
     private ?Author $author = null;
 
@@ -93,6 +96,16 @@ class Post
     public function setViews(int $views): void
     {
         $this->views = $views;
+    }
+
+    public function isFeatured(): bool
+    {
+        return $this->featured;
+    }
+
+    public function setFeatured(bool $featured): void
+    {
+        $this->featured = $featured;
     }
 
     public function getAuthor(): ?Author

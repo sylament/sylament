@@ -20,6 +20,9 @@ class Tag
     #[ORM\Column(nullable: true)]
     private ?string $description = null;
 
+    #[ORM\Column(options: ['default' => '#71717a'])]
+    private string $color = '#71717a';
+
     public function getName(): string
     {
         return $this->name;
@@ -38,5 +41,15 @@ class Tag
     public function setDescription(?string $description): void
     {
         $this->description = $description;
+    }
+
+    public function getColor(): string
+    {
+        return $this->color;
+    }
+
+    public function setColor(string $color): void
+    {
+        $this->color = $color;
     }
 }

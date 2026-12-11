@@ -737,3 +737,27 @@ extras:
       - name: state
         type: mixed
         description: The value the user entered, validated, with a blank one as null and the column's state casts applied; the closure runs after the column's own write, or after updateStateUsing().
+  'IconColumn::icon':
+    class: Sylament\Tables\Columns\IconColumn
+    names:
+      - name: state
+        type: mixed
+        description: One value of the cell, or the cell's state when it holds one value; the closure returns the icon shown for that value.
+  'IconColumn::color':
+    class: Sylament\Tables\Columns\IconColumn
+    names:
+      - name: state
+        type: mixed
+        description: One value of the cell, or the cell's state when it holds one value; the closure returns the color of the icon shown for that value.
+  'IconColumn::size':
+    class: Sylament\Tables\Columns\IconColumn
+    names:
+      - name: state
+        type: mixed
+        description: One value of the cell, or the cell's state when it holds one value; the closure returns the size of the icon shown for that value.
+  'ImageColumn::alt':
+    class: Sylament\Tables\Columns\ImageColumn
+    names:
+      - name: state
+        type: mixed
+        description: One value of the cell, or the cell's state when it holds one value, and null for the default image of an empty cell; the closure returns the alt text of that image.

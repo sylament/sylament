@@ -19,6 +19,9 @@ use Sylament\Schemas\Components\Wizard\Step;
 use Sylament\Schemas\Schema;
 use Sylament\Support\Evaluation\ClosureParameter;
 use Sylament\Support\Filesystem\FilesystemRegistry;
+use Sylament\Tables\Columns\Column;
+use Sylament\Tables\Columns\IconColumn;
+use Sylament\Tables\Columns\ImageColumn;
 use Sylament\Tables\Columns\Summarizers\Sum;
 use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tables\Columns\TextInputColumn;
@@ -370,9 +373,9 @@ describe('the data file of the docs', function (): void {
             }
         };
         $larders = fn(): QueryBuilder => $this->entityManager()->createQueryBuilder()->select('larder')->from(Larder::class, 'larder');
-        // A text cell asks each closure once per value it shows, and joins two values listed inline into one text, so
-        // `$state` typed string fails when only the column's own state, the list itself, arrives.
-        $taggedCell = function (TextColumn $column): void {
+        // A text or icon cell asks each closure once per value it shows, a text cell joining two values listed inline
+        // into one text, so `$state` typed string fails when only the column's own state, the list itself, arrives.
+        $taggedCell = function (Column $column): void {
             $this->renderViewComponent($column->table(Table::make(new SummarizerMountHost()))->record(['tags' => ['php', 'twig']]));
         };
         // An editable cell writes through the host's live action; a record whose name is null makes `$state` typed string
@@ -1045,6 +1048,49 @@ describe('the data file of the docs', function (): void {
                 $editedCell(TextInputColumn::make('name')->updateStateUsing(static function (): void {})->afterStateUpdated(static function (string $state) use (&$received): void {
                     $received = ['state' => $state];
                 }));
+
+                return $received;
+            },
+            'IconColumn::icon' => static function () use ($taggedCell): array {
+                $received = [];
+                $taggedCell(IconColumn::make('tags')->icon(static function (string $state) use (&$received): string {
+                    $received = ['state' => $state];
+
+                    return 'heroicons:check';
+                }));
+
+                return $received;
+            },
+            // An icon cell skips the color and size of a value that has no icon.
+            'IconColumn::color' => static function () use ($taggedCell): array {
+                $received = [];
+                $taggedCell(IconColumn::make('tags')->icon('heroicons:check')->color(static function (string $state) use (&$received): string {
+                    $received = ['state' => $state];
+
+                    return 'primary';
+                }));
+
+                return $received;
+            },
+            'IconColumn::size' => static function () use ($taggedCell): array {
+                $received = [];
+                $taggedCell(IconColumn::make('tags')->icon('heroicons:check')->size(static function (string $state) use (&$received): string {
+                    $received = ['state' => $state];
+
+                    return 'sm';
+                }));
+
+                return $received;
+            },
+            // An image cell asks for the alt text once per image; a value that is a URL reaches no storage disk.
+            'ImageColumn::alt' => function (): array {
+                $received = [];
+                $column = ImageColumn::make('photos')->alt(static function (string $state) use (&$received): string {
+                    $received = ['state' => $state];
+
+                    return 'Photo';
+                });
+                $this->renderViewComponent($column->table(Table::make(new SummarizerMountHost()))->record(['photos' => ['https://example.com/ada.png', 'https://example.com/grace.png']]));
 
                 return $received;
             },

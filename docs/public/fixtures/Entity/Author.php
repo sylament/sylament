@@ -26,6 +26,9 @@ class Author
     #[ORM\Column(nullable: true)]
     private ?string $editor = null;
 
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $avatarUrl = null;
+
     /**
      * @var list<string>|null
      */
@@ -87,6 +90,16 @@ class Author
     public function setEditor(?string $editor): void
     {
         $this->editor = $editor;
+    }
+
+    public function getAvatarUrl(): ?string
+    {
+        return $this->avatarUrl;
+    }
+
+    public function setAvatarUrl(?string $avatarUrl): void
+    {
+        $this->avatarUrl = $avatarUrl;
     }
 
     /**

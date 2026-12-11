@@ -146,6 +146,8 @@ Filters is a concept page in Validation's shape rather than a features page, bec
 A column's `color()` comes from tables' own `HasColor`, not support's, so it lives on Column features and links Colors only for the values it takes; its `icon()` lives on each column's page, because on an `IconColumn` the icon is the cell, while on a `TextColumn` it sits beside the text.
 `summarize()` lives on Summaries, though the column kind declares it, as Validation holds a field's constraints, because every example there needs it.
 An editable column takes `options()`, `step()` and a toggle's colors from the field's traits and names them linked to the field's page, since a field comes before a column and a second explanation drifts; `ViewColumn` is a section of Custom columns, as `ViewField` and `View` are.
+A custom filter has no page of its own, unlike a custom column: no maker or base class makes one, since it is a `Filter` with a form of its own, so its names (`form()`, `query()` reading `$data`, the indicators) are Filters' common features.
+A sort closure receives its direction as `asc` or `desc`, which Doctrine deprecates in `addOrderBy()`, so the examples hand it through `SortDirections::from()`: a ternary over the global `SortDirection` enum is string matching an example should not hold, and once pasted into a namespaced class the bare enum name resolves in that namespace and fails at the first sort.
 
 ## Why each Twig tag has a page of its own
 

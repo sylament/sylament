@@ -1172,6 +1172,36 @@ extras:
       - name: relationship
         type: Relationship
         description: The relationship the record is associated through, its owner and association; the closure runs once for each record picked in the modal's select, which $record holds, in place of the default write, and what it returns is ignored.
+  'AttachAction::recordSelect':
+    class: Sylament\Actions\AttachAction
+    names:
+      - name: select
+        type: Select
+        description: The modal's select of the records to attach, named recordId, required, searchable and listing the records the owner is not related to yet, to configure; the closure returns it, a select of its own named recordId, or nothing to keep it. Only a parameter named $select receives it, never one typed Select under another name.
+  'AttachAction::recordSelectOptionsQuery':
+    class: Sylament\Actions\AttachAction
+    names:
+      - name: query
+        type: QueryBuilder
+        description: The query that finds the records the owner is not related to yet, under the alias record, to add conditions to, which a parameter typed QueryBuilder receives too; the closure returns it, a query of its own under the alias record, or nothing to keep it. The picked records are looked up through it as well, so the select refuses a record it leaves out as an invalid choice.
+      - name: search
+        type: 'string|null'
+        description: The text the user typed into the select's search box, or null when the query lists a preloaded select's options, reads the label of a picked option or looks up the picked records.
+  'AssociateAction::recordSelect':
+    class: Sylament\Actions\AssociateAction
+    names:
+      - name: select
+        type: Select
+        description: The modal's select of the records to associate, named recordId, required, searchable and listing the records the owner does not hold yet, to configure; the closure returns it, a select of its own named recordId, or nothing to keep it. Only a parameter named $select receives it, never one typed Select under another name.
+  'AssociateAction::recordSelectOptionsQuery':
+    class: Sylament\Actions\AssociateAction
+    names:
+      - name: query
+        type: QueryBuilder
+        description: The query that finds the records the owner does not hold yet, another owner's included, under the alias record, to add conditions to, which a parameter typed QueryBuilder receives too; the closure returns it, a query of its own under the alias record, or nothing to keep it. The picked records are looked up through it as well, so the select refuses a record it leaves out as an invalid choice.
+      - name: search
+        type: 'string|null'
+        description: The text the user typed into the select's search box, or null when the query lists a preloaded select's options, reads the label of a picked option or looks up the picked records.
   'CreateAction::createAnotherAction':
     class: Sylament\Actions\CreateAction
     names:

@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Doctrine\ORM\QueryBuilder;
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
+use Sylament\Actions\AssociateAction;
+use Sylament\Actions\AttachAction;
 use Sylament\Actions\CreateAction;
 use Sylament\Actions\EditAction;
 use Sylament\Actions\ReplicateAction;
@@ -472,6 +474,12 @@ describe('the data file of the docs', function (): void {
             $component->mountAction($name, context: ['table' => true]);
             $component->mountedActionsData[0] = ['recordId' => $pick];
             $component->callMountedAction();
+        };
+        // Their options query runs on each search of their modal's select, so the driver sets its own on the host's
+        // action and asks the action's record select for the options a typed search finds, with no modal mounted.
+        $relationSearch = function (string $host, object $owner, string $relation, string $name, Closure $optionsQuery, string $search): void {
+            $component = $this->createLiveComponent($host, $host::props($this->entityManager(), $owner, $relation))->component();
+            $component->getTable()->getAction($name)->recordSelectOptionsQuery($optionsQuery)->getRecordSelect()->getSearchResults($search);
         };
         $drivers = [
             'Select::getSearchResultsUsing' => function (): array {
@@ -1621,6 +1629,42 @@ describe('the data file of the docs', function (): void {
                 $relationTable(AssociableRelationTable::class, $kew, 'seedlings', 'associate', static function (mixed $relationship) use (&$received): void {
                     $received = ['relationship' => $relationship];
                 }, (string) $nettle->id);
+
+                return $received;
+            },
+            // `$select` is typed mixed, so only its name fills it.
+            'AttachAction::recordSelect' => static function (): array {
+                $received = [];
+                AttachAction::make()->recordSelect(static function (mixed $select) use (&$received): void {
+                    $received = ['select' => $select];
+                })->getRecordSelect();
+
+                return $received;
+            },
+            // `$search` typed string proves a search hands over its text; the other callers hand over null.
+            'AttachAction::recordSelectOptionsQuery' => function () use ($relationSearch): array {
+                $received = [];
+                $this->seed($kew = new Garden('Kew'), new Plant('Basil'));
+                $relationSearch(AttachableRelationTable::class, $kew, 'plants', 'attach', static function (mixed $query, string $search) use (&$received): void {
+                    $received = ['query' => $query, 'search' => $search];
+                }, 'Ba');
+
+                return $received;
+            },
+            'AssociateAction::recordSelect' => static function (): array {
+                $received = [];
+                AssociateAction::make()->recordSelect(static function (mixed $select) use (&$received): void {
+                    $received = ['select' => $select];
+                })->getRecordSelect();
+
+                return $received;
+            },
+            'AssociateAction::recordSelectOptionsQuery' => function () use ($relationSearch): array {
+                $received = [];
+                $this->seed($kew = new Garden('Kew'), new Seedling('Nettle'));
+                $relationSearch(AssociableRelationTable::class, $kew, 'seedlings', 'associate', static function (mixed $query, string $search) use (&$received): void {
+                    $received = ['query' => $query, 'search' => $search];
+                }, 'Ne');
 
                 return $received;
             },

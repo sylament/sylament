@@ -62,6 +62,9 @@
 - label: Actions
   pages:
     - actions/modals
+- label: Notifications
+  pages:
+    - notifications/notification
 - label: Support
   pages:
     - support/utility-injection

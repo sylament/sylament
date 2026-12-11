@@ -35,6 +35,8 @@ It has no code: a decision to adopt is not made from a fragment of a form, and t
 It lists the packages, not the pages: a list of every page repeats the sidebar and grows with each page, while a line per package, with what an application builds with it and its Composer name, explains how Sylament is split, which a developer without a panel needs.
 A package with code but no page keeps its line unlinked, with no marker, and gains the link with its first page; `infolists` and `widgets` get no line until they have code, because a line would describe what their empty bundles do not do.
 A package overview's first sentence holds the same two facts, and its list of pages follows the sidebar under a heading that names what it lists; that list takes no example, because it explains no name a preview could show.
+A package of one page, such as notifications, whose application builds one class and writes one tag, has no overview, because the overview would list that one page and repeat its opening.
+Other pages link the component page, so their links stay put when a second page joins and the overview is written then, while a single page at the overview's path would split and move every anchor.
 
 ## Why Installation, Coming from Filament and the forms overview read as they do
 

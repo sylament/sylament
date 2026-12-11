@@ -43,6 +43,12 @@
       pages:
         - tables/columns
         - tables/text-column
+        - tables/icon-column
+        - tables/image-column
+        - tables/color-column
+        - tables/select-column
+        - tables/toggle-column
+        - tables/checkbox-column
         - tables/custom-columns
 - label: Schemas
   pages:

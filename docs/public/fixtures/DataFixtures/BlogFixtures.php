@@ -60,7 +60,7 @@ final class BlogFixtures
             ['Relations between entities', 1, [3, 1], 'draft', '2026-03-09 09:00:00', 60, false],
             ['Forms and validation', 2, [1, 2, 0], 'in_review', '2026-03-16 09:00:00', 640, true],
             ['Shipping a Symfony application', 3, [1, 4], 'draft', '2026-03-23 09:00:00', 25, false],
-        ] as [$title, $author, $tagIndexes, $status, $publishedAt, $views, $featured]) {
+        ] as $row => [$title, $author, $tagIndexes, $status, $publishedAt, $views, $featured]) {
             $post = new Post();
             $post->setTitle($title);
             $post->setAuthor($authors[$author]);
@@ -68,6 +68,7 @@ final class BlogFixtures
             $post->setPublishedAt(new DateTimeImmutable($publishedAt));
             $post->setViews($views);
             $post->setFeatured($featured);
+            $post->setPosition($row + 1);
 
             foreach ($tagIndexes as $index) {
                 $post->addTag($tags[$index]);

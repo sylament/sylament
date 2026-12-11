@@ -869,3 +869,120 @@ extras:
       - name: action
         type: Action
         description: The action of the button that applies the user's choices in a deferred column manager, to configure; the closure returns it, or nothing to keep it.
+  'Table::recordUrl':
+    class: Sylament\Tables\Table
+    names:
+      - name: record
+        type: 'object|array'
+        description: The record of a row on the page, which a parameter typed with its class receives too; the closure returns the URL the row's cells link to, or null for no link.
+  'Table::openRecordUrlInNewTab':
+    class: Sylament\Tables\Table
+    names:
+      - name: record
+        type: 'object|array'
+        description: The record of a row on the page, which a parameter typed with its class receives too; the closure returns true to open the row's link in a new tab.
+  'Table::extraRecordLinkAttributes':
+    class: Sylament\Tables\Table
+    names:
+      - name: record
+        type: 'object|array'
+        description: The record of a row that links to a URL, which a parameter typed with its class receives too; the closure returns the attributes to add to the row's links, keyed by name.
+  'Table::recordAction':
+    class: Sylament\Tables\Table
+    names:
+      - name: record
+        type: 'object|array'
+        description: The record of a row on the page, which a parameter typed with its class receives too; the closure returns the name of the action a click on the row runs, a table action's or a live action's of the host, or null for none.
+  'Table::recordClasses':
+    class: Sylament\Tables\Table
+    names:
+      - name: record
+        type: 'object|array'
+        description: The record of a row on the page, which a parameter typed with its class receives too; the closure returns the classes to add to the row, as a string, a list or a map of class to condition.
+  'Table::recordTitle':
+    class: Sylament\Tables\Table
+    names:
+      - name: record
+        type: object
+        description: A record the table lists, never an array row of records(), which a parameter typed with its class receives too; the closure returns the title a row action and the reorder handle name the record by.
+  'Table::reorderRecordsTriggerAction':
+    class: Sylament\Tables\Table
+    names:
+      - name: action
+        type: Action
+        description: The action of the button that switches the reordering on and off, to configure; the closure returns it, or nothing to keep it.
+      - name: isReordering
+        type: bool
+        description: True while the user reorders the rows, when the button switches the reordering off.
+  'Table::beforeReordering':
+    class: Sylament\Tables\Table
+    names:
+      - name: order
+        type: array
+        description: The keys of the records in their new order, each as text and not yet checked against the table's query; the closure runs before any position is written, and what it returns is ignored.
+  'Table::afterReordering':
+    class: Sylament\Tables\Table
+    names:
+      - name: order
+        type: array
+        description: The keys of the records in their new order, each as text, a key the table's query does not answer for included; the closure runs once the new positions are written, and what it returns is ignored.
+  'Table::checkIfRecordIsSelectableUsing':
+    class: Sylament\Tables\Table
+    names:
+      - name: record
+        type: 'object|array'
+        description: A record the table lists, on the page or behind its Select all, or one a bulk action is about to receive, which a parameter typed with its class receives too; the closure returns false to keep it out of the selection.
+  'Table::filtersTriggerAction':
+    class: Sylament\Tables\Table
+    names:
+      - name: action
+        type: Action
+        description: The action of the button that opens the filters, to configure; the closure returns it, or nothing to keep it.
+  'Table::filtersApplyAction':
+    class: Sylament\Tables\Table
+    names:
+      - name: action
+        type: Action
+        description: The action of the button that applies the user's changes in a deferred filters form, to configure; the closure returns it, or nothing to keep it.
+  'Table::filtersRemoveAllAction':
+    class: Sylament\Tables\Table
+    names:
+      - name: action
+        type: Action
+        description: The action of the button after the filter indicators that removes each filter whose indicators can all be removed and clears the searches, to configure; the closure returns it, or nothing to keep it.
+  'BaseFilter::query':
+    class: Sylament\Tables\Filters\BaseFilter
+    names:
+      - name: query
+        type: QueryBuilder
+        description: The table's query, to add the filter's conditions to; what the closure returns is ignored.
+      - name: data
+        type: array
+        description: The filter's applied state, keyed by its form's field names (isActive on a filter without form(), value or values on a select or ternary filter), and empty while it holds none.
+  'BaseFilter::baseQuery':
+    class: Sylament\Tables\Filters\BaseFilter
+    names:
+      - name: query
+        type: QueryBuilder
+        description: The table's query before any filter's query() runs, also when the table reads one row's record back, to add the filter's conditions to; what the closure returns is ignored.
+      - name: data
+        type: array
+        description: The filter's applied state, keyed by its form's field names (isActive on a filter without form(), value or values on a select or ternary filter), and empty while it holds none.
+  'BaseFilter::indicateUsing':
+    class: Sylament\Tables\Filters\BaseFilter
+    names:
+      - name: data
+        type: array
+        description: The filter's applied state, keyed by its form's field names; the closure returns the indicator's text, an Indicator, or a list of them, a string key naming the field that removing its indicator clears.
+  'BaseFilter::indicator':
+    class: Sylament\Tables\Filters\BaseFilter
+    names:
+      - name: data
+        type: array
+        description: The filter's applied state, keyed by its form's field names; the closure returns what the filter's indicator shows in place of its label.
+  'BaseFilter::modifyFormFieldUsing':
+    class: Sylament\Tables\Filters\BaseFilter
+    names:
+      - name: field
+        type: Field
+        description: The field the filter builds, a Checkbox or Toggle named isActive, or a Select named value or values on a select or ternary filter, which a parameter typed with its class receives too; the closure returns the field to show, or nothing to keep it.

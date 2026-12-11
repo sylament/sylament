@@ -396,7 +396,7 @@ describe('the data file of the docs', function (): void {
 
             return [$host, $larder];
         };
-        // A table builds its grouping and column manager actions, running each modifier, as its template asks for them.
+        // A table builds its grouping, column manager and filters actions, running each modifier, as its template asks for them.
         $tableAction = static function (string $method, string $getter): array {
             $received = [];
             Table::make(new SummarizerMountHost())->{$method}(static function (mixed $action) use (&$received): void {
@@ -404,6 +404,25 @@ describe('the data file of the docs', function (): void {
             })->{$getter}();
 
             return $received;
+        };
+        // A row's closures run as the table renders its rows, or as the host reorders or selects its records, so a driver
+        // seeds a jar, configures a host that lists the jars, and renders its table or calls the host.
+        $listedJars = function (Closure $configure) use ($tableHost): array {
+            $this->seed($jar = new LarderJar('Plums'));
+            $jars = $this->entityManager()->createQueryBuilder()->select('jar')->from(LarderJar::class, 'jar');
+
+            return [$tableHost(static fn(Table $table): Table => $configure($table->query($jars)->columns([TextColumn::make('label')]))), $jar];
+        };
+        $renderedJars = function (Closure $configure) use ($listedJars): void {
+            [$host] = $listedJars($configure);
+            $this->renderViewComponent($host->getTable());
+        };
+        // A filter's query and indicator closures read the state the host applied, which the driver sets as the user's choice would.
+        $activeFilter = static function (Filter $filter) use ($listedJars): InteractsWithTable {
+            [$host] = $listedJars(static fn(Table $table): Table => $table->filters([$filter]));
+            $host->tableFilters = ['sealed' => ['isActive' => true]];
+
+            return $host;
         };
         $drivers = [
             'Select::getSearchResultsUsing' => function (): array {
@@ -1210,6 +1229,169 @@ describe('the data file of the docs', function (): void {
             },
             'Table::columnManagerTriggerAction' => static fn(): array => $tableAction('columnManagerTriggerAction', 'getColumnManagerTriggerAction'),
             'Table::columnManagerApplyAction' => static fn(): array => $tableAction('columnManagerApplyAction', 'getColumnManagerApplyAction'),
+            // `$record` is typed mixed in every row closure, so only its name fills it, never the jar the table also hands over by its class.
+            'Table::recordUrl' => static function () use ($renderedJars): array {
+                $received = [];
+                $url = static function (mixed $record) use (&$received): string {
+                    $received = ['record' => $record];
+
+                    return '/jars';
+                };
+                $renderedJars(static fn(Table $table): Table => $table->recordUrl($url));
+
+                return $received;
+            },
+            'Table::openRecordUrlInNewTab' => static function () use ($renderedJars): array {
+                $received = [];
+                $condition = static function (mixed $record) use (&$received): bool {
+                    $received = ['record' => $record];
+
+                    return true;
+                };
+                $renderedJars(static fn(Table $table): Table => $table->recordUrl('/jars')->openRecordUrlInNewTab($condition));
+
+                return $received;
+            },
+            // A row's link attributes are read only for a row that links somewhere.
+            'Table::extraRecordLinkAttributes' => static function () use ($renderedJars): array {
+                $received = [];
+                $attributes = static function (mixed $record) use (&$received): array {
+                    $received = ['record' => $record];
+
+                    return ['data-jar' => 'plums'];
+                };
+                $renderedJars(static fn(Table $table): Table => $table->recordUrl('/jars')->extraRecordLinkAttributes($attributes));
+
+                return $received;
+            },
+            'Table::recordAction' => static function () use ($renderedJars): array {
+                $received = [];
+                $action = static function (mixed $record) use (&$received): string {
+                    $received = ['record' => $record];
+
+                    return 'openJar';
+                };
+                $renderedJars(static fn(Table $table): Table => $table->recordAction($action));
+
+                return $received;
+            },
+            'Table::recordClasses' => static function () use ($renderedJars): array {
+                $received = [];
+                $classes = static function (mixed $record) use (&$received): string {
+                    $received = ['record' => $record];
+
+                    return 'jar-row';
+                };
+                $renderedJars(static fn(Table $table): Table => $table->recordClasses($classes));
+
+                return $received;
+            },
+            // The reorder handle of each row is labeled with the record's title while the user reorders the rows.
+            'Table::recordTitle' => function () use ($listedJars): array {
+                $received = [];
+                $title = static function (mixed $record) use (&$received): string {
+                    $received = ['record' => $record];
+
+                    return 'Plums';
+                };
+                [$host] = $listedJars(static fn(Table $table): Table => $table->reorderable('position')->recordTitle($title));
+                $host->isTableReordering = true;
+                $this->renderViewComponent($host->getTable());
+
+                return $received;
+            },
+            'Table::reorderRecordsTriggerAction' => static function () use ($renderedJars): array {
+                $received = [];
+                $trigger = static function (mixed $action, bool $isReordering) use (&$received): void {
+                    $received = ['action' => $action, 'isReordering' => $isReordering];
+                };
+                $renderedJars(static fn(Table $table): Table => $table->reorderable('position')->reorderRecordsTriggerAction($trigger));
+
+                return $received;
+            },
+            // The host writes the order the user dragged into the reorder column, between the two closures.
+            'Table::beforeReordering' => static function () use ($listedJars): array {
+                $received = [];
+                $callback = static function (array $order) use (&$received): void {
+                    $received = ['order' => $order];
+                };
+                [$host, $jar] = $listedJars(static fn(Table $table): Table => $table->reorderable('position')->beforeReordering($callback));
+                $host->reorderTable([(string) $jar->id]);
+
+                return $received;
+            },
+            'Table::afterReordering' => static function () use ($listedJars): array {
+                $received = [];
+                $callback = static function (array $order) use (&$received): void {
+                    $received = ['order' => $order];
+                };
+                [$host, $jar] = $listedJars(static fn(Table $table): Table => $table->reorderable('position')->afterReordering($callback));
+                $host->reorderTable([(string) $jar->id]);
+
+                return $received;
+            },
+            'Table::checkIfRecordIsSelectableUsing' => static function () use ($listedJars): array {
+                $received = [];
+                $callback = static function (mixed $record) use (&$received): bool {
+                    $received = ['record' => $record];
+
+                    return true;
+                };
+                [$host] = $listedJars(static fn(Table $table): Table => $table->checkIfRecordIsSelectableUsing($callback));
+                $host->getAllSelectableTableRecordKeys();
+
+                return $received;
+            },
+            'Table::filtersTriggerAction' => static fn(): array => $tableAction('filtersTriggerAction', 'getFiltersTriggerAction'),
+            'Table::filtersApplyAction' => static fn(): array => $tableAction('filtersApplyAction', 'getFiltersApplyAction'),
+            'Table::filtersRemoveAllAction' => static fn(): array => $tableAction('filtersRemoveAllAction', 'getFiltersRemoveAllAction'),
+            // `$state` names the same array as `$data`, so the driver takes `$data` alone, as the extras list it.
+            'BaseFilter::query' => static function () use ($activeFilter): array {
+                $received = [];
+                $activeFilter(Filter::make('sealed')->query(static function (mixed $query, array $data) use (&$received): void {
+                    $received = ['query' => $query, 'data' => $data];
+                }))->getTableRecords();
+
+                return $received;
+            },
+            'BaseFilter::baseQuery' => static function () use ($activeFilter): array {
+                $received = [];
+                $activeFilter(Filter::make('sealed')->baseQuery(static function (mixed $query, array $data) use (&$received): void {
+                    $received = ['query' => $query, 'data' => $data];
+                }))->getTableRecords();
+
+                return $received;
+            },
+            'BaseFilter::indicateUsing' => static function () use ($activeFilter): array {
+                $received = [];
+                $activeFilter(Filter::make('sealed')->indicateUsing(static function (array $data) use (&$received): string {
+                    $received = ['data' => $data];
+
+                    return 'Sealed';
+                }))->getTable()->getFilterIndicators();
+
+                return $received;
+            },
+            // A plain filter's own indicator asks for its text while the filter is active.
+            'BaseFilter::indicator' => static function () use ($activeFilter): array {
+                $received = [];
+                $activeFilter(Filter::make('sealed')->indicator(static function (array $data) use (&$received): string {
+                    $received = ['data' => $data];
+
+                    return 'Sealed only';
+                }))->getTable()->getFilterIndicators();
+
+                return $received;
+            },
+            // `$field` is typed mixed, so only its name fills it, never the checkbox the filter also hands over by its class.
+            'BaseFilter::modifyFormFieldUsing' => static function (): array {
+                $received = [];
+                Table::make(new SummarizerMountHost())->filters([Filter::make('sealed')->modifyFormFieldUsing(static function (mixed $field) use (&$received): void {
+                    $received = ['field' => $field];
+                })])->getFiltersFormSchema();
+
+                return $received;
+            },
         ];
         $extras = new UtilityInjectionReader()->extras($this->docs);
 

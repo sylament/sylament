@@ -92,6 +92,11 @@
       pages:
         - actions/actions
         - actions/edit-action
+        - actions/delete-action
+        - actions/delete-bulk-action
+        - actions/create-action
+        - actions/view-action
+        - actions/replicate-action
         - actions/action-group
 - label: Notifications
   pages:

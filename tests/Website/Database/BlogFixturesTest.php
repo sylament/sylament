@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\DataFixtures\BlogFixtures;
 use App\Entity\Author;
 use App\Entity\Post;
+use App\Entity\PostSection;
 use App\Entity\Tag;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
@@ -22,7 +23,7 @@ beforeEach(function (): void {
         assert($docs instanceof EntityManager);
 
         $manager = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]), $docs->getConfiguration());
-        new SchemaTool($manager)->createSchema(array_map($manager->getClassMetadata(...), [Author::class, Post::class, Tag::class]));
+        new SchemaTool($manager)->createSchema(array_map($manager->getClassMetadata(...), [Author::class, Post::class, PostSection::class, Tag::class]));
         new BlogFixtures()->load($manager);
 
         return $manager;
@@ -54,7 +55,9 @@ it('seeds the blog in a fixed order', function (): void {
             ->and($post->getStatus())->toBeIn(['draft', 'in_review', 'published']);
     }
 
-    expect(array_values(array_unique(array_map(static fn(Post $post): string => $post->getStatus(), $posts))))->toHaveCount(3);
+    expect(array_values(array_unique(array_map(static fn(Post $post): string => $post->getStatus(), $posts))))->toHaveCount(3)
+        ->and(array_map(static fn(PostSection $section): string => $section->getHeading(), $posts[0]->getSections()->toArray()))->toBe(['Installing Symfony', 'Creating a controller', 'Rendering a template'])
+        ->and(array_sum(array_map(static fn(Post $post): int => $post->getSections()->count(), $posts)))->toBe(3);
 });
 
 it('gives two fresh databases identical rows', function (): void {
@@ -66,6 +69,7 @@ it('gives two fresh databases identical rows', function (): void {
             'tags' => $connection->fetchAllAssociative('SELECT * FROM tag ORDER BY id'),
             'posts' => $connection->fetchAllAssociative('SELECT * FROM post ORDER BY id'),
             'post_tag' => $connection->fetchAllAssociative('SELECT * FROM post_tag ORDER BY post_id, tag_id'),
+            'sections' => $connection->fetchAllAssociative('SELECT * FROM PostSection ORDER BY id'),
         ];
     };
 

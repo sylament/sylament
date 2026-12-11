@@ -16,6 +16,7 @@ use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\Select;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Forms\Uploads\TemporaryUploads;
+use Sylament\Panels\Resources\RelationManagers\RelationGroup;
 use Sylament\Schemas\Components\Group as LayoutGroup;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Components\Tabs;
@@ -49,6 +50,7 @@ use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Forms\FileUploadFixtures;
 use Sylament\Tests\Fixtures\Forms\KeyValueRowsHost;
 use Sylament\Tests\Fixtures\Forms\SelectOptionActionForm;
+use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Sylament\Tests\Fixtures\Schemas\Record\CatalogueCard;
 use Sylament\Tests\Fixtures\Schemas\RecordMappingHost;
 use Sylament\Tests\Fixtures\Schemas\UnnamedSchemaHost;
@@ -299,6 +301,20 @@ describe('the data file of the docs', function (): void {
             'filter' => fn(): Closure => $resolverOf($table()->getFilter('sealed')),
             'group' => fn(): Closure => $resolverOf($table()->getGroup('label')),
             'summarizer' => fn(): Closure => $resolverOf($table()->getColumn('label')->getSummarizers()[0]->query($this->entityManager()->createQueryBuilder()->select('jar')->from(LarderJar::class, 'jar'))),
+            // A list page hands its active tab's closure the query by name as it lists the records, never through the tab's resolver,
+            // so the driver runs that call and answers what the closure received.
+            'list-tab' => function (): Closure {
+                $received = [];
+                Tab::make('Sealed')
+                    ->query(static function (mixed $query) use (&$received): void {
+                        $received = ['query' => $query];
+                    })
+                    ->modifyQuery($this->entityManager()->createQueryBuilder()->select('jar')->from(LarderJar::class, 'jar'));
+
+                return static fn(string $name): ?ClosureParameter => array_key_exists($name, $received) ? ClosureParameter::make($received[$name]) : null;
+            },
+            // An edit page hands a group its record and its class before it asks the group for anything.
+            'relation-group' => fn(): Closure => $resolverOf(RelationGroup::make('Planting', [])->ownerRecord(new Garden('Kew'))->pageClass(EditGarden::class)),
         ];
         $sets = new UtilityInjectionReader()->sets($this->docs);
 
@@ -378,6 +394,15 @@ describe('the data file of the docs', function (): void {
             $this->renderSchemaComponent(Tabs::make('Orders')->tabs([Tab::make('Open')->badge(3)->{$method}(static function (string $badge) use (&$received): void {
                 $received = ['badge' => $badge];
             })]));
+
+            return $received;
+        };
+        // `$badge` is typed string, so a badge that never arrived would throw rather than pass as null.
+        $relationGroupTab = static function (string $method): array {
+            $received = [];
+            RelationGroup::make('Planting', [])->badge(2)->{$method}(static function (string $badge) use (&$received): void {
+                $received = ['badge' => $badge];
+            })->getTabComponent();
 
             return $received;
         };
@@ -952,6 +977,17 @@ describe('the data file of the docs', function (): void {
             'Tab::badgeIcon' => static fn(): array => $tabBadge('badgeIcon'),
             'Tab::badgeIconPosition' => static fn(): array => $tabBadge('badgeIconPosition'),
             'Tab::badgeTooltip' => static fn(): array => $tabBadge('badgeTooltip'),
+            // A group hands its badge to these closures as it builds its tab, which the edit page asks for when it lists more than one registration.
+            'RelationGroup::badgeColor' => static fn(): array => $relationGroupTab('badgeColor'),
+            'RelationGroup::badgeTooltip' => static fn(): array => $relationGroupTab('badgeTooltip'),
+            'RelationGroup::tab' => static function (): array {
+                $received = [];
+                RelationGroup::make('Planting', [])->tab(static function (mixed $tab) use (&$received): void {
+                    $received = ['tab' => $tab];
+                })->getTabComponent();
+
+                return $received;
+            },
             'Wizard::nextAction' => static fn(): array => $wizardAction('nextAction'),
             'Wizard::previousAction' => static fn(): array => $wizardAction('previousAction'),
             // Every nullable name gets a value from the host's search, sort and column search, so a name the closure

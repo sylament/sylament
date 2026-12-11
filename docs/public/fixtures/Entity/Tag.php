@@ -14,7 +14,7 @@ class Tag
     #[ORM\Column]
     public int $id;
 
-    #[ORM\Column]
+    #[ORM\Column(unique: true)]
     private string $name = '';
 
     #[ORM\Column(nullable: true)]

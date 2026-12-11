@@ -238,6 +238,21 @@ sets:
       - name: table
         type: Table
         description: The table the summarizer belongs to.
+  list-tab:
+    title: Names a list page tab's query closure can take
+    names:
+      - name: query
+        type: QueryBuilder
+        description: The query of the records the list shows, to add the tab's conditions to; the closure changes it in place, and what it returns is ignored.
+  relation-group:
+    title: Names a relation group's closure can take
+    names:
+      - name: ownerRecord
+        type: object
+        description: The record of the edit page that shows the group, which a parameter typed with its class receives too; a parameter typed RelationGroup receives the group itself.
+      - name: pageClass
+        type: string
+        description: The class of the page that shows the group.
 extras:
   'Select::getSearchResultsUsing':
     class: Sylament\Forms\Components\Select
@@ -614,6 +629,24 @@ extras:
       - name: badge
         type: 'string|null'
         description: The tab's badge as text, a number cast to a string, or null when the tab has none; the closure returns the badge's tooltip.
+  'RelationGroup::badgeColor':
+    class: Sylament\Panels\Resources\RelationManagers\RelationGroup
+    names:
+      - name: badge
+        type: 'string|null'
+        description: The group's badge as text, a number cast to a string, or null when the group has none; the closure returns the badge's color.
+  'RelationGroup::badgeTooltip':
+    class: Sylament\Panels\Resources\RelationManagers\RelationGroup
+    names:
+      - name: badge
+        type: 'string|null'
+        description: The group's badge as text, a number cast to a string, or null when the group has none; the closure returns the badge's tooltip.
+  'RelationGroup::tab':
+    class: Sylament\Panels\Resources\RelationManagers\RelationGroup
+    names:
+      - name: tab
+        type: Tab
+        description: The tab the edit page shows the group under when it lists more than one relation manager or group, made from the group's label, badge and icon, to configure; the closure returns it, a tab of its own, or nothing to keep it.
   'Wizard::nextAction':
     class: Sylament\Schemas\Components\Wizard
     names:

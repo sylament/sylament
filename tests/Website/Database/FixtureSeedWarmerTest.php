@@ -56,7 +56,7 @@ it('records the schema, the seed and the mapped tables', function (): void {
         $fixtures['seed'],
     ));
 
-    expect($inserts)->toBe(['Author' => 4, 'Tag' => 5, 'Post' => 12, 'post_tag' => 22]);
+    expect($inserts)->toBe(['Author' => 4, 'Tag' => 5, 'Post' => 12, 'PostSection' => 3, 'post_tag' => 22]);
 });
 
 it("warms beside Doctrine's metadata warmer in the image's warm-up", function (): void {

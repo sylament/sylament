@@ -6,6 +6,7 @@ namespace App\DataFixtures;
 
 use App\Entity\Author;
 use App\Entity\Post;
+use App\Entity\PostSection;
 use App\Entity\Tag;
 use DateTimeImmutable;
 use Doctrine\Persistence\ObjectManager;
@@ -47,6 +48,8 @@ final class BlogFixtures
             $tags[] = $tag;
         }
 
+        $posts = [];
+
         foreach ([
             ['Getting started with Symfony', 0, [0, 1], 'published', '2026-01-05 09:00:00', 1520, true],
             ['Twig templates in depth', 1, [2], 'published', '2026-01-12 09:00:00', 980, false],
@@ -75,6 +78,20 @@ final class BlogFixtures
             }
 
             $manager->persist($post);
+            $posts[] = $post;
+        }
+
+        foreach ([
+            ['Installing Symfony', 'Create the project with the Symfony CLI, then start its local web server.'],
+            ['Creating a controller', 'A controller is a PHP method that turns a request into a response.'],
+            ['Rendering a template', 'The controller renders a Twig template and returns the HTML as its response.'],
+        ] as $row => [$heading, $body]) {
+            $section = new PostSection();
+            $section->setHeading($heading);
+            $section->setBody($body);
+            $section->setPosition($row + 1);
+            $posts[0]->addSection($section);
+            $manager->persist($section);
         }
 
         $manager->flush();

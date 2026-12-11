@@ -17,6 +17,7 @@ use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderCrock;
 use Sylament\Tests\Fixtures\Entity\Lighthouse;
+use Sylament\Tests\Fixtures\Entity\LighthouseLog;
 use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\QuayMooring;
@@ -119,6 +120,14 @@ describe('the modal', function (): void {
         $tester->fillForm(['code' => 'STAR', 'slug' => 'star'])->callMountedAction();
 
         expect($this->reload(new CappedHeadline('STAR')))->toBeRecord(title: 'Moon');
+    });
+
+    it('creates from a clone of the action, writing what its form holds and handing the record to its own after()', function (): void {
+        $this->createLiveComponent(RecordActionsHost::class)
+            ->callAction('createCloned', data: ['keeper' => 'Ada']);
+
+        expect(array_map(static fn(LighthouseLog $log): string => $log->keeper, $this->entityManager()->getRepository(LighthouseLog::class)->findAll()))->toBe(['Ada'])
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe(['after() received the log kept by Ada']);
     });
 
     it("creates beside a page's record without writing into it", function (): void {

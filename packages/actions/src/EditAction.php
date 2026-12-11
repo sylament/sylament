@@ -29,7 +29,7 @@ class EditAction extends Action
 
         $this->label(new TranslatableMessage('edit.single.label', [], 'sylament-actions'));
 
-        $this->modalHeading(fn(): TranslatableMessage => ($title = $this->getRecordTitle()) === null
+        $this->modalHeading(static fn(EditAction $action): TranslatableMessage => ($title = $action->getRecordTitle()) === null
             ? new TranslatableMessage('edit.single.modal.heading_bare', [], 'sylament-actions')
             : new TranslatableMessage('edit.single.modal.heading', ['label' => $title], 'sylament-actions'));
 
@@ -41,17 +41,17 @@ class EditAction extends Action
 
         $this->icon($this->resolveIcon(ActionsIconAlias::EDIT_ACTION, 'heroicons:pencil-square-20-solid'));
 
-        $this->fillForm(fn(Schema $schema): array => $this->getRecordDataForFill($schema, $this->getRecordForFill()));
+        $this->fillForm(static fn(EditAction $action, Schema $schema): array => $action->getRecordDataForFill($schema, $action->getRecordForFill()));
 
-        $this->action(function (): void {
-            $record = $this->getRecordOrFail();
+        $this->action(static function (EditAction $action): void {
+            $record = $action->getRecordOrFail();
 
-            $schema = $this->getMountedSchema()
-                ?? throw new LogicException(sprintf('The action [%s] edits a record through a form, but none resolved — declare schema([...]) or host it where a resolver answers.', $this->getName()));
+            $schema = $action->getMountedSchema()
+                ?? throw new LogicException(sprintf('The action [%s] edits a record through a form, but none resolved — declare schema([...]) or host it where a resolver answers.', $action->getName()));
 
-            $this->process($this->updateRecord(...), ['record' => $record, 'schema' => $schema, 'form' => $schema]);
+            $action->process($action->updateRecord(...), ['record' => $record, 'schema' => $schema, 'form' => $schema]);
 
-            $this->success();
+            $action->success();
         });
     }
 

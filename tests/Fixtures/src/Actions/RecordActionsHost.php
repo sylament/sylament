@@ -28,6 +28,7 @@ use Sylament\Tests\Fixtures\Entity\ClaspedLocket;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderCrock;
 use Sylament\Tests\Fixtures\Entity\Lighthouse;
+use Sylament\Tests\Fixtures\Entity\LighthouseLog;
 use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\QuayMooring;
@@ -43,10 +44,11 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * by name: creates over `CappedHeadline` and the key-shaped entities, creates that join the
  * first seeded owner's collection through their own `relationship()`, an edit and a view
  * bound by `recordKey` to a `Product`, a create naming no record class, and the variants
- * each case needs. It routes the `CappedHeadline` actions named `linked…` to a page,
- * answers the `CappedHeadline` keyed `PAGE` as the record of `createBesidePage`, the first
- * `Larder`'s crocks as the relationship of `createCrockByHost`, and a schema for
- * `viewResolved`.
+ * each case needs. It answers `createCloned` (over `LighthouseLog`, recording what its
+ * `after()` received) and `editProductCloned` as clones of the actions it built. It routes
+ * the `CappedHeadline` actions named `linked…` to a page, answers the `CappedHeadline` keyed
+ * `PAGE` as the record of `createBesidePage`, the first `Larder`'s crocks as the
+ * relationship of `createCrockByHost`, and a schema for `viewResolved`.
  */
 #[AsLiveComponent(name: 'Actions:RecordActionsHost', template: '@Fixtures/actions/RecordActionsHost.html.twig')]
 class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
@@ -134,6 +136,17 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
         return CreateAction::make('createBesidePage')
             ->recordClass(CappedHeadline::class)
             ->schema($this->headlineFields());
+    }
+
+    public function createClonedAction(): CreateAction
+    {
+        return CreateAction::make('createCloned')
+            ->recordClass(LighthouseLog::class)
+            ->schema([TextInput::make('keeper')])
+            ->after(function (?LighthouseLog $record): void {
+                $this->log->record('after() received the log kept by ' . ($record->keeper ?? 'nobody'));
+            })
+            ->getClone();
     }
 
     public function createClasslessAction(): CreateAction
@@ -287,6 +300,14 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
         return EditAction::make('editProduct')
             ->recordTitleAttribute('name')
             ->schema([TextInput::make('name')]);
+    }
+
+    public function editProductClonedAction(): EditAction
+    {
+        return EditAction::make('editProductCloned')
+            ->recordTitleAttribute('name')
+            ->schema([TextInput::make('name')])
+            ->getClone();
     }
 
     public function editUsingAction(): EditAction

@@ -73,7 +73,7 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 | [`badge()` / `button()` / `grouped()` / `iconButton()` / `link()` and the `is*()` predicates](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [diverges](#the-view-switch-renders-through-twig-templates-not-tohtml-fast-paths) |
 | [`shouldClearRecordAfter()` / `clearRecordAfter()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [diverges](#the-base-shouldclearrecordafter-answers-false-without-filaments-unsaved-record-arm) |
 | [`getContext()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [diverges](#getcontext-drops-the-record-model-gate) |
-| [`getClone()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [action-group.md](action-group.md#getclone-rebuilds-the-flat-map-from-the-cloned-members-rather-than-cloning-it-separately) |
+| [`getClone()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [action-group.md](action-group.md#getclone-rebuilds-the-flat-map-from-the-cloned-members-rather-than-cloning-it-separately) · [diverges](#a-closure-an-action-stores-on-itself-takes-the-action-as-a-parameter-so-a-clone-runs-on-itself) |
 | [`toArray()` / `fromArray()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [diverges](#the-serialized-enum-values-flatten-to-scalars-and-a-scalableicon-crosses-unflattened) · [semantics](#the-serialized-key-list-drops-alpineclickhandler-and-shouldposttourl) · [semantics](#fromarray-restores-only-the-five-built-in-templates) · [semantics](#fromarray-degrades-a-to-dispatch-with-no-target-component-to-a-plain-dispatch) |
 | [`nestingIndex()` / `getNestingIndex()` / `parentAction()` / `getParentAction()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [diverges](#getcontext-drops-the-record-model-gate) |
 | [`getLiveComponentCallMountedActionName()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) (`getLivewireCallMountedActionName()`) | done | — | [can-open-modal.md](can-open-modal.md) |
@@ -313,10 +313,19 @@ Doctrine has no flag meaning "this record has a row" ([the same gap](../schemas/
 ### `fillForm()` forwards the mounted schema, and `mount()` clears no visibility cache
 
 Filament's `mount()` evaluates the mount closure inside a `try`/`finally` that calls `clearVisibilityCache()`; the port has no visibility cache, so its `mount()` only evaluates the closure.
-Filament's `fillForm()` closure declares `Action $action, ?Schema $schema` and calls `$action->evaluate($data)`; the port's declares `?Schema $schema` and calls `$this->evaluate($data, ['form' => $schema, 'schema' => $schema])`.
-The captured `$this` is the action an `$action` parameter would receive, because [`Invoker::call()`](../../../packages/support/src/Evaluation/Invoker.php) never rebinds a closure and `mount()` evaluates the stored closure through the instance that stored it; unlike an untyped `$action`, it is typed for PHPStan.
+Filament's `fillForm()` closure is `static`, declares `Action $action, ?Schema $schema` and calls `$action->evaluate($data)`; the port's declares the same and calls `$action->evaluate($data, ['form' => $schema, 'schema' => $schema])`.
+The parameter, never a captured `$this`, is what lets a clone fill from its own record ([diverges](#a-closure-an-action-stores-on-itself-takes-the-action-as-a-parameter-so-a-clone-runs-on-itself)).
 The `form` and `schema` injections let `fillForm(fn (Schema $schema) => …)` read the modal's own schema, which the port's fill closures need because they read the record through [`Schema::getStateFromRecord()`](../schemas/belongs-to-record.md) where Filament's call `$record->attributesToArray()`.
 Without them, a `Schema` parameter resolves by name to the containing schema through `resolveDefaultClosureDependencyForEvaluationByName()`: the page's form on a record page, and `null` on a table row or a page header.
+
+### A closure an action stores on itself takes the action as a parameter, so a clone runs on itself
+
+`getClone()` is a shallow `clone`, as Filament's is, and [`Invoker::call()`](../../../packages/support/src/Evaluation/Invoker.php) never rebinds a closure, so a closure that captured `$this` keeps acting on the action it was cloned from.
+A host that mounts a clone (the docs site's action host mounts a clone of the action its example file returns) would then fill and write through the original, whose `data()` is empty and whose record the mount never bound.
+A create would persist a record without the form's values (an `after()` hook seeing no record), an edit bound by its key would refuse at mount for want of a bound record, and a replicate would save an unchanged copy.
+So `fillForm()`'s mount closure takes `Action $action`, as Filament's does, and every closure `CreateAction`, `EditAction` and `ReplicateAction` store in `setUp()` (label, modal heading, footer actions, fill, `action()` body) is `static` and takes its own class as `$action`, where Filament's capture `$this`.
+The `action` evaluation identifier hands the parameter whichever instance evaluates the closure.
+Pinned by a clone case in each of the three classes' tests.
 
 ### `data()` checks the mutated array and keeps the unmutated one
 

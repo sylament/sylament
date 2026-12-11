@@ -101,6 +101,18 @@ describe('the modal', function (): void {
             ->and($this->reload($lamp))->toBeRecord(name: 'Vase');
     });
 
+    it('fills from and saves a record bound by its key through a clone of the action', function (): void {
+        $this->seed($lamp = new Product('Lamp'));
+
+        $this->createLiveComponent(RecordActionsHost::class)
+            ->call('mountAction', ['name' => 'editProductCloned', 'context' => ['recordKey' => (string) $lamp->id]])
+            ->assertSchemaStateSet(['name' => 'Lamp'])
+            ->fillForm(['name' => 'Vase'])
+            ->callMountedAction();
+
+        expect($this->reload($lamp))->toBeRecord(name: 'Vase');
+    });
+
     it('fills from an array record and refuses to write one, advising using()', function (): void {
         $tester = $this->createLiveComponent(RecordActionsHost::class)
             ->mountAction('editArray')

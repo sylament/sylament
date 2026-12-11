@@ -134,6 +134,15 @@ describe('the write', function (): void {
             ->and($this->reload($sun))->toBeRecord(title: 'Sun');
     });
 
+    it("saves the modal's values as a new row through a clone of the action", function (): void {
+        $this->seed(new Article('Sun'));
+
+        $this->createLiveComponent(ReplicateHost::class)
+            ->callAction('replicateCloned', data: ['title' => 'Moon']);
+
+        expect(array_map(static fn(Article $article): string => $article->title, $this->entityManager()->getRepository(Article::class)->findBy([], ['id' => 'ASC'])))->toBe(['Sun', 'Moon']);
+    });
+
     it('copies a record through a confirmation-shaped modal when it declares no schema', function (): void {
         $this->seed(new Article('Sun'));
 

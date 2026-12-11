@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Actions\Concerns;
 
 use Closure;
+use Sylament\Actions\Action;
 use Sylament\Schemas\Schema;
 
 trait CanBeMounted
@@ -31,8 +32,8 @@ trait CanBeMounted
      */
     public function fillForm(array|Closure|null $data): static
     {
-        $this->mountUsing(function (?Schema $schema) use ($data): void {
-            $schema?->fill($this->evaluate($data, ['form' => $schema, 'schema' => $schema]));
+        $this->mountUsing(static function (Action $action, ?Schema $schema) use ($data): void {
+            $schema?->fill($action->evaluate($data, ['form' => $schema, 'schema' => $schema]));
         });
 
         return $this;

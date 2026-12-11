@@ -43,17 +43,17 @@ class CreateAction extends Action
     {
         parent::setUp();
 
-        $this->label(fn(): TranslatableMessage => ($label = $this->getRecordLabel()) === null
+        $this->label(static fn(CreateAction $action): TranslatableMessage => ($label = $action->getRecordLabel()) === null
             ? new TranslatableMessage('create.single.label_bare', [], 'sylament-actions')
             : new TranslatableMessage('create.single.label', ['label' => $label], 'sylament-actions'));
 
-        $this->modalHeading(fn(): TranslatableMessage => ($label = $this->getTitleCaseRecordLabel()) === null
+        $this->modalHeading(static fn(CreateAction $action): TranslatableMessage => ($label = $action->getTitleCaseRecordLabel()) === null
             ? new TranslatableMessage('create.single.modal.heading_bare', [], 'sylament-actions')
             : new TranslatableMessage('create.single.modal.heading', ['label' => $label], 'sylament-actions'));
 
         $this->modalSubmitActionLabel(new TranslatableMessage('create.single.modal.actions.create.label', [], 'sylament-actions'));
 
-        $this->extraModalFooterActions(fn(): array => $this->canCreateAnother() ? [$this->getCreateAnotherAction()] : []);
+        $this->extraModalFooterActions(static fn(CreateAction $action): array => $action->canCreateAnother() ? [$action->getCreateAnotherAction()] : []);
 
         $this->successNotificationTitle(new TranslatableMessage('create.single.notifications.created.title', [], 'sylament-actions'));
 
@@ -61,28 +61,28 @@ class CreateAction extends Action
 
         $this->record(null);
 
-        $this->action(function (array $arguments, Schema $schema): void {
+        $this->action(static function (CreateAction $action, array $arguments, Schema $schema): void {
             $preserveRawState = [];
 
             if ($arguments['another'] ?? false) {
-                $preserveRawState = $this->evaluate($this->preserveFormDataWhenCreatingAnotherUsing, ['data' => $schema->getRawState()]) ?? [];
+                $preserveRawState = $action->evaluate($action->preserveFormDataWhenCreatingAnotherUsing, ['data' => $schema->getRawState()]) ?? [];
             }
 
-            $recordClass = $this->getRecordClass()
-                ?? throw new LogicException(sprintf('The action [%s] creates a record but nothing names its class — call recordClass(), host it on a query() table or a resource page, or bind the schema with record().', $this->getName()));
+            $recordClass = $action->getRecordClass()
+                ?? throw new LogicException(sprintf('The action [%s] creates a record but nothing names its class — call recordClass(), host it on a query() table or a resource page, or bind the schema with record().', $action->getName()));
 
-            $record = $this->process($this->createRecord(...), ['recordClass' => $recordClass, 'schema' => $schema, 'form' => $schema]);
+            $record = $action->process($action->createRecord(...), ['recordClass' => $recordClass, 'schema' => $schema, 'form' => $schema]);
 
             if (! is_object($record)) {
-                throw new LogicException(sprintf('The action [%s] expected its process to return the created record, got %s.', $this->getName(), get_debug_type($record)));
+                throw new LogicException(sprintf('The action [%s] expected its process to return the created record, got %s.', $action->getName(), get_debug_type($record)));
             }
 
-            $this->record($record);
+            $action->record($record);
 
             if ($arguments['another'] ?? false) {
-                $this->callAfter();
-                $this->sendSuccessNotification();
-                $this->record(null);
+                $action->callAfter();
+                $action->sendSuccessNotification();
+                $action->record(null);
 
                 $schema->record($recordClass)->fill();
                 $schema->rawState([...$schema->getRawState(), ...$preserveRawState]);
@@ -90,12 +90,12 @@ class CreateAction extends Action
                 $schema->fillStateWithNull();
                 $schema->dispatchClientSideStateReset();
 
-                $this->halt();
+                $action->halt();
 
                 return;
             }
 
-            $this->success();
+            $action->success();
         });
     }
 

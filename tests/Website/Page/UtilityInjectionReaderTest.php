@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 use Doctrine\ORM\QueryBuilder;
 use Sylament\Actions\Action;
+use Sylament\Actions\ActionGroup;
+use Sylament\Actions\CreateAction;
+use Sylament\Actions\EditAction;
+use Sylament\Actions\ReplicateAction;
 use Sylament\Forms\Components\CheckboxList;
 use Sylament\Forms\Components\FileUpload;
 use Sylament\Forms\Components\Repeater;
@@ -33,6 +37,7 @@ use Sylament\Tables\Filters\Filter;
 use Sylament\Tables\Grouping\Group;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Actions\InjectedNamesForm;
+use Sylament\Tests\Fixtures\Actions\SchemaModalHost;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
@@ -45,6 +50,8 @@ use Sylament\Tests\Fixtures\Forms\SelectOptionActionForm;
 use Sylament\Tests\Fixtures\Schemas\Record\CatalogueCard;
 use Sylament\Tests\Fixtures\Schemas\RecordMappingHost;
 use Sylament\Tests\Fixtures\Schemas\UnnamedSchemaHost;
+use Sylament\Tests\Fixtures\Tables\AssociableRelationTable;
+use Sylament\Tests\Fixtures\Tables\AttachableRelationTable;
 use Sylament\Tests\Fixtures\Tables\InjectingProductTable;
 use Sylament\Tests\Fixtures\Tables\SummarizerMountHost;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
@@ -224,6 +231,25 @@ describe('the data file of the docs', function (): void {
 
             return static fn(string $name): ?ClosureParameter => $resolver->invoke($object, $name, null);
         };
+        // No placement of an action or a group knows every name, so a name is answered by the first object that resolves it to a value.
+        $firstAnswerOf = static function (array $objects) use ($resolverOf): Closure {
+            $resolvers = array_map($resolverOf, $objects);
+
+            return static function (string $name) use ($resolvers): ?ClosureParameter {
+                $answer = null;
+
+                foreach ($resolvers as $resolve) {
+                    $resolved = $resolve($name);
+                    $answer = $resolved ?? $answer;
+
+                    if ($resolved?->getValue() !== null) {
+                        return $resolved;
+                    }
+                }
+
+                return $answer;
+            };
+        };
         $table = static fn(): Table => Table::make(new SummarizerMountHost())
             ->columns([TextColumn::make('label')->summarize(Sum::make())])
             ->filters([Filter::make('sealed')])
@@ -232,9 +258,8 @@ describe('the data file of the docs', function (): void {
             'field' => fn(): Closure => $resolverOf(new UnnamedSchemaHost()->getSchema()->getComponents()[0]),
             'layout' => fn(): Closure => $resolverOf(Schema::make(new UnnamedSchemaHost())->components([Section::make('Details')])->getComponents()[0]),
             'schema' => fn(): Closure => $resolverOf(new UnnamedSchemaHost()->getSchema()),
-            // No placement knows every name: a schema action has no table or selection, and a table action has no schema.
-            // A name is answered by the first action that resolves it to a value.
-            'action' => function () use ($resolverOf): Closure {
+            // A schema action has no table or selection, and a table action has no schema.
+            'action' => function () use ($firstAnswerOf): Closure {
                 $inSchema = Schema::make(new InjectedNamesForm())
                     ->operation('edit')
                     ->statePath('data')
@@ -249,22 +274,23 @@ describe('the data file of the docs', function (): void {
                 $onRow = array_find($rowActions, static fn(object $action): bool => $action instanceof Action && $action->getName() === 'inspect');
                 $inBulk = $host->getTable()->getBulkAction('tally');
 
-                $resolvers = array_map($resolverOf, [$inSchema, $onRow, $inBulk]);
+                return $firstAnswerOf([$inSchema, $onRow, $inBulk]);
+            },
+            // A group has no selection, so a schema's group and a row's are enough; the schema's answers first,
+            // since a row's group throws for `$schemaGet`.
+            'action-group' => function () use ($firstAnswerOf): Closure {
+                $inSchema = Schema::make(new InjectedNamesForm())
+                    ->operation('edit')
+                    ->statePath('data')
+                    ->components([Section::make('Notes')->components([ActionGroup::make([Action::make('copy')])])])
+                    ->getComponents()[0]->getChildSchema()->getComponents()[0];
 
-                return static function (string $name) use ($resolvers): ?ClosureParameter {
-                    $answer = null;
+                $this->seed($product = new Product('Fig'));
+                $host = new InjectingProductTable($this->entityManager());
+                $host->getTable()->pushRecordActions([ActionGroup::make([Action::make('copy')])]);
+                $onRow = array_find($host->getTable()->getVisibleRecordActionsByRecordKey()[(string) $product->id], static fn(object $action): bool => $action instanceof ActionGroup);
 
-                    foreach ($resolvers as $resolve) {
-                        $resolved = $resolve($name);
-                        $answer = $resolved ?? $answer;
-
-                        if ($resolved?->getValue() !== null) {
-                            return $resolved;
-                        }
-                    }
-
-                    return $answer;
-                };
+                return $firstAnswerOf([$inSchema, $onRow]);
             },
             'table' => fn(): Closure => $resolverOf($table()),
             'column' => fn(): Closure => $resolverOf($table()->getColumn('label')),
@@ -423,6 +449,29 @@ describe('the data file of the docs', function (): void {
             $host->tableFilters = ['sealed' => ['isActive' => true]];
 
             return $host;
+        };
+        // An action's form is built, filled, validated and handed to its closures only once the action is mounted on a
+        // live host, so the driver caches the action it configures on a modal host built in this process, mounts it
+        // and, given the form's values, calls it. A prebuilt action toasts its success through the session, which the
+        // test process has none of, so its driver turns the toast off.
+        $mountedOn = function (Action $action, ?array $data = null): void {
+            $host = $this->createLiveComponent(SchemaModalHost::class)->component();
+            $host->cacheAction($action);
+            $host->mountAction($action->getName());
+
+            if ($data !== null) {
+                $host->mountedActionsData[0] = $data;
+                $host->callMountedAction();
+            }
+        };
+        // An attach or associate action sits in the header of a table over a relationship: the driver swaps its own
+        // `using()` in on the host's action, then mounts it, picks a record and calls it.
+        $relationTable = function (string $host, object $owner, string $relation, string $name, Closure $using, string $pick): void {
+            $component = $this->createLiveComponent($host, $host::props($this->entityManager(), $owner, $relation))->component();
+            $component->getTable()->getAction($name)->successNotification(null)->using($using);
+            $component->mountAction($name, context: ['table' => true]);
+            $component->mountedActionsData[0] = ['recordId' => $pick];
+            $component->callMountedAction();
         };
         $drivers = [
             'Select::getSearchResultsUsing' => function (): array {
@@ -1389,6 +1438,189 @@ describe('the data file of the docs', function (): void {
                 Table::make(new SummarizerMountHost())->filters([Filter::make('sealed')->modifyFormFieldUsing(static function (mixed $field) use (&$received): void {
                     $received = ['field' => $field];
                 })])->getFiltersFormSchema();
+
+                return $received;
+            },
+            // An action outside any schema answers the set's `$schema` with null, so `Schema $schema` throws when the
+            // modal's form never arrived.
+            'Action::action' => static function () use ($mountedOn): array {
+                $received = [];
+                $mountedOn(Action::make('publish')->schema([TextInput::make('title')])->action(static function (Schema $schema) use (&$received): void {
+                    $received = ['schema' => $schema];
+                }), ['title' => 'Draft']);
+
+                return $received;
+            },
+            'Action::schema' => static function () use ($mountedOn): array {
+                $received = [];
+                $mountedOn(Action::make('publish')->schema(static function (mixed $schema) use (&$received): array {
+                    $received = ['schema' => $schema];
+
+                    return [TextInput::make('title')];
+                }));
+
+                return $received;
+            },
+            // `steps()` hands its closure the same names as `schema()`, which it sets.
+            'Action::steps' => static function () use ($mountedOn): array {
+                $received = [];
+                $mountedOn(Action::make('onboard')->steps(static function (mixed $schema) use (&$received): array {
+                    $received = ['schema' => $schema];
+
+                    return [Step::make('Account')->components([TextInput::make('name')])];
+                }));
+
+                return $received;
+            },
+            'Action::fillForm' => static function () use ($mountedOn): array {
+                $received = [];
+                $mountedOn(Action::make('publish')->schema([TextInput::make('title')])->fillForm(static function (mixed $schema) use (&$received): array {
+                    $received = ['schema' => $schema];
+
+                    return ['title' => 'Draft'];
+                }));
+
+                return $received;
+            },
+            'Action::mountUsing' => static function () use ($mountedOn): array {
+                $received = [];
+                $mountedOn(Action::make('publish')->schema([TextInput::make('title')])->mountUsing(static function (Schema $schema) use (&$received): void {
+                    $received = ['schema' => $schema];
+                }));
+
+                return $received;
+            },
+            'Action::mutateDataUsing' => static function () use ($mountedOn): array {
+                $received = [];
+                $mountedOn(Action::make('publish')->schema([TextInput::make('title')])->mutateDataUsing(static function (array $data) use (&$received): array {
+                    $received = ['data' => $data];
+
+                    return $data;
+                }), ['title' => 'Draft']);
+
+                return $received;
+            },
+            // The action itself answers `$action` too, so only the button's own action passes.
+            'Action::modalSubmitAction' => static function (): array {
+                $received = [];
+                $publish = Action::make('publish')->requiresConfirmation()->modalSubmitAction(static function (mixed $action) use (&$received): void {
+                    $received = ['action' => $action];
+                });
+                $publish->getModalSubmitAction();
+
+                return array_filter($received, static fn(mixed $action): bool => $action !== $publish);
+            },
+            'Action::modalCancelAction' => static function (): array {
+                $received = [];
+                $publish = Action::make('publish')->requiresConfirmation()->modalCancelAction(static function (mixed $action) use (&$received): void {
+                    $received = ['action' => $action];
+                });
+                $publish->getModalCancelAction();
+
+                return array_filter($received, static fn(mixed $action): bool => $action !== $publish);
+            },
+            'Action::modifyWizardUsing' => static function () use ($mountedOn): array {
+                $received = [];
+                $mountedOn(Action::make('onboard')->steps([Step::make('Account')->components([TextInput::make('name')])])->modifyWizardUsing(static function (mixed $wizard) use (&$received): void {
+                    $received = ['wizard' => $wizard];
+                }));
+
+                return $received;
+            },
+            // A notification left without a title is never sent, so these drivers need no session to send it to.
+            'Action::successNotification' => static function (): array {
+                $received = [];
+                Action::make('publish')->successNotification(static function (mixed $notification) use (&$received): void {
+                    $received = ['notification' => $notification];
+                })->sendSuccessNotification();
+
+                return $received;
+            },
+            'Action::failureNotification' => static function (): array {
+                $received = [];
+                Action::make('publish')->failureNotification(static function (mixed $notification, mixed $failureCount, mixed $isAll, mixed $successCount, mixed $totalCount) use (&$received): void {
+                    $received = ['notification' => $notification, 'failureCount' => $failureCount, 'isAll' => $isAll, 'successCount' => $successCount, 'totalCount' => $totalCount];
+                })->sendFailureNotification();
+
+                return $received;
+            },
+            'Action::failureNotificationTitle' => static function (): array {
+                $received = [];
+                Action::make('publish')->failureNotificationTitle(static function (mixed $failureCount, mixed $isAll, mixed $successCount, mixed $totalCount) use (&$received): string {
+                    $received = ['failureCount' => $failureCount, 'isAll' => $isAll, 'successCount' => $successCount, 'totalCount' => $totalCount];
+
+                    return 'Not published';
+                })->getFailureNotificationTitle();
+
+                return $received;
+            },
+            // The action binds no record, so only the record handed over fills `$record`.
+            'Action::recordTitle' => static function (): array {
+                $received = [];
+                Action::make('rename')->recordTitle(static function (mixed $record) use (&$received): string {
+                    $received = ['record' => $record];
+
+                    return 'Jam';
+                })->getRecordTitle(new Product('Jam'));
+
+                return $received;
+            },
+            // `EditAction`, `ViewAction` and `ReplicateAction` compose the hook, `Action` does not; the edit fills its form through it as it mounts.
+            'EditAction::mutateRecordDataUsing' => function () use ($mountedOn): array {
+                $received = [];
+                $this->seed($product = new Product('Jam'));
+                $mountedOn(EditAction::make()->record($product)->schema([TextInput::make('name')])->mutateRecordDataUsing(static function (array $data) use (&$received): array {
+                    $received = ['data' => $data];
+
+                    return $data;
+                }));
+
+                return $received;
+            },
+            'CreateAction::using' => static function () use ($mountedOn): array {
+                $received = [];
+                $mountedOn(CreateAction::make()->recordClass(Product::class)->schema([TextInput::make('name')])->successNotification(null)->using(static function (mixed $recordClass, mixed $schema) use (&$received): Product {
+                    $received = ['recordClass' => $recordClass, 'schema' => $schema];
+
+                    return new Product('Fig');
+                }), ['name' => 'Fig']);
+
+                return $received;
+            },
+            'EditAction::using' => function () use ($mountedOn): array {
+                $received = [];
+                $this->seed($product = new Product('Jam'));
+                $mountedOn(EditAction::make()->record($product)->schema([TextInput::make('name')])->successNotification(null)->using(static function (mixed $record, mixed $schema) use (&$received): void {
+                    $received = ['record' => $record, 'schema' => $schema];
+                }), ['name' => 'Fig']);
+
+                return $received;
+            },
+            // The replicate's form is optional, so `Schema` typing makes a form that never arrived throw rather than pass as null.
+            'ReplicateAction::using' => function () use ($mountedOn): array {
+                $received = [];
+                $this->seed($product = new Product('Jam'));
+                $mountedOn(ReplicateAction::make()->record($product)->schema([TextInput::make('name')])->successNotification(null)->using(static function (mixed $record, Schema $schema) use (&$received): void {
+                    $received = ['record' => $record, 'schema' => $schema];
+                }), ['name' => 'Jam copy']);
+
+                return $received;
+            },
+            'AttachAction::using' => function () use ($relationTable): array {
+                $received = [];
+                $this->seed($kew = new Garden('Kew'), $basil = new Plant('Basil'));
+                $relationTable(AttachableRelationTable::class, $kew, 'plants', 'attach', static function (mixed $relationship, mixed $records) use (&$received): void {
+                    $received = ['relationship' => $relationship, 'records' => $records];
+                }, (string) $basil->id);
+
+                return $received;
+            },
+            'AssociateAction::using' => function () use ($relationTable): array {
+                $received = [];
+                $this->seed($kew = new Garden('Kew'), $nettle = new Seedling('Nettle'));
+                $relationTable(AssociableRelationTable::class, $kew, 'seedlings', 'associate', static function (mixed $relationship) use (&$received): void {
+                    $received = ['relationship' => $relationship];
+                }, (string) $nettle->id);
 
                 return $received;
             },

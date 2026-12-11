@@ -105,7 +105,7 @@ sets:
         description: The table the action sits in, or null when it sits in none.
       - name: records
         type: array
-        description: The records selected in the table. Only an action that calls accessSelectedRecords(), such as a bulk action, receives it; otherwise the name is absent.
+        description: The records selected in the table, or their keys under fetchSelectedRecords(false). Only an action that calls accessSelectedRecords(), such as a bulk action, receives it; otherwise the name is absent.
       - name: recordsQuery
         type: QueryBuilder
         description: A query for the records selected in the table. Only an action that calls accessSelectedRecords(), such as a bulk action, receives it; otherwise the name is absent.
@@ -130,6 +130,45 @@ sets:
       - name: schemaOperation
         type: 'string|null'
         description: The operation of the schema the action is placed in, such as create or edit, or null outside a schema.
+  action-group:
+    title: Names an action group's closure can take
+    names:
+      - name: group
+        type: ActionGroup
+        description: The group itself.
+      - name: record
+        type: 'object|array|null'
+        description: The record the group works on, such as the row of a table it sits in, or its parent group's; null when it works on none.
+      - name: recordClass
+        type: 'string|null'
+        description: The class of the records the group works on, or null when it knows none.
+      - name: liveComponent
+        type: InteractsWithActions
+        description: The live component that holds the group.
+      - name: mountedActions
+        type: array
+        description: Every action currently mounted on the live component, the parents of a nested modal included.
+      - name: table
+        type: 'Table|null'
+        description: The table the group sits in, or null when it sits in none.
+      - name: schema
+        type: 'Schema|null'
+        description: The schema the group is placed in among its components, or null when it is placed in none, as a group in a table or among a section's header actions is.
+      - name: schemaComponent
+        type: 'Component|null'
+        description: The schema component the group belongs to, or null outside a schema.
+      - name: schemaComponentState
+        type: mixed
+        description: The state of the closest component around the group that has a state path, or of the component it belongs to; null when that component keeps none or the group is outside a schema.
+      - name: schemaState
+        type: 'array|null'
+        description: The state of the schema the group is placed in, such as the current repeater item, or null when it is placed in none.
+      - name: schemaGet
+        type: Get
+        description: Reads the state of a field of the schema by its path. A group outside a schema throws when its closure takes it.
+      - name: schemaOperation
+        type: 'string|null'
+        description: The operation of the schema the group is placed in, such as create or edit, or null outside a schema.
   table:
     title: Names a table's closure can take
     names:
@@ -986,3 +1025,150 @@ extras:
       - name: field
         type: Field
         description: The field the filter builds, a Checkbox or Toggle named isActive, or a Select named value or values on a select or ternary filter, which a parameter typed with its class receives too; the closure returns the field to show, or nothing to keep it.
+  'Action::action':
+    class: Sylament\Actions\Action
+    names:
+      - name: schema
+        type: 'Schema|null'
+        description: The schema of the modal's form, holding the validated values, when the action has one; otherwise the schema the action is placed in among its components, or null when it is placed in none.
+  'Action::schema':
+    class: Sylament\Actions\Action
+    names:
+      - name: schema
+        type: Schema
+        description: The empty schema of the modal, bound to the action's record or its class, to build; the closure returns the components to put in it, or the schema itself.
+  'Action::steps':
+    class: Sylament\Actions\Action
+    names:
+      - name: schema
+        type: Schema
+        description: The empty schema of the modal, bound to the action's record or its class, that the wizard goes in; the closure returns the steps.
+  'Action::fillForm':
+    class: Sylament\Actions\Action
+    names:
+      - name: schema
+        type: Schema
+        description: The schema of the modal's form as the action mounts; the closure returns the values to fill it with, keyed by field name.
+  'Action::mountUsing':
+    class: Sylament\Actions\Action
+    names:
+      - name: schema
+        type: 'Schema|null'
+        description: The schema of the modal's form as the action mounts, still empty, or null when the action has no form; the closure runs in place of the default fill(), so it fills the form itself.
+  'Action::mutateDataUsing':
+    class: Sylament\Actions\Action
+    names:
+      - name: data
+        type: array
+        description: The validated values of the modal's form, keyed by field name; the closure returns the values $data holds from then on, in before(), action() and after().
+  'Action::modalSubmitAction':
+    class: Sylament\Actions\Action
+    names:
+      - name: action
+        type: Action
+        description: The action of the modal's submit button, to configure; the closure returns it, nothing to keep it, or false to remove the button.
+  'Action::modalCancelAction':
+    class: Sylament\Actions\Action
+    names:
+      - name: action
+        type: Action
+        description: The action of the modal's cancel button, to configure; the closure returns it, nothing to keep it, or false to remove the button.
+  'Action::modifyWizardUsing':
+    class: Sylament\Actions\Action
+    names:
+      - name: wizard
+        type: Wizard
+        description: The wizard the modal shows its steps in, with the start step, the skipping and the modal's submit and cancel buttons already set, to configure; the closure returns it, a wizard of its own, or nothing to keep it.
+  'Action::successNotification':
+    class: Sylament\Actions\Action
+    names:
+      - name: notification
+        type: Notification
+        description: The success notification about to be sent, titled by successNotificationTitle(), to configure; the closure returns it, a notification of its own, or nothing to keep it, and one left without a title is not sent.
+  'Action::failureNotification':
+    class: Sylament\Actions\Action
+    names:
+      - name: notification
+        type: Notification
+        description: The failure notification about to be sent, persistent, titled by failureNotificationTitle(), and danger, or warning when a bulk action processed some of its records, to configure; the closure returns it, a notification of its own, or nothing to keep it, and one left without a title is not sent.
+      - name: failureCount
+        type: int
+        description: The number of selected records the action did not process, counted once it read $records; 0 until then.
+      - name: isAll
+        type: bool
+        description: True when the action processed none of the selected records, also on an action that never read $records.
+      - name: successCount
+        type: int
+        description: The number of selected records the action processed, counted once it read $records; 0 until then.
+      - name: totalCount
+        type: int
+        description: The number of selected records, counted once the action read $records; 0 until then.
+  'Action::failureNotificationTitle':
+    class: Sylament\Actions\Action
+    names:
+      - name: failureCount
+        type: int
+        description: The number of selected records the action did not process, counted once it read $records; 0 until then.
+      - name: isAll
+        type: bool
+        description: True when the action processed none of the selected records, also on an action that never read $records.
+      - name: successCount
+        type: int
+        description: The number of selected records the action processed, counted once it read $records; 0 until then.
+      - name: totalCount
+        type: int
+        description: The number of selected records, counted once the action read $records; 0 until then.
+  'Action::recordTitle':
+    class: Sylament\Actions\Action
+    names:
+      - name: record
+        type: object
+        description: The record the action names, never an array row, which a parameter typed with its class receives too; the closure returns its title, as a prebuilt action's modal heading and the options of an attach or associate select show it.
+  'EditAction::mutateRecordDataUsing':
+    class: Sylament\Actions\EditAction
+    names:
+      - name: data
+        type: array
+        description: The record's values keyed by field name, as the modal's form reads them off it (an array row as it is), less the attributes excludeAttributes() names on a replicate action; the closure returns the values the form is filled with, or, on a replicate action without a form, those written onto the copy.
+  'CreateAction::using':
+    class: Sylament\Actions\CreateAction
+    names:
+      - name: recordClass
+        type: string
+        description: The class of the record to create; the closure creates and saves the record in place of the default write, and returns it.
+      - name: schema
+        type: Schema
+        description: The schema of the modal's form, bound to the record class and holding the validated values.
+  'EditAction::using':
+    class: Sylament\Actions\EditAction
+    names:
+      - name: record
+        type: object
+        description: The entity the action edits; the closure writes the form's values onto it in place of the default save, and what it returns is ignored.
+      - name: schema
+        type: Schema
+        description: The schema of the modal's form, bound to the record and holding the validated values.
+  'ReplicateAction::using':
+    class: Sylament\Actions\ReplicateAction
+    names:
+      - name: record
+        type: object
+        description: The entity to copy; the closure makes and saves the copy in place of the default replication, and what it returns is ignored.
+      - name: schema
+        type: 'Schema|null'
+        description: The schema of the modal's form, bound to the record's class and holding the validated values, or null when the action has no form.
+  'AttachAction::using':
+    class: Sylament\Actions\AttachAction
+    names:
+      - name: relationship
+        type: Relationship
+        description: The relationship the records are attached through, its owner and association.
+      - name: records
+        type: array
+        description: The records picked in the modal's select, one or several; the closure attaches them in place of the default write, and what it returns is ignored.
+  'AssociateAction::using':
+    class: Sylament\Actions\AssociateAction
+    names:
+      - name: relationship
+        type: Relationship
+        description: The relationship the record is associated through, its owner and association; the closure runs once for each record picked in the modal's select, which $record holds, in place of the default write, and what it returns is ignored.

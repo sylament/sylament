@@ -6,6 +6,12 @@
 - label: Panels
   pages:
     - panels/panel
+    - panels/resources
+    - panels/list-records
+    - panels/create-record
+    - panels/edit-record
+    - panels/relation-managers
+    - panels/nested-resources
     - panels/pages
     - panels/navigation
     - panels/sub-navigation

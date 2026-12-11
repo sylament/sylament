@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Sylament\Website\Command;
 
+use InvalidArgumentException;
 use LogicException;
+use Sylament\Schemas\State\AssociationReader;
 use Sylament\Website\CompileError;
 use Sylament\Website\Example\Example;
 use Sylament\Website\Example\ExampleClassLoader;
@@ -12,6 +14,7 @@ use Sylament\Website\Example\ExampleKind;
 use Sylament\Website\Example\ExampleLoader;
 use Sylament\Website\Example\ExampleRenderer;
 use Sylament\Website\Example\RenderedExample;
+use Sylament\Website\Host\FixtureRelationship;
 use Sylament\Website\Output\AssetWriter;
 use Sylament\Website\Output\ClassMapWriter;
 use Sylament\Website\Output\LlmsWriter;
@@ -59,6 +62,7 @@ final class CompileCommand extends Command
         private readonly UtilityInjectionReader $utilityInjectionReader,
         private readonly SidebarWriter $sidebarWriter,
         private readonly ClassMapWriter $classMapWriter,
+        private readonly AssociationReader $associationReader,
         private readonly Filesystem $filesystem = new Filesystem(),
     ) {
         $this->repositoryRoot = dirname($projectDir, 2);
@@ -165,17 +169,22 @@ final class CompileCommand extends Command
 
             $example = $this->exampleLoader->load($this->sourceRoot, $name, $page->path . '.md', $tag->line);
             $record = $tag->attributes['record'] ?? null;
+            $relationship = $tag->attributes['relationship'] ?? null;
             $submit = isset($tag->attributes['submit']);
 
             if (is_string($record)) {
                 $this->checkRecord($page, $tag, $example, $record);
             }
 
+            if (is_string($relationship)) {
+                $this->checkRelationship($page, $tag, $example, $relationship);
+            }
+
             if ($submit && $example->kind === ExampleKind::Resource) {
                 throw new CompileError($page->path . '.md', $tag->line, sprintf('the resource example "%s" cannot take submit: its page saves the record', $name));
             }
 
-            return $this->exampleRenderer->render($example, 'docs_' . str_replace('/', '_', $page->path) . '_' . $number, submit: $submit, record: is_string($record) ? $record : null);
+            return $this->exampleRenderer->render($example, 'docs_' . str_replace('/', '_', $page->path) . '_' . $number, submit: $submit, record: is_string($record) ? $record : null, relationship: is_string($relationship) ? $relationship : null);
         } catch (Throwable $throwable) {
             if ($throwable instanceof CompileError) {
                 throw $throwable;
@@ -193,6 +202,19 @@ final class CompileCommand extends Command
 
         if (ExampleClassLoader::fixtureEntityClass($record) === null) {
             throw new CompileError($page->path . '.md', $tag->line, sprintf('the record "%s" is no entity of fixtures/Entity/', $record));
+        }
+    }
+
+    private function checkRelationship(Page $page, Tag $tag, Example $example, string $relationship): void
+    {
+        if ($example->kind !== ExampleKind::Table) {
+            throw new CompileError($page->path . '.md', $tag->line, sprintf('the %s example "%s" cannot take relationship: only a table example lists one', $example->kind->value, $example->name));
+        }
+
+        try {
+            FixtureRelationship::parse($relationship, $this->associationReader);
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            throw new CompileError($page->path . '.md', $tag->line, $invalidArgumentException->getMessage(), $invalidArgumentException);
         }
     }
 }

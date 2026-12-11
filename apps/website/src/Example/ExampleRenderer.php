@@ -57,10 +57,11 @@ final readonly class ExampleRenderer
      * table's filters form, so a compile of unchanged sources writes the same pages; a host id is random per mount
      * otherwise.
      *
-     * @param string      $key    unique on the page: the schema's key, or the live root's id
-     * @param string|null $record the fixture entity a schema or table example binds, by its short name
+     * @param string      $key          unique on the page: the schema's key, or the live root's id
+     * @param string|null $record       the fixture entity a schema or table example binds, by its short name
+     * @param string|null $relationship the fixture entity's association a table example lists (`Post.tags`)
      */
-    public function render(Example $example, string $key, bool $submit = false, ?string $record = null): RenderedExample
+    public function render(Example $example, string $key, bool $submit = false, ?string $record = null, ?string $relationship = null): RenderedExample
     {
         // A mount signs the database's log into the host's props, so each example starts from the seed.
         $this->fixtureDatabase->reset();
@@ -69,7 +70,7 @@ final readonly class ExampleRenderer
             $html = match ($example->kind) {
                 ExampleKind::Schema => $this->createLiveComponent('Docs:SchemaExample', $example, $key, ['key' => $key, 'submit' => $submit, 'record' => $record ?? ''])->render()->toString(),
                 ExampleKind::Resource => $this->createLiveComponent('Docs:SchemaExample', $example, $key, ['key' => $key])->render()->toString(),
-                ExampleKind::Table => $this->createLiveComponent('Docs:TableExample', $example, $key, ['record' => $record ?? '', 'tableHostId' => $key])->render()->toString(),
+                ExampleKind::Table => $this->createLiveComponent('Docs:TableExample', $example, $key, ['record' => $record ?? '', 'relationship' => $relationship ?? '', 'tableHostId' => $key])->render()->toString(),
                 ExampleKind::Action => $this->renderAction($example, $key),
                 ExampleKind::Page => $this->renderPage($example),
                 ExampleKind::Twig => '<div class="sy-docs-row">' . $this->twig->createTemplate($this->stringValue($example), $example->name)->render() . '</div>',

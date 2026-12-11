@@ -7,12 +7,15 @@ namespace Sylament\Website\Host;
 use Closure;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+use InvalidArgumentException;
 use LogicException;
 use Sylament\Actions\Concerns\HasActions;
 use Sylament\Actions\Contracts\InteractsWithActions;
 use Sylament\Schemas\Concerns\HasSchemas;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
+use Sylament\Schemas\State\AssociationReader;
 use Sylament\Schemas\State\RecordManager;
+use Sylament\Schemas\State\Relationship;
 use Sylament\Tables\Concerns\HasTable;
 use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tables\Table;
@@ -26,7 +29,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 /**
  * Hosts a table example, with the filters form and action modals a table needs: the closure
  * its file returns configures the table, after the host sets the query of the fixture entity a
- * `record` example names, as a resource's list page sets its record query.
+ * `record` example names, as a resource's list page sets its record query, or the relationship a
+ * `relationship` example names, as a relation manager sets its owner's.
  */
 #[AsLiveComponent(name: 'Docs:TableExample', template: '@Docs/host/TableExample.html.twig')]
 final class TableExample implements InteractsWithActions, InteractsWithSchemas, InteractsWithTable
@@ -50,10 +54,18 @@ final class TableExample implements InteractsWithActions, InteractsWithSchemas, 
     #[LiveProp]
     public string $record = '';
 
+    /**
+     * The fixture entity's to-many association the table lists for the entity's first record,
+     * as `<Entity>.<association>` (`Post.tags`), or none.
+     */
+    #[LiveProp]
+    public string $relationship = '';
+
     public function __construct(
         #[Autowire(param: 'sylament_docs.source_root')]
         private readonly string $sourceRoot,
         private readonly ManagerRegistry $managerRegistry,
+        private readonly AssociationReader $associationReader,
     ) {}
 
     /**
@@ -79,6 +91,16 @@ final class TableExample implements InteractsWithActions, InteractsWithSchemas, 
                 ->createQueryBuilder()
                 ->select('record')
                 ->from($class, 'record'));
+        }
+
+        if ($this->relationship !== '') {
+            try {
+                $relationship = FixtureRelationship::parse($this->relationship, $this->associationReader);
+            } catch (InvalidArgumentException $exception) {
+                throw new BadRequestHttpException('The relationship names no to-many association of a fixture entity.', $exception);
+            }
+
+            $table->relationship(fn(): Relationship => $relationship->ofFirstRecord($this->managerRegistry));
         }
 
         $configured = $configure($table);

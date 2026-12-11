@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\Output\PageWriter;
@@ -449,6 +450,52 @@ describe('a record-bound or resource example', function (): void {
         expect($process->getExitCode())->toBe(1)
             ->and($process->getErrorOutput())->toContain('forms/posts.md:6: the resource example "forms/posts/resource" cannot take submit: its page saves the record');
     });
+});
+
+describe('a relationship example', function (): void {
+    beforeEach(function (): void {
+        $this->tagsTable = "<?php\n\nuse Sylament\\Tables\\Columns\\TextColumn;\nuse Sylament\\Tables\\Table;\n\nreturn fn (Table \$table): Table => \$table\n    ->columns([\n        TextColumn::make('name'),\n    ]);\n";
+    });
+
+    it("renders a table of the first record's association, many-to-many or one-to-many", function (): void {
+        $process = ($this->compile)([
+            'tables/relationships.md' => "---\ntitle: Relationships\ndescription: A page.\n---\n\n<Example name=\"tables/relationships/tags\" relationship=\"Post.tags\" />\n\n<Example name=\"tables/relationships/posts\" relationship=\"Author.posts\" />\n",
+            'tables/relationships/tags.php' => $this->tagsTable,
+            'tables/relationships/posts.php' => "<?php\n\nuse Sylament\\Tables\\Columns\\TextColumn;\nuse Sylament\\Tables\\Table;\n\nreturn fn (Table \$table): Table => \$table\n    ->columns([\n        TextColumn::make('title'),\n    ]);\n",
+        ]);
+
+        expect($process->getExitCode())->toBe(0, $process->getErrorOutput());
+
+        $roots = new Crawler((string) file_get_contents("{$this->build}/content/docs/tables/relationships.md"))->filter('[data-live-name-value="Docs:TableExample"]');
+        $cells = static fn(Crawler $root): array => $root->filter(TablesSelectors::ROW . ' ' . TablesSelectors::TEXT_ITEM)->each(static fn(Crawler $cell): string => $cell->text());
+
+        expect($roots->count())->toBe(2)
+            ->and($cells($roots->eq(0)))->toBe(['php', 'symfony'])
+            ->and($cells($roots->eq(1)))->toBe(['Getting started with Symfony', 'Modern PHP features', 'Dependency injection explained']);
+    });
+
+    it('fails for a relationship on a schema example', function (): void {
+        $process = ($this->compile)([
+            'forms/posts.md' => "---\ntitle: Posts\ndescription: A page.\n---\n\n<Example name=\"forms/posts/title\" relationship=\"Post.tags\" />\n",
+            'forms/posts/title.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('title');\n",
+        ]);
+
+        expect($process->getExitCode())->toBe(1)
+            ->and($process->getErrorOutput())->toContain('forms/posts.md:6: the schema example "forms/posts/title" cannot take relationship: only a table example lists one');
+    });
+
+    it('fails at the tag for a relationship the docs entity manager does not map', function (string $relationship, string $message): void {
+        $process = ($this->compile)([
+            'tables/relationships.md' => "---\ntitle: Relationships\ndescription: A page.\n---\n\n<Example name=\"tables/relationships/tags\" relationship=\"{$relationship}\" />\n",
+            'tables/relationships/tags.php' => $this->tagsTable,
+        ]);
+
+        expect($process->getExitCode())->toBe(1)
+            ->and($process->getErrorOutput())->toContain("tables/relationships.md:6: {$message}");
+    })->with([
+        'an unknown entity' => ['Nope.tags', 'the relationship "Nope.tags" names no entity of fixtures/Entity/'],
+        'an unknown association' => ['Post.nope', 'the relationship "Post.nope" names no to-many association of App\\Entity\\Post'],
+    ]);
 });
 
 it('keeps a no-preview page example out of the docs panel', function (): void {

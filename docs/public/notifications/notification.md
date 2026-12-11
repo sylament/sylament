@@ -125,7 +125,7 @@ The example is a controller that sends a Post published notification and redirec
 
 ## Changing the icon
 
-`icon()` replaces the icon a notification's status draws, with a name [Icons](../styling/icons.md#naming-an-icon) explains.
+`icon()` gives a notification an icon with a name [Icons](../styling/icons.md#naming-an-icon) explains, in place of the one its status draws.
 `iconColor()` sets the icon's color, with a value [Icons](../styling/icons.md#coloring-an-icon) lists.
 The icon takes the color of the status unless `iconColor()` sets one, and without a status it is gray.
 The example draws Heroicons' envelope icon in the `info` color.

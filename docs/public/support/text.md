@@ -41,6 +41,8 @@ The example puts emphasis in a helper text, and the user reads "title case" in i
 
 [Select](../forms/select.md#allowing-html-in-option-labels)'s `allowHtml()` shows its string option labels as HTML.
 
+A notification's `title()` and `body()` keep the safe HTML of a string, as [Notification](../notifications/notification.md#writing-the-title-and-the-body) explains.
+
 ## Rendering a template as a text
 
 `template()` returns a `Template` that names a Twig template and its context, and a method that takes one text as a `Markup` takes it too.

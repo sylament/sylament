@@ -64,7 +64,7 @@ The example draws an Address book button at the end of the Shipping address head
 `footerActionsAlignment()` places the footer's actions and takes a case of `Alignment`, `Alignment::Start` unless you set it.
 `Alignment::Start` and `Alignment::Left` place them at the start, `Alignment::Center` in the middle, and `Alignment::End` and `Alignment::Right` at the end.
 `Alignment::Between` and `Alignment::Justify` spread them across the footer.
-The example draws a Save address button at the end of the footer, and a click on it shows a notification.
+The example draws a Save address button at the end of the footer, and a click on it shows a [Notification](../notifications/notification.md).
 
 <Example name="schemas/section/footer-actions" />
 

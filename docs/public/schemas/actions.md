@@ -6,7 +6,7 @@ description: Place a row of action buttons anywhere in a schema, aligned, stretc
 `Actions` is a schema component of the schemas package (`sylament/schemas`) that draws a row of action buttons anywhere in a schema.
 
 Create one with `Actions::make()` and a list of actions and action groups of the actions package (`sylament/actions`), whose methods the actions features page explains.
-The example draws a Save draft button that shows a notification when clicked, and a Preview button that opens a page in a new tab.
+The example draws a Save draft button that shows a [Notification](../notifications/notification.md) when clicked, and a Preview button that opens a page in a new tab.
 
 <Example name="schemas/actions/simple" />
 

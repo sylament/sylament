@@ -14,7 +14,7 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 #[AsLiveComponent]
-final class PostTable implements InteractsWithTable
+class PostTable implements InteractsWithTable
 {
     use DefaultActionTrait;
     use HasTable;

@@ -13,7 +13,7 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 #[AsLiveComponent]
-final class ReleaseTable implements InteractsWithTable
+class ReleaseTable implements InteractsWithTable
 {
     use DefaultActionTrait;
     use HasTable;

@@ -15,7 +15,7 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 #[AsLiveComponent]
-final class RenamePostTable implements InteractsWithTable
+class RenamePostTable implements InteractsWithTable
 {
     use DefaultActionTrait;
     use HasTable;

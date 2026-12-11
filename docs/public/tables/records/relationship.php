@@ -17,7 +17,7 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 #[AsLiveComponent]
-final class AuthorPostsTable implements InteractsWithTable
+class AuthorPostsTable implements InteractsWithTable
 {
     use DefaultActionTrait;
     use HasTable;

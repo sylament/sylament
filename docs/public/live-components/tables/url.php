@@ -15,7 +15,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Symfony\UX\LiveComponent\Metadata\UrlMapping;
 
 #[AsLiveComponent]
-final class BookmarkablePostTable implements InteractsWithTable
+class BookmarkablePostTable implements InteractsWithTable
 {
     use DefaultActionTrait;
     use HasTable;

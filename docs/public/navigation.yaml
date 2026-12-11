@@ -97,6 +97,12 @@
         - actions/create-action
         - actions/view-action
         - actions/replicate-action
+        - actions/attach-action
+        - actions/detach-action
+        - actions/detach-bulk-action
+        - actions/associate-action
+        - actions/dissociate-action
+        - actions/dissociate-bulk-action
         - actions/action-group
 - label: Notifications
   pages:

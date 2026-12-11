@@ -35,6 +35,8 @@ Without `schema()`, the action cannot create the record, unless the page that sh
 A resource's list and edit pages in a panel give it the resource's form.
 On a resource that has a create page, the action links to the create page in place of the modal.
 
+[Action features](actions.md) explains the names every action has, such as its label, its look and its notifications.
+
 ## Creating another record from the modal
 
 The "Create & create another" button of `CreateAction` creates the record and sends the "Created" notification.
@@ -76,5 +78,3 @@ The example has no preview, since its closure reads the owner through the entity
 <Example name="actions/create-action/relationship" no-preview />
 
 <UtilityInjection set="action" />
-
-[Action features](actions.md) explains the names every action has, such as its label, its look and its notifications.

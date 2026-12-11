@@ -10,7 +10,8 @@ Read each that covers the page whole before the first edit, because the rule hoo
 
 - `.claude/rules/public-docs-writing.md`: what the pages owe, page shape, voice;
 - `.claude/rules/public-docs-homes.md`: which page each name lives on, and what another page gives it;
-- `.claude/rules/public-docs.md`: placement, the `<Example>` tag, example kinds, previews, checks;
+- `.claude/rules/public-docs.md`: placement, the `<Example>` and `<UtilityInjection>` tags, checks;
+- `.claude/rules/public-docs-kinds.md`: each example kind, what its file returns and shows, and its preview;
 - `.claude/rules/public-docs-navigation.md`: the navigation list, its groups and their order;
 - `.claude/rules/public-docs-page-types.md`: every page type and its shape, and when a page splits or merges;
 - `.claude/rules/public-docs-examples.md`: the sentences around an example, and what an example file calls, names and declares, and how its code is laid out;

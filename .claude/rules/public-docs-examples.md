@@ -7,7 +7,7 @@ description: The sentences around a public docs example, and what an example fil
 ---
 # Public docs examples rules
 
-These lines govern the example files under `docs/public/` and the sentences a page writes around them; the `<Example>` tag, the example kinds and the shapes the compile refuses are in `public-docs.md`.
+These lines govern the example files under `docs/public/` and the sentences a page writes around them; the `<Example>` tag is in `public-docs.md`, and the example kinds and the shapes the compile refuses in `public-docs-kinds.md`.
 
 ## The sentences around an example
 
@@ -30,7 +30,7 @@ These lines govern the example files under `docs/public/` and the sentences a pa
 
 - **Name things in an example as an application would (`email`, `price`, `Order`), never `foo`, `bar` or `test`,** because a realistic example shows where the feature fits.
 - **Keep one value for one name across a page's examples (a post's status is `'in_review'` on every example of `forms/select.md`),** because a developer compares the examples of a page.
-- **Return one component bare and several as a list,** because the compile needs one value, and the shown code (`public-docs.md`) then reads the same for a component alone or beside others.
+- **Return one component bare and several as a list,** because the compile needs one value, and the shown code (`public-docs-kinds.md`) then reads the same for a component alone or beside others.
 - **Declare a class in an example only when the section's feature lives in it (an enum's `getLabel()`), in the namespace an application gives it, Sylament's makers' for a panel class (`App\Panels` for a provider, `App\Sylament\Pages` for a page) and Symfony's otherwise (`App\Enum`),** because a developer copies the shown code, every class the file declares, as it stands, and a panel discovers pages and resources only where the makers put them.
 - **Give each class an example or a fixture declares a fully qualified name that no other file under `docs/public/` declares,** because the compiler autoloads every class there and fails on one declared twice, and the makers' namespaces make a clash likely (`App\Panels\AdminPanelProvider`).
 - **Name a class that examples declare more than once per entity (a resource) after what its section configures, in its entity's maker namespace (`App\Sylament\Resources\Posts\PublishedPostResource`), with its record class on a blog entity,** because the plain name can be declared once, and a name that says what the example shows keeps the pages on the blog's shared records.

@@ -13,6 +13,8 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 use Sylament\Panels\Pages\Page;
+use Sylament\Panels\Resources\Pages\Page as ResourcePage;
+use Sylament\Panels\Resources\RelationManagers\RelationManager;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Website\CompileError;
 use Sylament\Website\Page\PageParser;
@@ -26,13 +28,15 @@ use Throwable;
  * can register before it boots, and requires every example file once.
  *
  * Each class's entry says whether it is no concrete class (`abstract`: an abstract class, an
- * interface, a trait or an enum), and whether every `<Example>` tag naming its file is marked
- * `no-preview` (`codeOnly`), so the kernel never registers, and so never runs, a file shown as code alone.
+ * interface, a trait or an enum), whether every `<Example>` tag naming its file is marked
+ * `no-preview` (`codeOnly`), so the kernel never registers, and so never runs, a file shown as code
+ * alone, and whether a tag with a preview frames one of its resource's pages (`framed`), so the
+ * kernel serves its resources in a panel.
  */
 final class ExampleClassLoader
 {
     /**
-     * @var array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool, codeOnly: bool}>
+     * @var array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool, codeOnly: bool, framed: bool}>
      */
     private static array $classes = [];
 
@@ -48,7 +52,7 @@ final class ExampleClassLoader
     public static function register(string $sourceRoot): void
     {
         self::$sourceRoot = $sourceRoot;
-        $codeOnly = self::codeOnlyFiles($sourceRoot);
+        $tagged = self::taggedFiles($sourceRoot);
         $parser = new ParserFactory()->createForHostVersion();
         $nodeFinder = new NodeFinder();
 
@@ -85,7 +89,8 @@ final class ExampleClassLoader
                     'file' => $path,
                     'parent' => $classLike instanceof Class_ ? $classLike->extends?->toString() : null,
                     'abstract' => ! $classLike instanceof Class_ || $classLike->isAbstract(),
-                    'codeOnly' => isset($codeOnly[$path]),
+                    'codeOnly' => $tagged[$path]['codeOnly'] ?? false,
+                    'framed' => $tagged[$path]['framed'] ?? false,
                 ];
             }
         }
@@ -94,7 +99,7 @@ final class ExampleClassLoader
     }
 
     /**
-     * @return array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool, codeOnly: bool}> the parsed classes, each file relative to the source root
+     * @return array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool, codeOnly: bool, framed: bool}> the parsed classes, each file relative to the source root
      */
     public static function exportMap(): array
     {
@@ -109,7 +114,7 @@ final class ExampleClassLoader
     /**
      * Registers an exported map instead of parsing, so the server never loads the parser.
      *
-     * @param array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool, codeOnly: bool}> $map
+     * @param array<lowercase-string, array{class: class-string, file: string, parent: ?string, abstract: bool, codeOnly: bool, framed: bool}> $map
      */
     public static function registerMap(string $sourceRoot, array $map): void
     {
@@ -135,13 +140,31 @@ final class ExampleClassLoader
 
     /**
      * Read from the parsed `extends` chain, so the container can register the pages without
-     * requiring any other example file before the kernel boots; a page shown only as code is left out.
+     * requiring any other example file before the kernel boots; a page shown only as code is left out,
+     * and so is a resource's page, which its resource routes.
      *
      * @return list<class-string<Page>>
      */
     public static function pageClasses(): array
     {
-        return self::previewedSubclassesOf(Page::class);
+        return array_values(array_filter(
+            self::previewedSubclassesOf(Page::class),
+            static fn(string $class): bool => ! self::extends($class, ResourcePage::class),
+        ));
+    }
+
+    /**
+     * The pages and relation managers the example files declare, read as the pages are, so the panels'
+     * compiler passes tag each one a framed resource mounts.
+     *
+     * @return list<class-string<ResourcePage|RelationManager>>
+     */
+    public static function resourceComponentClasses(): array
+    {
+        $classes = [...self::previewedSubclassesOf(ResourcePage::class), ...self::previewedSubclassesOf(RelationManager::class)];
+        sort($classes);
+
+        return $classes;
     }
 
     /**
@@ -152,6 +175,38 @@ final class ExampleClassLoader
     public static function resourceClasses(): array
     {
         return self::previewedSubclassesOf(Resource::class);
+    }
+
+    /**
+     * The panel each framed example gets, keyed by the example's name: every page its file declares
+     * when it is a page example, and every resource its file declares when a tag frames one of their
+     * pages; a file under `fixtures/` is no example.
+     *
+     * @return array<string, array{pages: list<class-string<Page>>, resources: list<class-string<Resource>>}>
+     */
+    public static function framedExamples(): array
+    {
+        $examples = [];
+
+        foreach (self::pageClasses() as $class) {
+            $example = self::exampleOf($class);
+
+            if ($example !== null) {
+                $examples[$example]['pages'][] = $class;
+            }
+        }
+
+        foreach (self::resourceClasses() as $class) {
+            $example = self::exampleOf($class);
+
+            if ($example !== null && self::$classes[mb_strtolower($class)]['framed']) {
+                $examples[$example]['resources'][] = $class;
+            }
+        }
+
+        ksort($examples);
+
+        return array_map(static fn(array $classes): array => ['pages' => $classes['pages'] ?? [], 'resources' => $classes['resources'] ?? []], $examples);
     }
 
     /**
@@ -311,28 +366,51 @@ final class ExampleClassLoader
     }
 
     /**
-     * The example files every `<Example>` tag naming them marks `no-preview`, keyed by their resolved
-     * path; a file no tag names is not among them.
-     *
-     * @return array<string, true>
+     * The name of the example whose file declares the class, as an `<Example>` tag writes it, or null
+     * for a class of `fixtures/`, which is no example.
      */
-    private static function codeOnlyFiles(string $sourceRoot): array
+    private static function exampleOf(string $class): ?string
+    {
+        $file = self::$classes[mb_strtolower($class)]['file'] ?? throw new LogicException(sprintf('No example file declares %s.', $class));
+        $sourceRoot = self::$sourceRoot ?? throw new LogicException('No example classes are registered.');
+
+        if (Path::isBasePath(self::fixturesDirectory(), $file)) {
+            return null;
+        }
+
+        return Path::makeRelative(mb_substr($file, 0, -mb_strlen('.php')), $sourceRoot);
+    }
+
+    /**
+     * The example files an `<Example>` tag names, keyed by their resolved path: whether every such tag
+     * marks the file `no-preview`, and whether one with a preview frames a resource's page through
+     * `page`; a file no tag names is not among them.
+     *
+     * @return array<string, array{codeOnly: bool, framed: bool}>
+     */
+    private static function taggedFiles(string $sourceRoot): array
     {
         $pageParser = new PageParser();
-        $previewed = [];
+        $files = [];
 
         foreach (new Finder()->files()->in($sourceRoot)->name('*.md')->sortByName() as $page) {
             foreach ($pageParser->parse($sourceRoot, $page->getRelativePathname())->tags as $tag) {
                 $name = $tag->attributes['name'] ?? null;
                 $file = is_string($name) ? realpath("{$sourceRoot}/{$name}.php") : false;
 
-                if ($file !== false) {
-                    $previewed[$file] = ($previewed[$file] ?? false) || ! isset($tag->attributes['no-preview']);
+                if ($file === false) {
+                    continue;
                 }
+
+                $previewed = ! isset($tag->attributes['no-preview']);
+                $files[$file] = [
+                    'codeOnly' => ($files[$file]['codeOnly'] ?? true) && ! $previewed,
+                    'framed' => ($files[$file]['framed'] ?? false) || ($previewed && isset($tag->attributes['page'])),
+                ];
             }
         }
 
-        return array_fill_keys(array_keys(array_filter($previewed, static fn(bool $shown): bool => ! $shown)), true);
+        return $files;
     }
 
     /**

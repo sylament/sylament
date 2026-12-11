@@ -9,6 +9,11 @@ use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Panels\Pages\Page;
+use Sylament\Panels\Panel;
+use Sylament\Panels\PanelRegistry;
+use Sylament\Panels\Resources\Resource;
+use Sylament\Panels\Resources\ResourceRegistry;
+use Sylament\Schemas\Identity\IdentifierConstraint;
 use Sylament\Website\CompileError;
 use Sylament\Website\Database\FixtureDatabase;
 use Sylament\Website\Panel\DocsPanelProvider;
@@ -50,6 +55,8 @@ final readonly class ExampleRenderer
         private ShownCode $shownCode,
         private RequestStack $requestStack,
         private FixtureDatabase $fixtureDatabase,
+        private PanelRegistry $panels,
+        private ResourceRegistry $resources,
     ) {}
 
     /**
@@ -60,8 +67,9 @@ final readonly class ExampleRenderer
      * @param string      $key          unique on the page: the schema's key, or the live root's id
      * @param string|null $record       the fixture entity a schema or table example binds, by its short name
      * @param string|null $relationship the fixture entity's association a table example lists (`Post.tags`)
+     * @param string|null $page         the page a resource example frames, by its key in `getPages()`, or none to render its form inline
      */
-    public function render(Example $example, string $key, bool $submit = false, ?string $record = null, ?string $relationship = null): RenderedExample
+    public function render(Example $example, string $key, bool $submit = false, ?string $record = null, ?string $relationship = null, ?string $page = null): RenderedExample
     {
         // A mount signs the database's log into the host's props, so each example starts from the seed.
         $this->fixtureDatabase->reset();
@@ -69,7 +77,9 @@ final readonly class ExampleRenderer
         try {
             $html = match ($example->kind) {
                 ExampleKind::Schema => $this->createLiveComponent('Docs:SchemaExample', $example, $key, ['key' => $key, 'submit' => $submit, 'record' => $record ?? ''])->render()->toString(),
-                ExampleKind::Resource => $this->createLiveComponent('Docs:SchemaExample', $example, $key, ['key' => $key])->render()->toString(),
+                ExampleKind::Resource => $page === null
+                    ? $this->createLiveComponent('Docs:SchemaExample', $example, $key, ['key' => $key])->render()->toString()
+                    : $this->renderResourcePage($example, $page),
                 ExampleKind::Table => $this->createLiveComponent('Docs:TableExample', $example, $key, ['record' => $record ?? '', 'relationship' => $relationship ?? '', 'tableHostId' => $key])->render()->toString(),
                 ExampleKind::Action => $this->renderAction($example, $key),
                 ExampleKind::Page => $this->renderPage($example),
@@ -87,7 +97,7 @@ final readonly class ExampleRenderer
 
         return new RenderedExample(
             html: $html,
-            framed: $example->kind === ExampleKind::Page,
+            framed: $example->kind === ExampleKind::Page || ($example->kind === ExampleKind::Resource && $page !== null),
             code: $this->shownCode->of($example->name, $example->file),
             language: $example->kind === ExampleKind::Twig ? 'twig' : 'php',
         );
@@ -143,7 +153,58 @@ final readonly class ExampleRenderer
             throw new LogicException(sprintf('The page example %s returns no page class.', $example->name));
         }
 
-        $uri = '/' . DocsPanelProvider::PATH . $page::getRoutePath();
+        return $this->frame($this->router->generate($page::getRouteName($this->panelOf($example))));
+    }
+
+    /**
+     * A page whose route takes a record shows the first record, by key, that the resource's query lists,
+     * as a `relationship` example lists its entity's first record's association; its URL is built for the
+     * example's own panel, since the compile runs in no panel's request.
+     */
+    private function renderResourcePage(Example $example, string $page): string
+    {
+        $resourceClass = $example->value;
+
+        if (! is_string($resourceClass) || ! is_subclass_of($resourceClass, Resource::class)) {
+            throw new LogicException(sprintf('The resource example %s returns no resource class.', $example->name));
+        }
+
+        $resource = $this->resources->get($resourceClass);
+        $registration = $resource->getPages()[$page] ?? throw new LogicException(sprintf('The resource %s has no page "%s".', $resourceClass, $page));
+        $uri = $resource->getUrl(
+            $page,
+            str_contains($registration->path, '{record}') ? ['record' => $this->firstRecord($resource)] : [],
+            isAbsolute: false,
+            panel: $this->panelOf($example),
+            shouldGuessMissingParameters: true,
+        );
+
+        // Finding the record opened the database, and the frame's request starts from the seed.
+        $this->fixtureDatabase->reset();
+
+        return $this->frame($uri);
+    }
+
+    private function firstRecord(Resource $resource): object
+    {
+        $query = $resource->getRecordQuery()->setMaxResults(1);
+        $alias = $query->getRootAliases()[0] ?? throw new LogicException(sprintf('The record query of %s names no root alias.', $resource::class));
+
+        IdentifierConstraint::orderBy($query, $alias, $resource->getRecordClass(), 'asc');
+
+        $record = $query->getQuery()->getOneOrNullResult();
+
+        return is_object($record) ? $record : throw new LogicException(sprintf('The resource %s lists no record for its page to show.', $resource::class));
+    }
+
+    private function panelOf(Example $example): Panel
+    {
+        return $this->panels->get(DocsPanelProvider::panelId($example->name))
+            ?? throw new LogicException(sprintf('No docs panel serves the example %s.', $example->name));
+    }
+
+    private function frame(string $uri): string
+    {
         $client = $this->newClient();
         $client->catchExceptions(false);
         $client->request('GET', $uri);

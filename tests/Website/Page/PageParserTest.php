@@ -171,6 +171,13 @@ it('refuses an Example with a relationship beside no-preview or record', functio
     "record, whose query would replace the relationship's" => ['record="Post" relationship="Post.tags"', '<Example> takes record or relationship, never both'],
 ]);
 
+it('refuses an Example with both page and no-preview, which leaves nothing to frame', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"a/b/c\" page=\"edit\" no-preview />\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:6: <Example> takes page or no-preview, never both');
+});
+
 it('refuses a bare record attribute', function (): void {
     $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"a/b/c\" record />\n");
 

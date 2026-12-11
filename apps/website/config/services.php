@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Website\Example\ExampleClassLoader;
+use Sylament\Website\Panel\DocsPanelProvider;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Log\Logger;
 
@@ -21,13 +22,20 @@ return static function (ContainerConfigurator $container): void {
         ->exclude([
             '../src/Kernel.php',
             '../src/CompileError.php',
+            '../src/Panel/DocsPanelProvider.php',
             ...$served
                 ? ['../src/Command/', '../src/Output/', '../src/Page/', '../src/Example/']
                 : ['../src/Example/{Example,RenderedExample}.php', '../src/Page/{Page,Tag,Navigation,NavigationGroup,UtilityName,UtilitySet,UtilityExtra}.php', '../src/Http/', '../src/Session/'],
         ]);
 
-    foreach ([...ExampleClassLoader::pageClasses(), ...ExampleClassLoader::resourceClasses(), ...ExampleClassLoader::fixtureServiceClasses()] as $class) {
+    foreach ([...ExampleClassLoader::pageClasses(), ...ExampleClassLoader::resourceClasses(), ...ExampleClassLoader::resourceComponentClasses(), ...ExampleClassLoader::fixtureServiceClasses()] as $class) {
         $services->set($class, $class);
+    }
+
+    // One panel per framed example, so a frame's sidebar lists only what its own file declares.
+    foreach (ExampleClassLoader::framedExamples() as $example => ['pages' => $pages, 'resources' => $resources]) {
+        $services->set('sylament_docs.panel.' . DocsPanelProvider::panelId($example), DocsPanelProvider::class)
+            ->args([$example, $pages, $resources]);
     }
 
     // The compile reports every exception it rethrows itself, so its tester stays quiet; the

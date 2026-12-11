@@ -18,16 +18,16 @@ final class TagDefinitions
      * Each tag a page may use, with its attributes: a required or optional non-empty value, or a bare flag.
      */
     private const array TAGS = [
-        'Example' => ['name' => self::REQUIRED, 'record' => self::OPTIONAL, 'relationship' => self::OPTIONAL, 'submit' => self::FLAG, 'no-preview' => self::FLAG],
+        'Example' => ['name' => self::REQUIRED, 'record' => self::OPTIONAL, 'relationship' => self::OPTIONAL, 'page' => self::OPTIONAL, 'submit' => self::FLAG, 'no-preview' => self::FLAG],
         'UtilityInjection' => ['set' => self::REQUIRED, 'extras' => self::OPTIONAL],
     ];
 
     /**
-     * Pairs of a tag's attributes that never go together: `no-preview` leaves no preview to submit or bind, and
-     * the query `record` sets would replace the relationship's.
+     * Pairs of a tag's attributes that never go together: `no-preview` leaves no preview to submit, bind or
+     * frame, and the query `record` sets would replace the relationship's.
      */
     private const array EXCLUSIVE = [
-        'Example' => [['submit', 'no-preview'], ['record', 'no-preview'], ['relationship', 'no-preview'], ['record', 'relationship']],
+        'Example' => [['submit', 'no-preview'], ['record', 'no-preview'], ['relationship', 'no-preview'], ['page', 'no-preview'], ['record', 'relationship']],
     ];
 
     /**

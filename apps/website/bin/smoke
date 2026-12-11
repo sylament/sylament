@@ -8,7 +8,7 @@ declare(strict_types=1);
  * root the compile wrote, each expecting 200 and no `Set-Cookie`, then creates an author in one
  * preview, expecting it back with the returned props and gone with the compiled ones.
  *
- *   php apps/website/bin/smoke <base-url> <build-dir> [--health] [--panel=/docs-preview/notes]
+ *   php apps/website/bin/smoke <base-url> <build-dir> [--health] [--panel=/docs-preview/panels/pages/notes/notes]
  *
  * It needs nothing installed: CI runs it against the built image and, after a deploy, against the
  * public site.
@@ -346,14 +346,14 @@ final class Smoke
 
 function usage(string $message): never
 {
-    fwrite(STDERR, $message . "\nUsage: php apps/website/bin/smoke <base-url> <build-dir> [--health] [--panel=/docs-preview/notes]\n");
+    fwrite(STDERR, $message . "\nUsage: php apps/website/bin/smoke <base-url> <build-dir> [--health] [--panel=/docs-preview/panels/pages/notes/notes]\n");
 
     exit(2);
 }
 
 $positional = [];
 $health = false;
-$panel = '/docs-preview/notes';
+$panel = '/docs-preview/panels/pages/notes/notes';
 
 /** @var list<string> $arguments */
 $arguments = $_SERVER['argv'] ?? [];

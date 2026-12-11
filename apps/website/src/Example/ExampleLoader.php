@@ -11,6 +11,7 @@ use ReflectionFunction;
 use ReflectionNamedType;
 use Sylament\Actions\Action;
 use Sylament\Panels\Pages\Page;
+use Sylament\Panels\Resources\Pages\Page as ResourcePage;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Schemas\Components\Component;
 use Sylament\Tables\Table;
@@ -37,6 +38,14 @@ final class ExampleLoader
         }
 
         $value = ExampleClassLoader::requireOnce($file, $sourceRoot);
+
+        if (is_string($value) && is_subclass_of($value, ResourcePage::class)) {
+            throw new CompileError($pagePath, $line, sprintf(
+                'the example "%s" returns the resource page %s, which its resource routes: return the resource and name the page with page="<key>"',
+                $name,
+                $value,
+            ));
+        }
 
         $kind = $this->kindOf($value, $file) ?? throw new CompileError($pagePath, $line, sprintf(
             'the example "%s" returns %s, which is no example: return a schema component or a list of them, a closure taking a Table, an Action, or the class name of a Page or a Resource the file declares',

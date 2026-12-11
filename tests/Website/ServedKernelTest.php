@@ -10,6 +10,7 @@ use App\Entity\Tag;
 use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\Host\ActionExample;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
@@ -41,12 +42,79 @@ beforeEach(function () use ($state): void {
 
         foreach ([
             ...DocsKernel::fixtures(),
-            'index.md' => "---\ntitle: Sylament\ndescription: A page.\n---\n\n<Example name=\"x/notify\" />\n\n<Example name=\"x/save\" />\n\n<Example name=\"x/settings\" />\n\n<Example name=\"forms/select/create-option-form\" record=\"Post\" />\n",
+            'index.md' => "---\ntitle: Sylament\ndescription: A page.\n---\n\n<Example name=\"x/notify\" />\n\n<Example name=\"x/save\" />\n\n<Example name=\"x/settings\" />\n\n<Example name=\"forms/select/create-option-form\" record=\"Post\" />\n\n<Example name=\"x/posts\" page=\"edit\" />\n",
             'navigation.yaml' => "- index\n",
             'x/notify.php' => "<?php\n\nuse Sylament\\Actions\\Action;\nuse Sylament\\Notifications\\Notification;\n\nreturn Action::make('notify')->action(fn () => Notification::make()->title('Done')->send());\n",
             'x/save.php' => "<?php\n\nuse Sylament\\Actions\\Action;\nuse Sylament\\Notifications\\Notification;\n\nreturn Action::make('save')->action(fn () => Notification::make()->title('Saved')->send())->successRedirectUrl('/docs/');\n",
             'forms/select/create-option-form.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn Select::make('author')\n    ->relationship('author', 'name')\n    ->createOptionForm([\n        TextInput::make('name')->required(),\n        TextInput::make('email')->email()->required(),\n    ]);\n",
             'x/settings.php' => "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class ServedKernelTestSettings extends Page\n{\n}\n\nreturn ServedKernelTestSettings::class;\n",
+            'x/posts.php' => <<<'PHP'
+                <?php
+
+                use App\Entity\Post;
+                use Sylament\Actions\AttachAction;
+                use Sylament\Forms\Components\TextInput;
+                use Sylament\Panels\Resources\Pages\EditRecord;
+                use Sylament\Panels\Resources\Pages\ListRecords;
+                use Sylament\Panels\Resources\RelationManagers\RelationManager;
+                use Sylament\Panels\Resources\Resource;
+                use Sylament\Schemas\Schema;
+                use Sylament\Tables\Columns\TextColumn;
+                use Sylament\Tables\Table;
+                use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
+
+                final class ServedKernelTestPostResource extends Resource
+                {
+                    protected static ?string $recordClass = Post::class;
+
+                    protected static ?string $slug = 'posts';
+
+                    public function form(Schema $schema): Schema
+                    {
+                        return $schema->components([TextInput::make('title')]);
+                    }
+
+                    public function getPages(): array
+                    {
+                        return [
+                            'index' => ServedKernelTestListPosts::route('/'),
+                            'edit' => ServedKernelTestEditPost::route('/{record}/edit'),
+                        ];
+                    }
+
+                    public function getRelations(): array
+                    {
+                        return [ServedKernelTestTagsRelationManager::class];
+                    }
+                }
+
+                #[AsLiveComponent]
+                final class ServedKernelTestListPosts extends ListRecords
+                {
+                    protected static string $resource = ServedKernelTestPostResource::class;
+                }
+
+                #[AsLiveComponent]
+                final class ServedKernelTestEditPost extends EditRecord
+                {
+                    protected static string $resource = ServedKernelTestPostResource::class;
+                }
+
+                #[AsLiveComponent]
+                final class ServedKernelTestTagsRelationManager extends RelationManager
+                {
+                    protected static string $relationship = 'tags';
+
+                    public function table(Table $table): Table
+                    {
+                        return $table
+                            ->columns([TextColumn::make('name')])
+                            ->headerActions([AttachAction::make()->recordTitleAttribute('name')]);
+                    }
+                }
+
+                return ServedKernelTestPostResource::class;
+                PHP,
         ] as $path => $contents) {
             $filesystem->dumpFile("{$root}/source/{$path}", $contents);
         }
@@ -302,15 +370,24 @@ it('answers its health route', function (): void {
 });
 
 it('serves a page example through its panel, without a cookie', function (): void {
-    $response = ($this->send)($this->secret, 'GET', '/docs-preview/served-kernel-test-settings');
+    $response = ($this->send)($this->secret, 'GET', '/docs-preview/x/settings/served-kernel-test-settings');
 
     expect($response['status'])->toBe(200)
         ->and(($this->setCookies)($response))->toBe([]);
 });
 
+it("serves a framed resource's record page and its relation manager through the example's own panel, without a cookie", function (): void {
+    $response = ($this->send)($this->secret, 'GET', '/docs-preview/x/posts/posts/1/edit');
+    $names = new Crawler($response['body'])->filter('[data-live-name-value="ServedKernelTestTagsRelationManager"] td')->each(static fn(Crawler $cell): string => $cell->text());
+
+    expect($response['status'])->toBe(200)
+        ->and($names)->toBe(['php', 'symfony'])
+        ->and(($this->setCookies)($response))->toBe([]);
+});
+
 it('loads no compile-only class while it answers', function (): void {
     ($this->liveRequest)($this->secret);
-    ($this->send)($this->secret, 'GET', '/docs-preview/served-kernel-test-settings');
+    ($this->send)($this->secret, 'GET', '/docs-preview/x/settings/served-kernel-test-settings');
 
     $lines = file(($this->server)($this->secret)['log'], FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
 
@@ -386,7 +463,7 @@ describe('bin/smoke', function (): void {
         $this->smoke = function (?string $secret, string ...$options): Process {
             $port = ($this->server)($secret)['port'];
 
-            $process = new Process([PHP_BINARY, 'apps/website/bin/smoke', "http://127.0.0.1:{$port}", ($this->compiled)(), '--panel=/docs-preview/served-kernel-test-settings', ...$options], $this->repository, ['XDEBUG_MODE' => 'off']);
+            $process = new Process([PHP_BINARY, 'apps/website/bin/smoke', "http://127.0.0.1:{$port}", ($this->compiled)(), '--panel=/docs-preview/x/settings/served-kernel-test-settings', ...$options], $this->repository, ['XDEBUG_MODE' => 'off']);
             $process->setTimeout(120);
             $process->run();
 
@@ -399,9 +476,10 @@ describe('bin/smoke', function (): void {
 
         expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
             ->and($process->getOutput())->toContain('ok    GET /health')
-            ->and($process->getOutput())->toContain('ok    GET /docs-preview/served-kernel-test-settings')
+            ->and($process->getOutput())->toContain('ok    GET /docs-preview/x/settings/served-kernel-test-settings')
             ->and($process->getOutput())->toContain('ok    POST /_components/Docs:ActionExample (content/docs/index.md)')
             ->and($process->getOutput())->toContain('ok    POST /_components/ServedKernelTestSettings (public/docs-frames/index/3.html)')
+            ->and($process->getOutput())->toContain('ok    POST /_components/ServedKernelTestTagsRelationManager (public/docs-frames/index/5.html)')
             ->and($process->getOutput())->toContain('ok    create-option (');
     });
 
@@ -418,7 +496,7 @@ describe('bin/smoke', function (): void {
         new Filesystem()->mkdir($empty);
 
         $port = ($this->server)($this->secret)['port'];
-        $process = new Process([PHP_BINARY, 'apps/website/bin/smoke', "http://127.0.0.1:{$port}", $empty, '--panel=/docs-preview/served-kernel-test-settings'], $this->repository, ['XDEBUG_MODE' => 'off']);
+        $process = new Process([PHP_BINARY, 'apps/website/bin/smoke', "http://127.0.0.1:{$port}", $empty, '--panel=/docs-preview/x/settings/served-kernel-test-settings'], $this->repository, ['XDEBUG_MODE' => 'off']);
         $process->run();
 
         expect($process->getExitCode())->toBe(1)

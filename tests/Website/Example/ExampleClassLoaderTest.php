@@ -150,3 +150,34 @@ it('lists the resources, the fixture services and the fixture entities without r
         ->and(class_exists('ExampleClassLoaderTestResource', autoload: false))->toBeFalse()
         ->and(class_exists('App\Directory\LampCatalogue', autoload: false))->toBeFalse();
 });
+
+it("gives each framed example a panel holding its file's pages, or its resources when a tag frames one, from a parsed or an exported map", function (): void {
+    $sourceRoot = WorkerDirectory::path() . '/website/example-class-loader-framed';
+    $filesystem = new Filesystem();
+    $filesystem->remove($sourceRoot);
+
+    $resource = static fn(string $class): string => "<?php\n\nuse Sylament\\Panels\\Resources\\Pages\\ListRecords;\nuse Sylament\\Panels\\Resources\\RelationManagers\\RelationManager;\nuse Sylament\\Panels\\Resources\\Resource;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\nfinal class {$class} extends Resource\n{\n}\n\n#[AsLiveComponent]\nfinal class {$class}List extends ListRecords\n{\n}\n\n#[AsLiveComponent]\nfinal class {$class}Manager extends RelationManager\n{\n}\n\nreturn {$class}::class;\n";
+    $filesystem->dumpFile($sourceRoot . '/panels/pages/nesting.php', "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class ExampleClassLoaderTestParentPage extends Page\n{\n}\n\n#[AsLiveComponent]\nfinal class ExampleClassLoaderTestChildPage extends Page\n{\n}\n\nreturn ExampleClassLoaderTestChildPage::class;\n");
+    $filesystem->dumpFile($sourceRoot . '/panels/resources/framed.php', $resource('ExampleClassLoaderTestFramedResource'));
+    $filesystem->dumpFile($sourceRoot . '/panels/resources/inline.php', $resource('ExampleClassLoaderTestInlineResource'));
+    $filesystem->dumpFile($sourceRoot . '/fixtures/Pages/Shared.php', "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class ExampleClassLoaderTestFixturePage extends Page\n{\n}\n");
+    $filesystem->dumpFile($sourceRoot . '/panels.md', "---\ntitle: Panels\ndescription: A page.\n---\n\n<Example name=\"panels/pages/nesting\" />\n\n<Example name=\"panels/resources/framed\" page=\"index\" />\n\n<Example name=\"panels/resources/inline\" />\n");
+
+    ExampleClassLoader::reset();
+    ExampleClassLoader::register($sourceRoot);
+
+    $framed = ExampleClassLoader::framedExamples();
+    $map = ExampleClassLoader::exportMap();
+
+    expect($framed)->toBe([
+        'panels/pages/nesting' => ['pages' => ['ExampleClassLoaderTestChildPage', 'ExampleClassLoaderTestParentPage'], 'resources' => []],
+        'panels/resources/framed' => ['pages' => [], 'resources' => ['ExampleClassLoaderTestFramedResource']],
+    ])
+        ->and(ExampleClassLoader::pageClasses())->toBe(['ExampleClassLoaderTestChildPage', 'ExampleClassLoaderTestFixturePage', 'ExampleClassLoaderTestParentPage'])
+        ->and(ExampleClassLoader::resourceComponentClasses())->toBe(['ExampleClassLoaderTestFramedResourceList', 'ExampleClassLoaderTestFramedResourceManager', 'ExampleClassLoaderTestInlineResourceList', 'ExampleClassLoaderTestInlineResourceManager']);
+
+    ExampleClassLoader::reset();
+    ExampleClassLoader::registerMap($sourceRoot, $map);
+
+    expect(ExampleClassLoader::framedExamples())->toBe($framed);
+});

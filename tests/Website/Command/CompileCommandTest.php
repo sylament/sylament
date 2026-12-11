@@ -498,10 +498,11 @@ describe('a relationship example', function (): void {
     ]);
 });
 
-it('keeps a no-preview page example out of the docs panel', function (): void {
+it('serves each page example with a preview in a panel of its own, and a no-preview one in none', function (): void {
     $process = ($this->compile)([
-        'panels/pages.md' => "---\ntitle: Pages\ndescription: A page.\n---\n\n<Example name=\"panels/pages/notes\" />\n\n<Example name=\"panels/pages/drafts\" no-preview />\n",
+        'panels/pages.md' => "---\ntitle: Pages\ndescription: A page.\n---\n\n<Example name=\"panels/pages/notes\" />\n\n<Example name=\"panels/pages/archive\" />\n\n<Example name=\"panels/pages/drafts\" no-preview />\n",
         'panels/pages/notes.php' => (string) file_get_contents(dirname(__DIR__, 3) . '/docs/public/panels/pages/notes.php'),
+        'panels/pages/archive.php' => "<?php\n\nnamespace App\\Panels\\Pages;\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class CompileCommandTestArchive extends Page\n{\n    protected static ?string \$slug = 'archive';\n}\n\nreturn CompileCommandTestArchive::class;\n",
         'panels/pages/drafts.php' => "<?php\n\nnamespace App\\Panels\\Pages;\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class CompileCommandTestDrafts extends Page\n{\n    protected static ?string \$slug = 'drafts';\n\n    protected static ?string \$navigationLabel = 'Drafts';\n}\n\nreturn CompileCommandTestDrafts::class;\n",
     ]);
 
@@ -518,9 +519,134 @@ it('keeps a no-preview page example out of the docs panel', function (): void {
 
     $paths = array_column(json_decode($router->getOutput(), true, flags: JSON_THROW_ON_ERROR), 'path');
 
-    expect(new Crawler($frame)->filter('a[href$="/docs-preview/notes"]')->count())->toBeGreaterThan(0)
-        ->and($frame)->not->toContain('/docs-preview/drafts')
+    expect(new Crawler($frame)->filter('a[href="/docs-preview/panels/pages/notes/notes"]')->count())->toBeGreaterThan(0)
+        ->and($frame)->not->toContain('/docs-preview/panels/pages/archive')
+        ->not->toContain('/docs-preview/panels/pages/drafts')
         ->not->toContain('Drafts')
-        ->and($paths)->toContain('/docs-preview/notes')
-        ->not->toContain('/docs-preview/drafts');
+        ->and("{$this->build}/public/docs-frames/panels/pages/2.html")->toBeFile()
+        ->and($paths)->toContain('/docs-preview/panels/pages/notes/notes', '/docs-preview/panels/pages/archive/archive')
+        ->not->toContain('/docs-preview/panels/pages/drafts/drafts');
+});
+
+describe('a resource example framed through page', function (): void {
+    beforeEach(function (): void {
+        $this->posts = <<<'PHP'
+            <?php
+
+            namespace App\Sylament\Resources\Posts;
+
+            use App\Entity\Post;
+            use Sylament\Forms\Components\TextInput;
+            use Sylament\Panels\Resources\Pages\EditRecord;
+            use Sylament\Panels\Resources\Pages\ListRecords;
+            use Sylament\Panels\Resources\RelationManagers\RelationManager;
+            use Sylament\Panels\Resources\Resource;
+            use Sylament\Schemas\Schema;
+            use Sylament\Tables\Columns\TextColumn;
+            use Sylament\Tables\Table;
+            use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
+
+            final class CompileCommandTestFramedPostResource extends Resource
+            {
+                protected static ?string $recordClass = Post::class;
+
+                protected static ?string $slug = 'posts';
+
+                public function form(Schema $schema): Schema
+                {
+                    return $schema->components([TextInput::make('title')]);
+                }
+
+                public function table(Table $table): Table
+                {
+                    return $table->columns([TextColumn::make('title')]);
+                }
+
+                public function getPages(): array
+                {
+                    return [
+                        'index' => CompileCommandTestListPosts::route('/'),
+                        'edit' => CompileCommandTestEditPost::route('/{record}/edit'),
+                    ];
+                }
+
+                public function getRelations(): array
+                {
+                    return [CompileCommandTestTagsRelationManager::class];
+                }
+            }
+
+            #[AsLiveComponent]
+            final class CompileCommandTestListPosts extends ListRecords
+            {
+                protected static string $resource = CompileCommandTestFramedPostResource::class;
+            }
+
+            #[AsLiveComponent]
+            final class CompileCommandTestEditPost extends EditRecord
+            {
+                protected static string $resource = CompileCommandTestFramedPostResource::class;
+            }
+
+            #[AsLiveComponent]
+            final class CompileCommandTestTagsRelationManager extends RelationManager
+            {
+                protected static string $relationship = 'tags';
+
+                public function table(Table $table): Table
+                {
+                    return $table->columns([TextColumn::make('name')]);
+                }
+            }
+
+            return CompileCommandTestFramedPostResource::class;
+            PHP;
+    });
+
+    it("frames the resource's list, and its edit page on the first record with the relation manager", function (): void {
+        $process = ($this->compile)([
+            'panels/resources.md' => "---\ntitle: Resources\ndescription: A page.\n---\n\n<Example name=\"panels/resources/posts\" page=\"index\" />\n\n<Example name=\"panels/resources/posts\" page=\"edit\" />\n",
+            'panels/resources/posts.php' => $this->posts,
+        ]);
+
+        expect($process->getExitCode())->toBe(0, $process->getErrorOutput());
+
+        $list = new Crawler((string) file_get_contents("{$this->build}/public/docs-frames/panels/resources/1.html"));
+        $edit = new Crawler((string) file_get_contents("{$this->build}/public/docs-frames/panels/resources/2.html"));
+
+        expect($list->filter('[data-live-name-value="App:Sylament:Resources:Posts:CompileCommandTestListPosts"] td')->each(static fn(Crawler $cell): string => $cell->text()))->toContain('Getting started with Symfony', 'Twig templates in depth')
+            ->and($edit->filter('input[id$="title"]')->attr('value'))->toBe('Getting started with Symfony')
+            ->and($edit->filter('[data-live-name-value="App:Sylament:Resources:Posts:CompileCommandTestTagsRelationManager"] td')->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['php', 'symfony'])
+            ->and((string) file_get_contents("{$this->build}/content/docs/panels/resources.md"))->toContain('src="/docs-frames/panels/resources/2.html"');
+    });
+
+    it('fails at the tag for a page the resource does not declare', function (): void {
+        $process = ($this->compile)([
+            'panels/resources.md' => "---\ntitle: Resources\ndescription: A page.\n---\n\n<Example name=\"panels/resources/posts\" page=\"view\" />\n",
+            'panels/resources/posts.php' => $this->posts,
+        ]);
+
+        expect($process->getExitCode())->toBe(1)
+            ->and($process->getErrorOutput())->toContain('panels/resources.md:6: the resource App\Sylament\Resources\Posts\CompileCommandTestFramedPostResource has no page "view": its pages are index, edit');
+    });
+
+    it('fails at the tag for page on an example that is no resource', function (): void {
+        $process = ($this->compile)([
+            'forms/posts.md' => "---\ntitle: Posts\ndescription: A page.\n---\n\n<Example name=\"forms/posts/title\" page=\"edit\" />\n",
+            'forms/posts/title.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('title');\n",
+        ]);
+
+        expect($process->getExitCode())->toBe(1)
+            ->and($process->getErrorOutput())->toContain('forms/posts.md:6: the schema example "forms/posts/title" cannot take page: only a resource example frames one of its pages');
+    });
+
+    it('fails at the tag for an example that returns a resource page', function (): void {
+        $process = ($this->compile)([
+            'panels/resources.md' => "---\ntitle: Resources\ndescription: A page.\n---\n\n<Example name=\"panels/resources/edit-post\" />\n",
+            'panels/resources/edit-post.php' => str_replace('return CompileCommandTestFramedPostResource::class;', 'return CompileCommandTestEditPost::class;', $this->posts),
+        ]);
+
+        expect($process->getExitCode())->toBe(1)
+            ->and($process->getErrorOutput())->toContain('panels/resources.md:6: the example "panels/resources/edit-post" returns the resource page App\Sylament\Resources\Posts\CompileCommandTestEditPost, which its resource routes: return the resource and name the page with page="<key>"');
+    });
 });

@@ -6,6 +6,8 @@ namespace Sylament\Website\Command;
 
 use InvalidArgumentException;
 use LogicException;
+use Sylament\Panels\Resources\Resource;
+use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Schemas\State\AssociationReader;
 use Sylament\Website\CompileError;
 use Sylament\Website\Example\Example;
@@ -63,6 +65,7 @@ final class CompileCommand extends Command
         private readonly SidebarWriter $sidebarWriter,
         private readonly ClassMapWriter $classMapWriter,
         private readonly AssociationReader $associationReader,
+        private readonly ResourceRegistry $resources,
         private readonly Filesystem $filesystem = new Filesystem(),
     ) {
         $this->repositoryRoot = dirname($projectDir, 2);
@@ -170,6 +173,7 @@ final class CompileCommand extends Command
             $example = $this->exampleLoader->load($this->sourceRoot, $name, $page->path . '.md', $tag->line);
             $record = $tag->attributes['record'] ?? null;
             $relationship = $tag->attributes['relationship'] ?? null;
+            $framedPage = $tag->attributes['page'] ?? null;
             $submit = isset($tag->attributes['submit']);
 
             if (is_string($record)) {
@@ -180,11 +184,15 @@ final class CompileCommand extends Command
                 $this->checkRelationship($page, $tag, $example, $relationship);
             }
 
+            if (is_string($framedPage)) {
+                $this->checkPage($page, $tag, $example, $framedPage);
+            }
+
             if ($submit && $example->kind === ExampleKind::Resource) {
                 throw new CompileError($page->path . '.md', $tag->line, sprintf('the resource example "%s" cannot take submit: its page saves the record', $name));
             }
 
-            return $this->exampleRenderer->render($example, 'docs_' . str_replace('/', '_', $page->path) . '_' . $number, submit: $submit, record: is_string($record) ? $record : null, relationship: is_string($relationship) ? $relationship : null);
+            return $this->exampleRenderer->render($example, 'docs_' . str_replace('/', '_', $page->path) . '_' . $number, submit: $submit, record: is_string($record) ? $record : null, relationship: is_string($relationship) ? $relationship : null, page: is_string($framedPage) ? $framedPage : null);
         } catch (Throwable $throwable) {
             if ($throwable instanceof CompileError) {
                 throw $throwable;
@@ -202,6 +210,26 @@ final class CompileCommand extends Command
 
         if (ExampleClassLoader::fixtureEntityClass($record) === null) {
             throw new CompileError($page->path . '.md', $tag->line, sprintf('the record "%s" is no entity of fixtures/Entity/', $record));
+        }
+    }
+
+    private function checkPage(Page $page, Tag $tag, Example $example, string $framedPage): void
+    {
+        $resourceClass = $example->value;
+
+        if ($example->kind !== ExampleKind::Resource || ! is_string($resourceClass) || ! is_subclass_of($resourceClass, Resource::class)) {
+            throw new CompileError($page->path . '.md', $tag->line, sprintf('the %s example "%s" cannot take page: only a resource example frames one of its pages', $example->kind->value, $example->name));
+        }
+
+        $pages = array_keys($this->resources->get($resourceClass)->getPages());
+
+        if (! in_array($framedPage, $pages, true)) {
+            throw new CompileError($page->path . '.md', $tag->line, sprintf(
+                'the resource %s has no page "%s"%s',
+                $resourceClass,
+                $framedPage,
+                $pages === [] ? '' : ': its pages are ' . implode(', ', $pages),
+            ));
         }
     }
 

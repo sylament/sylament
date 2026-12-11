@@ -27,7 +27,12 @@ final class Settings extends Page
 
     public function mount(): void
     {
-        $this->getSchema('content')->fill();
+        $this->getSchema('content')->fill($this->settings->values());
+    }
+
+    public function schemas(): array
+    {
+        return ['content'];
     }
 
     public function content(Schema $schema): Schema
@@ -37,9 +42,7 @@ final class Settings extends Page
             ->components([
                 TextInput::make('site_name')
                     ->required(),
-                TextInput::make('support_email')
-                    ->email()
-                    ->required(),
+                TextInput::make('support_email'),
             ]);
     }
 
@@ -48,7 +51,8 @@ final class Settings extends Page
         return [
             Action::make('save')
                 ->action(function (): void {
-                    $this->settings->save($this->getSchema('content')->getState());
+                    $state = $this->getSchema('content')->getState();
+                    $this->settings->save($state);
                 })
                 ->successNotificationTitle('Settings saved'),
         ];

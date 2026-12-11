@@ -7,7 +7,10 @@
   pages:
     - panels/panel
     - panels/pages
+    - panels/navigation
+    - panels/sub-navigation
     - panels/layout
+    - panels/global-search
     - panels/spa-mode
     - panels/plugins
 - label: Live Components

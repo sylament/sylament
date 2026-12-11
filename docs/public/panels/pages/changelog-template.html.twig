@@ -1,0 +1,9 @@
+{% extends '@SylamentPanels/partials/Page/index.html.twig' %}
+
+{% block page_content %}
+    <ul>
+        {% for release in this.getReleases %}
+            <li>{{ release.version }}: {{ release.name }}</li>
+        {% endfor %}
+    </ul>
+{% endblock page_content %}

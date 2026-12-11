@@ -466,6 +466,6 @@ describe('the URL', function (): void {
 
         expect($first)->toBe('/products?keep=1&shelfPage=1&search=')
             ->and($searched)->toBe('/products?keep=1&shelfPage=1&search=Lamp')
-            ->and($unbound)->toBe('/products?keep=1');
+            ->and($unbound)->toBeNull();
     });
 });

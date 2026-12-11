@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Support\DependencyInjection\ComponentResolver;
 use Sylament\Tables\Commands\MakeColumnCommand;
+use Sylament\Tests\Architecture\Documentation\DocumentationFiles;
 use Sylament\Tests\Fixtures\Forms\PlainSuit;
 use Sylament\Tests\Fixtures\Tables\SwatchTone;
 use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
@@ -73,3 +74,12 @@ it("generates a column that renders unedited, printing its state: a backed enum'
     'a date' => [new DateTimeImmutable('2024-03-05 12:00:00'), 'March 5, 2024 12:00'],
     'a scalar' => ['orbit', 'orbit'],
 ]);
+
+it('writes the column class and the template that the custom columns page shows', function (): void {
+    ($this->tester)()->execute(['name' => 'ProgressColumn'], ['interactive' => false]);
+
+    $page = DocumentationFiles::repositoryRoot() . '/docs/public/tables/custom-columns';
+
+    expect(file_get_contents("{$page}/progress-column.php"))->toBe(file_get_contents("{$this->source}/Sylament/Tables/Columns/ProgressColumn.php") . "\nreturn ProgressColumn::class;\n")
+        ->and(file_get_contents("{$page}/progress-column-template.html.twig"))->toBe(file_get_contents("{$this->templates}/sylament/tables/columns/progress-column.html.twig"));
+});

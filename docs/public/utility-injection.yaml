@@ -587,3 +587,153 @@ extras:
       - name: action
         type: Action
         description: The action of the Back button that moves to the previous step, to configure; the closure returns it, or nothing to keep it.
+  'Table::records':
+    class: Sylament\Tables\Table
+    names:
+      - name: search
+        type: 'string|null'
+        description: The text the user typed into the table's search box, trimmed, or null when it is blank.
+      - name: sortColumn
+        type: 'string|null'
+        description: The name of the column the user sorts by, or null when the user sorts by none.
+      - name: sortDirection
+        type: 'string|null'
+        description: The direction the user sorts in, asc or desc, or null when the user sorts by no column.
+      - name: sort
+        type: array
+        description: The column the user sorts by and its direction, as a list of two, each null when the user sorts by none.
+      - name: page
+        type: int
+        description: The page the user is on, counted from 1.
+      - name: recordsPerPage
+        type: 'int|string|null'
+        description: The number of rows a page holds, the string all when the user lists every row, or null when the table is not paginated.
+      - name: columnSearches
+        type: array
+        description: The text the user typed into each column's own search field, trimmed, keyed by column name.
+      - name: filters
+        type: array
+        description: The state of the filters' form as the browser sent it, keyed by filter name, before any validation.
+  'Table::modifyQueryUsing':
+    class: Sylament\Tables\Table
+    names:
+      - name: query
+        type: QueryBuilder
+        description: The table's query, to add conditions to; the closure returns it, or nothing to keep it.
+      - name: isResolvingRecord
+        type: bool
+        description: True when the table reads one row's record back by its key, for a row action, a cell action or an edited cell, and false when it lists the rows.
+  'Table::defaultSort':
+    class: Sylament\Tables\Table
+    names:
+      - name: query
+        type: QueryBuilder
+        description: Only in a closure given as the column, the table's query, already filtered, searched and sorted by the user's choice; the closure returns a column name or a property path to sort by, or orders the query and returns it.
+      - name: direction
+        type: string
+        description: Only in a closure given as the column, asc or desc, the direction given beside it, or the user's when that direction is null.
+  'Table::searchable':
+    class: Sylament\Tables\Table
+    names:
+      - name: query
+        type: QueryBuilder
+        description: Only in a closure of the list, the table's query; the closure returns a DQL condition, as a string or an expression, that the records matching the search meet.
+      - name: search
+        type: string
+        description: Only in a closure of the list, one word of the search term, or the whole term when the table does not split it into words.
+  'Table::searchUsing':
+    class: Sylament\Tables\Table
+    names:
+      - name: query
+        type: QueryBuilder
+        description: The table's query, with the filters and the columns' own searches applied, for the closure to narrow to the records matching the search; what it returns is ignored.
+      - name: search
+        type: string
+        description: The whole text the user typed into the table's search box, trimmed.
+  'Column::sortable':
+    class: Sylament\Tables\Columns\Column
+    names:
+      - name: query
+        type: QueryBuilder
+        description: Only in the query closure, the table's query, which the closure orders by this column; what it returns is ignored.
+      - name: direction
+        type: string
+        description: Only in the query closure, the direction to sort in, asc or desc.
+  'Column::searchable':
+    class: Sylament\Tables\Columns\Column
+    names:
+      - name: query
+        type: QueryBuilder
+        description: Only in the query closure, the table's query; the closure returns a DQL condition, as a string or an expression, that the records matching the search meet in this column.
+      - name: search
+        type: string
+        description: Only in the query closure, one word of the search term, or the whole term when it is not split into words.
+  'Column::counts':
+    class: Sylament\Tables\Columns\Column
+    names:
+      - name: query
+        type: QueryBuilder
+        description: Only in a closure keyed by a relationship, the query that joins the related records it counts, to add conditions to; the closures of exists(), sum(), avg(), min() and max() take the same names.
+      - name: alias
+        type: string
+        description: Only in a closure keyed by a relationship, the alias of the related records in that query, through which a condition names their fields.
+  'Column::url':
+    class: Sylament\Tables\Columns\Column
+    names:
+      - name: state
+        type: mixed
+        description: One value of the cell on a Text, Icon, Image or Color column, which then links each value on its own instead of the whole cell; a text cell that lists its values inline passes them joined as one text.
+  'Column::tooltip':
+    class: Sylament\Tables\Columns\Column
+    names:
+      - name: state
+        type: mixed
+        description: The value the tooltip is for, one value of the cell on a Text, Icon, Image or Color column, where each value gets its own, and the cell's state on an editable column; a text cell that lists its values inline passes them joined as one text.
+  'TextColumn::formatStateUsing':
+    class: Sylament\Tables\Columns\TextColumn
+    names:
+      - name: state
+        type: mixed
+        description: One value of the cell, or the cell's state when it holds one value; the closure returns the text shown for that value.
+  'TextColumn::color':
+    class: Sylament\Tables\Columns\TextColumn
+    names:
+      - name: state
+        type: mixed
+        description: The cell's state, one of its values when the cell lists them as badges or one per line, or their joined text when it lists them inline; the closure returns the color of that value.
+  'TextColumn::icon':
+    class: Sylament\Tables\Columns\TextColumn
+    names:
+      - name: state
+        type: mixed
+        description: The cell's state, one of its values when the cell lists them as badges or one per line, or their joined text when it lists them inline; the closure returns the icon shown beside that value.
+  'TextColumn::iconColor':
+    class: Sylament\Tables\Columns\TextColumn
+    names:
+      - name: state
+        type: mixed
+        description: The cell's state, one of its values when the cell lists them as badges or one per line, or their joined text when it lists them inline; the closure returns the color of the icon beside that value.
+  'TextColumn::size':
+    class: Sylament\Tables\Columns\TextColumn
+    names:
+      - name: state
+        type: mixed
+        description: The cell's state, one of its values when the cell lists them as badges or one per line, or their joined text when it lists them inline; the closure returns the text size of that value.
+  'TextInputColumn::updateStateUsing':
+    class: Sylament\Tables\Columns\TextInputColumn
+    names:
+      - name: state
+        type: mixed
+        description: The value the user entered, validated, with a blank one as null and the column's state casts applied; the closure writes it in place of the column's own write.
+  'TextInputColumn::beforeStateUpdated':
+    class: Sylament\Tables\Columns\TextInputColumn
+    names:
+      - name: state
+        type: mixed
+        description: The value the user entered, validated, with a blank one as null and the column's state casts applied; the record still holds its old value.
+  'TextInputColumn::afterStateUpdated':
+    class: Sylament\Tables\Columns\TextInputColumn
+    names:
+      - name: state
+        type: mixed
+        description: The value the user entered, validated, with a blank one as null and the column's state casts applied; the closure runs after the column's own write, or after updateStateUsing().

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Doctrine\ORM\QueryBuilder;
 use Sylament\Actions\Action;
 use Sylament\Forms\Components\CheckboxList;
 use Sylament\Forms\Components\FileUpload;
@@ -20,6 +21,9 @@ use Sylament\Support\Evaluation\ClosureParameter;
 use Sylament\Support\Filesystem\FilesystemRegistry;
 use Sylament\Tables\Columns\Summarizers\Sum;
 use Sylament\Tables\Columns\TextColumn;
+use Sylament\Tables\Columns\TextInputColumn;
+use Sylament\Tables\Concerns\HasTable;
+use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tables\Filters\Filter;
 use Sylament\Tables\Grouping\Group;
 use Sylament\Tables\Table;
@@ -352,6 +356,31 @@ describe('the data file of the docs', function (): void {
             }));
 
             return $received;
+        };
+        // A table's query, search, sort and write closures run only in its host, so the driver hands a host built with
+        // `new` the table to configure, sets the user's search or sort on its props and asks it for the rows or a write.
+        $tableHost = static fn(Closure $tableUsing): InteractsWithTable => new class ($tableUsing) implements InteractsWithTable {
+            use HasTable;
+
+            public function __construct(private readonly Closure $tableUsing) {}
+
+            public function table(Table $table): Table
+            {
+                return ($this->tableUsing)($table);
+            }
+        };
+        $larders = fn(): QueryBuilder => $this->entityManager()->createQueryBuilder()->select('larder')->from(Larder::class, 'larder');
+        // A text cell asks each closure once per value it shows, and joins two values listed inline into one text, so
+        // `$state` typed string fails when only the column's own state, the list itself, arrives.
+        $taggedCell = function (TextColumn $column): void {
+            $this->renderViewComponent($column->table(Table::make(new SummarizerMountHost()))->record(['tags' => ['php', 'twig']]));
+        };
+        // An editable cell writes through the host's live action; a record whose name is null makes `$state` typed string
+        // fail when only the column's own state arrives, and the `records()` lane writes through `updateStateUsing()`.
+        $editedCell = static function (TextInputColumn $column) use ($tableHost): void {
+            $tableHost(static fn(Table $table): Table => $table
+                ->records(static fn(): array => [['__key' => 'pantry', 'name' => null]])
+                ->columns([$column]))->updateTableColumnState('name', 'pantry', 'Pantry');
         };
         $drivers = [
             'Select::getSearchResultsUsing' => function (): array {
@@ -826,6 +855,199 @@ describe('the data file of the docs', function (): void {
             'Tab::badgeTooltip' => static fn(): array => $tabBadge('badgeTooltip'),
             'Wizard::nextAction' => static fn(): array => $wizardAction('nextAction'),
             'Wizard::previousAction' => static fn(): array => $wizardAction('previousAction'),
+            // Every nullable name gets a value from the host's search, sort and column search, so a name the closure
+            // never received fails its non-nullable type rather than passing as null.
+            'Table::records' => static function () use ($tableHost): array {
+                $received = [];
+                $records = static function (string $search, string $sortColumn, string $sortDirection, array $sort, int $page, int $recordsPerPage, array $columnSearches, array $filters) use (&$received): array {
+                    $received = ['search' => $search, 'sortColumn' => $sortColumn, 'sortDirection' => $sortDirection, 'sort' => $sort, 'page' => $page, 'recordsPerPage' => $recordsPerPage, 'columnSearches' => $columnSearches, 'filters' => $filters];
+
+                    return [];
+                };
+                $host = $tableHost(static fn(Table $table): Table => $table->records($records)->columns([TextColumn::make('name')->searchable(isIndividual: true)]));
+                $host->tableSearch = 'plum';
+                $host->tableSort = 'name:desc';
+                $host->tableColumnSearches = ['name' => 'plum'];
+                $host->getTableRecords();
+
+                return $received;
+            },
+            'Table::modifyQueryUsing' => static function () use ($tableHost, $larders): array {
+                $received = [];
+                $scope = static function (mixed $query, bool $isResolvingRecord) use (&$received): void {
+                    $received = ['query' => $query, 'isResolvingRecord' => $isResolvingRecord];
+                };
+                $tableHost(static fn(Table $table): Table => $table->query($larders())->columns([TextColumn::make('name')])->modifyQueryUsing($scope))->getTableRecords();
+
+                return $received;
+            },
+            'Table::defaultSort' => static function () use ($tableHost, $larders): array {
+                $received = [];
+                $column = static function (mixed $query, string $direction) use (&$received): string {
+                    $received = ['query' => $query, 'direction' => $direction];
+
+                    return 'name';
+                };
+                $tableHost(static fn(Table $table): Table => $table->query($larders())->columns([TextColumn::make('name')])->defaultSort($column))->getTableRecords();
+
+                return $received;
+            },
+            // A closure that returns the query it was handed adds no condition, so the search runs whatever it was given.
+            'Table::searchable' => static function () use ($tableHost, $larders): array {
+                $received = [];
+                $constraint = static function (mixed $query, string $search) use (&$received): mixed {
+                    $received = ['query' => $query, 'search' => $search];
+
+                    return $query;
+                };
+                $host = $tableHost(static fn(Table $table): Table => $table->query($larders())->columns([TextColumn::make('name')])->searchable([$constraint]));
+                $host->tableSearch = 'plum';
+                $host->getTableRecords();
+
+                return $received;
+            },
+            'Table::searchUsing' => static function () use ($tableHost, $larders): array {
+                $received = [];
+                $search = static function (mixed $query, string $search) use (&$received): void {
+                    $received = ['query' => $query, 'search' => $search];
+                };
+                $host = $tableHost(static fn(Table $table): Table => $table->query($larders())->columns([TextColumn::make('name')->searchable()])->searchUsing($search));
+                $host->tableSearch = 'plum';
+                $host->getTableRecords();
+
+                return $received;
+            },
+            'Column::sortable' => static function () use ($tableHost, $larders): array {
+                $received = [];
+                $order = static function (mixed $query, string $direction) use (&$received): void {
+                    $received = ['query' => $query, 'direction' => $direction];
+                };
+                $host = $tableHost(static fn(Table $table): Table => $table->query($larders())->columns([TextColumn::make('name')->sortable(query: $order)]));
+                $host->tableSort = 'name:desc';
+                $host->getTableRecords();
+
+                return $received;
+            },
+            'Column::searchable' => static function () use ($tableHost, $larders): array {
+                $received = [];
+                $constraint = static function (mixed $query, string $search) use (&$received): mixed {
+                    $received = ['query' => $query, 'search' => $search];
+
+                    return $query;
+                };
+                $host = $tableHost(static fn(Table $table): Table => $table->query($larders())->columns([TextColumn::make('name')->searchable(query: $constraint)]));
+                $host->tableSearch = 'plum';
+                $host->getTableRecords();
+
+                return $received;
+            },
+            // The aggregate is read for the rows of the page, so the page needs one.
+            'Column::counts' => function () use ($tableHost, $larders): array {
+                $received = [];
+                $larder = new Larder('Cellar');
+                $larder->addJar(new LarderJar('Plums'));
+                $this->seed($larder);
+                $scope = static function (mixed $query, string $alias) use (&$received): void {
+                    $received = ['query' => $query, 'alias' => $alias];
+                };
+                $tableHost(static fn(Table $table): Table => $table->query($larders())->columns([TextColumn::make('jars_count')->counts(['jars' => $scope])]))->getTableRecords();
+
+                return $received;
+            },
+            'Column::url' => static function () use ($taggedCell): array {
+                $received = [];
+                $taggedCell(TextColumn::make('tags')->url(static function (string $state) use (&$received): string {
+                    $received = ['state' => $state];
+
+                    return '/tags';
+                }));
+
+                return $received;
+            },
+            'Column::tooltip' => static function () use ($taggedCell): array {
+                $received = [];
+                $taggedCell(TextColumn::make('tags')->tooltip(static function (string $state) use (&$received): string {
+                    $received = ['state' => $state];
+
+                    return 'Tags';
+                }));
+
+                return $received;
+            },
+            'TextColumn::formatStateUsing' => static function () use ($taggedCell): array {
+                $received = [];
+                $taggedCell(TextColumn::make('tags')->formatStateUsing(static function (string $state) use (&$received): string {
+                    $received = ['state' => $state];
+
+                    return $state;
+                }));
+
+                return $received;
+            },
+            'TextColumn::color' => static function () use ($taggedCell): array {
+                $received = [];
+                $taggedCell(TextColumn::make('tags')->color(static function (string $state) use (&$received): string {
+                    $received = ['state' => $state];
+
+                    return 'primary';
+                }));
+
+                return $received;
+            },
+            'TextColumn::icon' => static function () use ($taggedCell): array {
+                $received = [];
+                $taggedCell(TextColumn::make('tags')->icon(static function (string $state) use (&$received): string {
+                    $received = ['state' => $state];
+
+                    return 'heroicons:check';
+                }));
+
+                return $received;
+            },
+            'TextColumn::iconColor' => static function () use ($taggedCell): array {
+                $received = [];
+                $taggedCell(TextColumn::make('tags')->icon('heroicons:check')->iconColor(static function (string $state) use (&$received): string {
+                    $received = ['state' => $state];
+
+                    return 'primary';
+                }));
+
+                return $received;
+            },
+            'TextColumn::size' => static function () use ($taggedCell): array {
+                $received = [];
+                $taggedCell(TextColumn::make('tags')->size(static function (string $state) use (&$received): string {
+                    $received = ['state' => $state];
+
+                    return 'sm';
+                }));
+
+                return $received;
+            },
+            'TextInputColumn::updateStateUsing' => static function () use ($editedCell): array {
+                $received = [];
+                $editedCell(TextInputColumn::make('name')->updateStateUsing(static function (string $state) use (&$received): void {
+                    $received = ['state' => $state];
+                }));
+
+                return $received;
+            },
+            'TextInputColumn::beforeStateUpdated' => static function () use ($editedCell): array {
+                $received = [];
+                $editedCell(TextInputColumn::make('name')->updateStateUsing(static function (): void {})->beforeStateUpdated(static function (string $state) use (&$received): void {
+                    $received = ['state' => $state];
+                }));
+
+                return $received;
+            },
+            'TextInputColumn::afterStateUpdated' => static function () use ($editedCell): array {
+                $received = [];
+                $editedCell(TextInputColumn::make('name')->updateStateUsing(static function (): void {})->afterStateUpdated(static function (string $state) use (&$received): void {
+                    $received = ['state' => $state];
+                }));
+
+                return $received;
+            },
         ];
         $extras = new UtilityInjectionReader()->extras($this->docs);
 

@@ -46,24 +46,25 @@ final class BlogFixtures
         }
 
         foreach ([
-            ['Getting started with Symfony', 0, [0, 1], 'published', '2026-01-05 09:00:00'],
-            ['Twig templates in depth', 1, [2], 'published', '2026-01-12 09:00:00'],
-            ['Mapping entities with Doctrine', 2, [3], 'published', '2026-01-19 09:00:00'],
-            ['Testing a Symfony application', 3, [4, 1], 'in_review', '2026-01-26 09:00:00'],
-            ['Modern PHP features', 0, [0], 'published', '2026-02-02 09:00:00'],
-            ['Writing reusable Twig components', 1, [2, 1], 'draft', '2026-02-09 09:00:00'],
-            ['Doctrine queries that stay fast', 2, [3, 0], 'published', '2026-02-16 09:00:00'],
-            ['Pest for PHP developers', 3, [4, 0], 'in_review', '2026-02-23 09:00:00'],
-            ['Dependency injection explained', 0, [1, 0], 'published', '2026-03-02 09:00:00'],
-            ['Relations between entities', 1, [3, 1], 'draft', '2026-03-09 09:00:00'],
-            ['Forms and validation', 2, [1, 2, 0], 'in_review', '2026-03-16 09:00:00'],
-            ['Shipping a Symfony application', 3, [1, 4], 'draft', '2026-03-23 09:00:00'],
-        ] as [$title, $author, $tagIndexes, $status, $publishedAt]) {
+            ['Getting started with Symfony', 0, [0, 1], 'published', '2026-01-05 09:00:00', 1520],
+            ['Twig templates in depth', 1, [2], 'published', '2026-01-12 09:00:00', 980],
+            ['Mapping entities with Doctrine', 2, [3], 'published', '2026-01-19 09:00:00', 1240],
+            ['Testing a Symfony application', 3, [4, 1], 'in_review', '2026-01-26 09:00:00', 310],
+            ['Modern PHP features', 0, [0], 'published', '2026-02-02 09:00:00', 2180],
+            ['Writing reusable Twig components', 1, [2, 1], 'draft', '2026-02-09 09:00:00', 45],
+            ['Doctrine queries that stay fast', 2, [3, 0], 'published', '2026-02-16 09:00:00', 1730],
+            ['Pest for PHP developers', 3, [4, 0], 'in_review', '2026-02-23 09:00:00', 420],
+            ['Dependency injection explained', 0, [1, 0], 'published', '2026-03-02 09:00:00', 1960],
+            ['Relations between entities', 1, [3, 1], 'draft', '2026-03-09 09:00:00', 60],
+            ['Forms and validation', 2, [1, 2, 0], 'in_review', '2026-03-16 09:00:00', 640],
+            ['Shipping a Symfony application', 3, [1, 4], 'draft', '2026-03-23 09:00:00', 25],
+        ] as [$title, $author, $tagIndexes, $status, $publishedAt, $views]) {
             $post = new Post();
             $post->setTitle($title);
             $post->setAuthor($authors[$author]);
             $post->setStatus($status);
             $post->setPublishedAt(new DateTimeImmutable($publishedAt));
+            $post->setViews($views);
 
             foreach ($tagIndexes as $index) {
                 $post->addTag($tags[$index]);

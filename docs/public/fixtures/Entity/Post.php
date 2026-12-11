@@ -27,7 +27,10 @@ class Post
     #[ORM\Column]
     private DateTimeImmutable $publishedAt;
 
-    #[ORM\ManyToOne]
+    #[ORM\Column(options: ['default' => 0])]
+    private int $views = 0;
+
+    #[ORM\ManyToOne(inversedBy: 'posts')]
     private ?Author $author = null;
 
     /**
@@ -80,6 +83,16 @@ class Post
     public function setPublishedAt(DateTimeImmutable $publishedAt): void
     {
         $this->publishedAt = $publishedAt;
+    }
+
+    public function getViews(): int
+    {
+        return $this->views;
+    }
+
+    public function setViews(int $views): void
+    {
+        $this->views = $views;
     }
 
     public function getAuthor(): ?Author

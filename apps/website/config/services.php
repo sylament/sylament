@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Website\Example\ExampleClassLoader;
 use Sylament\Website\Panel\DocsPanelProvider;
+use Sylament\Website\Panel\HostIdSeeder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Log\Logger;
 
@@ -27,6 +28,10 @@ return static function (ContainerConfigurator $container): void {
                 ? ['../src/Command/', '../src/Output/', '../src/Page/', '../src/Example/']
                 : ['../src/Example/{Example,RenderedExample}.php', '../src/Page/{Page,Tag,Navigation,NavigationGroup,UtilityName,UtilitySet,UtilityExtra}.php', '../src/Http/', '../src/Session/'],
         ]);
+
+    // Scoped as UX scopes its own mount listeners, so a component that is not live keeps its fast path.
+    $services->get(HostIdSeeder::class)
+        ->tag('ux.twig_component.scoped_listener', ['metadata' => 'live']);
 
     foreach ([...ExampleClassLoader::pageClasses(), ...ExampleClassLoader::resourceClasses(), ...ExampleClassLoader::resourceComponentClasses(), ...ExampleClassLoader::fixtureServiceClasses()] as $class) {
         $services->set($class, $class);

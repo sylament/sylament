@@ -58,6 +58,7 @@
         - tables/custom-columns
     - label: Filters
       pages:
+        - tables/filters
         - tables/select-filter
         - tables/ternary-filter
 - label: Schemas

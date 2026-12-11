@@ -23,6 +23,8 @@ use Sylament\Tables\Columns\Column;
 use Sylament\Tables\Columns\IconColumn;
 use Sylament\Tables\Columns\ImageColumn;
 use Sylament\Tables\Columns\Summarizers\Sum;
+use Sylament\Tables\Columns\Summarizers\Summarizer;
+use Sylament\Tables\Columns\Summarizers\Values;
 use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tables\Columns\TextInputColumn;
 use Sylament\Tables\Concerns\HasTable;
@@ -384,6 +386,24 @@ describe('the data file of the docs', function (): void {
             $tableHost(static fn(Table $table): Table => $table
                 ->records(static fn(): array => [['__key' => 'pantry', 'name' => null]])
                 ->columns([$column]))->updateTableColumnState('name', 'pantry', 'Pantry');
+        };
+        // A group's closures run only in a host grouped by it: the driver groups the larders by name in descending order,
+        // as the user's choice would, then asks the host for the rows, their group headings or a group's summary query.
+        $groupedLarders = function (Group $group) use ($tableHost, $larders): array {
+            $this->seed($larder = new Larder('Cellar'));
+            $host = $tableHost(static fn(Table $table): Table => $table->query($larders())->columns([TextColumn::make('name')])->groups([$group]));
+            $host->tableGrouping = 'name:desc';
+
+            return [$host, $larder];
+        };
+        // A table builds its grouping and column manager actions, running each modifier, as its template asks for them.
+        $tableAction = static function (string $method, string $getter): array {
+            $received = [];
+            Table::make(new SummarizerMountHost())->{$method}(static function (mixed $action) use (&$received): void {
+                $received = ['action' => $action];
+            })->{$getter}();
+
+            return $received;
         };
         $drivers = [
             'Select::getSearchResultsUsing' => function (): array {
@@ -1094,6 +1114,102 @@ describe('the data file of the docs', function (): void {
 
                 return $received;
             },
+            // `$record` is typed mixed, so only its name fills it, never the larder the group also hands over by its class.
+            'Group::getTitleFromRecordUsing' => static function () use ($groupedLarders): array {
+                $received = [];
+                [$host] = $groupedLarders(Group::make('name')->getTitleFromRecordUsing(static function (string $column, mixed $record) use (&$received): string {
+                    $received = ['column' => $column, 'record' => $record];
+
+                    return 'Cellar';
+                }));
+                $host->getTableRecordGroupBoundaries();
+
+                return $received;
+            },
+            'Group::getKeyFromRecordUsing' => static function () use ($groupedLarders): array {
+                $received = [];
+                [$host] = $groupedLarders(Group::make('name')->getKeyFromRecordUsing(static function (string $column, mixed $record) use (&$received): string {
+                    $received = ['column' => $column, 'record' => $record];
+
+                    return 'cellar';
+                }));
+                $host->getTableRecordGroupBoundaries();
+
+                return $received;
+            },
+            'Group::getDescriptionFromRecordUsing' => static function () use ($groupedLarders): array {
+                $received = [];
+                [$host] = $groupedLarders(Group::make('name')->getDescriptionFromRecordUsing(static function (string $column, mixed $record, string $title) use (&$received): string {
+                    $received = ['column' => $column, 'record' => $record, 'title' => $title];
+
+                    return 'Below the stairs';
+                }));
+                $host->getTableRecordGroupBoundaries();
+
+                return $received;
+            },
+            'Group::orderQueryUsing' => static function () use ($groupedLarders): array {
+                $received = [];
+                [$host] = $groupedLarders(Group::make('name')->orderQueryUsing(static function (string $column, string $direction, mixed $query) use (&$received): void {
+                    $received = ['column' => $column, 'direction' => $direction, 'query' => $query];
+                }));
+                $host->getTableRecords();
+
+                return $received;
+            },
+            // A group's summary row narrows the summarized records to the group of its last record on the page.
+            'Group::scopeQueryUsing' => static function () use ($groupedLarders): array {
+                $received = [];
+                [$host, $larder] = $groupedLarders(Group::make('name')->scopeQueryUsing(static function (string $column, mixed $record, mixed $query) use (&$received): void {
+                    $received = ['column' => $column, 'record' => $record, 'query' => $query];
+                }));
+                $host->getGroupedTableSummaryQuery($larder);
+
+                return $received;
+            },
+            // `$key` is typed string, so a key that never arrived fails rather than passing as null.
+            'Group::scopeQueryByKeyUsing' => static function () use ($groupedLarders): array {
+                $received = [];
+                [$host, $larder] = $groupedLarders(Group::make('name')->scopeQueryByKeyUsing(static function (string $column, string $key, mixed $query) use (&$received): void {
+                    $received = ['column' => $column, 'key' => $key, 'query' => $query];
+                }));
+                $host->getGroupedTableSummaryQuery($larder);
+
+                return $received;
+            },
+            'Table::groupRecordsTriggerAction' => static fn(): array => $tableAction('groupRecordsTriggerAction', 'getGroupRecordsTriggerAction'),
+            // A values summary formats each distinct value on its own, so `$state` typed string fails when the list arrives.
+            'Summarizer::formatStateUsing' => function (): array {
+                $received = [];
+                $this->seed(new LarderJar('Plums'), new LarderJar('Quinces'));
+                $this->renderSummarizer(Values::make()->formatStateUsing(static function (string $state) use (&$received): string {
+                    $received = ['state' => $state];
+
+                    return $state;
+                }), 'label');
+
+                return $received;
+            },
+            'Summarizer::using' => function (): array {
+                $received = [];
+                $this->renderSummarizer(Summarizer::make()->using(static function (string $attribute, mixed $query) use (&$received): int {
+                    $received = ['attribute' => $attribute, 'query' => $query];
+
+                    return 0;
+                }));
+
+                return $received;
+            },
+            'Summarizer::query' => function (): array {
+                $received = [];
+                $this->renderSummarizer(Sum::make()->query(static function (string $attribute, mixed $query) use (&$received): void {
+                    $received = ['attribute' => $attribute, 'query' => $query];
+                }));
+
+                return $received;
+            },
+            'Table::columnManagerTriggerAction' => static fn(): array => $tableAction('columnManagerTriggerAction', 'getColumnManagerTriggerAction'),
+            'Table::columnManagerApplyAction' => static fn(): array => $tableAction('columnManagerApplyAction', 'getColumnManagerApplyAction'),
         ];
         $extras = new UtilityInjectionReader()->extras($this->docs);
 

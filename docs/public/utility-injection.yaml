@@ -761,3 +761,111 @@ extras:
       - name: state
         type: mixed
         description: One value of the cell, or the cell's state when it holds one value, and null for the default image of an empty cell; the closure returns the alt text of that image.
+  'Group::getTitleFromRecordUsing':
+    class: Sylament\Tables\Grouping\Group
+    names:
+      - name: column
+        type: string
+        description: The path the group reads its value from, as make() or column() gives it, not a column of the table.
+      - name: record
+        type: 'object|array'
+        description: The record of a row on the page, which a parameter typed with its class receives too; the closure returns the title of the row's group, a DateTimeInterface or Markup when the group is a date() one.
+  'Group::getKeyFromRecordUsing':
+    class: Sylament\Tables\Grouping\Group
+    names:
+      - name: column
+        type: string
+        description: The path the group reads its value from, as make() or column() gives it, not a column of the table.
+      - name: record
+        type: 'object|array'
+        description: The record of a row on the page, which a parameter typed with its class receives too; the closure returns the key of the row's group, a DateTimeInterface when the group is a date() one.
+  'Group::getDescriptionFromRecordUsing':
+    class: Sylament\Tables\Grouping\Group
+    names:
+      - name: column
+        type: string
+        description: The path the group reads its value from, as make() or column() gives it, not a column of the table.
+      - name: record
+        type: 'object|array'
+        description: The record of a row on the page, which a parameter typed with its class receives too; the closure returns the line under the group's title, which the group's first row on the page gives.
+      - name: title
+        type: 'string|Markup|null'
+        description: The title of the row's group, without the label its heading puts before it, or null when the group has none.
+  'Group::orderQueryUsing':
+    class: Sylament\Tables\Grouping\Group
+    names:
+      - name: column
+        type: string
+        description: The path the group reads its value from, as make() or column() gives it, never an alias of the query.
+      - name: direction
+        type: string
+        description: The direction the user chose for the groups, asc or desc, and asc when the user chose none.
+      - name: query
+        type: QueryBuilder
+        description: The table's query, to order so that each group's rows come together, ahead of every sort the table adds; the closure returns it, or nothing to keep it.
+  'Group::scopeQueryUsing':
+    class: Sylament\Tables\Grouping\Group
+    names:
+      - name: column
+        type: string
+        description: The path the group reads its value from, as make() or column() gives it, never an alias of the query.
+      - name: record
+        type: object
+        description: The last record of a group on the page, which a parameter typed with its class receives too.
+      - name: query
+        type: QueryBuilder
+        description: The table's filtered query, unsorted and unpaged, to narrow to the record's group for the group's summary row; the closure returns it, or nothing to keep it.
+  'Group::scopeQueryByKeyUsing':
+    class: Sylament\Tables\Grouping\Group
+    names:
+      - name: column
+        type: string
+        description: The path the group reads its value from, as make() or column() gives it, never an alias of the query.
+      - name: key
+        type: 'string|null'
+        description: The key of a group as text, from getKeyFromRecordUsing() or the grouped value, or null for the group of the records without one.
+      - name: query
+        type: QueryBuilder
+        description: The table's filtered query, unsorted and unpaged, to narrow to the group of that key for its summary row and its checkbox; the closure returns it, or nothing to keep it.
+  'Table::groupRecordsTriggerAction':
+    class: Sylament\Tables\Table
+    names:
+      - name: action
+        type: Action
+        description: The action of the button that opens the grouping settings in a dropdown, to configure; the closure returns it, or nothing to keep it.
+  'Summarizer::formatStateUsing':
+    class: Sylament\Tables\Columns\Summarizers\Summarizer
+    names:
+      - name: state
+        type: mixed
+        description: The figure, both ends of a Range as a list of two, or one of the distinct values a Values summary lists; the closure returns what the summary shows for it.
+  'Summarizer::using':
+    class: Sylament\Tables\Columns\Summarizers\Summarizer
+    names:
+      - name: attribute
+        type: string
+        description: The name of the column the summary sits under, as its make() gives it.
+      - name: query
+        type: QueryBuilder
+        description: A copy of the query of the summary's row, over the page's records, a group's or all of them, already narrowed by query(); the closure returns the figure.
+  'Summarizer::query':
+    class: Sylament\Tables\Columns\Summarizers\Summarizer
+    names:
+      - name: attribute
+        type: string
+        description: The name of the column the summary sits under, as its make() gives it.
+      - name: query
+        type: QueryBuilder
+        description: A copy of the query of the summary's row, over the page's records, a group's or all of them, to narrow to the records the figure counts; the closure returns it, or nothing to keep it.
+  'Table::columnManagerTriggerAction':
+    class: Sylament\Tables\Table
+    names:
+      - name: action
+        type: Action
+        description: The action of the button that opens the column manager, to configure; the closure returns it, or nothing to keep it.
+  'Table::columnManagerApplyAction':
+    class: Sylament\Tables\Table
+    names:
+      - name: action
+        type: Action
+        description: The action of the button that applies the user's choices in a deferred column manager, to configure; the closure returns it, or nothing to keep it.

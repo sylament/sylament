@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Entity\Author;
+use App\Entity\Post;
 use Sylament\Schemas\State\AssociationReader;
 use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
@@ -20,8 +22,8 @@ it('reads a fixture entity and its to-many association', function (string $value
 
     expect([$relationship->ownerClass, $relationship->name])->toBe([$ownerClass, $name]);
 })->with([
-    'a many-to-many' => ['Post.tags', 'App\\Entity\\Post', 'tags'],
-    'a one-to-many' => ['Author.posts', 'App\\Entity\\Author', 'posts'],
+    'a many-to-many' => ['Post.tags', Post::class, 'tags'],
+    'a one-to-many' => ['Author.posts', Author::class, 'posts'],
 ]);
 
 it('refuses a value that names no to-many association of a fixture entity', function (string $value, string $message): void {

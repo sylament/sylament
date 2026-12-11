@@ -1172,3 +1172,21 @@ extras:
       - name: relationship
         type: Relationship
         description: The relationship the record is associated through, its owner and association; the closure runs once for each record picked in the modal's select, which $record holds, in place of the default write, and what it returns is ignored.
+  'CreateAction::createAnotherAction':
+    class: Sylament\Actions\CreateAction
+    names:
+      - name: action
+        type: Action
+        description: The action of the modal's Create & create another button, to configure; the closure returns it, or nothing to keep it.
+  'CreateAction::preserveFormDataWhenCreatingAnother':
+    class: Sylament\Actions\CreateAction
+    names:
+      - name: data
+        type: array
+        description: The state of the modal's form as the form holds it, before its state casts, keyed by field name, when the user clicks Create & create another; the closure returns the values to keep in the emptied form, keyed by field name.
+  'ReplicateAction::beforeReplicaSaved':
+    class: Sylament\Actions\ReplicateAction
+    names:
+      - name: replica
+        type: object
+        description: The copy of the record, not yet saved, less the attributes excludeAttributes() names, with the modal form's values written onto it when the action has a form; the closure changes it before it is saved, and what it returns is ignored.

@@ -452,16 +452,16 @@ describe('the data file of the docs', function (): void {
         };
         // An action's form is built, filled, validated and handed to its closures only once the action is mounted on a
         // live host, so the driver caches the action it configures on a modal host built in this process, mounts it
-        // and, given the form's values, calls it. A prebuilt action toasts its success through the session, which the
-        // test process has none of, so its driver turns the toast off.
-        $mountedOn = function (Action $action, ?array $data = null): void {
+        // and, given the form's values, calls it, with the arguments a footer button adds. A prebuilt action toasts
+        // its success through the session, which the test process has none of, so its driver turns the toast off.
+        $mountedOn = function (Action $action, ?array $data = null, array $arguments = []): void {
             $host = $this->createLiveComponent(SchemaModalHost::class)->component();
             $host->cacheAction($action);
             $host->mountAction($action->getName());
 
             if ($data !== null) {
                 $host->mountedActionsData[0] = $data;
-                $host->callMountedAction();
+                $host->callMountedAction($arguments);
             }
         };
         // An attach or associate action sits in the header of a table over a relationship: the driver swaps its own
@@ -1621,6 +1621,36 @@ describe('the data file of the docs', function (): void {
                 $relationTable(AssociableRelationTable::class, $kew, 'seedlings', 'associate', static function (mixed $relationship) use (&$received): void {
                     $received = ['relationship' => $relationship];
                 }, (string) $nettle->id);
+
+                return $received;
+            },
+            // The create action answers `$action` too, so only the button's own action passes.
+            'CreateAction::createAnotherAction' => static function (): array {
+                $received = [];
+                $create = CreateAction::make()->createAnotherAction(static function (mixed $action) use (&$received): void {
+                    $received = ['action' => $action];
+                });
+                $create->getCreateAnotherAction();
+
+                return array_filter($received, static fn(mixed $action): bool => $action !== $create);
+            },
+            // Only Create & create another keeps any of the form, so the driver clicks it.
+            'CreateAction::preserveFormDataWhenCreatingAnother' => static function () use ($mountedOn): array {
+                $received = [];
+                $mountedOn(CreateAction::make()->recordClass(Product::class)->schema([TextInput::make('name')])->successNotification(null)->using(static fn(): Product => new Product('Fig'))->preserveFormDataWhenCreatingAnother(static function (mixed $data) use (&$received): array {
+                    $received = ['data' => $data];
+
+                    return [];
+                }), ['name' => 'Fig'], ['another' => true]);
+
+                return $received;
+            },
+            'ReplicateAction::beforeReplicaSaved' => function () use ($mountedOn): array {
+                $received = [];
+                $this->seed($product = new Product('Jam'));
+                $mountedOn(ReplicateAction::make()->record($product)->schema([TextInput::make('name')])->successNotification(null)->beforeReplicaSaved(static function (mixed $replica) use (&$received): void {
+                    $received = ['replica' => $replica];
+                }), ['name' => 'Jam copy']);
 
                 return $received;
             },

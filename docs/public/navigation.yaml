@@ -9,6 +9,7 @@
 - label: Live Components
   pages:
     - live-components/schemas
+    - live-components/tables
 - label: Forms
   pages:
     - forms/index
@@ -37,7 +38,12 @@
         - forms/custom-fields
 - label: Tables
   pages:
-    - tables/columns
+    - tables/records
+    - label: Columns
+      pages:
+        - tables/columns
+        - tables/text-column
+        - tables/custom-columns
 - label: Schemas
   pages:
     - schemas/index

@@ -16,6 +16,7 @@ Read each that covers the page whole before the first edit, because the rule hoo
 - `.claude/rules/public-docs-examples.md`: the sentences around an example, and what an example file calls, names and declares, and how its code is laid out;
 - `.claude/rules/public-docs-forms.md`, for a page under `forms/`: which forms page each field name lives on, Field features and Validation, a field page's feature tags.
 - `.claude/rules/public-docs-schemas.md`, for a page under `schemas/` or `live-components/schemas.md`: Component features, how a schema component page links it, the guide's names.
+- `.claude/rules/public-docs-tables.md`, for a page under `tables/` or `live-components/tables.md`: which page a table setting lives on, Column features and Filters, how a column or filter page links them, the guide's names.
 
 ## Two entries
 

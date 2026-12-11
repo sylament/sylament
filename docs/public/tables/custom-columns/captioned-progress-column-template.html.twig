@@ -1,0 +1,6 @@
+{% set state = component.getState %}
+
+<div {{ sy_attrs(component.getExtraAttributes) }}>
+    <progress {{ sy_attrs({value: state, max: 100}) }}></progress>
+    {{ component.getCaption }}
+</div>

@@ -35,4 +35,21 @@ final class ReleaseFeed
 
         return $releases;
     }
+
+    /**
+     * @return list<array{version: string, name: string, releasedAt: string}>
+     */
+    public function slice(?string $search, int $page, int|string|null $recordsPerPage): array
+    {
+        $releases = $this->fetch($search, null, null);
+
+        return is_int($recordsPerPage)
+            ? array_slice($releases, ($page - 1) * $recordsPerPage, $recordsPerPage)
+            : $releases;
+    }
+
+    public function count(?string $search): int
+    {
+        return count($this->fetch($search, null, null));
+    }
 }

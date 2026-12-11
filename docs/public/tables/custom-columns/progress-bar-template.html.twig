@@ -1,0 +1,14 @@
+{% set state = component.getState %}
+
+<div {{ sy_attrs(component.getExtraAttributes) }}>
+    {% if state is sy_filled %}
+        <progress {{ sy_attrs({
+            value: state,
+            max: 100,
+            title: component.getTooltip(state)|sy_plain_text,
+            'aria-label': record.title,
+        }) }}></progress>
+    {% else %}
+        {{ component.getPlaceholder }}
+    {% endif %}
+</div>

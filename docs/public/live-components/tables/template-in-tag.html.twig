@@ -1,0 +1,9 @@
+<div {{ attributes }}>
+    {% set table %}
+        {{ sy_render_table() }}
+    {% endset %}
+
+    <twig:SylamentSupport:Section heading="Posts">
+        {{ table }}
+    </twig:SylamentSupport:Section>
+</div>

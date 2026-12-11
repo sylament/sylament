@@ -682,7 +682,7 @@ extras:
     names:
       - name: state
         type: mixed
-        description: One value of the cell on a Text, Icon, Image or Color column, which then links each value on its own instead of the whole cell; a text cell that lists its values inline passes them joined as one text.
+        description: One value of the cell on a Text, Icon or Image column, which then links each value on its own instead of the whole cell; a text cell that lists its values inline passes them joined as one text.
   'Column::tooltip':
     class: Sylament\Tables\Columns\Column
     names:

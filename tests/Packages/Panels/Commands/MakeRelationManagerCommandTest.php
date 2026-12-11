@@ -3,7 +3,10 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Commands\MakeRelationManagerCommand;
+use Sylament\Panels\Commands\MakeResourceCommand;
+use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
+use Sylament\Tests\Architecture\Documentation\DocumentationFiles;
 use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 
 beforeEach(function (): void {
@@ -118,3 +121,16 @@ it("refuses a title attribute the related entity maps no field for, before it wr
     'an association' => ['commission'],
     'a name that closes the string literal' => ["id') . phpinfo() . ('"],
 ]);
+
+it('writes the relation manager the relation managers page shows for the tags of a blog post', function (): void {
+    $panels = $this::panelRegistryOf(Panel::make()->id('admin'));
+    $doctrine = $this->mapDocsBlogEntities();
+    $this->makerTester(new MakeResourceCommand($panels, $doctrine))->execute(['model' => 'Post', '--generate' => true, '--record-title-attribute' => 'title'], ['interactive' => false]);
+
+    $this->makerTester(new MakeRelationManagerCommand($panels, $doctrine))->execute(['resource' => 'PostResource', 'relationship' => 'tags', 'recordTitleAttribute' => 'name', '--attach' => true], ['interactive' => false]);
+
+    $written = $this::makerProject() . '/src/Sylament/Resources/Posts/RelationManagers/TagsRelationManager.php';
+    $docs = DocumentationFiles::repositoryRoot() . '/docs/public/panels/relation-managers/tags-relation-manager.php';
+
+    expect(file_get_contents($docs))->toBe(file_get_contents($written) . "\nreturn TagsRelationManager::class;\n");
+});

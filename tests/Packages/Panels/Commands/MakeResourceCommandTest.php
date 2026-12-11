@@ -5,7 +5,9 @@ declare(strict_types=1);
 use Doctrine\Persistence\ManagerRegistry;
 use Sylament\Panels\Commands\MakePageCommand;
 use Sylament\Panels\Commands\MakeResourceCommand;
+use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
+use Sylament\Tests\Architecture\Documentation\DocumentationFiles;
 use Sylament\Tests\Fixtures\Entity\ShelfZone;
 use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 use Symfony\Component\Process\Process;
@@ -151,6 +153,21 @@ it("asks for the entity, the title attribute, the panel and whether to generate,
         ->and(mb_strpos($display, 'Which panel would you like to create this in?'))->toBeLessThan((int) mb_strpos($display, "Should the form and table be generated from the entity's Doctrine mapping?"))
         ->and((string) file_get_contents(($this->resources)() . '/AtelierResource.php'))->toContain("protected static ?string \$recordTitleAttribute = 'name';", "TextInput::make('name')")
         ->and($display)->toContain('Skipped the "easels" association');
+});
+
+it('writes the resource and the pages the resource pages show for a blog post', function (): void {
+    $source = $this->mapMakerNamespace();
+    $tester = $this->makerTester(new MakeResourceCommand($this::panelRegistryOf(Panel::make()->id('admin')), $this->mapDocsBlogEntities()));
+
+    $tester->execute(['model' => 'Post', '--generate' => true, '--record-title-attribute' => 'title'], ['interactive' => false]);
+
+    $written = "{$source}/Sylament/Resources/Posts";
+    $docs = DocumentationFiles::repositoryRoot() . '/docs/public/panels';
+
+    expect(file_get_contents("{$docs}/resources/post-resource.php"))->toBe(file_get_contents("{$written}/PostResource.php") . "\nreturn PostResource::class;\n")
+        ->and(file_get_contents("{$docs}/list-records/list-posts.php"))->toBe(file_get_contents("{$written}/Pages/ListPosts.php") . "\nreturn ListPosts::class;\n")
+        ->and(file_get_contents("{$docs}/create-record/create-post.php"))->toBe(file_get_contents("{$written}/Pages/CreatePost.php") . "\nreturn CreatePost::class;\n")
+        ->and(file_get_contents("{$docs}/edit-record/edit-post.php"))->toBe(file_get_contents("{$written}/Pages/EditPost.php") . "\nreturn EditPost::class;\n");
 });
 
 it('writes a resource, its pages and a relation manager that PHPStan accepts at level max, unedited', function (): void {

@@ -6,6 +6,11 @@ namespace Sylament\Tests\Fixtures\Panels;
 
 use ArrayObject;
 use Closure;
+use Doctrine\DBAL\DriverManager;
+use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\ORMSetup;
+use Doctrine\Persistence\AbstractManagerRegistry;
+use Doctrine\Persistence\ManagerRegistry;
 use DOMElement;
 use LogicException;
 use Sylament\Panels\Checks\BundleRegistrationCheck;
@@ -464,6 +469,37 @@ trait PanelsHelpers
                 return $this->built;
             }
         }, $panels));
+    }
+
+    /**
+     * Maps `App\Entity\` to the docs blog's entities (`docs/public/fixtures/Entity`), which no kernel of the root suite
+     * maps, and answers a registry whose one manager maps them, so a maker built by hand over it writes for the blog
+     * what it writes in an application whose entities they are; its connection never opens, since a maker reads only
+     * the mapping.
+     */
+    protected function mapDocsBlogEntities(): ManagerRegistry
+    {
+        $entities = dirname(__DIR__, 4) . '/docs/public/fixtures/Entity';
+        $this->mapMakerNamespace('App\\Entity\\', $entities);
+
+        $configuration = ORMSetup::createAttributeMetadataConfig([$entities], isDevMode: true);
+        $configuration->enableNativeLazyObjects(true);
+
+        $manager = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]), $configuration);
+
+        return new class ($manager) extends AbstractManagerRegistry {
+            public function __construct(private readonly EntityManager $manager)
+            {
+                parent::__construct('docs_blog', ['default' => 'connection'], ['default' => 'manager'], 'default', 'default');
+            }
+
+            protected function getService(string $name): object
+            {
+                return ($name === 'connection') ? $this->manager->getConnection() : $this->manager;
+            }
+
+            protected function resetService(string $name): void {}
+        };
     }
 
     /**

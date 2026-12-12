@@ -22,7 +22,7 @@ A field you leave out keeps its value, and a dotted key names a field nested und
 `fillForm()` fills the form an action has open, else the component's first schema, as the schemas package's [Testing](../schemas/testing.md#choosing-the-schema-a-helper-tests) page explains.
 `form:` names another of the component's schemas.
 
-The example fills both schemas of the `QuoteRequest` component that [Declaring the component's schemas](../live-components/schemas.md#declaring-the-components-schemas) declares: its first schema, `contact`, then `project`.
+The example fills both schemas of the `QuoteRequest` component of [Rendering a schema in a Live Component](../live-components/schemas.md#declaring-the-components-schemas): its first schema, `contact`, then `project`.
 After its `submit()` live action, the component has sent one message holding the three values.
 
 <Example name="forms/testing/filling" no-preview />
@@ -48,7 +48,7 @@ A request that redirects leaves none, so `assertHasNoFormErrors()` passes after 
 It asserts the schema named `form`, and `form:` names another.
 A schema of any other name, or the form of an open action, is asserted with `assertSchemaStateSet()`, which the schemas package's [Testing](../schemas/testing.md#asserting-the-state-of-a-schema) page explains.
 
-The example creates the `NewsletterSignup` component of [Filling the schema](../live-components/schemas.md#filling-the-schema) with an email for its `mount()`.
+The example creates the `NewsletterSignup` component of [Rendering a schema in a Live Component](../live-components/schemas.md#filling-the-schema) with an email for its `mount()`.
 It asserts that the form holds that email and an empty name.
 
 <Example name="forms/testing/state" no-preview />

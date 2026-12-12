@@ -41,3 +41,4 @@ Preview leads to a page of `example.com`.
 - [Dissociate action](dissociate-action.md): a record unlinked from the owner of a one-to-many relationship.
 - [Dissociate bulk action](dissociate-bulk-action.md): the selected records unlinked from the owner of a one-to-many relationship.
 - [Action group](action-group.md): actions gathered behind one button that opens a dropdown.
+- [Testing](testing.md): PHPUnit tests that create a Live Component, call its actions and assert their notifications and redirects.

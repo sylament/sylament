@@ -45,9 +45,9 @@ With no argument it names an action of the table itself, such as a header action
 A Live Component's own `table(Table $table)` method shares the name.
 Without `table()`, a name reaches the component's own `<name>Action()` method, and the call fails when the component has none.
 
-[Calling an action](../actions/testing.md#calling-an-action) explains `callAction()`, which takes the `TestAction`.
+The actions package's [Testing](../actions/testing.md#calling-an-action) page explains `callAction()`, which takes the `TestAction`.
 
-The example tests the `PostReviewTable` component of [Hosting filters and actions](../live-components/tables.md#hosting-filters-and-actions).
+The example tests the `PostReviewTable` component of [Rendering a table in a Live Component](../live-components/tables.md#hosting-filters-and-actions).
 It calls the `delete` action of post 6 and asserts that the post is gone.
 
 <Example name="tables/testing/row-action" no-preview />
@@ -81,7 +81,7 @@ It then filters by Featured, which no draft post is.
 `selectTableRecords()` selects the records a bulk action then receives, each given as an entity or a key.
 It replaces the selection, so call it after the search and the filters.
 A change of either clears the selection, unless the table calls `deselectAllRecordsWhenFiltered(false)`.
-[Keeping selected records when filtering](actions.md#keeping-selected-records-when-filtering) explains the setting.
+[Table actions](actions.md#keeping-selected-records-when-filtering) explains the setting.
 
 `bulk()` of `TestAction` names a bulk action, and it acts only together with `table()`.
 A prebuilt bulk action has the default name of its single action: `DeleteAction` and `DeleteBulkAction` are both `delete`, as [Delete bulk action](../actions/delete-bulk-action.md) explains.
@@ -98,7 +98,7 @@ It asserts that ten posts remain and that one of them is a draft.
 ## Searching the table
 
 `searchTable()` types a term into the table's search field.
-The table searches the columns that set `searchable()`, as [Searching a column](columns.md#searching-a-column) explains, and a call with no argument clears the term.
+The table searches the columns that set `searchable()`, as [Column features](columns.md#searching-a-column) explains, and a call with no argument clears the term.
 
 `searchTableColumns()` types a term into the search field of each column you name, as an array keyed by the column's name.
 Only a column that sets `searchable(isIndividual: true)` has a field of its own, and the table ignores a term for any other column.
@@ -111,7 +111,7 @@ It searches the status column for draft, which leaves posts 6, 10 and 12.
 
 ## Sorting the table
 
-`sortTable()` sorts the table by a column in the direction `'asc'` or `'desc'`, as [Sorting by a column](columns.md#sorting-by-a-column) explains.
+`sortTable()` sorts the table by a column in the direction `'asc'` or `'desc'`, as [Column features](columns.md#sorting-by-a-column) explains.
 Without a direction, the call acts as a click on the column header: the column sorts ascending, then descending, then not at all.
 The table ignores a column that does not set `sortable()`, and the call passes, so the assertion of the order is what fails.
 
@@ -127,7 +127,7 @@ A second argument names one field of the filter's form, and the call then clears
 
 `removeTableFilters()` clears the search, the column searches and every filter whose chip the user can remove, as the Remove all filters button does.
 `resetTableFilters()` restores the defaults of the filters, as the Reset action does.
-A filter with `default()` then applies again, as [Applying a filter by default](filters.md#applying-a-filter-by-default) explains.
+A filter with `default()` then applies again, as [Filters](filters.md#applying-a-filter-by-default) explains.
 
 The example sets the Status and Featured filters of the `PostBrowserTable` and removes the Status filter, which leaves the eight posts that are not featured.
 It then removes every filter, sets Status again, which leaves the three drafts, and resets the filters, and the table counts all twelve posts.
@@ -136,7 +136,7 @@ It then removes every filter, sets Status again, which leaves the three drafts, 
 
 ## Calling a column's action
 
-`callTableColumnAction()` clicks the cell of a column and runs its `action()` closure, as [Running an action from a cell](columns.md#running-an-action-from-a-cell) explains.
+`callTableColumnAction()` clicks the cell of a column and runs its `action()` closure, as [Column features](columns.md#running-an-action-from-a-cell) explains.
 It takes the column's name and the record of the row, as an entity or a key, and it asserts that the column exists first.
 The call passes without running anything for a record the table's filters leave out or a hidden column.
 It also passes for a column with no `action()` or one whose `action()` is an `Action`.
@@ -148,7 +148,7 @@ The example clicks the status cell of post 6 in the `PostBrowserTable` and asser
 
 ## Loading a lazy-loaded table
 
-`loadTable()` loads the records of a table that sets `lazyLoaded()`, as [Loading the records lazily](records.md#loading-the-records-lazily) explains.
+`loadTable()` loads the records of a table that sets `lazyLoaded()`, as [Records](records.md#loading-the-records-lazily) explains.
 Before the call, such a table shows no rows: `assertCanSeeTableRecords()` fails, `assertCanNotSeeTableRecords()` passes for every record, and `assertCountTableRecords()` already counts them.
 On a table without `lazyLoaded()` the call changes nothing.
 

@@ -50,7 +50,7 @@ The example serves the intranet panel at `/staff/intranet`, where its dashboard 
 
 `default()` makes the panel the default one, which Sylament uses wherever it needs a panel outside a request one of the panels serves.
 Your controller or command that calls a resource's `getUrl()` needs it.
-So does a test that mounts a page without a panel ID.
+So does a test that mounts a page without a panel ID, as the panels package's [Testing](testing.md#testing-a-page-of-another-panel) page explains.
 A maker that finds several panels and no default asks which one to use, and without a terminal it fails until you pass `--panel`.
 Without a default panel, those calls throw a `NoDefaultPanelSetException`.
 `sylament:install --panels` and `make:sylament-panel` write `default()` into a provider when no other panel is the default.

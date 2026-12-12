@@ -92,7 +92,7 @@ The example stripes the rows of every table of the panels that hold the plugin, 
 > The panel is built once per process.
 > In a worker, a setter that fills a list, such as `pages()`, then adds to it again on every request.
 
-How a test boots the panel a plugin runs in is explained on Testing.
+The panels package's [Testing](testing.md#testing-a-plugin) page explains how a test boots the panel a plugin runs in.
 
 A plugin that needs another plugin never adds it itself, because the application's own `plugin()` call for it would then throw as a duplicate ID.
 It checks in `boot()`, when the panel holds every plugin, whether the other plugin's ID is among them.

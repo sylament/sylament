@@ -30,6 +30,6 @@ The fallback reads a path the host does not hold as `null`, as Filament's `asser
 
 ### With no schema named, the helpers test the mounted action's schema, else the host's default
 
-A helper called without a schema tests the innermost mounted action's schema while an action is mounted, and otherwise the one the host's `getDefaultTestingSchemaName()` names, as Filament's do.
-So a bare form helper after a completed action tests the host's default, never the closed modal's schema.
+A helper called without a schema, `assertFormSet()` excepted ([tests-forms.md](../forms/tests-forms.md#assertformset-asserts-the-schema-named-form-whichever-action-is-mounted)), tests the innermost mounted action's schema while an action is mounted, and otherwise the one the host's `getDefaultTestingSchemaName()` names, as Filament's do.
+So a bare `fillForm()`, `assertHasFormErrors()`, `assertHasNoFormErrors()` or `assertSchemaStateSet()` after a completed action tests the host's default, never the closed modal's schema.
 A host whose default is `null` throws "declares no schema to test"; which hosts answer `null` is in [has-schemas.md](has-schemas.md#the-default-testing-schema-is-the-first-one-schemas-declares).

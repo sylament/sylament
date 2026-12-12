@@ -55,7 +55,7 @@ It first asserts that the action is visible, as `assertActionVisible()` does.
 `callAction()` takes the action's name, the class of a prebuilt action, a dotted path to a nested action or a `TestAction`.
 A class names the action by its default name, so `DeleteAction::class` reaches the action named `delete`, as [Delete action](delete-action.md) explains.
 A subclass of `Action` with no default name throws a `LogicException`.
-[Giving a class of your own a default name](../customization/components.md#giving-a-class-of-your-own-a-default-name) explains how a class gets one.
+[Overriding a component](../customization/components.md#giving-a-class-of-your-own-a-default-name) explains how a class gets one.
 Most tests name the action by its name.
 
 An action with no modal runs while it mounts, so `callAction()` stops there and fills no form with `data:`.
@@ -65,7 +65,7 @@ An action with no modal runs while it mounts, so `callAction()` stops there and 
 > `callMountedAction()` also passes when no action is mounted, and sends no request.
 > Assert the effect an action has, as the examples do, never the call alone.
 
-The example tests the `PostReview` component of [Binding a record to the component's actions](../live-components/actions.md#binding-a-record-to-the-components-actions).
+The example tests the `PostReview` component of [Rendering actions in a Live Component](../live-components/actions.md#binding-a-record-to-the-components-actions).
 It calls the Delete action of post 6 by its class and asserts that the post is gone.
 
 <Example name="actions/testing/delete-action" no-preview />
@@ -75,15 +75,15 @@ The example expects post 6 in your test database, as the blog's fixtures seed it
 ## Filling the action's form
 
 `data:` is a map of field values that `callAction()` writes into the form of the action it mounted, with `fillForm()`, before it calls the action.
-[Filling a form](../forms/testing.md#filling-a-form) explains how `fillForm()` writes each value.
+The forms package's [Testing](../forms/testing.md#filling-a-form) page explains how `fillForm()` writes each value.
 
 A form that fails its constraints keeps the action mounted and answers with its errors, so the test goes on.
-[Asserting validation errors](../forms/testing.md#asserting-validation-errors) explains how to assert them.
+The forms package's [Testing](../forms/testing.md#asserting-validation-errors) page explains how to assert them.
 The test then fills the fields again and calls the mounted action.
 
-`assertSchemaStateSet()` asserts the values the action's form holds, as [Asserting the state of a schema](../schemas/testing.md#asserting-the-state-of-a-schema) explains.
+`assertSchemaStateSet()` asserts the values the action's form holds, as the schemas package's [Testing](../schemas/testing.md#asserting-the-state-of-a-schema) page explains.
 
-The example tests the `PostFeedback` component of [Declaring the component's actions](../live-components/actions.md#declaring-the-components-actions).
+The example tests the `PostFeedback` component of [Rendering actions in a Live Component](../live-components/actions.md#declaring-the-components-actions).
 It calls its `report` action with a message and reads the message back from the `ContactInbox` service.
 
 <Example name="actions/testing/action-data" no-preview />
@@ -95,7 +95,7 @@ A string names the notification's title, and a `Notification` matches a sent not
 With no argument, `assertNotified()` asserts that any notification was sent, and `assertNotNotified()` that none was.
 
 The assertions need `sylament/notifications`, which the actions package only suggests, and the `framework.test` setting the opening explains.
-An action sends its notification with `successNotificationTitle()`, as [Sending a success notification](actions.md#sending-a-success-notification) explains, and [Notification](../notifications/notification.md) explains the notification itself.
+An action sends its notification with `successNotificationTitle()`, as [Action features](actions.md#sending-a-success-notification) explains, and [Notification](../notifications/notification.md) explains the notification itself.
 
 > [!WARNING]
 > Each notification assertion empties the list it reads, so the next one sees only what later requests sent.
@@ -115,7 +115,7 @@ The example expects a post with ID 6 in your test database.
 ## Asserting a redirect
 
 `assertRedirect()` asserts that the last response redirected, and with a URL that it redirected there.
-An action redirects with `successRedirectUrl()`, as [Redirecting after the action](actions.md#redirecting-after-the-action) explains.
+An action redirects with `successRedirectUrl()`, as [Action features](actions.md#redirecting-after-the-action) explains.
 Without a redirect, `assertRedirect()` fails with `Component did not perform a redirect.`
 
 After a redirect, only `response()` and the redirect and notification assertions can read the component.
@@ -140,7 +140,7 @@ Each sends a request of its own, and returns the tester.
 `set()` takes the name of the property, or a dotted path to a key of an array property, and the value.
 `set()` throws UX's `HydrationException` for a property that is not writable.
 
-The example tests the `FeedbackForm` component of [Getting the state](../live-components/schemas.md#getting-the-state).
+The example tests the `FeedbackForm` component of [Rendering a schema in a Live Component](../live-components/schemas.md#getting-the-state).
 It writes the `feedback` field with `set()`, calls the component's `submit` live action and reads the feedback back from the `ContactInbox` service.
 
 <Example name="actions/testing/live-action" no-preview />
@@ -148,10 +148,10 @@ It writes the `feedback` field with `set()`, calls the component's `submit` live
 ## Passing arguments to the action
 
 `arguments:` is a map that `callAction()` and `mountAction()` hand to the action.
-Its closures receive it as `$arguments`, as [Passing arguments to the action](actions.md#passing-arguments-to-the-action) explains.
+Its closures receive it as `$arguments`, as [Action features](actions.md#passing-arguments-to-the-action) explains.
 For a nested path, key the map by the name of every action on the path to give each level its own arguments.
 
-The example tests the `PostCleanup` component of [Passing arguments to an action](../live-components/actions.md#passing-arguments-to-an-action) for author 2.
+The example tests the `PostCleanup` component of [Rendering actions in a Live Component](../live-components/actions.md#passing-arguments-to-an-action) for author 2.
 It deletes post 6 and asserts that post 10 stays.
 
 <Example name="actions/testing/arguments" no-preview />
@@ -162,7 +162,7 @@ The example expects posts 2, 6 and 10 to belong to author 2 in your test databas
 
 `assertActionVisible()` asserts that the component has the action and that it is visible.
 `assertActionExists()` asserts only that the component has it, even when `hidden()` or `visible()` hides it.
-[Hiding an action](actions.md#hiding-an-action) explains both.
+[Action features](actions.md#hiding-an-action) explains both.
 A hidden action fails `assertActionVisible()`, and so `callAction()`, with `Failed asserting that an action with name [publish] is visible on the [App\Twig\Components\PostReleaseGate] component.`
 
 `checkActionUsing:` is a closure that receives the action and returns whether it has the configuration you expect.
@@ -170,8 +170,8 @@ A hidden action fails `assertActionVisible()`, and so `callAction()`, with `Fail
 Both methods take `arguments:`, the arguments to resolve the action with, for an action whose visibility reads `$arguments`.
 
 The example is a `PostReleaseGate` component whose `publish` action is visible until the post is published.
-It halts for a post in review, as [Halting or canceling the action](actions.md#halting-or-canceling-the-action) explains.
-Its modal offers an `archive` action, as [Adding actions to the footer](modals.md#adding-actions-to-the-footer) explains.
+It halts for a post in review, as [Action features](actions.md#halting-or-canceling-the-action) explains.
+Its modal offers an `archive` action, as [Modals](modals.md#adding-actions-to-the-footer) explains.
 
 <Example name="actions/testing/post-release-gate" no-preview />
 
@@ -188,12 +188,12 @@ The example expects post 6 to be a draft in your test database, as the blog's fi
 `schemaComponent()` takes the key of the schema component that holds the action, such as a field with a hint action.
 `schema:` names the schema that holds the component.
 With no argument, `schemaComponent()` names an action of the schema itself.
-[Choosing the schema a helper tests](../schemas/testing.md#choosing-the-schema-a-helper-tests) explains which schema a helper uses when you name none.
+The schemas package's [Testing](../schemas/testing.md#choosing-the-schema-a-helper-tests) page explains which schema a helper uses when you name none.
 
 `TestAction` also names an action of a table's rows or of its selected records, with `table()` and `bulk()`.
-[Calling a table's actions](../tables/testing.md#calling-a-tables-actions) and [Calling a bulk action](../tables/testing.md#calling-a-bulk-action) explain them.
+The tables package's [Testing](../tables/testing.md#calling-a-tables-actions) page explains `table()`, and the tables package's [Testing](../tables/testing.md#calling-a-bulk-action) page explains `bulk()`.
 
-The example is a `PostSlugForm` component whose `slug` field has a `generate` hint action, as [Adding a hint](../forms/fields.md#adding-a-hint) explains.
+The example is a `PostSlugForm` component whose `slug` field has a `generate` hint action, as [Field features](../forms/fields.md#adding-a-hint) explains.
 
 <Example name="actions/testing/post-slug-form" no-preview />
 
@@ -213,7 +213,7 @@ It sends no request when nothing is mounted.
 
 `unmountAction()` closes the mounted action, and with no argument also the parents its own `cancelParentActions()` names.
 `cancelParentActions:` closes its parents too with `true` and keeps them with `false`.
-A parent's name closes every action down to the one of that name, which closes too, as [Canceling the parent actions](modals.md#canceling-the-parent-actions) explains.
+A parent's name closes every action down to the one of that name, which closes too, as [Modals](modals.md#canceling-the-parent-actions) explains.
 
 The example mounts the `report` action of the `PostFeedback` component that [Filling the action's form](#filling-the-actions-form) calls.
 It asserts that the action is mounted, fills its form, calls it and asserts that it closed and that the message arrived.
@@ -274,9 +274,9 @@ It asserts the status 422 and that the render shows the constraint's message.
 It calls each `#[LiveListener]` method that listens to the event, in one request.
 It takes the event's name and a map of the listener's `#[LiveArg]` values.
 An event the component has no listener for throws an `InvalidArgumentException`: `Event "postSaved" does not exist on component "PublishedPostLog".`
-[Dispatching a Live Component event](actions.md#dispatching-a-live-component-event) explains how an action sends one.
+[Action features](actions.md#dispatching-a-live-component-event) explains how an action sends one.
 
-The example emits `postPublished`, which the `PublishedPostLog` component of that section listens to, and reads the channel its listener stored.
+The example emits `postPublished`, which the `PublishedPostLog` component of Action features listens to, and reads the channel its listener stored.
 
 <Example name="actions/testing/emit" no-preview />
 

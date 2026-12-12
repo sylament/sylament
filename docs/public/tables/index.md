@@ -43,3 +43,4 @@ The preview binds the table to the blog's posts, as a resource does.
 - [Filters](filters.md): what every filter has, the filters' layout and form, and the checkbox filter.
 - [Select filter](select-filter.md): a filter by one or several options.
 - [Ternary filter](ternary-filter.md): a filter by yes, no or either.
+- [Testing](testing.md): PHPUnit tests that assert the records a table shows, and search, sort, filter and select them.

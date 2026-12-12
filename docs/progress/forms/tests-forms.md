@@ -17,7 +17,7 @@ owns:
 | --- | --- | --- | --- | --- |
 | [`fillForm()`](../../../packages/forms/src/Testing/TestsForms.php) | [`Testing/TestsForms.php`](../../../vendor/filament/forms/src/Testing/TestsForms.php) | done | — | [diverges](#fillform-sends-one-live-request-per-key) · [semantics](#fillform-with-no-state-empties-the-form) |
 | `fillForm()`'s uploaded-file values | [`Testing/TestsForms.php`](../../../vendor/filament/forms/src/Testing/TestsForms.php) | todo | — | — |
-| [`assertFormSet()`](../../../packages/forms/src/Testing/TestsForms.php) | [`Testing/TestsForms.php`](../../../vendor/filament/forms/src/Testing/TestsForms.php) | done | — | — |
+| [`assertFormSet()`](../../../packages/forms/src/Testing/TestsForms.php) | [`Testing/TestsForms.php`](../../../vendor/filament/forms/src/Testing/TestsForms.php) | done | — | [semantics](#assertformset-asserts-the-schema-named-form-whichever-action-is-mounted) |
 | [`assertHasFormErrors()` / `assertHasNoFormErrors()`](../../../packages/forms/src/Testing/TestsForms.php): a key alone, a constraint class or a message | [`Testing/TestsForms.php`](../../../vendor/filament/forms/src/Testing/TestsForms.php) | done | — | [diverges](#a-constraint-class-stands-where-filament-names-a-rule) · [diverges](#a-bare-call-reads-the-errors-of-the-form-under-test) · [semantics](#the-errors-are-the-ones-the-last-response-showed) |
 | `assertHasFormErrors()` / `assertHasNoFormErrors()`'s list and closure values | [`TestsValidation.php`](../../../vendor/livewire/livewire/src/Features/SupportValidation/TestsValidation.php) (Livewire) | todo | — | — |
 | `assertFormExists()` / `assertFormComponentExists()` / `assertFormComponentDoesNotExist()` | [`Testing/TestsForms.php`](../../../vendor/filament/forms/src/Testing/TestsForms.php) | todo | — | — |
@@ -29,6 +29,11 @@ owns:
 ### `fillForm()` with no state empties the form
 
 `fillForm()` undots the given keys under the schema's state path, as Laravel's `Arr::undot()` does, so a key given twice keeps its later value, and with no state it writes an empty array over the state path, as Filament's does.
+
+### `assertFormSet()` asserts the schema named `form`, whichever action is mounted
+
+`assertFormSet()` forwards `assertSchemaStateSet($state, $form)` with `$form` defaulting to `'form'`, as Filament's does, so it asserts the schema named `form` unless `form:` names another, whichever action is mounted and whatever the host's default.
+It never takes the fallback of a helper called without a schema ([tests-schemas.md](../schemas/tests-schemas.md#with-no-schema-named-the-helpers-test-the-mounted-actions-schema-else-the-hosts-default)), so a test asserts a mounted action's form by naming its schema (`mountedActionSchema0`) or through `assertSchemaStateSet()`.
 
 ### The errors are the ones the last response showed
 

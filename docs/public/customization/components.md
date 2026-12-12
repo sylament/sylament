@@ -106,7 +106,7 @@ An action with neither throws when something reads its name.
 
 A table's `recordAction()` takes the class of an action where it takes the action's name, as [Table](../tables/table.md#linking-rows-to-a-record-url) explains, and reads its default name.
 The testing helpers of actions and filters take the class of one where they take its name.
-The helper of actions throws when the class has no default name.
+The actions package's [Testing](../actions/testing.md#calling-an-action) page explains the helpers of actions, and the tables package's [Testing](../tables/testing.md#filtering-the-table) page those of filters.
 The example declares an action labeled Publish, which `PublishPostAction::make()` names `publishPost`.
 
 <Example name="customization/components/publish-post-action" no-preview />

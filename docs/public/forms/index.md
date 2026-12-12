@@ -50,3 +50,4 @@ Sylament provides four places for one:
 - [Hidden](hidden.md): a field that holds a value without showing it.
 - [Fused group](fused-group.md): several fields fused into one bordered box under one label.
 - [Custom fields](custom-fields.md): a form field of your own, a class and a Twig template.
+- [Testing](testing.md): PHPUnit tests that fill a form and assert its state and its validation errors.

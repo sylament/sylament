@@ -38,3 +38,4 @@ The preview serves the resource in a panel of its own, and a write it makes show
 - [Global search](global-search.md): the search field that finds records across a panel's resources.
 - [SPA mode](spa-mode.md): moving between a panel's pages without full page loads.
 - [Plugins](plugins.md): resources, pages and settings packaged to register into a panel.
+- [Testing](testing.md): PHPUnit tests of a resource's pages, relation managers, pages of your own and plugins, on any panel or domain.

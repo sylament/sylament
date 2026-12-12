@@ -7,7 +7,7 @@ The schemas package (`sylament/schemas`) adds two methods to the tester a PHPUni
 `assertSchemaStateSet()` asserts the state of one of the component's schemas, and `assertSchemaExists()` that the component builds a schema of a name.
 The actions package's [Testing](../actions/testing.md#creating-a-live-component-in-a-test) page explains how a test creates the tester with `createLiveComponent()`.
 
-The example tests the `QuoteRequest` component of [Declaring the component's schemas](../live-components/schemas.md#declaring-the-components-schemas).
+The example tests the `QuoteRequest` component of [Rendering a schema in a Live Component](../live-components/schemas.md#declaring-the-components-schemas).
 It fills the name field with `fillForm()`, which the forms package's [Testing](../forms/testing.md#filling-a-form) page explains.
 It then asserts that the contact schema holds that name and an empty email.
 
@@ -31,7 +31,7 @@ PHPUnit then adds its own message about the two values.
 For the `feedback` key of `FeedbackForm`, the first message is `Failed asserting that a component [feedback] has the expected state in the [form] schema on the [App\Twig\Components\FeedbackForm] component.`
 A key that reads a path fails with PHPUnit's message alone, such as `Failed asserting that null matches expected 'Lyon'.`
 
-The example tests the `FeedbackForm` component of [Getting the state](../live-components/schemas.md#getting-the-state).
+The example tests the `FeedbackForm` component of [Rendering a schema in a Live Component](../live-components/schemas.md#getting-the-state).
 It fills the feedback and calls the component's `submit()` live action with `call()`, which the actions package's [Testing](../actions/testing.md#calling-a-live-action-and-setting-a-property) page explains.
 It asserts the state before the call, which holds the feedback, and after it, which is empty, since `submit()` fills the schema again.
 
@@ -56,12 +56,12 @@ For `PostFeedback`, its message is `The [App\Twig\Components\PostFeedback] compo
 
 The pages and relation managers of the panels package override `getDefaultTestingSchemaName()` with defaults of their own.
 
-The example tests the `BillingForm` component of [Keeping the state in a property](../live-components/schemas.md#keeping-the-state-in-a-property), whose first schema is `billing`.
+The example tests the `BillingForm` component of [Rendering a schema in a Live Component](../live-components/schemas.md#keeping-the-state-in-a-property), whose first schema is `billing`.
 Without a name, the helpers test `billing`, so the example fills and asserts the second schema, `shipping`, by naming it with `form:` and `schema:`.
 
 <Example name="schemas/testing/billing-form" no-preview />
 
-The example tests the `PostFeedback` component of [Declaring the component's actions](../live-components/actions.md#declaring-the-components-actions), which lists no schema.
+The example tests the `PostFeedback` component of [Rendering actions in a Live Component](../live-components/actions.md#declaring-the-components-actions), which lists no schema.
 It mounts the `report` action, so `fillForm()` and `assertSchemaStateSet()` test the form of its modal, with no name.
 
 <Example name="schemas/testing/post-feedback" no-preview />

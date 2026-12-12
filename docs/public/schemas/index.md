@@ -37,3 +37,4 @@ Fill them in and submit, and your code receives one array that holds each field'
 - [Live component](live-component.md): another Live Component mounted inside a schema.
 - [Embedded schema](embedded-schema.md): one of the Live Component's own schemas rendered inside another.
 - [Custom schema components](custom-components.md): a schema component of your own, its class and its template.
+- [Testing](testing.md): PHPUnit tests that assert the state of a Live Component's schemas and choose the schema each helper tests.

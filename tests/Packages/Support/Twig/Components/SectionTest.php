@@ -146,3 +146,12 @@ it("renders an application's override of its header after the shipped header, an
         ->toContainElement('section.sy-section .sy-section-content', 'Ten orders.')
         ->not->toContainElement('[data-fixture-override="section_header"]');
 });
+
+it('gives a compact section the compact padding on its footer, which sits inside the content container', function (): void {
+    $css = (string) file_get_contents(dirname(__DIR__, 5) . '/packages/support/assets/dist/styles/index.css');
+
+    expect($this->renderTwigComponent('SylamentSupport:Section', ['compact' => true], content: 'Ten orders.', blocks: ['footer' => 'Export'])->crawler())
+        ->toContainElement('section.sy-section' . SupportSelectors::COMPACT . ' > .sy-section-content-ctn > footer.sy-section-footer', 'Export')
+        ->and($css)->toContain('.sy-section:not(.sy-section-not-contained).sy-compact>.sy-section-content-ctn>.sy-section-footer{padding-inline:calc(var(--sy-spacing) * 4);padding-block:calc(var(--sy-spacing) * 2.5)}')
+        ->not->toContain('.sy-compact>.sy-section-footer{');
+});

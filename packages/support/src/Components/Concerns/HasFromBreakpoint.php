@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Support\Components\Concerns;
 
 use Closure;
+use InvalidArgumentException;
 
 trait HasFromBreakpoint
 {
@@ -19,6 +20,12 @@ trait HasFromBreakpoint
 
     public function getFromBreakpoint(): ?string
     {
-        return $this->evaluate($this->fromBreakpoint);
+        $breakpoint = $this->evaluate($this->fromBreakpoint);
+
+        if ($breakpoint !== null && ! in_array($breakpoint, ['sm', 'md', 'lg', 'xl', '2xl'], true)) {
+            throw new InvalidArgumentException(sprintf('from() takes sm, md, lg, xl or 2xl, "%s" given.', $breakpoint));
+        }
+
+        return $breakpoint;
     }
 }

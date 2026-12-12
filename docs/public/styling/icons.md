@@ -21,6 +21,8 @@ A panel's navigation item takes one, as [Navigation](../panels/navigation.md#add
 An icon name is `<set>:<icon>`, such as `heroicons:calendar`, from any set [Iconify](https://icon-sets.iconify.design/) publishes.
 Heroicons, the set Sylament draws its own icons from, names each icon in four variants.
 `heroicons:calendar` is the 24-pixel outline and `heroicons:calendar-solid` the 24-pixel solid, `heroicons:calendar-20-solid` the 20-pixel solid and `heroicons:calendar-16-solid` the 16-pixel solid.
+A name holding a `/`, such as `/images/logo.svg`, is read as the path of an image, which the icon draws in its place.
+The image is marked decorative unless it is given an `alt`, `aria-label` or `aria-labelledby` attribute.
 The example gives a section's heading a calendar icon.
 
 <Example name="styling/icons/section" />

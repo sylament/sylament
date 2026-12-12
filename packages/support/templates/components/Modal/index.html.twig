@@ -90,6 +90,7 @@
     |stimulus_action(modalController, 'restoreFocus', 'close') %}
 
 {% set overlayExtra = extraOverlayAttributes ?: {} %}
+{% set modalStimulusAttributes = modalStimulus.toArray %}
 
 <dialog
     {{ attributes.without('style').defaults({
@@ -109,8 +110,10 @@
         open: open ?: false,
         'aria-labelledby': hasHeading and headingId ? headingId : null,
         'aria-describedby': descriptionId ?: null,
-        ...modalStimulus,
-        ...(overlayExtra|filter((value, name) => name not in ['class', 'style'])),
+        ...modalStimulusAttributes,
+        ...(overlayExtra|filter((value, name) => name not in ['class', 'style', 'data-controller', 'data-action'])),
+        'data-controller': sy_classes(modalStimulusAttributes['data-controller'], overlayExtra['data-controller'] ?? null),
+        'data-action': sy_classes(modalStimulusAttributes['data-action'], overlayExtra['data-action'] ?? null),
     }) }}
 >
     <{{ hasSubmitHandler ? 'form' : 'div' }} {{ sy_attrs({

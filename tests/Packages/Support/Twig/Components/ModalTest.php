@@ -213,3 +213,10 @@ it('submits its window as a form to the live action it names, and is no form wit
         ->toContainElement('div' . SupportSelectors::MODAL_WINDOW . SupportSelectors::modalWidth('md') . ':not([data-action])', 'Are you sure?')
         ->not->toContainElement('form');
 });
+
+it('keeps its own controller and actions on the dialog beside the ones its extra overlay attributes add', function (): void {
+    expect($this->renderTwigComponent('SylamentSupport:Modal', [
+        'extraOverlayAttributes' => ['data-controller' => 'audit', 'data-action' => 'click->audit#hit'],
+    ])->crawler())
+        ->toContainElement(SupportSelectors::MODAL . '[data-controller~="sylament--support--modal"][data-controller~="audit"][data-action~="click->audit#hit"][data-action~="close->sylament--support--modal#notifyDismissed"]');
+});

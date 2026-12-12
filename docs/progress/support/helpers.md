@@ -35,7 +35,7 @@ The markup of Filament's `generate_loading_indicator_html()` is ported as the [l
 | [`template()`](../../../packages/support/src/helpers.php) and the [`Template`](../../../packages/support/src/Twig/Template.php) it returns, rendered by [`TemplateRenderer`](../../../packages/support/src/Twig/TemplateRenderer.php) | [`view()`](../../../vendor/laravel/framework/src/Illuminate/Foundation/helpers.php) | done | — | [semantics](#template-names-a-template-that-a-getter-renders-once-per-request) · [component.md](component.md#a-template-renders-in-the-getter-through-an-injected-renderer-which-a-new-built-component-lacks) |
 | [`sy_markup()` function, `sy_filled` and `sy_markup` tests](../../../packages/support/src/Twig/Extension/MarkupExtension.php) | — (Sylament addition, the Twig face of `filled()` and `Twig\Markup`) | done | — | — |
 | [`sy_plain_text` filter](../../../packages/support/src/Twig/Extension/MarkupExtension.php) | the `html_entity_decode(strip_tags($tabLabel->toHtml()), ENT_QUOTES \| ENT_HTML5, 'UTF-8')` Filament inlines for an `Htmlable` ([`Tabs.php`](../../../vendor/filament/schemas/src/Components/Tabs.php)) | done | — | [semantics](#sy_plain_text-reads-a-markup-as-the-text-filaments-decode-gives-and-leaves-a-string-alone) |
-| `generate_icon_html()`, on [`IconExtension`](../../../packages/support/src/Twig/Extension/IconExtension.php) | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | done | — | [diverges](#generate_icon_html-moved-to-the-twig-extension) · [diverges](#decorative-icon-defaults-rely-on-ux-icons-not-on-bundled-icon-sets) |
+| `generate_icon_html()`, on [`IconExtension`](../../../packages/support/src/Twig/Extension/IconExtension.php) | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | done | — | [diverges](#generate_icon_html-moved-to-the-twig-extension) · [diverges](#decorative-icon-defaults-rely-on-ux-icons-not-on-bundled-icon-sets) · [semantics](#an-icon-name-holding-a-slash-renders-an-image) |
 | `get_component_color_classes()`, as [`sy_color_attributes()`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | done | — | [diverges](#get_component_color_classes-is-the-string-arm-of-sy_color_attributes) |
 | `format_money()` | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | skipped | — | [Number::currency()](#format_money-and-format_number-are-deprecated-so-they-are-skipped) |
 | `format_number()` | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | skipped | — | [Number::format()](#format_money-and-format_number-are-deprecated-so-they-are-skipped) |
@@ -78,6 +78,12 @@ A render given extra context, merged over the template's own, is never remembere
 A `Markup` becomes `html_entity_decode(strip_tags(…), ENT_QUOTES | ENT_HTML5)` in its own charset, a plain string comes back unchanged, and the result is never `Markup`, so the sink escapes it once: `Markup('<b>Tom</b> &amp; &lt;i&gt;Jerry')` reads `Tom & <i>Jerry` and renders as that text.
 A string is left alone because it is text already, so an `&amp;` in it is what its author wrote, as Filament's tabs decode only an `Htmlable` (`Tabs.php:497`).
 Templates reach for it wherever a `Markup` becomes a message argument, or an accessible name Filament decodes or escapes with `doubleEncode: false`; where Filament only strips tags (ToggleButtons' hidden labels, the table's `aria-label`) the template keeps `striptags`, and a PHP site inlines the same expression, as [`Repeater`](../../../packages/forms/src/Components/Repeater.php) does for an item label.
+
+### An icon name holding a slash renders an image
+
+`sy_generate_icon_html()` takes a string holding `/` as an image path and renders `<img src>`, as Filament's `generate_icon_html()` does, instead of looking an icon up.
+The image is decorative (`alt=""`) unless the caller sets `alt`, `aria-label` or `aria-labelledby`, the [decorative default](#decorative-icon-defaults-rely-on-ux-icons-not-on-bundled-icon-sets) of the image branch.
+No ux-icons name can hold `/`, which `Icon::isValidName()` refuses, so the branch never shadows a named icon.
 
 ## Divergences
 

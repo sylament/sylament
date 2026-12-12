@@ -30,3 +30,11 @@ it('sets its size when given one, a known name as that size and any other name a
         ->and($this->renderSchemaComponent(Text::make('Total')->size(' ')))
         ->toContainElement(Selectors::TEXT . SupportSelectors::UNSIZED, 'Total');
 });
+
+it('styles Size::ExtraLarge, which Filament leaves unstyled', function (): void {
+    $css = (string) file_get_contents(dirname(__DIR__, 4) . '/packages/support/assets/dist/styles/index.css');
+
+    expect($this->renderSchemaComponent(Text::make('Total')->size(Size::ExtraLarge)))
+        ->toContainElement(Selectors::TEXT . SupportSelectors::size('xl'), 'Total')
+        ->and($css)->toContain('.sy-sc-text.sy-size-xl{');
+});

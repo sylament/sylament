@@ -170,7 +170,7 @@ The example draws a Show the tips button that opens a floating modal, which the 
 
 `extraWindowAttributes` adds attributes to the window, the modal's visible box, and `extraOverlayAttributes` adds them to the overlay, the dimmed layer behind it.
 Each takes a map of attribute names to values, and a `class` or a `style` joins the ones the modal sets.
-Every other attribute you write on the tag lands on the overlay.
+Every other attribute you write on the tag lands on the overlay, and a `data-controller` or `data-action` joins the modal's own instead of replacing them.
 The example draws a Brand colors button that opens a modal with a teal border and a teal dim.
 
 <Example name="support/modal/attributes" />

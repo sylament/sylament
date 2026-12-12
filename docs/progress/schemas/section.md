@@ -55,7 +55,7 @@ The shared ones have their own files: the label is [`HasLabel`](has-label.md), t
 | [`HasHeading`](../../../packages/schemas/src/Components/Concerns/HasHeading.php) | [`Concerns/HasHeading.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasHeading.php) | done | — | [semantics](#a-heading-and-a-description-are-strings-markup-or-messages-translated-in-the-getter) |
 | [`HasDescription`](../../../packages/schemas/src/Components/Concerns/HasDescription.php) | [`Concerns/HasDescription.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasDescription.php) | done | — | [semantics](#a-heading-and-a-description-are-strings-markup-or-messages-translated-in-the-getter) |
 | [`CanBeAside`](../../../packages/schemas/src/Components/Concerns/CanBeAside.php) | [`Section::aside()` (inline)](../../../vendor/filament/schemas/src/Components/Section.php) | done | — | [diverges](#aside-is-extracted-into-a-canbeaside-concern) |
-| [`HasContentBefore`](../../../packages/schemas/src/Components/Concerns/HasContentBefore.php) | [`Section::contentBefore()` (inline)](../../../vendor/filament/schemas/src/Components/Section.php) | done | — | [diverges](#contentbefore-moves-into-a-hascontentbefore-concern-whose-getter-is-hascontentbefore) |
+| [`HasContentBefore`](../../../packages/schemas/src/Components/Concerns/HasContentBefore.php) | [`Section::contentBefore()` (inline)](../../../vendor/filament/schemas/src/Components/Section.php) | done | — | [diverges](#contentbefore-moves-into-a-hascontentbefore-concern-whose-getter-is-hascontentbefore) · [semantics](../support/section.md#contentbefore-reorders-any-section-laid-out-as-a-grid) |
 
 ## Blocks
 

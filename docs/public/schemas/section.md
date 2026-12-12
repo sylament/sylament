@@ -86,7 +86,7 @@ The example draws a Profile section with its header before its content.
 
 <Example name="schemas/section/aside" />
 
-`contentBefore()` puts the content of an aside section before its header on a wide screen.
+`contentBefore()` puts the content of an aside section, or of a section with `contained(false)`, before its header on a wide screen.
 The example draws the same Profile section with its content first.
 
 <Example name="schemas/section/content-before" />

@@ -26,7 +26,7 @@ The schemas [`Section`](../schemas/section.md) component wraps it, embedding `<t
 | [Collapsible disclosure](../../../packages/support/assets/src/controllers/section_controller.ts) | [`section/index.blade.php`](../../../vendor/filament/support/resources/views/components/section/index.blade.php) | done | — | [diverges](#the-collapsed-state-is-rendered-server-side-not-bound-client-side) |
 | [Element ids + ARIA landmark](../../../packages/support/templates/components/Section/index.html.twig) | [`section/index.blade.php`](../../../vendor/filament/support/resources/views/components/section/index.blade.php) | done | — | [diverges](#element-ids-and-aria-landmark-wiring-are-rendered-from-server-computed-props) |
 | [Disclosure labels](../../../packages/support/templates/components/Section/index.html.twig) | [`section/index.blade.php`](../../../vendor/filament/support/resources/views/components/section/index.blade.php) | done | — | [diverges](#the-expand-and-collapse-labels-are-props-defaulting-to-the-catalogue-and-the-controller-holds-no-text) |
-| [`section.css`](../../../packages/support/assets/src/styles/components/section.css) | [`components/section.css`](../../../vendor/filament/support/resources/css/components/section.css) | done | — | [diverges](#section-css-adds-a-dark-mode-text-color-to-the-content-container) · [diverges](#the-after-header-text-leading-rule-is-written-in-supports-stylesheet) |
+| [`section.css`](../../../packages/support/assets/src/styles/components/section.css) | [`components/section.css`](../../../vendor/filament/support/resources/css/components/section.css) | done | — | [diverges](#section-css-adds-a-dark-mode-text-color-to-the-content-container) · [diverges](#the-after-header-text-leading-rule-is-written-in-supports-stylesheet) · [diverges](#a-compact-sections-footer-takes-the-compact-padding) · [semantics](#contentbefore-reorders-any-section-laid-out-as-a-grid) |
 
 ## Blocks
 
@@ -51,6 +51,15 @@ What application JavaScript touches; the Stimulus values, targets and actions ar
 | Matching | `id` is compared as a string with the `collapseId` prop, or with the element's own `id` when that prop is empty; a schemas Section passes the DOM id its key gives it, which `->key()` pins ([section.md](../schemas/section.md#a-translated-heading-keys-the-component-as-in-filament)) |
 
 A section that persists its state writes what an event sets, as a click would.
+
+## Semantics
+
+### contentBefore reorders any section laid out as a grid
+
+`sy-section-has-content-before` moves the content container first from the `md` breakpoint (`md:order-first`), and the rule is not limited to aside sections.
+An aside section, and an uncontained one that is not aside (`contained(false)`), are laid out as a grid, so both show their content before the header from `md`.
+A contained section that is not aside, a block, is unchanged.
+It is Filament's stylesheet as written, which its [Sections](../../../vendor/filament/schemas/docs/03-sections.md) page describes for aside sections alone.
 
 ## Divergences
 
@@ -86,3 +95,8 @@ Support's Section also renders outside panels' layout, whose root sets `dark:tex
 Filament's `leading-6` for a `.fi-sc-text` inside the after-header container is a rule of the schemas package's `section.css`, nested under `.fi-section > .fi-section-header > .fi-section-header-content > .fi-section-header-after-ctn`, and its support `section.css` gives that container's `leading-6` to `.fi-link` alone.
 Support's `section.css` writes both selectors in the one rule, `.sy-sc-text` beside `.sy-link`, under the same `.sy-section-header-content > .sy-section-header-after-ctn` path, so the rendered result matches Filament's.
 Schemas' [Text](../schemas/text.md) partial emits `.sy-sc-text`, which is why a class of a schemas component is named in support; its stylesheet lives in support too ([styles](../schemas/styles.md#text-css-was-ported-into-the-support-package)).
+
+### A compact section's footer takes the compact padding
+
+Filament's compact footer rule, `.fi-compact > .fi-section-footer`, targets a direct child of the section that the markup never has, since the footer sits inside the content container, so a compact section's footer keeps the full `px-6 py-4`.
+Support's `section.css` writes the rule as `.sy-compact > .sy-section-content-ctn > .sy-section-footer`, so the footer takes `px-4 py-2.5`, the padding the rule meant to give.

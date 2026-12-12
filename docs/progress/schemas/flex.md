@@ -20,7 +20,7 @@ Like [`Group`](group.md) and [`Section`](section.md) it can entangle its subtree
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`make(array\|Closure $schema)`](../../../packages/schemas/src/Components/Flex.php) — the schema is required | [`make()` / `__construct()`](../../../vendor/filament/schemas/src/Components/Flex.php) | done | — | [diverges](#the-required-schema-arrives-through-components-not-a-constructor) |
-| [`HasFromBreakpoint`](../../../packages/support/src/Components/Concerns/HasFromBreakpoint.php) — `from()` / `getFromBreakpoint()` | [`support/Concerns/HasFromBreakpoint.php`](../../../vendor/filament/support/src/Concerns/HasFromBreakpoint.php) | done | — | — |
+| [`HasFromBreakpoint`](../../../packages/support/src/Components/Concerns/HasFromBreakpoint.php) — `from()` / `getFromBreakpoint()` | [`support/Concerns/HasFromBreakpoint.php`](../../../vendor/filament/support/src/Concerns/HasFromBreakpoint.php) | done | — | [diverges](#from-refuses-a-breakpoint-outside-sm-to-2xl) |
 | [`HasVerticalAlignment`](../../../packages/support/src/Components/Concerns/HasVerticalAlignment.php) — `verticalAlignment()` / `verticallyAlign*()` | [`support/Concerns/HasVerticalAlignment.php`](../../../vendor/filament/support/src/Concerns/HasVerticalAlignment.php) | done | — | [has-vertical-alignment.md](../support/has-vertical-alignment.md) |
 | [`HasAlignment`](../../../packages/support/src/Components/Concerns/HasAlignment.php) — `align*()` through `getAlignmentClass()` | [`support/Concerns/HasAlignment.php`](../../../vendor/filament/support/src/Concerns/HasAlignment.php) | done | — | [has-alignment.md](../support/has-alignment.md) |
 | [`isDense()`](../../../packages/schemas/src/Components/Concerns/HasGap.php) — `dense()` drives `sy-dense` | [`'fi-dense' => $this->isDense()`](../../../vendor/filament/schemas/src/Components/Flex.php) | done | — | [has-gap.md](has-gap.md) |
@@ -61,3 +61,10 @@ The [`Schema` partial](schema.md#the-schema-renders-visible-children-only-withou
 
 Filament's `Flex` uses the `EntanglesStateWithSingularRelationship` trait without the contract, and the trait's hook closures accept it because they type `Component | CanEntangleWithSingularRelationships`.
 The port's hook closures type the contract alone ([`EntanglesStateWithSingularRelationship.php`](../../../packages/schemas/src/Components/Concerns/EntanglesStateWithSingularRelationship.php)), so `Flex` implements it, as `Group`, `Grid`, `Fieldset` and `Section` do on both sides.
+
+### `from()` refuses a breakpoint outside sm to 2xl
+
+Filament's `from()` takes any string, and `getFromBreakpoint()` returns it.
+A value outside `sm`, `md`, `lg`, `xl` and `2xl` (a typo, `3xl`) then renders `sy-from-<value>`, which no rule styles: the row is a row at every width with stretched items, the default top alignment and `verticalAlignment()` are lost, and only `alignment()` still applies.
+`getFromBreakpoint()` throws an `InvalidArgumentException` naming the value, since an ignored setting reads as done.
+It checks the evaluated value, so a closure is checked when the template reads it, and `null` stays the "no breakpoint" default.

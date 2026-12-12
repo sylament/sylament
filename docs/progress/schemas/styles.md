@@ -37,7 +37,7 @@ The stylesheets of `Tabs`, `Wizard` and forms' `FusedGroup` are rows in [tabs.md
 | [`section.css`](../../../packages/schemas/assets/src/styles/components/section.css): `.sy-sc-section` label container | [`components/section.css`](../../../vendor/filament/schemas/resources/css/components/section.css) | done | — | [diverges](#section-css-adds-the-sr-only-hidden-label-rule) |
 | [`icon.css`](../../../packages/schemas/assets/src/styles/components/icon.css): `.sy-sc-icon` gray base + color override | [`components/icon.css`](../../../vendor/filament/schemas/resources/css/components/icon.css) | done | — | [semantics](#a-rows-status-reads-the-vendor-stylesheet-and-no-test-renders-css) |
 | [`actions.css`](../../../packages/schemas/assets/src/styles/components/actions.css): `.sy-sc-actions` column + `.sy-sc-actions-ctn` row | [`components/actions.css`](../../../vendor/filament/schemas/resources/css/components/actions.css) · [actions' `actions.css`](../../../vendor/filament/actions/resources/css/actions.css) | in progress | — | [diverges](#actions-css-folds-in-the-actions-package-row-stylesheet-and-drops-the-sticky-and-vertical-alignment-variants) |
-| [`text.css`](../../../packages/support/assets/src/styles/components/text.css): `.sy-sc-text`, in the support package | [`components/text.css`](../../../vendor/filament/schemas/resources/css/components/text.css) | done | — | [diverges](#text-css-was-ported-into-the-support-package) |
+| [`text.css`](../../../packages/support/assets/src/styles/components/text.css): `.sy-sc-text`, in the support package | [`components/text.css`](../../../vendor/filament/schemas/resources/css/components/text.css) | done | — | [diverges](#text-css-was-ported-into-the-support-package) · [diverges](#textcss-styles-sy-size-xl-which-filament-leaves-unstyled) |
 | [`flex.css`](../../../packages/schemas/assets/src/styles/components/flex.css): `.sy-sc-flex` row, breakpoint, alignment, dense and growable variants | [`components/flex.css`](../../../vendor/filament/schemas/resources/css/components/flex.css) | done | — | [semantics](#flex-css-keeps-the-hidden-child-rule-the-port-never-emits) |
 | `form.css` / `image.css` / `unordered-list.css` | [`components/`](../../../vendor/filament/schemas/resources/css/components/) | blocked | Form, Image, UnorderedList | [detail](#the-remaining-component-stylesheets-are-unported) |
 
@@ -88,3 +88,8 @@ It is the styling side of [the hidden label staying in the DOM](section.md#a-hid
 Filament ships `components/text.css` under schemas, but Sylament's copy lives at [`packages/support/assets/src/styles/components/text.css`](../../../packages/support/assets/src/styles/components/text.css) (`.sy-sc-text` with `sy-font-*`/`sy-size-*` rules), imported by support's `components.css`, not under `packages/schemas/assets/src/styles`.
 No support template emits `.sy-sc-text`: schemas' Text partial is its only emitter, and no reason for the placement is recorded.
 The port also drops the badge branch and the copyable focus-outline rule, both unported on the Text template.
+
+### text.css styles sy-size-xl, which Filament leaves unstyled
+
+Filament's `components/text.css` styles `fi-size-xs`, `fi-size-md` and `fi-size-lg` and leaves `Size::ExtraLarge`, which `size()` accepts, without a rule, so a `Text` of that size draws at the base `text-sm`.
+Support's `text.css` adds `&.sy-size-xl { @apply text-xl; }` after `sy-size-lg`, so every size `size()` takes has a meaning.

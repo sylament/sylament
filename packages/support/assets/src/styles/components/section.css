@@ -79,7 +79,7 @@
                 }
             }
 
-            & > .sy-section-footer {
+            & > .sy-section-content-ctn > .sy-section-footer {
                 @apply px-4 py-2.5;
             }
         }

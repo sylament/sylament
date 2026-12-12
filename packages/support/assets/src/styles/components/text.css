@@ -68,4 +68,8 @@
     &.sy-size-lg {
         @apply text-lg;
     }
+
+    &.sy-size-xl {
+        @apply text-xl;
+    }
 }

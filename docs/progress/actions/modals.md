@@ -88,7 +88,7 @@ Filament coordinates a modal stack from the client.
 Sylament has no client stack state at all.
 Which frames exist is `$mountedActions`; whether a given frame's dialog is open is computed on the server by [`isMountedActionModalOpen(int $actionNestingIndex)`](../../../packages/actions/src/Concerns/HasActions.php) and rendered into the markup as both a Stimulus value and the native `open` attribute.
 The rule it implements: the **top** frame is open when its own `mountedActionShouldOpenModal()` holds; a **parent** frame stays open unless some deeper frame both opens a modal of its own *and* does not declare `overlayParentActions()`.
-The "opens a modal of its own" qualifier is load-bearing — without it, an `Action::halt()` on a modal-less child would close the parent modal that `halt()` exists to keep open.
+The "opens a modal of its own" qualifier is load-bearing — without it, a modal-less frame left on the stack under an action it mounted as it ran would close the parent modal that an overlaying action above it keeps open.
 
 Consequences, each of which is why a Filament mechanism has no port here:
 
@@ -124,7 +124,7 @@ The authoritative signal is therefore the markup: the renderer passes each frame
 The dispatch stays for imperative callers and is harmless — the controller guards on `element.open`, so value and event are idempotent.
 Full reasoning in [support/modal.md](../support/modal.md#the-open-state-is-a-stimulus-value-not-only-an-event).
 
-Note the two-way split this creates: a **parent** frame under a non-overlaying child renders `open = false` while staying in the DOM, so it can morph back open in place when the child unmounts, and a modal-less top frame (an `Action::halt()` mid-flow) renders no dialog at all while its parent stays open.
+Note the two-way split this creates: a **parent** frame under a non-overlaying child renders `open = false` while staying in the DOM, so it can morph back open in place when the child unmounts, and a modal-less top frame renders no dialog at all while its parent stays open.
 
 ### The modals renderer emits no wrapper element
 

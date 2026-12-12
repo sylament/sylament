@@ -67,6 +67,14 @@ describe('mounting', function (): void {
         $tester->assertNotified('Done quickly')->assertActionNotMounted();
     });
 
+    it('unmounts a modal-less action that halts as it runs, so the next action mounts and runs', function (): void {
+        $tester = $this->createLiveComponent(ActionStackHost::class)->mountAction('stall')->assertActionNotMounted()->mountAction('quick');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['quick', 'afterActionCalled: quick']);
+
+        $tester->assertNotified('Done quickly')->assertActionNotMounted();
+    });
+
     it('unmounts an action that halts or cancels while mounting, or is disabled, and opens nothing', function (string $name): void {
         $tester = $this->createLiveComponent(ActionStackHost::class)->mountAction($name)->assertActionNotMounted();
 
@@ -122,17 +130,26 @@ describe('unmounting', function (): void {
         'an action cancelling no parent' => ['notes', null, ['confirm', 'details']],
     ]);
 
-    it('keeps a parent open when a non-modal child halts on top of it', function (): void {
+    it('keeps a parent open when a non-modal child halts on top of it, unmounting the child', function (): void {
         $tester = $this->createLiveComponent(ActionStackHost::class)
             ->mountAction('confirm')
-            ->mountAction('hold')
-            ->assertActionHalted(['confirm', 'hold']);
+            ->mountAction('hold');
         $crawler = $tester->render()->crawler();
         $otherHostId = $this->createLiveComponent(ActionStackHost::class)->mountAction('confirm')->render()->crawler()->filter(Selectors::mountedModal(0))->attr('id');
 
-        expect($crawler->filter(Selectors::mountedModal(0) . Selectors::OPEN)->text())->toContain('Confirm the run')
+        expect(array_column($tester->component()->mountedActions, 'name'))->toBe(['confirm'])
+            ->and($crawler->filter(Selectors::mountedModal(0) . Selectors::OPEN)->text())->toContain('Confirm the run')
             ->and($crawler->filter(Selectors::mountedModal(1))->count())->toBe(0)
             ->and($otherHostId)->not->toBe($crawler->filter(Selectors::mountedModal(0))->attr('id'));
+    });
+
+    it('unmounts a modal-less action left under the modal it mounted as it ran, once that modal closes', function (): void {
+        $tester = $this->createLiveComponent(ActionStackHost::class)->mountAction('launch');
+
+        expect(array_column($tester->component()->mountedActions, 'name'))->toBe(['launch', 'briefing'])
+            ->and($tester->render()->crawler()->filter(Selectors::mountedModal(1) . Selectors::OPEN)->text())->toContain('Briefing');
+
+        $tester->unmountAction()->assertActionNotMounted();
     });
 });
 

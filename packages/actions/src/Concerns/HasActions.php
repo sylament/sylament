@@ -53,6 +53,8 @@ trait HasActions
     #[LiveProp]
     public ?string $actionsHostId = null;
 
+    protected int $mountActionNestingLevel = 0;
+
     /**
      * @var array<string, Action>
      */
@@ -130,60 +132,91 @@ trait HasActions
         #[LiveArg] array $arguments = [],
         #[LiveArg] array $context = [],
     ): mixed {
-        $this->mountedActions[] = [
-            'name' => $name,
-            'arguments' => $arguments,
-            'context' => $context,
-        ];
-
-        $this->mountedActionsData[array_key_last($this->mountedActions)] = [];
-
-        $action = $this->getMountedAction();
-
-        if ($action === null || $action->isDisabled()) {
-            $this->unmountAction(cancelParentActions: false);
-
-            return null;
-        }
+        $this->mountActionNestingLevel++;
 
         try {
-            $hasSchema = $this->mountedActionHasSchema($action);
+            $this->mountedActions[] = [
+                'name' => $name,
+                'arguments' => $arguments,
+                'context' => $context,
+            ];
 
-            if ($hasSchema) {
-                $action->callBeforeFormFilled();
+            $this->mountedActionsData[array_key_last($this->mountedActions)] = [];
+
+            $action = $this->getMountedAction();
+
+            if ($action === null || $action->isDisabled()) {
+                $this->unmountAction(cancelParentActions: false);
+
+                return null;
             }
 
-            $schema = $this->getMountedActionSchema(mountedAction: $action);
+            try {
+                $hasSchema = $this->mountedActionHasSchema($action);
 
-            $action->mount([
-                'form' => $schema,
-                'schema' => $schema,
-            ]);
+                if ($hasSchema) {
+                    $action->callBeforeFormFilled();
+                }
 
-            if ($hasSchema) {
-                $action->callAfterFormFilled();
+                $schema = $this->getMountedActionSchema(mountedAction: $action);
+
+                $action->mount([
+                    'form' => $schema,
+                    'schema' => $schema,
+                ]);
+
+                if ($hasSchema) {
+                    $action->callAfterFormFilled();
+                }
+            } catch (Halt|Cancel) {
+                $this->unmountAction(cancelParentActions: false);
+
+                return null;
+            } catch (ValidationException $exception) {
+                $this->unmountAction(cancelParentActions: false);
+
+                throw $exception;
             }
-        } catch (Halt|Cancel) {
-            $this->unmountAction(cancelParentActions: false);
+
+            if (! $this->mountedActionShouldOpenModal($action)) {
+                $result = $this->callMountedAction();
+
+                // The action can have stopped itself without unmounting, by halting, and it has no
+                // modal to stop in. If another action was mounted while it was running, it must remain
+                // on the stack until that action closes.
+                if ($this->getMountedAction() === $action) {
+                    $this->unmountAction(cancelParentActions: false);
+                }
+
+                return $result;
+            }
+
+            if ($this instanceof InteractsWithSchemas) {
+                $this->clearSchemaValidation('mountedActionSchema' . array_key_last($this->mountedActions));
+            }
+
+            $this->dispatchBrowserEvent('sy:open-modal', ['id' => $this->getMountedModalId()]);
 
             return null;
-        } catch (ValidationException $exception) {
-            $this->unmountAction(cancelParentActions: false);
-
-            throw $exception;
+        } finally {
+            $this->mountActionNestingLevel--;
         }
+    }
 
-        if (! $this->mountedActionShouldOpenModal($action)) {
-            return $this->callMountedAction();
+    /**
+     * Unmounts every action on top of the stack that has no modal to be seen in.
+     */
+    protected function unmountActionsWithoutModals(): void
+    {
+        while ($this->mountedActions !== []) {
+            $action = $this->getMountedAction();
+
+            if ($action !== null && $this->mountedActionShouldOpenModal($action)) {
+                break;
+            }
+
+            array_pop($this->mountedActions);
         }
-
-        if ($this instanceof InteractsWithSchemas) {
-            $this->clearSchemaValidation('mountedActionSchema' . array_key_last($this->mountedActions));
-        }
-
-        $this->dispatchBrowserEvent('sy:open-modal', ['id' => $this->getMountedModalId()]);
-
-        return null;
     }
 
     /**
@@ -394,6 +427,12 @@ trait HasActions
                     break;
                 }
             }
+        }
+
+        if ($this->mountActionNestingLevel === 0) {
+            // Closing a modal can expose an action that has no modal of its own, which
+            // would then be stuck on the stack with nothing to show.
+            $this->unmountActionsWithoutModals();
         }
 
         while (count($this->cachedMountedActions ?? []) > count($this->mountedActions)) {

@@ -5,10 +5,12 @@ declare(strict_types=1);
 use PHPUnit\Framework\AssertionFailedError;
 use Sylament\Actions\Action;
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Tests\Fixtures\Actions\ActionStackHost;
 use Sylament\Tests\Fixtures\Actions\MountedActionsHost;
 use Sylament\Tests\Fixtures\Actions\NestedModalHost;
 use Sylament\Tests\Fixtures\Actions\ToolbarHost;
 use Sylament\Tests\Fixtures\Entity\Product;
+use Sylament\Tests\Fixtures\Entity\Tally;
 use Sylament\Tests\Fixtures\Schemas\CodeForm;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Tables\ProductTable;
@@ -77,6 +79,14 @@ it('keeps a halted action mounted', function (): void {
     $this->createLiveComponent(MountedActionsHost::class)
         ->callAction('hold')
         ->assertActionHalted('hold');
+});
+
+it('runs a modal-less action that halts once, as it mounts, leaving nothing to call', function (): void {
+    $tester = $this->createLiveComponent(ActionStackHost::class)->callAction('stall');
+
+    expect($this->entityManager()->getRepository(Tally::class)->count([]))->toBe(1);
+
+    $tester->assertActionNotMounted();
 });
 
 it('fails asserting that an action is mounted when none is', function (): void {

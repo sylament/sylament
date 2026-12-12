@@ -38,7 +38,7 @@ The sending helpers send the host's own `mountAction()`, `callMountedAction()` a
 ### `callAction()` stops without failing when the action ran on mount or redirected
 
 `callAction()` asserts the action visible, mounts it, fills its form when given data, and calls it, as Filament's does.
-It stops after mounting, without a failure, when the response redirected, when the mounted stack did not grow by the levels it mounted, or when the last mounted action is not the one named: an action with no modal runs inside `mountAction()` and is unmounted again, so there is nothing left to call.
+It stops after mounting, without a failure, when the response redirected, when the mounted stack did not grow by the levels it mounted, or when the last mounted action is not the one named: an action with no modal runs inside `mountAction()` and is unmounted again, even when it halts, so there is nothing left to call.
 
 ### A level carries arguments only when the call gives some
 

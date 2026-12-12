@@ -23,8 +23,10 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * a child overlaying it and a modal-less child that halts); others halt, cancel or fail
  * validation while mounting, are disabled (`guarded` only when its call's arguments lock
  * it), run without a modal, redirect, write a {@see Tally} row and then stop as their
- * arguments say, or record each step of the call in order. Its methods give the name
- * lookup each shape to tell apart, and its `afterActionCalled()` records too.
+ * arguments say, or record each step of the call in order; `stall` writes a row and halts
+ * without a modal, and `launch`, without a modal, mounts its `briefing` modal as it runs.
+ * Its methods give the name lookup each shape to tell apart, and its `afterActionCalled()`
+ * records too.
  */
 #[AsLiveComponent(name: 'Actions:ActionStackHost', template: '@Fixtures/actions/ActionStackHost.html.twig')]
 class ActionStackHost implements InteractsWithActions
@@ -112,6 +114,28 @@ class ActionStackHost implements InteractsWithActions
             ->action(function (): void {
                 $this->hookLog->record('quick');
             });
+    }
+
+    public function stallAction(): Action
+    {
+        return Action::make('stall')
+            ->action(function (Action $action): void {
+                $this->entityManager->persist(new Tally());
+                $this->entityManager->flush();
+
+                $action->halt();
+            });
+    }
+
+    public function launchAction(): Action
+    {
+        return Action::make('launch')
+            ->action(function (): void {
+                $this->mountAction('briefing');
+            })
+            ->registerModalActions([
+                Action::make('briefing')->modalHeading('Briefing'),
+            ]);
     }
 
     public function leaveAction(): Action

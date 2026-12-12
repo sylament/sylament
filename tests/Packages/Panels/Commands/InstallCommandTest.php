@@ -104,6 +104,17 @@ it('creates the panel entry, declares it in the import map and imports the panel
         ->not->toContain('controllers.json');
 });
 
+it('declares the panel entry again when the import map holds it without the entrypoint flag', function (): void {
+    file_put_contents("{$this->project}/importmap.php", str_replace("];\n", "    'sylament' => [\n        'path' => './assets/sylament.js',\n    ],\n];\n", $this->importmap));
+
+    $tester = $this->installCommand($this->project);
+
+    expect($tester->execute([]))->toBe(Command::SUCCESS)
+        ->and((require "{$this->project}/importmap.php")['sylament'])->toEqual(['path' => './assets/sylament.js', 'entrypoint' => true])
+        ->and(($this->display)($tester))->toContain('Declared the "sylament" entrypoint')
+        ->not->toContain('Skipped the "sylament" entrypoint');
+});
+
 it('changes no file on a second run, though it resolves the declared libraries again', function (): void {
     $packages = ($this->packages)();
     $calls = new ArrayObject();
@@ -324,11 +335,11 @@ it('overwrites what it creates only under --force', function (): void {
     $filesystem->dumpFile("{$this->project}/assets/sylament.js", "// edited\n");
     $filesystem->dumpFile("{$this->project}/config/routes/sylament_panels.yaml", "# edited\n");
     $filesystem->dumpFile("{$this->project}/src/Panels/AdminPanelProvider.php", "<?php // edited\n");
-    $filesystem->dumpFile("{$this->project}/importmap.php", str_replace("'entrypoint' => true],\n];", "],\n];", $installed['importmap.php']));
+    $filesystem->dumpFile("{$this->project}/importmap.php", str_replace("'./assets/sylament.js'", "'./assets/admin.js'", $installed['importmap.php']));
 
     $edited = ($this->files)();
 
-    expect(require "{$this->project}/importmap.php")->toMatchArray(['sylament' => ['path' => './assets/sylament.js']])
+    expect(require "{$this->project}/importmap.php")->toMatchArray(['sylament' => ['path' => './assets/admin.js', 'entrypoint' => true]])
         ->and($this->installCommand($this->project, panelRegistry: new PanelRegistry([]))->execute(['--panels' => true], ['interactive' => false]))->toBe(Command::SUCCESS)
         ->and(($this->files)())->toBe($edited)
         ->and($this->installCommand($this->project, panelRegistry: new PanelRegistry([]))->execute(['--panels' => true, '--force' => true], ['interactive' => false]))->toBe(Command::SUCCESS)

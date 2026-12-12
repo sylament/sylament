@@ -38,7 +38,8 @@ Its name, arguments and options, like those of [`sylament:check`](check-command.
 
 ### A second run skips every file it wrote, and only `--force` overwrites
 
-Every file the command writes is skipped when it exists, and the `sylament` entrypoint is skipped when `importmap.php` already declares it, so a second run says what it skipped and changes no file it wrote.
+Every file the command writes is skipped when it exists, and the `sylament` entrypoint is skipped when `importmap.php` already declares it as an entrypoint, so a second run says what it skipped and changes no file it wrote.
+An entry of that name without `'entrypoint' => true`, which [`ImportmapEntrypointCheck`](check-command.md#a-panels-entrypoint-must-be-an-entrypoint-of-importmapphp-that-resolves-to-an-asset) reports, is declared again, since a panel cannot load it, so the check's repair, `sylament:install`, repairs it; an entrypoint at a path of the application's own stays.
 The sync requires the declared libraries again on every run ([semantics](#every-run-requires-the-declared-libraries-again-in-one-resolution)), which rewrites `importmap.php` in `importmap:require`'s format: with no entry changed, a file that writer last wrote keeps every byte, and a hand-formatted one loses its formatting, its comments and its key order.
 `--force` (`-F`, Filament's shortcut) writes each file again and declares the entrypoint again, from what the command would write for the application as it stands when it runs, and says `Overwrote` for a file it replaced where it says `Created` for a new one.
 An edited entry, route import or provider therefore gets the command's content back.

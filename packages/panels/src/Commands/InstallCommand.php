@@ -460,7 +460,9 @@ class InstallCommand extends Command
      */
     private function requireEntrypoint(SymfonyStyle $io, bool $force): bool
     {
-        if ((! $force) && $this->importMapConfigReader->getEntries()->has(self::ENTRYPOINT)) {
+        $entries = $this->importMapConfigReader->getEntries();
+
+        if ((! $force) && $entries->has(self::ENTRYPOINT) && $entries->get(self::ENTRYPOINT)->isEntrypoint) {
             $io->writeln('Skipped the "' . self::ENTRYPOINT . '" entrypoint: importmap.php already declares it.');
 
             return true;

@@ -1,0 +1,5 @@
+{% if sy_has_render_hook('app::dashboard.cards') %}
+    <section class="dashboard-cards">
+        {{ sy_render_hook('app::dashboard.cards') }}
+    </section>
+{% endif %}

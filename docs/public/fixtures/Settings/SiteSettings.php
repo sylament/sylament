@@ -23,6 +23,13 @@ final class SiteSettings
         $this->values = $values;
     }
 
+    public function announcement(): ?string
+    {
+        $announcement = $this->values['announcement'] ?? null;
+
+        return is_string($announcement) ? $announcement : null;
+    }
+
     /**
      * @return array<string, mixed>
      */

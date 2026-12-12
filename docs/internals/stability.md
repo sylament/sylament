@@ -206,7 +206,7 @@ The order has limits it cannot hold:
 - a foreign `@layer components;` statement loaded before an application's Tailwind reorders every layer, whatever the load order.
 
 An application overrides Sylament with unlayered CSS and no `!important`, which a layered `!important` defeats: a layered important declaration beats every unlayered normal one.
-So a component stylesheet carries no `!important` and no Tailwind `!` modifier, save where it must beat an inline style a third-party library writes, and the ones the stylesheet ships are these, each of which an application can override only with an `!important` of its own:
+So a component stylesheet carries no `!important` and no Tailwind `!` modifier, save where it must beat an inline style a third-party library writes, and the ones the stylesheet ships are these, each of which an application can override only with an `!important` of its own in the same layer or an earlier one, since a layered important declaration also beats an unlayered important one:
 
 - the FilePond drop label's `opacity` in forms' `file-upload.css`, on `.filepond--drop-label` alone, which must beat the inline opacity FilePond's JavaScript writes during its fade;
 - `base.css`'s `.sy-cloak`, whose `display: none` must beat any component's `display` until a controller reveals the element;

@@ -148,3 +148,9 @@
     - styling/icons
     - styling/themes
     - styling/dark-mode
+- label: Customization
+  pages:
+    - customization/css
+    - customization/translations
+    - customization/render-hooks
+    - customization/color-policies

@@ -1,0 +1,8 @@
+{% set colorAttrs = sy_color_attributes('App\\Colors\\ChipComponent', color) %}
+
+<span {{ sy_attrs({
+    class: ['chip', colorAttrs.class],
+    style: colorAttrs.style,
+}) }}>
+    {{ label }}
+</span>

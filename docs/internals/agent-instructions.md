@@ -73,7 +73,8 @@ These facts were verified with live probes on Claude Code 2.1.291, the Bash and 
 
 **The check.** `tests/Architecture/InstructionFilesTest.php` enforces:
 - the budgets
-- that every rule is scoped by anchored globs that each match a tracked file
+- that every rule's frontmatter parses as YAML, with a one-line description and anchored globs that each match a tracked file
+- that every skill's frontmatter parses, its name equals its directory and its description is one line
 - that no tracked `CLAUDE.md` exists below the root
 - that instruction files carry no history markers
 

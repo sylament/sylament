@@ -99,9 +99,9 @@ Every other absent member is a divergence below: relationship-derived and consta
 
 ### `afterStateUpdated()` runs are keyed by the hook object, not by its registration
 
-Filament numbers each `afterStateUpdated()` registration with `$afterStateUpdatedHookIndex` and keys a run by that number and a hash of the state ([`Components/Concerns/HasState.php:142`, `:213`](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php)), and `clearAfterStateUpdatedHooks()` leaves the counter where it is.
+Filament numbers each `afterStateUpdated()` registration with `$afterStateUpdatedHookIndex` and keys a run by that number and a hash of the state ([`afterStateUpdated()`, `callAfterStateUpdatedHooks()`](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php)), and `clearAfterStateUpdatedHooks()` leaves the counter where it is.
 So one closure registered twice runs twice per state, and a hook registered again after a clear or an `afterStateUpdated(null)` runs even when the state is unchanged.
-The port keys a run by the closure's `spl_object_id()` ([`Components/Concerns/HasState.php:273-285`](../../../packages/schemas/src/Components/Concerns/HasState.php)), so the second registration of one closure is skipped, a re-registration after a clear is skipped until the state changes, and a new closure that reuses a collected closure's object id inherits its record.
+The port keys a run by the closure's `spl_object_id()` ([`callAfterStateUpdatedHooks()`](../../../packages/schemas/src/Components/Concerns/HasState.php)), so the second registration of one closure is skipped, a re-registration after a clear is skipped until the state changes, and a new closure that reuses a collected closure's object id inherits its record.
 **Next step:** number each registration in `afterStateUpdated()` with a counter a clear does not reset, store the hook under that number, and key `$executedAfterStateUpdatedCallbacks` by it.
 
 ## Semantics
@@ -216,7 +216,7 @@ It diverges in the record arm: Filament resolves `Model::class` and `$record::cl
 Filament caches materialized schemas twice: `cachedDefaultChildSchemas` (the default map, behind the `areCachedDefaultChildSchemasFresh()` seam) and `cachedChildSchemas` (one entry per non-default key, filled by `getChildSchema()` when the slot holds a non-empty, non-`Closure` value).
 Sylament ports the first and not the second, so a named slot re-materializes on every `getChildSchema()` call — the Repeater needs only the default map, and the per-key cache would freeze slots whose components a consumer mutates between reads.
 Filament's matching second arm in `getChildSchema()` (a *known* key that also appears in the cached default map wins from the cache) goes with it: our fallback arm answers unknown keys only, so `childComponents` always wins for a key it holds.
-`cloneChildComponents()` resets the ported cache where Filament resets its per-key one; its action arm copies through each action's and group's own `getClone()` ([semantics](schema.md#a-clone-copies-each-action-and-action-group-through-its-own-getclone)).
+`cloneChildComponents()` resets the ported cache where Filament resets its per-key one.
 Restore the per-key cache if slot materialization ever shows in a profile.
 
 ### components()/childComponents() accept a single component, not just an array

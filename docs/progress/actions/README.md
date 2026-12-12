@@ -9,7 +9,7 @@ Ports [`filament/actions`](../../../vendor/filament/actions) into [`packages/act
 | --- | --- | --- | --- | --- |
 | [action-group.md](action-group.md) | in progress | 3 in progress · 1 blocked · 7 todo | `ActionGroup.php`, `BulkActionGroup.php`, `Concerns/BelongsToGroup.php`, `Concerns/HasDropdown.php` | `ActionGroup`, which collapses actions behind one dropdown trigger or an inline row, its `BulkActionGroup` preset, and `BelongsToGroup` and `HasDropdown`. |
 | [action.md](action.md) | in progress | 6 in progress · 4 todo | `Action.php`, `Concerns/BelongsToLivewire.php`, `Concerns/CanBeMounted.php`, `Concerns/CanBeDisabled.php`, `Concerns/CanBeHidden.php`, `Concerns/CanBeOutlined.php`, `Concerns/CanCallParentAction.php`, `Concerns/CanRedirect.php`, `Concerns/HasArguments.php`, `Concerns/HasData.php`, `Concerns/HasExtraModalOverlayAttributes.php`, `Concerns/HasExtraModalWindowAttributes.php`, `Concerns/HasGroupedIcon.php`, `Concerns/HasLabel.php`, `Concerns/HasLifecycleHooks.php`, `Concerns/HasMountableArguments.php`, `Concerns/HasName.php`, `Concerns/HasParentActions.php`, `Concerns/HasSize.php`, `Events/ActionCalled.php`, `Events/ActionCalling.php`, `vendor/filament/support/src/Concerns/HasIconPosition.php` | The base class every actions-package action extends, with the members it declares itself and the concerns no other trail file documents. |
-| [actions-bundle.md](actions-bundle.md) | in progress | 1 blocked | `ActionsServiceProvider.php`, `routes/web.php`, `database/migrations/` | The actions bundle class, its service, Twig and AssetMapper wiring, the page-wide dispatch controller, and what the package manifest declares. |
+| [actions-bundle.md](actions-bundle.md) | in progress | 1 blocked | `ActionsServiceProvider.php`, `routes/web.php`, `database/migrations/`, `resources/css/index.css` | The actions bundle class, its service, Twig and AssetMapper wiring, the page-wide dispatch controller, and what the package manifest declares. |
 | [actions-icon-alias.md](actions-icon-alias.md) | in progress | 3 todo | `View/ActionsIconAlias.php` | The overridable icon aliases the actions package exposes, ported from Filament's `View\ActionsIconAlias`, and where each one resolves. |
 | [associate-action.md](associate-action.md) | done | — | `AssociateAction.php`, `Concerns/CanCustomizeProcess.php`, `resources/lang/en/associate.php` | The prebuilt header action that points picked records at a one-to-many relation-scoped table's owner through a record select. |
 | [attach-action.md](attach-action.md) | in progress | 1 blocked | `AttachAction.php`, `Concerns/CanCustomizeProcess.php`, `resources/lang/en/attach.php` | The prebuilt header action that makes picked records members of a many-to-many relation-scoped table's owner through a record select. |
@@ -30,7 +30,7 @@ Ports [`filament/actions`](../../../vendor/filament/actions) into [`packages/act
 | [enums.md](enums.md) | done | — | `Enums/ActionStatus.php` | The actions package's enums, which hold ActionStatus, the outcome an action reports after it runs. |
 | [exceptions.md](exceptions.md) | done | — | `Exceptions/ActionNotResolvableException.php` | The actions package's exceptions, which hold ActionNotResolvableException, the signal that a mounted action cannot be resolved. |
 | [has-action.md](has-action.md) | in progress | 1 todo | `Concerns/HasAction.php`, `Concerns/CanClose.php`, `Action.php` | The trait holding an action's closure or live-action name and its click gate, with CanClose's client-side dismiss. |
-| [has-actions.md](has-actions.md) | in progress | 5 in progress · 2 blocked · 2 todo | `Concerns/InteractsWithActions.php` | The host-side trait a UX LiveComponent page composes to mount, resolve, call and unmount a stack of Actions. |
+| [has-actions.md](has-actions.md) | in progress | 5 in progress · 2 blocked · 2 todo · unaudited | `Concerns/InteractsWithActions.php` | The host-side trait a UX LiveComponent page composes to mount, resolve, call and unmount a stack of Actions. |
 | [has-id.md](has-id.md) | done | — | `Concerns/HasId.php` | The actions package's HasId concern, which gives an action an id that falls back to its name. |
 | [has-schema.md](has-schema.md) | done | — | `Concerns/HasSchema.php`, `Concerns/HasWizard.php` | The action-side schema declaration, `schema()` and `getSchema()`, with its wizard arm and the `HasWizard` concern that configures it. |
 | [interacts-with-actions.md](interacts-with-actions.md) | in progress | 1 blocked · 1 todo | `Contracts/HasActions.php`, `Concerns/InteractsWithActions.php` | The `InteractsWithActions` host contract a live component implements to mount and render actions, ported from Filament's `Contracts\HasActions`. |
@@ -61,6 +61,7 @@ Ports [`filament/actions`](../../../vendor/filament/actions) into [`packages/act
 | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | todo | — | — |
 | [`Concerns/CanBeBooted.php`](../../../vendor/filament/actions/src/Concerns/CanBeBooted.php) | todo | — | — |
 | [`Concerns/CanBeLabeledFrom.php`](../../../vendor/filament/actions/src/Concerns/CanBeLabeledFrom.php) | skipped | — | [deprecated for `CanBeLabeledFromBreakpoint`](../README.md#statuses) |
+| [`Concerns/CanBeLabeledFromBreakpoint.php`](../../../vendor/filament/actions/src/Concerns/CanBeLabeledFromBreakpoint.php) | todo | — | — |
 | [`Concerns/CanBeRateLimited.php`](../../../vendor/filament/actions/src/Concerns/CanBeRateLimited.php) | todo | — | — |
 | [`Concerns/CanBeSorted.php`](../../../vendor/filament/actions/src/Concerns/CanBeSorted.php) | todo | — | — |
 | [`Concerns/CanExportRecords.php`](../../../vendor/filament/actions/src/Concerns/CanExportRecords.php) | todo | — | — |
@@ -90,6 +91,7 @@ Ports [`filament/actions`](../../../vendor/filament/actions) into [`packages/act
 | [`Imports/Exceptions/`](../../../vendor/filament/actions/src/Imports/Exceptions) | todo | — | — |
 | [`Imports/Http/`](../../../vendor/filament/actions/src/Imports/Http) | todo | — | — |
 | [`Imports/Jobs/`](../../../vendor/filament/actions/src/Imports/Jobs) | todo | — | — |
+| [`Http/Middleware/AuthenticateDownload.php`](../../../vendor/filament/actions/src/Http/Middleware/AuthenticateDownload.php) | todo | — | — |
 | [`Commands/`](../../../vendor/filament/actions/src/Commands) | todo | — | — |
 | [`Testing/ExportFake.php`](../../../vendor/filament/actions/src/Testing/ExportFake.php) | todo | — | — |
 | [`Testing/ImportFake.php`](../../../vendor/filament/actions/src/Testing/ImportFake.php) | todo | — | — |

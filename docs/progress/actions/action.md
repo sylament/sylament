@@ -142,7 +142,7 @@ The two selected-record names sit behind the [access-flag gate](#the-selected-re
 `mountedActions` is the host's [`getMountedActions()`](../../../packages/actions/src/Contracts/InteractsWithActions.php), so a closure reads the stack it runs in.
 `schemaOperation`/`context`/`operation` read [`getOperation()`](../schemas/has-operation.md) off the bound schema container, falling back to the component's container, and are `null` on an action with neither.
 
-The one missing name is `parentAction`, which resolves `$this->mountedParentAction ?? $this->getParentAction()` in Filament, where the host stamps `mountedParentAction()` on each nested action it resolves and clears it on unmount (`InteractsWithActions.php:801` and `:1091`).
+The one missing name is `parentAction`, which resolves `$this->mountedParentAction ?? $this->getParentAction()` in Filament, where the host's `resolveActions()` stamps `mountedParentAction()` on each nested action it resolves, and `truncateCachedMountedActions()` (on unmount) and `updatedInteractsWithActions()` (when the client replaces the stack) clear it.
 The port has `getParentAction()` but neither the setter nor the host stamp.
 
 Pinned by a case per injection name and type, `liveComponent` included, a real table host answering the two selected-record names, a form's action answering the mounted stack and the schema's operation, and an action outside a schema answering no operation.
@@ -170,7 +170,7 @@ So an action with no `hidden()` or `visible()` call is visible even where Filame
 With nothing cached, `call()`'s `finally` carries no `clearVisibilityCache()` call, which is the second branch of Filament's.
 
 **Next step:** the authorization fallback waits for `CanBeAuthorized`, which supplies `isAuthorizedOrNotHiddenWhenUnauthorized()`.
-The group short-circuit needs the port's `ActionGroup` to expose its own base flag, which Filament's group does by aliasing the trait's `isHidden` as `baseIsHidden` (`ActionGroup.php:50`).
+The group short-circuit needs the port's `ActionGroup` to expose its own base flag, which Filament's group does by aliasing the trait's `isHidden` as `baseIsHidden` in [`ActionGroup`](../../../vendor/filament/actions/src/ActionGroup.php)'s `use` block.
 The record-keyed cache can key on `getRecord()` and `hasTable()` as they stand.
 
 ### CanBeMarkedAsRead carries the flags; nothing reads them yet
@@ -195,7 +195,7 @@ The port's [`HasData`](../../../packages/actions/src/Concerns/HasData.php) has n
 ### The modal attribute setters register a repeated array twice
 
 `extraModalOverlayAttributes()` and `extraModalWindowAttributes()` replace or merge, and their getters fold every entry through support's `ComponentAttributeBag` onto the `<dialog>` and the `.sy-modal-window` element.
-Filament's setters return early when a merged array is strictly equal to one already in the list ([`HasExtraModalOverlayAttributes.php:22`](../../../vendor/filament/actions/src/Concerns/HasExtraModalOverlayAttributes.php), [`HasExtraModalWindowAttributes.php:25`](../../../vendor/filament/actions/src/Concerns/HasExtraModalWindowAttributes.php)); the port's append it again, the same gap support's trait carries ([has-extra-attributes.md](../support/has-extra-attributes.md#merging-the-same-array-twice-registers-it-twice)).
+Filament's setters return early when a merged array is strictly equal to one already in the list ([`HasExtraModalOverlayAttributes::extraModalOverlayAttributes()`](../../../vendor/filament/actions/src/Concerns/HasExtraModalOverlayAttributes.php), [`HasExtraModalWindowAttributes::extraModalWindowAttributes()`](../../../vendor/filament/actions/src/Concerns/HasExtraModalWindowAttributes.php)); the port's append it again, the same gap support's trait carries ([has-extra-attributes.md](../support/has-extra-attributes.md#merging-the-same-array-twice-registers-it-twice)).
 
 ## Semantics
 
@@ -326,6 +326,7 @@ A create would persist a record without the form's values (an `after()` hook see
 So `fillForm()`'s mount closure takes `Action $action`, as Filament's does, and every closure `CreateAction`, `EditAction` and `ReplicateAction` store in `setUp()` (label, modal heading, footer actions, fill, `action()` body) is `static` and takes its own class as `$action`, where Filament's capture `$this`.
 The `action` evaluation identifier hands the parameter whichever instance evaluates the closure.
 Pinned by a clone case in each of the three classes' tests.
+The closures `ViewAction`, `DeleteAction`, `AttachAction`, `AssociateAction`, `DetachAction`, `DissociateAction`, `DeleteBulkAction`, `DetachBulkAction` and `DissociateBulkAction` store in `setUp()` capture `$this`, so a mounted clone of one of them runs them on the instance it was cloned from.
 
 ### `data()` checks the mutated array and keeps the unmutated one
 
@@ -374,7 +375,7 @@ Reversible by deleting the two arms if upstream ever gives its own reason for th
 
 ### `Table::class` resolves by type as well as by name
 
-Filament resolves the bound table only by the parameter name `table` (`Action.php:586`).
+Filament resolves the bound table only by the parameter name `table` (the `'table'` arm of `resolveDefaultClosureDependencyForEvaluationByName()`).
 The port keeps that arm and adds `Table::class` to the by-type resolver, resolving [`getTable()`](belongs-to-table.md) the same way.
 The reason is the port's [`Invoker`](../../../packages/support/src/Evaluation/Invoker.php), which falls back to the DI container for an unresolved class-typed parameter where Laravel's does not: a `fn (Table $table)` closure would otherwise be handed a **fresh, unconfigured** `Table` service instead of the action's own.
 Explicit injections resolve before the container, so with the arm a table-less action answers `null`, which a case pins beside a table row's action handed its table.

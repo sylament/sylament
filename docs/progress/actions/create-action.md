@@ -43,8 +43,8 @@ The tests that pin each rule are named in its entry below.
 
 ### The modal schema is bound to the record class only inside the action body
 
-Filament's `CreateAction::getSchema()` binds the schema to the model class before and after `parent::getSchema()` runs the action's own schema closure ([`CreateAction.php:228-234`](../../../vendor/filament/actions/src/CreateAction.php)), so an inherited or supplied record never backs the create form.
-The port's `CreateAction` has no `getSchema()` override, so the host seeds a host-level create modal's schema with `getRecord(withDefault: true)` ([`HasActions.php:514-533`](../../../packages/actions/src/Concerns/HasActions.php)), which on a record page answers the page's record, and only the `action()` body re-points the container at the class ([diverges](#the-modal-arm-persists-through-the-schemas-record-class)).
+Filament's `CreateAction::getSchema()` binds the schema to the model class before and after `parent::getSchema()` runs the action's own schema closure ([`CreateAction::getSchema()`](../../../vendor/filament/actions/src/CreateAction.php)), so an inherited or supplied record never backs the create form.
+The port's `CreateAction` has no `getSchema()` override, so the host seeds a host-level create modal's schema with `getRecord(withDefault: true)` ([`HasActions::resolveMountedActionSchemaRecord()`](../../../packages/actions/src/Concerns/HasActions.php)), which on a record page answers the page's record, and only the `action()` body re-points the container at the class ([diverges](#the-modal-arm-persists-through-the-schemas-record-class)).
 No write reaches the page's record, because `getState()` writes nothing and `getData()` maps onto the class, but between mount and submit the create form's closures receive the page's record as `$record`.
 **Next step:** override `getSchema()` to bind the schema to the record class with `record()` before and after `parent::getSchema()`, as Filament does with `model()`.
 
@@ -198,9 +198,7 @@ Every sibling action follows the shape: `<verb>.single.label`, `<verb>.single.mo
 Filament resolves every prebuilt action's icon through `FilamentIcon::resolve(ActionsIconAlias::CREATE_ACTION_GROUPED) ?? Heroicon::Plus`, so an app can re-skin all create actions at once.
 The port resolves the same [alias](actions-icon-alias.md) and falls back to a literal name, `groupedIcon($this->resolveIcon(ActionsIconAlias::CREATE_ACTION_GROUPED, 'heroicons:plus-20-solid'))`, because no `Heroicon` enum is ported: the default is the literal name the enum case resolves to.
 
-The `-20-solid` suffix is what the enum case resolves to.
-`Heroicon` is a `ScalableIcon`, so an **unprefixed** case picks its set from the render size (`getIconForSize()`), and every prebuilt action's icon lands at the `generate_icon_html()` default of `IconSize::Medium`, i.e. the mini 20px solid set (`heroicon-m-plus` → Iconify `heroicons:plus-20-solid`).
-A literal name carries no such adaptivity, so the port has to spell the resolved set.
+The `-20-solid` suffix is that resolved set: an unprefixed `Heroicon` case renders at an action's default `IconSize::Medium` as the mini 20px solid set (`heroicon-m-plus`), which a literal has to spell ([semantics](../support/icon-manager.md#an-unprefixed-heroicon-case-is-the-mini-20px-set-and-our-literals-must-spell-it)).
 An `Outlined*` case stays outline at every size and keeps the bare name, which is why `getModalIcon()`'s confirmation fallback is `heroicons:exclamation-triangle`, matching `Heroicon::OutlinedExclamationTriangle`.
 
 The *placement* is Filament's: a create action carries a **grouped** icon only, so it shows a plus inside a dropdown and none as a header button.
@@ -209,7 +207,7 @@ Setting `icon()` instead (what [`EditAction`](edit-action.md#one-plain-icon-repl
 
 ### Two props widen Filament's `?Closure` to the closure's own result
 
-`$modifyCreateAnotherActionUsing` is `Action|Closure|null` here where vendor `CreateAction.php:28` has `?Closure`, and `$preserveFormDataWhenCreatingAnotherUsing` is `array|Closure|null` where vendor `:30` has `?Closure`.
+`$modifyCreateAnotherActionUsing` is `Action|Closure|null` here and `$preserveFormDataWhenCreatingAnotherUsing` is `array|Closure|null`, where vendor [`CreateAction`](../../../vendor/filament/actions/src/CreateAction.php) types both `?Closure`.
 Their setters keep Filament's signatures, `createAnotherAction(Closure $callback)` and `preserveFormDataWhenCreatingAnother(array|Closure|null $fields)`, which turns an array into a closure, so only the property type widens and what a consumer passes is unchanged.
 
 The reason is [`evaluate()`'s generic](../../internals/php.md#evaluates-generic): it infers `T` by subtracting `Closure` from the property's declared union, so a `?Closure` prop evaluates to `?Closure`, and the read then has to be narrowed by hand at every call site, which is the shape an inline `@phpstan-ignore` grows out of.

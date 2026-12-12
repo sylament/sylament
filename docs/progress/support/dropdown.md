@@ -19,7 +19,7 @@ owns:
 [`Dropdown/index.html.twig`](../../../packages/support/templates/components/Dropdown/index.html.twig) is the shared `<twig:SylamentSupport:Dropdown>` primitive, the port of Filament's Alpine and Floating UI driven `<x-filament::dropdown>`.
 It is template-only: there is no Sylament PHP class behind it, mirroring Filament, whose Blade view has no static-config class either.
 `actions`' `ActionGroup` composes it, and its panel carries divider-separated `.sy-dropdown-list` sections and nests one level down as a submenu.
-The rows inside those sections are `<twig:SylamentSupport:DropdownItem>`, tracked in [dropdown-item.md](dropdown-item.md), and a panel may open with a `<twig:SylamentSupport:DropdownHeader>`, Filament's `dropdown/header`, which the panels shell's rail and top navigation use.
+The rows inside those sections are `<twig:SylamentSupport:DropdownItem>`, tracked in [dropdown-item.md](dropdown-item.md), and a panel may open with a `<twig:SylamentSupport:DropdownHeader>`, Filament's `dropdown/header`, which the panels sidebar group's rail dropdown uses.
 
 ## Surface
 
@@ -77,7 +77,7 @@ What is missing is the prop and the conditional around the middleware.
 ### The dropdown header has no colour until a caller asks for one
 
 Filament's header takes a `color`, resolved through its own `HeaderComponent` colour map, and `header.css` paints a coloured header's icon and label from it.
-Sylament's header draws Filament's gray arm only: the shell's rail and top navigation, its only callers, head a panel with a group's label in gray, and the colour policy lands with the first caller that colours one.
+Sylament's header draws Filament's gray arm only: the sidebar group's rail dropdown, its only caller, heads a panel with the group's label in gray, and the colour policy lands with the first caller that colours one.
 
 ## Semantics
 
@@ -101,7 +101,7 @@ Nothing outside the body holds a dropdown open across a visit.
 
 ### The inline `position: fixed` write precedes the compute, and the `strategy` option does not substitute for it
 
-Floating UI decides both of the things that matter for a teleported panel by reading the panel's **computed** `position`, never the `strategy` it was handed: `getTrueOffsetParent()` returns `null` only for `getComputedStyle(element).position === 'fixed'`, and `getClippingElementAncestors()` opens with the same test to decide whether to start its walk at the panel's parent (`@floating-ui/dom@1.8.0`, `dist/floating-ui.dom.mjs:435` and `:323`).
+Floating UI decides both of the things that matter for a teleported panel by reading the panel's **computed** `position`, never the `strategy` it was handed: `getTrueOffsetParent()` returns `null` only for `getComputedStyle(element).position === 'fixed'`, and `getClippingElementAncestors()` opens with the same test to decide whether to start its walk at the panel's parent (`@floating-ui/dom@1.8.0`, `dist/floating-ui.dom.mjs`).
 So a pass computed while the panel is still stylesheet-`absolute` resolves `.sy-dropdown` as the offsetParent and keeps a clipping ancestor (such as the notification toast) in the clipping set: offsetParent-relative coordinates written out as fixed ones, with `flip` / `shift` having clamped to the box the panel was supposed to escape.
 `#position()` in [`dropdown_controller.ts`](../../../packages/support/assets/src/controllers/dropdown_controller.ts) therefore assigns `panel.style.position` **before** `await computePosition(...)`, not beside the `left` / `top` writes after it.
 A tidy-up that groups the three style writes would undo it, and the bug is invisible whenever a second positioning pass follows in the same frame, which `autoUpdate`'s observers usually arrange, so that cannot be relied on.
@@ -128,8 +128,8 @@ A `teleport` panel uses the fixed strategy and resolves against the viewport, so
 ### The panel scrolls only when a max-height is set, and the gate is a CSS variable
 
 Filament gives the panel its own scrollbar by adding a `fi-scrollable` class, and never adds it unconditionally.
-The port mirrors [`ActionGroup.php:525`](../../../vendor/filament/actions/src/ActionGroup.php)'s gate, `'fi-scrollable' => $maxHeight`: scrollable exactly when a max-height is set.
-Filament's *generic* dropdown view is wider, `'fi-scrollable' => $maxHeight || $size` at [`dropdown/index.blade.php:59`](../../../vendor/filament/support/resources/views/components/dropdown/index.blade.php), because its `size` prop enables the viewport-fitting middleware that can shrink the panel below its content height.
+The port mirrors the gate in [`ActionGroup`](../../../vendor/filament/actions/src/ActionGroup.php)'s `toEmbeddedHtml()`, `'fi-scrollable' => $maxHeight`: scrollable exactly when a max-height is set.
+Filament's *generic* dropdown view is wider, `'fi-scrollable' => $maxHeight || $size` in [`dropdown/index.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/index.blade.php)'s panel attributes, because its `size` prop enables the viewport-fitting middleware that can shrink the panel below its content height.
 Sylament has no `size` prop (the [size-middleware row](#maxheight-is-a-static-value-and-no-middleware-fits-the-panel-to-the-viewport)), so the two conditions coincide here, and the second disjunct returns with that row.
 The scrolling must stay conditional: a non-`visible` `overflow-y` makes the UA re-adjust an `overflow-x: visible` to `auto`, so an always-scrolling panel is a clipping container in both axes, and a nested submenu panel, a laid-out descendant under Floating UI's default `absolute` strategy, would be clipped by its parent.
 
@@ -169,7 +169,7 @@ When it replaces the element outright, no mutation reaches the old node: Stimulu
 Both re-entrant paths run `autoUpdate` again, stopping the previous updater first, which also repaints `left`/`top` after a morph reset the inline `style` the previous positioning pass had written.
 
 **`panelTargetDisconnected` ignores a panel that is not the current target**, because the replacement path can deliver the two callbacks in either order.
-Idiomorph removes the old siblings it skips past before morphing a later match (`removeNodesBetween()`), but inserts an unmatched new child before the insertion point and sweeps the leftovers only when `morphChildren()` finishes (`live_controller.js:510-541`), so the old panel's removal can arrive before or after the new panel's insertion.
+Idiomorph removes the old siblings it skips past before morphing a later match (`removeNodesBetween()`), but inserts an unmatched new child before the insertion point and sweeps the leftovers only when `morphChildren()` finishes (idiomorph as bundled in `live_controller.js`), so the old panel's removal can arrive before or after the new panel's insertion.
 When it arrives after, the disconnect for the **old** panel lands once the new one is wired, and an unconditional teardown would disconnect the observer and stop the `autoUpdate` that `panelTargetConnected` had just installed, leaving a visibly open panel that stops repositioning and does not survive the next morph.
 Comparing the argument against the current `panelTarget` makes the callback inert in exactly that case while keeping the full teardown for the case it exists for: a panel removed and not replaced, where leaving the observer and the updater running would poll a detached node forever.
 
@@ -178,14 +178,14 @@ MutationObserver callbacks arrive on a microtask, so a `flag = true; panel.hidde
 Instead `close()` clears the field *before* writing the attribute and the callback ignores a closed dropdown; `open()` leaves the attribute removed and the callback ignores a visible panel.
 Nothing else is needed, and a flag added "for safety" would be inert at best.
 
-**Why not the vendor's post-render signal.** ux-live-component has one, and it is not reachable from here.
-Its post-morph notification is a JS hook on the `Component` object: [`live_controller.js:1826`](../../../vendor/symfony/ux-live-component/assets/dist/live_controller.js) triggers `render:finished`, typed at `live_controller.d.ts:91` as `'render:finished': (component: Component) => MaybePromise`, subscribed through `Component#on()`/`off()` at `live_controller.js:1608`/`1611`.
-It is **not** a DOM event: the only CustomEvents the live controller dispatches are `live:connect` and `live:disconnect` (`live_controller.js:2587`/`2594`, through the `prefix: "live"` dispatcher at `:2645`), plus the intersection plugin's one-shot `live:appear` (`:2083`), so there is no `live:render` to listen for on an ancestor.
-A re-render *can* put one more `CustomEvent` on the wire, but it is the host's own: whatever the PHP side queued through `dispatchBrowserEvent()` is replayed as a bubbling event at `:1812`, immediately before the hook, so its name is the server's choice and every host would have to emit one on every render, which is an application-level signal rather than a post-morph one a support primitive can subscribe to.
-Reaching the hook means either the undeclared `element.__component` property the controller defines at `live_controller.js:2562`, or importing `getComponent` from `@symfony/ux-live-component`, which support's `package.json` does not depend on, while the packages above it declare it.
+**Why not the vendor's post-render signal.** ux-live-component has one, and it reaches a primitive only through the live component that owns it.
+Its post-morph notification is a JS hook on the `Component` object: `Component#processRerender()` in [`live_controller.js`](../../../vendor/symfony/ux-live-component/assets/dist/live_controller.js) triggers `render:finished`, typed in `live_controller.d.ts` as `'render:finished': (component: Component) => MaybePromise` and subscribed through `Component#on()`/`off()`.
+It is **not** a DOM event: the only CustomEvents the live controller dispatches are `live:connect` and `live:disconnect`, from `LiveControllerDefault#connectComponent()`/`disconnectComponent()` through its `dispatchEvent()`'s `prefix: "live"`, plus the lazy plugin's one-shot `live:appear` (`LazyPlugin_default`), so there is no `live:render` to listen for on an ancestor.
+A re-render *can* put one more `CustomEvent` on the wire, but it is the host's own: whatever the PHP side queued through `dispatchBrowserEvent()` is replayed as a bubbling event in `Component#processRerender()`, before the hook, so its name is the server's choice and every host would have to emit one on every render, which is an application-level signal rather than a post-morph one a support primitive can subscribe to.
+Reaching the hook means resolving that component, through the undeclared `element.__component` property `LiveControllerDefault#createComponent()` defines or through support's `resolveLiveHost()` over `getComponent()`, and either needs a live root above the dropdown.
 The observer needs neither, and it keeps the primitive correct in a page with no live component in it at all, where the hook does not exist.
 
-**One accepted overlap.** ux-live-component's `ExternalMutationTracker` (`live_controller.js:1225`) observes the component subtree with `attributes: true` (`:1245`) and replays an externally changed attribute onto the incoming node during the morph (`elementChanges.applyToElement(toEl)` at `:1080`), so in the common case it already preserves the removed `hidden`.
+**One accepted overlap.** ux-live-component's `ExternalMutationTracker` observes the component subtree with `attributes: true` and replays an externally changed attribute onto the incoming node during the morph (`elementChanges.applyToElement(toEl)` in `executeMorphdom()`), so in the common case it already preserves the removed `hidden`.
 The controller does not depend on that and does not fight it: when the tracker wins, the observer sees no mutation and does nothing.
 It covers the cases the tracker misses, a replaced panel element or a tracker restarted between renders.
 

@@ -47,8 +47,7 @@ An edited entry, route import or provider therefore gets the command's content b
 ### A missing Stimulus setup fails before anything is written
 
 The command fails, naming each missing piece, when `assets/stimulus_bootstrap.js` or the `@symfony/stimulus-bundle` entry of `importmap.php` is missing, both of which StimulusBundle's recipe creates; it runs [`StimulusSetupCheck`](check-command.md#the-stimulus-setup-is-the-precondition-install-runs-first) alone, first, and returns before any write when that check finds its error.
-It advises the recipe once, as `composer recipes:install symfony/stimulus-bundle --force`, and says that `--force` rewrites every file the recipe owns, `assets/controllers.json` included, so the application reviews `git diff` and restores its own edits; Flex then re-adds every package's controllers to that file, so what is lost is local edits, not controllers.
-The missing live-component route's error gives UX LiveComponent's recipe the same caveat.
+It advises the recipe once, with the check's `--force` caveat; that `--force` rewrites `assets/controllers.json` too, and Flex then re-adds every package's controllers to it, so what is lost is local edits, not controllers.
 It checks both before it writes anything, because without them a panel page still renders, with every controller dead and only a warning in the `asset_mapper` log channel ([panel.md](panel.md#a-panel-page-loads-the-panels-own-entries-never-the-applications-app)).
 
 ### The entrypoint is declared through `importmap:require`'s writer

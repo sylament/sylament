@@ -15,10 +15,10 @@ Read each that covers the page whole before the first edit, because the rule hoo
 - `.claude/rules/public-docs-navigation.md`: the navigation list, its groups and their order;
 - `.claude/rules/public-docs-page-types.md`: every page type and its shape, and when a page splits or merges;
 - `.claude/rules/public-docs-examples.md`: the sentences around an example, and what an example file calls, names and declares, and how its code is laid out;
-- `.claude/rules/public-docs-forms.md`, for a page under `forms/`: which forms page each field name lives on, Field features and Validation, a field page's feature tags.
-- `.claude/rules/public-docs-schemas.md`, for a page under `schemas/` or `live-components/schemas.md`: Component features, how a schema component page links it, the guide's names.
-- `.claude/rules/public-docs-tables.md`, for a page under `tables/` or `live-components/tables.md`: which page a table setting lives on, Column features and Filters, how a column or filter page links them, the guide's names.
-- `.claude/rules/public-docs-actions.md`, for a page under `actions/` or `live-components/actions.md`: which page an action name lives on, a prebuilt action's page, where an action group previews, the guide's names.
+- `.claude/rules/public-docs-forms.md`, for a page under `forms/`: which forms page each field name lives on, Field features and Validation, a field page's feature tags;
+- `.claude/rules/public-docs-schemas.md`, for a page under `schemas/` or `live-components/schemas.md`: Component features, how a schema component page links it, the guide's names;
+- `.claude/rules/public-docs-tables.md`, for a page under `tables/` or `live-components/tables.md`: which page a table setting lives on, Column features and Filters, how a column or filter page links them, the guide's names;
+- `.claude/rules/public-docs-actions.md`, for a page under `actions/` or `live-components/actions.md`: which page an action name lives on, a prebuilt action's page, where an action group previews, the guide's names;
 - `.claude/rules/public-docs-panels.md`, for a page under `panels/`: which page a panel setting, a sidebar entry, a registration or a route name lives on, the resource pages, how a provider example is named.
 
 ## Two entries
@@ -103,10 +103,11 @@ The script reads the page only: read the example files yourself for `foo`, `bar`
 
 1. Run `composer format`, then `composer docs:check`, which must end with `Checked <n> pages.`; a failure names the tag, the example file, the page for its frontmatter, or `navigation.yaml` for the list.
 2. Stage your new files (`git add -N <file>`), then run `vendor/bin/phpstan analyse <your example files>` and `vendor/bin/pest tests/Architecture/DocumentationFilesTest.php tests/Architecture/FieldFeaturesTest.php`, which `docs:check` does not run: PHPStan checks the examples, the first test the anchors of tracked files' links, the second the Field features and Validation openers and map. When you changed `docs/public/utility-injection.yaml`, also run `vendor/bin/pest tests/Website/Page/UtilityInjectionReaderTest.php`, which resolves every listed name.
-3. Run the `browser-pass` skill on the page, and try in the preview each thing the section says happens.
-4. Report a check you did not run as not run, with the reason, never as passed.
+3. When the page is a testing page, or you changed an example or a name a testing page's test uses, run `composer docs:test`, which runs the tests `docs:check` only parses, as an application's suite does; what a new test needs registered is `public-docs.md`'s `docs:test` line.
+4. Run the `browser-pass` skill on the page, and try in the preview each thing the section says happens.
+5. Report a check you did not run as not run, with the reason, never as passed.
 
-When another session shares the checkout, give `docs:check` your own `SYLAMENT_DOCS_VAR` (`var/docs-<name>`) and `wrangler dev` free ports (`browser-pass`), since both runs otherwise share a kernel cache and ports.
+When another session shares the checkout, give `docs:check` your own `SYLAMENT_DOCS_VAR` (`var/docs-<name>`), `docs:test` your own `SYLAMENT_TEST_RUN` (`[a-z0-9_]{1,16}`), and `wrangler dev` free ports (`browser-pass`), since the runs otherwise share a kernel cache, a test directory and ports.
 
 ## 6. Fix stale mentions
 

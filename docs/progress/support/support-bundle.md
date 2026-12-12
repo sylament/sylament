@@ -85,7 +85,7 @@ The parameter is read without a fallback: a kernel always has it, and a bundle t
 
 [`core_controller.ts`](../../../packages/support/assets/src/controllers/core_controller.ts) is an empty controller, registered `eager` and `enabled` under `symfony.controllers.core` in [`package.json`](../../../packages/support/assets/package.json), which keeps `@sylament/support` in AssetMapper's eager import graph.
 It autoimports no stylesheet: `sylament_styles()` links the sheet, because StimulusBundle compiles every enabled controller into the one `controllers.js` each entry imports, so an autoimported sheet would load on every page whatever the panel, could not be replaced by a panel's theme, and would sit wherever `importmap()` prints it, after the stylesheets the head links first.
-StimulusBundle reads an `autoimport` only from the application's own `controllers.json`, so an application that copied the line before keeps loading the sheet a second time until it removes it there.
+StimulusBundle reads an `autoimport` only from the application's own `controllers.json`, so an `autoimport` of the sheet left there loads it a second time until the application removes it.
 
 ### The stylesheet reads Tailwind's scales through Sylament's tokens
 

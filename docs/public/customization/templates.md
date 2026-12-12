@@ -480,7 +480,7 @@ The document's blocks read these variables, which the controller passes.
 Both return a map of names to scalar values, empty unless you override them.
 A `lang` or `dir` key in `getExtraHtmlAttributes()` replaces the value the controller sets.
 A `class` there follows the `dark` class a forced dark mode adds.
-`<body>` carries `sy sy-panel-<id>` first, and a `class` in `getExtraBodyAttributes()` adds to it.
+`<body>` carries `sy sy-pa-document sy-panel-<id>` first, and a `class` in `getExtraBodyAttributes()` adds to it.
 The example turns Turbo Drive off for the links of one page, as [SPA mode](../panels/spa-mode.md#excluding-urls-from-spa-mode) explains, and marks the page's `<html>` with a class.
 
 <Example name="customization/templates/statement" no-preview />

@@ -37,4 +37,4 @@ description: The root suite's kernel, configuration, fixture areas, writable pat
 - **Never import `tests/Infrastructure/` from any `src/`:** the root `tests/` ships in no package, so a `src/` import of it fatals in every split install; PHPStan's `disallowedNamespaces` refuses one.
 - **Infrastructure and fixtures are analysed like shipped code:** PHPStan covers `tests/` at level max except every `*Test.php`, `tests/Pest.php` and its `Expectations/` folder, and a fixture deliberately ill-typed for the behaviour it exercises takes an identifier-scoped `@phpstan-ignore` with its reason.
 
-Background: `docs/internals/test-infrastructure.md`, `docs/internals/templates.md`.
+Background: `docs/internals/test-infrastructure.md`.

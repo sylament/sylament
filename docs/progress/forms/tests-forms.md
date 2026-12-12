@@ -40,7 +40,7 @@ It never takes the fallback of a helper called without a schema ([tests-schemas.
 Both assertions read the host that answered the last request ([`Testable`](../actions/testable.md#the-error-assertions-read-the-component-that-answered-the-last-request)), not the re-hydrated `component()`, as Livewire's read the error bag its last request left.
 A re-hydration re-runs only the sticky pass, which rebuilds a state error but not a record's refusal ([why](../schemas/can-be-validated.md#record-errors-are-sticky-but-the-silent-pass-cannot-reproduce-them)), so an edited composite key refused under its field is an error to `assertHasFormErrors()` exactly as long as the page shows it.
 The form itself is resolved on the re-hydrated host, as `fillForm()` resolves it, and a key is prefixed with the form's state path, so `['title']` reads `data.title`.
-A redirect proves that no validation failed, so after one `assertHasNoFormErrors()` passes and `assertHasFormErrors()` fails as an assertion, `Component has no errors.`, rather than throwing the redirect's `LogicException`; `CreateRecord::create()` always redirects, and `->call('create')->assertHasNoFormErrors()` is the commonest chain.
+A redirect proves that no validation failed, so after one `assertHasNoFormErrors()` passes and `assertHasFormErrors()` fails as an assertion, `Component has no errors.`, rather than throwing the redirect's `LogicException`; `CreateRecord::create()` redirects whenever it creates the record, and `->call('create')->assertHasNoFormErrors()` is the commonest chain.
 
 ## Divergences
 

@@ -2,6 +2,7 @@
 paths:
   - "/docs/public/tables/**"
   - "/docs/public/live-components/tables.md"
+  - "/docs/public/live-components/tables/**"
 description: Which tables page each table, column and filter name lives on, and how a column or filter page points at the names it does not explain.
 ---
 # Tables docs rules
@@ -16,7 +17,6 @@ These lines bind the homes of `public-docs-homes.md` and the page types of `publ
 - **Name on an editable column's page, linked, the names it takes from a forms trait (`options()`, `disableOptionWhen()`, `onColor()`, `step()`), and explain none of them,** because the field's page already explains them, and a second copy drifts.
 - **Home `ViewColumn` on Custom columns (`tables/custom-columns.md`, `## Rendering a template as a column`),** because it adds only `make()` to `template()` and `templateData()`, as `ViewField` and `View` do.
 - **Home `SortDirections::from()`, which turns a sort closure's `$direction` into the `SortDirection` Doctrine's `addOrderBy()` takes, on Records' `## Sorting by default`, and call it in every example that orders by a direction,** because Doctrine deprecates a string direction, and the global enum written bare fails once the example is pasted into a namespaced class.
-- **Declare an example's Live Component that uses `HasTable` without `final`,** because PHPStan analyses `HasFilters` in the context of the class, and a final host without `InteractsWithSchemas` makes its schema-host guard unreachable, so the rest of each method reads as `mixed`.
 - **Home the host's names (`HasTable`, `InteractsWithTable`, `table()`, `sy_render_table()`, `getTableUrlMapping()`) on Rendering a table in a Live Component (`live-components/tables.md`),** because a Live Component of your own is where a developer writes them, and a panel page links there.
 
 Background: `docs/internals/website.md`, "Why a kind's shared names have one page".

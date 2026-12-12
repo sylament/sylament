@@ -95,7 +95,7 @@ A test file declares no helper function, for the reasons in [testing.md](testing
 
 ## Why do the test scripts turn Xdebug off?
 
-Every `composer test:*` script that runs Pest sets `XDEBUG_MODE=off` first. A PHP build that loads Xdebug in its default `develop` mode instruments every function call, and Composer hands its scripts the PHP configuration it was started with, so on such a machine each live request a test makes costs about 73 ms against 8.5 ms without it, and the root suite runs about five times slower. A coverage run needs no Xdebug either: pcov serves `--coverage-*`. CI loads no Xdebug at all (`coverage: none`), so the variable changes nothing there. A run through `vendor/bin/pest` directly, as an IDE or a step debugger starts it, keeps whatever mode the machine sets.
+Every Composer script that runs Pest, `test:pest` (which `test:mysql` and `test:postgresql` run) and `docs:test`, sets `XDEBUG_MODE=off` first. A PHP build that loads Xdebug in its default `develop` mode instruments every function call, and Composer hands its scripts the PHP configuration it was started with, so on such a machine each live request a test makes costs about 73 ms against 8.5 ms without it, and the root suite runs about five times slower. A coverage run needs no Xdebug either: pcov serves `--coverage-*`. CI loads no Xdebug at all (`coverage: none`), so the variable changes nothing there. A run through `vendor/bin/pest` directly, as an IDE or a step debugger starts it, keeps whatever mode the machine sets.
 
 ## Why does the suite set its own PHP settings?
 

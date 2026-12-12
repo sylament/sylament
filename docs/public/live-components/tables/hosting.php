@@ -21,7 +21,7 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 #[AsLiveComponent]
-final class PostReviewTable implements
+class PostReviewTable implements
     InteractsWithActions,
     InteractsWithSchemas,
     InteractsWithTable

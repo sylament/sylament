@@ -4,6 +4,7 @@ ports:
   - vendor/filament/actions/src/ActionsServiceProvider.php
   - vendor/filament/actions/routes/web.php
   - vendor/filament/actions/database/migrations/
+  - vendor/filament/actions/resources/css/index.css
 owns:
   - packages/actions/assets/src/controllers/
   - packages/actions/assets/src/styles/index.css
@@ -26,6 +27,7 @@ owns:
 | [`@sylament/actions` asset workspace](../../../packages/actions/assets/package.json) | — | done | — | [diverges](#the-asset-workspace-is-js-only-and-its-importmap-block-names-only-stimulus) |
 | [Page-wide dispatch controller](../../../packages/actions/assets/src/controllers/dispatch_controller.ts) | — | done | — | [diverges](#the-dispatch-controller-is-page-wide-and-filament-has-no-counterpart-for-it) |
 | [The `@sylament/actions` AssetMapper prepend](../../../packages/actions/src/SylamentActionsBundle.php) | [`ActionsServiceProvider.php`](../../../vendor/filament/actions/src/ActionsServiceProvider.php) (`packageBooted()`) | done | — | [diverges](#asset-registration-is-an-assetmapper-prepend) |
+| [Stylesheet entry point](../../../packages/actions/assets/src/styles/index.css) | [`resources/css/index.css`](../../../vendor/filament/actions/resources/css/index.css) | done | — | [diverges](#the-asset-workspace-is-js-only-and-its-importmap-block-names-only-stimulus) |
 | Exports/Imports provider wiring (`hasMigrations()`, `hasRoutes('web')`, the `filament.actions` middleware group, `hasCommands()`) | [`ActionsServiceProvider.php`](../../../vendor/filament/actions/src/ActionsServiceProvider.php) · [`routes/web.php`](../../../vendor/filament/actions/routes/web.php) | blocked | the Exports/Imports subsystem | [detail](#the-exportsimports-provider-wiring-waits-on-the-exportsimports-subsystem) |
 | [Translations (`hasTranslations()`)](../../../packages/actions/translations) | [`ActionsServiceProvider.php`](../../../vendor/filament/actions/src/ActionsServiceProvider.php) | done | — | [diverges](#the-catalogue-loads-from-the-translations-directory-with-no-wiring) |
 | `Testable::mixin(new TestsActions)` | [`ActionsServiceProvider.php`](../../../vendor/filament/actions/src/ActionsServiceProvider.php) (`packageBooted()`) | skipped | — | [diverges](#livewire-specific-provider-responsibilities-are-dropped-not-ported) |

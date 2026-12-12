@@ -2,6 +2,7 @@
 paths:
   - "/docs/public/schemas/**"
   - "/docs/public/live-components/schemas.md"
+  - "/docs/public/live-components/schemas/**"
 description: Which schemas page each schema component name lives on, and how a schema component page points at the names it does not explain.
 ---
 # Schemas docs rules

@@ -63,7 +63,7 @@ An application overrides a block by extending `@!SylamentSchemas/partials/Tabs/i
 
 ### The overflow dropdown opens towards the start in every direction
 
-Filament places the overflow panel `bottom-start` when `filament-panels::layout.direction` reads `ltr` and `bottom-end` otherwise ([`Tabs.php`](../../../vendor/filament/schemas/src/Components/Tabs.php) at `:540`).
+Filament places the overflow panel `bottom-start` when `filament-panels::layout.direction` reads `ltr` and `bottom-end` otherwise, through the panel's `x-float` placement in `toEmbeddedHtml()` of [`Tabs.php`](../../../vendor/filament/schemas/src/Components/Tabs.php).
 The port's [Tabs partial](../../../packages/schemas/templates/partials/Tabs/index.html.twig) passes `placement="bottom-start"` in every direction, and schemas has no direction source.
 **Next step:** flip the placement on a right-to-left direction, read as Filament reads it from `layout.direction`, re-homed into `sylament-schemas` as [`catalogues.md`](../../../.claude/rules/catalogues.md) requires of a key Filament reaches upward for.
 

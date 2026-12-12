@@ -50,6 +50,7 @@ The test client boots the kernel again before each request after its first, and 
 ## Calling an action
 
 `callAction()` runs an action as the user's click does: it mounts the action, opens its modal when it has one, and calls it.
+Calling it runs the closure given to the action's `action()`, which [Action features](actions.md#running-code-when-the-action-is-clicked) explains.
 It first asserts that the action is visible, as `assertActionVisible()` does.
 
 `callAction()` takes the action's name, the class of a prebuilt action, a dotted path to a nested action or a `TestAction`.
@@ -75,6 +76,7 @@ The example expects post 6 in your test database, as the blog's fixtures seed it
 ## Filling the action's form
 
 `data:` is a map of field values that `callAction()` writes into the form of the action it mounted, with `fillForm()`, before it calls the action.
+[Modals](modals.md#adding-a-form-to-the-modal) explains how an action gets its form.
 The forms package's [Testing](../forms/testing.md#filling-a-form) page explains how `fillForm()` writes each value.
 
 A form that fails its constraints keeps the action mounted and answers with its errors, so the test goes on.

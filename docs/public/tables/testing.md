@@ -55,6 +55,7 @@ It calls the `delete` action of post 6 and asserts that the post is gone.
 ## Filtering the table
 
 `filterTable()` sets a filter as the user does, and the table narrows its records at once.
+[Filters](filters.md) explains how a table gets its filters.
 It takes the filter's name as `make()` gives it, or the class of a filter with a default name, as [Overriding a component](../customization/components.md#giving-a-class-of-your-own-a-default-name) explains.
 It first asserts that the filter exists, as `assertTableFilterExists()` does, so it fails for a filter the table lacks.
 The call keeps every other filter applied.
@@ -79,6 +80,7 @@ It then filters by Featured, which no draft post is.
 ## Calling a bulk action
 
 `selectTableRecords()` selects the records a bulk action then receives, each given as an entity or a key.
+[Table actions](actions.md#adding-bulk-actions) explains how a table gets its bulk actions.
 It replaces the selection, so call it after the search and the filters.
 A change of either clears the selection, unless the table calls `deselectAllRecordsWhenFiltered(false)`.
 [Table actions](actions.md#keeping-selected-records-when-filtering) explains the setting.

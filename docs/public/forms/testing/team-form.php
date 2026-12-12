@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Twig\Components;
 
+use Sylament\Actions\Concerns\HasActions;
+use Sylament\Actions\Contracts\InteractsWithActions;
 use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Concerns\HasSchemas;
@@ -14,9 +16,10 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 #[AsLiveComponent]
-final class TeamForm implements InteractsWithSchemas
+class TeamForm implements InteractsWithActions, InteractsWithSchemas
 {
     use DefaultActionTrait;
+    use HasActions;
     use HasSchemas;
 
     /**

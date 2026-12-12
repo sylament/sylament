@@ -194,6 +194,24 @@ A guarded optional integration is code that is dead without a `suggest`ed packag
 
 The exception is an integration that Filament itself treats as ambient. An action's success and failure notifications are sent by every action without being asked for, and `sylament/notifications` is only suggested by `actions`. So `CanNotify` returns early when the class is missing, rather than breaking every action in an install without toasts ([can-notify.md](../progress/actions/can-notify.md#the-notification-arm-is-a-guarded-soft-integration-not-a-require)). The manifest side of the pattern is in `docs/internals/dependencies.md`.
 
+## Refuse what cannot work
+
+A setting that can never take effect throws instead of being ignored, because an ignored setting reads as done: the call sits in the developer's code and nothing says it does nothing. The refusal is a `LogicException`, or the enum's `ValueError` where an enum's `from()` reads the value, and its message names the value and the fix.
+
+All three of these must hold:
+
+1. What was written can never take effect; "usually a mistake" is not enough.
+2. The check sits at a point that already exists: the developer's own call, the container or route build, or the first render. No render-context flag is added only to carry a check.
+3. Filament gives the input no meaning. Where Filament does give it one, such as an off switch (a `null` column), a precedence an application uses to override a prebuilt action, or a valid key, the port keeps that meaning.
+
+Three refinements bound it:
+
+- Where a valid value or a legitimate setup produces the shape, the port makes it work instead of refusing it: it styles a valid size, and merges the results of resources that share a label.
+- A throw that depends on record data is allowed only where the silent alternative is a wrong result, such as wrong figures or a wrong selection; a control that would merely be dead gets a check on its configuration alone.
+- A base-class setting that a broad `configureUsing()` legitimately spreads onto members that cannot honour it is never refused, because the global call is right for the members that can.
+
+The makers apply the same line to console options: an unported option is refused, never accepted and ignored (`.claude/rules/makers.md`).
+
 ## DBAL types
 
 A DBAL type is resolved through the connection that binds it, `$connection->getConfiguration()->getTypeProvider()->get($name)`, never through DBAL's global `Type::getType()`, which DBAL 4.6 deprecates. With ORM 3.8 or later and custom types registered, DoctrineBundle hands each connection a provider of its own, so a type registered for one connection, built by the container with its dependencies, is the instance the connection's own statements convert through; the global registry is the fallback a hand-built `Configuration` reads.

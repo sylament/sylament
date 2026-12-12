@@ -25,6 +25,7 @@ These lines govern the example files under `docs/public/` and the sentences a pa
 - **Reach a service as an application does, through the constructor of its class and `$this`, never as a closure parameter typed with the service, and in a test through `self::getContainer()->get()` narrowed with `$this->assertInstanceOf()`,** because the closure evaluator refuses a private service, which an application's repositories are, so the copied example would throw, and PHPStan types `get()` as `?object`.
 - **Write no `static` on an example's closures,** because a closure in a class reaches its services through `$this`, which `static` removes.
 - **Type a closure parameter as the component passes it, never narrower, and leave its return type to `composer format`,** because a narrower type turns a value the component does pass into a `TypeError`, and Rector adds the return type.
+- **Wire a live action or a Stimulus controller, action or target in an example's Twig with Symfony UX's helpers (`live_action()`, `stimulus_controller()`, `stimulus_action()`, `stimulus_target()`), never by hand the attributes they write (`data-controller`, `data-action`, a `data-<controller>-target`, `-value` or `-param` one),** because an application copies the example, and the helpers are the form UX documents and keeps working across its releases.
 
 ## What an example names and declares
 
@@ -41,7 +42,6 @@ These lines govern the example files under `docs/public/` and the sentences a pa
 - **Read stored data in an example from the docs fixtures' blog (posts, authors, tags and the first post's sections, seeded by `fixtures/DataFixtures/BlogFixtures.php`), and name things freely in an example without a database,** because a developer then follows the same records from page to page.
 - **Seed as many records as an example's feature needs and no more (twelve posts give a table of ten rows its second page), in a fixed order with fixed values, and give a blog entity a property a previewable name needs (a `bool` for `TernaryFilter`) rather than moving the name to a closing table,** because every record is a row to read past, and the compile and every live request must seed the same ids.
 - **Write a `true` prop of a `<twig:>` tag in an example bare (`<twig:SylamentSupport:Button disabled>`) and an evaluated one with a colon (`:color="post.color"`),** because a bare attribute reads as HTML, and Symfony UX passes it as `true`.
-- **Wire a live action or a Stimulus controller, action or target in an example's Twig with Symfony UX's helpers (`live_action()`, `stimulus_controller()`, `stimulus_action()`, `stimulus_target()`), never by hand the attributes they write (`data-controller`, `data-action`, a `data-<controller>-target`, `-value` or `-param` one),** because an application copies the example, and the helpers are the form UX documents and keeps working across its releases.
 
 ## How an example is laid out
 

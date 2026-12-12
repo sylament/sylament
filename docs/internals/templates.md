@@ -42,7 +42,7 @@ The pre-lexer compiles a self-closing `<twig:X />` to `{{ component('X', {…}) 
 - a prop with a default is reset to the default whenever `__context` carries its name, and `__context` is the caller's context minus the attributes the tag passed, so an inherited same-named variable never wins over a default while an explicit `:name=` still does;
 - a prop without a default that is not in the context throws `Prop "<name>" should be defined.`
 
-So the leak is exactly a defaultless prop under the block form: it is silently filled from a same-named caller variable. Under the self-closing form the same prop throws. And a nullable getter passed explicitly (`:color="component.getColor"`) replaces `color = 'primary'` with `null`, which renders uncoloured; the call site passes the default itself (`?? 'primary'`, `?? 'md'`).
+So the leak is exactly a defaultless prop under the block form: it is silently filled from a same-named caller variable. Under the self-closing form the same prop throws. A prop holding the object a template cannot render without (a field wrapper's `field`, an action modal's `action`, a pagination's `paginator`) stays defaultless on purpose: a default would only move the failure to the template's first read of it, while the bare prop's throw names the prop the call forgot. And a nullable getter passed explicitly (`:color="component.getColor"`) replaces `color = 'primary'` with `null`, which renders uncoloured; the call site passes the default itself (`?? 'primary'`, `?? 'md'`).
 
 ## Why are bare attributes on a `<twig:>` tag strings?
 

@@ -9,7 +9,7 @@ Two routes: the docs site for a `docs/public/` page and its previews, and the pe
 ## The docs site
 
 1. Have Docker running and a gitignored `apps/website/.dev.vars` holding `APP_SECRET=sylament-docs-development` and `LOCAL_DEV=1`.
-2. Build and serve: `composer docs:compile && pnpm --dir apps/website build && pnpm --dir apps/website exec wrangler dev`. `wrangler dev` is a server, not a gate: start it in the background, wait until `curl` gets a 200 from `/docs/`, and stop it when the pass is done. Never check a static copy of the build instead, because it has no backend and its previews answer nothing.
+2. Build and serve: `composer docs:compile && pnpm --dir apps/website build && pnpm --dir apps/website exec wrangler dev`. `wrangler dev` is a server, not a gate: start it in the background, wait until `curl` gets a 200 from `/docs/`, and stop it when the pass is done. Never check a static copy of the build instead, because it has no backend and its previews answer nothing. Stop `wrangler dev` before you rebuild the site and start it again after the build, because a rebuild while it watches `dist` can reload on Astro's temporary `.prerender` chunk (over 25 MiB) and stop with "Asset too large".
 3. On every page you added or changed, check that the console shows no errors or unhandled rejections, that each interaction the page claims works, and click every button a preview shows, because a button can render and still answer 500 on a click.
 4. When done, delete `var/playwright-mcp/`, where `.claude/settings.json` sends the Playwright MCP's screenshots, logs and saved responses.
 

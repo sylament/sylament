@@ -6,6 +6,7 @@ use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveEmptyClassMethodRector;
 use Rector\CodeQuality\Rector\Concat\DirnameDirConcatStringToDirectStringPathRector;
 use Rector\Php85\Rector\Property\AddOverrideAttributeToOverriddenPropertiesRector;
+use Rector\PHPUnit\CodeQuality\Rector\Class_\AddSeeTestAnnotationRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -31,6 +32,8 @@ return RectorConfig::configure()
     )
     ->withImportNames()
     ->withSkip([
+        // A testing page's example tests a component another page's example declares, which the rule would edit.
+        AddSeeTestAnnotationRector::class => [__DIR__ . '/docs/public'],
         AddOverrideAttributeToOverriddenPropertiesRector::class,
         // The anonymous pages' empty mount() signatures are the route placeholders the test mounts.
         RemoveEmptyClassMethodRector::class => [__DIR__ . '/tests/Packages/Panels/Routing/PanelRouteLoaderTest.php'],

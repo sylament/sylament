@@ -13,6 +13,7 @@ use Sylament\Support\Colors\Maps\ButtonComponentColorMap;
 class ButtonComponent implements HasColor, HasDefaultGrayColor
 {
     public function __construct(
+        /** @internal the service the policy measures with */
         protected readonly ColorManager $colors,
     ) {}
 

@@ -55,7 +55,7 @@ The shared ones have their own files: the label is [`HasLabel`](has-label.md), t
 | [`HasHeading`](../../../packages/schemas/src/Components/Concerns/HasHeading.php) | [`Concerns/HasHeading.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasHeading.php) | done | — | [semantics](#a-heading-and-a-description-are-strings-markup-or-messages-translated-in-the-getter) |
 | [`HasDescription`](../../../packages/schemas/src/Components/Concerns/HasDescription.php) | [`Concerns/HasDescription.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasDescription.php) | done | — | [semantics](#a-heading-and-a-description-are-strings-markup-or-messages-translated-in-the-getter) |
 | [`CanBeAside`](../../../packages/schemas/src/Components/Concerns/CanBeAside.php) | [`Section::aside()` (inline)](../../../vendor/filament/schemas/src/Components/Section.php) | done | — | [diverges](#aside-is-extracted-into-a-canbeaside-concern) |
-| [`HasContentBefore`](../../../packages/schemas/src/Components/Concerns/HasContentBefore.php) | [`Section::formBefore()` (inline)](../../../vendor/filament/schemas/src/Components/Section.php) | done | — | [diverges](#formbefore-becomes-contentbefore-extracted-into-a-hascontentbefore-concern) |
+| [`HasContentBefore`](../../../packages/schemas/src/Components/Concerns/HasContentBefore.php) | [`Section::formBefore()` (inline)](../../../vendor/filament/schemas/src/Components/Section.php) | done | — | [diverges](#contentbefore-moves-into-a-hascontentbefore-concern-whose-getter-is-hascontentbefore) |
 
 ## Blocks
 
@@ -127,11 +127,11 @@ Filament declares `$isAside` and `aside()`/`isAside()` inline on `Section.php`.
 Sylament moves the same tri-state property (`bool|Closure|null`, default `null`, `isAside()` returning `false` when unset) and both methods into [`Concerns/CanBeAside.php`](../../../packages/schemas/src/Components/Concerns/CanBeAside.php), following the house preference for a focused `CanBe*` trait over widening the class, so the layout-only flag is reusable by other components.
 The semantics are unchanged.
 
-### `formBefore()` becomes `contentBefore()`, extracted into a HasContentBefore concern
+### `contentBefore()` moves into a HasContentBefore concern, whose getter is `hasContentBefore()`
 
-Filament keeps `$isFormBefore` + `formBefore()`/`isFormBefore()` inline on `Section` (default `false`), driving the `fi-section-has-content-before` class.
-Sylament extracts them into [`Concerns/HasContentBefore.php`](../../../packages/schemas/src/Components/Concerns/HasContentBefore.php) and renames the surface to `contentBefore()`/`hasContentBefore()` so the API matches the effect: the CSS marker it toggles reads `content-before`, and Filament's own support-layer section component names the prop `contentBefore`.
-The rename is recorded in [renames.md](../renames.md).
+Filament keeps `$isFormBefore` with `contentBefore()`/`isContentBefore()` inline on `Section` (default `false`), driving the `fi-section-has-content-before` class, and marks `formBefore()`/`isFormBefore()` `@deprecated` for them.
+Sylament extracts the pair into [`Concerns/HasContentBefore.php`](../../../packages/schemas/src/Components/Concerns/HasContentBefore.php), names the getter `hasContentBefore()` after the trait, and ports neither deprecated spelling.
+Both are recorded in [renames.md](../renames.md).
 
 ### Extra Alpine attribute passthrough is not ported
 

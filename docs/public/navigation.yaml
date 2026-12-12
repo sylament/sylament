@@ -2,6 +2,7 @@
 - label: Getting started
   pages:
     - getting-started/installation
+    - getting-started/quickstart
     - getting-started/coming-from-filament
 - label: Panels
   pages:

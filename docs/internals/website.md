@@ -31,12 +31,22 @@ The banner is Starlight's own `banner` frontmatter key, which the compiler write
 The introduction is the page a newcomer reads to decide whether to adopt Sylament, before choosing any other page, so it says what Sylament is, how it works and which projects it builds on, each linked to its own documentation for a developer who has not used Live Components or Stimulus.
 It says when Sylament's design fits and where it fits less, since every interaction is a server round trip, and never names a missing feature, for the reason above.
 It explains the choice between a panel and Sylament without one before any command, because a developer makes that choice first and the installation splits on it.
-It has no code: a decision to adopt is not made from a fragment of a form, and the installation shows the first one.
+It has no code: a decision to adopt is not made from a fragment of a form, and the Quickstart shows the first one.
 It lists the packages, not the pages: a list of every page repeats the sidebar and grows with each page, while a line per package, with what an application builds with it and its Composer name, explains how Sylament is split, which a developer without a panel needs.
+A guide gets one line per folder (Live Components, Styling, Customization), never one per page, because the sidebar lists each folder's pages and the introduction lists how Sylament is split.
 A package with code but no page keeps its line unlinked, with no marker, and gains the link with its first page; `infolists` and `widgets` get no line until they have code, because a line would describe what their empty bundles do not do.
 A package overview's first sentence holds the same two facts, and its list of pages follows the sidebar under a heading that names what it lists; that list takes no example, because it explains no name a preview could show.
 A package of one page, such as notifications, whose application builds one class and writes one tag, has no overview, because the overview would list that one page and repeat its opening.
 Other pages link the component page, so their links stay put when a second page joins and the overview is written then, while a single page at the overview's path would split and move every anchor.
+
+## Why the Quickstart reads as it does
+
+The Quickstart follows the shape research found in the quickstarts developers finish: about 600 words, the install command near the top, and a working result before any explanation, so its content is one form on one page, rendered, validated and submitted.
+It builds a page of a panel, because that path asks the developer to write one file, where a Live Component of their own needs its class, its template, a route and an edit of the layout for the stylesheet and the notifications tag, and because a previewed page example lets the developer try the result in the docs.
+A page of your own draws no `<form>`, so an empty submit shows the server's messages, where a form of the developer's own first shows the browser's.
+Its form stores nothing, so the new application's default database, which is not running, is never opened.
+It writes the page by hand rather than with `make:sylament-page`, because the maker's template fills `page_content` with a comment that replaces the content schema, as Filament's maker view does, so a form added to a maker-made page draws nothing.
+Its task headings are gerund phrases like every other page's, `## Installing Sylament` and `## Checking the result` in place of the research's imperatives.
 
 ## Why Installation, Coming from Filament and the forms overview read as they do
 

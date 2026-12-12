@@ -1,44 +1,57 @@
 ---
 title: Installation
-description: Add Sylament to a Symfony application, with a panel or without one.
+description: Add Sylament to a Symfony application, with a panel or without one, check its setup and install the makers.
 ---
 
 Install Sylament with a panel, a complete admin area, or without one, to place its forms, tables and actions in your own pages.
+To build a first form in a new application, follow the [Quickstart](quickstart.md).
 
 ## Requirements
 
 Sylament requires a Symfony application with:
 
-- PHP 8.5+
-- Symfony 8.2+ and Symfony Flex
+- PHP 8.5+ with the `intl` extension
+- Symfony 8.2+ with TwigBundle
 - Doctrine ORM 3.7+ with DoctrineBundle
 - [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html) and [StimulusBundle](https://symfony.com/bundles/StimulusBundle), with StimulusBundle's recipe applied
 
-Symfony Flex registers Sylament's bundles in `config/bundles.php`, and adds its JavaScript libraries to `importmap.php` and its Stimulus controllers to `assets/controllers.json`.
+Symfony Flex 2.12+ registers Sylament's bundles in `config/bundles.php`.
+On `composer require` and `composer update`, it also adds the JavaScript libraries of Sylament's packages to `importmap.php`, and their Stimulus controllers to `assets/controllers.json`.
+It applies the recipes of the Symfony UX packages Sylament installs, such as UX LiveComponent's, which creates `config/routes/ux_live_component.yaml`.
+An application without Flex does all of this itself, as [Installing Sylament without Symfony Flex](#installing-sylament-without-symfony-flex) explains.
 
 StimulusBundle's recipe creates `assets/stimulus_bootstrap.js` and the `@symfony/stimulus-bundle` entry of `importmap.php`, which `sylament:install` needs.
 
-In a new application, `composer require webapp` installs and configures DoctrineBundle, AssetMapper and StimulusBundle.
+In a new application, `composer require webapp` installs and configures DoctrineBundle, TwigBundle, AssetMapper and StimulusBundle, and MakerBundle for development.
 To create one, see [Installing & Setting up the Symfony Framework](https://symfony.com/doc/current/setup.html).
+
+Tests of your Live Components and panel pages need Symfony's test tools, which the actions package's [Testing](../actions/testing.md) page sets up.
 
 ## Installing Sylament with a panel
 
 A panel is installed with the panels package (`sylament/panels`), which brings every other Sylament package with it.
 Run these commands in your application's directory:
 
-```bash
+```console
 composer require sylament/panels
 
 php bin/console sylament:install --panels
 ```
 
-`sylament:install --panels` then sets up the panel:
+`sylament:install --panels` then sets up the panel in seven steps:
 
-1. It checks StimulusBundle's setup, and stops when `assets/stimulus_bootstrap.js` or the `@symfony/stimulus-bundle` entry of `importmap.php` is missing.
-2. It creates `assets/sylament.js`, which imports `assets/stimulus_bootstrap.js`, and declares it in `importmap.php` as the `sylament` entrypoint.
+1. It checks StimulusBundle's setup, and stops before it writes anything when `assets/stimulus_bootstrap.js` or the `@symfony/stimulus-bundle` entry of `importmap.php` is missing.
+2. It creates `assets/sylament.js`, which imports `assets/stimulus_bootstrap.js`, and declares it in `importmap.php` as the `sylament` entrypoint, which a panel's pages load, as [Panel](../panels/panel.md#setting-the-importmap-entrypoints) explains.
 3. It creates `config/routes/sylament_panels.yaml`, which imports the routes of every panel.
-4. It asks "What is the panel's ID?" and offers `admin`, the ID the next steps use; the ID is also the panel's path.
-5. It creates `src/Panels/AdminPanelProvider.php`, the panel provider, which is the class that configures the panel.
+4. It adds to `importmap.php` and `assets/controllers.json` what Sylament's packages and UX LiveComponent declare and the files lack, as Flex does.
+   [Loading Sylament's JavaScript](#loading-sylaments-javascript) explains the entries.
+5. It asks "What is the panel's ID?" and offers `admin`, the ID the next steps use; the ID is also the panel's path.
+6. It creates `src/Panels/AdminPanelProvider.php`, the panel provider, which is the class that configures the panel.
+7. It runs the checks of `sylament:check`, which [Checking the setup](#checking-the-setup) explains.
+   It exits with a failure when one reports an error, and keeps the files it wrote.
+
+The ID starts with a letter, followed by letters, digits, dashes and underscores, and the command asks again after any other answer.
+With `--no-interaction`, the command takes `admin` without asking.
 
 The routes file holds one import:
 
@@ -49,24 +62,29 @@ sylament_panels:
     type: service
 ```
 
-The panel provider gives the panel the ID and path `admin`, the Plum primary color and a dashboard page.
+The panel provider gives the panel the ID and path `admin`, as [Panel](../panels/panel.md#setting-the-id-and-the-path) explains.
+It makes the panel the default one when no other panel is, which [Panel](../panels/panel.md#choosing-the-default-panel) explains.
+It sets the primary color to Plum and lists the dashboard page.
+It discovers resources in `src/Sylament/Resources/` and pages in `src/Sylament/Pages/`, as [Resources](../panels/resources.md#adding-the-resource-to-a-panel) and [Pages](../panels/pages.md#adding-the-page-to-a-panel) explain.
+The example is the provider the command writes for the ID `admin`.
 
 <Example name="getting-started/installation/panel-provider" no-preview />
 
-### Checking the installation
+### Opening the panel
 
-Serve the application and open `/admin`: the panel answers with its dashboard, a page titled "Dashboard".
+Serve the application and open `/admin`: the panel answers with its dashboard, a page titled "Dashboard", which [Pages](../panels/pages.md#changing-the-dashboard) explains.
 The dashboard needs no database.
 
-PHP's built-in web server is enough to try it:
-
-```bash
-php -S 127.0.0.1:8765 -t public
-```
-
-With the server running, open `http://127.0.0.1:8765/admin`.
+The first render of a panel page downloads the icons it draws from Iconify, through Symfony UX Icons.
+`php bin/console ux:icons:lock` stores the icons Sylament uses in `assets/icons/`, for a server without network access.
 
 To serve the application another way, see [Configuring a Web Server](https://symfony.com/doc/current/setup/web_server_configuration.html).
+
+PHP's built-in web server is enough to try the panel at `http://127.0.0.1:8765/admin`:
+
+```console
+php -S 127.0.0.1:8765 -t public
+```
 
 ### Restricting access to the panel
 
@@ -75,7 +93,15 @@ To serve the application another way, see [Configuring a Web Server](https://sym
 > Until your security configuration does, anyone who reaches your application can open `/admin` and run every action of its panel.
 
 The webapp pack's `config/packages/security.yaml` holds a rule for `^/admin` under `access_control`, commented out.
-Enable it, and add a rule for the live route under `/_components`:
+
+The rule on `^/admin` guards the loading of the panel's pages only.
+
+Every save and every action of the panel is a request to the live route under `/_components`, which only its own rule guards.
+That rule covers every Live Component of your application, so it also requires the role for a public one, such as a contact form.
+
+To let users sign in, see [Security](https://symfony.com/doc/current/security.html).
+
+Enable the `^/admin` rule, and add a rule for the live route under `/_components`:
 
 ```yaml
 # config/packages/security.yaml
@@ -85,27 +111,208 @@ security:
         - { path: ^/_components, roles: ROLE_ADMIN }
 ```
 
-The rule on `^/admin` guards the loading of the panel's pages only.
-
-Every save and every action of the panel is a request to the live route under `/_components`, which only its own rule guards.
-That rule covers every Live Component of your application, so it also requires the role for a public one, such as a contact form.
-
-To let users sign in, see [Security](https://symfony.com/doc/current/security.html).
-
 ## Installing Sylament without a panel
 
 Without a panel, Sylament's forms, tables and actions render in your own templates and Live Components, with your layout, routing and security.
 
-The install still requires the panels package, whose `sylament:install` command sets up Sylament's JavaScript:
+The install still requires the panels package, whose `sylament:install` command adds the JavaScript entries Sylament declares and checks the setup:
 
-```bash
+```console
 composer require sylament/panels
 
 php bin/console sylament:install --scaffold
 ```
 
-`sylament:install --scaffold` runs the first three steps of the install with a panel, and creates no panel.
+`sylament:install --scaffold` runs the steps of the install with a panel, except asking for the panel's ID and creating its provider.
 
-It then checks that `templates/base.html.twig` loads Sylament's stylesheet through `{{ sylament_styles() }}`, which [Themes](../styling/themes.md#linking-sylaments-styles-outside-a-panel) explains, and prints the line to add to its `<head>` when it does not.
+It then checks that `templates/base.html.twig` loads Sylament's stylesheet through `{{ sylament_styles() }}`, which [Themes](../styling/themes.md#linking-sylaments-styles-outside-a-panel) explains.
+When the file lacks it, the command prints the line to add to its `<head>`.
+It edits no template.
+Your own stylesheet goes after that line, as [CSS classes and tokens](../customization/css.md#adding-your-stylesheet) explains.
 
-To place a form in a Live Component of your own, see [Rendering a schema in a Live Component](../live-components/schemas.md).
+Your pages load Sylament's controllers through your application's `app` entrypoint, when its `assets/app.js` imports `./stimulus_bootstrap.js`, as the webapp's file does.
+The `sylament` entrypoint that the command declares is the one a panel's pages load, and a page of your own never loads it.
+
+A form goes in a Live Component of your own, as [Rendering a schema in a Live Component](../live-components/schemas.md) explains.
+
+A table goes in one too, as [Rendering a table in a Live Component](../live-components/tables.md) explains.
+
+An action that opens a modal needs `<twig:SylamentActions:Modals />` in its component's template, as [Rendering actions in a Live Component](../live-components/actions.md#rendering-an-action-in-the-template) explains.
+
+A notification shows only on a page that renders `<twig:SylamentNotifications:Notifications />`, which you write once in your layout, as [Notification](../notifications/notification.md#showing-notifications-on-a-page) explains.
+
+## Checking the setup
+
+`sylament:check` reports what Sylament needs from the rest of your application, such as `config/bundles.php`, `importmap.php` and `assets/controllers.json`.
+It changes no file and downloads nothing.
+
+Each finding is an error, a warning or a note.
+An error is something you can fix and without which the application breaks.
+A warning may be deliberate, degrades only part of the application, or is a third party's to fix, such as a plugin's author.
+A note is advice.
+
+The command prints errors first, then warnings, then notes, each with the repair.
+It exits with code 1 when it finds an error and with code 0 otherwise.
+A continuous integration step that runs it therefore fails only on what breaks the application.
+When it finds nothing, it prints `Sylament is set up: no check found anything.`
+
+A file a check cannot read, such as an `assets/controllers.json` that is no JSON, is one error that names the checks it skipped.
+
+An entry of a Sylament package's controller in `assets/controllers.json` that is set to `"enabled": false` passes every check.
+
+`sylament:install` runs the same checks at its end.
+Run them by themselves with:
+
+```console
+php bin/console sylament:check
+```
+
+| Check | What it reports |
+| --- | --- |
+| `assets/stimulus_bootstrap.js` | An error when this file or the `@symfony/stimulus-bundle` entry of `importmap.php` is missing, because panel pages then render with no controller running. `sylament:install` stops at it before it writes a file. StimulusBundle's recipe creates both, and `composer recipes:install symfony/stimulus-bundle --force` applies it, rewriting every file the recipe owns, `assets/controllers.json` included, so review `git diff` and restore your own changes. |
+| `config/bundles.php` | An error when it does not register the bundle of an installed Sylament package, because its services, templates and catalogues are then missing. A warning for a plugin's bundle, which you can leave out on purpose. A note for a bundle that adds nothing to the application, such as those of `sylament/infolists` and `sylament/widgets`. Add the line the finding names, such as `Sylament\Tables\SylamentTablesBundle::class => ['all' => true]`. |
+| `assets/controllers.json` | An error when the file is missing or lacks a controller of a Sylament package or of UX LiveComponent, because the markup then renders without behavior. `sylament:install` adds them, and so does Flex on `composer update "sylament/*"`, or on `composer update symfony/ux-live-component` for UX LiveComponent's. StimulusBundle's recipe creates a missing file. A warning for a plugin's controller, which you add under the plugin's name unless Flex adds it. |
+| `@sylament/support` | An error when `importmap.php` has no entry of this name, maps it to a remote package, or maps it to a path no asset path holds. Every controller that imports it then fails to load. Remove a stale entry, then run `sylament:install`, or `composer update "sylament/*"` with Flex. Neither rewrites an entry the file holds. |
+| `importmap()` | An error when an entrypoint a panel loads is missing from `importmap.php`, lacks `'entrypoint' => true` or names a file no asset path holds. A panel loads `sylament` unless `importmap()` names others, and its pages then fail to render. `sylament:install` writes a missing `assets/sylament.js` again, and declares a `sylament` entry that is missing or lacks the flag. For another name, add its entry or remove it from `importmap()`, as [Panel](../panels/panel.md#setting-the-importmap-entrypoints) explains. |
+| `ux_live_component` | An error when no route of this name is loaded, because no form, table or action can then make a live request. UX LiveComponent's recipe creates `config/routes/ux_live_component.yaml`, and `composer recipes:install symfony/ux-live-component --force` applies it, rewriting every file the recipe owns, so review `git diff` and restore your own changes. |
+| `+intl-icu` | An error for a file at the top of `translations/` that overrides a Sylament domain under a name without this suffix. The translator then prints the placeholders and plural syntax of every message it overrides as written. A warning for a plugin's domain. Rename the file to `<domain>+intl-icu.<locale>.yaml`, as [Translations](../customization/translations.md#changing-a-text) explains for a changed text and [Translations](../customization/translations.md#translating-sylament-into-another-locale) for another locale. |
+| `spa()` | An error for a panel that calls `spa()` while Turbo is not wired, because every navigation then reloads the page. Turbo needs `symfony/ux-turbo` installed, its bundle registered, an `@hotwired/turbo` entry in `importmap.php` and the `turbo-core` controller enabled in `assets/controllers.json`. [SPA mode](../panels/spa-mode.md#installing-turbo-for-spa-mode) explains the setup. |
+| `discoverResources()` | A warning for a resource or page class in a directory that `discoverResources()` or `discoverPages()` names, when no service registers the class, because the panel then leaves it out. Register it as a service: your services configuration loads `src/` unless an `exclude` covers the file. |
+| `@sylament/support/styles/index.css` | A warning when a controller of `assets/controllers.json` autoimports this stylesheet, because `sylament_styles()` already links it, so the autoimport loads it a second time, out of order. Remove that line. |
+| `symfony-ux` | A warning for a plugin or Sylament package whose `assets/package.json` declares controllers or importmap entries and whose `composer.json` lacks this keyword. Flex then syncs none of them, and removes a controller you add by hand at the next `composer update`. Ask the package's author to add `"keywords": ["symfony-ux"]`, as [Plugins](../panels/plugins.md#packaging-the-plugin-as-a-bundle) explains. |
+| `symfony/maker-bundle` | A note when the package is not installed or the kernel does not register MakerBundle, because the `make:sylament-*` commands then do not exist. It prints only when the kernel runs in debug. [Installing MakerBundle](#installing-makerbundle) explains the setup. |
+
+## Installing MakerBundle
+
+The `make:sylament-*` commands are commands of [MakerBundle](https://symfony.com/bundles/SymfonyMakerBundle/current/index.html), and they register only when the kernel registers MakerBundle.
+Flex registers MakerBundle for `dev` in `config/bundles.php`, as `Symfony\Bundle\MakerBundle\MakerBundle::class => ['dev' => true]`, and the webapp pack brings it.
+Without Flex, add that line yourself.
+
+`php bin/console list make` lists the eight commands of Sylament among MakerBundle's own.
+Install MakerBundle in an application that lacks it with:
+
+```console
+composer require --dev symfony/maker-bundle
+```
+
+| Command | What it writes |
+| --- | --- |
+| `make:sylament-resource` | A resource for an entity with its list, create and edit pages, as [Resources](../panels/resources.md) explains |
+| `make:sylament-page` | A page class in the directory the panel discovers pages in, and its template, as [Pages](../panels/pages.md) explains |
+| `make:sylament-relation-manager` | A relation manager for a to-many association of a resource, as [Relation managers](../panels/relation-managers.md) explains |
+| `make:sylament-field` | A custom field class and its template, as [Custom fields](../forms/custom-fields.md) explains |
+| `make:sylament-column` | A custom column class and its template, as [Custom columns](../tables/custom-columns.md) explains |
+| `make:sylament-component` | A custom schema component class and its template, as [Custom schema components](../schemas/custom-components.md) explains |
+| `make:sylament-panel` | The provider of another panel in `src/Panels/`, as [Panel](../panels/panel.md#adding-another-panel) explains |
+| `make:sylament-theme` | The source stylesheet of a theme for a panel, as [Themes](../styling/themes.md#creating-a-theme) explains |
+
+## Loading Sylament's JavaScript
+
+Sylament's JavaScript is a set of Stimulus controllers and one module, `@sylament/support`, which AssetMapper serves from each package's directory under `vendor/`.
+Two files of your application list them, and Flex fills both on `composer require` and on every `composer update`.
+
+`importmap.php` gains an entry named `@sylament/support`, with a path into the package such as `./vendor/sylament/support/assets/dist/utils/index.js`.
+Your own controllers import Sylament's module through it, as [Controllers and events](../customization/javascript.md) explains.
+It also gains the libraries the controllers import, such as SortableJS, FilePond and Floating UI, each at the latest release in the range Sylament declares.
+It also gains the `@symfony/ux-live-component` entry of [Symfony UX Live Components](https://symfony.com/bundles/ux-live-component/current/index.html), which Sylament requires.
+
+`assets/controllers.json` gains a block for each Sylament package that ships controllers, with every controller enabled.
+It also gains the `live` controller of Symfony UX Live Components.
+[Controllers and events](../customization/javascript.md#controller-identifiers) lists each controller and where it runs.
+
+`assets/sylament.js` is the entrypoint that a panel's pages load.
+It imports `./stimulus_bootstrap.js`, which starts Stimulus with every controller that `assets/controllers.json` enables.
+Code of your own for a panel's pages goes in it, such as a listener that configures SortableJS or FilePond, as [Controllers and events](../customization/javascript.md#configuring-sortablejs-and-filepond) explains.
+A page outside a panel loads your `app` entrypoint instead, as [Installing Sylament without a panel](#installing-sylament-without-a-panel) explains.
+
+> [!WARNING]
+> StimulusBundle starts only the controllers that `assets/controllers.json` lists with `enabled` set to `true`, and skips the others without an error.
+> A component whose controller is missing or disabled renders without its behavior.
+> Without the `dispatch` controller of `@sylament/actions`, every action that calls `dispatch()`, which [Action features](../actions/actions.md#dispatching-a-live-component-event) explains, does nothing.
+> Without the `spa` controller of `@sylament/panels`, every panel keeps Turbo Drive on once `symfony/ux-turbo` is installed.
+> That holds whether or not the panel calls `spa()`, as [SPA mode](../panels/spa-mode.md#installing-turbo-for-spa-mode) explains.
+> Without the `unsaved-changes` controller of `@sylament/panels`, no page warns about unsaved changes, as [Pages](../panels/pages.md#warning-about-unsaved-changes) explains.
+> Keep every entry that Flex or `sylament:install` adds, with `enabled` set to `true`.
+
+## Running the install again
+
+`sylament:install` can run again: it skips each file that exists, and prints a line for each file it skips.
+It skips the `sylament` entrypoint when `importmap.php` declares it as an entrypoint, and declares it again when the entry lacks `'entrypoint' => true`.
+
+A rerun of `--panels` asks for the panel's ID again before it skips the provider.
+The answer `admin` skips the existing `src/Panels/AdminPanelProvider.php`, and a different answer writes a second provider.
+
+Every run resolves the libraries that Sylament's packages declare on jsDelivr again, so it needs the network.
+It moves each library to the latest release in its declared range.
+It also rewrites `importmap.php` as `importmap:require` writes it, which drops comments, hand formatting and key order.
+Without network access, the command prints one error that carries the cause and exits with code 1.
+It keeps every file it wrote before that step, and a first install writes no provider.
+Run the command again once the network is back.
+
+`--force` (`-F`) writes `assets/sylament.js` and the routes file again.
+It also declares the `sylament` entrypoint again.
+With `--panels`, it writes the panel provider again too, so your edits to any of these files are lost.
+
+| Option | What it does |
+| --- | --- |
+| `--panels` | Asks for a panel's ID and writes the panel's provider to `src/Panels/`, as [Installing Sylament with a panel](#installing-sylament-with-a-panel) shows |
+| `--scaffold` | Prints the line that loads Sylament's stylesheet when `templates/base.html.twig` lacks it, and edits no template |
+| `--force`, `-F` | Overwrites the files the command writes and declares the `sylament` entrypoint again, where the command otherwise skips each that exists |
+
+## Installing Sylament without Symfony Flex
+
+An application without Symfony Flex registers Sylament's bundles and writes the files of the UX recipes itself.
+`sylament:install` does not exist until the application registers the bundles, and it fails without the two YAML files of steps 4 and 5.
+`composer require sylament/panels` adds no bundle, importmap entry, controller or recipe file to such an application.
+
+The repairs that two checks print, for StimulusBundle's recipe and UX LiveComponent's, name `composer recipes:install`, which is a Flex command.
+Without Flex, create the files those recipes create, as step 5 does for UX LiveComponent.
+
+A skeleton whose Flex you removed keeps `auto-scripts` entries of the type `symfony-cmd`, which only Flex runs.
+Each `composer` run of them then fails with exit code 127, which step 1 prevents.
+
+Run `sylament:install` again after every `composer update`, as Flex's sync runs then.
+
+Take these steps:
+
+1. Replace the `auto-scripts` entries of `composer.json` with plain commands, when you removed Flex from a skeleton.
+2. Run `composer require sylament/panels`.
+3. Register twelve bundles in `config/bundles.php`, each with `['all' => true]`: `Symfony\UX\TwigComponent\TwigComponentBundle`, `Symfony\UX\LiveComponent\LiveComponentBundle` and `Symfony\UX\Icons\UXIconsBundle`, then the bundle of each Sylament package.
+   Those are `Sylament\Support\SylamentSupportBundle`, `Sylament\Schemas\SylamentSchemasBundle`, `Sylament\Actions\SylamentActionsBundle`, `Sylament\Forms\SylamentFormsBundle`, `Sylament\Tables\SylamentTablesBundle`, `Sylament\Notifications\SylamentNotificationsBundle`, `Sylament\Infolists\SylamentInfolistsBundle`, `Sylament\Widgets\SylamentWidgetsBundle` and `Sylament\Panels\SylamentPanelsBundle`.
+4. Create `config/packages/twig_component.yaml`, because TwigComponent refuses to boot without its `defaults` key.
+5. Create `config/routes/ux_live_component.yaml`, which loads the live route under `/_components`.
+6. Run `sylament:install` with `--panels` or `--scaffold`, which then adds the JavaScript entries and controllers that Flex would add.
+
+The `composer.json` of step 1 holds these scripts:
+
+```json
+{
+    "scripts": {
+        "auto-scripts": [
+            "@php bin/console cache:clear",
+            "@php bin/console assets:install public",
+            "@php bin/console importmap:install"
+        ]
+    }
+}
+```
+
+The file of step 4 holds what UX TwigComponent's recipe configures:
+
+```yaml
+# config/packages/twig_component.yaml
+twig_component:
+    anonymous_template_directory: 'components/'
+    defaults:
+        # Namespace & directory for components
+        App\Twig\Components\: 'components/'
+```
+
+The file of step 5 holds what UX LiveComponent's recipe configures:
+
+```yaml
+# config/routes/ux_live_component.yaml
+live_component:
+    resource: '@LiveComponentBundle/config/routes.php'
+    prefix: '/_components'
+```

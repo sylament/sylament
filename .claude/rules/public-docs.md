@@ -31,7 +31,7 @@ What a page owes, a page's shape and its voice are in `public-docs-writing.md`, 
 ## Checking a page
 
 - **`composer docs:check` compiles every page into a temporary directory and keeps nothing,** and runs in `composer test`; `composer docs:compile` writes `var/docs/build/` and, through `asset-map:compile`, the gitignored `apps/website/public/assets/`; the site build copies both.
-- **`composer docs:test` runs every test a testing page shows, as an application's suite runs it, and runs in `composer test`;** a test of a panel's page mounts it on the default `admin` panel, so add the resource or page to `DocsTestsPanelProvider`'s lists, and a component no docs template example renders draws only its schemas, table and modals, so map one that is rendered in `DocsTestsTemplates::EXAMPLES`.
+- **`composer docs:test` runs every test a testing page shows, as an application's suite runs it, and runs in `composer test`;** a test of a panel's page mounts it on the default `admin` panel, so add the resource or page to `DocsTestsPanelProvider`'s lists, a test of another panel's page names that panel in its `panelId`, so add the panel's docs provider to `DocsTestsKernel::PANEL_PROVIDERS`, and a component no docs template example renders draws only its schemas, table and modals, so map one that is rendered in `DocsTestsTemplates::EXAMPLES`.
 - **Run the `browser-pass` skill on every page you add or change,** by hand: no gate runs a controller or a click, and it is never a CI job, because the project takes no browser dependency for it.
 - **Example files are PHP and Twig the gates cover:** PHPStan, PHP-CS-Fixer, Rector and Twig-CS-Fixer include `docs/public/`, so `composer format` formats them.
 

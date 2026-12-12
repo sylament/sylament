@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Sylament\Tests\Infrastructure\Website;
 
+use App\Panels\ClientsPanelProvider;
+use App\Panels\PluginCommentsPanelProvider;
+use App\Panels\ResourcesDiscoveryPanelProvider;
 use ReflectionClass;
 use RuntimeException;
+use Sylament\Panels\PanelProvider;
+use Sylament\Panels\Plugin;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\Database\FixtureDatabaseMiddleware;
@@ -20,12 +25,26 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 /**
  * The kernel of the testing pages' tests (`phpunit.docs-tests.dist.xml`): the docs app's own kernel,
  * in `docs`, where `framework.test` is on, configured as an application that followed Installation.
- * Every Live Component and resource the examples declare is a service, `App\Twig\Components\` is named
- * and templated as Symfony Flex's recipe sets it, a default `admin` panel holds what the panels tests
- * mount, and the database is a SQLite file each test keeps across its requests.
+ * Every Live Component, resource and plugin the examples declare is a service, `App\Twig\Components\` is
+ * named and templated as Symfony Flex's recipe sets it, a default `admin` panel holds what the panels
+ * tests mount, the panels of {@see self::PANEL_PROVIDERS} serve beside it, and the database is a SQLite
+ * file each test keeps across its requests.
  */
 final class DocsTestsKernel extends Kernel
 {
+    /**
+     * The default `admin` panel, then each panel provider the examples declare whose panel a test of
+     * `panels/testing.md` mounts a page of with its `panelId`.
+     *
+     * @var list<class-string<PanelProvider>>
+     */
+    public const array PANEL_PROVIDERS = [
+        DocsTestsPanelProvider::class,
+        ResourcesDiscoveryPanelProvider::class,
+        PluginCommentsPanelProvider::class,
+        ClientsPanelProvider::class,
+    ];
+
     /**
      * Takes none of the arguments `KernelTestCase` passes: its environment is one the docs app does not define.
      */
@@ -94,19 +113,24 @@ final class DocsTestsKernel extends Kernel
                 }
             }
 
-            $container->register(DocsTestsPanelProvider::class, DocsTestsPanelProvider::class)
-                ->setAutoconfigured(true);
+            foreach (self::PANEL_PROVIDERS as $provider) {
+                $container->register($provider, $provider)
+                    ->setAutowired(true)
+                    ->setAutoconfigured(true);
+            }
         });
     }
 
     /**
      * The docs kernel registers only what a preview runs; an application registers every Live
-     * Component and resource it declares.
+     * Component, resource and plugin it declares.
      *
      * @param class-string $class
      */
     private static function isService(string $class): bool
     {
-        return is_subclass_of($class, Resource::class) || new ReflectionClass($class)->getAttributes(AsLiveComponent::class) !== [];
+        return is_subclass_of($class, Resource::class)
+            || is_subclass_of($class, Plugin::class)
+            || new ReflectionClass($class)->getAttributes(AsLiveComponent::class) !== [];
     }
 }

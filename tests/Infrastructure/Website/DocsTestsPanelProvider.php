@@ -6,6 +6,7 @@ namespace Sylament\Tests\Infrastructure\Website;
 
 use App\Sylament\Pages\Settings;
 use App\Sylament\Resources\Posts\PostResource;
+use App\Sylament\Resources\Posts\TabbedPostResource;
 use App\Sylament\Resources\PostSections\PostSectionResource;
 use Sylament\Panels\Pages\Dashboard;
 use Sylament\Panels\Panel;
@@ -23,6 +24,7 @@ final class DocsTestsPanelProvider extends PanelProvider
     public const array RESOURCES = [
         PostResource::class,
         PostSectionResource::class,
+        TabbedPostResource::class,
     ];
 
     /**

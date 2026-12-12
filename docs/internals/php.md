@@ -256,7 +256,7 @@ Bleeding edge stays off too: CI resolves PHPStan fresh, and bleeding edge gains 
 
 ## Comments
 
-A comment stays only when it states something the code cannot. Type-carrying PHPDoc is load-bearing at level max and never optional, and the stability tags (`@internal`, `@deprecated since`, `@final since`) carry the promise [stability.md](stability.md) defines. Beyond them, three kinds of comment earn their place:
+A comment stays only when it states something the code cannot. Type-carrying PHPDoc (`@param`, `@return`, `@template`, `@var`, `@phpstan-assert*`) is load-bearing at level max and never optional, and the stability tags (`@internal`, `@deprecated since`, `@final since`) carry the promise [stability.md](stability.md) defines. Beyond them, three kinds of comment earn their place:
 - **Contract prose a signature cannot carry:** a null meaning, a side effect, or what a `mixed` return actually is, as in `ComponentManager::configureUsing()`.
 - **An invariant stated at its enforcement point:** the `// Security:` blocks in forms' upload code, whose downstream sinks rely on the check instead of re-validating.
 - **Why a `catch` swallows:** an empty or bare catch is the one shape a reader reliably "fixes", as in `HasActions`' `catch (Cancel)`.

@@ -1,0 +1,9 @@
+<div {{ attributes }}>
+    <input
+        type="search"
+        placeholder="Search posts"
+        data-model="debounce(300)|tableSearch"
+    >
+
+    {{ sy_render_table() }}
+</div>

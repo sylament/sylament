@@ -1,0 +1,8 @@
+{% extends '@!SylamentActions/components/ActionModal/index.html.twig' %}
+
+{% block action_modal_content_footer %}
+    {{ parent() }}
+    {% if action.getName == 'delete' %}
+        <p class="modal-note">Deleted records cannot be restored.</p>
+    {% endif %}
+{% endblock action_modal_content_footer %}

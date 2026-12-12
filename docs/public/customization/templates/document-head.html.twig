@@ -1,0 +1,8 @@
+{% extends '@!SylamentPanels/partials/Document/index.html.twig' %}
+
+{% block document_title %}{{ pageTitle }} | Acme{% endblock document_title %}
+
+{% block document_head %}
+    {{ parent() }}
+    <meta name="robots" content="noindex">
+{% endblock document_head %}

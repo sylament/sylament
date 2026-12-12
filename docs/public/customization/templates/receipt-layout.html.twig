@@ -1,0 +1,19 @@
+{% props
+    panel = null,
+    content = sy_markup(block('content') ?? null),
+    maxContentWidthClass = 'sy-width-7xl',
+    hasTopbar = true,
+    renderHookScopes = [],
+    layoutData = {}
+%}
+
+<main {{ sy_attrs({
+    id: 'sy-pa-main',
+    class: [
+        'sy sy-pa-main',
+        maxContentWidthClass,
+        'paper-' ~ (layoutData.paperSize ?? 'a4'),
+    ],
+}) }}>
+    {{ content }}
+</main>

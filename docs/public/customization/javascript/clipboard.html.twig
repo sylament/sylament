@@ -1,0 +1,14 @@
+<span
+    class="sy-copyable"
+    role="button"
+    {{ stimulus_controller('sylament--support--clipboard', {
+        text: 'ada@example.com',
+        message: 'components.copyable.messages.copied'|trans(domain: 'sylament'),
+        failureMessage: 'components.copyable.messages.failed'|trans(domain: 'sylament'),
+    })
+        |stimulus_action('sylament--support--clipboard', 'copy', 'click')
+        |stimulus_action('sylament--support--clipboard', 'copy', 'keydown.enter')
+        |stimulus_action('sylament--support--clipboard', 'copy', 'keydown.space') }}
+>
+    ada@example.com
+</span>

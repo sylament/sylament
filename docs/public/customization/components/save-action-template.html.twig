@@ -1,0 +1,6 @@
+{% extends '@SylamentActions/partials/Action/Button.html.twig' %}
+
+{% block action_label %}
+    {{ parent() }}
+    <kbd class="save-shortcut">{{ shortcut }}</kbd>
+{% endblock action_label %}

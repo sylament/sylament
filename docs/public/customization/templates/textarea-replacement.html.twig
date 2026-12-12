@@ -1,0 +1,8 @@
+<twig:component :is="component.getFieldWrapperView" :field="component">
+    <textarea
+        id="{{ component.getId }}"
+        name="{{ component.getName }}"
+        data-model="{{ component.getDataModel }}"
+        rows="6"
+    >{{ component.getState }}</textarea>
+</twig:component>

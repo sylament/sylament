@@ -1,0 +1,15 @@
+{% props
+    tag = 'div',
+
+    icon = null,
+    iconSize = null,
+
+    content = sy_markup(block('content') ?? null)
+%}
+
+<{{ tag }} {{ attributes.defaults({class: 'sy sy-dropdown-header'}) }}>
+    {% if icon %}
+        {{ sy_generate_icon_html(icon, size: iconSize) }}
+    {% endif %}
+    <strong>{{ content }}</strong>
+</{{ tag }}>

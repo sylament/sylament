@@ -152,5 +152,8 @@
   pages:
     - customization/css
     - customization/translations
+    - customization/templates
     - customization/render-hooks
+    - customization/components
+    - customization/javascript
     - customization/color-policies

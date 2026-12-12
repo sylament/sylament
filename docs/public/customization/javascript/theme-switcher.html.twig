@@ -1,0 +1,23 @@
+{% props defaultMode = 'system' %}
+
+<div
+    {{ sy_attrs({
+        role: 'group',
+        'aria-label': 'layout.actions.theme_switcher.label'|trans(domain: 'sylament'),
+    }, stimulus_controller('sylament--support--theme', {
+        defaultMode: defaultMode,
+    }), attributes.all) }}
+>
+    {% for mode in ['light', 'dark', 'system'] %}
+        <button
+            {{ sy_attrs({
+                type: 'button',
+                'data-theme': mode,
+                'aria-pressed': 'false',
+            }, stimulus_target('sylament--support--theme', 'button')
+                |stimulus_action('sylament--support--theme', 'select')) }}
+        >
+            {{ ('layout.actions.theme_switcher.' ~ mode ~ '.label')|trans(domain: 'sylament') }}
+        </button>
+    {% endfor %}
+</div>

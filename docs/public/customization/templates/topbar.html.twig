@@ -1,0 +1,30 @@
+{% props
+    brandName = null,
+    brandLogo = null,
+    darkModeBrandLogo = null,
+    brandLogoHeight = null,
+    homeUrl = null,
+    hasThemeSwitcher = true,
+    defaultThemeMode = 'system',
+    hasGlobalSearch = false,
+    navigation = [],
+    hasNavigation = true,
+    hasTopNavigation = false,
+    isSidebarCollapsibleOnDesktop = false,
+    isSidebarFullyCollapsibleOnDesktop = false,
+    end = sy_markup(block('end') ?? null)
+%}
+
+<header {{ attributes }}>
+    <twig:SylamentPanels:Logo
+        :brandName="brandName"
+        :brandLogo="brandLogo"
+        :darkModeBrandLogo="darkModeBrandLogo"
+        :brandLogoHeight="brandLogoHeight"
+    />
+    {{ end }}
+    <twig:SylamentPanels:UserMenu
+        :hasThemeSwitcher="hasThemeSwitcher"
+        :defaultThemeMode="defaultThemeMode"
+    />
+</header>

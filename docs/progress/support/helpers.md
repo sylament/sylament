@@ -114,7 +114,7 @@ The port ships no deprecated surface, and `Number` has no port: a consumer needi
 
 ### Decorative-icon defaults rely on ux-icons, not on bundled icon sets
 
-An unnamed icon must end up decorative on **both** render branches, and only one of those branches is ours: the image branch, where `sy_generate_icon_html()` merges `alt=""` unless the caller set `alt`, `aria-label`, or `aria-labelledby`.
+An unnamed icon must end up decorative on **both** render branches, and only one of those branches is ours: the image branch ([semantics](#an-icon-name-holding-a-slash-renders-an-image)), where `sy_generate_icon_html()` merges `alt=""` unless the caller set `alt`, `aria-label`, or `aria-labelledby`.
 The SVG branch is not: Filament gets its `aria-hidden` from the icon sets it ships, while Sylament renders through [`IconManager`](icon-manager.md) onto ux-icons, which adds `aria-hidden` itself at render time when no textual alternative is present ([`IconRenderer`](../../../vendor/symfony/ux-icons/src/IconRenderer.php)).
 Same outcome, different owner: swapping the icon renderer would silently take half of this guarantee with it, so a replacement has to be checked for that behaviour.
 

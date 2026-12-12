@@ -54,7 +54,7 @@ Each is blocked on its component (Form, Image, UnorderedList): the styling lands
 
 A status in this table reads the **vendor stylesheet**: how much of its rule set has a counterpart.
 No test exercises CSS: the render tests assert that the class hooks these rules attach to are emitted, but the styling itself never runs, so a row's **done** rests on the faithfulness of the port.
-The only automated guard is the CI check that support's committed `assets/dist` matches a fresh build.
+No test renders CSS; a few cases check that the built `assets/dist` stylesheet holds a rule a fix added (`sy-size-xl` on `.sy-sc-text`, the compact footer padding), and CI checks that support's committed `assets/dist` matches a fresh build.
 
 ### Flex CSS keeps the hidden-child rule the port never emits
 

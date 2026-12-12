@@ -25,6 +25,7 @@ Class names, method names and closure parameters carry over from Filament, with 
   The base class provides `make()` and `get()`, so a ported plugin deletes its own.
 - **Route names** start with `sylament.` where Filament's start with `filament.`, as in `sylament.admin.pages.dashboard`.
 - **CSS classes** start with `sy-` where Filament's start with `fi-`, and follow the scheme [CSS classes and tokens](../customization/css.md#how-the-classes-are-named) explains.
+- **CSS custom properties** start with `--sy-` where Filament's carry no prefix, so `--primary-600` is `--sy-primary-600`.
 - **Browser events** take the `sy:` prefix, so `open-modal` is `sy:open-modal`, as [Controllers and events](../customization/javascript.md) explains.
   An action that dispatches an event on a click writes `data-sy-action-*` attributes where Filament writes a `wire:click` expression.
 
@@ -88,3 +89,6 @@ Each name in the table replaces Filament's name on the classes it lists.
 | `$view`, `$defaultView` | `$template`, `$defaultTemplate` | a component class, while a panel page has `$template` alone, as [Pages](../panels/pages.md#rendering-the-page-from-a-template) explains |
 | the `labelTag` argument of `wrapEmbeddedHtml()` | the `labelAsHeading` prop | the field wrapper a custom field's template opens, as [Custom fields](../forms/custom-fields.md#labeling-a-group-of-inputs) explains |
 | `--font-family`, `--font-family-mono`, `--font-family-serif` | `--sy-font`, `--sy-font-mono`, `--sy-font-serif` | the CSS custom properties of the fonts, as [CSS classes and tokens](../customization/css.md#changing-the-font-families) explains |
+| `fi-fo-field-wrp-error-list`, `fi-fo-field-wrp-error-message` | `sy-fo-field-error-list`, `sy-fo-field-error-message` | the classes of a field's validation messages |
+| `fi-dropdown-list-item`, `fi-dropdown-list-item-label` | `sy-dropdown-item`, `sy-dropdown-item-label` | the classes of a dropdown's item |
+| `mountedActions.{i}.data` | `mountedActionsData.{i}` | the live prop a mounted action's modal form binds, as [Controllers and events](../customization/javascript.md#binding-your-markup-to-sylaments-live-props) explains |

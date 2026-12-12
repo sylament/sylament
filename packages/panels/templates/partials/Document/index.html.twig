@@ -87,7 +87,7 @@
             {{ sy_render_hook('panels::head.end', scopes: renderHookScopes) }}
         {% endblock document_head %}
     </head>
-    <body {{ sy_attrs({class: 'sy sy-panel-' ~ panel.getId}, bodyAttributes, stimulus_controller('sylament--panels--spa', {enabled: hasSpaMode, urlExceptions: panel.getSpaUrlExceptions})) }}>
+    <body {{ sy_attrs({class: 'sy sy-pa-document sy-panel-' ~ panel.getId}, bodyAttributes, stimulus_controller('sylament--panels--spa', {enabled: hasSpaMode, urlExceptions: panel.getSpaUrlExceptions})) }}>
         {% block document_body %}
             {{ sy_render_hook('panels::body.start', scopes: renderHookScopes) }}
 

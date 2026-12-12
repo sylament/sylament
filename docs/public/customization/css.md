@@ -171,6 +171,7 @@ The example draws a divider beside the sidebar's rail while the user keeps it co
 
 | Class | Where it sits |
 | --- | --- |
+| `sy-pa-document` | The `<body>` of every panel page, which carries the panel's font |
 | `sy-pa-body` | The shell root of every panel page, a simple page's included |
 | `sy-pa-body-has-navigation` | The shell root while the panel has navigation, which `navigation(false)` removes, as [Navigation](../panels/navigation.md#building-the-navigation-yourself) explains |
 | `sy-pa-body-has-topbar` | The shell root while the panel has a topbar, as [Layout](../panels/layout.md#hiding-the-topbar) explains |

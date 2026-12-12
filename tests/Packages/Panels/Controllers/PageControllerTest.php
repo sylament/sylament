@@ -174,8 +174,8 @@ describe('document', function (): void {
             ->and($styles[1])->toStartWith('@layer theme {');
     });
 
-    it("carries the panel's id as a body class", function (): void {
-        expect(explode(' ', (string) $this->visit('/panel-appearance')->filter('body')->attr('class')))->toContain('sy', 'sy-panel-panel-appearance');
+    it("carries the document's class, which the panel's font hangs on, and the panel's id as body classes", function (): void {
+        expect(explode(' ', (string) $this->visit('/panel-appearance')->filter('body')->attr('class')))->toContain('sy', 'sy-pa-document', 'sy-panel-panel-appearance');
     });
 
     it("renders an application's override of the head and the body around the shipped regions", function (): void {

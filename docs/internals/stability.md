@@ -186,7 +186,7 @@ Support's `core.css` declares their defaults, Tailwind's own values for the scal
 Tailwind's theme is imported with `theme(inline)`, so the stylesheet declares none of Tailwind's own variables: an application's Tailwind and Sylament's never rescale each other, and the tokens are the runtime surface those variables gave by accident.
 No `@theme` variable is promised: a custom theme may override Tailwind's `@theme` values when it compiles, but they are Tailwind's names, Internal under row S8.
 
-A component-local knob is Internal and written `--_sy-<name>`: `--_sy-dropdown-width`, `--_sy-dropdown-max-height`, `--_sy-dropdown-overflow`, `--_sy-off-text`, `--_sy-off-bg`, `--_sy-off-dark-bg`, `--_sy-line-clamp`, and `--_sy-font-sans`, the family `font-sans` reads, which `.sy-pa-body` points at `--sy-font`.
+A component-local knob is Internal and written `--_sy-<name>`: `--_sy-dropdown-width`, `--_sy-dropdown-max-height`, `--_sy-dropdown-overflow`, `--_sy-off-text`, `--_sy-off-bg`, `--_sy-off-dark-bg`, `--_sy-line-clamp`, and `--_sy-font-sans`, the family `font-sans` reads, which `.sy-pa-document`, a panel page's `<body>`, points at `--sy-font`.
 None is promoted to a token, because each has a PHP setter or a token above it, and that is the promised route.
 A new knob takes `--_sy-<name>` from the start, and a token applications set or read takes `--sy-<name>`.
 

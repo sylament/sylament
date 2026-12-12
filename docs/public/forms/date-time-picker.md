@@ -15,6 +15,7 @@ Pick 18 August 2026 at 14:30 and submit, and your code receives `'2026-08-18 14:
 
 Your code receives the value as a string in the field's format, which is `Y-m-d H:i:s` for a date and a time.
 Your server refuses a value that is not a date.
+`validationMessages()` changes the message of that check under the `ValidDate` key, as [Validation](validation.md#changing-the-messages) explains.
 
 When the form is bound to a record whose property is typed as a date object, your code receives that object instead.
 A `DateTime` property gives a `DateTime`, and a `DateTimeImmutable` or `DateTimeInterface` property gives a `DateTimeImmutable`.

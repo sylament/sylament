@@ -14,7 +14,7 @@ php bin/console make:sylament-field Rating
 
 The command writes the class to `src/Sylament/Forms/Components/`, in the `App\Sylament\Forms\Components` namespace, and its template under Twig's default path, in `templates/sylament/forms/components/`.
 A name with a sub-namespace, such as `Admin/Rating`, puts both one folder deeper.
-The command runs only where MakerBundle is enabled, which a Symfony application does in its development environment.
+The command runs only where MakerBundle is enabled, which a Symfony application does in its development environment, as [Installation](../getting-started/installation.md#installing-makerbundle) explains.
 
 The example is the class the command writes for `Rating`, which names its template in its `$template` property.
 

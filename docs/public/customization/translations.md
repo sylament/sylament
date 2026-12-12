@@ -35,7 +35,7 @@ Copy a key and its arguments from the shipped file, `vendor/sylament/<package>/t
 > [!WARNING]
 > A file without the suffix does not fail, and its messages are not formatted as ICU.
 > The translator prints each argument as its value inside braces, so `Create {label}` reads `Create {Post}`, and a plural as written.
-> `sylament:check` reports such a file.
+> `sylament:check` reports such a file, as [Installation](../getting-started/installation.md#checking-the-setup) explains.
 
 The example turns the label of a create action, "New post", into "Add post", and keeps `{label}`.
 

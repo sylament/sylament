@@ -30,7 +30,7 @@ Without Flex, register the bundle in `config/bundles.php` yourself.
 Then run `php bin/console importmap:require @hotwired/turbo`, and add the `turbo-core` controller of `@symfony/ux-turbo` to `assets/controllers.json` with `enabled` set to `true`.
 
 A panel that calls `spa()` without the package throws a `LogicException` that names `symfony/ux-turbo`, when one of its pages renders.
-`sylament:check` also reports a `spa()` panel whose application lacks the bundle, the importmap entry or the enabled controller.
+`sylament:check` also reports a `spa()` panel whose application lacks the bundle, the importmap entry or the enabled controller, as [Installation](../getting-started/installation.md#checking-the-setup) explains.
 
 > [!WARNING]
 > The `spa` controller of `@sylament/panels` switches Turbo Drive on or off for each panel.
@@ -39,7 +39,7 @@ A panel that calls `spa()` without the package throws a `LogicException` that na
 > Both hold once `symfony/ux-turbo` is installed.
 > No error shows in the page or the log.
 > `sylament:check` reports the entry when it is missing, not when it is disabled.
-> Keep the entry with `enabled` set to `true`.
+> Keep the entry with `enabled` set to `true`, as [Installation](../getting-started/installation.md#loading-sylaments-javascript) explains.
 
 ## Excluding URLs from SPA mode
 

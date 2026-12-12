@@ -22,7 +22,7 @@ php bin/console make:sylament-relation-manager PostResource tags name --attach
 The `resource` argument is the resource's class or short name, and `relationship` names a to-many association of the resource's record class.
 The command refuses any other association and lists the to-many ones.
 `recordTitleAttribute` names the property of the related class that titles a record, which the command asks for when you leave it out.
-The command runs only where MakerBundle is enabled, which a Symfony application does in its development environment.
+The command runs only where MakerBundle is enabled, which a Symfony application does in its development environment, as [Installation](../getting-started/installation.md#installing-makerbundle) explains.
 
 It writes the class to a `RelationManagers` namespace beside the resource, and reminds you to list the class in the resource's `getRelations()`.
 Without `--attach` or `--associate`, the association's Doctrine mapping picks the actions.

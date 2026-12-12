@@ -14,7 +14,7 @@ php bin/console make:sylament-column ProgressColumn
 
 The command writes the class to `src/Sylament/Tables/Columns/`, in the `App\Sylament\Tables\Columns` namespace, and its template under Twig's default path, in `templates/sylament/tables/columns/`.
 A name with a sub-namespace, such as `Admin/ProgressColumn`, puts both one folder deeper.
-The command runs only where MakerBundle is enabled, which a Symfony application does in its development environment.
+The command runs only where MakerBundle is enabled, which a Symfony application does in its development environment, as [Installation](../getting-started/installation.md#installing-makerbundle) explains.
 
 The example is the class the command writes for `ProgressColumn`, which names its template in its `$template` property, as [Custom fields](../forms/custom-fields.md) explains for a field.
 

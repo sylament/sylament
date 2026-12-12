@@ -22,6 +22,8 @@ Every page of the panel fails to render, naming the theme, when its path is not 
 php bin/console make:sylament-theme backoffice
 ```
 
+The command runs only where [MakerBundle](https://symfony.com/bundles/SymfonyMakerBundle/current/index.html) is enabled, which a Symfony application does in its development environment, as [Installation](../getting-started/installation.md#installing-makerbundle) explains.
+
 The source is `tailwind/backoffice-theme.css`, outside the paths AssetMapper serves.
 It imports Sylament's source stylesheet from `vendor/`, and lists your `src/` and `templates/` directories for Tailwind to scan for the classes you use.
 Add your `@theme` values and your own rules after those lines.

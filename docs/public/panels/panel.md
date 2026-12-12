@@ -128,7 +128,8 @@ The example serves the clients panel at the root of `clients.example.com`.
 
 ## Setting the importmap entrypoints
 
-`importmap()` names the importmap entrypoints of [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html) that a page of the panel loads, `sylament` by default, the `assets/sylament.js` file Installation writes.
+`importmap()` names the importmap entrypoints of [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html) that a page of the panel loads, `sylament` by default.
+The `sylament` entrypoint is the `assets/sylament.js` file that `sylament:install` writes, as [Installation](../getting-started/installation.md#loading-sylaments-javascript) explains.
 A list replaces the default, so name `sylament` in it, since it starts Sylament's controllers.
 Your application's `app` entrypoint, with the CSS it imports, reaches a panel only when the panel names it.
 For a stylesheet alone, [Themes](../styling/themes.md#adding-a-stylesheet) adds one with `assets()`.
@@ -184,7 +185,8 @@ The example returns the ID of the panel a request runs in, in a service of your 
 
 ## Adding another panel
 
-`make:sylament-panel` writes the provider of another panel, a command the panels package adds to [MakerBundle](https://symfony.com/bundles/SymfonyMakerBundle/current/index.html), which takes the panel's ID:
+`make:sylament-panel` writes the provider of another panel, a command the panels package adds to [MakerBundle](https://symfony.com/bundles/SymfonyMakerBundle/current/index.html), as [Installation](../getting-started/installation.md#installing-makerbundle) explains.
+The command takes the panel's ID:
 
 ```console
 php bin/console make:sylament-panel editorial

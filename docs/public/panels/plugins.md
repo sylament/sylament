@@ -142,7 +142,7 @@ Register it under its class ID with no alias, because the panels package refuses
 The bundle's `templates/` directory is the Twig namespace named after the bundle, here `@AcmeStudioTheme`.
 A Stimulus controller the bundle ships is declared under `symfony.controllers` in its `assets/package.json`.
 Flex copies it into the application's `assets/controllers.json` only when the package's `composer.json` has the `symfony-ux` keyword.
-`sylament:check` warns about a plugin that declares controllers or import map entries without the keyword.
+`sylament:check` warns about a plugin that declares controllers or import map entries without the keyword, as [Installation](../getting-started/installation.md#checking-the-setup) explains.
 
 The example is the bundle of the studio theme, whose class sits in the package's `src/`.
 

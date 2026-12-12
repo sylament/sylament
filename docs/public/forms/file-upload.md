@@ -77,6 +77,7 @@ The example accepts a contract as a PDF or a ZIP archive.
 `maxSize()` and `minSize()` set the largest and the smallest size of one file, in kilobytes.
 The browser refuses a file outside the limits, and your server checks them again before it holds the upload.
 The browser's limit is never larger than the size PHP accepts for an upload.
+`minSize()` builds the `MinFileSize` constraint, the key under which `validationMessages()` changes its message, as [Validation](validation.md#changing-the-messages) explains.
 The example accepts a contract of 10 to 2048 kilobytes.
 
 <Example name="forms/file-upload/size" no-preview />

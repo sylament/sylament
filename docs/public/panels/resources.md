@@ -19,7 +19,7 @@ php bin/console make:sylament-resource Post --generate --record-title-attribute=
 A short name such as `Post` is looked up in `App\Entity`, and a class written with its namespace is used as given.
 The command asks for what you leave out: the entity, its title attribute and whether to generate.
 It also asks for the panel or the namespace when the application has several.
-The command runs only where MakerBundle is enabled, which a Symfony application does in its development environment.
+The command runs only where MakerBundle is enabled, which a Symfony application does in its development environment, as [Installation](../getting-started/installation.md#installing-makerbundle) explains.
 
 The command writes four files, or none when one of them exists: the resource and its three pages.
 It puts them in the directory the panel discovers resources in, `src/Sylament/Resources/` for the installed panel.
@@ -118,7 +118,8 @@ The frame keeps a write only in the response that made it.
 ## Adding the resource to a panel
 
 `discoverResources()` adds to the panel every resource of a namespace.
-The provider that `sylament:install` writes calls it with `App\Sylament\Resources`, so a resource class in `src/Sylament/Resources/` joins the panel with no edit.
+The provider that `sylament:install` writes, as [Installation](../getting-started/installation.md#installing-sylament-with-a-panel) explains, calls it with `App\Sylament\Resources`.
+A resource class in `src/Sylament/Resources/` then joins the panel with no edit.
 A panel beside the default one discovers its resources in a folder of its own, as [Panel](panel.md#adding-another-panel) explains.
 
 `for` names the namespace, and the resources of its sub-namespaces count too, so `Posts\PostResource` is found.

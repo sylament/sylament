@@ -14,7 +14,7 @@ php bin/console make:sylament-component Card
 
 The command writes the class to `src/Sylament/Schemas/Components/`, in the `App\Sylament\Schemas\Components` namespace, and its template under Twig's default path, in `templates/sylament/schemas/components/`.
 A name with a sub-namespace, such as `Admin/Card`, puts both one folder deeper.
-The command runs only where MakerBundle is enabled, which a Symfony application does in its development environment.
+The command runs only where MakerBundle is enabled, which a Symfony application does in its development environment, as [Installation](../getting-started/installation.md#installing-makerbundle) explains.
 
 The example is the class the command writes for `Card`.
 It names its template in the `$template` property, as [Custom fields](../forms/custom-fields.md) explains for a field, and builds itself in a `make()` of its own.

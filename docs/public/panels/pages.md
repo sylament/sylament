@@ -17,7 +17,7 @@ php bin/console make:sylament-page Reports
 
 The name must be a bare class name, so `Admin/Reports` is refused.
 
-The command runs only where MakerBundle is enabled, which a Symfony application does in its development environment.
+The command runs only where MakerBundle is enabled, which a Symfony application does in its development environment, as [Installation](../getting-started/installation.md#installing-makerbundle) explains.
 
 When the panel discovers no pages, the command also reminds you to list the page with `pages()` or `discoverPages()`.
 
@@ -51,7 +51,8 @@ Its sidebar starts hidden and opens through its toggle.
 ## Adding the page to a panel
 
 `discoverPages()` adds to the panel every page of a namespace.
-The provider that `sylament:install` writes calls it with `App\Sylament\Pages`, so a page class in `src/Sylament/Pages/` joins the panel with no edit.
+The provider that `sylament:install` writes, as [Installation](../getting-started/installation.md#installing-sylament-with-a-panel) explains, calls it with `App\Sylament\Pages`.
+A page class in `src/Sylament/Pages/` then joins the panel with no edit.
 
 `for` names the namespace, and the pages of its sub-namespaces count too.
 `in` names the directory the makers write pages to, and discovery never reads it.
@@ -130,6 +131,9 @@ Form fields in `content()` make the page a form, and the page keeps their values
 `mount()` fills the schema once with `getSchema('content')->fill()`, as [Rendering a schema in a Live Component](../live-components/schemas.md#filling-the-schema) explains.
 Call it on the schema, because the page's own `fill()` fills a schema named `schema`, which a page lacks.
 A header action reads the values with `getState()` on the schema, as [Rendering a schema in a Live Component](../live-components/schemas.md#getting-the-state) explains.
+
+A page that `make:sylament-page` creates renders its own template, whose `page_content` block replaces the `content` schema, so the fields of `content()` do not show.
+Print `{{ parent() }}` in that block, or delete the `$template` property and the template file, to show them.
 
 `schemas()` returns an empty list on a page.
 A live request then builds `content` only when it renders, after the hooks of its fields would run.

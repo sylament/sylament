@@ -86,6 +86,7 @@ Submitting the preview with a value that is no IBAN shows a message beneath the 
 <Example name="forms/validation/constraint" submit />
 
 A constraint you add skips an empty text, like every constraint that does not require a value.
+A constraint class of your own runs on an empty text too when it implements `Sylament\Schemas\Validation\Contracts\ImplicitConstraint`.
 To change the value a constraint checks, use `mutateStateForValidationUsing()`, which [Field lifecycle](field-lifecycle.md#changing-the-state-your-server-validates) explains.
 
 ### Changing the messages

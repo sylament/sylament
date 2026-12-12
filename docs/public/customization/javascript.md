@@ -8,7 +8,7 @@ Your own controllers and markup call each of them.
 `sylament/support` provides the module, and each package provides its own controllers.
 [StimulusBundle: Symfony integration with Stimulus](https://symfony.com/bundles/StimulusBundle/current/index.html) registers each controller under an identifier.
 [Live Components](https://symfony.com/bundles/ux-live-component/current/index.html) runs the components that the live actions and the `data-sy-action-*` attributes reach.
-The `@sylament/support` entry of `importmap.php` resolves the module in your own controllers.
+The `@sylament/support` entry of `importmap.php`, which [Installation](../getting-started/installation.md#loading-sylaments-javascript) explains, resolves the module in your own controllers.
 
 Markup of your own can use Sylament without a controller.
 An element with `data-sy-action-event` emits an event of a Live Component when the user clicks it, with the data in `data-sy-action-event-data`.

@@ -21,8 +21,15 @@ The example draws a Publish button that opens a modal, and a Done button in the 
 
 <Example name="support/modal/close" />
 
+The `dismiss` action closes the modal from a button inside it, with no `id` to match.
+It is an action of the modal's Stimulus controller, `sylament--support--modal`, which [Controllers and events](../customization/javascript.md#controller-identifiers) lists.
+Spread `stimulus_action('sylament--support--modal', 'dismiss')` into a button in the tag's body to bind it.
+The example draws a Schedule button that opens a modal, and a Close button in the modal that closes it.
+
+<Example name="support/modal/dismiss" />
+
 A modal rendered with `open` dispatches `sy:modal-dismissed`, bubbling from the modal, when the browser closes it.
-The browser closes it on Escape, a click away, the close button or `sy:close-modal`.
+The browser closes it on Escape, a click away, the close button, `dismiss` or `sy:close-modal`.
 Your code hears the event to learn that the modal closed in the browser, without the server asking.
 A modal opened by `sy:open-modal` dispatches no `sy:modal-dismissed`.
 The example is the template of a [Live Component](https://symfony.com/bundles/ux-live-component/current/index.html) whose `isOpen` property sets the modal's `open`.

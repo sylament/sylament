@@ -127,8 +127,8 @@ A method without it cannot be called from the browser.
 
 The host's `callSchemaComponentMethod` live action calls the method.
 It takes the component's key as `componentKey`, the method's name as `method`, and its arguments as `arguments`, an object keyed by parameter name.
-A Stimulus controller of your own calls the action through `callSchemaComponentMethod()` of `@sylament/support`, and finds its host with `resolveLiveHost()`.
-The result reaches the browser as the `sy:schema-component-method-result` event.
+A Stimulus controller of your own calls the action through `callSchemaComponentMethod()` of `@sylament/support`, and finds its host with `resolveLiveHost()`, as [Controllers and events](../customization/javascript.md#calling-an-exposed-method-from-a-controller) explains.
+The promise `callSchemaComponentMethod()` returns resolves with the method's result.
 
 The call finds the component by its key, which the template passes to the controller as `component.getKey`.
 A component has a key once you give it `key()` where you use it, as [Component features](components.md#adding-attributes-to-a-component) explains, or a state path.
@@ -143,6 +143,7 @@ The example exposes `slugify()`, which turns a title into a slug for a preview t
 <Example name="schemas/custom-components/slug-preview" no-preview />
 
 The template passes the component's key to a Stimulus controller of your own, `slug-preview`, as a value, through the `stimulus_controller()` function of [StimulusBundle](https://symfony.com/bundles/StimulusBundle/current/index.html).
+It marks the element that shows the slug as the controller's `slug` target, through `stimulus_target()`.
 
 <Example name="schemas/custom-components/slug-preview-template" no-preview />
 
@@ -159,7 +160,7 @@ Your Stimulus controller receives the array.
 Return `['ok' => false, 'message' => ...]` for a file you reject, and `['ok' => true, 'fileKey' => ...]` once you hold it.
 
 The host's `uploadSchemaComponentFile` live action hands the file to `acceptUploadedFile()`.
-A Stimulus controller of your own calls the action through `uploadSchemaComponentFile()` of `@sylament/support`.
+A Stimulus controller of your own calls the action through `uploadSchemaComponentFile()` of `@sylament/support`, as [Controllers and events](../customization/javascript.md#uploading-a-file-from-a-controller) explains.
 The action finds the component as `callSchemaComponentMethod` does, by its key among the visible components.
 The file key must be one to 64 letters, digits or hyphens, and any other answers `null` without reaching the component.
 The example accepts a PDF and moves it into a directory its constructor takes, and it refuses any other type with a message.

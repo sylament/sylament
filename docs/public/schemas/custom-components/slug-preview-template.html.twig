@@ -4,4 +4,6 @@
     component.getId ? {id: component.getId} : null,
 ) }}>
     {{ sy_render_component(component.getChildSchema) }}
+
+    <p {{ stimulus_target('slug-preview', 'slug') }}></p>
 </div>

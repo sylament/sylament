@@ -50,7 +50,7 @@ A click on a matching link, a redirect after an action and any other visit to a 
 Turbo does not prefetch such a URL.
 
 A page of the panel can turn Turbo Drive off for its links and forms.
-It returns `['data-turbo' => 'false']` from its `getExtraBodyAttributes()`, which [Pages](pages.md) names.
+It returns `['data-turbo' => 'false']` from its `getExtraBodyAttributes()`, which [Templates](../customization/templates.md#adding-attributes-to-the-pages-html-and-body) explains.
 
 A second call to `spaUrlExceptions()` replaces the list.
 The example excepts the exports path of the accounting panel and any URL that ends with `/statement.pdf`.

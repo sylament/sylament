@@ -248,6 +248,13 @@ The example draws a large calendar icon, then the icon of the modals' close butt
 
 <Example name="styling/icons/template" />
 
+`sy_generate_icon_html()` returns the HTML that the tag prints, as a value a template can keep in a variable and test before it prints it.
+It takes `icon`, `alias`, `attributes` and `size`, in that order: the tag's props, and a map of the attributes the icon's element takes.
+It returns `null` when `icon` is blank and nothing replaces `alias`.
+The example draws the large calendar icon with the function.
+
+<Example name="styling/icons/generate-icon-html" />
+
 ## Giving an icon enum a glyph per size
 
 An enum whose cases name icons can implement `ScalableIcon`, and its `getIconForSize()` then returns the icon name for the size a component draws it at.

@@ -97,6 +97,7 @@ The example adds a Stimulus controller of your own, `rating`, through the `stimu
 | Function | What it does |
 | --- | --- |
 | `sy_classes()` | Joins class names, conditional maps and lists into one string, for the `class` attribute of a `<twig:>` tag. |
+| `sy_styles()` | Joins style declarations, `{property: value}` maps and lists into one string, leaving out a `null` value, for the `style` attribute of a `<twig:>` tag. |
 
 ## Reading the form in the template
 
@@ -161,6 +162,8 @@ The example opens the `Rating` field in a `CompactFieldWrapper` Twig component o
 `ViewField` renders the template you name with `template()`, without a class of your own, for a field that needs no configuration method.
 Its template receives what a custom field's receives, and opens the field wrapper itself, as the generated one does.
 A `ViewField` with no template throws when it renders.
+
+`template()` draws a shipped field from a template of your own too, as [Overriding a component](../customization/components.md#drawing-a-component-with-a-template-of-your-own) explains.
 
 `templateData()` adds variables to the template of any field, a custom one included, and a later call adds to the variables of an earlier one.
 

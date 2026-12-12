@@ -93,6 +93,7 @@ sylament:
 ```
 
 A stylesheet is an AssetMapper path or a URL, linked after Sylament's own.
+A stylesheet that selects `sy-` classes and sets `--sy-` tokens needs no build, as [CSS classes and tokens](../customization/css.md#adding-your-stylesheet) explains.
 An id a package already registers replaces that package's stylesheet in place, and `false` removes it.
 
 `assets()` in the `panel()` method of a panel provider adds `Css` assets to that panel's pages only.

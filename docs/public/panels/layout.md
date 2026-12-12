@@ -13,6 +13,9 @@ The example lets the pages of the metrics panel grow to the whole content area.
 
 <Example name="panels/layout/wide" no-preview />
 
+The shell of the panel's pages carries a class per choice of the sidebar's collapse, the topbar and the navigation.
+[CSS classes and tokens](../customization/css.md#styling-the-panel-by-its-layout) lists them.
+
 ## Setting the content width
 
 `maxContentWidth()` sets how wide the content area of the panel's pages grows, and `simplePageMaxContentWidth()` does the same for simple pages.

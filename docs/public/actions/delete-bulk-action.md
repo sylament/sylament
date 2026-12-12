@@ -67,3 +67,5 @@ Tick two posts, click Delete selected and then Delete, and the posts leave the t
 <Example name="actions/delete-bulk-action/without-fetching" record="Post" />
 
 The preview binds the table to the blog's posts, and the deleted posts stay gone until the page reloads.
+
+A subclass of `DeleteBulkAction` overrides `deleteSelectedRecordsByKey()` to run code around the delete by keys, as [Overriding a component](../customization/components.md#deleting-the-selected-records-by-key) explains.

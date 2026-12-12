@@ -80,6 +80,7 @@ It throws one for a decorator that declares a `#[LiveProp]` the original lacks, 
 
 A decorator of a page you register with `pages()` or `discoverPages()`, as [Pages](../panels/pages.md#adding-the-page-to-a-panel) explains, needs the original's [`$slug`](../panels/pages.md#linking-to-the-page).
 It inherits `$slug` when the original declares one, and declares it otherwise, since a slug derives from the class name.
+A decorator where `discoverPages()` finds it sets `$isDiscovered` to `false`, or the panel lists both classes and its routes throw.
 A resource mints the URLs of its own pages, so those need none.
 A page that takes its title from its class name shows the decorator's, so give the decorator the original's `$title`, as [Pages](../panels/pages.md#titling-the-page) explains.
 

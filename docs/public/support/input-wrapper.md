@@ -29,6 +29,19 @@ The example draws a price input with `$` before it and `USD` after it.
 
 <Example name="support/input-wrapper/inline-affix" />
 
+## Drawing a select in the box
+
+A native `<select>` in the tag's body takes the forms package's `sy-fo-select` class, as an input takes `sy-fo-input`.
+The class draws the select without a border, padded to fill the box, with a chevron at its end.
+The example draws a status select holding Draft and Published inside the box.
+
+<Example name="support/input-wrapper/select" />
+
+Give the select `sy-fo-select-has-inline-prefix` beside `sy-fo-select` when the tag has `inlinePrefix`, which drops its padding at the start.
+The example draws a sort select after the inline prefix `Sort by`.
+
+<Example name="support/input-wrapper/select-inline-prefix" />
+
 ## Adding icons
 
 `prefixIcon` draws an icon before the prefix text, and `suffixIcon` after the suffix text, by the icon's name, as [Icons](../styling/icons.md#naming-an-icon) explains.

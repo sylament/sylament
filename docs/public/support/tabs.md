@@ -7,6 +7,7 @@ description: Draw a row of tabs in any Twig template, as buttons or as links, wi
 Write them in any Twig template of your application, a panel page's included; a schema's [Tabs](../schemas/tabs.md) component draws the same tabs for you.
 
 `Tabs` only draws the row.
+The body of `Tabs` fills its `content` slot, which holds the `TabsItem` tags of the row.
 Your template or your code decides which tab is active and what a click shows.
 A tab's body is its label.
 `active` marks the current tab.

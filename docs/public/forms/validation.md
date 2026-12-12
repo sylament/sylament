@@ -109,6 +109,8 @@ Submitting the username empty shows "Choose a username.", and submitting it with
 
 The message of a constraint nested in another, such as one given to `nestedRecursiveConstraint()`, changes the same way.
 
+A catalogue of your application rewords a message for every field, as [Translations](../customization/translations.md#overriding-a-validation-message) explains.
+
 ### Checking the database
 
 `unique()` requires that no record of an entity holds the value, and `exists()` requires that one does.

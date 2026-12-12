@@ -136,6 +136,7 @@ For more than a small change, change the color through `sylament.colors` or `col
 Palettes do not share a lightness curve, so text that reads well on one palette's button can be unreadable on another's.
 A filled button therefore measures the contrast of each palette's shades, and picks its background and text shades per palette.
 A color of your own gets the same treatment.
+A color policy picks the shades of each element, as [Color policies](../customization/color-policies.md) explains.
 
 The example shows a Plum button with white text beside an Amber one, which is too pale for white text and takes dark text instead.
 

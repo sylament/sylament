@@ -8,6 +8,7 @@ Write it in any Twig template of your application, a panel page's included.
 The schemas package's [Section](../schemas/section.md) component draws the same section for you.
 
 `heading` sets the header's title, and the tag's body is the section's content.
+Fill the `heading` slot with `<twig:block name="heading">` in the tag's body to give the title markup, where the prop takes plain text.
 The example draws a Billing section with one line of content.
 
 <Example name="support/section/section" />
@@ -15,6 +16,7 @@ The example draws a Billing section with one line of content.
 ## Adding a description
 
 `description` draws a line of smaller text under the heading.
+Fill the `description` slot with `<twig:block name="description">` in the tag's body to give the line markup, where the prop takes plain text.
 The example draws a Billing section that says where its invoices go.
 
 <Example name="support/section/description" />

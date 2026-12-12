@@ -152,6 +152,7 @@ By default it is `@SylamentPanels/partials/Page/index.html.twig`, which draws th
 
 `make:sylament-page` points `$template` at a template of your own that extends the partial, so the page keeps all of that.
 The template fills the `page_content` block, which by default prints the `content` schema with `sy_render_schema('content')`.
+It can fill the `page_header` and `page_footer` blocks too, as [Templates](../customization/templates.md#overriding-a-pages-header-and-footer) explains.
 
 Inside the template, `this` is the page, so its public methods work there.
 So do the Twig functions of [Rendering a schema in a Live Component](../live-components/schemas.md#rendering-the-schema-in-the-template) and [Rendering actions in a Live Component](../live-components/actions.md#rendering-an-action-in-the-template).
@@ -237,6 +238,10 @@ The title is both the heading and the label of the sidebar entry, and `getTitle(
 The example is a dashboard titled "Home" that greets the user.
 
 <Example name="panels/pages/dashboard" />
+
+A subclass marked `#[AsDecorator(decorates: Dashboard::class)]` instead replaces it in every panel that keeps `Dashboard::class` in `pages()`, as [Overriding a component](../customization/components.md#replacing-a-component-everywhere) explains.
+The decorator declares `protected static ?string $slug = 'dashboard';` and sets `$isDiscovered` to `false`, or the container or the panel's routes throw.
+The panel still reads the sidebar entry, the path and the icon from `Dashboard`, so the decorator's `$title` changes only the heading.
 
 ## Showing a page without the sidebar
 

@@ -40,6 +40,7 @@ The example adds the blog plugin to the journal panel.
 
 `register()` calls the setters of the `Panel` it receives, as a panel provider does.
 It adds resources and pages with `discoverResources()` and `discoverPages()`, which [Resources](resources.md#adding-the-resource-to-a-panel) and [Pages](pages.md#adding-the-page-to-a-panel) explain.
+It adds render hooks with `renderHook()`, as [Render hooks](../customization/render-hooks.md#registering-a-hook-for-one-panel) explains.
 `plugin()` calls `register()` while the provider builds the panel, once per process, as the provider's `panel()` runs.
 What a plugin sets there holds for every request, and what depends on the request goes in `boot()`.
 A setter you chain on the plugin in the provider, before you add it, has run by then, so `register()` can read it.
@@ -104,7 +105,8 @@ The example throws when the reactions plugin runs on a panel without the comment
 A theme plugin restyles the panel from its `register()`, with the same setters an application calls in its provider.
 It sets the palettes with `colors()` and the font with `font()`, as [Colors](../styling/colors.md#changing-the-colors-of-one-panel) and [Themes](../styling/themes.md#changing-the-font) explain.
 Set the palettes there rather than in CSS.
-A contrast policy picks each component's shade from the palette `colors()` names, and a palette written in CSS does not change it.
+A color policy picks each component's shade from the palette `colors()` names, as [Color policies](../customization/color-policies.md#writing-a-color-policy) explains.
+A palette written in CSS does not change the shade it picks.
 It adds its stylesheet with `assets()`, as [Themes](../styling/themes.md#adding-a-stylesheet) explains.
 
 The second argument of `assets()`, `$package`, names the package the sheets belong to, and a plugin passes its Composer name.

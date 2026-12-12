@@ -1,0 +1,17 @@
+<twig:SylamentSupport:Button
+    onclick="window.dispatchEvent(new CustomEvent('sy:open-modal', {
+        detail: {id: 'post-scheduled'},
+    }))"
+>
+    Schedule
+</twig:SylamentSupport:Button>
+
+<twig:SylamentSupport:Modal id="post-scheduled" heading="Post scheduled">
+    Your post goes live tomorrow at 9:00.
+
+    <twig:SylamentSupport:Button
+        {{ ...stimulus_action('sylament--support--modal', 'dismiss') }}
+    >
+        Close
+    </twig:SylamentSupport:Button>
+</twig:SylamentSupport:Modal>

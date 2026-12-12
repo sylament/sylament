@@ -47,6 +47,7 @@ The example links the cells of each post to `/posts/` followed by the id of the 
 `recordAction()` makes a click on a cell of a row run an action.
 It takes the name of a table action, or the class of a prebuilt one such as `EditAction`, which [Edit action](../actions/edit-action.md) explains.
 Its closure returns one of them for a record, or `null` for none.
+`recordAction()` takes an action class of your own too, once the class has a default name, as [Overriding a component](../customization/components.md#giving-a-class-of-your-own-a-default-name) explains.
 [Table actions](actions.md#adding-actions-to-each-row) explains `recordActions()`, which registers the actions of the rows.
 A name that no table action has calls the live action of that name on the Live Component.
 The action receives the key of the row as `recordKey`.

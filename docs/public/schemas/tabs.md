@@ -20,6 +20,8 @@ After a failed validation, the page opens the tab that holds the first error and
 Like every schema component, `Tabs` and `Tab` take the names [Component features](components.md) explains, such as `hidden()`, `disabled()`, `record()` and `extraAttributes()`.
 `statePath()` on a tab nests the state of its fields under a key, as [Field lifecycle](../forms/field-lifecycle.md#nesting-the-state-under-a-key) explains.
 
+`startRenderHooks()` and `endRenderHooks()` draw hook positions of your own at the start and the end of the tab strip, as [Render hooks](../customization/render-hooks.md#adding-a-hook-position-to-a-schema) explains.
+
 ## Adding an icon to a tab
 
 `icon()` draws an icon before a tab's label, named as [Icons](../styling/icons.md#naming-an-icon) describes.

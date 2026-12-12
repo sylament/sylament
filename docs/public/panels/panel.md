@@ -27,6 +27,7 @@ A panel's colors, icons, theme, fonts and dark mode are set on the Styling pages
 Those are [Colors](../styling/colors.md#changing-the-colors-of-one-panel), [Icons](../styling/icons.md#replacing-sylaments-icons), [Themes](../styling/themes.md) and [Dark mode](../styling/dark-mode.md).
 The settings of its pages, resources, sidebar and layout each have a page: [Pages](pages.md), [Resources](resources.md), [Navigation](navigation.md) and [Layout](layout.md).
 So do its search, its SPA mode and its plugins: [Global search](global-search.md), [SPA mode](spa-mode.md) and [Plugins](plugins.md).
+`renderHook()` adds markup of your own at a named position of the panel's pages, as [Render hooks](../customization/render-hooks.md#registering-a-hook-for-one-panel) explains.
 
 ## Setting the ID and the path
 
@@ -34,6 +35,7 @@ So do its search, its SPA mode and its plugins: [Global search](global-search.md
 Each panel's ID must be unique: two providers with one ID fail, naming both.
 Call `id()` first, because the `Panel::configureUsing()` closures that [Global settings](../support/global-settings.md) explains run inside it and override a setting made before.
 The ID names the panel's routes and is what the makers' `--panel` option takes.
+The `<body>` of the panel's pages carries the class `sy-panel-<id>`, as [CSS classes and tokens](../customization/css.md#scoping-a-rule-to-one-panel) explains.
 
 `path()` sets the URL path the panel is served under.
 A slash at either end is left out, so `path('/blog/')` serves the panel at `/blog`.
@@ -150,6 +152,7 @@ The example turns the warning on for the catalog panel.
 `bootUsing()` adds a callback that runs when the panel boots, once per request a panel route serves, before the page is built.
 It runs on each live request of the panel's pages too, so what it sets holds for every action and re-render.
 Set there what depends on the request, such as the locale, and component defaults for this panel alone, as [Global settings](../support/global-settings.md#configuring-components-for-one-panel) shows.
+Sylament's texts show in another locale once your catalogues translate them, as [Translations](../customization/translations.md#translating-sylament-into-another-locale) explains.
 The callback receives the panel, and a closure written in `panel()` reaches the provider's services through `$this`.
 A plugin's `boot()` runs before it, as [Plugins](plugins.md#booting-the-plugin-on-each-request) explains.
 The example serves the Bratislava panel in Slovak.

@@ -92,3 +92,12 @@ The example draws a disabled Publish button.
 
 A link rendered by `tag="a"` takes `aria-disabled="true"` and ignores the pointer, but the keyboard still follows its `href`.
 Leave out the `href` of a disabled link to keep the user from following it.
+
+## Joining buttons into a group
+
+`sy-btn-group` joins the `<twig:SylamentSupport:Button>` tags directly inside an element of yours into one row, with a shared ring and only its outer corners rounded.
+Write it on the element around the tags, beside the `sy` class.
+`sy` gives an element of yours Sylament's reset, as [CSS classes and tokens](../customization/css.md#how-the-classes-are-named) explains.
+The example draws three gray buttons that pick a calendar's view: Day, Week and Month.
+
+<Example name="support/button/group" />

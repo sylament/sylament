@@ -71,3 +71,50 @@ With `isForced: true` it applies no mode, so the page is dark only when you prin
 
 With Turbo Drive, the partial's listeners outlive a visit to another page.
 A page that keeps itself light or dark then still follows a pick made after a visit from a page with the partial.
+
+## Writing CSS for the dark mode
+
+The `dark` class on the page's `<html>` element marks the dark mode, and a rule of your stylesheet selects it to style the dark look.
+The `ThemeScript` partial puts the class there before the page first paints, and a panel whose dark mode is forced prints it on the server.
+Sylament's own dark styles select the same class, never the operating system's `prefers-color-scheme`.
+
+Sylament's stylesheet holds `:root.dark { color-scheme: dark }`, so the browser also draws its form controls, its scrollbars and the page's canvas dark.
+The `--sy-` color tokens keep one value in both modes, and a component reads other shades of its palette while the mode is dark.
+A Tailwind build of your own follows the same class once it imports Sylament's `tailwind-bridge.css`, as [Themes](themes.md#using-sylaments-palettes-in-your-own-tailwind-build) explains.
+The example gives a post card of your own a white background, and a dark gray one in the dark mode.
+
+```css
+/* assets/styles/app.css */
+.post-card {
+    background-color: white;
+}
+
+.dark .post-card {
+    background-color: var(--sy-gray-900);
+}
+```
+
+## Switching the mode from JavaScript
+
+`sy:theme-changed`, dispatched on `window` with the mode in its `detail`, switches the page to that mode, as a pick in a theme switcher does.
+The mode is `'light'`, `'dark'` or `'system'`, and any other value changes nothing.
+The `ThemeScript` partial applies the mode and stores it in the browser, so the page must include the partial.
+[Adding the theme script to your own page](#adding-the-theme-script-to-your-own-page) shows where it goes.
+Every theme switcher on the page then presses the button of that mode.
+
+A theme switcher dispatches the same event when the user picks another mode, so a listener of yours hears each change.
+It dispatches nothing when the page loads or when the operating system's setting changes.
+The example logs each mode the page switches to, then switches the page to the dark mode when the user clicks Night mode.
+
+```js
+// assets/app.js
+window.addEventListener('sy:theme-changed', (event) => {
+    console.log(event.detail.mode);
+});
+
+document.querySelector('#night-mode')?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('sy:theme-changed', {
+        detail: { mode: 'dark' },
+    }));
+});
+```

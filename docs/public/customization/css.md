@@ -20,6 +20,7 @@ The example squares the corners of every button.
 ## Adding your stylesheet
 
 A stylesheet of your own is plain CSS that selects `sy-` classes and sets `--sy-` tokens.
+A rule for the dark mode selects the `.dark` class on `<html>`, as [Dark mode](../styling/dark-mode.md#writing-css-for-the-dark-mode) explains.
 
 On a panel, add the sheet with `assets()`, which [Themes](../styling/themes.md#adding-a-stylesheet) explains, or import it from an importmap entrypoint that the panel names, which [Panel](../panels/panel.md#setting-the-importmap-entrypoints) explains.
 A stylesheet that an importmap entrypoint imports loads after every other sheet of the page.

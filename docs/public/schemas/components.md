@@ -7,6 +7,7 @@ The schema components of the schemas package (`sylament/schemas`) share features
 They are `Section`, `Tabs`, `Tab`, `Wizard`, `Step`, `Fieldset`, `Grid`, `Group`, `Flex`, `Text`, `Icon`, `Actions`, `Html`, `LiveComponent`, `EmbeddedSchema`, `RenderHook`, `View` and the components you write.
 The forms package's [`FusedGroup`](../forms/fused-group.md) has them too.
 A form field has the same names, which [Field features](../forms/fields.md) explains for fields.
+`RenderHook` marks a position for render hooks of your own, as [Render hooks](../customization/render-hooks.md#adding-a-hook-position-to-a-schema) explains.
 
 Other names of a component that holds others are explained where their task is.
 [Layout](layout.md) places a component in the grid with `columns()` and `columnSpan()`.

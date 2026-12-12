@@ -297,7 +297,7 @@ it('refuses an explicit --out holding only a VCS directory', function (): void {
 
 it('writes the example class map', function (): void {
     $process = ($this->compile)([
-        'index.md' => "---\ntitle: Sylament\ndescription: A page.\n---\n\nHello.\n",
+        'index.md' => "---\ntitle: Sylament\ndescription: A page.\n---\n\n<Example name=\"pages/map\" />\n",
         'pages/map.php' => "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class CompileCommandTestMapPage extends Page\n{\n}\n\nreturn CompileCommandTestMapPage::class;\n",
     ]);
 
@@ -310,6 +310,31 @@ it('writes the example class map', function (): void {
     foreach (array_keys($map) as $key) {
         expect($key)->toBe(mb_strtolower((string) $key));
     }
+});
+
+it('fails naming an example file outside fixtures/ that no tag names', function (string $file, string $contents): void {
+    $process = ($this->compile)([
+        'actions/testing.md' => "---\ntitle: Testing\ndescription: A page.\n---\n\n<Example name=\"actions/testing/calling\" no-preview />\n",
+        'actions/testing/calling.php' => "<?php\n\nreturn 'calling';\n",
+        $file => $contents,
+    ]);
+
+    expect($process->getExitCode())->toBe(1)
+        ->and($process->getErrorOutput())->toContain($file . ':1: no <Example> tag names this file')
+        ->and("{$this->build}/example-classes.php")->not->toBeFile();
+})->with([
+    'a test class' => ['actions/testing/orphan-probe.php', "<?php\n\nuse Symfony\\Bundle\\FrameworkBundle\\Test\\KernelTestCase;\n\nfinal class CompileCommandTestOrphanProbeTest extends KernelTestCase\n{\n}\n\nreturn CompileCommandTestOrphanProbeTest::class;\n"],
+    'a template' => ['actions/testing/orphan.html.twig', "<twig:SylamentSupport:Badge>New</twig:SylamentSupport:Badge>\n"],
+]);
+
+it('compiles a file under fixtures/ that no tag names', function (): void {
+    $process = ($this->compile)([
+        'index.md' => "---\ntitle: Home\ndescription: A page.\n---\n\nHi.\n",
+        'fixtures/Enum/Shelf.php' => "<?php\n\nnamespace App\\Enum;\n\nenum Shelf: string\n{\n    case Top = 'top';\n}\n",
+    ]);
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and(require "{$this->build}/example-classes.php")->toHaveKey('app\enum\shelf');
 });
 
 it('keeps live roots in the docs tree and writes no frame for an action', function (): void {

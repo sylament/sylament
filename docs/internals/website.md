@@ -565,6 +565,9 @@ The compile therefore writes `example-classes.php`, and the front controller reg
 
 The map also records, for each class, whether every `<Example>` tag naming its file is marked `no-preview`, and whether a tag with a preview frames one of its resource's pages through `page`, both read by the loader from the pages themselves.
 The kernel registers no code-only class: a page example shown as code alone gets no docs panel and no route, and a code-only resource is never built or run; the served kernel registers from the map the same panels the compile registers from the pages.
+A file no tag names registers as previewed, which a class under `fixtures/` needs, such as a relation manager a framed resource mounts, and which a test's source root without pages relies on.
+Outside `fixtures/` such a file is a misspelled `name` or a leftover, yet the served kernel would still walk its class's parents at warmup.
+A dev-only parent, such as PHPUnit's `TestCase` behind a testing page's `KernelTestCase`, then fails only in the `--no-dev` image while every gate passes, so the compile refuses such a file, naming it.
 Because the map now depends on the pages, the compile's debug kernel watches `.md` files under the source root as well as `.php`, so a page edit, such as a tag gaining `no-preview`, rebuilds the container and its routes; the price is that every page edit rebuilds it.
 
 ## Why a smoke script replays the compiled pages

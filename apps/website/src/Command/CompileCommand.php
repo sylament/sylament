@@ -121,6 +121,7 @@ final class CompileCommand extends Command
             $pages[] = $this->pageParser->parse($this->sourceRoot, $file->getRelativePathname());
         }
 
+        $this->checkEveryExampleTagged($pages);
         $navigation = $this->navigationReader->read($this->sourceRoot, $pages);
 
         $this->filesystem->mkdir(["{$directory}/content/docs", "{$directory}/public"]);
@@ -199,6 +200,36 @@ final class CompileCommand extends Command
             }
 
             throw new CompileError($page->path . '.md', $tag->line, $name . ': ' . str_replace([$this->sourceRoot . '/', $this->repositoryRoot . '/'], '', $throwable->getMessage()), $throwable);
+        }
+    }
+
+    /**
+     * The class map registers a class no tag names as a previewed example's, so the served kernel
+     * would load its parent; a file under `fixtures/` is no example.
+     *
+     * @param list<Page> $pages every page the source holds
+     */
+    private function checkEveryExampleTagged(array $pages): void
+    {
+        $named = [];
+
+        foreach ($pages as $page) {
+            foreach ($page->tags as $tag) {
+                $name = $tag->attributes['name'] ?? null;
+
+                if ($tag->name === 'Example' && is_string($name)) {
+                    $named[$name] = true;
+                }
+            }
+        }
+
+        foreach (new Finder()->files()->in($this->sourceRoot)->exclude('/fixtures')->name(['*.php', '*.html.twig'])->sortByName() as $file) {
+            $path = $file->getRelativePathname();
+            $name = mb_substr($path, 0, -mb_strlen(str_ends_with($path, '.php') ? '.php' : '.html.twig'));
+
+            if (! isset($named[$name])) {
+                throw new CompileError($path, 1, sprintf('no <Example> tag names this file: name it in a tag as "%s", or put a class examples only use under fixtures/', $name));
+            }
         }
     }
 

@@ -384,7 +384,8 @@ final class ExampleClassLoader
     /**
      * The example files an `<Example>` tag names, keyed by their resolved path: whether every such tag
      * marks the file `no-preview`, and whether one with a preview frames a resource's page through
-     * `page`; a file no tag names is not among them.
+     * `page`; a file no tag names is not among them and registers as previewed, which the compile
+     * allows only under `fixtures/`, so a resource's page or relation manager declared there mounts.
      *
      * @return array<string, array{codeOnly: bool, framed: bool}>
      */

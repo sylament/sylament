@@ -1,6 +1,7 @@
 ---
 paths:
   - "/tests/**"
+  - "/phpunit.docs-tests.dist.xml"
 description: Where a root-suite test lives, and what every test file follows.
 ---
 # Test rules
@@ -15,7 +16,7 @@ description: Where a root-suite test lives, and what every test file follows.
 - **A class's file holds only that class's own behaviour;** what it composes from a trait is tested in the trait's file, so each behaviour has one home.
 - **A case that crosses packages goes in the file of the class the user configures for it** (a table row's delete belongs to `DeleteAction`, so to actions' `DeleteActionTest.php`); there is no flows folder, because a flow has no class to be found from.
 - **Mirror the docs compiler's `apps/website/src/` under `tests/Website/`,** as a package's `src/` is mirrored.
-- **Boot a `tests/Website/` host test on the docs app's own kernel through `Infrastructure/Website/DocsKernel`,** the one kernel beside the fixture kernel, because the website's examples must render as a default install does.
+- **Boot a `tests/Website/` host test on the docs app's own kernel through `Infrastructure/Website/DocsKernel`,** because the website's examples must render as a default install does.
 - **Run a docs host test that writes, or reads a write back, across requests on a `disableReboot()` client,** because the example file's value keeps the services of the container that first loaded it, so a rebooted kernel leaves its queries on the old database.
 - **Drive a docs host whose example queries through the tester's raw `call()` and `set()`, never a helper that hydrates it in the test process (`callAction()`, `assertCanSeeTableRecords()`),** because the last request left that process's database open, so the handover throws.
 - **Pair `DocsKernel::useSource()` in `beforeEach` with `DocsKernel::restore()` in `afterEach`,** because `useSource()` sets `KERNEL_CLASS`, `SYLAMENT_DOCS_VAR` and the example class loader for the whole process, so a test that skips `restore()` boots every later test of its worker on the docs kernel.
@@ -24,6 +25,7 @@ description: Where a root-suite test lives, and what every test file follows.
 - **Point a `bin/docs` subprocess's `SYLAMENT_DOCS_SOURCE` and `SYLAMENT_DOCS_VAR` under `WorkerDirectory::path()`,** so concurrent runs never share a source root, kernel cache or build directory.
 - **Write `DocsKernel::fixtures()` into a source root a test builds by hand,** as `useSource()` does, because DoctrineBundle refuses to build the docs kernel on a root without the fixtures' mapping directory.
 - **Give a `bin/docs` subprocess `'APP_ENV' => false`,** because `phpunit.dist.xml` sets `APP_ENV=test`, which `bin/docs` would read as the environment, one the docs app does not define, instead of `docs`.
+- **Run the tests the testing pages show (`docs/public/*/testing/*.php`) through `composer docs:test`, its own `phpunit.docs-tests.dist.xml` on `Infrastructure/Website/DocsTestsKernel`, never in the root suite,** because they are an application's tests: that kernel registers every Live Component and resource the examples declare, writes each component's `components/<Name>.html.twig` from its docs template example or its contracts, serves a default `admin` panel, and gives each test a SQLite file of the blog fixtures that outlives the client's reboot.
 - **Declare no namespace in a test file** outside `tests/Architecture/`; Pest names the class from its path.
 - **A scan of the repository's files lives in `tests/Architecture/`,** since no class leads to it, and exists only for a rule no installed or well-known dev tool checks (`docs/internals/principles.md`, "Dev tools"), keeping one case that proves it can fail.
 - **Check a path's existence in a scan with `CaseExactPaths::exists()`, never `file_exists()`, `is_file()` or `realpath()`,** because macOS accepts a mis-cased path that CI's Linux rejects.

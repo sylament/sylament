@@ -79,6 +79,11 @@
             "@php apps/website/bin/docs asset-map:compile"
         ],
         "docs:index": "@php tests/Architecture/Trail/write-index.php",
+        "docs:test": [
+            "Composer\\Config::disableProcessTimeout",
+            "@putenv XDEBUG_MODE=off",
+            "pest -c phpunit.docs-tests.dist.xml --test-directory=docs/public"
+        ],
         "format": [
             "@format:rector",
             "@format:lint",
@@ -91,6 +96,7 @@
             "@test:pest",
             "@test:dependencies",
             "@docs:check",
+            "@docs:test",
             "@test:lint",
             "@test:rector",
             "@test:static",

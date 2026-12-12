@@ -32,7 +32,7 @@ tasks:
       - task: assets:lint
 
   test:
-    desc: Run the root suite, the dependency, docs, fixer, Rector, PHPStan and Twig checks on SQLite
+    desc: Run the root suite, the testing pages' tests, the dependency, docs, fixer, Rector, PHPStan and Twig checks on SQLite
     cmds:
       - composer test
 
@@ -125,6 +125,11 @@ tasks:
     desc: Regenerate the port-trail indexes
     cmds:
       - composer docs:index -- {{.CLI_ARGS}}
+
+  docs:test:
+    desc: 'Run every testing page''s example tests on the docs app''s kernel; -- <path> runs part of them'
+    cmds:
+      - composer docs:test -- {{.CLI_ARGS}}
 
   format:lint:
     desc: Apply PHP-CS-Fixer

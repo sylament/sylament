@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The testing pages' tests (`composer docs:test`): every test docs/public/<package>/testing/ shows, on the docs app's own kernel. -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+         beStrictAboutOutputDuringTests="true"
+         failOnDeprecation="true"
+         failOnEmptyTestSuite="true"
+         failOnNotice="true"
+         failOnPhpunitDeprecation="true"
+         failOnPhpunitNotice="true"
+         failOnPhpunitWarning="true"
+         failOnRisky="true"
+         failOnWarning="true"
+>
+    <php>
+        <ini name="memory_limit" value="2G"/>
+        <env name="KERNEL_CLASS" value="Sylament\Tests\Infrastructure\Website\DocsTestsKernel" force="true"/>
+        <env name="DOCTRINE_DEPRECATIONS" value="trigger"/>
+    </php>
+
+    <testsuites>
+        <testsuite name="Testing pages">
+            <directory suffix=".php">docs/public/*/testing</directory>
+        </testsuite>
+    </testsuites>
+
+    <extensions>
+        <bootstrap class="Sylament\Tests\Infrastructure\Website\DocsTestsExtension"/>
+    </extensions>
+
+    <source ignoreIndirectDeprecations="true" ignoreSuppressionOfDeprecations="true">
+        <include>
+            <directory>packages/actions/src</directory>
+            <directory>packages/forms/src</directory>
+            <directory>packages/infolists/src</directory>
+            <directory>packages/notifications/src</directory>
+            <directory>packages/panels/src</directory>
+            <directory>packages/schemas/src</directory>
+            <directory>packages/support/src</directory>
+            <directory>packages/tables/src</directory>
+            <directory>packages/widgets/src</directory>
+            <directory>apps/website/src</directory>
+            <directory>docs/public</directory>
+        </include>
+        <deprecationTrigger>
+            <method>Doctrine\Deprecations\Deprecation::trigger</method>
+            <method>Doctrine\Deprecations\Deprecation::triggerIfCalledFromOutside</method>
+        </deprecationTrigger>
+    </source>
+</phpunit>

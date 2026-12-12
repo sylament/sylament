@@ -2,7 +2,7 @@
 
 The reasoning behind the test rules in `.claude/rules/test-infrastructure.md` and `.claude/rules/test-database.md`; the rules for writing a test, `.claude/rules/tests.md`, `.claude/rules/test-kinds.md` and `.claude/rules/test-scope.md`, are explained in [testing.md](testing.md). `test-database.md` holds the lines that govern only the Doctrine side of the fixture world, its entities, its Doctrine fixtures and the rig, so they load with those files rather than with every fixture. The rules say what to do; this file says why, and how the machinery underneath works. The commands for running the suite on a server are in the `server-gates` skill.
 
-One suite runs, the root suite under `tests/`, one kernel and one base class for every package; the sections below describe it and the Doctrine rig it builds on.
+The root suite under `tests/` runs one kernel and one base class for every package; the sections below describe it and the Doctrine rig it builds on. The tests the public docs' testing pages show run beside it, on the docs app's kernel ([the testing pages' tests](testing.md#how-do-the-testing-pages-tests-run)).
 
 ## Why does the root suite have one kernel and one base class?
 

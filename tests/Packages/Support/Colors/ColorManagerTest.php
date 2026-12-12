@@ -49,6 +49,13 @@ it('merges registrations in order, generating a palette from a colour and conver
         ->and($colors->getColor('missing'))->toBeNull();
 });
 
+it('refuses a registered shade map holding an oklch() it cannot read, naming it, when the palettes are first read', function (): void {
+    $colors = $this::getContainer()->get(ColorManager::class)
+        ->register(['brand' => array_replace(Color::Teal, [500 => 'oklch(bad)'])]);
+
+    expect(fn(): array => $colors->getColors())->toThrow(InvalidArgumentException::class, 'Unable to parse the color "oklch(bad)"');
+});
+
 it('ignores a registration made after the palettes were first read', function (): void {
     $colors = $this::getContainer()->get(ColorManager::class);
 

@@ -29,9 +29,9 @@ The asset classes a sheet is named with and the `sylament.stylesheets` configura
 | [`DEFAULT_COLORS`](../../../packages/support/src/Colors/ColorManager.php) | [`DEFAULT_COLORS`](../../../vendor/filament/support/src/Colors/ColorManager.php) | done | — | [diverges](#primary-defaults-to-plum-where-filament-uses-amber) · [diverges](#info-defaults-to-indigo-where-filament-uses-blue) |
 | [`SHADES`](../../../packages/support/src/Colors/ColorManager.php) | — (Sylament addition) | done | — | [diverges](#a-registered-palette-must-fill-the-shade-grid-exactly) |
 | [`register()`](../../../packages/support/src/Colors/ColorManager.php) | [`register()`](../../../vendor/filament/support/src/Colors/ColorManager.php) | done | — | [semantics](#registration-is-lazy-and-last-write-wins-per-name) |
-| [`getColors()` / `getColor()`](../../../packages/support/src/Colors/ColorManager.php) | [`getColors()` / `getColor()`](../../../vendor/filament/support/src/Colors/ColorManager.php) | done | — | [diverges](#a-registered-palette-must-fill-the-shade-grid-exactly) · [diverges](#shade-aliases-are-not-supported) |
-| [`getComponentClasses()`](../../../packages/support/src/Colors/ColorManager.php) | [`getComponentClasses()`](../../../vendor/filament/support/src/Colors/ColorManager.php) | done | — | [semantics](#an-unregistered-colour-name-emits-the-two-base-classes-and-nothing-else) · [diverges](#the-policy-cache-key-is-the-class-name-not-a-serialisation) |
-| [`getComponentCustomStyles()`](../../../packages/support/src/Colors/ColorManager.php) | [`getComponentCustomStyles()`](../../../vendor/filament/support/src/Colors/ColorManager.php) | done | — | [diverges](#every-emitted-custom-property-carries-the---sy--prefix) |
+| [`getColors()` / `getColor()`](../../../packages/support/src/Colors/ColorManager.php) | [`getColors()` / `getColor()`](../../../vendor/filament/support/src/Colors/ColorManager.php) | done | — | [diverges](#a-registered-palette-must-fill-the-shade-grid-exactly) · [diverges](#shade-aliases-are-not-supported) · [semantics](#a-registered-shade-maps-oklch-values-are-checked-when-the-palettes-are-read-an-inline-maps-are-not) |
+| [`getComponentClasses()`](../../../packages/support/src/Colors/ColorManager.php) | [`getComponentClasses()`](../../../vendor/filament/support/src/Colors/ColorManager.php) | done | — | [semantics](#an-unregistered-colour-name-emits-the-two-base-classes-and-nothing-else) · [semantics](#the-class-suffix-is-sanitised-the-palette-is-looked-up-by-the-name-as-given) · [diverges](#the-policy-cache-key-is-the-class-name-not-a-serialisation) |
+| [`getComponentCustomStyles()`](../../../packages/support/src/Colors/ColorManager.php) | [`getComponentCustomStyles()`](../../../vendor/filament/support/src/Colors/ColorManager.php) | done | — | [diverges](#every-emitted-custom-property-carries-the---sy--prefix) · [semantics](#a-registered-shade-maps-oklch-values-are-checked-when-the-palettes-are-read-an-inline-maps-are-not) |
 | [`sanitizeCssColor()`](../../../packages/support/src/Colors/ColorManager.php) | — (Sylament addition) | done | — | [diverges](#the-css-colour-sanitizer-is-a-method-on-the-manager-and-drops-rather-than-nulls) |
 | [The current scope's colours and `reset()`](../../../packages/support/src/Colors/ColorManager.php) | [`FilamentColor::register()` in `Panel::boot()`](../../../vendor/filament/filament/src/Panel.php) | done | — | [semantics](#a-scopes-colours-layer-over-the-registered-ones-under-its-own-cache-key) |
 | [`sylament.colors` config node](../../../packages/support/src/SylamentSupportBundle.php) | [`FilamentColor::register()` in a service provider](../../../vendor/filament/support/src/Facades/FilamentColor.php) | done | — | [semantics](#the-config-node-is-a-variable-prototype-with-key-normalisation-off) |
@@ -66,6 +66,17 @@ The app-wide result is memoised in `cachedColors` for the process, so a `registe
 And a registered closure evaluates with an **empty-container** `Invoker`: the service definition is a plain `set()` with explicit `args()`, not `->autowire()`, so the `#[Required]` `setInvoker()` never runs and `getInvoker()` takes its `new Invoker(new Container())` fallback.
 `fn () => [...]` works; `fn (SomeService $x) => [...]` throws.
 Nothing needs the injection, and closing it is one `->autowire()` on the definition.
+
+### The class suffix is sanitised, the palette is looked up by the name as given
+
+`getComponentClasses()` removes every character outside `[a-zA-Z0-9_-]` from the `sy-color-<name>` suffix, as `sylament_styles()` removes it from the swap class, so the class attribute cannot be broken out of.
+The palette is looked up by the name as given, as in Filament, so an unregistered name with stray characters gets its sanitised name's swap class and no shade class, which is the [unregistered-name path](#an-unregistered-colour-name-emits-the-two-base-classes-and-nothing-else).
+
+### A registered shade map's `oklch()` values are checked when the palettes are read, an inline map's are not
+
+`getColors()` converts every shade of a registered map through [`Color::convertToOklch()`](color.md#an-unparseable-colour-throws-instead-of-yielding-black), which reads an `oklch()` value and returns it as written, so one it cannot read throws an `InvalidArgumentException` naming it at the first read, and a percent-lightness one reaches the CSS in its own spelling.
+An inline map handed to `getComponentCustomStyles()` is read at render and is not converted, because it may hold a `var()` shade: `assertCompletePalette()` checks its grid and `sanitizeCssColor()` its characters, and the value is written out as given.
+A policy that measures nothing (one answering `[]`) therefore writes an `oklch()` value it cannot read into the CSS, and a policy that measures contrast throws at render, from `Color::calculateContrastRatio()`.
 
 ### A scope's colours layer over the registered ones under its own cache key
 

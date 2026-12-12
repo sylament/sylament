@@ -18,13 +18,13 @@ The registry that holds palettes is [`color-manager.md`](color-manager.md); the 
 | [`Color::Plum`](../../../packages/support/src/Colors/Color.php) | — (Sylament addition) | done | — | [diverges](#plum-is-a-palette-of-sylaments-own-listed-beside-filaments-26) |
 | [Five WCAG ratio constants](../../../packages/support/src/Colors/Color.php) | [`WCAG_AA_TEXT` … `WCAG_AAA_LARGE_TEXT`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | — |
 | [`convertToOklch()`](../../../packages/support/src/Colors/Color.php) | [`convertToOklch()`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | [diverges](#an-unparseable-colour-throws-instead-of-yielding-black) |
-| [`convertToRgb()`](../../../packages/support/src/Colors/Color.php) | [`convertToRgb()`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | — |
+| [`convertToRgb()`](../../../packages/support/src/Colors/Color.php) | [`convertToRgb()`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | [diverges](#an-unparseable-colour-throws-instead-of-yielding-black) |
 | [`calculateContrastRatio()`](../../../packages/support/src/Colors/Color.php) | [`calculateContrastRatio()`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | [semantics](#the-contrast-maths-approximates-wcags-formula-rather-than-implementing-it) |
 | [`findShade()`](../../../packages/support/src/Colors/Color.php) | [`findShade()`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | — |
 | [`generatePalette()`](../../../packages/support/src/Colors/Color.php) | [`generatePalette()`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | — |
 | [`isLight()`](../../../packages/support/src/Colors/Color.php) | [`isLight()`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | — |
 | [`all()`](../../../packages/support/src/Colors/Color.php) | [`all()`](../../../vendor/filament/support/src/Colors/Color.php) | done | — | [diverges](#plum-is-a-palette-of-sylaments-own-listed-beside-filaments-26) |
-| [`convertToHex()`, `hex()`, `rgb()`, `is*ContrastRatioAccessible()`](../../../packages/support/src/Colors/Color.php) | [same names](../../../vendor/filament/support/src/Colors/Color.php) | done | — | [semantics](#five-public-helpers-are-kept-for-migrating-callers-with-no-caller-in-the-port) |
+| [`convertToHex()`, `hex()`, `rgb()`, `is*ContrastRatioAccessible()`](../../../packages/support/src/Colors/Color.php) | [same names](../../../vendor/filament/support/src/Colors/Color.php) | done | — | [semantics](#five-public-helpers-are-kept-for-migrating-callers-with-no-caller-in-the-port) · [diverges](#an-unparseable-colour-throws-instead-of-yielding-black) |
 | `generateV3Palette()` | [`generateV3Palette()`](../../../vendor/filament/support/src/Colors/Color.php) | skipped | — | [diverges](#generatev3palette-is-not-ported) |
 
 ## Semantics
@@ -57,8 +57,10 @@ Filament's `all()` returns its 26 alone, so a caller that walks the catalog meet
 
 Filament's conversions run `sscanf()` and use the result unchecked: a value that does not match the format yields `null` channels, which coerce to `0`, so `Color::convertToOklch('#zzzzzz')` silently produces black and a mistyped palette registers as a black one.
 Sylament routes every scan through `scanRgbChannels()` / `scanOklchChannels()`, which type-check the three channels and otherwise throw an `InvalidArgumentException` naming the offending value.
+Every conversion throws, the arms that return a value unread in Filament included: `convertToRgb()` checks an `rgb(` value, a bare `r, g, b` list and a hex one, `convertToHex()` a hex one, and `convertToOklch()` an `oklch(` one, which it returns as written.
+So `rgb(teal)`, `rgb(var(--brand))` and a bare name such as `teal` throw where Filament hands them back.
 Failing fast beats parity here: the failure Filament produces surfaces as a black component, at render time, in a template that has no idea where the value came from.
-A migrating user can hit it only with input that renders black in Filament, and that input is a typo.
+Sylament also reads the space-separated `rgb()` and percent-lightness `oklch()` of CSS Color 4, which Filament's `sscanf()` misreads.
 
 ### `generateV3Palette()` is not ported
 

@@ -85,10 +85,34 @@ it('names the 27 catalog palettes in lowercase, each on the eleven-shade grid', 
         ->and(array_map(array_keys(...), $palettes))->each->toBe([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]);
 });
 
+it('reads a three-digit hex as its six-digit twin', function (): void {
+    expect(Color::convertToRgb('#fff'))->toBe('rgb(255, 255, 255)')
+        ->and(Color::convertToRgb('#0AF'))->toBe('rgb(0, 170, 255)')
+        ->and(Color::convertToOklch('#fff'))->toBe(Color::convertToOklch('#ffffff'))
+        ->and(Color::generatePalette('#0af'))->toBe(Color::generatePalette('#00aaff'));
+});
+
+it('reads a space-separated rgb() and a percent-lightness oklch() as their comma and decimal twins', function (): void {
+    expect(Color::convertToOklch('rgb(13 148 136)'))->toBe(Color::convertToOklch('rgb(13, 148, 136)'))
+        ->and(Color::convertToRgb('rgb(13 148 136)'))->toBe('rgb(13 148 136)')
+        ->and(Color::convertToHex('rgb(13 148 136)'))->toBe('#0d9488')
+        ->and(Color::calculateContrastRatio('rgb(13 148 136)', '#ffffff'))->toBe(Color::calculateContrastRatio('rgb(13, 148, 136)', '#ffffff'))
+        ->and(Color::convertToOklch('oklch(60% 0.118 184.704)'))->toBe('oklch(60% 0.118 184.704)')
+        ->and(Color::generatePalette('oklch(60% 0.118 184.704)'))->toBe(Color::generatePalette('oklch(0.6 0.118 184.704)'))
+        ->and(Color::convertToRgb('oklch(60% 0.118 184.704)'))->toBe(Color::convertToRgb('oklch(0.6 0.118 184.704)'))
+        ->and(Color::isLight('oklch(65% 0 0)'))->toBeTrue();
+});
+
 it('refuses a colour it cannot parse, naming it', function (Closure $convert, string $color): void {
     expect(fn(): mixed => $convert($color))->toThrow(InvalidArgumentException::class, "Unable to parse the color \"{$color}\"");
 })->with([
     'a bad hex' => [Color::convertToOklch(...), '#zzzzzz'],
     'a bad oklch' => [Color::convertToRgb(...), 'oklch(bright)'],
     'a bad rgb()' => [Color::convertToOklch(...), 'rgb(red)'],
+    'a bad oklch left as written' => [Color::convertToOklch(...), 'oklch(bright)'],
+    'a percent chroma' => [Color::convertToOklch(...), 'oklch(60% 10% 185)'],
+    'a none channel' => [Color::convertToOklch(...), 'oklch(0.6 none 185)'],
+    'an unparseable rgb()' => [Color::convertToRgb(...), 'rgb(foo)'],
+    'an unparseable hex given to convertToHex()' => [Color::convertToHex(...), '#zzzzzz'],
+    'a bare name' => [Color::convertToRgb(...), 'teal'],
 ]);

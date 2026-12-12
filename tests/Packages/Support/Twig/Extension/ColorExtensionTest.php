@@ -131,15 +131,12 @@ it('emits a :root override and no swap class for a redefined default, and nothin
         ->not->toContain('--sy-warning-');
 });
 
-it('strips a palette name to name characters and drops a value outside CSS colour syntax', function (): void {
-    $this::getContainer()->get(ColorManager::class)->register([
-        'bra"nd<' => array_replace(Color::Teal, [500 => 'oklch(0.5 0.1 20); } body { color: red']),
-    ]);
+it('strips a palette name to name characters', function (): void {
+    $this::getContainer()->get(ColorManager::class)->register(['bra"nd<' => Color::Teal]);
 
     $styles = new Crawler($this::getContainer()->get('twig')->createTemplate('{{ sylament_styles() }}')->render())->filter('style')->text();
 
-    expect($styles)->toContain('.sy-color-brand {', '--sy-brand-400: ' . Color::Teal[400] . ';', '--sy-brand-500: ;')
-        ->not->toContain('body')
+    expect($styles)->toContain('.sy-color-brand {', '--sy-brand-400: ' . Color::Teal[400] . ';')
         ->not->toContain('"')
         ->not->toContain('<');
 });

@@ -92,7 +92,7 @@ A palette you register under a name is one of three things:
 
 - **A palette constant** of `Sylament\Support\Colors\Color`, such as `Color::Teal`.
   The class holds the 26 palettes of Tailwind CSS's [Colors](https://tailwindcss.com/docs/colors), `Color::Slate` to `Color::Rose`, and `Color::Plum`, Sylament's own.
-- **One CSS color** in six-digit hex (`'#0d9488'`), comma-separated `rgb()` (`'rgb(13, 148, 136)'`) or `oklch()` with its lightness from 0 to 1 (`'oklch(0.6 0.1 185)'`, never `60%`).
+- **One CSS color** in three- or six-digit hex (`'#0d9488'`, `'#fff'`), `rgb()` with commas or spaces (`'rgb(13, 148, 136)'`, `'rgb(13 148 136)'`) or `oklch()` with its lightness from 0 to 1 or as a percentage (`'oklch(0.6 0.1 185)'`, `'oklch(60% 0.1 185)'`).
   Sylament generates a palette from it that keeps its hue, with a lightness and saturation of its own for each shade.
   The color you give is therefore not necessarily one of the shades.
 - **A shade map**, each shade to a color in any of those notations: `[50 => '#f0fdfa', 100 => '#ccfbf1', …, 950 => '#042f2e']`.

@@ -272,7 +272,8 @@ The shade 400 is the darkest it considers in dark mode.
 ## Measuring contrast
 
 `Sylament\Support\Colors\Color` measures the contrast that every policy uses.
-Each method takes a color as a six-digit hex string, an `rgb()` string or an `oklch()` string.
+Each method takes a color as a three- or six-digit hex string, an `rgb()` string or an `oklch()` string.
+A color a method cannot read throws an `InvalidArgumentException` naming it.
 The example tells whether white text reads on the shade 600 of a registered color.
 
 <Example name="customization/color-policies/brand-contrast" no-preview />
@@ -281,7 +282,7 @@ The example tells whether white text reads on the shade 600 of a registered colo
 | --- | --- |
 | `Color::convertToOklch()` | Returns a color as `oklch(L C H)`; an `oklch()` string passes through as it is |
 | `Color::convertToRgb()` | Returns a hex or `oklch()` color as `rgb(r, g, b)` |
-| `Color::convertToHex()` | Returns a color as a lowercase `#rrggbb` string |
+| `Color::convertToHex()` | Returns a color as a lowercase hex string; a hex color comes back as written, lowercased |
 | `Color::calculateContrastRatio()` | Returns the contrast ratio of two colors, from 1 to 21, in either order |
 | `Color::isTextContrastRatioAccessible()` | Tells whether the ratio of two colors reaches `Color::WCAG_AA_TEXT` |
 | `Color::isNonTextContrastRatioAccessible()` | Tells whether the ratio of two colors reaches `Color::WCAG_AA_NON_TEXT` |

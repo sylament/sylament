@@ -103,7 +103,7 @@ final class TemplateBlocks
     /**
      * @return list<string>
      */
-    private static function declaredBlocks(ModuleNode $module): array
+    public static function declaredBlocks(ModuleNode $module): array
     {
         return array_map(strval(...), array_keys(iterator_to_array($module->getNode('blocks'))));
     }

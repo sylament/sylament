@@ -67,7 +67,7 @@ final class RenderHookNames
      *
      * @throws LogicException for a constant, of any declared type, whose value is not a single-quoted literal, since the scan could not read it and would skip it silently
      */
-    private static function constants(string $packagesDirectory): array
+    public static function constants(string $packagesDirectory): array
     {
         $constants = [];
 

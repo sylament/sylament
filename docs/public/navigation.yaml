@@ -20,6 +20,7 @@
     - panels/global-search
     - panels/spa-mode
     - panels/plugins
+    - panels/testing
 - label: Live Components
   pages:
     - live-components/schemas

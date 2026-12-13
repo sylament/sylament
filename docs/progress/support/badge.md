@@ -100,7 +100,7 @@ The class is a new hook, the `sy-` form of `fi-badge-delete-btn-icon`; the butto
 Forms' select builds the same span into the chips it creates in the browser, as Filament's `select.js` does.
 
 Two smaller shifts ride with it.
-The accessible name is an `aria-label` on the button rather than Filament's `fi-sr-only` span, matching [`IconButton`](icon-button.md).
+The accessible name is an `aria-label` on the button rather than Filament's `fi-sr-only` span, matching [`IconButton`](icon-button.md), and the escaped-on-output caveat recorded on [icon-button.md](icon-button.md#a-string-labels-entities-stay-written-out-in-the-aria-label-where-filament-decodes-them) applies here too.
 And the glyph colour on a coloured badge reads the policy's `--sy-text` and `--sy-dark-text` slots at 50 % where Filament's stylesheet sets `text-color-700/50` and `text-color-300/50`: the slots are the shades `BadgeComponent` resolved for this palette, so reading them keeps the one contrast decision in the policy instead of re-fixing a shade in the stylesheet, [the policy layer](../../internals/styling.md#why-does-a-policy-pick-the-shade-instead-of-the-stylesheet) of the styling contract; an uncoloured badge keeps Filament's `text-gray-700/50` and `text-gray-300/50`.
 
 The hover and focus states hang off the button, not the glyph: Filament writes them as `hover:` / `focus-visible:` utilities on `.fi-badge-delete-btn-icon`, pseudo-classes on the glyph `<span>`, where ours reads `.sy-badge-delete-btn:hover > .sy-badge-delete-btn-icon` and its `:focus-visible` twin, recolouring the glyph to 75 %.

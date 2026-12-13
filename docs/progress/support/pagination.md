@@ -45,7 +45,7 @@ Filament's carrier is Laravel's `LengthAwarePaginator`, a framework class Sylame
 | --- | --- | --- | --- | --- |
 | `pagination_overview` | [`Pagination`](../../../packages/support/templates/components/Pagination/index.html.twig) | the record overview, from `paginator` | the `<span class="sy-pagination-overview">` of both arms of the `firstRecordNumber` test, in one block, always rendered | no |
 | `pagination_per_page` | [`Pagination`](../../../packages/support/templates/components/Pagination/index.html.twig) | the records-per-page select: `pageOptions`, `currentPerPage` and `currentPageOptionProperty` | the `<label class="sy-pagination-per-page">`, inside the test for more than one page option | no |
-| `pagination_items` | [`Pagination`](../../../packages/support/templates/components/Pagination/index.html.twig) | the page links: `paginator` and `extremeLinks` | the `<ol class="sy-pagination-items">`, inside `paginator.hasPages` | no |
+| `pagination_items` | [`Pagination`](../../../packages/support/templates/components/Pagination/index.html.twig) | the page links: `paginator`, `extremeLinks` and `pageAction` | the `<ol class="sy-pagination-items">`, inside `paginator.hasPages` | no |
 
 ## Details
 
@@ -164,7 +164,7 @@ A user migrating a Blade `$paginator->total()` has to rewrite it, which is the c
 Laravel's `render()` hands the view an `elements` array whose members are *either* a string (the ellipsis) *or* an associative array of page → URL, so the Blade template nests two loops and type-tests each element.
 `getPageWindow()` returns a flat `list<int|string>`, page numbers with `Paginator::GAP` (`…`) marking each elided range, and the Twig template is one loop with one `is same as(gap)` test.
 
-The nesting exists to carry **URLs**, which a live component does not have: every item here is a `gotoTablePage` live action carrying a page *number*, so the page → URL map would be a page → nothing map.
+The nesting exists to carry **URLs**, which a live component does not have: every item here is a live action, `gotoTablePage` unless `pageAction` names another, carrying a page *number*, so the page → URL map would be a page → nothing map.
 Flattening also puts the gap sentinel in one named place rather than leaving it as "whichever element happened to be a string".
 The window itself is Laravel's shape at `onEachSide(0)`, the setting Filament pins in `paginateTableQuery()`, reimplemented rather than inherited: under 8 pages every number, otherwise first-four or last-four with two caps at the far end, and the middle case capping both sides.
 

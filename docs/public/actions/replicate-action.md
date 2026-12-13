@@ -4,7 +4,7 @@ description: Let the user copy a record in a modal and save the copy as a new re
 ---
 
 `ReplicateAction` is a prebuilt action of the actions package (`sylament/actions`) that saves a copy of a record as a new record.
-It reads "Replicate" in the primary color, with an icon of two stacked squares in a table row and in a dropdown, and no icon anywhere else.
+It reads "Replicate" in the primary color, with an icon of two stacked squares in a table and in a dropdown, and none as a page's header action.
 Its modal's heading reads "Replicate" and the record's title, or the record's label when the table gives its records no title, as [Table](../tables/table.md#labeling-the-records) explains.
 Besides its heading, the modal holds only a "Replicate" button and a "Cancel" button.
 Replicating saves the copy and sends a "Replicated" [Notification](../notifications/notification.md).

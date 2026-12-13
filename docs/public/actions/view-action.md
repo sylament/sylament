@@ -4,7 +4,7 @@ description: Show a record in a modal whose form the user can read but not chang
 ---
 
 `ViewAction` is a prebuilt action of the actions package (`sylament/actions`) that shows a record in a modal the user can read but not change.
-It reads "View" in gray, with an eye icon in a table row and in a dropdown, and no icon anywhere else.
+It reads "View" in gray, with an eye icon in a table and in a dropdown, and none as a page's header action.
 Its modal's heading reads "View" and the record's title, or the record's label when the table gives its records no title, as [Table](../tables/table.md#labeling-the-records) explains.
 The modal holds a form filled from the record, with every field disabled, and a "Close" button.
 It has no submit button and sends no notification.

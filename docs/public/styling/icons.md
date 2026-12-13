@@ -17,7 +17,7 @@ The example gives an edit action Heroicons' pencil icon.
 It also gives one to a tab of [Tabs](../schemas/tabs.md#adding-an-icon-to-a-tab), and to a relation manager group, as [Relation managers](../panels/relation-managers.md#grouping-relation-managers-in-one-tab) explains.
 A panel's navigation item takes one, as [Navigation](../panels/navigation.md#adding-links-to-the-navigation) explains, and so does a navigation group, as [Navigation](../panels/navigation.md#ordering-and-labeling-the-groups) explains.
 [Action features](../actions/actions.md#drawing-the-action-as-a-button-or-a-link) explains the icon button, an action that draws only its icon.
-`tableIcon()` gives an action an icon that it draws only in a table, which is why the prebuilt View, Edit, Delete and Replicate actions draw none as a header action; an `icon()` overrides it.
+An action can also draw an icon only in a table, as [Action features](../actions/actions.md#drawing-an-icon-only-in-a-table) explains.
 
 An icon name is `<set>:<icon>`, such as `heroicons:calendar`, from any set [Iconify](https://icon-sets.iconify.design/) publishes.
 Heroicons, the set Sylament draws its own icons from, names each icon in four variants.

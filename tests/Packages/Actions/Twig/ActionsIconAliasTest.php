@@ -98,7 +98,11 @@ it("draws a modal's icon until an application registers one under the alias", fu
 it('keeps an icon an action is given over the alias', function (): void {
     $this::getContainer()->get(IconManager::class)->register([ActionsIconAlias::EDIT_ACTION => 'support:heart']);
 
-    expect($this->renderViewComponent(EditAction::make()->icon('support:star')))->toContainElement(SupportSelectors::BUTTON . ' svg', 'Star');
+    $table = Table::make(new class implements InteractsWithTable {
+        use HasTable;
+    });
+
+    expect($this->renderViewComponent(EditAction::make()->icon('support:star')->table($table)))->toContainElement(SupportSelectors::BUTTON . ' svg', 'Star');
 });
 
 it("draws an action's shipped icon on a panel page, the application's alias in its place, and the panel's own over both", function (): void {

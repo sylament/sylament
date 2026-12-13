@@ -81,6 +81,16 @@ The example draws a Preview link, an icon button with a trash icon and an In rev
 | --- | --- |
 | `extraAttributes()` | Adds HTML attributes to the trigger's element, and replaces those set before unless you pass `merge: true` |
 
+### Drawing an icon only in a table
+
+`tableIcon()` gives the action an icon that it draws only when it belongs to a table.
+That covers a row's action, the table's header, toolbar and empty state, and a row of a dropdown inside one.
+A page's header and a schema draw no icon for it, which is how the prebuilt View, Edit, Delete and Replicate actions are drawn.
+`icon()` wins over it, wherever the action goes.
+The example gives the Publish action of each row a paper airplane.
+
+<Example name="actions/actions/table-icon" record="Post" />
+
 ### Outlining the button
 
 `outlined()` draws the button with a ring and its label in the action's color, and no fill, as [Button](../support/button.md#outlining-the-button) explains.

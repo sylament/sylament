@@ -550,7 +550,7 @@ describe('preventFilePathTampering()', function (): void {
         $this->createLiveComponent(GuardedUploadForm::class, ['recordShape' => $recordShape])
             ->fillForm(['document' => 'other.png'])
             ->call('save')
-            ->assertHasFormErrors(['document' => 'The submitted file path is not authorised.']);
+            ->assertHasFormErrors(['document' => 'The submitted file path is not authorized.']);
 
         $owned = $this->createLiveComponent(GuardedUploadForm::class, ['recordShape' => $recordShape])
             ->fillForm(['document' => GuardedUploadForm::OWNED])
@@ -558,7 +558,7 @@ describe('preventFilePathTampering()', function (): void {
 
         $authorisesOwned
             ? $owned->assertHasNoFormErrors()
-            : $owned->assertHasFormErrors(['document' => 'The submitted file path is not authorised.']);
+            : $owned->assertHasFormErrors(['document' => 'The submitted file path is not authorized.']);
     })->with([
         'an array record' => ['array', true],
         'an object record' => ['object', true],
@@ -570,7 +570,7 @@ describe('preventFilePathTampering()', function (): void {
         $this->createLiveComponent(GuardedUploadForm::class, ['recordShape' => 'object'])
             ->fillForm(['shared' => GuardedUploadForm::OWNED])
             ->call('save')
-            ->assertHasFormErrors(['shared' => 'The submitted file path is not authorised.']);
+            ->assertHasFormErrors(['shared' => 'The submitted file path is not authorized.']);
     });
 
     it('admits a path its own callback allows, and passes any path on a field without the gate', function (): void {
@@ -580,7 +580,7 @@ describe('preventFilePathTampering()', function (): void {
             ->assertHasNoFormErrors()
             ->fillForm(['shared' => 'private/a.png'])
             ->call('save')
-            ->assertHasFormErrors(['shared' => 'The submitted file path is not authorised.']);
+            ->assertHasFormErrors(['shared' => 'The submitted file path is not authorized.']);
     });
 
     it("stores the field's own upload at save and lets the browser remove one, deleting its temporary file", function (): void {

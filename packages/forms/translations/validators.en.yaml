@@ -3,7 +3,7 @@
 'Only one item may be selected.': 'Only one item may be selected.'
 'The file is too small ({{ size }} {{ suffix }}). Minimum size is {{ limit }} {{ suffix }}.': 'The file is too small ({{ size }} {{ suffix }}). Minimum size is {{ limit }} {{ suffix }}.'
 'The selected value does not exist.': 'The selected value does not exist.'
-'The submitted file path is not authorised.': 'The submitted file path is not authorised.'
+'The submitted file path is not authorized.': 'The submitted file path is not authorized.'
 'This value cannot be combined with {{ others }}.': 'This value cannot be combined with {{ others }}.'
 'This value has a format that is not allowed.': 'This value has a format that is not allowed.'
 'This value is already taken.': 'This value is already taken.'

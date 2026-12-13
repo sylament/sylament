@@ -836,7 +836,7 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
 
             foreach (wrap($value) as $file) {
                 if (is_string($file) && ! TemporaryUploads::isToken($file) && ! $this->isFilePathAuthorized($file, $originalPaths)) {
-                    $context->buildViolation('The submitted file path is not authorised.')->addViolation();
+                    $context->buildViolation('The submitted file path is not authorized.')->addViolation();
 
                     return;
                 }
@@ -1045,7 +1045,7 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
 
     /**
      * Browser-callable. Removes one entry from state, deleting the bytes when the entry is one of
-     * our temporary uploads. Under the tampering gate an unauthorised *path* is refused — but our
+     * our temporary uploads. Under the tampering gate an unauthorized *path* is refused — but our
      * own tokens are excluded from that test, because a freshly minted token is never among the
      * record's original paths and the gate would otherwise refuse the user's own upload and leak
      * the temporary file.

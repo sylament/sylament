@@ -133,7 +133,7 @@ The example rewords the message `same()` and `confirmed()` show, and `{{ other }
 | `Only one item may be selected.` | `distinct()` on a `Checkbox` or `Toggle` of a repeater, when another item is ticked. |
 | `The file is too small ({{ size }} {{ suffix }}). Minimum size is {{ limit }} {{ suffix }}.` | [`minSize()`](../forms/file-upload.md#limiting-the-file-size) on a `FileUpload`, when a file is smaller. `{{ suffix }}` holds `KiB`. |
 | `The selected value does not exist.` | [`exists()`](../forms/validation.md#checking-the-database), when no record holds the value. |
-| `The submitted file path is not authorised.` | [`preventFilePathTampering()`](../forms/file-upload.md#preventing-file-path-tampering), when a submitted path is not one the record holds. Only the catalogue changes it. |
+| `The submitted file path is not authorized.` | [`preventFilePathTampering()`](../forms/file-upload.md#preventing-file-path-tampering), when a submitted path is not one the record holds. Only the catalogue changes it. |
 | `This value cannot be combined with {{ others }}.` | [`prohibits()`](../forms/validation.md#prohibiting-a-value), when the field and a field it prohibits are filled. `{{ others }}` holds the labels of the filled fields. |
 | `This value has a format that is not allowed.` | [`notRegex()`](../forms/validation.md#matching-a-regex), when the value matches the pattern. |
 | `This value is already taken.` | `unique()`, when another record holds the value. |

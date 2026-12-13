@@ -97,7 +97,7 @@ describe('existsLike()', function (): void {
     })->with([
         'two scalars' => [
             fn(): array => [new Terrace(1, 1), new Terrace(1, 2), []],
-            'EXISTS (SELECT sy_x0.estate FROM %s sy_x0 JOIN sy_x0.seedlings sy_x0_0 WHERE sy_x0.estate = owner.estate AND sy_x0.number = owner.number AND sy_x0_0.name LIKE :sylament_search_0)',
+            "EXISTS (SELECT sy_x0.estate FROM %s sy_x0 JOIN sy_x0.seedlings sy_x0_0 WHERE sy_x0.estate = owner.estate AND sy_x0.number = owner.number AND sy_x0_0.name LIKE :sylament_search_0 ESCAPE '!')",
         ],
         'an association and a scalar' => [
             function (): array {
@@ -105,7 +105,7 @@ describe('existsLike()', function (): void {
 
                 return [new Allotment($garden, 1), new Allotment($garden, 2), [$garden]];
             },
-            'EXISTS (SELECT IDENTITY(sy_x0.garden) FROM %s sy_x0 JOIN sy_x0.seedlings sy_x0_0 WHERE sy_x0.garden = owner.garden AND sy_x0.number = owner.number AND sy_x0_0.name LIKE :sylament_search_0)',
+            "EXISTS (SELECT IDENTITY(sy_x0.garden) FROM %s sy_x0 JOIN sy_x0.seedlings sy_x0_0 WHERE sy_x0.garden = owner.garden AND sy_x0.number = owner.number AND sy_x0_0.name LIKE :sylament_search_0 ESCAPE '!')",
         ],
         'one association alone' => [
             function (): array {
@@ -114,7 +114,7 @@ describe('existsLike()', function (): void {
 
                 return [new GreenhouseVent($greenhouse), new GreenhouseVent($other), [$greenhouse, $other]];
             },
-            'EXISTS (SELECT IDENTITY(sy_x0.greenhouse) FROM %s sy_x0 JOIN sy_x0.seedlings sy_x0_0 WHERE sy_x0.greenhouse = owner.greenhouse AND sy_x0_0.name LIKE :sylament_search_0)',
+            "EXISTS (SELECT IDENTITY(sy_x0.greenhouse) FROM %s sy_x0 JOIN sy_x0.seedlings sy_x0_0 WHERE sy_x0.greenhouse = owner.greenhouse AND sy_x0_0.name LIKE :sylament_search_0 ESCAPE '!')",
         ],
     ]);
 });
@@ -129,9 +129,9 @@ describe('a related field holding no character data', function (): void {
 
         $like = static fn(string $exists): string => mb_substr($exists, mb_strrpos($exists, ' AND ') + 5, -1);
 
-        expect($like($exists($this->platformEntityManager(TestPlatform::PostgreSql))))->toBe("CONCAT(sy_x0_0.id, '') LIKE :sylament_search_0")
-            ->and($like($exists($this->platformEntityManager(TestPlatform::MySql))))->toBe('sy_x0_0.id LIKE :sylament_search_0')
-            ->and($like($exists($this->platformEntityManager(TestPlatform::Sqlite))))->toBe('sy_x0_0.id LIKE :sylament_search_0');
+        expect($like($exists($this->platformEntityManager(TestPlatform::PostgreSql))))->toBe("CONCAT(sy_x0_0.id, '') LIKE :sylament_search_0 ESCAPE '!'")
+            ->and($like($exists($this->platformEntityManager(TestPlatform::MySql))))->toBe("sy_x0_0.id LIKE :sylament_search_0 ESCAPE '!'")
+            ->and($like($exists($this->platformEntityManager(TestPlatform::Sqlite))))->toBe("sy_x0_0.id LIKE :sylament_search_0 ESCAPE '!'");
     });
 
     it('matches a root by a related integer on every platform', function (): void {

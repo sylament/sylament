@@ -74,6 +74,23 @@ describe('the global search', function (): void {
             ->assertCanNotSeeTableRecords([$lampRed]);
     });
 
+    it('matches a _ or a % the user types as the character, not as a wildcard', function (): void {
+        $this->seed(
+            $underscored = new Larder('Symfony_kit'),
+            $suffixed = new Larder('Testing a Symfony application'),
+            $percent = new Larder('100% Symfony'),
+            $plain = new Larder('Symfony app'),
+        );
+
+        $this->createLiveComponent(SearchableLarderTable::class)
+            ->searchTable('Symfony_')
+            ->assertCanSeeTableRecords([$underscored])
+            ->assertCanNotSeeTableRecords([$suffixed, $plain, $percent])
+            ->searchTable('%')
+            ->assertCanSeeTableRecords([$percent])
+            ->assertCanNotSeeTableRecords([$underscored, $suffixed, $plain]);
+    });
+
     it('leaves the whole search to a searchUsing() closure, reading neither the columns nor the extra columns', function (): void {
         $acme = new Product('Acme');
         $redLamp = new Larder('Red Lamp');

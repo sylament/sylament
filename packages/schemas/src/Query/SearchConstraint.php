@@ -26,16 +26,17 @@ final class SearchConstraint
         $operand = $isPostgreSql && self::holdsNoCharacterData($query, $path, $class) ? "CONCAT({$path}, '')" : $path;
 
         $parameter = 'sylament_search_' . count($query->getParameters());
+        $escaped = strtr($search, ['!' => '!!', '[' => '![', '%' => '!%', '_' => '!_']);
 
         if ($caseInsensitive) {
-            $query->setParameter($parameter, '%' . mb_strtolower($search) . '%');
+            $query->setParameter($parameter, '%' . mb_strtolower($escaped) . '%');
 
-            return $query->expr()->like("LOWER({$operand})", ":{$parameter}");
+            return $query->expr()->like("LOWER({$operand})", ":{$parameter} ESCAPE '!'");
         }
 
-        $query->setParameter($parameter, '%' . $search . '%');
+        $query->setParameter($parameter, '%' . $escaped . '%');
 
-        return $query->expr()->like($operand, ":{$parameter}");
+        return $query->expr()->like($operand, ":{$parameter} ESCAPE '!'");
     }
 
     /**

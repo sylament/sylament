@@ -67,8 +67,8 @@ it('folds case as forceSearchCaseInsensitive() says, and as its platform does wh
         return (string) $group;
     };
 
-    expect($like(TestPlatform::PostgreSql, null))->toBe('LOWER(product.name) LIKE :sylament_search_0')
-        ->and($like(TestPlatform::MySql, null))->toBe('product.name LIKE :sylament_search_0')
-        ->and($like(TestPlatform::MySql, true))->toBe('LOWER(product.name) LIKE :sylament_search_0')
-        ->and($like(TestPlatform::PostgreSql, false))->toBe('product.name LIKE :sylament_search_0');
+    expect($like(TestPlatform::PostgreSql, null))->toBe("LOWER(product.name) LIKE :sylament_search_0 ESCAPE '!'")
+        ->and($like(TestPlatform::MySql, null))->toBe("product.name LIKE :sylament_search_0 ESCAPE '!'")
+        ->and($like(TestPlatform::MySql, true))->toBe("LOWER(product.name) LIKE :sylament_search_0 ESCAPE '!'")
+        ->and($like(TestPlatform::PostgreSql, false))->toBe("product.name LIKE :sylament_search_0 ESCAPE '!'");
 });

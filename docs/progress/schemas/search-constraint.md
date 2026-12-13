@@ -17,7 +17,7 @@ Tables' [`Query\SearchConstraint`](../../../packages/tables/src/Query/SearchCons
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`like()`](../../../packages/schemas/src/Query/SearchConstraint.php) — a parameter-bound `LIKE` or `LOWER(...) LIKE` comparison | — | done | — | [semantics](#case-insensitivity-defaults-off-the-querys-platform-not-a-fixed-choice) · [semantics](#a-field-that-holds-no-character-data-is-cast-to-text-on-postgresql) · [semantics](#a-search-term-is-not-escaped-for-like) |
+| [`like()`](../../../packages/schemas/src/Query/SearchConstraint.php) — a parameter-bound `LIKE` or `LOWER(...) LIKE` comparison | — | done | — | [semantics](#case-insensitivity-defaults-off-the-querys-platform-not-a-fixed-choice) · [semantics](#a-field-that-holds-no-character-data-is-cast-to-text-on-postgresql) · [semantics](#a-search-term-is-escaped-so--and-_-match-themselves) |
 | [`QueryAliases::classOf()` / `isFetchJoinedCollection()`](../../../packages/schemas/src/Query/QueryAliases.php) — the entity an alias stands for, and whether it is a fetch-joined collection | — | done | — | [semantics](#a-field-that-holds-no-character-data-is-cast-to-text-on-postgresql) |
 
 ## Semantics
@@ -47,9 +47,12 @@ Tables' [`Query\JoinCardinality`](../../../packages/tables/src/Query/JoinCardina
 Filament's helper also double-quotes each segment of the column name and spells a JSON path with `->`/`->>`; neither has a counterpart, because a DQL path is `alias.field` against mapped metadata and JSON access is not in the DQL grammar.
 A search the cast cannot serve takes `searchable(query:)` on the column, which hands the closure the builder, or `searchUsing()` on the table, which replaces the whole assembly.
 
-### A search term is not escaped for `LIKE`
+### A search term is escaped, so `%` and `_` match themselves
 
-The bound parameter is `'%' . $search . '%'`, so `%` and `_` typed by the user stay wildcards: searching `a_c` matches `abc`, and searching `%` matches every row with a non-null value in the searched column.
-This is Filament's behaviour exactly: its `generate_search_term_expression()` lowercases and returns, and the call sites interpolate `"%{$search}%"`, so the port keeps it rather than changing what a migrating search matches.
-It is a usability quirk and not an injection risk, because the term is a bound parameter on both sides, never concatenated into DQL.
-Escaping it needs a `LIKE … ESCAPE` clause, which the DQL grammar supports, plus a per-platform choice of escape character, and it changes matching for every existing search, so it would land as an opt-in beside `forceSearchCaseInsensitive()`, not as a silent fix.
+`like()` doubles `!` and prefixes `[`, `%` and `_` with `!` in the term before it wraps the term in `%…%`, and the comparison carries `ESCAPE '!'`, so searching `a_c` matches `a_c` and not `abc`, and searching `%` matches the rows that hold a percent sign.
+That is Filament's `generate_search_pattern()` with its `!` escape on a supported driver, which `apply_search_constraint()` pairs with `escape '!'`, and every search site reaches it through this method: a table's column and global search, `Select`, `AttachAction`, `AssociateAction`, a relation search through tables' `RelationConstraint` and the panels' global search.
+The `[` is escaped because SQL Server reads it as the start of a character class, which `ESCAPE` also covers.
+The escape is applied before the case fold, and the folded arm lowers the escaped term, which leaves `!` untouched.
+Filament's backslash form for a driver it does not support has no counterpart, because every platform Doctrine runs `LIKE … ESCAPE` on.
+The term is a bound parameter either way, so the escape decides what a character matches and not whether the query is safe.
+A search that needs a wildcard takes `searchable(query:)` on the column, which hands the closure the builder, or `searchUsing()` on the table, which replaces the whole assembly.

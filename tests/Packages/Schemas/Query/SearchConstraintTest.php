@@ -32,18 +32,28 @@ describe('like()', function (): void {
             ->and($query->getParameter('sylament_search_1')?->getValue())->toBe('%c%');
     });
 
-    it('keeps a % and an _ the user types as wildcards, and a quote as a character like any other', function (string $search, array $expected): void {
-        $this->seed(new Product('abc'), new Product('xyz'));
+    it('matches a %, an _, a ! and a [ the user types as the characters they are, and a quote like any other', function (string $search, array $expected): void {
+        $this->seed(new Product('abc'), new Product('a_c'), new Product('50%'), new Product('wow!'), new Product('[x]'), new Product('xyz'));
 
         $query = $this->entityManager()->createQueryBuilder()->select('product.name')->from(Product::class, 'product')->orderBy('product.name');
         $query->where(SearchConstraint::like($query, 'product.name', $search, forceCaseInsensitive: null));
 
         expect($query->getQuery()->getSingleColumnResult())->toBe($expected);
     })->with([
-        'an underscore' => ['a_c', ['abc']],
-        'a percent sign' => ['%', ['abc', 'xyz']],
+        'an underscore' => ['a_c', ['a_c']],
+        'a percent sign' => ['%', ['50%']],
+        'an exclamation mark' => ['!', ['wow!']],
+        'an opening bracket' => ['[x', ['[x]']],
         'a quote' => ["a'c", []],
     ]);
+
+    it('escapes the characters LIKE reads as wildcards with the escape character it declares, bound as one parameter', function (): void {
+        $query = $this->entityManager()->createQueryBuilder()->select('product.name')->from(Product::class, 'product');
+        $comparison = SearchConstraint::like($query, 'product.name', '!a_[b]%', forceCaseInsensitive: false);
+
+        expect((string) $comparison)->toBe("product.name LIKE :sylament_search_0 ESCAPE '!'")
+            ->and($query->getParameter('sylament_search_0')?->getValue())->toBe('%!!a!_![b]!%%');
+    });
 });
 
 describe('case folding', function (): void {
@@ -55,11 +65,11 @@ describe('case folding', function (): void {
             return [(string) $comparison, $query->getParameter('sylament_search_0')?->getValue()];
         };
 
-        expect($like(TestPlatform::PostgreSql, null))->toBe(['LOWER(product.name) LIKE :sylament_search_0', '%abc%'])
-            ->and($like(TestPlatform::MySql, null))->toBe(['product.name LIKE :sylament_search_0', '%ABC%'])
-            ->and($like(TestPlatform::Sqlite, null))->toBe(['product.name LIKE :sylament_search_0', '%ABC%'])
-            ->and($like(TestPlatform::MySql, true))->toBe(['LOWER(product.name) LIKE :sylament_search_0', '%abc%'])
-            ->and($like(TestPlatform::PostgreSql, false))->toBe(['product.name LIKE :sylament_search_0', '%ABC%']);
+        expect($like(TestPlatform::PostgreSql, null))->toBe(["LOWER(product.name) LIKE :sylament_search_0 ESCAPE '!'", '%abc%'])
+            ->and($like(TestPlatform::MySql, null))->toBe(["product.name LIKE :sylament_search_0 ESCAPE '!'", '%ABC%'])
+            ->and($like(TestPlatform::Sqlite, null))->toBe(["product.name LIKE :sylament_search_0 ESCAPE '!'", '%ABC%'])
+            ->and($like(TestPlatform::MySql, true))->toBe(["LOWER(product.name) LIKE :sylament_search_0 ESCAPE '!'", '%abc%'])
+            ->and($like(TestPlatform::PostgreSql, false))->toBe(["product.name LIKE :sylament_search_0 ESCAPE '!'", '%ABC%']);
     });
 
     it('matches a term typed in another case as each platform compares it', function (): void {
@@ -88,19 +98,19 @@ describe('non-character fields', function (): void {
 
         expect([(string) $folded, (string) $exact])->toBe($expected);
     })->with([
-        'an integer' => [Tally::class, 'count', ["LOWER(CONCAT(sample.count, '')) LIKE :sylament_search_0", "CONCAT(sample.count, '') LIKE :sylament_search_1"]],
-        'a boolean' => [ColumnKindSample::class, 'flagged', ["LOWER(CONCAT(sample.flagged, '')) LIKE :sylament_search_0", "CONCAT(sample.flagged, '') LIKE :sylament_search_1"]],
-        'a guid' => [ColumnKindSample::class, 'token', ["LOWER(CONCAT(sample.token, '')) LIKE :sylament_search_0", "CONCAT(sample.token, '') LIKE :sylament_search_1"]],
-        'a date and time' => [ColumnKindSample::class, 'loggedAt', ["LOWER(CONCAT(sample.loggedAt, '')) LIKE :sylament_search_0", "CONCAT(sample.loggedAt, '') LIKE :sylament_search_1"]],
-        'text' => [ColumnKindSample::class, 'body', ['LOWER(sample.body) LIKE :sylament_search_0', 'sample.body LIKE :sylament_search_1']],
-        'a string' => [Product::class, 'name', ['LOWER(sample.name) LIKE :sylament_search_0', 'sample.name LIKE :sylament_search_1']],
+        'an integer' => [Tally::class, 'count', ["LOWER(CONCAT(sample.count, '')) LIKE :sylament_search_0 ESCAPE '!'", "CONCAT(sample.count, '') LIKE :sylament_search_1 ESCAPE '!'"]],
+        'a boolean' => [ColumnKindSample::class, 'flagged', ["LOWER(CONCAT(sample.flagged, '')) LIKE :sylament_search_0 ESCAPE '!'", "CONCAT(sample.flagged, '') LIKE :sylament_search_1 ESCAPE '!'"]],
+        'a guid' => [ColumnKindSample::class, 'token', ["LOWER(CONCAT(sample.token, '')) LIKE :sylament_search_0 ESCAPE '!'", "CONCAT(sample.token, '') LIKE :sylament_search_1 ESCAPE '!'"]],
+        'a date and time' => [ColumnKindSample::class, 'loggedAt', ["LOWER(CONCAT(sample.loggedAt, '')) LIKE :sylament_search_0 ESCAPE '!'", "CONCAT(sample.loggedAt, '') LIKE :sylament_search_1 ESCAPE '!'"]],
+        'text' => [ColumnKindSample::class, 'body', ["LOWER(sample.body) LIKE :sylament_search_0 ESCAPE '!'", "sample.body LIKE :sylament_search_1 ESCAPE '!'"]],
+        'a string' => [Product::class, 'name', ["LOWER(sample.name) LIKE :sylament_search_0 ESCAPE '!'", "sample.name LIKE :sylament_search_1 ESCAPE '!'"]],
     ]);
 
     it('leaves a field that holds no character data uncast on MySQL and SQLite', function (TestPlatform $platform): void {
         $query = $this->platformEntityManager($platform)->createQueryBuilder()->select('sample')->from(ColumnKindSample::class, 'sample');
 
-        expect((string) SearchConstraint::like($query, 'sample.flagged', '1', forceCaseInsensitive: true))->toBe('LOWER(sample.flagged) LIKE :sylament_search_0')
-            ->and((string) SearchConstraint::like($query, 'sample.loggedAt', '1', forceCaseInsensitive: false))->toBe('sample.loggedAt LIKE :sylament_search_1');
+        expect((string) SearchConstraint::like($query, 'sample.flagged', '1', forceCaseInsensitive: true))->toBe("LOWER(sample.flagged) LIKE :sylament_search_0 ESCAPE '!'")
+            ->and((string) SearchConstraint::like($query, 'sample.loggedAt', '1', forceCaseInsensitive: false))->toBe("sample.loggedAt LIKE :sylament_search_1 ESCAPE '!'");
     })->with([
         'MySQL' => [TestPlatform::MySql],
         'SQLite' => [TestPlatform::Sqlite],
@@ -120,11 +130,11 @@ describe('non-character fields', function (): void {
             (string) SearchConstraint::like($query, 'subselected.count', '1', forceCaseInsensitive: false),
             (string) SearchConstraint::like($query, 'LENGTH(wagon.cargo)', '1', forceCaseInsensitive: false),
         ])->toBe([
-            "CONCAT(convoy.id, '') LIKE :sylament_search_0",
-            "CONCAT(tally.count, '') LIKE :sylament_search_1",
-            "CONCAT(subselected.count, '') LIKE :sylament_search_2",
-            'subselected.count LIKE :sylament_search_3',
-            'LENGTH(wagon.cargo) LIKE :sylament_search_4',
+            "CONCAT(convoy.id, '') LIKE :sylament_search_0 ESCAPE '!'",
+            "CONCAT(tally.count, '') LIKE :sylament_search_1 ESCAPE '!'",
+            "CONCAT(subselected.count, '') LIKE :sylament_search_2 ESCAPE '!'",
+            "subselected.count LIKE :sylament_search_3 ESCAPE '!'",
+            "LENGTH(wagon.cargo) LIKE :sylament_search_4 ESCAPE '!'",
         ]);
     });
 

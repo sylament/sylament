@@ -105,7 +105,7 @@ So `RelationConstraint::existsLike()` builds a subselect re-rooted on the *same*
 
 ```
 EXISTS (SELECT sy_x0.id FROM Song sy_x0 JOIN sy_x0.genres sy_x0_0
-        WHERE sy_x0.id = s.id AND sy_x0_0.name LIKE :sylament_search_0)
+        WHERE sy_x0.id = s.id AND sy_x0_0.name LIKE :sylament_search_0 ESCAPE '!')
 ```
 
 Filament reaches the same SQL shape from the other direction — `whereRelation` is `whereHas`, which Eloquent compiles to `exists (select …)` — so this is a faithful port rather than a divergence, and it earns a note only because three of its details look like choices and are constraints.

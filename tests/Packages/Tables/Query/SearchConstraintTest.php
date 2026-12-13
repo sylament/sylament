@@ -19,9 +19,9 @@ describe('forColumn()', function (): void {
         $seedlings = SearchConstraint::forColumn($gardens, 'seedlings.name', 'oak', forceCaseInsensitive: false);
 
         expect($name)->toBeInstanceOf(Comparison::class)
-            ->and((string) $name)->toBe('cutting.name LIKE :sylament_search_0')
-            ->and((string) $nursery)->toBe('cutting.origin.nursery LIKE :sylament_search_1')
-            ->and($seedlings)->toBe(sprintf('EXISTS (SELECT sy_x0.id FROM %s sy_x0 JOIN sy_x0.seedlings sy_x0_0 WHERE sy_x0.id = garden.id AND sy_x0_0.name LIKE :sylament_search_0)', Garden::class));
+            ->and((string) $name)->toBe("cutting.name LIKE :sylament_search_0 ESCAPE '!'")
+            ->and((string) $nursery)->toBe("cutting.origin.nursery LIKE :sylament_search_1 ESCAPE '!'")
+            ->and($seedlings)->toBe(sprintf("EXISTS (SELECT sy_x0.id FROM %s sy_x0 JOIN sy_x0.seedlings sy_x0_0 WHERE sy_x0.id = garden.id AND sy_x0_0.name LIKE :sylament_search_0 ESCAPE '!')", Garden::class));
     });
 });
 
@@ -51,9 +51,9 @@ describe('a head shared with a join alias', function (): void {
             (string) SearchConstraint::forColumn($query, 'siblings.name', 'oak', forceCaseInsensitive: false),
             (string) SearchConstraint::forColumn($query, 'product.name', 'lamp', forceCaseInsensitive: false),
         ])->toBe([
-            'garden.name LIKE :sylament_search_0',
-            'siblings.name LIKE :sylament_search_1',
-            'product.name LIKE :sylament_search_2',
+            "garden.name LIKE :sylament_search_0 ESCAPE '!'",
+            "siblings.name LIKE :sylament_search_1 ESCAPE '!'",
+            "product.name LIKE :sylament_search_2 ESCAPE '!'",
         ]);
     });
 

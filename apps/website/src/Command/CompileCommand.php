@@ -240,7 +240,7 @@ final class CompileCommand extends Command
     }
 
     /**
-     * The served kernel registers every concrete class under `fixtures/` and walks its parents at
+     * The served kernel registers the concrete classes under `fixtures/` and walks their parents at
      * warmup, so one that extends PHPUnit's `TestCase` would fatal in the `--no-dev` image.
      */
     private function checkFixturesLoadInProduction(): void

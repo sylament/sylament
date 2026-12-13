@@ -27,6 +27,8 @@ use Symfony\Component\Uid\Uuid;
 use Symfony\Contracts\Service\Attribute\Required;
 use Twig\Markup;
 
+use function Sylament\Support\except;
+
 class Notification extends ViewComponent
 {
     use HasActions;
@@ -153,10 +155,7 @@ class Notification extends ViewComponent
         $templateData = $data['templateData'] ?? [];
 
         if (is_array($templateData)) {
-            $static->templateData(array_diff_key($templateData, array_flip([
-                ...array_keys($static->getExtraTemplateData()),
-                'component',
-            ])));
+            $static->templateData(except($templateData, [...array_keys($static->getExtraTemplateData()), 'component']));
         }
 
         $actions = $data['actions'] ?? [];

@@ -129,7 +129,7 @@ The example sends the user to a review queue after the Approve action and leaves
 
 | Method | What it does |
 | --- | --- |
-| `getDefaultActionFailureRedirectUrl()` | Answers the URL after an action whose closure called `failure()`, unless the action sets its own `failureRedirectUrl()`. |
+| `getDefaultActionFailureRedirectUrl()` | Answers the URL after an action whose closure called `failure()`, unless the action sets its own `failureRedirectUrl()` or its closure calls `redirect()`. |
 | `getDefaultActionUrl()` | Answers the URL an action with no `url()` and no `modal()` links to, as [Action features](../actions/actions.md#opening-a-url) explains. The action then draws as a link and never mounts, so `requiresConfirmation()` opens nothing. Answer only for the actions that link. |
 
 ## Replacing the mounted action

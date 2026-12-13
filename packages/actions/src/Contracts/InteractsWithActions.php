@@ -71,13 +71,15 @@ interface InteractsWithActions
 
     /**
      * The URL a successful action redirects to when it carries no
-     * `successRedirectUrl()` of its own — null when the host has none.
+     * `successRedirectUrl()` of its own and its closure made no `redirect()`
+     * — null when the host has none.
      */
     public function getDefaultActionSuccessRedirectUrl(Action $action): ?string;
 
     /**
      * The URL a failed action redirects to when it carries no
-     * `failureRedirectUrl()` of its own — null when the host has none.
+     * `failureRedirectUrl()` of its own and its closure made no `redirect()`
+     * — null when the host has none.
      */
     public function getDefaultActionFailureRedirectUrl(Action $action): ?string;
 

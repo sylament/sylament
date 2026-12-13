@@ -23,7 +23,7 @@ $config->ignoreErrorsOnPackages(array_keys($manifest['suggest'] ?? []), [ErrorTy
 $config->ignoreErrorsOnPackages(['laravel/framework', 'league/csv'], [ErrorType::SHADOW_DEPENDENCY]);
 
 // Requirements no PHP symbol shows: a catalogue's loader and formatter, a template's tags, filters and functions, the
-// service tags and services only a bundle collects or owns, the JavaScript a dist file imports, a polyfill, and panels' requirement of every
+// service tags only a bundle collects, the JavaScript a dist file imports, a polyfill, and panels' requirement of every
 // package.
 $config->ignoreErrorsOnExtension('ext-intl', [ErrorType::UNUSED_DEPENDENCY]);
 $config->ignoreErrorsOnPackages([

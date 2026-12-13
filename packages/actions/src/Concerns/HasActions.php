@@ -56,6 +56,11 @@ trait HasActions
     protected int $mountActionNestingLevel = 0;
 
     /**
+     * @internal
+     */
+    protected bool $hasRenderedActionModals = false;
+
+    /**
      * @var array<string, Action>
      */
     protected array $cachedActions = [];
@@ -808,6 +813,22 @@ trait HasActions
         $action->liveComponent($this);
 
         return $this->cachedActions[$action->getName()] = $action;
+    }
+
+    /**
+     * @internal
+     */
+    public function markActionModalsRendered(): void
+    {
+        $this->hasRenderedActionModals = true;
+    }
+
+    /**
+     * @internal
+     */
+    public function hasRenderedActionModals(): bool
+    {
+        return $this->hasRenderedActionModals;
     }
 
     public function getActionsHostId(): string

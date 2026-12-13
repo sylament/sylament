@@ -14,7 +14,7 @@ owns:
 # SylamentActionsBundle (actions)
 
 [`Sylament\Actions\SylamentActionsBundle`](../../../packages/actions/src/SylamentActionsBundle.php) ports Filament's [`ActionsServiceProvider`](../../../vendor/filament/actions/src/ActionsServiceProvider.php): Spatie's `PackageServiceProvider` lifecycle becomes a Symfony `AbstractBundle` through [`SylamentBundle`](../../../packages/support/src/SylamentBundle.php).
-`loadExtension()` registers every action class, the host-side [`Modals`](../../../packages/actions/src/Twig/Components/Modals.php) component and the [`ActionExtension`](../../../packages/actions/src/Twig/Extension/ActionExtension.php) as services, none of which Filament's provider binds, and `prependExtension()` maps `assets/dist` into AssetMapper as `@sylament/actions`, which is what makes the built dispatch controller reachable at all.
+`loadExtension()` registers every action class, the host-side [`Modals`](../../../packages/actions/src/Twig/Components/Modals.php) component, the [`ActionExtension`](../../../packages/actions/src/Twig/Extension/ActionExtension.php) and the [`ModalsRequirementListener`](../../../packages/actions/src/Twig/ModalsRequirementListener.php) as services, none of which Filament's provider binds, and `prependExtension()` maps `assets/dist` into AssetMapper as `@sylament/actions`, which is what makes the built dispatch controller reachable at all.
 
 ## Surface
 

@@ -52,6 +52,7 @@ The root element prints `attributes`, which Symfony UX requires on a Live Compon
 An action that sends a notification, such as one with `successNotificationTitle()` as [Action features](../actions/actions.md#sending-a-success-notification) explains, needs the notifications tag on the page, as [Notification](../notifications/notification.md#showing-notifications-on-a-page) explains.
 
 `<twig:SylamentActions:Modals />` draws the modal of the action the user mounts, so an action that opens a modal needs it.
+Without it, mounting such an action throws a `LogicException`.
 Write it once in the template, because a second tag draws every modal again with the same ids.
 The tag finds the component it sits in, also inside the body of a `<twig:>` tag.
 The example renders the post's title, the Publish action and the tag.

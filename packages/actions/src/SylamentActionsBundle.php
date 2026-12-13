@@ -6,11 +6,13 @@ namespace Sylament\Actions;
 
 use Sylament\Actions\Testing\ExceptionRecorder;
 use Sylament\Actions\Twig\Extension\ActionExtension;
+use Sylament\Actions\Twig\ModalsRequirementListener;
 use Sylament\Support\DependencyInjection\Compiler\RemoveTestOnlyServicesPass;
 use Sylament\Support\SylamentBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\UX\TwigComponent\Event\PostRenderEvent;
 
 class SylamentActionsBundle extends SylamentBundle
 {
@@ -22,6 +24,7 @@ class SylamentActionsBundle extends SylamentBundle
         $this->configureComponents($configurator);
         $this->configureTwigComponents($configurator);
         $this->configureTwigExtensions($configurator);
+        $this->configureModalsRequirement($configurator);
         $this->configureTesting($configurator);
     }
 
@@ -68,6 +71,16 @@ class SylamentActionsBundle extends SylamentBundle
             ->set('sylament_actions.action_extension', ActionExtension::class)
             ->autowire()
             ->tag('twig.extension');
+    }
+
+    private function configureModalsRequirement(ContainerConfigurator $configurator): void
+    {
+        $configurator->services()
+            ->set(ModalsRequirementListener::class)
+            ->tag('kernel.event_listener', [
+                'event' => PostRenderEvent::class,
+                'method' => 'onPostRender',
+            ]);
     }
 
     private function configureTesting(ContainerConfigurator $configurator): void

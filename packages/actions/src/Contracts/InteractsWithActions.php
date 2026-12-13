@@ -45,6 +45,18 @@ interface InteractsWithActions
 
     public function mountedActionShouldOpenModal(?Action $mountedAction = null): bool;
 
+    /**
+     * Called by the Modals tag when it renders, so a host that mounts a modal action without it fails.
+     *
+     * @internal
+     */
+    public function markActionModalsRendered(): void;
+
+    /**
+     * @internal
+     */
+    public function hasRenderedActionModals(): bool;
+
     public function getMountedModalId(?int $actionNestingIndex = null): string;
 
     public function isMountedActionModalOpen(int $actionNestingIndex): bool;

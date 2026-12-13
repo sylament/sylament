@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Forms\Components\DateTimePicker;
 use Sylament\Forms\Components\TextInput;
+use Sylament\Forms\Components\TimePicker;
 use Sylament\Forms\Validation\DateComparison;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Exceptions\ValidationException;
@@ -191,17 +192,105 @@ describe('bounds', function (): void {
         });
     });
 
-    it('renders the bounds as native min and max attributes, whole on a control with a time part, and none without a bound', function (): void {
+    it('renders the bounds as native min and max attributes in the shape of the input, and none without a bound', function (): void {
         expect($this->renderSchemaComponent(DateTimePicker::make('at')->minDate('2026-01-01 08:00:00')->maxDate(new DateTimeImmutable('2026-12-31 18:00:00'))))
-            ->toContainElement('input[name="at"][min="2026-01-01 08:00:00"][max="2026-12-31 18:00:00"]')
+            ->toContainElement('input[name="at"][min="2026-01-01T08:00:00"][max="2026-12-31T18:00:00"]')
             ->and($this->renderSchemaComponent(DateTimePicker::make('at')->date(false)->minDate('08:00')))
-            ->toContainElement('input[name="at"][type="time"][min="08:00"]:not([max])')
+            ->toContainElement('input[name="at"][type="time"][min="08:00:00"]:not([max])')
             ->and($this->renderSchemaComponent(DateTimePicker::make('at')))
             ->toContainElement('input[name="at"]:not([min]):not([max])');
     });
 
-    it('refuses to render a date-only control whose bound no date parse accepts, while a control with a time part passes it through and validates clean', function (): void {
+    it('renders a relative bound as the date it names, and a time-only control as its clock', function (): void {
+        $today = new DateTimeImmutable('today');
+
+        expect($this->renderSchemaComponent(DateTimePicker::make('at')->minDate('today')->maxDate('today 18:30:15')))
+            ->toContainElement('input[name="at"][type="datetime-local"][min="' . $today->format('Y-m-d\TH:i:s') . '"][max="' . $today->format('Y-m-d') . 'T18:30:15"]')
+            ->and($this->renderSchemaComponent(TimePicker::make('at')->minDate('today')->maxDate('today 18:30:15')))
+            ->toContainElement('input[name="at"][type="time"][min="00:00:00"][max="18:30:15"]');
+    });
+
+    it('renders a time-only control the clock of a date object bound', function (): void {
+        expect($this->renderSchemaComponent(TimePicker::make('at')->minDate(new DateTimeImmutable('2026-01-01 08:00:00'))))
+            ->toContainElement('input[name="at"][type="time"][min="08:00:00"]');
+    });
+
+    it('renders no bound on a time-only control whose minimum is after its maximum', function (): void {
+        expect($this->renderSchemaComponent(TimePicker::make('at')->minDate('22:00:00')->maxDate('06:00:00')))
+            ->toContainElement('input[name="at"][type="time"]:not([min]):not([max])')
+            ->and($this->renderSchemaComponent(TimePicker::make('at')->minDate('06:00:00')->maxDate('22:00:00')))
+            ->toContainElement('input[name="at"][min="06:00:00"][max="22:00:00"]');
+    });
+
+    it('renders a bound without its seconds on a control that has none', function (): void {
+        expect($this->renderSchemaComponent(DateTimePicker::make('at')->seconds(false)->minDate('2026-01-01 08:00:30')->maxDate('2026-01-01 09:00:30')))
+            ->toContainElement('input[name="at"][min="2026-01-01T08:00"][max="2026-01-01T09:00"]');
+    });
+
+    it('validates a bound rounded to the minute the input offers when the control has no seconds', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(DateTimePicker::make('startsAt')->seconds(false)->minDate('2026-01-01 08:00:30'));
+        $host->data = ['startsAt' => '2026-01-01 08:00'];
+
+        expect($host->validateSchema($schema))->toBeNull();
+
+        $maximum = $this->validatingRecordMappingHost();
+        $maximumSchema = $maximum->mapping(DateTimePicker::make('startsAt')->seconds(false)->maxDate('2026-01-01 08:00:30'));
+        $maximum->data = ['startsAt' => '2026-01-01 08:01'];
+
+        expect(fn() => $maximum->validateSchema($maximumSchema))->toThrow(function (ValidationException $exception): void {
+            expect($exception->getErrors())->toBe(['data.startsAt' => ['This value must be on or before 2026-01-01 08:00:59.']]);
+        });
+    });
+
+    it("compares a time-only control with the clock of its bound, whatever the bound's date", function (Closure $field, string $outside, string $inside): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping($field());
+        $host->data = ['opensAt' => $outside];
+
+        expect(fn() => $host->validateSchema($schema))->toThrow(ValidationException::class);
+
+        $host->data = ['opensAt' => $inside];
+
+        expect($host->validateSchema($schema))->toBeNull();
+    })->with([
+        'minDate' => [fn(): TimePicker => TimePicker::make('opensAt')->minDate(new DateTimeImmutable('2026-01-01 08:00:00')), '07:00:00', '09:00:00'],
+        'maxDate' => [fn(): TimePicker => TimePicker::make('opensAt')->maxDate(new DateTimeImmutable('2026-01-01 08:00:00')), '09:00:00', '07:00:00'],
+    ]);
+
+    it('enforces a relative bound on the server as the date it names', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(DateTimePicker::make('startsAt')->minDate('today'));
+        $host->data = ['startsAt' => new DateTimeImmutable('yesterday 12:00')->format('Y-m-d H:i:s')];
+
+        expect(fn() => $host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+            expect($exception->getErrors())->toBe(['data.startsAt' => ['This value must be on or after ' . new DateTimeImmutable('today')->format('Y-m-d H:i:s') . '.']]);
+        });
+
+        $host->data = ['startsAt' => new DateTimeImmutable('tomorrow 12:00')->format('Y-m-d H:i:s')];
+
+        expect($host->validateSchema($schema))->toBeNull();
+
+        $timeHost = $this->validatingRecordMappingHost();
+        $timeSchema = $timeHost->mapping(TimePicker::make('opensAt')->maxDate('today'));
+        $timeHost->data = ['opensAt' => '08:00:00'];
+
+        expect(fn() => $timeHost->validateSchema($timeSchema))->toThrow(function (ValidationException $exception): void {
+            expect($exception->getErrors())->toBe(['data.opensAt' => ['This value must be on or before ' . new DateTimeImmutable('today')->format('Y-m-d H:i:s') . '.']]);
+        });
+
+        $timeHost->data = ['opensAt' => '00:00:00'];
+
+        expect($timeHost->validateSchema($timeSchema))->toBeNull();
+    });
+
+    it('refuses to render any control whose bound no date parse accepts, while the constraint skips it and validates clean', function (): void {
         expect(fn() => $this->renderSchemaComponent(DateTimePicker::make('startsAt')->time(false)->minDate('2026-13-45')))->toThrow(function (RuntimeError $error): void {
+            expect($error->getPrevious())->toBeInstanceOf(LogicException::class)
+                ->and($error->getPrevious()?->getMessage())->toBe("The [startsAt] picker's bound [2026-13-45] is not a parseable date.");
+        });
+
+        expect(fn() => $this->renderSchemaComponent(DateTimePicker::make('startsAt')->minDate('2026-13-45')))->toThrow(function (RuntimeError $error): void {
             expect($error->getPrevious())->toBeInstanceOf(LogicException::class)
                 ->and($error->getPrevious()?->getMessage())->toBe("The [startsAt] picker's bound [2026-13-45] is not a parseable date.");
         });
@@ -210,8 +299,7 @@ describe('bounds', function (): void {
         $schema = $host->mapping(DateTimePicker::make('startsAt')->minDate('2026-13-45'));
         $host->data = ['startsAt' => '1990-01-01 00:00:00'];
 
-        expect($this->renderSchemaComponent(DateTimePicker::make('startsAt')->minDate('2026-13-45')))->toContainElement('input[name="startsAt"][min="2026-13-45"]')
-            ->and($host->validateSchema($schema))->toBeNull();
+        expect($host->validateSchema($schema))->toBeNull();
     });
 
     it('answers one class-keyed message for both bounds and after()', function (): void {

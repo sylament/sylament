@@ -8,6 +8,7 @@ use Closure;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
+use DateTimeZone;
 use Exception;
 use LogicException;
 use Sylament\Forms\Components\Concerns\CanBeNative;
@@ -62,18 +63,28 @@ class DateTimePicker extends Field implements Contracts\HasAffixes
     }
 
     /**
-     * The native `min` / `max` attributes: a control without a time part takes a
-     * date alone, so a bound carrying one is truncated rather than rejected by
-     * the browser.
+     * The native `min` / `max` attributes: every bound is parsed and written in
+     * the shape of the input, so a bound in another shape is read by the browser
+     * instead of ignored. A control without a date renders neither when its
+     * minimum is after its maximum, which the browser would read as an overnight
+     * range where the server compares both on one day.
      *
      * @return array<array-key, mixed>
      */
     public function getExtraTemplateData(): array
     {
+        $minAttribute = $this->getBoundaryAttribute($this->getMinDate());
+        $maxAttribute = $this->getBoundaryAttribute($this->getMaxDate());
+
+        if (! $this->hasDate() && filled($minAttribute) && filled($maxAttribute) && $minAttribute > $maxAttribute) {
+            $minAttribute = null;
+            $maxAttribute = null;
+        }
+
         return [
             ...parent::getExtraTemplateData(),
-            'minAttribute' => $this->getBoundaryAttribute($this->getMinDate()),
-            'maxAttribute' => $this->getBoundaryAttribute($this->getMaxDate()),
+            'minAttribute' => $minAttribute,
+            'maxAttribute' => $maxAttribute,
         ];
     }
 
@@ -128,7 +139,7 @@ class DateTimePicker extends Field implements Contracts\HasAffixes
     {
         $this->maxDate = $date;
 
-        $this->beforeOrEqual(static fn(DateTimePicker $component): ?string => $component->getMaxDate());
+        $this->beforeOrEqual(static fn(DateTimePicker $component): ?string => $component->getDateLimitValidationBound($component->getMaxDate(), isMaximum: true));
 
         return $this;
     }
@@ -137,7 +148,7 @@ class DateTimePicker extends Field implements Contracts\HasAffixes
     {
         $this->minDate = $date;
 
-        $this->afterOrEqual(static fn(DateTimePicker $component): ?string => $component->getMinDate());
+        $this->afterOrEqual(static fn(DateTimePicker $component): ?string => $component->getDateLimitValidationBound($component->getMinDate()));
 
         return $this;
     }
@@ -358,12 +369,12 @@ class DateTimePicker extends Field implements Contracts\HasAffixes
 
     private function getBoundaryAttribute(?string $date): ?string
     {
-        if ($date === null || $this->hasTime()) {
-            return $date;
+        if ($date === null) {
+            return null;
         }
 
         try {
-            return new DateTimeImmutable($date)->format('Y-m-d');
+            $boundary = new DateTimeImmutable($date);
         } catch (Exception $exception) {
             throw new LogicException(sprintf(
                 "The [%s] picker's bound [%s] is not a parseable date.",
@@ -371,5 +382,38 @@ class DateTimePicker extends Field implements Contracts\HasAffixes
                 $date,
             ), previous: $exception);
         }
+
+        if (! $this->hasTime()) {
+            return $boundary->format('Y-m-d');
+        }
+
+        return $boundary
+            ->setTimezone(new DateTimeZone(date_default_timezone_get()))
+            ->format(($this->hasDate() ? 'Y-m-d\TH:i' : 'H:i') . ($this->hasSeconds() ? ':s' : ''));
+    }
+
+    /**
+     * The bound the constraint compares with: on a control with a time part and
+     * without seconds, the bound rounded to the minute the input offers (second 0
+     * for a minimum, 59 for a maximum), and on a control without a date, its clock
+     * alone, so the validator compares clocks on the submitted day. Any other bound,
+     * and one `strtotime()` cannot read, which the constraint builder reads as
+     * another field's name, is handed unchanged.
+     *
+     * @internal
+     */
+    protected function getDateLimitValidationBound(?string $date, bool $isMaximum = false): ?string
+    {
+        if ($date === null || ! $this->hasTime() || ($this->hasDate() && $this->hasSeconds()) || strtotime($date) === false) {
+            return $date;
+        }
+
+        $limit = new DateTimeImmutable($date)->setTimezone(new DateTimeZone(date_default_timezone_get()));
+
+        if (! $this->hasSeconds()) {
+            $limit = $limit->setTime((int) $limit->format('G'), (int) $limit->format('i'), $isMaximum ? 59 : 0);
+        }
+
+        return $limit->format($this->hasDate() ? 'Y-m-d H:i:s' : 'H:i:s');
     }
 }

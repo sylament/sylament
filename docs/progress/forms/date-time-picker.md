@@ -27,9 +27,9 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 | [`time()` / `hasTime()`](../../../packages/forms/src/Components/DateTimePicker.php) | [`DateTimePicker.php`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) | done | — | — |
 | [`seconds()` / `hasSeconds()`](../../../packages/forms/src/Components/DateTimePicker.php) | [`DateTimePicker.php`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) | done | — | — |
 | [`getType()`](../../../packages/forms/src/Components/DateTimePicker.php) | [`DateTimePicker.php`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) | done | — | [diverges](can-be-native.md#nativefalse-throws-rather-than-falling-back-to-the-native-control) |
-| [`minDate()` / `getMinDate()`](../../../packages/forms/src/Components/DateTimePicker.php) | [`DateTimePicker.php`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) | done | — | [diverges](#the-bounds-are-date-comparison-constraints-not-laravel-rule-strings) · [semantics](#a-bound-no-date-parse-accepts-throws-where-a-sibling-reference-is-skipped) |
-| [`maxDate()` / `getMaxDate()`](../../../packages/forms/src/Components/DateTimePicker.php) | [`DateTimePicker.php`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) | done | — | [diverges](#the-bounds-are-date-comparison-constraints-not-laravel-rule-strings) · [semantics](#a-bound-no-date-parse-accepts-throws-where-a-sibling-reference-is-skipped) |
-| The native `min` / `max` attributes | [`DateTimePicker::toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) | done | — | [semantics](#a-date-only-control-truncates-its-bounds-for-the-attribute-but-not-for-the-constraint) · [semantics](#a-bound-no-date-parse-accepts-throws-where-a-sibling-reference-is-skipped) |
+| [`minDate()` / `getMinDate()`](../../../packages/forms/src/Components/DateTimePicker.php) | [`DateTimePicker.php`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) | done | — | [diverges](#the-bounds-are-date-comparison-constraints-not-laravel-rule-strings) · [semantics](#a-bound-no-date-parse-accepts-throws-where-a-sibling-reference-is-skipped) · [semantics](#a-time-only-control-compares-clocks-whatever-the-bounds-date) |
+| [`maxDate()` / `getMaxDate()`](../../../packages/forms/src/Components/DateTimePicker.php) | [`DateTimePicker.php`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) | done | — | [diverges](#the-bounds-are-date-comparison-constraints-not-laravel-rule-strings) · [semantics](#a-bound-no-date-parse-accepts-throws-where-a-sibling-reference-is-skipped) · [semantics](#a-time-only-control-compares-clocks-whatever-the-bounds-date) |
+| The native `min` / `max` attributes | [`DateTimePicker::toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) | done | — | [semantics](#every-bound-is-parsed-and-written-in-the-inputs-shape-for-the-attribute-not-for-the-constraint) · [semantics](#a-bound-no-date-parse-accepts-throws-where-a-sibling-reference-is-skipped) |
 | `getStateCastTimezone()` | [`DateTimePicker.php`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) | done | — | [semantics](../schemas/date-time-state-cast.md#a-null-timezone-moves-no-zone-so-a-date-only-control-keeps-its-day) |
 | [`timezone()` / `getTimezone()`](../../../packages/forms/src/Components/DateTimePicker.php) | [`DateTimePicker.php`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) | done | — | [diverges](#the-timezone-default-is-phps-own-there-is-no-filamenttimezone-facade) |
 | [`hoursStep()` / `minutesStep()` / `secondsStep()` and getters](../../../packages/forms/src/Components/DateTimePicker.php) | [`DateTimePicker.php`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) | done | — | [semantics](#the-time-steps-compose-into-one-native-step-in-seconds) |
@@ -108,25 +108,35 @@ Filament's three step setters read like three independent attributes; the native
 An explicit [`step()`](has-step.md) beats all three, a control with no time part renders no `step`, and a control with time but no seconds renders none either, because the browser's own default for `datetime-local` is minute granularity, which is what `seconds(false)` means.
 Only when seconds are on and no step was named does the field emit `step="1"`, which is what makes the seconds field appear in the browser's control.
 
-### A date-only control truncates its bounds for the attribute but not for the constraint
+### Every bound is parsed and written in the input's shape for the attribute, not for the constraint
 
-`minDate(new DateTimeImmutable('2026-01-01 08:00:00'))` on a [`DatePicker`](date-picker.md) renders `min="2026-01-01"`, because a `date` input rejects a bound carrying a time, while the same call on a `DateTimePicker` renders the bound whole.
-That is the expression Filament's `toEmbeddedHtml()` writes inline into the input's attributes, ported into `getExtraTemplateData()` because a Twig template has no place to hold it.
+`getBoundaryAttribute()` parses every bound with `DateTimeImmutable` and writes it in the shape the control speaks, as Filament's `getDateLimitForInput()` does.
+A date-only control writes `Y-m-d`, and a control with a time part writes the bound in the default zone as `Y-m-d\TH:i`, or `H:i` without a date, with `:s` appended when the control has seconds.
+So `minDate(new DateTimeImmutable('2026-01-01 08:00:00'))` renders `min="2026-01-01"` on a [`DatePicker`](date-picker.md), `min="2026-01-01T08:00:00"` on a `DateTimePicker` and `min="08:00:00"` on a [`TimePicker`](time-picker.md), and `minDate('today')` renders the date it names.
+A control without a date renders neither bound when its minimum is after its maximum, because the browser reads reversed time bounds as an overnight range where the server compares both on one day; Filament's `toEmbeddedHtml()` has the same guard.
+The expression is ported into `getExtraTemplateData()` because a Twig template has no place to hold it.
 
-The **constraint** is not truncated.
-`minDate()` registers a [`DateComparison`](date-comparison.md#the-date-comparison-family-builds-constraints-where-filament-builds-rule-strings) against `getMinDate()`, which keeps the time, so a date-only control whose bound carries `08:00:00` accepts `2026-01-01` in the browser and rejects it on the server.
-Filament has the identical split (its rule reads `getMinDate()` too), and the resolution is the same there and here: give a date-only control a date-only bound.
+The **constraint** does not write the bound in the input's shape: it reads `getMinDate()`, which returns the bound whole, so a date-only control whose bound carries `08:00:00` accepts `2026-01-01` in the browser and rejects it on the server.
+Filament's `getMinDate()` widens a date-only bound to the start of its day, and `getMaxDate()` to its end, so its server accepts that day; here the server compares the time, and the resolution is to give a date-only control a date-only bound.
+A control with a time part reshapes the bound for the constraint too when it has no date or no seconds, as [the next entry](#a-time-only-control-compares-clocks-whatever-the-bounds-date) says.
 
 ### A bound no date parse accepts throws where a sibling reference is skipped
 
-`minDate('2026-13-45')` on a date-only control raises a `LogicException` naming the field and the bound, out of `getBoundaryAttribute()`, the same parse that truncates the bound above.
-Filament raises there too: its native branch reads `Carbon::parse($minDate)->toDateString()` with nothing catching it.
+`minDate('2026-13-45')` raises a `LogicException` naming the field and the bound, out of `getBoundaryAttribute()`, the same parse that writes the bound above, on every control.
+Filament raises there too: `getDateLimitForInput()` reads `Carbon::parse($date)` with nothing catching it.
 Swallowing the parse failure to a `null` would render no `min` attribute while the constraint half is silent too (below), so a typo in a bound would produce a picker with no bound, no error and no log entry.
 
-The throw's reach has two deliberate limits.
-It fires only on a control **without a time part**, because only that branch parses; a `datetime-local` bound is passed to the attribute verbatim and the browser ignores what it cannot read.
-And the constraint half stays silent whatever the bound: `minDate()` registers an `afterOrEqual()` boundary, whose builder tests the string with `strtotime()` and routes anything it cannot read to [the field-name arm](date-comparison.md#the-date-comparison-family-builds-constraints-where-filament-builds-rule-strings), which resolves nothing and [drops the constraint](date-comparison.md#a-blank-sibling-skips-the-comparison-where-laravels-verdict-depends-on-the-operator).
-That skip is the designed behaviour for a sibling reference and is not narrowed here, so the attribute path is where a bad literal surfaces.
+The constraint half stays silent whatever the bound: `minDate()` registers an `afterOrEqual()` boundary, whose builder tests the string with `strtotime()` and routes anything it cannot read to [the field-name arm](date-comparison.md#the-date-comparison-family-builds-constraints-where-filament-builds-rule-strings), which resolves nothing and [drops the constraint](date-comparison.md#a-blank-sibling-skips-the-comparison-where-laravels-verdict-depends-on-the-operator).
+That skip is the designed behaviour for a sibling reference and is not narrowed here, so the attribute path is where a bad literal surfaces, and the skip is reachable only through validation without a render.
+
+### A time-only control compares clocks, whatever the bound's date
+
+A control without a date compares the submitted clock with the bound's clock on the submitted day, as the closure of Filament's `getDateLimitValidationRule()` does.
+`TimePicker::make('opensAt')->minDate(new DateTimeImmutable('2026-01-01 08:00:00'))` refuses `07:00` and accepts `09:00`, whatever day the bound names.
+`getDateLimitValidationBound()` hands the constraint the bound's clock, `H:i:s` in the default zone, in place of `getMinDate()` whole, while `getMinDate()` and `getMaxDate()` keep returning the bound whole.
+
+Without seconds, the server rounds the bound to the minute the input offers: second 0 for a minimum, 59 for a maximum, on a control with a date as well, where the bound is handed as `Y-m-d H:i:s`.
+A control with seconds and a date, a date-only control and a bound `strtotime()` cannot read are handed unchanged, the last so that the builder routes it to the field-name arm as [above](#a-bound-no-date-parse-accepts-throws-where-a-sibling-reference-is-skipped).
 
 ### The `value` attribute reads the raw state, not the cast one
 
@@ -159,9 +169,9 @@ A tampered `publishedAt` would silently clear the column instead of failing vali
 
 ### The bounds are date comparison constraints, not Laravel rule strings
 
-`minDate()` / `maxDate()` push `"after_or_equal:{$date}"` / `"before_or_equal:{$date}"` rule strings in Filament.
+`minDate()` / `maxDate()` register a rule from `getDateLimitValidationRule()` in Filament, an `after_or_equal:` / `before_or_equal:` string or, on a control without a date, a closure.
 Here each registers a [`DateComparison`](date-comparison.md#the-date-comparison-family-builds-constraints-where-filament-builds-rule-strings) through the same `afterOrEqual()` / `beforeOrEqual()` the user calls directly, so the bound is validated by the one constraint pair the port ships rather than by a second mechanism.
-Filament's laziness is kept: the bound is a closure reading `getMinDate()` back off the component, re-evaluated on every validation run, and the pair's condition drops the constraint when the bound resolves blank.
+Filament's laziness is kept: the bound is a closure reading the bound back off the component through `getDateLimitValidationBound()`, re-evaluated on every validation run, and the pair's condition drops the constraint when the bound resolves blank.
 
 Because both bounds and the user-facing `after()` family produce the same constraint class, a `validationMessages()` entry keyed `DateComparison::class` reaches all of them at once.
 That is [class-keyed messages](can-be-validated.md#validation-messages-apply-after-the-constraints-are-built) working as designed, and it is the one place this field is less granular than Filament's rule-name keys.

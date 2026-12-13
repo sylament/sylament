@@ -49,7 +49,7 @@ Submit `2026-03-01`, and your code receives `'2026-03-01'`.
 
 `minDate()` and `maxDate()` set the earliest and the latest date a picker accepts.
 Your server refuses a value before the minimum or after the maximum, and accepts the bound itself.
-Write a bound in the shape of the picker's input, such as `'2026-01-01'` for a `DatePicker`.
+A bound can be any date and time `DateTimeImmutable` reads, such as `'2026-01-01'` or `'today'`.
 The input then carries it as its `min` or `max`, so the browser checks it too.
 The example accepts bookings during 2026.
 Submit `2025-12-31`, and the field shows a validation message.
@@ -64,7 +64,7 @@ It stops an invalid submit before it reaches your server.
 Your server compares the time of a bound too, also for a `DatePicker`, whose input holds a date alone.
 A `minDate()` of `'2026-01-01 08:00:00'` refuses `2026-01-01`, because that reads as midnight, so give a `DatePicker` a bound without a time.
 
-A picker without a time whose bound is not a date PHP can read, such as `'2026-13-45'`, throws a `LogicException` when it renders.
+A picker whose bound is not a date PHP can read, such as `'2026-13-45'`, throws a `LogicException` when it renders.
 
 ## Hiding the seconds
 

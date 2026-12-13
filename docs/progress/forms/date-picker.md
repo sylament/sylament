@@ -7,7 +7,7 @@ owns:
 ---
 # DatePicker (forms)
 
-`Sylament\Forms\Components\DatePicker` is a [`DateTimePicker`](date-time-picker.md) whose `hasTime()` is a constant `false`, so it renders `<input type="date">`, formats state as `Y-m-d`, emits no default `step`, and [truncates a bound carrying a time](date-time-picker.md#a-date-only-control-truncates-its-bounds-for-the-attribute-but-not-for-the-constraint) for its native `min` / `max` attributes.
+`Sylament\Forms\Components\DatePicker` is a [`DateTimePicker`](date-time-picker.md) whose `hasTime()` is a constant `false`, so it renders `<input type="date">`, formats state as `Y-m-d`, emits no default `step`, and [truncates a bound carrying a time](date-time-picker.md#every-bound-is-parsed-and-written-in-the-inputs-shape-for-the-attribute-not-for-the-constraint) for its native `min` / `max` attributes.
 
 Everything else is the parent's and is tracked in [date-time-picker.md](date-time-picker.md).
 
@@ -15,4 +15,4 @@ Everything else is the parent's and is tracked in [date-time-picker.md](date-tim
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`hasTime()`](../../../packages/forms/src/Components/DatePicker.php), constant `false` | [`DatePicker::hasTime()`](../../../vendor/filament/forms/src/Components/DatePicker.php) | done | — | [semantics](date-time-picker.md#a-date-only-control-truncates-its-bounds-for-the-attribute-but-not-for-the-constraint) |
+| [`hasTime()`](../../../packages/forms/src/Components/DatePicker.php), constant `false` | [`DatePicker::hasTime()`](../../../vendor/filament/forms/src/Components/DatePicker.php) | done | — | [semantics](date-time-picker.md#every-bound-is-parsed-and-written-in-the-inputs-shape-for-the-attribute-not-for-the-constraint) |

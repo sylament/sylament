@@ -64,7 +64,9 @@ trait InteractsWithSelectedRecords
      * at the first report or `getTotalSelectedRecordsCount()`, whichever comes
      * first, so a write that removes rows from the selection still reports
      * against the selection it started from. Counting never changes what
-     * `getSelectedRecords()` returns.
+     * `getSelectedRecords()` returns. The query is always the non-fetching one,
+     * whatever `fetchSelectedRecords()` says, so it is narrowed to the rows the
+     * table lets the user select.
      */
     public function getSelectedRecordsQuery(): QueryBuilder
     {
@@ -72,7 +74,7 @@ trait InteractsWithSelectedRecords
 
         $this->countSelectedRecordsOnce();
 
-        return $host->getSelectedTableRecordsQuery($this->shouldFetchSelectedRecords());
+        return $host->getSelectedTableRecordsQuery(shouldFetchSelectedRecords: false);
     }
 
     /**

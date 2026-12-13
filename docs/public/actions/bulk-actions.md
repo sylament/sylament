@@ -22,7 +22,8 @@ The preview binds the table to the posts.
 ## Reading the selected records
 
 `$records` holds the records the user ticked that the table lets them select, as `checkIfRecordIsSelectableUsing()` decides, which [Table actions](../tables/actions.md#preventing-records-from-being-selected) explains.
-`$recordsQuery`, or a parameter typed with `QueryBuilder`, receives a query for the ticked records.
+`$recordsQuery`, or a parameter typed with `QueryBuilder`, receives a query for the same records as `$records`, whatever `fetchSelectedRecords()` says.
+A write through it reaches only the records the table lets the user select.
 The names an action's closures receive are in [Utility injection](../support/utility-injection.md#what-each-context-passes).
 A table that lists `records()` rows, which [Records](../tables/records.md#listing-records-from-outside-doctrine) explains, gives `$records` as the rows' arrays.
 
@@ -55,7 +56,7 @@ The preview binds the table to the posts.
 The action counts the selected records when it hands out `$recordsQuery`, or when your code first reports or calls `getTotalSelectedRecordsCount()`.
 A closure that reports need not read `$records`.
 A closure that deletes through `$recordsQuery` reports against the selection as it was before the delete.
-Handing out `$recordsQuery` costs one query for the selected keys.
+Handing out `$recordsQuery` costs one query for the selected keys, and a table with `checkIfRecordIsSelectableUsing()` also loads the selected records to ask it.
 Counting never changes the `$records` the action hands your closure.
 
 An action that reported a failure ends as a failure.

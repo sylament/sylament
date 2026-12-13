@@ -10,6 +10,7 @@ use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tests\Fixtures\Actions\TablelessBulkHost;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
+use Sylament\Tests\Fixtures\Tables\ConfiguredSelectionProductTable;
 use Sylament\Tests\Fixtures\Tables\SelectionReadingProductTable;
 
 describe('reading the selection', function (): void {
@@ -96,4 +97,76 @@ it("counts the selection when the query is handed out, so a body that writes thr
         ->selectTableRecords([$lamp, $vase, $rug])
         ->callAction(TestAction::make('count')->table()->bulk())
         ->assertNotified('Deleted');
+});
+
+describe('the selection as a query', function (): void {
+    it('leaves a row the table refuses out of the query of an action that fetches its records', function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), new Product('Rug'));
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+
+        $log = [];
+        $names = static fn(array $rows): string => implode(',', array_map(static fn(Product $product): string => $product->name, $rows));
+        BulkAction::configureUsing(static function (BulkAction $action) use (&$log, $names): void {
+            if ($action->getName() === 'archive') {
+                $action->before(static function (array $records, QueryBuilder $recordsQuery, QueryBuilder $typed) use (&$log, $names): void {
+                    $log = [
+                        'records' => $names($records),
+                        'recordsQuery' => $names($recordsQuery->getQuery()->getResult()),
+                        'typed' => $names($typed->getQuery()->getResult()),
+                    ];
+                });
+            }
+        });
+
+        $this->createLiveComponent(ConfiguredSelectionProductTable::class, ['refuses' => true], client: $client)
+            ->selectTableRecords([$lamp, $vase])
+            ->callAction(TestAction::make('archive')->table()->bulk());
+
+        expect($log)->toBe(['records' => 'Lamp', 'recordsQuery' => 'Lamp', 'typed' => 'Lamp']);
+    });
+
+    it('deletes through the query only the rows the table lets the user select', function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), new Product('Rug'));
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+
+        $deleted = null;
+        BulkAction::configureUsing(static function (BulkAction $action) use (&$deleted): void {
+            if ($action->getName() === 'archive') {
+                $action->before(static function (QueryBuilder $recordsQuery) use (&$deleted): void {
+                    $deleted = $recordsQuery->delete()->getQuery()->execute();
+                });
+            }
+        });
+
+        $this->createLiveComponent(ConfiguredSelectionProductTable::class, ['refuses' => true], client: $client)
+            ->selectTableRecords([$lamp, $vase])
+            ->callAction(TestAction::make('archive')->table()->bulk());
+
+        expect($deleted)->toBe(1)
+            ->and($this->entityManager()->createQuery('SELECT p.name FROM ' . Product::class . ' p ORDER BY p.name')->getSingleColumnResult())->toBe(['Rug', 'Vase']);
+    });
+
+    it('leaves a refused row out of the query when the client selects everything', function (): void {
+        $this->seed(new Product('Lamp'), new Product('Vase'), new Product('Rug'));
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+
+        $log = [];
+        BulkAction::configureUsing(static function (BulkAction $action) use (&$log): void {
+            if ($action->getName() === 'archive') {
+                $action->before(static function (QueryBuilder $recordsQuery) use (&$log): void {
+                    $log = array_map(static fn(Product $product): string => $product->name, $recordsQuery->getQuery()->getResult());
+                    sort($log);
+                });
+            }
+        });
+
+        $this->createLiveComponent(ConfiguredSelectionProductTable::class, ['refuses' => true], client: $client)
+            ->set('isTrackingDeselectedTableRecords', true)
+            ->callAction(TestAction::make('archive')->table()->bulk());
+
+        expect($log)->toBe(['Lamp', 'Rug']);
+    });
 });

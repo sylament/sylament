@@ -108,7 +108,7 @@ sets:
         description: The records selected in the table, or their keys under fetchSelectedRecords(false). Only an action that calls accessSelectedRecords(), such as a bulk action, receives it; otherwise the name is absent.
       - name: recordsQuery
         type: QueryBuilder
-        description: A query for the records selected in the table. Only an action that calls accessSelectedRecords(), such as a bulk action, receives it; otherwise the name is absent.
+        description: A query for the records selected in the table, narrowed to the ones the table lets the user select. Only an action that calls accessSelectedRecords(), such as a bulk action, receives it; otherwise the name is absent.
       - name: schema
         type: 'Schema|null'
         description: The schema the action is placed in among its components, or null when it is placed in none, as a table action or a section's header action is.

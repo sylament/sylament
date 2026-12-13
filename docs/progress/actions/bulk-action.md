@@ -28,7 +28,7 @@ Every capability it presets lives on [`Action`](action.md) through the three con
 | [`fetchSelectedRecords()` / `shouldFetchSelectedRecords()`](../../../packages/actions/src/Concerns/CanFetchSelectedRecords.php) | [`Concerns/CanFetchSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/CanFetchSelectedRecords.php) | done | — | [semantics](#under-fetchselectedrecordsfalse-a-body-receives-record-keys-not-column-values) |
 | `chunkSelectedRecords()` / `getSelectedRecordsChunkSize()` | [`Concerns/CanFetchSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/CanFetchSelectedRecords.php) | skipped | — | [diverges](#chunking-is-not-ported) |
 | [`deselectRecordsAfterCompletion()` / `shouldDeselectRecordsAfterCompletion()`](../../../packages/actions/src/Concerns/CanDeselectRecordsAfterCompletion.php) | [`Concerns/CanDeselectRecordsAfterCompletion.php`](../../../vendor/filament/actions/src/Concerns/CanDeselectRecordsAfterCompletion.php) | done | — | [semantics](#the-post-call-deselect-reaches-its-host-through-the-nullable-accessor) |
-| [`getSelectedRecords()` / `getSelectedRecordsQuery()`](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) + their closure-injection arms | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | done | — | [semantics](#the-two-record-readers-share-one-gate-and-one-message) · [diverges](action.md#the-selected-record-injections-are-gated-on-the-access-flag) |
+| [`getSelectedRecords()` / `getSelectedRecordsQuery()`](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) + their closure-injection arms | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | done | — | [semantics](#the-two-record-readers-share-one-gate-and-one-message) · [semantics](#recordsquery-is-always-the-non-fetching-query-so-it-honours-the-selectable-check) · [diverges](action.md#the-selected-record-injections-are-gated-on-the-access-flag) |
 | `getIndividuallyAuthorizedSelectedRecords()` + the grouped denial buckets | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | blocked | `CanBeAuthorized` | [detail](#per-record-authorization-waits-until-authorization-lands) |
 | `getBulkProcessingFailureMessages()` + the keyed `bulkProcessingFailureMessages` buckets | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | todo | — | [diverges](#the-failure-reports-count-they-do-not-carry-keyed-messages) |
 
@@ -59,6 +59,14 @@ An action with no live component at all reaches neither message: `getLiveCompone
 The key pluck mints each row's key through [`RecordKey`](../schemas/record-key.md), so an identifier whose column form is not its printed form, such as a `uuid` stored `BINARY(16)` on MySQL or SQLite, arrives as the printed string rather than the bytes a raw pluck returns.
 A body that writes by key therefore decodes each key through the key contract and never binds one raw.
 The three shipped bodies do: [`DeleteBulkAction`](delete-action.md#the-by-key-arm-is-a-dql-delete-over-the-plucked-keys) and [`DissociateBulkAction`](dissociate-action.md#the-by-key-arm-is-a-dql-update-and-a-dbal-one-where-the-foreign-key-spans-several-columns) through `IdentifierConstraint`, and [`DetachBulkAction`](detach-action.md#the-no-fetch-arm-detaches-through-references-not-a-join-table-delete) through the reader's `getReference()`.
+
+### `$recordsQuery` is always the non-fetching query, so it honours the selectable check
+
+`getSelectedRecordsQuery()` asks the host for `getSelectedTableRecordsQuery(shouldFetchSelectedRecords: false)` whatever `fetchSelectedRecords()` says, as Filament's does.
+The non-fetching arm is the one that runs `constrainQueryToSelectableTableRecords()`, so the query is bound to the keys the table's `checkIfRecordIsSelectableUsing()` accepts, for a client that forges a key and for an honest select-all while tracking deselected records alike.
+Passing the action's own fetch flag would give a default-fetch action a query that leaves that check out, so a DQL write through `$recordsQuery` would reach a row the table refuses while `$records` did not.
+The query is not eager-loaded on either arm, since eager loading belongs to the fetching read.
+When the table checks selectability, handing the query out hydrates the selected records once to ask the callback, and the query is bound to the keys that passed.
 
 ### The post-call deselect reaches its host through the nullable accessor
 
@@ -101,7 +109,7 @@ Filament mints `totalSelectedRecordsCount` and `successfulSelectedRecordsCount` 
 The port counts the selection once, from the table host's keys (`getSelectedTableRecords(false)`, so no entity is hydrated unless the table checks selectability, which hydrates each selected record to ask `isRecordSelectable()`), and `getSelectedRecords()` marks the count as made.
 The count is taken when the action hands out `getSelectedRecordsQuery()`, or at the first report or `getTotalSelectedRecordsCount()` call, whichever comes first.
 So a body that writes through `$recordsQuery` and then reports counts the selection as it was before the write.
-That costs one key query for each body that reads the query.
+That costs one key query for each body that reads the query, and under a selectability callback the selected records as well.
 The host keeps those keys apart from the records it hands to a fetching read, so counting never changes what `$records` receives.
 Only an action that [accesses the selection](#the-two-record-readers-share-one-gate-and-one-message) counts: an ordinary action that reports a successful count reports against zero, as [can-notify.md](can-notify.md#the-warning-arm-also-needs-the-selected-records-access-flag) describes.
 A report from an action that accesses the selection also needs a table host, as the two readers do, and throws their `LogicException` on a host that is not one.

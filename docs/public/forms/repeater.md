@@ -113,7 +113,7 @@ The example's `default()` seeds three links for the preview, collapses the two t
 
 | Method | What it does |
 | --- | --- |
-| `persistCollapsed()` | Remembers in the browser's local storage which items the user collapsed, keyed by the repeater's key and each item's key |
+| `persistCollapsed()` | Remembers in the browser's local storage which items the user collapsed, keyed by the repeater's key and each item's key. The state carries across a reload for an item whose key does: an item saved through `relationship()`, or one keyed by a `generateUuidUsing()` closure. With `generateUuidUsing(false)`, the state stays with the position when the user reorders |
 
 ## Cloning items
 

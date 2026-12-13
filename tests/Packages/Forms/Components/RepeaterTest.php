@@ -673,6 +673,29 @@ describe('collapsing', function (): void {
             ->and($persisted->filter('.sy-fo-repeater' . SupportSelectors::CLOAK)->attr('data-sylament--forms--repeater-persist-value'))->toBe('true');
     });
 
+    it('marks an item persistable only when its key survives a load', function (): void {
+        $items = ['lines' => ['a' => ['name' => 'Ada']]];
+        $persistable = static fn(Crawler $crawler): array => $crawler->filter(FormsSelectors::REPEATER_ITEM)->each(static fn(Crawler $item): bool => $item->attr('data-sylament--forms--repeater-persistable') !== null);
+        $plain = static fn(): Repeater => Repeater::make('lines')->collapsible()->components([TextInput::make('name')]);
+
+        $bench = new NurseryBench();
+        $bench->addPot(new BenchPot(bay: 'north', slot: '1', plant: 'basil'));
+        $this->seed($bench);
+        $owner = $this->reload($bench);
+        $host = new RecordMappingHost();
+        $schema = $host->mapping(Repeater::make('pots')->relationship()->collapsible()->persistCollapsed()->components([TextInput::make('plant')]));
+        $schema->record($owner)->fill($owner);
+        $host->data['pots']['fresh-uuid'] = ['plant' => 'thyme'];
+        $relationship = new Crawler((string) $schema->render(self::getContainer()->get('twig')));
+
+        expect($persistable($this->renderSchemaComponent($plain()->persistCollapsed(), $items)))->toBe([false])
+            ->and($persistable($this->renderSchemaComponent($plain()->persistCollapsed()->generateUuidUsing(false), $items)))->toBe([true])
+            ->and($persistable($this->renderSchemaComponent($plain()->persistCollapsed()->generateUuidUsing(static fn(): string => 'fixed'), $items)))->toBe([true])
+            ->and($persistable($this->renderSchemaComponent($plain()->generateUuidUsing(false), $items)))->toBe([false])
+            ->and($relationship->filter(FormsSelectors::REPEATER_ITEM)->each(static fn(Crawler $item): array => [$item->attr('data-item-key'), $item->attr('data-sylament--forms--repeater-persistable') !== null]))
+            ->toEqualCanonicalizing([['record-north~1', true], ['fresh-uuid', false]]);
+    });
+
     it('hides the collapse-all and expand-all row below two items', function (): void {
         $repeater = static fn(): Repeater => Repeater::make('lines')->collapsible()->components([TextInput::make('name')]);
         $one = $this->renderSchemaComponent($repeater(), ['lines' => ['a' => ['name' => 'Ada']]]);

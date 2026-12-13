@@ -12,6 +12,7 @@ const IDENTIFIER = "sylament--forms--repeater";
 const COLLAPSED_CLASS = "sy-collapsed";
 const COLLAPSED_ATTRIBUTE = "data-collapsed";
 const ITEM_KEY_ATTRIBUTE = "data-item-key";
+const PERSISTABLE_ATTRIBUTE = "data-sylament--forms--repeater-persistable";
 const HEADER_ACTIONS_SELECTOR =
   ".sy-fo-repeater-item-header-start-actions, .sy-fo-repeater-item-header-end-actions";
 const TAKE_OVER_ATTRIBUTE = "data-reorder-action";
@@ -276,7 +277,7 @@ export default class extends Controller<HTMLElement> {
   #setCollapsed(item: HTMLElement, collapsed: boolean): void {
     item.setAttribute(COLLAPSED_ATTRIBUTE, String(collapsed));
 
-    if (this.persistValue) {
+    if (this.persistValue && item.hasAttribute(PERSISTABLE_ATTRIBUTE)) {
       this.#writePersisted(item, collapsed);
     }
   }

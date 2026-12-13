@@ -1423,6 +1423,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
                 'isFirst' => $isFirst,
                 'isLast' => $isLast,
                 'isCollapsed' => $isCollapsible && $this->isCollapsed($itemSchema),
+                'isPersistable' => $isCollapsible && $this->shouldPersistCollapsed() && $this->hasStableItemKey($itemKey),
                 'hasHeader' => $hasItemHeaders && (
                     $rowReorderAction instanceof Action || $rowMoveUpAction instanceof Action || $rowMoveDownAction instanceof Action
                     || filled($label) || $rowCloneAction instanceof Action || $rowDeleteAction instanceof Action
@@ -2153,6 +2154,15 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
         return str_contains($recordKey, '.')
             ? self::ESCAPED_RECORD_ITEM_KEY_PREFIX . IdentifierFields::escape($recordKey)
             : self::RECORD_ITEM_KEY_PREFIX . $recordKey;
+    }
+
+    /**
+     * Whether the key an item renders under is the same on the next page load: a
+     * record's identity, a positional key, or one a generateUuidUsing() closure mints.
+     */
+    private function hasStableItemKey(string $itemKey): bool
+    {
+        return $this->isRecordItemKey($itemKey) || ! $this->generatesUuids || $this->generateUuidUsing !== null;
     }
 
     private function isRecordItemKey(string $itemKey): bool

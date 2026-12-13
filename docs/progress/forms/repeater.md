@@ -51,7 +51,7 @@ The Surface table lists every public member of the ported classes and traits exc
 | `getItemState()` / `getItemStateSnapshot()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | — |
 | `getItemKeys()` / `getItemStatePaths()` (Sylament's [`HasKeyedItems`](../schemas/violation-path-translator.md)) | — | done | — | [semantics](#a-save-records-which-collection-key-each-item-was-written-to) |
 | [`getTemplate()`](../../../packages/forms/src/Components/Repeater.php) and the `partials/Repeater/` templates, for `toEmbeddedHtml()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#collapse-state-is-the-clients-once-the-controller-connects) · [diverges](field.md#labeltag-is-a-boolean-labelasheading) |
-| `getCollapseAction()` / `getExpandAction()` / `getCollapseAllAction()` / `getExpandAllAction()`, their `*Action()` modifiers and `get*ActionName()` names, and `CanBeCollapsed` / `CanBeCompact` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#collapse-state-is-the-clients-once-the-controller-connects) · [diverges](#the-repeater-item-owns-its-collapse-state-unlike-the-section) |
+| `getCollapseAction()` / `getExpandAction()` / `getCollapseAllAction()` / `getExpandAllAction()`, their `*Action()` modifiers and `get*ActionName()` names, and `CanBeCollapsed` / `CanBeCompact` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#collapse-state-is-the-clients-once-the-controller-connects) · [semantics](#collapsed-state-is-stored-per-item-key-so-a-random-uuid-item-starts-expanded-at-the-next-load) · [diverges](#the-repeater-item-owns-its-collapse-state-unlike-the-section) |
 | `getAddBetweenAction()` / `addBetweenAction()` / `getAddBetweenActionName()` / `addBetweenActionLabel()` / `getAddBetweenActionLabel()` / `labelBetweenItems()` / `getLabelBetweenItems()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#addbetween-hides-by-default-and-crowds-out-the-label-between-items) |
 | `extraItemActions()` / `getExtraItemActions()` / `cacheExtraItemActions()` | [`HasExtraItemActions.php`](../../../vendor/filament/forms/src/Components/Concerns/HasExtraItemActions.php) | done | — | [semantics](#an-extra-item-action-reads-its-items-state) |
 | `grid()` / `getGridColumns()` | [`HasContainerGridLayout.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasContainerGridLayout.php) | done | — | [semantics](#the-items-grid-is-supports-sy_grid) · [diverges](#getgridcolumns-builds-its-map-fresh-and-skips-only-an-empty-breakpoint-name) |
@@ -215,6 +215,13 @@ The collapse and expand triggers are two stacked icon buttons, both always rende
 
 Three structural actions re-open the repeater for the rest of the request: `add`, `clone` and `addBetween` each call `collapsed(false, shouldMakeComponentCollapsible: false)` before firing the `afterStateUpdated` hooks, so a repeater declared `collapsed()` does not swallow the row the user just asked for.
 The named argument matters: without it the call would *make* a non-collapsible repeater collapsible as a side effect of adding an item.
+
+### Collapsed state is stored per item key, so a random-uuid item starts expanded at the next load
+
+`persistCollapsed()` stores each item's state under `repeater-<key>-<itemKey>-isCollapsed`, as Filament does, and a plain repeater [re-keys its items with a fresh uuid at every fill](#items-are-uuid-keyed-in-the-live-bag-and-positional-on-the-record), so a random-uuid item has no stored state to find at the next load and starts as the server rendered it.
+A random uuid is still a valid key within a page: the user's choice holds until the page reloads.
+The state carries across a reload for an item whose key does: a relationship item (`record-…`), one keyed by a `generateUuidUsing()` closure, or, with `generateUuidUsing(false)`, a positional key, whose stored state then stays with the position when the user reorders.
+The [controller](forms-bundle.md#collapsed-state-is-written-only-for-an-item-whose-key-survives-a-load) writes only for such an item.
 
 ### `addBetween` hides by default and crowds out the label between items
 

@@ -62,6 +62,7 @@
                                         }],
                                         id: component.getKey ~ '.' ~ row.key,
                                         'data-item-key': row.key,
+                                        'data-sylament--forms--repeater-persistable': row.isPersistable ? true : null,
                                         'data-sortable-item': isDragReorderable ? row.key : null,
                                     }, itemStimulus) }}
                             >

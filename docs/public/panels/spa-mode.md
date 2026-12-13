@@ -38,7 +38,7 @@ A panel that calls `spa()` without the package throws a `LogicException` that na
 > `spaUrlExceptions()` then excepts no URL.
 > Both hold once `symfony/ux-turbo` is installed.
 > No error shows in the page or the log.
-> `sylament:check` reports the entry when it is missing, not when it is disabled.
+> `sylament:check` reports the entry when it is missing or sets `enabled` to `false`.
 > Keep the entry with `enabled` set to `true`, as [Installation](../getting-started/installation.md#loading-sylaments-javascript) explains.
 
 ## Excluding URLs from SPA mode

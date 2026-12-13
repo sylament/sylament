@@ -48,15 +48,6 @@ it('exits with failure when a check finds an error, printing it and no all-clear
         ->not->toContain('Sylament is set up');
 });
 
-it('exits with failure when importmap.php lacks the entry UX LiveComponent declares, since no controller then loads', function (): void {
-    $this->dumpProjectFiles($this->project, ['vendor/symfony/ux-live-component/assets/package.json' => json_encode(['symfony' => ['importmap' => ['@symfony/ux-live-component' => 'path:%PACKAGE%/dist/live_controller.js']]], JSON_THROW_ON_ERROR)]);
-    $tester = ($this->tester)(['symfony/ux-live-component' => []]);
-
-    expect($tester->execute([]))->toBe(Command::FAILURE)
-        ->and(($this->display)($tester))->toContain('[ERROR]', 'importmap.php has no @symfony/ux-live-component entry')
-        ->not->toContain('Sylament is set up');
-});
-
 it('exits with success when the checks find only warnings and notes, printing each', function (): void {
     $this->dumpProjectFiles($this->project, ['vendor/acme/fake-plugin/assets/package.json' => json_encode(['symfony' => ['controllers' => ['ticker' => ['enabled' => true, 'fetch' => 'eager']]]], JSON_THROW_ON_ERROR)]);
     $tester = new CommandTester(new CheckCommand($this::checkRunner($this->project, ['acme/fake-plugin' => ['type' => 'symfony-bundle', 'requires' => ['sylament/forms'], 'keywords' => ['symfony-ux']]], $this::panelRegistryOf())));

@@ -19,7 +19,7 @@ owns:
 | --- | --- | --- | --- | --- |
 | [`make(string $name, string\|array\|null $scopes = null)`](../../../packages/schemas/src/Components/RenderHook.php) | [`RenderHook::make()`](../../../vendor/filament/schemas/src/Components/RenderHook.php) | done | — | [diverges](#make-builds-through-newinstance-not-a-constructor) |
 | [`name()` / `getName()`, `scopes()` / `getScopes()`](../../../packages/schemas/src/Components/RenderHook.php) | [`Components/RenderHook.php`](../../../vendor/filament/schemas/src/Components/RenderHook.php) | done | — | [semantics](#the-hook-renders-for-its-own-scopes-then-its-hosts) |
-| [`RenderHook/index.html.twig`](../../../packages/schemas/templates/partials/RenderHook/index.html.twig) | [`RenderHook::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/RenderHook.php) | done | — | [component.md](component.md#each-template-ports-a-php-toembeddedhtml-not-a-blade-view) |
+| [`RenderHook/index.html.twig`](../../../packages/schemas/templates/partials/RenderHook/index.html.twig) | [`RenderHook::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/RenderHook.php) | done | — | [component.md](component.md#each-template-ports-a-php-toembeddedhtml-not-a-blade-view) · [semantics](#extraattributes-reaches-nothing-because-the-component-renders-no-element-of-its-own) |
 | `liberatedFromContainerGrid()` in `setUp()` | [`RenderHook::setUp()`](../../../vendor/filament/schemas/src/Components/RenderHook.php) | todo | — | [detail](#the-hook-renders-inside-its-grid-cell) |
 | [`HasRenderHookScopes::getRenderHookScopes()`](../../../packages/schemas/src/Contracts/HasRenderHookScopes.php) | [`Contracts/HasRenderHookScopes.php`](../../../vendor/filament/schemas/src/Contracts/HasRenderHookScopes.php) | done | — | — |
 
@@ -33,6 +33,12 @@ A `RenderHook` with no hook registered for its name therefore still leaves an em
 **Next step:** call `liberatedFromContainerGrid()` in `setUp()` once that concern is ported.
 
 ## Semantics
+
+### extraAttributes() reaches nothing, because the component renders no element of its own
+
+`extraAttributes()` is accepted and reaches no element, as in Filament: the template prints the hook's output bare, with no root element to carry the attributes.
+Put the attributes in the markup the registered hook renders.
+A `configureUsing()` registered on `Component` sets them on every component, `RenderHook` among them, and the call is right for the components that do render an element, so nothing refuses it.
 
 ### The hook renders for its own scopes, then its host's
 

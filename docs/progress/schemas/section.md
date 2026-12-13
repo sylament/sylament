@@ -48,7 +48,7 @@ The shared ones have their own files: the label is [`HasLabel`](has-label.md), t
 | Extra Alpine attributes (`HasExtraAlpineAttributes`) | [`support/Concerns/HasExtraAlpineAttributes.php`](../../../vendor/filament/support/src/Concerns/HasExtraAlpineAttributes.php) | skipped | — | [diverges](#extra-alpine-attribute-passthrough-is-not-ported) · [diverges](../support/component-attribute-bag.md#extra-alpine-attributes-are-not-ported) |
 | [`getHeadingsCount()`](../../../packages/schemas/src/Components/Section.php) | [`Section::getHeadingsCount()`](../../../vendor/filament/schemas/src/Components/Section.php) | done | — | — |
 | [Rendering](../../../packages/schemas/templates/partials/Section/index.html.twig) | [`Section::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Section.php) | done | — | [diverges](#a-hidden-label-stays-in-the-dom-as-screen-reader-only-text) |
-| [`CanBeCollapsed`](../../../packages/schemas/src/Components/Concerns/CanBeCollapsed.php) | [`Concerns/CanBeCollapsed.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanBeCollapsed.php) | done | — | — |
+| [`CanBeCollapsed`](../../../packages/schemas/src/Components/Concerns/CanBeCollapsed.php) | [`Concerns/CanBeCollapsed.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanBeCollapsed.php) | done | — | [diverges](#a-persisted-collapsible-section-with-no-heading-id-or-key-is-refused-at-render) |
 | [`CanBeCompact`](../../../packages/schemas/src/Components/Concerns/CanBeCompact.php) | [`Concerns/CanBeCompact.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanBeCompact.php) | done | — | — |
 | [`CanBeDivided`](../../../packages/schemas/src/Components/Concerns/CanBeDivided.php) | [`Concerns/CanBeDivided.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanBeDivided.php) | done | — | — |
 | [`CanBeSecondary`](../../../packages/schemas/src/Components/Concerns/CanBeSecondary.php) | [`Concerns/CanBeSecondary.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanBeSecondary.php) | done | — | — |
@@ -132,6 +132,14 @@ The semantics are unchanged.
 Filament keeps `$isContentBefore` with `contentBefore()`/`isContentBefore()` inline on `Section` (default `false`), driving the `fi-section-has-content-before` class, and marks `formBefore()`/`isFormBefore()` `@deprecated` for them.
 Sylament extracts the pair into [`Concerns/HasContentBefore.php`](../../../packages/schemas/src/Components/Concerns/HasContentBefore.php), names the getter `hasContentBefore()` after the trait, and ports neither deprecated spelling.
 Both are recorded in [renames.md](../renames.md).
+
+### A persisted collapsible section with no heading, id or key is refused at render
+
+Filament stores a persisted section's state under its key, which a blank heading leaves empty, so every such section shares the one storage key `section--isCollapsed`, and its [Sections](../../../vendor/filament/schemas/docs/03-sections.md) page only tells the developer to set `id()` when the section has no heading.
+`getExtraTemplateData()` throws a `LogicException` when `shouldPersistCollapsed()` and `isCollapsible()` hold, `isAside()` does not, and `getId()` is blank, so the configuration fails at its first render instead of sharing a key across sections.
+An aside section cannot collapse, so it stores nothing and needs no key.
+Two sections that share a heading still share a key, and the guard does not see it.
+The support [`Section`](../support/section.md) tag has no such guard in PHP, so its controller throws on connect when a persisting section has neither a `collapseId` nor an element id ([the contract](../support/section.md#contract)).
 
 ### Extra Alpine attribute passthrough is not ported
 

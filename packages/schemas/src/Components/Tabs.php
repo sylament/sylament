@@ -357,6 +357,16 @@ class Tabs extends Component
      */
     public function getExtraTemplateData(): array
     {
+        if (blank($this->getLiveComponentProperty())) {
+            if ($this->isTabPersisted() && blank($this->getId())) {
+                throw new LogicException(sprintf("%s::persistTab() needs a label, an id() or a key(), because the stored tab belongs to the Tabs' id.", static::class));
+            }
+
+            if ($this->hasLazyLoadedBadges() && blank($this->getKey())) {
+                throw new LogicException(sprintf('%s has a tab with a lazy-loaded badge but no key: give it a label or a key(), because the badge request finds the Tabs by its key.', static::class));
+            }
+        }
+
         $liveComponent = $this->getLiveComponentOrNull();
 
         return [

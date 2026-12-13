@@ -18,9 +18,15 @@ Its template is [`partials/EmbeddedSchema/index.html.twig`](../../../packages/sc
 | --- | --- | --- | --- | --- |
 | [`make(string $name)`](../../../packages/schemas/src/Components/EmbeddedSchema.php) | [`make()` / `__construct()`](../../../vendor/filament/schemas/src/Components/EmbeddedSchema.php) | done | — | [diverges](#the-constructor-argument-arrives-through-the-setter) |
 | [`name()` / `getName()`](../../../packages/schemas/src/Components/EmbeddedSchema.php) | [`name()` / `getName()`](../../../vendor/filament/schemas/src/Components/EmbeddedSchema.php) | done | — | — |
-| [The partial's `sy_render_component()` emission](../../../packages/schemas/templates/partials/EmbeddedSchema/index.html.twig) | [`toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/EmbeddedSchema.php) | done | — | [semantics](#the-partial-renders-the-schema-object-not-the-name) · [semantics](#embedding-a-schema-that-is-already-on-the-page-duplicates-its-ids) · [semantics](#hiding-an-embeddedschema-only-stops-its-render) |
+| [The partial's `sy_render_component()` emission](../../../packages/schemas/templates/partials/EmbeddedSchema/index.html.twig) | [`toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/EmbeddedSchema.php) | done | — | [semantics](#the-partial-renders-the-schema-object-not-the-name) · [semantics](#embedding-a-schema-that-is-already-on-the-page-duplicates-its-ids) · [semantics](#hiding-an-embeddedschema-only-stops-its-render) · [semantics](#extraattributes-reaches-nothing-because-the-component-renders-no-element-of-its-own) |
 
 ## Semantics
+
+### extraAttributes() reaches nothing, because the component renders no element of its own
+
+`extraAttributes()` is accepted and reaches no element, as in Filament: the template prints the embedded schema bare, with no root element to carry the attributes.
+Put the attributes on the embedded schema's own components, or on the schema it embeds.
+A `configureUsing()` registered on `Component` sets them on every component, `EmbeddedSchema` among them, and the call is right for the components that do render an element, so nothing refuses it.
 
 ### The partial renders the schema object, not the name
 

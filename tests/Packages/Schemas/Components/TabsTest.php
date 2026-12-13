@@ -14,6 +14,7 @@ use Sylament\Tests\Fixtures\Schemas\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
+use Twig\Error\RuntimeError;
 use Twig\Markup;
 
 describe('client mode', function (): void {
@@ -111,8 +112,6 @@ describe('client mode', function (): void {
     it('hides itself until its controller has restored a persisted tab, and only then', function (): void {
         expect($this->renderSchemaComponent(Tabs::make('Orders')->persistTab()->tabs([Tab::make('Open')])))
             ->toContainElement(Selectors::TABS . SupportSelectors::CLOAK, 'Open')
-            ->and($this->renderSchemaComponent(Tabs::make()->persistTab()->tabs([Tab::make('Open')])))
-            ->toContainElement(Selectors::TABS . ':not(' . SupportSelectors::CLOAK . ')', 'Open')
             ->and($this->renderSchemaComponent(Tabs::make('Orders')->tabs([Tab::make('Open')])))
             ->toContainElement(Selectors::TABS . ':not(' . SupportSelectors::CLOAK . ')', 'Open');
     });
@@ -165,6 +164,20 @@ describe('lazy-loaded badges', function (): void {
             ->and(new Crawler((string) $badges['open::data::tab']['badgeIconHtml'])->text())->toBe('check')
             ->and($this->renderSchemaComponent(Tabs::make('Orders')->tabs([Tab::make('Drafts')->hidden()->badge('1')->lazyLoadedBadge(), Tab::make('Open')])))
             ->toContainElement(Selectors::TABS . ':not([data-sylament--schemas--tabs-lazy-loaded-badges-value]):not([data-sylament--schemas--tabs-key-value])', 'Open');
+    });
+
+    it('refuses a lazy-loaded badge with no label or key for the browser to find the tabs by', function (): void {
+        $tabs = static fn(): array => [Tab::make('Open')->badge('3')->lazyLoadedBadge(), Tab::make('Closed')];
+        $property = Tabs::make()->liveComponentProperty('activeTab')->tabs(['open' => Tab::make('Open')->badge('3')->lazyLoadedBadge()]);
+        Schema::make()->components([$property])->getComponents();
+
+        expect(fn() => $this->renderSchemaComponent(Tabs::make()->tabs($tabs())))
+            ->toThrow(RuntimeError::class, 'lazy-loaded badge but no key')
+            ->and(fn() => $this->renderSchemaComponent(Tabs::make()->id('orders')->tabs($tabs())))
+            ->toThrow(RuntimeError::class, 'lazy-loaded badge but no key')
+            ->and($this->renderSchemaComponent(Tabs::make()->key('orders')->tabs($tabs())))
+            ->toContainElement(Selectors::TABS . '[data-sylament--schemas--tabs-key-value="schema.orders"]')
+            ->and($property->getExtraTemplateData())->toHaveKey('hasLazyLoadedBadges', true);
     });
 
     it("answers the browser's request for the badges of its lazy-loaded tabs in a browser event", function (): void {

@@ -17,10 +17,16 @@ Its template, [`Html/index.html.twig`](../../../packages/schemas/templates/parti
 | --- | --- | --- | --- | --- |
 | [`make(string\|Markup\|Template\|TranslatableInterface\|Closure\|null $content)`](../../../packages/schemas/src/Components/Html.php) | [`Html::make()`](../../../vendor/filament/schemas/src/Components/Html.php) | done | — | — |
 | [`content()` / `getContent()`](../../../packages/schemas/src/Components/Html.php) | [`Components/Html.php`](../../../vendor/filament/schemas/src/Components/Html.php) | done | — | [semantics](#a-message-prints-as-the-markup-it-translates-to) |
-| [`Html/index.html.twig`](../../../packages/schemas/templates/partials/Html/index.html.twig) | [`Html::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Html.php) | done | — | [component.md](component.md#each-template-ports-a-php-toembeddedhtml-not-a-blade-view) |
+| [`Html/index.html.twig`](../../../packages/schemas/templates/partials/Html/index.html.twig) | [`Html::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Html.php) | done | — | [component.md](component.md#each-template-ports-a-php-toembeddedhtml-not-a-blade-view) · [semantics](#extraattributes-reaches-nothing-because-the-component-renders-no-element-of-its-own) |
 | `HasEmbeddedView` contract / `toEmbeddedHtml()` | [`Html::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Html.php) | skipped | — | [diverges](../support/view-component.md#render-returns-a-string-the-htmlable--embedded-view-machinery-is-dropped) |
 
 ## Semantics
+
+### extraAttributes() reaches nothing, because the component renders no element of its own
+
+`extraAttributes()` is accepted and reaches no element, as in Filament: the template prints the content bare, with no root element to carry the attributes.
+Put the attributes in the content's own markup, or in the components that markup holds.
+A `configureUsing()` registered on `Component` sets them on every component, `Html` among them, and the call is right for the components that do render an element, so nothing refuses it.
 
 ### A message prints as the markup it translates to
 

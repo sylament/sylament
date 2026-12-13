@@ -46,7 +46,7 @@ Submit without expanding the section, and your code receives `'instructions' => 
 
 `persistCollapsed()` on a collapsible section keeps the user's choice in the browser's local storage and restores it on the next visit, ahead of `collapsed()`.
 The browser stores the choice under the section's id.
-Give a section an `id()`, which [Component features](components.md#adding-attributes-to-a-component) explains, when its heading is translated or shared with another section.
+Give a section an `id()`, which [Component features](components.md#adding-attributes-to-a-component) explains, when it has no heading, or when its heading is translated or shared with another section.
 The example makes a Shipping address section remember its state: collapse it and reload the page, and it comes back collapsed.
 
 <Example name="schemas/section/persist-collapsed" />

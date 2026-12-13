@@ -51,6 +51,7 @@ What application JavaScript touches; the Stimulus values, targets and actions ar
 | Matching | `id` is compared as a string with the `collapseId` prop, or with the element's own `id` when that prop is empty; a schemas Section passes the DOM id its key gives it, which `->key()` pins ([section.md](../schemas/section.md#a-translated-heading-keys-the-component-as-in-filament)) |
 
 A section that persists its state writes what an event sets, as a click would.
+A persisting section whose `collapseId` prop and element id are both empty throws when the controller connects, because it would store under the one key every such section shares.
 
 ## Semantics
 

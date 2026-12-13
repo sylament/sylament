@@ -30,7 +30,7 @@ Two arms, and which one renders is decided by `liveComponentProperty()`.
 | [`getActiveTabKey()`](../../../packages/schemas/src/Components/Tabs.php) — Sylament-only | — | done | — | [diverges](#two-sylament-only-accessors-carry-what-alpine-read-from-the-client) |
 | [`getActiveLiveComponentTab()`](../../../packages/schemas/src/Components/Tabs.php) — Sylament-only | — | done | — | [diverges](#two-sylament-only-accessors-carry-what-alpine-read-from-the-client) |
 | [`persistTabInQueryString()` / `getTabQueryStringKey()` / `isTabPersistedInQueryString()`](../../../packages/schemas/src/Components/Tabs.php) | [same three](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#the-query-string-arm-compares-the-key-the-url-actually-carries) · [diverges](#the-query-string-arm-resets-on-the-first-live-round-trip-and-is-left-that-way) · [semantics](#the-query-string-is-written-over-the-entry-with-turbos-history-state-kept) |
-| [`persistTab()` / `isTabPersisted()` (`CanPersistTab`)](../../../packages/schemas/src/Components/Concerns/CanPersistTab.php) | [`Concerns/CanPersistTab.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanPersistTab.php) | done | — | [diverges](#canpersisttabs-property-is-protected-and-the-storage-key-drops-alpines-prefix) |
+| [`persistTab()` / `isTabPersisted()` (`CanPersistTab`)](../../../packages/schemas/src/Components/Concerns/CanPersistTab.php) | [`Concerns/CanPersistTab.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanPersistTab.php) | done | — | [diverges](#canpersisttabs-property-is-protected-and-the-storage-key-drops-alpines-prefix) · [diverges](#persisttab-on-tabs-with-no-id-is-refused-at-render) |
 | [`liveComponentProperty()` / `getLiveComponentProperty()`](../../../packages/schemas/src/Components/Tabs.php) | [`livewireProperty()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [translations.md](../translations.md#idiom) · [semantics](#server-mode-is-the-livewireproperty-arm-translated-to-ux-live) |
 | [`configureChildSchema()` re-keying in server mode](../../../packages/schemas/src/Components/Tabs.php) | [`getDefaultChildComponents()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [semantics](#the-re-keying-hook-must-run-before-any-key-is-read) |
 | [`scrollable()` / `isScrollable()`](../../../packages/schemas/src/Components/Tabs.php) | [same pair](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | — |
@@ -38,7 +38,7 @@ Two arms, and which one renders is decided by `liveComponentProperty()`.
 | [`tabPanels()` / `hasTabPanels()`](../../../packages/schemas/src/Components/Tabs.php) | [`Tabs::tabPanels()` / `hasTabPanels()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | todo | — | [detail](#tabpanels-is-not-ported-yet) |
 | [`contained()` (support's `CanBeContained`)](../../../packages/support/src/Components/Concerns/CanBeContained.php) | [`Concerns/CanBeContained`](../../../vendor/filament/support/src/Concerns/CanBeContained.php) | done | — | — |
 | [`getLazyLoadedTabBadges()` — `#[Exposed]`](../../../packages/schemas/src/Components/Tabs.php) | [`Tabs::getLazyLoadedTabBadges()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#lazy-loaded-badges-are-keyed-by-tab-key-not-by-array-index) |
-| [`hasLazyLoadedBadges()`](../../../packages/schemas/src/Components/Tabs.php) | [same](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | — |
+| [`hasLazyLoadedBadges()`](../../../packages/schemas/src/Components/Tabs.php) | [same](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#a-lazy-loaded-badge-on-tabs-with-no-key-is-refused-at-render) |
 | [`getTabs()`](../../../packages/schemas/src/Components/Tabs.php) | [the `array_filter` inside `toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [semantics](#gettabs-filters-hidden-tabs-out-so-every-index-is-a-visible-position) |
 | [Twig render — client arm](../../../packages/schemas/templates/partials/Tabs/index.html.twig) | [`Tabs::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#the-active-tab-is-server-rendered-and-then-owned-by-the-controller) · [diverges](#the-tab-wiring-wins-over-a-tabs-extra-attributes-where-filaments-extras-win) |
 | [Twig render — server arm](../../../packages/schemas/templates/partials/Tabs/index.html.twig) | [`toEmbeddedHtmlForLivewireProperty()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [semantics](#server-mode-is-the-livewireproperty-arm-translated-to-ux-live) · [semantics](#ux-live-injects-a-value-attribute-onto-every-server-mode-tab-button) · [diverges](#a-lazy-loaded-badge-renders-eagerly-in-server-mode) |
@@ -152,6 +152,12 @@ Two consequences worth stating: without JavaScript the component still shows one
 Filament cloaks its nav always.
 This is the same call support's [`Section`](../support/section.md) made for `persistCollapsed`.
 
+### `persistTab()` on Tabs with no id is refused at render
+
+Filament stores the open tab under the Tabs' id, so a Tabs with no label, `id()` or `key()` silently stores nothing.
+`getExtraTemplateData()` throws a `LogicException` when `isTabPersisted()` holds and `getId()` is blank, so the configuration fails at its first render instead of reading as done.
+`liveComponentProperty()` mode is exempt, because it ignores `persistTab()` ([the server arm](#server-mode-is-the-livewireproperty-arm-translated-to-ux-live)).
+
 ### `CanPersistTab`'s property is protected, and the storage key drops Alpine's prefix
 
 Filament declares `public bool | Closure $isTabPersisted` — the only public property on the concern — and nothing reads it from outside.
@@ -193,6 +199,12 @@ Both are the minimum needed to render the initial state the divergence above des
 Filament keys by array key and stamps its client-mode placeholders with a **re-indexed** loop position, so the two desync the moment a hidden tab precedes another or the tabs are declared with string keys.
 Ours stamps `data-tab-key` on every placeholder and looks the entry up by it, which cannot drift.
 The colour arms are the two Filament has — a string colour becomes `ColorManager::getComponentClasses(BadgeComponent::class, …)`, an array palette becomes `sy-color` plus the inline `getComponentCustomStyles()` declarations — and a badge with no colour defaults to `primary`, as the chrome does, where Filament's map leaves the classes empty.
+
+### A lazy-loaded badge on Tabs with no key is refused at render
+
+The browser asks for the badges by the Tabs' key, and a Tabs with no label and no `key()` has none, so Filament's request fails and the port's host answers it with `null`, leaving every placeholder empty.
+`getExtraTemplateData()` throws a `LogicException` when `hasLazyLoadedBadges()` holds and `getKey()` is blank, so the configuration fails at its first render; an `id()` alone does not help, because the request finds the Tabs by its key.
+`liveComponentProperty()` mode is exempt, since it draws a lazy badge with the page and sends no request.
 
 ### A lazy-loaded badge renders eagerly in server mode
 

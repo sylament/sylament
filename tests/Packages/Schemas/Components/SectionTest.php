@@ -9,6 +9,7 @@ use Sylament\Schemas\Components\Text;
 use Sylament\Tests\Fixtures\Schemas\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
+use Twig\Error\RuntimeError;
 
 it('shows the heading it is made with in its header, and no header when made without one', function (): void {
     expect($this->renderSchemaComponent(Section::make('Shipping')->components([Text::make('Body')])))
@@ -145,6 +146,30 @@ describe('rendering', function (): void {
             ->toContainElement('section' . SupportSelectors::ASIDE . ':not(' . SupportSelectors::COLLAPSIBLE . ') h2', 'Shipping')
             ->not->toContainElement(SupportSelectors::SECTION_COLLAPSE_BUTTON);
     });
+});
+
+describe('persisted collapse', function (): void {
+    it('refuses to remember its collapsed state with no heading, id or key to store it under', function (): void {
+        expect(fn() => $this->renderSchemaComponent(Section::make()->collapsible()->persistCollapsed()->components([Text::make('Body')])))
+            ->toThrow(RuntimeError::class, 'needs a heading, an id() or a key()');
+    });
+
+    it('stores its collapsed state under the heading, the id or the key it has', function (Section $section): void {
+        expect($this->renderSchemaComponent($section))
+            ->toContainElement('section' . SupportSelectors::sectionValue('persist', 'true') . SupportSelectors::sectionValue('id'));
+    })->with([
+        'a heading' => fn(): Section => Section::make('Shipping')->collapsible()->persistCollapsed()->components([Text::make('Body')]),
+        'an id' => fn(): Section => Section::make()->id('shipping-box')->collapsible()->persistCollapsed()->components([Text::make('Body')]),
+        'a key' => fn(): Section => Section::make()->key('billing-box')->collapsible()->persistCollapsed()->components([Text::make('Body')]),
+    ]);
+
+    it('stores nothing, and so needs no key, when it cannot collapse', function (Section $section): void {
+        expect($this->renderSchemaComponent($section))
+            ->toContainElement('section:not(' . SupportSelectors::sectionValue('persist') . ')');
+    })->with([
+        'aside' => fn(): Section => Section::make()->aside()->collapsible()->persistCollapsed()->components([Text::make('Body')]),
+        'not collapsible' => fn(): Section => Section::make()->persistCollapsed()->components([Text::make('Body')]),
+    ]);
 });
 
 describe('blocks', function (): void {

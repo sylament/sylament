@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Schemas\Components;
 
 use Closure;
+use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
 use Sylament\Schemas\Components\Concerns\CanBeAside;
@@ -211,6 +212,10 @@ class Section extends Component implements CanEntangleWithSingularRelationships
      */
     public function getExtraTemplateData(): array
     {
+        if ($this->shouldPersistCollapsed() && $this->isCollapsible() && !$this->isAside() && blank($this->getId())) {
+            throw new LogicException('A section that persists its collapsed state needs a heading, an id() or a key(), so it stores under a key of its own.');
+        }
+
         $id = $this->getId();
         if ($id === '') {
             $id = null;

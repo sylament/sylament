@@ -241,6 +241,17 @@ describe('revealable', function (): void {
         expect(fn(): Crawler => $this->renderSchemaComponent(TextInput::make('secret')->revealable()))
             ->toThrow(RuntimeError::class, 'The text input [data.secret] is not a [password()], so it cannot be [revealable()].');
     });
+
+    it('resets the inline suffix flag, so inlineSuffix() holds only when called after it', function (): void {
+        $reset = $this->renderSchemaComponent(TextInput::make('secret')->password()->suffix('key')->inlineSuffix()->revealable());
+        $kept = $this->renderSchemaComponent(TextInput::make('secret')->password()->suffix('key')->revealable()->inlineSuffix());
+
+        expect($reset)
+            ->toContainElement(SupportSelectors::SUFFIX)
+            ->not->toContainElement(SupportSelectors::INLINE_SUFFIX)
+            ->not->toContainElement('input[name="secret"]' . Selectors::INPUT_HAS_INLINE_SUFFIX)
+            ->and($kept)->toContainElement(SupportSelectors::INLINE_SUFFIX);
+    });
 });
 
 describe('copyable', function (): void {
@@ -256,6 +267,18 @@ describe('copyable', function (): void {
             ->and($plain)
             ->toContainElement('.sy-fo-text-input:not([data-controller]) input[name="code"]:not(' . Selectors::TEXT_INPUT_TARGET . ')')
             ->not->toContainElement('[role="status"]');
+    });
+
+    it('resets the inline suffix flag, even when it is switched off', function (): void {
+        $reset = $this->renderSchemaComponent(TextInput::make('code')->suffix('EUR')->inlineSuffix()->copyable());
+        $off = $this->renderSchemaComponent(TextInput::make('code')->suffix('EUR')->inlineSuffix()->copyable(false));
+        $kept = $this->renderSchemaComponent(TextInput::make('code')->suffix('EUR')->copyable()->inlineSuffix());
+
+        expect($reset)
+            ->toContainElement(SupportSelectors::SUFFIX)
+            ->not->toContainElement(SupportSelectors::INLINE_SUFFIX)
+            ->and($off)->not->toContainElement(SupportSelectors::INLINE_SUFFIX)
+            ->and($kept)->toContainElement(SupportSelectors::INLINE_SUFFIX);
     });
 });
 

@@ -47,6 +47,7 @@ TextInput::make('weight')->prefix('kg', isInline: true)->isPrefixInline();  // t
 
 This is Filament's behaviour, kept deliberately — the two ways to say the same thing are part of the API migrating users have in their fingers, and the override direction is the one a fluent chain reads left to right.
 The cost is that a standalone `inlinePrefix()` is only safe as the last word on its side.
+`TextInput`'s `revealable()` and `copyable()`, `copyable(false)` included, add their actions through `suffixActions()` / `suffixAction()` and so reset the suffix flag too.
 
 ### The plural forms append, and a closure may return several actions
 

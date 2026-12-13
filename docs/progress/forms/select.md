@@ -414,6 +414,7 @@ UX LiveComponent has no return channel, so the port's [`callSchemaComponentMetho
 Every search round-trip therefore re-renders the host; the search debounce (`searchDebounce()`, Filament's default 1000 ms) bounds it, and it is the same cost every `live()` field already pays per keystroke.
 The three predicates — `hasDynamicOptions()`, `hasDynamicSearchResults()`, `hasInitialNoOptionsMessage()` — are ported verbatim, and the template hands the control the last two: `hasDynamicSearchResults()` decides whether typing asks the server at all, and it is false for a relationship select with no search columns.
 `hasDynamicOptions()` reaches no template and no other class, so `dynamicOptions()` changes nothing a user sees: the control never fetches its options on open, since the [server render](#nativefalse-switches-to-the-js-control) already holds them.
+The row stays done for the same reason.
 
 ### A disabled Select answers no search or option list
 
@@ -426,7 +427,9 @@ A field whose options a user must not see at all is hidden, not disabled.
 ### `loadingMessage()` has no render site
 
 The API is ported whole (`HasLoadingMessage`, with its catalogue default), but under the server-rendered-options rule the only load the control ever performs is a search, which shows `getSearchingMessage()`; the dynamic-options open fetch that `loadingMessage()` accompanies in Filament does not exist here.
-The setter and getter stand, the string reaches the controller as a value, and nothing renders it — recorded rather than smoothed over, so the gap is visible from the API.
+The setter and getter stand, so code written for Filament runs.
+The string reaches the controller as its `loadingMessage` value, and the engine never shows it, because the controller passes `hasDynamicOptions: false`.
+The row stays done: there is no load for the message to label.
 
 ### `refreshSelectedOptionLabel()` dispatches a browser event the control answers by re-syncing
 

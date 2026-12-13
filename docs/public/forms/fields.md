@@ -192,7 +192,7 @@ Its email field has an envelope icon in the primary color.
 `inlinePrefix()` drops the line between the prefix and the input, and `inlineSuffix()` the line before the suffix.
 The `isInline` argument of `prefix()`, `prefixIcon()` and `prefixAction()` does the same.
 
-Call `inlinePrefix()` or `inlineSuffix()` after those methods, since each resets it.
+Call `inlinePrefix()` or `inlineSuffix()` after those methods, and `inlineSuffix()` after a text input's [`revealable()`](text-input.md#hiding-a-password) and [`copyable()`](text-input.md#copying-the-value), since each resets it.
 The domain field shows "https://" beside the text the user types, with no line between them.
 
 <Example name="forms/fields/inline-affix" />

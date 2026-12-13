@@ -316,7 +316,7 @@ describe('the record path map', function (): void {
 });
 
 describe('a component owning its record subtree', function (): void {
-    it('reads its property whole and writes its value back whole, speaking for the fields inside it', function (): void {
+    it('reads its property whole and writes the state of the fields inside it back as its value, speaking for them', function (): void {
         $card = new CatalogueCard();
         $card->meta = ['note' => 'First', 'undeclared' => 'Kept'];
 
@@ -329,7 +329,7 @@ describe('a component owning its record subtree', function (): void {
         $schema->getData();
 
         expect($filled)->toBe(['meta' => ['note' => 'First', 'undeclared' => 'Kept']])
-            ->and($card->meta)->toBe(['note' => 'Second', 'undeclared' => 'Kept']);
+            ->and($card->meta)->toBe(['note' => 'Second']);
     });
 
     it('refuses a component outside its tree whose path nests under its own', function (): void {

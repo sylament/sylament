@@ -101,6 +101,7 @@ The example fills the email field from the address the page passes to the compon
 `getState()` on a schema checks its fields' constraints and returns its dehydrated state, the values your code receives.
 [Field lifecycle](../forms/field-lifecycle.md) explains how a field changes them.
 The state holds each field's value under its name, without the schema's state path around it.
+It holds only the values of the fields your schema declares, so a value the browser writes under any other key never reaches your code.
 
 When a constraint fails, `getState()` throws `Sylament\Schemas\Exceptions\ValidationException`, so the code after the call does not run.
 The component renders again with each message beneath its field.

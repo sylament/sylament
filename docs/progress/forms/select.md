@@ -450,7 +450,7 @@ The paths are listed comma-separated and never with their values.
 The last `%s` is `createOptionUsing` or `updateOptionUsing`.
 It is the same message the resource pages and the record actions print, with the select as its owner.
 Only an **addition** is refused.
-A key the client sent is in the state the action was handed, so it is never refused, and it is never written either, since no component maps it.
+A key the client sent is not in the state the action was handed, because `getState()` keeps only the keys a component declares, so it is never refused and never written.
 An overwrite of a mapped key is written, and so is a value set on a path a `Hidden` field maps.
 A `createOptionUsing()` or `updateOptionUsing()` of your own is never guarded, because the check lives in the defaults.
 It is the rule the resource pages and the record actions apply at their own default write seams ([belongs-to-record.md](../schemas/belongs-to-record.md)).

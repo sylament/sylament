@@ -333,7 +333,7 @@ The host-level `getRules()`/`getValidationAttributes()` merges and `prepareForVa
 With per-schema `validateSchema()` they have no job.
 Permanent.
 
-The schema-side half of the same pipeline parts company with them: `mutateStateForValidation` **is** ported, as a flat-map walk `validateSchema()` applies between reading every path and validating any of them ([schema.md](schema.md#getstate-validates-without-a-prepareforvalidation-mutation-layer)), while `pruneStateToMatchKeys()` stays unported because a per-path runner mutates a copy it discards.
+The schema-side half of the same pipeline parts company with them: `mutateStateForValidation` **is** ported, as a flat-map walk `validateSchema()` applies between reading every path and validating any of them ([schema.md](schema.md#getstate-validates-without-a-prepareforvalidation-mutation-layer)), while `getState()` prunes the raw state to the paths the validation walk declares through `pruneStateToMatchKeys()`, because a per-path runner returns no validated array to prune by.
 
 ### A component's child schema is keyed by that component, not by the root
 

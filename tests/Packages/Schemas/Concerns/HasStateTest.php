@@ -2,8 +2,13 @@
 
 declare(strict_types=1);
 
+use Sylament\Forms\Components\KeyValue;
+use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Exceptions\ValidationException;
+use Sylament\Tests\Fixtures\Actions\SchemaDeclarationHost;
+use Sylament\Tests\Fixtures\Forms\FileUploadFixtures;
+use Sylament\Tests\Fixtures\Forms\SavingUploadForm;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\NoteForm;
 use Sylament\Tests\Fixtures\Schemas\ProfileForm;
@@ -60,9 +65,52 @@ describe('getState', function (): void {
             ->call('fillProfile')
             ->call('takeState');
 
-        $state = '{"author":{"name":"Ada"},"stamp":"committed","greeting":"Hello Ada","subject":null}';
+        $state = '{"author":{"name":"Ada"},"greeting":"Hello Ada","subject":null,"stamp":"committed"}';
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(["validated: {$state}", "state: {$state}"]);
+    });
+
+    it('keeps only the keys its fields declare, so a value the browser writes under any other key never reaches the saved state', function (): void {
+        $this->createLiveComponent(SavingUploadForm::class)
+            ->set('data.role', 'admin')
+            ->set('data.nested', ['is_admin' => true])
+            ->call('save');
+
+        $log = $this::getContainer()->get(HookLog::class);
+        $state = FileUploadFixtures::savedState($log);
+
+        expect($state)->not->toHaveKeys(['role', 'nested']);
+    });
+
+    it('keeps only the keys its fields declare in the data of a mounted action', function (): void {
+        $this->createLiveComponent(SchemaDeclarationHost::class)
+            ->mountAction('listed')
+            ->set('mountedActionsData.0.title', 'Dune')
+            ->set('mountedActionsData.0.is_admin', true)
+            ->call('callMountedAction', ['arguments' => []]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['listed: {"title":"Dune"}']);
+    });
+
+    it("keeps the whole value beneath a field it declares, a key-value pair and a repeater item's extra key included", function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(
+            TextInput::make('feedback'),
+            KeyValue::make('meta'),
+            Repeater::make('items')->components([TextInput::make('name')]),
+        );
+        $host->data = [
+            'feedback' => 'Great',
+            'role' => 'admin',
+            'meta' => ['colour' => 'red', 'size' => 'L'],
+            'items' => ['first' => ['name' => 'Ada', 'extra' => 'kept']],
+        ];
+
+        expect($schema->getState())->toBe([
+            'feedback' => 'Great',
+            'meta' => ['colour' => 'red', 'size' => 'L'],
+            'items' => [['name' => 'Ada', 'extra' => 'kept']],
+        ]);
     });
 });
 
@@ -85,6 +133,14 @@ describe('getState of a disabled root schema', function (): void {
 });
 
 describe('getStateSnapshot', function (): void {
+    it('keeps the keys no field declares, which a repeater reads its items from', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(TextInput::make('feedback'));
+        $host->data = ['feedback' => 'Great', 'role' => 'admin'];
+
+        expect($schema->getStateSnapshot())->toBe(['feedback' => 'Great', 'role' => 'admin']);
+    });
+
     it('answers the saved state without validating it or running the hooks that commit it', function (): void {
         $this->createLiveComponent(ProfileForm::class)
             ->call('fillProfile')

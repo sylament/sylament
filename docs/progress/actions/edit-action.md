@@ -71,7 +71,7 @@ The default write binds the mounted schema's reader to the manager the flush wri
 So a reader service an application subclassed or decorated is the one the changed-key, blank-key and taken-key passes ask, and the table query's manager is the one they read.
 
 **A key `mutateDataUsing()` adds that no component maps is refused by name**, not dropped in silence.
-The first statement of the default write is [`CreateAction`'s guard](create-action.md#a-key-mutatedatausing-adds-that-no-component-maps-is-refused-by-name), which throws a `LogicException` naming the action, the hook and each added path before the record is touched; an overwritten key, a key a client typed into the data bag, a key a hidden component maps and a `using()` override all pass.
+The first statement of the default write is [`CreateAction`'s guard](create-action.md#a-key-mutatedatausing-adds-that-no-component-maps-is-refused-by-name), which throws a `LogicException` naming the action, the hook and each added path before the record is touched; an overwritten key, a key a hidden component maps and a `using()` override all pass.
 
 **The default persistence step is a typed private method, not an inline closure**, for the reason [`CreateAction`](create-action.md#the-modal-arm-persists-through-the-schemas-record-class) records: PHPStan reads no `@param` docblock on a closure, so a closure's `array $data` stays `array<mixed, mixed>` and cannot be handed to `getData(array<string, mixed> $state)` at level max.
 `private updateRecord(array $data, Schema $schema, object $record): object` carries the types on a real signature, and the `Invoker` resolves a first-class callable's parameters exactly as it resolves a closure's, so `using()`'s injection contract is unchanged.

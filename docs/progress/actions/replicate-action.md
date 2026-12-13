@@ -166,7 +166,7 @@ An action replicating a uniquely-indexed record without a form arm, and without 
 ### A key `mutateDataUsing()` adds that no component of the modal maps is refused by name
 
 A modal replicate's default write opens with [`CreateAction`'s guard](create-action.md#a-key-mutatedatausing-adds-that-no-component-maps-is-refused-by-name), so a path the hook adds that no component of the modal maps is refused by name, before the copy is even built, where Filament's `$this->replica->fill($data)` would mass-assign it or drop it.
-An overwritten key, a key a client typed into the data bag, a key a hidden component maps and a `using()` override pass.
+An overwritten key, a key a hidden component maps and a `using()` override pass.
 The arm with no modal has no hook state to compare — the host hands the action no data — and its `mutateRecordDataUsing()` already refuses an unknown key through `RecordReplicator::setFieldValues()` ([above](#the-no-schema-arm-is-the-only-place-mutaterecorddatausing-writes-the-record-itself)).
 Pinned by a hooks case, which also saves a path the hook overwrites.
 

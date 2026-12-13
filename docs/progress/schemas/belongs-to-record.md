@@ -259,7 +259,7 @@ The container test is `hasPathBearingDescendants()`, and it carries a second arm
 Sylament-only, because the record path map is Sylament-only.
 `ownsRecordSubtree()` — on `HasChildComponents`, default `false` — marks a component whose own dehydrated value **is** the record value for everything beneath its path — the shape of [the forms `Repeater`](../forms/repeater.md) and of a layout component [entangling a singular relationship](entangles-state-with-singular-relationship.md).
 The map build answers it in two places.
-The container skip is owner-aware, so an owner is collected as a leaf despite its path-bearing descendants: `fill()` then reads its property whole and `getData()` writes the dehydrated value back wholesale, which is what carries item keys the schema never declared and what makes the leaf-granularity rule above stop at the owner.
+The container skip is owner-aware, so an owner is collected as a leaf despite its path-bearing descendants: `fill()` then reads its property whole and `getData()` writes the dehydrated value back wholesale, which is what carries a `Repeater`'s item keys the schema never declared, since `getState()`'s prune keeps a declared path's whole value, and what makes the leaf-granularity rule above stop at the owner.
 And a second pass drops every path collected beneath an owner, so nothing re-reads or re-writes a slice of a value the owner already speaks for.
 
 That pass is not a plain filter, because two different components can produce a path under an owner's.

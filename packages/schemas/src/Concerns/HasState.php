@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Schemas\Concerns;
 
 use Closure;
+use Sylament\Schemas\Components\Contracts\HasValidationConstraints;
 
 use function Sylament\Support\filled;
 
@@ -199,7 +200,7 @@ trait HasState
             return [];
         }
 
-        $state = $this->assembleDehydratedState($shouldCallHooksBefore);
+        $state = $this->assembleDehydratedState($shouldCallHooksBefore, shouldPruneToDeclaredKeys: true);
 
         if ($afterValidate instanceof Closure) {
             $afterValidate($state);
@@ -229,7 +230,7 @@ trait HasState
      *
      * @return array<string, mixed>
      */
-    protected function assembleDehydratedState(bool $shouldCallHooksBefore = true): array
+    protected function assembleDehydratedState(bool $shouldCallHooksBefore = true, bool $shouldPruneToDeclaredKeys = false): array
     {
         $this->dehydratedComponentsCache = null;
 
@@ -242,6 +243,11 @@ trait HasState
             $accessor->setInArray($state, $statePath, $this->getRawState());
         } else {
             $state = $this->getRawState();
+        }
+
+        if ($shouldPruneToDeclaredKeys) {
+            /** @var array<string, mixed> $state */
+            $state = $this->pruneStateToMatchKeys($state, $this->getDeclaredStateTemplate());
         }
 
         if ($shouldCallHooksBefore) {
@@ -258,6 +264,101 @@ trait HasState
 
         /** @var array<string, mixed> $state */
         return $state;
+    }
+
+    /**
+     * Takes the raw state and prunes it to only the keys present in the template,
+     * a declared key keeping its source value whole.
+     *
+     * @param array<array-key, mixed> $source
+     * @param array<array-key, mixed> $template
+     * @return array<array-key, mixed>
+     */
+    protected function pruneStateToMatchKeys(array $source, array $template): array
+    {
+        $result = [];
+
+        foreach ($template as $key => $templateValue) {
+            if (! array_key_exists($key, $source)) {
+                $result[$key] = $templateValue;
+
+                continue;
+            }
+
+            if (is_array($templateValue) && is_array($source[$key])) {
+                $result[$key] = $this->pruneStateToMatchKeys($source[$key], $templateValue);
+            } else {
+                $result[$key] = $source[$key];
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * The state paths the validation walk visits, nested by path with a `null` at
+     * each declared one: the keys {@see pruneStateToMatchKeys()} keeps.
+     *
+     * @internal
+     *
+     * @return array<string, mixed>
+     */
+    protected function getDeclaredStateTemplate(): array
+    {
+        $template = [];
+
+        $this->declareStatePaths($template);
+
+        return $template;
+    }
+
+    /**
+     * Walks the components as {@see getValidationConstraints()} does, declaring the
+     * path of each field even where it has no constraint. A path beneath a declared
+     * one adds nothing, since a declared key keeps its whole value.
+     *
+     * @internal
+     *
+     * @param array<string, mixed> $template
+     */
+    protected function declareStatePaths(array &$template): void
+    {
+        $accessor = $this->getPropertyAccessor();
+
+        foreach ($this->getComponents(withActions: false, withHidden: true) as $component) {
+            if ($component->isNeitherDehydratedNorValidated()) {
+                continue;
+            }
+
+            $statePath = $component->getStatePath();
+
+            if ($component instanceof HasValidationConstraints && filled($statePath) && ! $this->hasDeclaredAncestor($template, $statePath)) {
+                $accessor->setInArray($template, $statePath, null);
+            }
+
+            foreach ($component->getChildSchemas() as $childSchema) {
+                $childSchema->declareStatePaths($template);
+            }
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $template
+     */
+    private function hasDeclaredAncestor(array $template, string $statePath): bool
+    {
+        $accessor = $this->getPropertyAccessor();
+        $segments = explode('.', $statePath);
+
+        for ($length = 1; $length < count($segments); $length++) {
+            $ancestor = implode('.', array_slice($segments, 0, $length));
+
+            if ($accessor->hasInArray($template, $ancestor) && ! is_array($accessor->getFromArray($template, $ancestor))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

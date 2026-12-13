@@ -70,7 +70,7 @@ The host contract it binds to is [`InteractsWithSchemas`](interacts-with-schemas
 | [`statePath()` / `getStatePath()` / `hasStatePath()` / `getRawState()` / `rawState()`](../../../packages/schemas/src/Concerns/HasState.php) | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | done | — | [diverges](#getrawstate-seeds-an-empty-array-on-a-blank-or-top-level-path) · [diverges](#the-absolute-path-cache-is-a-nullable-field-plus-a-boolean-flag-not-an-unset-typed-property) · [diverges](#schema-is-the-state-root-filament-splits-state-across-the-livewire-base-and-the-schema) |
 | [`getState()` / `getStateSnapshot()` and the dehydration walk](../../../packages/schemas/src/Concerns/HasState.php) | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | done | — | [diverges](#getstate-validates-without-a-prepareforvalidation-mutation-layer) · [diverges](#getstatesnapshot-never-runs-the-beforestatedehydrated-hooks) |
 | [`mutateStateForValidation(array $state)`](../../../packages/schemas/src/Concerns/HasState.php) | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | done | — | [diverges](#getstate-validates-without-a-prepareforvalidation-mutation-layer) |
-| `getState()`'s prune to the validated keys (`pruneStateToMatchKeys()`) | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | todo | — | [detail](#getstate-keeps-keys-no-component-declares) |
+| [`getState()`'s prune to the validated keys (`pruneStateToMatchKeys()`)](../../../packages/schemas/src/Concerns/HasState.php) | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | done | — | [diverges](#getstate-validates-without-a-prepareforvalidation-mutation-layer) |
 | `callAfterStateUpdated(string $path)` | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | skipped | — | [diverges](#schema-level-afterstateupdated-dispatch-moves-to-the-hosts-posthydrate-pass) |
 | Constant state: `state()` / `constantState()` / `getConstantState()` / `getConstantStatePath()` | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | blocked | infolists entries | — |
 | Partial rendering: `partiallyRender()` / `shouldPartiallyRender()` / `partialRawState()` / `fillPartially()` / `fillPartiallyWithoutLoadingStateFromRelationships()` / `hydrateStatePartially()` / `shouldLoadStateFromRelationshipsWhenHydratingPartially()` | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | blocked | a UX LiveComponent partial-render equivalent | [detail](#partial-rendering-waits-on-a-ux-livecomponent-partial-render-equivalent) |
@@ -93,13 +93,6 @@ Filament's `getComponent()` takes a fifth parameter, `$skipComponentsChildContai
 ### The schema-level `clearCachedChildSchemas()` has every prerequisite
 
 The component-tier `clearCachedChildSchemas()` and the default child-schema cache it clears exist ([component.md](component.md#haschildcomponents-only-the-materialization-core-is-ported)); the schema-level walk that calls it on every component is not ported, so `Set` omits the call Filament makes ([set.md](set.md)).
-
-### `getState()` keeps keys no component declares
-
-Filament's `getState()` keeps only the keys its validation returned (`pruneStateToMatchKeys()`): Laravel's `validated()` answers the rule keys alone, every field registers one, if only `nullable`, so a key no field declares never leaves the raw state.
-Here the runner validates per declared path and discards its copy, and `getState()` seeds the whole raw bag before the dehydration walk, which prunes only a non-dehydrated component's own path.
-So a key no component owns — one a client wrote into a host's writable `data` prop, every nested path of which ux-live-component makes writable — stays in `getState()` and in the `$data` every mutate hook and `using()` closure receives.
-Nothing of it reaches a record through the default seams, since `getData()` writes only the record path map's paths, and those seams refuse a path a hook adds that no component maps ([belongs-to-record.md](belongs-to-record.md#a-hook-added-path-no-component-maps-is-answered-for-the-write-seams-to-refuse)); but a `using()` closure that writes `$data` wholesale writes it too, a mass-assignment footgun.
 
 ### Partial rendering waits on a UX LiveComponent partial-render equivalent
 
@@ -211,7 +204,10 @@ The mutation layer is ported as a flat-map walk rather than Livewire's nested re
 The signature is **by value** where the dehydration sibling `mutateDehydratedState(array &$state = [])` is by reference, because the runner keeps the return.
 
 `prepareForValidation()`, the host-side merge of `getRules()` / `getValidationAttributes()` into one Livewire call, has no counterpart because validation here is per path, not per component ([interacts-with-schemas.md](interacts-with-schemas.md)).
-`pruneStateToMatchKeys()` is not ported either, so [`getState()` keeps keys no component declares](#getstate-keeps-keys-no-component-declares).
+`pruneStateToMatchKeys()` is ported, but prunes the raw state to a template of the paths the validation walk declares, because the runner returns no validated array to prune by.
+The template is built by the walk `getValidationConstraints()` makes, so a component skipped as neither dehydrated nor validated declares nothing, and a field declares its path even with no constraint, as Filament's every field registers `nullable`.
+A declared key keeps its source value whole, so a repeater's items and a key-value field's pairs pass through.
+`getState()` alone prunes, after validating and before the `beforeStateDehydrated` hooks; `getStateSnapshot()` does not, since a repeater reads its items from it.
 The `Component::withVisibilityCache(...)` wrapper is absent, because [no visibility cache exists](can-be-hidden.md#the-static-visibility-cache-is-not-ported).
 `$afterValidate` is invoked plainly with the final dehydrated state (Filament's `value($afterValidate, $state)` position).
 The child-schema `isHiddenAndNotDehydratedWhenHidden()` guards in `callBeforeStateDehydrated()` are not mirrored, consistent with hidden-guarding living at component level ([can-be-validated.md](can-be-validated.md#the-collection-walk-cannot-skip-directly-hidden-child-schemas)).

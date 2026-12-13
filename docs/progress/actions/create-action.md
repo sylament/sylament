@@ -166,7 +166,7 @@ So the first statement of the default write asks [`Schema::findUnmappedAdditions
 The paths are dotted and comma-separated (`body, meta.source`), as Eloquent's *Add fillable property [house, year]* lists them; no value is printed.
 Four shapes pass.
 A key the hook **overwrites** was in the array it was handed, so it is no addition.
-A key a client typed into the mounted action's data bag is in that array too (the bag accepts any nested path and `getState()` keeps it), so it passes through, unrefused and unwritten, and no client can force the refusal.
+A key a client typed into the mounted action's data bag is not in that array, because `getState()` keeps only the keys a component declares, so it is never written and no client can force the refusal.
 A key a hidden or `dehydrated(false)` component maps is covered by the map, so the hook's value is written.
 And `using()` replaces the default write wholesale, so it is never guarded; neither is a plain `Action` whose own closure reads a hook's key.
 Writing an unmapped path instead is not an option: the data bag is client-writable, so that would be mass assignment.

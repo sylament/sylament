@@ -57,18 +57,15 @@ describe('the built-in blank test', function (): void {
         expect($schema->getData()->author)->toBeNull();
     });
 
-    it('judges a branch that owns its record subtree by its whole slice, so a blank entry still counts', function (array $notes, ?array $expected): void {
+    it('judges a branch that owns its record subtree by its whole slice, so a blank entry still counts', function (): void {
         $card = new AnnotatedCard();
         $card->notes = ['margin' => 'Kept'];
 
-        $schema = $this->host->mapping(SubtreeOwningGroup::make()->statePath('notes')->nullWhenBlank())->record($card);
-        $this->host->data = ['notes' => $notes];
+        $schema = $this->host->mapping(SubtreeOwningGroup::make([TextInput::make('margin')])->statePath('notes')->nullWhenBlank())->record($card);
+        $this->host->data = ['notes' => ['margin' => null]];
 
-        expect($schema->getData()->notes)->toBe($expected);
-    })->with([
-        'a blank entry' => [['margin' => null], ['margin' => null]],
-        'nothing' => [[], null],
-    ]);
+        expect($schema->getData()->notes)->toBe(['margin' => null]);
+    });
 
     it('keeps a branch holding a subtree owner whose slice has an entry, though every field the owner declares is blank', function (): void {
         $record = new stdClass();

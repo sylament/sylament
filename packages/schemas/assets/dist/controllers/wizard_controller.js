@@ -59,7 +59,8 @@ class wizard_controller_default extends Controller {
   async requestNextStep() {
     try {
       await callSchemaComponentMethod(await this.#liveHost(), this.keyValue, NEXT_STEP_METHOD, {
-        currentStepIndex: this.#stepIndex(this.#step)
+        currentStepIndex: this.#stepIndex(this.#step),
+        currentStepKey: this.#step
       });
     } catch {
     }

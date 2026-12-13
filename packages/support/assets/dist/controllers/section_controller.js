@@ -11,6 +11,11 @@ class section_controller_default extends Controller {
     collapseLabel: String
   };
   connect() {
+    if (this.persistValue && this.#collapseId === "") {
+      throw new Error(
+        "A section that persists its collapsed state needs an id or a collapseId, so it stores under a key of its own."
+      );
+    }
     if (this.persistValue) {
       this.#setCollapsed(this.#readPersisted() ?? this.collapsedValue);
     }

@@ -8,6 +8,7 @@ use Closure;
 use LogicException;
 use Stringable;
 use Sylament\Support\ArrayRecord;
+use Sylament\Support\Evaluation\ClosureParameter;
 use Symfony\Component\PropertyAccess\Exception\AccessException;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
@@ -33,6 +34,11 @@ trait InteractsWithRecord
     protected string|TranslatableInterface|Closure|null $recordTitle = null;
 
     protected string|Closure|null $recordTitleAttribute = null;
+
+    /**
+     * @internal
+     */
+    protected bool $isResolvingRecordByType = false;
 
     public function record(mixed $record): static
     {
@@ -299,6 +305,30 @@ trait InteractsWithRecord
         }
 
         return $record;
+    }
+
+    /**
+     * A parameter typed with the record's class receives the record, as Filament's by-type resolver does for a
+     * model: a class that exists, so an interface type never takes it, and no re-entry, so a typed parameter
+     * on the `record()` closure itself cannot recurse through `getRecord()`.
+     *
+     * @internal
+     */
+    protected function resolveRecordByType(string $parameterType): ?ClosureParameter
+    {
+        if (!class_exists($parameterType) || $this->isResolvingRecordByType) {
+            return null;
+        }
+
+        $this->isResolvingRecordByType = true;
+
+        try {
+            $record = $this->getRecord();
+        } finally {
+            $this->isResolvingRecordByType = false;
+        }
+
+        return $record instanceof $parameterType ? ClosureParameter::make($record) : null;
     }
 
     private function getRecordObject(): ?object

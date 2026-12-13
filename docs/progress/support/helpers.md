@@ -65,7 +65,7 @@ Twig has no slot object with that method, so the port needs its own emptiness te
 ### `template()` names a template that a getter renders once per request
 
 `template($template, $context)` returns a [`Template`](../../../packages/support/src/Twig/Template.php), a final readonly value holding the template's name and its context, and renders nothing itself, so the helper stays pure.
-Every setter that takes a `Markup` takes a `Template` too, as Filament's take a view, and the component renders it to a `Markup` in its getter, so a reader never meets a `Template` ([component.md](component.md#a-template-renders-in-the-getter-through-an-injected-renderer-which-a-new-built-component-lacks)).
+Every setter that takes a `Markup` takes a `Template` too, as Filament's take a view, except an array setter's map, which stays `Markup`-only, and the component renders it to a `Markup` in its getter, so a reader never meets a `Template` ([component.md](component.md#a-template-renders-in-the-getter-through-an-injected-renderer-which-a-new-built-component-lacks)).
 The template sees only its own context, never the variables of the shipped template that prints the result, because it renders on its own through `Environment::render()`.
 [`TemplateRenderer`](../../../packages/support/src/Twig/TemplateRenderer.php), an internal support service, does the rendering and remembers each instance's `Markup` in a `WeakMap` until `kernel.reset`.
 So one instance renders once in a request however often its getter is read, and one held by an object that lives for the process, a `Panel`'s `brandLogo()`, renders afresh on the next request of a worker, reading what changed in between.

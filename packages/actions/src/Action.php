@@ -722,7 +722,7 @@ class Action extends ViewComponent
             Get::class => ClosureParameter::make($this->getSchemaComponentOrFail()->makeGetUtility()->skipComponentsChildSchemasWhileSearching(false)),
             Table::class => ClosureParameter::make($this->getTable()),
             Set::class => ClosureParameter::make($this->getSchemaComponentOrFail()->makeSetUtility()->skipComponentsChildSchemasWhileSearching(false)),
-            default => parent::resolveDefaultClosureDependencyForEvaluationByType($parameterType),
+            default => $this->resolveRecordByType($parameterType) ?? parent::resolveDefaultClosureDependencyForEvaluationByType($parameterType),
         };
     }
 

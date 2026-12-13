@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
 use Sylament\Support\ArrayRecord;
+use Sylament\Support\DependencyInjection\StaticInstanceRegistry;
 use Sylament\Tests\Fixtures\Actions\Record\IdlessTicket;
 use Sylament\Tests\Fixtures\Actions\Record\LooseIdTicket;
 use Sylament\Tests\Fixtures\Entity\AisleSeat;
@@ -23,6 +24,26 @@ describe('the record', function (): void {
 
         expect($create->getRecord())->toBeNull()
             ->and(Action::make('open')->recordClass(Product::class)->record($arrayRecord)->getRecord())->toBe($arrayRecord);
+    });
+
+    it("hands a closure its record by the record's class, an action group too", function (): void {
+        $lamp = new Product('Lamp');
+        $byClass = static fn(Product $product): Product => $product;
+
+        expect(Action::make('inspect')->record($lamp)->evaluate($byClass))->toBe($lamp)
+            ->and(ActionGroup::make()->record($lamp)->evaluate($byClass))->toBe($lamp);
+    });
+
+    it('resolves a record() closure that asks for a service by its class, without asking itself for the record again', function (): void {
+        $lamp = new Product('Lamp');
+
+        expect(Action::make('inspect')->record(static fn(StaticInstanceRegistry $registry): Product => $lamp)->getRecord())->toBe($lamp);
+    });
+
+    it('hands a closure no record for a type the record is not, and leaves it to the container', function (): void {
+        $action = Action::make('inspect')->record(new Product('Lamp'));
+
+        expect($action->evaluate(static fn(StaticInstanceRegistry $registry): StaticInstanceRegistry => $registry))->toBeInstanceOf(StaticInstanceRegistry::class);
     });
 });
 

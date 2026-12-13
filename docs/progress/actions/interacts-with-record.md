@@ -21,6 +21,7 @@ owns:
 | [`recordTitle()` / `getCustomRecordTitle()` / `getRecordTitle()` / `hasCustomRecordTitle()`](../../../packages/actions/src/Concerns/InteractsWithRecord.php) | [`Concerns/InteractsWithRecord.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithRecord.php) | done | — | [diverges](#getcustomrecordtitle-returns-null-without-a-record) · [diverges](#three-guards-read--null-where-filament-reads-filled) · [semantics](#a-record-label-plural-label-or-title-is-a-string-or-a-message-translated-before-it-is-composed) · [diverges](action.md#the-label-and-title-chains-differ-from-filaments-at-the-host-arm-and-for-a-passed-record) |
 | [`recordTitleAttribute()` / `getCustomRecordTitleAttribute()` / `getRecordTitleAttribute()` / `hasCustomRecordTitleAttribute()`](../../../packages/actions/src/Concerns/InteractsWithRecord.php) | [`Concerns/InteractsWithRecord.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithRecord.php) | done | — | — |
 | [`resolveRecordKey()`](../../../packages/actions/src/Concerns/InteractsWithRecord.php) | [`Concerns/InteractsWithRecord.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithRecord.php) | done | — | [diverges](#resolverecordkey-reads-id-and-answers-null-for-a-record-with-no-usable-key) |
+| [`resolveRecordByType()`](../../../packages/actions/src/Concerns/InteractsWithRecord.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) `resolveDefaultClosureDependencyForEvaluationByType()` (`Model::class` and the record's own class) | done | — | [semantics](#a-parameter-typed-with-the-records-class-receives-the-record) |
 | `resolveRecordUsing()` and the record-key branch of `getRecord()` | [`Concerns/InteractsWithRecord.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithRecord.php) | skipped | — | [diverges](#record-key-resolution-is-hoisted-to-hasactions) |
 
 ## Semantics
@@ -35,6 +36,16 @@ It passes a non-object through (an array record, a bare key), because a class gu
 The own-record gate is `is_object($record) || filled($record)`, because Filament's is bare truthiness, which is true for every object.
 A plain `filled()` would count an empty `Countable` or a whitespace-only `Stringable` as blank, so an empty collection bound as a record would fall through to the group instead of stopping.
 A filled scalar stops the walk and is returned as the record, where Filament treats it as a record key to resolve ([below](#record-key-resolution-is-hoisted-to-hasactions)).
+
+### A parameter typed with the record's class receives the record
+
+Filament's by-type resolver hands the record to a parameter typed `Model` or the record's own class, behind an `is_a(Model)` precheck.
+With no `Model` base to key on, `resolveRecordByType()` hands it to any parameter whose type is a class the record is an instance of, and `Action` and `ActionGroup` consult it ahead of `parent::`.
+Three guards stand in for the precheck.
+`class_exists()` keeps an interface type, such as `Stringable` or a service interface, from receiving a record that happens to implement it.
+A re-entry flag stops the recursion a typed parameter on the `record()` closure itself would cause, since `getRecord()` evaluates that closure and the typed parameter would ask `getRecord()` again.
+`instanceof` admits a Doctrine proxy, where an exact match on `$record::class` would not.
+Pinned by a row action's `before()` closure typed with the row's class, an action and a group handing the record to a class-typed parameter, a `record()` closure typed with a service, and a service type the record is not left to the container.
 
 ### A record label, plural label or title is a string or a message, translated before it is composed
 

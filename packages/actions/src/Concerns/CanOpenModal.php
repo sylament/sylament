@@ -67,7 +67,7 @@ trait CanOpenModal
 
     protected Markup|Template|Closure|null $modalContentFooter = null;
 
-    protected string|BackedEnum|Markup|Closure|null $modalIcon = null;
+    protected string|BackedEnum|Markup|Template|Closure|null $modalIcon = null;
 
     /**
      * @var string|array<string>|Closure|null
@@ -191,7 +191,7 @@ trait CanOpenModal
         return $this;
     }
 
-    public function modalIcon(string|BackedEnum|Markup|Closure|null $icon = null): static
+    public function modalIcon(string|BackedEnum|Markup|Template|Closure|null $icon = null): static
     {
         $this->modalIcon = $icon;
 
@@ -605,7 +605,7 @@ trait CanOpenModal
 
     public function getModalIcon(): string|BackedEnum|Markup|null
     {
-        if (filled($icon = $this->evaluate($this->modalIcon))) {
+        if (filled($icon = $this->renderTemplate($this->evaluate($this->modalIcon)))) {
             return $icon;
         }
 

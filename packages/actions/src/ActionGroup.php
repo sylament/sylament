@@ -535,7 +535,7 @@ class ActionGroup extends ViewComponent
     {
         return match ($parameterType) {
             Get::class => ClosureParameter::make($this->getSchemaComponentOrFail()->makeGetUtility()),
-            default => parent::resolveDefaultClosureDependencyForEvaluationByType($parameterType),
+            default => $this->resolveRecordByType($parameterType) ?? parent::resolveDefaultClosureDependencyForEvaluationByType($parameterType),
         };
     }
 

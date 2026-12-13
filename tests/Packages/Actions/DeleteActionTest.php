@@ -129,6 +129,25 @@ it('toasts "Failed to delete" when its using() returns nothing, and keeps the re
     expect($this->reload($lamp)->name)->toBe('Lamp');
 });
 
+it('hands a row closure the record by its class under any parameter name, and deletes the row', function (): void {
+    $this->seed($lamp = new Product('Lamp'));
+    $client = $this::getContainer()->get('test.client');
+    $client->disableReboot();
+
+    $seen = [];
+    DeleteAction::configureUsing(static function (DeleteAction $action) use (&$seen): void {
+        $action->before(static function (Product $product) use (&$seen): void {
+            $seen[] = $product->name;
+        });
+    });
+
+    $this->createLiveComponent(DeletingProductTable::class, client: $client)
+        ->callAction(TestAction::make('delete')->table($lamp));
+
+    expect($seen)->toBe(['Lamp'])
+        ->and($this->entityManager()->getRepository(Product::class)->count())->toBe(0);
+});
+
 it('refuses to delete from an instance the container did not build', function (): void {
     $action = new DeleteAction();
     $action->setIconManager($this::getContainer()->get(IconManager::class));

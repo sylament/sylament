@@ -20,7 +20,7 @@ Each context passes its own names, which [What each context passes](#what-each-c
 A parameter typed with a class receives the value of that class the component knows, whatever the parameter's name.
 
 The component itself arrives through its own class or one it extends, such as `TextInput $field`.
-A form's record arrives through its class, such as `Post $post`.
+A form's record arrives through its class, such as `Post $post`, and so does an action's.
 `Get` and `Set`, which read and write other fields, arrive through their classes too.
 An action receives its table through `Table`.
 A bulk action, or another action that calls `accessSelectedRecords()`, receives the query of its selected records through `QueryBuilder`, as [Bulk actions](../actions/bulk-actions.md#reading-the-selected-records) explains.

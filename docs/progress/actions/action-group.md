@@ -149,7 +149,7 @@ Filament's `extraDropdownAttributes()` returns early when a merged array is stri
 Its `get` arm does not chain `skipComponentsChildSchemasWhileSearching(false)`, as vendor's does not (`ActionGroup.php:408`), unlike `Action`'s.
 Like Filament's group, it has no `set` arm.
 
-By type it resolves `Get::class`, which [diverges](action.md#getset-resolve-by-type-as-well-as-by-name): Filament resolves nothing by type here but the record, and the by-type record arm stays out for [the reason it does on `Action`](action.md#the-by-type-resolver-has-no-record-arm).
+By type it resolves the record, as Filament's does, [through the same helper `Action` uses](interacts-with-record.md#a-parameter-typed-with-the-records-class-receives-the-record), and `Get::class`, which [diverges](action.md#getset-resolve-by-type-as-well-as-by-name): Filament resolves nothing else by type here.
 
 Pinned by a group in a table row answering its table and the mounted stack, a group in a form answering the schema's operation, and a group outside a table answering no table.
 

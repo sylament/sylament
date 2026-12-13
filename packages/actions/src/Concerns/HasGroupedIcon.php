@@ -6,13 +6,14 @@ namespace Sylament\Actions\Concerns;
 
 use BackedEnum;
 use Closure;
+use Sylament\Support\Twig\Template;
 use Twig\Markup;
 
 trait HasGroupedIcon
 {
-    protected string|BackedEnum|Markup|Closure|null $groupedIcon = null;
+    protected string|BackedEnum|Markup|Template|Closure|null $groupedIcon = null;
 
-    public function groupedIcon(string|BackedEnum|Markup|Closure|null $icon): static
+    public function groupedIcon(string|BackedEnum|Markup|Template|Closure|null $icon): static
     {
         $this->groupedIcon = $icon;
 
@@ -21,7 +22,7 @@ trait HasGroupedIcon
 
     public function getGroupedIcon(): string|BackedEnum|Markup|null
     {
-        return $this->evaluate($this->groupedIcon);
+        return $this->renderTemplate($this->evaluate($this->groupedIcon));
     }
 
     public function hasGroupedIcon(): bool

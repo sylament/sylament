@@ -59,6 +59,11 @@ describe('chrome', function (): void {
             ->toContainElement('header svg' . SupportSelectors::color('warning'), 'Star');
     });
 
+    it('renders a modal icon given as a template', function (): void {
+        expect(($this->modal)(Action::make('archive')->modalIcon(template('@Fixtures/actions/templated-icon.html.twig'))))
+            ->toContainElement('header svg[data-templated-icon]', 'Templated');
+    });
+
     it('translates the heading, the description and the submit and cancel labels it is given as messages', function (): void {
         expect(($this->modal)(Action::make('archive')
             ->modalHeading(t('modal.heading', [], 'fixtures-actions'))

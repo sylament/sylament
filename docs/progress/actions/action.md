@@ -69,7 +69,7 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 | [`bulk()` / `isBulk()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [bulk-action.md](bulk-action.md) |
 | [`resolveDefaultClosureDependencyForEvaluationByName()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | in progress | — | [detail](#the-by-name-resolver-lacks-parentaction) · [diverges](#the-selected-record-injections-are-gated-on-the-access-flag) |
 | `mountedParentAction()` | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | todo | — | [detail](#the-by-name-resolver-lacks-parentaction) |
-| [`resolveDefaultClosureDependencyForEvaluationByType()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | in progress | — | [detail](#the-by-type-resolver-has-no-record-arm) · [diverges](#the-selected-record-injections-are-gated-on-the-access-flag) · [diverges](#getset-resolve-by-type-as-well-as-by-name) |
+| [`resolveDefaultClosureDependencyForEvaluationByType()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [semantics](interacts-with-record.md#a-parameter-typed-with-the-records-class-receives-the-record) · [diverges](#the-selected-record-injections-are-gated-on-the-access-flag) · [diverges](#getset-resolve-by-type-as-well-as-by-name) |
 | [The `table` injection, by name and by `Table::class`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) (the name arm) | done | — | [diverges](#tableclass-resolves-by-type-as-well-as-by-name) · [semantics](#a-table-bound-action-titles-and-labels-through-its-table) |
 | [`getSchemaComponentState()` / `getSchemaState()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [semantics](#schemastate-is-the-mounted-items-state-for-an-extra-item-action) · [semantics](#get-and-set-throw-on-an-action-with-no-schema-component-where-filament-fatals) |
 | [`badge()` / `button()` / `grouped()` / `iconButton()` / `link()` and the `is*()` predicates](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [diverges](#the-view-switch-renders-through-twig-templates-not-tohtml-fast-paths) |
@@ -149,17 +149,6 @@ The one missing name is `parentAction`, which resolves `$this->mountedParentActi
 The port has `getParentAction()` but neither the setter nor the host stamp.
 
 Pinned by a case per injection name and type, `liveComponent` included, a real table host answering the two selected-record names, a form's action answering the mounted stack and the schema's operation, and an action outside a schema answering no operation.
-
-### The by-type resolver has no record arm
-
-Filament's by-type resolver maps `Builder::class` to the selected-records query, `EloquentCollection::class` and `Collection::class` to the individually authorized selected records, and `Model::class` or the record's own class to the current record.
-The port maps `Doctrine\ORM\QueryBuilder::class` to [`getSelectedRecordsQuery()`](bulk-action.md#the-two-record-readers-share-one-gate-and-one-message), behind the same [access-flag gate](#the-selected-record-injections-are-gated-on-the-access-flag) the by-name arms carry.
-It has no collection arm, because a Doctrine read returns a plain `list` and the `records` name carries it.
-The record arm is missing.
-With no `Model::class` base to key it on, it would resolve on the record's own class, the way [`getCustomRecordTitle()`](interacts-with-record.md#getcustomrecordtitle-returns-null-without-a-record)'s typed injection does, and the [`getRecord()`](#the-record-chain-reaches-the-schema-the-component-and-the-host) walk it would read already reaches the schema container and component.
-A type-hinted record parameter therefore falls through to support's `EvaluatesClosures::resolveDefaultClosureDependencyForEvaluationByType()` and is not resolved.
-
-The override also carries [`Table::class`](#tableclass-resolves-by-type-as-well-as-by-name) and the [`Get`/`Set` pair](#getset-resolve-by-type-as-well-as-by-name), which Filament's does not.
 
 ### CanBeHidden omits authorization, group, and table-cache integration
 
@@ -364,6 +353,7 @@ Filament's selected-record arms (`selectedRecords`/`records` and `selectedRecord
 That is tolerable in Filament, where `$records` is a bulk-action idiom; it is not here, because the same name reads naturally on a plain action that means *its own* collection of something.
 So all of these arms are wrapped in `hasCanAccessSelectedRecords()` (the **presence** test, not the evaluated flag, so a closure-valued `accessSelectedRecords(fn () => …)` still counts) and fall through to `parent::resolveDefaultClosureDependencyForEvaluationBy*()` when it is false.
 The parameter then resolves the ordinary way: an injection, the container, its own default, or `null`.
+Filament's by-type resolver also maps `EloquentCollection::class` and `Collection::class` to the individually authorized selected records; the port has no collection arm, because a Doctrine read returns a plain `list` and the `records` name carries it.
 
 The gate is deliberately *not* `canAccessSelectedRecords()`: evaluating the flag to decide whether to resolve would run a user closure on every parameter of every action, and a flag that evaluates false would silently hand the parameter a container service rather than raising the gate the caller asked for.
 Pinned by the selected-record names resolving as any other parameter unless the action reads the selection, a flag given as a closure included.

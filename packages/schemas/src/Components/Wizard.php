@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Schemas\Components;
 
 use Closure;
+use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
 use Sylament\Schemas\Components\Concerns\HasLabel;
@@ -93,29 +94,60 @@ class Wizard extends Component
     }
 
     #[Exposed]
-    public function nextStep(int $currentStepIndex): void
+    public function nextStep(int $currentStepIndex, ?string $currentStepKey = null): void
     {
-        if (!$this->isSkippable()) {
-            $steps = $this->getSteps();
+        $steps = $this->getSteps();
 
-            $currentStep = $steps[$currentStepIndex] ?? null;
+        if (($currentStepIndex < 0) || ($currentStepIndex >= (count($steps) - 1))) {
+            return;
+        }
 
-            if (!$currentStep instanceof Step) {
-                return;
-            }
+        $currentStep = $steps[$currentStepIndex];
 
-            $nextStep = $steps[$currentStepIndex + 1] ?? null;
-            $this->currentStepIndex($currentStepIndex + 1);
+        if (($currentStepKey !== null) && ($currentStep->getKey() !== $currentStepKey)) {
+            return;
+        }
 
+        $nextAction = $this->getAction($this->getNextActionName());
+
+        if (!$nextAction instanceof Action) {
+            throw new LogicException(sprintf('The wizard "%s" has no "%s" action.', $this->getKey(), $this->getNextActionName()));
+        }
+
+        if ($nextAction->isDisabled()) {
+            return;
+        }
+
+        $this->currentStepIndex($currentStepIndex);
+        $nextStepKey = $steps[$currentStepIndex + 1]->getKey();
+        $isSkippable = $this->isSkippable();
+
+        if (!$isSkippable) {
             try {
                 $currentStep->callBeforeValidation();
                 $currentStep->getChildSchema()?->validate();
                 $currentStep->callAfterValidation();
-                $nextStep?->getChildSchema()?->fillStateWithNull();
             } catch (Halt) {
                 return;
             }
         }
+
+        $steps = $this->getSteps();
+        $stepKeys = array_map(static fn(Step $step): ?string => $step->getKey(), $steps);
+        $currentStepIndex = array_search($currentStep->getKey(), $stepKeys, strict: true);
+        $nextStepIndex = ($currentStepIndex === false)
+            ? array_search($nextStepKey, $stepKeys, strict: true)
+            : ($currentStepIndex + 1);
+
+        if (($nextStepIndex === false) || (!isset($steps[$nextStepIndex]))) {
+            return;
+        }
+
+        if (!$isSkippable) {
+            $steps[$nextStepIndex]->getChildSchema()?->fillStateWithNull();
+        }
+
+        $this->currentStepIndex($nextStepIndex);
 
         $this->getLiveComponent()->dispatchBrowserEvent('sy:next-wizard-step', ['key' => $this->getKey()]);
     }
@@ -123,7 +155,11 @@ class Wizard extends Component
     #[Exposed]
     public function previousStep(int $currentStepIndex): void
     {
-        $this->currentStepIndex(max(1, $currentStepIndex) - 1);
+        if (($currentStepIndex < 1) || ($currentStepIndex >= count($this->getSteps()))) {
+            return;
+        }
+
+        $this->currentStepIndex($currentStepIndex - 1);
     }
 
     public function goToStep(string $step): void
@@ -292,7 +328,9 @@ class Wizard extends Component
             }
         }
 
-        return $this->evaluate($this->startStep);
+        $startStep = $this->evaluate($this->startStep);
+
+        return (($startStep >= 1) && ($startStep <= count($this->getSteps()))) ? $startStep : 1;
     }
 
     /**

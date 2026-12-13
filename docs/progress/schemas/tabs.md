@@ -35,6 +35,7 @@ Two arms, and which one renders is decided by `liveComponentProperty()`.
 | [`configureChildSchema()` re-keying in server mode](../../../packages/schemas/src/Components/Tabs.php) | [`getDefaultChildComponents()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [semantics](#the-re-keying-hook-must-run-before-any-key-is-read) |
 | [`scrollable()` / `isScrollable()`](../../../packages/schemas/src/Components/Tabs.php) | [same pair](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | — |
 | [`vertical()` / `isVertical()`](../../../packages/schemas/src/Components/Tabs.php) | [same pair](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | — |
+| [`tabPanels()` / `hasTabPanels()`](../../../packages/schemas/src/Components/Tabs.php) | [`Tabs::tabPanels()` / `hasTabPanels()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | todo | — | [detail](#tabpanels-is-not-ported-yet) |
 | [`contained()` (support's `CanBeContained`)](../../../packages/support/src/Components/Concerns/CanBeContained.php) | [`Concerns/CanBeContained`](../../../vendor/filament/support/src/Concerns/CanBeContained.php) | done | — | — |
 | [`getLazyLoadedTabBadges()` — `#[Exposed]`](../../../packages/schemas/src/Components/Tabs.php) | [`Tabs::getLazyLoadedTabBadges()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#lazy-loaded-badges-are-keyed-by-tab-key-not-by-array-index) |
 | [`hasLazyLoadedBadges()`](../../../packages/schemas/src/Components/Tabs.php) | [same](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | — |
@@ -66,6 +67,12 @@ An application overrides a block by extending `@!SylamentSchemas/partials/Tabs/i
 Filament places the overflow panel `bottom-start` when `filament-panels::layout.direction` reads `ltr` and `bottom-end` otherwise, through the panel's `x-float` placement in `toEmbeddedHtml()` of [`Tabs.php`](../../../vendor/filament/schemas/src/Components/Tabs.php).
 The port's [Tabs partial](../../../packages/schemas/templates/partials/Tabs/index.html.twig) passes `placement="bottom-start"` in every direction, and schemas has no direction source.
 **Next step:** flip the placement on a right-to-left direction, read as Filament reads it from `layout.direction`, re-homed into `sylament-schemas` as [`catalogues.md`](../../../.claude/rules/catalogues.md) requires of a key Filament reaches upward for.
+
+### `tabPanels()` is not ported yet
+
+`tabPanels(bool|Closure $condition = true)` and `hasTabPanels()` of [`Tabs.php`](../../../vendor/filament/schemas/src/Components/Tabs.php) default to `true`; `tabPanels(false)` makes the strip a `group` of `aria-pressed` buttons that control no panel, and `tabs.js` reads the flag to skip the overflow measuring, the keyboard handling and the panel handling.
+The port's [Tabs partial](../../../packages/schemas/templates/partials/Tabs/index.html.twig) and controller always render the `tablist` form.
+**Next step:** add the pair and the template and controller branches that read it, taking each from `Tabs::toEmbeddedHtml()` and `tabs.js`.
 
 ## Semantics
 

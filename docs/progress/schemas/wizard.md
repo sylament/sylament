@@ -22,9 +22,9 @@ Filament does the same with Alpine, from an `x-data` object plus `x-show`/`x-bin
 | --- | --- | --- | --- | --- |
 | [`make(array\|Closure $steps = [])`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::make()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
 | [`steps(array\|Closure)`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::steps()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
-| [`getSteps(): list<Step>`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::toEmbeddedHtml()` (inline filter)](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#every-index-is-an-index-into-the-visible-steps) |
+| [`getSteps(): list<Step>`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::getSteps()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#every-index-is-an-index-into-the-visible-steps) |
 | [Key derivation (`wizard` / `{statePath}::wizard` / `slug(label)::…`, non-inheritable)](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::setUp()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [semantics](#the-key-keeps-filaments-state-path-segment-which-section-drops) · [diverges](#a-wizard-keyed-like-an-earlier-wizard-of-its-schema-takes-a-numbered-key) · [semantics](section.md#a-translated-heading-keys-the-component-as-in-filament) · [diverges](section.md#the-locale-of-a-live-call-is-the-requests-so-a-url-locale-application-prefixes-its-live-route) |
-| [`nextStep(int)` — `#[Exposed]`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::nextStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#nextstep-hardens-an-out-of-range-index-and-fills-the-next-step-through-the-schema-tier-walker) · [semantics](#the-step-index-advances-before-validation-runs) |
+| [`nextStep(int, ?string)` — `#[Exposed]`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::nextStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#nextstep-fills-the-next-step-through-the-schema-tier-walker-and-has-no-hidden-schema-or-authorization-guard) · [semantics](#the-step-index-moves-to-the-next-step-only-after-validation-passes) |
 | [`previousStep(int)` — `#[Exposed]`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::previousStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [semantics](#previousstep-moves-the-server-index-and-announces-nothing) |
 | [`goToStep(string)`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::goToStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
 | [Browser events `sy:next-wizard-step` / `sy:go-to-wizard-step`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::nextStep()`/`goToStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#a-wizard-step-event-moves-only-the-wizards-of-the-host-that-dispatched-it) |
@@ -32,7 +32,7 @@ Filament does the same with Alpine, from an `x-data` object plus `x-show`/`x-bin
 | [`getPreviousAction()` / `previousAction()` / `getPreviousActionName()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::getPreviousAction()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#the-footer-actions-are-inert-triggers-clicked-through-their-wrapper) · [semantics](#the-default-back-and-next-labels-and-the-step-status-texts-come-from-the-catalogue) |
 | `livewireTarget('callSchemaComponentMethod')` on the next action | [`Wizard::getNextAction()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | skipped | — | [diverges](#the-footer-actions-are-inert-triggers-clicked-through-their-wrapper) |
 | [`cancelAction()` / `getCancelAction()` / `submitAction()` / `getSubmitAction()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::cancelAction()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#the-footer-slots-take-an-action-a-markup-a-template-a-message-or-a-string-and-the-split-is-resolved-in-php) |
-| [`startOnStep()` / `getStartStep()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::getStartStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#the-query-string-arm-reads-through-an-injected-requeststack-and-compares-the-absolute-step-key) |
+| [`startOnStep()` / `getStartStep()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::getStartStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#the-query-string-arm-reads-through-an-injected-requeststack-and-compares-the-absolute-step-key) · [diverges](#a-start-step-outside-the-steps-opens-the-first) |
 | [`getStartStepKey(): ?string`](../../../packages/schemas/src/Components/Wizard.php) | — | done | — | [diverges](#getstartstepkey-is-sylament-only) |
 | [`persistStepInQueryString()` / `getStepQueryStringKey()` / `isStepPersistedInQueryString()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::persistStepInQueryString()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#the-query-string-arm-reads-through-an-injected-requeststack-and-compares-the-absolute-step-key) · [semantics](#the-query-string-is-written-over-the-entry-with-turbos-history-state-kept) |
 | [`skippable()` / `isSkippable()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::skippable()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
@@ -65,15 +65,15 @@ An application overrides a block by extending `@!SylamentSchemas/partials/Wizard
 The wizard controller writes the step into the URL with `history.replaceState(history.state, …)`, so the entry keeps the state Turbo Drive stamped on it ([spa-mode.md](../panels/spa-mode.md#tabs-and-the-wizard-keep-turbos-history-state-and-a-fragment-link-opts-out-of-drive)).
 Filament's script writes `history.replaceState(null, …)` there; under Turbo Drive a `null` state leaves Back restoring the other page's body under this URL, because Drive reads its restoration index and identifier from `history.state`.
 
-### The step index advances before validation runs
+### The step index moves to the next step only after validation passes
 
-`nextStep()` calls `currentStepIndex($i + 1)` **before** `getChildSchema()->validate()`, so a failing step leaves the server-side index pointing at the step the user could not reach.
-Filament does exactly this and it is deliberate on both sides: the index only feeds `goToStep()`'s backwards-or-skippable guard and `getCurrentStepIndex()`, both of which want "the furthest step reached", while the *rendered* step comes from `getStartStep()` and the client's own state.
-A `ValidationException` also aborts the whole action, so nothing downstream reads the advanced index that request.
+`nextStep()` writes the current step's index before validation runs and the next step's only after validation passes, so a failing step leaves the server-side index on the step the user could not leave.
+Filament does exactly this and it is deliberate on both sides: the index only feeds `goToStep()`'s backwards-or-skippable guard and `getCurrentStepIndex()`, both of which want the furthest step the user was let reach, while the *rendered* step comes from `getStartStep()` and the client's own state.
+A `ValidationException` also aborts the whole action, so nothing downstream reads the index that request.
 
 ### previousStep() moves the server index and announces nothing
 
-Filament's `previousStep()` clamps to the first step and writes the index, with no `dispatch()` — the Alpine component moves the view itself and never calls it.
+Filament's `previousStep()` ignores an index below 1 or past the last step and otherwise writes the index before it, with no `dispatch()`; the Alpine component moves the view itself and never calls it.
 Ours is the same, kept for API parity: the Stimulus controller likewise walks back on its own, so the only thing a `previousStep()` round trip produces is the `callSchemaComponentMethod` result event.
 
 ### The key keeps Filament's state-path segment, which Section drops
@@ -90,15 +90,16 @@ The header's `Completed` and `Not completed` status texts are the keys `componen
 
 ### Every index is an index into the visible steps
 
-Filament renders `array_filter(getComponents(), fn ($c) => $c instanceof Step)` in the header but indexes `nextStep()` and `goToStep()` into `array_values(getComponents())` — visible children, but not filtered to `Step`, and actions included because `getComponents()` keeps them by default — so a non-`Step` child silently shifts what "step 2" means between the markup the browser counts and the object the server validates.
-`Wizard::getSteps()` is the one list here: visible `Step` children, re-indexed, used by the header, the panels, `nextStep()`, `goToStep()`, `getStartStep()` and `getStartStepKey()` alike.
-Filament also never guards the index it is handed, so an out-of-range `nextStep()` is a PHP warning plus a null-method fatal there; see the next note.
+Filament's `getSteps()` is `array_values(array_filter($this->getChildSchema()->getComponents(), fn ($component) => $component instanceof Step))`, the one list its header, `nextStep()`, `previousStep()`, `goToStep()` and `getStartStep()` index into, so a non-`Step` child shifts no step's number there.
+`Wizard::getSteps()` is that list, visible `Step` children re-indexed, and also the one `getStartStepKey()`, the header and the panels read; it is public where Filament's is protected.
 
-### nextStep() hardens an out-of-range index and fills the next step through the schema-tier walker
+### nextStep() fills the next step through the schema-tier walker and has no hidden-schema or authorization guard
 
-Two departures inside an otherwise verbatim method.
-An index that names no step returns early instead of reading `$steps[$i]` off the end — the argument comes from the browser through `callSchemaComponentMethod()`, and every other browser-reachable path in this package validates its input before acting.
-And the next step's blank fill is `$nextStep?->getChildSchema()?->fillStateWithNull()` rather than Filament's `$nextStep?->fillStateWithNull()`: the component-tier walker here fills only the component's own path and does not recurse into its children, while the schema-tier one walks every descendant, which is what Filament's does.
+The next step's blank fill is `$nextStep->getChildSchema()?->fillStateWithNull()` rather than Filament's `$nextStep->fillStateWithNull()`: the component-tier walker here fills only the component's own path and does not recurse into its children, while the schema-tier one walks every descendant, which is what Filament's does.
+Two guards of Filament's have no counterpart.
+It skips validating a step whose child schema `isDirectlyHidden()`, and the port's `Schema` has no `hidden()` to ask.
+It refuses an unauthorized Next beside a disabled one, and Sylament's `isDisabled()` [stops short of `isAuthorized()`](../actions/action.md#canbedisabled-drops-the-authorization-short-circuits), which joins the check when `CanBeAuthorized` lands.
+A wizard whose Next action is not registered throws a `LogicException` where Filament would call a method on `null`.
 
 ### A wizard keyed like an earlier wizard of its schema takes a numbered key
 
@@ -139,6 +140,13 @@ Filament calls Laravel's `request()` helper; there is no ambient request here, s
 The comparison is `$step->getKey()` — the **absolute** key, which is what Filament's own wizard JS writes into the URL, so unlike `Tabs`' own arm it needs no correction.
 The value is read off `query->all()` rather than `query->get()`, exactly as [`Tabs`](tabs.md#the-query-string-arm-compares-the-key-the-url-actually-carries) does: `InputBag::get()` throws on an array-shaped `?step[]=x`, and a hand-edited URL must not take the whole render down.
 The server read is the only read: the controller adopts the server's `startStep` on connect and only writes the URL as the step changes.
+
+### A start step outside the steps opens the first
+
+`getStartStep()` answers `1` for a `startOnStep()` position below 1 or past the last visible step, so the server renders the first step active and `getCurrentStepIndex()` is `0`.
+Filament hands the number to `wizard.js`, whose `steps.at(startStep - 1)` reads `startOnStep(0)` as the last step and `startOnStep(9)` as no step at all, while the server marks none.
+[`Tabs`](tabs.md)' `getDefaultTab()` in `tabs.js` already falls back to the first tab for a position that names none, and the wizard takes that reading.
+The controller needs no change, because the value it adopts is always in range.
 
 ### getStartStepKey() is Sylament-only
 

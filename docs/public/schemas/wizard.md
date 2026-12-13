@@ -100,6 +100,7 @@ It halts the Address step when the service knows no courier for the city, so the
 
 `startOnStep()` opens the wizard on the step at a position, counting from 1.
 It counts the visible steps only, so a step that `hidden()` hides takes no number, as [Component features](components.md#hiding-a-component) explains.
+A position outside the steps opens the first.
 
 The steps before it show as completed, and the user can return to them, though Next never validated their components.
 The example opens the wizard on the Address step, with the Account step completed.

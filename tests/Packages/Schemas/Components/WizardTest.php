@@ -106,6 +106,20 @@ describe('render', function (): void {
             ->toBe(['schema.address::data::wizard-step']);
     });
 
+    it('opens on its first step for a start step outside its steps', function (int $startStep): void {
+        $wizard = Wizard::make([Step::make('Account'), Step::make('Address'), Step::make('Review')])->startOnStep($startStep);
+        $rendered = $this->renderSchemaComponent($wizard);
+
+        expect($rendered)->toContainElement(Selectors::WIZARD . Selectors::wizardValue('start-step', '1'))
+            ->toContainElement(Selectors::WIZARD_STEP_BUTTON . '[aria-current="step"]', 'check 01 Account')
+            ->and($rendered->filter(Selectors::WIZARD_STEP . SupportSelectors::ACTIVE)->each(static fn(Crawler $panel): ?string => $panel->attr('data-step-key')))
+            ->toBe(['schema.account::data::wizard-step'])
+            ->and($wizard->getCurrentStepIndex())->toBe(0);
+    })->with([
+        'below the first' => 0,
+        'past the last' => 9,
+    ]);
+
     it('shows Back or cancel and Next or submit by where its start step sits', function (?int $startStep, array $shown, array $hidden): void {
         $wizard = Wizard::make([Step::make('Account'), Step::make('Address'), Step::make('Review')]);
         $rendered = $this->renderSchemaComponent($startStep === null ? $wizard : $wizard->startOnStep($startStep));
@@ -264,9 +278,9 @@ describe('moving between steps', function (): void {
             ->and($tester->component()->data)->toBe([]);
     });
 
-    it('ignores an index that names none of its visible steps', function (): void {
+    it('ignores an index that names none of its visible steps, or the last one', function (int $index): void {
         $tester = $this->createLiveComponent(WizardForm::class)
-            ->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 3]])
+            ->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => $index]])
             ->assertHasNoFormErrors();
 
         expect($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'))->toBe([
@@ -274,6 +288,35 @@ describe('moving between steps', function (): void {
         ])
             ->and($this->dispatchedBrowserEvents($tester, 'sy:next-wizard-step'))->toBe([])
             ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+    })->with([
+        'past the last' => 3,
+        'the last' => 2,
+        'below the first' => -1,
+    ]);
+
+    it('advances only from the step whose key it is given, and ignores a key that names another step', function (): void {
+        $call = fn(string $key) => $this->createLiveComponent(WizardForm::class, ['data' => ['name' => 'Ada']])
+            ->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0, 'currentStepKey' => $key]]);
+
+        $advanced = $call('form.account::data::wizard-step');
+        $ignored = $call('form.address::data::wizard-step');
+
+        expect($this->dispatchedBrowserEvents($advanced, 'sy:next-wizard-step'))->toBe([['key' => 'form.data::wizard']])
+            ->and($this->dispatchedBrowserEvents($ignored, 'sy:next-wizard-step'))->toBe([])
+            ->and($ignored->component()->data)->toBe(['name' => 'Ada']);
+    });
+
+    it('ignores a call while its Next action is disabled', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+        Wizard::configureUsing(static fn(Wizard $wizard): Wizard => $wizard->nextAction(static fn(Action $action): Action => $action->disabled()));
+
+        $tester = $this->createLiveComponent(WizardForm::class, ['data' => ['name' => 'Ada']], client: $client)
+            ->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0]])
+            ->assertHasNoFormErrors();
+
+        expect($this->dispatchedBrowserEvents($tester, 'sy:next-wizard-step'))->toBe([])
+            ->and($tester->component()->data)->toBe(['name' => 'Ada']);
     });
 
     it('stops the advance without dispatching the next-step event when a step hook halts', function (string $hook, array $hooks): void {
@@ -300,7 +343,7 @@ describe('moving between steps', function (): void {
         'a hidden step of a skippable wizard' => [['skippable' => true], 'form.survey::data::wizard-step', false],
     ]);
 
-    it('moves the step it has reached back one, never before the first, and announces nothing', function (): void {
+    it('moves the step it has reached back one, ignores an index outside its steps and announces nothing', function (): void {
         $tester = $this->createLiveComponent(WizardForm::class, ['startStep' => 3])
             ->call('stepBackThenGoTo', ['from' => 2, 'step' => 'form.review::data::wizard-step']);
 
@@ -308,7 +351,11 @@ describe('moving between steps', function (): void {
             ->and($this->dispatchedBrowserEvents($tester->call('stepBackThenGoTo', ['from' => 2, 'step' => 'form.address::data::wizard-step']), 'sy:go-to-wizard-step'))
             ->toBe([['key' => 'form.data::wizard', 'step' => 'form.address::data::wizard-step']])
             ->and($this->dispatchedBrowserEvents($this->createLiveComponent(WizardForm::class)->call('stepBackThenGoTo', ['from' => 0, 'step' => 'form.account::data::wizard-step']), 'sy:go-to-wizard-step'))
-            ->toBe([['key' => 'form.data::wizard', 'step' => 'form.account::data::wizard-step']]);
+            ->toBe([['key' => 'form.data::wizard', 'step' => 'form.account::data::wizard-step']])
+            ->and($this->dispatchedBrowserEvents($this->createLiveComponent(WizardForm::class)->call('stepBackThenGoTo', ['from' => 99, 'step' => 'form.review::data::wizard-step']), 'sy:go-to-wizard-step'))
+            ->toBe([])
+            ->and($this->dispatchedBrowserEvents($this->createLiveComponent(WizardForm::class, ['startStep' => 3])->call('stepBackThenGoTo', ['from' => 0, 'step' => 'form.review::data::wizard-step']), 'sy:go-to-wizard-step'))
+            ->toBe([['key' => 'form.data::wizard', 'step' => 'form.review::data::wizard-step']]);
 
         $previous = $this->createLiveComponent(WizardForm::class, ['startStep' => 2])
             ->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'previousStep', 'arguments' => ['currentStepIndex' => 1]]);

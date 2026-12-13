@@ -6,13 +6,14 @@ namespace Sylament\Actions\Concerns;
 
 use BackedEnum;
 use Closure;
+use Sylament\Support\Twig\Template;
 use Twig\Markup;
 
 trait HasTableIcon
 {
-    protected string|BackedEnum|Markup|Closure|null $tableIcon = null;
+    protected string|BackedEnum|Markup|Template|Closure|null $tableIcon = null;
 
-    public function tableIcon(string|BackedEnum|Markup|Closure|null $icon): static
+    public function tableIcon(string|BackedEnum|Markup|Template|Closure|null $icon): static
     {
         $this->tableIcon = $icon;
 
@@ -21,7 +22,7 @@ trait HasTableIcon
 
     public function getTableIcon(): string|BackedEnum|Markup|null
     {
-        return $this->evaluate($this->tableIcon);
+        return $this->renderTemplate($this->evaluate($this->tableIcon));
     }
 
     public function hasTableIcon(): bool

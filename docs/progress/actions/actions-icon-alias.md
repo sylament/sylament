@@ -54,7 +54,7 @@ An action built before the override, such as one kept in a static, keeps the ico
 An action built with `new` has no icon manager and throws a `LogicException`, the [loud failure](../support/icon-manager.md#a-component-resolves-its-icons-through-one-trait-and-fails-loudly-without-the-manager) every icon-resolving component shares.
 An icon an application gives the action itself, `icon()` after construction, replaces the resolved one.
 
-The icons are the alias's `string|BackedEnum|Markup`, so `groupedIcon()` and `modalIcon()` take Filament's wider types (`Htmlable` as `Markup` or a [`Template`](../support/helpers.md#template-names-a-template-that-a-getter-renders-once-per-request)), and render a `Template` in their getters.
+The icons are the alias's `string|BackedEnum|Markup`, so `groupedIcon()`, `modalIcon()` and `tableIcon()` take Filament's wider types (`Htmlable` as `Markup` or a [`Template`](../support/helpers.md#template-names-a-template-that-a-getter-renders-once-per-request)), and render a `Template` in their getters.
 
 ### The group trigger and the confirmation modal resolve their alias at render
 

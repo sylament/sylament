@@ -74,14 +74,14 @@ it('wraps its label in a container span', function (): void {
 it('keeps a hidden label as visually hidden text inside the badge, named by no aria-label, and shows the label otherwise', function (): void {
     $hidden = $this->renderTwigComponent('SylamentSupport:Badge', ['labelSrOnly' => true], content: ' <b>Urgent</b> ')->crawler();
 
-    expect($hidden)->toContainElement(SupportSelectors::BADGE . ' span.sy-sr-only', 'Urgent')
+    expect($hidden)->toContainElement(SupportSelectors::BADGE . ' span' . SupportSelectors::SCREEN_READER_ONLY, 'Urgent')
         ->and($hidden->filter(SupportSelectors::BADGE . '[aria-label]'))->toHaveCount(0)
         ->and($hidden->filter(SupportSelectors::BADGE_LABEL_CONTAINER . ', ' . SupportSelectors::BADGE_LABEL))->toHaveCount(0)
         ->and($this->renderTwigComponent('SylamentSupport:Badge', ['labelSrOnly' => true, 'tag' => 'a', 'href' => '/orders'], content: 'Urgent')->crawler())
-        ->toContainElement('a' . SupportSelectors::BADGE . ':not([aria-label]) span.sy-sr-only', 'Urgent')
+        ->toContainElement('a' . SupportSelectors::BADGE . ':not([aria-label]) span' . SupportSelectors::SCREEN_READER_ONLY, 'Urgent')
         ->and($this->renderTwigComponent('SylamentSupport:Badge', content: 'Urgent')->crawler())
         ->toContainElement(SupportSelectors::BADGE . ' ' . SupportSelectors::BADGE_LABEL, 'Urgent')
-        ->not->toContainElement('.sy-sr-only');
+        ->not->toContainElement(SupportSelectors::SCREEN_READER_ONLY);
 });
 
 it('offers a button after its label that removes it, named Remove unless named otherwise, carrying the caller attributes', function (): void {

@@ -33,7 +33,7 @@ it('hides its label from view and keeps it as the accessible name', function (Cl
 it('draws a hidden badge label as visually hidden text, not as the badge label', function (): void {
     $hidden = $this->renderViewComponent(Action::make('send')->badge()->hiddenLabel());
 
-    expect($hidden)->toContainElement(SupportSelectors::BADGE . ' .sy-sr-only', 'Send')
+    expect($hidden)->toContainElement(SupportSelectors::BADGE . ' ' . SupportSelectors::SCREEN_READER_ONLY, 'Send')
         ->and($hidden->filter(SupportSelectors::BADGE_LABEL_CONTAINER . ', ' . SupportSelectors::BADGE_LABEL))->toHaveCount(0)
         ->and($this->renderViewComponent(Action::make('send')->badge()))->toContainElement(SupportSelectors::BADGE . ' ' . SupportSelectors::BADGE_LABEL, 'Send');
 });

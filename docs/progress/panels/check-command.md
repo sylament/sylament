@@ -29,7 +29,6 @@ The command and every class under `Checks\` are `@internal`, while the command's
 | `ControllerRegistrationCheck`: a controller a package declares and `controllers.json` lacks | no counterpart | done | — | [semantics](#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behaviour) |
 | `SymfonyUxKeywordCheck`: a package that declares controllers or entries without the `symfony-ux` keyword | no counterpart | done | — | [semantics](#flex-ignores-a-package-without-the-symfony-ux-keyword-and-deletes-the-controller-entries-added-by-hand) |
 | `PackageImportCheck`: the `path:` entries a `sylament/*` package declares, `@sylament/support` among them | no counterpart | done | — | [semantics](#a-path-entry-a-sylament-package-declares-must-be-in-importmapphp-and-resolve) |
-| `StylesheetAutoimportCheck`: the stale `@sylament/support/styles/index.css` autoimport | no counterpart | done | — | [semantics](#the-stale-stylesheet-autoimport-loads-the-sheet-a-second-time) |
 | `MakerBundleCheck`: MakerBundle missing from a debug kernel | no counterpart | done | — | [semantics](#a-kernel-without-makerbundle-is-a-note-in-debug-only) |
 | `SpaTurboCheck`: a `spa()` panel without Turbo installed, registered and wired | no counterpart | done | — | [semantics](#a-spa-panel-needs-turbo-installed-registered-and-wired) |
 | `DiscoveryRegistrationCheck`: a resource or page in a discovery directory that no service registers | no counterpart | done | — | [semantics](#a-class-in-a-discovery-directory-that-no-service-registers-is-left-out-of-the-panel) |
@@ -130,11 +129,6 @@ It is a warning, because the fix is its author's: `"keywords": ["symfony-ux"]`.
 `PackageImportCheck` reads each `sylament/*` package's `symfony.importmap` for `path:` declarations, `@sylament/support` today, and requires an entry of that name that is local and resolves to an asset, in the logical form of a symlinked install or the path form of a mirrored one.
 Reading the declaration, not the package's name, keeps the check data-driven, and flags a remote entry or a path no asset path holds, which Flex never rewrites once it exists.
 It is an error, because every dist controller that imports `@sylament/support` fails to load without it.
-
-### The stale stylesheet autoimport loads the sheet a second time
-
-`StylesheetAutoimportCheck` warns when a controller of `assets/controllers.json` autoimports `@sylament/support/styles/index.css`, because StimulusBundle reads the application's copy only, so the line survives the package's own removal and loads the sheet again beside `sylament_styles()`, out of order.
-An empty file reads as one that autoimports nothing; the file's other failures are the source's ([semantics](#a-source-that-cannot-be-read-is-one-error-naming-the-checks-it-skipped)).
 
 ### A kernel without MakerBundle is a note in debug only
 

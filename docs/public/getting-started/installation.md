@@ -132,6 +132,7 @@ Your own stylesheet goes after that line, as [CSS classes and tokens](../customi
 
 Your pages load Sylament's controllers through your application's `app` entrypoint, when its `assets/app.js` imports `./stimulus_bootstrap.js`, as the webapp's file does.
 The `sylament` entrypoint that the command declares is the one a panel's pages load, and a page of your own never loads it.
+A panel you add later with `make:sylament-panel` loads it.
 
 A form goes in a Live Component of your own, as [Rendering a schema in a Live Component](../live-components/schemas.md) explains.
 
@@ -178,7 +179,6 @@ php bin/console sylament:check
 | `+intl-icu` | An error for a file at the top of `translations/` that overrides a Sylament domain under a name without this suffix. The translator then prints the placeholders and plural syntax of every message it overrides as written. A warning for a plugin's domain. Rename the file to `<domain>+intl-icu.<locale>.yaml`, as [Translations](../customization/translations.md#changing-a-text) explains for a changed text and [Translations](../customization/translations.md#translating-sylament-into-another-locale) for another locale. |
 | `spa()` | An error for a panel that calls `spa()` while Turbo is not wired, because every navigation then reloads the page. Turbo needs `symfony/ux-turbo` installed, its bundle registered, an `@hotwired/turbo` entry in `importmap.php` and the `turbo-core` controller enabled in `assets/controllers.json`. [SPA mode](../panels/spa-mode.md#installing-turbo-for-spa-mode) explains the setup. |
 | `discoverResources()` | A warning for a resource or page class in a directory that `discoverResources()` or `discoverPages()` names, when no service registers the class, because the panel then leaves it out. Register it as a service: your services configuration loads `src/` unless an `exclude` covers the file. |
-| `@sylament/support/styles/index.css` | A warning when a controller of `assets/controllers.json` autoimports this stylesheet, because `sylament_styles()` already links it, so the autoimport loads it a second time, out of order. Remove that line. |
 | `symfony-ux` | A warning for a plugin or Sylament package whose `assets/package.json` declares controllers or importmap entries and whose `composer.json` lacks this keyword. Flex then syncs none of them, and removes a controller you add by hand at the next `composer update`. Ask the package's author to add `"keywords": ["symfony-ux"]`, as [Plugins](../panels/plugins.md#packaging-the-plugin-as-a-bundle) explains. |
 | `symfony/maker-bundle` | A note when the package is not installed or the kernel does not register MakerBundle, because the `make:sylament-*` commands then do not exist. It prints only when the kernel runs in debug. [Installing MakerBundle](#installing-makerbundle) explains the setup. |
 

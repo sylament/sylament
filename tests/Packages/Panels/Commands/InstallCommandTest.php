@@ -163,16 +163,6 @@ it('fails naming the missing live-component route, after it has written its file
         ->and("{$this->project}/config/routes/sylament_panels.yaml")->toBeFile();
 });
 
-it("warns when the application's controllers.json still imports Sylament's stylesheet", function (): void {
-    file_put_contents("{$this->project}/assets/controllers.json", json_encode(['controllers' => ['@sylament/support' => ['core' => ['enabled' => true, 'fetch' => 'eager', 'autoimport' => ['@sylament/support/styles/index.css' => true]]]], 'entrypoints' => []]));
-
-    $tester = $this->installCommand($this->project);
-
-    expect($tester->execute([]))->toBe(Command::SUCCESS)
-        ->and(($this->display)($tester))->toContain('assets/controllers.json')
-        ->toContain('@sylament/support/styles/index.css');
-});
-
 it('fails naming controllers.json when it holds no valid JSON', function (): void {
     file_put_contents("{$this->project}/assets/controllers.json", '{"controllers": ');
 
@@ -289,6 +279,33 @@ it('asks for the panel id again after an answer that is no id', function (): voi
     expect($tester->execute(['--panels' => true]))->toBe(Command::SUCCESS)
         ->and(($this->display)($tester))->toContain('The ID must start with a letter')
         ->and(file_exists("{$this->project}/src/Panels/LedgerPanelProvider.php"))->toBeTrue();
+});
+
+it('asks for the panel id on a rerun before it skips the existing provider', function (): void {
+    $first = $this->installCommand($this->project, panelRegistry: new PanelRegistry([]));
+    $first->setInputs(['admin']);
+
+    expect($first->execute(['--panels' => true]))->toBe(Command::SUCCESS);
+
+    $provider = (string) file_get_contents("{$this->project}/src/Panels/AdminPanelProvider.php");
+    $rerun = $this->installCommand($this->project, panelRegistry: new PanelRegistry([new class extends PanelProvider {
+        public function panel(Panel $panel): Panel
+        {
+            return $panel->id('admin')->path('admin')->default();
+        }
+    }]));
+    $rerun->setInputs(['admin']);
+
+    expect($rerun->execute(['--panels' => true]))->toBe(Command::SUCCESS);
+
+    $display = ($this->display)($rerun);
+    $asked = mb_strpos($display, "What is the panel's ID?");
+    $skipped = mb_strpos($display, 'Skipped src/Panels/AdminPanelProvider.php: it already exists.');
+
+    expect($asked)->toBeInt()
+        ->and($skipped)->toBeInt()
+        ->and($asked)->toBeLessThan($skipped)
+        ->and(file_get_contents("{$this->project}/src/Panels/AdminPanelProvider.php"))->toBe($provider);
 });
 
 it('refuses an id another provider already registers, before it writes the provider', function (): void {

@@ -49,11 +49,11 @@ it('exits with failure when a check finds an error, printing it and no all-clear
 });
 
 it('exits with success when the checks find only warnings and notes, printing each', function (): void {
-    file_put_contents("{$this->project}/assets/controllers.json", json_encode(['controllers' => ['@sylament/support' => ['core' => ['enabled' => true, 'fetch' => 'eager', 'autoimport' => ['@sylament/support/styles/index.css' => true]]]]], JSON_THROW_ON_ERROR));
-    $tester = new CommandTester(new CheckCommand($this::checkRunner($this->project, panelRegistry: $this::panelRegistryOf())));
+    $this->dumpProjectFiles($this->project, ['vendor/acme/fake-plugin/assets/package.json' => json_encode(['symfony' => ['controllers' => ['ticker' => ['enabled' => true, 'fetch' => 'eager']]]], JSON_THROW_ON_ERROR)]);
+    $tester = new CommandTester(new CheckCommand($this::checkRunner($this->project, ['acme/fake-plugin' => ['type' => 'symfony-bundle', 'requires' => ['sylament/forms'], 'keywords' => ['symfony-ux']]], $this::panelRegistryOf())));
 
     expect($tester->execute([]))->toBe(Command::SUCCESS)
-        ->and(($this->display)($tester))->toContain('[WARNING]', '@sylament/support/styles/index.css', '[NOTE]', 'symfony/maker-bundle is not installed')
+        ->and(($this->display)($tester))->toContain('[WARNING]', 'ticker controller of acme/fake-plugin', '[NOTE]', 'symfony/maker-bundle is not installed')
         ->not->toContain('Sylament is set up');
 });
 

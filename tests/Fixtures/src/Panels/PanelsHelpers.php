@@ -27,7 +27,6 @@ use Sylament\Panels\Checks\MakerBundleCheck;
 use Sylament\Panels\Checks\PackageImportCheck;
 use Sylament\Panels\Checks\SpaTurboCheck;
 use Sylament\Panels\Checks\StimulusSetupCheck;
-use Sylament\Panels\Checks\StylesheetAutoimportCheck;
 use Sylament\Panels\Checks\SymfonyUxKeywordCheck;
 use Sylament\Panels\Commands\InstallCommand;
 use Sylament\Panels\DependencyInjection\DiscoverableComponents;
@@ -359,7 +358,6 @@ trait PanelsHelpers
                 new PackageImportCheck(),
                 new SpaTurboCheck(),
                 $stimulusSetupCheck ?? new StimulusSetupCheck(),
-                new StylesheetAutoimportCheck(),
                 new SymfonyUxKeywordCheck(),
             ],
             projectDirectory: $projectDirectory,

@@ -25,9 +25,9 @@ Its name, arguments and options, like those of [`sylament:check`](check-command.
 | The import map sync: every installed package's missing `path:` entries and declared libraries in `importmap.php`, in one require | no counterpart: Filament publishes its own compiled scripts | done | — | [semantics](#the-sync-writes-what-flexs-would-for-an-application-without-flex) · [semantics](#a-declared-name-the-application-holds-as-a-path-entry-stays-the-applications) · [semantics](#every-run-requires-the-declared-libraries-again-in-one-resolution) · [semantics](#two-sylament-packages-at-different-ranges-fail-and-a-ux-packages-range-wins) |
 | The controller sync: every installed package's missing controllers in `assets/controllers.json` | no counterpart | done | — | [semantics](#a-missing-controller-is-added-as-its-package-declares-it-and-an-existing-one-is-never-changed) |
 | One error for a library that cannot be resolved or downloaded | no counterpart | done | — | [semantics](#a-library-that-cannot-be-resolved-or-downloaded-ends-the-command-with-one-error) |
-| `--panels`: a provider for the panel id it asks for | `installAdminPanel()`, `CanGeneratePanels::generatePanel()` and `PanelProviderClassGenerator` | done | — | [diverges](#the-panel-provider-is-written-from-a-stub-into-srcpanels-and-an-existing-one-is-skipped) · [diverges](#the-steps-keep-filaments-names-and-take-the-console-style-and-the-options-as-arguments) |
+| `--panels`: a provider for the panel id it asks for | `installAdminPanel()`, `CanGeneratePanels::generatePanel()` and `PanelProviderClassGenerator` | done | — | [semantics](#a-rerun-of---panels-asks-for-the-id-before-it-looks-for-the-provider) · [diverges](#the-panel-provider-is-written-from-a-stub-into-srcpanels-and-an-existing-one-is-skipped) · [diverges](#the-steps-keep-filaments-names-and-take-the-console-style-and-the-options-as-arguments) |
 | The discovery calls of the generated provider, one directory pair per panel under `src/Sylament/` | the provider's `discoverResources()` and `discoverPages()` lines | done | — | [semantics](#the-provider-discovers-one-directory-pair-per-panel-under-srcsylament) |
-| `generatePanel()`'s fail mode and the refused `Resources` and `Pages` ids | no counterpart: Filament's maker fails on a collision itself | done | — | [semantics](#a-provider-that-exists-fails-in-fail-mode-and-two-ids-are-refused-beside-the-default-panel) |
+| `generatePanel()`'s fail mode and the refused `Resources` and `Pages` ids | no counterpart: Filament's maker confirms an overwrite on a collision and fails on a no | done | — | [semantics](#a-provider-that-exists-fails-in-fail-mode-and-two-ids-are-refused-beside-the-default-panel) |
 | `--scaffold`: the `sylament_styles()` line a base template lacks | `installScaffolding()` | done | — | [diverges](#--scaffold-prints-the-stylesheet-line-and-never-edits-a-template) · [diverges](#the-steps-keep-filaments-names-and-take-the-console-style-and-the-options-as-arguments) |
 | `--notifications` | the option and the layout edit it makes | skipped | — | [diverges](#--scaffold-prints-the-stylesheet-line-and-never-edits-a-template) |
 | `installUpgradeCommand()` and the `UpgradeCommand` call | the same | skipped | — | [diverges](#nothing-is-published-so-nothing-is-upgraded-ignored-or-starred) |
@@ -61,9 +61,9 @@ A download that fails there, on a first run or under `--force`, ends the command
 It writes `config/routes/sylament_panels.yaml`, which imports the `sylament_panels.route_loader` service, and leaves what other recipes own to [the checks](check-command.md): after the sync, the provider and the scaffold line it runs every check on a fresh context, so each one reads `importmap.php` and `assets/controllers.json` as the run left them, and a controller the sync just added is not reported.
 It exits `Command::FAILURE` when an error remains, as `sylament:check` does, and keeps every file it wrote; warnings and notes print and exit 0.
 A missing `ux_live_component` route, which UX LiveComponent's recipe owns in `config/routes/ux_live_component.yaml` and every live request of a panel page needs, is therefore an error that fails the run.
-A missing `assets/controllers.json` is an error of the checks, since the sync adds nothing without it, and a stale `@sylament/support/styles/index.css` autoimport in it is a warning ([semantics](check-command.md#the-stale-stylesheet-autoimport-loads-the-sheet-a-second-time)).
+A missing `assets/controllers.json` is an error of the checks, since the sync adds nothing without it.
 An empty or whitespace-only `assets/controllers.json` reads as one that autoimports nothing, and the controller sync fills it as a file holding no controller; any other content that is no JSON fails the sync with a `RuntimeException` naming the file and carrying the decoder's message, after the entry and the route import are written, because the sync's own exceptions stop a write the checks could not make safe.
-The controller sync adds a missing controller to that file but never edits one it holds ([semantics](#a-missing-controller-is-added-as-its-package-declares-it-and-an-existing-one-is-never-changed)), so the stale line stays the application's to remove.
+The controller sync adds a missing controller to that file but never edits one it holds ([semantics](#a-missing-controller-is-added-as-its-package-declares-it-and-an-existing-one-is-never-changed)).
 
 ### The sync writes what Flex's would, for an application without Flex
 
@@ -107,6 +107,11 @@ When `assets/controllers.json` is missing, the sync adds nothing and the end-of-
 When the resolver or the download fails (no network, a refused proxy, an unknown version), in the sync or in the download that declaring the entrypoint starts, the command prints one error carrying the cause's message, that every file written before the step stays, and the repair: fix the cause, then run `sylament:install` again; it exits with a failure, never with the HTTP client's raw exceptions, which a failed batch repeats once per request.
 A failed resolution writes nothing; a failed download comes after `importmap.php` is written, so the file names a package `assets/vendor` lacks and every page fails until the rerun downloads it.
 
+### A rerun of `--panels` asks for the ID before it looks for the provider
+
+`--panels` asks for the panel's ID on every run, as Filament's `generatePanel()` asks before its `checkForCollision()`, because the ID names the provider's path.
+The answer whose provider exists skips it, and any other answer writes a further provider, not the default when another registered panel is ([diverges](#the-panel-provider-is-written-from-a-stub-into-srcpanels-and-an-existing-one-is-skipped)).
+
 ### The provider discovers one directory pair per panel under `src/Sylament/`
 
 The generated provider calls `discoverResources()` and `discoverPages()` before `->pages([Dashboard::class])`, as Filament's generated provider does, and writes the directory as `dirname(__DIR__) . '/Sylament/…'` because the provider sits in `src/Panels/` and a `%kernel.project_dir%` string would never be resolved inside a provider.
@@ -138,13 +143,14 @@ The class comes from [`PanelProvider.stub`](../../../packages/panels/src/Command
 It is marked `->default()` when no other registered panel is the default, where Filament's is marked only when the application has no panel at all: a provider `--force` regenerates over the application's only panel keeps `->default()`, where Filament's comes out without it and the next request fails with `NoDefaultPanelSetException`.
 An id another provider already registers fails with a `RuntimeException` before the provider is written, because two panels under one id fail when the application next boots; the provider at the target path itself is not another provider, so `--force` regenerates it.
 Nothing registers it: autoconfiguration tags every `PanelProvider` service, so the class is a panel once the application's `src/` is loaded as services, where Filament edits `bootstrap/providers.php`.
-An existing provider is skipped where Filament fails on the collision, so the command stays idempotent; [a caller that wants the failure](#a-provider-that-exists-fails-in-fail-mode-and-two-ids-are-refused-beside-the-default-panel) asks for it.
+An existing provider is skipped where Filament asks to confirm an overwrite and fails on a no, so the command stays idempotent; [a caller that wants the failure](#a-provider-that-exists-fails-in-fail-mode-and-two-ids-are-refused-beside-the-default-panel) asks for it.
 
 ### `--scaffold` prints the stylesheet line and never edits a template
 
 Filament's `--scaffold` copies a layout and a Tailwind entry into the application and `--notifications` edits that layout.
 Sylament's stylesheet is precompiled and its notifications render through the application's own templates, so `--scaffold` only checks `templates/base.html.twig` for a `sylament_styles(` call and prints the line to add before the application's own stylesheets when it finds none; it never edits a template, and `--notifications` is not ported.
 An empty template is one without the call, so the line is printed for it.
+`--scaffold` without `--panels` still writes `assets/sylament.js`, declares the `sylament` entrypoint and writes `config/routes/sylament_panels.yaml`, as every run does: with no panel the route loader loads no route and no page loads the entrypoint, and a panel added later with `make:sylament-panel`, which writes only its provider, finds both in place; Filament's install likewise publishes the panel package's scripts through `filament:upgrade` whatever its options, and the package loads its route file whenever it is installed.
 
 ### Nothing is published, so nothing is upgraded, ignored or starred
 

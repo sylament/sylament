@@ -84,12 +84,15 @@ The example draws a Preview link, an icon button with a trash icon and an In rev
 ### Drawing an icon only in a table
 
 `tableIcon()` gives the action an icon that it draws only when it belongs to a table.
-That covers a row's action, the table's header, toolbar and empty state, and a row of a dropdown inside one.
+That covers a row's action and the table's header, toolbar and empty state.
+A row of a group's dropdown draws the action's `groupedIcon()` instead, as [Action group](action-group.md#changing-an-actions-icon-in-the-dropdown) explains.
 A page's header and a schema draw no icon for it, which is how the prebuilt View, Edit, Delete and Replicate actions are drawn.
 `icon()` wins over it, wherever the action goes.
 The example gives the Publish action of each row a paper airplane.
 
 <Example name="actions/actions/table-icon" record="Post" />
+
+The preview binds the table to the blog's posts.
 
 ### Outlining the button
 

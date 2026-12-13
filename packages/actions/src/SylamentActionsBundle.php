@@ -12,7 +12,6 @@ use Sylament\Support\SylamentBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\KernelEvents;
-use Symfony\UX\TwigComponent\Event\PostRenderEvent;
 
 class SylamentActionsBundle extends SylamentBundle
 {
@@ -78,8 +77,8 @@ class SylamentActionsBundle extends SylamentBundle
         $configurator->services()
             ->set(ModalsRequirementListener::class)
             ->tag('kernel.event_listener', [
-                'event' => PostRenderEvent::class,
-                'method' => 'onPostRender',
+                'event' => KernelEvents::RESPONSE,
+                'method' => 'onKernelResponse',
             ]);
     }
 

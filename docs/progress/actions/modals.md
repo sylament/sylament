@@ -26,7 +26,7 @@ The host-side rows below live in [`HasActions`](has-actions.md), and are documen
 | [`getMountedModalId(?int $actionNestingIndex = null)`](../../../packages/actions/src/Concerns/HasActions.php) | [`action-modal.blade.php`](../../../vendor/filament/actions/resources/views/action-modal.blade.php) inline `$actionModalId` | done | — | [diverges](#a-frame-carries-two-identities-an-index-scoped-dialog-and-a-name-scoped-wrapper) |
 | [`isMountedActionModalOpen(int $actionNestingIndex)`](../../../packages/actions/src/Concerns/HasActions.php) | — | done | — | [diverges](#the-stack-is-choreographed-declaratively-not-by-client-events) · [diverges](#the-parent-overlay-flag-is-server-stamped-not-a-sibling-css-selector) |
 | [`<twig:SylamentActions:Modals />`](../../../packages/actions/src/Twig/Components/Modals.php) | [`components/modals.blade.php`](../../../vendor/filament/actions/resources/views/components/modals.blade.php) | done | — | [diverges](#the-modals-renderer-resolves-its-host-from-the-render-stack-not-from-template-scope) · [semantics](can-open-modal.md#the-action-modal-renders-filaments-six-render-hook-positions-under-its-hosts-class) · [diverges](#the-modal-is-opened-by-rendered-state-not-by-the-dispatched-event) · [diverges](#the-modals-renderer-emits-no-wrapper-element) · [diverges](#there-is-no-single-render-guard) · [diverges](#an-unresolvable-host-throws-instead-of-rendering-nothing) |
-| [`markActionModalsRendered()` and `hasRenderedActionModals()`](../../../packages/actions/src/Concerns/HasActions.php), read by the [`ModalsRequirementListener`](../../../packages/actions/src/Twig/ModalsRequirementListener.php) | [`Concerns/InteractsWithActions.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithActions.php) (`$hasActionsModalRendered`) | done | — | [diverges](#a-host-that-mounts-a-modal-action-without-the-modals-tag-throws) |
+| [`markActionModalsRendered()` and `hasRenderedActionModals()`](../../../packages/actions/src/Concerns/HasActions.php), read by the [`ModalsRequirementListener`](../../../packages/actions/src/Twig/ModalsRequirementListener.php) | — | done | — | [diverges](#a-host-that-mounts-a-modal-action-without-the-modals-tag-throws) |
 
 ## Blocks
 
@@ -140,10 +140,12 @@ Reverses only if a partial-render mechanism lands and needs a stable DOM anchor.
 Filament mounts a modal action on a component whose view lacks the modals tag as silently as on any other: the frame joins the stack, no dialog draws, and every later root action resolves as that frame's child, so the component stops answering until a reload.
 Sylament's host places the tag by hand in its own template, and the omission freezes every action of the component, not one control, so it fails loudly.
 
-The tag marks its host: `Modals/index.html.twig` calls the host's `@internal` `markActionModalsRendered()`, which sets the flag the `@internal` `hasRenderedActionModals()` reads, a port of Filament's `$hasActionsModalRendered`.
-Filament reads that flag to render the tag once; the port reads it to learn that the tag never rendered, because [there is no single-render guard](#there-is-no-single-render-guard).
-The `@internal` [`ModalsRequirementListener`](../../../packages/actions/src/Twig/ModalsRequirementListener.php) listens to UX's `PostRenderEvent`, which fires once a component's template has rendered.
-When the component is an action host whose top mounted frame opens a modal and the flag is unset, it throws a `LogicException` naming the host, the action and `<twig:SylamentActions:Modals />`.
+The tag marks its host: `Modals/index.html.twig` calls the host's `@internal` `markActionModalsRendered()`, which sets the `@internal` flag that `hasRenderedActionModals()` reads.
+Filament's `$hasActionsModalRendered` lets the tag render once; the port's flag only records that the tag rendered, because [there is no single-render guard](#there-is-no-single-render-guard).
+The `@internal` [`ModalsRequirementListener`](../../../packages/actions/src/Twig/ModalsRequirementListener.php) listens to the kernel's response event and reads the host of a live request that answered with a rendered, successful response.
+When that host's top mounted frame opens a modal and the flag is unset, it throws a `LogicException` naming the host, the action and `<twig:SylamentActions:Modals />`.
+The check sits on the response because only a render that finished reaches it: UX's `PostRenderEvent` fires from a `finally`, so it also fires when the host's template threw, and a check there would report a render error thrown before the tag as a missing tag.
+A live request that skips the render (`LiveResponse::noRender()`) is not checked, and a host rendered outside a live request mounts no modal action.
 
 The render that follows the mount belongs to the same request as the `mountAction()` call, so that request fails and the new frame never reaches the browser: it keeps the stack it had, and the next root action the user clicks runs.
 An action that opens no modal needs no tag, because `mountAction()` runs it and unmounts it before the render.
@@ -151,10 +153,10 @@ An action that opens no modal needs no tag, because `mountAction()` runs it and 
 ### There is no single-render guard
 
 Filament's `modals.blade.php` short-circuits on a `hasActionsModalRendered` flag (a `protected bool` on the trait, set from inside the view) so that the component renders at most once per request.
-The port keeps the flag only as the [marker the missing-tag check reads](#a-host-that-mounts-a-modal-action-without-the-modals-tag-throws), and the tag never consults it.
 It needs that because `<x-filament-actions::modals />` is baked into shared panel layouts — [`page/index.blade.php`](../../../vendor/filament/filament/resources/views/components/page/index.blade.php), `topbar.blade.php`, `sidebar.blade.php` — which can nest, so a page can include it several times without asking.
+The port's own flag is only the [marker the missing-tag check reads](#a-host-that-mounts-a-modal-action-without-the-modals-tag-throws), and the tag never consults it.
 
-Sylament's `panels` package places the tag on the author's behalf too, and the flag does not ship, because the placement is arranged so that placing it twice is not something a page can do by accident.
+Sylament's `panels` package places the tag on the author's behalf too, and the guard does not ship, because the placement is arranged so that placing it twice is not something a page can do by accident.
 The outlet is emitted **once**, by [the base page chrome](../panels/routing.md) — after the content, outside the header-main container, with the [unsaved-changes sentinel](../panels/unsaved-changes-alert.md#the-sentinel-is-an-inner-element-not-a-second-controller-on-the-live-root) following it when the page or its panel arms the guard — and every shipped page template reaches it by `{% extends %}`ing that chrome and overriding a block, so a page inherits exactly one outlet however many blocks it fills.
 [`SimplePage`](../panels/simple-page.md)'s partial carries its own single copy for the same reason its chrome is a copy.
 The rule that follows is the one a page author needs: **a child template must never add a `<twig:SylamentActions:Modals />` of its own** — writing it twice would emit two full stacks of `<dialog>`s sharing the same [host- and index-scoped ids](#a-frame-carries-two-identities-an-index-scoped-dialog-and-a-name-scoped-wrapper), because the ids are unique per host and frame, not per *rendering* of the tag.

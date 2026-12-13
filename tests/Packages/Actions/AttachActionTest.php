@@ -106,6 +106,11 @@ describe('over a garden', function (): void {
             expect($modal->filter(Selectors::RECORD_SELECT . ' ' . FormsSelectors::OPTION)->each(static fn(Crawler $option): string => $option->text()))->toBe(['Basil', 'Fern', 'Ivy']);
         });
 
+        it('refuses a title attribute the target does not map, dotted or getter-only, by name where the preloaded options are read', function (string $titleAttribute): void {
+            expect(fn(): string => ($this->mounted)(['preloaded'], $titleAttribute)->render()->html())
+                ->toThrow(sprintf('The action [attach] titles and orders its options by [%s] on [%s], which maps no such field; name a mapped field, or order the options in recordSelectOptionsQuery() and title them with recordTitle().', $titleAttribute, Plant::class));
+        })->with(['gardens.name', 'displayName']);
+
         it("caps the options at the select's optionsLimit, which a recordSelect() closure reshapes, returning the select or nothing", function (string $variant): void {
             expect($this->recordSelectSearch(($this->mounted)([$variant]), ''))->toBe([(string) $this->basil->id => 'Basil', (string) $this->fern->id => 'Fern']);
         })->with(['limitedToTwo', 'limitedToTwoInPlace']);

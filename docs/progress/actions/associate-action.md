@@ -30,17 +30,29 @@ The class is pinned end to end on a relation table.
 | [`recordSelect()` / `recordSelectOptionsQuery()`](../../../packages/actions/src/AssociateAction.php) | [`AssociateAction.php`](../../../vendor/filament/actions/src/AssociateAction.php) | done | — | [attach-action.md](attach-action.md#recordselectoptionsquery-is-evaluated-with-query-and-search) |
 | [`associateAnother()` / `canAssociateAnother()`](../../../packages/actions/src/AssociateAction.php) | [`AssociateAction.php`](../../../vendor/filament/actions/src/AssociateAction.php) | done | — | — |
 | [`preloadRecordSelect()` / `isRecordSelectPreloaded()`](../../../packages/actions/src/AssociateAction.php) | [`AssociateAction.php`](../../../vendor/filament/actions/src/AssociateAction.php) | done | — | [attach-action.md](attach-action.md#options-is-installed-only-on-the-preloaded-arm) |
-| [`multiple()` / `isMultiple()`](../../../packages/actions/src/AssociateAction.php) | [`AssociateAction.php`](../../../vendor/filament/actions/src/AssociateAction.php) | done | — | [diverges](#the-vendors-raw-ismultiple-read-is-not-copied) |
+| [`multiple()` / `isMultiple()`](../../../packages/actions/src/AssociateAction.php) | [`AssociateAction.php`](../../../vendor/filament/actions/src/AssociateAction.php) | done | — | [diverges](#the-vendors-raw-ismultiple-read-is-not-copied) · [semantics](#multiple-writes-each-pick-through-its-own-process-and-flush) |
 | [`recordSelectSearchColumns()` / `getRecordSelectSearchColumns()`](../../../packages/actions/src/AssociateAction.php) | [`AssociateAction.php`](../../../vendor/filament/actions/src/AssociateAction.php) | done | — | [attach-action.md](attach-action.md#the-search-columns-are-validated-against-the-mapping) |
 | [`forceSearchCaseInsensitive()` / `isSearchForcedCaseInsensitive()`](../../../packages/actions/src/AssociateAction.php) | [`AssociateAction.php`](../../../vendor/filament/actions/src/AssociateAction.php) | done | — | [attach-action.md](attach-action.md#the-case-insensitive-flag-rides-searchconstraintlike) |
-| [`getRecordSelect()`](../../../packages/actions/src/AssociateAction.php) | [`AssociateAction.php`](../../../vendor/filament/actions/src/AssociateAction.php) | done | — | [attach-action.md](attach-action.md#the-title-fast-path-projects-the-attribute) · [attach-action.md](attach-action.md#the-title-ordering-applies-to-both-arms-not-only-the-projected-one) · [attach-action.md](attach-action.md#searchable-takes-a-re-keyed-list-not-the-raw-column-array) |
+| [`getRecordSelect()`](../../../packages/actions/src/AssociateAction.php) | [`AssociateAction.php`](../../../vendor/filament/actions/src/AssociateAction.php) | done | — | [attach-action.md](attach-action.md#the-title-fast-path-projects-the-attribute) · [attach-action.md](attach-action.md#the-title-ordering-applies-to-both-arms-not-only-the-projected-one) · [attach-action.md](attach-action.md#searchable-takes-a-re-keyed-list-not-the-raw-column-array) · [diverges](#a-title-attribute-the-target-does-not-map-is-refused-by-name) |
 | [`CanCustomizeProcess`](../../../packages/actions/src/Concerns/CanCustomizeProcess.php) (`using()` / `process()`) | [`Concerns/CanCustomizeProcess.php`](../../../vendor/filament/actions/src/Concerns/CanCustomizeProcess.php) | done | — | — |
 | `getRelationCountHash()` self-join, `whereDoesntHave()` | [`AssociateAction.php`](../../../vendor/filament/actions/src/AssociateAction.php) | skipped | — | [diverges](#the-candidate-query-needs-no-inverse-relationship) |
 | `getInverseRelationshipFor()` in the write | [`AssociateAction.php`](../../../vendor/filament/actions/src/AssociateAction.php) | skipped | — | [diverges](#the-candidate-query-needs-no-inverse-relationship) |
 | `whereNotMorphedTo()`, `HasOneOrManyThrough` | [`AssociateAction.php`](../../../vendor/filament/actions/src/AssociateAction.php) | skipped | — | [diverges](#morphs-hasoneormanythrough-and-the-pivot-arm-are-not-ported) |
 | `disableAssociateAnother()` (`@deprecated` for `associateAnother(false)`) | [`AssociateAction.php`](../../../vendor/filament/actions/src/AssociateAction.php) | skipped | — | [renames.md](../renames.md#renames) |
 
+## Semantics
+
+### `multiple()` writes each pick through its own `process()` and flush
+
+`multiple()` writes each pick through its own `process()` and flush, as Filament saves each; `databaseTransaction()` makes the picks one write.
+Without the transaction, a failure on the second pick leaves the first associated.
+
 ## Divergences
+
+### A title attribute the target does not map is refused by name
+
+Filament fails in SQL on a dotted or getter-only title attribute; the port throws a `LogicException` naming the action, the attribute and the class, as [attach-action.md](attach-action.md#a-title-attribute-the-target-does-not-map-is-refused-by-name) explains.
+
 
 ### The vendor's raw `$isMultiple` read is not copied
 

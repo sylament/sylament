@@ -257,6 +257,10 @@ class AttachAction extends Action
             $query->andWhere($query->expr()->orX(...$comparisons));
         }
 
+        if ($titleAttribute !== null && ! $query->getEntityManager()->getClassMetadata($targetClass)->hasField($titleAttribute)) {
+            throw new LogicException(sprintf('The action [%s] titles and orders its options by [%s] on [%s], which maps no such field; name a mapped field, or order the options in recordSelectOptionsQuery() and title them with recordTitle().', $this->getName(), $titleAttribute, $targetClass));
+        }
+
         if ($titleAttribute !== null && $query->getDQLPart('orderBy') === []) {
             $query->orderBy("record.{$titleAttribute}");
         }

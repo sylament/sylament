@@ -120,6 +120,14 @@ describe('over a garden', function (): void {
             expect($modal->filter(Selectors::RECORD_SELECT . ' ' . FormsSelectors::OPTION)->each(static fn(Crawler $option): string => $option->text()))->toBe(['Clover', 'Nettle', 'Yarrow']);
         });
 
+        it('refuses a title attribute the target does not map, dotted or getter-only, by name where the preloaded options are read', function (string $titleAttribute): void {
+            expect(fn(): string => $this->createLiveComponent(AssociableRelationTable::class, AssociableRelationTable::props($this->entityManager(), $this->kew, 'seedlings', $titleAttribute, ['preloaded']))
+                ->mountAction(TestAction::make('associate')->table())
+                ->render()
+                ->html())
+                ->toThrow(sprintf('The action [associate] titles and orders its options by [%s] on [%s], which maps no such field; name a mapped field, or order the options in recordSelectOptionsQuery() and title them with recordTitle().', $titleAttribute, Seedling::class));
+        })->with(['garden.name', 'displayName']);
+
         it('labels what the user picked by its title, one pick or several', function (array $variants, array|string $picks, array $labels): void {
             $modal = ($this->mounted)($variants)->fillForm(['recordId' => $picks])->render()->crawler();
 

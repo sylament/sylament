@@ -27,7 +27,7 @@ The class is pinned end to end on a relation table, record select included.
 | [`extraModalFooterActions()`](../../../packages/actions/src/AttachAction.php) (the `attachAnother` submit) | [`AttachAction.php`](../../../vendor/filament/actions/src/AttachAction.php) | done | — | [semantics](#the-another-arm-refills-the-schema-and-halts) |
 | [The `action()` body](../../../packages/actions/src/AttachAction.php) (resolve, bind, `process()`, another-or-success) | [`AttachAction.php`](../../../vendor/filament/actions/src/AttachAction.php) | done | — | [semantics](#the-submitted-key-is-re-resolved-through-the-candidate-query) |
 | [`getRecordSelectOptionsQuery()`](../../../packages/actions/src/AttachAction.php) (the candidate query) | [`AttachAction.php`](../../../vendor/filament/actions/src/AttachAction.php) | done | — | [diverges](#the-candidate-query-needs-no-inverse-relationship) |
-| [`getRecordSelectOptions()`](../../../packages/actions/src/AttachAction.php) (search, limit, order, project or hydrate) | [`AttachAction.php`](../../../vendor/filament/actions/src/AttachAction.php) (`$getOptions`) | done | — | [semantics](#the-title-fast-path-projects-the-attribute) · [diverges](#the-title-ordering-applies-to-both-arms-not-only-the-projected-one) |
+| [`getRecordSelectOptions()`](../../../packages/actions/src/AttachAction.php) (search, limit, order, project or hydrate) | [`AttachAction.php`](../../../vendor/filament/actions/src/AttachAction.php) (`$getOptions`) | done | — | [semantics](#the-title-fast-path-projects-the-attribute) · [diverges](#the-title-ordering-applies-to-both-arms-not-only-the-projected-one) · [diverges](#a-title-attribute-the-target-does-not-map-is-refused-by-name) |
 | [`getRecordSelect()`](../../../packages/actions/src/AttachAction.php) | [`AttachAction.php`](../../../vendor/filament/actions/src/AttachAction.php) | done | — | [diverges](#options-is-installed-only-on-the-preloaded-arm) · [diverges](#searchable-takes-a-re-keyed-list-not-the-raw-column-array) |
 | [`recordSelect()`](../../../packages/actions/src/AttachAction.php) | [`AttachAction.php`](../../../vendor/filament/actions/src/AttachAction.php) | done | — | — |
 | [`recordSelectOptionsQuery()`](../../../packages/actions/src/AttachAction.php) | [`AttachAction.php`](../../../vendor/filament/actions/src/AttachAction.php) | done | — | [semantics](#recordselectoptionsquery-is-evaluated-with-query-and-search) |
@@ -138,6 +138,13 @@ Doctrine maps no polymorphic association and no through-relation, so there is no
 Filament's `if (empty($relationshipQuery->getQuery()->orders)) { $relationshipQuery->orderBy($titleAttribute); }` sits **inside** the pluck branch ([`AttachAction.php:265-271`](../../../vendor/filament/actions/src/AttachAction.php), and [`AssociateAction.php:265-266`](../../../vendor/filament/actions/src/AssociateAction.php) alike), so the hydrate-and-title arm below it emits no `ORDER BY` at all and lists in whatever order the driver returns.
 The port applies the order **before** the branch, in both classes: both arms order by the title attribute when the query carries no order of its own, so the option list reads the same whichever arm built it and a `recordTitle()` closure does not silently cost the sort.
 A caller wanting the unordered arm back orders the builder itself in `recordSelectOptionsQuery()`; any order of its own suppresses this one.
+
+### A title attribute the target does not map is refused by name
+
+Filament passes `recordTitleAttribute()` to `orderBy()` and `pluck()`, so a dotted or getter-only name fails in SQL ([`AttachAction.php`](../../../vendor/filament/actions/src/AttachAction.php), [`AssociateAction.php`](../../../vendor/filament/actions/src/AssociateAction.php) alike).
+Doctrine would fail the same way, with a `QueryException` that names no action.
+`getRecordSelectOptions()` therefore checks the attribute against the target's mapping, in both classes, before it orders or projects, and throws a `LogicException` naming the action, the attribute and the class, and pointing at `recordSelectOptionsQuery()` with `recordTitle()` for a title that is not a field.
+The check holds on every option read, preloaded or searched, and whatever `recordTitle()` says; the typed search's own column check, [above](#the-search-columns-are-validated-against-the-mapping), stays first when the text is not empty.
 
 ### The record select is a forms `Select`, which is why actions requires forms
 

@@ -136,6 +136,11 @@ describe('trigger rendering', function (): void {
             ->toThrow(LogicException::class, 'The action [orders] has a url(), so its requiresConfirmation() never shows: a link navigates without opening a modal. Drop requiresConfirmation(), or drop url() and redirect after the confirmation with successRedirectUrl().');
     });
 
+    it('refuses to serialize that link too, because a notification renders the action it rebuilds', function (): void {
+        expect(fn(): array => Action::make('orders')->url('/orders')->requiresConfirmation()->toArray())
+            ->toThrow(LogicException::class, 'The action [orders] has a url(), so its requiresConfirmation() never shows');
+    });
+
     it('renders a button, not a link, when the confirming link opens a modal of its own', function (): void {
         $render = $this->renderViewComponent(Action::make('orders')->url('/orders')->requiresConfirmation()->modal());
 

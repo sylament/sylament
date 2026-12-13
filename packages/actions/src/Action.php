@@ -182,14 +182,22 @@ class Action extends ViewComponent
 
     public function render(Environment $twig): ?string
     {
+        $this->refuseConfirmationOfLink();
+
+        return parent::render($twig);
+    }
+
+    /**
+     * @internal the refusal both `render()` and `toArray()` run, because a notification renders an action rebuilt from its array
+     */
+    protected function refuseConfirmationOfLink(): void
+    {
         if ($this->hasUrl() && $this->isConfirmationRequiredByCaller() && !$this->hasCustomModalPresence()) {
             throw new LogicException(sprintf(
                 'The action [%s] has a url(), so its requiresConfirmation() never shows: a link navigates without opening a modal. Drop requiresConfirmation(), or drop url() and redirect after the confirmation with successRedirectUrl().',
                 $this->getName(),
             ));
         }
-
-        return parent::render($twig);
     }
 
     /**
@@ -197,6 +205,8 @@ class Action extends ViewComponent
      */
     public function toArray(): array
     {
+        $this->refuseConfirmationOfLink();
+
         $icon = $this->getIcon();
 
         if ($icon instanceof BackedEnum && !$icon instanceof ScalableIcon) {

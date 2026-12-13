@@ -92,6 +92,11 @@ it('refuses to send from an instance the container did not build', function (): 
         ->toThrow(LogicException::class, 'Notification::send() needs the container-built instance');
 });
 
+it('refuses to send a link that asks for a confirmation it can never show', function (): void {
+    expect(fn(): Notification => Notification::make()->actions([Action::make('view')->url('/orders')->requiresConfirmation()])->send())
+        ->toThrow(LogicException::class, 'The action [view] has a url(), so its requiresConfirmation() never shows');
+});
+
 it('interrupts with a danger toast and leaves any other to the polite stack', function (): void {
     expect($this->renderViewComponent(Notification::make()->title('Failed')->danger())->filter(Selectors::TOAST)->attr('role'))->toBe('alert')
         ->and($this->renderViewComponent(Notification::make()->title('Saved')->success())->filter(Selectors::TOAST)->attr('role'))->toBeNull();

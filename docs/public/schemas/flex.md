@@ -24,7 +24,7 @@ A `Flex` ignores `columns()`, and its components ignore `columnSpan()`, `columnS
 ## Placing the components side by side from a breakpoint
 
 `from()` sets the breakpoint from which a `Flex` places its components side by side.
-It takes `sm`, `md`, `lg`, `xl` or `2xl`, the breakpoints of Tailwind CSS's [Responsive design](https://tailwindcss.com/docs/responsive-design), and throws an `InvalidArgumentException` for any other value.
+It takes `sm`, `md`, `lg`, `xl` or `2xl`, the breakpoints of Tailwind CSS's [Responsive design](https://tailwindcss.com/docs/responsive-design), and a Flex given any other value throws an `InvalidArgumentException` when it renders.
 Below the breakpoint, the components stack in one column.
 Without `from()`, the row keeps its components side by side at every width.
 The example places the two fields side by side from the `md` breakpoint, and narrowing the browser window below it stacks them.

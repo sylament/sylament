@@ -67,4 +67,4 @@ The port's hook closures type the contract alone ([`EntanglesStateWithSingularRe
 Filament's `from()` takes any string, and `getFromBreakpoint()` returns it.
 A value outside `sm`, `md`, `lg`, `xl` and `2xl` (a typo, `3xl`) then renders `sy-from-<value>`, which no rule styles: the row is a row at every width with stretched items, the default top alignment and `verticalAlignment()` are lost, and only `alignment()` still applies.
 `getFromBreakpoint()` throws an `InvalidArgumentException` naming the value, since an ignored setting reads as done.
-It checks the evaluated value, so a closure is checked when the template reads it, and `null` stays the "no breakpoint" default.
+It checks the evaluated value when the Flex renders, a string and a closure alike, and `null` stays the "no breakpoint" default.

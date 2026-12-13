@@ -698,7 +698,14 @@ trait HasActions
             return null;
         }
 
-        $returnTypeReflection = new ReflectionMethod($this, $methodName)->getReturnType();
+        $methodReflection = new ReflectionMethod($this, $methodName);
+
+        // Security: a client names the method through mountAction()'s $name, so refuse before invoking any method that needs an argument or does not declare an action.
+        if ($methodReflection->getNumberOfRequiredParameters() > 0) {
+            return null;
+        }
+
+        $returnTypeReflection = $methodReflection->getReturnType();
 
         if (!$returnTypeReflection instanceof ReflectionType) {
             return null;
@@ -722,6 +729,12 @@ trait HasActions
 
         if (! $action instanceof Action) {
             throw new ActionNotResolvableException('Actions must be an instance of ' . Action::class . ". The [{$methodName}] method on the live component returned an instance of [" . get_debug_type($action) . '].');
+        }
+
+        if ($action->getName() !== $name) {
+            $action->liveComponent($this);
+
+            return $action;
         }
 
         return $this->cacheAction($action);
@@ -851,7 +864,12 @@ trait HasActions
 
         $resolvedAction = $this->getAction($descriptor['name']);
 
-        if ($resolvedAction !== null && (is_object($record = $this->resolveMountedActionRecord($descriptor)) || filled($record))) {
+        // Security: an action is mounted only under its own name, so a method that answers an action named otherwise cannot be mounted by the name of the method.
+        if ($resolvedAction === null || $resolvedAction->getName() !== $descriptor['name']) {
+            return null;
+        }
+
+        if (is_object($record = $this->resolveMountedActionRecord($descriptor)) || filled($record)) {
             $resolvedAction->record($record);
         }
 

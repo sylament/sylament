@@ -7,6 +7,7 @@ use Sylament\Actions\Testing\TestAction;
 use Sylament\Tests\Fixtures\Actions\ActionStackHost;
 use Sylament\Tests\Fixtures\Actions\AtelierResolvingHost;
 use Sylament\Tests\Fixtures\Actions\MemoDefaultsHost;
+use Sylament\Tests\Fixtures\Actions\RecordActionsHost;
 use Sylament\Tests\Fixtures\Actions\SchemaDeclarationHost;
 use Sylament\Tests\Fixtures\Actions\SchemaModalHost;
 use Sylament\Tests\Fixtures\Actions\SchemaRecordHost;
@@ -192,6 +193,28 @@ describe('resolving', function (): void {
         'a method answering a string' => ['status', []],
         'a method declaring no return type' => ['untyped', []],
     ]);
+
+    it('mounts an action only under its own name, answering a method whose action has another name uncached and mounting nothing through it', function (): void {
+        $tester = $this->createLiveComponent(ActionStackHost::class)->mountAction('disguised')->assertActionNotMounted();
+        $host = $tester->component();
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and($host->getAction('remove'))->toBeNull();
+
+        $disguised = $host->getAction('disguised');
+
+        expect($disguised->getName())->toBe('remove')
+            ->and($disguised->getLiveComponent())->toBe($host)
+            ->and($host->getAction('remove'))->toBeNull();
+
+        $tester->mountAction('quick')->assertNotified('Done quickly');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['quick', 'afterActionCalled: quick']);
+    });
+
+    it('never invokes a method that requires a parameter, mounting nothing by its name', function (): void {
+        $this->createLiveComponent(RecordActionsHost::class)->mountAction('charm')->assertActionNotMounted();
+    });
 
     it('throws for a factory that answers no action at run time, and mounts nothing through it', function (): void {
         $tester = $this->createLiveComponent(ActionStackHost::class);

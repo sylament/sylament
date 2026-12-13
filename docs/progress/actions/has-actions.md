@@ -27,7 +27,7 @@ The stack's rendering, its per-frame modal ids and its open state are in [modals
 | `isActionMounted()` | `Concerns/InteractsWithActions.php` `isActionMounted()` | todo | — | — |
 | The stale-stack self-heal ([`afterMountedActionsHydrated()`](../../../packages/actions/src/Concerns/HasActions.php)) | `Concerns/InteractsWithActions.php` `bootedInteractsWithActions()` | done | — | [diverges](#the-stale-stack-self-heal-is-a-posthydrate-hook-not-a-boot-hook) |
 | Per-frame schema re-cache at hydrate | `Concerns/InteractsWithActions.php` `resolveActions()` | done | — | [diverges](#the-mounted-action-schema-re-cache-runs-above-callafterschemastateupdated-by-explicit-posthydrate-priorities) · [semantics](#a-mounted-modals-validation-errors-survive-an-unrelated-live-update) |
-| [`getAction(string $name)`](../../../packages/actions/src/Concerns/HasActions.php) | `Concerns/InteractsWithActions.php` `getAction()` | in progress | — | [detail](#getaction-ports-the-generic-method-discovery-arm-in-full) |
+| [`getAction(string $name)`](../../../packages/actions/src/Concerns/HasActions.php) | `Concerns/InteractsWithActions.php` `getAction()` | in progress | — | [detail](#getaction-finds-an-action-by-its-method-and-mounts-it-only-under-its-own-name) · [diverges](#getaction-answers-a-mismatched-action-uncached-where-filaments-answers-null) |
 | [`resolveActions()`](../../../packages/actions/src/Concerns/HasActions.php) (protected) | `Concerns/InteractsWithActions.php` `resolveActions()` | done | — | [diverges](#resolution-stops-at-the-first-null-frame-and-a-deeper-frame-reaches-schema-context-only-through-the-cache) · [diverges](#no-resolved-action-is-booted) · [diverges](#resolveactions-takes-no-ismounting-flag) · [diverges](#the-table-branch-reaches-tables-through-a-guarded-soft-reference) · [diverges](#the-mounted-action-schema-re-cache-runs-above-callafterschemastateupdated-by-explicit-posthydrate-priorities) |
 | [`resolveAction()`](../../../packages/actions/src/Concerns/HasActions.php) (protected) | `Concerns/InteractsWithActions.php` `resolveAction()` | done | — | [diverges](#a-root-frames-record-key-is-resolved-when-the-action-resolves-and-only-there) |
 | [`resolveTableAction()`](../../../packages/actions/src/Concerns/HasActions.php) (protected) | `Concerns/InteractsWithActions.php` `resolveTableAction()` | in progress | — | [detail](#a-record-key-binds-any-table-action-not-only-a-record-action) · [semantics](#a-client-supplied-record-key-is-type-checked-before-the-lookup) · [diverges](#the-table-branch-reaches-tables-through-a-guarded-soft-reference) · [diverges](#a-table-context-on-a-non-table-host-is-a-wiring-bug-not-a-miss) |
@@ -75,11 +75,12 @@ The cancel cascade is Filament's: `false` pops one frame, `true` clears the stac
 What is absent is the reset of `defaultAction` / `defaultActionArguments` / `defaultActionContext` to `[]` that Filament runs when the stack empties on a host that `isDefaultActionUrlTarget()`, because those `#[Url]` properties are [not ported](#url-bound-default-action-state-is-not-ported); it lands with them.
 `syncActionModals()` has no port by design: see [declarative choreography](modals.md#the-stack-is-choreographed-declaratively-not-by-client-events).
 
-### `getAction()` ports the generic method-discovery arm in full
+### `getAction()` finds an action by its method and mounts it only under its own name
 
 The port's [`getAction(string $name)`](../../../packages/actions/src/Concerns/HasActions.php) carries Filament's generic arm: the `$cachedActions` lookup first, then `"{$name}Action"` preferred over the bare `"{$name}"` method (the suffixed form is skipped when the name already ends in `Action`), then a `ReflectionMethod` return-type gate that refuses to invoke any method whose declared return type does not include `Action`, and an [`ActionNotResolvableException`](../../../packages/actions/src/Exceptions/ActionNotResolvableException.php) when a gate-passing factory returns a non-`Action` at runtime.
 An unknown name returns `null`.
-The reflection-before-invoke order is load-bearing for security: `mountAction()`'s `$name` is a client-writable `#[LiveArg]`, and the return-type gate is what keeps `getAction($clientName)` from invoking arbitrary host methods.
+The reflection-before-invoke order is load-bearing for security: `mountAction()`'s `$name` is a client-writable `#[LiveArg]`, and the required-parameter and return-type gates are what keep `getAction($clientName)` from invoking arbitrary host methods, or one that would throw an `ArgumentCountError`.
+`resolveAction()`'s root arm then answers `null` for a method whose action has another name, so a frame mounts an action only under its own name, and `mountAction()` unmounts the frame as it does for an unknown name.
 `resolveActions()` carries Filament's blank-name guard, throwing the same exception.
 Absent: Filament's `string | array $actions` descriptor-list form and its `$isMounting` flag; the nesting lives on [`resolveActions()`](../../../packages/actions/src/Concerns/HasActions.php), whose loop calls this method once per root frame, and the table-scoped and schema-scoped branches sit there too.
 The descriptor-list form lands when a caller wants it.
@@ -272,7 +273,7 @@ Filament's pipeline flushes at the other end, before `mountAction()` and `callMo
 ### Schema-context resolution returns null instead of throwing
 
 Filament folds every schema-context resolution failure — unknown table/schema/action, host missing the schemas contract — into the same swallowable `ActionNotResolvableException` its mount pipeline catches.
-The port ships that exception class for the generic arm (blank descriptor names, lying factories — see [getAction()](#getaction-ports-the-generic-method-discovery-arm-in-full)), but the schema-context path keeps its null-miss shape: a miss is a `null` return that `mountAction()`'s null branch turns into an unmount — the same observable outcome without the internal-control-flow exception.
+The port ships that exception class for the generic arm (blank descriptor names, lying factories — see [getAction()](#getaction-finds-an-action-by-its-method-and-mounts-it-only-under-its-own-name)), but the schema-context path keeps its null-miss shape: a miss is a `null` return that `mountAction()`'s null branch turns into an unmount — the same observable outcome without the internal-control-flow exception.
 Two consequences worth pinning.
 First, a host that receives a `schemaComponent` context without implementing schemas' [`InteractsWithSchemas`](../../../packages/schemas/src/Contracts/InteractsWithSchemas.php) is a wiring bug, not a client-data miss, so [`resolveSchemaComponentAction()`](../../../packages/actions/src/Concerns/HasActions.php) throws a `LogicException` naming both fixes (implement the contract, compose the `HasSchemas` trait) where Filament folds the case into the same swallowable exception.
 Second, an unknown schema *name* must stay a miss, but schemas' `HasSchemas::getSchema()` throws where Filament's returns `null` — so the resolver ports the discovery guard of Filament's `cacheSchema()` and returns `null` without calling `getSchema()` unless the candidate `{$name}()` / `{$name}Schema()` method exists **and** is schema-shaped: first parameter typed `Schema`, or parameterless with a `Schema` return type.
@@ -331,7 +332,7 @@ Not ported, and no consumer is in sight; it returns with whichever feature actua
 
 Filament's `$mountedActions` is a client-writable Livewire property whose integrity rides on a checksum round-tripped from the browser.
 Sylament's [`$mountedActions`](../../../packages/actions/src/Concerns/HasActions.php) is a `#[LiveProp]` with **no `writable: true`**: each frame's descriptor (`name`/`arguments`/`context`) is written only from inside the `mountAction()` / `unmountAction()` / `replaceMountedAction()` methods, never from the client.
-A confirm action therefore carries no user-editable payload and there is no tampering surface to guard for free — the client can still name an action, but only through `mountAction`'s `#[LiveArg]`, which the [return-type gate](#getaction-ports-the-generic-method-discovery-arm-in-full) and the [schema-context resolution gate](#resolution-stops-at-the-first-null-frame-and-a-deeper-frame-reaches-schema-context-only-through-the-cache) both police.
+A confirm action therefore carries no user-editable payload and there is no tampering surface to guard for free — the client can still name an action, but only through `mountAction`'s `#[LiveArg]`, which the [reflection gates](#getaction-finds-an-action-by-its-method-and-mounts-it-only-under-its-own-name) and the [schema-context resolution gate](#resolution-stops-at-the-first-null-frame-and-a-deeper-frame-reaches-schema-context-only-through-the-cache) both police.
 One exception is **deliberate and narrow**: a form-in-modal needs client-writable per-frame form state, so a *sibling* bag is `writable: true` while the descriptor stack itself stays server-controlled — see [the sibling-bag divergence](#per-mount-form-state-lives-in-a-sibling-bag-not-in-the-stack-descriptor).
 
 ### Per-mount form state lives in a sibling bag, not in the stack descriptor
@@ -421,13 +422,20 @@ It is load-bearing rather than decorative — **do not delete it** when the pair
 Two consequences worth knowing: `getMountedActions()` runs on every dehydrate and its result is discarded (cheap — the cache is usually warm), and this prop must never gain `writable: true` while the getter exists, because the hydration side would have the same ambiguity in reverse.
 The same collision exists benignly on [`$actionsHostId`](modals.md#the-host-id-is-a-round-tripped-liveprop-not-a-framework-component-id).
 
+### `getAction()` answers a mismatched action uncached, where Filament's answers null
+
+When a method's action has another name than the one asked for (`disguisedAction()` returning `Action::make('remove')`), Filament's lookup answers `null`, and its `__get()` renders such an action for a view without caching it, so it is never found or mounted by the method's name.
+The port's [`getAction()`](../../../packages/actions/src/Concerns/HasActions.php) answers the action itself, bound to the host with `liveComponent($this)` and never cached, because `sy_render_action()` reaches the action through it and a link that is never mounted still renders as Filament's does.
+The refusal sits in [`resolveAction()`](../../../packages/actions/src/Concerns/HasActions.php)'s root arm, which answers `null` unless the action's own name is the frame's name, so a mount by the method's name unmounts as for an unknown one.
+Because the action is not cached, a later `getAction()` by its own name does not find it either, and each call of `getAction()` by the method's name runs the factory again.
+
 ### Resolution stops at the first null frame, and a deeper frame reaches schema context only through the cache
 
 Two deltas in [`resolveActions()`](../../../packages/actions/src/Concerns/HasActions.php) that only make sense together.
 
 Filament's `resolveActions()` returns `[]` when a frame resolves to nothing; the port `break`s and keeps the frames resolved below it.
 Only Filament's root lookup answers `null` (a name no method answers, or a method whose action has another name), while its nested, schema-context and table lookups throw, so its `null` frame is always the first and nothing has resolved below it.
-The port meets that `null` deeper as well, because its [schema-context resolver returns `null`](#schema-context-resolution-returns-null-instead-of-throwing) where Filament's throws; at the root, `getAction()` returns `null` for an unknown name as Filament's lookup does.
+The port meets that `null` deeper as well, because its [schema-context resolver returns `null`](#schema-context-resolution-returns-null-instead-of-throwing) where Filament's throws; at the root, `resolveAction()` returns `null` for an unknown name, or for a method whose action has another name, as Filament's lookup does.
 Continuing past a null frame would hand the *next* frame an empty parent chain, and an empty parent chain means "resolve against the host" — so a client-named child frame could re-root itself as a top-level host action.
 A stack with a hole is never valid anyway, so both stop, and keeping the prefix answers as Filament's `[]` does for every case Filament can reach, where the prefix is empty.
 The resolved list is therefore always a prefix of the stack it was given.

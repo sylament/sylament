@@ -25,8 +25,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * it), run without a modal, redirect, write a {@see Tally} row and then stop as their
  * arguments say, or record each step of the call in order; `stall` writes a row and halts
  * without a modal, and `launch`, without a modal, mounts its `briefing` modal as it runs.
- * Its methods give the name lookup each shape to tell apart, and its `afterActionCalled()`
- * records too.
+ * Its methods give the name lookup each shape to tell apart, `disguised` among them, whose
+ * action answers to another name, and its `afterActionCalled()` records too.
  */
 #[AsLiveComponent(name: 'Actions:ActionStackHost', template: '@Fixtures/actions/ActionStackHost.html.twig')]
 class ActionStackHost implements InteractsWithActions
@@ -232,6 +232,13 @@ class ActionStackHost implements InteractsWithActions
     public function stampActionAction(): Action
     {
         return Action::make('stampAction')->label('Stamp by the suffixed name');
+    }
+
+    public function disguisedAction(): Action
+    {
+        return Action::make('remove')->action(function (): void {
+            $this->hookLog->record('remove');
+        });
     }
 
     public function draftAction(): Action|string

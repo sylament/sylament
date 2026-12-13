@@ -727,8 +727,9 @@ class Color
         $red = $channels[0] ?? null;
         $green = $channels[1] ?? null;
         $blue = $channels[2] ?? null;
+        $consumed = $channels[3] ?? null;
 
-        if (is_int($red) && is_int($green) && is_int($blue)) {
+        if (is_int($red) && is_int($green) && is_int($blue) && $consumed === mb_strlen($color)) {
             return [$red, $green, $blue];
         }
 
@@ -740,7 +741,7 @@ class Color
      */
     private static function scanOklchChannels(string $color): array
     {
-        if (preg_match('/^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*\)$/', $color, $matches) === 1) {
+        if (preg_match('/^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*\)\z/', $color, $matches) === 1) {
             return [(float) $matches[1] / ($matches[2] === '%' ? 100 : 1), (float) $matches[3], (float) $matches[4]];
         }
 
@@ -753,11 +754,13 @@ class Color
     }
 
     /**
+     * Scans `$format` followed by `%n`, so the last element is the count of characters the format consumed: `sscanf()` otherwise accepts a matching prefix and ignores the rest.
+     *
      * @return list<mixed>
      */
     private static function scan(string $color, string $format): array
     {
-        $channels = sscanf($color, $format);
+        $channels = sscanf($color, $format . '%n');
 
         return is_array($channels) ? array_values($channels) : [];
     }

@@ -115,4 +115,11 @@ it('refuses a colour it cannot parse, naming it', function (Closure $convert, st
     'an unparseable rgb()' => [Color::convertToRgb(...), 'rgb(foo)'],
     'an unparseable hex given to convertToHex()' => [Color::convertToHex(...), '#zzzzzz'],
     'a bare name' => [Color::convertToRgb(...), 'teal'],
+    'an rgb() followed by CSS' => [Color::convertToRgb(...), 'rgb(13,148,136);}body{color:red'],
+    'a hex followed by junk, to convertToRgb()' => [Color::convertToRgb(...), '#0d9488zz'],
+    'a hex followed by junk, to convertToHex()' => [Color::convertToHex(...), '#0d9488zz'],
+    'a hex followed by markup' => [Color::convertToHex(...), '#0d9488</style>'],
+    'a bare list followed by junk' => [Color::convertToRgb(...), '1,2,3junk'],
+    'an rgb() with an alpha' => [Color::convertToOklch(...), 'rgb(13,148,136/50%)'],
+    'an oklch() followed by a newline' => [Color::convertToOklch(...), "oklch(0.6 0.1 185)\n"],
 ]);

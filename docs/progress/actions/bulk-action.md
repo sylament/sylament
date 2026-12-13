@@ -24,7 +24,7 @@ Every capability it presets lives on [`Action`](action.md) through the three con
 | [`setUp()` — `bulk()` + `accessSelectedRecords()`](../../../packages/actions/src/BulkAction.php) | [`BulkAction.php`](../../../vendor/filament/actions/src/BulkAction.php) | done | — | — |
 | [`getExtraAttributes()` — the bulk-only marker](../../../packages/actions/src/BulkAction.php) | [`BulkAction.php`](../../../vendor/filament/actions/src/BulkAction.php) (`x-cloak` + `x-show`) | done | — | [diverges](#bulk-only-visibility-is-a-data-marker-the-table-controller-flips-not-an-alpine-expression) |
 | [`accessSelectedRecords()` / `canAccessSelectedRecords()` / `hasCanAccessSelectedRecords()`](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | done | — | — |
-| [The report methods and `getTotalSelectedRecordsCount()`](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | done | — | [diverges](#the-failure-reports-count-they-do-not-carry-keyed-messages) |
+| [The report methods and `getTotalSelectedRecordsCount()`](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | done | — | [diverges](#the-failure-reports-count-they-do-not-carry-keyed-messages) · [diverges](#a-report-counts-the-selection-by-its-keys-when-the-body-never-read-it) |
 | [`fetchSelectedRecords()` / `shouldFetchSelectedRecords()`](../../../packages/actions/src/Concerns/CanFetchSelectedRecords.php) | [`Concerns/CanFetchSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/CanFetchSelectedRecords.php) | done | — | [semantics](#under-fetchselectedrecordsfalse-a-body-receives-record-keys-not-column-values) |
 | `chunkSelectedRecords()` / `getSelectedRecordsChunkSize()` | [`Concerns/CanFetchSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/CanFetchSelectedRecords.php) | skipped | — | [diverges](#chunking-is-not-ported) |
 | [`deselectRecordsAfterCompletion()` / `shouldDeselectRecordsAfterCompletion()`](../../../packages/actions/src/Concerns/CanDeselectRecordsAfterCompletion.php) | [`Concerns/CanDeselectRecordsAfterCompletion.php`](../../../vendor/filament/actions/src/Concerns/CanDeselectRecordsAfterCompletion.php) | done | — | [semantics](#the-post-call-deselect-reaches-its-host-through-the-nullable-accessor) |
@@ -94,6 +94,13 @@ The port's take no arguments: `reportBulkProcessingFailure()` decrements the suc
 The counting half is what the shipped failure notification reads (a title closure taking `successCount` and `totalCount`), and the message half needs the notification-body escaping contract decided first, so it is deferred rather than half-ported with an argument nothing consumes.
 One arithmetic detail goes with it: Filament's `reportBulkProcessingSuccessfulRecordsCount()` also folds the difference into `bulkProcessingFailureWithoutMessageCount`; with no buckets to fold into, the port's is the bare assignment.
 Landing the keyed buckets together with the [failure body](can-notify.md#the-failure-notification-carries-four-injections-of-filaments-nine) reverses this.
+
+### A report counts the selection by its keys when the body never read it
+
+Filament mints `totalSelectedRecordsCount` and `successfulSelectedRecordsCount` only in `getSelectedRecords()`, so a body that reads the selection through `getSelectedRecordsQuery()`, or not at all, and then reports gets a notification such as `-1 of 0`.
+The port's report methods and `getTotalSelectedRecordsCount()` count the selection on their first need, once, from the table host's keys (`getSelectedTableRecords(false)`, so no entity is hydrated), and `getSelectedRecords()` marks the count as made.
+Only an action that [accesses the selection](#the-two-record-readers-share-one-gate-and-one-message) counts: an ordinary action that reports a successful count reports against zero, as [can-notify.md](can-notify.md#the-warning-arm-also-needs-the-selected-records-access-flag) describes.
+The host caches the selection it read first whatever the fetch flag says, so a body that reports before it calls `getSelectedRecords()` reads back those keys instead of hydrated records.
 
 ### Chunking is not ported
 

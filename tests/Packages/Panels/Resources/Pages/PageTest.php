@@ -94,12 +94,14 @@ describe('host defaults', function (): void {
 });
 
 describe('mounted action record', function (): void {
-    it("mounts a header action on the record its frame's key names, which a non-scalar key leaves unmounted", function (): void {
+    it("mounts a header action on the record its frame's key names, which a key that is neither a string nor an int leaves unmounted", function (): void {
         $this->seed($alpha = new Article('Alpha'));
 
         $tester = $this->createLiveComponent(ListScopedArticles::class, ['panelId' => 'resource-routes'])
             ->mountAction(['name' => 'delete', 'context' => ['recordKey' => [$alpha->id]]])
-            ->assertActionNotMounted('delete')
+            ->assertActionNotMounted()
+            ->mountAction(['name' => 'delete', 'context' => ['recordKey' => true]])
+            ->assertActionNotMounted()
             ->mountAction($frame = ['name' => 'delete', 'context' => ['recordKey' => (string) $alpha->id]])
             ->assertActionMounted($frame);
 

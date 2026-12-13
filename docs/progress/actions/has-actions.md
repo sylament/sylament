@@ -58,8 +58,7 @@ The stack's rendering, its per-frame modal ids and its open state are in [modals
 Filament's `mountAction()` checks `hasAuthorizationNotification()` / `getAuthorizationResponseWithMessage()` before the mount lifecycle, sending an unauthorized notification and a `Cancel` on denial, and validates the child schemas of an `ExposesStateToActionData` schema component first.
 The port has neither: `CanBeAuthorized` is not composed onto `Action`, and no `ExposesStateToActionData` interface exists.
 Two later arms are absent as well: Filament stores `hasUnsavedChangesAlert()` on the descriptor (the [unsaved-changes row](can-open-modal.md#surface)), and refuses to auto-run a modal-less action mounted with `mountedFromUrl` (the [default-action state](#url-bound-default-action-state-is-not-ported)).
-Everything else runs in Filament's order: push, resolve, unmount the pushed frame with `cancelParentActions: false` on a miss or a disabled action, `callBeforeFormFilled()` → `mount(['form' => $schema, 'schema' => $schema])` → `callAfterFormFilled()`, and the modal-open gate, whose modal-less arm calls the action and then unmounts it with `cancelParentActions: false` if it is still the mounted action.
-Filament also unmounts, beside a disabled action, one with a filled `getUrl()` whose `isLivewireClickHandlerEnabled()` is off; the port's `mountAction()` never asks the ported [`isLiveComponentClickHandlerEnabled()`](has-action.md#the-click-gate-is-what-keeps-a-form-submit-from-mounting-a-second-action), so a client that names a URL action mounts it.
+Everything else runs in Filament's order: push, resolve, unmount the pushed frame with `cancelParentActions: false` on a miss, a disabled action, or a URL action whose click handler is off, `callBeforeFormFilled()` → `mount(['form' => $schema, 'schema' => $schema])` → `callAfterFormFilled()`, and the modal-open gate, whose modal-less arm calls the action and then unmounts it with `cancelParentActions: false` if it is still the mounted action.
 The port also seeds the frame's [data bag slot](#per-mount-form-state-lives-in-a-sibling-bag-not-in-the-stack-descriptor) before anything can render.
 
 ### `callMountedAction()` lacks rate limiting, authorization and the `ExposesStateToActionData` merge
@@ -174,8 +173,8 @@ The setter's width exists so a host can bind a bare key and let [`resolveRecordU
 `resolveTableAction()` is Filament's body (the nested-frame `getModalAction()` hop, the bulk-then-record map read, and the record bind `$resolvedAction->getRootGroup()?->record($record) ?? $resolvedAction->record($record)` that hands a grouped action's record to the group so every dropdown member shares one) without Filament's registered-record-action check ([detail](#a-record-key-binds-any-table-action-not-only-a-record-action)).
 
 `context` is a client-writable `#[LiveArg]`, so the value reaching `getTableRecord(string $key)` could be an array or an object.
-A filled key that is not a scalar therefore throws `ActionNotResolvableException` naming its type, which the resolve pipeline swallows into the same graceful unmount a stale key gets, as Filament's own check does for any key that is not a string or an int.
-The port's check is wider than Filament's: a bool or a float passes it and is looked up as its string cast, so `true` names the record keyed `1`, where Filament refuses both.
+A filled key that is neither a string nor an int throws `ActionNotResolvableException`, which the resolve pipeline swallows into the same graceful unmount a stale key gets, as Filament's check does.
+An int key is cast to a string, because `getTableRecord()` takes `?string` under strict types.
 The throw keeps the record bind all-or-nothing: skipping the bind instead would mount the action recordless and let a `fn (Song $record)` modal closure fatal further downstream.
 A bulk name absent from **both** maps takes the same path.
 
@@ -226,7 +225,8 @@ Storing it on the action rather than in a per-request bag costs one thing Filame
 ### Record resolution is a single host callback, not per-source
 
 Filament never resolves a mounted action's record generically: the table branch of `resolveActions()` looks it up via `getTableRecord($recordKey)` (`resolveTableAction()`), the schema-component branch delegates to the schema, and the plain generic branch (`resolveAction()`) sets no record at all — callers of `Action::make()` outside a table/schema context set one manually.
-Sylament adds a single generic seam instead: [`resolveRecordUsing(?Closure $callback)`](../../../packages/actions/src/Concerns/HasActions.php) lets the host register one resolver, and [`resolveMountedActionRecord()`](#a-root-frames-record-key-is-resolved-when-the-action-resolves-and-only-there) reads a frame's `context['recordKey']` and runs it through that callback — throwing `LogicException` if a `recordKey` is present with no resolver registered.
+Sylament adds a single generic seam instead: [`resolveRecordUsing(?Closure $callback)`](../../../packages/actions/src/Concerns/HasActions.php) lets the host register one resolver, and [`resolveMountedActionRecord()`](#a-root-frames-record-key-is-resolved-when-the-action-resolves-and-only-there) reads a frame's `context['recordKey']` and runs it through that callback — and with no callback registered the key goes unread, as in Filament's generic `resolveAction()`, so the action keeps the record its own method bound.
+The callback receives the key as a string; a key that is neither a string nor an int throws `ActionNotResolvableException`, which the pipeline swallows into an unmount.
 A nested action carries no record of its own from this seam — it inherits its parent's record by object propagation through [`prepareModalAction()`](../../../packages/actions/src/Concerns/CanOpenModal.php), which the pipeline must leave standing rather than stamping a `null` over it.
 This is what lets a plain host page (no table, no schema) mount a record-bound confirm action.
 
@@ -254,7 +254,7 @@ And `getMountedActionRecord()`, the call-time read, delegates only when the stac
 
 The first guard is what keeps the seam from firing on every schema host in the toolkit.
 [`Action::getContext()`](action.md) stamps `recordKey` from `getRecord(withDefault: false)`, and that chain reaches the action's schema container — so a `Select` option action inside a record-bound form emits its form's record key, on a host that has no `resolveRecordUsing()` and no reason to grow one.
-Without the guard the very first mount would be a `LogicException`.
+Without the guard, a host that registers a callback would resolve a form's record key as its own.
 It emits that key only where the form's record is keyed by **one scalar field**, or where no mapping describes the record at all ([the mint's own gate](action.md#getcontext-drops-the-record-model-gate)); a record whose identifier is composite or an association emits nothing and never reaches the guard at all, which narrows what the guard has to catch rather than changing it.
 Filament has no equivalent guard because its generic branch never resolves a record in the first place.
 

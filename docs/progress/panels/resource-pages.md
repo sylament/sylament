@@ -77,16 +77,16 @@ A record page inserts its own record crumb through [`InteractsWithRecord`](inter
 
 ### A mounted frame's record key resolves through the resource's own query
 
-`HasActions::resolveMountedActionRecord()` turns a mounted frame's `recordKey` context into a record, and the trait ends at a `resolveRecordUsing()` callback the host must register, throwing a `LogicException` when a key arrives and none was.
+`HasActions::resolveMountedActionRecord()` turns a mounted frame's `recordKey` context into a record, and the trait ends at a `resolveRecordUsing()` callback the host may register, answering `null` when none was.
 Every resource page overrides it in the class body instead, so no resource page registers that callback.
 
 The override keeps both of the trait's **skip** guards, because they decide which frames the host owns rather than how a key resolves.
 A frame carrying a `schemaComponent` belongs to a component inside a schema, which resolves its own record; a frame carrying a `table` on a host that is an `InteractsWithTable` belongs to the table, whose row already knows its record.
 Both answer `null`, and dropping either would have the page resolve a key that was never addressed to it.
 
-It replaces the third guard, the `resolveRecordUsing()` throw.
-A non-scalar key is a malformed request rather than a missing record, and raises `ActionNotResolvableException`, which `HasActions::cacheMountedActions()` catches into an empty stack, so the modal silently does not open.
-A scalar key goes to `Resource::resolveRecordRouteBinding()` through [the page's parent scope](nested-resources.md#one-scope-serves-the-route-key-and-the-unchecksummed-action-key), because the key is client-supplied and unchecksummed where the route key is not, and a miss is a `NotFoundHttpException` that propagates as a 404; a key malformed for the record class takes the same 404 with no statement run, since the binding decodes before it binds.
+It replaces the third guard, the missing-callback `null`, and the callback itself.
+A key that is neither a string nor an int is a malformed request rather than a missing record, and raises `ActionNotResolvableException`, which `HasActions::cacheMountedActions()` catches into an empty stack, so the modal silently does not open.
+A string or int key goes to `Resource::resolveRecordRouteBinding()` through [the page's parent scope](nested-resources.md#one-scope-serves-the-route-key-and-the-unchecksummed-action-key), because the key is client-supplied and unchecksummed where the route key is not, and a miss is a `NotFoundHttpException` that propagates as a 404; a key malformed for the record class takes the same 404 with no statement run, since the binding decodes before it binds.
 The asymmetry is deliberate: one is a client sending nonsense, the other a record that is really gone.
 Going through the binding rather than `EntityManager::find()` is the point: it is [the resource's scoped query](resource.md#a-record-is-resolved-through-the-resources-own-query), so a row outside the resource's scope 404s instead of being mounted into a modal by primary key, which a row action on a scoped list would otherwise leak silently.
 

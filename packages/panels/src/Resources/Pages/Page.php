@@ -320,8 +320,8 @@ abstract class Page extends BasePage
             return null;
         }
 
-        if (! is_scalar($recordKey)) {
-            throw new ActionNotResolvableException(sprintf('Record key of type [%s] is not a valid identifier.', get_debug_type($recordKey)));
+        if (! is_string($recordKey) && ! is_int($recordKey)) {
+            throw new ActionNotResolvableException('The record key must be a string or an integer.');
         }
 
         return $this->getResourceInstance()->resolveRecordRouteBinding((string) $recordKey, $this->getParentRecordScope())

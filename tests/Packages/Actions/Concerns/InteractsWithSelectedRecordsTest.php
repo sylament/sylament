@@ -52,3 +52,23 @@ it('counts what its body reports against the selection it read', function (strin
     'a successful count' => ['succeedOne', '1 of 3 done'],
     'a complete failure' => ['failAll', '0 of 3 done'],
 ]);
+
+it('counts the selection when its body reports without reading the records', function (): void {
+    $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $rug = new Product('Rug'));
+    $client = $this::getContainer()->get('test.client');
+    $client->disableReboot();
+    Action::configureUsing(static function (Action $action): void {
+        if ($action->getName() === 'count') {
+            $action
+                ->after(static function (BulkAction $action): void {
+                    $action->reportBulkProcessingSuccessfulRecordsCount(2);
+                })
+                ->failureNotificationTitle(static fn(int $successCount, int $totalCount): string => "{$successCount} of {$totalCount} done");
+        }
+    });
+
+    $this->createLiveComponent(SelectionReadingProductTable::class, client: $client)
+        ->selectTableRecords([$lamp, $vase, $rug])
+        ->callAction(TestAction::make('count')->table()->bulk())
+        ->assertNotified('2 of 3 done');
+});

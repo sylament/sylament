@@ -121,10 +121,14 @@ trait HasActions
         }
 
         if ($this->resolveRecordUsing === null) {
-            throw new LogicException('An action context supplied a recordKey but the host registered no resolveRecordUsing() callback to resolve it.');
+            return null;
         }
 
-        return ($this->resolveRecordUsing)($recordKey);
+        if (! is_string($recordKey) && ! is_int($recordKey)) {
+            throw new ActionNotResolvableException('The record key must be a string or an integer.');
+        }
+
+        return ($this->resolveRecordUsing)((string) $recordKey);
     }
 
     /**
@@ -150,7 +154,7 @@ trait HasActions
 
             $action = $this->getMountedAction();
 
-            if ($action === null || $action->isDisabled()) {
+            if ($action === null || $action->isDisabled() || (filled($action->getUrl()) && ! $action->isLiveComponentClickHandlerEnabled())) {
                 $this->unmountAction(cancelParentActions: false);
 
                 return null;
@@ -926,8 +930,8 @@ trait HasActions
         $recordKey = $descriptor['context']['recordKey'] ?? null;
 
         if (filled($recordKey)) {
-            if (! is_scalar($recordKey)) {
-                throw new ActionNotResolvableException(sprintf('Record key of type [%s] is not a valid identifier.', get_debug_type($recordKey)));
+            if (! is_string($recordKey) && ! is_int($recordKey)) {
+                throw new ActionNotResolvableException('The record key must be a string or an integer.');
             }
 
             $record = $this->getTableRecord((string) $recordKey);

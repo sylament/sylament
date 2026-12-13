@@ -17,6 +17,11 @@ trait InteractsWithSelectedRecords
 
     protected int $successfulSelectedRecordsCount = 0;
 
+    /**
+     * @internal
+     */
+    protected bool $hasCountedSelectedRecords = false;
+
     public function accessSelectedRecords(bool|Closure $condition = true): static
     {
         $this->canAccessSelectedRecords = $condition;
@@ -37,7 +42,8 @@ trait InteractsWithSelectedRecords
     /**
      * The selected records — hydrated, or their keys alone under
      * `fetchSelectedRecords(false)`. Reading them mints the two counters the
-     * failure reports and `getStatus()` work off.
+     * failure reports and `getStatus()` work off; a report made before any read
+     * mints them from the selection's keys instead.
      *
      * @return list<object|array<string, mixed>>|list<string>
      */
@@ -47,13 +53,15 @@ trait InteractsWithSelectedRecords
 
         $this->totalSelectedRecordsCount = count($records);
         $this->successfulSelectedRecordsCount = $this->totalSelectedRecordsCount;
+        $this->hasCountedSelectedRecords = true;
 
         return $records;
     }
 
     /**
      * The same selection as a query, for a bulk action that writes without
-     * hydrating. It mints no counters — the row count is the write's answer.
+     * hydrating. It mints no counters itself — the row count is the write's
+     * answer, and a report counts the selection's keys on its first need.
      */
     public function getSelectedRecordsQuery(): QueryBuilder
     {
@@ -80,23 +88,48 @@ trait InteractsWithSelectedRecords
         return $host;
     }
 
+    /**
+     * Counts the selection by its keys, once, so a report made by a body that
+     * never read the records still has a total to measure against. An action
+     * that does not access the selection has none to count, and reports against
+     * zero.
+     */
+    private function countSelectedRecordsOnce(): void
+    {
+        if ($this->hasCountedSelectedRecords || ! $this->canAccessSelectedRecords()) {
+            return;
+        }
+
+        $this->totalSelectedRecordsCount = count($this->getSelectedRecordsHost()->getSelectedTableRecords(false));
+        $this->successfulSelectedRecordsCount = $this->totalSelectedRecordsCount;
+        $this->hasCountedSelectedRecords = true;
+    }
+
     public function reportBulkProcessingFailure(): void
     {
+        $this->countSelectedRecordsOnce();
+
         $this->successfulSelectedRecordsCount--;
     }
 
     public function reportBulkProcessingSuccessfulRecordsCount(int $count): void
     {
+        $this->countSelectedRecordsOnce();
+
         $this->successfulSelectedRecordsCount = $count;
     }
 
     public function reportCompleteBulkProcessingFailure(): void
     {
+        $this->countSelectedRecordsOnce();
+
         $this->successfulSelectedRecordsCount = 0;
     }
 
     public function getTotalSelectedRecordsCount(): int
     {
+        $this->countSelectedRecordsOnce();
+
         return $this->totalSelectedRecordsCount;
     }
 }

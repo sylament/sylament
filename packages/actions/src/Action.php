@@ -8,6 +8,7 @@ use BackedEnum;
 use Closure;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ObjectManager;
+use LogicException;
 use ReflectionClass;
 use Sylament\Actions\Concerns\BelongsToGroup;
 use Sylament\Actions\Concerns\BelongsToLiveComponent;
@@ -71,6 +72,7 @@ use Sylament\Support\Exceptions\Cancel;
 use Sylament\Support\Exceptions\Halt;
 use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tables\Table;
+use Twig\Environment;
 use Twig\Markup;
 
 use function Sylament\Support\filled;
@@ -176,6 +178,18 @@ class Action extends ViewComponent
         $this->isConfigured = true;
 
         return $this;
+    }
+
+    public function render(Environment $twig): ?string
+    {
+        if ($this->hasUrl() && $this->isConfirmationRequiredByCaller() && !$this->hasCustomModalPresence()) {
+            throw new LogicException(sprintf(
+                'The action [%s] has a url(), so its requiresConfirmation() never shows: a link navigates without opening a modal. Drop requiresConfirmation(), or drop url() and redirect after the confirmation with successRedirectUrl().',
+                $this->getName(),
+            ));
+        }
+
+        return parent::render($twig);
     }
 
     /**

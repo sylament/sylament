@@ -184,7 +184,7 @@ The example adds a body to the failure notification.
 `url()` makes the action's trigger an `<a>` element that leads to the URL, in the look it has, and a click follows the link.
 The action's own `action()` closure, notification and redirect never run, because a link mounts nothing.
 `modal()` makes the action open its modal in place of the link, as [Modals](modals.md#choosing-whether-the-modal-opens) explains.
-`sy_render_action()` refuses an action with `url()` and `requiresConfirmation()`, because a link never opens the modal that would ask.
+An action with `url()` and `requiresConfirmation()` throws a `LogicException` when it renders, because a link never opens the modal that would ask.
 `openUrlInNewTab()` opens the link in a new tab, and the second argument of `url()` does the same.
 The example links to Symfony's documentation and opens it in a new tab.
 

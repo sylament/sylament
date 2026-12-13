@@ -8,10 +8,12 @@ use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\AlignedColumnsTable;
+use Sylament\Tests\Fixtures\Tables\ConfirmingLinkProductTable;
 use Sylament\Tests\Fixtures\Tables\PositionedRecordActionsProductTable;
 use Sylament\Tests\Fixtures\Tables\SelectionReadingProductTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Symfony\Component\DomCrawler\Crawler;
+use Twig\Error\RuntimeError;
 
 it("renders each record's visible actions in its row, bound to that record, an action hidden for one record dropped from its row alone, with no query per record", function (): void {
     $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), new Product('Rug'));
@@ -30,6 +32,13 @@ it("renders each record's visible actions in its row, bound to that record, an a
     $tester->callAction(TestAction::make('open')->table($lamp));
 
     expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['open Lamp']);
+});
+
+it('refuses to render a record action that links and asks for a confirmation it can never show', function (): void {
+    $this->seed(new Product('Lamp'));
+
+    expect(fn() => $this->createLiveComponent(ConfirmingLinkProductTable::class)->render())
+        ->toThrow(RuntimeError::class, 'The action [orders] has a url(), so its requiresConfirmation() never shows');
 });
 
 it("keeps the actions column for the other records while one record's actions are all hidden, and renders none once every record's are or none are registered", function (): void {

@@ -36,14 +36,14 @@ Pinned by a render on a host that answers the hook for one action name only.
 ### `url()` refuses a confirmation it can never show
 
 A link navigates without opening a modal, so `requiresConfirmation()` on an action with a `url()` and no explicit `modal()` never shows.
-Filament renders the link and drops the confirmation; [`sy_render_action()`](actions-bundle.md#the-bundle-registers-a-sy_render_action-twig-extension-which-filament-has-no-counterpart-for) throws a `LogicException` naming the action at its first render, with the two fixes: drop `requiresConfirmation()`, or drop `url()` and redirect after the confirmation with `successRedirectUrl()`.
+Filament renders the link and drops the confirmation; [`Action::render()`](../../../packages/actions/src/Action.php) throws a `LogicException` naming the action, with the two fixes: drop `requiresConfirmation()`, or drop `url()` and redirect after the confirmation with `successRedirectUrl()`.
 The check is configuration only: it reads the stored flags, evaluates no closure, and fires only when the developer's own chain calls `requiresConfirmation()` with a literal `true` after `make()` returned.
 A confirmation that `setUp()` or a `configureUsing()` closure sets (inside `configure()`) is never refused, so `Action::configureUsing(fn (Action $action) => $action->requiresConfirmation())` keeps rendering links, and a later `requiresConfirmation(false)` clears the check.
 A closure `requiresConfirmation(fn () => …)` is not checked, because its answer may depend on the record.
 `modal()` makes the action a button that opens its modal, so the check does not apply; `modalHeading()` alone still renders a link, as [the explicit-modal entry](#an-explicit-modal-suppresses-the-url-modal-content-alone-does-not) says.
-The check sits in `sy_render_action()` only, so a template that draws an action through `sy_render_component()` (a table row, a page header, a modal footer) renders the link without it.
+The check sits in `Action::render()`, so every render of the action refuses it, whether a template draws it through `sy_render_action()` or `sy_render_component()` (a table row, a page header, a modal footer); an action hidden for the render never reaches it.
 It reads `hasUrl()`, which is true for a closure `url()` too, so a closure URL that answers `null` on a render, which renders a button whose click mounts, is refused all the same, because the configuration alone cannot tell.
-Pinned by a render on a host through `sy_render_action()`: the throw, the `modal()` button and the `configureUsing()` link.
+Pinned by renders of the action itself: the throw, the `modal()` button and the `configureUsing()` link, and by a table's record action, the throw through a shipped site.
 
 ### POST-to-url support is not ported
 

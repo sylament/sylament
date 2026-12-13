@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Sylament\Actions\Twig\Extension;
 
-use LogicException;
 use RuntimeException;
 use Sylament\Actions\Action;
 use Sylament\Actions\Contracts\InteractsWithActions;
@@ -64,13 +63,6 @@ class ActionExtension extends AbstractExtension
                 $component::class,
                 $action->getName(),
                 $name,
-            ));
-        }
-
-        if ($action->hasUrl() && $action->isConfirmationRequiredByCaller() && !$action->hasCustomModalPresence()) {
-            throw new LogicException(sprintf(
-                'The action [%s] has a url(), so its requiresConfirmation() never shows: a link navigates without opening a modal. Drop requiresConfirmation(), or drop url() and redirect after the confirmation with successRedirectUrl().',
-                $action->getName(),
             ));
         }
 

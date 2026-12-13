@@ -130,6 +130,27 @@ describe('trigger rendering', function (): void {
             ->and($this->renderViewComponent(Action::make('cancel')->iconButton()->close()->disabled())->filter(SupportSelectors::MODAL_DISMISS))->toHaveCount(0)
             ->and($this->renderViewComponent(Action::make('cancel')->iconButton()->close()->disabled()))->toContainElement('button[disabled]' . SupportSelectors::ICON_BUTTON);
     });
+
+    it('refuses to render a link that asks for a confirmation it can never show', function (): void {
+        expect(fn() => $this->renderViewComponent(Action::make('orders')->url('/orders')->requiresConfirmation()))
+            ->toThrow(LogicException::class, 'The action [orders] has a url(), so its requiresConfirmation() never shows: a link navigates without opening a modal. Drop requiresConfirmation(), or drop url() and redirect after the confirmation with successRedirectUrl().');
+    });
+
+    it('renders a button, not a link, when the confirming link opens a modal of its own', function (): void {
+        $render = $this->renderViewComponent(Action::make('orders')->url('/orders')->requiresConfirmation()->modal());
+
+        expect($render->filter('button' . Selectors::TRIGGER))->toHaveCount(1)
+            ->and($render->filter('a[href]'))->toHaveCount(0);
+    });
+
+    it('renders the link when a configureUsing() closure, not the developer, asks for the confirmation', function (): void {
+        $render = Action::configureUsing(
+            static fn(Action $action): Action => $action->requiresConfirmation(),
+            during: fn() => $this->renderViewComponent(Action::make('orders')->url('/orders')),
+        );
+
+        expect($render->filter('a[href="/orders"]' . Selectors::TRIGGER))->toHaveCount(1);
+    });
 });
 
 describe('serialization', function (): void {

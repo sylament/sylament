@@ -62,7 +62,7 @@ It writes `config/routes/sylament_panels.yaml`, which imports the `sylament_pane
 It exits `Command::FAILURE` when an error remains, as `sylament:check` does, and keeps every file it wrote; warnings and notes print and exit 0.
 A missing `ux_live_component` route, which UX LiveComponent's recipe owns in `config/routes/ux_live_component.yaml` and every live request of a panel page needs, is therefore an error that fails the run.
 A missing `assets/controllers.json` is an error of the checks, since the sync adds nothing without it.
-An empty or whitespace-only `assets/controllers.json` reads as one that autoimports nothing, and the controller sync fills it as a file holding no controller; any other content that is no JSON fails the sync with a `RuntimeException` naming the file and carrying the decoder's message, after the entry and the route import are written, because the sync's own exceptions stop a write the checks could not make safe.
+The controller sync fills an empty or whitespace-only `assets/controllers.json` as a file holding no controller; any other content that is no JSON fails the sync with a `RuntimeException` naming the file and carrying the decoder's message, after the entry and the route import are written, because the sync's own exceptions stop a write the checks could not make safe.
 The controller sync adds a missing controller to that file but never edits one it holds ([semantics](#a-missing-controller-is-added-as-its-package-declares-it-and-an-existing-one-is-never-changed)).
 
 ### The sync writes what Flex's would, for an application without Flex

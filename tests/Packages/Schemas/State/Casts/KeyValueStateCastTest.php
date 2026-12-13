@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 use Sylament\Forms\Components\KeyValue;
 use Sylament\Schemas\Schema;
+use Sylament\Schemas\State\Casts\KeyValueStateCast;
 use Sylament\Tests\Fixtures\Schemas\RecordMappingHost;
 
 describe('get()', function (): void {
     it('reads the rows as a map, dropping a blank key and keeping the last of a duplicate, and a state already held as a map as it is', function (): void {
-        $host = new RecordMappingHost();
+        $host = $this->validatingRecordMappingHost();
         $schema = $host->mapping(KeyValue::make('pairs'));
         $host->data = ['pairs' => [
             ['key' => 'colour', 'value' => 'red'],
@@ -31,6 +32,15 @@ describe('set()', function (): void {
         $host->mapping(KeyValue::make('pairs'))->fill(['pairs' => ['colour' => 'red', '' => 'orphan', 'size' => 'L']]);
 
         expect($host->data['pairs'])->toBe([['key' => 'colour', 'value' => 'red'], ['key' => 'size', 'value' => 'L']]);
+    });
+
+    it('converts a map whose first value is an array to rows', function (): void {
+        $cast = new KeyValueStateCast();
+
+        expect($cast->set(['dimensions' => ['w' => 1], 'colour' => 'red']))->toBe([
+            ['key' => 'dimensions', 'value' => ['w' => 1]],
+            ['key' => 'colour', 'value' => 'red'],
+        ]);
     });
 });
 

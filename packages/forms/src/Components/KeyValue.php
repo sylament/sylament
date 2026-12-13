@@ -14,6 +14,9 @@ use Sylament\Support\Components\Concerns\HasIconManager;
 use Sylament\Support\Components\Concerns\HasReorderAnimationDuration;
 use Sylament\Support\Enums\Size;
 use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Component\Validator\Constraint;
+use Symfony\Component\Validator\Constraints\All;
+use Symfony\Component\Validator\Constraints\Type;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 class KeyValue extends Field
@@ -379,6 +382,17 @@ class KeyValue extends Field
     public function mutatesStateForValidation(): bool
     {
         return true;
+    }
+
+    /**
+     * @return list<Constraint>
+     */
+    protected function buildValidationConstraints(): array
+    {
+        return [
+            ...parent::buildValidationConstraints(),
+            new All(constraints: [new Type(type: ['scalar', 'null'])]),
+        ];
     }
 
     /**

@@ -25,6 +25,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * `locked`, reorderable and disabled; and `gated`, addable only while the `allowAdd`
  * checkbox beside it is ticked. `mount()` fills the form from the record it is given.
  *
+ * `save()` validates the form and records `saved` in the {@see HookLog} once it passed.
+ *
  * `deleteFirstPair()` and `swapPairs()` mount a structural action on `pairs` with its
  * arguments built in, so `submitForm()` can send a cell write and the action in one
  * request: it sends no action arguments of its own.
@@ -56,6 +58,14 @@ class KeyValueRowsHost implements InteractsWithActions, InteractsWithSchemas
     public function mount(array $record = []): void
     {
         $this->getSchema('form')->fill($record);
+    }
+
+    #[LiveAction]
+    public function save(): void
+    {
+        $this->validateSchema($this->getSchema('form'));
+
+        $this->hookLog->record('saved');
     }
 
     #[LiveAction]

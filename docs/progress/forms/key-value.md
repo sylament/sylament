@@ -29,7 +29,7 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 | --- | --- | --- | --- | --- |
 | [The table shell](../../../packages/forms/templates/partials/KeyValue/index.html.twig): the column matrix, the two cell inputs, the chrome cells | [`KeyValue::toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/KeyValue.php) | done | — | [diverges](#the-rows-are-server-owned-and-the-three-actions-are-real) · [semantics](#every-cell-binds-by-row-index-and-a-disabled-cell-keeps-its-binding) · [semantics](#the-input-wrapper-is-the-group-the-label-names-and-the-description-describes) |
 | `default([])` and [`getDefaultStateCasts()`](../../../packages/forms/src/Components/KeyValue.php) | [`KeyValue::getDefaultStateCasts()`](../../../vendor/filament/forms/src/Components/KeyValue.php) | done | — | — |
-| [`KeyValueStateCast`](../../../packages/schemas/src/State/Casts/KeyValueStateCast.php): rows to map, `''` keys dropped, last duplicate wins | [`StateCasts/KeyValueStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/KeyValueStateCast.php) | done | — | [semantics](#the-cast-sniffs-the-first-element-so-a-map-of-maps-is-not-a-row-list) · [diverges](#the-cast-fails-fast-on-a-state-it-cannot-read) |
+| [`KeyValueStateCast`](../../../packages/schemas/src/State/Casts/KeyValueStateCast.php): rows to map, `''` keys dropped, last duplicate wins | [`StateCasts/KeyValueStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/KeyValueStateCast.php) | done | — | [semantics](#the-cast-reads-only-a-list-of-arrays-as-rows-so-a-map-of-maps-stays-a-map) · [diverges](#the-cast-fails-fast-on-a-state-it-cannot-read) |
 | [`getAddAction()`](../../../packages/forms/src/Components/KeyValue.php) with `addAction()`, `getAddActionName()`, `addActionLabel()`, `getAddActionLabel()`, `addable()`, `isAddable()` | [`KeyValue.php`](../../../vendor/filament/forms/src/Components/KeyValue.php) | done | — | [semantics](#a-structural-action-fires-the-fields-afterstateupdated-hooks-itself) · [diverges](#a-disabled-field-has-no-structural-actions-at-all) |
 | [`getDeleteAction()`](../../../packages/forms/src/Components/KeyValue.php) with `deleteAction()`, `getDeleteActionName()`, `deleteActionLabel()`, `getDeleteActionLabel()`, `deletable()`, `isDeletable()` | [`KeyValue.php`](../../../vendor/filament/forms/src/Components/KeyValue.php) | done | — | [diverges](#the-delete-and-reorder-labels-are-honoured-where-filament-ignores-its-own-setters) · [semantics](#a-trigger-argument-is-re-validated-against-the-rows-the-server-rendered) · [diverges](#a-disabled-field-has-no-structural-actions-at-all) |
 | [`getReorderAction()`](../../../packages/forms/src/Components/KeyValue.php) with `reorderAction()`, `getReorderActionName()`, `reorderActionLabel()`, `getReorderActionLabel()`, `reorderable()`, `isReorderable()` | [`KeyValue.php`](../../../vendor/filament/forms/src/Components/KeyValue.php) | done | — | [diverges](#the-delete-and-reorder-labels-are-honoured-where-filament-ignores-its-own-setters) · [semantics](#the-reorder-order-is-hardened-and-the-indexes-it-names-are-sound) · [diverges](#a-disabled-field-has-no-structural-actions-at-all) |
@@ -38,6 +38,7 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 | [`HasReorderAnimationDuration`](../../../packages/support/src/Components/Concerns/HasReorderAnimationDuration.php), the drag control's duration | [`support/…/HasReorderAnimationDuration.php`](../../../vendor/filament/support/src/Concerns/HasReorderAnimationDuration.php) | done | — | [sortable.md](../support/sortable.md) |
 | [`hydrateRows()`](../../../packages/forms/src/Components/KeyValue.php), the blank-row pad, a Sylament addition | — | done | — | [semantics](#the-raw-bag-is-never-empty-and-never-sparse) |
 | [`mutateStateForValidation()`](../../../packages/forms/src/Components/KeyValue.php) / `mutatesStateForValidation()`, a Sylament addition | — | done | — | [semantics](#validation-reads-the-raw-bag-so-the-field-hands-it-the-map) |
+| An array key or value fails validation (Filament's `rule()` in `setUp()`), through [`buildValidationConstraints()`](../../../packages/forms/src/Components/KeyValue.php) | [`KeyValue.php`](../../../vendor/filament/forms/src/Components/KeyValue.php) | done | — | [semantics](#validation-refuses-an-array-cell) |
 | [`key-value.css`](../../../packages/forms/assets/src/styles/components/key-value.css): the table skin, the chrome columns and the add row | [`components/key-value.css`](../../../vendor/filament/forms/resources/css/components/key-value.css) | done | — | [styles.md](styles.md) |
 | [`sylament--forms--key-value`](../../../packages/forms/assets/src/controllers/key_value_controller.ts): the reorder bridge and the focus guard | [`resources/js/components/key-value.js`](../../../vendor/filament/forms/resources/js/components/key-value.js) | done | — | [diverges](#the-controller-is-a-reorder-bridge-and-a-focus-guard-not-a-row-store) |
 | The [screen-reader reordering layer](../../../packages/forms/templates/partials/KeyValue/index.html.twig): each row's hidden move buttons and description, the polite reorder status, and the [move and its announcement](../../../packages/forms/assets/src/controllers/key_value_controller.ts) | [`KeyValue::toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/KeyValue.php) · [`key-value.js`'s `moveRow()` and `rowDescription()`](../../../vendor/filament/forms/resources/js/components/key-value.js) | done | — | [diverges](#a-move-button-mounts-the-reorder-action-and-names-the-moved-row-by-the-index-it-lands-at) · [diverges](#a-rows-description-is-fixed-at-the-last-render-and-renders-after-the-table) · [semantics](#the-drag-handle-leaves-the-accessibility-tree-while-more-than-one-row-can-move) |
@@ -122,11 +123,15 @@ The hooks see `getState()`, the map, never the row list.
 `HasSchemas::validateSchema()` reads each validated path straight off the host through the property accessor, which for this field is the **row list**, and that list always holds at least the blank row, so `required()` could never fail and a `Count` would count the padding.
 `KeyValue` therefore overrides `mutateStateForValidation()` to return the cast map (and `mutatesStateForValidation()` to `true`, the [`TextInput`](text-input.md) pair's shape), so `NotBlank` sees `[]` for a blank-only field and the `Count` family counts real rows.
 
-### The cast sniffs the first element, so a map of maps is not a row list
+### The cast reads only a list of arrays as rows, so a map of maps stays a map
 
-`KeyValueStateCast` tells the two shapes apart by asking whether the first element is an array: a list of `['key' => …, 'value' => …]` rows is one, a `['a' => 'one']` map is not.
-This is Filament's own sniff, kept.
-A map whose *values* are arrays therefore reads as a row list and comes back mangled, which is not a shape a key/value field can hold anyway, because both cells are text inputs.
+`KeyValueStateCast::isListOfRows()` tells the two shapes apart as Filament's does: a list whose every element is an array is a row list, and anything else is a map.
+A map whose values are arrays therefore keeps its pairs, and validation refuses an array cell (see the [array-cell row](#validation-refuses-an-array-cell)).
+
+### Validation refuses an array cell
+
+Filament's closure rule in `setUp()` fails a row whose key or value is an array, and the port's `buildValidationConstraints()` makes it Symfony's `All` over a `Type` of `scalar` or `null`, because validation sees the map the field hands it through `mutateStateForValidation()`.
+The constraint fails a map whose value is an array with the `Type` constraint's own message, and an array key never reaches the map, because the cast drops a key that is neither a string nor an int.
 
 ### The field's texts are catalogue messages
 
@@ -202,7 +207,7 @@ That is a vendor defect rather than a design, and the port labels both actions t
 
 ### The cast fails fast on a state it cannot read
 
-Filament's cast decodes a string state with a bare `json_decode()` and then calls `array_key_first()` on the result, so malformed JSON is a `TypeError` inside the cast rather than a decode failure.
+Filament's cast decodes a string state with a bare `json_decode()` and reads a decode failure, or any state that is not an array, as an empty one.
 The port decodes with `JSON_THROW_ON_ERROR`, and refuses a state that is neither an array nor a JSON string of one with a `LogicException` naming the type it met, because a corrupted column should say so at the boundary.
 
 ### Deprecated Filament members are not ported

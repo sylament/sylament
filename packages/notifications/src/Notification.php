@@ -22,6 +22,7 @@ use Sylament\Support\Components\Concerns\HasIconColor;
 use Sylament\Support\Components\Concerns\HasIconSize;
 use Sylament\Support\Components\ViewComponent;
 use Sylament\Support\Contracts\ScalableIcon;
+use Sylament\Support\Enums\IconSize;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Contracts\Service\Attribute\Required;
 use Twig\Markup;
@@ -40,6 +41,11 @@ class Notification extends ViewComponent
     use HasTitle;
 
     protected string|Closure|null $defaultTemplate = '@SylamentNotifications/partials/Notification/index.html.twig';
+
+    /**
+     * @var array<string>
+     */
+    protected array $safeTemplates = [];
 
     /**
      * @internal the service `setSessionNotifications()` injects
@@ -75,7 +81,7 @@ class Notification extends ViewComponent
     }
 
     /**
-     * @return array{id: string, title: ?string, body: ?string, actions: list<array<string, mixed>>, status: ?string, color: string|array<string>|null, icon: string|BackedEnum|Markup|null, iconColor: string|array<string>|null, duration: int|string}
+     * @return array{id: string, title: ?string, body: ?string, actions: list<array<string, mixed>>, status: ?string, color: string|array<string>|null, icon: string|BackedEnum|Markup|null, iconColor: string|array<string>|null, duration: int|string, iconSize: IconSize|string|null, template: ?string, templateData: array<mixed>}
      */
     public function toArray(): array
     {
@@ -95,6 +101,9 @@ class Notification extends ViewComponent
             'icon' => $icon,
             'iconColor' => $this->getIconColor(),
             'duration' => $this->getDuration(),
+            'iconSize' => $this->getIconSize(),
+            'template' => $this->template ?? null,
+            'templateData' => $this->getTemplateData(),
         ];
     }
 
@@ -129,6 +138,27 @@ class Notification extends ViewComponent
         $duration = $data['duration'] ?? null;
         $static->duration(is_int($duration) || is_string($duration) ? $duration : $static->getDuration());
 
+        $iconSize = $data['iconSize'] ?? null;
+
+        if ($iconSize instanceof IconSize || is_string($iconSize)) {
+            $static->iconSize($iconSize);
+        }
+
+        $template = $data['template'] ?? null;
+
+        if (is_string($template) && ($template !== '') && $static->isTemplateSafe($template)) {
+            $static->template($template);
+        }
+
+        $templateData = $data['templateData'] ?? [];
+
+        if (is_array($templateData)) {
+            $static->templateData(array_diff_key($templateData, array_flip([
+                ...array_keys($static->getExtraTemplateData()),
+                'component',
+            ])));
+        }
+
         $actions = $data['actions'] ?? [];
 
         if (is_array($actions)) {
@@ -145,6 +175,27 @@ class Notification extends ViewComponent
         }
 
         return $static;
+    }
+
+    protected function isTemplateSafe(string $template): bool
+    {
+        // Security: Only explicitly whitelisted templates can be rendered in
+        // notifications, preventing template injection from stored data.
+
+        return in_array($template, $this->safeTemplates, strict: true);
+    }
+
+    /**
+     * @param string|array<string> $safeTemplates
+     */
+    public function safeTemplates(string|array $safeTemplates): static
+    {
+        $this->safeTemplates = [
+            ...$this->safeTemplates,
+            ...(array) $safeTemplates,
+        ];
+
+        return $this;
     }
 
     /**

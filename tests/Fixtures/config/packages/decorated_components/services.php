@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Action;
+use Sylament\Notifications\Notification;
 use Sylament\Panels\Panel;
 use Sylament\Tests\Fixtures\Actions\AuditedAction;
+use Sylament\Tests\Fixtures\Notifications\DecoratedNotification;
 use Sylament\Tests\Fixtures\Panels\DecoratedPanel;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\DecoratedEditGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
@@ -17,6 +19,8 @@ return static function (ContainerConfigurator $container): void {
     $container->services()
         ->set('decorated_components.audited_action', AuditedAction::class)
             ->decorate(Action::class)
+        ->set('decorated_components.decorated_notification', DecoratedNotification::class)
+            ->decorate(Notification::class)
         ->set('decorated_components.decorated_panel', DecoratedPanel::class)
             ->decorate(Panel::class)
         ->set('decorated_components.decorated_edit_garden', DecoratedEditGarden::class)

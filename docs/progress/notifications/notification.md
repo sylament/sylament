@@ -41,13 +41,13 @@ Filament's toast markup lives in `toEmbeddedHtml()` rather than in a Blade view,
 | [`body()` (`HasBody`)](../../../packages/notifications/src/Concerns/HasBody.php) | [`Concerns/HasBody.php`](../../../vendor/filament/notifications/src/Concerns/HasBody.php) | done | — | [semantics](#a-title-or-body-message-is-translated-at-send-and-flashed-as-text) |
 | [`status()` + `success()`/`info()`/`warning()`/`danger()` (`HasStatus`)](../../../packages/notifications/src/Concerns/HasStatus.php) | [`Concerns/HasStatus.php`](../../../vendor/filament/notifications/src/Concerns/HasStatus.php) | done | — | — |
 | [`duration()` / `seconds()` / `persistent()` (`HasDuration`)](../../../packages/notifications/src/Concerns/HasDuration.php) | [`Concerns/HasDuration.php`](../../../vendor/filament/notifications/src/Concerns/HasDuration.php) | done | — | [diverges](#a-closure-duration-evaluating-to-null-throws-where-filament-falls-back-to-persistent) |
-| [`icon()` / `iconSize()` + the status icon fallback](../../../packages/notifications/templates/partials/Notification/index.html.twig) | [`Concerns/HasIcon.php`](../../../vendor/filament/notifications/src/Concerns/HasIcon.php), support's `HasIcon`/`HasIconSize` | done | — | [diverges](#the-status-fallbacks-for-icon-and-icon-colour-live-in-the-template) · [diverges](#iconsize-does-not-survive-the-delivery-hop) |
+| [`icon()` / `iconSize()` + the status icon fallback](../../../packages/notifications/templates/partials/Notification/index.html.twig) | [`Concerns/HasIcon.php`](../../../vendor/filament/notifications/src/Concerns/HasIcon.php), support's `HasIcon`/`HasIconSize` | done | — | [diverges](#the-status-fallbacks-for-icon-and-icon-colour-live-in-the-template) |
 | [`iconColor()` + the status colour fallback](../../../packages/notifications/templates/partials/Notification/index.html.twig) | [`Concerns/HasIconColor.php`](../../../vendor/filament/notifications/src/Concerns/HasIconColor.php), support's `HasIconColor` | done | — | [diverges](#the-status-fallbacks-for-icon-and-icon-colour-live-in-the-template) |
 | [`color()` (support `HasColor`)](../../../packages/notifications/src/Notification.php) | [`Filament\Support\Concerns\HasColor`](../../../vendor/filament/support/src/Concerns/HasColor.php) | done | — | — |
 | [`Colors\Components\NotificationComponent`](../../../packages/notifications/src/Colors/Components/NotificationComponent.php) — the toast's colour policy | [`View/Components/NotificationComponent.php`](../../../vendor/filament/notifications/src/View/Components/NotificationComponent.php) | done | — | [color-policies.md](../support/color-policies.md#an-empty-map-is-a-real-answer-not-a-missing-one) |
 | [`Colors\Components\NotificationComponent\IconComponent`](../../../packages/notifications/src/Colors/Components/NotificationComponent/IconComponent.php) — the toast icon's colour policy | [`View/Components/NotificationComponent/IconComponent.php`](../../../vendor/filament/notifications/src/View/Components/NotificationComponent/IconComponent.php) | done | — | [color-policies.md](../support/color-policies.md#an-empty-map-is-a-real-answer-not-a-missing-one) |
 | [`toArray()` / `fromArray()`](../../../packages/notifications/src/Notification.php) | [`toArray()` / `fromArray()`](../../../vendor/filament/notifications/src/Notification.php) | done | — | [diverges](#fromarray-drops-a-value-it-cannot-type-where-filaments-typed-setters-throw) · [diverges](#a-scalableicon-crosses-the-session-unflattened-and-resolves-at-render-size) · [diverges](#the-actions-key-is-a-list-on-both-sides-of-the-hop) |
-| [`send()` → the session flash bag](../../../packages/notifications/src/Notification.php) | [`send()`](../../../vendor/filament/notifications/src/Notification.php) | done | — | [diverges](#send-always-writes-the-flash-bag-and-the-live-arm-decides-late) · [diverges](notifications-bundle.md#a-send-during-the-acting-components-own-render-waits-for-the-next-request) |
+| [`send()` → the session flash bag](../../../packages/notifications/src/Notification.php) | [`send()`](../../../vendor/filament/notifications/src/Notification.php) | done | — | [semantics](#a-sent-notification-is-rebuilt-as-the-bound-class-so-a-subclass-keeps-only-what-its-payload-carries) · [diverges](#send-always-writes-the-flash-bag-and-the-live-arm-decides-late) · [diverges](notifications-bundle.md#a-send-during-the-acting-components-own-render-waits-for-the-next-request) |
 | [The toast markup — chrome, icon, title, body, actions, close button](../../../packages/notifications/templates/partials/Notification/index.html.twig) | [`toEmbeddedHtml()`](../../../vendor/filament/notifications/src/Notification.php) | in progress | — | [detail](#the-toast-markup-is-missing-the-date-and-inline-arms) · [semantics](#the-close-buttons-label-is-translated-where-the-toast-is-displayed) |
 | [`role="alert"` on danger, polite otherwise](../../../packages/notifications/templates/partials/Notification/index.html.twig) | [`toEmbeddedHtml()`](../../../vendor/filament/notifications/src/Notification.php) | done | — | [semantics](#the-assertive-split-is-per-toast-and-the-container-stays-polite) |
 | [Title / body sanitization (`sanitize_html`)](../../../packages/notifications/templates/partials/Notification/index.html.twig) | [`str(...)->sanitizeHtml()`](../../../vendor/filament/notifications/src/Notification.php) | done | — | [semantics](#the-default-sanitizer-is-stricter-than-the-one-filament-tunes) |
@@ -58,7 +58,7 @@ Filament's toast markup lives in `toEmbeddedHtml()` rather than in a Blade view,
 | [`actions()` (`HasActions`)](../../../packages/notifications/src/Concerns/HasActions.php) | [`Concerns/HasActions.php`](../../../vendor/filament/notifications/src/Concerns/HasActions.php), the `actions` key of `toArray()`/`fromArray()` | done | — | [semantics](#toast-actions-are-re-viewed-as-small-links-and-the-actions-key-restores-them) · [semantics](#toast-actions-cannot-open-modals-at-filament-parity) · [diverges](#the-actions-row-is-styled-by-its-own-class-where-filament-reuses-the-cross-package-fi-ac) · [diverges](#the-re-view-defaults-a-group-to-teleport-where-filaments-toast-groups-clip) · [diverges](#the-toast-root-owns-the-click-and-the-dispatch-arm-carries-only-payload) |
 | `date()` (`HasDate`) | [`Concerns/HasDate.php`](../../../vendor/filament/notifications/src/Concerns/HasDate.php) | todo | — | [detail](#date-and-inline-arrive-with-the-database-notifications-panel) |
 | `inline()` (`CanBeInline`) | [`Concerns/CanBeInline.php`](../../../vendor/filament/notifications/src/Concerns/CanBeInline.php) | todo | — | [detail](#date-and-inline-arrive-with-the-database-notifications-panel) |
-| `view()` / `viewData()` / `safeViews()` | [`safeViews()` / `isViewSafe()`](../../../vendor/filament/notifications/src/Notification.php) | todo | — | [detail](#custom-views-and-their-safe-view-gate-are-unported) |
+| [`template()` / `templateData()` / `safeTemplates()`](../../../packages/notifications/src/Notification.php) | [`view()` / `viewData()` / `safeViews()`, `isViewSafe()`](../../../vendor/filament/notifications/src/Notification.php) | done | — | [semantics](#a-sent-template-renders-only-from-the-safe-list-its-class-carries) |
 | `broadcast()` / `toBroadcast()` / `getBroadcastMessage()` | [`Notification.php`](../../../vendor/filament/notifications/src/Notification.php) | blocked | the broadcast delivery arm | [detail](#the-broadcast-and-database-delivery-arms-are-deferred-whole) |
 | `sendToDatabase()` / `toDatabase()` / `getDatabaseMessage()` / `fromDatabase()` | [`Notification.php`](../../../vendor/filament/notifications/src/Notification.php) | blocked | notification storage | [detail](#the-broadcast-and-database-delivery-arms-are-deferred-whole) |
 | [`assertNotified()` / `assertNotNotified()`, on `TestsNotifications`](../../../packages/notifications/src/Testing/TestsNotifications.php) | [`Notification.php`](../../../vendor/filament/notifications/src/Notification.php) | done | — | [diverges](#the-assertion-helpers-read-what-a-tests-requests-sent-not-a-stack-collection) · [tests-notifications.md](tests-notifications.md#a-title-matches-the-sent-title-and-a-notification-everything-but-the-id) |
@@ -141,15 +141,6 @@ Filament sets the date in `DatabaseNotifications::getNotification()` (`$date->di
 
 **Next step:** port both, their two markup arms and their two stylesheet arms with the database-notifications panel, and carry the `isInline` gate into the [`role` expression](#the-assertive-split-is-per-toast-and-the-container-stays-polite) in the same change.
 
-### Custom views and their safe-view gate are unported
-
-`view()` / `viewData()` (support-level `ViewComponent` members) let a notification render an application-supplied Blade view instead of the built-in toast, and `safeViews()` + `isViewSafe()` are the security gate around it: `fromArray()` accepts a `view` key from stored data **only** if the class has whitelisted it, so stored data cannot inject an arbitrary view.
-Filament's `fromArray()` also drops every `viewData` key named after one of the notification's public methods, its view identifier or `attributes` ([`Notification.php:129-133`](../../../vendor/filament/notifications/src/Notification.php)), so stored data cannot shadow a variable the view reads.
-The port's `toArray()` writes neither key and its `fromArray()` reads neither.
-
-**Next step:** port the pair and the gate together, because the whitelist is the reason reading a `view` key off session or database data is safe at all.
-Sylament's [`ViewComponent`](../support/view-component.md) carries `template()`/`templateData()`, so the work is the `safeViews()` allow-list, the two array keys and the `viewData` key filter.
-
 ### The broadcast and database delivery arms are deferred whole
 
 The members split across the two out-of-request deliveries: `broadcast()`/`toBroadcast()`/`getBroadcastMessage()` push a Laravel `BroadcastMessage` at each notifiable user, and `sendToDatabase()`/`toDatabase()`/`getDatabaseMessage()`/`fromDatabase()` write and read Laravel's `notifications` table (`getDatabaseMessage()` forces `duration: 'persistent'`, tags `format: 'filament'` and drops the id; `fromDatabase()` restores it from the row key).
@@ -212,12 +203,20 @@ The toast template runs title and body through `sanitize_html` ([i18n.md](../../
 The label is the `notification.actions.close.label` key in `sylament-notifications`, Filament's key verbatim, read by the template through `|trans`.
 Unlike a title or a body, which carry the sender's locale, the template renders in the request that displays the toast, so the label follows the displaying request's locale, in the live response as on a page load.
 
+### A sent notification is rebuilt as the bound class, so a subclass keeps only what its payload carries
+
+`fromArray()` runs `make()`, which builds the class the container binds to `Notification` and runs `configureUsing()` and that class's `setUp()`, and then overwrites with the keys the payload carries.
+A subclass that was sent is therefore rebuilt as a plain `Notification`: what its `setUp()` set on a carried key arrives as a value, and what it set on a key the payload leaves out is lost.
+A global value shows only for a key the payload leaves out, since a carried key overwrites it; `configureUsing()` runs again for every displayed notification.
+A subclass declared with `#[AsDecorator]` is rebuilt as itself, through the recursion branch that calls `fromArray()` on the class `make()` returned, as Filament does ([the decorator entry](../support/component.md#asdecorator-replaces-a-component-everywhere)).
+
+### A sent template renders only from the safe list its class carries
+
+`toArray()` writes the `template` the notification itself set, never its default, and its `templateData`; `fromArray()` calls `template()` only for a string on the rebuilt instance's `safeTemplates()` list, strictly compared, which is empty by default, so stored data cannot name a template to render.
+The list is filled where the displaying side builds its instance, through `configureUsing()` or the bound class's `setUp()`, as Filament fills `safeViews()`.
+`fromArray()` restores `templateData` minus `component` and the keys of `getExtraTemplateData()`, so stored data cannot shadow a variable the template reads; Filament drops its view identifier and its public method names the same way.
+
 ## Divergences
-
-### `iconSize()` does not survive the delivery hop
-
-`toArray()` writes no size key and `fromArray()` never calls the setter, and both delivery paths (the session flash bag and the live round trip) rebuild the toast through that pair, so a **sent** notification renders its icon at the template's default size whatever `iconSize()` was set to; only a directly rendered instance (`render($twig)` on the live object) honours it.
-Filament's [`toArray()`](../../../vendor/filament/notifications/src/Notification.php) writes an `iconSize` key and its `fromArray()` restores it, so a delivered Filament toast keeps its size; the port drops it, and porting it is the key on both sides.
 
 ### `make()` mints the id itself, because the resolver takes no constructor arguments
 

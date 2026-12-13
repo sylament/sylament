@@ -10,7 +10,9 @@ use Sylament\Support\Colors\Color;
 use Sylament\Support\Enums\IconSize;
 use Sylament\Support\Icons\IconManager;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
+use Sylament\Tests\Fixtures\Notifications\DecoratedNotification;
 use Sylament\Tests\Fixtures\Notifications\Selectors;
+use Sylament\Tests\Fixtures\Notifications\TitledNotification;
 use Sylament\Tests\Fixtures\Support\Icons\SizedIcon;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 
@@ -101,7 +103,7 @@ it('drops a flashed value it cannot type and delivers the rest of the toast', fu
         ->and($stack->filter(Selectors::TOAST)->attr(Selectors::DURATION))->toBe('6000');
 });
 
-it("draws a scalable icon at the icon size, and a sent toast's at the default size", function (): void {
+it("draws a scalable icon at the icon size, and a sent toast's at the sent size", function (): void {
     $this->startSessionRequest();
     $notification = Notification::make()->title('Saved')->icon(SizedIcon::Star)->iconSize(IconSize::Large);
 
@@ -109,7 +111,80 @@ it("draws a scalable icon at the icon size, and a sent toast's at the default si
 
     $notification->send();
 
-    expect($this->renderTwigComponent('SylamentNotifications:Notifications')->crawler())->toContainElement(Selectors::ICON, 'Star, medium');
+    expect($this->renderTwigComponent('SylamentNotifications:Notifications')->crawler())->toContainElement(Selectors::ICON, 'Star, large');
+});
+
+describe('fromArray()', function (): void {
+    it('rebuilds a sent subclass as a plain notification that keeps what its payload carries', function (): void {
+        $this->startSessionRequest();
+        $titled = new TitledNotification();
+        $titled->setSessionNotifications($this::getContainer()->get(SessionNotifications::class));
+        $titled->id('titled');
+        $titled->configure();
+
+        $rebuilt = Notification::fromArray($titled->toArray());
+        $titled->send();
+
+        expect($rebuilt::class)->toBe(Notification::class)
+            ->and($this->renderTwigComponent('SylamentNotifications:Notifications')->crawler())
+            ->toContainElement(Selectors::TITLE, 'From setUp')
+            ->toContainElement(Selectors::TOAST . SupportSelectors::color('danger'));
+    });
+
+    it('lets a sent value beat a global one for a key the payload carries', function (): void {
+        $this->startSessionRequest();
+        Notification::configureUsing(static fn(Notification $notification): Notification => $notification->title('Global')->color('danger'));
+
+        Notification::make()->title('Sent')->color('primary')->send();
+
+        expect($this->renderTwigComponent('SylamentNotifications:Notifications')->crawler())
+            ->toContainElement(Selectors::TITLE, 'Sent')
+            ->toContainElement(Selectors::TOAST . SupportSelectors::color('primary'));
+    });
+
+    it('rebuilds a decorated notification as the decorator', function (): void {
+        $this::bootKernel(['environment' => 'decorated_components']);
+
+        expect(Notification::fromArray(['id' => 'sent', 'title' => 'Saved']))->toBeInstanceOf(DecoratedNotification::class);
+    });
+});
+
+describe('template()', function (): void {
+    $custom = '@Fixtures/notifications/CustomToast.html.twig';
+
+    it('renders the shipped toast for a sent template its class does not list', function () use ($custom): void {
+        $this->startSessionRequest();
+
+        Notification::make()->title('Saved')->template($custom)->send();
+
+        expect($this->renderTwigComponent('SylamentNotifications:Notifications')->crawler())
+            ->not->toContainElement('.fixture-custom-toast')
+            ->toContainElement(Selectors::TITLE, 'Saved');
+    });
+
+    it('renders a sent template its class lists, with the template data it was sent with', function () use ($custom): void {
+        $this->startSessionRequest();
+        Notification::configureUsing(static fn(Notification $notification): Notification => $notification->safeTemplates($custom));
+
+        Notification::make()->title('Saved')->template($custom, ['shade' => 'teal'])->send();
+
+        expect($this->renderTwigComponent('SylamentNotifications:Notifications')->crawler())
+            ->toContainElement('.fixture-custom-toast', 'Saved teal');
+    });
+
+    it('drops a stored template data key that would shadow what the template reads', function () use ($custom): void {
+        $this->startSessionRequest();
+        Notification::configureUsing(static fn(Notification $notification): Notification => $notification->safeTemplates($custom));
+
+        $notification = Notification::fromArray([
+            'id' => 'stored',
+            'title' => 'Saved',
+            'template' => $custom,
+            'templateData' => ['component' => 'stolen', 'shade' => 'teal'],
+        ]);
+
+        expect($this->renderViewComponent($notification))->toContainElement('.fixture-custom-toast', 'Saved teal');
+    });
 });
 
 it('refuses to send from an instance the container did not build', function (): void {

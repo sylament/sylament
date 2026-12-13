@@ -9,6 +9,11 @@ namespace Sylament\Panels\Checks;
  */
 class StimulusSetupCheck implements Check
 {
+    public function getSubject(): string
+    {
+        return 'assets/stimulus_bootstrap.js';
+    }
+
     public function check(CheckContext $context): iterable
     {
         $missing = [];

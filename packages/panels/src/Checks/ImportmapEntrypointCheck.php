@@ -9,6 +9,11 @@ namespace Sylament\Panels\Checks;
  */
 class ImportmapEntrypointCheck implements Check
 {
+    public function getSubject(): string
+    {
+        return 'importmap()';
+    }
+
     public function check(CheckContext $context): iterable
     {
         $entries = $context->getImportMapEntries();

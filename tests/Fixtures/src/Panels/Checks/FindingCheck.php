@@ -20,6 +20,11 @@ final readonly class FindingCheck implements Check
         private array $findings,
     ) {}
 
+    public function getSubject(): string
+    {
+        return 'findings';
+    }
+
     public function check(CheckContext $context): iterable
     {
         yield from $this->findings;

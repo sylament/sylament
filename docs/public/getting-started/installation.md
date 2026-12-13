@@ -158,6 +158,7 @@ A continuous integration step that runs it therefore fails only on what breaks t
 When it finds nothing, it prints `Sylament is set up: no check found anything.`
 
 A file a check cannot read, such as an `assets/controllers.json` that is no JSON, is one error that names the checks it skipped.
+A finding names a check by the first column of the table below.
 
 An entry of a Sylament package's controller in `assets/controllers.json` that is set to `"enabled": false` passes every check.
 

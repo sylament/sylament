@@ -12,6 +12,11 @@ use Sylament\Panels\Checks\CheckContext;
  */
 final class RoutesReadingCheck implements Check
 {
+    public function getSubject(): string
+    {
+        return 'routes';
+    }
+
     public function check(CheckContext $context): iterable
     {
         $context->getRoutes();

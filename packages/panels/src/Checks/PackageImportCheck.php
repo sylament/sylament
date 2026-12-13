@@ -11,6 +11,11 @@ namespace Sylament\Panels\Checks;
  */
 class PackageImportCheck implements Check
 {
+    public function getSubject(): string
+    {
+        return '@sylament/support';
+    }
+
     public function check(CheckContext $context): iterable
     {
         $entries = null;

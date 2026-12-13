@@ -18,6 +18,11 @@ readonly class CatalogueFormatCheck implements Check
         private ParameterBagInterface $parameters,
     ) {}
 
+    public function getSubject(): string
+    {
+        return '+intl-icu';
+    }
+
     public function check(CheckContext $context): iterable
     {
         if (! $this->parameters->has('translator.default_path')) {

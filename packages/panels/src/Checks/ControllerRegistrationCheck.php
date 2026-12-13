@@ -14,6 +14,11 @@ class ControllerRegistrationCheck implements Check
      */
     private const array REQUIRED_PACKAGES = ['symfony/stimulus-bundle', 'symfony/ux-live-component'];
 
+    public function getSubject(): string
+    {
+        return 'assets/controllers.json';
+    }
+
     public function check(CheckContext $context): iterable
     {
         $applicationControllers = $context->getApplicationControllers();

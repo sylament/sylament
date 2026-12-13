@@ -24,6 +24,11 @@ readonly class DiscoveryRegistrationCheck implements Check
         private DiscoverableComponents $discoverableComponents,
     ) {}
 
+    public function getSubject(): string
+    {
+        return 'discoverResources()';
+    }
+
     public function check(CheckContext $context): iterable
     {
         foreach ($context->getPanels() as $id => $panel) {

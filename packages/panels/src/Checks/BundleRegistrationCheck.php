@@ -16,6 +16,11 @@ class BundleRegistrationCheck implements Check
      */
     private const array EXTENSION_POINTS = ['build', 'boot', 'configure', 'loadExtension', 'prependExtension', 'getContainerExtension'];
 
+    public function getSubject(): string
+    {
+        return 'config/bundles.php';
+    }
+
     public function check(CheckContext $context): iterable
     {
         foreach ($context->getPackages() as $package) {

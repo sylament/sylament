@@ -12,6 +12,11 @@ use Symfony\UX\Turbo\TurboBundle;
  */
 class SpaTurboCheck implements Check
 {
+    public function getSubject(): string
+    {
+        return 'spa()';
+    }
+
     public function check(CheckContext $context): iterable
     {
         $missing = null;

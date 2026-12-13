@@ -12,6 +12,11 @@ use Sylament\Panels\Checks\CheckContext;
  */
 final class PanelsReadingCheck implements Check
 {
+    public function getSubject(): string
+    {
+        return 'panels';
+    }
+
     public function check(CheckContext $context): iterable
     {
         $context->getPanels();

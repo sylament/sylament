@@ -58,9 +58,9 @@ readonly class CheckRunner
                     $failedSources[$sourceUnavailable->source] = $sourceUnavailable;
                 }
 
-                $skipped[$sourceUnavailable->source][] = $this->name($check);
+                $skipped[$sourceUnavailable->source][] = $check->getSubject();
             } catch (Throwable $throwable) {
-                $findings[] = new Finding(Severity::Error, sprintf('The check %s failed: %s', $this->name($check), $throwable->getMessage()), 'Fix the cause, then run the check again; run it with -vvv for the trace if the cause is unclear.', $throwable);
+                $findings[] = new Finding(Severity::Error, sprintf('The %s check failed: %s', $check->getSubject(), $throwable->getMessage()), 'Fix the cause, then run the check again; run it with -vvv for the trace if the cause is unclear.', $throwable);
             }
         }
 
@@ -101,13 +101,5 @@ readonly class CheckRunner
             Severity::Warning => 1,
             Severity::Note => 2,
         };
-    }
-
-    private function name(Check $check): string
-    {
-        $class = $check::class;
-        $position = mb_strrpos($class, '\\');
-
-        return ($position === false) ? $class : mb_substr($class, $position + 1);
     }
 }

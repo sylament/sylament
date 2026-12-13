@@ -13,6 +13,11 @@ use Sylament\Panels\Checks\CheckContext;
  */
 final class ThrowingCheck implements Check
 {
+    public function getSubject(): string
+    {
+        return 'importmap.php';
+    }
+
     public function check(CheckContext $context): iterable
     {
         throw new RuntimeException('The importmap closure is broken.');

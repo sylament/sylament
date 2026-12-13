@@ -45,7 +45,7 @@ it('turns a check that throws into one error naming it and runs the checks after
 
     expect($findings)->toHaveCount(2)
         ->and($findings[0]->severity)->toBe(Severity::Error)
-        ->and($findings[0]->message)->toBe('The check ThrowingCheck failed: The importmap closure is broken.')
+        ->and($findings[0]->message)->toBe('The importmap.php check failed: The importmap closure is broken.')
         ->and($findings[1]->message)->toBe('A warning.');
 });
 
@@ -77,7 +77,7 @@ it('reports a source that fails once, naming the checks it skipped, and still ru
     expect($findings)->toHaveCount(2)
         ->and($findings[0]->severity)->toBe(Severity::Error)
         ->and($findings[0]->message)->toBe('The panels could not be built: The admin provider is broken.')
-        ->and($findings[0]->fix)->toBe('Fix the cause; these checks, which need it, did not run: PanelsReadingCheck, RoutesReadingCheck.')
+        ->and($findings[0]->fix)->toBe('Fix the cause; these checks, which need it, did not run: panels, routes.')
         ->and($findings[1]->message)->toBe('A warning.');
 });
 

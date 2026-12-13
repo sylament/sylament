@@ -14,6 +14,11 @@ use Sylament\Panels\Checks\Severity;
  */
 final class ApplicationCheck implements Check
 {
+    public function getSubject(): string
+    {
+        return 'application';
+    }
+
     public function check(CheckContext $context): iterable
     {
         yield new Finding(Severity::Error, 'An application check ran.', 'Nothing to fix.');

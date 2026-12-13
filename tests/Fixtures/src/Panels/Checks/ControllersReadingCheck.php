@@ -14,6 +14,11 @@ use Sylament\Panels\Checks\Severity;
  */
 final class ControllersReadingCheck implements Check
 {
+    public function getSubject(): string
+    {
+        return 'controllers.json';
+    }
+
     public function check(CheckContext $context): iterable
     {
         yield new Finding(Severity::Note, 'Registered: ' . implode(', ', array_keys($context->getApplicationControllers() ?? [])), 'Nothing to fix.');

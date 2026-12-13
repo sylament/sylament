@@ -9,6 +9,11 @@ namespace Sylament\Panels\Checks;
  */
 class SymfonyUxKeywordCheck implements Check
 {
+    public function getSubject(): string
+    {
+        return 'symfony-ux';
+    }
+
     public function check(CheckContext $context): iterable
     {
         foreach ($context->getPackages() as $package) {

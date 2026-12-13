@@ -11,6 +11,11 @@ use Symfony\Component\Routing\Route;
  */
 class LiveComponentRouteCheck implements Check
 {
+    public function getSubject(): string
+    {
+        return 'ux_live_component';
+    }
+
     public function check(CheckContext $context): iterable
     {
         if ($context->getRoutes()->get('ux_live_component') instanceof Route) {

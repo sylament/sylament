@@ -17,9 +17,6 @@ abstract class Component
     use HasTemplateRenderer;
     use HasTranslator;
 
-    /**
-     * @internal
-     */
     protected static function newInstance(): static
     {
         return ComponentResolver::resolve()->instantiate(static::class);

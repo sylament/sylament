@@ -116,6 +116,7 @@ Two plugins cannot both add methods to one class, which is the accepted cost.
 ### `newInstance()` routes every `make()` through a locator
 
 `Component::newInstance()` is the single construction seam every `make()` factory calls instead of `new static()`.
+It is promised: an application's `make()` calls it, as the maker stub writes.
 It delegates to [`ComponentResolver::instantiate()`](../../../packages/support/src/DependencyInjection/ComponentResolver.php), reached through the [static-instance pattern](../../internals/php.md#static-instance-pattern), so components need no constructor injection of their own to get there.
 
 - **`sylament.component` autoconfiguration.**

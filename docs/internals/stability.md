@@ -92,7 +92,7 @@ It gains a method whenever another per-panel value needs one, so an application 
 ### The listed hooks
 
 Row P3 names the hooks by family.
-A seam is what Filament's documentation or a trail entry shows an application overriding, what a fixture, the demo or another package overrides, or a method whose name has a hook shape (`setUp`, `configure*`, `mutate*`, `get*Actions`, `before*`, `after*`, `resolve*Using`), and the complete list is the set of such members.
+A seam is what Filament's documentation or a trail entry shows an application overriding, what a fixture, the demo or another package overrides, what a maker stub calls, or a method whose name has a hook shape (`setUp`, `configure*`, `mutate*`, `get*Actions`, `before*`, `after*`, `resolve*Using`), and the complete list is the set of such members.
 A member Filament has is marked `@internal` where Filament marks it and nowhere else, and a Sylament-own protected method that is no seam carries `@internal`, so a seam stays unmarked and covered.
 A hook never gains an argument in a minor: the new data arrives through a new hook, or through a new getter on the object the hook already receives.
 

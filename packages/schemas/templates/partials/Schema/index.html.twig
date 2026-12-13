@@ -27,7 +27,7 @@
                 isInline ? null : sy_grid_column(childComponent.component.getColumnSpan, childComponent.component.getColumnStart, childComponent.component.getColumnOrder),
                 isInline and childComponent.component.canGrow(false) ? {class: ['sy-growable']} : null,
             ) }}>
-                <div class="sy-sc-component">
+                <div {{ sy_attrs({class: ['sy-sc-component', {'sy-grid-ctn': childComponent.component.isGridContainer}]}) }}>
                     {{ sy_render_component(childComponent.component) }}
                 </div>
             </div>

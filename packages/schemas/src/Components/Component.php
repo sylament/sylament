@@ -8,6 +8,7 @@ use Sylament\Schemas\Components\Concerns\BelongsToContainer;
 use Sylament\Schemas\Components\Concerns\BelongsToRecord;
 use Sylament\Schemas\Components\Concerns\CanAccessProperties;
 use Sylament\Schemas\Components\Concerns\CanBeDisabled;
+use Sylament\Schemas\Components\Concerns\CanBeGridContainer;
 use Sylament\Schemas\Components\Concerns\CanBeHidden;
 use Sylament\Schemas\Components\Concerns\CanBeRepeated;
 use Sylament\Schemas\Components\Concerns\Cloneable;
@@ -37,6 +38,7 @@ class Component extends ViewComponent
     use BelongsToRecord;
     use CanAccessProperties;
     use CanBeDisabled;
+    use CanBeGridContainer;
     use CanBeHidden;
     use CanBeRepeated;
     use CanGrow;

@@ -46,6 +46,20 @@ The example lays four profile fields out in one column, in two columns from the 
 
 The preview follows the width of your browser window.
 
+## Setting the columns by the container's width
+
+`gridContainer()` makes a component the container whose width decides the layout of the components inside it.
+The width of the browser window no longer decides it.
+A key of `columns()`, `columnSpan()`, `columnStart()` or `columnOrder()` that starts with `@` (`@sm`, `@md`, `@lg`, `@xl`, `@2xl`) then applies from that width of the container.
+The unprefixed keys keep following the window.
+The example lays four profile fields out in two columns once the grid is as wide as the `@md` container size.
+It lays them out in four columns once the grid reaches `@xl`.
+The widths are those of Tailwind CSS's [container size reference](https://tailwindcss.com/docs/responsive-design#container-size-reference).
+
+<Example name="schemas/layout/container-breakpoints" />
+
+The preview follows the width of its container, so a sidebar that narrows it changes the columns.
+
 ## Spanning several columns
 
 `columnSpan()` makes a component span several columns of its grid.

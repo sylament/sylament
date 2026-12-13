@@ -324,7 +324,7 @@ The root suite's fixture kernel would be the cheaper choice, but it overrides te
 A minimal default install rendered markup identical to the fixture kernel's except for the icons, which is the difference that matters.
 The kernel turns Iconify off, so the icons an example draws are committed beside the compiler and `docs:check` needs no network in CI.
 The served container needs them on disk too: it has no outbound network, so an interaction that draws an icon nobody committed answers 500 while every compiled page looks fine.
-The compile only proves the icons the pages drew, so `WebsiteIconCoverageTest` checks every `heroicons:*` icon that shipped code names.
+The compile only proves the icons the pages drew, so `WebsiteIconCoverageTest` checks every `heroicons:*` icon that shipped code or a docs example file names, and skips a name a page only mentions in prose.
 
 A schema, table or action example needs a live host (`Docs:SchemaExample`, `Docs:TableExample`, `Docs:ActionExample`) to be live component roots.
 The compiler renders them through the kernel's test client, and the served kernel answers their live requests through the same classes, so the shown code stays the example file's configuration while the preview behaves as an application's does.

@@ -17,14 +17,14 @@ final class WebsiteIcons
     public const string DIRECTORY = 'apps/website/assets/icons/heroicons';
 
     /**
-     * @return list<string> every `heroicons:` name a package's PHP or Twig, or a docs page or example, spells out
+     * @return list<string> every `heroicons:` name a package's PHP or Twig, or a docs example file, spells out; a page's prose draws nothing
      */
     public static function named(string $root): array
     {
         $names = [];
 
         foreach (TrackedFiles::in($root) as $file) {
-            if (1 !== preg_match('~^(packages/[^/]+/(src/.+\.php|templates/.+\.twig)|docs/public/.+)$~', $file)) {
+            if (1 !== preg_match('~^(packages/[^/]+/(src/.+\.php|templates/.+\.twig)|docs/public/.+(?<!\.md))$~', $file)) {
                 continue;
             }
 

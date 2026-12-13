@@ -33,3 +33,15 @@ it('reports a name whose SVG differs in case', function (): void {
 
     expect(WebsiteIcons::missing($root, ['x-mark']))->toBe(['x-mark']);
 });
+
+it('counts a name an example file draws and skips one a page only mentions', function (): void {
+    $root = WorkerDirectory::path() . '/' . uniqid('website-icons-', true);
+    $filesystem = new Filesystem();
+    $filesystem->dumpFile($root . '/docs/public/styling/prose.md', "A sentence names `heroicons:prose-only-16-solid`, which nothing draws.\n");
+    $filesystem->dumpFile($root . '/docs/public/styling/prose/example.php', "<?php\nIcon::make('heroicons:example-drawn');\n");
+    $filesystem->dumpFile($root . '/docs/public/styling/prose/example.html.twig', "{{ sy_generate_icon_html('heroicons:twig-drawn') }}\n");
+    exec('git -C ' . escapeshellarg($root) . ' init -q && git -C ' . escapeshellarg($root) . ' add -A', $output, $status);
+
+    expect($status)->toBe(0)
+        ->and(WebsiteIcons::named($root))->toBe(['example-drawn', 'twig-drawn']);
+});

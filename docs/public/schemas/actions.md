@@ -52,3 +52,4 @@ The example draws the label "Publishing" above the Save draft and Preview button
 | Method | What it does |
 | --- | --- |
 | `translateLabel()` | Takes a string label as a translation key of the `messages` domain, as [Text](../support/text.md#translating-a-text) explains |
+| `hiddenLabel()` | Hides the label from the screen and keeps it in the page for screen readers |

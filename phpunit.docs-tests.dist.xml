@@ -23,6 +23,8 @@
     <testsuites>
         <testsuite name="Testing pages">
             <directory suffix=".php">docs/public/*/testing</directory>
+            <file>tests/Infrastructure/Website/DocsTestDatabaseTest.php</file>
+            <file>tests/Infrastructure/Website/DocsTestsKernelTest.php</file>
         </testsuite>
     </testsuites>
 

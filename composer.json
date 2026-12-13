@@ -82,7 +82,7 @@
         "docs:test": [
             "Composer\\Config::disableProcessTimeout",
             "@putenv XDEBUG_MODE=off",
-            "pest -c phpunit.docs-tests.dist.xml --test-directory=docs/public"
+            "pest -c phpunit.docs-tests.dist.xml --test-directory=docs/public --test-suffix=.php"
         ],
         "format": [
             "@format:rector",

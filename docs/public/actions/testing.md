@@ -290,6 +290,20 @@ A route without it ignores the locale.
 The method sends no request itself: the next call mounts the component again from the values `createLiveComponent()` received, so what earlier requests changed is gone.
 Call it before the first call that drives the component.
 
+The example is a `PostLanguage` component that prints the locale of the request it answers.
+
+<Example name="actions/testing/post-language" no-preview />
+
+Its template prints the locale in an element marked `data-locale`.
+
+<Example name="actions/testing/post-language-template" no-preview />
+
+The test renders the component through the `fr` route and asserts that it prints `fr`.
+
+<Example name="actions/testing/set-route-locale" no-preview />
+
+The example expects the live route to hold the `{_locale}` placeholder, as the Live Components documentation's Installation sets it.
+
 ## Passing a client with a signed-in user
 
 `createLiveComponent()` takes the test client as its `client:` argument, and the tester sends each request through it.

@@ -6,6 +6,7 @@ namespace Sylament\Tests\Infrastructure\Website;
 
 use App\Twig\Components\ContactForm;
 use App\Twig\Components\PostCleanup;
+use App\Twig\Components\PostLanguage;
 use App\Twig\Components\PostPublisher;
 use App\Twig\Components\PostReviewTable;
 use App\Twig\Components\PostTable;
@@ -36,6 +37,7 @@ final class DocsTestsTemplates
     public const array EXAMPLES = [
         ContactForm::class => 'live-components/schemas/template.html.twig',
         PostCleanup::class => 'live-components/actions/arguments-template.html.twig',
+        PostLanguage::class => 'actions/testing/post-language-template.html.twig',
         PostPublisher::class => 'live-components/actions/template.html.twig',
         PostReviewTable::class => 'live-components/tables/hosting-template.html.twig',
         PostTable::class => 'live-components/tables/template.html.twig',

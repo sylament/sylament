@@ -20,6 +20,7 @@ use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
 /**
@@ -51,6 +52,19 @@ final class DocsTestsKernel extends Kernel
     public function __construct()
     {
         parent::__construct(self::sourceRoot(), 'docs', debug: true);
+    }
+
+    /**
+     * The docs app's routes with the live components' prefixed by `/{_locale}`, as the Live Components
+     * documentation's Installation does for a localised application.
+     */
+    protected function configureRoutes(RoutingConfigurator $routes): void
+    {
+        $routes->import('@LiveComponentBundle/config/routes.php')
+            ->prefix('/{_locale}/_components')
+            ->defaults(['_locale' => 'en'])
+            ->requirements(['_locale' => '[a-z]{2}']);
+        $routes->import('sylament_panels.route_loader', 'service');
     }
 
     public static function sourceRoot(): string

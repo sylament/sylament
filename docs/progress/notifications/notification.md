@@ -334,7 +334,7 @@ Then it calls `close()`, synchronously.
 The event itself is delivered by the page-wide capture-phase document listener actions ships: [actions-bundle.md](../actions/actions-bundle.md#the-dispatch-controller-is-page-wide-and-filament-has-no-counterpart-for-it).
 That listener reads the trigger's payload in the capture phase, so for `dispatch()->close()` the payload is read before this bubble-phase handler starts closing the toast.
 A toast placed outside every live component gives a `dispatchSelf()` trigger no `live` ancestor, so its delivery falls through to the plain-dispatch arm.
-The close-only arm (`close()` with no event) also carries `data-action="sylament--support--modal#dismiss"`, harmless in a toast because no `sylament--support--modal` controller is an ancestor there, so Stimulus binds it to nothing while the root's delegation still reads the close marker.
+Every closing arm also carries `data-action="sylament--support--modal#dismiss"`, harmless in a toast because no `sylament--support--modal` controller is an ancestor there, so Stimulus binds it to nothing while the root's delegation still reads the close marker.
 
 The **mount** arm is the trap to know when building against this.
 A bare `Action::make('x')` (no `url()`, no event, no `close()`) falls through to it and emits `live#action` with `action: mountAction`, which is not inert: inside a live component's subtree Stimulus binds it, and a click fires a real round trip against the **surrounding** component, which is not the toast and knows nothing about the action.

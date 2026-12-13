@@ -8,6 +8,7 @@ use Sylament\Notifications\Notification;
 use Sylament\Support\Colors\Color;
 use Sylament\Support\Enums\IconSize;
 use Sylament\Support\Icons\IconManager;
+use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Notifications\Selectors;
 use Sylament\Tests\Fixtures\Support\Icons\SizedIcon;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
@@ -37,6 +38,23 @@ it('delivers a sent toast with everything it was configured with', function (): 
         ->and($toast->attr('role'))->toBe('alert')
         ->and($toast->attr('style'))->toContain('--sy-color-500: ' . Color::Rose[500])
         ->and($toast->attr(Selectors::DURATION))->toBe('2000');
+});
+
+it('marks a delivered link that closes, in the same tab or a new one, so its click closes the toast', function (): void {
+    $this->startSessionRequest();
+
+    Notification::make()->title('Saved')->actions([
+        Action::make('view')->label('View')->url('/view')->close(),
+        Action::make('open')->label('Open')->url('/open')->openUrlInNewTab()->close(),
+        Action::make('later')->label('Later')->url('/later'),
+    ])->send();
+
+    $stack = $this->renderTwigComponent('SylamentNotifications:Notifications')->crawler();
+
+    expect($stack)
+        ->toContainElement(Selectors::ACTIONS . ' a[href="/view"]' . ActionsSelectors::CLOSE_MARKER)
+        ->toContainElement(Selectors::ACTIONS . ' a[href="/open"][target="_blank"]' . ActionsSelectors::CLOSE_MARKER)
+        ->not->toContainElement(Selectors::ACTIONS . ' a[href="/later"]' . ActionsSelectors::CLOSE_MARKER);
 });
 
 it('drops a flashed value it cannot type and delivers the rest of the toast', function (): void {

@@ -81,7 +81,7 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 | `alpineClickHandler()` / `actionJs()` / `getAlpineClickHandler()` / `getCustomAlpineClickHandler()` / `hasAlpineClickHandler()` | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | skipped | — | [diverges](has-action.md#string-click-handlers-are-live-action-names-and-close-dismisses-client-side) |
 | `livewireTarget()` / `getLivewireTarget()` / `hasLivewireTarget()` | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | todo | — | — |
 | `withAttributes()` (deprecated) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | skipped | — | [diverges](#the-deprecated-hold-and-withattributes-aliases-are-not-ported) |
-| [Trigger rendering](../../../packages/actions/templates/partials/Action/) (five templates) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) (`CanGenerate*Html`) | done | — | [semantics](#an-uncolored-badge-or-link-action-renders-primary-not-gray) · [diverges](#the-view-switch-renders-through-twig-templates-not-tohtml-fast-paths) |
+| [Trigger rendering](../../../packages/actions/templates/partials/Action/) (five templates) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) (`CanGenerate*Html`) | done | — | [semantics](#an-uncolored-badge-or-link-action-renders-primary-not-gray) · [semantics](#a-disabled-url-action-renders-its-link-without-an-href) · [diverges](#the-view-switch-renders-through-twig-templates-not-tohtml-fast-paths) |
 | `toHtml()` / `toOptimized*Html()` / `renderModal()` / `toModalHtmlable()` / `hasCustomLivewireClickHandler()` | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | skipped | — | [diverges](#the-view-switch-renders-through-twig-templates-not-tohtml-fast-paths) |
 | `HasBadge` / `HasBadgeTooltip` on `Action` | [`Concerns/HasBadge.php`](../../../vendor/filament/support/src/Concerns/HasBadge.php) | todo | — | [diverges](#the-view-switch-renders-through-twig-templates-not-tohtml-fast-paths) |
 | [`HasColor`](../../../packages/support/src/Components/Concerns/HasColor.php) (support) | [`Concerns/HasColor.php`](../../../vendor/filament/support/src/Concerns/HasColor.php) | done | — | [component.md](../support/component.md) |
@@ -276,6 +276,15 @@ An uncolored badge or link action therefore emits `sy-color sy-color-primary` an
 
 That is Filament's behaviour, not a divergence: `badge.blade.php` and `link.blade.php` both default `'color' => 'primary'`.
 The one trigger where the gray branch *is* reachable is `Grouped`, which passes the bare getter on purpose: [`DropdownItem`](../support/dropdown-item.md) defaults to `'gray'`, matching `dropdown/list/item.blade.php`, and its colour policy emits nothing for either `gray` or `null`, so the two render the same.
+
+### A disabled url action renders its link without an href
+
+Filament's `toButtonHtml()`, `toLinkHtml()`, `toIconButtonHtml()`, `toBadgeHtml()` and `toGroupedHtml()` each pass `href: ($isDisabled || $shouldPostToUrl) ? null : $url` and keep the `a` tag, so a disabled url action is an `<a>` with no `href`.
+The five partials pass `:href="component.getUrl"` and `:tag="component.getUrl ? 'a' : 'button'"` unconditionally, and the support tags they render write `href` only when the control is not disabled ([a disabled anchor drops its href](../support/button.md#a-disabled-anchor-drops-its-href)).
+A disabled url action therefore renders `<a aria-disabled="true" class="… sy-disabled">` with no `href`, which neither the pointer nor the keyboard follows.
+Filament's `$shouldPostToUrl` arm has no counterpart, because [post to URL is not ported](can-open-url.md#post-to-url-support-is-not-ported).
+A notification action drawn disabled, such as a hidden one the toast still delivers, is inert through the same rule.
+Pinned by a case over the five looks with a disabled `url()` action.
 
 ### A label is a string, a Markup or a message, translated in the getter
 

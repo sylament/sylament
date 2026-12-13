@@ -1,6 +1,5 @@
 {% set hasLiveClickBinding = component.isLiveComponentClickHandlerEnabled %}
 {% set clickParameters = null %}
-{% set closeAttributes = {} %}
 {% set dispatchAttributes = {} %}
 {%- if not component.getUrl -%}
     {%- if hasLiveClickBinding and component.getClientClickHandler -%}
@@ -11,19 +10,13 @@
             'data-sy-action-event-data': component.getEventData ? component.getEventData|json_encode : false,
             'data-sy-action-dispatch-to': component.getDispatchDirection == 'to' ? component.getDispatchToComponent : false,
             'data-sy-action-dispatch-self': component.getDispatchDirection == 'self',
-            'data-sy-action-close': component.shouldClose,
         } -%}
     {%- elseif hasLiveClickBinding and component.getParentActionCallLiveComponentClickHandler -%}
         {%- set clickParameters = {
             action: component.getParentActionCallLiveComponentClickHandler,
             ...(component.getArguments ? {arguments: component.getArguments} : {}),
         } -%}
-    {%- elseif component.shouldClose -%}
-        {%- set closeAttributes = {
-            'data-action': 'sylament--support--modal#dismiss',
-            'data-sy-action-close': true,
-        } -%}
-    {%- elseif hasLiveClickBinding -%}
+    {%- elseif hasLiveClickBinding and not component.shouldClose -%}
         {%- set clickParameters = {
             action: 'mountAction',
             name: component.getName,
@@ -35,7 +28,13 @@
 
 {% set mountAttributes = clickParameters is null
     ? {}
-    : stimulus_action('live', 'action', parameters: clickParameters) %}
+    : stimulus_action('live', 'action', parameters: clickParameters).toArray %}
+{% set closeAttributes = component.shouldClose
+    ? {
+        'data-action': [mountAttributes['data-action'] ?? null, 'sylament--support--modal#dismiss']|filter(token => token)|join(' '),
+        'data-sy-action-close': true,
+    }
+    : {} %}
 
 {% set extraAttributes = component.getExtraAttributeBag.toScalarAttributes %}
 {% set rootClasses = sy_classes('sy-ac', extraAttributes.class ?? null) %}

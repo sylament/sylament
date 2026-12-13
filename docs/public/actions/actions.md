@@ -124,6 +124,7 @@ The preview binds the table to the blog's posts.
 
 `disabled()` draws the trigger disabled while its condition holds.
 The host refuses to mount or call a disabled action, so a crafted request cannot run it.
+A disabled action with a `url()` renders its link without the URL, so neither a click nor the keyboard follows it.
 The example draws a disabled Publish button.
 
 <Example name="actions/actions/disabled" />

@@ -53,25 +53,28 @@ describe('click precedence', function (): void {
         'an icon button' => [static fn(Action $action): Action => $action->iconButton(), SupportSelectors::ICON_BUTTON],
     ]);
 
-    it("calls its parent's live action over closing its modal", function (Closure $look, string $selector): void {
+    it("calls its parent's live action and closes its modal in the same click", function (Closure $look, string $selector): void {
         $render = $this->renderViewComponent($look(Action::make('save')->callParent('callMountedAction')->close()));
 
-        expect($render)->toContainElement($selector . Selectors::LIVE_CLICK . Selectors::liveParameter('action', 'callMountedAction'))
-            ->and($render->filter(SupportSelectors::MODAL_DISMISS))->toHaveCount(0);
+        expect($render)->toContainElement($selector . Selectors::LIVE_CLICK . Selectors::liveParameter('action', 'callMountedAction') . SupportSelectors::MODAL_DISMISS . Selectors::CLOSE_MARKER)
+            ->and($render->filter($selector)->attr('data-action'))->toBe('live#action sylament--support--modal#dismiss');
     })->with([
         'a button' => [static fn(Action $action): Action => $action, SupportSelectors::BUTTON],
         'an icon button' => [static fn(Action $action): Action => $action->iconButton(), SupportSelectors::ICON_BUTTON],
     ]);
 
-    it('links away over every click it would otherwise wire', function (Closure $look, string $selector): void {
+    it('calls the live action a string names and closes its modal in the same click', function (): void {
+        $render = $this->renderViewComponent(Action::make('save')->action('callMountedAction')->close());
+
+        expect($render)->toContainElement(SupportSelectors::BUTTON . Selectors::LIVE_CLICK . Selectors::liveParameter('action', 'callMountedAction') . SupportSelectors::MODAL_DISMISS . Selectors::CLOSE_MARKER)
+            ->and($render->filter(SupportSelectors::BUTTON)->attr('data-action'))->toBe('live#action sylament--support--modal#dismiss');
+    });
+
+    it('links away over every click it would otherwise wire, still closing its modal', function (Closure $look, string $selector): void {
         $render = $this->renderViewComponent($look(Action::make('save')->url('/back')->action('callMountedAction')->dispatch('saved')->close()));
 
-        expect($render)->toContainElement('a[href="/back"]' . $selector)
+        expect($render)->toContainElement('a[href="/back"]' . $selector . SupportSelectors::MODAL_DISMISS . Selectors::CLOSE_MARKER)
             ->and($render->filter(Selectors::LIVE_CLICK))->toHaveCount(0)
-            ->and($render->filter(SupportSelectors::MODAL_DISMISS))->toHaveCount(0)
             ->and($render->filter(Selectors::dispatchedEvent('saved')))->toHaveCount(0);
-    })->with([
-        'a button' => [static fn(Action $action): Action => $action, SupportSelectors::BUTTON],
-        'an icon button' => [static fn(Action $action): Action => $action->iconButton(), SupportSelectors::ICON_BUTTON],
-    ]);
+    })->with('trigger looks');
 });

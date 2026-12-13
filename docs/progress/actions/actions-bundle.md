@@ -213,9 +213,8 @@ So the close arm stays with whoever owns the click context, and this controller 
 The split is the one the [payload attributes](can-dispatch-event.md#a-dispatch-action-renders-payload-attributes-not-a-click-binding) were designed around: templates stamp payload, context owners deliver behaviour, and dispatch is the one behaviour that has no context.
 
 Only one context reads the marker, and the asymmetry is worth stating rather than assuming from the design.
-The toast root's controller is its only reader in the repo; support's modal is served instead by the explicit `data-action="sylament--support--modal#dismiss"` token the **bare-close** arm emits beside the marker, and the dispatch arm emits no `data-action` at all, so a `dispatch()->close()` rendered inside a modal stamps a marker nothing reads, and the modal stays open.
-A toast is the only place that pairing closes anything.
-Closing the gap is a modal-side read of the marker, in `support`, not a change here.
+The toast root's controller is its only reader in the repo; support's modal is served instead by the explicit `data-action="sylament--support--modal#dismiss"` token that every closing trigger carries beside the marker, whatever else it wires, which is Filament's shape of a close handler on each trigger.
+The dispatch controller listens in the capture phase, so a `dispatch()->close()` emits before the trigger's bubble-phase dismiss, and the token is inert in a toast, where no modal controller is an ancestor.
 
 ### Every package declares what its own source needs, transitives notwithstanding
 

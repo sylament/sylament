@@ -11,7 +11,7 @@ owns:
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`url()` / `openUrlInNewTab()` / `getUrl()` / `hasUrl()` / `shouldOpenUrlInNewTab()`](../../../packages/actions/src/Concerns/CanOpenUrl.php) | [`Concerns/CanOpenUrl.php`](../../../vendor/filament/actions/src/Concerns/CanOpenUrl.php) | done | — | [semantics](#an-explicit-modal-suppresses-the-url-modal-content-alone-does-not) · [semantics](#geturl-falls-back-to-the-hosts-default-url-through-the-nullable-accessor) |
+| [`url()` / `openUrlInNewTab()` / `getUrl()` / `hasUrl()` / `shouldOpenUrlInNewTab()`](../../../packages/actions/src/Concerns/CanOpenUrl.php) | [`Concerns/CanOpenUrl.php`](../../../vendor/filament/actions/src/Concerns/CanOpenUrl.php) | done | — | [semantics](#an-explicit-modal-suppresses-the-url-modal-content-alone-does-not) · [semantics](#geturl-falls-back-to-the-hosts-default-url-through-the-nullable-accessor) · [semantics](action.md#a-disabled-url-action-renders-its-link-without-an-href) |
 | `hasShouldOpenUrlInNewTab()` | [`Concerns/CanOpenUrl.php`](../../../vendor/filament/actions/src/Concerns/CanOpenUrl.php) | skipped | — | [diverges](#hasshouldopenurlinnewtab-is-not-ported-because-only-the-fast-path-renderers-read-it) |
 | `postToUrl()` / `shouldPostToUrl()` / `hasShouldPostToUrl()` | [`Concerns/CanOpenUrl.php`](../../../vendor/filament/actions/src/Concerns/CanOpenUrl.php) | skipped | — | [diverges](#post-to-url-support-is-not-ported) |
 

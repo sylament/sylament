@@ -17,6 +17,13 @@ it('links to its url, in a new tab when told either way, in place of a live clic
         ->toContainElement('a[href="/orders"][target="_blank"]' . $selector);
 })->with('trigger looks');
 
+it('renders its link without the url when disabled, so neither a click nor the keyboard follows it', function (Closure $look, string $selector): void {
+    $disabled = $this->renderViewComponent($look(Action::make('orders')->url('/orders')->disabled()));
+
+    expect($disabled)->toContainElement('a[aria-disabled="true"]:not([href])' . Selectors::TRIGGER . $selector)
+        ->and($disabled->filter('a[href]'))->toHaveCount(0);
+})->with('trigger looks');
+
 it('opens its modal rather than its url only when told it has one, not for modal content alone', function (): void {
     $modal = $this->renderViewComponent(Action::make('orders')->url('/orders')->modal());
 

@@ -123,11 +123,10 @@ describe('trigger rendering', function (): void {
             ->and($this->renderViewComponent(Action::make('submit')))->toContainElement('button[type="button"]' . Selectors::LIVE_CLICK, 'Submit');
     });
 
-    it('dismisses its modal from a closing icon button, unless it links away or is disabled', function (): void {
+    it('dismisses its modal from a closing icon button, also when it links away, unless it is disabled', function (): void {
         expect($this->renderViewComponent(Action::make('cancel')->iconButton()->close()))
             ->toContainElement(SupportSelectors::ICON_BUTTON . SupportSelectors::MODAL_DISMISS)
-            ->and($this->renderViewComponent(Action::make('cancel')->iconButton()->close()->url('/back'))->filter(SupportSelectors::MODAL_DISMISS))->toHaveCount(0)
-            ->and($this->renderViewComponent(Action::make('cancel')->iconButton()->close()->url('/back')))->toContainElement('a[href="/back"]' . SupportSelectors::ICON_BUTTON)
+            ->and($this->renderViewComponent(Action::make('cancel')->iconButton()->close()->url('/back')))->toContainElement('a[href="/back"]' . SupportSelectors::ICON_BUTTON . SupportSelectors::MODAL_DISMISS)
             ->and($this->renderViewComponent(Action::make('cancel')->iconButton()->close()->disabled())->filter(SupportSelectors::MODAL_DISMISS))->toHaveCount(0)
             ->and($this->renderViewComponent(Action::make('cancel')->iconButton()->close()->disabled()))->toContainElement('button[disabled]' . SupportSelectors::ICON_BUTTON);
     });

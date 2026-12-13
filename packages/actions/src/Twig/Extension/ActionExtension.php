@@ -49,7 +49,21 @@ class ActionExtension extends AbstractExtension
         $action = $component->getAction($name);
 
         if (!$action instanceof Action) {
-            return null;
+            throw new RuntimeException(sprintf('%s has no action [%s] to render.', $component::class, $name));
+        }
+
+        if (
+            $action->getName() !== $name
+            && $action->isLiveComponentClickHandlerEnabled()
+            && !$component->getAction($action->getName()) instanceof Action
+        ) {
+            throw new RuntimeException(sprintf(
+                'The [%s] action of %s is made as [%s], so a click on it mounts nothing. Give make() the name [%s].',
+                $name,
+                $component::class,
+                $action->getName(),
+                $name,
+            ));
         }
 
         if ($arguments !== []) {

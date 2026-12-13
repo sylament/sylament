@@ -425,7 +425,7 @@ The same collision exists benignly on [`$actionsHostId`](modals.md#the-host-id-i
 ### `getAction()` answers a mismatched action uncached, where Filament's answers null
 
 When a method's action has another name than the one asked for (`disguisedAction()` returning `Action::make('remove')`), Filament's lookup answers `null`, and its `__get()` renders such an action for a view without caching it, so it is never found or mounted by the method's name.
-The port's [`getAction()`](../../../packages/actions/src/Concerns/HasActions.php) answers the action itself, bound to the host with `liveComponent($this)` and never cached, because `sy_render_action()` reaches the action through it and a link that is never mounted still renders as Filament's does.
+The port's [`getAction()`](../../../packages/actions/src/Concerns/HasActions.php) answers the action itself, bound to the host with `liveComponent($this)` and never cached, because `sy_render_action()` reaches the action through it and a link that is never mounted still renders as Filament's does; `sy_render_action()` refuses a button in that case, since its click would mount nothing ([the extension's entry](actions-bundle.md#the-bundle-registers-a-sy_render_action-twig-extension-which-filament-has-no-counterpart-for)).
 The refusal sits in [`resolveAction()`](../../../packages/actions/src/Concerns/HasActions.php)'s root arm, which answers `null` unless the action's own name is the frame's name, so a mount by the method's name unmounts as for an unknown one.
 Because the action is not cached, a later `getAction()` by its own name does not find it either, and each call of `getAction()` by the method's name runs the factory again.
 

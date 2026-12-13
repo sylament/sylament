@@ -45,6 +45,7 @@ The example is a component whose `reportAction()` opens a modal with a message f
 
 `sy_render_action()` renders the action of the name you pass in the component's template.
 An action that `hidden()` or `visible()` hides renders nothing, as [Action features](../actions/actions.md#hiding-an-action) explains.
+A name the component has no action for throws a `RuntimeException`.
 The template of `App\Twig\Components\PostPublisher` is `templates/components/PostPublisher.html.twig`, by Symfony UX's convention.
 The root element prints `attributes`, which Symfony UX requires on a Live Component's root element.
 

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Tests\Fixtures\Actions\RenderActionHost;
+use Sylament\Tests\Fixtures\Actions\RenderNamedActionHost;
 use Sylament\Tests\Fixtures\Actions\Selectors;
 use Twig\Error\RuntimeError;
 
@@ -12,14 +13,27 @@ describe('sy_render_action()', function (): void {
             ->toContainButtons(Selectors::TRIGGER . Selectors::LIVE_CLICK . Selectors::liveParameter('name', 'delete'), ['Delete']);
     });
 
-    it('renders nothing for a name the host does not resolve, or for a hidden action', function (): void {
+    it('throws for a name the host does not resolve', function (): void {
+        expect(fn() => $this->createLiveComponent(RenderNamedActionHost::class, ['actionName' => 'missing'])->render())
+            ->toThrow(RuntimeError::class, RenderNamedActionHost::class . ' has no action [missing] to render.');
+    });
+
+    it('renders nothing for a hidden action', function (): void {
         $render = $this->createLiveComponent(RenderActionHost::class)->render()->crawler();
 
         expect($render->filter('[data-slot="plain"] ' . Selectors::TRIGGER))->toHaveCount(1)
-            ->and($render->filter('[data-slot="missing"]'))->toHaveCount(1)
-            ->and($render->filter('[data-slot="missing"] ' . Selectors::TRIGGER))->toHaveCount(0)
             ->and($render->filter('[data-slot="hidden"]'))->toHaveCount(1)
             ->and($render->filter('[data-slot="hidden"] ' . Selectors::TRIGGER))->toHaveCount(0);
+    });
+
+    it('throws for a button whose method makes it under another name, since its click mounts nothing', function (): void {
+        expect(fn() => $this->createLiveComponent(RenderNamedActionHost::class, ['actionName' => 'disguised'])->render())
+            ->toThrow(RuntimeError::class, 'The [disguised] action of ' . RenderNamedActionHost::class . ' is made as [remove], so a click on it mounts nothing. Give make() the name [disguised].');
+    });
+
+    it('renders a link whose method makes it under another name, as Filament does', function (): void {
+        expect($this->createLiveComponent(RenderNamedActionHost::class, ['actionName' => 'linked'])->render()->crawler()->filter('a' . Selectors::TRIGGER))
+            ->toHaveCount(1);
     });
 
     it("mounts the trigger with the arguments it binds, leaving the host's own action without them", function (): void {

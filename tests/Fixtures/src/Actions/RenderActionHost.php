@@ -12,7 +12,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
  * Renders its actions through `sy_render_action()`, each call in a slot of its own: `delete`
- * bound to arguments and then plain, a name it does not resolve, the hidden `purge`, and
+ * bound to arguments and then plain, the hidden `purge`, and
  * `scoped`, visible only for the arguments `{id: 5}`, bound and then plain.
  */
 #[AsLiveComponent(name: 'Actions:RenderActionHost', template: '@Fixtures/actions/RenderActionHost.html.twig')]

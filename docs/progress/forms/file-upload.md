@@ -464,7 +464,7 @@ Filament registers `hydrateFiles()` and the store pass in `setUp()` as the field
 The port registers nothing in the slots and overrides `callAfterStateHydrated()` and `callBeforeStateDehydrated()` instead, the way Filament's `TextInput::mutateStateForValidation()` carries its own work around the slot, so the slots belong to the application.
 On hydration the application's closure runs first and `hydrateFiles()` after it, so a `formatStateUsing()` result is filtered like a record's value.
 On dehydration `saveUploadedFiles()` runs first and writes the stored paths into the validated state, as Filament's `shouldUpdateValidatedStateAfter: true` does, and the application's closure then reads stored paths rather than tokens.
-An application's `beforeStateDehydrated(null)` no longer switches the store pass off.
+An application's `beforeStateDehydrated(null)` leaves the store pass running, where Filament's switches it off.
 
 ### Two Filament defects in the store pass are not ported
 

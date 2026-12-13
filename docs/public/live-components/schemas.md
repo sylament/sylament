@@ -37,7 +37,7 @@ The example holds a contact schema and a project schema, each with its own prope
 | Method | What it does |
 | --- | --- |
 | `operation()` | Sets the operation the schema runs under, a string such as `Operation::Edit->value`. The `disabledOn()` and `hiddenOn()` of its fields read it, as [Field features](../forms/fields.md#disabling-a-field) explains. |
-| `disabled()` | Disables every component of the schema. |
+| `disabled()` | Disables every component of the schema. `getState()` on a disabled schema still checks the constraints but returns an empty array. |
 | `rootHeadingLevel()` | Sets the HTML level of the schema's top headings, `2` by default. A heading inside a section takes the next level, and past `6` renders a `<p>`. |
 | `modifyActionsUsing()` | Takes a closure that receives each `Action` placed directly in the schema's `components()` and changes it. `modifyActionGroupsUsing()` does the same for an `ActionGroup`, which [Action group](../actions/action-group.md) explains. |
 | `Schema::make()` | Makes an empty schema bound to the Live Component you pass. The method of a name already receives one made for its component. |

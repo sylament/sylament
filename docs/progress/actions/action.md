@@ -509,10 +509,9 @@ Pinned end to end through a live host: the action's own URL, else the host's, fo
 
 ### The host's default redirect yields to a `redirect()` the closure made
 
-Filament's `redirect()` acts at once, so a URL the action's closure asked for is already the host's redirect when the outcome's redirect dispatches.
-The port's `redirect()` only records a [pending URL](#redirect-records-a-pending-url-instead-of-redirecting-the-host), so `dispatchSuccessRedirect()` and `dispatchFailureRedirect()` would otherwise overwrite it with the host's default URL.
-Both skip the host's default hook while a pending URL is set, and still let the action's own `successRedirectUrl()` or `failureRedirectUrl()` replace it.
-Pinned by a host whose default success URL is `/home` and whose action's closure calls `redirect('/target')`: the response goes to `/target`.
+Filament's `redirect()` writes Livewire's redirect store, and `dispatchSuccessRedirect()` and `dispatchFailureRedirect()` then write the host's default URL over it, so the host's default beats a `redirect()` the closure made.
+The port skips the host's default hook while a [pending URL](#redirect-records-a-pending-url-instead-of-redirecting-the-host) is set, because a fallback that beats an explicit call is a wrong result; the action's own `successRedirectUrl()` or `failureRedirectUrl()` still replace it.
+Pinned by a host whose default success URL is `/home` and whose action's closure calls `redirect('/target')`, and by one whose default failure URL is `/oops` for an action that redirects to `/target` and then fails: both responses go to `/target`.
 
 ### The deprecated `hold()` and `withAttributes()` aliases are not ported
 

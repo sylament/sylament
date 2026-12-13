@@ -23,7 +23,7 @@ The example shows a Publish button whose modal asks first, and confirming it sho
 <Example name="actions/modals/confirm" />
 
 > [!WARNING]
-> An action with `url()`, which [Action features](actions.md#opening-a-url) explains, follows its URL at once and ignores `requiresConfirmation()`.
+> An action with `url()`, which [Action features](actions.md#opening-a-url) explains, follows its URL at once, so `requiresConfirmation()` never shows, and `sy_render_action()` refuses the pair.
 > With `modal()` added, it opens the modal and runs `action()` in place of the URL.
 
 ## Writing the heading and the description

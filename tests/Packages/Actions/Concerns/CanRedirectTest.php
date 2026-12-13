@@ -15,11 +15,14 @@ it("redirects after it runs to its own URL for the outcome, else to the host's",
     'its own after a failure' => ['retry', '/try-again'],
 ]);
 
-it("redirects to the URL its closure asked for instead of the host's default", function (): void {
+it("redirects to the URL its closure asked for instead of the host's default", function (string $action): void {
     $this->createLiveComponent(RedirectingHost::class)
-        ->callAction('steer')
+        ->callAction($action)
         ->assertRedirect('/target');
-});
+})->with([
+    'after a success' => ['steer'],
+    'after a failure' => ['steerFailure'],
+]);
 
 it('stays put after an outcome neither it nor its host names a URL for', function (): void {
     $this->createLiveComponent(RedirectingHost::class)

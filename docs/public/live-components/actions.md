@@ -46,6 +46,7 @@ The example is a component whose `reportAction()` opens a modal with a message f
 `sy_render_action()` renders the action of the name you pass in the component's template.
 An action that `hidden()` or `visible()` hides renders nothing, as [Action features](../actions/actions.md#hiding-an-action) explains.
 A name the component has no action for throws a `RuntimeException`.
+An action with `url()` and `requiresConfirmation()` throws a `LogicException`, because a link never opens the modal that would ask.
 The template of `App\Twig\Components\PostPublisher` is `templates/components/PostPublisher.html.twig`, by Symfony UX's convention.
 The root element prints `attributes`, which Symfony UX requires on a Live Component's root element.
 
@@ -119,7 +120,8 @@ Look the record up among the records the user may reach, never by its class and 
 
 ## Setting the URLs of the component's actions
 
-`getDefaultActionSuccessRedirectUrl()` answers the URL the user goes to after an action succeeds, unless the action sets its own `successRedirectUrl()`, as [Action features](../actions/actions.md#redirecting-after-the-action) explains.
+`getDefaultActionSuccessRedirectUrl()` answers the URL the user goes to after an action succeeds.
+An action's own `successRedirectUrl()` or a `redirect()` call in its closure takes its place, as [Action features](../actions/actions.md#redirecting-after-the-action) explains.
 Every action the component runs reaches the method, so it receives the action: return `null` for each one that stays on the page.
 The example sends the user to a review queue after the Approve action and leaves every other action on the page.
 

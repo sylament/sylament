@@ -41,6 +41,8 @@ The check is configuration only: it reads the stored flags, evaluates no closure
 A confirmation that `setUp()` or a `configureUsing()` closure sets (inside `configure()`) is never refused, so `Action::configureUsing(fn (Action $action) => $action->requiresConfirmation())` keeps rendering links, and a later `requiresConfirmation(false)` clears the check.
 A closure `requiresConfirmation(fn () => …)` is not checked, because its answer may depend on the record.
 `modal()` makes the action a button that opens its modal, so the check does not apply; `modalHeading()` alone still renders a link, as [the explicit-modal entry](#an-explicit-modal-suppresses-the-url-modal-content-alone-does-not) says.
+The check sits in `sy_render_action()` only, so a template that draws an action through `sy_render_component()` (a table row, a page header, a modal footer) renders the link without it.
+It reads `hasUrl()`, which is true for a closure `url()` too, so a closure URL that answers `null` on a render, which renders a button whose click mounts, is refused all the same, because the configuration alone cannot tell.
 Pinned by a render on a host through `sy_render_action()`: the throw, the `modal()` button and the `configureUsing()` link.
 
 ### POST-to-url support is not ported

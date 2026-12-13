@@ -92,7 +92,7 @@ it('reads a three-digit hex as its six-digit twin', function (): void {
         ->and(Color::generatePalette('#0af'))->toBe(Color::generatePalette('#00aaff'));
 });
 
-it('reads a space-separated rgb() and a percent-lightness oklch() as their comma and decimal twins', function (): void {
+it('reads a space-separated rgb(), a percent-lightness oklch() and a negative hue as their comma, decimal and positive twins', function (): void {
     expect(Color::convertToOklch('rgb(13 148 136)'))->toBe(Color::convertToOklch('rgb(13, 148, 136)'))
         ->and(Color::convertToRgb('rgb(13 148 136)'))->toBe('rgb(13 148 136)')
         ->and(Color::convertToHex('rgb(13 148 136)'))->toBe('#0d9488')
@@ -100,7 +100,8 @@ it('reads a space-separated rgb() and a percent-lightness oklch() as their comma
         ->and(Color::convertToOklch('oklch(60% 0.118 184.704)'))->toBe('oklch(60% 0.118 184.704)')
         ->and(Color::generatePalette('oklch(60% 0.118 184.704)'))->toBe(Color::generatePalette('oklch(0.6 0.118 184.704)'))
         ->and(Color::convertToRgb('oklch(60% 0.118 184.704)'))->toBe(Color::convertToRgb('oklch(0.6 0.118 184.704)'))
-        ->and(Color::isLight('oklch(65% 0 0)'))->toBeTrue();
+        ->and(Color::isLight('oklch(65% 0 0)'))->toBeTrue()
+        ->and(Color::convertToRgb('oklch(0.6 0.1 -20)'))->toBe(Color::convertToRgb('oklch(0.6 0.1 340)'));
 });
 
 it('refuses a colour it cannot parse, naming it', function (Closure $convert, string $color): void {
@@ -122,4 +123,8 @@ it('refuses a colour it cannot parse, naming it', function (Closure $convert, st
     'a bare list followed by junk' => [Color::convertToRgb(...), '1,2,3junk'],
     'an rgb() with an alpha' => [Color::convertToOklch(...), 'rgb(13,148,136/50%)'],
     'an oklch() followed by a newline' => [Color::convertToOklch(...), "oklch(0.6 0.1 185)\n"],
+    'an oklch() of lone dots' => [Color::convertToRgb(...), 'oklch(. . .)'],
+    'an oklch() number with two dots' => [Color::convertToRgb(...), 'oklch(1.2.3 0.1 20)'],
+    'a five-digit hex' => [Color::convertToRgb(...), '#0d948'],
+    'a signed hex' => [Color::convertToHex(...), '#-d9488'],
 ]);

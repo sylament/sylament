@@ -513,6 +513,10 @@ class Color
                 $color = "#{$matches[1]}{$matches[1]}{$matches[2]}{$matches[2]}{$matches[3]}{$matches[3]}";
             }
 
+            if (preg_match('/^#[0-9a-f]{6}\z/i', $color) !== 1) {
+                throw self::unparseable($color);
+            }
+
             [$red, $green, $blue] = self::scanRgbChannels($color, '#%02x%02x%02x');
 
             return "rgb({$red}, {$green}, {$blue})";
@@ -741,7 +745,7 @@ class Color
      */
     private static function scanOklchChannels(string $color): array
     {
-        if (preg_match('/^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*\)\z/', $color, $matches) === 1) {
+        if (preg_match('/^oklch\(\s*(\d*\.?\d+)(%?)\s+(\d*\.?\d+)\s+(-?\d*\.?\d+)\s*\)\z/', $color, $matches) === 1) {
             return [(float) $matches[1] / ($matches[2] === '%' ? 100 : 1), (float) $matches[3], (float) $matches[4]];
         }
 

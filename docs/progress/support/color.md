@@ -62,6 +62,7 @@ So `rgb(teal)`, `rgb(var(--brand))` and a bare name such as `teal` throw where F
 Failing fast beats parity here: the failure Filament produces surfaces as a black component, at render time, in a template that has no idea where the value came from.
 Sylament also reads the space-separated `rgb()` and percent-lightness `oklch()` of CSS Color 4, which Filament's `sscanf()` misreads.
 A check covers the whole value: `sscanf()` alone accepts a matching prefix, so each scan also compares the characters it consumed with the value's length, and `scanOklchChannels()` anchors with `\z`, which a trailing newline does not satisfy.
+A hex value is three or six hex digits and nothing else, and each `oklch()` channel is a number with at most one dot, so `#0d948` and `oklch(. . .)` throw, while the hue may be negative, as CSS allows.
 So `#0d9488zz`, `rgb(13,148,136); }` and `1,2,3 junk` throw rather than come back as written, and an alpha (`rgb(13 148 136 / 50%)`, `oklch(0.6 0.1 185 / 50%)`) throws instead of being dropped, since no conversion carries one.
 
 ### `generateV3Palette()` is not ported

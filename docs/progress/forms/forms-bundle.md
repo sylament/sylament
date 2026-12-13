@@ -77,7 +77,9 @@ Every controller builds per file, and the `select` engine builds to `dist/utils/
 ### Collapsed state is written only for an item whose key survives a load
 
 A random-uuid item's key differs at the next load, so an entry stored under it can never be read back and is never removed.
-The [item partial](../../../packages/forms/templates/partials/Repeater/index.html.twig) therefore renders `data-sylament--forms--repeater-persistable` on an item of a persisting repeater only when its key is stable: a relationship item (a `record-` key), a positional key (`generateUuidUsing(false)`) or one a `generateUuidUsing()` closure mints.
+The [item partial](../../../packages/forms/templates/partials/Repeater/index.html.twig) therefore renders `data-sylament--forms--repeater-persistable` on an item of a persisting repeater only when its key is stable.
+In a relationship repeater only a record's key (`record-`) is stable, because an unsaved item, whatever minted its key, reloads under a `record-` key after a save and is gone without one.
+Otherwise a positional key (`generateUuidUsing(false)`) or one a `generateUuidUsing()` closure mints is stable.
 The controller's `#setCollapsed()` writes storage only for an item carrying the marker; the read in `#stamp()` is unchanged.
 Filament writes for every item, so its storage fills with entries nothing reads.
 

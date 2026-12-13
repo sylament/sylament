@@ -198,6 +198,8 @@ describe('bounds', function (): void {
             ->and($this->renderSchemaComponent(DateTimePicker::make('at')->date(false)->minDate('08:00')))
             ->toContainElement('input[name="at"][type="time"][min="08:00:00"]:not([max])')
             ->and($this->renderSchemaComponent(DateTimePicker::make('at')))
+            ->toContainElement('input[name="at"]:not([min]):not([max])')
+            ->and($this->renderSchemaComponent(DateTimePicker::make('at')->minDate('')->maxDate(' ')))
             ->toContainElement('input[name="at"]:not([min]):not([max])');
     });
 

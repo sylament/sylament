@@ -2157,8 +2157,9 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
     }
 
     /**
-     * Whether the key an item renders under is the same on the next page load: a
-     * record's identity, a positional key, or one a generateUuidUsing() closure mints.
+     * Whether the key an item renders under is the same on the next page load: in a
+     * relationship repeater only a record's identity, otherwise a positional key or one
+     * a generateUuidUsing() closure mints.
      */
     private function hasStableItemKey(string $itemKey): bool
     {

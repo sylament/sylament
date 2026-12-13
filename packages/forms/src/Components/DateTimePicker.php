@@ -22,6 +22,7 @@ use Sylament\Schemas\State\Casts\Contracts\StateCast;
 use Sylament\Schemas\State\Casts\DateTimeStateCast;
 use Sylament\Schemas\State\RecordTarget;
 
+use function Sylament\Support\blank;
 use function Sylament\Support\filled;
 
 class DateTimePicker extends Field implements Contracts\HasAffixes
@@ -369,7 +370,7 @@ class DateTimePicker extends Field implements Contracts\HasAffixes
 
     private function getBoundaryAttribute(?string $date): ?string
     {
-        if ($date === null) {
+        if (blank($date)) {
             return null;
         }
 

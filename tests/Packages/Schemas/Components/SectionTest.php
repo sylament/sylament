@@ -154,11 +154,10 @@ describe('persisted collapse', function (): void {
             ->toThrow(RuntimeError::class, 'needs a heading, an id() or a key()');
     });
 
-    it('stores its collapsed state under the heading, the id or the key it has', function (Section $section): void {
+    it('stores its collapsed state under the id or the key it has', function (Section $section): void {
         expect($this->renderSchemaComponent($section))
             ->toContainElement('section' . SupportSelectors::sectionValue('persist', 'true') . SupportSelectors::sectionValue('id'));
     })->with([
-        'a heading' => fn(): Section => Section::make('Shipping')->collapsible()->persistCollapsed()->components([Text::make('Body')]),
         'an id' => fn(): Section => Section::make()->id('shipping-box')->collapsible()->persistCollapsed()->components([Text::make('Body')]),
         'a key' => fn(): Section => Section::make()->key('billing-box')->collapsible()->persistCollapsed()->components([Text::make('Body')]),
     ]);

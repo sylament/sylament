@@ -135,7 +135,7 @@ Both are recorded in [renames.md](../renames.md).
 
 ### A persisted collapsible section with no heading, id or key is refused at render
 
-Filament stores a persisted section's state under its key, which a blank heading leaves empty, so every such section shares the one storage key `section--isCollapsed`, and its [Sections](../../../vendor/filament/schemas/docs/03-sections.md) page only tells the developer to set `id()` when the section has no heading.
+Filament stores a persisted section's state under its id, which a blank heading leaves empty, so every such section shares one storage key (`filament:section:collapsed:` in Filament, `section--isCollapsed` here), and its [Sections](../../../vendor/filament/schemas/docs/03-sections.md) page only asks the developer to set `id()` when the section has no heading or shares one.
 `getExtraTemplateData()` throws a `LogicException` when `shouldPersistCollapsed()` and `isCollapsible()` hold, `isAside()` does not, and `getId()` is blank, so the configuration fails at its first render instead of sharing a key across sections.
 An aside section cannot collapse, so it stores nothing and needs no key.
 Two sections that share a heading still share a key, and the guard does not see it.

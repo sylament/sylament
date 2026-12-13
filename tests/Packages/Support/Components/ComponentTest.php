@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use ReflectionMethod;
 use Sylament\Schemas\Components\Html;
 use Sylament\Support\Components\Component;
 use Sylament\Tests\Fixtures\Schemas\EnvironmentHtml;

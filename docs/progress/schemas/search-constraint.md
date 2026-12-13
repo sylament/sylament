@@ -52,7 +52,8 @@ A search the cast cannot serve takes `searchable(query:)` on the column, which h
 `like()` doubles `!` and prefixes `[`, `%` and `_` with `!` in the term before it wraps the term in `%…%`, and the comparison carries `ESCAPE '!'`, so searching `a_c` matches `a_c` and not `abc`, and searching `%` matches the rows that hold a percent sign.
 That is Filament's `generate_search_pattern()` with its `!` escape on a supported driver, which `apply_search_constraint()` pairs with `escape '!'`, and every search site reaches it through this method: a table's column and global search, `Select`, `AttachAction`, `AssociateAction`, a relation search through tables' `RelationConstraint` and the panels' global search.
 The `[` is escaped because SQL Server reads it as the start of a character class, which `ESCAPE` also covers.
+Oracle and DB2 refuse an escape character before anything but `%`, `_` or itself, and read `[` as itself, so on those two platforms `like()` leaves `[` unescaped.
 The escape is applied before the case fold, and the folded arm lowers the escaped term, which leaves `!` untouched.
-Filament's backslash form for a driver it does not support has no counterpart, because every platform Doctrine runs `LIKE … ESCAPE` on.
+Filament's backslash form for a driver it does not support has no counterpart, because every platform Doctrine supports takes `LIKE … ESCAPE`.
 The term is a bound parameter either way, so the escape decides what a character matches and not whether the query is safe.
 A search that needs a wildcard takes `searchable(query:)` on the column, which hands the closure the builder, or `searchUsing()` on the table, which replaces the whole assembly.

@@ -18,13 +18,15 @@ use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
+use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
  * A product table titled by name whose rows and toolbar delete: the plain `delete` of each,
  * `keep` and `skip` replacing the row's delete with a `using()` that answers false or true
  * and deletes nothing, and `handBuilt`, a bulk delete built with `new` rather than by the
- * container, given the translator and the icon manager its texts and icons need and no manager registry.
+ * container, given the translator and the icon manager its texts and icons need and no manager registry;
+ * with `cloned` set, the plain bulk delete is a clone of the action built, the one the table mounts.
  */
 #[AsLiveComponent(name: 'Tables:DeletingProductTable', template: '@Fixtures/tables/table-with-modals.html.twig')]
 class DeletingProductTable implements InteractsWithActions, InteractsWithTable
@@ -32,6 +34,9 @@ class DeletingProductTable implements InteractsWithActions, InteractsWithTable
     use DefaultActionTrait;
     use HasActions;
     use HasTable;
+
+    #[LiveProp]
+    public bool $cloned = false;
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
@@ -66,7 +71,7 @@ class DeletingProductTable implements InteractsWithActions, InteractsWithTable
                     }),
             ])
             ->toolbarActions([
-                DeleteBulkAction::make(),
+                $this->cloned ? DeleteBulkAction::make()->getClone() : DeleteBulkAction::make(),
                 $this->buildByHand(),
             ]);
     }

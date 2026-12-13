@@ -1,8 +1,6 @@
 <?php
 
 declare(strict_types=1);
-
-use Sylament\Actions\DetachAction;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Schemas\Identity\RecordKey;
@@ -15,7 +13,6 @@ use Sylament\Tests\Fixtures\Entity\InvoiceLine;
 use Sylament\Tests\Fixtures\Entity\LineManifest;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
 use Sylament\Tests\Fixtures\Entity\Plant;
-use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\Terrace;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\AttachableRelationTable;
@@ -129,14 +126,14 @@ it("refuses a one-to-many the mapping forbids dissociating with the association 
         ->and($this->reload($row)->garden?->id)->toBe($this->kew->id);
 });
 
-it('heads a clone of the action with the record bound to the clone, not the one it was cloned from', function (): void {
-    $this::getContainer();
-    $this->seed($first = new Product('First'), $second = new Product('Second'));
+it('is headed by its own record and detaches that record, as a clone of the action mounted on a row', function (): void {
+    $tester = $this->createLiveComponent(AttachableRelationTable::class, AttachableRelationTable::props($this->entityManager(), $this->kew, 'plants', variants: ['cloned']))
+        ->mountAction(TestAction::make('detach')->table($this->rock));
 
-    $original = DetachAction::make()->recordTitleAttribute('name')->record($this->reload($first));
-    $clone = $original->getClone();
-    $clone->record($this->reload($second));
+    expect($tester->render()->crawler()->filter(SupportSelectors::MODAL_HEADING)->text())->toBe('Detach Rock');
 
-    expect((string) $original->getModalHeading())->toBe('Detach First')
-        ->and((string) $clone->getModalHeading())->toBe('Detach Second');
+    $tester->callMountedAction()->assertNotified('Detached');
+
+    expect(($this->plantsOf)($this->kew))->toBe(['Moss'])
+        ->and(($this->plantsOf)($this->wisley))->toBe(['Rock']);
 });

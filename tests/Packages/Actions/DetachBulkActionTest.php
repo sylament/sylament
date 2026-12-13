@@ -1,8 +1,6 @@
 <?php
 
 declare(strict_types=1);
-
-use Sylament\Actions\DetachBulkAction;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Schemas\Identity\RecordKey;
@@ -216,13 +214,13 @@ it('refuses a table that declares no relationship', function (): void {
         ->and(($this->plantsOf)($this->kew))->toBe(['Fern', 'Moss', 'Rock']);
 });
 
-it('heads a clone of the action with the plural label of the clone, not the action it was cloned from', function (): void {
-    $this::getContainer();
+it('is headed by its own plural label and detaches the selection, as a clone of the action mounted on the toolbar', function (): void {
+    $tester = ($this->table)(['cloned'])->selectTableRecords([$this->rock, $this->moss])->mountAction(TestAction::make('detach')->table()->bulk());
 
-    $original = DetachBulkAction::make()->recordLabel('widget')->pluralRecordLabel('widgets');
-    $clone = $original->getClone();
-    $clone->pluralRecordLabel('gadgets');
+    expect($tester->render()->crawler()->filter(SupportSelectors::MODAL_HEADING)->text())->toBe('Detach selected Plants');
 
-    expect((string) $original->getModalHeading())->toBe('Detach selected Widgets')
-        ->and((string) $clone->getModalHeading())->toBe('Detach selected Gadgets');
+    $tester->callMountedAction()->assertNotified('Detached');
+
+    expect(($this->plantsOf)($this->kew))->toBe(['Fern'])
+        ->and(($this->plantsOf)($this->wisley))->toBe(['Rock']);
 });

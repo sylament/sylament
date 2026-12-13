@@ -1,8 +1,6 @@
 <?php
 
 declare(strict_types=1);
-
-use Sylament\Actions\AttachAction;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Forms\Validation\RequiredValue;
@@ -76,6 +74,20 @@ describe('over a garden', function (): void {
                 ->assertHasFormErrors(['recordId' => RequiredValue::class]);
 
             expect(($this->plantsOfKew)())->toBe(['Moss', 'Rock']);
+        });
+    });
+
+    describe('a clone of the action', function (): void {
+        it('is headed and footed as itself and attaches through itself, not through the action it was cloned from', function (): void {
+            $tester = ($this->table)(['cloned'])->mountAction(TestAction::make('attach')->table());
+            $modal = $tester->render()->crawler();
+
+            expect($modal->filter(SupportSelectors::MODAL_HEADING)->text())->toBe('Attach Plant')
+                ->and($modal->filter(SupportSelectors::MODAL_FOOTER_ACTIONS)->each(static fn(Crawler $button): string => $button->text()))->toBe(['Attach', 'Attach & attach another', 'Cancel']);
+
+            $tester->fillForm(['recordId' => (string) $this->fern->id])->callMountedAction();
+
+            expect(($this->plantsOfKew)())->toBe(['Fern', 'Moss', 'Rock']);
         });
     });
 
@@ -350,15 +362,4 @@ describe('a composite submission longer than one statement holds', function (): 
             ->toThrow(LogicException::class, 'The action [attach] was asked to attach a record its select never offered')
             ->and($this->reload($manifest)->tariffBands)->toHaveCount(0);
     });
-});
-
-it('heads a clone of the action and offers its footer through the clone, not the action it was cloned from', function (): void {
-    $this::getContainer();
-
-    $original = AttachAction::make()->recordLabel('widget');
-    $clone = $original->getClone();
-    $clone->recordLabel('gadget');
-
-    expect((string) $original->getModalHeading())->toBe('Attach Widget')
-        ->and((string) $clone->getModalHeading())->toBe('Attach Gadget');
 });

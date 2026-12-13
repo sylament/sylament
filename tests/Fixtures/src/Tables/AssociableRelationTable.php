@@ -45,7 +45,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * steps instead of writing (`recordingAssociate` and `recordingBulk` record
  * what they were handed, `partialBulk` reports all but one record done), the bulk read
  * (`noFetch`), the rows (`arrayRecords` lists plain arrays) and the relationship itself
- * (`queryOnly` lists every target through `query()` and declares none).
+ * (`queryOnly` lists every target through `query()` and declares none) and the actions (`cloned` registers a
+ * clone of each, the one the table mounts, so a closure that captured its action runs on the original).
  */
 #[AsLiveComponent(name: 'Tables:AssociableRelationTable', template: '@Fixtures/tables/table-with-modals.html.twig')]
 class AssociableRelationTable implements InteractsWithActions, InteractsWithSchemas, InteractsWithTable
@@ -135,7 +136,7 @@ class AssociableRelationTable implements InteractsWithActions, InteractsWithSche
                 TextColumn::make($this->titleAttribute ?? 'id'),
             ])
             ->headerActions([$this->associateAction()])
-            ->recordActions([DissociateAction::make()])
+            ->recordActions([$this->has('cloned') ? DissociateAction::make()->getClone() : DissociateAction::make()])
             ->toolbarActions([$this->dissociateBulkAction()]);
 
         if ($this->has('tableTitleClosure')) {
@@ -226,7 +227,7 @@ class AssociableRelationTable implements InteractsWithActions, InteractsWithSche
             });
         }
 
-        return $action;
+        return $this->has('cloned') ? $action->getClone() : $action;
     }
 
     private function dissociateBulkAction(): DissociateBulkAction
@@ -247,7 +248,7 @@ class AssociableRelationTable implements InteractsWithActions, InteractsWithSche
             });
         }
 
-        return $action;
+        return $this->has('cloned') ? $action->getClone() : $action;
     }
 
     private function title(object $record): string

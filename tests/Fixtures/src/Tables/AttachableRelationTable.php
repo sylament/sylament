@@ -44,7 +44,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * instead of writing (`recordingAttach` and `recordingBulk` record what they were handed,
  * `partialBulk` reports all but one record done), the bulk read (`noFetch`), the rows
  * (`arrayRecords` lists plain arrays) and the relationship itself (`queryOnly` lists every
- * target through `query()` and declares none).
+ * target through `query()` and declares none) and the actions (`cloned` registers a clone of each,
+ * the one the table mounts, so a closure that captured its action runs on the original).
  */
 #[AsLiveComponent(name: 'Tables:AttachableRelationTable', template: '@Fixtures/tables/table-with-modals.html.twig')]
 class AttachableRelationTable implements InteractsWithActions, InteractsWithSchemas, InteractsWithTable
@@ -134,7 +135,7 @@ class AttachableRelationTable implements InteractsWithActions, InteractsWithSche
                 TextColumn::make($this->titleAttribute ?? 'id'),
             ])
             ->headerActions([$this->attachAction()])
-            ->recordActions([DetachAction::make()])
+            ->recordActions([$this->has('cloned') ? DetachAction::make()->getClone() : DetachAction::make()])
             ->toolbarActions([$this->detachBulkAction()]);
 
         if ($this->has('tableTitleClosure')) {
@@ -220,7 +221,7 @@ class AttachableRelationTable implements InteractsWithActions, InteractsWithSche
             });
         }
 
-        return $action;
+        return $this->has('cloned') ? $action->getClone() : $action;
     }
 
     private function detachBulkAction(): DetachBulkAction
@@ -239,7 +240,7 @@ class AttachableRelationTable implements InteractsWithActions, InteractsWithSche
             });
         }
 
-        return $action;
+        return $this->has('cloned') ? $action->getClone() : $action;
     }
 
     /**

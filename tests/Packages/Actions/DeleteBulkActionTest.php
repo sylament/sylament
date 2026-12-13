@@ -43,6 +43,21 @@ describe('the trigger and its confirmation', function (): void {
             ->toContainButtons(SupportSelectors::MODAL_FOOTER_ACTIONS, ['Cancel', 'Delete']);
     });
 
+    it('is headed by its own plural label and deletes the selection, as a clone of the action mounted on the toolbar', function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $rug = new Product('Rug'));
+
+        $tester = $this->createLiveComponent(DeletingProductTable::class, ['cloned' => true])
+            ->selectTableRecords([$lamp, $vase])
+            ->mountAction(TestAction::make('delete')->table()->bulk());
+
+        expect($tester->render()->crawler())->toContainElement(SupportSelectors::MODAL_HEADING, 'Delete selected Products');
+
+        $tester->callMountedAction()
+            ->assertNotified('Deleted')
+            ->assertCanSeeTableRecords([$rug])
+            ->assertCanNotSeeTableRecords([$lamp, $vase]);
+    });
+
     it('is headed by the bare verb with no table to name its records', function (): void {
         expect($this->createLiveComponent(TablelessBulkHost::class)->mountAction('deleteSelected')->render()->crawler())
             ->toContainElement(SupportSelectors::MODAL_HEADING, 'Delete selected');
@@ -269,15 +284,4 @@ describe('the by-key arm', function (): void {
         'a records() table' => fn(): array => [RecordsLaneDeletingTable::class, TestAction::make('deleteByKey')->table()->bulk(), 'The action [deleteByKey] deletes selected records by key, which needs a [query()] table.'],
         'an action outside its host table' => fn(): array => [ByKeyDeletingProductTable::class, 'loose', 'The action [loose] deletes selected records by key, which only a table can supply.'],
     ]);
-});
-
-it('heads a clone of the action with the plural label of the clone, not the action it was cloned from', function (): void {
-    $this::getContainer();
-
-    $original = DeleteBulkAction::make()->recordLabel('widget')->pluralRecordLabel('widgets');
-    $clone = $original->getClone();
-    $clone->pluralRecordLabel('gadgets');
-
-    expect((string) $original->getModalHeading())->toBe('Delete selected Widgets')
-        ->and((string) $clone->getModalHeading())->toBe('Delete selected Gadgets');
 });

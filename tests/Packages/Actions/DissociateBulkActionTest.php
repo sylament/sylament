@@ -1,8 +1,6 @@
 <?php
 
 declare(strict_types=1);
-
-use Sylament\Actions\DissociateBulkAction;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tests\Fixtures\Actions\Selectors;
@@ -59,6 +57,17 @@ describe('over a garden', function (): void {
 
             return $names;
         };
+    });
+
+    it('is headed by its own plural label and dissociates the selection, as a clone of the action mounted on the toolbar', function (): void {
+        $tester = ($this->table)(['cloned'])->selectTableRecords([$this->bramble, $this->thistle])->mountAction(TestAction::make('dissociate')->table()->bulk());
+
+        expect($tester->render()->crawler()->filter(SupportSelectors::MODAL_HEADING)->text())->toBe('Dissociate selected Seedlings');
+
+        $tester->callMountedAction()->assertNotified('Dissociated');
+
+        expect(($this->seedlingsOf)($this->kew))->toBe(['Nettle'])
+            ->and($this->reload($this->bramble)->garden)->toBeNull();
     });
 
     it('puts a danger "Dissociate selected" with the x-mark in the toolbar, confirmed in a modal headed by the plural label, with the x-mark and a "Dissociate" submit', function (): void {
@@ -373,14 +382,3 @@ it("evicts what it nulls by key from the second-level cache, so the owner's cach
         }, ['Alpha', 'Beta', 'Gamma'])];
     }, 'stand'],
 ]);
-
-it('heads a clone of the action with the plural label of the clone, not the action it was cloned from', function (): void {
-    $this::getContainer();
-
-    $original = DissociateBulkAction::make()->recordLabel('widget')->pluralRecordLabel('widgets');
-    $clone = $original->getClone();
-    $clone->pluralRecordLabel('gadgets');
-
-    expect((string) $original->getModalHeading())->toBe('Dissociate selected Widgets')
-        ->and((string) $clone->getModalHeading())->toBe('Dissociate selected Gadgets');
-});

@@ -301,7 +301,7 @@ The example writes each receipt to the field's disk under a random name.
 
 | Method | What it does |
 | --- | --- |
-| `storeFiles()` | Passes `false` to skip the field's store step, leaving each upload on the temporary storage. |
+| `storeFiles()` | Passes `false` to skip the field's store step: your code receives each upload as a `TemporaryUploadedFile` on the temporary storage, which you store yourself. |
 | `getUploadedFileUsing()` | Returns the name, size, type and URL the field shows for a stored path, or `null` to show nothing for it. |
 | `fetchFileInformation()` | Passes `false` to stop the field from asking the storage for each stored file's size and type, and from checking that it exists. |
 

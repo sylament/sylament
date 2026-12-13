@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Actions\Testing\Testable;
 use Sylament\Forms\Components\FileUpload;
+use Sylament\Forms\Uploads\TemporaryUploadedFile;
 use Sylament\Forms\Uploads\TemporaryUploads;
 use Sylament\Support\Filesystem\FilesystemRegistry;
 use Sylament\Tests\Fixtures\Forms\FileUploadFixtures;
@@ -173,11 +174,43 @@ describe('saveUploadedFiles()', function (): void {
         $tester = FileUploadFixtures::upload($this->createLiveComponent(SavingUploadForm::class), 'held', 'k1', FileUploadFixtures::file('pixel.png'));
         $token = $tester->component()->data['held']['k1'];
 
+        $held = $tester->component()->getSchema('form')->getState()['held'];
         $tester->call('save');
 
-        expect($this->savedUploadState()['held'])->toBe($token)
+        expect($held)->toBeInstanceOf(TemporaryUploadedFile::class)
+            ->and($held->getClientOriginalName())->toBe('pixel.png')
+            ->and($this->savedUploadState()['held'])->toBe($token)
             ->and(FileUploadFixtures::temporaryFiles($this->primary))->toHaveCount(2)
             ->and(FileUploadFixtures::storedFiles($this->primary))->toBe([]);
+    });
+
+    it('hands a TemporaryUploadedFile per upload to the schema read while it stores no files, leaving the token in raw state', function (): void {
+        $tester = $this->createLiveComponent(SavingUploadForm::class);
+        FileUploadFixtures::upload($tester, 'held', 'k1', FileUploadFixtures::file('pixel.png', 'Photo.png'));
+        FileUploadFixtures::upload($tester, 'heldMany', 'k2', FileUploadFixtures::file('pixel.png', 'One.png'));
+        FileUploadFixtures::upload($tester, 'heldMany', 'k3', FileUploadFixtures::file('wide.png', 'Two.png'));
+        $token = $tester->component()->data['held']['k1'];
+
+        $state = $tester->component()->getSchema('form')->getState();
+        $again = $tester->component()->getSchema('form')->getState();
+
+        expect($state['held'])->toBeInstanceOf(TemporaryUploadedFile::class)
+            ->and($state['held']->getClientOriginalName())->toBe('Photo.png')
+            ->and($state['heldMany'])->toHaveCount(2)
+            ->and($state['heldMany'][0])->toBeInstanceOf(TemporaryUploadedFile::class)
+            ->and(array_map(static fn(TemporaryUploadedFile $file): string => $file->getClientOriginalName(), $state['heldMany']))->toBe(['One.png', 'Two.png'])
+            ->and($again['held'])->toBeInstanceOf(TemporaryUploadedFile::class)
+            ->and($tester->component()->data['held']['k1'])->toBe($token)
+            ->and(FileUploadFixtures::storedFiles($this->primary))->toBe([]);
+    });
+
+    it('drops a token that resolves to nothing and passes a stored path through while it stores no files', function (): void {
+        $tester = $this->createLiveComponent(SavingUploadForm::class)
+            ->fillForm(['heldMany' => ['stored/path.png', 'sylament-file:forged:nothing.bin']]);
+
+        $state = $tester->component()->getSchema('form')->getState();
+
+        expect($state['heldMany'])->toBe(['stored/path.png']);
     });
 
     it('hands the stored set to the reorder callback only while the field is reorderable, read through its closure', function (): void {
@@ -566,7 +599,7 @@ describe('storeFileNamesIn()', function (): void {
             ->and($saved['album'])->toHaveCount(2)
             ->and($saved['albumNames'])->toBe([$saved['album'][0] => 'One.png', $saved['album'][1] => 'Two.png'])
             ->and(array_keys($saved))->toEqualCanonicalizing([
-                'document', 'documentName', 'rooted', 'preserved', 'named', 'private', 'moved', 'elsewhere', 'held',
+                'document', 'documentName', 'rooted', 'preserved', 'named', 'private', 'moved', 'elsewhere', 'held', 'heldMany',
                 'discarded', 'replaced', 'nameless', 'album', 'albumNames', 'ordered', 'unordered', 'details',
             ]);
     });

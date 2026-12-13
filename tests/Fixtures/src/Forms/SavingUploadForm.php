@@ -22,7 +22,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * state in the request's {@see HookLog}, as {@see FileUploadFixtures::savedState()} reads it:
  * under a `/docs` directory keeping its name at `documentName`, at the storage root, under the
  * client's name, under a generated name, privately, by a move, on `secondary.storage` though
- * asked to move, not at all, through no store step, through a store step of its own, under a
+ * asked to move, not at all (single and multiple), through no store step, through a store step of its own, under a
  * generator that names nothing, as a multiple field keeping its names at `albumNames`, reordered
  * by a callback that records, under a reorder callback a closure turns off, and inside a
  * `details` group keeping its name by a string path and by a closure. `mount()` fills the form
@@ -71,6 +71,7 @@ class SavingUploadForm implements InteractsWithSchemas
                 FileUpload::make('moved')->moveFiles(),
                 FileUpload::make('elsewhere')->disk('secondary.storage')->moveFiles(),
                 FileUpload::make('held')->storeFiles(false),
+                FileUpload::make('heldMany')->multiple()->storeFiles(false),
                 FileUpload::make('discarded')->saveUploadedFileUsing(null),
                 FileUpload::make('replaced')->saveUploadedFileUsing(static fn(TemporaryUploadedFile $file): string => 'replaced/' . $file->getClientOriginalName()),
                 FileUpload::make('nameless')->getUploadedFileNameForStorageUsing(static fn(): string => ''),

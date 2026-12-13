@@ -56,7 +56,7 @@ The storage seam itself is support's [`FilesystemRegistry`](../support/filesyste
 | `getCustomVisibility()` | [`getCustomVisibility()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | skipped | — | [diverges](#visibility-defers-to-the-storage-and-a-private-file-never-falls-through-to-a-public-url) |
 | [`preserveFilenames()` / `shouldPreserveFilenames()`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`preserveFilenames()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | — |
 | [`moveFiles()` / `shouldMoveFiles()`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`moveFiles()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [semantics](#the-store-step-moves-on-one-storage-and-streams-across-two) |
-| [`storeFiles()` / `shouldStoreFiles()`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`storeFiles()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | — |
+| [`storeFiles()` / `shouldStoreFiles()`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`storeFiles()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [semantics](#storefilesfalse-hands-your-code-a-temporaryuploadedfile-per-upload) |
 | [`fetchFileInformation()` / `shouldFetchFileInformation()`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`fetchFileInformation()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | — |
 | [`storeFileNamesIn()` / `getFileNamesStatePath()` / `storeFileName()` / `removeStoredFileName()` / `getStoredFileNames()`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`BaseFileUpload`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [semantics](#the-filename-map-keeps-filaments-resolved-vs-raw-asymmetry) |
 | [`getStateToDehydrate()`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`getStateToDehydrate()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | — |
@@ -195,6 +195,15 @@ A storage failure is **not** swallowed: `UnableToWriteFile` and `UnableToMoveFil
 
 Deleting the temporary file is what makes the store pass a **commit**, and it is the reason a state *read* must never reach a `beforeStateDehydrated` hook: the pass can run only once per held file, and a second run resolves the same token against a temporary file that is gone, drops the entry, and leaves the field null.
 A repeater item's per-render state snapshot would do exactly that to a nested file field if it ran the hooks, which is why it does not — [schema.md](../schemas/schema.md#getstatesnapshot-never-runs-the-beforestatedehydrated-hooks) carries the reasoning.
+
+### `storeFiles(false)` hands your code a `TemporaryUploadedFile` per upload
+
+With `storeFiles(false)` the store pass returns early, as in Filament, and `getStateToDehydrate()` resolves the value instead: each token goes through `TemporaryUploads::resolve()` against the field's own state path, giving one `TemporaryUploadedFile` per upload (one for a single field).
+A string that is not a token, a path already on the storage, passes through, and a token that resolves to nothing is dropped, as the store pass drops it.
+That method is the read a schema's `getState()`, `getData()`, an action's `$data` and the record write all take, so each of them receives the files.
+Raw state and the render keep their tokens and nothing is written back, and the read deletes nothing, so a second read resolves again.
+The temporary file lives until the sweep, and storing it is the application's job.
+`TemporaryUploads` stays `@internal`: no page owes it, because the application only ever receives the file.
 
 ### The filename map keeps Filament's resolved-vs-raw asymmetry
 

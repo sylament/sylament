@@ -1339,10 +1339,19 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
     }
 
     /**
+     * While the field stores no files, each token in the dehydrated value is resolved against the
+     * field's own state path into a {@see TemporaryUploadedFile}: a token that resolves to nothing
+     * is dropped and a plain string, a path already on the storage, passes through. Raw state keeps
+     * its tokens and nothing is deleted, so a second read resolves again.
+     *
      * @return array<string, mixed>
      */
     public function getStateToDehydrate(mixed $state): array
     {
+        if (! $this->shouldStoreFiles()) {
+            $state = $this->resolveTemporaryUploads($state);
+        }
+
         $state = parent::getStateToDehydrate($state);
 
         $fileNamesStatePath = $this->getFileNamesStatePath();
@@ -1352,6 +1361,38 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
         }
 
         return $state;
+    }
+
+    private function resolveTemporaryUploads(mixed $state): mixed
+    {
+        if (blank($state)) {
+            return $state;
+        }
+
+        $statePath = (string) $this->getStatePath();
+        $resolved = [];
+
+        foreach (wrap($state) as $fileKey => $rawFile) {
+            $file = is_string($rawFile) ? $rawFile : null;
+
+            if (blank($file)) {
+                continue;
+            }
+
+            if (! TemporaryUploads::isToken($file)) {
+                $resolved[$fileKey] = $file;
+
+                continue;
+            }
+
+            $upload = $this->getTemporaryUploads()->resolve($file, $statePath);
+
+            if ($upload instanceof TemporaryUploadedFile) {
+                $resolved[$fileKey] = $upload;
+            }
+        }
+
+        return $resolved;
     }
 
     /**

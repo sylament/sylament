@@ -197,7 +197,7 @@ Its action arm copies each action and action group through its own `getClone()` 
 ### `getState()` validates without a prepareForValidation mutation layer
 
 Both of Filament's container reads are ported: `getState(bool $shouldCallHooksBefore = true, ?Closure $afterValidate = null)` runs `validate()` on entry (throwing [`ValidationException`](can-be-validated.md) before any dehydration), and `getStateSnapshot()` is the validation-free variant.
-Of the machinery Filament wraps around its validate call, one piece is ported and two are not.
+Of the machinery Filament wraps around its validate call, two pieces are ported and one is not.
 
 The mutation layer is ported as a flat-map walk rather than Livewire's nested rewrite: `Schema::mutateStateForValidation(array $state): array` takes the `absolutePath => value` map the runner has just read, walks the components child-schemas-first (`withActions: false, withHidden: true`, skipping `isNeitherDehydratedNorValidated()`), and hands each path the map holds to the owning component's own [`mutateStateForValidation()`](component.md#the-mutatestateforvalidation-members-mutate-the-runners-copy-of-one-path).
 [`validateSchema()`](interacts-with-schemas.md) calls it between reading every path and validating any of them, so a mutated value is what both the presence gate and the validator see.

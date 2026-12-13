@@ -132,7 +132,7 @@ A leaf path of `$after` — a value that is no array, or an empty array — is *
 A path is **covered** when a record path equals it or is its dotted ancestor, so a subtree owner speaks for everything beneath it, `null` over a relationship repeater's whole `items` included.
 What follows:
 
-- a key the state already held — a client's own, a `storeFileNamesIn()` sibling — is never answered, whatever the hook does to it, so a client can never force the refusal; it stays unwritten;
+- a key the state already held — a `storeFileNamesIn()` sibling, or a client's own beneath a declared array field — is never answered, whatever the hook does to it, so a client can never force the refusal; it stays unwritten;
 - an overwrite of a mapped key is never answered;
 - a key a hidden or `dehydrated(false)` component maps is covered **and written**, since the map carries it and the hook put it back in the state;
 - a key added inside a relationship repeater's item is covered by the owner and still dropped, since the owner writes the item paths its template declares — recorded;
@@ -230,7 +230,7 @@ So the two failure modes of one call differ: a state failure leaves the record u
 ### A hook-added key no component maps is refused, where Eloquent writes or drops it
 
 Filament's write seams hand `$data` to Eloquent — `new $model` and `fill()`, `$record->update($data)` — and `Model::fill()` decides per key: a fillable key is written (an unknown column then fails at `save()`), an unfillable one is dropped in silence, unless the application turned on `preventSilentlyDiscardingAttributes()` or `shouldBeStrict()` or left the model wholly guarded — then it is a `MassAssignmentException`, *Add fillable property [house, year] …*.
-The record path map plays `$fillable` here, and the toolkit takes the strict branch, unconditionally, and only for the keys a **hook** added: `getState()` keeps a key a client typed that no component declares, where Filament's prunes to the keys its validation answered ([schema.md](schema.md#getstate-validates-without-a-prepareforvalidation-mutation-layer)), so refusing every unmapped key would let a client force the refusal.
+The record path map plays `$fillable` here, and the toolkit takes the strict branch, unconditionally, and only for the keys a **hook** added: the state a hook is handed is the baseline, and `getState()` keeps only the keys a component declares, as Filament's prune does ([schema.md](schema.md#getstate-validates-without-a-prepareforvalidation-mutation-layer)), so a client's key is never in it and no client can force the refusal.
 The message lists the paths comma-separated, as Eloquent's does.
 
 Permanent.

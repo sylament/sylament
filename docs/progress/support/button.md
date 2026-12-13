@@ -106,7 +106,7 @@ A caller that hand-writes `sy-outlined` without passing `:outlined` gets the out
 
 ### A disabled anchor drops its href
 
-Filament withholds `href` from a disabled anchor only when the control has a tooltip, and adds `tabindex="0"` there so the tooltip stays hoverable.
+Filament withholds `href` from a disabled anchor only when the control has a tooltip, where Button and IconButton also add `tabindex="0"` so the tooltip stays hoverable.
 Without a tooltip a disabled `<a>` keeps its `href` and its place in the tab order, and only the stylesheet's `pointer-events-none` stops the pointer, so Enter still follows it; Filament's action renderers, in contrast, drop the `href` of a disabled url action.
 Sylament drops it always: `Button`, `Link`, `IconButton`, `Badge` and `DropdownItem` write `href` only when the tag is `a` and the control is not disabled, so a disabled link renders `<a aria-disabled="true" class="… sy-disabled">` with no `href`, which neither the pointer nor the keyboard follows.
 An action renders through these tags, so a disabled url action takes the same shape.

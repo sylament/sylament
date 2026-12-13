@@ -30,6 +30,14 @@ it('hides its label from view and keeps it as the accessible name', function (Cl
     'a link, as an aria-label' => [fn(): Action => Action::make('send')->link(), SupportSelectors::LINK, ''],
 ]);
 
+it('draws a hidden badge label as visually hidden text, not as the badge label', function (): void {
+    $hidden = $this->renderViewComponent(Action::make('send')->badge()->hiddenLabel());
+
+    expect($hidden)->toContainElement(SupportSelectors::BADGE . ' .sy-sr-only', 'Send')
+        ->and($hidden->filter(SupportSelectors::BADGE_LABEL_CONTAINER . ', ' . SupportSelectors::BADGE_LABEL))->toHaveCount(0)
+        ->and($this->renderViewComponent(Action::make('send')->badge()))->toContainElement(SupportSelectors::BADGE . ' ' . SupportSelectors::BADGE_LABEL, 'Send');
+});
+
 it('translates a label given as a message', function (): void {
     expect($this->renderViewComponent(Action::make('archive')->label(t('trigger.label', [], 'fixtures-actions'))))
         ->toContainElement(Selectors::TRIGGER, 'Archive (translated)');

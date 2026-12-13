@@ -60,14 +60,19 @@ trait InteractsWithSelectedRecords
 
     /**
      * The same selection as a query, for a bulk action that writes without
-     * hydrating. It mints no counters itself — the row count is the write's
-     * answer, and a report counts the selection's keys on its first need, so a
-     * write that removes rows from the selection calls `getTotalSelectedRecordsCount()`
-     * (or reads the records) before it writes.
+     * hydrating. It counts the selection's keys when it hands the query out, or
+     * at the first report or `getTotalSelectedRecordsCount()`, whichever comes
+     * first, so a write that removes rows from the selection still reports
+     * against the selection it started from. Counting never changes what
+     * `getSelectedRecords()` returns.
      */
     public function getSelectedRecordsQuery(): QueryBuilder
     {
-        return $this->getSelectedRecordsHost()->getSelectedTableRecordsQuery($this->shouldFetchSelectedRecords());
+        $host = $this->getSelectedRecordsHost();
+
+        $this->countSelectedRecordsOnce();
+
+        return $host->getSelectedTableRecordsQuery($this->shouldFetchSelectedRecords());
     }
 
     /**
@@ -92,7 +97,9 @@ trait InteractsWithSelectedRecords
 
     /**
      * Counts the selection by its keys, once, so a report made by a body that
-     * never read the records still has a total to measure against. An action
+     * never read the records still has a total to measure against. The host
+     * keeps the keys apart from the records it hands to a fetching read, so
+     * counting never changes what `getSelectedRecords()` receives. An action
      * that does not access the selection has none to count, and reports against
      * zero.
      */

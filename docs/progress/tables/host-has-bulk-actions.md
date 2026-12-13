@@ -11,7 +11,7 @@ owns:
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`HasBulkActions` — the three selection props, `isTableRecordSelected()`, `hasSelectedTableRecords()`, `getSelectedTableRecords()`, `getSelectedTableRecordsQuery()`, `getAllSelectableTableRecordKeys()`, `getAllSelectableTableRecordsCount()`, `selectAllTableRecords()`, `deselectAllTableRecords()`](../../../packages/tables/src/Concerns/HasBulkActions.php) | [`Concerns\HasBulkActions`](../../../vendor/filament/tables/src/Concerns/HasBulkActions.php) | in progress | — | [detail](#the-selection-memo-keys-on-nothing-and-survives-a-record-flush) · [diverges](#the-selection-is-server-canonical-and-re-derived-on-every-read) · [diverges](#a-composite-selection-larger-than-one-batch-is-read-in-batches) · [semantics](#a-selection-outlives-a-page-and-a-sort-and-not-a-filter-or-a-search) · [diverges](#deselectalltablerecords-clears-the-server-state-where-filaments-only-dispatches-an-event) · [diverges](#select-all-across-pages-is-a-state-writing-live-action-not-an-answered-call) · [semantics](#select-all-plucks-one-key-per-record-off-a-fetch-joined-query) |
+| [`HasBulkActions` — the three selection props, `isTableRecordSelected()`, `hasSelectedTableRecords()`, `getSelectedTableRecords()`, `getSelectedTableRecordsQuery()`, `getAllSelectableTableRecordKeys()`, `getAllSelectableTableRecordsCount()`, `selectAllTableRecords()`, `deselectAllTableRecords()`](../../../packages/tables/src/Concerns/HasBulkActions.php) | [`Concerns\HasBulkActions`](../../../vendor/filament/tables/src/Concerns/HasBulkActions.php) | in progress | — | [detail](#the-selection-memos-key-on-the-fetch-flag-alone-and-survive-a-record-flush) · [diverges](#the-selection-is-server-canonical-and-re-derived-on-every-read) · [diverges](#a-composite-selection-larger-than-one-batch-is-read-in-batches) · [semantics](#a-selection-outlives-a-page-and-a-sort-and-not-a-filter-or-a-search) · [diverges](#deselectalltablerecords-clears-the-server-state-where-filaments-only-dispatches-an-event) · [diverges](#select-all-across-pages-is-a-state-writing-live-action-not-an-answered-call) · [semantics](#select-all-plucks-one-key-per-record-off-a-fetch-joined-query) |
 | [Grouped selection — `getGroupedSelectableTableRecordKeys()`](../../../packages/tables/src/Concerns/HasBulkActions.php), the group checkbox | [`Concerns\HasBulkActions`](../../../vendor/filament/tables/src/Concerns/HasBulkActions.php) | done | — | [grouping.md](grouping.md#the-whole-universe-arm-costs-one-query-per-group-on-the-page) · [diverges](grouping.md#both-selection-lanes-key-through-getstringkey-where-filaments-records-lane-reads-the-column-raw) |
 | The `$chunkSize` argument of `getSelectedTableRecords()` / `getSelectedTableRecordsQuery()` | [`Concerns\HasBulkActions`](../../../vendor/filament/tables/src/Concerns/HasBulkActions.php) | skipped | — | [bulk-action.md](../actions/bulk-action.md#chunking-is-not-ported) |
 | The `maxSelectableRecords` cap on the resolved selection | [`Concerns\HasBulkActions`](../../../vendor/filament/tables/src/Concerns/HasBulkActions.php) | blocked | the table's `maxSelectableRecords()` setting | [has-actions.md](has-actions.md#a-selection-cap-waits-for-one-meaning-across-both-universes) |
@@ -20,12 +20,13 @@ owns:
 
 ## Details
 
-### The selection memo keys on nothing and survives a record flush
+### The selection memos key on the fetch flag alone and survive a record flush
 
 Filament's `getSelectedTableRecords()` memoises against the selected keys, the deselected keys, the tracking flag, `$shouldFetchSelectedRecords` and `$chunkSize`, and re-resolves when any of them differs ([`HasBulkActions.php:291-308`](../../../vendor/filament/tables/src/Concerns/HasBulkActions.php)); `flushCachedTableRecords()` clears it ([`HasRecords.php:356-357`](../../../vendor/filament/tables/src/Concerns/HasRecords.php)).
-The port's `$cachedSelectedTableRecords` is returned whenever it is set ([`HasBulkActions.php:78-79`](../../../packages/tables/src/Concerns/HasBulkActions.php)) and cleared only by `selectAllTableRecords()` and `deselectAllTableRecords()`, and `flushCachedTableRecords()` leaves it ([`HasTable.php:192-197`](../../../packages/tables/src/Concerns/HasTable.php)).
-So a second read in one request with the other fetch flag returns the first read's shape, and a read after a write that flushed the page returns the selection resolved before it.
-Next step: key the memo on the three selection props and the fetch flag, clear it in `flushCachedTableRecords()`, and pin both with a case.
+The port keeps two memos, `$cachedSelectedTableRecords` for a fetching read and `$cachedSelectedTableRecordKeys` for a read of the keys, each returned whenever it is set.
+Only `selectAllTableRecords()` and `deselectAllTableRecords()` clear them, and `flushCachedTableRecords()` leaves both ([`HasTable.php:192-197`](../../../packages/tables/src/Concerns/HasTable.php)).
+So a read of the keys never hands a fetching read its shape, or the reverse, and a read after a write that flushed the page returns the selection resolved before it.
+Next step: key each memo on the three selection props, clear both in `flushCachedTableRecords()`, and pin it with a case.
 
 ### Selectability by one query waits on the table's `selectableRecordsQuery()` setting
 
@@ -91,10 +92,9 @@ Laravel gives Filament that for free — its grammar compiles `whereKeyNot([])` 
 Because that arm never hydrates, the selectability callback has nowhere to run afterwards, so it runs **first**: the query is cloned, walked, filtered through `isRecordSelectable()`, and the surviving keys are added as a second `IN (…)`.
 Filament's `constrainQueryToSelectableTableRecords()` does the same, and without it a DQL bulk delete would happily delete rows the table refuses to let the user select — the client is the only source of keys on that path.
 
-The resolved set is memoised in `$cachedSelectedTableRecords` for the rest of the request, and the two mutators (`selectAllTableRecords()`, `deselectAllTableRecords()`) null it, so a same-request read after a clear sees the clear.
+The resolved set is memoised for the rest of the request, a fetching read in `$cachedSelectedTableRecords` and a read of the keys in `$cachedSelectedTableRecordKeys`, and the two mutators (`selectAllTableRecords()`, `deselectAllTableRecords()`) null both, so a same-request read after a clear sees the clear.
 Filament's memo is keyed on the selection props, the fetch flag and the chunk size, and `flushCachedTableRecords()` clears it ([`HasBulkActions.php:291-308`](../../../vendor/filament/tables/src/Concerns/HasBulkActions.php), [`HasRecords.php:356-357`](../../../vendor/filament/tables/src/Concerns/HasRecords.php)).
-The port's memo is keyed on nothing: call it once fetching and once not in the same request and the second call returns the first call's shape — records where keys were asked for, or the reverse ([detail](#the-selection-memo-keys-on-nothing-and-survives-a-record-flush)).
-No shipped caller does, since an action reads its selection once.
+The port's memos are keyed on the fetch flag alone, so a read of the keys, such as the count a bulk action takes of its selection, never fills the memo a fetching read returns ([detail](#the-selection-memos-key-on-the-fetch-flag-alone-and-survive-a-record-flush)).
 
 Two of Filament's moves are deliberately absent from the query.
 It applies `applySortingToTableQuery()` to the selected-records query; ours does not, because the ordering changes no membership and the non-fetch arm's builder is handed to a bulk action that may turn it into a DQL `DELETE`, which an `ORDER BY` would make invalid.

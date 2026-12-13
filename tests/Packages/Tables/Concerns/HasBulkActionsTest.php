@@ -381,7 +381,7 @@ describe('grouped selection', function (): void {
 });
 
 describe('a selection over several identifier fields', function (): void {
-    it('reads a selection larger than one batch in batches of 500 keys, each record once, a malformed key dropped, and its query in one statement', function (Closure $lines): void {
+    it('reads a selection larger than one batch in batches of 500 keys, each record once, a malformed key dropped, and its query in one statement after the action counted the selection in batches', function (Closure $lines): void {
         $seeded = $lines(501);
         $this->seed(...$seeded);
 
@@ -395,7 +395,7 @@ describe('a selection over several identifier fields', function (): void {
         $tester->callAction(TestAction::make('count')->table()->bulk());
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['queried 501 rows'])
-            ->and(array_values(array_map(static fn(string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([1004]);
+            ->and(array_values(array_map(static fn(string $sql): int => mb_substr_count($sql, '?'), preg_grep('/ WHERE /', $this->statementsRun()))))->toBe([1000, 4, 1004]);
 
         $this->createLiveComponent(BatchedSelectionLineTable::class, ['lineClass' => $seeded[0]::class])
             ->selectTableRecords(array_slice($seeded, 0, 2))

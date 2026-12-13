@@ -116,7 +116,7 @@ It waits on schemas building a partial-render mechanism, and is low priority unt
 ### No table-cache flush runs before a selected-records action mounts or is called
 
 Filament's `mountAction()` and `callMountedAction()` call `flushCachedTableRecords()` on a `HasTable` host before an action that `hasCanAccessSelectedRecords()` runs ([`InteractsWithActions`](../../../vendor/filament/actions/src/Concerns/InteractsWithActions.php)), and that flush clears the cached selected records too ([`HasRecords::flushCachedTableRecords()`](../../../vendor/filament/tables/src/Concerns/HasRecords.php)), so `mountUsing()` and `action()` each resolve the selection against the records as they stand.
-The port flushes only in [`callMountedAction()`](../../../packages/actions/src/Concerns/HasActions.php)'s `finally`, and its [`flushCachedTableRecords()`](../tables/has-table.md) leaves `$cachedSelectedTableRecords` set.
+The port flushes only in [`callMountedAction()`](../../../packages/actions/src/Concerns/HasActions.php)'s `finally`, and its [`flushCachedTableRecords()`](../tables/has-table.md) leaves both selection memos, `$cachedSelectedTableRecords` and `$cachedSelectedTableRecordKeys`, set.
 So a modal-less action whose `mountUsing()` changes a selected record's selectability runs `action()` over the selection `mountUsing()` resolved, in the same request.
 **Next step:** flush before the mount and before the call for an action that accesses selected records, once `flushCachedTableRecords()` also clears the selected-records memo, which the tables trail owns.
 

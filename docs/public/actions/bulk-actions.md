@@ -52,9 +52,11 @@ The preview binds the table to the posts.
 ## Reporting the records the action could not process
 
 `reportBulkProcessingFailure()` counts one selected record as failed, and you call it on the action once per record your code could not process.
-The action counts the selected records the first time your code reports or calls `getTotalSelectedRecordsCount()`, so a closure that reports need not read `$records`.
-A closure that deletes through `$recordsQuery` calls `getTotalSelectedRecordsCount()` before it writes.
-A count taken after the write counts only the selected rows that are left.
+The action counts the selected records when it hands out `$recordsQuery`, or when your code first reports or calls `getTotalSelectedRecordsCount()`.
+A closure that reports need not read `$records`.
+A closure that deletes through `$recordsQuery` reports against the selection as it was before the delete.
+Handing out `$recordsQuery` costs one query for the selected keys.
+Counting never changes the `$records` the action hands your closure.
 
 An action that reported a failure ends as a failure.
 The action then sends its failure notification in place of the success one, as [Action features](actions.md#sending-a-failure-notification) explains.

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\DeleteBulkAction;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Notifications\Notification;
 use Sylament\Tests\Fixtures\Actions\Selectors;
@@ -94,6 +95,24 @@ describe('the fetching arm', function (): void {
             ->callAction(TestAction::make('delete')->table()->bulk())
             ->assertNotified(Notification::make()->danger()->title('Failed to delete 2 records')->persistent())
             ->assertCanSeeTableRecords([$lamp, $vase]);
+    });
+
+    it('deletes the selected records after a before() hook counted the selection', function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $rug = new Product('Rug'));
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+        DeleteBulkAction::configureUsing(static function (DeleteBulkAction $action): void {
+            $action->before(static function (DeleteBulkAction $action): void {
+                $action->getTotalSelectedRecordsCount();
+            });
+        });
+
+        $this->createLiveComponent(DeletingProductTable::class, client: $client)
+            ->selectTableRecords([$lamp, $vase])
+            ->callAction(TestAction::make('delete')->table()->bulk())
+            ->assertNotified('Deleted')
+            ->assertCanSeeTableRecords([$rug])
+            ->assertCanNotSeeTableRecords([$lamp, $vase]);
     });
 
     it('toasts a failure for rows that are no records it can remove', function (): void {

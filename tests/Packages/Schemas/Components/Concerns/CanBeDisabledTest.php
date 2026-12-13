@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
+use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Tests\Fixtures\Schemas\OperationForm;
 use Sylament\Tests\Fixtures\Schemas\StateForm;
 
@@ -50,5 +51,27 @@ describe('saved state', function (): void {
         expect($tester->component()->getSchema('form')->getStateSnapshot())
             ->toHaveKey('title', 'Kept')
             ->not->toHaveKey('locked');
+    });
+});
+
+describe('state', function (): void {
+    it("leaves a disabled component's fields out of the state, and still validates them", function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(
+            TextInput::make('order_note'),
+            Section::make('Company')->disabled()->components([TextInput::make('company')->required()]),
+        );
+        $host->data = ['order_note' => 'Call first', 'company' => 'Acme'];
+
+        expect($schema->getState())->toBe(['order_note' => 'Call first']);
+
+        $host->data = ['order_note' => 'Call first', 'company' => ''];
+
+        try {
+            $schema->getState();
+            $this->fail('The disabled section did not validate its field.');
+        } catch (ValidationException $validationException) {
+            expect($validationException->getErrors())->toHaveKey('data.company');
+        }
     });
 });

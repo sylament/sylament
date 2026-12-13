@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Forms\Components\TextInput;
+use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\NoteForm;
 use Sylament\Tests\Fixtures\Schemas\ProfileForm;
@@ -62,6 +63,24 @@ describe('getState', function (): void {
         $state = '{"author":{"name":"Ada"},"stamp":"committed","greeting":"Hello Ada","subject":null}';
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(["validated: {$state}", "state: {$state}"]);
+    });
+});
+
+describe('getState of a disabled root schema', function (): void {
+    it('answers nothing, still validates first, and hands nothing to the validated callback', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(TextInput::make('title')->required())->disabled();
+        $host->data = ['title' => 'Kept'];
+        $handed = null;
+
+        expect($schema->getState(afterValidate: static function (array $state) use (&$handed): void {
+            $handed = $state;
+        }))->toBe([])
+            ->and($handed)->toBe([]);
+
+        $host->data = ['title' => ''];
+
+        expect(static fn(): array => $schema->getState())->toThrow(ValidationException::class);
     });
 });
 

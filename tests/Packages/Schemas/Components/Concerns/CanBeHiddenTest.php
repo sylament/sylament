@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Components\Text;
+use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Tests\Fixtures\Schemas\OperationForm;
 use Sylament\Tests\Fixtures\Schemas\Selectors;
 use Symfony\Component\DomCrawler\Crawler;
@@ -30,6 +32,46 @@ describe('hidden and visible', function (): void {
         expect($render)
             ->toContainElement(Selectors::TEXT, 'Shown')
             ->and($render->filter(Selectors::TEXT)->count())->toBe(1);
+    });
+});
+
+describe('state', function (): void {
+    it('neither validates nor returns the fields of a hidden component, where a shown one does both', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(
+            TextInput::make('order_note'),
+            Section::make('Shipping')->hidden()->components([TextInput::make('street')->required()]),
+        );
+        $host->data = ['order_note' => 'Leave at door', 'street' => ''];
+
+        expect($schema->getState())->toBe(['order_note' => 'Leave at door']);
+
+        $shownHost = $this->validatingRecordMappingHost();
+        $shown = $shownHost->mapping(
+            TextInput::make('order_note'),
+            Section::make('Shipping')->components([TextInput::make('street')->required()]),
+        );
+        $shownHost->data = ['order_note' => 'Leave at door', 'street' => ''];
+
+        expect(static fn(): array => $shown->getState())->toThrow(ValidationException::class);
+    });
+
+    it("drops a hidden component's field even when the field keeps its state when hidden, unless the component itself does", function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $dropped = $host->mapping(
+            Section::make('Shipping')->hidden()->components([TextInput::make('street')->required()->dehydratedWhenHidden()]),
+        );
+        $host->data = ['street' => ''];
+
+        expect($dropped->getState())->toBe([]);
+
+        $keptHost = $this->validatingRecordMappingHost();
+        $kept = $keptHost->mapping(
+            Section::make('Shipping')->hidden()->dehydratedWhenHidden()->components([TextInput::make('street')->required()]),
+        );
+        $keptHost->data = ['street' => 'Main 1'];
+
+        expect($kept->getState())->toBe(['street' => 'Main 1']);
     });
 });
 

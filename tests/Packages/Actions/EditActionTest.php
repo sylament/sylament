@@ -101,6 +101,19 @@ describe('the modal', function (): void {
             ->and($this->reload($lamp))->toBeRecord(name: 'Vase');
     });
 
+    it('leaves its record unchanged when its schema is disabled, whatever the client wrote into the fields', function (): void {
+        $this->seed($lamp = new Product('Lamp'));
+
+        $this->createLiveComponent(RecordActionsHost::class)
+            ->call('mountAction', ['name' => 'editLocked', 'context' => ['recordKey' => (string) $lamp->id]])
+            ->assertSchemaStateSet(['name' => 'Lamp'])
+            ->fillForm(['name' => 'Vase'])
+            ->callMountedAction()
+            ->assertNotified('Saved');
+
+        expect($this->reload($lamp))->toBeRecord(name: 'Lamp');
+    });
+
     it('fills from and saves a record bound by its key through a clone of the action', function (): void {
         $this->seed($lamp = new Product('Lamp'));
 

@@ -7,6 +7,8 @@ description: Render one of the Live Component's own schemas in place inside anot
 [Component features](components.md) explains the names every schema component has.
 
 `EmbeddedSchema` renders the schema object itself and not a copy, so the fields inside keep their state paths and their state.
+Hiding an `EmbeddedSchema` only stops it rendering the schema.
+`getState()` on that schema still checks its fields and returns their values, so hide the fields themselves to leave them out.
 
 Create one with `EmbeddedSchema::make()` and the name of a schema the Live Component declares, as [Rendering a schema in a Live Component](../live-components/schemas.md#declaring-the-components-schemas) explains.
 The example declares a `form` schema of two fields and a `page` schema that places the embedded form in a Contact details section.

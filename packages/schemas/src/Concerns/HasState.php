@@ -191,6 +191,14 @@ trait HasState
     {
         $this->validate();
 
+        if ($this->isRoot() && $this->isDisabled()) {
+            if ($afterValidate instanceof Closure) {
+                $afterValidate([]);
+            }
+
+            return [];
+        }
+
         $state = $this->assembleDehydratedState($shouldCallHooksBefore);
 
         if ($afterValidate instanceof Closure) {

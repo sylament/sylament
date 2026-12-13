@@ -43,7 +43,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * A host with no table and no record of its own, carrying the record actions a test mounts
  * by name: creates over `CappedHeadline` and the key-shaped entities, creates that join the
  * first seeded owner's collection through their own `relationship()`, an edit and a view
- * bound by `recordKey` to a `Product`, a create naming no record class, and the variants
+ * bound by `recordKey` to a `Product`, an edit of one whose schema is disabled, a create naming no record class, and the variants
  * each case needs. It answers `createCloned` (over `LighthouseLog`, recording what its
  * `after()` received) and `editProductCloned` as clones of the actions it built. It routes
  * the `CappedHeadline` actions named `linked…` to a page, answers the `CappedHeadline` keyed
@@ -300,6 +300,13 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
         return EditAction::make('editProduct')
             ->recordTitleAttribute('name')
             ->schema([TextInput::make('name')]);
+    }
+
+    public function editLockedAction(): EditAction
+    {
+        return EditAction::make('editLocked')
+            ->schema([TextInput::make('name')])
+            ->disabledSchema();
     }
 
     public function editProductClonedAction(): EditAction

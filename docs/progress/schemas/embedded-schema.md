@@ -18,7 +18,7 @@ Its template is [`partials/EmbeddedSchema/index.html.twig`](../../../packages/sc
 | --- | --- | --- | --- | --- |
 | [`make(string $name)`](../../../packages/schemas/src/Components/EmbeddedSchema.php) | [`make()` / `__construct()`](../../../vendor/filament/schemas/src/Components/EmbeddedSchema.php) | done | — | [diverges](#the-constructor-argument-arrives-through-the-setter) |
 | [`name()` / `getName()`](../../../packages/schemas/src/Components/EmbeddedSchema.php) | [`name()` / `getName()`](../../../vendor/filament/schemas/src/Components/EmbeddedSchema.php) | done | — | — |
-| [The partial's `sy_render_component()` emission](../../../packages/schemas/templates/partials/EmbeddedSchema/index.html.twig) | [`toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/EmbeddedSchema.php) | done | — | [semantics](#the-partial-renders-the-schema-object-not-the-name) · [semantics](#embedding-a-schema-that-is-already-on-the-page-duplicates-its-ids) |
+| [The partial's `sy_render_component()` emission](../../../packages/schemas/templates/partials/EmbeddedSchema/index.html.twig) | [`toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/EmbeddedSchema.php) | done | — | [semantics](#the-partial-renders-the-schema-object-not-the-name) · [semantics](#embedding-a-schema-that-is-already-on-the-page-duplicates-its-ids) · [semantics](#hiding-an-embeddedschema-only-stops-its-render) |
 
 ## Semantics
 
@@ -35,6 +35,12 @@ So a page that embeds a schema it *also* renders in place emits every id in that
 The edit page's own edit modal ([panels](../panels/edit-record.md#the-edit-pages-own-edit-modal-is-the-page-form-itself)) is that shape: the modal is a magnified view of the form behind it, and it is the component's only consumer in the bundles.
 Embedding a schema the page does *not* otherwise render costs nothing.
 Filament has the same shape and no id scope to fix it with.
+
+### Hiding an EmbeddedSchema only stops its render
+
+The embed renders the host's root schema object and holds no state of its own, so `hidden()` drops that render and nothing else.
+The schema is still validated and returned whole by its own `getState()`, because the host decides when it calls that.
+To leave fields out of the state, hide the fields in the schema.
 
 ## Divergences
 

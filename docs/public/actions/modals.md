@@ -243,6 +243,7 @@ The preview binds the table to the blog's posts.
 ## Disabling the form's fields
 
 `disabledSchema()` disables every field of the modal's form, the steps of a wizard included, and Submit still validates.
+The action then receives no data: `$data` is empty.
 The example draws a Review link on each post, and its modal shows the post's title and status in fields the user cannot change.
 
 <Example name="actions/modals/disabled-schema" record="Post" />

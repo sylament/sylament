@@ -59,6 +59,12 @@ describe('declaring', function (): void {
             ->and($field(StepwiseActionHost::class, 'onboard', 'name')->attr('disabled'))->toBeNull();
     });
 
+    it('hands its action no data when its schema is disabled, whatever the client wrote into the fields', function (): void {
+        $this->createLiveComponent(SchemaDeclarationHost::class)->mountAction('locked')->fillForm(['title' => 'Forced'])->callMountedAction();
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['locked: []']);
+    });
+
     it('wraps its modal in a form its Submit submits, or without one puts the call on Submit itself', function (): void {
         expect($this->createLiveComponent(SchemaDeclarationHost::class)->mountAction('listed')->render()->crawler()->filter(Selectors::mountedModal(0)))
             ->toContainElement('form' . SupportSelectors::MODAL_WINDOW . Selectors::liveParameter('action', 'callMountedAction') . ' ' . SupportSelectors::MODAL_FOOTER . ' button[type="submit"]:not([data-action])', 'Submit');

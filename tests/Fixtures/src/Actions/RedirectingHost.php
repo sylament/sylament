@@ -13,7 +13,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 /**
  * A host whose actions redirect after they run to `/home` unless they name a URL of their
  * own: `onward` names one for its success, `retry` fails and names one for its failure,
- * and `stay` fails and names none, which the host has no default for.
+ * and `stay` fails and names none, which the host has no default for; `steer` redirects
+ * itself to `/target` from its closure.
  */
 #[AsLiveComponent(name: 'Actions:RedirectingHost', template: '@Fixtures/actions/RedirectingHost.html.twig')]
 class RedirectingHost implements InteractsWithActions
@@ -43,6 +44,11 @@ class RedirectingHost implements InteractsWithActions
         return Action::make('stay')
             ->successRedirectUrl('/never')
             ->action(static fn(Action $action) => $action->failure());
+    }
+
+    public function steerAction(): Action
+    {
+        return Action::make('steer')->action(static fn(Action $action) => $action->redirect('/target'));
     }
 
     public function getDefaultActionSuccessRedirectUrl(Action $action): string

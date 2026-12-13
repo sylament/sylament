@@ -39,7 +39,9 @@ trait CanRedirect
     public function dispatchSuccessRedirect(): static
     {
         $url = $this->evaluate($this->successRedirectUrl)
-            ?? $this->getLiveComponentOrNull()?->getDefaultActionSuccessRedirectUrl($this);
+            ?? ($this->pendingRedirectUrl === null
+                ? $this->getLiveComponentOrNull()?->getDefaultActionSuccessRedirectUrl($this)
+                : null);
 
         if (filled($url)) {
             $this->redirect($url);
@@ -51,7 +53,9 @@ trait CanRedirect
     public function dispatchFailureRedirect(): static
     {
         $url = $this->evaluate($this->failureRedirectUrl)
-            ?? $this->getLiveComponentOrNull()?->getDefaultActionFailureRedirectUrl($this);
+            ?? ($this->pendingRedirectUrl === null
+                ? $this->getLiveComponentOrNull()?->getDefaultActionFailureRedirectUrl($this)
+                : null);
 
         if (filled($url)) {
             $this->redirect($url);

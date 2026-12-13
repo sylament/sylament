@@ -14,7 +14,7 @@ owns:
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`CanClose`](../../../packages/actions/src/Concerns/CanClose.php) (`close()` / `shouldClose()` / `hasClose()`) | [`Concerns/CanClose.php`](../../../vendor/filament/actions/src/Concerns/CanClose.php) | done | — | [diverges](#string-click-handlers-are-live-action-names-and-close-dismisses-client-side) |
+| [`CanClose`](../../../packages/actions/src/Concerns/CanClose.php) (`close()` / `shouldClose()` / `hasClose()`) | [`Concerns/CanClose.php`](../../../vendor/filament/actions/src/Concerns/CanClose.php) | done | — | [diverges](#string-click-handlers-are-live-action-names-and-close-dismisses-client-side) · [semantics](#close-acts-only-inside-a-modal-or-a-notification) |
 | [`action()`](../../../packages/actions/src/Concerns/HasAction.php) | [`Concerns/HasAction.php`](../../../vendor/filament/actions/src/Concerns/HasAction.php) | done | — | [diverges](#string-click-handlers-are-live-action-names-and-close-dismisses-client-side) |
 | [`getAction()`](../../../packages/actions/src/Concerns/HasAction.php) (for `getActionFunction()`) | [`Concerns/HasAction.php`](../../../vendor/filament/actions/src/Concerns/HasAction.php) | done | — | [diverges](#string-click-handlers-are-live-action-names-and-close-dismisses-client-side) |
 | [`getClientClickHandler()`](../../../packages/actions/src/Concerns/HasAction.php) (the string arm of `getLivewireClickHandler()`) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [diverges](#string-click-handlers-are-live-action-names-and-close-dismisses-client-side) |
@@ -37,6 +37,10 @@ All five trigger templates read the getter for their whole live click binding, t
 The guard is load-bearing: [`getModalSubmitAction()`](../../../packages/actions/src/Concerns/CanOpenModal.php) gives a form-wrapped action `->submit(name)->action(null)`, so without it the trigger falls through its click cascade to the `mountAction` default and every confirm click fires a second live request, `mountAction('submit')`, naming an action that does not exist, alongside the form's own `callMountedAction`.
 The close arm is outside the gate in both codebases: Filament keeps it on a separate `x-on:click`, the port on its own `data-action` token.
 The explicit override serves callers whose click lives on the markup around the action, such as [`CheckboxList`](../forms/checkbox-list.md#the-bulk-toggle-actions-render-but-never-dispatch)'s two bulk-toggle links, Filament's own `livewireClickHandlerEnabled(false)` shape.
+
+### `close()` acts only inside a modal or a notification
+
+Outside both, its trigger binds no controller, so the click does nothing; `close()` still outranks the mount, so `action()` never runs.
 
 ## Divergences
 

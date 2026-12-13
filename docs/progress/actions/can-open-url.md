@@ -11,7 +11,7 @@ owns:
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`url()` / `openUrlInNewTab()` / `getUrl()` / `hasUrl()` / `shouldOpenUrlInNewTab()`](../../../packages/actions/src/Concerns/CanOpenUrl.php) | [`Concerns/CanOpenUrl.php`](../../../vendor/filament/actions/src/Concerns/CanOpenUrl.php) | done | — | [semantics](#an-explicit-modal-suppresses-the-url-modal-content-alone-does-not) · [semantics](#geturl-falls-back-to-the-hosts-default-url-through-the-nullable-accessor) · [semantics](action.md#a-disabled-url-action-renders-its-link-without-an-href) |
+| [`url()` / `openUrlInNewTab()` / `getUrl()` / `hasUrl()` / `shouldOpenUrlInNewTab()`](../../../packages/actions/src/Concerns/CanOpenUrl.php) | [`Concerns/CanOpenUrl.php`](../../../vendor/filament/actions/src/Concerns/CanOpenUrl.php) | done | — | [semantics](#an-explicit-modal-suppresses-the-url-modal-content-alone-does-not) · [semantics](#geturl-falls-back-to-the-hosts-default-url-through-the-nullable-accessor) · [semantics](action.md#a-disabled-url-action-renders-its-link-without-an-href) · [diverges](#url-refuses-a-confirmation-it-can-never-show) |
 | `hasShouldOpenUrlInNewTab()` | [`Concerns/CanOpenUrl.php`](../../../vendor/filament/actions/src/Concerns/CanOpenUrl.php) | skipped | — | [diverges](#hasshouldopenurlinnewtab-is-not-ported-because-only-the-fast-path-renderers-read-it) |
 | `postToUrl()` / `shouldPostToUrl()` / `hasShouldPostToUrl()` | [`Concerns/CanOpenUrl.php`](../../../vendor/filament/actions/src/Concerns/CanOpenUrl.php) | skipped | — | [diverges](#post-to-url-support-is-not-ported) |
 
@@ -32,6 +32,16 @@ Precedence is Filament's: an explicit `url()` never consults the host, and the `
 Pinned by a render on a host that answers the hook for one action name only.
 
 ## Divergences
+
+### `url()` refuses a confirmation it can never show
+
+A link navigates without opening a modal, so `requiresConfirmation()` on an action with a `url()` and no explicit `modal()` never shows.
+Filament renders the link and drops the confirmation; [`sy_render_action()`](actions-bundle.md#the-bundle-registers-a-sy_render_action-twig-extension-which-filament-has-no-counterpart-for) throws a `LogicException` naming the action at its first render, with the two fixes: drop `requiresConfirmation()`, or drop `url()` and redirect after the confirmation with `successRedirectUrl()`.
+The check is configuration only: it reads the stored flags, evaluates no closure, and fires only when the developer's own chain calls `requiresConfirmation()` with a literal `true` after `make()` returned.
+A confirmation that `setUp()` or a `configureUsing()` closure sets (inside `configure()`) is never refused, so `Action::configureUsing(fn (Action $action) => $action->requiresConfirmation())` keeps rendering links, and a later `requiresConfirmation(false)` clears the check.
+A closure `requiresConfirmation(fn () => …)` is not checked, because its answer may depend on the record.
+`modal()` makes the action a button that opens its modal, so the check does not apply; `modalHeading()` alone still renders a link, as [the explicit-modal entry](#an-explicit-modal-suppresses-the-url-modal-content-alone-does-not) says.
+Pinned by a render on a host through `sy_render_action()`: the throw, the `modal()` button and the `configureUsing()` link.
 
 ### POST-to-url support is not ported
 

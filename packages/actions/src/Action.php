@@ -148,6 +148,11 @@ class Action extends ViewComponent
 
     protected ?Action $parentAction = null;
 
+    /**
+     * @internal memo: configure() has returned, so a call on the action is the developer's own
+     */
+    protected bool $isConfigured = false;
+
     public static function getDefaultName(): ?string
     {
         return null;
@@ -162,6 +167,15 @@ class Action extends ViewComponent
         $action->configure();
 
         return $action;
+    }
+
+    public function configure(): static
+    {
+        parent::configure();
+
+        $this->isConfigured = true;
+
+        return $this;
     }
 
     /**

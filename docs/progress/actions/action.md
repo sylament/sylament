@@ -97,7 +97,7 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 | [`CanBeMarkedAsRead`](../../../packages/actions/src/Concerns/CanBeMarkedAsRead.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) (`markAsRead()` and its five siblings) | in progress | — | [detail](#canbemarkedasread-carries-the-flags-nothing-reads-them-yet) |
 | [`CanBeOutlined`](../../../packages/actions/src/Concerns/CanBeOutlined.php) | [`Concerns/CanBeOutlined.php`](../../../vendor/filament/actions/src/Concerns/CanBeOutlined.php) | done | — | [button.md](../support/button.md#the-outlined-variant-is-selected-by-a-prop-and-by-a-second-policy-class) |
 | [`CanCallParentAction`](../../../packages/actions/src/Concerns/CanCallParentAction.php) | [`Concerns/CanCallParentAction.php`](../../../vendor/filament/actions/src/Concerns/CanCallParentAction.php) | done | — | [diverges](has-action.md#string-click-handlers-are-live-action-names-and-close-dismisses-client-side) |
-| [`CanRedirect`](../../../packages/actions/src/Concerns/CanRedirect.php) | [`Concerns/CanRedirect.php`](../../../vendor/filament/actions/src/Concerns/CanRedirect.php) | done | — | [diverges](#redirect-records-a-pending-url-instead-of-redirecting-the-host) |
+| [`CanRedirect`](../../../packages/actions/src/Concerns/CanRedirect.php) | [`Concerns/CanRedirect.php`](../../../vendor/filament/actions/src/Concerns/CanRedirect.php) | done | — | [diverges](#redirect-records-a-pending-url-instead-of-redirecting-the-host) · [diverges](#the-hosts-default-redirect-yields-to-a-redirect-the-closure-made) |
 | [`HasArguments`](../../../packages/actions/src/Concerns/HasArguments.php) | [`Concerns/HasArguments.php`](../../../vendor/filament/actions/src/Concerns/HasArguments.php) | done | — | — |
 | [`data()` / `mutateDataUsing()` / `resetData()` / `getData()` / `getRawData()`](../../../packages/actions/src/Concerns/HasData.php) | [`Concerns/HasData.php`](../../../vendor/filament/actions/src/Concerns/HasData.php) | done | — | [diverges](#data-checks-the-mutated-array-and-keeps-the-unmutated-one) |
 | `getValidatedData()` / `fillData()` | [`Concerns/HasData.php`](../../../vendor/filament/actions/src/Concerns/HasData.php) | todo | — | [detail](#hasdata-lacks-getvalidateddata-and-filldata) |
@@ -506,6 +506,13 @@ The port's [`redirect(string|Closure $url)`](../../../packages/actions/src/Conce
 `dispatchSuccessRedirect()` and `dispatchFailureRedirect()` resolve the action's own URL first and the host's [default-URL hooks](has-actions.md#the-getdefaultaction-host-override-hooks-are-ported-the-authorization-pair-deferred) second, through the nullable `getLiveComponentOrNull()` where Filament dereferences `getHasActionsLivewire()` unguarded, so a detached action dispatches nothing rather than failing.
 No `instanceof` re-check is written, because the accessor already returns the contract that carries both hooks, and one would be provably always true and fail level max.
 Pinned end to end through a live host: the action's own URL, else the host's, for a success and a failure.
+
+### The host's default redirect yields to a `redirect()` the closure made
+
+Filament's `redirect()` acts at once, so a URL the action's closure asked for is already the host's redirect when the outcome's redirect dispatches.
+The port's `redirect()` only records a [pending URL](#redirect-records-a-pending-url-instead-of-redirecting-the-host), so `dispatchSuccessRedirect()` and `dispatchFailureRedirect()` would otherwise overwrite it with the host's default URL.
+Both skip the host's default hook while a pending URL is set, and still let the action's own `successRedirectUrl()` or `failureRedirectUrl()` replace it.
+Pinned by a host whose default success URL is `/home` and whose action's closure calls `redirect('/target')`: the response goes to `/target`.
 
 ### The deprecated `hold()` and `withAttributes()` aliases are not ported
 

@@ -111,7 +111,8 @@ The helper resolves the name through the **surrounding live component's** `getAc
 An optional second parameter binds per-render arguments, `sy_render_action('delete', { id: 5 })`, through `HasMountableArguments`'s `__invoke()`, which Twig syntax cannot call directly: the bound instance is a clone, so the host-cached action stays argument-free, and the serialized `arguments` mount param reaches the trigger markup.
 The order is resolve, bind, hidden-check, so a visibility closure can read the bound arguments.
 A button whose method makes its action under another name (`disguisedAction()` returning `Action::make('remove')`) throws too, naming both names, because [`getAction()`](has-actions.md#getaction-answers-a-mismatched-action-uncached-where-filaments-answers-null) answers it for the render but a click mounts only an action under its own name, so the trigger would mount nothing; a link or any trigger with its click handler turned off renders, as Filament's never-mounted link does.
-The name check runs after resolving and before binding arguments and the hidden check.
+A link whose developer's own chain asks for a confirmation throws a `LogicException` as well, as [the `url()` entry](can-open-url.md#url-refuses-a-confirmation-it-can-never-show) says.
+The name and confirmation checks run after resolving and before binding arguments and the hidden check.
 A host template's `{{ sy_render_action('delete') }}` renders the host's resolved action, which a case pins.
 
 ### Asset registration is an AssetMapper prepend

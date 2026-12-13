@@ -61,7 +61,9 @@ trait InteractsWithSelectedRecords
     /**
      * The same selection as a query, for a bulk action that writes without
      * hydrating. It mints no counters itself — the row count is the write's
-     * answer, and a report counts the selection's keys on its first need.
+     * answer, and a report counts the selection's keys on its first need, so a
+     * write that removes rows from the selection calls `getTotalSelectedRecordsCount()`
+     * (or reads the records) before it writes.
      */
     public function getSelectedRecordsQuery(): QueryBuilder
     {

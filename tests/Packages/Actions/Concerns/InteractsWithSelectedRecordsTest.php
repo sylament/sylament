@@ -72,3 +72,52 @@ it('counts the selection when its body reports without reading the records', fun
         ->callAction(TestAction::make('count')->table()->bulk())
         ->assertNotified('2 of 3 done');
 });
+
+describe("a body that writes through the selection's query, then reports", function (): void {
+    $deleteThenReport = static function (bool $countFirst): void {
+        Action::configureUsing(static function (Action $action) use ($countFirst): void {
+            if ($action->getName() !== 'count') {
+                return;
+            }
+
+            $action
+                ->after(static function (BulkAction $action) use ($countFirst): void {
+                    if ($countFirst) {
+                        $action->getTotalSelectedRecordsCount();
+                    }
+
+                    $keys = array_column($action->getSelectedRecordsQuery()->select('product.id')->getQuery()->getArrayResult(), 'id');
+                    $manager = $action->getSelectedRecordsQuery()->getEntityManager();
+                    $manager->createQueryBuilder()->delete(Product::class, 'product')->where('product.id IN (:keys)')->setParameter('keys', $keys)->getQuery()->execute();
+
+                    $action->reportBulkProcessingSuccessfulRecordsCount(3);
+                })
+                ->successNotificationTitle('Deleted')
+                ->failureNotificationTitle(static fn(int $successCount, int $totalCount): string => "{$successCount} of {$totalCount} done");
+        });
+    };
+
+    it('counts the selection before the write when the body asks for the total first', function () use ($deleteThenReport): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $rug = new Product('Rug'));
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+        $deleteThenReport(true);
+
+        $this->createLiveComponent(SelectionReadingProductTable::class, client: $client)
+            ->selectTableRecords([$lamp, $vase, $rug])
+            ->callAction(TestAction::make('count')->table()->bulk())
+            ->assertNotified('Deleted');
+    });
+
+    it('finds no selection left to count when the write comes before the first report', function () use ($deleteThenReport): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $rug = new Product('Rug'));
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+        $deleteThenReport(false);
+
+        $this->createLiveComponent(SelectionReadingProductTable::class, client: $client)
+            ->selectTableRecords([$lamp, $vase, $rug])
+            ->callAction(TestAction::make('count')->table()->bulk())
+            ->assertNotified('3 of 0 done');
+    });
+});

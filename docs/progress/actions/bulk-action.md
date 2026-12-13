@@ -98,8 +98,10 @@ Landing the keyed buckets together with the [failure body](can-notify.md#the-fai
 ### A report counts the selection by its keys when the body never read it
 
 Filament mints `totalSelectedRecordsCount` and `successfulSelectedRecordsCount` only in `getSelectedRecords()`, so a body that reads the selection through `getSelectedRecordsQuery()`, or not at all, and then reports gets a notification such as `-1 of 0`.
-The port's report methods and `getTotalSelectedRecordsCount()` count the selection on their first need, once, from the table host's keys (`getSelectedTableRecords(false)`, so no entity is hydrated), and `getSelectedRecords()` marks the count as made.
+The port's report methods and `getTotalSelectedRecordsCount()` count the selection on their first need, once, from the table host's keys (`getSelectedTableRecords(false)`, so no entity is hydrated unless the table checks selectability, which hydrates each selected record to ask `isRecordSelectable()`), and `getSelectedRecords()` marks the count as made.
 Only an action that [accesses the selection](#the-two-record-readers-share-one-gate-and-one-message) counts: an ordinary action that reports a successful count reports against zero, as [can-notify.md](can-notify.md#the-warning-arm-also-needs-the-selected-records-access-flag) describes.
+A report from an action that accesses the selection also needs a table host, as the two readers do, and throws their `LogicException` on a host that is not one.
+The count is taken at the first report or `getTotalSelectedRecordsCount()` call, not at `getSelectedRecordsQuery()`, so a body that writes through the query and removes rows from the selection calls `getTotalSelectedRecordsCount()` before it writes; a report after the write counts what is left.
 The host caches the selection it read first whatever the fetch flag says, so a body that reports before it calls `getSelectedRecords()` reads back those keys instead of hydrated records.
 
 ### Chunking is not ported

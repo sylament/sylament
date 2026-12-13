@@ -11,7 +11,9 @@
             'data-model': component.getDataModel,
             value: component.getState ?? '',
             required: component.isMarkedAsRequired,
+            placeholder: component.getPlaceholder ?: false,
             disabled: component.isDisabled,
-        }, component.getAccessibilityAttributes, component.getExtraAttributes) }}>
+            autofocus: component.isAutofocused,
+        }, component.getAccessibilityAttributes) }}>
     </twig:SylamentSupport:InputWrapper>
 </twig:component>

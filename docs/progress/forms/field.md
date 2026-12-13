@@ -224,7 +224,7 @@ It is the seam through which a field names its **own** wrapper, never a route fo
 All of them but `Slider` are ported and none carries a `sy-fo-*-wrp` hook: each renders inside the shared field wrapper with no extra class, because the rule each hook carries in vendor is an inline-label arm that [waits on schemas' `HasInlineLabel`](styles.md#the-inline-label-arms-wait-on-schemas-hasinlinelabel), except `fi-fo-toggle-buttons-wrp`, which vendor's `repeater.css` also targets for its table layout.
 A hook arrives with the rule that needs it.
 
-The port puts neither setter on an inner element: the input wrapper takes no `extraAttributes()`, so the field wrapper `<div>` is the only element either setter reaches and one has to win.
+The port puts neither setter on an inner element: the input wrapper takes no `extraAttributes()`, so the field wrapper `<div>` is the only element either setter reaches, the maker's stub included, and one has to win.
 The port spells that as `sy_attrs()` source order, which is later-source-wins: `sy_attrs({class: [...]}, field.getExtraFieldWrapperAttributes, field.getExtraAttributes)`.
 `extraAttributes()` wins, because it keeps the per-component setter authoritative over the wrapper one, which is the relationship Filament expresses by putting it on the inner element.
 

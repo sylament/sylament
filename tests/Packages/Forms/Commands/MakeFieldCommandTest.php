@@ -69,6 +69,45 @@ it('generates a field that renders unedited inside its wrapper, bound to its sta
     expect($crawler)->toContainElement(Selectors::FIELD_WRAPPER . ' input[name="score"][value="4"][required][data-model][aria-describedby]');
 });
 
+it('generates a field whose input renders placeholder() and autofocus()', function (): void {
+    $this->makerTester(new MakeFieldCommand($this->templates))->execute(['name' => 'HintedRating'], ['interactive' => false]);
+    $this::getContainer()->get('twig.loader.native_filesystem')->addPath($this->templates);
+
+    $class = 'App\Sylament\Forms\Components\HintedRating';
+    $registered = ComponentResolver::resolve();
+    ComponentResolver::setInstance(new ComponentResolver());
+
+    try {
+        $crawler = $this->renderSchemaComponent($class::make('score')->placeholder('Out of five')->autofocus(), ['score' => '4']);
+    } finally {
+        ComponentResolver::setInstance($registered);
+    }
+
+    $input = $crawler->filter('input[name="score"]');
+
+    expect($input)->toHaveCount(1)
+        ->and($input->attr('placeholder'))->toBe('Out of five')
+        ->and($input->attr('autofocus'))->not->toBeNull();
+});
+
+it('generates a field whose extraAttributes() land once, on the field wrapper', function (): void {
+    $this->makerTester(new MakeFieldCommand($this->templates))->execute(['name' => 'WrappedRating'], ['interactive' => false]);
+    $this::getContainer()->get('twig.loader.native_filesystem')->addPath($this->templates);
+
+    $class = 'App\Sylament\Forms\Components\WrappedRating';
+    $registered = ComponentResolver::resolve();
+    ComponentResolver::setInstance(new ComponentResolver());
+
+    try {
+        $crawler = $this->renderSchemaComponent($class::make('score')->extraAttributes(['data-x' => '1']), ['score' => '4']);
+    } finally {
+        ComponentResolver::setInstance($registered);
+    }
+
+    expect($crawler->filter('[data-x]'))->toHaveCount(1)
+        ->and($crawler->filter(Selectors::FIELD_WRAPPER . '[data-x="1"]'))->toHaveCount(1);
+});
+
 it('writes the field class and the template that the custom fields page shows', function (): void {
     ($this->tester)()->execute(['name' => 'Rating'], ['interactive' => false]);
 

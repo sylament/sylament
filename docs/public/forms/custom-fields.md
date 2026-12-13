@@ -26,7 +26,6 @@ The template opens the field wrapper, which draws the field's label, helper text
 
 Add `Rating::make('rating')` to a form as you add a shipped field.
 It takes the names every field has, which [Field features](fields.md#common-features) and [Validation](validation.md#common-constraints) explain.
-The generated input leaves out two of them: add `placeholder: component.getPlaceholder` and `autofocus: component.isAutofocused` to its attributes for `placeholder()` and `autofocus()` to work.
 
 The class must be a service, because `make()` asks the container for it.
 The `App\` resource of a Symfony application's `config/services.yaml` registers it, as [Service Container](https://symfony.com/doc/current/service_container.html) explains.

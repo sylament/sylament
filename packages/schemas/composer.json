@@ -34,6 +34,7 @@
         "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.6",
         "symfony/twig-bridge": "^8.2",
+        "symfony/twig-bundle": "^8.2",
         "symfony/type-info": "^8.2",
         "symfony/uid": "^8.2",
         "symfony/ux-live-component": "^3.5",

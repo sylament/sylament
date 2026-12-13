@@ -9,7 +9,7 @@ The monorepo resolves every package out of one root `vendor/`, so a class autolo
 Five things count as using a package:
 - a PHP symbol imported by `src/`, such as `actions`' `Twig\Components\Modals` type-hinting `AsTwigComponent` and `ComponentStack`;
 - a Twig tag or extension that a shipped template cannot parse without, such as `{% props %}` from `symfony/ux-twig-component`, which templates in `actions`, `forms`, `panels`, `support` and `tables` use;
-- a service tag or service another bundle owns: `support` tags its Twig extensions and runtime with `twig.extension` and `twig.runtime`, which only `symfony/twig-bundle` collects into the `twig` service, and the Symfony UX bundles keep that bundle in their `require-dev`, so `support` requires it;
+- a service tag or service another bundle owns: `support`, `actions`, `schemas`, `tables` and `panels` tag their Twig extensions (and `support` its runtime) with `twig.extension` and `twig.runtime`, which only `symfony/twig-bundle` collects into the `twig` service, and the Symfony UX bundles keep that bundle in their `require-dev`, so each of those packages requires it itself, as each requires `symfony/ux-twig-component`;
 - a PHP extension a call needs. `tables` declares `ext-intl` for `NumberFormatter` too, because `TextColumn::money()`/`numeric()` and the summarizers format through it. Filament declares `ext-intl` on `filament/support` instead of `filament/tables`, which is the inherit-through-a-sibling shape the split would publish broken, so here it sits where the call is;
 - a shipped catalogue, which no PHP file imports for: the translator loads `translations/*.yaml` only through `symfony/yaml` and formats a `+intl-icu` message only through `ext-intl`, and FrameworkBundle enables the translator by default only when `symfony/translation` is a non-dev require, so every package that ships a catalogue requires `symfony/translation`, `symfony/translation-contracts`, `symfony/yaml` and `ext-intl`.
 
@@ -26,7 +26,7 @@ A dev tool, or the wiring a consuming application installs for itself, is a root
 - `support` only suggests `league/flysystem` and `league/flysystem-bundle`. Its `Filesystem\FilesystemRegistry` imports the operator, but support never constructs that service; without flysystem the definition is never instantiated.
 - `league/flysystem-bundle: ^3.7` is a root `require-dev`. The bundle turns configuration into tagged storages, and that wiring belongs to the consuming application. The root suite's kernel registers the bundle over two local storages so the tag the registry collects is tested.
 
-What the served docs kernel runs on is a root `require`, because its image installs without dev packages: `doctrine/doctrine-bundle` (which brings `doctrine/sql-formatter`), `symfony/doctrine-bridge`, `symfony/twig-bundle` (which `sylament/support` requires as well) and `ext-pdo_sqlite`. The bundle is not a consuming application's wiring here: the docs kernel is part of what Sylament deploys.
+What the served docs kernel runs on is a root `require`, because its image installs without dev packages: `doctrine/doctrine-bundle` (which brings `doctrine/sql-formatter`), `symfony/doctrine-bridge`, `symfony/twig-bundle` (which every package that tags `twig.extension` requires as well) and `ext-pdo_sqlite`. The bundle is not a consuming application's wiring here: the docs kernel is part of what Sylament deploys.
 
 ## The guarded optionals and their pins
 
@@ -84,9 +84,9 @@ It stays safe because no bundle registers a class that imports them: every bundl
 `composer test:dependencies`, part of `composer test`, runs `shipmonk/composer-dependency-analyser` once per package (`tests/Architecture/Manifests/check-dependencies.php`), against the root `vendor/`, which it links beside the package's `composer.json` for the run, since the analyser reads the `vendor/` beside the manifest it is given.
 It reports every class, function, constant or extension the package's `src/` uses that its own manifest does not declare, in any position (a parent, a parameter type, an attribute, a static call), and every requirement nothing uses.
 It reads each class through Composer's loader, and the root `autoload` maps no package (only the website), so a sibling's class loads from `vendor/sylament/<pkg>` and is reported by its package's name when undeclared; the package's own classes load the same way and are exempt.
-`.dependency-analyser.php` exempts, by rule rather than per package, the packages a manifest suggests, which only code an application opts into uses (a guarded integration, the testing API, the makers), and the requirements no PHP symbol shows (a catalogue's loader and formatter, a template's tags and filters, the JavaScript a dist file imports).
+`.dependency-analyser.php` exempts, by rule rather than per package, the packages a manifest suggests, which only code an application opts into uses (a guarded integration, the testing API, the makers), and the requirements no PHP symbol shows (a catalogue's loader and formatter, a template's tags and filters, the service tags only a bundle collects, the JavaScript a dist file imports).
 
-It does not see a Twig tag a template needs or a library a dist file imports (`ManifestTest` reads the dist imports), a suggested package used outside the code it serves (a guard, `src/Testing`, `Commands/`), since the exemption covers the whole package, or a sibling's free function called alone.
+It does not see a Twig tag a template needs, a service tag another bundle collects or a library a dist file imports (`ManifestTest` reads the dist imports), a suggested package used outside the code it serves (a guard, `src/Testing`, `Commands/`), since the exemption covers the whole package, or a sibling's free function called alone.
 `actions`' notifications guard degrades silently, by design (see the table).
 
 ## Third-party grants

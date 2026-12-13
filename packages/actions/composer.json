@@ -32,6 +32,7 @@
         "symfony/string": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.6",
+        "symfony/twig-bundle": "^8.2",
         "symfony/ux-live-component": "^3.5",
         "symfony/ux-twig-component": "^3.5",
         "symfony/yaml": "^8.2",

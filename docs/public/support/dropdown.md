@@ -33,8 +33,7 @@ The example draws an Edit item above a disabled Delete item.
 
 <Example name="support/dropdown/disabled" />
 
-A disabled link rendered by `tag="a"` takes `aria-disabled="true"` and stops only the pointer.
-Leave out its `href` to keep the user from following it with the keyboard.
+A disabled link renders without its `href`, so neither a click nor the keyboard follows it.
 
 | Prop | What it does |
 | --- | --- |

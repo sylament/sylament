@@ -69,6 +69,19 @@ it('offers the first and the last page beside the previous and the next when ask
         ->toContainButtons('.sy-pagination-items button[rel]', ['Previous page', 'Next page']);
 });
 
+it('calls the live action named by pageAction on every page button, gotoTablePage unless named', function (): void {
+    $paginator = new Paginator([['id' => 3], ['id' => 4]], 30, 2, 2);
+    $named = $this->renderTwigComponent('SylamentSupport:Pagination', ['paginator' => $paginator, 'extremeLinks' => true, 'pageAction' => 'gotoPostsPage'])->crawler();
+    $default = $this->renderTwigComponent('SylamentSupport:Pagination', ['paginator' => $paginator, 'extremeLinks' => true])->crawler();
+    $buttons = '.sy-pagination-items button';
+
+    expect($named->filter($buttons)->count())->toBeGreaterThan(5)
+        ->and($named->filter($buttons . '[data-live-action-param="gotoPostsPage"]'))->toHaveCount($named->filter($buttons)->count())
+        ->and($named->filter($buttons . '[data-live-action-param="gotoTablePage"]'))->toHaveCount(0)
+        ->and($named)->toContainElement(SupportSelectors::pageButton(14) . '[data-live-action-param="gotoPostsPage"][data-live-page-param="14"]', '14')
+        ->and($default->filter($buttons . ':not([data-live-action-param="gotoTablePage"])'))->toHaveCount(0);
+});
+
 it('draws its first, previous, next and last chevrons at the medium icon size', function (): void {
     $chevrons = $this->renderTwigComponent('SylamentSupport:Pagination', ['paginator' => new Paginator([['id' => 3], ['id' => 4]], 30, 2, 2), 'extremeLinks' => true])->crawler();
     $icon = ' ' . SupportSelectors::ICON . SupportSelectors::MEDIUM;

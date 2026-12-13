@@ -33,7 +33,6 @@
         {%- endblock badge_icon -%}
     {%- endif -%}
 {%- endset %}
-{% set ariaLabel = labelSrOnly ? (content is sy_markup ? content|sy_plain_text : (content ?? '')|striptags)|trim : null %}
 {% set deleteAriaLabel = (deleteLabel is sy_markup ? deleteLabel|sy_plain_text : (deleteLabel ?? '')|striptags)|trim %}
 
 <{{ tag }}
@@ -45,10 +44,9 @@
         }, colorAttrs.class),
         style: sy_styles(colorAttrs.style, attributes.all.style ?? null) ?: false,
         'aria-disabled': disabled ? 'true' : null,
-        'aria-label': ariaLabel ?: null,
         disabled: disabled and tag == 'button',
         form: tag == 'button' and formId ? formId : false,
-        href: tag == 'a' and href ? href : false,
+        href: tag == 'a' and href and not disabled ? href : false,
         target: tag == 'a' and target == '_blank' ? '_blank' : false,
         type: tag == 'button' ? type : false,
     }) }}
@@ -56,7 +54,9 @@
     {%- if iconHtml and iconPositionValue == 'before' -%}
         {{ iconHtml }}
     {%- endif -%}
-    {%- if not labelSrOnly -%}
+    {%- if labelSrOnly -%}
+        <span class="sy-sr-only">{{- content -}}</span>
+    {%- else -%}
         {%- block badge_label -%}
             <span class="sy-badge-label-ctn"><span class="sy-badge-label">{{- content -}}</span></span>
         {%- endblock badge_label -%}

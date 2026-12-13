@@ -90,8 +90,7 @@ The example draws a disabled Publish button.
 
 <Example name="support/button/disabled" />
 
-A link rendered by `tag="a"` takes `aria-disabled="true"` and ignores the pointer, but the keyboard still follows its `href`.
-Leave out the `href` of a disabled link to keep the user from following it.
+A disabled link renders without its `href`, so neither a click nor the keyboard follows it.
 
 ## Joining buttons into a group
 

@@ -27,7 +27,7 @@ it('disables a button with the disabled attribute and a link without it, and mar
     expect($this->renderTwigComponent('SylamentSupport:DropdownItem', ['disabled' => true], content: 'Edit')->crawler())
         ->toContainElement('button' . SupportSelectors::DROPDOWN_ITEM . SupportSelectors::DISABLED . '[aria-disabled="true"][disabled]', 'Edit')
         ->and($this->renderTwigComponent('SylamentSupport:DropdownItem', ['tag' => 'a', 'href' => '/orders/1/edit', 'disabled' => true], content: 'Edit')->crawler())
-        ->toContainElement('a' . SupportSelectors::DROPDOWN_ITEM . SupportSelectors::DISABLED . '[aria-disabled="true"]:not([disabled])', 'Edit')
+        ->toContainElement('a' . SupportSelectors::DROPDOWN_ITEM . SupportSelectors::DISABLED . '[aria-disabled="true"]:not([disabled]):not([href])', 'Edit')
         ->and($this->renderTwigComponent('SylamentSupport:DropdownItem', content: 'Edit')->crawler())
         ->toContainElement('button' . SupportSelectors::DROPDOWN_ITEM . ':not(' . SupportSelectors::DISABLED . '):not([aria-disabled]):not([disabled])', 'Edit');
 });

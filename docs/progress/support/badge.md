@@ -24,7 +24,7 @@ Filament splits it between the Blade view and the `BadgeComponent` colour map; t
 | [`color` → `sy-color*` classes](../../../packages/support/templates/components/Badge/index.html.twig) | [`->color(BadgeComponent::class, $color)`](../../../vendor/filament/support/src/View/Components/BadgeComponent.php) | done | — | [semantics](#the-color-map-resolves-the-text-shade-not-the-ring-or-the-background) |
 | [Icon + derived `sm` size + `iconPosition`](../../../packages/support/templates/components/Badge/index.html.twig) | [`generate_icon_html(…, size: $iconSize ?? IconSize::Small)`](../../../vendor/filament/support/resources/views/components/badge.blade.php) | done | — | — |
 | [The label's two spans](../../../packages/support/templates/components/Badge/index.html.twig) | [`fi-badge-label-ctn` wrapping `fi-badge-label`](../../../vendor/filament/support/resources/views/components/badge.blade.php) | done | — | [semantics](#the-outer-label-span-is-what-pins-the-badges-baseline) |
-| [`labelSrOnly` → `aria-label`](../../../packages/support/templates/components/Badge/index.html.twig) | — | done | — | [diverges](#labelsronly-is-a-sylament-addition) |
+| [`labelSrOnly` → a visually hidden label](../../../packages/support/templates/components/Badge/index.html.twig) | — | done | — | [diverges](#labelsronly-is-a-sylament-addition) |
 | [`deletable` / `deleteLabel` / `deleteAttributes`](../../../packages/support/templates/components/Badge/index.html.twig) | [`deleteButton` slot → `fi-badge-delete-btn`](../../../vendor/filament/support/resources/views/components/badge.blade.php) | done | — | [diverges](#the-delete-button-is-three-props-not-an-attribute-carrying-slot) |
 | [`badge.css`](../../../packages/support/assets/src/styles/components/badge.css) | [`components/badge.css`](../../../vendor/filament/support/resources/css/components/badge.css) | done | — | [diverges](#the-delete-button-is-three-props-not-an-attribute-carrying-slot) |
 | `tooltip` | [`x-tooltip` block + disabled-tooltip filter](../../../vendor/filament/support/resources/views/components/badge.blade.php) | blocked | Stimulus tooltip controller | [icon-button.md](icon-button.md#the-tooltip-waits-on-a-stimulus-tooltip-controller-and-callers-pass-a-native-title-instead) |
@@ -74,10 +74,9 @@ Every catalog palette's text slot is pinned at 4.5:1 or above against its surfac
 Filament's `badge.blade.php` has no hidden-label mode, because its `Action::toBadgeHtml()` passes no `isLabelSrOnly`, so a badge action ignores `hiddenLabel()`.
 This port honours `hiddenLabel()` on badge actions ([`Action/Badge.html.twig`](../../../packages/actions/templates/partials/Action/Badge.html.twig) passes `labelSrOnly`), so the primitive has to express it, and mirroring the prop Filament's sibling [`link.blade.php`](../../../vendor/filament/support/resources/views/components/link.blade.php) carries is smaller than either alternative: gating the label spans on empty content makes the primitive silently drop structure, and having the caller hand-build the `aria-label` leaves a pair of empty label spans behind.
 
-The accessible name is the content read as its text (a `Markup` through `sy_plain_text`, which strips its tags and decodes its entities, a string through `striptags`) and trimmed, matching the `trim(strip_tags(…))` Filament escapes with `doubleEncode: false` for the same prop on `link.blade.php`.
-The `// Security:` comment there covers the third step Filament needs and this port does not: Blade merges the attribute with `escape: false`, so an `Htmlable` label would break out of the attribute unless explicitly escaped, while `attributes.defaults()` escapes on output.
-The strip is still load-bearing: a `Markup` label's tags would otherwise be announced as part of the name.
-Escaping on output brings the caveat recorded on [icon-button.md](icon-button.md#a-string-labels-entities-stay-written-out-in-the-aria-label-where-filament-decodes-them): a plain string that already carries an escaped entity names the badge with the entity written out.
+The hidden label is the content rendered in a visually hidden `<span class="sy-sr-only">` inside the badge, where the label spans would be, the same `fi-sr-only` span Filament's badge uses for its delete button's label, where Filament's link names itself with an `aria-label` instead.
+The badge takes no `aria-label` for it: the default root is a `<span>`, a generic element whose name ARIA prohibits, so a screen reader may ignore a name written there, while the text of a child is always read.
+A badge tagged `button` or `a` takes the same span, so one rendering names every tag.
 
 ### The `disabled` attribute is emitted only on `<button>`
 
@@ -101,7 +100,7 @@ The class is a new hook, the `sy-` form of `fi-badge-delete-btn-icon`; the butto
 Forms' select builds the same span into the chips it creates in the browser, as Filament's `select.js` does.
 
 Two smaller shifts ride with it.
-The accessible name is an `aria-label` on the button rather than Filament's `fi-sr-only` span, matching [`IconButton`](icon-button.md): support ships no sr-only class of its own, and the escaped-on-output caveat the `labelSrOnly` divergence records applies here too.
+The accessible name is an `aria-label` on the button rather than Filament's `fi-sr-only` span, matching [`IconButton`](icon-button.md).
 And the glyph colour on a coloured badge reads the policy's `--sy-text` and `--sy-dark-text` slots at 50 % where Filament's stylesheet sets `text-color-700/50` and `text-color-300/50`: the slots are the shades `BadgeComponent` resolved for this palette, so reading them keeps the one contrast decision in the policy instead of re-fixing a shade in the stylesheet, [the policy layer](../../internals/styling.md#why-does-a-policy-pick-the-shade-instead-of-the-stylesheet) of the styling contract; an uncoloured badge keeps Filament's `text-gray-700/50` and `text-gray-300/50`.
 
 The hover and focus states hang off the button, not the glyph: Filament writes them as `hover:` / `focus-visible:` utilities on `.fi-badge-delete-btn-icon`, pseudo-classes on the glyph `<span>`, where ours reads `.sy-badge-delete-btn:hover > .sy-badge-delete-btn-icon` and its `:focus-visible` twin, recolouring the glyph to 75 %.

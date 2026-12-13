@@ -28,7 +28,7 @@ Filament's carrier is Laravel's `LengthAwarePaginator`, a framework class Sylame
 | [`onFirstPage()` / `hasMorePages()` / `hasPages()`](../../../packages/support/src/Pagination/Paginator.php) | the same three across `LengthAwarePaginator` and `Illuminate\Pagination\Paginator` | done | — | [diverges](#one-carrier-expresses-both-shapes-rather-than-a-length-aware-and-a-simple-sibling) |
 | [`getPageWindow()` + the `GAP` constant](../../../packages/support/src/Pagination/Paginator.php) | `UrlWindow` at `onEachSide(0)` | done | — | [diverges](#the-page-window-is-a-flat-list-of-numbers-and-gaps-not-laravels-nested-elements-array) |
 | [`withRecords()`](../../../packages/support/src/Pagination/Paginator.php) | `setCollection()` | done | — | [semantics](#withrecords-is-how-a-readonly-carrier-gets-re-keyed) |
-| [The `Pagination` component: overview, per-page select, page window, extreme links](../../../packages/support/templates/components/Pagination/index.html.twig) | [`pagination/index.blade.php`](../../../vendor/filament/support/resources/views/components/pagination/index.blade.php) | in progress | — | [detail](#the-component-renders-one-of-filaments-two-layouts) · [diverges](#the-page-buttons-are-hardcoded-to-the-tables-gototablepage-action) |
+| [The `Pagination` component: overview, per-page select, page window, extreme links](../../../packages/support/templates/components/Pagination/index.html.twig) | [`pagination/index.blade.php`](../../../vendor/filament/support/resources/views/components/pagination/index.blade.php) | in progress | — | [detail](#the-component-renders-one-of-filaments-two-layouts) · [diverges](#the-page-buttons-call-the-pageaction-live-action-gototablepage-by-default) |
 | The `$isRtl` chevron branch | [`pagination/index.blade.php`](../../../vendor/filament/support/resources/views/components/pagination/index.blade.php) | todo | — | [detail](#the-footer-has-no-rtl-branch) · [support-icon-alias.md](support-icon-alias.md#the-four-pagination-rtl-aliases-wait-on-the-footers-rtl-branch) |
 | A `Pagination\Item` component of its own | [`pagination/item.blade.php`](../../../vendor/filament/support/resources/views/components/pagination/item.blade.php) | skipped | — | [diverges](#the-pagination-item-is-markup-inlined-at-each-use-not-a-component) |
 | [Simple paging: the null-total branch](../../../packages/support/templates/components/Pagination/index.html.twig) | the `$isSimple` arms of [`pagination/index.blade.php`](../../../vendor/filament/support/resources/views/components/pagination/index.blade.php) | done | — | [diverges](#the-simple-footer-keeps-the-overview-and-the-item-list-where-filament-drops-both) |
@@ -168,17 +168,16 @@ The nesting exists to carry **URLs**, which a live component does not have: ever
 Flattening also puts the gap sentinel in one named place rather than leaving it as "whichever element happened to be a string".
 The window itself is Laravel's shape at `onEachSide(0)`, the setting Filament pins in `paginateTableQuery()`, reimplemented rather than inherited: under 8 pages every number, otherwise first-four or last-four with two caps at the far end, and the middle case capping both sides.
 
-### The page buttons are hardcoded to the table's `gotoTablePage` action
+### The page buttons call the pageAction live action, gotoTablePage by default
 
-Every clickable item in the component emits `stimulus_action('live', 'action', parameters: {action: 'gotoTablePage', page: …})`, naming a live action that lives on **tables**' host trait from a **support** component, the lower package, which knows nothing about tables.
-The per-page `<select>` is the same shape one level softer: its `data-model` is a prop, `currentPageOptionProperty`, but the prop's **default** is `'tableRecordsPerPage'`, also a tables name.
+Every clickable item in the component emits `stimulus_action('live', 'action', parameters: {action: pageAction, page: …})`, so the host's live action that moves the page is a prop, `pageAction`, defaulting to `gotoTablePage`, the action on **tables**' host trait.
+The host's action takes `#[LiveArg] int $page`, as [`gotoTablePage()`](../tables/host-can-paginate-records.md#gototablepage-replaces-livewires-paginator-trio) does, and a host that paginates something other than a table names its own action.
+The default stays a tables name on a **support** component, the lower package, because tables is the first consumer; the prop is what lets a second one name its own action.
 
 Filament has the same coupling and hides it better: its view interpolates `gotoPage($page, $paginator->getPageName())`, a Livewire method the *paginator* supplies the argument for, so the view names a method every `WithPagination` component has.
 There is no equivalent here: the page name comes from a query string this port does not bind, and the host method is ours to name.
 
-It is left hardcoded rather than parameterised because a prop nothing varies is worse than a literal: it would read as configurable while the only supported value stayed the same, and the second consumer is who should decide the shape.
-The select's prop is the exception because Filament declares it, and it is kept at Filament's default for the same reason Filament chose that default: tables is the first consumer of both.
-Revisit when a second one appears (pagination on a panels list page, or a widget): the action name becomes a prop beside `currentPageOptionProperty`, and the default stays where it is for compatibility.
+The per-page `<select>` is the same shape: its `data-model` is the prop `currentPageOptionProperty`, which Filament declares, and its default, `'tableRecordsPerPage'`, is a tables name kept at Filament's default for the same reason.
 
 ### The simple footer keeps the overview and the item list, where Filament drops both
 

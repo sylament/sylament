@@ -71,7 +71,7 @@ Leave `tag` at its default `span` on a deletable badge, because a button or a li
 
 ## Hiding the label
 
-`labelSrOnly` hides the label and gives the badge an `aria-label` holding the label's text.
+`labelSrOnly` hides the label from view and keeps its text in a visually hidden `<span>` inside the badge, so a screen reader still reads it.
 Pair it with `icon`, since the badge then shows nothing else.
 The example draws a badge that shows only a check icon.
 
@@ -98,8 +98,7 @@ The example draws a disabled Archived badge that is a button.
 <Example name="support/badge/disabled" />
 
 A button badge takes the native `disabled` attribute, and every disabled badge takes `aria-disabled="true"`.
-A disabled link keeps its `href` and stops only the pointer.
-Leave out its `href` to keep the user from following it with the keyboard.
+A disabled link renders without its `href`, so neither a click nor the keyboard follows it.
 
 | Prop | What it does |
 | --- | --- |

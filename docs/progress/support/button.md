@@ -19,7 +19,7 @@ It has no Sylament PHP class: it ports Filament's Blade `button/index.blade.php`
 | [Element tag + `href`/`target`](../../../packages/support/templates/components/Button/index.html.twig) | [`<{{ $tag }}>` + `generate_href_html`](../../../vendor/filament/support/resources/views/components/button/index.blade.php) | done | — | — |
 | [`type` attribute](../../../packages/support/templates/components/Button/index.html.twig) | [`'type' => …`](../../../vendor/filament/support/resources/views/components/button/index.blade.php) | done | — | — |
 | [`form` / `formId`](../../../packages/support/templates/components/Button/index.html.twig) | [`'form' => $formId`](../../../vendor/filament/support/resources/views/components/button/index.blade.php) | done | — | — |
-| [`disabled` + `aria-disabled`](../../../packages/support/templates/components/Button/index.html.twig) | [`'disabled' => …`](../../../vendor/filament/support/resources/views/components/button/index.blade.php) | done | — | — |
+| [`disabled` + `aria-disabled`](../../../packages/support/templates/components/Button/index.html.twig) | [`'disabled' => …`](../../../vendor/filament/support/resources/views/components/button/index.blade.php) | done | — | [diverges](#a-disabled-anchor-drops-its-href) |
 | [`size` → `sy-size-*` classes](../../../packages/support/templates/components/Button/index.html.twig) | [`->class(['fi-size-…'])`](../../../vendor/filament/support/resources/views/components/button/index.blade.php) | done | — | — |
 | [`color` → `sy-color*` classes + resolved shade classes](../../../packages/support/templates/components/Button/index.html.twig) | [`->color(ButtonComponent::make($outlined), $color)`](../../../vendor/filament/support/src/View/Components/ButtonComponent.php) | done | — | [diverges](#the-outlined-variant-is-selected-by-a-prop-and-by-a-second-policy-class) |
 | [`outlined`](../../../packages/support/templates/components/Button/index.html.twig) | [`ButtonComponent::make($outlined)` + `fi-outlined`](../../../vendor/filament/support/resources/views/components/button/index.blade.php) | done | — | [diverges](#the-outlined-variant-is-selected-by-a-prop-and-by-a-second-policy-class) |
@@ -103,3 +103,12 @@ Twig cannot call a static factory and `sy_color_attributes()` takes a class-stri
 
 The template emits the `sy-outlined` class from the same prop, so a caller passes `:outlined` rather than composing the class itself.
 A caller that hand-writes `sy-outlined` without passing `:outlined` gets the outlined styling with the filled colour map, visually wrong in a way no test catches, since neither half errors.
+
+### A disabled anchor drops its href
+
+Filament withholds `href` from a disabled anchor only when the control has a tooltip, and adds `tabindex="0"` there so the tooltip stays hoverable.
+Without a tooltip a disabled `<a>` keeps its `href` and its place in the tab order, and only the stylesheet's `pointer-events-none` stops the pointer, so Enter still follows it; Filament's action renderers, in contrast, drop the `href` of a disabled url action.
+Sylament drops it always: `Button`, `Link`, `IconButton`, `Badge` and `DropdownItem` write `href` only when the tag is `a` and the control is not disabled, so a disabled link renders `<a aria-disabled="true" class="… sy-disabled">` with no `href`, which neither the pointer nor the keyboard follows.
+An action renders through these tags, so a disabled url action takes the same shape.
+
+The tooltip row adds Filament's `tabindex="0"` for a disabled anchor with a tooltip when it lands.

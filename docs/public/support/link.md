@@ -91,8 +91,7 @@ The example draws a disabled Resend the email link.
 
 <Example name="support/link/disabled" />
 
-A link rendered by `tag="a"`, the default, takes `aria-disabled="true"` and ignores the pointer, but the keyboard still follows its `href`.
-Leave out its `href` to keep the user from following it.
+A disabled link renders without its `href`, so neither a click nor the keyboard follows it.
 
 | Prop | What it does |
 | --- | --- |

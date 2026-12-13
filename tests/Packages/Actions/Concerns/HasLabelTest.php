@@ -18,16 +18,16 @@ it("labels its trigger with its label, or with its name's segment before the fir
     'a dotted name' => [fn(): Action => Action::make('save.confirm'), 'Save'],
 ]);
 
-it('hides its label from view and keeps it as the accessible name', function (Closure $action, string $look): void {
+it('hides its label from view and keeps it as the accessible name', function (Closure $action, string $look, string $hiddenText): void {
     $render = $this->renderViewComponent($action()->hiddenLabel());
 
     expect($render)->toContainButtons($look, ['Send'])
-        ->and($render->filter($look)->text())->toBe('')
+        ->and($render->filter($look)->text())->toBe($hiddenText)
         ->and($this->renderViewComponent($action()))->toContainElement($look, 'Send');
 })->with([
-    'a badge' => [fn(): Action => Action::make('send')->badge(), SupportSelectors::BADGE],
-    'a button' => [fn(): Action => Action::make('send'), SupportSelectors::BUTTON],
-    'a link' => [fn(): Action => Action::make('send')->link(), SupportSelectors::LINK],
+    'a badge, as visually hidden text' => [fn(): Action => Action::make('send')->badge(), SupportSelectors::BADGE, 'Send'],
+    'a button, as an aria-label' => [fn(): Action => Action::make('send'), SupportSelectors::BUTTON, ''],
+    'a link, as an aria-label' => [fn(): Action => Action::make('send')->link(), SupportSelectors::LINK, ''],
 ]);
 
 it('translates a label given as a message', function (): void {

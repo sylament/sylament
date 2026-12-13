@@ -30,7 +30,7 @@ it('disables a button with the disabled attribute and a link without it, and mar
     expect($this->renderTwigComponent('SylamentSupport:Link', ['tag' => 'button', 'disabled' => true], content: 'Save')->crawler())
         ->toContainElement('button' . SupportSelectors::LINK . SupportSelectors::DISABLED . '[aria-disabled="true"][disabled]', 'Save')
         ->and($this->renderTwigComponent('SylamentSupport:Link', ['href' => '/orders', 'disabled' => true], content: 'Orders')->crawler())
-        ->toContainElement('a' . SupportSelectors::LINK . SupportSelectors::DISABLED . '[aria-disabled="true"]:not([disabled])', 'Orders')
+        ->toContainElement('a' . SupportSelectors::LINK . SupportSelectors::DISABLED . '[aria-disabled="true"]:not([disabled]):not([href])', 'Orders')
         ->and($this->renderTwigComponent('SylamentSupport:Link', ['href' => '/orders'], content: 'Orders')->crawler())
         ->toContainElement('a' . SupportSelectors::LINK . ':not(' . SupportSelectors::DISABLED . '):not([aria-disabled]):not([disabled])', 'Orders');
 });

@@ -47,7 +47,7 @@
         'aria-disabled': disabled ? 'true' : null,
         disabled: disabled and tag == 'button',
         form: formId ?: false,
-        href: tag == 'a' and href ? href : false,
+        href: tag == 'a' and href and not disabled ? href : false,
         target: tag == 'a' and target == '_blank' ? '_blank' : false,
         type: tag == 'button' ? type : false,
     }) }}

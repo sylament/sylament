@@ -34,7 +34,7 @@ it('disables a button with the disabled attribute and a span or a link without i
         ->and($this->renderTwigComponent('SylamentSupport:Badge', ['disabled' => true], content: 'Urgent')->crawler())
         ->toContainElement('span' . SupportSelectors::BADGE . SupportSelectors::DISABLED . '[aria-disabled="true"]:not([disabled])', 'Urgent')
         ->and($this->renderTwigComponent('SylamentSupport:Badge', ['tag' => 'a', 'href' => '/orders', 'disabled' => true], content: 'Urgent')->crawler())
-        ->toContainElement('a' . SupportSelectors::BADGE . SupportSelectors::DISABLED . '[aria-disabled="true"]:not([disabled])', 'Urgent')
+        ->toContainElement('a' . SupportSelectors::BADGE . SupportSelectors::DISABLED . '[aria-disabled="true"]:not([disabled]):not([href])', 'Urgent')
         ->and($this->renderTwigComponent('SylamentSupport:Badge', ['tag' => 'button'], content: 'Urgent')->crawler())
         ->toContainElement('button' . SupportSelectors::BADGE . ':not(' . SupportSelectors::DISABLED . '):not([aria-disabled]):not([disabled])', 'Urgent');
 });
@@ -71,13 +71,17 @@ it('wraps its label in a container span', function (): void {
         ->toContainElement(SupportSelectors::BADGE . ' ' . SupportSelectors::BADGE_LABEL_CONTAINER . ' ' . SupportSelectors::BADGE_LABEL, 'Urgent');
 });
 
-it('is named by its label stripped of markup when the label is hidden, and by its text otherwise', function (): void {
+it('keeps a hidden label as visually hidden text inside the badge, named by no aria-label, and shows the label otherwise', function (): void {
     $hidden = $this->renderTwigComponent('SylamentSupport:Badge', ['labelSrOnly' => true], content: ' <b>Urgent</b> ')->crawler();
 
-    expect($hidden)->toContainElement(SupportSelectors::BADGE . '[aria-label="Urgent"]')
+    expect($hidden)->toContainElement(SupportSelectors::BADGE . ' span.sy-sr-only', 'Urgent')
+        ->and($hidden->filter(SupportSelectors::BADGE . '[aria-label]'))->toHaveCount(0)
         ->and($hidden->filter(SupportSelectors::BADGE_LABEL_CONTAINER . ', ' . SupportSelectors::BADGE_LABEL))->toHaveCount(0)
+        ->and($this->renderTwigComponent('SylamentSupport:Badge', ['labelSrOnly' => true, 'tag' => 'a', 'href' => '/orders'], content: 'Urgent')->crawler())
+        ->toContainElement('a' . SupportSelectors::BADGE . ':not([aria-label]) span.sy-sr-only', 'Urgent')
         ->and($this->renderTwigComponent('SylamentSupport:Badge', content: 'Urgent')->crawler())
-        ->toContainElement(SupportSelectors::BADGE . ':not([aria-label]) ' . SupportSelectors::BADGE_LABEL, 'Urgent');
+        ->toContainElement(SupportSelectors::BADGE . ' ' . SupportSelectors::BADGE_LABEL, 'Urgent')
+        ->not->toContainElement('.sy-sr-only');
 });
 
 it('offers a button after its label that removes it, named Remove unless named otherwise, carrying the caller attributes', function (): void {

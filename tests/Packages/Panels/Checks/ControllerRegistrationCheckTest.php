@@ -61,6 +61,21 @@ it('reports a missing controller of symfony/ux-live-component as an error, since
         ->and($findings[0]->fix)->toContain('composer update symfony/ux-live-component');
 });
 
+it('reports a controller that controllers.json sets to disabled and the package declares enabled, an error for a Sylament package and a warning for a plugin', function (string $package, Severity $severity, string $fix): void {
+    ($this->declare)($package, ['select' => $this->enabled, 'repeater' => $this->enabled]);
+    ($this->register)(["@{$package}" => ['select' => ['enabled' => false, 'fetch' => 'eager'], 'repeater' => $this->enabled]]);
+
+    $findings = ($this->check)();
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->severity)->toBe($severity)
+        ->and($findings[0]->message)->toContain('"enabled" to false', "select controller of {$package}")
+        ->and($findings[0]->fix)->toContain($fix);
+})->with([
+    'a Sylament package' => ['sylament/forms', Severity::Error, 'sylament:install keeps'],
+    'a plugin' => ['acme/fake-plugin', Severity::Warning, 'sylament:install keeps'],
+]);
+
 it('leaves out a controller the package declares disabled and finds nothing when every enabled one is registered', function (): void {
     ($this->declare)('sylament/forms', ['select' => $this->enabled, 'mercure' => ['enabled' => false, 'fetch' => 'eager']]);
     ($this->register)(['@sylament/forms' => ['select' => $this->enabled]]);

@@ -431,6 +431,16 @@ it("keeps a remote entry's package alias, entrypoint and esm flag when it requir
         ->and((require "{$this->project}/importmap.php")['filepond'])->toEqual(['version' => '4.32.12', 'esm' => false]);
 });
 
+it('keeps a controller the application disabled in controllers.json and fails its end-of-run check naming it', function (): void {
+    file_put_contents("{$this->project}/assets/controllers.json", "{\n    \"controllers\": {\n        \"@sylament/forms\": {\n            \"select\": {\n                \"enabled\": false,\n                \"fetch\": \"lazy\"\n            }\n        }\n    },\n    \"entrypoints\": []\n}\n");
+
+    $tester = $this->installCommand($this->project, packages: ($this->packages)());
+
+    expect($tester->execute([]))->toBe(Command::FAILURE)
+        ->and(json_decode((string) file_get_contents("{$this->project}/assets/controllers.json"), true, flags: JSON_THROW_ON_ERROR)['controllers']['@sylament/forms']['select'])->toBe(['enabled' => false, 'fetch' => 'lazy'])
+        ->and(($this->display)($tester))->toContain('sets "enabled" to false for the select controller of sylament/forms');
+});
+
 it('adds each missing controller to controllers.json as its package declares it, autoimport included, and changes no entry the file holds', function (string $file, string $expected, string $added): void {
     file_put_contents("{$this->project}/assets/controllers.json", $file);
 
@@ -446,7 +456,7 @@ it('adds each missing controller to controllers.json as its package declares it,
                 "controllers": {
                     "@sylament/forms": {
                         "select": {
-                            "enabled": false,
+                            "enabled": true,
                             "fetch": "lazy"
                         }
                     },
@@ -467,7 +477,7 @@ it('adds each missing controller to controllers.json as its package declares it,
                 "controllers": {
                     "@sylament/forms": {
                         "select": {
-                            "enabled": false,
+                            "enabled": true,
                             "fetch": "lazy"
                         },
                         "file-upload": {

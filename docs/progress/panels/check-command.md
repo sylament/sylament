@@ -26,7 +26,7 @@ The command and every class under `Checks\` are `@internal`, while the command's
 | `ImportmapEntrypointCheck`: each panel's entrypoints in `importmap.php` | no counterpart | done | — | [semantics](#a-panels-entrypoint-must-be-an-entrypoint-of-importmapphp-that-resolves-to-an-asset) |
 | `LiveComponentRouteCheck`: the `ux_live_component` route | no counterpart | done | — | [semantics](#a-missing-live-component-route-is-an-error-because-every-panel-page-is-live) |
 | `CatalogueFormatCheck`: an application catalogue overriding an ICU domain without `+intl-icu` | no counterpart | done | — | [semantics](#an-override-of-an-icu-domain-without-intl-icu-prints-its-placeholders-as-written) |
-| `ControllerRegistrationCheck`: a controller a package declares and `controllers.json` lacks | no counterpart | done | — | [semantics](#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behaviour) |
+| `ControllerRegistrationCheck`: a controller a package declares and `controllers.json` lacks or sets to `enabled: false` | no counterpart | done | — | [semantics](#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behaviour) |
 | `SymfonyUxKeywordCheck`: a package that declares controllers or entries without the `symfony-ux` keyword | no counterpart | done | — | [semantics](#flex-ignores-a-package-without-the-symfony-ux-keyword-and-deletes-the-controller-entries-added-by-hand) |
 | `PackageImportCheck`: the `path:` entries a `sylament/*` package declares, `@sylament/support` among them | no counterpart | done | — | [semantics](#a-path-entry-a-sylament-package-declares-must-be-in-importmapphp-and-resolve) |
 | `MakerBundleCheck`: MakerBundle missing from a `dev` kernel | no counterpart | done | — | [semantics](#a-kernel-without-makerbundle-is-a-note-in-the-dev-environment-only) |
@@ -116,7 +116,9 @@ The repair renames the file to `<domain>+intl-icu.<locale>.<format>`.
 
 `ControllerRegistrationCheck` reads each package's `symfony.controllers` from its `assets/package.json`, found where Flex looks (`assets/`, `Resources/assets/`, `src/Resources/assets/`), and compares the enabled ones with `assets/controllers.json`, because StimulusBundle skips a controller the file does not list without a message ([why](../../internals/assets.md#how-does-a-controller-reach-a-consuming-application)).
 Its scope is each `sylament/*` package and the two UX packages `sylament:install` synchronizes, `symfony/stimulus-bundle` and `symfony/ux-live-component`, whose missing controller is an error, and each plugin, whose missing controller is a warning, since `sylament:install` does not read plugins.
-A controller declared `enabled: false` is skipped.
+A controller the package declares `enabled: false` is skipped.
+A controller the package declares enabled and `controllers.json` sets to `enabled: false` is a second finding of the package, with the severity of a missing one, because StimulusBundle then leaves it out of the served controller map; the `notifications` controller of `@sylament/notifications` is the case that cannot be lived with, since the host's `receive` action is the only way a toast sent in a live request is inserted.
+The repair is to set `enabled` to `true`, which `sylament:install` does not do, since it keeps the application's entry.
 A missing `assets/controllers.json` is one error counting the controllers the packages declare, and nothing when none is declared.
 The repair for Sylament is `sylament:install`, or `composer update "sylament/*"` under Flex; for a plugin it is the keyword Flex needs, or the entry by hand.
 Every check reads `assets/controllers.json` at the path StimulusBundle's default names, because the configured one is not exposed as a parameter.

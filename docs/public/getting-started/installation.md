@@ -160,7 +160,8 @@ When it finds nothing, it prints `Sylament is set up: no check found anything.`
 A file a check cannot read, such as an `assets/controllers.json` that is no JSON, is one error that names the checks it skipped.
 A finding names a check by the first column of the table below.
 
-An entry of a Sylament package's controller in `assets/controllers.json` that is set to `"enabled": false` passes every check.
+An entry of a Sylament package's controller in `assets/controllers.json` that is set to `"enabled": false` is reported as a missing entry is, because StimulusBundle then skips the controller.
+`sylament:install` keeps the entry as you set it, so set `"enabled"` back to `true` yourself.
 
 `sylament:install` runs the same checks at its end.
 Run them by themselves with:
@@ -173,7 +174,7 @@ php bin/console sylament:check
 | --- | --- |
 | `assets/stimulus_bootstrap.js` | An error when this file or the `@symfony/stimulus-bundle` entry of `importmap.php` is missing, because panel pages then render with no controller running. `sylament:install` stops at it before it writes a file. StimulusBundle's recipe creates both, and `composer recipes:install symfony/stimulus-bundle --force` applies it, rewriting every file the recipe owns, `assets/controllers.json` included, so review `git diff` and restore your own changes. Without Flex, the finding names the file and the entry to write by hand. |
 | `config/bundles.php` | An error when it does not register the bundle of an installed Sylament package, because its services, templates and catalogues are then missing. A warning for a plugin's bundle, which you can leave out on purpose. A note for a bundle that adds nothing to the application, such as those of `sylament/infolists` and `sylament/widgets`. Add the line the finding names, such as `Sylament\Tables\SylamentTablesBundle::class => ['all' => true]`. |
-| `assets/controllers.json` | An error when the file is missing or lacks a controller of a Sylament package or of UX LiveComponent, because the markup then renders without behavior. `sylament:install` adds them, and so does Flex on `composer update "sylament/*"`, or on `composer update symfony/ux-live-component` for UX LiveComponent's. StimulusBundle's recipe creates a missing file. A warning for a plugin's controller, which you add under the plugin's name unless Flex adds it. |
+| `assets/controllers.json` | An error when the file is missing, lacks a controller of a Sylament package or of UX LiveComponent, or sets one to `"enabled": false`, because the markup then renders without behavior. `sylament:install` adds them, and so does Flex on `composer update "sylament/*"`, or on `composer update symfony/ux-live-component` for UX LiveComponent's. StimulusBundle's recipe creates a missing file. A warning for a plugin's controller, which you add under the plugin's name unless Flex adds it, or set back to `true`. |
 | `@sylament/support` | An error when `importmap.php` has no entry of this name, maps it to a remote package, or maps it to a path no asset path holds. Every controller that imports it then fails to load. Remove a stale entry, then run `sylament:install`, or `composer update "sylament/*"` with Flex. Neither rewrites an entry the file holds. |
 | `importmap()` | An error when an entrypoint a panel loads is missing from `importmap.php`, lacks `'entrypoint' => true` or names a file no asset path holds. A panel loads `sylament` unless `importmap()` names others, and its pages then fail to render. `sylament:install` writes a missing `assets/sylament.js` again, and declares a `sylament` entry that is missing or lacks the flag. For another name, add its entry or remove it from `importmap()`, as [Panel](../panels/panel.md#setting-the-importmap-entrypoints) explains. |
 | `ux_live_component` | An error when no route of this name is loaded, because no form, table or action can then make a live request. UX LiveComponent's recipe creates `config/routes/ux_live_component.yaml`, and `composer recipes:install symfony/ux-live-component --force` applies it, rewriting every file the recipe owns, so review `git diff` and restore your own changes. Without Flex, the finding names the file to write by hand. |
@@ -233,6 +234,7 @@ A page outside a panel loads your `app` entrypoint instead, as [Installing Sylam
 > Without the `spa` controller of `@sylament/panels`, every panel keeps Turbo Drive on once `symfony/ux-turbo` is installed.
 > That holds whether or not the panel calls `spa()`, as [SPA mode](../panels/spa-mode.md#installing-turbo-for-spa-mode) explains.
 > Without the `unsaved-changes` controller of `@sylament/panels`, no page warns about unsaved changes, as [Pages](../panels/pages.md#warning-about-unsaved-changes) explains.
+> Without the `notifications` controller of `@sylament/notifications`, a notification that a live request sends never appears, because only that controller inserts it.
 > Keep every entry that Flex or `sylament:install` adds, with `enabled` set to `true`.
 
 ## Running the install again

@@ -274,7 +274,7 @@ Nothing to rename from, so they are listed rather than mapped — and listed at 
 | [`getActiveTabKey()`](schemas/tabs.md) | `Sylament\Schemas\Components\Tabs` | Filament's `getActiveTab(): int` answers a 1-based index for Alpine; the port renders the active tab and needs its key. `getActiveTab()` is ported beside it. |
 | [`getStartStepKey()`](schemas/wizard.md) | `Sylament\Schemas\Components\Wizard` | The same split: Filament's ported `getStartStep(): int` answers the index its Alpine component consumes. |
 | [`getActiveLiveComponentTab()`](schemas/tabs.md#two-sylament-only-accessors-carry-what-alpine-read-from-the-client) | `Sylament\Schemas\Components\Tabs` | Filament's Blade reads `$wire.{$property}` inside an Alpine expression. |
-| [`getTabs()`](schemas/tabs.md#gettabs-filters-hidden-tabs-out-so-every-index-is-a-visible-position) / [`getSteps()`](schemas/wizard.md#every-index-is-an-index-into-the-visible-steps) | `Sylament\Schemas\Components\Tabs`, `Sylament\Schemas\Components\Wizard` | Filament repeats `$this->getChildSchema()->getComponents()` inline; [the names mean something else on its page tier](#gettabs-and-getsteps-mean-something-else-on-filaments-page-tier). |
+| [`getTabs()`](schemas/tabs.md#gettabs-filters-hidden-tabs-out-so-every-index-is-a-visible-position) | `Sylament\Schemas\Components\Tabs` | Filament repeats `$this->getChildSchema()->getComponents()` inline; [the name means something else on its page tier](#gettabs-and-getsteps-mean-something-else-on-filaments-page-tier). |
 | [`GlobalSearchProviderRegistry`](panels/global-search.md#the-provider-is-resolved-through-a-tagged-registry-rather-than-app) | `Sylament\Panels\GlobalSearch` | Filament resolves the provider with `app()`; the shape follows [`ResourceRegistry`](panels/resource.md). |
 | [`hasDetailLabels()`](panels/global-search.md#hasdetaillabels-is-a-per-result-check) | `Sylament\Panels\GlobalSearch\GlobalSearchResult` | Filament's Blade memoises `Arr::isAssoc()` across the render, so the first result decides for all. |
 | [`getGlobalSearchDebounceMilliseconds()`](panels/global-search.md#the-debounce-is-translated-for-ux-live-component-the-way-tables-already-does-it) | `Sylament\Panels\Panel\Concerns\HasGlobalSearch` | The [`getSearchDebounceMilliseconds()`](#names-with-no-filament-source) translation, one package up. |
@@ -324,7 +324,7 @@ So a migrating user grepping the suffix lands on the panel tier, not on this.
 ### `getTabs()` and `getSteps()` mean something else on Filament's page tier
 
 `Resources\Concerns\HasTabs::getTabs()` and `Resources\Pages\Concerns\HasWizard::getSteps()` are page methods a user overrides to declare tabs and steps, where the components' members answer what the component already holds.
-Filament's components name neither list, repeating `$this->getChildSchema()->getComponents()` at each use site — five in `Tabs`, four in `Wizard` — and filtering by type only where `toEmbeddedHtml()` needs it.
+Filament's `Tabs` names no list, repeating `$this->getChildSchema()->getComponents()` at each use site and filtering by type only where `toEmbeddedHtml()` needs it, while its `Wizard` has a protected [`getSteps()`](schemas/wizard.md#getsteps-is-public-where-filaments-is-protected) that the port makes public.
 [`Panels\Resources\Concerns\HasTabs::getTabs()`](panels/has-tabs.md) ships under Filament's spelling, so both meanings of `getTabs()` exist in this codebase, as they do in Filament's.
 
 ### `RecordTypeReader` and `RecordTarget` have no Filament counterpart

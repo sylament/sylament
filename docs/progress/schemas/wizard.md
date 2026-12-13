@@ -22,7 +22,7 @@ Filament does the same with Alpine, from an `x-data` object plus `x-show`/`x-bin
 | --- | --- | --- | --- | --- |
 | [`make(array\|Closure $steps = [])`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::make()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
 | [`steps(array\|Closure)`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::steps()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
-| [`getSteps(): list<Step>`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::getSteps()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#every-index-is-an-index-into-the-visible-steps) |
+| [`getSteps(): list<Step>`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::getSteps()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#getsteps-is-public-where-filaments-is-protected) |
 | [Key derivation (`wizard` / `{statePath}::wizard` / `slug(label)::…`, non-inheritable)](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::setUp()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [semantics](#the-key-keeps-filaments-state-path-segment-which-section-drops) · [diverges](#a-wizard-keyed-like-an-earlier-wizard-of-its-schema-takes-a-numbered-key) · [semantics](section.md#a-translated-heading-keys-the-component-as-in-filament) · [diverges](section.md#the-locale-of-a-live-call-is-the-requests-so-a-url-locale-application-prefixes-its-live-route) |
 | [`nextStep(int, ?string)` — `#[Exposed]`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::nextStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#nextstep-fills-the-next-step-through-the-schema-tier-walker-and-has-no-hidden-schema-or-authorization-guard) · [semantics](#the-step-index-moves-to-the-next-step-only-after-validation-passes) |
 | [`previousStep(int)` — `#[Exposed]`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::previousStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [semantics](#previousstep-moves-the-server-index-and-announces-nothing) |
@@ -88,7 +88,7 @@ The header's `Completed` and `Not completed` status texts are the keys `componen
 
 ## Divergences
 
-### Every index is an index into the visible steps
+### `getSteps()` is public where Filament's is protected
 
 Filament's `getSteps()` is `array_values(array_filter($this->getChildSchema()->getComponents(), fn ($component) => $component instanceof Step))`, the one list its header, `nextStep()`, `previousStep()`, `goToStep()` and `getStartStep()` index into, so a non-`Step` child shifts no step's number there.
 `Wizard::getSteps()` is that list, visible `Step` children re-indexed, and also the one `getStartStepKey()`, the header and the panels read; it is public where Filament's is protected.

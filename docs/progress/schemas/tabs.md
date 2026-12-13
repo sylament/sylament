@@ -70,7 +70,7 @@ The port's [Tabs partial](../../../packages/schemas/templates/partials/Tabs/inde
 
 ### `tabPanels()` is not ported yet
 
-`tabPanels(bool|Closure $condition = true)` and `hasTabPanels()` of [`Tabs.php`](../../../vendor/filament/schemas/src/Components/Tabs.php) default to `true`; `tabPanels(false)` makes the strip a `group` of `aria-pressed` buttons that control no panel, and `tabs.js` reads the flag to skip the overflow measuring, the keyboard handling and the panel handling.
+`tabPanels(bool|Closure $condition = true)` and `hasTabPanels()` of [`Tabs.php`](../../../vendor/filament/schemas/src/Components/Tabs.php) default to `true`; `tabPanels(false)` makes the strip a `group` of `aria-pressed` buttons that control no panel, and `tabs.js` reads the flag to skip the overflow popover, the keyboard handling, the roving tab index and the fallback to the default tab, while `Tabs::toEmbeddedHtml()` reads it to skip the resize re-measure and to render the overflow list as a plain dropdown of menu items.
 The port's [Tabs partial](../../../packages/schemas/templates/partials/Tabs/index.html.twig) and controller always render the `tablist` form.
 **Next step:** add the pair and the template and controller branches that read it, taking each from `Tabs::toEmbeddedHtml()` and `tabs.js`.
 

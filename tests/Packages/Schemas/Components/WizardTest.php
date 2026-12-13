@@ -354,6 +354,8 @@ describe('moving between steps', function (): void {
             ->toBe([['key' => 'form.data::wizard', 'step' => 'form.account::data::wizard-step']])
             ->and($this->dispatchedBrowserEvents($this->createLiveComponent(WizardForm::class)->call('stepBackThenGoTo', ['from' => 99, 'step' => 'form.review::data::wizard-step']), 'sy:go-to-wizard-step'))
             ->toBe([])
+            ->and($this->dispatchedBrowserEvents($this->createLiveComponent(WizardForm::class)->call('stepBackThenGoTo', ['from' => 3, 'step' => 'form.review::data::wizard-step']), 'sy:go-to-wizard-step'))
+            ->toBe([])
             ->and($this->dispatchedBrowserEvents($this->createLiveComponent(WizardForm::class, ['startStep' => 3])->call('stepBackThenGoTo', ['from' => 0, 'step' => 'form.review::data::wizard-step']), 'sy:go-to-wizard-step'))
             ->toBe([['key' => 'form.data::wizard', 'step' => 'form.review::data::wizard-step']]);
 

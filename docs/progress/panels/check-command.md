@@ -29,6 +29,7 @@ The command and every class under `Checks\` are `@internal`, while the command's
 | `ControllerRegistrationCheck`: a controller a package declares and `controllers.json` lacks or sets to `enabled: false` | no counterpart | done | — | [semantics](#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behaviour) |
 | `SymfonyUxKeywordCheck`: a package that declares controllers or entries without the `symfony-ux` keyword | no counterpart | done | — | [semantics](#flex-ignores-a-package-without-the-symfony-ux-keyword-and-deletes-the-controller-entries-added-by-hand) |
 | `PackageImportCheck`: the `path:` entries a `sylament/*` package declares, `@sylament/support` among them | no counterpart | done | — | [semantics](#a-path-entry-a-sylament-package-declares-must-be-in-importmapphp-and-resolve) |
+| `LiveComponentImportmapCheck`: the `path:` entries `symfony/ux-live-component` declares, `@symfony/ux-live-component` among them | no counterpart | done | — | [semantics](#the-entry-ux-livecomponent-declares-must-be-in-importmapphp-because-support-imports-it) |
 | `MakerBundleCheck`: MakerBundle missing from a `dev` kernel | no counterpart | done | — | [semantics](#a-kernel-without-makerbundle-is-a-note-in-the-dev-environment-only) |
 | `SpaTurboCheck`: a `spa()` panel without Turbo installed, registered and wired | no counterpart | done | — | [semantics](#a-spa-panel-needs-turbo-installed-registered-and-wired) |
 | `DiscoveryRegistrationCheck`: a resource or page in a discovery directory that no service registers | no counterpart | done | — | [semantics](#a-class-in-a-discovery-directory-that-no-service-registers-is-left-out-of-the-panel) |
@@ -134,6 +135,13 @@ It is a warning, because the fix is its author's: `"keywords": ["symfony-ux"]`.
 `PackageImportCheck` reads each `sylament/*` package's `symfony.importmap` for `path:` declarations, `@sylament/support` today, and requires an entry of that name that is local and resolves to an asset, in the logical form of a symlinked install or the path form of a mirrored one.
 Reading the declaration, not the package's name, keeps the check data-driven, and flags a remote entry or a path no asset path holds, which Flex never rewrites once it exists.
 It is an error, because every dist controller that imports `@sylament/support` fails to load without it.
+
+### The entry UX LiveComponent declares must be in importmap.php because support imports it
+
+`LiveComponentImportmapCheck` reads the `symfony.importmap` of `symfony/ux-live-component`, when it is installed, for `path:` declarations, `@symfony/ux-live-component` today, and requires an entry of that name that is local and resolves to an asset, as `PackageImportCheck` requires of a `sylament/*` package.
+`@sylament/support`'s `live_host.js` imports that specifier, and one specifier that does not resolve fails the whole static module graph of an entrypoint, so without the entry no Stimulus controller starts on a panel page or on an application page; `ControllerRegistrationCheck` reads only the package's controllers, never its import map entry.
+It is an error, whose repair is `sylament:install`, or `composer update symfony/ux-live-component` under Flex; neither rewrites an entry the file holds, so a stale one is removed first.
+`@symfony/stimulus-bundle`'s entry is not read here, because `StimulusSetupCheck` reports it.
 
 ### A kernel without MakerBundle is a note in the dev environment only
 

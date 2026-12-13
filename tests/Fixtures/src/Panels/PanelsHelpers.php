@@ -22,6 +22,7 @@ use Sylament\Panels\Checks\ControllerRegistrationCheck;
 use Sylament\Panels\Checks\DiscoveryRegistrationCheck;
 use Sylament\Panels\Checks\Finding;
 use Sylament\Panels\Checks\ImportmapEntrypointCheck;
+use Sylament\Panels\Checks\LiveComponentImportmapCheck;
 use Sylament\Panels\Checks\LiveComponentRouteCheck;
 use Sylament\Panels\Checks\MakerBundleCheck;
 use Sylament\Panels\Checks\PackageImportCheck;
@@ -354,6 +355,7 @@ trait PanelsHelpers
                 new ControllerRegistrationCheck(),
                 new DiscoveryRegistrationCheck($discoverableComponents),
                 new ImportmapEntrypointCheck(),
+                new LiveComponentImportmapCheck(),
                 new LiveComponentRouteCheck(),
                 new MakerBundleCheck(),
                 new PackageImportCheck(),

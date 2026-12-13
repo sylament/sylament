@@ -939,6 +939,10 @@ trait HasActions
             $resolvedAction->getRootGroup()?->record($record) ?? $resolvedAction->record($record);
         }
 
+        if (! filled($recordKey) && in_array($resolvedAction, $this->getTable()->getFlatRecordActions(), true)) {
+            throw new ActionNotResolvableException(sprintf('Action [%s] is a record action of the table; name its record.', $descriptor['name']));
+        }
+
         return $resolvedAction;
     }
 

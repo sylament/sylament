@@ -88,7 +88,7 @@ A change of either clears the selection, unless the table calls `deselectAllReco
 `bulk()` of `TestAction` names a bulk action, and it acts only together with `table()`.
 A prebuilt bulk action has the default name of its single action: `DeleteAction` and `DeleteBulkAction` are both `delete`, as [Delete bulk action](../actions/delete-bulk-action.md) explains.
 `callAction(DeleteBulkAction::class)` therefore names the component's own `delete` action, as a name without `table()` does.
-`->table()` alone names the table's row or header action of that name.
+`->table()` alone names the table's header action of that name, and a row action of that name needs its record, `->table($record)`.
 Only `->table()->bulk()` names the bulk action.
 `callAction(DeleteBulkAction::class)` on the `PostBrowserTable`, which has no `deleteAction()` method, fails with `Failed asserting that an action with name [delete] is visible on the [App\Twig\Components\PostBrowserTable] component.`
 

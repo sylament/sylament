@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use PHPUnit\Framework\AssertionFailedError;
+use Sylament\Actions\DeleteBulkAction;
 use Sylament\Actions\Exceptions\ActionNotResolvableException;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tests\Fixtures\Actions\ActionStackHost;
@@ -22,6 +24,7 @@ use Sylament\Tests\Fixtures\Tables\DeletingProductTable;
 use Sylament\Tests\Fixtures\Tables\OrderLineTable;
 use Sylament\Tests\Fixtures\Tables\ProductTable;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
+use Sylament\Tests\Fixtures\Tables\SharedNameProductTable;
 use Sylament\Tests\Fixtures\Tables\StockedProductTable;
 use Symfony\UX\LiveComponent\Exception\HydrationException;
 
@@ -627,6 +630,37 @@ describe('a table host', function (): void {
         'a key no row has' => ['9~9'],
         'a list' => [['7', '2']],
     ]);
+
+    it('mounts nothing for a record action named without its record, and runs no closure of it', function (): void {
+        $this->seed(new Product('Lamp'));
+
+        $this->createLiveComponent(DeletingProductTable::class)
+            ->call('mountAction', ['name' => 'keep', 'context' => ['table' => true]])
+            ->assertActionNotMounted()
+            ->call('callMountedAction')
+            ->assertActionNotMounted();
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+    });
+
+    it('fails the tester on a bulk variant addressed without bulk(), since its name is the row action', function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'));
+
+        $tester = $this->createLiveComponent(DeletingProductTable::class)->selectTableRecords([$lamp, $vase]);
+
+        expect(static fn() => $tester->callAction(TestAction::make(DeleteBulkAction::class)->table()))
+            ->toThrow(AssertionFailedError::class, 'an action with name [delete] is visible');
+        expect($this->entityManager()->getRepository(Product::class)->count())->toBe(2);
+    });
+
+    it('still mounts a header action that shares its name with a record action', function (): void {
+        $this->seed(new Product('Lamp'));
+
+        $this->createLiveComponent(SharedNameProductTable::class)
+            ->callAction(TestAction::make('clear')->table());
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['header clear']);
+    });
 
     it('resolves a bulk name through the bulk actions, and nothing for a name neither list holds', function (): void {
         $this->createLiveComponent(DeletingProductTable::class)

@@ -1185,8 +1185,8 @@ extras:
     class: Sylament\Actions\ReplicateAction
     names:
       - name: record
-        type: object
-        description: The entity to copy; the closure makes and saves the copy in place of the default replication, and what it returns is ignored.
+        type: 'object|array'
+        description: The record to copy, an object or a records() row's array; the closure makes and saves the copy in place of the default replication, and what it returns is ignored.
       - name: schema
         type: 'Schema|null'
         description: The schema of the modal's form, bound to the record's class and holding the validated values, or null when the action has no form.

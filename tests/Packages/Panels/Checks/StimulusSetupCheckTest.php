@@ -34,3 +34,12 @@ it('reports each missing piece in one error that advises the recipe once', funct
     'the stimulus-bundle entry' => [['entry'], ['@symfony/stimulus-bundle']],
     'both' => [['bootstrap', 'entry'], ['assets/stimulus_bootstrap.js', '@symfony/stimulus-bundle']],
 ]);
+
+it('names the file and the entry to create by hand for an application without Flex', function (): void {
+    unlink("{$this->project}/assets/stimulus_bootstrap.js");
+
+    $findings = $this::findings(new StimulusSetupCheck(), $this->project);
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->fix)->toContain('Without Flex', 'assets/stimulus_bootstrap.js', "import { startStimulusApp } from '@symfony/stimulus-bundle';", 'startStimulusApp();', "'@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js']");
+});

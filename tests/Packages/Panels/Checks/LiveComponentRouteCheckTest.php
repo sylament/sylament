@@ -34,3 +34,10 @@ it('reports a missing ux_live_component route as an error, since no panel page c
 it('finds nothing when the route is loaded', function (): void {
     expect($this::findings(new LiveComponentRouteCheck(), WorkerDirectory::path() . '/storage/check-route', router: ($this->router)(['ux_live_component'])))->toBe([]);
 });
+
+it('names the route file to write by hand for an application without Flex', function (): void {
+    $findings = $this::findings(new LiveComponentRouteCheck(), WorkerDirectory::path() . '/storage/check-route', router: ($this->router)(['home']));
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->fix)->toContain('Without Flex', 'config/routes/ux_live_component.yaml', 'live_component:', "resource: '@LiveComponentBundle/config/routes.php'", "prefix: '/_components'");
+});

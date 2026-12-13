@@ -88,7 +88,7 @@ Support and schemas never reach this check when unregistered, because the contai
 
 ### The Stimulus setup is the precondition install runs first
 
-`StimulusSetupCheck` reports `assets/stimulus_bootstrap.js` and the `@symfony/stimulus-bundle` entry of `importmap.php` when missing, as one error that names each piece and advises StimulusBundle's recipe once with its `--force` caveat.
+`StimulusSetupCheck` reports `assets/stimulus_bootstrap.js` and the `@symfony/stimulus-bundle` entry of `importmap.php` when missing, as one error that names each piece and advises StimulusBundle's recipe once with its `--force` caveat, then, for an application without Flex, where `composer recipes:install` does not exist, the bootstrap file's two lines and the importmap entry to write by hand.
 `sylament:install` runs this one check first and stops before any write when it finds the error, so it is the one check that also guards a write ([semantics](install-command.md#a-missing-stimulus-setup-fails-before-anything-is-written)).
 The bootstrap file's name is the recipe's convention, so an application that renamed it fails the check without being broken.
 
@@ -101,6 +101,7 @@ The repair for the `sylament` entry is `sylament:install`, and for another name 
 ### A missing live-component route is an error because every panel page is live
 
 `LiveComponentRouteCheck` reports a route collection without `ux_live_component`, which UX LiveComponent's recipe creates in `config/routes/ux_live_component.yaml`, and advises the recipe with the caveat that `composer recipes:install --force` rewrites every file it owns.
+The command exists only under Flex, so the repair also names the route file to write by hand, as SpaTurboCheck's repair names the hand path of its recipe.
 It reads the routes through the panels, so a throwing provider is [one failure](#a-source-that-cannot-be-read-is-one-error-naming-the-checks-it-skipped).
 
 ### An override of an ICU domain without intl-icu prints its placeholders as written

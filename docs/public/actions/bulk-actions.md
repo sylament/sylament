@@ -52,7 +52,7 @@ The preview binds the table to the posts.
 ## Reporting the records the action could not process
 
 `reportBulkProcessingFailure()` counts one selected record as failed, and you call it on the action once per record your code could not process.
-The action counts the selected records when a closure reads `$records`, so a closure that reports must take `$records`.
+The action counts the selected records the first time your code reports, so a closure that reports need not read `$records`.
 
 An action that reported a failure ends as a failure.
 The action then sends its failure notification in place of the success one, as [Action features](actions.md#sending-a-failure-notification) explains.

@@ -103,16 +103,7 @@ The example keeps the post's key in `$postId`, a `#[LiveProp]` that the browser 
 
 <Example name="live-components/actions/record" no-preview />
 
-An action that binds a record with `record()` in its own method needs `resolveRecordUsing()`.
-The click sends the record's key, and the callback you register finds the record from it.
-Register the callback in the constructor, because Live Components runs `mount()` only when it first creates the component.
-
-The browser writes the key, so the callback receives it as `mixed`.
-Return `null` for a key of another shape.
-Look the record up among the records the user may reach, never by its class and key alone.
-The example finds a post only among the posts of one author and binds its Delete action to the post that `$postId` names.
-
-<Example name="live-components/actions/record-key" no-preview />
+An action that binds a record with `record()` in its own method keeps that record when the user clicks, because the component calls the method again.
 
 | Method | What it does |
 | --- | --- |
@@ -121,6 +112,10 @@ The example finds a post only among the posts of one author and binds its Delete
 | `getDefaultActionRecordTitle()` | Answers the record's title, which a prebuilt action's modal heading names, when neither the action nor its table titles it, as [Action features](../actions/actions.md#naming-each-record-by-its-title) explains. It can answer a `t()` message. |
 | `getDefaultActionRelationship()` | Answers the `Relationship` a `CreateAction` joins its new record to when the action and its table name none, as [Create action](../actions/create-action.md#creating-the-record-in-a-relationship) explains. [Records](../tables/records.md#listing-a-relationships-records) explains `Relationship`. |
 | `getDefaultActionSchemaResolver()` | Answers a closure that builds the modal's form for an action with no `schema()`. It takes the names `schema()`'s closure takes. |
+| `resolveRecordUsing()` | Registers a callback that finds the record from the key the click sends, for an action whose record its own method cannot bind again. Register it in the constructor. |
+
+The browser writes the key, which reaches the callback as a string.
+Look the record up among the records the user may reach, never by its class and key alone.
 
 ## Setting the URLs of the component's actions
 

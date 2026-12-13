@@ -628,14 +628,16 @@ describe('the data file of the docs', function (): void {
             },
             'Select::disableOptionWhen' => function (): array {
                 $received = [];
-                Select::make('status')
-                    ->options(['draft' => 'Draft'])
-                    ->disableOptionWhen(static function (int|string $value, mixed $label) use (&$received): bool {
-                        $received = ['value' => $value, 'label' => $label];
+                [$select] = new RecordMappingHost()->mapping(
+                    Select::make('status')
+                        ->options(['draft' => 'Draft'])
+                        ->disableOptionWhen(static function (int|string $value, mixed $label) use (&$received): bool {
+                            $received = ['value' => $value, 'label' => $label];
 
-                        return false;
-                    })
-                    ->getOptionsForJs();
+                            return false;
+                        }),
+                )->getComponents();
+                $select->getOptionsForJs();
 
                 return $received;
             },

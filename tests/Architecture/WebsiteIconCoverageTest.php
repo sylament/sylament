@@ -13,7 +13,7 @@ use Symfony\Component\Filesystem\Filesystem;
  * has no network to fetch it from there.
  */
 
-it('commits every heroicon shipped code names', function (): void {
+it('commits every heroicon shipped code or a docs example names', function (): void {
     $root = WebsiteIcons::root();
     $missing = WebsiteIcons::missing($root, WebsiteIcons::named($root));
 

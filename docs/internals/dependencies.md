@@ -6,9 +6,10 @@ The reasoning behind `.claude/rules/manifests.md`: what each package's `composer
 
 The monorepo resolves every package out of one root `vendor/`, so a class autoloads whether or not the importing package's manifest names its vendor, and only [the dependency check](#the-dependency-check) fails when a line is missing. Otherwise the failure appears only after the `split-monorepo` job in `.github/workflows/ci.yml` publishes the package alone and someone installs it. For example, every package requires `sylament/support`, but each still declares its own `symfony/ux-twig-component` or `symfony/ux-live-component`.
 
-Four things count as using a package:
+Five things count as using a package:
 - a PHP symbol imported by `src/`, such as `actions`' `Twig\Components\Modals` type-hinting `AsTwigComponent` and `ComponentStack`;
 - a Twig tag or extension that a shipped template cannot parse without, such as `{% props %}` from `symfony/ux-twig-component`, which templates in `actions`, `forms`, `panels`, `support` and `tables` use;
+- a service tag or service another bundle owns: `support` tags its Twig extensions and runtime with `twig.extension` and `twig.runtime`, which only `symfony/twig-bundle` collects into the `twig` service, and the Symfony UX bundles keep that bundle in their `require-dev`, so `support` requires it;
 - a PHP extension a call needs. `tables` declares `ext-intl` for `NumberFormatter` too, because `TextColumn::money()`/`numeric()` and the summarizers format through it. Filament declares `ext-intl` on `filament/support` instead of `filament/tables`, which is the inherit-through-a-sibling shape the split would publish broken, so here it sits where the call is;
 - a shipped catalogue, which no PHP file imports for: the translator loads `translations/*.yaml` only through `symfony/yaml` and formats a `+intl-icu` message only through `ext-intl`, and FrameworkBundle enables the translator by default only when `symfony/translation` is a non-dev require, so every package that ships a catalogue requires `symfony/translation`, `symfony/translation-contracts`, `symfony/yaml` and `ext-intl`.
 
@@ -25,7 +26,7 @@ A dev tool, or the wiring a consuming application installs for itself, is a root
 - `support` only suggests `league/flysystem` and `league/flysystem-bundle`. Its `Filesystem\FilesystemRegistry` imports the operator, but support never constructs that service; without flysystem the definition is never instantiated.
 - `league/flysystem-bundle: ^3.7` is a root `require-dev`. The bundle turns configuration into tagged storages, and that wiring belongs to the consuming application. The root suite's kernel registers the bundle over two local storages so the tag the registry collects is tested.
 
-What the served docs kernel runs on is a root `require`, because its image installs without dev packages: `doctrine/doctrine-bundle` (which brings `doctrine/sql-formatter`), `symfony/doctrine-bridge`, `symfony/twig-bundle` (the Symfony UX bundles keep it in their `require-dev`, so no package of the install brings it) and `ext-pdo_sqlite`. The bundle is not a consuming application's wiring here: the docs kernel is part of what Sylament deploys.
+What the served docs kernel runs on is a root `require`, because its image installs without dev packages: `doctrine/doctrine-bundle` (which brings `doctrine/sql-formatter`), `symfony/doctrine-bridge`, `symfony/twig-bundle` (which `sylament/support` requires as well) and `ext-pdo_sqlite`. The bundle is not a consuming application's wiring here: the docs kernel is part of what Sylament deploys.
 
 ## The guarded optionals and their pins
 

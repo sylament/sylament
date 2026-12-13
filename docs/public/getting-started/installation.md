@@ -111,6 +111,17 @@ security:
         - { path: ^/_components, roles: ROLE_ADMIN }
 ```
 
+An application whose live route prefix carries the locale, `/{_locale}/_components`, needs the rule on `^/[^/]+/_components` instead, because `^/_components` matches none of its live URLs and leaves every re-render open.
+[Translations](../customization/translations.md#translating-sylament-into-another-locale) shows that prefix.
+
+```yaml
+# config/packages/security.yaml
+security:
+    access_control:
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/[^/]+/_components, roles: ROLE_ADMIN }
+```
+
 ## Installing Sylament without a panel
 
 Without a panel, Sylament's forms, tables and actions render in your own templates and Live Components, with your layout, routing and security.

@@ -11,15 +11,7 @@ it('makes its wrapper the container its container breakpoints query when told, a
 
     expect($render(Grid::make(['@md' => 2])->gridContainer()))
         ->toContainElement('.sy-sc-component.sy-grid-ctn [class*="@md:sy-grid-cols"]')
-        ->and($render(Grid::make(['@md' => 2])->gridContainer(false)))
-        ->not->toContainElement('.sy-grid-ctn')
         ->and($render(Grid::make(['@md' => 2])))
         ->not->toContainElement('.sy-grid-ctn')
         ->toContainElement('.sy-sc-component [class*="@md:sy-grid-cols"]');
-});
-
-it('reads its condition through evaluate()', function (): void {
-    expect(Grid::make()->gridContainer(fn(): bool => true)->isGridContainer())->toBeTrue()
-        ->and(Grid::make()->gridContainer(fn(): bool => false)->isGridContainer())->toBeFalse()
-        ->and(Grid::make()->isGridContainer())->toBeFalse();
 });

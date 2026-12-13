@@ -183,7 +183,7 @@ Items are stamped from two places, and the redundancy is deliberate: `itemTarget
 On Stimulus 3.2.2 the `connect()` loop always runs second, because `Context.connect()` starts the target observer *before* it calls `controller.connect()`, but `#stamp()` is idempotent, so the order is not load-bearing either way.
 `connect()` also `uncloak()`s the root, which is how a `persist`ing repeater avoids showing every item expanded for one frame before storage is read.
 
-Persistence is `window.localStorage` under `repeater-<key>-<itemKey>-isCollapsed` (`itemKey` from the item's `data-item-key`), written on every `#setCollapsed()` and read once per item in `#stamp()`.
+Persistence is `window.localStorage` under `repeater-<key>-<itemKey>-isCollapsed` (`itemKey` from the item's `data-item-key`), written by `#setCollapsed()` only for an item that carries the persistable marker ([semantics](#collapsed-state-is-written-only-for-an-item-whose-key-survives-a-load)), and read once per item in `#stamp()`.
 Both accessors are the Section controller's `try`/`catch` helpers verbatim, including their two comments: a browser with storage disabled falls back to the server's default and still collapses, it just does not remember.
 
 **Reorder goes through the host, not through the DOM.**

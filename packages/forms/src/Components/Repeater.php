@@ -2162,7 +2162,9 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
      */
     private function hasStableItemKey(string $itemKey): bool
     {
-        return $this->isRecordItemKey($itemKey) || ! $this->generatesUuids || $this->generateUuidUsing !== null;
+        return $this->hasRelationship()
+            ? $this->isRecordItemKey($itemKey)
+            : (! $this->generatesUuids || $this->generateUuidUsing !== null);
     }
 
     private function isRecordItemKey(string $itemKey): bool

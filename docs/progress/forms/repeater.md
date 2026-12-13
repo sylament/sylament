@@ -218,7 +218,7 @@ The named argument matters: without it the call would *make* a non-collapsible r
 
 ### Collapsed state is stored per item key, so a random-uuid item starts expanded at the next load
 
-`persistCollapsed()` stores each item's state under `repeater-<key>-<itemKey>-isCollapsed`, as Filament does, and a plain repeater [re-keys its items with a fresh uuid at every fill](#items-are-uuid-keyed-in-the-live-bag-and-positional-on-the-record), so a random-uuid item has no stored state to find at the next load and starts as the server rendered it.
+`persistCollapsed()` stores each item's state per repeater key and item key, as Filament keys it (Filament's key is `filament:repeater:collapsed:<key>-<itemKey>`, Sylament's is `repeater-<key>-<itemKey>-isCollapsed`), and a plain repeater [re-keys its items with a fresh uuid at every fill](#items-are-uuid-keyed-in-the-live-bag-and-positional-on-the-record), so a random-uuid item has no stored state to find at the next load and starts as the server rendered it.
 A random uuid is still a valid key within a page: the user's choice holds until the page reloads.
 The state carries across a reload for an item whose key does: a relationship item (`record-…`), one keyed by a `generateUuidUsing()` closure, or, with `generateUuidUsing(false)`, a positional key, whose stored state then stays with the position when the user reorders.
 The [controller](forms-bundle.md#collapsed-state-is-written-only-for-an-item-whose-key-survives-a-load) writes only for such an item.

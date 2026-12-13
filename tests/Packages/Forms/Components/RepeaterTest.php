@@ -686,14 +686,21 @@ describe('collapsing', function (): void {
         $schema = $host->mapping(Repeater::make('pots')->relationship()->collapsible()->persistCollapsed()->components([TextInput::make('plant')]));
         $schema->record($owner)->fill($owner);
         $host->data['pots']['fresh-uuid'] = ['plant' => 'thyme'];
-        $relationship = new Crawler((string) $schema->render(self::getContainer()->get('twig')));
+        $relationship = new Crawler((string) $schema->render($this::getContainer()->get('twig')));
+        $positionalHost = new RecordMappingHost();
+        $positionalSchema = $positionalHost->mapping(Repeater::make('pots')->relationship()->generateUuidUsing(false)->collapsible()->persistCollapsed()->components([TextInput::make('plant')]));
+        $positionalSchema->record($owner)->fill($owner);
+        $positionalHost->data['pots'][1] = ['plant' => 'thyme'];
+        $positional = new Crawler((string) $positionalSchema->render($this::getContainer()->get('twig')));
 
         expect($persistable($this->renderSchemaComponent($plain()->persistCollapsed(), $items)))->toBe([false])
             ->and($persistable($this->renderSchemaComponent($plain()->persistCollapsed()->generateUuidUsing(false), $items)))->toBe([true])
             ->and($persistable($this->renderSchemaComponent($plain()->persistCollapsed()->generateUuidUsing(static fn(): string => 'fixed'), $items)))->toBe([true])
             ->and($persistable($this->renderSchemaComponent($plain()->generateUuidUsing(false), $items)))->toBe([false])
             ->and($relationship->filter(FormsSelectors::REPEATER_ITEM)->each(static fn(Crawler $item): array => [$item->attr('data-item-key'), $item->attr('data-sylament--forms--repeater-persistable') !== null]))
-            ->toEqualCanonicalizing([['record-north~1', true], ['fresh-uuid', false]]);
+            ->toEqualCanonicalizing([['record-north~1', true], ['fresh-uuid', false]])
+            ->and($positional->filter(FormsSelectors::REPEATER_ITEM)->each(static fn(Crawler $item): array => [$item->attr('data-item-key'), $item->attr('data-sylament--forms--repeater-persistable') !== null]))
+            ->toEqualCanonicalizing([['record-north~1', true], ['1', false]]);
     });
 
     it('hides the collapse-all and expand-all row below two items', function (): void {

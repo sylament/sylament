@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The testing pages' tests (`composer docs:test`): every test docs/public/<package>/testing/ shows, on the docs app's own kernel. -->
+<!-- The testing pages' tests (`composer docs:test`): every test docs/public/<package>/testing/ shows, and the tests of the gate's own rulings, on the docs app's own kernel. -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php"

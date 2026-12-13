@@ -127,7 +127,7 @@ tasks:
       - composer docs:index -- {{.CLI_ARGS}}
 
   docs:test:
-    desc: 'Run every testing page''s example tests on the docs app''s kernel; -- <file or folder> runs part of them'
+    desc: 'Run every testing page''s example tests on the docs app''s kernel; -- <file or testing folder> runs part of them'
     cmds:
       - composer docs:test -- {{.CLI_ARGS}}
 

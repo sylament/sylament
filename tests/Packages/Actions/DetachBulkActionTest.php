@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\DetachBulkAction;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Schemas\Identity\RecordKey;
@@ -213,4 +214,15 @@ it('refuses a table that declares no relationship', function (): void {
         ->callAction(TestAction::make('detach')->table()->bulk()))
         ->toThrow(LogicException::class, 'The action [detach] detaches selected records from a relationship, which only a table declaring relationship() can supply.')
         ->and(($this->plantsOf)($this->kew))->toBe(['Fern', 'Moss', 'Rock']);
+});
+
+it('heads a clone of the action with the plural label of the clone, not the action it was cloned from', function (): void {
+    $this::getContainer();
+
+    $original = DetachBulkAction::make()->recordLabel('widget')->pluralRecordLabel('widgets');
+    $clone = $original->getClone();
+    $clone->pluralRecordLabel('gadgets');
+
+    expect((string) $original->getModalHeading())->toBe('Detach selected Widgets')
+        ->and((string) $clone->getModalHeading())->toBe('Detach selected Gadgets');
 });

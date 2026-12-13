@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\AttachAction;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Forms\Validation\RequiredValue;
@@ -349,4 +350,15 @@ describe('a composite submission longer than one statement holds', function (): 
             ->toThrow(LogicException::class, 'The action [attach] was asked to attach a record its select never offered')
             ->and($this->reload($manifest)->tariffBands)->toHaveCount(0);
     });
+});
+
+it('heads a clone of the action and offers its footer through the clone, not the action it was cloned from', function (): void {
+    $this::getContainer();
+
+    $original = AttachAction::make()->recordLabel('widget');
+    $clone = $original->getClone();
+    $clone->recordLabel('gadget');
+
+    expect((string) $original->getModalHeading())->toBe('Attach Widget')
+        ->and((string) $clone->getModalHeading())->toBe('Attach Gadget');
 });

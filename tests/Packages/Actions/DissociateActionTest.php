@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\DissociateAction;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tests\Fixtures\Actions\Selectors;
 use Sylament\Tests\Fixtures\Entity\Allotment;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\GardenPlot;
+use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Entity\Terrace;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
@@ -103,4 +105,16 @@ it('refuses a table that declares no relationship', function (): void {
     expect(fn(): Testable => ($this->table)(variants: ['queryOnly'])->callAction(TestAction::make('dissociate')->table($this->bramble)))
         ->toThrow(LogicException::class, 'The action [dissociate] dissociates a record through a relationship, which only a table declaring relationship() can supply.')
         ->and($this->reload($this->bramble)->garden?->id)->toBe($this->kew->id);
+});
+
+it('heads a clone of the action with the record bound to the clone, not the one it was cloned from', function (): void {
+    $this::getContainer();
+    $this->seed($first = new Product('First'), $second = new Product('Second'));
+
+    $original = DissociateAction::make()->recordTitleAttribute('name')->record($this->reload($first));
+    $clone = $original->getClone();
+    $clone->record($this->reload($second));
+
+    expect((string) $original->getModalHeading())->toBe('Dissociate First')
+        ->and((string) $clone->getModalHeading())->toBe('Dissociate Second');
 });

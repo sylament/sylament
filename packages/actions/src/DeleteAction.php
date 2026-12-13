@@ -25,7 +25,7 @@ class DeleteAction extends Action
 
         $this->label(new TranslatableMessage('delete.single.label', [], 'sylament-actions'));
 
-        $this->modalHeading(fn(): TranslatableMessage => ($title = $this->getRecordTitle()) === null
+        $this->modalHeading(static fn(DeleteAction $action): TranslatableMessage => ($title = $action->getRecordTitle()) === null
             ? new TranslatableMessage('delete.single.modal.heading_bare', [], 'sylament-actions')
             : new TranslatableMessage('delete.single.modal.heading', ['label' => $title], 'sylament-actions'));
 
@@ -37,9 +37,9 @@ class DeleteAction extends Action
 
         $this->requiresConfirmation();
 
-        $this->action(function (): void {
-            $result = $this->process(function (object $record): bool {
-                $registry = $this->managerRegistry
+        $this->action(static function (DeleteAction $action): void {
+            $result = $action->process(static function (DeleteAction $action, object $record): bool {
+                $registry = $action->managerRegistry
                     ?? throw new LogicException('DeleteAction needs the container-built instance — register it as a service so the manager registry is injected.');
 
                 $manager = RecordManager::of($registry, $record::class);
@@ -51,12 +51,12 @@ class DeleteAction extends Action
             });
 
             if (!$result) {
-                $this->failure();
+                $action->failure();
 
                 return;
             }
 
-            $this->success();
+            $action->success();
         });
     }
 }

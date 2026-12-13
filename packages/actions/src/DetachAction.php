@@ -24,7 +24,7 @@ class DetachAction extends Action
 
         $this->label(new TranslatableMessage('detach.single.label', [], 'sylament-actions'));
 
-        $this->modalHeading(fn(): TranslatableMessage => ($title = $this->getRecordTitle()) === null
+        $this->modalHeading(static fn(DetachAction $action): TranslatableMessage => ($title = $action->getRecordTitle()) === null
             ? new TranslatableMessage('detach.single.modal.heading_bare', [], 'sylament-actions')
             : new TranslatableMessage('detach.single.modal.heading', ['label' => $title], 'sylament-actions'));
 
@@ -40,10 +40,10 @@ class DetachAction extends Action
 
         $this->modalIcon($this->resolveIcon(ActionsIconAlias::DETACH_ACTION_MODAL, 'heroicons:x-mark'));
 
-        $this->action(function (): void {
-            $this->process($this->detachRecord(...));
+        $this->action(static function (DetachAction $action): void {
+            $action->process($action->detachRecord(...));
 
-            $this->success();
+            $action->success();
         });
     }
 

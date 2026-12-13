@@ -25,7 +25,7 @@ class DetachBulkAction extends BulkAction
 
         $this->label(new TranslatableMessage('detach.multiple.label', [], 'sylament-actions'));
 
-        $this->modalHeading(fn(): TranslatableMessage => ($label = $this->getTitleCasePluralRecordLabel()) === null
+        $this->modalHeading(static fn(DetachBulkAction $action): TranslatableMessage => ($label = $action->getTitleCasePluralRecordLabel()) === null
             ? new TranslatableMessage('detach.multiple.modal.heading_bare', [], 'sylament-actions')
             : new TranslatableMessage('detach.multiple.modal.heading', ['label' => $label], 'sylament-actions'));
 
@@ -34,7 +34,7 @@ class DetachBulkAction extends BulkAction
         $this->successNotificationTitle(new TranslatableMessage('detach.multiple.notifications.detached.title', [], 'sylament-actions'));
 
         $this->failureNotificationTitle(
-            fn(int $successCount, int $totalCount): TranslatableMessage => $successCount > 0
+            static fn(int $successCount, int $totalCount): TranslatableMessage => $successCount > 0
                 ? new TranslatableMessage('detach.multiple.notifications.detached_partial.title', ['count' => (string) $successCount, 'total' => (string) $totalCount], 'sylament-actions')
                 : new TranslatableMessage('detach.multiple.notifications.detached_none.title', ['count' => $totalCount], 'sylament-actions'),
         );
@@ -47,8 +47,8 @@ class DetachBulkAction extends BulkAction
 
         $this->modalIcon($this->resolveIcon(ActionsIconAlias::DETACH_ACTION_MODAL, 'heroicons:x-mark'));
 
-        $this->action(function (): void {
-            $this->process($this->detachRecords(...));
+        $this->action(static function (DetachBulkAction $action): void {
+            $action->process($action->detachRecords(...));
         });
 
         $this->deselectRecordsAfterCompletion();

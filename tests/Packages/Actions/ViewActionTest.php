@@ -54,3 +54,15 @@ it('is headed by the bare verb when nothing names its record', function (): void
     expect($this->createLiveComponent(RecordActionsHost::class)->mountAction('viewBare')->render()->crawler())
         ->toContainElement(SupportSelectors::MODAL_HEADING, 'View');
 });
+
+it('heads a clone of the action with the record bound to the clone, not the one it was cloned from', function (): void {
+    $this::getContainer();
+    $this->seed($first = new Product('First'), $second = new Product('Second'));
+
+    $original = ViewAction::make()->recordTitleAttribute('name')->record($this->reload($first));
+    $clone = $original->getClone();
+    $clone->record($this->reload($second));
+
+    expect((string) $original->getModalHeading())->toBe('View First')
+        ->and((string) $clone->getModalHeading())->toBe('View Second');
+});

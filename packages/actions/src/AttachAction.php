@@ -50,7 +50,7 @@ class AttachAction extends Action
 
         $this->label(new TranslatableMessage('attach.single.label', [], 'sylament-actions'));
 
-        $this->modalHeading(fn(): TranslatableMessage => ($label = $this->getTitleCaseRecordLabel()) === null
+        $this->modalHeading(static fn(AttachAction $action): TranslatableMessage => ($label = $action->getTitleCaseRecordLabel()) === null
             ? new TranslatableMessage('attach.single.modal.heading_bare', [], 'sylament-actions')
             : new TranslatableMessage('attach.single.modal.heading', ['label' => $label], 'sylament-actions'));
 
@@ -58,37 +58,37 @@ class AttachAction extends Action
 
         $this->modalWidth('lg');
 
-        $this->extraModalFooterActions(fn(): array => $this->canAttachAnother() ? [
-            $this->makeModalSubmitAction('attachAnother', arguments: ['another' => true])->label(new TranslatableMessage('attach.single.modal.actions.attach_another.label', [], 'sylament-actions')),
+        $this->extraModalFooterActions(static fn(AttachAction $action): array => $action->canAttachAnother() ? [
+            $action->makeModalSubmitAction('attachAnother', arguments: ['another' => true])->label(new TranslatableMessage('attach.single.modal.actions.attach_another.label', [], 'sylament-actions')),
         ] : []);
 
         $this->successNotificationTitle(new TranslatableMessage('attach.single.notifications.attached.title', [], 'sylament-actions'));
 
         $this->defaultColor('gray');
 
-        $this->schema(fn(): array => [$this->getRecordSelect()]);
+        $this->schema(static fn(AttachAction $action): array => [$action->getRecordSelect()]);
 
-        $this->action(function (array $arguments, array $data, Schema $schema): void {
-            $relationship = $this->getRelationshipOrFail();
-            $records = $this->findRecordsToAttach($data);
+        $this->action(static function (AttachAction $action, array $arguments, array $data, Schema $schema): void {
+            $relationship = $action->getRelationshipOrFail();
+            $records = $action->findRecordsToAttach($data);
 
             if (count($records) === 1) {
-                $this->record($records[0]);
+                $action->record($records[0]);
             }
 
-            $this->process($this->attachRecords(...), ['relationship' => $relationship, 'records' => $records]);
+            $action->process($action->attachRecords(...), ['relationship' => $relationship, 'records' => $records]);
 
             if ($arguments['another'] ?? false) {
-                $this->callAfter();
-                $this->sendSuccessNotification();
-                $this->record(null);
+                $action->callAfter();
+                $action->sendSuccessNotification();
+                $action->record(null);
                 $schema->fill();
-                $this->halt();
+                $action->halt();
 
                 return;
             }
 
-            $this->success();
+            $action->success();
         });
     }
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\AssociateAction;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Forms\Validation\RequiredValue;
@@ -421,4 +422,15 @@ describe('a composite submission longer than one statement holds', function (): 
             ->toThrow(LogicException::class, 'The action [associate] was asked to associate a record its select never offered')
             ->and($this->reload($depot)->tariffs)->toHaveCount(0);
     });
+});
+
+it('heads a clone of the action and offers its footer through the clone, not the action it was cloned from', function (): void {
+    $this::getContainer();
+
+    $original = AssociateAction::make()->recordLabel('widget');
+    $clone = $original->getClone();
+    $clone->recordLabel('gadget');
+
+    expect((string) $original->getModalHeading())->toBe('Associate Widget')
+        ->and((string) $clone->getModalHeading())->toBe('Associate Gadget');
 });

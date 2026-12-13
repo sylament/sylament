@@ -323,10 +323,9 @@ Without them, a `Schema` parameter resolves by name to the containing schema thr
 `getClone()` is a shallow `clone`, as Filament's is, and [`Invoker::call()`](../../../packages/support/src/Evaluation/Invoker.php) never rebinds a closure, so a closure that captured `$this` keeps acting on the action it was cloned from.
 A host that mounts a clone (the docs site's action host mounts a clone of the action its example file returns) would then fill and write through the original, whose `data()` is empty and whose record the mount never bound.
 A create would persist a record without the form's values (an `after()` hook seeing no record), an edit bound by its key would refuse at mount for want of a bound record, and a replicate would save an unchanged copy.
-So `fillForm()`'s mount closure takes `Action $action`, as Filament's does, and every closure `CreateAction`, `EditAction` and `ReplicateAction` store in `setUp()` (label, modal heading, footer actions, fill, `action()` body) is `static` and takes its own class as `$action`, where Filament's capture `$this`.
+So `fillForm()`'s mount closure takes `Action $action`, as Filament's does, and every closure the twelve prebuilt actions (`CreateAction`, `EditAction`, `ReplicateAction`, `ViewAction`, `DeleteAction`, `AttachAction`, `AssociateAction`, `DetachAction`, `DissociateAction`, `DeleteBulkAction`, `DetachBulkAction` and `DissociateBulkAction`) store in `setUp()` (label, modal heading, footer actions, fill, `action()` body) is `static` and takes its own class as `$action`, where Filament's capture `$this`.
 The `action` evaluation identifier hands the parameter whichever instance evaluates the closure.
-Pinned by a clone case in each of the three classes' tests.
-The closures `ViewAction`, `DeleteAction`, `AttachAction`, `AssociateAction`, `DetachAction`, `DissociateAction`, `DeleteBulkAction`, `DetachBulkAction` and `DissociateBulkAction` store in `setUp()` capture `$this`, so a mounted clone of one of them runs them on the instance it was cloned from.
+Pinned by a clone case in each of the twelve classes' tests, which binds the clone to its own record or label and reads the heading it renders.
 
 ### `data()` checks the mutated array and keeps the unmutated one
 

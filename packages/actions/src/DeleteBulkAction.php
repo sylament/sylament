@@ -29,7 +29,7 @@ class DeleteBulkAction extends BulkAction
 
         $this->label(new TranslatableMessage('delete.multiple.label', [], 'sylament-actions'));
 
-        $this->modalHeading(fn(): TranslatableMessage => ($label = $this->getTitleCasePluralRecordLabel()) === null
+        $this->modalHeading(static fn(DeleteBulkAction $action): TranslatableMessage => ($label = $action->getTitleCasePluralRecordLabel()) === null
             ? new TranslatableMessage('delete.multiple.modal.heading_bare', [], 'sylament-actions')
             : new TranslatableMessage('delete.multiple.modal.heading', ['label' => $label], 'sylament-actions'));
 
@@ -38,7 +38,7 @@ class DeleteBulkAction extends BulkAction
         $this->successNotificationTitle(new TranslatableMessage('delete.multiple.notifications.deleted.title', [], 'sylament-actions'));
 
         $this->failureNotificationTitle(
-            fn(int $successCount, int $totalCount): TranslatableMessage => $successCount > 0
+            static fn(int $successCount, int $totalCount): TranslatableMessage => $successCount > 0
                 ? new TranslatableMessage('delete.multiple.notifications.deleted_partial.title', ['count' => (string) $successCount, 'total' => (string) $totalCount], 'sylament-actions')
                 : new TranslatableMessage('delete.multiple.notifications.deleted_none.title', ['count' => $totalCount], 'sylament-actions'),
         );
@@ -49,8 +49,8 @@ class DeleteBulkAction extends BulkAction
 
         $this->requiresConfirmation();
 
-        $this->action(function (): void {
-            $this->process($this->deleteRecords(...));
+        $this->action(static function (DeleteBulkAction $action): void {
+            $action->process($action->deleteRecords(...));
         });
 
         $this->deselectRecordsAfterCompletion();

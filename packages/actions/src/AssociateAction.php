@@ -50,7 +50,7 @@ class AssociateAction extends Action
 
         $this->label(new TranslatableMessage('associate.single.label', [], 'sylament-actions'));
 
-        $this->modalHeading(fn(): TranslatableMessage => ($label = $this->getTitleCaseRecordLabel()) === null
+        $this->modalHeading(static fn(AssociateAction $action): TranslatableMessage => ($label = $action->getTitleCaseRecordLabel()) === null
             ? new TranslatableMessage('associate.single.modal.heading_bare', [], 'sylament-actions')
             : new TranslatableMessage('associate.single.modal.heading', ['label' => $label], 'sylament-actions'));
 
@@ -58,36 +58,36 @@ class AssociateAction extends Action
 
         $this->modalWidth('lg');
 
-        $this->extraModalFooterActions(fn(): array => $this->canAssociateAnother() ? [
-            $this->makeModalSubmitAction('associateAnother', arguments: ['another' => true])->label(new TranslatableMessage('associate.single.modal.actions.associate_another.label', [], 'sylament-actions')),
+        $this->extraModalFooterActions(static fn(AssociateAction $action): array => $action->canAssociateAnother() ? [
+            $action->makeModalSubmitAction('associateAnother', arguments: ['another' => true])->label(new TranslatableMessage('associate.single.modal.actions.associate_another.label', [], 'sylament-actions')),
         ] : []);
 
         $this->successNotificationTitle(new TranslatableMessage('associate.single.notifications.associated.title', [], 'sylament-actions'));
 
         $this->defaultColor('gray');
 
-        $this->schema(fn(): array => [$this->getRecordSelect()]);
+        $this->schema(static fn(AssociateAction $action): array => [$action->getRecordSelect()]);
 
-        $this->action(function (array $arguments, array $data, Schema $schema): void {
-            $relationship = $this->getRelationshipOrFail();
+        $this->action(static function (AssociateAction $action, array $arguments, array $data, Schema $schema): void {
+            $relationship = $action->getRelationshipOrFail();
 
-            foreach ($this->findRecordsToAssociate($relationship, $data) as $record) {
-                $this->record($record);
+            foreach ($action->findRecordsToAssociate($relationship, $data) as $record) {
+                $action->record($record);
 
-                $this->process($this->associateRecord(...), ['relationship' => $relationship]);
+                $action->process($action->associateRecord(...), ['relationship' => $relationship]);
             }
 
             if ($arguments['another'] ?? false) {
-                $this->callAfter();
-                $this->sendSuccessNotification();
-                $this->record(null);
+                $action->callAfter();
+                $action->sendSuccessNotification();
+                $action->record(null);
                 $schema->fill();
-                $this->halt();
+                $action->halt();
 
                 return;
             }
 
-            $this->success();
+            $action->success();
         });
     }
 

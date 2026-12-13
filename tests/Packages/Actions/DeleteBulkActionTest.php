@@ -270,3 +270,14 @@ describe('the by-key arm', function (): void {
         'an action outside its host table' => fn(): array => [ByKeyDeletingProductTable::class, 'loose', 'The action [loose] deletes selected records by key, which only a table can supply.'],
     ]);
 });
+
+it('heads a clone of the action with the plural label of the clone, not the action it was cloned from', function (): void {
+    $this::getContainer();
+
+    $original = DeleteBulkAction::make()->recordLabel('widget')->pluralRecordLabel('widgets');
+    $clone = $original->getClone();
+    $clone->pluralRecordLabel('gadgets');
+
+    expect((string) $original->getModalHeading())->toBe('Delete selected Widgets')
+        ->and((string) $clone->getModalHeading())->toBe('Delete selected Gadgets');
+});

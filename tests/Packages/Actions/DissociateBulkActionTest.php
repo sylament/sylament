@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\DissociateBulkAction;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tests\Fixtures\Actions\Selectors;
@@ -372,3 +373,14 @@ it("evicts what it nulls by key from the second-level cache, so the owner's cach
         }, ['Alpha', 'Beta', 'Gamma'])];
     }, 'stand'],
 ]);
+
+it('heads a clone of the action with the plural label of the clone, not the action it was cloned from', function (): void {
+    $this::getContainer();
+
+    $original = DissociateBulkAction::make()->recordLabel('widget')->pluralRecordLabel('widgets');
+    $clone = $original->getClone();
+    $clone->pluralRecordLabel('gadgets');
+
+    expect((string) $original->getModalHeading())->toBe('Dissociate selected Widgets')
+        ->and((string) $clone->getModalHeading())->toBe('Dissociate selected Gadgets');
+});

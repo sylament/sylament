@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\DetachAction;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Schemas\Identity\RecordKey;
@@ -14,6 +15,7 @@ use Sylament\Tests\Fixtures\Entity\InvoiceLine;
 use Sylament\Tests\Fixtures\Entity\LineManifest;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
 use Sylament\Tests\Fixtures\Entity\Plant;
+use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\Terrace;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\AttachableRelationTable;
@@ -125,4 +127,16 @@ it("refuses a one-to-many the mapping forbids dissociating with the association 
         ->callAction(TestAction::make('detach')->table($row)))
         ->toThrow(LogicException::class, 'is mapped with a `nullable: false` join column, so a [' . GardenRow::class . '] cannot be dissociated from its [' . Garden::class . ']; make the column nullable or use DeleteAction.')
         ->and($this->reload($row)->garden?->id)->toBe($this->kew->id);
+});
+
+it('heads a clone of the action with the record bound to the clone, not the one it was cloned from', function (): void {
+    $this::getContainer();
+    $this->seed($first = new Product('First'), $second = new Product('Second'));
+
+    $original = DetachAction::make()->recordTitleAttribute('name')->record($this->reload($first));
+    $clone = $original->getClone();
+    $clone->record($this->reload($second));
+
+    expect((string) $original->getModalHeading())->toBe('Detach First')
+        ->and((string) $clone->getModalHeading())->toBe('Detach Second');
 });

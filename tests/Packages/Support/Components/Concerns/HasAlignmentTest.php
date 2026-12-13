@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use Sylament\Schemas\Components\Actions;
 use Sylament\Schemas\Components\Flex;
 use Sylament\Schemas\Components\Text;
+use Sylament\Schemas\Schema;
 use Sylament\Support\Enums\Alignment;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
@@ -36,3 +38,17 @@ it('aligns by its helper while the condition holds, and not otherwise', function
     'alignLeft()' => ['alignLeft', SupportSelectors::align('left')],
     'alignRight()' => ['alignRight', SupportSelectors::align('right')],
 ]);
+
+it('evaluates the condition of a helper on the component of a cloned schema that reads it, not the one it was cloned from', function (): void {
+    $seen = null;
+    $original = Actions::make([])->alignEnd(static function (Actions $component) use (&$seen): bool {
+        $seen = $component;
+
+        return true;
+    });
+    $clonedActions = Schema::make()->components([$original])->getClone()->getComponents()[0];
+
+    expect($clonedActions)->toBeInstanceOf(Actions::class)->not->toBe($original)
+        ->and($clonedActions->getAlignment())->toBe(Alignment::End)
+        ->and($seen)->toBe($clonedActions);
+});

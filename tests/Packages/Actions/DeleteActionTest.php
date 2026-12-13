@@ -110,3 +110,19 @@ it('refuses to delete a record no Doctrine manager handles', function (): void {
     expect(fn(): mixed => DeleteAction::make()->record(new IdlessTicket('T-1'))->call())
         ->toThrow(LogicException::class, 'No Doctrine manager handles ' . IdlessTicket::class . '.');
 });
+
+it('heads and deletes through a clone of the action with the record bound to the clone, not the one it was cloned from', function (): void {
+    $this->seed($first = new Product('First'), $second = new Product('Second'));
+
+    $original = DeleteAction::make()->recordTitleAttribute('name')->record($this->reload($first));
+    $clone = $original->getClone();
+    $clone->record($this->reload($second));
+
+    expect((string) $original->getModalHeading())->toBe('Delete First')
+        ->and((string) $clone->getModalHeading())->toBe('Delete Second');
+
+    $clone->call();
+
+    expect($this->entityManager()->find(Product::class, $first->id))->not->toBeNull()
+        ->and($this->entityManager()->find(Product::class, $second->id))->toBeNull();
+});

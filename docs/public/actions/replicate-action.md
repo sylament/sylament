@@ -22,6 +22,7 @@ The preview binds the table to the blog's posts, and a copy stays until the page
 The copy holds each mapped field of the record, save its key, its version, a generated column and a column no insert writes.
 A key the database generates is a new one for the copy.
 A many-to-one association such as the author keeps its record, and a collection such as the tags starts empty.
+A one-to-one association the record owns is not copied, since its join column is unique, and `beforeReplicaSaved()` gives the copy its own.
 
 `mutateRecordDataUsing()` changes the values the form is filled with, as [Action features](actions.md#mutating-the-record-data-before-the-form-is-filled) explains.
 

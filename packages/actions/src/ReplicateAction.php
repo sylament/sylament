@@ -62,10 +62,9 @@ class ReplicateAction extends Action
         $this->fillForm(static fn(ReplicateAction $action, Schema $schema): array => $action->getRecordDataForFill($schema, $action->getRecordForFill(), $action->getExcludedAttributes() ?? []));
 
         $this->action(static function (ReplicateAction $action): void {
-            $record = $action->getRecordOrFail();
             $schema = $action->getMountedSchema();
 
-            $action->process($action->replicateRecord(...), ['record' => $record, 'schema' => $schema, 'form' => $schema]);
+            $action->process($action->replicateRecord(...), ['record' => $action->getRecord(), 'schema' => $schema, 'form' => $schema]);
 
             $action->success();
         });
@@ -118,12 +117,14 @@ class ReplicateAction extends Action
     /**
      * The default persistence step `using()` replaces: copy the record through
      * Doctrine's metadata, map the modal's validated state onto the copy — or,
-     * with no modal, the mutated field bag — then flush it. A path a modal's
-     * hook added that no component maps is refused by name before the copy is
-     * built. One reader — the mounted schema's, or with no modal the action's
-     * own — rebound to the manager the copy is written through, answers the
-     * modal's record check and both key checks below. A replica whose assigned
-     * key is incomplete is refused by name before anything is written:
+     * with no modal, the mutated field bag — then flush it. A record that is no
+     * object is refused by name first, which a `using()` that takes the write
+     * over never meets. A path a modal's hook added that no component maps is
+     * refused by name before the copy is built. One reader — the mounted
+     * schema's, or with no modal the action's own — rebound to the manager the
+     * copy is written through, answers the modal's record check and both key
+     * checks below. A replica whose assigned key is incomplete is refused by
+     * name before anything is written:
      * before `persist()` where no filler could complete it, and after it —
      * once every prePersist callback and listener has run — where one was
      * exempted and left a key half blank. A key a `beforeReplicaSaved()` hook
@@ -132,10 +133,12 @@ class ReplicateAction extends Action
      *
      * @param array<string, mixed> $data
      *
-     * @throws LogicException when the modal's hook added a path no component maps
+     * @throws LogicException when no object record is bound or when the modal's hook added a path no component maps
      */
-    private function replicateRecord(array $data, ?Schema $schema, object $record): object
+    private function replicateRecord(array $data, ?Schema $schema, mixed $record): object
     {
+        $record = $this->getRecordOrFail($record);
+
         if ($schema instanceof Schema) {
             $this->refuseUnmappedData($schema, $data);
         }

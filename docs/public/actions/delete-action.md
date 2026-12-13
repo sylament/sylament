@@ -24,6 +24,6 @@ Confirming removes the record with the Doctrine entity manager that maps its cla
 On a resource's edit page in a panel, a confirmed delete sends the user to the resource's list, as [Edit record](../panels/edit-record.md#adding-actions-to-the-header) explains.
 
 The default delete needs a Doctrine entity, and confirming the delete of a record whose class no Doctrine manager maps throws a `LogicException`.
-A delete the database refuses, such as an author that posts still reference, fails the request and deletes nothing.
+A delete the database refuses, such as an author that posts still reference, deletes nothing and sends a "Failed to delete" notification.
 
 [Action features](actions.md) explains the names every action has, such as its label, its look and its notifications.

@@ -44,12 +44,9 @@ class EditAction extends Action
         $this->fillForm(static fn(EditAction $action, Schema $schema): array => $action->getRecordDataForFill($schema, $action->getRecordForFill()));
 
         $this->action(static function (EditAction $action): void {
-            $record = $action->getRecordOrFail();
+            $schema = $action->getMountedSchema();
 
-            $schema = $action->getMountedSchema()
-                ?? throw new LogicException(sprintf('The action [%s] edits a record through a form, but none resolved — declare schema([...]) or host it where a resolver answers.', $action->getName()));
-
-            $action->process($action->updateRecord(...), ['record' => $record, 'schema' => $schema, 'form' => $schema]);
+            $action->process($action->updateRecord(...), ['record' => $action->getRecord(), 'schema' => $schema, 'form' => $schema]);
 
             $action->success();
         });
@@ -58,17 +55,22 @@ class EditAction extends Action
     /**
      * The default persistence step `using()` replaces: map the validated —
      * and, where `mutateDataUsing()` asked, mutated — state onto the bound
-     * record, then flush it. A path the hook added that no component of the
+     * record, then flush it. A record that is no object and a form that never
+     * resolved are refused by name first, which a `using()` that takes the
+     * write over never meets. A path the hook added that no component of the
      * schema maps is refused by name before the record is touched. The record
      * check that ends the mapping reads the schema's own reader, rebound to the
      * manager the flush writes through.
      *
      * @param array<string, mixed> $data
      *
-     * @throws LogicException when the hook added a path no component maps
+     * @throws LogicException when no object record is bound, when no form resolved or when the hook added a path no component maps
      */
-    private function updateRecord(array $data, Schema $schema, object $record): object
+    private function updateRecord(array $data, ?Schema $schema, mixed $record): object
     {
+        $record = $this->getRecordOrFail($record);
+        $schema ??= throw new LogicException(sprintf('The action [%s] edits a record through a form, but none resolved: a form resolves only when a Live Component using InteractsWithActions mounts the action with schema([...]) declared, or answers one itself; or take the write over with using().', $this->getName()));
+
         $this->refuseUnmappedData($schema, $data);
 
         $manager = $this->getEntityManagerForRecord($record);

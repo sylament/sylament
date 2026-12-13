@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Actions;
 
+use Doctrine\DBAL\Exception\ConstraintViolationException;
 use LogicException;
 use Sylament\Actions\Concerns\CanCustomizeProcess;
 use Sylament\Actions\Twig\ActionsIconAlias;
@@ -31,6 +32,8 @@ class DeleteAction extends Action
 
         $this->successNotificationTitle(new TranslatableMessage('delete.single.notifications.deleted.title', [], 'sylament-actions'));
 
+        $this->failureNotificationTitle(new TranslatableMessage('delete.single.notifications.failed.title', [], 'sylament-actions'));
+
         $this->defaultColor('danger');
 
         $this->icon($this->resolveIcon(ActionsIconAlias::DELETE_ACTION, 'heroicons:trash-20-solid'));
@@ -44,8 +47,13 @@ class DeleteAction extends Action
 
                 $manager = RecordManager::of($registry, $record::class);
 
-                $manager->remove($record);
-                $manager->flush();
+                try {
+                    $manager->remove($record);
+                    $manager->flush();
+                } catch (ConstraintViolationException) {
+                    // The database refused the delete; failure() reports it as the bulk does.
+                    return false;
+                }
 
                 return true;
             });

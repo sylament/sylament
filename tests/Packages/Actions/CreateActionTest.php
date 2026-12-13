@@ -122,6 +122,11 @@ describe('the modal', function (): void {
         expect($this->reload(new CappedHeadline('STAR')))->toBeRecord(title: 'Moon');
     });
 
+    it('refuses a dotted name in preserveFormDataWhenCreatingAnother(), naming it and the top-level key to use', function (): void {
+        expect(fn(): CreateAction => CreateAction::make()->preserveFormDataWhenCreatingAnother(['title', 'address.city']))
+            ->toThrow(LogicException::class, 'preserveFormDataWhenCreatingAnother() keeps top-level fields, so [address.city] can never match one: name its top-level key [address], or pass a closure that returns the data to keep.');
+    });
+
     it('creates from a clone of the action, writing what its form holds and handing the record to its own after()', function (): void {
         $this->createLiveComponent(RecordActionsHost::class)
             ->callAction('createCloned', data: ['keeper' => 'Ada']);

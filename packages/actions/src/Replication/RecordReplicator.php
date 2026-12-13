@@ -19,10 +19,11 @@ final readonly class RecordReplicator
     /**
      * A new, unmanaged instance carrying the record's mapped fields, its to-one
      * owning-side references and a deep clone of each embeddable — never an
-     * identifier field, the version, a generated column, an inverse side or a
-     * collection, which start empty. An identifier association is copied, so a
-     * replica keeps its parent, unless that one association is the whole
-     * identifier: copying it would hand the replica its original's key.
+     * identifier field, the version, a generated column, an inverse side, a
+     * one-to-one that is no identifier or a collection, which start empty. An
+     * identifier association is copied, so a replica keeps its parent, unless
+     * that one association is the whole identifier: copying it would hand the
+     * replica its original's key.
      *
      * @param array<string> $excludedAttributes mapped field or association names left uncopied
      */
@@ -55,6 +56,10 @@ final readonly class RecordReplicator
                 $metadata->setFieldValue($replica, $name, new ArrayCollection());
 
                 continue;
+            }
+
+            if ($mapping->isOneToOne() && !$metadata->isIdentifier($name)) {
+                continue; // its join column is unique, so the copy cannot share the original's row
             }
 
             if ($mapping->isOwningSide() && ($copiesIdentifierAssociations || !$metadata->isIdentifier($name)) && !in_array($name, $excludedAttributes, true)) {

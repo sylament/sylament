@@ -131,6 +131,14 @@ class CreateAction extends Action
      */
     public function preserveFormDataWhenCreatingAnother(array|Closure|null $fields): static
     {
+        if (is_array($fields)) {
+            foreach ($fields as $field) {
+                if (str_contains($field, '.')) {
+                    throw new LogicException(sprintf('preserveFormDataWhenCreatingAnother() keeps top-level fields, so [%s] can never match one: name its top-level key [%s], or pass a closure that returns the data to keep.', $field, mb_strstr($field, '.', true)));
+                }
+            }
+        }
+
         $this->preserveFormDataWhenCreatingAnotherUsing = is_array($fields)
             ? static fn(array $data): array => only($data, $fields)
             : $fields;

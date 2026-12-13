@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Sylament\Actions\ActionGroup;
 use Sylament\Actions\EditAction;
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Schemas\Schema;
 use Sylament\Tests\Fixtures\Actions\RecordActionsHost;
 use Sylament\Tests\Fixtures\Actions\Selectors;
 use Sylament\Tests\Fixtures\Entity\CappedHeadline;
@@ -135,11 +136,52 @@ describe('the modal', function (): void {
             ->toThrow(LogicException::class, 'The action [editArray] writes a record but no entity is bound — mount it from a query() table row or a record page, call record(), or take the write over with using().');
     });
 
-    it('refuses by name to write through a form that never resolved', function (): void {
+    it('hands an array record to the using() that takes the write over', function (): void {
+        $handed = [];
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+        EditAction::configureUsing(static function (EditAction $action) use (&$handed): void {
+            $action->using(static function (mixed $record) use (&$handed): array {
+                $handed[] = $record;
+
+                return [];
+            });
+        });
+
+        $this->createLiveComponent(RecordActionsHost::class, client: $client)
+            ->mountAction('editArray')
+            ->fillForm(['name' => 'Vase'])
+            ->callMountedAction()
+            ->assertNotified('Saved');
+
+        expect($handed)->toBe([['__key' => '1', 'name' => 'Lamp']]);
+    });
+
+    it('refuses by name to write through a form that never resolved, advising what resolves one', function (): void {
         $this->seed(new Product('Lamp'));
 
         expect(fn() => $this->createLiveComponent(RecordActionsHost::class)->callAction('editBare'))
-            ->toThrow(LogicException::class, 'The action [editBare] edits a record through a form, but none resolved');
+            ->toThrow(LogicException::class, 'The action [editBare] edits a record through a form, but none resolved: a form resolves only when a Live Component using InteractsWithActions mounts the action with schema([...]) declared, or answers one itself; or take the write over with using().');
+    });
+
+    it('runs the using() that takes the write over when no form resolved, handing it no schema', function (): void {
+        $this->seed(new Product('Lamp'));
+        $handed = [];
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+        EditAction::configureUsing(static function (EditAction $action) use (&$handed): void {
+            if ($action->getName() === 'editBare') {
+                $action->using(static function (object $record, ?Schema $schema) use (&$handed): object {
+                    $handed[] = [$record::class, $schema];
+
+                    return $record;
+                });
+            }
+        });
+
+        $this->createLiveComponent(RecordActionsHost::class, client: $client)->callAction('editBare');
+
+        expect($handed)->toBe([[Product::class, null]]);
     });
 
     it("asks the record check of the reader its schema holds, rebound to the table query's manager rather than the registry's", function (): void {

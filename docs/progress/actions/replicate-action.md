@@ -45,6 +45,7 @@ Filament's process closure takes `?Schema $schema`, but nothing hands it the mou
 The port's `schema` resolver falls through to the same containing schema ([semantics](has-schema.md#the-host-resolver-answers-only-when-the-action-declares-nothing)).
 So the body reads the modal container once, up front, through [`getMountedSchema()`](has-schema.md#the-host-resolver-answers-only-when-the-action-declares-nothing), and passes it down as an explicit named injection, a repair rather than a translation.
 A `using()` closure therefore receives `$data`, `$record` and `$schema` as Filament's does, and `$schema` is `null` for a confirmation-shaped mount, which is what the no-schema arm keys on.
+The body passes `$record` down as bound, and the default write alone refuses a record that is no object, so a `using()` receives an array row too, as [`EditAction`'s](edit-action.md#the-modal-arm-maps-the-validated-state-onto-the-bound-record) does.
 
 ### The modal container is re-pointed twice, at the class then at the replica
 
@@ -81,7 +82,8 @@ It takes the record's own `EntityManagerInterface` — resolved through [`getEnt
   Doctrine files a nested entry under a dotted key (`address.geo`) whose accessor `wakeupReflection()` keeps in a local `$parentAccessors` map rather than in the metadata's own, so `getFieldValue()` cannot read it off the record; both loops skip an entry with a `declaredField`, and `cloneEmbeddable()` recurses through the *embeddable's* metadata instead, where its children are undotted;
 - a `notInsertable` field is not copied — the insert would not write it;
 - an excluded name is not copied, field or association alike;
-- a **to-one owning-side** association is copied as the same reference, so a proxy stays a proxy and stays uninitialised; an inverse side is left alone, since the owning row is what carries the foreign key;
+- a **to-one owning-side** association that is no non-identifier one-to-one is copied as the same reference, so a proxy stays a proxy and stays uninitialised; an inverse side is left alone, since the owning row is what carries the foreign key;
+- a **non-identifier owning-side one-to-one** is not copied, since its join column is unique, so the copy cannot share the original's row; `beforeReplicaSaved()` gives the copy its own;
 - an association that is **part of the identifier** (`#[Id] #[ManyToOne]`, or a shared-primary-key `#[Id] #[OneToOne]`) **is** copied, as the same reference, so a replica keeps its parent — unless that one association is the whole identifier, where copying it would hand the replica its original's key ([why](#a-replica-keeps-its-parent-and-one-whose-key-is-still-incomplete-is-refused-by-name));
 - every **collection-valued** association is set to a fresh empty `ArrayCollection` — the constructor that would have initialised it never ran, and sharing the original's collection is the failure mode above;
 - an **uninitialised** typed property reads as `null`, and writing that `null` back leaves a non-nullable property of the copy uninitialised, as `ClassMetadata::getFieldValue()` and `setFieldValue()` answer it;

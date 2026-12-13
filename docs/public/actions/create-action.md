@@ -48,7 +48,7 @@ The example removes it, so the modal holds only Create and Cancel.
 
 The preview binds the table to the blog's posts, and a created post stays until the page reloads.
 
-`preserveFormDataWhenCreatingAnother()` takes the top-level names of the fields whose values stay in the form after the button resets it.
+`preserveFormDataWhenCreatingAnother()` takes the top-level names of the fields whose values stay in the form after the button resets it; a dotted name throws.
 The example keeps the publication date.
 Fill both fields, click Create & create another, and the title is empty while the date stays.
 

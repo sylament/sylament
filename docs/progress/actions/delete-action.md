@@ -21,7 +21,7 @@ It extends [`BulkAction`](bulk-action.md), so it arrives with `bulk()` and `acce
 | [`getDefaultName()`](../../../packages/actions/src/DeleteAction.php) (`'delete'`) | [`DeleteAction.php`](../../../vendor/filament/actions/src/DeleteAction.php) | done | — | — |
 | [`setUp()` label, success-notification title, `defaultColor('danger')`, `requiresConfirmation()`](../../../packages/actions/src/DeleteAction.php) | [`DeleteAction.php`](../../../vendor/filament/actions/src/DeleteAction.php) | done | — | [diverges](#the-texts-are-catalogue-messages-under-filaments-keys) |
 | [`icon()` resolving `ActionsIconAlias::DELETE_ACTION`, defaulting to `heroicons:trash-20-solid`](../../../packages/actions/src/DeleteAction.php) | [`DeleteAction.php`](../../../vendor/filament/actions/src/DeleteAction.php) `tableIcon()` + `groupedIcon()` | done | — | [diverges](edit-action.md#one-plain-icon-replaces-filaments-table-and-grouped-pair) · [semantics](actions-icon-alias.md#an-action-resolves-its-aliases-when-it-is-built) |
-| [The `action()` body — delete then `success()` / `failure()`](../../../packages/actions/src/DeleteAction.php) | [`DeleteAction.php`](../../../vendor/filament/actions/src/DeleteAction.php) | done | — | [diverges](#the-delete-goes-through-a-doctrine-manager-registry-not-through-the-record) · [diverges](#the-manager-registry-is-an-optional-required-injection) · [semantics](#the-delete-bodies-resolve-their-manager-through-the-registry-alone) |
+| [The `action()` body — delete then `success()` / `failure()`](../../../packages/actions/src/DeleteAction.php) | [`DeleteAction.php`](../../../vendor/filament/actions/src/DeleteAction.php) | done | — | [diverges](#the-delete-goes-through-a-doctrine-manager-registry-not-through-the-record) · [diverges](#a-delete-the-database-refuses-fails-the-action-instead-of-rethrowing) · [diverges](#the-manager-registry-is-an-optional-required-injection) · [semantics](#the-delete-bodies-resolve-their-manager-through-the-registry-alone) |
 | [`CanCustomizeProcess`](../../../packages/actions/src/Concerns/CanCustomizeProcess.php) (`using()` / `process()`) | [`Concerns/CanCustomizeProcess.php`](../../../vendor/filament/actions/src/Concerns/CanCustomizeProcess.php) | done | — | — |
 | [`modalHeading()` — `"Delete {record title}"`](../../../packages/actions/src/DeleteAction.php) | [`DeleteAction.php`](../../../vendor/filament/actions/src/DeleteAction.php) (record title interpolated) | done | — | [semantics](#the-headings-interpolate-and-fall-back-to-the-bare-verb) · [diverges](#the-texts-are-catalogue-messages-under-filaments-keys) |
 | `modalIcon()` / `modalSubmitActionLabel()` | [`DeleteAction.php`](../../../vendor/filament/actions/src/DeleteAction.php) | skipped | — | [diverges](#the-confirmation-chrome-is-left-to-the-defaults) |
@@ -108,15 +108,25 @@ Doctrine records are plain objects with no persistence behaviour, so the port re
 ```php
 $manager = RecordManager::of($registry, $record::class);
 
-$manager->remove($record);
-$manager->flush();
+try {
+    $manager->remove($record);
+    $manager->flush();
+} catch (ConstraintViolationException) {
+    return false;
+}
 
 return true;
 ```
 
 The registry rather than a single `EntityManagerInterface` is deliberate: a multi-manager application binds entities to different managers, and [`RecordManager::of()`](../schemas/association-reader.md#the-lookup-answers-the-manager-that-maps-a-class-or-none) is the lookup that respects that.
-The `true` return replaces Eloquent's `?bool`, so the `success()` / `failure()` split still has something to key off; `remove()` and `flush()` throw rather than report, so the failure arm is reachable only through a `using()` closure that returns falsy.
+The `true` return replaces Eloquent's `?bool`, so the `success()` / `failure()` split still has something to key off; `remove()` and `flush()` throw rather than report, so the default catches the one refusal a user can cause, a DBAL `ConstraintViolationException`, and answers `false`, and a `using()` closure that returns falsy reaches the failure arm too.
 And the record type widens from `Model` to `object`, the same widening every record-typed signature in the port carries.
+
+### A delete the database refuses fails the action instead of rethrowing
+
+Filament's `$record->delete()` lets a database error through, so a refused single delete is a 500 there.
+The port catches the constraint violation (a foreign key a row still references, for one) in the default write and answers `false`, so `failure()` runs, the record stays and the user reads the failure toast, as the bulk delete reports its own refusals ([both arms swallow](#both-arms-swallow-and-report-the-same-failure)).
+Any other exception, a driver outage included, still propagates.
 
 ### The manager registry is an optional `#[Required]` injection
 
@@ -146,6 +156,8 @@ Setting `modalIcon()` from `DELETE_ACTION_MODAL` reverses the icon half.
 
 Both classes follow [create-action.md's shape](create-action.md#the-texts-are-catalogue-messages-under-filaments-keys), the bulk one under `delete.multiple.…` with its own `modal.actions.delete.label`, and the headings pass the record title and the plural label ([semantics](#the-headings-interpolate-and-fall-back-to-the-bare-verb)).
 Filament's `delete.single.modal.actions.delete.label` has no reader, since [`DeleteAction` sets no submit label](#the-confirmation-chrome-is-left-to-the-defaults), and so is not in the catalogue.
+
+`DeleteAction` sets a failure title Filament's does not: `delete.single.notifications.failed.title` (`Failed to delete`) is a port-added key beside Filament's `deleted`, so a `using()` that returns nothing or a refused delete (see [above](#a-delete-the-database-refuses-fails-the-action-instead-of-rethrowing)) shows a toast where Filament's silent failure shows none.
 
 `DeleteBulkAction`'s failure title turns Filament's two `trans_choice` branches into two messages over the same `successCount` and `totalCount` injections: `delete.multiple.notifications.deleted_partial.title` (`Deleted {count} of {total}`) and `delete.multiple.notifications.deleted_none.title`, whose English, `{count, plural, one {Failed to delete # record} other {Failed to delete # records}}`, differs from Filament's countless `Failed to delete`: ours is an ICU plural over the count, and its plural prints the count as an ICU number, grouped by the locale.
 The partial title's counts are still passed as digits, so the ICU formatter adds no locale grouping there ([i18n.md](../../internals/i18n.md#plural-and-the-other-english-shapes-stay-english)).

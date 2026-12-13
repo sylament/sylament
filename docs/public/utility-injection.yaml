@@ -1176,11 +1176,11 @@ extras:
     class: Sylament\Actions\EditAction
     names:
       - name: record
-        type: object
-        description: The entity the action edits; the closure writes the form's values onto it in place of the default save, and what it returns is ignored.
+        type: 'object|array'
+        description: The record the action edits, an object or a records() row's array; the closure writes the form's values onto it in place of the default save, and what it returns is ignored.
       - name: schema
-        type: Schema
-        description: The schema of the modal's form, bound to the record and holding the validated values.
+        type: 'Schema|null'
+        description: The schema of the modal's form, bound to the record and holding the validated values, or null when no form resolved.
   'ReplicateAction::using':
     class: Sylament\Actions\ReplicateAction
     names:

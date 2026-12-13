@@ -46,13 +46,14 @@ Mounting `edit` with `['recordKey' => '7']` on a host that registered a `resolve
 
 **The two record guards are deliberately different widths.**
 `getRecordForFill()` accepts an object **or an array** record, because filling a form from a `records()`-lane row is ordinary, while `getRecordOrFail()` accepts an object only, because the default persistence body needs an entity.
-An array record therefore fills the modal and is refused at the write, and `using()` is the escape for a caller whose record is something else.
+An array record therefore fills the modal and is refused by the default write, and `using()` is the escape for a caller whose record is something else: the body passes the bound record down as it is, and only the default write checks it, so a `using()` receives the array.
 The throw on the write side is load-bearing: the URL hook turns a record-less `EditAction` into a modal, and a modal that mapped onto a fresh instance would create instead of update.
 
 **The schema comes off the host, never off a parameter.**
-The body reads [`getMountedSchema()`](has-schema.md#the-host-resolver-answers-only-when-the-action-declares-nothing) and throws when nothing resolved.
+The body reads [`getMountedSchema()`](has-schema.md#the-host-resolver-answers-only-when-the-action-declares-nothing) and passes it down; the default write throws when nothing resolved, and a `using()` override receives null instead.
 A `Schema $schema` parameter on the `process()` closure would look equivalent and is not: the [`Invoker`](../support/component.md) resolves `schema` by **name** through `Action::resolveDefaultClosureDependencyForEvaluationByName()`, which answers the *containing* schema, the one the action sits inside, not the one the modal mounted.
 The named injections `process()` does pass (`schema`, `form`, `record`) are what a `using()` override reads instead.
+The refusal's message says a form resolves only when a Live Component using `InteractsWithActions` mounts the action with `schema([...])` declared, or answers one itself, because an unhosted `call()` resolves none even when it declared one.
 
 **`saveRelationships()` is not ported, and nothing replaces it.**
 Filament's `$record->update($data)` reaches it through its own `getState()`; here `getData()` writes the associations as part of the mapping and Doctrine orders the writes itself at flush, so there is nothing left to do after `persist()`.
@@ -74,7 +75,7 @@ So a reader service an application subclassed or decorated is the one the change
 The first statement of the default write is [`CreateAction`'s guard](create-action.md#a-key-mutatedatausing-adds-that-no-component-maps-is-refused-by-name), which throws a `LogicException` naming the action, the hook and each added path before the record is touched; an overwritten key, a key a hidden component maps and a `using()` override all pass.
 
 **The default persistence step is a typed private method, not an inline closure**, for the reason [`CreateAction`](create-action.md#the-modal-arm-persists-through-the-schemas-record-class) records: PHPStan reads no `@param` docblock on a closure, so a closure's `array $data` stays `array<mixed, mixed>` and cannot be handed to `getData(array<string, mixed> $state)` at level max.
-`private updateRecord(array $data, Schema $schema, object $record): object` carries the types on a real signature, and the `Invoker` resolves a first-class callable's parameters exactly as it resolves a closure's, so `using()`'s injection contract is unchanged.
+`private updateRecord(array $data, ?Schema $schema, mixed $record): object` carries the types on a real signature, and the `Invoker` resolves a first-class callable's parameters exactly as it resolves a closure's, so `using()`'s injection contract is unchanged, `schema` being null where no form resolved.
 
 ### `mutateRecordDataUsing()` is one shared trait, not three copies
 

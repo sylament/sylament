@@ -71,6 +71,8 @@ delete:
         notifications:
             deleted:
                 title: 'Deleted'
+            failed:
+                title: 'Failed to delete'
 detach:
     multiple:
         label: 'Detach selected'

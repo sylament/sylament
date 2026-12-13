@@ -406,7 +406,7 @@ It adds a tag, and cancels with a rollback when the blog then holds more than fi
 The closure runs inside the action's own `action()`, after the validation and `before()`, and before `after()` and the notification.
 What it returns matters for two actions.
 `CreateAction` needs the created record, and throws a `LogicException` when the closure returns anything else.
-`DeleteAction` reads a falsy return as a failed delete, so a closure that returns nothing reports a failure.
+`DeleteAction` reads a falsy return as a failed delete, so a closure that returns nothing reports a "Failed to delete" notification.
 The other actions ignore the return value.
 The example has no preview, since it saves through the entity manager the Live Component takes in its constructor.
 The example is a Live Component, as [Rendering a table in a Live Component](../live-components/tables.md) explains.

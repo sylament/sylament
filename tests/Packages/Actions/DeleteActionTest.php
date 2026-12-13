@@ -9,6 +9,7 @@ use Sylament\Tests\Fixtures\Actions\Record\IdlessTicket;
 use Sylament\Tests\Fixtures\Actions\TablelessBulkHost;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
+use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
@@ -97,6 +98,36 @@ it('hands the record to the using() that replaces its delete, and toasts by its 
     'a false answer, the failure' => ['keep', 'Kept'],
     'a true answer, the success' => ['skip', 'Deleted'],
 ]);
+
+it('fails the delete the database refuses, keeping the record and toasting "Failed to delete"', function (): void {
+    $larder = new Larder('Cellar');
+    $larder->supplier = new Product('Jam Co');
+
+    $jam = $larder->supplier;
+    $this->seed($jam, new Product('Kept'), $larder);
+
+    $this->createLiveComponent(ProductTable::class)
+        ->callAction(TestAction::make(DeleteAction::class)->table($jam))
+        ->assertNotified('Failed to delete')
+        ->assertCanSeeTableRecords([$jam]);
+
+    expect($this->reload($jam)->name)->toBe('Jam Co');
+});
+
+it('toasts "Failed to delete" when its using() returns nothing, and keeps the record', function (): void {
+    $this->seed($lamp = new Product('Lamp'));
+    $client = $this::getContainer()->get('test.client');
+    $client->disableReboot();
+    DeleteAction::configureUsing(static function (DeleteAction $action): void {
+        $action->using(static function (): void {});
+    });
+
+    $this->createLiveComponent(ProductTable::class, client: $client)
+        ->callAction(TestAction::make(DeleteAction::class)->table($lamp))
+        ->assertNotified('Failed to delete');
+
+    expect($this->reload($lamp)->name)->toBe('Lamp');
+});
 
 it('refuses to delete from an instance the container did not build', function (): void {
     $action = new DeleteAction();

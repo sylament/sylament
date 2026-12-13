@@ -228,6 +228,23 @@ describe('the hooks', function (): void {
             ->and($this->entityManager()->getRepository(Article::class)->count())->toBe(1);
     });
 
+    it('hands an array record to the using() that takes the write over, and refuses by name to copy one itself', function (): void {
+        $handed = [];
+
+        $replica = ReplicateAction::make('replicateArray')
+            ->record(['title' => 'Sun'])
+            ->using(static function (mixed $record) use (&$handed): object {
+                $handed[] = $record;
+
+                return new Article('Moon');
+            })
+            ->call();
+
+        expect($handed)->toBe([['title' => 'Sun']])
+            ->and(fn(): mixed => ReplicateAction::make('replicateArray')->record(['title' => 'Sun'])->call())
+            ->toThrow(LogicException::class, 'The action [replicateArray] writes a record but no entity is bound — mount it from a query() table row or a record page, call record(), or take the write over with using().');
+    });
+
     it('refuses by name a path a hook adds that no component maps, writing nothing, and saves a path it overwrites', function (): void {
         $this->seed(new Article('Sun'));
 

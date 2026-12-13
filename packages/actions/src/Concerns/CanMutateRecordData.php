@@ -79,10 +79,8 @@ trait CanMutateRecordData
     /**
      * @internal
      */
-    protected function getRecordOrFail(): object
+    protected function getRecordOrFail(mixed $record): object
     {
-        $record = $this->getRecord();
-
         if (! is_object($record)) {
             throw new LogicException(sprintf('The action [%s] writes a record but no entity is bound — mount it from a query() table row or a record page, call record(), or take the write over with using().', $this->getName()));
         }

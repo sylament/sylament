@@ -10,6 +10,8 @@ use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
+use Sylament\Tests\Fixtures\Entity\Lighthouse;
+use Sylament\Tests\Fixtures\Entity\LighthouseLog;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\StowedCrate;
 use Symfony\Component\Uid\Uuid;
@@ -78,6 +80,27 @@ describe('replicate()', function (): void {
             ->and($replica->jars)->toBeInstanceOf(ArrayCollection::class)->toHaveCount(0)
             ->and($original->jars)->toHaveCount(1)
             ->and($replica->crocks)->toHaveCount(0)->not->toBe($original->crocks);
+    });
+
+    it('leaves the one-to-one a record owns unset, so the copy can be saved beside its original', function (): void {
+        $log = new LighthouseLog();
+        $log->keeper = 'Ada';
+        $log->supplier = new Product('Jam Co');
+        $log->lighthouse = new Lighthouse();
+        $this->seed($log->supplier, $log->lighthouse, $log);
+
+        $entityManager = $this->entityManager();
+        $original = $entityManager->find(LighthouseLog::class, $log->id) ?? throw new LogicException('No log was seeded.');
+        $replica = new RecordReplicator($entityManager)->replicate($original);
+
+        expect($replica->lighthouse)->toBeNull()
+            ->and($replica->supplier)->toBe($original->supplier);
+
+        $entityManager->persist($replica);
+        $entityManager->flush();
+
+        expect($this->reload($original)->lighthouse)->not->toBeNull()
+            ->and($this->reload($replica)->lighthouse)->toBeNull();
     });
 
     it('keeps an identifier association, so a replica keeps its parent, unless that one association is the whole identifier', function (): void {

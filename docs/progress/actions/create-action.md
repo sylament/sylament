@@ -30,7 +30,7 @@ The tests that pin each rule are named in its entry below.
 | [`RefusesUnmappedData`](../../../packages/actions/src/Concerns/RefusesUnmappedData.php) (`@internal`, shared with edit and replicate) | — | done | — | [diverges](#a-key-mutatedatausing-adds-that-no-component-maps-is-refused-by-name) |
 | [`modalHeading()` / `modalSubmitActionLabel()`](../../../packages/actions/src/CreateAction.php) | [`CreateAction.php`](../../../vendor/filament/actions/src/CreateAction.php) | done | — | [diverges](#the-texts-are-catalogue-messages-under-filaments-keys) |
 | [`groupedIcon()`, aliased and defaulting to `heroicons:plus-20-solid`](../../../packages/actions/src/CreateAction.php) | [`CreateAction.php`](../../../vendor/filament/actions/src/CreateAction.php) | done | — | [diverges](#the-default-icons-are-literal-heroicon-names) · [semantics](actions-icon-alias.md#an-action-resolves-its-aliases-when-it-is-built) |
-| [Create-another](../../../packages/actions/src/CreateAction.php) (`createAnother()`, `canCreateAnother()`, `createAnotherAction()`, `getCreateAnotherAction()`, `preserveFormDataWhenCreatingAnother()`) | [`CreateAction.php`](../../../vendor/filament/actions/src/CreateAction.php) | done | — | [diverges](#the-modal-arm-persists-through-the-schemas-record-class) · [diverges](#two-props-widen-filaments-closure-to-the-closures-own-result) |
+| [Create-another](../../../packages/actions/src/CreateAction.php) (`createAnother()`, `canCreateAnother()`, `createAnotherAction()`, `getCreateAnotherAction()`, `preserveFormDataWhenCreatingAnother()`) | [`CreateAction.php`](../../../vendor/filament/actions/src/CreateAction.php) | done | — | [diverges](#the-modal-arm-persists-through-the-schemas-record-class) · [diverges](#preserveformdatawhencreatinganother-refuses-a-dotted-name) · [diverges](#two-props-widen-filaments-closure-to-the-closures-own-result) |
 | [`shouldClearRecordAfter()`](../../../packages/actions/src/CreateAction.php) | [`CreateAction.php`](../../../vendor/filament/actions/src/CreateAction.php) | done | — | [has-actions.md](has-actions.md#clearrecordafter-runs-at-both-of-filaments-sites) |
 | [`record(null)`](../../../packages/actions/src/CreateAction.php) in `setUp()` | [`CreateAction.php`](../../../vendor/filament/actions/src/CreateAction.php) | done | — | [semantics](#setups-recordnull-clears-only-a-configureusing-bound-record) |
 | `getSchema()` override binding the modal schema to the record class | [`CreateAction.php`](../../../vendor/filament/actions/src/CreateAction.php) | todo | — | [detail](#the-modal-schema-is-bound-to-the-record-class-only-inside-the-action-body) |
@@ -174,6 +174,12 @@ Filament has no counterpart (`fill()` writes the key, or with `$fillable` declar
 The port's shape for the job is a component that owns the path, a `Hidden::make('position')->default(…)` in the create schema, which is what the demo's sections card does.
 The guard is the trait [`RefusesUnmappedData`](../../../packages/actions/src/Concerns/RefusesUnmappedData.php), and the same call opens [`EditAction`](edit-action.md#the-modal-arm-maps-the-validated-state-onto-the-bound-record)'s and the modal arm of [`ReplicateAction`](replicate-action.md#a-key-mutatedatausing-adds-that-no-component-of-the-modal-maps-is-refused-by-name)'s default writes.
 Pinned through a create by the trait's own cases.
+
+### `preserveFormDataWhenCreatingAnother()` refuses a dotted name
+
+Filament's `Arr::only()` keeps top-level keys of the form's state, so a dotted path (`address.city`) matches no key and keeps nothing, silently.
+The port throws a `LogicException` at the call that names the path and the top-level key to use, because a setting that can never take effect reads as done; naming a group's top-level key keeps the whole group, and the closure form reaches any nested leaf.
+Only the array form is checked, since a closure receives data, not names.
 
 ### Two create-another members are not ported
 

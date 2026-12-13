@@ -261,6 +261,7 @@ Sylament-only, because the record path map is Sylament-only.
 The map build answers it in two places.
 The container skip is owner-aware, so an owner is collected as a leaf despite its path-bearing descendants: `fill()` then reads its property whole and `getData()` writes the dehydrated value back wholesale, which is what carries a `Repeater`'s item keys the schema never declared, since `getState()`'s prune keeps a declared path's whole value, and what makes the leaf-granularity rule above stop at the owner.
 And a second pass drops every path collected beneath an owner, so nothing re-reads or re-writes a slice of a value the owner already speaks for.
+The prune null-fills a declared leaf the owner's slice lacks and drops an undeclared key, so an owner that is no field (a layout entangling a relationship) writes back only its declared children, as in Filament.
 
 That pass is not a plain filter, because two different components can produce a path under an owner's.
 A **tree** descendant — a field inside the owner's own child schema — is dropped silently; the owner represents it.

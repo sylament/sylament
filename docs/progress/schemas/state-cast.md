@@ -22,7 +22,7 @@ A component collects its casts through `stateCast()`, `getDefaultStateCasts()` a
 
 `HasState::state()` passes a written value through every cast's `set()`, last cast first, before it stores the raw state.
 `getState()`, `getOldState()` and `getStateToDehydrate()` pass the raw state through every cast's `get()`, first cast first.
+So `set()` produces what the raw bag holds, and `get()` produces what the component and the save see, as in Filament.
 A fill runs the casts' `set()` first cast first (`hydrateState()`), the opposite of `state()`, as in Filament.
 So a field whose casts' `set()` do not commute stores a different raw value when filled than when written.
-So `set()` produces what the raw bag holds, and `get()` produces what the component and the save see, as in Filament.
 Validation reads the raw bag, as Filament's does: `validateSchema()` validates each path's raw value, and a component's casts reach validation only where it overrides `mutateStateForValidation()`, as [`KeyValue` does](../forms/key-value.md#validation-reads-the-raw-bag-so-the-field-hands-it-the-map).

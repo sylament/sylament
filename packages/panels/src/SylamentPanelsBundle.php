@@ -178,6 +178,7 @@ class SylamentPanelsBundle extends SylamentBundle
                     '$checks' => tagged_iterator(self::CHECK_TAG),
                     '$projectDirectory' => param('kernel.project_dir'),
                     '$bundles' => param('kernel.bundles'),
+                    '$environment' => param('kernel.environment'),
                     '$isDebug' => param('kernel.debug'),
                     '$panelRegistry' => service(PanelRegistry::class),
                     '$importMapConfigReader' => service('asset_mapper.importmap.config_reader'),

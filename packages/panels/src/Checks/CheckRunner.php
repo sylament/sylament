@@ -28,6 +28,7 @@ readonly class CheckRunner
         private iterable $checks,
         private string $projectDirectory,
         private array $bundles,
+        private string $environment,
         private bool $isDebug,
         private PanelRegistry $panelRegistry,
         private ImportMapConfigReader $importMapConfigReader,
@@ -43,7 +44,7 @@ readonly class CheckRunner
      */
     public function run(SymfonyStyle $io, ?iterable $checks = null): array
     {
-        $context = new CheckContext($this->projectDirectory, $this->bundles, $this->isDebug, $this->panelRegistry, $this->importMapConfigReader, $this->assetMapperRepository, $this->router, $this->installedPackageReader);
+        $context = new CheckContext($this->projectDirectory, $this->bundles, $this->environment, $this->isDebug, $this->panelRegistry, $this->importMapConfigReader, $this->assetMapperRepository, $this->router, $this->installedPackageReader);
         $findings = [];
         $failedSources = [];
         $skipped = [];

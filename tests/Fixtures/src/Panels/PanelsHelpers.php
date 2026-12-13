@@ -331,6 +331,7 @@ trait PanelsHelpers
         ?RouterInterface $router = null,
         array $bundles = [],
         bool $isDebug = true,
+        string $environment = 'dev',
         ?StimulusSetupCheck $stimulusSetupCheck = null,
         ?ImportMapConfigReader $importMapConfigReader = null,
         ?array $checks = null,
@@ -362,6 +363,7 @@ trait PanelsHelpers
             ],
             projectDirectory: $projectDirectory,
             bundles: $bundles,
+            environment: $environment,
             isDebug: $isDebug,
             panelRegistry: $panelRegistry,
             importMapConfigReader: $importMapConfigReader ?? new ImportMapConfigReader($projectDirectory . '/importmap.php', new RemotePackageStorage($projectDirectory . '/assets/vendor')),
@@ -384,6 +386,7 @@ trait PanelsHelpers
         ?RouterInterface $router = null,
         array $bundles = [],
         bool $isDebug = true,
+        string $environment = 'dev',
     ): CheckContext {
         $container = static::getContainer();
         $router ??= $container->get('router');
@@ -398,6 +401,7 @@ trait PanelsHelpers
         return new CheckContext(
             projectDirectory: $projectDirectory,
             bundles: $bundles,
+            environment: $environment,
             isDebug: $isDebug,
             panelRegistry: $panelRegistry,
             importMapConfigReader: new ImportMapConfigReader($projectDirectory . '/importmap.php', new RemotePackageStorage($projectDirectory . '/assets/vendor')),
@@ -423,8 +427,9 @@ trait PanelsHelpers
         ?RouterInterface $router = null,
         array $bundles = [],
         bool $isDebug = true,
+        string $environment = 'dev',
     ): array {
-        return array_values([...$check->check(static::checkContext($projectDirectory, $packages, $panelRegistry ?? new PanelRegistry([]), $router, $bundles, $isDebug))]);
+        return array_values([...$check->check(static::checkContext($projectDirectory, $packages, $panelRegistry ?? new PanelRegistry([]), $router, $bundles, $isDebug, $environment))]);
     }
 
     /**

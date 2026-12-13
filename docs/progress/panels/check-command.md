@@ -29,7 +29,7 @@ The command and every class under `Checks\` are `@internal`, while the command's
 | `ControllerRegistrationCheck`: a controller a package declares and `controllers.json` lacks | no counterpart | done | — | [semantics](#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behaviour) |
 | `SymfonyUxKeywordCheck`: a package that declares controllers or entries without the `symfony-ux` keyword | no counterpart | done | — | [semantics](#flex-ignores-a-package-without-the-symfony-ux-keyword-and-deletes-the-controller-entries-added-by-hand) |
 | `PackageImportCheck`: the `path:` entries a `sylament/*` package declares, `@sylament/support` among them | no counterpart | done | — | [semantics](#a-path-entry-a-sylament-package-declares-must-be-in-importmapphp-and-resolve) |
-| `MakerBundleCheck`: MakerBundle missing from a debug kernel | no counterpart | done | — | [semantics](#a-kernel-without-makerbundle-is-a-note-in-debug-only) |
+| `MakerBundleCheck`: MakerBundle missing from a `dev` kernel | no counterpart | done | — | [semantics](#a-kernel-without-makerbundle-is-a-note-in-the-dev-environment-only) |
 | `SpaTurboCheck`: a `spa()` panel without Turbo installed, registered and wired | no counterpart | done | — | [semantics](#a-spa-panel-needs-turbo-installed-registered-and-wired) |
 | `DiscoveryRegistrationCheck`: a resource or page in a discovery directory that no service registers | no counterpart | done | — | [semantics](#a-class-in-a-discovery-directory-that-no-service-registers-is-left-out-of-the-panel) |
 | Mixed `@tiptap/*` versions in `importmap.php` | no counterpart | blocked | the rich editor's port | [detail](#mixed-tiptap-versions-are-not-checked-until-the-rich-editor-is-ported) |
@@ -62,7 +62,7 @@ A missing `ux_live_component` route is therefore an error, because every live re
 
 ### A source that cannot be read is one error naming the checks it skipped
 
-The [`CheckContext`](../../../packages/panels/src/Checks/CheckContext.php) memoises each source a run reads: the panels, the routes, `importmap.php`'s entries, the installed packages, `assets/controllers.json`, a package's `symfony` section, and the kernel's bundles and debug flag.
+The [`CheckContext`](../../../packages/panels/src/Checks/CheckContext.php) memoises each source a run reads: the panels, the routes, `importmap.php`'s entries, the installed packages, `assets/controllers.json`, a package's `symfony` section, and the kernel's bundles, environment and debug flag.
 A source that fails (a provider whose `panel()` throws, a `controllers.json` that is no JSON; a `package.json` is the exception below) is memoised as a failure: the first check to read it is told so, every later one is skipped, and the runner prints one error, `<subject>: <cause>`, whose repair names the checks that did not run.
 A cause is therefore reported once, where reading each source in each check would report a throwing provider twice, once as the panels and again as the router's loading failure; the routes are read through the panels first for that reason.
 A check that throws for any other reason becomes an error `The <subject> check failed: <message>`, and the checks after it still run.
@@ -132,10 +132,10 @@ It is a warning, because the fix is its author's: `"keywords": ["symfony-ux"]`.
 Reading the declaration, not the package's name, keeps the check data-driven, and flags a remote entry or a path no asset path holds, which Flex never rewrites once it exists.
 It is an error, because every dist controller that imports `@sylament/support` fails to load without it.
 
-### A kernel without MakerBundle is a note in debug only
+### A kernel without MakerBundle is a note in the dev environment only
 
 `MakerBundleCheck` notes that the `make:sylament-*` commands register only when MakerBundle is in the kernel, saying whether the package is installed (`symfony/maker-bundle is installed, but the kernel does not register MakerBundle.`) or not (`symfony/maker-bundle is not installed.`), and printing `composer require --dev symfony/maker-bundle` when the package is not installed and, when it is installed and not registered, that the kernel registers it for dev as `Symfony\Bundle\MakerBundle\MakerBundle::class => ['dev' => true]` in `config/bundles.php`.
-It reports nothing outside debug, because MakerBundle's recipe registers it for dev only and a prod run would print advice as a gap; it is never an error.
+It reports nothing outside the `dev` environment, in debug or not, because MakerBundle's recipe registers it for `dev` only and a `test` kernel, which runs in debug, or a `prod` one would print advice as a gap, in a `test` kernel advice whose repair `config/bundles.php` already holds; it is never an error.
 
 ### A spa panel needs Turbo installed, registered and wired
 

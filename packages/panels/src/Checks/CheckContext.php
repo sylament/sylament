@@ -65,6 +65,7 @@ class CheckContext
     public function __construct(
         public readonly string $projectDirectory,
         private readonly array $bundles,
+        private readonly string $environment,
         private readonly bool $isDebug,
         private readonly PanelRegistry $panelRegistry,
         private readonly ImportMapConfigReader $importMapConfigReader,
@@ -79,6 +80,11 @@ class CheckContext
     public function getBundles(): array
     {
         return $this->bundles;
+    }
+
+    public function getEnvironment(): string
+    {
+        return $this->environment;
     }
 
     public function isDebug(): bool

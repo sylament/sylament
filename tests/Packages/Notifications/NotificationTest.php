@@ -75,6 +75,7 @@ it('delivers only the visible actions and groups of a sent toast', function (): 
 
     expect($stack)
         ->toContainButtons(Selectors::ACTIONS . ' ' . SupportSelectors::SMALL_LINK, ['View', 'More'])
+        ->toContainButtons(Selectors::ACTIONS . ' ' . SupportSelectors::DROPDOWN_ITEM, ['Share'])
         ->toContainElement(Selectors::ACTIONS . ' a[href="/share"]', 'Share')
         ->not->toContainElement('a[href="/secret"]')
         ->not->toContainElement('a[href="/hush"]')

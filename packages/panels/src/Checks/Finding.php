@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Checks;
 
+use Throwable;
+
 /**
  * @internal
  */
@@ -13,6 +15,7 @@ final readonly class Finding
         public Severity $severity,
         public string $message,
         public string $fix,
+        public ?Throwable $cause = null,
     ) {}
 
     /**

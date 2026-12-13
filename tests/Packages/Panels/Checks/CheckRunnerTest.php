@@ -18,6 +18,7 @@ use Sylament\Tests\Fixtures\Panels\Checks\ThrowingCheck;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 beforeEach(function (): void {
@@ -47,6 +48,21 @@ it('turns a check that throws into one error naming it and runs the checks after
         ->and($findings[0]->message)->toBe('The check ThrowingCheck failed: The importmap closure is broken.')
         ->and($findings[1]->message)->toBe('A warning.');
 });
+
+it('prints the trace of the exception a check throws at -vvv and keeps it on its finding', function (int $verbosity, bool $printsTrace): void {
+    $output = new BufferedOutput($verbosity);
+
+    $findings = $this::checkRunner($this->project, panelRegistry: new PanelRegistry([]), checks: [new ThrowingCheck()])->run(new SymfonyStyle(new ArrayInput([]), $output));
+    $display = (string) preg_replace('/\s+/', ' ', $output->fetch());
+
+    expect($display)->toContain('failed: The importmap closure is broken.')
+        ->and(str_contains($display, 'ThrowingCheck.php'))->toBe($printsTrace)
+        ->and(str_contains($display, 'RuntimeException'))->toBe($printsTrace)
+        ->and($findings[0]->cause)->toBeInstanceOf(RuntimeException::class);
+})->with([
+    'at -vv' => [OutputInterface::VERBOSITY_VERY_VERBOSE, false],
+    'at -vvv' => [OutputInterface::VERBOSITY_DEBUG, true],
+]);
 
 it('reports a source that fails once, naming the checks it skipped, and still runs the checks that do not need it', function (): void {
     $broken = new PanelRegistry([new class extends PanelProvider {

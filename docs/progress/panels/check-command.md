@@ -66,6 +66,7 @@ The [`CheckContext`](../../../packages/panels/src/Checks/CheckContext.php) memoi
 A source that fails (a provider whose `panel()` throws, a `controllers.json` that is no JSON; a `package.json` is the exception below) is memoised as a failure: the first check to read it is told so, every later one is skipped, and the runner prints one error, `<subject>: <cause>`, whose repair names the checks that did not run.
 A cause is therefore reported once, where reading each source in each check would report a throwing provider twice, once as the panels and again as the router's loading failure; the routes are read through the panels first for that reason.
 A check that throws for any other reason becomes an error `The check <Name> failed: <message>`, and the checks after it still run.
+The finding keeps the exception, and the runner prints it with its trace under the finding at `-vvv`, which the finding's repair advises.
 A package whose `assets/package.json` fails is the one exception: the context reads it as having no `symfony` section and keeps the failure, so the checks that read it still check every other package, and the runner prints one finding for it, an error for a `sylament/*` package and a warning for any other, which is a plugin's or a Symfony UX package's to fix, whose repair says the checks of its controllers and import map entries skipped it.
 
 ### Only the bundle's own definitions tag a check

@@ -8,6 +8,7 @@ use Sylament\Panels\Commands\InstalledPackageReader;
 use Sylament\Panels\PanelRegistry;
 use Symfony\Component\AssetMapper\AssetMapperRepository;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Routing\RouterInterface;
 use Throwable;
@@ -59,7 +60,7 @@ readonly class CheckRunner
 
                 $skipped[$sourceUnavailable->source][] = $this->name($check);
             } catch (Throwable $throwable) {
-                $findings[] = new Finding(Severity::Error, sprintf('The check %s failed: %s', $this->name($check), $throwable->getMessage()), 'Fix the cause, then run the check again; run it with -vvv for the trace if the cause is unclear.');
+                $findings[] = new Finding(Severity::Error, sprintf('The check %s failed: %s', $this->name($check), $throwable->getMessage()), 'Fix the cause, then run the check again; run it with -vvv for the trace if the cause is unclear.', $throwable);
             }
         }
 
@@ -84,6 +85,10 @@ readonly class CheckRunner
                 Severity::Warning => $io->warning($lines),
                 Severity::Note => $io->note($lines),
             };
+
+            if ($finding->cause instanceof Throwable && $io->isDebug()) {
+                $io->writeln((string) $finding->cause, OutputInterface::OUTPUT_RAW);
+            }
         }
 
         return $findings;

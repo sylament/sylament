@@ -18,8 +18,8 @@ owns:
 
 ### A dispatch action renders payload attributes, not a click binding
 
-An action carrying `dispatch()` / `dispatchSelf()` / `dispatchTo()` renders no handler at all.
-Its trigger root gets five data attributes and nothing else:
+An action carrying `dispatch()` / `dispatchSelf()` / `dispatchTo()` renders no delivery handler.
+Its trigger root gets five data attributes, and a closing one also carries the close wiring every closing trigger carries ([has-action.md](has-action.md#string-click-handlers-are-live-action-names-and-close-dismisses-client-side)):
 
 | Attribute | Source | Omitted when |
 | --- | --- | --- |

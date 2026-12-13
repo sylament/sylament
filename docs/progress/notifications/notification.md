@@ -320,7 +320,7 @@ That is the same read-time-then-serialize order the template and size take.
 ### The toast root owns the click, and the dispatch arm carries only payload
 
 Filament wires each toast action's behaviour onto the trigger itself: [`getAlpineClickHandler()`](../../../vendor/filament/actions/src/Action.php) emits one `x-on:click` per action (`$dispatch(…)`, or `close()` when the action closes), so the handler and its data sit on the same element.
-Sylament splits them on the arm a toast action takes: a dispatching action's trigger carries the `data-sy-action-*` payload attributes and no handler ([can-dispatch-event.md](../actions/can-dispatch-event.md#a-dispatch-action-renders-payload-attributes-not-a-click-binding), which also lists every arm of the trigger's click wiring), and the toast root carries the one delegated click action, written by the same `stimulus_controller(…)|stimulus_action(…)` hash that carries the duration value, so the root keeps exactly one `data-action` writer.
+Sylament splits them on the arm a toast action takes: a dispatching action's trigger carries the `data-sy-action-*` payload attributes and no delivery handler (a closing one also carries the inert modal dismiss token) ([can-dispatch-event.md](../actions/can-dispatch-event.md#a-dispatch-action-renders-payload-attributes-not-a-click-binding), which also lists every arm of the trigger's click wiring), and the toast root carries the one delegated click action, written by the same `stimulus_controller(…)|stimulus_action(…)` hash that carries the duration value, so the root keeps exactly one `data-action` writer.
 
 Delegation follows from where the trigger templates ship.
 An action renders inside modals, tables and schemas as well as inside a toast, and a Stimulus action attribute names its controller at write time, so the trigger cannot know which controller surrounds it, whereas a `data-sy-action-*` attribute means the same thing everywhere and the surrounding context decides what to do with it.
@@ -341,7 +341,7 @@ A bare `Action::make('x')` (no `url()`, no event, no `close()`) falls through to
 It is only silent when no `live` controller is an ancestor.
 
 Which arm a delivered toast action lands on is decided by what survives the hop.
-The port's `Action::toArray()` carries no client click handler and no parent-action handler, so a restored action can only reach the url arm, the dispatch arm, the close-only arm or, given none of those, the mount arm.
+The port's `Action::toArray()` carries no client click handler and no parent-action handler, so a restored action can only reach the url arm, the dispatch arm or, given neither and no `close()`, the mount arm, and a closing one carries the close wiring beside whichever it reaches.
 A toast action is therefore written with `url()`, `dispatch()` or `close()`, and a bare one is a mistake the markup does not announce.
 
 ### The Laravel array and embedded-view contracts have no counterpart

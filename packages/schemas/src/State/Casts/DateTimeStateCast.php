@@ -16,13 +16,14 @@ use function Sylament\Support\blank;
 class DateTimeStateCast implements StateCast
 {
     /**
+     * @param string|null                          $timezone    the field's zone; null moves no zone, the wire speaks the default one
      * @param class-string<DateTimeInterface>|null $objectClass the write-side type the
      *                                                          record wants; null falls back to a string in $format
      */
     public function __construct(
         protected string $format,
         protected string $internalFormat,
-        protected string $timezone,
+        protected ?string $timezone,
         protected ?string $objectClass = null,
     ) {}
 
@@ -35,7 +36,7 @@ class DateTimeStateCast implements StateCast
         if ($state instanceof DateTimeInterface) {
             $value = DateTimeImmutable::createFromInterface($state);
         } elseif (is_string($state)) {
-            $value = $this->parse($state, new DateTimeZone($this->timezone), $this->internalFormat);
+            $value = $this->parse($state, $this->fieldTimezone(), $this->internalFormat);
 
             // Security: a tampered raw value no strict or lenient parse accepts is
             // no selection at all; the ValidDate constraint reports it before any
@@ -75,8 +76,13 @@ class DateTimeStateCast implements StateCast
         }
 
         return DateTimeImmutable::createFromInterface($state)
-            ->setTimezone(new DateTimeZone($this->timezone))
+            ->setTimezone($this->fieldTimezone())
             ->format($this->internalFormat);
+    }
+
+    private function fieldTimezone(): DateTimeZone
+    {
+        return new DateTimeZone($this->timezone ?? date_default_timezone_get());
     }
 
     private function parse(string $value, DateTimeZone $timezone, string $format): ?DateTimeImmutable

@@ -105,3 +105,12 @@ it('reads and writes a value no parse accepts as no value', function (mixed $sta
     'a list' => [['2026-07-04 14:30']],
     'an object that is not a date' => [new stdClass()],
 ]);
+
+it('moves no zone when it has none: the wire day is the record day in both directions', function (): void {
+    $cast = new DateTimeStateCast('Y-m-d', 'Y-m-d', null, DateTimeImmutable::class);
+    $read = $cast->get('2026-01-02');
+
+    expect($read?->format('c'))->toBe('2026-01-02T00:00:00+09:00')
+        ->and($cast->set('2026-01-02'))->toBe('2026-01-02')
+        ->and($cast->set(new DateTimeImmutable('2026-01-02')))->toBe('2026-01-02');
+});

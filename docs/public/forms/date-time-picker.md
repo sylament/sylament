@@ -114,3 +114,5 @@ The preview's PHP runs in UTC.
 
 Your code receives the value converted to PHP's default timezone.
 The field reads a string from a record or `default()` in PHP's default timezone, and shows it in the field's timezone.
+
+A date-only field (`DatePicker`, or `time(false)`) has no clock to convert, so `timezone()` leaves the day the user picks as the day your code receives.

@@ -10,7 +10,7 @@ owns:
 [`Sylament\Schemas\State\Casts\DateTimeStateCast`](../../../packages/schemas/src/State/Casts/DateTimeStateCast.php) is the state cast behind a field whose value is a moment in time.
 `get()` turns the wire string an `<input type="date">`/`time`/`datetime-local` submits into whatever the record wants at that path, a `DateTimeImmutable`, a `DateTime`, or a string in the record's own format; `set()` writes any of those back as the string the input speaks.
 
-Forms' `DateTimePicker::getDefaultStateCasts()` builds it, passing `format` (the record-side spelling), `internalFormat` (the wire spelling the native control emits), `timezone` (the field's own zone) and `objectClass`, the target type read off [`RecordTypeReader::describe()`](record-type-reader.md) so a record with a `?DateTimeImmutable` property is written an instance while a card with no record at all keeps a wire-safe string.
+Forms' `DateTimePicker::getDefaultStateCasts()` builds it, passing `format` (the record-side spelling), `internalFormat` (the wire spelling the native control emits), `timezone` (the field's own zone, null for a control with no time) and `objectClass`, the target type read off [`RecordTypeReader::describe()`](record-type-reader.md) so a record with a `?DateTimeImmutable` property is written an instance while a card with no record at all keeps a wire-safe string.
 
 ## Surface
 
@@ -20,6 +20,7 @@ Forms' `DateTimePicker::getDefaultStateCasts()` builds it, passing `format` (the
 | `$objectClass` constructor argument | — | done | — | [diverges](#the-cast-produces-the-records-object-because-nothing-downstream-will) |
 | Blank handling, both directions | [`DateTimeStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/DateTimeStateCast.php) | done | — | — |
 | `get()` string parse | [`DateTimeStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/DateTimeStateCast.php) | done | — | [diverges](#carbon-is-replaced-by-a-strict-then-lenient-php-parse-and-get-gains-one) · [semantics](#the-internal-format-is-a-spelling-not-a-grammar) |
+| A null `$timezone` moves no zone | [`DateTimeStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/DateTimeStateCast.php) | done | — | [semantics](#a-null-timezone-moves-no-zone-so-a-date-only-control-keeps-its-day) |
 | `get()` timezone conversion | [`DateTimeStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/DateTimeStateCast.php) | done | — | [semantics](#the-timezone-conversion-is-asymmetric-on-purpose) · [diverges](#getdatetimeinterface-keeps-the-objects-wall-time-where-filament-reinterprets-it) |
 | `get()` typed output | — | done | — | [diverges](#the-cast-produces-the-records-object-because-nothing-downstream-will) |
 | `set()` string parse | [`DateTimeStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/DateTimeStateCast.php) | done | — | [diverges](#carbon-is-replaced-by-a-strict-then-lenient-php-parse-and-get-gains-one) · [semantics](#the-internal-format-is-a-spelling-not-a-grammar) |
@@ -32,10 +33,18 @@ Forms' `DateTimePicker::getDefaultStateCasts()` builds it, passing `format` (the
 ### The timezone conversion is asymmetric on purpose
 
 Both directions convert a string they parse, and only one converts an object they are handed.
-The string arms are symmetric under one rule, parse in the zone the value came from, convert to the zone it is going to: `get()` parses in the field's zone and converts to the default one, `set()` parses in the default zone and converts to the field's.
+Given a zone, the string arms are symmetric under one rule, parse in the zone the value came from, convert to the zone it is going to: `get()` parses in the field's zone and converts to the default one, `set()` parses in the default zone and converts to the field's.
+With no zone, [neither converts](#a-null-timezone-moves-no-zone-so-a-date-only-control-keeps-its-day).
 `set(DateTimeInterface)` converts for the same reason its string arm does: the value came off the record, which speaks the application's default zone, and the wire speaks the field's.
 
 `get(DateTimeInterface)` is the one arm that converts nothing, and that half is a deliberate deviation from Filament rather than a consequence of the rule above; it is recorded [under Divergences](#getdatetimeinterface-keeps-the-objects-wall-time-where-filament-reinterprets-it).
+
+### A null timezone moves no zone, so a date-only control keeps its day
+
+`$timezone` is nullable, as in Filament, and a null one means the wire and the record both speak the default zone: `get()` parses the wire string in it and converts nothing, and `set()` writes the record value in it.
+A bare `Y-m-d` has no clock, so any zone other than the default one, applied to it, moves the day: parsed at midnight in Tokyo and converted to UTC, `2026-01-02` becomes `2026-01-01`, and parsed at midnight in UTC and converted to New York it becomes the day before.
+Forms' `DateTimePicker::getStateCastTimezone()` therefore answers null for a control with no time (`DatePicker`), and the field's `timezone()` applies to a control carrying a time only.
+The one exception is a `format` spelling an epoch (`U`), which names a moment and not a calendar day, so it keeps the field's zone to decide which day that moment is.
 
 ### The internal format is a spelling, not a grammar
 

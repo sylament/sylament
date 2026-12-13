@@ -87,10 +87,18 @@ class DateTimePicker extends Field implements Contracts\HasAffixes
             new DateTimeStateCast(
                 format: $this->getFormat(),
                 internalFormat: $this->getInternalFormat(),
-                timezone: $this->getTimezone(),
+                timezone: $this->getStateCastTimezone(),
                 objectClass: $this->getDateTimeObjectClass(),
             ),
         ];
+    }
+
+    protected function getStateCastTimezone(): ?string
+    {
+        // Epoch formats need a timezone to determine their calendar date. Ignore escaped tokens.
+        return ($this->hasTime() || str_contains(preg_replace('/\\\\./s', '', $this->getFormat()) ?? '', 'U'))
+            ? $this->getTimezone()
+            : null;
     }
 
     public function getInternalFormat(): string

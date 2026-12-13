@@ -80,6 +80,7 @@ class SelectRelationshipForm implements InteractsWithActions, InteractsWithSchem
                     ->editOptionForm($nameForm)
                     ->fillEditOptionActionFormUsing(static fn(): array => ['name' => self::CUSTOM_LABEL]),
                 Select::make('searched')->relationship('garden', 'name')->searchable(),
+                Select::make('locked')->relationship('garden', 'name')->searchable()->preload()->disabled(),
                 Select::make('preloaded')->relationship('garden', 'name')->searchable()->preload()->optionsLimit(2),
                 Select::make('caseless')->relationship('garden', 'name')->searchable()->forceSearchCaseInsensitive(),
                 Select::make('caseful')->relationship('garden', 'name')->searchable()->forceSearchCaseInsensitive(false),

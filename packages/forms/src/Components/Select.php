@@ -638,6 +638,10 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
     #[Exposed]
     public function getSearchResultsForJs(string $search): array
     {
+        if ($this->isDisabled()) {
+            return [];
+        }
+
         return $this->transformOptionsForJs($this->getSearchResults($search));
     }
 
@@ -647,6 +651,10 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
     #[Exposed]
     public function getOptionsForJs(): array
     {
+        if ($this->isDisabled()) {
+            return [];
+        }
+
         return $this->transformOptionsForJs($this->getOptions());
     }
 

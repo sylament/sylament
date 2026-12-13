@@ -133,6 +133,7 @@ The promise `callSchemaComponentMethod()` returns resolves with the method's res
 The call finds the component by its key, which the template passes to the controller as `component.getKey`.
 A component has a key once you give it `key()` where you use it, as [Component features](components.md#adding-attributes-to-a-component) explains, or a state path.
 The call finds a visible component only.
+A disabled component's methods stay callable, so a method that must not run while the component is disabled checks `isDisabled()` itself.
 
 The method receives the arguments by name: every key of the object must name a parameter, and every parameter without a default needs a key.
 A call that does not match, a method without `#[Exposed]` and a component the key does not find all answer `null`.

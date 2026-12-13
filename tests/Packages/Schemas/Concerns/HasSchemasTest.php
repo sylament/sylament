@@ -10,6 +10,7 @@ use Sylament\Forms\Validation\RequiredValue;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
+use Sylament\Schemas\Components\Wizard;
 use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Schemas\Schema;
 use Sylament\Tests\Fixtures\Entity\Article;
@@ -31,6 +32,7 @@ use Sylament\Tests\Fixtures\Schemas\CappedHeadlineForm;
 use Sylament\Tests\Fixtures\Schemas\CodeForm;
 use Sylament\Tests\Fixtures\Schemas\ComponentSeamForm;
 use Sylament\Tests\Fixtures\Schemas\ContainerLevelsForm;
+use Sylament\Tests\Fixtures\Schemas\ExposedMethodField;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\NestedBagForm;
 use Sylament\Tests\Fixtures\Schemas\ReactiveSchemaForm;
@@ -42,6 +44,7 @@ use Sylament\Tests\Fixtures\Schemas\SchemaResolutionHost;
 use Sylament\Tests\Fixtures\Schemas\ScopedValidationForm;
 use Sylament\Tests\Fixtures\Schemas\StickyValidationForm;
 use Sylament\Tests\Fixtures\Schemas\UnnamedSchemaHost;
+use Sylament\Tests\Fixtures\Schemas\WizardForm;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Constraints\Type;
@@ -332,6 +335,39 @@ describe('callSchemaComponentMethod()', function (): void {
         'a required argument missing' => ['form.greeter', 'greet', []],
         'an argument of the wrong type' => ['form.greeter', 'greet', ['name' => ['Ada']]],
     ]);
+
+    it('calls the exposed method of a disabled component, leaving a method that must not run while it is disabled to check isDisabled() itself', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+
+        ExposedMethodField::configureUsing(static fn(ExposedMethodField $field): ExposedMethodField => $field->disabled());
+
+        $tester = $this->createLiveComponent(ComponentSeamForm::class, client: $client);
+        $greeter = $tester->component()->getSchemaComponent('form.greeter');
+        $tester->call('callSchemaComponentMethod', ['componentKey' => 'form.greeter', 'method' => 'greet', 'arguments' => ['name' => 'Ada']]);
+
+        expect($greeter?->isDisabled())->toBeTrue()
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe(['greet: Ada'])
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'))->toBe([
+                ['componentKey' => 'form.greeter', 'method' => 'greet', 'fileKey' => null, 'result' => 'Hello, Ada'],
+            ]);
+    });
+
+    it('steps a disabled wizard on, with the fields of its step filled', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+
+        Wizard::configureUsing(static fn(Wizard $wizard): Wizard => $wizard->disabled());
+
+        $tester = $this->createLiveComponent(WizardForm::class, ['data' => ['name' => 'Ada']], client: $client);
+        $isDisabled = $tester->render()->crawler()->filter('input[name="name"]')->attr('disabled');
+        $tester->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0]])
+            ->assertHasNoFormErrors();
+
+        expect($isDisabled)->not->toBeNull()
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:next-wizard-step'))->toBe([['key' => 'form.data::wizard']])
+            ->and($tester->component()->data)->toBe(['name' => 'Ada', 'email' => null, 'city' => null]);
+    });
 
     it('throws naming the method and the component for a result JSON cannot carry', function (): void {
         expect(fn() => $this->createLiveComponent(ComponentSeamForm::class)->call('callSchemaComponentMethod', ['componentKey' => 'form.greeter', 'method' => 'rawBytes']))

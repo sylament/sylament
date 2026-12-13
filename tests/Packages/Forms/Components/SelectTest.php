@@ -235,6 +235,7 @@ describe('enum', function (): void {
             'draft' => TranslatedStatus::Draft->getLabel(),
             'archived' => SelfTranslatedStatus::Archived,
         ]);
+        $this->renderSchemaComponent($search);
 
         expect($native(TranslatedStatus::class))->toBe([['', 'Select an option'], ['draft', 'Draft (translated)'], ['published', 'Published (translated)']])
             ->and($native(SelfTranslatedStatus::class))->toBe([['', 'Select an option'], ['archived', 'Archived (translated)'], ['deleted', 'Deleted (translated)']])
@@ -595,6 +596,26 @@ describe('search', function (): void {
             ->and($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'))->toBe([
                 ['componentKey' => 'form.searchable', 'method' => 'getSearchResultsForJs', 'fileKey' => null, 'result' => [['label' => 'Fern (fe)', 'value' => 'fern', 'isDisabled' => false]]],
             ]);
+    });
+
+    it('answers no search result and no option list to a forged request for a disabled select, and still the label of its own value', function (): void {
+        $fern = new Garden('Fern');
+        $this->seed($fern);
+
+        $tester = $this->createLiveComponent(SelectRelationshipForm::class)->fillForm(['locked' => (string) $fern->id]);
+
+        $answers = [];
+
+        foreach (['getSearchResultsForJs' => ['search' => 'Fern'], 'getOptionsForJs' => [], 'getOptionLabelsForJs' => []] as $method => $arguments) {
+            $tester->call('callSchemaComponentMethod', ['componentKey' => 'form.locked', 'method' => $method, 'arguments' => $arguments]);
+            $answers[$method] = $this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result')[0]['result'] ?? null;
+        }
+
+        expect($answers)->toBe([
+            'getSearchResultsForJs' => [],
+            'getOptionsForJs' => [],
+            'getOptionLabelsForJs' => [['label' => 'Fern', 'value' => (string) $fern->id, 'isDisabled' => false]],
+        ]);
     });
 
     it('lowers both sides of the relationship LIKE when forced case-insensitive, and neither when forced not to, on every platform', function (string $field, bool $isLowered): void {

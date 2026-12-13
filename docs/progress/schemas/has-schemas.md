@@ -39,7 +39,7 @@ The trait's validation members (`validateSchema()`, the error bag, `clearSchemaV
 | `discoveredSchemaNames` `#[Locked]` name memo | [`InteractsWithSchemas::getCachedSchemas()`](../../../vendor/filament/schemas/src/Concerns/InteractsWithSchemas.php) | skipped | — | [diverges](#schema-discovery-is-explicit-via-schemas-not-reflection-based) |
 | [`resolveSchemaByName()` — the shared reflection gate](../../../packages/schemas/src/Concerns/HasSchemas.php) | — | done | — | [interacts-with-schemas.md](interacts-with-schemas.md#resolveschemabyname-is-a-sylament-only-extraction-with-no-filament-source) |
 | [`getSchemaComponent()` absolute-key addressing](../../../packages/schemas/src/Concerns/HasSchemas.php) | [`InteractsWithSchemas::getSchemaComponent()`](../../../vendor/filament/schemas/src/Concerns/InteractsWithSchemas.php) | done | — | [interacts-with-schemas.md](interacts-with-schemas.md#getschemacomponent-drops-the-child-container-skip-list) |
-| [`callSchemaComponentMethod()`](../../../packages/schemas/src/Concerns/HasSchemas.php) | [`InteractsWithSchemas::callSchemaComponentMethod()`](../../../vendor/filament/schemas/src/Concerns/InteractsWithSchemas.php) | done | — | [interacts-with-schemas.md](interacts-with-schemas.md#callschemacomponentmethod-answers-through-a-browser-event-with-no-partial-render) |
+| [`callSchemaComponentMethod()`](../../../packages/schemas/src/Concerns/HasSchemas.php) | [`InteractsWithSchemas::callSchemaComponentMethod()`](../../../vendor/filament/schemas/src/Concerns/InteractsWithSchemas.php) | done | — | [interacts-with-schemas.md](interacts-with-schemas.md#callschemacomponentmethod-answers-through-a-browser-event-with-no-partial-render) · [semantics](#callschemacomponentmethod-refuses-a-hidden-component-never-a-disabled-one) |
 | [`uploadSchemaComponentFile()`](../../../packages/schemas/src/Concerns/HasSchemas.php) | — | done | — | [interacts-with-schemas.md](interacts-with-schemas.md#uploadschemacomponentfile-carries-the-bytes-beside-the-seam) |
 | `partiallyRenderSchemaComponent()` | [`InteractsWithSchemas::partiallyRenderSchemaComponent()`](../../../vendor/filament/schemas/src/Concerns/InteractsWithSchemas.php) | skipped | — | [diverges](#partiallyrenderschemacomponent-has-no-livecomponent-twin) |
 | Deferred schema loading (`loadDeferredSchema()`, `isDeferredSchemaLoaded()`, `renderingInteractsWithSchemas()`) | [`InteractsWithSchemas::loadDeferredSchema()`](../../../vendor/filament/schemas/src/Concerns/InteractsWithSchemas.php) | todo | — | — |
@@ -54,6 +54,16 @@ The trait's validation members (`validateSchema()`, the error bag, `clearSchemaV
 ### The translatable content driver is not ported
 
 `getFilamentTranslatableContentDriver()` / `makeFilamentTranslatableContentDriver()` / `getActiveSchemaLocale()` — the per-locale content driver Filament threads through schema state — has no consumer and nothing blocking it, so it is plain **todo**.
+
+## Semantics
+
+### `callSchemaComponentMethod()` refuses a hidden component, never a disabled one
+
+The seam finds a visible component only, as Filament's does, so a disabled component's `#[Exposed]` methods stay callable.
+A refusal at the seam would stop a disabled wizard from stepping, since `disabledSchema()` makes every wizard modal of a `ViewAction` one, and a disabled `Tabs` from loading the badges it shows.
+`disabled()` blocks writes on the server through `saved(false)` and the per-method guards; it is not authorization, as Filament's own comment on `disabled()` says.
+A method that must not run while its component is disabled therefore checks `isDisabled()` itself, as `BaseFileUpload`'s do and [`Select`'s two lookups](../forms/select.md#a-disabled-select-answers-no-search-or-option-list) do.
+A disabled wizard still steps, because its Next action stays enabled.
 
 ## Divergences
 

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Schemas\Components\Text;
+use Sylament\Support\Colors\ColorManager;
 use Sylament\Support\Enums\Size;
 use Sylament\Support\Enums\TextSize;
 use Sylament\Tests\Fixtures\Schemas\Selectors;
@@ -37,4 +38,10 @@ it('styles Size::ExtraLarge, which Filament leaves unstyled', function (): void 
     expect($this->renderSchemaComponent(Text::make('Total')->size(Size::ExtraLarge)))
         ->toContainElement(Selectors::TEXT . SupportSelectors::size('xl'), 'Total')
         ->and($css)->toContain('.sy-sc-text.sy-size-xl{');
+});
+
+it('renders a neutral color as the stylesheet name it is, though no palette of that name is registered', function (): void {
+    expect($this::getContainer()->get(ColorManager::class)->getColors())->not->toHaveKey('neutral')
+        ->and($this->renderSchemaComponent(Text::make('Total')->color('neutral')))
+        ->toContainElement(Selectors::TEXT . SupportSelectors::color('neutral'), 'Total');
 });

@@ -21,7 +21,7 @@ Its row stylesheet is schemas' `actions.css`, documented in [styles.md](styles.m
 | [`actions()` into the default child schema](../../../packages/schemas/src/Components/Actions.php) | [`Actions::actions()`](../../../vendor/filament/schemas/src/Components/Actions.php) | done | — | [semantics](#the-actions-are-the-default-child-schemas-components-not-registered-actions) |
 | [`isHidden()` all-actions-hidden collapse](../../../packages/schemas/src/Components/Actions.php) | [`Actions::isHidden()`](../../../vendor/filament/schemas/src/Components/Actions.php) | done | — | — |
 | [`fullWidth()` / `isFullWidth()`](../../../packages/schemas/src/Components/Actions.php) | [`Actions::fullWidth()`](../../../vendor/filament/schemas/src/Components/Actions.php) | done | — | — |
-| [Rendering](../../../packages/schemas/templates/partials/Actions/index.html.twig) | [`Actions::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Actions.php) | done | — | [diverges](#the-actions-row-container-class-is-sy-sc-actions-ctn-not-a-fi-ac-translation) |
+| [Rendering](../../../packages/schemas/templates/partials/Actions/index.html.twig) | [`Actions::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Actions.php) | done | — | [diverges](#the-actions-row-container-class-is-sy-sc-actions-ctn-not-a-fi-ac-translation) · [diverges](#a-hidden-label-stays-in-the-dom-as-screen-reader-only-text) |
 | `sticky()` / `isSticky()` | [`Actions::sticky()`](../../../vendor/filament/schemas/src/Components/Actions.php) | blocked | Stimulus sticky controller | [detail](#sticky-mode-is-not-ported) |
 | Vertical alignment (`HasVerticalAlignment`) | [`support/Concerns/HasVerticalAlignment.php`](../../../vendor/filament/support/src/Concerns/HasVerticalAlignment.php) | todo | — | [detail](#actions-does-not-compose-hasverticalalignment) |
 | Label/content slots + slot-action downsizing | [`Actions::beforeLabel()` …](../../../vendor/filament/schemas/src/Components/Actions.php) | todo | — | [detail](#the-four-labelcontent-slots-are-not-ported-yet) |
@@ -69,3 +69,8 @@ Filament classes the row container `fi-ac` (styled from the **actions** package'
 Bare `sy-ac` is the action trigger marker (`sy sy-btn sy-ac`) and doubles as the actions package code prefix in the [styling contract](../../internals/styling.md#why-do-templates-carry-only-semantic-classes), so the row container takes the schemas-namespaced `sy-sc-actions-ctn`, emitted only by this component's template.
 The row CSS that styles it is [styles.md](styles.md#actions-css-folds-in-the-actions-package-row-stylesheet-and-drops-the-sticky-and-vertical-alignment-variants)'s.
 Nothing reverses this while `sy-ac` stays the trigger marker.
+
+### A hidden label stays in the DOM as screen-reader-only text
+
+Filament's `Actions::toEmbeddedHtml()` renders the label whenever it is filled and never reads `isLabelHidden()`, so `hiddenLabel()` has no effect on a Filament actions row.
+The port honours it, as [`Section`](section.md#a-hidden-label-stays-in-the-dom-as-screen-reader-only-text) does: the template classes the label container `sy-sc-actions-label-hidden`, which [`actions.css`](styles.md#actions-css-folds-in-the-actions-package-row-stylesheet-and-drops-the-sticky-and-vertical-alignment-variants) makes `sr-only`, so the label leaves the layout but stays in the markup for assistive technology.

@@ -22,6 +22,13 @@ it('shows its label above a row of its actions in order, the actions of a later 
         ->toContainButtons(Selectors::ACTIONS . ' .sy-sc-actions-ctn ' . SupportSelectors::BUTTON, ['Save', 'Back']);
 });
 
+it('keeps a hidden label in the markup for assistive technology, hidden only from view', function (): void {
+    expect($this->renderSchemaComponent(Actions::make([Action::make('save')])->label('Publishing')->hiddenLabel()))
+        ->toContainElement('.sy-sc-actions-label-ctn.sy-sc-actions-label-hidden .sy-sc-actions-label', 'Publishing')
+        ->and($this->renderSchemaComponent(Actions::make([Action::make('save')])->label('Publishing')))
+        ->toContainElement('.sy-sc-actions-label-ctn:not(.sy-sc-actions-label-hidden) .sy-sc-actions-label', 'Publishing');
+});
+
 it('shows only its visible actions, and nothing at all when it is hidden or every action is', function (): void {
     $render = $this->renderSchemaComponent(Actions::make([Action::make('save')->hidden(), Action::make('cancel')])->label('Next steps'));
 

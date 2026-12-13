@@ -9,7 +9,7 @@
 >
     {% if label is sy_filled %}
         {% block actions_label %}
-            <div class="sy-sc-actions-label-ctn">
+            <div {{ sy_attrs({class: ['sy-sc-actions-label-ctn', {'sy-sc-actions-label-hidden': component.isLabelHidden}]}) }}>
                 <div class="sy-sc-actions-label">
                     {{- label -}}
                 </div>

@@ -15,7 +15,7 @@ The public sort API keeps Filament's strings — `defaultSort('id', 'desc')`, th
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`from(string $direction): SortDirection`](../../../packages/schemas/src/Query/SortDirections.php) | — (no Filament source) | done | — | [semantics](#anything-but-asc-or-desc-throws) |
+| [`from(string $direction): SortDirection`](../../../packages/schemas/src/Query/SortDirections.php) | — (no Filament source) | done | — | [semantics](#anything-but-asc-or-desc-throws) · [semantics](#a-sort-closure-receives-the-string-and-converts-it-with-from) |
 
 ## Semantics
 
@@ -23,3 +23,8 @@ The public sort API keeps Filament's strings — `defaultSort('id', 'desc')`, th
 
 `from()` matches the lower-cased string and throws an `InvalidArgumentException` naming it for anything else, rather than defaulting to ascending — the answer Doctrine's own string path gives (`QueryBuilder::getSortDirection()` throws for an unknown string), so a direction that reached the builder before still fails there, only earlier and by name.
 It matters in one place: `FetchJoinPageQuery` re-reads a direction off an ordering part already on the builder, and a part carrying more than a direction — a hand-built `new Expr\OrderBy('x', 'DESC NULLS LAST')` stores its string raw — is refused there by name, as Doctrine's builder would refuse it.
+
+### A sort closure receives the string, and converts it with from()
+
+`$direction` stays Filament's `asc` or `desc` string in `sortable(query:)`, `defaultSort()` and a group's `orderQueryUsing()`, as in Filament, and no `SortDirection` is injected.
+A closure hands Doctrine `SortDirections::from($direction)`, because a string direction in `orderBy()` and `addOrderBy()` is deprecated from ORM 3.7.

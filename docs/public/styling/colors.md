@@ -84,7 +84,7 @@ A panel's `colors()` takes a name of your own the same way.
 The name reaches the browser through `sylament_styles()`, which prints its palette into the page, as [Themes](themes.md#linking-sylaments-styles-outside-a-panel) explains, and a panel's pages call it for you.
 
 > [!WARNING]
-> A name that nothing registered paints nothing: the component renders without a color, and no error says why.
+> A name that nothing registered paints nothing, save `neutral` on a [Text](../schemas/text.md#coloring-the-text): the component renders without a color, and no error says why.
 
 ## What a color can be
 

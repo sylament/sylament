@@ -62,6 +62,12 @@ No test renders CSS; a few cases check that the built `assets/dist` stylesheet h
 Nothing in this port stamps that class on a Flex child: [`Flex`](flex.md) filters hidden children server-side (`getComponents(withHidden: false)`), and Filament only adds it from the Alpine `x-bind:class` of the [unported JS-visibility arm](flex.md#the-per-child-alpine-visibility-and-state-wiring-is-not-ported).
 The rule is kept so the stylesheet stays a straight prefix swap of the vendor file; it costs one dead selector and applies once that arm lands.
 
+### A text's neutral color is a stylesheet name, not a palette
+
+`sy-color-neutral` paints `gray-950`, and white in dark mode, from [`text.css`](../../../packages/support/assets/src/styles/components/text.css) alone: no palette named `neutral` is registered, so `Text::make('Total')->color('neutral')` renders `sy-color-neutral` while `ColorManager::getColors()` has no `neutral` key, as in Filament.
+`sy-color` with any other name reads `--sy-text`, which only a registered palette's shade class sets.
+An unregistered name other than `neutral` therefore leaves `--sy-text` unset, so the text inherits its parent's color rather than the default gray.
+
 ## Divergences
 
 ### Actions CSS folds in the actions-package row stylesheet and drops the sticky and vertical-alignment variants
@@ -70,6 +76,7 @@ Filament splits the Actions component's styling across two packages: schemas' `c
 Sylament merges both into schemas' [`actions.css`](../../../packages/schemas/assets/src/styles/components/actions.css) next to the only component emitting the classes.
 The row container is classed `sy-sc-actions-ctn`, not a `fi-ac` translation, because bare `sy-ac` is already the action trigger marker (the [actions.md divergence](actions.md#the-actions-row-container-class-is-sy-sc-actions-ctn-not-a-fi-ac-translation)); the `flex-row-reverse` end/right flip is copied verbatim, not "fixed" to `justify-end`.
 Dropped variants: `.fi-sticky` (no Stimulus sticky controller) and the `fi-vertical-align-*` set (`Actions` does not compose support's `HasVerticalAlignment`); both return with their component rows in [actions.md](actions.md#details).
+It adds `.sy-sc-actions-label-hidden { @apply sr-only }`, which Filament's `actions.css` has no equivalent for: the styling side of [the hidden label staying in the DOM](actions.md#a-hidden-label-stays-in-the-dom-as-screen-reader-only-text).
 
 ### Schema CSS drops the fi-width max-width variants and the hidden rule
 

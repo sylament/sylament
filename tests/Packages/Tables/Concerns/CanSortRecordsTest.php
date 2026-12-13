@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+use Doctrine\ORM\QueryBuilder;
+use Sylament\Schemas\Query\SortDirections;
+use Sylament\Tables\Columns\TextColumn;
+use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\CodeKeyedSlate;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
@@ -128,6 +132,48 @@ describe('the order composed onto the query', function (): void {
 
         $this->createLiveComponent(SortableLarderJarTable::class, ['variants' => ['closureDefaultSort']])
             ->assertCanSeeTableRecords([$third, $second, $first], inOrder: true);
+    });
+
+    it("hands a column's sort closure the direction as the string asc or desc, for Doctrine to take through SortDirections::from()", function (): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+
+        $this->seed(new LarderJar('Apple', position: 1), new LarderJar('Bean', position: 2));
+
+        $seen = [];
+        TextColumn::configureUsing(static function (TextColumn $column) use (&$seen): TextColumn {
+            return $column->getName() === 'seal'
+                ? $column->sortable(query: static function (QueryBuilder $query, mixed $direction) use (&$seen): void {
+                    $seen[] = get_debug_type($direction) . ':' . (is_string($direction) ? $direction : '?');
+                    $query->addOrderBy('jar.position', SortDirections::from($direction));
+                })
+                : $column;
+        });
+
+        $this->createLiveComponent(SortableLarderJarTable::class, client: $client)->sortTable('seal', 'asc')->sortTable('seal', 'desc');
+
+        expect($seen)->toContain('string:asc', 'string:desc')
+            ->and(array_values(array_unique($seen)))->toEqualCanonicalizing(['string:asc', 'string:desc']);
+    });
+
+    it('hands a default-sort closure the direction as the string it declares', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+
+        $this->seed(new LarderJar('Apple', position: 1), new LarderJar('Bean', position: 2));
+
+        $seen = [];
+        Table::configureUsing(static function (Table $table) use (&$seen): Table {
+            return $table->defaultSort(static function (QueryBuilder $query, mixed $direction) use (&$seen): QueryBuilder {
+                $seen[] = get_debug_type($direction) . ':' . (is_string($direction) ? $direction : '?');
+
+                return $query->addOrderBy('jar.position', SortDirections::from($direction));
+            }, 'desc');
+        });
+
+        $this->createLiveComponent(SortableLarderJarTable::class, ['variants' => ['noDefaultSort']], client: $client)->render();
+
+        expect(array_values(array_unique($seen)))->toBe(['string:desc']);
     });
 
     it('lists the builder a default-sort closure returns in place of the query, without its search or sort, tiebroken by its own key', function (): void {

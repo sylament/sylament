@@ -192,10 +192,6 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
         $this->defaultItems(1);
 
-        $this->afterStateHydrated(static function (Repeater $component): void {
-            $component->hydrateItems();
-        });
-
         $this->registerActions([
             fn(Repeater $component): Action => $component->getAddAction(),
             fn(Repeater $component): Action => $component->getAddBetweenAction(),
@@ -209,8 +205,24 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
             fn(Repeater $component): Action => $component->getMoveUpAction(),
             fn(Repeater $component): Action => $component->getReorderAction(),
         ]);
+    }
 
-        $this->mutateDehydratedStateUsing(static fn(Repeater $component, mixed $state): array => $component->dehydrateItems(is_array($state) ? $state : []));
+    public function callAfterStateHydrated(): static
+    {
+        parent::callAfterStateHydrated();
+        $this->hydrateItems();
+
+        return $this;
+    }
+
+    public function mutateDehydratedState(mixed $state): mixed
+    {
+        return parent::mutateDehydratedState($this->dehydrateItems(is_array($state) ? $state : []));
+    }
+
+    public function mutatesDehydratedState(): bool
+    {
+        return true;
     }
 
     public function ownsRecordSubtree(): bool

@@ -94,6 +94,13 @@ describe('acceptUploadedFile()', function (): void {
 });
 
 describe('hydrateFiles()', function (): void {
+    it('still drops a path the storage lacks when an application replaced afterStateHydrated()', function (): void {
+        $host = new RecordMappingHost();
+        $host->mapping(FileUpload::make('document')->multiple()->afterStateHydrated(static function (): void {}))->fill(['document' => ['a' => 'gone.png', 'c' => '']]);
+
+        expect($host->data['document'])->toBe([]);
+    });
+
     it('keeps only the stored paths the storage still holds when the record fills the form, and every non-blank one when it fetches no file information', function (): void {
         $this->primary->write('kept.png', file_get_contents(FileUploadFixtures::path('pixel.png')));
 
@@ -127,6 +134,27 @@ describe('saveUploadedFiles()', function (): void {
             ->and($saved['document'])->toMatch('#^docs/[0-9A-Z]{26}\.png$#')
             ->and($this->primary->read($saved['document']))->toBe(file_get_contents(FileUploadFixtures::path('pixel.png')))
             ->and(FileUploadFixtures::temporaryFiles($this->primary))->toBe([]);
+    });
+
+    it("stores the upload before an application's beforeStateDehydrated() runs, which then reads the stored path", function (): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+
+        $seen = [];
+
+        FileUpload::configureUsing(static function (FileUpload $field) use (&$seen): void {
+            $field->beforeStateDehydrated(static function (FileUpload $component) use (&$seen): void {
+                $seen[$component->getName()] = $component->getState();
+            });
+        });
+
+        FileUploadFixtures::upload($this->createLiveComponent(SavingUploadForm::class, client: $client), 'rooted', 'k1', FileUploadFixtures::file('pixel.png'))->call('save');
+
+        $saved = $this->savedUploadState();
+
+        expect($saved['rooted'])->toMatch('#^[0-9A-Z]{26}\.png$#')
+            ->and($seen['rooted'])->toBe($saved['rooted'])
+            ->and(FileUploadFixtures::storedFiles($this->primary))->toHaveCount(1);
     });
 
     it('stores an upload inside a repeater item, which the renders before the save leave to it', function (): void {

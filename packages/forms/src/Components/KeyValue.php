@@ -61,10 +61,6 @@ class KeyValue extends Field
 
         $this->default([]);
 
-        $this->afterStateHydrated(static function (KeyValue $component): void {
-            $component->hydrateRows();
-        });
-
         $this->registerActions([
             fn(KeyValue $component): Action => $component->getAddAction(),
             fn(KeyValue $component): Action => $component->getDeleteAction(),
@@ -345,6 +341,14 @@ class KeyValue extends Field
         $placeholder = $this->translateText($this->evaluate($this->valuePlaceholder));
 
         return $placeholder === null ? null : (string) $placeholder;
+    }
+
+    public function callAfterStateHydrated(): static
+    {
+        parent::callAfterStateHydrated();
+        $this->hydrateRows();
+
+        return $this;
     }
 
     public function hydrateRows(): void

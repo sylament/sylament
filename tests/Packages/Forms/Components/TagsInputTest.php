@@ -188,6 +188,13 @@ describe('state', function (): void {
         'an integer' => [fn(): TagsInput => TagsInput::make('tags')->separator(','), 5, []],
     ]);
 
+    it('splits what formatStateUsing() answers by the separator', function (): void {
+        $host = new RecordMappingHost();
+        $host->mapping(TagsInput::make('tags')->separator(',')->formatStateUsing(static fn(mixed $state): string => mb_strtoupper(is_string($state) ? $state : '')))->fill(['tags' => 'php,twig']);
+
+        expect($host->data['tags'])->toBe(['PHP', 'TWIG']);
+    });
+
     it('explodes a separated string on a fill but not on a live write', function (): void {
         $tester = $this->createLiveComponent(TagFieldsForm::class, ['record' => ['joined' => 'php,twig']]);
         $chips = static fn(): Crawler => $tester->render()->crawler()->filter('[data-sylament--forms--tags-input-state-path-value="data.joined"] [data-live-ignore] ' . SupportSelectors::BADGE);
@@ -214,6 +221,14 @@ describe('state', function (): void {
         'a tag that is no string' => [fn(): TagsInput => TagsInput::make('tags')->separator(','), ['php', ['twig']], 'php,'],
         'a null bag' => [fn(): TagsInput => TagsInput::make('tags')->separator(','), null, null],
     ]);
+
+    it("joins the list an application's dehydrateStateUsing() answers", function (): void {
+        $host = new RecordMappingHost();
+        $schema = $host->mapping(TagsInput::make('tags')->separator(',')->dehydrateStateUsing(static fn(array $state): array => array_reverse($state)));
+        $host->data = ['tags' => ['php', 'twig']];
+
+        expect($schema->getState())->toBe(['tags' => 'twig,php']);
+    });
 
     it('writes an emptied list as an empty array even under nullWhenBlank()', function (): void {
         $host = new RecordMappingHost();

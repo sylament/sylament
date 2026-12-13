@@ -83,15 +83,14 @@ Both `aria-labelledby` attributes are left out while the field has no label, whe
 
 ### The raw bag is never empty and never sparse
 
-Every cell binds by row index, so a rest point with no rows would leave the first keystroke writing `data.meta.0.key`, a path the server never rendered, which UX Live refuses as `Invalid model name`.
-`afterStateHydrated` therefore runs `hydrateRows()`, which pads an empty list with one `['key' => '', 'value' => '']` row (the Filament client pushes the same blank row into its own state), `delete` re-pads with that row when it removes the last one, and every structural action writes a re-indexed list so the list never re-encodes as a JSON object.
+Every cell binds by row index, so a keyed or sparse bag would render cells at paths the client store lacks, which UX Live refuses as `Invalid model name`, and an empty bag would render no row where Filament's client shows a blank one.
+The hydration pass therefore runs `hydrateRows()`, which pads an empty list with one `['key' => '', 'value' => '']` row (the Filament client pushes the same blank row into its own state), `delete` re-pads with that row when it removes the last one, and every structural action writes a re-indexed list so the list never re-encodes as a JSON object.
 
 The invariant is kept at two kinds of place, and knowing which matters: `fill()`, the only path that runs the state casts and the hydration hooks, and the three actions.
-**Neither the casts nor `afterStateHydrated` run on a live request**, so a code path that writes the bag directly (a client `set()`, a new action) pads it itself or the invariant is gone.
+**Neither the casts nor the hydration pass run on a live request**, so a code path that writes the bag directly (a client `set()`, a new action) pads it itself or the invariant is gone.
 `hydrateRows()` also normalises: whatever the bag held becomes a list of `key`/`value` pairs, so an index is always a position and a row always answers both cells.
 
-Registering the pad through `afterStateHydrated()` means a consumer who calls that setter on a `KeyValue` **replaces** the pad rather than running beside it, because the setter assigns and does not append, and the field then rests on an empty bag whose first keystroke is the `Invalid model name` above.
-`Repeater` carries the identical exposure for `hydrateItems()`, so the shape is the house pattern rather than this field's choice; a consumer wanting both calls `hydrateRows()` from their own hook.
+`hydrateRows()` runs from `callAfterStateHydrated()`, after the field's own `afterStateHydrated()` closure, so an application's closure or `formatStateUsing()` never removes the blank row, as in Filament, whose client pushes it whatever the hook.
 
 `addable(false)` and the padded row coexist by design: the field rests on one editable row and offers no way to add a second.
 

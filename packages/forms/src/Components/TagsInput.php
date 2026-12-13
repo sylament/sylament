@@ -56,26 +56,17 @@ class TagsInput extends Field implements Contracts\HasAffixes, Contracts\HasNest
 
         $this->default([]);
 
-        $this->afterStateHydrated(static function (TagsInput $component): void {
-            $component->hydrateTags();
-        });
-
-        $this->dehydrateStateUsing(static function (TagsInput $component, mixed $state): mixed {
-            $separator = $component->getSeparator();
-
-            if (! $separator || ! is_array($state)) {
-                return $state;
-            }
-
-            return implode($separator, array_map(
-                static fn(mixed $tag): string => is_scalar($tag) || $tag instanceof Stringable ? (string) $tag : '',
-                $state,
-            ));
-        });
-
         $this->placeholder(new TranslatableMessage('components.tags_input.placeholder', domain: 'sylament-forms'));
 
         $this->reorderAnimationDuration(100);
+    }
+
+    public function callAfterStateHydrated(): static
+    {
+        parent::callAfterStateHydrated();
+        $this->hydrateTags();
+
+        return $this;
     }
 
     public function hydrateTags(): void
@@ -204,6 +195,15 @@ class TagsInput extends Field implements Contracts\HasAffixes, Contracts\HasNest
 
     public function mutateDehydratedState(mixed $state): mixed
     {
+        $separator = $this->getSeparator();
+
+        if ($separator && is_array($state)) {
+            $state = implode($separator, array_map(
+                static fn(mixed $tag): string => is_scalar($tag) || $tag instanceof Stringable ? (string) $tag : '',
+                $state,
+            ));
+        }
+
         return parent::mutateDehydratedState(
             is_array($state)
                 ? array_map($this->trimState(...), $state)
@@ -213,7 +213,7 @@ class TagsInput extends Field implements Contracts\HasAffixes, Contracts\HasNest
 
     public function mutatesDehydratedState(): bool
     {
-        return parent::mutatesDehydratedState() || $this->isTrimmed();
+        return parent::mutatesDehydratedState() || $this->isTrimmed() || (bool) $this->getSeparator();
     }
 
     public function mutateStateForValidation(mixed $state): mixed

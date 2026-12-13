@@ -194,6 +194,33 @@ describe('state', function (): void {
             [['key' => 'colour', 'value' => null], ['key' => null, 'value' => 'L']],
         ],
     ]);
+
+    it('keeps the blank row though an application replaced the hydration hook', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+
+        KeyValue::configureUsing(static fn(KeyValue $field): KeyValue => $field->formatStateUsing(static fn(): array => []));
+
+        $tester = $this->createLiveComponent(KeyValueRowsHost::class, client: $client);
+
+        expect($tester->component()->data['pairs'])->toBe([['key' => '', 'value' => '']])
+            ->and($tester->render()->crawler()->filter('input[data-model$="data.pairs.0.key"]'))->toHaveCount(1);
+    });
+
+    it('renders keyed stored rows at the indexes the store holds though an application replaced the hydration hook', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+
+        KeyValue::configureUsing(static fn(KeyValue $field): KeyValue => $field->afterStateHydrated(static function (): void {}));
+
+        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['first' => ['key' => 'a', 'value' => '1']]]], client: $client);
+        $crawler = $tester->render()->crawler();
+        $props = json_decode((string) $crawler->filter('[data-live-props-value]')->first()->attr('data-live-props-value'), true, flags: JSON_THROW_ON_ERROR);
+
+        expect($tester->component()->data['pairs'])->toBe([['key' => 'a', 'value' => '1']])
+            ->and($crawler->filter('input[data-model$="data.pairs.0.key"]'))->toHaveCount(1)
+            ->and($props['data']['pairs'][0]['key'])->toBe('a');
+    });
 });
 
 describe('add', function (): void {

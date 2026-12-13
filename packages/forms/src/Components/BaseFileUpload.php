@@ -176,17 +176,6 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
     {
         parent::setUp();
 
-        // Security: the disk-existence check runs only when state is hydrated from the record,
-        // never when a live request updates it, so it is not a boundary for a submitted path —
-        // `preventFilePathTampering()` is.
-        $this->afterStateHydrated(static function (BaseFileUpload $component): void {
-            $component->hydrateFiles();
-        });
-
-        $this->beforeStateDehydrated(static function (BaseFileUpload $component): void {
-            $component->saveUploadedFiles();
-        }, shouldUpdateValidatedStateAfter: true);
-
         $this->getUploadedFileUsing(
             /**
              * @param string|array<array-key, mixed>|null $storedFileNames
@@ -643,6 +632,32 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
         }
 
         return null;
+    }
+
+    public function callAfterStateHydrated(): static
+    {
+        parent::callAfterStateHydrated();
+
+        // Security: the disk-existence check runs only when state is hydrated from the record,
+        // never when a live request updates it, so it is not a boundary for a submitted path —
+        // `preventFilePathTampering()` is.
+        $this->hydrateFiles();
+
+        return $this;
+    }
+
+    /**
+     * @param array<string, mixed> $state
+     */
+    public function callBeforeStateDehydrated(array &$state = []): static
+    {
+        $this->saveUploadedFiles();
+
+        if (($statePath = $this->getStatePath()) !== null) {
+            $this->getPropertyAccessor()->setInArray($state, $statePath, $this->getState());
+        }
+
+        return parent::callBeforeStateDehydrated($state);
     }
 
     public function hydrateFiles(): void
@@ -1134,7 +1149,8 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
     }
 
     /**
-     * The store pass, run from `beforeStateDehydrated`. Every token is resolved against this
+     * The store pass, run from `callBeforeStateDehydrated()` before an application's own
+     * `beforeStateDehydrated()` closure. Every token is resolved against this
      * field's own state path — a token minted for another field resolves to nothing and its entry
      * is dropped — and a plain string is a path that is already stored, passed through untouched.
      */

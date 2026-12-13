@@ -32,6 +32,7 @@ The storage seam itself is support's [`FilesystemRegistry`](../support/filesyste
 | [`acceptUploadedFile(string $fileKey, UploadedFile $file): ?array`](../../../packages/forms/src/Components/BaseFileUpload.php) | — (Livewire's `_startUpload`/`_finishUpload` pair) | done | — | [diverges](#per-file-constraints-run-at-upload-time-collection-constraints-at-save) |
 | [`hydrateFiles()`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`hydrateFiles()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [semantics](#hydratefiles-is-not-a-security-boundary) |
 | [`saveUploadedFiles()`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`saveUploadedFiles()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | in progress | — | [detail](#a-disabled-field-still-stores-its-uploads-at-dehydration) · [diverges](#two-filament-defects-in-the-store-pass-are-not-ported) |
+| [`callAfterStateHydrated()` / `callBeforeStateDehydrated()`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`HasState`](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php) | done | — | [diverges](#an-applications-hook-runs-beside-the-fields-own-hydration-and-dehydration-rather-than-replacing-it) |
 | [`saveUploadedFile(TemporaryUploadedFile $file): ?string`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`saveUploadedFile()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [semantics](#the-store-step-moves-on-one-storage-and-streams-across-two) |
 | [`getUploadedFiles(): ?array`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`getUploadedFiles()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [diverges](#the-payload-is-rendered-not-fetched-so-getuploadedfiles-is-not-browser-callable) |
 | [`getUploadedFile(string $file, string\|array\|null $storedFileNames): ?array`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`getUploadedFile()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | — |
@@ -146,7 +147,7 @@ The port's template renders `aria-labelledby` on the field's input ([FileUpload 
 ### A disabled field still stores its uploads at dehydration
 
 Filament's `beforeStateDehydrated` hook returns before `saveUploadedFiles()` when the field is disabled ([`BaseFileUpload.php:128-134`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php)), so a disabled upload field writes nothing to its disk.
-The port's hook calls `saveUploadedFiles()` unconditionally ([`BaseFileUpload.php:186-188`](../../../packages/forms/src/Components/BaseFileUpload.php)), and schemas runs every non-hidden component's hook whether or not it is disabled ([`Concerns/HasState.php`](../../../packages/schemas/src/Concerns/HasState.php)), so a temporary token in the raw state of a field disabled at submit, a conditional `disabled()` or a replayed token, is stored.
+The port's `callBeforeStateDehydrated()` calls `saveUploadedFiles()` unconditionally, and schemas runs every non-hidden component's hook whether or not it is disabled ([`Concerns/HasState.php`](../../../packages/schemas/src/Concerns/HasState.php)), so a temporary token in the raw state of a field disabled at submit, a conditional `disabled()` or a replayed token, is stored.
 `acceptUploadedFile()` already refuses a new upload on a disabled field, so the gap is the store pass alone.
 **Next step:** return early from the hook when `isDisabled()`, as Filament does, and pin a disabled field's token left unstored.
 
@@ -181,7 +182,7 @@ That is Filament parity, and it is why a storage quota, not `maxFiles()`, is wha
 
 ### `hydrateFiles()` is not a security boundary
 
-It runs from `afterStateHydrated`, so it only sees state that came off the record at form load; a path a live request later writes into the bag never passes through it.
+It runs from `callAfterStateHydrated()`, so it only sees state that came off the record at form load; a path a live request later writes into the bag never passes through it.
 Its job is to drop blanks and paths the storage does not hold (`fetchFileInformation(false)` skips the round trip), so a deleted file does not render as a broken item.
 What authorises a *submitted* path is [`preventFilePathTampering()`](#the-tampering-gate-reads-the-records-current-value), and nothing else.
 Filament carries the same warning at the same place.
@@ -193,7 +194,7 @@ Otherwise it opens a read stream on the temporary file and `writeStream()`s it o
 Either way the temporary file and its sidecar end up deleted; the deletes are idempotent, because `saveUploadedFiles()` deletes as well (Filament's placement, kept, so a custom `saveUploadedFileUsing` cannot leak the temporary file by forgetting to).
 A storage failure is **not** swallowed: `UnableToWriteFile` and `UnableToMoveFile` propagate, because a file the user was told was saved must not vanish quietly.
 
-Deleting the temporary file is what makes the store pass a **commit**, and it is the reason a state *read* must never reach a `beforeStateDehydrated` hook: the pass can run only once per held file, and a second run resolves the same token against a temporary file that is gone, drops the entry, and leaves the field null.
+Deleting the temporary file is what makes the store pass a **commit**, and it is the reason a state *read* must never reach the dehydration hooks: the pass can run only once per held file, and a second run resolves the same token against a temporary file that is gone, drops the entry, and leaves the field null.
 A repeater item's per-render state snapshot would do exactly that to a nested file field if it ran the hooks, which is why it does not — [schema.md](../schemas/schema.md#getstatesnapshot-never-runs-the-beforestatedehydrated-hooks) carries the reasoning.
 
 ### `storeFiles(false)` hands your code a `TemporaryUploadedFile` per upload
@@ -456,6 +457,14 @@ The `transformImages` value is a plain boolean; no fourth map exists — the asp
 The same encoding rule runs one level down on the `Array` side, which is why `getAcceptedFileTypes()` returns `array_values()` on both arms: a *keyed* iterable or array encodes as `{}`-shaped JSON, and Stimulus's `array` reader throws on it exactly as its `object` reader throws on a list.
 
 `getExtraTemplateData()` must not use `filter_var()` anywhere in the `maxFileSize` expression: with no filter it returns a **string**, which `min()` would then compare as a string and Stimulus would emit into a `Number` value.
+
+### An application's hook runs beside the field's own hydration and dehydration rather than replacing it
+
+Filament registers `hydrateFiles()` and the store pass in `setUp()` as the field's own `afterStateHydrated()` and `beforeStateDehydrated()` closures, so an application's call to either setter, or to `formatStateUsing()`, which fills the same slot, assigns over them: a replaced hydration hook keeps a path the storage lacks, and a replaced dehydration hook hands the temporary upload token to the save as if it were a stored path, which then resolves to nothing once the sweep removes the temporary file.
+The port registers nothing in the slots and overrides `callAfterStateHydrated()` and `callBeforeStateDehydrated()` instead, the way Filament's `TextInput::mutateStateForValidation()` carries its own work around the slot, so the slots belong to the application.
+On hydration the application's closure runs first and `hydrateFiles()` after it, so a `formatStateUsing()` result is filtered like a record's value.
+On dehydration `saveUploadedFiles()` runs first and writes the stored paths into the validated state, as Filament's `shouldUpdateValidatedStateAfter: true` does, and the application's closure then reads stored paths rather than tokens.
+An application's `beforeStateDehydrated(null)` no longer switches the store pass off.
 
 ### Two Filament defects in the store pass are not ported
 

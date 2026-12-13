@@ -55,6 +55,7 @@ Submit it unchanged, and your code receives `'name' => 'Ada Lovelace'`.
 The closure writes the state itself with `$component->state()`, which passes the value through each of the field's [state casts](#casting-the-state).
 `formatStateUsing()` is the shorter form for a closure that only returns the new state.
 A field holds one closure of the two, so the later call replaces the earlier one.
+On a `FileUpload`, `Repeater`, `TagsInput` or `KeyValue`, the field still prepares the value your closure returns.
 
 A form that fills from a record or an array applies no `default()`, so `afterStateHydrated()` is where a field gets a value the record lacks.
 The example writes `'EUR'` when `$state` is `null`, and a field filled without a currency shows `EUR`.

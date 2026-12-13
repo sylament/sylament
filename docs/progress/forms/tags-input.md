@@ -23,7 +23,8 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 | Construction and rendering: the unbound text box, the chip list, the delete button and the live region | [`Components/TagsInput.php`](../../../vendor/filament/forms/src/Components/TagsInput.php) | done | — | [semantics](#the-text-box-is-scratch-state-and-carries-no-data-model) · [semantics](#the-chip-list-is-client-owned-after-the-first-paint) · [semantics](#the-controller-is-the-only-behaviour-and-no-test-in-this-repo-runs-it) · [diverges](#the-alpine-data-object-becomes-a-stimulus-controller-over-a-cloned-twig-chip) · [diverges](#an-empty-list-keeps-the-container-and-drops-its-chrome) · [diverges](#a-non-string-tag-is-read-and-rewritten-as-a-string) · [semantics](#the-input-wrapper-is-a-group-named-by-the-text-of-the-label-and-described-as-the-box-is) |
 | [`sylament--forms--tags-input`](../../../packages/forms/assets/src/controllers/tags_input_controller.ts), the client-owned chip list | [`resources/js/components/tags-input.js`](../../../vendor/filament/forms/resources/js/components/tags-input.js) | done | — | [diverges](#the-alpine-data-object-becomes-a-stimulus-controller-over-a-cloned-twig-chip) · [semantics](#every-controller-action-no-ops-while-the-input-is-disabled) · [semantics](#the-binding-modifiers-reach-the-controller-as-a-string-and-only-two-of-them-are-read) |
 | `setUp()`: `default([])`, the `array` rule, the hydration hook, the dehydration closure, the placeholder and the 100 ms reorder animation | [`Components/TagsInput.php`](../../../vendor/filament/forms/src/Components/TagsInput.php) | in progress | — | [detail](#a-non-array-raw-state-passes-validation) · [semantics](#an-emptied-separator-field-dehydrates-to-an-empty-string) · [semantics](#the-chips-are-cloned-from-a-server-rendered-template-and-the-tag-parameter-is-not-called-tag) · [semantics](#nullwhenblank-is-inert-on-this-field-as-on-every-array-valued-leaf) |
-| `hydrateTags()`: the non-array state, the `explode()` and the single-blank collapse | [`Components/TagsInput.php`](../../../vendor/filament/forms/src/Components/TagsInput.php) | done | — | [semantics](#hydratetags-runs-off-afterstatehydrated-so-only-a-fill-explodes-the-string) · [diverges](#three-lines-are-retyped-for-strict-types) |
+| `hydrateTags()`: the non-array state, the `explode()` and the single-blank collapse | [`Components/TagsInput.php`](../../../vendor/filament/forms/src/Components/TagsInput.php) | done | — | [semantics](#hydratetags-runs-in-the-hydration-pass-so-only-a-fill-explodes-the-string) · [diverges](#three-lines-are-retyped-for-strict-types) |
+| `callAfterStateHydrated()` / `mutateDehydratedState()`: the separator join | [`HasState`](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php) | done | — | [diverges](#an-applications-hook-runs-beside-the-fields-own-hydration-and-dehydration-rather-than-replacing-it) |
 | `separator()` / `getSeparator()` | [`Components/TagsInput.php`](../../../vendor/filament/forms/src/Components/TagsInput.php) | done | — | [semantics](#an-emptied-separator-field-dehydrates-to-an-empty-string) |
 | `splitKeys()` / `getSplitKeys()`: the keys that end a tag, and the paste split | [`Components/TagsInput.php`](../../../vendor/filament/forms/src/Components/TagsInput.php) | done | — | [diverges](#getsplitkeys-keeps-a-strict-array-return) |
 | `suggestions()` / `getSuggestions()` and the `<datalist>` | [`Components/TagsInput.php`](../../../vendor/filament/forms/src/Components/TagsInput.php) | done | — | [semantics](#the-datalist-lives-inside-the-ignored-container-and-the-controller-owns-its-options) · [diverges](#suggestions-drops-the-arrayable-arm) |
@@ -117,16 +118,16 @@ The default placeholder is `components.tags_input.placeholder`, set in `setUp()`
 The server renders `<option>` for each suggestion **minus** the tags already chosen — Filament's `x-if` — and the controller rebuilds the set on every sync and whenever the `suggestions` value is morphed.
 It sits inside the ignored container with the chips, which costs nothing: an `<input list>` resolves its datalist by id document-wide, and Stimulus connects targets inside an ignored subtree like any other.
 
-### `hydrateTags()` runs off `afterStateHydrated`, so only a fill explodes the string
+### `hydrateTags()` runs in the hydration pass, so only a fill explodes the string
 
-A `separator()` field stores a joined string, and the list only appears when the bag is **filled** — `hydrateTags()` is registered as an `afterStateHydrated` hook.
+A `separator()` field stores a joined string, and the list only appears when the bag is **filled** — `hydrateTags()` runs from `callAfterStateHydrated()`.
 A bare live write of a string to the path (which no client of this field makes) leaves the string sitting there and renders no chips.
 The record path is the one that matters, and it hydrates.
 
 ### An emptied separator field dehydrates to an empty string
 
 With `separator()` set, clearing every tag saves `''`, not `null`.
-The `''` → null normalisation runs *before* the dehydration closure, so the closure receives `[]` and `implode()` returns `''` after the normalisation has already passed.
+The `''` → null normalisation runs *before* the join in `mutateDehydratedState()`, so the join receives `[]` and `implode()` returns `''` after the normalisation has already passed.
 This is Filament's exact behaviour and it is kept; a column that must go null needs a `dehydrateStateUsing()` of its own on top.
 
 ### A duplicate tag is refused on entry, but a seeded one renders twice
@@ -137,7 +138,7 @@ Filament has the same shape and no de-duplication anywhere.
 
 ### The trim and strip hooks map over the list
 
-`mutateDehydratedState()` and `mutateStateForValidation()` are the same asymmetry every trim/strip consumer carries ([textarea.md](textarea.md#trim-reaches-the-saved-value-strip-reaches-it-through-a-cast-neither-reaches-the-raw-bag)), applied one level down: the hooks map over each **element** rather than acting on a scalar, and the `StripCharactersStateCast` `getDefaultStateCasts()` appends is array-aware for the same reason.
+`mutateDehydratedState()` (after the separator join) and `mutateStateForValidation()` are the same asymmetry every trim/strip consumer carries ([textarea.md](textarea.md#trim-reaches-the-saved-value-strip-reaches-it-through-a-cast-neither-reaches-the-raw-bag)), applied one level down: the hooks map over each **element** rather than acting on a scalar, and the `StripCharactersStateCast` `getDefaultStateCasts()` appends is array-aware for the same reason.
 A scalar state — which only a mis-seeded bag produces — still takes the plain path.
 
 ### Every controller action no-ops while the input is disabled
@@ -152,6 +153,13 @@ So `shouldNullBranch()` never runs and an emptied field writes `[]` into its col
 A column that must go `null` when the list empties takes a `dehydrateStateUsing()` on the field, and the same holds for [`KeyValue`](key-value.md) and any other field whose state is an array it owns whole.
 
 ## Divergences
+
+### An application's hook runs beside the field's own hydration and dehydration rather than replacing it
+
+Filament registers `hydrateTags()` and the separator join in `setUp()` as the field's own `afterStateHydrated()` and `dehydrateStateUsing()` closures, so an application's call to either setter, or to `formatStateUsing()`, which fills the same slot, assigns over them: a `formatStateUsing()` result that is a joined string stays a string, and a `dehydrateStateUsing()` closure's list is saved unjoined.
+The port registers nothing in the slots and overrides `callAfterStateHydrated()` and `mutateDehydratedState()` instead, the way Filament's `TextInput::mutateStateForValidation()` carries its own work around the slot, so the slots belong to the application.
+On hydration the application's closure runs first and `hydrateTags()` after it, so a `formatStateUsing()` result is split by the separator.
+On dehydration the application's `dehydrateStateUsing()` closure sees the list, and the join then runs in `mutateDehydratedState()`, before the trim and before an application's `mutateDehydratedStateUsing()` closure, which receives the joined string.
 
 ### The Alpine data object becomes a Stimulus controller over a cloned Twig chip
 
@@ -191,4 +199,4 @@ A closure returning an array covers every case that arm did.
 Filament's loose-typed lines do not compile under `declare(strict_types=1)` at PHPStan level max, and each is retyped without changing the behaviour of any state that reaches it.
 `hydrateTags()` normalises a non-string state to `null` before `explode()` — Filament's `explode($separator, $state ?? '')` coerces an `int` silently and `TypeError`s on an object, so a non-string, non-array raw state hydrates to `[]` here.
 The single-blank collapse reads the pre-`explode()` value (`count($tags) === 1 && blank($state)`) rather than `blank($state[0])` — provably the same value, since one element means the text held no separator — and it is written that way because support's `blank()` carries a `@phpstan-assert-if-false !null`, which level max reads bidirectionally and reports as `function.impossibleType` against the statically non-null element of an `explode()` result.
-And `dehydrateStateUsing()` guards `is_array($state)` and casts each element (`is_scalar($tag) || $tag instanceof Stringable`) before `implode()`, the shape [`Select`](select.md) and `HasRelationship` already use; Filament's bare `implode($separator, $state)` would fatal on a null state.
+And the separator join in `mutateDehydratedState()` guards `is_array($state)` and casts each element (`is_scalar($tag) || $tag instanceof Stringable`) before `implode()`, the shape [`Select`](select.md) and `HasRelationship` already use; Filament's bare `implode($separator, $state)` would fatal on a null state.

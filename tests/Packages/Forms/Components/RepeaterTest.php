@@ -94,6 +94,28 @@ describe('item schemas', function (): void {
 });
 
 describe('the item pipeline', function (): void {
+    it('keeps the items keyed though an application replaced afterStateHydrated()', function (): void {
+        $host = new RecordMappingHost();
+        $host->mapping(Repeater::make('lines')->components([TextInput::make('name')])->afterStateHydrated(static function (): void {}))->fill(['lines' => [['name' => 'Ada'], ['name' => 'Grace']]]);
+
+        expect(array_keys($host->data['lines']))->not->toBe([0, 1])
+            ->and(array_column($host->data['lines'], 'name'))->toBe(['Ada', 'Grace']);
+    });
+
+    it('hands mutateDehydratedStateUsing() the items as a list', function (): void {
+        $received = null;
+        $host = new RecordMappingHost();
+        $schema = $host->mapping(Repeater::make('lines')->components([TextInput::make('name')])->mutateDehydratedStateUsing(static function (array $state) use (&$received): array {
+            $received = $state;
+
+            return $state;
+        }));
+        $schema->fill(['lines' => [['name' => 'Ada'], ['name' => 'Grace']]]);
+
+        expect($schema->getState())->toBe(['lines' => [['name' => 'Ada'], ['name' => 'Grace']]])
+            ->and($received)->toBe([['name' => 'Ada'], ['name' => 'Grace']]);
+    });
+
     it('keys items by uuid until dehydration', function (): void {
         $host = $this->validatingRecordMappingHost();
         $schema = $host->mapping($repeater = Repeater::make('lines')->components([TextInput::make('name')->maxLength(5)]));

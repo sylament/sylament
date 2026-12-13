@@ -36,6 +36,7 @@ The Surface table lists every public member of the ported classes and traits exc
 | --- | --- | --- | --- | --- |
 | [`make()` / `components()`](../../../packages/forms/src/Components/Repeater.php) (Filament's `schema()` alias maps to `components()` in the [rename table](../renames.md#renames)) | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#an-item-field-derives-no-requirement-from-the-record) · [diverges](#every-item-schema-is-keyed-as-well-as-re-pathed) |
 | `hydrateItems()` / `dehydrateItems()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#items-are-uuid-keyed-in-the-live-bag-and-positional-on-the-record) · [semantics](#the-item-pipeline-runs-children-first-and-before-the-null-fill-pass) · [semantics](#unmanaged-item-keys-round-trip-through-the-client) |
+| `callAfterStateHydrated()` / `mutateDehydratedState()` / `mutatesDehydratedState()` | [`HasState`](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php) | done | — | [diverges](#an-applications-hook-runs-beside-the-fields-own-hydration-and-dehydration-rather-than-replacing-it) |
 | `generateUuidUsing()` / `generateUuid()` / `fake()` | [`CanGenerateUuids.php`](../../../vendor/filament/forms/src/Components/Concerns/CanGenerateUuids.php) | in progress | — | [detail](#an-item-key-that-is-not-a-safe-state-path-segment-is-used-as-it-arrives) · [diverges](#uuid-generation-is-a-mode-flag-and-generateuuidusingtrue-mints-a-real-uuid) |
 | `getItems()` / `getDefaultChildSchemas()` / `areCachedDefaultChildSchemasFresh()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | in progress | — | [detail](#an-item-key-that-is-not-a-safe-state-path-segment-is-used-as-it-arrives) · [diverges](#every-item-schema-is-keyed-as-well-as-re-pathed) · [diverges](#an-item-schema-carries-no-constant-state-or-inline-label-stamp) |
 | `defaultItems()` / `default()` and the hydrated-default merge | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#a-defaults-fill-gives-each-item-its-fields-own-defaults-under-the-declared-one) |
@@ -113,7 +114,7 @@ Two consequences: the same field shows a *different* absolute path on every moun
 
 ### The item pipeline runs children-first, and before the null-fill pass
 
-`hydrateItems()` is an `afterStateHydrated` hook, so *when* the schema fires those hooks decides whether it sees the record's shape or a wreck of it.
+`hydrateItems()` runs from `callAfterStateHydrated()`, so *when* the schema fires the hydrated hooks decides whether it sees the record's shape or a wreck of it.
 Two orderings are load-bearing, and schemas' root [`HasState`](../schemas/schema.md#fill-fires-the-hydrated-hooks-children-first-and-before-the-null-fill-pass) keeps both.
 **Hooks run before `fillStateWithNull()`**: an item's raw value is a scalar in simple mode (`['x', 'y']`), and the null-fill pass writes null at every unset leaf path — `tags.0.value` — which clobbers the scalar the wrap step was about to read, so a record fill would land two empty items.
 **Hooks run children-first**, each descent re-reading `getChildSchemas()`: a nested repeater's hook has to re-key its own items *before* the outer one re-keys the map they sit in, or the inner component writes at a path its parent has just renamed and vivifies phantom items beside the real ones.
@@ -293,6 +294,14 @@ Constant state is [unported for want of a consumer](../schemas/component.md#rela
 Schemas' `HasInlineLabel` is unported, so an item schema has no inherited inline-label state to switch off.
 Each stamp lands with its owner.
 
+### An application's hook runs beside the field's own hydration and dehydration rather than replacing it
+
+Filament registers `hydrateItems()` and `dehydrateItems()` in `setUp()` as the field's own `afterStateHydrated()` and `mutateDehydratedStateUsing()` closures, so an application's call to either setter, or to `formatStateUsing()`, which fills the same slot, assigns over them: the items stay positionally keyed after a fill, or reach the application's `mutateDehydratedStateUsing()` closure and the record as a uuid-keyed map.
+The port registers nothing in the slots and overrides `callAfterStateHydrated()`, `mutateDehydratedState()` and `mutatesDehydratedState()` instead, the way Filament's `TextInput::mutateStateForValidation()` carries its own work around the slot, so the slots belong to the application.
+On hydration the application's closure runs first and `hydrateItems()` after it, so a `formatStateUsing()` result is keyed like a record's value.
+On dehydration `dehydrateItems()` runs first, so the application's closure receives the list the record will hold.
+A relationship repeater keeps running `hydrateItems()` and `dehydrateItems()` through the same overrides, and both return before they re-key or positionalise it, as [its identity keys](repeater-relationship.md#a-relationship-repeater-keys-its-items-by-identity-and-diffs-the-collection) require.
+
 ### Object collections stay refused until a relationship supplies the identity
 
 The mapper's object-collection refusal ([both triggers](../schemas/property-accessor.md#a-missing-singular-intermediate-is-constructed-an-object-collection-is-refused)) **does not relax** for a plain Repeater, and its message promises nothing it cannot keep.
@@ -320,7 +329,7 @@ One refusal rides along: a path-bearing component declared *outside* the owner's
 Filament has no value-object item mode to diverge from — its answer to object-shaped repeater state is `relationship()`, identity-keyed Eloquent mapping, [the surface this excludes](#object-collections-stay-refused-until-a-relationship-supplies-the-identity) — so `itemsAs()` diverges by existing at all.
 Inside the port it diverges a second time, from the generic state-cast seam: the cast object reuses the `StateCast` contract but is **not** registered into `$stateCasts`, because that seam's four firing points are each wrong for a container and two of them corrupt nested repeaters.
 Get-ward at `getStateToDehydrate()` would construct the outer DTOs while a plain inner repeater's uuid map still sits inside them — the inner's positionalisation runs later, in the mutate pass, whose `setInArray()` would then vivify phantom uuid paths beside the already-built DTO list.
-Set-ward anywhere in the hook phase is the mirror image: `afterStateHydrated` runs children-first, so an inner repeater would read through outer items that are still DTOs, meet a non-array mid-path, and the write-back would clobber the DTO wholesale under `setInArray()`'s documented contract.
+Set-ward anywhere in the hook phase is the mirror image: the hydrated hooks run children-first, so an inner repeater would read through outer items that are still DTOs, meet a non-array mid-path, and the write-back would clobber the DTO wholesale under `setInArray()`'s documented contract.
 
 So the repeater applies the cast itself, at the two item-pipeline boundaries where the directionality is already correct: **set-ward in its `hydrateState()` position** (the hydration walk visits a component before it descends into its child schemas and runs before every hook, so record-read DTOs are deconstructed to arrays — keys preserved — before any inner component or the `hydrateItems()` re-key looks at them), and **get-ward at the tail of `dehydrateItems()`** (the mutate pass runs children-first, so an outer cast constructs from items whose inner repeaters are already positionalised — and already objects, when the inner declares a cast of its own, so nesting composes in both directions).
 `array_values()` therefore always runs over arrays, and construction always follows it.

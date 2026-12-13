@@ -16,6 +16,9 @@ use Sylament\Actions\ReplicateAction;
 use Sylament\Actions\Twig\ActionsIconAlias;
 use Sylament\Actions\ViewAction;
 use Sylament\Support\Icons\IconManager;
+use Sylament\Tables\Concerns\HasTable;
+use Sylament\Tables\Contracts\InteractsWithTable;
+use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Panels\Selectors as PanelsSelectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
@@ -53,28 +56,27 @@ it('draws the icon its own site names until an application registers one under t
 })->with([
     'the group trigger' => [ActionsIconAlias::ACTION_GROUP, fn(): ActionGroup => ActionGroup::make([Action::make('save')]), SupportSelectors::ICON_BUTTON . ' svg', 'ellipsis-vertical-20-solid'],
     "a create action's grouped row" => [ActionsIconAlias::CREATE_ACTION_GROUPED, fn(): ActionGroup => ActionGroup::make([CreateAction::make()]), SupportSelectors::DROPDOWN_ITEM . ' svg', 'plus-20-solid'],
-    'the delete action' => [ActionsIconAlias::DELETE_ACTION, fn(): DeleteAction => DeleteAction::make(), SupportSelectors::BUTTON . ' svg', 'trash-20-solid'],
+    'the delete action' => [ActionsIconAlias::DELETE_ACTION, fn(): DeleteAction => DeleteAction::make()->table(Table::make(new class implements InteractsWithTable {
+        use HasTable;
+    })), SupportSelectors::BUTTON . ' svg', 'trash-20-solid'],
     'the delete bulk action' => [ActionsIconAlias::DELETE_ACTION, fn(): DeleteBulkAction => DeleteBulkAction::make(), SupportSelectors::BUTTON . ' svg', 'trash-20-solid'],
     'the detach action' => [ActionsIconAlias::DETACH_ACTION, fn(): DetachAction => DetachAction::make(), SupportSelectors::BUTTON . ' svg', 'x-mark-20-solid'],
     'the detach bulk action' => [ActionsIconAlias::DETACH_ACTION, fn(): DetachBulkAction => DetachBulkAction::make(), SupportSelectors::BUTTON . ' svg', 'x-mark-20-solid'],
     'the dissociate action' => [ActionsIconAlias::DISSOCIATE_ACTION, fn(): DissociateAction => DissociateAction::make(), SupportSelectors::BUTTON . ' svg', 'x-mark-20-solid'],
     'the dissociate bulk action' => [ActionsIconAlias::DISSOCIATE_ACTION, fn(): DissociateBulkAction => DissociateBulkAction::make(), SupportSelectors::BUTTON . ' svg', 'x-mark-20-solid'],
-    'the edit action' => [ActionsIconAlias::EDIT_ACTION, fn(): EditAction => EditAction::make(), SupportSelectors::BUTTON . ' svg', 'pencil-square-20-solid'],
-    'the replicate action' => [ActionsIconAlias::REPLICATE_ACTION, fn(): ReplicateAction => ReplicateAction::make(), SupportSelectors::BUTTON . ' svg', 'square-2-stack-20-solid'],
-    "a replicate action's dropdown row" => [ActionsIconAlias::REPLICATE_ACTION, fn(): ActionGroup => ActionGroup::make([ReplicateAction::make()]), SupportSelectors::DROPDOWN_ITEM . ' svg', 'square-2-stack-20-solid'],
-    'the view action' => [ActionsIconAlias::VIEW_ACTION, fn(): ViewAction => ViewAction::make(), SupportSelectors::BUTTON . ' svg', 'eye-20-solid'],
-    "a view action's dropdown row" => [ActionsIconAlias::VIEW_ACTION, fn(): ActionGroup => ActionGroup::make([ViewAction::make()]), SupportSelectors::DROPDOWN_ITEM . ' svg', 'eye-20-solid'],
-]);
-
-it("draws a dropdown row's grouped alias once the action's plain icon evaluates to null", function (string $alias, Closure $build): void {
-    $row = fn(): Crawler => $this->renderViewComponent(ActionGroup::make([$build()->icon(fn(): null => null)]));
-
-    $this::getContainer()->get(IconManager::class)->register([$alias => 'support:heart']);
-
-    expect($row())->toContainElement(SupportSelectors::DROPDOWN_ITEM . ' svg', 'Heart');
-})->with([
-    'the replicate action' => [ActionsIconAlias::REPLICATE_ACTION_GROUPED, fn(): ReplicateAction => ReplicateAction::make()],
-    'the view action' => [ActionsIconAlias::VIEW_ACTION_GROUPED, fn(): ViewAction => ViewAction::make()],
+    'the edit action' => [ActionsIconAlias::EDIT_ACTION, fn(): EditAction => EditAction::make()->table(Table::make(new class implements InteractsWithTable {
+        use HasTable;
+    })), SupportSelectors::BUTTON . ' svg', 'pencil-square-20-solid'],
+    'the replicate action' => [ActionsIconAlias::REPLICATE_ACTION, fn(): ReplicateAction => ReplicateAction::make()->table(Table::make(new class implements InteractsWithTable {
+        use HasTable;
+    })), SupportSelectors::BUTTON . ' svg', 'square-2-stack-20-solid'],
+    "a delete action's dropdown row" => [ActionsIconAlias::DELETE_ACTION_GROUPED, fn(): ActionGroup => ActionGroup::make([DeleteAction::make()]), SupportSelectors::DROPDOWN_ITEM . ' svg', 'trash-20-solid'],
+    "an edit action's dropdown row" => [ActionsIconAlias::EDIT_ACTION_GROUPED, fn(): ActionGroup => ActionGroup::make([EditAction::make()]), SupportSelectors::DROPDOWN_ITEM . ' svg', 'pencil-square-20-solid'],
+    "a replicate action's dropdown row" => [ActionsIconAlias::REPLICATE_ACTION_GROUPED, fn(): ActionGroup => ActionGroup::make([ReplicateAction::make()]), SupportSelectors::DROPDOWN_ITEM . ' svg', 'square-2-stack-20-solid'],
+    'the view action' => [ActionsIconAlias::VIEW_ACTION, fn(): ViewAction => ViewAction::make()->table(Table::make(new class implements InteractsWithTable {
+        use HasTable;
+    })), SupportSelectors::BUTTON . ' svg', 'eye-20-solid'],
+    "a view action's dropdown row" => [ActionsIconAlias::VIEW_ACTION_GROUPED, fn(): ActionGroup => ActionGroup::make([ViewAction::make()]), SupportSelectors::DROPDOWN_ITEM . ' svg', 'eye-20-solid'],
 ]);
 
 it("draws a modal's icon until an application registers one under the alias", function (string $alias, Closure $build, string $literal): void {
@@ -104,7 +106,7 @@ it("draws an action's shipped icon on a panel page, the application's alias in i
         $client = $this::getContainer()->get('test.client');
         $client->disableReboot();
 
-        return $this->visit("/{$panel}/action-icons-page", client: $client)->filter(PanelsSelectors::HEADER_ACTIONS . ' ' . SupportSelectors::ICON)->each(fn(Crawler $icon): string => $icon->text());
+        return $this->visit("/{$panel}/action-icons-page", client: $client)->filter(PanelsSelectors::HEADER_ACTIONS . ' ' . SupportSelectors::DROPDOWN_ITEM . ' ' . SupportSelectors::ICON)->each(fn(Crawler $icon): string => $icon->text());
     };
 
     expect($look('action-icons'))->toBe(['pencil-square-20-solid', 'trash-20-solid'])

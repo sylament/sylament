@@ -4,7 +4,7 @@ description: Let the user change a record in a modal that holds a form filled fr
 ---
 
 `EditAction` is a prebuilt action of the actions package (`sylament/actions`) that lets the user change a record in a modal.
-It reads "Edit" with a pencil icon in the primary color.
+It reads "Edit" in the primary color, with a pencil icon in a table row and in a dropdown, and no icon anywhere else.
 Its modal's heading reads "Edit" and the record's title, or the record's label when the table gives its records no title, as [Table](../tables/table.md#labeling-the-records) explains.
 The modal holds a form filled from the record and a "Save changes" button, and saving updates the record and sends a "Saved" [Notification](../notifications/notification.md).
 

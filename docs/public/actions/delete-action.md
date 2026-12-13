@@ -4,7 +4,7 @@ description: Let the user delete a record after confirming in a modal.
 ---
 
 `DeleteAction` is a prebuilt action of the actions package (`sylament/actions`) that deletes a record once the user confirms.
-It reads "Delete" with a trash icon in the danger color.
+It reads "Delete" in the danger color, with a trash icon in a table row and in a dropdown, and no icon anywhere else.
 Its modal is the confirmation that `requiresConfirmation()` opens, as [Modals](modals.md) explains.
 The modal's heading reads "Delete" and the record's title, or the record's label when the table gives its records no title, as [Table](../tables/table.md#labeling-the-records) explains.
 The modal asks "Are you sure you would like to do this?" and holds a Cancel and a Confirm button.

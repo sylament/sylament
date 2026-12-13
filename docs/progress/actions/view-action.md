@@ -23,7 +23,7 @@ Panels ships no `ViewRecord` page to register under that name, so the action ope
 | [`modalSubmitAction(false)` + the `Close` cancel action](../../../packages/actions/src/ViewAction.php) | [`ViewAction.php`](../../../vendor/filament/actions/src/ViewAction.php) | done | — | [semantics](#the-footer-is-a-close-button-because-nothing-else-is-there) |
 | [`disabledSchema()` + `fillForm()` from the record](../../../packages/actions/src/ViewAction.php) | [`ViewAction.php`](../../../vendor/filament/actions/src/ViewAction.php) | done | — | — |
 | [`mutateRecordDataUsing()`](../../../packages/actions/src/Concerns/CanMutateRecordData.php) | [`ViewAction.php`](../../../vendor/filament/actions/src/ViewAction.php) | done | — | [diverges](edit-action.md#mutaterecorddatausing-is-one-shared-trait-not-three-copies) |
-| [`icon()` + `groupedIcon()`, aliased and defaulting to `heroicons:eye-20-solid`](../../../packages/actions/src/ViewAction.php) | [`ViewAction.php`](../../../vendor/filament/actions/src/ViewAction.php) `tableIcon()` + `groupedIcon()` | done | — | [diverges](#the-icon-is-a-literal-name-and-a-plain-icon-stands-in-for-tableicon) · [semantics](actions-icon-alias.md#an-action-resolves-its-aliases-when-it-is-built) |
+| [`tableIcon()` + `groupedIcon()`, aliased and defaulting to `heroicons:eye-20-solid`](../../../packages/actions/src/ViewAction.php) | [`ViewAction.php`](../../../vendor/filament/actions/src/ViewAction.php) `tableIcon()` + `groupedIcon()` | done | — | [diverges](#the-icon-is-a-literal-name) · [semantics](actions-icon-alias.md#an-action-resolves-its-aliases-when-it-is-built) |
 | Modal content — Filament's view modal renders the resource's **infolist** | [`ViewAction.php`](../../../vendor/filament/actions/src/ViewAction.php), [`Resources/Pages/ViewRecord.php`](../../../vendor/filament/filament/src/Resources/Pages/ViewRecord.php) | in progress | — | [detail](#the-modal-renders-the-form-disabled-where-filament-renders-an-infolist) |
 
 ## Details
@@ -57,10 +57,8 @@ The texts follow [create-action.md](create-action.md#the-texts-are-catalogue-mes
 
 The heading's `{label}` argument is [`Action::getRecordTitle()`](interacts-with-record.md), so it is a closure, with the same bare-verb fallback [`EditAction`](edit-action.md#the-texts-are-catalogue-messages-under-filaments-keys) carries.
 
-### The icon is a literal name, and a plain `icon()` stands in for `tableIcon()`
+### The icon is a literal name
 
-Filament resolves its table icon through `FilamentIcon::resolve(ActionsIconAlias::VIEW_ACTION) ?? Heroicon::Eye` and its grouped icon through `VIEW_ACTION_GROUPED`; the port resolves `icon()` and `groupedIcon()` through the same two aliases, each defaulting to the literal `heroicons:eye-20-solid`, [spelled as the resolved set](create-action.md#the-default-icons-are-literal-heroicon-names) rather than the bare `eye`.
-A dropdown row reads the plain icon first, so [the grouped alias is shadowed](actions-icon-alias.md#the-grouped-aliases-of-the-view-and-replicate-actions-draw-only-while-the-plain-icon-is-null).
+Filament resolves its table icon through `FilamentIcon::resolve(ActionsIconAlias::VIEW_ACTION) ?? Heroicon::Eye` and its grouped icon through `VIEW_ACTION_GROUPED`; the port resolves `tableIcon()` and `groupedIcon()` through the same two aliases, each defaulting to the literal `heroicons:eye-20-solid`, [spelled as the resolved set](create-action.md#the-default-icons-are-literal-heroicon-names) rather than the bare `eye`.
+The placement is Filament's: an eye in a table row and in a dropdown, none as a header action outside a table.
 
-The placement diverges the way [`EditAction`](edit-action.md#one-plain-icon-replaces-filaments-table-and-grouped-pair)'s does: Filament sets `tableIcon()` and `groupedIcon()`, and the port has no `HasTableIcon`, so it sets `icon()` and `groupedIcon()` instead.
-Both of Filament's are the same glyph here, so the only visible delta is an eye on a header-mounted view action where Filament shows none.

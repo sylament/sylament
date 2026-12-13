@@ -29,12 +29,12 @@ use Sylament\Tests\Fixtures\Tables\SecondManagerSpineTable;
 use Symfony\Component\Uid\Uuid;
 
 describe('the trigger', function (): void {
-    it('reads "Replicate" with two squares, on its own and inside a dropdown', function (): void {
+    it('reads "Replicate" with no icon on its own and two squares inside a dropdown', function (): void {
         $bare = $this->renderViewComponent(ReplicateAction::make());
         $grouped = $this->renderViewComponent(ActionGroup::make([ReplicateAction::make()]));
 
-        expect($bare)->toContainElement('button', 'square-2-stack-20-solidReplicate')
-            ->and($bare)->toContainElement(SupportSelectors::ICON, 'square-2-stack-20-solid')
+        expect($bare)->toContainElement('button', 'Replicate')
+            ->and($bare)->not->toContainElement(SupportSelectors::ICON)
             ->and($grouped)->toContainElement(SupportSelectors::DROPDOWN_ITEM . ' ' . SupportSelectors::ICON, 'square-2-stack-20-solid');
     });
 });

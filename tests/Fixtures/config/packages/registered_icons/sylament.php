@@ -10,8 +10,8 @@ return static function (ContainerConfigurator $container): void {
             'modal.close-button' => 'support:heart',
             'components.text-input.actions.show-password' => 'support:star',
             'pages.dashboard.navigation-item' => 'support:star',
-            'edit-action' => 'support:heart',
-            'delete-action' => 'support:star',
+            'edit-action.grouped' => 'support:heart',
+            'delete-action.grouped' => 'support:star',
         ],
     ]);
 };

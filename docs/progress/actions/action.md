@@ -20,6 +20,7 @@ ports:
   - vendor/filament/actions/src/Concerns/HasName.php
   - vendor/filament/actions/src/Concerns/HasParentActions.php
   - vendor/filament/actions/src/Concerns/HasSize.php
+  - vendor/filament/actions/src/Concerns/HasTableIcon.php
   - vendor/filament/actions/src/Events/ActionCalled.php
   - vendor/filament/actions/src/Events/ActionCalling.php
   - vendor/filament/support/src/Concerns/HasIconPosition.php
@@ -44,6 +45,7 @@ owns:
   - packages/actions/src/Concerns/HasName.php
   - packages/actions/src/Concerns/HasParentActions.php
   - packages/actions/src/Concerns/HasSize.php
+  - packages/actions/src/Concerns/HasTableIcon.php
   - packages/actions/src/Events/ActionCalled.php
   - packages/actions/src/Events/ActionCalling.php
   - packages/actions/templates/partials/Action/
@@ -105,6 +107,7 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 | [`HasExtraModalOverlayAttributes`](../../../packages/actions/src/Concerns/HasExtraModalOverlayAttributes.php) | [`Concerns/HasExtraModalOverlayAttributes.php`](../../../vendor/filament/actions/src/Concerns/HasExtraModalOverlayAttributes.php) | in progress | — | [detail](#the-modal-attribute-setters-register-a-repeated-array-twice) · [modal](../support/modal.md#the-modal-is-re-architected-onto-native-dialog) |
 | [`HasExtraModalWindowAttributes`](../../../packages/actions/src/Concerns/HasExtraModalWindowAttributes.php) | [`Concerns/HasExtraModalWindowAttributes.php`](../../../vendor/filament/actions/src/Concerns/HasExtraModalWindowAttributes.php) | in progress | — | [detail](#the-modal-attribute-setters-register-a-repeated-array-twice) · [modal](../support/modal.md#the-form-wrapper-carries-live_action-not-wiresubmit) |
 | [`HasGroupedIcon`](../../../packages/actions/src/Concerns/HasGroupedIcon.php) | [`Concerns/HasGroupedIcon.php`](../../../vendor/filament/actions/src/Concerns/HasGroupedIcon.php) | done | — | — |
+| [`HasTableIcon`](../../../packages/actions/src/Concerns/HasTableIcon.php): `tableIcon()`, `getTableIcon()`, `hasTableIcon()`; read by the badge, button, icon-button and link triggers inside a table | [`Concerns/HasTableIcon.php`](../../../vendor/filament/actions/src/Concerns/HasTableIcon.php) | done | — | — |
 | [`label()` / `getLabel()`](../../../packages/actions/src/Concerns/HasLabel.php) | [`Concerns/HasLabel.php`](../../../vendor/filament/actions/src/Concerns/HasLabel.php) | done | — | [semantics](#the-name-derived-label-is-the-names-segment-before-the-first-dot) · [semantics](#a-label-is-a-string-a-markup-or-a-message-translated-in-the-getter) · [translations.md](../translations.md#symfonys-kebab-and-title-differ-from-laravels-on-acronyms-a-leading-separator-and-hyphens) |
 | [`hiddenLabel()` / `isLabelHidden()` / `hasLabelHidden()`](../../../packages/actions/src/Concerns/HasLabel.php) | [`Concerns/HasLabel.php`](../../../vendor/filament/actions/src/Concerns/HasLabel.php) | done | — | — |
 | [`translateLabel()` / `shouldTranslateLabel`](../../../packages/actions/src/Concerns/HasLabel.php) | [`Concerns/HasLabel.php`](../../../vendor/filament/actions/src/Concerns/HasLabel.php) | done | — | [semantics](#a-label-is-a-string-a-markup-or-a-message-translated-in-the-getter) |

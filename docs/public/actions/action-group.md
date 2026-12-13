@@ -9,6 +9,7 @@ Place it where actions go, such as the row of an `Actions` component, as [Action
 The trigger is a gray icon button with a vertical ellipsis, and the group draws the panel as a [Dropdown](../support/dropdown.md).
 The trigger's label is "Actions", which names the button for screen readers and shows when the user rests the pointer on it.
 A group whose actions are all hidden is hidden too.
+Give each action of a group, nested groups included, its own name: a group that holds two actions of one name throws an exception naming it.
 The example groups a Publish, an Archive and a Duplicate action.
 Click the ellipsis button and then an action, and the action's notification appears.
 

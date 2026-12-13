@@ -209,7 +209,7 @@ An `Outlined*` case stays outline at every size and keeps the bare name, which i
 
 The *placement* is Filament's: a create action carries a **grouped** icon only, so it shows a plus inside a dropdown and none as a header button.
 The port keeps that split because it can: [`HasGroupedIcon`](../../../packages/actions/src/Concerns/HasGroupedIcon.php) is ported, and the grouped trigger reads `component.getIcon(component.getGroupedIcon)`, i.e. the plain icon wins and the grouped one is its fallback.
-Setting `icon()` instead (what [`EditAction`](edit-action.md#one-plain-icon-replaces-filaments-table-and-grouped-pair) is forced into by the missing `HasTableIcon`) would put a plus on every trigger Filament leaves bare.
+Setting `icon()` instead would put a plus on every trigger Filament leaves bare.
 
 ### Two props widen Filament's `?Closure` to the closure's own result
 

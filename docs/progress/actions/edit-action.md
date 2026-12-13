@@ -22,7 +22,7 @@ The chrome, the rendered link to the page its host routes it to and the modal ar
 | --- | --- | --- | --- | --- |
 | [`getDefaultName()`](../../../packages/actions/src/EditAction.php) (`'edit'`) | [`EditAction.php`](../../../vendor/filament/actions/src/EditAction.php) | done | — | — |
 | [`setUp()` label, success-notification title, `defaultColor('primary')`](../../../packages/actions/src/EditAction.php) | [`EditAction.php`](../../../vendor/filament/actions/src/EditAction.php) | done | — | [diverges](#the-texts-are-catalogue-messages-under-filaments-keys) |
-| [`icon()`, aliased and defaulting to `heroicons:pencil-square-20-solid`](../../../packages/actions/src/EditAction.php) | [`EditAction.php`](../../../vendor/filament/actions/src/EditAction.php) `tableIcon()` + `groupedIcon()` | done | — | [diverges](#one-plain-icon-replaces-filaments-table-and-grouped-pair) · [semantics](actions-icon-alias.md#an-action-resolves-its-aliases-when-it-is-built) |
+| [`tableIcon()` and `groupedIcon()`, aliased and defaulting to `heroicons:pencil-square-20-solid`](../../../packages/actions/src/EditAction.php) | [`EditAction.php`](../../../vendor/filament/actions/src/EditAction.php) `tableIcon()` + `groupedIcon()` | done | — | [diverges](create-action.md#the-default-icons-are-literal-heroicon-names) · [semantics](actions-icon-alias.md#an-action-resolves-its-aliases-when-it-is-built) |
 | [`CanCustomizeProcess`](../../../packages/actions/src/Concerns/CanCustomizeProcess.php) (`using()` / `process()`) | [`Concerns/CanCustomizeProcess.php`](../../../vendor/filament/actions/src/Concerns/CanCustomizeProcess.php) | done | — | — |
 | [URL mode](../../../packages/actions/src/Concerns/CanOpenUrl.php) (the host-hook fallthrough) | [`Concerns/CanOpenUrl.php`](../../../vendor/filament/actions/src/Concerns/CanOpenUrl.php) `getUrl()` | done | — | [can-open-url.md](can-open-url.md#geturl-falls-back-to-the-hosts-default-url-through-the-nullable-accessor) |
 | [Modal mode](../../../packages/actions/src/EditAction.php) (`fillForm()` from the record and the `action()` body that updates it) | [`EditAction.php`](../../../vendor/filament/actions/src/EditAction.php) | done | — | [diverges](#the-modal-arm-maps-the-validated-state-onto-the-bound-record) · [action.md](action.md#a-closure-an-action-stores-on-itself-takes-the-action-as-a-parameter-so-a-clone-runs-on-itself) |
@@ -86,14 +86,6 @@ So `getRecordDataForFill(Schema $schema, object|array $record, array $except = [
 `getRecordForFill()` answers an array record through `array_filter(..., ARRAY_FILTER_USE_KEY)` on string keys, the normalisation [`HasActions`](has-actions.md#the-per-mount-schema-is-seeded-with-the-actions-record-and-the-dotted-operation) applies to the same value: `getRecord()` is `mixed`, so an `is_array()` narrowing alone cannot prove the `array<string, mixed>` the seam declares.
 No member changed name, so it needs no `renames.md` row.
 Pinned through a modal fill.
-
-### One plain icon replaces Filament's table-and-grouped pair
-
-Filament sets `tableIcon()` and `groupedIcon()`, never a plain `icon()`, so an edit action shows a pencil in a table row and in a dropdown, but not as a page header button.
-The port has no `HasTableIcon`, so it sets `icon()` instead, which the grouped trigger picks up as its fallback (`component.getIcon(component.getGroupedIcon)`) and every other trigger renders directly.
-The visible delta is a pencil on a header-mounted edit action where Filament shows none, accepted because the port's `Action` has no table/non-table rendering split to key a table icon off; porting `HasTableIcon` with that split reverses it.
-[`ViewAction`](view-action.md) carries the same compromise with the same visible delta.
-The icon resolves through `ActionsIconAlias::EDIT_ACTION` with the literal `heroicons:pencil-square-20-solid` as its default, [spelled as the resolved set](create-action.md#the-default-icons-are-literal-heroicon-names); Filament's `EDIT_ACTION_GROUPED` has no reader here, since one plain icon serves both.
 
 ### The pivot-column split has no Doctrine counterpart
 

@@ -44,6 +44,7 @@ use Sylament\Actions\Concerns\HasName;
 use Sylament\Actions\Concerns\HasParentActions;
 use Sylament\Actions\Concerns\HasSchema;
 use Sylament\Actions\Concerns\HasSize;
+use Sylament\Actions\Concerns\HasTableIcon;
 use Sylament\Actions\Concerns\HasWizard;
 use Sylament\Actions\Concerns\InteractsWithRecord;
 use Sylament\Actions\Concerns\InteractsWithSelectedRecords;
@@ -123,6 +124,7 @@ class Action extends ViewComponent
     use HasParentActions;
     use HasSchema;
     use HasSize;
+    use HasTableIcon;
     use HasTooltip;
     use HasWizard;
     use InteractsWithRecord;

@@ -33,7 +33,7 @@ class ViewAction extends Action
 
         $this->defaultColor('gray');
 
-        $this->icon($this->resolveIcon(ActionsIconAlias::VIEW_ACTION, 'heroicons:eye-20-solid'));
+        $this->tableIcon($this->resolveIcon(ActionsIconAlias::VIEW_ACTION, 'heroicons:eye-20-solid'));
         $this->groupedIcon($this->resolveIcon(ActionsIconAlias::VIEW_ACTION_GROUPED, 'heroicons:eye-20-solid'));
 
         $this->disabledSchema();

@@ -39,7 +39,8 @@ class EditAction extends Action
 
         $this->defaultColor('primary');
 
-        $this->icon($this->resolveIcon(ActionsIconAlias::EDIT_ACTION, 'heroicons:pencil-square-20-solid'));
+        $this->tableIcon($this->resolveIcon(ActionsIconAlias::EDIT_ACTION, 'heroicons:pencil-square-20-solid'));
+        $this->groupedIcon($this->resolveIcon(ActionsIconAlias::EDIT_ACTION_GROUPED, 'heroicons:pencil-square-20-solid'));
 
         $this->fillForm(static fn(EditAction $action, Schema $schema): array => $action->getRecordDataForFill($schema, $action->getRecordForFill()));
 

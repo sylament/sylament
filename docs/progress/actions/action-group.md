@@ -22,7 +22,7 @@ owns:
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| Construction, `make()` and `actions()` / `getActions()` / `getFlatActions()` | [`ActionGroup.php`](../../../vendor/filament/actions/src/ActionGroup.php) | done | — | — |
+| Construction, `make()` and `actions()` / `getActions()` / `getFlatActions()` | [`ActionGroup.php`](../../../vendor/filament/actions/src/ActionGroup.php) | done | — | [diverges](#two-members-of-one-name-are-refused) |
 | [`BelongsToGroup`](../../../packages/actions/src/Concerns/BelongsToGroup.php): `group()`, `getGroup()`, `getRootGroup()` | [`Concerns/BelongsToGroup.php`](../../../vendor/filament/actions/src/Concerns/BelongsToGroup.php) | done | — | [diverges](#groups-parameter-defaults-to-null) |
 | [`BelongsToTable`](../../../packages/actions/src/Concerns/BelongsToTable.php) (shared with `Action`) | [`Concerns/BelongsToTable.php`](../../../vendor/filament/actions/src/Concerns/BelongsToTable.php) | done | — | [belongs-to-table.md](belongs-to-table.md) |
 | `getClone()` / `cloneActions()` | [`ActionGroup.php`](../../../vendor/filament/actions/src/ActionGroup.php) | done | — | [diverges](#getclone-rebuilds-the-flat-map-from-the-cloned-members-rather-than-cloning-it-separately) |
@@ -338,3 +338,8 @@ Only a plain `BackedEnum` icon flattens to its value.
 There is no `iconPosition` key to flatten here, because the group composes no `HasIconPosition` ([detail](#the-groups-serialized-key-list-drops-iconposition-and-vendors-view)).
 
 The reasoning, the round-trip consequences and the render-size argument are written up once, on the class that carries all four keys: [`action.md`](action.md#the-serialized-enum-values-flatten-to-scalars-and-a-scalableicon-crosses-unflattened).
+
+### Two members of one name are refused
+
+Filament's `actions()` keys the flat map by name, so two members of one name leave only the last mapped: a click on the first would mount the second's closure.
+The port throws a `LogicException` naming the duplicate, for a plain member and for a nested group whose own flat map holds the name, because a group's members are looked up by name and a duplicate has no right answer.

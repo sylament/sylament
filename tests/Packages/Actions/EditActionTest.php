@@ -23,17 +23,17 @@ use Sylament\Tests\Fixtures\Tables\SecondManagerSpineTable;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 
 describe('the trigger', function (): void {
-    it('reads "Edit" in the primary colour, with a pencil on its own and inside a dropdown', function (): void {
+    it('reads "Edit" in the primary colour, with no icon on its own and a pencil inside a dropdown', function (): void {
         $bare = $this->renderViewComponent(EditAction::make());
         $grouped = $this->renderViewComponent(ActionGroup::make([EditAction::make()]));
 
-        expect($bare)->toContainElement('button' . SupportSelectors::color('primary'), 'pencil-square-20-solidEdit')
-            ->and($bare)->toContainElement(SupportSelectors::ICON, 'pencil-square-20-solid')
+        expect($bare)->toContainElement('button' . SupportSelectors::color('primary'), 'Edit')
+            ->and($bare)->not->toContainElement(SupportSelectors::ICON)
             ->and($grouped)->toContainElement(SupportSelectors::DROPDOWN_ITEM . SupportSelectors::color('primary') . ' ' . SupportSelectors::ICON, 'pencil-square-20-solid');
     });
 
     it('links to the page its host routes it to', function (): void {
-        expect($this->createLiveComponent(RecordActionsHost::class)->render()->crawler())->toContainElement('a[href="/headlines/linkedEdit"]', 'pencil-square-20-solidEdit');
+        expect($this->createLiveComponent(RecordActionsHost::class)->render()->crawler())->toContainElement('a[href="/headlines/linkedEdit"]', 'Edit');
     });
 });
 

@@ -44,7 +44,7 @@
 
 <twig:SylamentSupport:IconButton
     :class="rootClasses"
-    :icon="component.getIcon"
+    :icon="component.getIcon(component.hasTable ? component.getTableIcon : null)"
     :iconSize="component.getIconSize"
     :label="component.getLabel ?? component.getName"
     :color="component.getColor ?? 'primary'"

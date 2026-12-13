@@ -6,6 +6,7 @@ namespace Sylament\Actions;
 
 use BackedEnum;
 use Closure;
+use LogicException;
 use Sylament\Actions\Concerns\BelongsToGroup;
 use Sylament\Actions\Concerns\BelongsToLiveComponent;
 use Sylament\Actions\Concerns\BelongsToSchemaComponent;
@@ -130,6 +131,12 @@ class ActionGroup extends ViewComponent
 
         foreach ($actions as $action) {
             $action->group($this);
+
+            foreach ($action instanceof self ? array_keys($action->getFlatActions()) : [$action->getName()] as $name) {
+                if (array_key_exists($name, $this->flatActions)) {
+                    throw new LogicException(sprintf('The action group already holds an action named [%s]; give each action of a group its own name.', $name));
+                }
+            }
 
             if ($action instanceof self) {
                 $action->defaultDropdownPlacement('right-start');

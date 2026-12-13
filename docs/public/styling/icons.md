@@ -17,6 +17,7 @@ The example gives an edit action Heroicons' pencil icon.
 It also gives one to a tab of [Tabs](../schemas/tabs.md#adding-an-icon-to-a-tab), and to a relation manager group, as [Relation managers](../panels/relation-managers.md#grouping-relation-managers-in-one-tab) explains.
 A panel's navigation item takes one, as [Navigation](../panels/navigation.md#adding-links-to-the-navigation) explains, and so does a navigation group, as [Navigation](../panels/navigation.md#ordering-and-labeling-the-groups) explains.
 [Action features](../actions/actions.md#drawing-the-action-as-a-button-or-a-link) explains the icon button, an action that draws only its icon.
+`tableIcon()` gives an action an icon that it draws only in a table, which is why the prebuilt View, Edit, Delete and Replicate actions draw none as a header action; an `icon()` overrides it.
 
 An icon name is `<set>:<icon>`, such as `heroicons:calendar`, from any set [Iconify](https://icon-sets.iconify.design/) publishes.
 Heroicons, the set Sylament draws its own icons from, names each icon in four variants.
@@ -199,11 +200,13 @@ Each package declares its aliases as constants of a class named after it, so PHP
 | `action-group` | `ActionsIconAlias::ACTION_GROUP` |
 | `create-action.grouped` | `ActionsIconAlias::CREATE_ACTION_GROUPED` |
 | `delete-action` | `ActionsIconAlias::DELETE_ACTION` |
+| `delete-action.grouped` | `ActionsIconAlias::DELETE_ACTION_GROUPED` |
 | `detach-action` | `ActionsIconAlias::DETACH_ACTION` |
 | `detach-action.modal` | `ActionsIconAlias::DETACH_ACTION_MODAL` |
 | `dissociate-action` | `ActionsIconAlias::DISSOCIATE_ACTION` |
 | `dissociate-action.modal` | `ActionsIconAlias::DISSOCIATE_ACTION_MODAL` |
 | `edit-action` | `ActionsIconAlias::EDIT_ACTION` |
+| `edit-action.grouped` | `ActionsIconAlias::EDIT_ACTION_GROUPED` |
 | `modal.confirmation` | `ActionsIconAlias::MODAL_CONFIRMATION` |
 | `replicate-action` | `ActionsIconAlias::REPLICATE_ACTION` |
 | `replicate-action.grouped` | `ActionsIconAlias::REPLICATE_ACTION_GROUPED` |

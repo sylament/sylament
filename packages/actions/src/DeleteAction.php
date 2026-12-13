@@ -36,7 +36,8 @@ class DeleteAction extends Action
 
         $this->defaultColor('danger');
 
-        $this->icon($this->resolveIcon(ActionsIconAlias::DELETE_ACTION, 'heroicons:trash-20-solid'));
+        $this->tableIcon($this->resolveIcon(ActionsIconAlias::DELETE_ACTION, 'heroicons:trash-20-solid'));
+        $this->groupedIcon($this->resolveIcon(ActionsIconAlias::DELETE_ACTION_GROUPED, 'heroicons:trash-20-solid'));
 
         $this->requiresConfirmation();
 

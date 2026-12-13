@@ -56,7 +56,7 @@ class ReplicateAction extends Action
 
         $this->successNotificationTitle(new TranslatableMessage('replicate.single.notifications.replicated.title', [], 'sylament-actions'));
 
-        $this->icon($this->resolveIcon(ActionsIconAlias::REPLICATE_ACTION, 'heroicons:square-2-stack-20-solid'));
+        $this->tableIcon($this->resolveIcon(ActionsIconAlias::REPLICATE_ACTION, 'heroicons:square-2-stack-20-solid'));
         $this->groupedIcon($this->resolveIcon(ActionsIconAlias::REPLICATE_ACTION_GROUPED, 'heroicons:square-2-stack-20-solid'));
 
         $this->fillForm(static fn(ReplicateAction $action, Schema $schema): array => $action->getRecordDataForFill($schema, $action->getRecordForFill(), $action->getExcludedAttributes() ?? []));

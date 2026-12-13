@@ -283,6 +283,13 @@ describe('triggers', function (): void {
 });
 
 describe('members', function (): void {
+    it('refuses two members of one name, naming it, since a click on the first would run the second', function (): void {
+        expect(static fn(): ActionGroup => ActionGroup::make([Action::make('archive'), Action::make('archive')]))
+            ->toThrow(LogicException::class, 'The action group already holds an action named [archive]; give each action of a group its own name.')
+            ->and(static fn(): ActionGroup => ActionGroup::make([Action::make('archive'), ActionGroup::make([Action::make('archive')])]))
+            ->toThrow(LogicException::class, '[archive]');
+    });
+
     it("turns a nested group into a row of a dropdown parent and into a button of an inline one, unless it picks its own trigger", function (): void {
         $nested = static fn(): ActionGroup => ActionGroup::make([Action::make('view')])->label('More');
 

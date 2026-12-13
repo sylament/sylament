@@ -36,7 +36,7 @@ The example is the template the command writes for `Reports`, with an empty `pag
 | --- | --- |
 | `--resource`, `-R` | Creates the page in a resource, given by its class or short name, in the resource's `Pages` namespace |
 | `--type`, `-T` | Sets the kind of resource page: `custom` by default, `create`, `edit` or `managerelated`; a kind other than `custom` needs `--resource` |
-| `--resource-namespace` | Narrows the search for the resource to a namespace |
+| `--resource-namespace` | Narrows the search for the resource to a namespace, and needs `--resource` |
 | `--panel` | Sets the ID of the panel the page is for, which the command otherwise asks for when several panels exist |
 | `--force`, `-F` | Overwrites the files that exist, where the command otherwise stops before it writes any |
 

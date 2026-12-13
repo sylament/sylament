@@ -45,7 +45,7 @@ The example is the resource the command writes for the blog's `Post` with `--gen
 | Option | What it does |
 | --- | --- |
 | `--model-namespace` | Sets the namespace a short entity name is looked up in, `App\Entity` by default |
-| `--record-title-attribute` | Names the field that titles a record and writes it as `$recordTitleAttribute`, which the command asks for when the option is absent |
+| `--record-title-attribute` | Names the mapped field that titles a record and writes it as `$recordTitleAttribute`, which the command asks for when the option is absent |
 | `--generate`, `-G` | Builds the form and the table from the entity's Doctrine mapping, which the command asks for when the option is absent |
 | `--resource-namespace` | Names the namespace to create the resource in, among those the panel discovers |
 | `--panel` | Sets the ID of the panel the resource is for, which the command otherwise asks for when several panels exist |

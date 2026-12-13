@@ -138,7 +138,7 @@ it('asks for the resource and its page type when it is given none, and not for a
         ->and($tester->getDisplay())->toContain('Would you like to create this page in a resource?', 'Which type of resource page would you like to create?');
 });
 
-it('refuses a view page, an unknown type and a resource page type without a resource', function (array $input, string $message): void {
+it('refuses a view page, an unknown type, and a resource page type or resource namespace without a resource', function (array $input, string $message): void {
     ($this->resourceMaker)();
     $tester = ($this->tester)();
 
@@ -147,6 +147,7 @@ it('refuses a view page, an unknown type and a resource page type without a reso
     'a view page' => [['--resource' => 'AtelierResource', '--type' => 'view'], 'A view page is not supported yet: Sylament has no ViewRecord page.'],
     'an unknown type' => [['--resource' => 'AtelierResource', '--type' => 'wizard'], 'Unknown page type "wizard": the types are custom, create, edit and managerelated.'],
     'a create page of no resource' => [['--type' => 'create'], 'A create page belongs to a resource: pass --resource.'],
+    'a resource namespace of no resource' => [['--resource-namespace' => 'App\\Sylament\\Resources'], '--resource-namespace narrows the search for a resource: pass --resource.'],
 ]);
 
 it('writes the page class and the template that the pages page shows', function (): void {

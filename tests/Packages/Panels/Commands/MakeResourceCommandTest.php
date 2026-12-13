@@ -128,6 +128,7 @@ it('refuses an entity that does not exist, one Doctrine does not map, and a titl
     'a missing class' => [['model' => 'Ghost'], 'No class Sylament\Tests\Fixtures\Entity\Ghost exists: create the entity first, for instance with make:entity.'],
     'a class Doctrine does not map' => [['model' => ShelfZone::class], 'Doctrine maps no Sylament\Tests\Fixtures\Entity\ShelfZone: a resource lists the records of an entity.'],
     'a title attribute the entity lacks' => [['model' => 'Atelier', '--record-title-attribute' => 'nickname'], 'Sylament\Tests\Fixtures\Entity\Atelier maps no "nickname" field.'],
+    'a title attribute that is an association' => [['model' => 'Atelier', '--record-title-attribute' => 'lease'], 'Sylament\Tests\Fixtures\Entity\Atelier maps no "lease" field.'],
 ]);
 
 it('refuses to run without DoctrineBundle, naming the package to install, before it writes', function (): void {

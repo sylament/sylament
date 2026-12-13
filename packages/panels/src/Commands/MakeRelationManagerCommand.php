@@ -61,7 +61,7 @@ class MakeRelationManagerCommand extends AbstractMaker
             ->addOption(name: 'attach', mode: InputOption::VALUE_NONE, description: 'Attach and detach records, for a many-to-many association')
             ->addOption(name: 'associate', mode: InputOption::VALUE_NONE, description: 'Associate and dissociate records, for a one-to-many association')
             ->addOption(name: 'generate', shortcut: 'G', mode: InputOption::VALUE_NONE, description: "Generate the form and table from the related entity's Doctrine mapping")
-            ->addOption(name: 'record-title-attribute', mode: InputOption::VALUE_REQUIRED, description: 'The field that titles a related record, in place of the argument')
+            ->addOption(name: 'record-title-attribute', mode: InputOption::VALUE_REQUIRED, description: 'The field that titles a related record, which wins over the argument')
             ->addOption(name: 'resource-namespace', mode: InputOption::VALUE_REQUIRED, description: 'The namespace to find the resource in, among those the panel discovers')
             ->setHelp("Creates <info>RelationManagers/<Relationship>RelationManager.php</info> beside the resource; add it to the resource's <info>getRelations()</info>. Without --attach or --associate, the association's Doctrine mapping picks one.");
 
@@ -133,7 +133,8 @@ class MakeRelationManagerCommand extends AbstractMaker
 
     private function getTitleAttribute(InputInterface $input): ?string
     {
-        $title = $input->getArgument('recordTitleAttribute') ?? $input->getOption('record-title-attribute');
+        $option = $input->getOption('record-title-attribute');
+        $title = (is_string($option) && (mb_trim($option) !== '')) ? $option : $input->getArgument('recordTitleAttribute');
 
         return (is_string($title) && (mb_trim($title) !== '')) ? mb_trim($title) : null;
     }

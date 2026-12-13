@@ -41,17 +41,17 @@ What the makers share with the component makers of forms, tables and schemas, th
 | --- | --- | --- | --- | --- |
 | The makers are services only in a kernel that runs MakerBundle | no counterpart: Filament registers its commands unconditionally | done | — | [semantics](#the-makers-register-only-in-a-kernel-that-runs-makerbundle) |
 | [`make:sylament-resource <model>`](../../../packages/panels/src/Commands/MakeResourceCommand.php): the resource and its list, create and edit pages | [`MakeResourceCommand.php`](../../../vendor/filament/filament/src/Commands/MakeResourceCommand.php) | done | — | [semantics](#a-resource-embeds-its-form-and-table-and-its-pages-are-live-components) · [semantics](#the-registration-reminders-are-filaments-and-the-makers-edit-no-php) |
-| `--generate` and `--record-title-attribute` | `--generate` and the `CanReadModelSchemas` mapping | done | — | [semantics](#generation-reads-the-doctrine-mapping-through-orms-class-metadata) |
+| `--generate` and `--record-title-attribute` | `--generate` and the `CanReadModelSchemas` mapping | done | — | [semantics](#generation-reads-the-doctrine-mapping-through-orms-class-metadata) · [diverges](#the-title-attribute-must-be-a-field-the-entity-maps) |
 | `--model-namespace`, the namespace a short entity name resolves in | `--model-namespace` | done | — | [diverges](#the-resource-maker-leaves-the-entity-and-its-migration-to-symfonys-makers) |
 | `--panel` and `--resource-namespace`, and the prompts for the model, title attribute, panel, namespace and generation | the same options and prompts | done | — | [semantics](#the-panel-is-the-argument-the-only-panel-or-the-default-one) · [semantics](#a-resource-or-page-goes-where-the-panel-discovers-it-else-where-psr-4-maps-the-default-namespace) |
 | `--force` and the collision check | `--force` and `checkForCollision()` | done | — | [diverges](../support/makers.md#the-collision-check-throws-where-filaments-asks-to-overwrite) |
 | `--simple`, `--view`, `--soft-deletes`, `--nested`, `--cluster` | the same options | skipped | — | [diverges](#the-resource-maker-rejects-the-options-whose-feature-is-not-ported) |
 | `--model`, `--migration`, `--factory` | the same options | skipped | — | [diverges](#the-resource-maker-leaves-the-entity-and-its-migration-to-symfonys-makers) |
 | `--embed-schemas`, `--embed-table`, `--not-embedded` and the `Schemas/` and `Tables/` classes | the same options | skipped | — | [diverges](#a-resource-embeds-its-form-and-table-because-they-are-instance-methods-of-a-service) |
-| [`make:sylament-page <name>`](../../../packages/panels/src/Commands/MakePageCommand.php): a custom page and its template, or a page of a resource of Filament's `--type` values | [`MakePageCommand.php`](../../../vendor/filament/filament/src/Commands/MakePageCommand.php) | done | — | [semantics](#a-custom-page-is-a-class-and-a-template-named-after-its-namespace) · [semantics](#a-resource-page-goes-in-the-resources-pages-directory-whichever-layout-the-resource-has) |
+| [`make:sylament-page <name>`](../../../packages/panels/src/Commands/MakePageCommand.php): a custom page and its template, or a page of a resource of Filament's `--type` values | [`MakePageCommand.php`](../../../vendor/filament/filament/src/Commands/MakePageCommand.php) | done | — | [semantics](#a-custom-page-is-a-class-and-a-template-named-after-its-namespace) · [semantics](#a-resource-page-goes-in-the-resources-pages-directory-whichever-layout-the-resource-has) · [diverges](#the-page-maker-refuses-a-resource-option-without---resource) |
 | `--type=view` | the `view` type | blocked | `ViewRecord` | [diverges](#the-page-maker-rejects-the-view-type-and-the-cluster-option) |
 | [`make:sylament-relation-manager <resource> <relationship> [<recordTitleAttribute>]`](../../../packages/panels/src/Commands/MakeRelationManagerCommand.php) with `--attach`, `--associate`, `--generate` | [`MakeRelationManagerCommand.php`](../../../vendor/filament/filament/src/Commands/MakeRelationManagerCommand.php) | done | — | [semantics](#the-relation-manager-attaches-or-associates-as-doctrines-mapping-says) · [semantics](#the-owner-needs-an-adder-and-a-remover-and-the-maker-notes-when-it-lacks-them) |
-| `--record-title-attribute` of `make:sylament-relation-manager`, in place of its `<recordTitleAttribute>` argument | `--record-title-attribute` | done | — | — |
+| `--record-title-attribute` of `make:sylament-relation-manager`, which wins over its `<recordTitleAttribute>` argument | `--record-title-attribute` | done | — | [diverges](#the-title-attribute-must-be-a-field-the-entity-maps) |
 | `--related-model`, `--form-schema`, `--infolist-schema`, `--table`, `--view`, `--related-resource`, `--soft-deletes`, `--cluster` | the same options | skipped | — | [diverges](#the-relation-manager-maker-rejects-the-options-doctrine-or-the-layout-answers) |
 | [`make:sylament-panel [id]`](../../../packages/panels/src/Commands/MakePanelCommand.php) | [`MakePanelCommand.php`](../../../vendor/filament/filament/src/Commands/MakePanelCommand.php) | done | — | [diverges](#make-panel-fails-where-install-skips) |
 | [`make:sylament-theme [panel]`](../../../packages/panels/src/Commands/MakeThemeCommand.php) | [`MakeThemeCommand.php`](../../../vendor/filament/filament/src/Commands/MakeThemeCommand.php) | done | — | [semantics](#the-theme-source-sits-outside-assetmappers-paths-unless-tailwind-bundle-compiles-it) · [diverges](#the-theme-maker-installs-nothing-builds-nothing-and-edits-no-provider) |
@@ -136,7 +136,7 @@ The page goes in `Pages/` of a resource in its plural's namespace (`Posts\PostRe
 A many-to-many gets `AttachAction`, `DetachAction` and `DetachBulkAction`, a one-to-many `AssociateAction`, `DissociateAction` and `DissociateBulkAction`, and `--attach` or `--associate` overrides the mapping (both is refused); a to-one association is refused, naming the owner's to-many associations.
 The manager's class is `<Studly relationship>RelationManager` in `RelationManagers/` of the resource, with the bare `#[AsLiveComponent]`, `$relationship`, and instance `form()` and `table()`.
 The record class is read from the resource's static `$recordClass`, and `--generate` runs the generator on the related entity, leaving out the association back to the owner.
-The title attribute must be a field of the related entity (an association is refused), since it is printed into PHP string literals; the related-records page applies the same rule.
+The title attribute must be a field of the related entity, as [the resource maker's](#the-title-attribute-must-be-a-field-the-entity-maps) must be, and the related-records page applies the same rule.
 
 ### The owner needs an adder and a remover, and the maker notes when it lacks them
 
@@ -169,6 +169,15 @@ Filament 5 writes `Schemas/PostForm.php` and `Tables/PostsTable.php` and calls t
 
 `ViewRecord` is not ported, so `--type=view` is refused with that reason, and `--cluster` lands with clusters.
 There is no Sylament-only option: Filament asks the relationship of a manage-related page in a prompt, and so does the maker.
+
+### The title attribute must be a field the entity maps
+
+Filament's makers take any string; ours refuse anything but a mapped field, because the maker writes a `TextInput` and a `TextColumn` for it and the title feeds the record title and global search, none of which reads an association.
+The resource maker, the relation manager maker and the related-records page of the page maker refuse alike, naming the entity and the attribute.
+
+### The page maker refuses a resource option without --resource
+
+`--type` other than `custom` and `--resource-namespace` only mean something for a page of a resource; Filament ignores both without `--resource`, and the maker refuses them, so an option that has no effect never reads as done.
 
 ### The relation manager maker rejects the options Doctrine or the layout answers
 

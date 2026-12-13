@@ -37,7 +37,7 @@ It lists the actions that create, edit, attach, detach and delete tags, and a fo
 | `--attach` | Writes the actions that attach and detach records in place of the mapping's pick, and fails together with `--associate` |
 | `--associate` | Writes the actions that associate and dissociate records in place of the mapping's pick, and fails together with `--attach` |
 | `--generate`, `-G` | Writes the form and the table from the mapping of the related class, in place of one field and one column of the title attribute |
-| `--record-title-attribute` | Gives the title attribute as an option for when you leave the argument out, and the argument wins when both are given |
+| `--record-title-attribute` | Gives the title attribute as an option, which wins over the argument when both are given |
 | `--resource-namespace` | Narrows the search for the resource to a namespace |
 | `--panel` | Sets the ID of the panel the command is for, which it otherwise asks for when several panels exist |
 | `--force`, `-F` | Overwrites the file when it exists, where the command otherwise stops before it writes anything |

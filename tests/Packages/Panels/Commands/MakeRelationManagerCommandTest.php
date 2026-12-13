@@ -78,6 +78,17 @@ it("generates the form and the table from the related entity's mapping, leaving 
         ->not->toContain("Select::make('atelier')", "TextInput::make('id')");
 });
 
+it('takes the title attribute from the option before the argument, and a blank option leaves the argument', function (): void {
+    ($this->run)('plaques', 'locale', ['--record-title-attribute' => 'inscription']);
+
+    expect((string) file_get_contents("{$this->managers}/PlaquesRelationManager.php"))->toContain("->recordTitleAttribute('inscription')")->not->toContain("->recordTitleAttribute('locale')");
+
+    unlink("{$this->managers}/PlaquesRelationManager.php");
+    ($this->run)('plaques', 'inscription', ['--record-title-attribute' => '']);
+
+    expect((string) file_get_contents("{$this->managers}/PlaquesRelationManager.php"))->toContain("->recordTitleAttribute('inscription')");
+});
+
 it('takes the title attribute from the option in place of the argument', function (): void {
     $this->registeredMakerTester('make:sylament-relation-manager')->execute(['resource' => 'AtelierResource', 'relationship' => 'plaques', '--record-title-attribute' => 'inscription', '--panel' => 'makers'], ['interactive' => false]);
 

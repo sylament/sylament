@@ -136,7 +136,7 @@ class MakeResourceCommand extends AbstractMaker
         $titleAttribute = $input->getOption('record-title-attribute');
         $titleAttribute = is_string($titleAttribute) ? $titleAttribute : null;
 
-        if (($titleAttribute !== null) && (! $metadata->hasField($titleAttribute)) && (! $metadata->hasAssociation($titleAttribute))) {
+        if (($titleAttribute !== null) && (! $metadata->hasField($titleAttribute))) {
             throw new RuntimeCommandException(sprintf('%s maps no "%s" field.', $class, $titleAttribute));
         }
 

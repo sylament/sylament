@@ -165,6 +165,10 @@ class MakePageCommand extends AbstractMaker
             throw new RuntimeCommandException(sprintf('A %s page belongs to a resource: pass --resource.', $type));
         }
 
+        if (is_string($input->getOption('resource-namespace'))) {
+            throw new RuntimeCommandException('--resource-namespace narrows the search for a resource: pass --resource.');
+        }
+
         ['namespace' => $namespace, 'directory' => $directory] = $this->getComponentLocation(
             $panel,
             $panel->getPageNamespaces(),

@@ -24,7 +24,7 @@ owns:
 
 Filament's `getSelectedTableRecords()` memoises against the selected keys, the deselected keys, the tracking flag, `$shouldFetchSelectedRecords` and `$chunkSize`, and re-resolves when any of them differs ([`HasBulkActions.php:291-308`](../../../vendor/filament/tables/src/Concerns/HasBulkActions.php)); `flushCachedTableRecords()` clears it ([`HasRecords.php:356-357`](../../../vendor/filament/tables/src/Concerns/HasRecords.php)).
 The port keeps two memos, `$cachedSelectedTableRecords` for a fetching read and `$cachedSelectedTableRecordKeys` for a read of the keys, each returned whenever it is set.
-Only `selectAllTableRecords()` and `deselectAllTableRecords()` clear them, and `flushCachedTableRecords()` leaves both ([`HasTable.php:192-197`](../../../packages/tables/src/Concerns/HasTable.php)).
+Only `selectAllTableRecords()` and `deselectAllTableRecords()` clear them, and `flushCachedTableRecords()` leaves both ([`HasTable::flushCachedTableRecords()`](../../../packages/tables/src/Concerns/HasTable.php)).
 So a read of the keys never hands a fetching read its shape, or the reverse, and a read after a write that flushed the page returns the selection resolved before it.
 Next step: key each memo on the three selection props, clear both in `flushCachedTableRecords()`, and pin it with a case.
 

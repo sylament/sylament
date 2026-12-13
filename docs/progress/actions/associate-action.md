@@ -51,8 +51,7 @@ Without the transaction, a failure on the second pick leaves the first associate
 
 ### A title attribute the target does not map is refused by name
 
-Filament fails in SQL on a dotted or getter-only title attribute; the port throws a `LogicException` naming the action, the attribute and the class, as [attach-action.md](attach-action.md#a-title-attribute-the-target-does-not-map-is-refused-by-name) explains.
-
+Where it orders or projects by the title attribute, Filament fails in SQL on a dotted or getter-only name; the port refuses the name there with a `LogicException` naming the action, the attribute and the class, as [attach-action.md](attach-action.md#a-title-attribute-the-target-does-not-map-is-refused-by-name) explains.
 
 ### The vendor's raw `$isMultiple` read is not copied
 

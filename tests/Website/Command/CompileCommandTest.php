@@ -327,6 +327,17 @@ it('fails naming an example file outside fixtures/ that no tag names', function 
     'a template' => ['actions/testing/orphan.html.twig', "<twig:SylamentSupport:Badge>New</twig:SylamentSupport:Badge>\n"],
 ]);
 
+it('fails naming a class under fixtures/ that extends a dev-only class', function (): void {
+    $process = ($this->compile)([
+        'index.md' => "---\ntitle: Home\ndescription: A page.\n---\n\nHi.\n",
+        'fixtures/Tests/CompileCommandTestFixtureKernelTest.php' => "<?php\n\nnamespace App\\Tests;\n\nuse Symfony\\Bundle\\FrameworkBundle\\Test\\KernelTestCase;\n\nfinal class CompileCommandTestFixtureKernelTest extends KernelTestCase\n{\n}\n",
+    ]);
+
+    expect($process->getExitCode())->toBe(1)
+        ->and($process->getErrorOutput())->toContain('fixtures/Tests/CompileCommandTestFixtureKernelTest.php:1: the class App\Tests\CompileCommandTestFixtureKernelTest extends a PHPUnit TestCase, which the production image does not install')
+        ->and("{$this->build}/example-classes.php")->not->toBeFile();
+});
+
 it('compiles a file under fixtures/ that no tag names', function (): void {
     $process = ($this->compile)([
         'index.md' => "---\ntitle: Home\ndescription: A page.\n---\n\nHi.\n",
@@ -476,6 +487,21 @@ describe('a record-bound or resource example', function (): void {
             ->and($process->getErrorOutput())->toContain('forms/posts.md:6: the resource example "forms/posts/resource" cannot take submit: its page saves the record');
     });
 });
+
+it('fails for submit on every kind of example but a schema', function (string $kind, string $contents): void {
+    $process = ($this->compile)([
+        'forms/kinds.md' => "---\ntitle: Kinds\ndescription: A page.\n---\n\n<Example name=\"forms/kinds/{$kind}\" submit />\n",
+        "forms/kinds/{$kind}." . ($kind === 'twig' ? 'html.twig' : 'php') => $contents,
+    ]);
+
+    expect($process->getExitCode())->toBe(1)
+        ->and($process->getErrorOutput())->toContain(sprintf('forms/kinds.md:6: the %s example "forms/kinds/%s" cannot take submit: only a schema example shows one', $kind, $kind));
+})->with([
+    'a table' => ['table', "<?php\n\nuse Sylament\\Tables\\Columns\\TextColumn;\nuse Sylament\\Tables\\Table;\n\nreturn fn (Table \$table): Table => \$table\n    ->records(fn (): array => [['__key' => '1', 'name' => 'Lamp']])\n    ->columns([TextColumn::make('name')]);\n"],
+    'an action' => ['action', "<?php\n\nuse Sylament\\Actions\\Action;\n\nreturn Action::make('compose');\n"],
+    'a page' => ['page', "<?php\n\nuse Sylament\\Panels\\Pages\\Page;\nuse Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent;\n\n#[AsLiveComponent]\nfinal class CompileCommandTestSubmitPage extends Page\n{\n}\n\nreturn CompileCommandTestSubmitPage::class;\n"],
+    'a template' => ['twig', "<twig:SylamentSupport:Badge>New</twig:SylamentSupport:Badge>\n"],
+]);
 
 describe('a relationship example', function (): void {
     beforeEach(function (): void {

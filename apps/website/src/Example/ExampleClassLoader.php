@@ -238,6 +238,33 @@ final class ExampleClassLoader
     }
 
     /**
+     * The classes under `fixtures/` whose parent chain reaches `$parent`, which a compile refuses when
+     * `$parent` is a class the production image lacks.
+     *
+     * @template T of object
+     *
+     * @param class-string<T> $parent
+     *
+     * @return array<class-string<T>, string> each class's file, relative to the source root
+     */
+    public static function fixtureClassesExtending(string $parent): array
+    {
+        $fixtures = self::fixturesDirectory();
+        $sourceRoot = self::$sourceRoot ?? throw new LogicException('No example classes are registered.');
+        $classes = [];
+
+        foreach (self::$classes as ['class' => $class, 'file' => $file]) {
+            if (Path::isBasePath($fixtures, $file) && self::extends($class, $parent)) {
+                $classes[$class] = Path::makeRelative($file, $sourceRoot);
+            }
+        }
+
+        ksort($classes);
+
+        return $classes;
+    }
+
+    /**
      * The fixture entity a `record` attribute names by its short name (`Post`), or null for a name
      * no class of `fixtures/Entity/` carries.
      *

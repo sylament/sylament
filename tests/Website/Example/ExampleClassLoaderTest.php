@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use PHPUnit\Framework\TestCase;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\Example\ExampleClassLoader;
 use Symfony\Component\Filesystem\Filesystem;
@@ -149,6 +150,24 @@ it('lists the resources, the fixture services and the fixture entities without r
         ->and(ExampleClassLoader::fixtureEntityClass('Nope'))->toBeNull()
         ->and(class_exists('ExampleClassLoaderTestResource', autoload: false))->toBeFalse()
         ->and(class_exists('App\Directory\LampCatalogue', autoload: false))->toBeFalse();
+});
+
+it('lists the classes under fixtures/ whose parent chain reaches a class, through a fixture parent', function (): void {
+    $sourceRoot = WorkerDirectory::path() . '/website/example-class-loader-extending';
+    $filesystem = new Filesystem();
+    $filesystem->remove($sourceRoot);
+    $filesystem->dumpFile($sourceRoot . '/fixtures/Tests/Base.php', "<?php\n\nnamespace App\\Tests;\n\nuse PHPUnit\\Framework\\TestCase;\n\nabstract class ExampleClassLoaderTestBase extends TestCase\n{\n}\n");
+    $filesystem->dumpFile($sourceRoot . '/fixtures/Tests/Leaf.php', "<?php\n\nnamespace App\\Tests;\n\nfinal class ExampleClassLoaderTestLeaf extends ExampleClassLoaderTestBase\n{\n}\n");
+    $filesystem->dumpFile($sourceRoot . '/fixtures/Plain.php', "<?php\n\nnamespace App;\n\nfinal class ExampleClassLoaderTestPlain\n{\n}\n");
+    $filesystem->dumpFile($sourceRoot . '/forms/outside.php', "<?php\n\nuse PHPUnit\\Framework\\TestCase;\n\nfinal class ExampleClassLoaderTestOutside extends TestCase\n{\n}\n");
+
+    ExampleClassLoader::reset();
+    ExampleClassLoader::register($sourceRoot);
+
+    expect(ExampleClassLoader::fixtureClassesExtending(TestCase::class))->toBe([
+        'App\Tests\ExampleClassLoaderTestBase' => 'fixtures/Tests/Base.php',
+        'App\Tests\ExampleClassLoaderTestLeaf' => 'fixtures/Tests/Leaf.php',
+    ]);
 });
 
 it("gives each framed example a panel holding its file's pages, or its resources when a tag frames one, from a parsed or an exported map", function (): void {

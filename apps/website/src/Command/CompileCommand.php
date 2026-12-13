@@ -6,6 +6,7 @@ namespace Sylament\Website\Command;
 
 use InvalidArgumentException;
 use LogicException;
+use PHPUnit\Framework\TestCase;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Schemas\State\AssociationReader;
@@ -122,6 +123,7 @@ final class CompileCommand extends Command
         }
 
         $this->checkEveryExampleTagged($pages);
+        $this->checkFixturesLoadInProduction();
         $navigation = $this->navigationReader->read($this->sourceRoot, $pages);
 
         $this->filesystem->mkdir(["{$directory}/content/docs", "{$directory}/public"]);
@@ -193,6 +195,10 @@ final class CompileCommand extends Command
                 throw new CompileError($page->path . '.md', $tag->line, sprintf('the resource example "%s" cannot take submit: its page saves the record', $name));
             }
 
+            if ($submit && $example->kind !== ExampleKind::Schema) {
+                throw new CompileError($page->path . '.md', $tag->line, sprintf('the %s example "%s" cannot take submit: only a schema example shows one', $example->kind->value, $name));
+            }
+
             return $this->exampleRenderer->render($example, 'docs_' . str_replace('/', '_', $page->path) . '_' . $number, submit: $submit, record: is_string($record) ? $record : null, relationship: is_string($relationship) ? $relationship : null, page: is_string($framedPage) ? $framedPage : null);
         } catch (Throwable $throwable) {
             if ($throwable instanceof CompileError) {
@@ -230,6 +236,17 @@ final class CompileCommand extends Command
             if (! isset($named[$name])) {
                 throw new CompileError($path, 1, sprintf('no <Example> tag names this file: name it in a tag as "%s", or put a class examples only use under fixtures/', $name));
             }
+        }
+    }
+
+    /**
+     * The served kernel registers every concrete class under `fixtures/` and walks its parents at
+     * warmup, so one that extends PHPUnit's `TestCase` would fatal in the `--no-dev` image.
+     */
+    private function checkFixturesLoadInProduction(): void
+    {
+        foreach (ExampleClassLoader::fixtureClassesExtending(TestCase::class) as $class => $file) {
+            throw new CompileError($file, 1, sprintf('the class %s extends a PHPUnit TestCase, which the production image does not install: show a test as a no-preview example in a testing page, never under fixtures/', $class));
         }
     }
 

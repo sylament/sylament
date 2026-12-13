@@ -422,6 +422,7 @@ Filament's `getSearchResultsForJs()` and `getOptionsForJs()` answer whether or n
 The port's two methods return `[]` while `isDisabled()` is true, because `callSchemaComponentMethod()` refuses only a hidden component ([why](../schemas/has-schemas.md#callschemacomponentmethod-refuses-a-hidden-component-never-a-disabled-one)) and a lookup behind a disabled field is otherwise enumerable by anyone who can reach the live endpoint.
 The browser never asks: the controller calls `select.disable()` on a disabled field, so no search round-trip leaves it and the guard breaks no legitimate use; `getOptionsForJs()` is never called by the port's JS at all ([the server render holds the options](#nativefalse-switches-to-the-js-control)).
 `getOptionLabelsForJs()` stays unguarded: it answers only the labels of the field's own value, which a disabled Select still shows.
+That value is client-writable ([a disabled field keeps its request write](../schemas/can-be-disabled.md#disabling-keeps-a-field-out-of-the-saved-state-not-out-of-the-request)), so `getOptionLabelsForJs()` and `getOptionLabel()` answer the label of any key a forged request wrote, and a record a user must not see is kept out by the relationship's query, not by `disabled()`.
 A field whose options a user must not see at all is hidden, not disabled.
 
 ### `loadingMessage()` has no render site

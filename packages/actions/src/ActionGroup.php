@@ -408,10 +408,10 @@ class ActionGroup extends ViewComponent
         $size = $this->getSize();
 
         return [
-            'actions' => array_map(
+            'actions' => array_values(array_map(
                 static fn(Action|self $action): array => $action->toArray(),
-                $this->getActions(),
-            ),
+                array_filter($this->getActions(), static fn(Action|self $action): bool => $action->isVisible()),
+            )),
             'color' => $this->getColor(),
             'dropdownMaxHeight' => $this->getDropdownMaxHeight(),
             'dropdownOffset' => $this->getDropdownOffset(),

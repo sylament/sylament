@@ -43,3 +43,23 @@ it("closes the toast from an action that closes, through the toast's own click h
         ->toContainElement(Selectors::TOAST_HANDLING_ACTION_CLICKS)
         ->toContainElement(Selectors::ACTIONS . ' ' . ActionsSelectors::CLOSE_MARKER, 'Undo');
 });
+
+it('draws only its visible actions, and no group left with nothing to show', function (): void {
+    $toast = $this->renderViewComponent(Notification::make()->title('Saved')->actions([
+        Action::make('secret')->label('Secret')->url('/secret')->hidden(),
+        Action::make('view')->label('View')->url('/view'),
+        Action::make('later')->label('Later')->url('/later')->visible(fn(): bool => false),
+        ActionGroup::make([Action::make('hush')->label('Hush')->url('/hush')->hidden()])->label('Empty'),
+        ActionGroup::make([
+            Action::make('share')->label('Share')->url('/share'),
+            Action::make('muted')->label('Muted')->url('/muted')->hidden(),
+        ])->label('More'),
+    ]));
+
+    expect($toast)
+        ->toContainButtons(Selectors::ACTIONS . ' ' . SupportSelectors::SMALL_LINK, ['View', 'More'])
+        ->not->toContainElement('a[href="/secret"]')
+        ->not->toContainElement('a[href="/later"]')
+        ->not->toContainElement('a[href="/hush"]')
+        ->not->toContainElement('a[href="/muted"]');
+});

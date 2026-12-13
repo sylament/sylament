@@ -2,7 +2,7 @@
 {% set status = component.getStatus %}
 {% set title = component.getTitle %}
 {% set body = component.getBody %}
-{% set actions = component.getActions %}
+{% set actions = component.getVisibleActions %}
 {% set duration = component.getDuration %}
 {% set color = component.getColor ?? 'gray' %}
 {% set colorAttrs = sy_color_attributes('Sylament\\Notifications\\Colors\\Components\\NotificationComponent', color) %}

@@ -187,6 +187,9 @@ That is Filament's [`defaultView` / `defaultTriggerView`](../../../vendor/filame
 Coming back, `fromArray()` tells a group from an action by the presence of an `actions` key on the entry, the same discriminator [`ActionGroup::fromArray()`](../../../packages/actions/src/ActionGroup.php) uses for its own children, and it is exact because `Action::toArray()` never writes that key and `ActionGroup::toArray()` always does.
 Nesting therefore restores to any depth without a type tag in the payload.
 
+Only the **visible** entries are drawn and serialized, as in Filament: [`getVisibleActions()`](../../../packages/notifications/src/Concerns/HasActions.php) filters `getActions()` by `isVisible()`, and both `toArray()` and the toast's actions row read it, so a `hidden()` or `visible(false)` action never reaches the markup or the flash bag.
+[`ActionGroup::toArray()`](../../../packages/actions/src/ActionGroup.php) likewise keeps only the members whose `isVisible()` holds, so a hidden member never reappears in a delivered dropdown, and a group left with no visible member is itself hidden and dropped by the same filter.
+
 ### Toast actions cannot open modals at Filament parity
 
 Toast actions dispatch events and open URLs, and they do **not** mount modals, which is parity rather than a shortfall.

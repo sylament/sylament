@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Action;
+use Sylament\Actions\ActionGroup;
 use Sylament\Notifications\Delivery\SessionNotifications;
 use Sylament\Notifications\Notification;
 use Sylament\Support\Colors\Color;
@@ -55,6 +56,29 @@ it('marks a delivered link that closes, in the same tab or a new one, so its cli
         ->toContainElement(Selectors::ACTIONS . ' a[href="/view"]' . ActionsSelectors::CLOSE_MARKER)
         ->toContainElement(Selectors::ACTIONS . ' a[href="/open"][target="_blank"]' . ActionsSelectors::CLOSE_MARKER)
         ->not->toContainElement(Selectors::ACTIONS . ' a[href="/later"]' . ActionsSelectors::CLOSE_MARKER);
+});
+
+it('delivers only the visible actions and groups of a sent toast', function (): void {
+    $this->startSessionRequest();
+
+    Notification::make()->title('Saved')->actions([
+        Action::make('secret')->label('Secret')->url('/secret')->hidden(),
+        Action::make('view')->label('View')->url('/view'),
+        ActionGroup::make([Action::make('hush')->label('Hush')->url('/hush')->hidden()])->label('Empty'),
+        ActionGroup::make([
+            Action::make('share')->label('Share')->url('/share'),
+            Action::make('muted')->label('Muted')->url('/muted')->hidden(),
+        ])->label('More'),
+    ])->send();
+
+    $stack = $this->renderTwigComponent('SylamentNotifications:Notifications')->crawler();
+
+    expect($stack)
+        ->toContainButtons(Selectors::ACTIONS . ' ' . SupportSelectors::SMALL_LINK, ['View', 'More'])
+        ->toContainElement(Selectors::ACTIONS . ' a[href="/share"]', 'Share')
+        ->not->toContainElement('a[href="/secret"]')
+        ->not->toContainElement('a[href="/hush"]')
+        ->not->toContainElement('a[href="/muted"]');
 });
 
 it('drops a flashed value it cannot type and delivers the rest of the toast', function (): void {

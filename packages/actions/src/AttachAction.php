@@ -257,19 +257,20 @@ class AttachAction extends Action
             $query->andWhere($query->expr()->orX(...$comparisons));
         }
 
-        if ($titleAttribute !== null && ! $query->getEntityManager()->getClassMetadata($targetClass)->hasField($titleAttribute)) {
+        $ordersByTitle = $titleAttribute !== null && $query->getDQLPart('orderBy') === [];
+        $projectsTitle = $titleAttribute !== null
+            && ! $this->hasCustomRecordTitle()
+            && ($this->hasCustomRecordTitleAttribute() || ! ($this->getTable()?->hasCustomRecordTitle() ?? false));
+
+        if (($ordersByTitle || $projectsTitle) && ! $query->getEntityManager()->getClassMetadata($targetClass)->hasField($titleAttribute)) {
             throw new LogicException(sprintf('The action [%s] titles and orders its options by [%s] on [%s], which maps no such field; name a mapped field, or order the options in recordSelectOptionsQuery() and title them with recordTitle().', $this->getName(), $titleAttribute, $targetClass));
         }
 
-        if ($titleAttribute !== null && $query->getDQLPart('orderBy') === []) {
+        if ($ordersByTitle) {
             $query->orderBy("record.{$titleAttribute}");
         }
 
-        if (
-            $titleAttribute !== null
-            && ! $this->hasCustomRecordTitle()
-            && ($this->hasCustomRecordTitleAttribute() || ! ($this->getTable()?->hasCustomRecordTitle() ?? false))
-        ) {
+        if ($projectsTitle) {
             $selection = IdentifierConstraint::select($query, 'record', $targetClass);
 
             /** @var list<array<string, mixed>> $rows */

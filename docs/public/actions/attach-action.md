@@ -13,7 +13,7 @@ Attaching adds the picked records to the relationship and sends an "Attached" [N
 Create one with `AttachAction::make()`, and list it in a table's `headerActions()`, as [Table actions](../tables/actions.md#adding-actions-to-the-header) explains.
 The table must list a relationship, as [Records](../tables/records.md#listing-a-relationships-records) explains, and the owner of that relationship is the record the picked records join.
 `recordTitleAttribute()` names the property that titles each record in the select, as [Action features](actions.md#naming-each-record-by-its-title) explains.
-The property must be a mapped field of the record's class.
+When the select orders or titles its options by the property, it must be a mapped field of the record's class.
 A name it does not map, such as `tags.name` or a getter, throws a `LogicException` when the select reads its options.
 Its name is `attach`, unless you pass another to `make()`.
 The example gives a table of tags an Attach button, and the select titles each tag by its `name`.

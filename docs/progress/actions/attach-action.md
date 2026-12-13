@@ -141,10 +141,10 @@ A caller wanting the unordered arm back orders the builder itself in `recordSele
 
 ### A title attribute the target does not map is refused by name
 
-Filament passes `recordTitleAttribute()` to `orderBy()` and `pluck()`, so a dotted or getter-only name fails in SQL ([`AttachAction.php`](../../../vendor/filament/actions/src/AttachAction.php), [`AssociateAction.php`](../../../vendor/filament/actions/src/AssociateAction.php) alike).
+Filament passes `recordTitleAttribute()` to `orderBy()` and `pluck()` inside its `! hasCustomRecordTitle()` branch, so on that branch a dotted or getter-only name fails in SQL ([`AttachAction.php`](../../../vendor/filament/actions/src/AttachAction.php), [`AssociateAction.php`](../../../vendor/filament/actions/src/AssociateAction.php) alike).
 Doctrine would fail the same way, with a `QueryException` that names no action.
-`getRecordSelectOptions()` therefore checks the attribute against the target's mapping, in both classes, before it orders or projects, and throws a `LogicException` naming the action, the attribute and the class, and pointing at `recordSelectOptionsQuery()` with `recordTitle()` for a title that is not a field.
-The check holds on every option read, preloaded or searched, and whatever `recordTitle()` says; the typed search's own column check, [above](#the-search-columns-are-validated-against-the-mapping), stays first when the text is not empty.
+`getRecordSelectOptions()` therefore checks the attribute against the target's mapping, in both classes, where it is about to order by it (the query has no order of its own) or project it (no custom `recordTitle()`), and throws a `LogicException` naming the action, the attribute and the class, and pointing at `recordSelectOptionsQuery()` with `recordTitle()` for a title that is not a field.
+The check holds on every option read, preloaded or searched; a setup that titles through `recordTitle()` and orders itself never reaches DQL with the attribute, so it renders as before; the typed search's own column check, [above](#the-search-columns-are-validated-against-the-mapping), stays first when the text is not empty.
 
 ### The record select is a forms `Select`, which is why actions requires forms
 

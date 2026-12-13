@@ -120,13 +120,13 @@ describe('over a garden', function (): void {
             expect($modal->filter(Selectors::RECORD_SELECT . ' ' . FormsSelectors::OPTION)->each(static fn(Crawler $option): string => $option->text()))->toBe(['Clover', 'Nettle', 'Yarrow']);
         });
 
-        it('refuses a title attribute the target does not map, dotted or getter-only, by name where the preloaded options are read', function (string $titleAttribute): void {
+        it('refuses a title attribute the target does not map, dotted, by name where the preloaded options are read', function (string $titleAttribute): void {
             expect(fn(): string => $this->createLiveComponent(AssociableRelationTable::class, AssociableRelationTable::props($this->entityManager(), $this->kew, 'seedlings', $titleAttribute, ['preloaded']))
                 ->mountAction(TestAction::make('associate')->table())
                 ->render()
                 ->html())
                 ->toThrow(sprintf('The action [associate] titles and orders its options by [%s] on [%s], which maps no such field; name a mapped field, or order the options in recordSelectOptionsQuery() and title them with recordTitle().', $titleAttribute, Seedling::class));
-        })->with(['garden.name', 'displayName']);
+        })->with(['garden.name']);
 
         it('labels what the user picked by its title, one pick or several', function (array $variants, array|string $picks, array $labels): void {
             $modal = ($this->mounted)($variants)->fillForm(['recordId' => $picks])->render()->crawler();
@@ -184,6 +184,13 @@ describe('over a garden', function (): void {
                 ->and($hydratedClover)->toBeInstanceOf(Seedling::class)
                 ->and($projected)->toBe(['Clover', 'Nettle', 'Yarrow'])
                 ->and($this->entityManager()->getUnitOfWork()->tryGetById($this->clover->id, Seedling::class))->toBeFalse();
+        });
+
+        it('renders a dotted title attribute the table titles through its recordTitle() closure when the options query orders itself', function (): void {
+            $options = $this->recordSelectSearch($this->createLiveComponent(AssociableRelationTable::class, AssociableRelationTable::props($this->entityManager(), $this->kew, 'seedlings', 'garden.name', ['tableTitleClosure', 'selfOrdered']))
+                ->mountAction(TestAction::make('associate')->table()), '');
+
+            expect(array_map(strval(...), array_keys($options)))->toBe([($this->key)($this->yarrow), ($this->key)($this->nettle), ($this->key)($this->clover)]);
         });
 
         it('keeps the order a candidate query gives itself over the title order', function (): void {

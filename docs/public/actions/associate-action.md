@@ -13,7 +13,7 @@ Picking a record and clicking Associate points the record at the owner and sends
 
 Create one with `AssociateAction::make()`, and list it in the `headerActions()` of a table that lists a relationship's records, as [Table actions](../tables/actions.md#adding-actions-to-the-header) and [Records](../tables/records.md#listing-a-relationships-records) explain.
 Name the property that holds each record's text with `recordTitleAttribute()`, as [Action features](actions.md#naming-each-record-by-its-title) explains, so the select lists and searches the records by it.
-The property must be a mapped field of the record's class.
+When the select orders or titles its options by the property, it must be a mapped field of the record's class.
 A name it does not map, such as `author.name` or a getter, throws a `LogicException` when the select reads its options.
 Without a title, every option reads the record label, such as "post", and a search matches every record.
 Its name is `associate`, unless you pass another to `make()`.
@@ -26,7 +26,7 @@ The preview lists the posts of the first author, and an associated post stays un
 
 Associating writes the owner onto the property that the association is mapped by on the picked record, which is `author` on a post.
 The action then flushes the record with Doctrine, once for each picked record.
-Call `databaseTransaction()` to make the picks one write, as [Action features](actions.md) explains.
+Call `databaseTransaction()` to make the picks one write, as [Action features](actions.md#running-the-action-in-a-database-transaction) explains.
 A record of another owner moves to this owner, and the other owner no longer holds it.
 `using()` replaces the write, as [Action features](actions.md#using-your-own-code-in-place-of-the-default) explains, and runs once for each picked record.
 

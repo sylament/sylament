@@ -60,6 +60,15 @@ it("keeps tables' markdown converter a suggestion, behind the guard markdown() t
         ->not->toHaveKey('league/commonmark');
 });
 
+it('keeps the CSS selector component a suggestion of each package whose tester filters a render by CSS, and not a requirement', function (string $package): void {
+    $manifest = PackageManifest::of($package);
+
+    expect($manifest['suggest'])
+        ->toHaveKey('symfony/css-selector')
+        ->and($manifest['require'])
+        ->not->toHaveKey('symfony/css-selector');
+})->with(['actions', 'tables']);
+
 it('keeps MakerBundle a suggestion of each package whose makers it runs, since the makers register only when it is in the kernel', function (string $package): void {
     $manifest = PackageManifest::of($package);
 

@@ -43,6 +43,7 @@
         "sylament/notifications": "Turns an action's success and failure notification titles into rendered toasts.",
         "sylament/tables": "Resolves mounted actions from a table context and binds their records.",
         "symfony/browser-kit": "KernelBrowser, which the testing API in src/Testing drives a live host through, runs on it.",
+        "symfony/css-selector": "The CSS filter every request of the tester after the first runs the Live Component's render through, which the testing API in src/Testing needs.",
         "symfony/framework-bundle": "KernelBrowser, which the testing API in src/Testing drives a live host through."
     },
     "autoload": {

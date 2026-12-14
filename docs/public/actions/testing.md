@@ -14,6 +14,8 @@ Its `test` environment must turn [`framework.test`](https://symfony.com/doc/curr
 composer require --dev symfony/test-pack
 ```
 
+The pack installs PHPUnit, the test client and `symfony/css-selector`, which the tester filters each response with; without the last, every request after the creation of the component throws.
+
 A test case is a `KernelTestCase` that uses the `InteractsWithLiveComponents` trait.
 The example tests the `PostPublisher` component of [Rendering actions in a Live Component](../live-components/actions.md).
 It creates the component for the post with ID 6, calls its `publish` action, and reads the post back to assert its new status.

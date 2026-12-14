@@ -169,6 +169,7 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->autowire()
                 ->tag('kernel.event_listener', ['event' => PostMountEvent::class, 'method' => 'stamp'])
                 ->tag('kernel.event_listener', ['event' => PreRenderEvent::class, 'method' => 'hide', 'priority' => -10])
+                ->tag('ux.twig_component.scoped_listener', ['metadata' => 'live'])
                 ->tag('kernel.event_listener', ['event' => KernelEvents::CONTROLLER, 'method' => 'restore', 'priority' => 9])
             ->set('sylament_panels.route_loader', PanelRouteLoader::class)
                 ->autowire()

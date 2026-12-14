@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Closure;
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
 use Sylament\Actions\Testing\TestAction;

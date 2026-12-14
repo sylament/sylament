@@ -262,6 +262,7 @@ So the component's contrast policies, icons, palette, `bootUsing()` callbacks, [
 The panel boots after UX has hydrated the component, so a `#[PostHydrate]` method or an `onUpdated` hook of its own runs before the panel is current, where `BelongsToPanel` boots it first.
 A component mounted with no panel current (a test's mount, another page) carries none and answers app-wide on its live requests.
 A component that composes `BelongsToPanel` keeps its own prop and is never stamped.
+The listener carries `ux.twig_component.scoped_listener` with `metadata: live`, as [the notifications subscriber](../notifications/notifications-bundle.md#the-subscriber-is-a-scoped-listener-so-only-a-live-components-render-dispatches-to-it) does, so ux-twig-component dispatches `PostMountEvent` and `PreRenderEvent` only for a live component and an anonymous or plain class component keeps its fast path.
 
 ### A panel page loads the panel's own entries, never the application's `app`
 

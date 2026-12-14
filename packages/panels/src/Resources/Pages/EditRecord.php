@@ -108,7 +108,6 @@ abstract class EditRecord extends Page
     {
         return [
             'form',
-            'content',
         ];
     }
 

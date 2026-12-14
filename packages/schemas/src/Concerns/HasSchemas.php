@@ -107,6 +107,20 @@ trait HasSchemas
         return array_first($this->schemas());
     }
 
+    /**
+     * The names the host builds on every request: what it re-walks at dehydrate and revalidates after hydrate.
+     * A host whose body is built outside `schemas()` adds its names here, as Filament reaches them through
+     * `$discoveredSchemaNames`.
+     *
+     * @internal
+     *
+     * @return array<string>
+     */
+    protected function getHydratedSchemaNames(): array
+    {
+        return $this->schemas();
+    }
+
     public function getSchemasHostId(): string
     {
         return $this->schemasHostId ??= bin2hex(random_bytes(4));
@@ -334,7 +348,7 @@ trait HasSchemas
      */
     public function getCachedSchemas(): array
     {
-        foreach ($this->schemas() as $name) {
+        foreach ($this->getHydratedSchemaNames() as $name) {
             if (!array_key_exists((string) $name, $this->cachedSchemas)) {
                 $this->getSchema($name);
             }
@@ -462,7 +476,7 @@ trait HasSchemas
     public function revalidateValidatedSchemas(): void
     {
         foreach ($this->validatedSchemas as $schemaKey) {
-            if ($this->hasCachedSchema($schemaKey) || in_array($schemaKey, $this->schemas(), true)) {
+            if ($this->hasCachedSchema($schemaKey) || in_array($schemaKey, $this->getHydratedSchemaNames(), true)) {
                 $this->validateSchema($this->getSchema($schemaKey), shouldThrow: false);
 
                 continue;

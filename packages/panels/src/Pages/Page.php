@@ -160,14 +160,27 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
     /**
      * The discovery list is empty rather than the default `schema`, which would
      * demand a `schema()` method on every dehydrate; a page names what it
-     * declares. `content` stays out of it deliberately: the name resolves at
-     * render, so a live request that does not render builds no body.
+     * declares.
      *
      * @return array<string>
      */
     public function schemas(): array
     {
         return [];
+    }
+
+    /**
+     * `content` is always hydrated, so a field's `afterStateUpdated()` hook in
+     * `content()` runs and a refused validation of it outlives the request,
+     * without the page listing it in `schemas()`.
+     *
+     * @internal
+     *
+     * @return array<string>
+     */
+    protected function getHydratedSchemaNames(): array
+    {
+        return array_values(array_unique([...$this->schemas(), 'content']));
     }
 
     public function content(Schema $schema): Schema

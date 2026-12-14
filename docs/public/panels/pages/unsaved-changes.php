@@ -34,11 +34,6 @@ final class Branding extends Page
         $this->rememberData();
     }
 
-    public function schemas(): array
-    {
-        return ['content'];
-    }
-
     public function content(Schema $schema): Schema
     {
         return $schema

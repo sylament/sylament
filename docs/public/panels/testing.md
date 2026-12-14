@@ -165,12 +165,14 @@ A plugin reads the panel it runs in.
 A test of a plugin mounts a page that reads it, with the `panelId` of a panel that holds the plugin, the default panel included.
 `panelId` makes each live request of the test name that panel and boot it, as a request its routes serve does.
 The panel's plugins then run `boot()`, as [Plugins](plugins.md#booting-the-plugin-on-each-request) explains.
+A page whose `content()` reads the plugin builds it when the test mounts the page, before any request.
+Push a `Request` onto the `request_stack` service first, with the panel's ID in its `_sylament_panel` attribute.
 Without `panelId`, the plugin finds no current panel, and the render fails with a `RuntimeError`.
 Its message holds `App\Plugins\CommentsPlugin::get() found no current panel: it runs outside a panel request here (a console command, a live component of the application's own, a test's mount): pass the panel, App\Plugins\CommentsPlugin::get($panel).`
 With the ID of a panel that lacks the plugin, it fails with `Plugin [App\Plugins\CommentsPlugin] is not registered for panel [admin].`
 
 The example tests the `CommentRules` page of [Plugins](plugins.md#configuring-the-plugin-per-panel).
-It mounts the page on the `community` panel, which registers the comments plugin as moderated.
+It pushes a request for the `community` panel, which registers the comments plugin as moderated, and mounts the page on that panel.
 It asserts that the render holds the text the plugin chose.
 
 <Example name="panels/testing/comment-rules" no-preview />

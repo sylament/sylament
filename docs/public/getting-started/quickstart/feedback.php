@@ -26,11 +26,6 @@ final class Feedback extends Page
         $this->getSchema('content')->fill();
     }
 
-    public function schemas(): array
-    {
-        return ['content'];
-    }
-
     public function content(Schema $schema): Schema
     {
         return $schema

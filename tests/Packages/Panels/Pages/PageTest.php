@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Forms\Components\TextInput;
 use Sylament\Panels\Pages\Page;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
@@ -10,6 +11,7 @@ use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Panels\Pages\BootedTextPage;
 use Sylament\Tests\Fixtures\Panels\Pages\CardIndexPage;
+use Sylament\Tests\Fixtures\Panels\Pages\GreetingPage;
 use Sylament\Tests\Fixtures\Panels\Pages\LoanDeskPage;
 use Sylament\Tests\Fixtures\Panels\Pages\MonthlyReportPage;
 use Sylament\Tests\Fixtures\Panels\Pages\NotesPage;
@@ -23,6 +25,7 @@ use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 afterEach(function (): void {
@@ -229,7 +232,7 @@ describe('body', function (): void {
             ->and($this->visit('/pages/notes-page')->filter(Selectors::PAGE . ' ' . Selectors::PAGE_CONTENT)->text())->toBe('');
     });
 
-    it('builds its content only to render it, so a live request that redirects without rendering builds none', function (): void {
+    it('builds its content on every live request, a redirect that renders nothing included', function (): void {
         $this->visit('/pages/settings-page');
         $onArrival = $this::getContainer()->get(HookLog::class)->hooks;
 
@@ -238,7 +241,7 @@ describe('body', function (): void {
             ->assertRedirect('/pages/notes-page');
 
         expect($onArrival)->toBe(['content'])
-            ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe(['leave']);
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe(['content', 'leave']);
     });
 
     it('puts the classes it declares on its root beside the shared ones', function (): void {
@@ -335,6 +338,43 @@ describe('hosts', function (): void {
         $tester = $this->createLiveComponent(SettingsFirstPage::class);
 
         expect($tester->assertSchemaStateSet(['title' => 'Draft']))->toBe($tester);
+    });
+
+    it("runs the afterStateUpdated() hook of a field in the page's content() when a request writes it, though the page lists no schema", function (): void {
+        $this::getContainer()->get('request_stack')->push(new Request(attributes: ['_sylament_panel' => 'greeting-a']));
+        $log = $this::getContainer()->get(HookLog::class);
+        $remove = TextInput::configureUsing(static fn(TextInput $input): TextInput => $input
+            ->live()
+            ->afterStateUpdated(static function (TextInput $component, mixed $state) use ($log): void {
+                $log->record('updated:' . $component->getName() . '=' . (is_scalar($state) ? (string) $state : ''));
+            }));
+
+        try {
+            $client = $this::getContainer()->get('test.client');
+            $client->disableReboot();
+
+            $this->createLiveComponent(GreetingPage::class, ['panelId' => 'greeting-a'], $client)->set('data.title', 'Hello');
+
+            expect($log->hooks)->toContain('updated:title=Hello');
+        } finally {
+            $remove();
+        }
+    });
+
+    it("keeps a refused validation of the page's content() into the next request", function (): void {
+        $this::getContainer()->get('request_stack')->push(new Request(attributes: ['_sylament_panel' => 'greeting-a']));
+        $remove = TextInput::configureUsing(static fn(TextInput $input): TextInput => $input->required());
+
+        try {
+            $client = $this::getContainer()->get('test.client');
+            $client->disableReboot();
+
+            $page = $this->createLiveComponent(GreetingPage::class, ['panelId' => 'greeting-a', 'validatedSchemas' => ['content']], $client)->render();
+
+            expect($this->renderedLiveProps($page->crawler())['validatedSchemas'])->toBe(['content']);
+        } finally {
+            $remove();
+        }
     });
 
     it('redraws unchanged on refresh, called or dispatched, keeping a mounted action', function (): void {

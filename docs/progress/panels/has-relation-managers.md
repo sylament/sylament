@@ -38,7 +38,7 @@ Both hosts compose one tier, [`InteractsWithRelationshipTable`](interacts-with-r
 
 Filament's `content()` owns the whole edit-page body: the `Form` component, the form-level `Actions` (Save/Cancel), and the relation managers, with `ContentTabPosition` deciding whether the form itself is a tab beside them.
 Ours holds **only** the relation-manager component; the `<form>` element, the record-level error outlet, the Save button and the `Modals` outlet stay in the template — the shared [form variant](form-actions.md) and the base page chrome above it, with [`partials/EditRecord/index.html.twig`](../../../packages/panels/templates/partials/EditRecord/index.html.twig) a child of the variant whose only content is a `page_after_form` block holding `{{ sy_render_schema('content') }}`.
-`EditRecord::content()` is an **override of the base's** identity [`Pages\Page::content()`](custom-pages.md#content-resolves-by-bare-name-so-a-live-request-that-does-not-render-builds-no-body) rather than the only `content()` in the hierarchy — which is what makes the narrowing below a narrowing of Filament's method rather than a different method with the same name.
+`EditRecord::content()` is an **override of the base's** identity [`Pages\Page::content()`](custom-pages.md#content-is-always-hydrated-though-schemas-does-not-list-it) rather than the only `content()` in the hierarchy — which is what makes the narrowing below a narrowing of Filament's method rather than a different method with the same name.
 
 The reduction is deliberate: the faithful shape needs `Form` and form-level `Actions` — neither ported — plus a rewrite of all three record-page templates, which is work the size of the view page and infolists.
 What ships is a strict subset, so the faithful shape is an addition rather than a rewrite.
@@ -82,7 +82,7 @@ The mount props are `ownerRecord` (the page's record **key**) and `pageClass` (`
 
 ### The content schema is built on every live request
 
-Naming `content` in `schemas()` puts it in `getCachedSchemas()`, which `HasSchemas`' `#[PreDehydrate]` old-state pass walks on **every** live request of the edit page — so the whole builder runs each time: the resource's `getRelations()`, each manager's `canViewForRecord()`, and every tab's `getTitle()` / `getIcon()` / `getBadge()` / `getBadgeColor()` / `getBadgeTooltip()`.
+Every page's hydrated names include `content` ([why](custom-pages.md#content-is-always-hydrated-though-schemas-does-not-list-it)), so `getCachedSchemas()` holds it, and `HasSchemas`' `#[PreDehydrate]` old-state pass walks it on **every** live request of the edit page — so the whole builder runs each time: the resource's `getRelations()`, each manager's `canViewForRecord()`, and every tab's `getTitle()` / `getIcon()` / `getBadge()` / `getBadgeColor()` / `getBadgeTooltip()`.
 
 Those statics must therefore stay O(1).
 A counting badge is one query per live request of the page, the accepted ceiling: lazy-loaded badges, Filament's answer for anything heavier, [do not port](relation-manager.md#lazy-loaded-tab-badges-do-not-port), and nothing here memoises a badge in a static.

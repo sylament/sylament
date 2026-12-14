@@ -137,12 +137,6 @@ A header action reads the values with `getState()` on the schema, as [Rendering 
 A page that `make:sylament-page` creates renders its own template, whose `page_content` block replaces the `content` schema, so the fields of `content()` do not show.
 Print `{{ parent() }}` in that block, or delete the `$template` property and the template file, to show them.
 
-`schemas()` returns an empty list on a page.
-A live request then builds `content` only when it renders, after the hooks of its fields would run.
-A page whose `content()` holds fields returns `['content']` from it, as [Rendering a schema in a Live Component](../live-components/schemas.md#declaring-the-components-schemas) explains.
-Without `content` in the list, a field's `afterStateUpdated()` hook in `content()` never runs, the hook [Reactive fields](../forms/reactive-fields.md#running-code-when-a-field-changes) explains.
-The violations of a refused `getState()` then disappear at the next live request, though the field is still wrong.
-
 `successNotificationTitle()` titles the notification the action sends once its closure returns, as [Action features](../actions/actions.md#sending-a-success-notification) explains.
 The example shows a "Settings" page with two fields and a "Save" button that stores their values and shows "Settings saved".
 Click Save with an empty site name to see its violation beneath the field.

@@ -27,7 +27,8 @@ Every member this file describes is inherited by the resource base and by every 
 | --- | --- | --- | --- | --- |
 | [`Page implements InteractsWithActions`](../../../packages/panels/src/Pages/Page.php) + the aliased `use HasActions` | `BasePage implements HasActions` + `InteractsWithActions` | done | — | [semantics](page.md#the-actions-host-sits-on-the-base-because-a-trait-outranks-an-inherited-method) |
 | [`Page implements InteractsWithSchemas`](../../../packages/panels/src/Pages/Page.php) + `use HasSchemas` + [`schemas(): []`](../../../packages/panels/src/Pages/Page.php) | `BasePage implements HasSchemas` + `InteractsWithSchemas` | done | — | [semantics](#the-empty-discovery-list-is-mandatory-and-so-is-its-removal-from-every-leaf) |
-| [`content(Schema): Schema`](../../../packages/panels/src/Pages/Page.php) | [`Page::content()`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [semantics](#content-resolves-by-bare-name-so-a-live-request-that-does-not-render-builds-no-body) |
+| [`getHydratedSchemaNames()`](../../../packages/panels/src/Pages/Page.php) — `schemas()` plus `content` | [`InteractsWithSchemas::$discoveredSchemaNames`](../../../vendor/filament/schemas/src/Concerns/InteractsWithSchemas.php) | done | — | [semantics](#content-is-always-hydrated-though-schemas-does-not-list-it) |
+| [`content(Schema): Schema`](../../../packages/panels/src/Pages/Page.php) | [`Page::content()`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [semantics](#content-is-always-hydrated-though-schemas-does-not-list-it) |
 | The `page_header` / `page_content` / `page_footer` blocks on [`partials/Page/index.html.twig`](../../../packages/panels/templates/partials/Page/index.html.twig) | the `header` / `footer` slots of `page/index.blade.php` and Filament's `getHeader()`/`getFooter()` | done | — | [semantics](#the-block-contract-is-the-page-bodys-public-api) · [renamed](../renames.md#renames) · [semantics](#the-chromes-nested-classes-carry-the-pages-vertical-rhythm) |
 | [`Pages\Concerns\InteractsWithHeaderActions`](../../../packages/panels/src/Pages/Concerns/InteractsWithHeaderActions.php) — `getHeaderActions()`, `getCachedHeaderActions()`, `$cachedHeaderActions` | [`Pages/Concerns/InteractsWithHeaderActions.php`](../../../vendor/filament/filament/src/Pages/Concerns/InteractsWithHeaderActions.php) | done | — | [diverges](#header-actions-are-bound-lazily-rather-than-at-boot) · [diverges](#getheaderactions-is-public-so-a-page-copying-filaments-protected-override-fatals) · [semantics](list-records.md#a-list-page-has-no-create-button-until-it-declares-one) |
 | `getActions()` (`@deprecated` for `getHeaderActions()`) | [`Pages/Concerns/InteractsWithHeaderActions.php`](../../../vendor/filament/filament/src/Pages/Concerns/InteractsWithHeaderActions.php) | skipped | — | [renames.md](../renames.md#a-deprecated-filament-member-is-not-ported) |
@@ -114,12 +115,15 @@ The shared context is what makes `sy_render_schema()`, `sy_render_table()` and `
 A child template that `{% extends %}` the chrome inherits them, which is why the table and form variants fill a block rather than repeating the skeleton.
 The `partials/Page/` templates reach Twig only through the page's `getTemplate()`, never as a `<twig:>` tag, for the reason [the block contract](#the-block-contract-is-the-page-bodys-public-api) gives: inside a `<twig:>` component's block body `this` is that component rather than the page.
 
-### `content` resolves by bare name, so a live request that does not render builds no body
+### `content` is always hydrated, though `schemas()` does not list it
 
-`content` is deliberately **not** listed in `schemas()`.
-`HasSchemas::getSchema('content')` resolves the name against a same-named method at render time, while the list in `schemas()` is what the de/hydration hooks force-build on every live request.
-So no de/hydration hook builds `content`: `sy_render_schema('content')` builds it where the page renders, at page load and on a live request that re-renders it, and a live request that answers without rendering, such as an action's redirect, builds none, whether or not the page overrides `content()`.
-[`EditRecord`](edit-record.md) is the one page that *does* list it, because its `content()` carries the relation managers and their tab state has to survive a re-render.
+`Pages\Page::schemas()` returns `[]`, and the page's `getHydratedSchemaNames()` adds `content` to it.
+`HasSchemas` reads that `@internal` method, rather than `schemas()`, in `getCachedSchemas()`, in the `#[PreDehydrate]` old-state pass and in `revalidateValidatedSchemas()`, so every live request builds `content`: a field's `afterStateUpdated()` hook in `content()` runs, and a refused validation of it survives the next request, with no `content` in the page's own list.
+Filament reaches the same result through `discoveredSchemaNames`, which names `content` once the page has rendered it ([why the port names it up front](../schemas/has-schemas.md#schema-discovery-is-explicit-via-schemas-not-reflection-based)).
+`getDefaultTestingSchemaName()` keeps reading `schemas()`, as [Page](page.md#a-page-tests-its-form-schema-by-default-else-its-content-whatever-it-declares) says.
+
+The builder therefore runs on every live request of every page, a redirect that renders nothing included, so a `content()` stays cheap.
+[`EditRecord`](edit-record.md) lists only `form`, since the base adds `content` to it.
 
 ### The empty discovery list is mandatory, and so is its removal from every leaf
 

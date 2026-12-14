@@ -9,6 +9,7 @@ use Sylament\Tests\Fixtures\Panels\Plugins\GreetingPlugin;
 use Sylament\Tests\Fixtures\Panels\Plugins\TemplateSwapPlugin;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
+use Symfony\Component\HttpFoundation\Request;
 
 it('makes a distinct plugin per call with its constructor services, and each panel holds its own', function (): void {
     $first = GreetingPlugin::make();
@@ -32,7 +33,11 @@ it('makes the decorator that replaces a plugin, a new one per call, and finds it
 
 describe('get()', function (): void {
     it("answers the current panel's plugin on a panel page's GET and on its live requests", function (): void {
-        expect($this->visit('/greeting-a/greeting-page'))->toContainElement(SchemasSelectors::TEXT, 'Hello from A')
+        $visited = $this->visit('/greeting-a/greeting-page');
+
+        $this::getContainer()->get('request_stack')->push(new Request(attributes: ['_sylament_panel' => 'greeting-a']));
+
+        expect($visited)->toContainElement(SchemasSelectors::TEXT, 'Hello from A')
             ->and($this->createLiveComponent(GreetingPage::class, ['panelId' => 'greeting-b'])->refresh()->render()->crawler())->toContainElement(SchemasSelectors::TEXT, 'Hello from B');
     });
 

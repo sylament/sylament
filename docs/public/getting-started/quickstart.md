@@ -46,7 +46,6 @@ Create `src/Sylament/Pages/Feedback.php`.
 `content()` receives the page's schema, the object that holds what the page shows, and returns it with the form's fields.
 The email is required and must be a valid address, and the message is required.
 `statePath('data')` keeps their values in the `$data` property, which `#[LiveProp(writable: true)]` lets the browser write, and `mount()` fills it once.
-`schemas()` names the `content` schema, which a page must do when `content()` holds fields, as [Pages](../panels/pages.md#adding-a-form-to-the-page) explains.
 
 The Send button is an action in the page's header, which `getHeaderActions()` returns.
 Its closure calls `getState()`, which checks the constraints and returns the values as an array keyed by field name, for your code to use there.

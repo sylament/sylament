@@ -7,6 +7,7 @@ use Sylament\Tests\Fixtures\Panels\Pages\GreetingPage;
 use Sylament\Tests\Fixtures\Panels\Pages\LocalisedPage;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
+use Symfony\Component\HttpFoundation\Request;
 
 it('runs a panel configureUsing() closure after the id is set', function (): void {
     $seen = null;
@@ -41,6 +42,7 @@ it('boots its plugins before its boot callbacks, once per main request', functio
     $this->visit('/greeting-a/greeting-page');
     $get = $this::getContainer()->get(HookLog::class)->hooks;
 
+    $this::getContainer()->get('request_stack')->push(new Request(attributes: ['_sylament_panel' => 'greeting-a']));
     $this->createLiveComponent(GreetingPage::class, ['panelId' => 'greeting-a'])->refresh();
 
     expect($get)->toBe(['greeting-a: plugin boot', 'greeting-a: boot callback'])

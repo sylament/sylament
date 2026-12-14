@@ -30,11 +30,6 @@ final class Settings extends Page
         $this->getSchema('content')->fill($this->settings->values());
     }
 
-    public function schemas(): array
-    {
-        return ['content'];
-    }
-
     public function content(Schema $schema): Schema
     {
         return $schema

@@ -54,7 +54,11 @@ describe('declared constraints', function (): void {
         $client = $this::getContainer()->get('test.client');
         $client->disableReboot();
 
-        TextInputColumn::configureUsing(static fn(TextInputColumn $column): TextInputColumn => $column->getName() === 'shelf' ? $column->constraint($implicit) : $column);
+        TextInputColumn::configureUsing(static fn(TextInputColumn $column): TextInputColumn => match ($column->getName()) {
+            'shelf' => $column->constraint($implicit),
+            'code' => $column->constraint(new Length(min: 3)),
+            default => $column,
+        });
 
         $tester = $this->createLiveComponent(RecordsLaneCellsTable::class, client: $client)
             ->call('updateTableColumnState', ['column' => 'shelf', 'record' => 'south', 'input' => '']);

@@ -102,7 +102,7 @@ class MakeThemeCommand extends AbstractMaker
 
         $io->text([
             ...($this->hasTailwindBundle ? [
-                "List {$sourcePath} under symfonycasts_tailwind.input_css, then build it by name, since tailwind:build compiles only the first input it is not given:",
+                "List {$sourcePath} under symfonycasts_tailwind.input_css, then build it by name:",
                 "    php bin/console tailwind:build {$sourcePath}",
             ] : [
                 "Compile it into AssetMapper's paths with a Tailwind CLI from 4.1 on, the standalone binary or `npx @tailwindcss/cli`:",

@@ -78,7 +78,7 @@ class ComponentManager implements ResetInterface, StaticInstance
     }
 
     /**
-     * Returns a closure that puts the registrations made so far back, dropping every one made after this call.
+     * Returns a closure that puts the base registrations made so far back and empties the request layer, dropping every registration made after this call.
      *
      * @internal
      */
@@ -90,6 +90,8 @@ class ComponentManager implements ResetInterface, StaticInstance
         return function () use ($configurations, $importantConfigurations): void {
             $this->configurations = $configurations;
             $this->importantConfigurations = $importantConfigurations;
+            $this->requestConfigurations = [];
+            $this->requestImportantConfigurations = [];
         };
     }
 

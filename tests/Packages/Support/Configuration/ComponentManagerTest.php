@@ -78,6 +78,22 @@ it('forgets request registrations on reset and keeps base ones', function (): vo
     expect($this->renderViewComponent(Html::make('made'))->text())->toBe('made base');
 });
 
+it('puts the base registrations back at its checkpoint and empties the request layer', function (): void {
+    $append = fn(string $step): Closure => fn(Html $html): Html => $html->content("{$html->getContent()} {$step}");
+    $manager = $this::getContainer()->get(ComponentManager::class);
+
+    Html::configureUsing($append('base'));
+    $restore = $manager->checkpoint();
+    Html::configureUsing($append('later'));
+    $manager->withinRequest(fn(): mixed => Html::configureUsing($append('request')));
+
+    expect($this->renderViewComponent(Html::make('made'))->text())->toBe('made base later request');
+
+    $restore();
+
+    expect($this->renderViewComponent(Html::make('made'))->text())->toBe('made base');
+});
+
 it('removes a request registration through the closure it returns', function (): void {
     $append = fn(string $step): Closure => fn(Html $html): Html => $html->content("{$html->getContent()} {$step}");
     $manager = $this::getContainer()->get(ComponentManager::class);

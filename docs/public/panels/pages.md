@@ -98,6 +98,8 @@ The example titles the page "Staff", and gives it a heading of its own and a lin
 <Example name="panels/pages/staff" />
 
 `getTitle()`, `getHeading()` and `getSubheading()` return the same texts from code, and a page that computes one overrides its method.
+The browser's tab reads `getTitle()` before the page mounts.
+Compute the title from the page's own services, never from a property that `mount()` fills.
 The page is a service, so the method reads what its constructor took.
 A static property cannot hold a message, so a translated title overrides `getTitle()` and returns `$this->translateText(t('…'))`, as [Custom fields](../forms/custom-fields.md#adding-a-configuration-method) explains `translateText()`.
 The sidebar entry reads `$title`, never `getTitle()`.

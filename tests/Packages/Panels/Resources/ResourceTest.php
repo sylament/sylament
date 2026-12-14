@@ -498,6 +498,23 @@ describe('navigation', function (): void {
         expect($active->count())->toBe(1)
             ->and($active->attr('href'))->toBe('/resource-routes/articles-archive');
     });
+
+    it('refuses a static setter on a resource that does not declare the static, naming the setter, the static and the resource', function (): void {
+        try {
+            expect(fn() => ArticleResource::navigationSort(7))
+                ->toThrow(LogicException::class, ArticleResource::class . '::navigationSort() would write ' . Resource::class . '::$navigationSort and move every class sharing it; declare `protected static ?int $navigationSort` on ' . ArticleResource::class . '.');
+        } finally {
+            Resource::navigationSort(null);
+        }
+    });
+
+    it('takes a static setter on the base that declares the static, and on a resource that redeclares it', function (): void {
+        Resource::navigationSort(5);
+
+        expect($this::getContainer()->get(ArticleResource::class)->getNavigationSort())->toBe(5);
+
+        Resource::navigationSort(null);
+    });
 });
 
 describe('built outside the container', function (): void {

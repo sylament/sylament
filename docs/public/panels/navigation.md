@@ -268,8 +268,9 @@ The example marks the Help group in the sidebar and in the topbar, and the Chang
 A page and a resource each have five static setters, which change the entry of a class you cannot edit.
 They are `navigationGroup()`, `navigationIcon()`, `navigationLabel()`, `navigationParentItem()` and `navigationSort()`.
 Call them from a service that implements `ConfiguresDefaults`, as [Global settings](../support/global-settings.md) explains, never from a request.
-A setter writes the static of the nearest class that declares it, so call it on a class that declares the static it sets.
-`Dashboard` declares `$navigationSort`, so `Dashboard::navigationSort()` moves the dashboard alone, while `Dashboard::navigationLabel()` would relabel every page that does not declare `$navigationLabel`.
+A setter writes the static of the class you call it on, so call it on `Page` or `Resource` to set an entry for every page or resource, or on a class that declares the static it sets.
+A setter called on a class that does not declare its static throws a `LogicException` that names the static to declare.
+`Dashboard` declares `$navigationSort`, so `Dashboard::navigationSort()` moves the dashboard alone, while `Dashboard::navigationLabel()` throws, because `Dashboard` does not declare `$navigationLabel`.
 The example moves the dashboard after the other entries with no group.
 
 <Example name="panels/navigation/setters" no-preview />

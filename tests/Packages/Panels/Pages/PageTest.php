@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Panels\Pages\Dashboard;
 use Sylament\Panels\Pages\Page;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
@@ -129,12 +130,12 @@ describe('navigation', function (): void {
             ->and($page->filter(Selectors::ACTIVE_NAVIGATION_ITEM)->attr('href'))->toBe('/navigation-tree/card-index');
     });
 
-    it("regroups, relabels, re-icons, reorders and unnests a page through its static setters, a setter on a page that redeclares no static moving every page sharing the base page's", function (): void {
+    it("regroups, relabels, re-icons, reorders and unnests a page through its static setters, a call on the base page moving every page that does not redeclare the static", function (): void {
         LoanDeskPage::navigationLabel('Front desk');
         LoanDeskPage::navigationIcon('support:heart');
         CardIndexPage::navigationParentItem(null);
         CardIndexPage::navigationSort(0);
-        ReadingRoomPage::navigationGroup('Lobby');
+        Page::navigationGroup('Lobby');
 
         $page = $this->visit('/navigation-tree/reading-room-page');
         $labels = fn(string $group): array => $page->filter(Selectors::navigationGroup($group) . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text());
@@ -154,6 +155,23 @@ describe('navigation', function (): void {
             ->and($settings->filter(Selectors::ACTIVE_NAVIGATION_ITEM)->attr('href'))->toBe('/pages/settings-page')
             ->and($settings->filter(Selectors::NAVIGATION . ' a[href="/pages/notes-page"]:not([aria-current])'))->toHaveCount(1)
             ->and($shared->filter(Selectors::ACTIVE_NAVIGATION_ITEM)->attr('href'))->toBe('/pages-shared/notes-page');
+    });
+
+    it('refuses a static setter on a page that does not declare the static, naming the setter, the static and the page', function (): void {
+        try {
+            expect(fn() => ReadingRoomPage::navigationGroup('Lobby'))
+                ->toThrow(LogicException::class, ReadingRoomPage::class . '::navigationGroup() would write ' . Page::class . '::$navigationGroup and move every class sharing it; declare `protected static UnitEnum|string|null $navigationGroup` on ' . ReadingRoomPage::class . '.');
+        } finally {
+            Page::navigationGroup(null);
+        }
+    });
+
+    it('takes a static setter on a page that declares the static', function (): void {
+        Dashboard::navigationSort(100);
+
+        expect(Dashboard::getNavigationSort())->toBe(100);
+
+        Dashboard::navigationSort(-2);
     });
 });
 

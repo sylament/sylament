@@ -168,7 +168,7 @@ The example submits the form through a `createAndLog()` action of its own, which
 | --- | --- |
 | `getFormActionsAlignment()` | Returns the alignment of the row, and an override computes it in code |
 | `formActionsAlignment()` | Sets the default alignment of the row; call it once from a `ConfiguresDefaults` service of [Global settings](../support/global-settings.md) |
-| `alignFormActionsStart()`, `alignFormActionsCenter()` and `alignFormActionsEnd()` | Set the default alignment to the case of that name, from the same service |
+| `alignFormActionsStart()`, `alignFormActionsCenter()` and `alignFormActionsEnd()` | Set the default alignment to the case of that name, from the same service; call each on `Page` for every page, or declare the static on your page to set its own, because a call on a page that does not declare it throws a `LogicException` |
 
 ## Changing the form
 

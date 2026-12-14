@@ -6,12 +6,15 @@ namespace Sylament\Panels\Pages\Concerns;
 
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
+use Sylament\Panels\Concerns\RefusesUndeclaredStatics;
 use Sylament\Schemas\Components\Actions;
 use Sylament\Schemas\Schema;
 use Sylament\Support\Enums\Alignment;
 
 trait InteractsWithFormActions
 {
+    use RefusesUndeclaredStatics;
+
     public static string|Alignment $formActionsAlignment = Alignment::Start;
 
     /**
@@ -103,21 +106,29 @@ trait InteractsWithFormActions
 
     public static function formActionsAlignment(string|Alignment $alignment): void
     {
+        static::assertDeclaresStatic('formActionsAlignment', __FUNCTION__);
+
         static::$formActionsAlignment = $alignment;
     }
 
     public static function alignFormActionsStart(): void
     {
+        static::assertDeclaresStatic('formActionsAlignment', __FUNCTION__);
+
         static::$formActionsAlignment = Alignment::Start;
     }
 
     public static function alignFormActionsCenter(): void
     {
+        static::assertDeclaresStatic('formActionsAlignment', __FUNCTION__);
+
         static::$formActionsAlignment = Alignment::Center;
     }
 
     public static function alignFormActionsEnd(): void
     {
+        static::assertDeclaresStatic('formActionsAlignment', __FUNCTION__);
+
         static::$formActionsAlignment = Alignment::End;
     }
 }

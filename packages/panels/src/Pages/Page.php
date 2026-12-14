@@ -12,6 +12,7 @@ use Sylament\Actions\Action;
 use Sylament\Actions\Concerns\HasActions;
 use Sylament\Actions\Contracts\InteractsWithActions;
 use Sylament\Panels\Concerns\BelongsToPanel;
+use Sylament\Panels\Concerns\RefusesUndeclaredStatics;
 use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Pages\Concerns\HasSubNavigation;
 use Sylament\Panels\Pages\Concerns\InteractsWithFormActions;
@@ -50,6 +51,7 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
     use HasTranslator;
     use InteractsWithFormActions;
     use InteractsWithHeaderActions;
+    use RefusesUndeclaredStatics;
 
     /**
      * The Twig component the controller wraps this page's document in. A page
@@ -283,6 +285,8 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
 
     public static function navigationGroup(string|UnitEnum|null $group): void
     {
+        static::assertDeclaresStatic('navigationGroup', __FUNCTION__);
+
         static::$navigationGroup = $group;
     }
 
@@ -293,21 +297,29 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
 
     public static function navigationParentItem(?string $item): void
     {
+        static::assertDeclaresStatic('navigationParentItem', __FUNCTION__);
+
         static::$navigationParentItem = $item;
     }
 
     public static function navigationIcon(string|BackedEnum $icon): void
     {
+        static::assertDeclaresStatic('navigationIcon', __FUNCTION__);
+
         static::$navigationIcon = $icon;
     }
 
     public static function navigationLabel(?string $label): void
     {
+        static::assertDeclaresStatic('navigationLabel', __FUNCTION__);
+
         static::$navigationLabel = $label;
     }
 
     public static function navigationSort(?int $sort): void
     {
+        static::assertDeclaresStatic('navigationSort', __FUNCTION__);
+
         static::$navigationSort = $sort;
     }
 

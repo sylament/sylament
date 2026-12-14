@@ -28,7 +28,7 @@ The alignment, sticky and inline-label statics live on Filament's `BasePage`, an
 | [`formActions(Schema): Schema`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) | no counterpart — Filament's row is a child of `content()` | done | — | [semantics](#the-row-is-never-rendered-standalone-it-hangs-under-a-named-page-schema) |
 | [`hasFullWidthFormActions()`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) | the same | done | — | — |
 | [`getSubmitFormLiveComponentMethodName()`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) | `getSubmitFormLivewireMethodName()` | done | — | [renamed](../translations.md#idiom) · [semantics](#one-method-name-drives-both-the-form-element-and-the-submit-action) |
-| [`$formActionsAlignment`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) + `getFormActionsAlignment()` + `formActionsAlignment()` + `alignFormActionsStart()` / `Center()` / `End()` | the same six on [`BasePage.php`](../../../vendor/filament/filament/src/Pages/BasePage.php) | done | — | [semantics](#the-alignment-statics-are-process-global-exactly-as-filaments-are) |
+| [`$formActionsAlignment`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) + `getFormActionsAlignment()` + `formActionsAlignment()` + `alignFormActionsStart()` / `Center()` / `End()` | the same six on [`BasePage.php`](../../../vendor/filament/filament/src/Pages/BasePage.php) | done | — | [semantics](#the-alignment-statics-are-process-global-exactly-as-filaments-are) · [diverges](#a-form-actions-alignment-setter-refuses-a-page-that-does-not-declare-the-static) |
 | [`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) — the `<form>`, `page_form_errors`, `page_form_schema`, `page_form_actions`, `page_after_form` | no counterpart — v5's create and edit pages have no view; `content()` returns a `Form` wrapping an `EmbeddedSchema` and the row | done | — | [diverges](#the-form-element-stays-in-twig-because-the-schemas-form-component-is-unported) |
 | [`partials/Page/table.html.twig`](../../../packages/panels/templates/partials/Page/table.html.twig) — the tabs strip and `sy_render_table()` | same — `ListRecords::content()` returns an `EmbeddedTable` | done | — | [semantics](#the-table-variant-presumes-two-things-of-its-page-and-guards-neither) |
 | [`partials/EditRecord/index.html.twig`](../../../packages/panels/templates/partials/EditRecord/index.html.twig) — the child of the form variant | same | done | — | [has-relation-managers.md](has-relation-managers.md#content-ships-in-a-narrow-shape) |
@@ -98,11 +98,18 @@ The presumptions are stated here rather than guarded in the template: a Twig-sid
 
 ### The alignment statics are process-global, exactly as Filament's are
 
-`public static string|Alignment $formActionsAlignment = Alignment::Start` and its four setters are statics declared once, through the trait, on `Pages\Page`, so `alignFormActionsEnd()` called on any page class moves every page that does not redeclare the static, for the rest of the process.
+`public static string|Alignment $formActionsAlignment = Alignment::Start` and its four setters are statics declared once, through the trait, on `Pages\Page`, so `Page::alignFormActionsEnd()` moves every page that does not redeclare the static, for the rest of the process.
 That is Filament's own shape, where the static sits on `BasePage`, and is kept; the cost is that a test setting one must reset it.
+The setters accept only a class that declares the static, as [the divergence](#a-form-actions-alignment-setter-refuses-a-page-that-does-not-declare-the-static) says.
 Call it once per kernel boot, from a [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service or a bundle's `boot()`, never from the request path, because a worker keeps the value for every later request ([where a default lives](../../internals/php.md#where-a-default-lives)).
 
 ## Divergences
+
+### A form-actions alignment setter refuses a page that does not declare the static
+
+`formActionsAlignment()`, `alignFormActionsStart()`, `alignFormActionsCenter()` and `alignFormActionsEnd()` each call [`assertDeclaresStatic()`](../../../packages/panels/src/Concerns/RefusesUndeclaredStatics.php) first, as [the navigation setters](page.md#a-navigation-setter-refuses-a-page-that-does-not-declare-its-static) do.
+Filament's, called on a page that does not redeclare `$formActionsAlignment`, write the static on `BasePage` and move every page sharing it; here the call throws a `LogicException` naming the setter, the page and the declaration to add, which reflection reads from the static (`public static` with its union type, not the navigation statics' `protected static`).
+`Page::alignFormActionsCenter()`, the call on the declaring base and the documented app-wide default, still works, and so does a setter on a page that declares its own `$formActionsAlignment`, which then changes that page alone.
 
 ### The form element stays in Twig, because the schemas `Form` component is unported
 

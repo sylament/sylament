@@ -9,6 +9,7 @@ ports:
   - vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php
 owns:
   - packages/panels/src/Concerns/BelongsToPanel.php
+  - packages/panels/src/Concerns/RefusesUndeclaredStatics.php
   - packages/panels/src/DependencyInjection/Compiler/LiveComponentDecorators.php
   - packages/panels/src/DependencyInjection/Compiler/PageComponentPass.php
   - packages/panels/src/Pages/Page.php
@@ -33,6 +34,7 @@ owns:
 | [`DependencyInjection\Compiler\PageComponentPass`](../../../packages/panels/src/DependencyInjection/Compiler/PageComponentPass.php) | [`Panel/Concerns/HasComponents.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasComponents.php) (`registerLivewireComponents()` / `queueLivewireComponentForRegistration()`) | done | — | [diverges](#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute) · [semantics](discovery.md#discovery-filters-the-classes-the-container-tags-from-a-list-built-at-compile-time) · [semantics](#a-decorated-page-swaps-the-behaviour-and-keeps-the-originals-name-route-and-props) · [routing.md](routing.md#a-panels-access-rules-do-not-reach-its-live-requests) |
 | [`getBreadcrumbs()`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [breadcrumbs.md](../support/breadcrumbs.md) · [diverges](#a-breadcrumb-may-be-a-message-which-the-page-partial-translates) |
 | [`Concerns\BelongsToPanel`](../../../packages/panels/src/Concerns/BelongsToPanel.php): `$panelId`, `getPanelId()` and `hydratePanelId()`, on the page, [`RelationManager`](relation-manager.md) and [`GlobalSearch`](global-search.md) | `SetUpPanel` as Livewire persistent middleware, bound by [`Livewire/ValidatePanelOrigin.php`](../../../vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php) | done | — | [semantics](#the-panel-prop-names-and-boots-the-panel-while-it-hydrates) · [diverges](resource.md#url-generation-inside-a-live-action-resolves-the-panel-the-page-was-opened-in) · [diverges](#a-live-request-is-refused-on-a-host-that-is-none-of-its-panels-domains) |
+| [`Concerns\RefusesUndeclaredStatics`](../../../packages/panels/src/Concerns/RefusesUndeclaredStatics.php): `assertDeclaresStatic()`, the guard of the five navigation setters here, [`Resource`](resource.md)'s five and the [alignment setters](form-actions.md) | no counterpart — Filament's setters write whichever class declares the static | done | — | [diverges](#a-navigation-setter-refuses-a-page-that-does-not-declare-its-static) |
 | [`callHook()`](../../../packages/panels/src/Pages/Page.php) — the page's own hook method | [`support/Concerns/CanCallHooks.php`](../../../vendor/filament/support/src/Concerns/CanCallHooks.php) | done | — | [semantics](#a-page-lifecycle-hook-is-a-method-name-not-a-registration) |
 | The per-trait hook arm (`<hook><TraitBasename>()`) | [`support/Concerns/CanCallHooks.php`](../../../vendor/filament/support/src/Concerns/CanCallHooks.php) | todo | — | [detail](#the-per-trait-hook-arm-is-not-ported) |
 | `$breadcrumb` / `getBreadcrumb()` | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | todo | — | — |
@@ -43,7 +45,7 @@ owns:
 | The `BasePage` split | [`BasePage.php`](../../../vendor/filament/filament/src/Pages/BasePage.php) | todo | — | [detail](#the-basepage-split-waits-on-auth) |
 | [`getExtraHtmlAttributes()`](../../../packages/panels/src/Pages/Page.php) → `<html>` | no counterpart — Filament puts its own classes on `<html>` and offers no getter | done | — | [diverges](#getextrahtmlattributes-sets-the-documents-root-attributes-beside-its-lang) |
 | [`getDefaultTestingSchemaName()`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [semantics](#a-page-tests-its-form-schema-by-default-else-its-content-whatever-it-declares) |
-| [The static setters `navigationGroup()` / `navigationParentItem()` / `navigationIcon()` / `navigationLabel()` / `navigationSort()`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [semantics](#a-navigation-setter-writes-the-nearest-class-that-declares-its-static) · [panel.md](panel.md#a-page-or-resource-you-do-not-own-is-tweaked-by-its-setters-the-builder-or-a-decorator) |
+| [The static setters `navigationGroup()` / `navigationParentItem()` / `navigationIcon()` / `navigationLabel()` / `navigationSort()`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [diverges](#a-navigation-setter-refuses-a-page-that-does-not-declare-its-static) · [panel.md](panel.md#a-page-or-resource-you-do-not-own-is-tweaked-by-its-setters-the-builder-or-a-decorator) |
 | [`$isDiscovered` / `isDiscovered()`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [semantics](discovery.md#an-abstract-class-an-opted-out-class-and-a-simple-page-are-left-out-of-the-list) |
 | _rest not audited yet_ | — | — | — | — |
 
@@ -137,14 +139,16 @@ The **same** rule and the same hazard apply one tier down to `HasSchemas`, which
 So the rule for this hierarchy is simply: **a page never re-`use`s a trait its base already carries.**
 It reads like tidiness and is not.
 
-### A navigation setter writes the nearest class that declares its static
+## Divergences
 
-`navigationGroup()`, `navigationParentItem()`, `navigationIcon()`, `navigationLabel()` and `navigationSort()` take Filament's signatures and assign `static::$…`, which PHP resolves to the nearest class declaring the property, as in Filament.
-Called on a page that redeclares the static, a setter changes that page alone; called on one that does not, it writes `Pages\Page`'s slot and moves every page sharing it, `Dashboard` and the resource pages included, which is what a deliberate base-wide call such as `Page::navigationIcon()` wants.
+### A navigation setter refuses a page that does not declare its static
+
+`navigationGroup()`, `navigationParentItem()`, `navigationIcon()`, `navigationLabel()` and `navigationSort()` take Filament's signatures and assign `static::$…`, which PHP resolves to the nearest class declaring the property.
+Filament lets a setter called on a page that does not redeclare the static write `Pages\Page`'s slot, moving every page that shares it; each setter here first calls [`assertDeclaresStatic()`](../../../packages/panels/src/Concerns/RefusesUndeclaredStatics.php), which throws a `LogicException` naming the setter, the declaring class and the static to declare, because a call that moves classes it never named reads as a change to one.
+Called on a page that redeclares the static, a setter changes that page alone; called on `Pages\Page`, which declares every one, it is the deliberate base-wide call (`Page::navigationIcon()`), and `Dashboard::navigationSort()` works because `Dashboard` declares `$navigationSort`.
 A plugin that wants its pages tweaked one by one redeclares each static an application may set, and an application calls the setters once per boot from a `ConfiguresDefaults` service ([php.md](../../internals/php.md#where-a-default-lives)), never from the request path, because the value outlives the request and every kernel the process boots.
 `navigationIcon()` takes no `null`, as Filament's does, so an icon is cleared only by redeclaring the static.
-
-## Divergences
+`Resource`'s five setters share the guard ([resource.md](resource.md#a-navigation-setter-is-static-and-writes-the-statics-the-instance-getters-read)), and so do the [form-actions alignment setters](form-actions.md#a-form-actions-alignment-setter-refuses-a-page-that-does-not-declare-the-static).
 
 ### A live request is refused on a host that is none of its panel's domains
 

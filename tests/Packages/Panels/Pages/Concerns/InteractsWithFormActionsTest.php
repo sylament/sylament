@@ -3,11 +3,12 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Panels\Pages\Page;
 use Sylament\Support\Enums\Alignment;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Entity\Plant;
-use Sylament\Tests\Fixtures\Panels\Resources\Pages\CreateArticle;
+use Sylament\Tests\Fixtures\Panels\Pages\ReadingRoomPage;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\CreateCustomRowPottedPlant;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\CreateGroupedRowPottedPlant;
 use Sylament\Tests\Fixtures\Panels\Selectors;
@@ -16,7 +17,7 @@ use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 
 afterEach(function (): void {
-    CreateArticle::alignFormActionsStart();
+    Page::alignFormActionsStart();
 });
 
 it('renders no button row for a page that declares none', function (): void {
@@ -77,21 +78,40 @@ it('drives the form element and its submit button from one method name', functio
     expect($this->entityManager()->getRepository(Plant::class)->findAll())->sequence(fn($plant) => $plant->toBeRecord(name: 'Fern'));
 });
 
-it('aligns the row of every page that keeps the static, by one call on any page class', function (): void {
+it('aligns the row of every page that keeps the static, by one call on Page', function (): void {
     $this->seed($article = new Article('Draft'));
 
     expect($this->visit('/admin/articles/create')->filter(Selectors::FORM_ACTIONS . ' ' . SupportSelectors::align('start')))->toHaveCount(1);
 
-    CreateArticle::alignFormActionsEnd();
+    Page::alignFormActionsEnd();
 
     expect($this->visit('/admin/articles/create')->filter(Selectors::FORM_ACTIONS . ' ' . SupportSelectors::align('end')))->toHaveCount(1)
         ->and($this->visit("/admin/articles/{$article->id}/edit")->filter(Selectors::FORM_ACTIONS . ' ' . SupportSelectors::align('end')))->toHaveCount(1);
 
-    CreateArticle::alignFormActionsCenter();
+    Page::alignFormActionsCenter();
 
     expect($this->visit('/admin/articles/create')->filter(Selectors::FORM_ACTIONS . ' ' . SupportSelectors::align('center')))->toHaveCount(1);
 
-    CreateArticle::formActionsAlignment(Alignment::Justify);
+    Page::formActionsAlignment(Alignment::Justify);
 
     expect($this->visit('/admin/articles/create')->filter(Selectors::FORM_ACTIONS . ' ' . SupportSelectors::align('justify')))->toHaveCount(1);
+});
+
+it('refuses an alignment setter on a page that does not declare the static, naming the setter, the static and the page', function (): void {
+    try {
+        expect(fn() => ReadingRoomPage::alignFormActionsCenter())
+            ->toThrow(LogicException::class, ReadingRoomPage::class . '::alignFormActionsCenter() would write ' . Page::class . '::$formActionsAlignment and move every class sharing it; declare `public static ' . Alignment::class . '|string $formActionsAlignment` on ' . ReadingRoomPage::class . '.');
+    } finally {
+        Page::alignFormActionsStart();
+    }
+});
+
+it('takes every alignment setter on Page, the base that declares the static', function (): void {
+    Page::alignFormActionsCenter();
+
+    expect(Page::$formActionsAlignment)->toBe(Alignment::Center);
+
+    Page::formActionsAlignment(Alignment::End);
+
+    expect(Page::$formActionsAlignment)->toBe(Alignment::End);
 });

@@ -111,9 +111,9 @@ describe('the record sub-navigation', function (): void {
         $page = $this->visit("{$resourcePath}/{$key}/edit");
 
         expect($page->filter(Selectors::pageWithSubNavigation()))->toHaveCount(1)
-            ->and($page->filter(Selectors::SUB_NAVIGATION . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(static fn(Crawler $item): string => $item->text()))->toBe(["Edit Banded {$label}", "View Banded {$label}"])
+            ->and($page->filter(Selectors::SUB_NAVIGATION . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(static fn(Crawler $item): string => $item->text()))->toBe(['Edit', "View Banded {$label}"])
             ->and($page->filter(Selectors::SUB_NAVIGATION . ' a')->each(static fn(Crawler $item): ?string => $item->attr('href')))->toBe(["{$resourcePath}/{$key}/edit", "{$resourcePath}/{$key}"])
-            ->and($page)->toContainElement(Selectors::ACTIVE_SUB_NAVIGATION_ITEM, "Edit Banded {$label}");
+            ->and($page)->toContainElement(Selectors::ACTIVE_SUB_NAVIGATION_ITEM, 'pencil-square Edit');
     })->with([
         'scalar fields' => fn(): array => [new OrderLine(order: 7, line: 2, note: 'First'), '/edit-shapes/banded-order-lines', 'Order Line'],
     ]);

@@ -110,6 +110,7 @@ Each package declares its aliases as constants of a class named after it, so PHP
 | --- | --- |
 | `global-search.field` | `PanelsIconAlias::GLOBAL_SEARCH_FIELD` |
 | `pages.dashboard.navigation-item` | `PanelsIconAlias::PAGES_DASHBOARD_NAVIGATION_ITEM` |
+| `resources.pages.edit-record.navigation-item` | `PanelsIconAlias::RESOURCES_PAGES_EDIT_RECORD_NAVIGATION_ITEM` |
 | `resources.pages.manage-related-records.navigation-item` | `PanelsIconAlias::RESOURCES_PAGES_MANAGE_RELATED_RECORDS_NAVIGATION_ITEM` |
 | `sidebar.collapse-button` | `PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON` |
 | `sidebar.expand-button` | `PanelsIconAlias::SIDEBAR_EXPAND_BUTTON` |

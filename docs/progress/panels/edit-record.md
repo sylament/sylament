@@ -36,7 +36,7 @@ Its form actions and the form variant its template extends are [form-actions.md]
 | `getRedirectUrl()`'s panel arm — `resourceEditPageRedirect()` — and `getRedirectUrlParameters()` | the same | todo | — | — |
 | `authorizeAccess()` + `hydrate()` | the same two | blocked | authorization | — |
 | `shouldRegisterNavigation()`'s `canEdit()` term | the same | blocked | authorization | — |
-| `getNavigationLabel()` / `getNavigationIcon()` overrides | the same two | todo | — | [detail](#an-editrecord-in-a-band-is-labelled-by-its-class-name) |
+| [`getNavigationLabel()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) / [`getNavigationIcon()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | the same two | done | — | [semantics](#the-edit-pages-band-item-reads-edit-and-its-icon-is-an-overridable-alias) |
 | [`getTitle()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | the same | done | — | [diverges](#the-document-title-of-an-edit-page-carries-the-record-label-not-the-record-title) · [semantics](create-record.md#the-pages-texts-are-read-from-the-sylament-panels-catalogue-under-filaments-key-paths) |
 | [`getBreadcrumb()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | the same | done | — | — |
 | [`getPageClasses()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | the same | done | — | — |
@@ -49,16 +49,15 @@ Its form actions and the form variant its template extends are [form-actions.md]
 | [`getMountedActionSchemaRecord()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | `InteractsWithRecord::getMountedActionSchemaModel()` | done | — | [create-record.md](create-record.md#the-mounted-schemas-record-answers-for-the-top-frame-and-depends-on-the-seeds-laziness) |
 | `afterActionCalled()` | `InteractsWithRecord::afterActionCalled()` | skipped | — | [interacts-with-record.md](interacts-with-record.md#afteractioncalled-is-not-ported-because-the-delete-redirect-ends-the-request-first) |
 
-## Details
-
-### An `EditRecord` in a band is labelled by its class name
-
-Filament's `EditRecord` overrides `getNavigationLabel()` to *Edit* and `getNavigationIcon()` to a pencil-square alias — both exist **for** the [sub-navigation band](has-sub-navigation.md), and neither is ported.
-The band therefore labels an edit page through the inherited chain on [`Pages\Page`](page.md): `$navigationLabel`, then `$title`, then the humanized class basename — so an `EditArticle` page reads *Edit Article* in the band where Filament reads *Edit*, and carries no icon unless the page declares one.
-Declaring the two statics on the page is the whole workaround, and porting Filament's overrides (with the `view-record` pair beside them — `CreateRecord` declares neither, and `PanelsIconAlias` ships no `create-record` navigation-item constant to port) is what makes the Filament look the default.
-The gap shows only in the band: nothing else reads those methods on a resource page.
-
 ## Semantics
+
+### The edit page's band item reads Edit and its icon is an overridable alias
+
+Filament's `EditRecord` answers *Edit* from `getNavigationLabel()` and a pencil-square from `getNavigationIcon()`, both read only by the [sub-navigation band](has-sub-navigation.md), and ours answer the same.
+The label is `$navigationLabel` when it is filled, else the `resources.pages.edit_record.navigation_label` message, so `$title` alone no longer relabels the item: a page titled *Revise* still reads *Edit* in the band.
+The icon is `$navigationIcon`, else the alias registered under `PanelsIconAlias::RESOURCES_PAGES_EDIT_RECORD_NAVIGATION_ITEM` = `resources.pages.edit-record.navigation-item` — Filament's constant name with [the `panels::` prefix dropped](../renames.md#renames), like every other alias here — falling back to `heroicons:pencil-square`, the outline glyph Filament's `Heroicon::OutlinedPencilSquare` names.
+The icon is a closure that resolves the alias through an injected `IconManager` at render time, as [`ManageRelatedRecords`](manage-related-records.md#the-navigation-label-and-icon-drop-their-related-resource-arms) does, so an alias registered after the page class loads still wins.
+`CreateRecord` declares neither, and `PanelsIconAlias` ships no `create-record` navigation-item constant, because Filament has none.
 
 ### The save ladder runs Filament's hooks in Filament's order
 

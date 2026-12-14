@@ -12,6 +12,8 @@ class PanelsIconAlias
 
     public const string PAGES_DASHBOARD_NAVIGATION_ITEM = 'pages.dashboard.navigation-item';
 
+    public const string RESOURCES_PAGES_EDIT_RECORD_NAVIGATION_ITEM = 'resources.pages.edit-record.navigation-item';
+
     public const string RESOURCES_PAGES_MANAGE_RELATED_RECORDS_NAVIGATION_ITEM = 'resources.pages.manage-related-records.navigation-item';
 
     public const string SIDEBAR_COLLAPSE_BUTTON = 'sidebar.collapse-button';

@@ -74,7 +74,7 @@ it("draws the band at the page's own position over its panel's, and at the start
 
 it("refuses to list a resource page in a plain page's band, and to link a page while built outside any panel", function (): void {
     expect(fn(): array => new BandedPlainPage()->generateNavigationItems([EditBandedArticle::class]))
-        ->toThrow(LogicException::class, 'The page [' . BandedPlainPage::class . '] lists the resource page [' . EditBandedArticle::class . '] in its sub-navigation')
+        ->toThrow(LogicException::class, 'The page [' . BandedPlainPage::class . '] lists the resource page [' . EditBandedArticle::class . '] in its sub-navigation, but resource sub-navigation lands with the record pages.')
         ->and(fn(): array => new BandedPlainPage()->generateNavigationItems([TopBandedPlainPage::class]))
         ->toThrow(LogicException::class, 'The page [' . BandedPlainPage::class . '] builds sub-navigation outside any panel, so the route of [' . TopBandedPlainPage::class . '] cannot be generated.');
 });
@@ -85,13 +85,14 @@ describe('on a record page', function (): void {
 
         $band = $this->visit("/navigation-band/banded-articles/{$article->id}/edit")->filter(Selectors::SUB_NAVIGATION . ' a')->each(fn(Crawler $item): array => [
             $item->filter(Selectors::NAVIGATION_ITEM_LABEL)->text(),
+            $item->filter('svg')->text(),
             $item->attr('href'),
             $item->attr('aria-current'),
         ]);
 
         expect($band)->toBe([
-            ['Edit Banded Article', "/navigation-band/banded-articles/{$article->id}/edit", 'page'],
-            ['Edit Top Banded Article', "/navigation-band/top-banded-articles/{$article->id}/edit", null],
+            ['Edit', 'pencil-square', "/navigation-band/banded-articles/{$article->id}/edit", 'page'],
+            ['Edit', 'pencil-square', "/navigation-band/top-banded-articles/{$article->id}/edit", null],
         ]);
     });
 

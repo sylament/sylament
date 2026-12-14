@@ -10,6 +10,8 @@ A key the query lacks answers 404.
 A save writes the record in place, sends a "Saved" notification and keeps the user on the page.
 The resource's relation managers draw below the form, as [Relation managers](relation-managers.md#registering-relation-managers-on-a-resource) explains.
 A record band can list the page, as [Sub-navigation](sub-navigation.md#adding-sub-navigation-to-a-resources-record-pages) explains.
+In its resource's sub-navigation, the edit page's item reads Edit, or its `$navigationLabel`.
+Its icon is `$navigationIcon`, else the `resources.pages.edit-record.navigation-item` alias, as [Icons](../styling/icons.md#aliases-of-the-panels-package) explains.
 The page takes part in the alert that warns about unsaved changes, as [Pages](pages.md#warning-about-unsaved-changes) explains.
 
 `make:sylament-resource` writes the edit page beside the resource and its list and create pages, and [Resources](resources.md) explains the command's options:

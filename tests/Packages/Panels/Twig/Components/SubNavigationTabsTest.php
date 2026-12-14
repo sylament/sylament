@@ -31,7 +31,7 @@ it("marks the tab of the page shown as the current page, and no other", function
 
     $tabs = $this->visit("/navigation-band/top-banded-articles/{$article->id}/edit")->filter(Selectors::SUB_NAVIGATION_TABS . ' a')->each(fn(Crawler $tab): array => [$tab->text(), $tab->attr('aria-current')]);
 
-    expect($tabs)->toBe([['Edit Top Banded Article', 'page'], ['Notes', null]]);
+    expect($tabs)->toBe([['pencil-squareEdit', 'page'], ['pencil-squareNotes', null]]);
 });
 
 it("leaves a group's tab plain while it holds no page shown", function (): void {

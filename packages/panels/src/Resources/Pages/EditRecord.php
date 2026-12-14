@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Resources\Pages;
 
+use BackedEnum;
 use Closure;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
@@ -17,17 +18,21 @@ use Sylament\Notifications\Notification;
 use Sylament\Panels\Pages\Concerns\HasUnsavedDataChangesAlert;
 use Sylament\Panels\Resources\Pages\Concerns\HasRelationManagers;
 use Sylament\Panels\Resources\Pages\Concerns\InteractsWithRecord;
+use Sylament\Panels\Twig\PanelsIconAlias;
 use Sylament\Schemas\Components\EmbeddedSchema;
 use Sylament\Schemas\Schema;
 use Sylament\Support\Enums\Operation;
 use Sylament\Support\Exceptions\Halt;
+use Sylament\Support\Icons\IconManager;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Twig\Markup;
 
 use function Sylament\Support\blank;
+use function Sylament\Support\filled;
 
 abstract class EditRecord extends Page
 {
@@ -261,6 +266,19 @@ abstract class EditRecord extends Page
         }
 
         return $this->getRecord();
+    }
+
+    public static function getNavigationLabel(): string|TranslatableInterface
+    {
+        return filled(static::$navigationLabel)
+            ? static::$navigationLabel
+            : new TranslatableMessage('resources.pages.edit_record.navigation_label', [], 'sylament-panels');
+    }
+
+    public static function getNavigationIcon(): string|BackedEnum|Markup|Closure|null
+    {
+        return static::$navigationIcon
+            ?? static fn(IconManager $icons): string|BackedEnum|Markup => $icons->resolve(PanelsIconAlias::RESOURCES_PAGES_EDIT_RECORD_NAVIGATION_ITEM) ?? 'heroicons:pencil-square';
     }
 
     public function getTitle(): string|Markup

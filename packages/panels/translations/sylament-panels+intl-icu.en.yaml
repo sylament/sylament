@@ -54,6 +54,7 @@ resources:
                         label: 'Cancel'
                     save:
                         label: 'Save'
+            navigation_label: 'Edit'
             notifications:
                 saved:
                     title: 'Saved'

@@ -14,5 +14,7 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 #[AsLiveComponent]
 final class ViewBandedOrderLine extends EditRecord
 {
+    protected static ?string $navigationLabel = 'View Banded Order Line';
+
     protected static string $resource = BandedOrderLineResource::class;
 }

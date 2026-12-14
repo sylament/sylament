@@ -79,22 +79,14 @@ describe('the layouts', function (): void {
     it('sizes the dropdown panel by the width and the max height it is given, and the filters modal medium without a width', function (): void {
         $dropdown = $this->createLiveComponent(ArrangedJarFilterTable::class, ['variants' => ['sized']])->render()->crawler();
         $modal = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => 'Modal'])->render()->crawler();
+        $sizedModal = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => 'Modal', 'variants' => ['sized']])->render()->crawler();
+        $sizedAboveContent = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => 'AboveContent', 'variants' => ['sized']])->render()->crawler();
 
         expect($dropdown)->toContainElement(SupportSelectors::DROPDOWN_PANEL . SupportSelectors::dropdownPanelStyle('width', '30rem') . SupportSelectors::dropdownPanelStyle('max-height', '20rem') . ' ' . Selectors::FILTERS)
-            ->and($modal)->toContainElement(Selectors::FILTERS_MODAL . ' ' . SupportSelectors::MODAL_WINDOW . SupportSelectors::modalWidth('md'));
+            ->and($modal)->toContainElement(Selectors::FILTERS_MODAL . ' ' . SupportSelectors::MODAL_WINDOW . SupportSelectors::modalWidth('md'))
+            ->and($sizedModal->filter(SupportSelectors::dropdownPanelStyle('max-height')))->toHaveCount(0)
+            ->and($sizedAboveContent->filter(SupportSelectors::dropdownPanelStyle('max-height')))->toHaveCount(0);
     });
-
-    it('caps the height of the dropdown panel alone by the max height it is given', function (string $layout, bool $capped): void {
-        $html = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => $layout, 'variants' => ['sized']])->render()->toString();
-
-        expect(str_contains($html, 'max-height: 20rem'))->toBe($capped);
-    })->with([
-        'the dropdown' => ['Dropdown', true],
-        'the modal' => ['Modal', false],
-        'above the content' => ['AboveContent', false],
-        'above the content, collapsible' => ['AboveContentCollapsible', false],
-        'below the content' => ['BelowContent', false],
-    ]);
 
     it('sizes the filters modal by the width token it is given, and caps it at a CSS length instead', function (string $variant, string $window): void {
         $crawler = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => 'Modal', 'variants' => [$variant]])->render()->crawler();

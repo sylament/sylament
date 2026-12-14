@@ -232,14 +232,13 @@ Click the funnel button, tick Published and click Apply filters, and the table l
 The preview binds the table to the blog's posts.
 
 `FiltersLayout::Hidden` draws no button and no form, while the filters still narrow the rows with their defaults and show their chips.
+A chip keeps its remove button, and a filter the user removes there cannot be applied again, since the layout draws no form.
+Return the chip from `indicateUsing()` as an `Indicator` with `removable(false)` to keep the filter applied.
 The example ticks Published by default, so the table lists the six published posts under the chip "Published".
 
 <Example name="tables/filters/layout-hidden" record="Post" />
 
 The preview binds the table to the blog's posts.
-
-A chip keeps its remove button, and a filter the user removes there cannot be applied again, since the layout draws no form.
-Return the chip from `indicateUsing()` as an `Indicator` with `removable(false)` to keep the filter applied.
 
 ## Showing a toggle in place of the checkbox
 

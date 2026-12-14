@@ -67,7 +67,7 @@ Only [`make:sylament-column`](makers.md) is ported, and the app-level stub overr
 
 ### An alias resolves where its icon is chosen
 
-A template reads an alias where the markup renders the icon: the table partial for the sort chevrons, the group header's collapse button, the reorder handle, the empty state and the collapsible above-content filters' funnel, the [`SearchField`](../../../packages/tables/templates/components/SearchField/index.html.twig) component for `SEARCH_FIELD`, and the column manager's item list for its own reorder handle.
+A template reads an alias where the markup renders the icon: the table partial for the sort chevrons, the group header's collapse button, the reorder handle and the empty state, the [`SearchField`](../../../packages/tables/templates/components/SearchField/index.html.twig) component for `SEARCH_FIELD`, and the column manager's item list for its own reorder handle.
 PHP reads the rest, because the icon is chosen before any template runs: the filter, remove-all-filters, column-manager, grouping and reorder triggers are `Action` objects whose icon is set where the action is built ([`HasFilters`](../../../packages/tables/src/Table/Concerns/HasFilters.php), [`HasColumnManager`](column-manager.md), [`CanGroupRecords`](grouping.md), [`CanReorderRecords`](../../../packages/tables/src/Table/Concerns/CanReorderRecords.php)), and [`IconColumn`](icon-column.md)'s `getTrueIcon()` / `getFalseIcon()` resolve the boolean pair through the icon manager because the fallback has to yield to a `trueIcon()` the caller set.
 Either way the alias is overridable end to end.
 

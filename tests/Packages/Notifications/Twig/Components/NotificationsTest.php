@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 use Sylament\Notifications\Delivery\SessionNotifications;
 use Sylament\Notifications\Notification;
+use Sylament\Notifications\Twig\Components\Notifications;
 use Sylament\Support\Enums\Alignment;
 use Sylament\Support\Enums\VerticalAlignment;
 use Sylament\Tests\Fixtures\Notifications\NotificationsPageController;
 use Sylament\Tests\Fixtures\Notifications\Selectors;
 use Symfony\Component\DomCrawler\Crawler;
 use Twig\Environment;
+use Twig\Error\RuntimeError;
 
 it('renders a polite live region that takes the toasts a live request delivers', function (): void {
     $this->startSessionRequest();
@@ -38,6 +40,67 @@ it('starts the stack at the top unless given a vertical alignment, as an enum or
         ->toContainElement(Selectors::verticallyAligned('end'))
         ->and($this->renderTwigComponent('SylamentNotifications:Notifications', ['verticalAlignment' => 'center'])->crawler())
         ->toContainElement(Selectors::verticallyAligned('center'));
+});
+
+it('refuses a placement string that is no case of its enum, naming it', function (string $prop, string $enum): void {
+    $this->startSessionRequest();
+
+    expect(fn() => $this->renderTwigComponent('SylamentNotifications:Notifications', [$prop => 'bogus']))
+        ->toThrow(static function (RuntimeError $error) use ($enum): void {
+            expect($error->getPrevious())->toBeInstanceOf(ValueError::class)
+                ->and($error->getPrevious()?->getMessage())->toBe('"bogus" is not a valid backing value for enum ' . $enum);
+        });
+})->with([
+    'alignment' => ['alignment', Alignment::class],
+    'verticalAlignment' => ['verticalAlignment', VerticalAlignment::class],
+]);
+
+it('refuses the justify and between alignments, which no style places', function (Alignment|string $alignment, string $value): void {
+    $this->startSessionRequest();
+
+    expect(fn() => $this->renderTwigComponent('SylamentNotifications:Notifications', ['alignment' => $alignment]))
+        ->toThrow(static function (RuntimeError $error) use ($value): void {
+            expect($error->getPrevious())->toBeInstanceOf(InvalidArgumentException::class)
+                ->and($error->getPrevious()?->getMessage())->toBe(sprintf('The notifications stack is placed by start, left, center, end or right, got "%s".', $value));
+        });
+})->with([
+    'justify case' => [Alignment::Justify, 'justify'],
+    'justify string' => ['justify', 'justify'],
+    'between case' => [Alignment::Between, 'between'],
+    'between string' => ['between', 'between'],
+]);
+
+it("places every stack by the statics, which a tag's own props override", function (): void {
+    $this->startSessionRequest();
+
+    try {
+        Notifications::alignment(Alignment::Left);
+        Notifications::verticalAlignment(VerticalAlignment::End);
+
+        expect($this->renderTwigComponent('SylamentNotifications:Notifications')->crawler())
+            ->toContainElement(Selectors::aligned('left'))
+            ->toContainElement(Selectors::verticallyAligned('end'))
+            ->and($this->renderTwigComponent('SylamentNotifications:Notifications', ['alignment' => 'center', 'verticalAlignment' => 'center'])->crawler())
+            ->toContainElement(Selectors::aligned('center'))
+            ->toContainElement(Selectors::verticallyAligned('center'));
+    } finally {
+        Notifications::alignment(Alignment::Right);
+        Notifications::verticalAlignment(VerticalAlignment::Start);
+    }
+});
+
+it("places a panel page's stack by the statics", function (): void {
+    try {
+        Notifications::alignment(Alignment::Left);
+        Notifications::verticalAlignment(VerticalAlignment::End);
+
+        expect($this->visit('/admin/articles'))
+            ->toContainElement(Selectors::aligned('left'))
+            ->toContainElement(Selectors::verticallyAligned('end'));
+    } finally {
+        Notifications::alignment(Alignment::Right);
+        Notifications::verticalAlignment(VerticalAlignment::Start);
+    }
 });
 
 it('renders the toasts sent before the page renders, once however often the page renders the stack', function (): void {

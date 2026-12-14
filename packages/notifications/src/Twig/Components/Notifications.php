@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Notifications\Twig\Components;
 
+use InvalidArgumentException;
 use Sylament\Notifications\Delivery\SessionNotifications;
 use Sylament\Notifications\Notification;
 use Sylament\Support\Enums\Alignment;
@@ -16,9 +17,13 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 )]
 class Notifications
 {
-    public string $alignment = 'right';
+    public static Alignment $alignment = Alignment::Right;
 
-    public string $verticalAlignment = 'start';
+    public static VerticalAlignment $verticalAlignment = VerticalAlignment::Start;
+
+    protected ?Alignment $alignmentOverride = null;
+
+    protected ?VerticalAlignment $verticalAlignmentOverride = null;
 
     public function __construct(
         private readonly SessionNotifications $sessionNotifications,
@@ -27,12 +32,38 @@ class Notifications
     public function mount(Alignment|string|null $alignment = null, VerticalAlignment|string|null $verticalAlignment = null): void
     {
         if ($alignment !== null) {
-            $this->alignment = $alignment instanceof Alignment ? $alignment->value : $alignment;
+            $alignment = $alignment instanceof Alignment ? $alignment : Alignment::from($alignment);
+
+            if (in_array($alignment, [Alignment::Justify, Alignment::Between], true)) {
+                throw new InvalidArgumentException(sprintf('The notifications stack is placed by start, left, center, end or right, got "%s".', $alignment->value));
+            }
+
+            $this->alignmentOverride = $alignment;
         }
 
         if ($verticalAlignment !== null) {
-            $this->verticalAlignment = $verticalAlignment instanceof VerticalAlignment ? $verticalAlignment->value : $verticalAlignment;
+            $this->verticalAlignmentOverride = $verticalAlignment instanceof VerticalAlignment ? $verticalAlignment : VerticalAlignment::from($verticalAlignment);
         }
+    }
+
+    public static function alignment(Alignment $alignment): void
+    {
+        static::$alignment = $alignment;
+    }
+
+    public static function verticalAlignment(VerticalAlignment $alignment): void
+    {
+        static::$verticalAlignment = $alignment;
+    }
+
+    public function getAlignment(): Alignment
+    {
+        return $this->alignmentOverride ?? static::$alignment;
+    }
+
+    public function getVerticalAlignment(): VerticalAlignment
+    {
+        return $this->verticalAlignmentOverride ?? static::$verticalAlignment;
     }
 
     /**

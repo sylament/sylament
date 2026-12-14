@@ -4,7 +4,7 @@
 
 <div
     {{ attributes.defaults({
-        class: sy_classes('sy sy-no', 'sy-align-' ~ this.alignment, 'sy-vertical-align-' ~ this.verticalAlignment),
+        class: sy_classes('sy sy-no', 'sy-align-' ~ this.getAlignment().value, 'sy-vertical-align-' ~ this.getVerticalAlignment().value),
         role: 'status',
         'aria-atomic': 'false',
         ...stackStimulus,

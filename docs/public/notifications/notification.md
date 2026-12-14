@@ -42,10 +42,17 @@ For a visitor who has a session, reading it makes Symfony send the page as priva
 > A Live Component action that sends a notification on a page without the tag loses it, with no error.
 > A notification sent by a controller waits in the session until a page with the tag renders.
 
+`Notifications::alignment()` and `Notifications::verticalAlignment()` set the default placement of every stack, the one a panel draws included, from an `Alignment` and a `VerticalAlignment` case.
+The `alignment` and `verticalAlignment` props of a tag override the default for that tag.
+Call them in a service that implements `ConfiguresDefaults`, as [Global settings](../support/global-settings.md) explains.
+The example moves every stack to the bottom left of the page.
+
+<Example name="notifications/notification/placement" no-preview />
+
 | Prop | What it does |
 | --- | --- |
-| `alignment` | Sets the stack's side of the page as `Alignment::Start`, `Left`, `Center`, `End` or `Right`, or their strings. The default is `'right'` |
-| `verticalAlignment` | Sets where the stack sits, as `VerticalAlignment::Start` for the top, `Center` for the middle and `End` for the bottom, or their strings. The default is `'start'` |
+| `alignment` | Sets the stack's side of the page as `Alignment::Start`, `Left`, `Center`, `End` or `Right`, or their strings. The default is `'right'`, which `Notifications::alignment()` changes. In a right-to-left page, `left` and `right` swap sides with the rest of the page |
+| `verticalAlignment` | Sets where the stack sits, as `VerticalAlignment::Start` for the top, `Center` for the middle and `End` for the bottom, or their strings. The default is `'start'`, which `Notifications::verticalAlignment()` changes |
 
 ## Setting the status
 

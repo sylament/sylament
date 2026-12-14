@@ -22,10 +22,10 @@ Toast HTML has one renderer (Twig), the DOM is the only client-side state, and a
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [The container — `role="status"`, `aria-atomic="false"`, `sy-no`](../../../packages/notifications/templates/components/Notifications/index.html.twig) | [`notifications.blade.php`](../../../vendor/filament/notifications/resources/views/notifications.blade.php) | done | — | — |
-| [`alignment` prop → `sy-align-*`](../../../packages/notifications/src/Twig/Components/Notifications.php) | [`static $alignment` / `alignment()`](../../../vendor/filament/notifications/src/Livewire/Notifications.php) | done | — | [diverges](#stack-placement-is-tag-props-not-livewire-statics) |
+| [`alignment` prop → `sy-align-*`](../../../packages/notifications/src/Twig/Components/Notifications.php) | [`static $alignment` / `alignment()`](../../../vendor/filament/notifications/src/Livewire/Notifications.php) | done | — | [diverges](#stack-placement-is-tag-props-not-livewire-statics) · [diverges](#the-stack-rejects-justify-and-between) · [semantics](#left-and-right-follow-the-pages-direction-as-start-and-end-do) |
 | [`verticalAlignment` prop → `sy-vertical-align-*`](../../../packages/notifications/src/Twig/Components/Notifications.php) | [`static $verticalAlignment` / `verticalAlignment()`](../../../vendor/filament/notifications/src/Livewire/Notifications.php) | done | — | [diverges](#stack-placement-is-tag-props-not-livewire-statics) |
-| `Notifications::alignment()` / `verticalAlignment()` as the stack's process-wide default | [`static $alignment` / `alignment()`, `static $verticalAlignment` / `verticalAlignment()`](../../../vendor/filament/notifications/src/Livewire/Notifications.php) | todo | — | [detail](#the-placement-statics-wait-beside-the-tag-props) |
-| [Container styles (`.sy-no`, the six placement variants)](../../../packages/notifications/assets/src/styles/components/notification.css) | [`resources/css/notifications.css`](../../../vendor/filament/notifications/resources/css/notifications.css) | done | — | — |
+| [`Notifications::alignment()` / `verticalAlignment()` as the stack's process-wide default](../../../packages/notifications/src/Twig/Components/Notifications.php) | [`static $alignment` / `alignment()`, `static $verticalAlignment` / `verticalAlignment()`](../../../vendor/filament/notifications/src/Livewire/Notifications.php) | done | — | [diverges](#stack-placement-is-tag-props-not-livewire-statics) |
+| [Container styles (`.sy-no`, the six placement variants)](../../../packages/notifications/assets/src/styles/components/notification.css) | [`resources/css/notifications.css`](../../../vendor/filament/notifications/resources/css/notifications.css) | done | — | [semantics](#left-and-right-follow-the-pages-direction-as-start-and-end-do) |
 | [Page-load delivery — `getFlashed()` renders the flashed toasts inline](../../../packages/notifications/src/Twig/Components/Notifications.php) | [`mount()` → `pullNotificationsFromSession()`](../../../vendor/filament/notifications/src/Livewire/Notifications.php) | done | — | [semantics](#the-first-reader-of-the-flash-wins-and-both-readers-are-idempotent) |
 | [Live delivery — the stack controller appends the event's HTML](../../../packages/notifications/assets/src/controllers/notifications_controller.ts) | [`#[On('notificationsSent')]` re-request](../../../vendor/filament/notifications/src/Livewire/Notifications.php) | done | — | [diverges](#live-delivery-appends-server-rendered-html-instead-of-re-requesting-the-stack) |
 | `removeNotification()` (`#[On('notificationClosed')]`) / `removeNotifications()` (`#[On('notificationsClosed')]`) | [`Livewire/Notifications.php`](../../../vendor/filament/notifications/src/Livewire/Notifications.php) | skipped | — | [diverges](#a-toast-closes-client-side-and-is-never-re-rendered) |
@@ -56,12 +56,6 @@ Filament's stack subscribes to the authenticated user's private Echo channel: `g
 **Next step:** none until the broadcast delivery arm is built — the whole group lands with it, and the Symfony-side transport is Mercure rather than Echo.
 `authGuard()` is deferred with the group rather than ported early: a guard name is meaningless without the channel it selects a user for.
 
-### The placement statics wait beside the tag props
-
-Filament's `Notifications::alignment()` and `verticalAlignment()` set the stack's placement for the whole process, from a service provider.
-**Next step:** port them as Filament's statics beside the [tag props](#stack-placement-is-tag-props-not-livewire-statics), as the default a prop the tag leaves out falls back to, so a panel's stack moves without a `Document` override.
-An application will call them once per kernel boot, from a [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service or a bundle's `boot()`, never from the request path, because a worker keeps the value for every later request ([where a default lives](../../internals/php.md#where-a-default-lives)).
-
 ## Semantics
 
 ### The first reader of the flash wins, and both readers are idempotent
@@ -72,17 +66,29 @@ So whichever runs first in a given request takes everything, and any later reade
 Filament reaches the same outcome because its mailbox's `pull()` consumes the entries it returns, and keys a Livewire response's entries by batch for the stack's follow-up pull; here it falls out of the flash bag's own semantics, with no batch to keep in sync.
 A live notification reaches only the first connected stack, as Filament pulls through one host, so two tags show it once on a live request as on a page load.
 
+### Left and right follow the page's direction, as start and end do
+
+`left` and `right` place the stack at the inline start and end, as Filament's do, so a right-to-left page mirrors them with the rest of the layout, and the toast's entry slide mirrors with it.
+
 ## Divergences
 
 ### Stack placement is tag props, not Livewire statics
 
 Filament configures the stack through three static setters called from a service provider — `Notifications::alignment(Alignment::Center)`, `verticalAlignment(...)`, `authGuard(...)` — because a Livewire component is mounted by name with no place for arguments.
-Sylament's stack is a Twig tag, so the two placement settings are **props**: `<twig:SylamentNotifications:Notifications :alignment="'center'" :verticalAlignment="'end'" />`, each accepting the support enum ([`Alignment`](../../../packages/support/src/Enums/Alignment.php), [`VerticalAlignment`](../support/vertical-alignment.md)) or its string value, and each defaulting to Filament's default (`right` / `start` — a top-right stack).
+Sylament's stack is a Twig tag, so the two placement settings are **props**: `<twig:SylamentNotifications:Notifications :alignment="'center'" :verticalAlignment="'end'" />`, each accepting the support enum ([`Alignment`](../../../packages/support/src/Enums/Alignment.php), [`VerticalAlignment`](../support/vertical-alignment.md)) or one of its string values, any other string throwing, and each defaulting to Filament's default (`right` / `start` — a top-right stack).
 
 Configuration therefore lives in the layout, which is the file the tag is in anyway, and nothing has to run at boot for a placement to take effect.
-Filament's two statics [wait to port](#the-placement-statics-wait-beside-the-tag-props) as the props' process-wide default, which the tag overrides.
+Filament's two statics are the props' process-wide default, which the tag overrides.
+The component's `getAlignment()` and `getVerticalAlignment()` return the tag's own value or else the static, and the template reads them, because PHP forbids a static and an instance property of one name, so the props' values live in protected `$alignmentOverride` and `$verticalAlignmentOverride`.
+An application sets the statics once per kernel boot, from a [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service or a bundle's `boot()`, never from the request path, because a worker keeps the value for every later request ([where a default lives](../../internals/php.md#where-a-default-lives)).
 The enums and their values are Filament's, and the emitted `sy-align-*` / `sy-vertical-align-*` classes are Filament's `fi-align-*` / `fi-vertical-align-*` under the `fi-*` → `sy-*` class rename.
 `authGuard()` is not a placement setting and is [deferred with the broadcast arm](#the-broadcast-channel-arrives-with-the-broadcast-arm) instead.
+
+### The stack rejects justify and between
+
+Filament's `Alignment` has `Justify` and `Between` cases, and its stack takes any `Alignment` through the static setter, but its [container styles](../../../vendor/filament/notifications/resources/css/notifications.css) place the stack for start, left, center, end and right only, so the other two draw nothing and the stack sits where `start` puts it.
+The tag's `alignment` prop throws an `InvalidArgumentException` naming the value for either, as an enum case or a string, because a setting that changes nothing reads as done.
+The static `alignment()` setter stays as Filament has it and accepts every case.
 
 ### The stack holds no server-side collection, so Filament's `Collection` is not ported
 

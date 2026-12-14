@@ -470,6 +470,7 @@ No configuration tree supplies one either: a panel is configured through its own
 `getNavigation()` buckets items by their translated group, so the translated text is a group's identity, as Filament's `__()`-translated group is, and two groups that translate to one text merge; a registered group's array key is the identity a user keeps stable across locales.
 `getNavigationGroups()` answers a bare message as its translation, so its return is Filament's `array<string | int, NavigationGroup | string>`; a `NavigationGroup` comes back as registered, answering translated text from `getLabel()`, and the getter is the registration-time surface [`getNavigation()` reads](#navigation-is-assembled-on-the-panel-not-by-a-navigationmanager).
 A panel built with `new` has no translator, so a message throws a `LogicException` naming the class, while a string renders as it is.
+A closure answering a `Markup` for the suffix is a `TypeError`, as strict types make it; Filament's coerces it to an escaped string.
 
 ### The catalogue is found by the bundle's translations directory and holds the texts panels renders
 

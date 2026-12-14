@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Sylament\Tables\Contracts\InteractsWithTable;
+use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Tables\SearchableLarderTable;
@@ -39,9 +41,15 @@ describe('the search fields', function (): void {
         'milliseconds' => [[], null, '750ms', 'Search', 'debounce(750)'],
         'seconds' => [[], null, '1s', 'Search', 'debounce(1000)'],
         'a bare number, read as milliseconds' => [[], null, '250', 'Search', 'debounce(250)'],
-        'a duration it cannot read' => [[], null, 'soon', 'Search', 'debounce(500)'],
         'searchOnBlur()' => [['onBlur'], null, '1s', 'Search', 'on(change)'],
     ]);
+
+    it('refuses a debounce that is no duration, naming it', function (): void {
+        $table = Table::make($this->createStub(InteractsWithTable::class))->searchDebounce('soon');
+
+        expect(fn(): int => $table->getSearchDebounceMilliseconds())
+            ->toThrow(InvalidArgumentException::class, "The debounce [soon] is no duration: write milliseconds (500, '500ms') or seconds ('1s').");
+    });
 
     it("adds a row of inputs, each named for its column and holding its term as typed, while a column the developer shows is searchable on its own input", function (): void {
         $this->seed(new Larder('Red Lamp'));

@@ -46,7 +46,9 @@ readonly class DefaultGlobalSearchProvider implements GlobalSearchProvider
                 continue;
             }
 
-            $builder->category($resource->getPluralRecordLabel(), $results);
+            $label = $resource->getPluralRecordLabel();
+
+            $builder->category($label, [...($builder->getCategories()[$label] ?? []), ...$results]);
         }
 
         return $builder;

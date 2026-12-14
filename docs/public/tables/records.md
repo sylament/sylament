@@ -169,7 +169,7 @@ The preview binds the table to the blog's posts.
 
 | Method | What it does |
 | --- | --- |
-| `searchDebounce()` | Sets how long the box waits after the last keystroke, written `'500ms'` or `'1s'`, with `'500ms'` the default. It also sets the field of each column's own search |
+| `searchDebounce()` | Sets how long the box waits after the last keystroke, written `'500ms'` or `'1s'`, with `'500ms'` the default, and any other text throws an `InvalidArgumentException`. It also sets the field of each column's own search |
 | `searchOnBlur()` | Searches when a changed text leaves the box or the user presses Enter, in place of while the user types. `searchDebounce()` then has no effect |
 
 ## Splitting the search into words

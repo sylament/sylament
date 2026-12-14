@@ -8,7 +8,7 @@ A resource takes part once it sets `$recordTitleAttribute`, which [Resources](re
 
 The field opens the end group of the topbar, before the user menu.
 On a panel without a topbar, which [Layout](layout.md#hiding-the-topbar) explains, it sits under the header of the sidebar.
-It appears while the panel has global search on and at least one of its resources can be searched, whichever provider answers.
+It appears while the panel has global search on and either at least one of its resources can be searched or it has a provider of your own.
 In a panel with [SPA mode](spa-mode.md) on, the field keeps its term and its results across a visit.
 
 While the search shows its results panel, Down in the field moves to the first result.
@@ -17,6 +17,7 @@ Escape closes the panel, and so does a click outside the field and its results.
 
 The field searches as the user types, once they pause, and it searches nothing for a blank term.
 The results panel lists a category for each resource that found something, headed by the resource's plural record label, which [Resources](resources.md#labeling-the-records) explains.
+Resources that share a plural label share one category, which lists the hits of each.
 Each result links to a page and shows its title and details, with its actions under them.
 When nothing matches, the panel says "No search results found."
 The example searches the posts by title: `symfony` finds the three posts whose title holds it, under the heading "Posts".
@@ -59,7 +60,7 @@ The example adds the year of publication to each title: `symfony` shows "Getting
 `globalSearchKeyBindings()` sets the keys that move focus to the search field from anywhere on the page.
 A binding joins modifiers and one key with `+`, and its case is ignored.
 The modifiers are `ctrl` or `control`, `alt` or `option`, `shift`, `command` or `meta`, and `mod`, which is Command on an Apple platform and Control elsewhere.
-The pressed modifiers must match the binding's exactly.
+The pressed modifiers must match the binding's exactly, save Shift for a symbol such as `?`, which the key already spells.
 While a modal that does not hold the field is open, the binding does nothing.
 Give a binding a modifier, since the document hears its key while the user types in any other field too.
 
@@ -124,6 +125,8 @@ The example turns it off for the vault panel.
 `getGlobalSearchResultActions()` returns the actions a result draws as small links under it.
 Each action is bound to the hit's record unless it holds one of its own, and a hidden action is left out.
 Give each action a `url()`, which [Action features](../actions/actions.md#opening-a-url) explains.
+A `dispatch()` also works, which [Action features](../actions/actions.md#dispatching-a-live-component-event) explains, since the search mounts no action.
+An action with neither throws a `LogicException` when its result is built.
 The example adds an Open link under each post that leads to its page on `example.com`.
 
 <Example name="panels/global-search/actions" page="index" />
@@ -172,6 +175,7 @@ The example forces the lowercase comparison on every database.
 
 `globalSearchDebounce()` sets how long the field waits after the last keystroke before it searches, `500ms` by default.
 It takes a number followed by `ms` or `s`, and a number alone counts as milliseconds.
+Any other text throws an `InvalidArgumentException`.
 `null` restores the default.
 The example makes the field wait one second.
 
@@ -182,6 +186,7 @@ The example makes the field wait one second.
 A global search provider is a class that implements `GlobalSearchProvider` and answers a term with the results to show.
 It replaces the default provider, which searches the resources, so the field then shows only what your provider returns.
 Symfony's autoconfiguration tags the class, and a provider registered without it takes the `SylamentPanelsBundle::GLOBAL_SEARCH_PROVIDER_TAG` tag.
+A provider class that is no registered service throws when a page of the panel renders.
 
 `getResults()` receives the trimmed term, never blank, and returns a `GlobalSearchResults` or `null`.
 `null` shows no results panel at all.

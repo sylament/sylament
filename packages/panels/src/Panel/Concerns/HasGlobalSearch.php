@@ -6,8 +6,11 @@ namespace Sylament\Panels\Panel\Concerns;
 
 use Closure;
 use InvalidArgumentException;
+use LogicException;
+use Sylament\Panels\GlobalSearch\GlobalSearchProviderRegistry;
 use Sylament\Panels\GlobalSearch\Providers\Contracts\GlobalSearchProvider;
 use Sylament\Panels\GlobalSearch\Providers\DefaultGlobalSearchProvider;
+use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 trait HasGlobalSearch
@@ -25,6 +28,14 @@ trait HasGlobalSearch
     protected string|bool $globalSearchProvider = true;
 
     protected string|TranslatableInterface|Closure|null $globalSearchFieldSuffix = null;
+
+    private ?GlobalSearchProviderRegistry $globalSearchProviderRegistry = null;
+
+    #[Required]
+    public function setGlobalSearchProviderRegistry(GlobalSearchProviderRegistry $globalSearchProviderRegistry): void
+    {
+        $this->globalSearchProviderRegistry = $globalSearchProviderRegistry;
+    }
 
     /**
      * @param class-string|bool $provider
@@ -72,12 +83,14 @@ trait HasGlobalSearch
     /**
      * The debounce as ux-live-component's `debounce(N)` modifier wants it —
      * Filament's duration strings (`500ms`, `1s`, bare numbers) translated,
-     * anything unparseable falling back to 500.
+     * anything else refused.
      */
     public function getGlobalSearchDebounceMilliseconds(): int
     {
-        if (preg_match('/^(\d+(?:\.\d+)?)\s*(ms|s)?$/', mb_trim($this->getGlobalSearchDebounce()), $matches) !== 1) {
-            return 500;
+        $debounce = $this->getGlobalSearchDebounce();
+
+        if (preg_match('/^(\d+(?:\.\d+)?)\s*(ms|s)?$/', mb_trim($debounce), $matches) !== 1) {
+            throw new InvalidArgumentException(sprintf("The debounce [%s] is no duration: write milliseconds (500, '500ms') or seconds ('1s').", $debounce));
         }
 
         $value = (float) $matches[1];
@@ -124,8 +137,16 @@ trait HasGlobalSearch
 
     public function isGlobalSearchEnabled(): bool
     {
-        if ($this->getGlobalSearchProviderClass() === null) {
+        $providerClass = $this->getGlobalSearchProviderClass();
+
+        if ($providerClass === null) {
             return false;
+        }
+
+        $this->getGlobalSearchProviderRegistry()->get($providerClass);
+
+        if (! is_a($providerClass, DefaultGlobalSearchProvider::class, true)) {
+            return true;
         }
 
         foreach ($this->getResources() as $resourceClass) {
@@ -135,5 +156,10 @@ trait HasGlobalSearch
         }
 
         return false;
+    }
+
+    private function getGlobalSearchProviderRegistry(): GlobalSearchProviderRegistry
+    {
+        return $this->globalSearchProviderRegistry ?? throw new LogicException('Global search needs the container-built panel — build panels through a PanelProvider.');
     }
 }

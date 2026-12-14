@@ -46,3 +46,14 @@ it('lets a resource that throws take the whole search down', function (): void {
 
     expect(fn(): GlobalSearchResults => $this->provider->getResults('Kew'))->toThrow(LogicException::class, '[seedlings]');
 });
+
+it('merges the hits of resources that share a plural label into one category, in the panel order', function (): void {
+    $this->seed(new Article('Moon landing'));
+
+    $this->requests->push(new Request(attributes: ['_sylament_panel' => 'list-pages']));
+
+    $urls = $this->globalSearchUrls($this->provider->getResults('Moon'));
+
+    expect(array_keys($urls))->toBe(['articles'])
+        ->and($urls['articles'])->toHaveCount(3);
+});

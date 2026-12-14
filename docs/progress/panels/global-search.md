@@ -29,7 +29,7 @@ The `Topbar` template that mounts it is [layout-templates.md](layout-templates.m
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`GlobalSearchResult`](../../../packages/panels/src/GlobalSearch/GlobalSearchResult.php) | [`GlobalSearchResult.php`](../../../vendor/filament/filament/src/GlobalSearch/GlobalSearchResult.php) | done | — | [diverges](#hasdetaillabels-is-a-per-result-check) · [diverges](#a-result-title-or-detail-value-may-be-a-message-and-the-component-translates-it) |
+| [`GlobalSearchResult`](../../../packages/panels/src/GlobalSearch/GlobalSearchResult.php) | [`GlobalSearchResult.php`](../../../vendor/filament/filament/src/GlobalSearch/GlobalSearchResult.php) | done | — | [diverges](#hasdetaillabels-is-a-per-result-check) · [diverges](#a-result-title-or-detail-value-may-be-a-message-and-the-component-translates-it) · [diverges](#a-result-action-with-neither-a-url-nor-a-dispatch-is-refused) |
 | [`GlobalSearchResults`](../../../packages/panels/src/GlobalSearch/GlobalSearchResults.php) | [`GlobalSearchResults.php`](../../../vendor/filament/filament/src/GlobalSearch/GlobalSearchResults.php) | done | — | [diverges](#the-value-objects-answer-with-arrays-not-collections) · [diverges](#globalsearchresultsmake-has-no-container-seam) |
 | [`canGloballySearch()`](../../../packages/panels/src/Resources/Resource/Concerns/HasGlobalSearch.php) | `HasGlobalSearch::canGloballySearch()` | done | — | [diverges](#the-searchability-check-and-the-result-url-ladder-drop-filaments-authorization-gates) |
 | [`getGloballySearchableAttributes()`](../../../packages/panels/src/Resources/Resource/Concerns/HasGlobalSearch.php) | `HasGlobalSearch::getGloballySearchableAttributes()` | done | — | — |
@@ -48,7 +48,7 @@ The `Topbar` template that mounts it is [layout-templates.md](layout-templates.m
 | `globalSearchSort(?int)` | `HasGlobalSearch::globalSearchSort()` | skipped | — | [diverges](#the-resource-opt-in-mode-and-the-globalsearchsort-setter-are-not-ported) |
 | Resource opt-in mode | `canGloballySearch()`'s `ReflectionProperty` dance | skipped | — | [diverges](#the-resource-opt-in-mode-and-the-globalsearchsort-setter-are-not-ported) |
 | [`GlobalSearchProvider`](../../../packages/panels/src/GlobalSearch/Providers/Contracts/GlobalSearchProvider.php) | [`Providers/Contracts/GlobalSearchProvider.php`](../../../vendor/filament/filament/src/GlobalSearch/Providers/Contracts/GlobalSearchProvider.php) | done | — | — |
-| [`DefaultGlobalSearchProvider`](../../../packages/panels/src/GlobalSearch/Providers/DefaultGlobalSearchProvider.php) | [`Providers/DefaultGlobalSearchProvider.php`](../../../vendor/filament/filament/src/GlobalSearch/Providers/DefaultGlobalSearchProvider.php) | done | — | [semantics](#the-default-provider-searches-the-current-panel-and-sorts-before-it-skips) · [diverges](#the-default-provider-narrows-the-contracts-nullable-return) |
+| [`DefaultGlobalSearchProvider`](../../../packages/panels/src/GlobalSearch/Providers/DefaultGlobalSearchProvider.php) | [`Providers/DefaultGlobalSearchProvider.php`](../../../vendor/filament/filament/src/GlobalSearch/Providers/DefaultGlobalSearchProvider.php) | done | — | [semantics](#the-default-provider-searches-the-current-panel-and-sorts-before-it-skips) · [diverges](#the-default-provider-narrows-the-contracts-nullable-return) · [diverges](#resources-sharing-a-plural-label-merge-into-one-category) |
 | [`GlobalSearchProviderRegistry`](../../../packages/panels/src/GlobalSearch/GlobalSearchProviderRegistry.php) | — | done | — | [diverges](#the-provider-is-resolved-through-a-tagged-registry-rather-than-app) |
 | [`DependencyInjection\Compiler\GlobalSearchProviderPass`](../../../packages/panels/src/DependencyInjection/Compiler/GlobalSearchProviderPass.php) | — | done | — | [diverges](#the-provider-is-resolved-through-a-tagged-registry-rather-than-app) |
 | [`globalSearch()`](../../../packages/panels/src/Panel/Concerns/HasGlobalSearch.php) | `Panel\Concerns\HasGlobalSearch::globalSearch()` | done | — | [diverges](#the-provider-is-resolved-through-a-tagged-registry-rather-than-app) · [diverges](#the-panels-position-platform-suffix-and-opt-in-arms-are-not-ported) |
@@ -154,8 +154,8 @@ That is the honest failure for a misconfigured resource, and it is the one to lo
 
 ### The debounce is translated for ux-live-component the way tables already does it
 
-`getGlobalSearchDebounce()` keeps Filament's duration string (`500ms` by default, evaluated so a closure may answer it), and `getGlobalSearchDebounceMilliseconds()` turns it into the bare integer `data-model="debounce(N)|search"` wants — `1s` → 1000, a bare `300` → 300, anything unparseable → 500.
-The body is [`CanSearchRecords::getSearchDebounceMilliseconds()`](../../../packages/tables/src/Table/Concerns/CanSearchRecords.php) verbatim, the same translation tables' own search field already needed; the name has no Filament source and the [renames trail](../renames.md) carries it beside the tables one.
+`getGlobalSearchDebounce()` keeps Filament's duration string (`500ms` by default, evaluated so a closure may answer it), and `getGlobalSearchDebounceMilliseconds()` turns it into the bare integer `data-model="debounce(N)|search"` wants — `1s` → 1000, a bare `300` → 300, anything else throws an `InvalidArgumentException` naming the value, where Livewire falls back to 150 ms.
+The body is [`CanSearchRecords::getSearchDebounceMilliseconds()`](../../../packages/tables/src/Table/Concerns/CanSearchRecords.php)'s, the same translation tables' own search field already needed; the name has no Filament source and the [renames trail](../renames.md) carries it beside the tables one.
 
 ### The component restores its panel onto a live request
 
@@ -200,6 +200,7 @@ None of the four passes scopes, as Filament's pass none, so only a hook register
 
 Filament puts this on `FilamentManager`, which delegates every other question here to the current panel anyway.
 There is no manager in this port — a panel is reached through `PanelRegistry`/`CurrentPanel` — so the method sits on `Panel` under its Filament name: false when the provider is switched off, otherwise true as soon as one registered resource `canGloballySearch()`.
+A provider of the application's own, which is any class that is not a `DefaultGlobalSearchProvider`, skips the resource check and shows the field whatever the resources, since it answers without them; Filament asks the resources whatever the provider.
 Filament memoises the answer per request because each resource's check runs an authorization policy; ours only asks whether a resource named searchable attributes, so it re-reads them instead.
 
 ### Nothing dispatches an open event; the response to a keystroke reopens the panel
@@ -260,11 +261,24 @@ Ours answers the class: `getGlobalSearchProviderClass()` (`false` → `null`, `t
 Symfony's container does not answer an arbitrary class-string, so the seam is a tag: every `GlobalSearchProvider` implementation is autoconfigured with `sylament.panels.global_search_provider`, [`GlobalSearchProviderPass`](../../../packages/panels/src/DependencyInjection/Compiler/GlobalSearchProviderPass.php) collects the tagged definitions into a class-keyed `ServiceLocator`, and [`GlobalSearchProviderRegistry`](../../../packages/panels/src/GlobalSearch/GlobalSearchProviderRegistry.php) reads that locator — the same three-piece shape [`ResourceRegistry`](../../../packages/panels/src/Resources/ResourceRegistry.php) has, down to the `LogicException` a miss throws.
 The registry name has no Filament source; the [renames trail](../renames.md) carries it.
 A custom provider therefore has to be a registered service, which is also what lets it take constructor dependencies — the default one takes three.
+`isGlobalSearchEnabled()` asks the registry for the provider, which `Panel` takes through a `#[Required]` setter as it takes the `ResourceRegistry`, so a class no service registers fails on the first render that draws the field, where Filament resolves its provider.
 
 ### The default provider narrows the contract's nullable return
 
 The contract keeps Filament's `?GlobalSearchResults`: `null` is a custom provider saying it answered nothing at all, which is not the same as a result set with no categories in it.
 `DefaultGlobalSearchProvider::getResults()` always hands back the builder, so its own signature narrows to `GlobalSearchResults` — level max rejects a nullable return a method never returns, and the covariant narrowing states the guarantee rather than hiding it.
+
+### A result action with neither a url nor a dispatch is refused
+
+Filament renders such an action as a `wire:click="mountAction"` button the search component cannot answer, so the click does nothing.
+`GlobalSearchResult::__construct()` throws a `LogicException` naming the action when it has no `url()`, no `dispatch()`, no client click handler and no `close()`, and its live click handler is on, which covers a custom provider too.
+The `url()` is tested for having been set (`hasUrl()`), never evaluated, so the check depends on no record.
+
+### Resources sharing a plural label merge into one category
+
+Filament's `category()` replaces a category of the same name, so two resources with one plural label leave only the later resource's hits.
+`DefaultGlobalSearchProvider` appends the hits of a resource to the category its label already holds, in the panel's order, since two resources sharing a label is a legitimate setup.
+`GlobalSearchResults::category()` keeps its replace for a custom provider, which names its categories itself.
 
 ### The panel's position, platform-suffix and opt-in arms are not ported
 
@@ -292,7 +306,8 @@ Two search inputs in the same shell answering the same keystrokes differently wo
 Filament binds ⌘K through `x-mousetrap.global`, which fires wherever focus is — including inside an open modal, where the shortcut pulls focus out of a dialog the user is still answering and past the modal's own focus trap.
 The `sylament--panels--global-search` controller takes the first displayed match of `dialog:modal, [aria-modal="true"]` before it takes the keystroke, and does nothing when that one does not contain the search field.
 That is a deliberate behaviour difference rather than a mechanism translation, and it is the reason the binding is a bare `keydown` listener with a hand-written modifier test rather than Stimulus' own key filters: those demand an exact modifier match, so one `mod+k` binding covering both platforms cannot be expressed as a descriptor — the same call [`sidebar_controller.ts`](../../../packages/panels/assets/src/controllers/sidebar_controller.ts) already makes for its Escape handler.
-The binding **values** are Filament's mousetrap-style combos, unchanged.
+A binding is modifiers plus one key, which is the part of Filament's mousetrap-style combos the controller reads: a sequence (`g s`) and Mousetrap's named keys (`space`, `up`) are not read, since the key is compared with the pressed key's `event.key`.
+A symbol such as `?` matches the press that types it whatever Shift, because the key already spells it and a browser reports `shiftKey` for it; letters, named keys and a binding with an explicit `shift+` part keep the exact test.
 
 ### The panel opens and closes with no fade
 

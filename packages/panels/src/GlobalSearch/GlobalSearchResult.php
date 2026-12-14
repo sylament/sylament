@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\GlobalSearch;
 
+use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Support\Enums\Size;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -27,9 +28,23 @@ class GlobalSearchResult
         array $actions = [],
     ) {
         $this->actions = array_map(
-            fn(Action $action): Action => $action
-                ->defaultTemplate(Action::LINK_TEMPLATE)
-                ->defaultSize(Size::Small),
+            function (Action $action): Action {
+                // The search mounts no action, so a click that opens no url and dispatches nothing has no answer;
+                // the url is tested for having been set, never evaluated, so the check needs no record.
+                if (
+                    ! $action->hasUrl()
+                    && $action->isLiveComponentClickHandlerEnabled()
+                    && $action->getEvent() === null
+                    && $action->getClientClickHandler() === null
+                    && ! $action->hasClose()
+                ) {
+                    throw new LogicException(sprintf('The global search result action [%s] needs a url() or a dispatch(): the search mounts no action.', $action->getName()));
+                }
+
+                return $action
+                    ->defaultTemplate(Action::LINK_TEMPLATE)
+                    ->defaultSize(Size::Small);
+            },
             $actions,
         );
     }

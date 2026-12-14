@@ -273,14 +273,22 @@ export default class extends Controller<HTMLElement> {
    * listener tests the modifiers itself instead.
    */
   #matchesBinding(event: KeyboardEvent): boolean {
-    return this.#bindings.some(
-      (binding) =>
+    return this.#bindings.some((binding) => {
+      // A symbol such as `?` has no case and already spells the Shift the press needed, so Shift stays out of the test
+      // unless the binding names it.
+      const ignoresShift =
+        !binding.shift &&
+        binding.key.length === 1 &&
+        binding.key.toLowerCase() === binding.key.toUpperCase();
+
+      return (
         event.altKey === binding.alt &&
         event.ctrlKey === binding.ctrl &&
         event.metaKey === binding.meta &&
-        event.shiftKey === binding.shift &&
-        event.key.toLowerCase() === binding.key,
-    );
+        (ignoresShift || event.shiftKey === binding.shift) &&
+        event.key.toLowerCase() === binding.key
+      );
+    });
   }
 
   #blockedByOpenModal(): boolean {

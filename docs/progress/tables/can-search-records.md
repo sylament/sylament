@@ -84,7 +84,7 @@ Filament's `blank($column)` guard is spelled `array_filter(…, filled(…))` ov
 Filament stores `searchDebounce('500ms')` and interpolates the string into `wire:model.live.debounce.{$debounce}`, where Livewire parses it.
 ux-live-component's `data-model` modifier is `debounce(N)` with N in milliseconds only, so the string is parsed on the PHP side, and `getSearchDebounceMilliseconds()` is the value the table partial hands the field.
 `searchDebounce()` and `getSearchDebounce()` keep Filament's shape, taking and returning the duration string with a `'500ms'` default, so a migrating call site is unchanged.
-The new member accepts `500ms`, `1s` and a bare number read as milliseconds, and answers 500 for anything it cannot parse rather than throwing, since a debounce is a comfort setting.
+The new member accepts `500ms`, `1s` and a bare number read as milliseconds, and throws an `InvalidArgumentException` naming the value for anything else, since a value that can never take effect would otherwise read as set; Livewire falls back to 150 ms.
 It is a [name with no Filament source](../translations.md#names-with-no-filament-source).
 Permanent: the string is the API, the integer is the wire format.
 

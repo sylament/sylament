@@ -6,6 +6,9 @@ use Sylament\Panels\GlobalSearch\Providers\Contracts\GlobalSearchProvider;
 use Sylament\Panels\Panel;
 use Sylament\Panels\Twig\Components\GlobalSearch;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Panels\GlobalSearch\ShelfGlobalSearchProvider;
+use Sylament\Tests\Fixtures\Panels\GlobalSearch\UnregisteredGlobalSearchProvider;
+use Sylament\Tests\Fixtures\Panels\Resources\UntitledArticleSearchResource;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
@@ -59,5 +62,24 @@ it('turns its debounce into the milliseconds the field waits', function (string 
     'milliseconds' => ['250ms', 250],
     'seconds' => ['1.5s', 1500],
     'a bare number' => ['300', 300],
-    'nothing it can read' => ['soon', 500],
 ]);
+
+it('refuses a debounce that is no duration, naming it', function (string $debounce): void {
+    expect(fn(): int => Panel::make()->globalSearchDebounce($debounce)->getGlobalSearchDebounceMilliseconds())
+        ->toThrow(InvalidArgumentException::class, sprintf("The debounce [%s] is no duration: write milliseconds (500, '500ms') or seconds ('1s').", $debounce));
+})->with([
+    'a word' => ['soon'],
+    'a spelled-out unit' => ['2 seconds'],
+]);
+
+it('shows the field for a provider of its own whatever its resources, and only for a searchable resource under the default one', function (): void {
+    expect(Panel::make()->globalSearch(ShelfGlobalSearchProvider::class)->isGlobalSearchEnabled())->toBeTrue()
+        ->and(Panel::make()->globalSearch(ShelfGlobalSearchProvider::class)->resources([UntitledArticleSearchResource::class])->isGlobalSearchEnabled())->toBeTrue()
+        ->and(Panel::make()->resources([UntitledArticleSearchResource::class])->isGlobalSearchEnabled())->toBeFalse()
+        ->and(Panel::make()->globalSearch(false)->isGlobalSearchEnabled())->toBeFalse();
+});
+
+it('refuses a provider that is no registered service as the panel decides whether search shows, naming it', function (): void {
+    expect(fn(): bool => Panel::make()->globalSearch(UnregisteredGlobalSearchProvider::class)->isGlobalSearchEnabled())
+        ->toThrow(LogicException::class, sprintf('The global search provider %s is not a registered service', UnregisteredGlobalSearchProvider::class));
+});

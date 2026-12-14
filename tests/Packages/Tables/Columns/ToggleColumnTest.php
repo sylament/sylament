@@ -32,7 +32,7 @@ it('refuses a post its strict boolean rule turns down, painting the refusal unde
     'a numeric string' => ['1'],
 ]);
 
-it("renders forms' switch on, off or disabled, named by its label and titled by its tooltip, with no tabindex", function (): void {
+it("renders the switch on, off or disabled, named by its label and titled by its tooltip, with no tabindex", function (): void {
     $crawler = $this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler();
 
     expect($crawler)->toContainElement(Selectors::cell('north', 'lit') . ' ' . Selectors::TOGGLE_COLUMN . '[title="Light the shelf"]')

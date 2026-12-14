@@ -144,7 +144,7 @@ The file appears when the calendar does, and this rule moves into it if the cale
 Adding the plugin is a decision of its own.
 
 Support's `input/one-time-code.css` waits on `OneTimeCodeInput`.
-It is listed here rather than in a support file because a control's chrome arrives on the forms side, as `input/radio.css` does in support's [`radio.css`](../../../packages/support/assets/src/styles/components/radio.css), which this file owns.
+It is listed here because this file owns the trail of support's control-skin stylesheets (`checkbox.css`, `input.css`, `radio.css`, `select.css` and `toggle.css`), and support's `input/` directory is tracked here.
 
 ### The toggle-buttons stylesheet omits the full-width arms and the group's `max-w-full`
 
@@ -181,9 +181,9 @@ The toggle's `sy-toggle-track`, `sy-toggle-thumb`, `sy-toggle-input`, `sy-toggle
 The radio keeps its `-input` suffix where the checkbox drops one, and that is not an inconsistency to tidy: `.sy-fo-radio` is taken by the option-set container the field renders around the controls, which the checkbox, a single element with no container, has no equivalent of.
 Vendor draws the same line for the same reason, `fi-fo-radio` beside `fi-radio-input`.
 
-The radio's control rule writes the class alone (`.sy-radio-input`, **(0,1,0)**) rather than keeping vendor's element-and-type qualifier (`input[type='radio'].fi-radio-input`, **(0,2,1)**), because only one element ever carries the class, so the qualifier buys nothing the template does not already guarantee.
+The radio's control rule writes the class alone (`.sy-radio-input`, **(0,1,0)**) rather than keeping vendor's element-and-type qualifier (`input[type='radio'].fi-radio-input`, **(0,2,1)**), because the class names a radio skin and the Radio template is the only markup that writes it, so the qualifier buys nothing the template does not already guarantee; an application that puts the class on another input asks for the radio skin by name.
 What is given up is external: a host rule needs (0,1,0) rather than (0,2,1) to reach the control, the same ledger the [flattened field stylesheet](#field-css-is-flat-where-filament-nests) sits on.
-The support checkbox takes the opposite answer, for the reason [below](#the-checkbox-skin-lives-in-support-because-tables-renders-it-too).
+The support checkbox keeps vendor's qualifier, for a reason of its own [below](#the-checkbox-skin-lives-in-support-because-tables-renders-it-too).
 
 ### The compact table repeater mirrors the input wrapper's focus chain instead of forcing it
 
@@ -233,7 +233,7 @@ Both emitting templates, [`Checkbox`](../../../packages/forms/templates/partials
 `Toggle` and `ToggleButtons` are **excluded** on purpose even though both render `type="checkbox"` inputs: their skins are a switch and a suppressed input behind a button label respectively, and a 16px ticked square would break both visually.
 
 Two things differ from the code-less controls of the other skins.
-The selector is element-qualified (`input[type='checkbox'].sy-checkbox`, **(0,2,1)**), because a code-less class in support is reachable by any package's markup and the qualifier is what keeps it meaning *a checkbox*.
+The selector is element-qualified (`input[type='checkbox'].sy-checkbox`, **(0,2,1)**), because `Toggle` and `ToggleButtons` render `type="checkbox"` inputs in the same packages' markup, and the qualifier keeps the skin on the checkbox input alone, as vendor's selector does.
 And the whole `&:indeterminate` block is ported: the dash glyph, `bg-primary-600`, the focus arm, the disabled arm and its `[aria-invalid='true']` nesting.
 `HTMLInputElement.indeterminate` is a DOM property no server-rendered attribute can set and no forms control sets; tables' tri-state page checkbox is driven by [the selection controller](../tables/table.md#the-selection-controller-diverges-from-tablejs-in-four-places), which sets exactly that property.
 

@@ -203,9 +203,10 @@ class global_search_controller_default extends Controller {
    * listener tests the modifiers itself instead.
    */
   #matchesBinding(event) {
-    return this.#bindings.some(
-      (binding) => event.altKey === binding.alt && event.ctrlKey === binding.ctrl && event.metaKey === binding.meta && event.shiftKey === binding.shift && event.key.toLowerCase() === binding.key
-    );
+    return this.#bindings.some((binding) => {
+      const ignoresShift = !binding.shift && binding.key.length === 1 && binding.key.toLowerCase() === binding.key.toUpperCase();
+      return event.altKey === binding.alt && event.ctrlKey === binding.ctrl && event.metaKey === binding.meta && (ignoresShift || event.shiftKey === binding.shift) && event.key.toLowerCase() === binding.key;
+    });
   }
   #blockedByOpenModal() {
     const modal = [...document.querySelectorAll(OPEN_MODAL_SELECTOR)].find(

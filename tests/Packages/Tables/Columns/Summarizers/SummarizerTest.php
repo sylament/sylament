@@ -18,17 +18,9 @@ use Sylament\Tests\Fixtures\Tables\SummarizedLarderTable;
 use Twig\Error\RuntimeError;
 
 describe('using()', function (): void {
-    it("answers with the figure a using() closure computes in place of its own, handed the column's name and the query it summarizes", function (): void {
-        $this->seed(new LarderJar(position: 2), new LarderJar(position: 5));
-
-        $crawler = $this->renderSummarizer(Sum::make()->using(static fn(string $attribute, QueryBuilder $query): string => "{$attribute} up to " . (clone $query)->select('MAX(jar.position)')->getQuery()->getSingleScalarResult()));
-
-        expect($crawler)->toContainElement(Selectors::summarizerFigure('text'), 'position up to 5');
-    });
-
-    it("answers a batched sum, average or count from the batch while it has a figure, and from its using() closure over nothing", function (): void {
+    it("takes a batched sum, average or count out of the batch, and answers with the figure its using() closure computes, handed the column's name and the query it summarizes", function (): void {
         foreach (['Sum' => Sum::class, 'Average' => Average::class, 'Count' => Count::class] as $name => $class) {
-            $class::configureUsing(static fn(Summarizer $summarizer): Summarizer => $summarizer->label("Hooked {$name}")->using(static fn(): string => 'from using'));
+            $class::configureUsing(static fn(Summarizer $summarizer): Summarizer => $summarizer->label("Hooked {$name}")->using(static fn(string $attribute, QueryBuilder $query): string => "{$attribute} up to " . (clone $query)->select('MAX(jar.position)')->getQuery()->getSingleScalarResult()));
         }
 
         $this->seed(
@@ -37,16 +29,11 @@ describe('using()', function (): void {
             new LarderJar('Cherry', position: 4),
         );
 
-        $client = $this::getContainer()->get('test.client');
-        $client->disableReboot();
-        $tester = $this->createLiveComponent(SummarizedJarTable::class, ['variants' => ['summarizedTwice', 'unpaginated', 'columnSearch']], client: $client);
-        $figures = fn(): array => $this::textSummaries($tester->render()->crawler()->filter(Selectors::summaryRow('all')));
+        $tester = $this->createLiveComponent(SummarizedJarTable::class, ['variants' => ['summarizedTwice', 'unpaginated']]);
+        $figures = $this::textSummaries($tester->render()->crawler()->filter(Selectors::summaryRow('all')));
 
-        expect($figures())->toContain('Hooked Sum 7', 'Hooked Average 2.333', 'Hooked Count 2');
-
-        $tester->searchTableColumns(['label' => 'Quince']);
-
-        expect($figures())->toContain('Hooked Sum from using', 'Hooked Average from using', 'Hooked Count 0')->not->toContain('Hooked Sum No sum');
+        expect($figures)->toContain('Hooked Sum position up to 4', 'Hooked Average position up to 4', 'Hooked Count sealedOn up to 4')
+            ->and(preg_grep('/\b(SUM|AVG)\(/', $this->statementsRun()))->toBe([]);
     });
 
     it('answers a bare summarizer and a query()-scoped one from their using() closures beside a batched sum', function (): void {
@@ -77,7 +64,7 @@ describe('using()', function (): void {
     });
 });
 
-it('reads a batched figure from the batch with no statement of its own, and a sum over nothing from one of its own', function (array $jars, ?string $search, string $sum, int $batched, int $sums): void {
+it('reads a batched figure from the batch with no statement of its own, a sum over nothing included', function (array $jars, ?string $search, string $sum, int $sums): void {
     $this->seed(...$jars);
 
     $tester = $this->createLiveComponent(SummarizedJarTable::class, ['variants' => ['columnSearch']]);
@@ -89,11 +76,11 @@ it('reads a batched figure from the batch with no statement of its own, and a su
     $all = $tester->render()->crawler()->filter(Selectors::summaryRow('all'));
 
     expect($all->filter(Selectors::summarizerFigure('text'))->first()->text())->toBe($sum)
-        ->and(array_values(preg_grep('/\bSUM\(.*COUNT\(/s', $this->statementsRun())))->toHaveCount($batched)
-        ->and(array_values(preg_grep('/\bSUM\(/', $this->statementsRun())))->toHaveCount($sums);
+        ->and(array_values(preg_grep('/\bSUM\(/', $this->statementsRun())))->toHaveCount($sums)
+        ->each->toContain('COUNT(');
 })->with([
-    'a page and the whole set' => [fn(): array => [new LarderJar('Apricot', position: 1), new LarderJar('Bramble', position: 2), new LarderJar('Cherry', position: 4)], null, '7', 2, 2],
-    'nothing left to sum' => [fn(): array => [new LarderJar('Apricot', position: 1)], 'Quince', 'No sum', 1, 2],
+    'a page and the whole set' => [fn(): array => [new LarderJar('Apricot', position: 1), new LarderJar('Bramble', position: 2), new LarderJar('Cherry', position: 4)], null, '7', 2],
+    'nothing left to sum' => [fn(): array => [new LarderJar('Apricot', position: 1)], 'Quince', 'No sum', 1],
 ]);
 
 it('refuses to summarize a records() table, naming the column and the ways out', function (): void {

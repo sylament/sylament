@@ -50,12 +50,12 @@ Grouping — which record starts a group, which one ends it, and the collapse th
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`Summarizer::make()` / `id()` / `getId()` / `using()`](../../../packages/tables/src/Columns/Summarizers/Summarizer.php) | [`Summarizers\Summarizer`](../../../vendor/filament/tables/src/Columns/Summarizers/Summarizer.php) | done | — | [diverges](#summarizing-an-aggregate-column-is-refused-where-filament-produces-a-wrong-number) |
-| [`getState()` / `getSelectedState()` / `hasSelectedState()` / `selectedState()`](../../../packages/tables/src/Columns/Summarizers/Summarizer.php) | [`Summarizers\Summarizer`](../../../vendor/filament/tables/src/Columns/Summarizers/Summarizer.php) | done | — | [semantics](#hasselectedstate-reads-the-raw-alias-not-the-minted-one) |
+| [`Summarizer::make()` / `id()` / `getId()` / `using()`](../../../packages/tables/src/Columns/Summarizers/Summarizer.php) | [`Summarizers\Summarizer`](../../../vendor/filament/tables/src/Columns/Summarizers/Summarizer.php) | done | — | [diverges](#summarizing-an-aggregate-column-is-refused-where-filament-produces-a-wrong-number) · [diverges](#a-using-closure-takes-a-summarizer-out-of-the-batch-so-it-runs-on-every-summarizer-class) |
+| [`getState()` / `getSelectedState()` / `hasSelectedState()` / `selectedState()`](../../../packages/tables/src/Columns/Summarizers/Summarizer.php) | [`Summarizers\Summarizer`](../../../vendor/filament/tables/src/Columns/Summarizers/Summarizer.php) | done | — | [semantics](#the-batch-short-circuit-asks-whether-the-alias-was-there-not-whether-the-value-is-filled) |
 | [`summarize()` / `getSelectStatements()`](../../../packages/tables/src/Columns/Summarizers/Summarizer.php) | [`Summarizers\Summarizer`](../../../vendor/filament/tables/src/Columns/Summarizers/Summarizer.php) | done | — | [semantics](#emitting-no-select-statement-is-how-a-summarizer-opts-out-of-the-batch) |
 | [`getExtraTemplateData()` — the formatted state, read once](../../../packages/tables/src/Columns/Summarizers/Summarizer.php) | [`Summarizer::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/Summarizers/Summarizer.php)'s local | done | — | [semantics](#the-list-summary-formats-per-entry-where-the-range-formats-its-pair-whole) |
-| [`Sum`](../../../packages/tables/src/Columns/Summarizers/Sum.php) / [`Average`](../../../packages/tables/src/Columns/Summarizers/Average.php) | [`Sum`](../../../vendor/filament/tables/src/Columns/Summarizers/Sum.php), [`Average`](../../../vendor/filament/tables/src/Columns/Summarizers/Average.php) | done | — | [semantics](#every-numeric-figure-is-normalised-once-at-the-summarizer-boundary) |
-| [`Count`](../../../packages/tables/src/Columns/Summarizers/Count.php) | [`Count`](../../../vendor/filament/tables/src/Columns/Summarizers/Count.php) | done | — | [diverges](#count-counts-the-column-on-both-paths-where-vendors-single-query-counts-rows) |
+| [`Sum`](../../../packages/tables/src/Columns/Summarizers/Sum.php) / [`Average`](../../../packages/tables/src/Columns/Summarizers/Average.php) | [`Sum`](../../../vendor/filament/tables/src/Columns/Summarizers/Sum.php), [`Average`](../../../vendor/filament/tables/src/Columns/Summarizers/Average.php) | done | — | [semantics](#every-numeric-figure-is-normalised-once-at-the-summarizer-boundary) · [diverges](#a-using-closure-takes-a-summarizer-out-of-the-batch-so-it-runs-on-every-summarizer-class) |
+| [`Count`](../../../packages/tables/src/Columns/Summarizers/Count.php) | [`Count`](../../../vendor/filament/tables/src/Columns/Summarizers/Count.php) | done | — | [diverges](#count-counts-the-column-on-both-paths-where-vendors-single-query-counts-rows) · [diverges](#a-using-closure-takes-a-summarizer-out-of-the-batch-so-it-runs-on-every-summarizer-class) |
 | [`Range` — `summarize()`, `excludeNull()` / `shouldExcludeNull()`, `minimalDateTimeDifference()`, `minimalTextualDifference()`](../../../packages/tables/src/Columns/Summarizers/Range.php) | [`Range`](../../../vendor/filament/tables/src/Columns/Summarizers/Range.php) | done | — | [semantics](#the-list-summary-formats-per-entry-where-the-range-formats-its-pair-whole) · [semantics](#excludenull-never-changes-a-range-because-min-and-max-skip-null-so-excludenullfalse-puts-no-null-in-it) · [has-default-data-formatting-settings.md](../support/has-default-data-formatting-settings.md) |
 | [`Values` — `summarize()`, `bulleted()` / `isBulleted()`](../../../packages/tables/src/Columns/Summarizers/Values.php) | [`Values`](../../../vendor/filament/tables/src/Columns/Summarizers/Values.php) | done | — | [semantics](#a-list-summary-shows-the-drivers-own-values) · [diverges](#values-overrides-the-template-state-step-not-the-template-data) |
 | [`Concerns\BelongsToColumn` — `column()` / `getColumn()` / `getTable()` / `getLiveComponent()`](../../../packages/tables/src/Columns/Summarizers/Concerns/BelongsToColumn.php) | [`Summarizers\Concerns\BelongsToColumn`](../../../vendor/filament/tables/src/Columns/Summarizers/Concerns/BelongsToColumn.php) | done | — | — |
@@ -128,10 +128,14 @@ Next step: port the span break, the responsive heading-cell class, the `data-sum
 Both are vendor's own sets, at vendor's own call sites, and the asymmetry is deliberate rather than an oversight to reconcile: the band's *existence* is a property of the table, and its *cells* are a property of what is on screen.
 The band derives its columns from the partial's visible list, so a column hidden by the [column manager](column-manager.md) disappears from the summary rows exactly as it does from the record rows.
 
-### `hasSelectedState()` reads the raw alias, not the minted one
+### The batch short-circuit asks whether the alias was there, not whether the value is filled
 
-Filament has no `hasSelectedState()`; the base's `getState()` gates the batch's figure on it and on `filled()`, as Filament gates on `filled($this->getSelectedState())`, so a `SUM` or `AVG` that came back `NULL` over an empty set runs its own query, and a `using()` closure answers there.
-The method reads the **raw** alias property rather than `getSelectAlias()`, which mints a per-instance fallback: a summarizer the batch never pushed an alias onto has no figure in the row, and minting one to look up would ask for a key that cannot be there.
+Filament gates its short-circuit on `filled($this->getSelectedState())`, so a `SUM` or `AVG` that legitimately came back `NULL` over an empty set fails the test, and its `getState()` falls through to the `using()` closure where one is set, or re-runs its own query to arrive at the same `NULL`.
+The base's `getState()` gates on `hasSelectedState()` instead — an `array_key_exists()` on the alias, which is the distinction the three batchable classes were already drawing — so *absent* and *null* stop meaning the same thing and an empty set costs one query rather than two.
+A `using()` closure never meets this gate, because [it takes its summarizer out of the batch](#a-using-closure-takes-a-summarizer-out-of-the-batch-so-it-runs-on-every-summarizer-class).
+The public getters keep their names and their `null`.
+
+`hasSelectedState()` reads the **raw** alias property rather than `getSelectAlias()`, which mints a per-instance fallback: a summarizer the batch never pushed an alias onto has no figure in the row, and minting one to look up would ask for a key that cannot be there.
 
 ### `excludeNull()` never changes a range, because `MIN` and `MAX` skip `NULL`, so `excludeNull(false)` puts no `NULL` in it
 
@@ -286,6 +290,12 @@ Vendor also stops the span before a responsive column, which the port does not (
 Both are vendor's own a11y notes, ported with their reasons.
 
 ## Divergences
+
+### A `using()` closure takes a summarizer out of the batch, so it runs on every summarizer class
+
+In Filament `using()` on a `Sum`, `Average` or `Count` is dead whenever rows exist: the batch's figure is `filled()` and `getState()` returns it before the closure is reached, and the closure runs only over an empty set. A migrated `Sum::make()->using()` would answer correctly in a test with no rows and wrongly in production.
+`getSelectStatements()` on all three returns `[]` while a closure is set — the same [opt-out](#emitting-no-select-statement-is-how-a-summarizer-opts-out-of-the-batch) `Range` and `Values` take — so the alias never reaches the row, `hasSelectedState()` is false and `getState()` reaches `using()` over rows and over nothing alike.
+The cost is one query per `using()` summarizer per summary row, the closure's own, where the batch would have answered with none.
 
 ### The per-group figure is one scoped query per group, not one `GROUP BY`
 

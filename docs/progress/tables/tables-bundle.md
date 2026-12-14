@@ -5,6 +5,7 @@ ports:
   - vendor/filament/tables/src/View/TablesIconAlias.php
   - vendor/filament/tables/src/View/TablesRenderHook.php
   - vendor/filament/tables/resources/js/index.js
+  - vendor/filament/tables/resources/css/index.css
 owns:
   - packages/tables/assets/src/styles/index.css
   - packages/tables/src/SylamentTablesBundle.php
@@ -42,8 +43,14 @@ This file also documents the Twig-side pieces beside it, [`TableExtension`](../.
 | The `stubs/` publishing into the app's `stubs/filament/` | [`packageBooted()`](../../../vendor/filament/tables/src/TablesServiceProvider.php) | skipped | — | [diverges](../support/makers.md#a-skeleton-is-a-stub-beside-its-maker-and-an-application-cannot-replace-it) |
 | [Translations — `translations/` holds the `sylament-tables` catalogue](../../../packages/tables/translations) | [`->hasTranslations()` in `configurePackage()`](../../../vendor/filament/tables/src/TablesServiceProvider.php) | done | — | [diverges](#the-catalogue-is-filaments-table-lang-file-under-the-sylament-tables-domain) |
 | `Testable::mixin(...)` — the tables testing mixins | [`packageBooted()`](../../../vendor/filament/tables/src/TablesServiceProvider.php) | skipped | — | [diverges](#livewire-specific-provider-responsibilities-are-dropped-not-ported) |
+| [Stylesheet entry point](../../../packages/tables/assets/src/styles/index.css) | [`resources/css/index.css`](../../../vendor/filament/tables/resources/css/index.css) | in progress | — | [detail](#the-stylesheet-entry-imports-only-the-stylesheets-of-components-that-exist) |
 
 ## Details
+
+### The stylesheet entry imports only the stylesheets of components that exist
+
+Filament's `index.css` imports one stylesheet per concern, among them the `columns/layout/` stylesheets of the layout columns.
+The port's [`index.css`](../../../packages/tables/assets/src/styles/index.css) imports the stylesheets of the components that exist, named after them, so a stylesheet of a component the package does not render has no import until its component lands.
 
 ### An alias lands with the component that reads it
 

@@ -3,6 +3,7 @@ description: The native date-and-time field that DatePicker and TimePicker exten
 ports:
   - vendor/filament/forms/src/Components/DateTimePicker.php
   - vendor/filament/forms/resources/css/components/date-time-picker.css
+  - vendor/filament/forms/resources/js/components/date-time-picker.js
 owns:
   - packages/forms/src/Components/DateTimePicker.php
   - packages/forms/templates/partials/DateTimePicker/
@@ -38,7 +39,7 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 | [`getDateTimeObjectClass()`](../../../packages/forms/src/Components/DateTimePicker.php), no Filament counterpart | — | done | — | [diverges](#the-cast-writes-an-object-when-the-record-declares-one) |
 | Date validity, `setUp()`'s always-on [`ValidDate`](../../../packages/forms/src/Validation/ValidDate.php) | [`DateTimePicker::setUp()`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) | done | — | [diverges](#every-variant-validates-as-a-date-including-the-time-only-one) |
 | [`CanBeNative`](can-be-native.md) | [`Concerns/CanBeNative.php`](../../../vendor/filament/forms/src/Components/Concerns/CanBeNative.php) | done | — | [can-be-native.md](can-be-native.md) |
-| `native(false)`, the JS calendar control | [`DateTimePicker::toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) | blocked | the JS calendar vertical | [detail](#the-js-calendar-family-waits-on-a-js-vertical-of-its-own) · [diverges](can-be-native.md#nativefalse-throws-rather-than-falling-back-to-the-native-control) |
+| `native(false)`, the JS calendar control | [`DateTimePicker::toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) · [`components/date-time-picker.js`](../../../vendor/filament/forms/resources/js/components/date-time-picker.js) | blocked | the JS calendar vertical | [detail](#the-js-calendar-family-waits-on-a-js-vertical-of-its-own) · [diverges](can-be-native.md#nativefalse-throws-rather-than-falling-back-to-the-native-control) |
 | [`CanBeReadOnly`](can-be-read-only.md) | [`Concerns/CanBeReadOnly.php`](../../../vendor/filament/forms/src/Components/Concerns/CanBeReadOnly.php) | done | — | [can-be-read-only.md](can-be-read-only.md) |
 | [`HasStep`](has-step.md) | [`Concerns/HasStep.php`](../../../vendor/filament/forms/src/Components/Concerns/HasStep.php) | done | — | [has-step.md](has-step.md) |
 | [`HasDatalistOptions`](has-datalist-options.md) | [`Concerns/HasDatalistOptions.php`](../../../vendor/filament/forms/src/Components/Concerns/HasDatalistOptions.php) | done | — | [has-datalist-options.md](has-datalist-options.md) |

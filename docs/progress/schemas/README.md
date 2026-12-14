@@ -111,3 +111,11 @@ Ports [`filament/schemas`](../../../vendor/filament/schemas) into [`packages/sch
 | [`stubs/`](../../../vendor/filament/schemas/stubs) | todo | — | — |
 | [`resources/js/components/js-component.js`](../../../vendor/filament/schemas/resources/js/components/js-component.js) | todo | — | — |
 | [`resources/lang/`](../../../vendor/filament/schemas/resources/lang) | todo | — | — |
+| [`resources/js/components/component.js`](../../../vendor/filament/schemas/resources/js/components/component.js) | todo | — | — |
+| [`resources/js/types/js-component.d.ts`](../../../vendor/filament/schemas/resources/js/types/js-component.d.ts) | todo | — | — |
+| [`resources/views/components/fieldset.blade.php`](../../../vendor/filament/schemas/resources/views/components/fieldset.blade.php) | skipped | — | [semantics](component.md#each-template-ports-a-php-toembeddedhtml-not-a-blade-view) |
+| [`resources/views/components/grid.blade.php`](../../../vendor/filament/schemas/resources/views/components/grid.blade.php) | skipped | — | [semantics](component.md#each-template-ports-a-php-toembeddedhtml-not-a-blade-view) |
+| [`Components/Concerns/CanLimitItemsForProcessing.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanLimitItemsForProcessing.php) | todo | — | — |
+| [`Components/StateCasts/Contracts/ReadOnlyStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/Contracts/ReadOnlyStateCast.php) | todo | — | — |
+| [`Components/StateCasts/TrimStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/TrimStateCast.php) | skipped | — | [semantics](../forms/textarea.md#trim-reaches-the-saved-value-strip-reaches-it-through-a-cast-neither-reaches-the-raw-bag) |
+| [`View/SchemaIconAlias.php`](../../../vendor/filament/schemas/src/View/SchemaIconAlias.php) | skipped | — | [deprecated for `SchemasIconAlias`](../README.md#statuses) |

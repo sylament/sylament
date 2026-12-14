@@ -13,6 +13,7 @@ ports:
   - vendor/filament/tables/src/Filters/Concerns/HasLabel.php
   - vendor/filament/tables/src/Filters/Concerns/HasName.php
   - vendor/filament/tables/src/Filters/Concerns/InteractsWithTableQuery.php
+  - vendor/filament/tables/src/Filters/Concerns/HasSchema.php
 owns:
   - packages/tables/src/Filters/BaseFilter.php
   - packages/tables/src/Filters/Concerns/BelongsToTable.php

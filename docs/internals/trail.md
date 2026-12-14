@@ -84,6 +84,7 @@ So a file stays under 80 KB, and a file that outgrows that splits along the code
 `TrailFilesTest`:
 
 - **Frontmatter:** every detail file has `description`, `ports` and `owns`, and every `ports` entry exists.
+- **Coverage:** every file under `src/` and `resources/` of an audited package's `vendor/filament/` package, its translations apart, is a `ports` entry, sits under a `ports` directory, or is the link target of an Unported row, so a Filament file nobody recorded fails instead of reading as absent; a package whose Unported table keeps its `_not audited yet_` row is not held to it yet.
 - **Ownership:** every ownable file has exactly one owner, and every `owns` entry exists and is ownable.
 - **Rows:** Surface and Unported rows use the five statuses, put a blocker only on a blocked row, and keep Detail cells to links.
 - **Details:** a done or skipped file has no `## Details`.

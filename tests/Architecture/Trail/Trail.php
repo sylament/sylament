@@ -9,6 +9,7 @@ use RuntimeException;
 use Sylament\Tests\Architecture\CaseExactPaths;
 use Sylament\Tests\Architecture\Documentation\DocumentationFiles;
 use Sylament\Tests\Architecture\TrackedFiles;
+use Symfony\Component\Finder\Finder;
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 use UnexpectedValueException;
@@ -657,6 +658,49 @@ final class Trail
     }
 
     /**
+     * Check 11: every file under src/ and resources/ of an audited package's vendor/filament/ package, its
+     * translations apart, is a ports entry of some detail file, sits under one that ends in /, or is the link
+     * target of an Unported row; a package whose Unported table keeps its unaudited row is not held to it yet.
+     *
+     * @return list<string>
+     */
+    public function coverageViolations(): array
+    {
+        $covered = $this->coveredPaths();
+        $root = $this->root . '/';
+        $violations = [];
+
+        foreach ($this->packages() as $package) {
+            if (array_any($this->unportedTables($package), static fn(Table $table): bool => $table->unaudited)) {
+                continue;
+            }
+
+            $vendor = 'vendor/filament/' . self::vendorPackage($package);
+            $directories = array_values(array_filter(["{$root}{$vendor}/src", "{$root}{$vendor}/resources"], is_dir(...)));
+
+            if ([] === $directories) {
+                continue;
+            }
+
+            foreach (Finder::create()->files()->in($directories) as $file) {
+                $path = mb_substr($file->getPathname(), mb_strlen($root));
+
+                if (str_starts_with($path, "{$vendor}/resources/lang/")) {
+                    continue;
+                }
+
+                if (!array_any($covered, static fn(string $port): bool => $port === $path || (str_ends_with($port, '/') && str_starts_with($path, $port)))) {
+                    $violations[] = "{$path}: no ports entry and no Unported row covers it; add it to the ports of the trail file that documents it, or to {$this->readme($package)}'s Unported table";
+                }
+            }
+        }
+
+        sort($violations);
+
+        return $violations;
+    }
+
+    /**
      * @param 'Surface'|'Unported' $sectionPrefix
      *
      * @return array{tables: list<Table>, violations: list<string>}
@@ -1065,6 +1109,43 @@ final class Trail
         }
 
         return $links;
+    }
+
+    /**
+     * The vendor/filament/ paths the trail covers: every ports entry, and the target of every Unported row's link,
+     * a directory with its trailing /.
+     *
+     * @return list<string>
+     */
+    private function coveredPaths(): array
+    {
+        $root = realpath($this->root);
+
+        if (false === $root) {
+            throw new UnexpectedValueException("{$this->root} does not exist");
+        }
+
+        $covered = [];
+
+        foreach ($this->packages() as $package) {
+            foreach ($this->packageFiles($package) as $file) {
+                array_push($covered, ...$file->ports);
+            }
+
+            foreach ($this->unported($package) as $row) {
+                if (1 !== preg_match('/^\[[^\]]+\]\(([^)\s#]+)/', $row->feature, $link)) {
+                    continue;
+                }
+
+                $target = realpath("{$root}/docs/progress/{$package}/" . rawurldecode($link[1]));
+
+                if (false !== $target) {
+                    $covered[] = mb_substr($target, mb_strlen($root) + 1) . (is_dir($target) ? '/' : '');
+                }
+            }
+        }
+
+        return $covered;
     }
 
     private function readme(string $package): string

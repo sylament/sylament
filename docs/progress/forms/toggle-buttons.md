@@ -5,6 +5,7 @@ ports:
   - vendor/filament/forms/src/Components/Concerns/HasColors.php
   - vendor/filament/forms/src/Components/Concerns/HasIcons.php
   - vendor/filament/forms/src/Components/Concerns/HasTooltips.php
+  - vendor/filament/forms/resources/js/components/toggle-buttons.js
 owns:
   - packages/forms/src/Components/Concerns/HasColors.php
   - packages/forms/src/Components/Concerns/HasIcons.php
@@ -51,7 +52,7 @@ It ships no JavaScript: the controls are real radios and checkboxes bound with `
 | `getPublishedViewOverrideCheckPath()` | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | skipped | — | [diverges](#there-is-nothing-to-publish-a-view-override-against) |
 | [`CanFixIndistinctState`](../../../packages/forms/src/Components/Concerns/CanFixIndistinctState.php) | [`Concerns/CanFixIndistinctState.php`](../../../vendor/filament/forms/src/Components/Concerns/CanFixIndistinctState.php) | done | — | [can-fix-indistinct-state.md](can-fix-indistinct-state.md) |
 | [`CanDisableOptionsWhenSelectedInSiblingRepeaterItems`](../../../packages/forms/src/Components/Concerns/CanDisableOptionsWhenSelectedInSiblingRepeaterItems.php) | [`Concerns/CanDisableOptionsWhenSelectedInSiblingRepeaterItems.php`](../../../vendor/filament/forms/src/Components/Concerns/CanDisableOptionsWhenSelectedInSiblingRepeaterItems.php) | done | — | [can-disable-options-when-selected-in-sibling-repeater-items.md](can-disable-options-when-selected-in-sibling-repeater-items.md) |
-| The non-required single-choice mode — `<button aria-pressed>` and the `toggleButtonsFormComponent` Alpine component | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | todo | — | [detail](#a-non-required-single-choice-renders-as-deselectable-toggle-buttons) |
+| The non-required single-choice mode — `<button aria-pressed>` and the `toggleButtonsFormComponent` Alpine component | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) · [`components/toggle-buttons.js`](../../../vendor/filament/forms/resources/js/components/toggle-buttons.js) | todo | — | [detail](#a-non-required-single-choice-renders-as-deselectable-toggle-buttons) |
 | `getRequiredDescription()` — `components.toggle_buttons.required_description` while required and enabled | [`ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | done | — | [field.md](field.md#the-accessibility-members-describe-what-the-wrapper-renders) |
 
 ## Blocks

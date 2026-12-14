@@ -6,6 +6,7 @@ ports:
   - vendor/filament/support/resources/css/index.css
   - vendor/filament/support/resources/css/base.css
   - vendor/filament/filament/resources/css/theme.css
+  - vendor/filament/support/resources/js/index.js
 owns:
   - packages/support/assets/src/controllers/core_controller.ts
   - packages/support/assets/src/styles/base.css
@@ -50,6 +51,7 @@ The file also tracks the package's asset entry points: the stylesheet every pack
 | Livewire request / component wiring | [`packageRegistered()`/`packageBooted()`](../../../vendor/filament/support/src/SupportServiceProvider.php) | blocked | live-component-state work | [detail](#livewire-request-and-component-wiring-is-not-ported) |
 | Blade directives & string macros | [`packageBooted()`](../../../vendor/filament/support/src/SupportServiceProvider.php) | skipped | — | [diverges](#blade-directives-and-string-macros-are-not-ported) |
 | PackageServiceProvider bootstrapping: config and views publishing, commands, `AboutCommand`, `optimizes` | [`configurePackage()`/`packageBooted()`](../../../vendor/filament/support/src/SupportServiceProvider.php) | skipped | — | [diverges](#packageserviceprovider-bootstrapping-is-replaced-by-abstractbundle-mechanics) |
+| [The Alpine entry point's registrations, each a Stimulus controller of its own](../../../packages/support/assets/src/controllers) | [`resources/js/index.js`](../../../vendor/filament/support/resources/js/index.js) | in progress | — | [diverges](../schemas/schemas-bundle.md#the-controllers-are-the-alpine-data-objects-rewritten-as-stimulus) |
 
 ## Details
 

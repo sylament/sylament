@@ -5,6 +5,7 @@ ports:
   - vendor/filament/forms/src/Components/TextInput/Actions/
   - vendor/filament/forms/src/Components/Concerns/CanBeAutocapitalized.php
   - vendor/filament/forms/src/Components/Concerns/HasInputMode.php
+  - vendor/filament/forms/resources/js/components/text-input/password-reveal.js
 owns:
   - packages/forms/assets/src/controllers/text_input_controller.ts
   - packages/forms/src/Components/Concerns/CanBeAutocapitalized.php
@@ -40,7 +41,7 @@ owns:
 | [`TextInput\Actions\CopyAction`](../../../packages/forms/src/Components/TextInput/Actions/CopyAction.php) | [`TextInput/Actions/CopyAction.php`](../../../vendor/filament/forms/src/Components/TextInput/Actions/CopyAction.php) | done | — | [semantics](#the-affix-actions-resolve-their-own-icons) · [diverges](#copy-confirms-through-a-status-region-not-a-tooltip) · [semantics](#the-affix-actions-texts-are-catalogue-messages) |
 | [`CopyAction::copyMessage()` / `getCopyMessage()`](../../../packages/forms/src/Components/TextInput/Actions/CopyAction.php) | [`TextInput/Actions/CopyAction.php`](../../../vendor/filament/forms/src/Components/TextInput/Actions/CopyAction.php) | done | — | [semantics](#the-copy-message-closure-sees-the-render-time-state) · [semantics](#the-affix-actions-texts-are-catalogue-messages) |
 | [`CopyAction::copyMessageDuration()` / `getCopyMessageDuration()`](../../../packages/forms/src/Components/TextInput/Actions/CopyAction.php) | [`TextInput/Actions/CopyAction.php`](../../../vendor/filament/forms/src/Components/TextInput/Actions/CopyAction.php) | done | — | [semantics](#the-copy-message-closure-sees-the-render-time-state) |
-| [`sylament--forms--text-input`](../../../packages/forms/assets/src/controllers/text_input_controller.ts), the reveal and copy affix actions' client half | — | done | — | [diverges](#copy-confirms-through-a-status-region-not-a-tooltip) |
+| [`sylament--forms--text-input`](../../../packages/forms/assets/src/controllers/text_input_controller.ts), the reveal and copy affix actions' client half | [`components/text-input/password-reveal.js`](../../../vendor/filament/forms/resources/js/components/text-input/password-reveal.js) | done | — | [diverges](#copy-confirms-through-a-status-region-not-a-tooltip) |
 | [`HasStep`](../../../packages/forms/src/Components/Concerns/HasStep.php) | [`Concerns/HasStep.php`](../../../vendor/filament/forms/src/Components/Concerns/HasStep.php) | done | — | [has-step.md](has-step.md) |
 | [`HasAffixes`](../../../packages/forms/src/Components/Concerns/HasAffixes.php) (concern) | [`Concerns/HasAffixes.php`](../../../vendor/filament/forms/src/Components/Concerns/HasAffixes.php) | done | — | [has-affixes.md](has-affixes.md) |
 | [`CanBeLengthConstrained`](../../../packages/forms/src/Components/Concerns/CanBeLengthConstrained.php) | [`Concerns/CanBeLengthConstrained.php`](../../../vendor/filament/forms/src/Components/Concerns/CanBeLengthConstrained.php) | done | — | [can-be-length-constrained.md](can-be-length-constrained.md) |

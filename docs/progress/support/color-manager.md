@@ -4,6 +4,7 @@ ports:
   - vendor/filament/support/src/Colors/ColorManager.php
   - vendor/filament/support/src/Assets/AssetManager.php
   - vendor/filament/support/src/Facades/FilamentColor.php
+  - vendor/filament/support/resources/css/utilities.css
 owns:
   - packages/support/assets/src/styles/utilities.css
   - packages/support/src/Colors/ColorManager.php
@@ -42,6 +43,7 @@ The asset classes a sheet is named with and the `sylament.stylesheets` configura
 | [`sylament_styles(attributes: …)`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | — (Sylament addition, the shape of `importmap()`'s attributes) | done | — | [semantics](#sylament_styles-links-every-stylesheet-in-a-fixed-order) |
 | [`sylament_styles(nonce: …)`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | the `nonce` Filament's `renderStyles()` reads from `Vite::cspNonce()` for its `<script>` only | done | — | [diverges](#sylament_styles-carries-a-nonce-it-is-handed) |
 | `overrideShades()` / `getOverridingShades()` / `addShades()` / `getAddedShades()` / `removeShades()` / `getRemovedShades()` | [same names](../../../vendor/filament/support/src/Colors/ColorManager.php) | todo | — | [detail](#the-six-shade-mutation-methods-are-not-ported) |
+| [`utilities.css`](../../../packages/support/assets/src/styles/utilities.css): the `.sy-color-<palette>` swap classes, the per-shade utilities and `.sy-sr-only` | [`utilities.css`](../../../vendor/filament/support/resources/css/utilities.css) | done | — | — |
 
 ## Details
 

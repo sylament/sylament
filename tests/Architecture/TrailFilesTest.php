@@ -15,8 +15,8 @@ use UnexpectedValueException;
 
 /**
  * Convention test for the port trail under docs/progress/: frontmatter, ownership of every source file,
- * table and row rules, the generated README indexes, the trail paths code and docs/internals cite, a row link
- * to every entry, and the size alarm.
+ * table and row rules, the coverage of every Filament file, the generated README indexes, the trail paths
+ * code and docs/internals cite, a row link to every entry, and the size alarm.
  * The logic is in Trail/; the rules are in .claude/rules/trail.md.
  */
 
@@ -336,6 +336,7 @@ it('writes the indexes between the markers and passes every check afterwards', f
             ->and($trail->orphanViolations())->toBe([])
             ->and($trail->labelViolations())->toBe([])
             ->and($trail->sizeViolations())->toBe([])
+            ->and($trail->coverageViolations())->toBe([])
             ->and((string) file_get_contents($root . '/' . TrailFixture::docs('README.md')))->toContain(implode("\n", [
                 Trail::INDEX_START,
                 '| Package | Ports | Status | Detail |',
@@ -360,6 +361,42 @@ it('writes the indexes between the markers and passes every check afterwards', f
             ->and($trail->unported('alpha'))->toHaveCount(1)
             ->and($trail->unported('panels'))->toBe([])
             ->and(array_map(count(...), $trail->detailFiles()))->toBe(['alpha' => 2, 'panels' => 1]);
+    } finally {
+        new Filesystem()->remove($root);
+    }
+});
+
+it('names a Filament file that no ports entry and no Unported row covers (check 11)', function (): void {
+    $files = TrailFixture::greenTree();
+    $files['vendor/filament/alpha/src/Uncovered.php'] = "<?php\n";
+    $files['vendor/filament/alpha/resources/css/index.css'] = "a {}\n";
+    $files['vendor/filament/alpha/resources/lang/de/widget.php'] = "<?php\n";
+    $root = TrailFixture::tree($files);
+
+    try {
+        expect(new Trail($root, TrailFixture::tracked($files))->coverageViolations())->toBe([
+            'vendor/filament/alpha/resources/css/index.css: no ports entry and no Unported row covers it; add it to the ports of the trail file that documents it, or to ' . TrailFixture::docs('alpha/README.md') . "'s Unported table",
+            'vendor/filament/alpha/src/Uncovered.php: no ports entry and no Unported row covers it; add it to the ports of the trail file that documents it, or to ' . TrailFixture::docs('alpha/README.md') . "'s Unported table",
+        ]);
+    } finally {
+        new Filesystem()->remove($root);
+    }
+});
+
+it('leaves a package whose Unported table is unaudited out of the coverage check', function (): void {
+    $files = TrailFixture::greenTree();
+    $files['vendor/filament/filament/src/Elsewhere.php'] = "<?php\n";
+    $root = TrailFixture::tree($files);
+    $trail = new Trail($root, TrailFixture::tracked($files));
+
+    try {
+        expect($trail->coverageViolations())->toBe([
+            'vendor/filament/filament/src/Elsewhere.php: no ports entry and no Unported row covers it; add it to the ports of the trail file that documents it, or to ' . TrailFixture::docs('panels/README.md') . "'s Unported table",
+        ]);
+
+        file_put_contents($root . '/' . TrailFixture::docs('panels/README.md'), "| _rest not audited yet_ | — | — | — |\n", FILE_APPEND);
+
+        expect($trail->coverageViolations())->toBe([]);
     } finally {
         new Filesystem()->remove($root);
     }
@@ -481,4 +518,10 @@ it('keeps every trail file under the 90 KB alarm (check 9)', function (): void {
     $violations = new Trail(TrailFixture::repositoryRoot())->sizeViolations();
 
     expect($violations)->toBe([], "Trail files past the size alarm (.claude/rules/trail.md):\n" . implode("\n", $violations));
+});
+
+it('covers every Filament file of an audited package by a ports entry or an Unported row (check 11)', function (): void {
+    $violations = new Trail(TrailFixture::repositoryRoot())->coverageViolations();
+
+    expect($violations)->toBe([], "Filament files no trail file covers (.claude/rules/trail.md):\n" . implode("\n", $violations));
 });

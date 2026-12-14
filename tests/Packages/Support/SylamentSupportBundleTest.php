@@ -13,6 +13,7 @@ use Sylament\Support\Icons\IconManager;
 use Sylament\Support\SylamentSupportBundle;
 use Sylament\Tests\Fixtures\Schemas\DefaultedHtml;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -20,6 +21,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\UX\Icons\IconRendererInterface;
 
 it('registers the palettes under sylament.colors, a dashed name kept as written', function (): void {
@@ -132,6 +134,28 @@ it('starts every boot with an empty component manager', function (): void {
     expect($this::getContainer()->get(ComponentManager::class))->toBe(ComponentManager::getInstance())
         ->and($this->renderViewComponent(Html::make('made'))->text())->toBe('made');
 });
+
+it('keeps a configureUsing() made before the kernel boots, on a cold container as on a warm one', function (bool $cold): void {
+    $this::ensureKernelShutdown();
+    $this::$kernel = null;
+
+    if ($cold) {
+        new Filesystem()->remove(WorkerDirectory::path() . '/cache');
+    }
+
+    Html::configureUsing(fn(Html $html): Html => $html->content("{$html->getContent()} configured"));
+    $manager = ComponentManager::getInstance();
+
+    $this::bootKernel();
+
+    expect($this::getContainer()->get(ComponentManager::class))->toBe($manager)
+        ->and(ComponentManager::getInstance())->toBe($manager)
+        ->and($this->renderViewComponent(Html::make('made'))->text())->toBe('made configured')
+        ->and($this->renderViewComponent(DefaultedHtml::make('made'))->text())->toBe('made configured, defaulted in the test environment');
+})->with([
+    'cold' => true,
+    'warm' => false,
+]);
 
 describe('ConfiguresDefaults', function (): void {
     it('applies the defaults a service registers, its constructor services included, to a component made after boot', function (): void {

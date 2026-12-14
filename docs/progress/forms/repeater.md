@@ -37,7 +37,7 @@ The Surface table lists every public member of the ported classes and traits exc
 | [`make()` / `components()`](../../../packages/forms/src/Components/Repeater.php) (Filament's `schema()` alias maps to `components()` in the [rename table](../renames.md#renames)) | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#an-item-field-derives-no-requirement-from-the-record) · [diverges](#every-item-schema-is-keyed-as-well-as-re-pathed) |
 | `hydrateItems()` / `dehydrateItems()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#items-are-uuid-keyed-in-the-live-bag-and-positional-on-the-record) · [semantics](#the-item-pipeline-runs-children-first-and-before-the-null-fill-pass) · [semantics](#unmanaged-item-keys-round-trip-through-the-client) |
 | `callAfterStateHydrated()` / `mutateDehydratedState()` / `mutatesDehydratedState()` | [`HasState`](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php) | done | — | [diverges](#an-applications-hook-runs-beside-the-fields-own-hydration-and-dehydration-rather-than-replacing-it) |
-| `generateUuidUsing()` / `generateUuid()` / `fake()` | [`CanGenerateUuids.php`](../../../vendor/filament/forms/src/Components/Concerns/CanGenerateUuids.php) | in progress | — | [detail](#an-item-key-that-is-not-a-safe-state-path-segment-is-used-as-it-arrives) · [diverges](#uuid-generation-is-a-mode-flag-and-generateuuidusingtrue-mints-a-real-uuid) |
+| `generateUuidUsing()` / `generateUuid()` / `fake()` | [`CanGenerateUuids.php`](../../../vendor/filament/forms/src/Components/Concerns/CanGenerateUuids.php) | in progress | — | [detail](#an-item-key-that-is-not-a-safe-state-path-segment-is-used-as-it-arrives) · [diverges](#uuid-generation-is-a-mode-flag-and-generateuuidusingtrue-mints-a-real-uuid) · [diverges](#fake-lasts-until-the-test-client-next-reboots-the-kernel) |
 | `getItems()` / `getDefaultChildSchemas()` / `areCachedDefaultChildSchemasFresh()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | in progress | — | [detail](#an-item-key-that-is-not-a-safe-state-path-segment-is-used-as-it-arrives) · [diverges](#every-item-schema-is-keyed-as-well-as-re-pathed) · [diverges](#an-item-schema-carries-no-constant-state-or-inline-label-stamp) |
 | `defaultItems()` / `default()` and the hydrated-default merge | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#a-defaults-fill-gives-each-item-its-fields-own-defaults-under-the-declared-one) |
 | `simple()` / `isSimple()` / `getSimpleField()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#the-item-pipeline-runs-children-first-and-before-the-null-fill-pass) |
@@ -110,7 +110,7 @@ In the live bag items are keyed by per-request v4 uuids (`symfony/uid`'s `Uuid::
 Everything that runs before dehydration sees uuid keys: absolute state paths, the constraint collector, the error bag, `getRawState()`.
 `dehydrateItems()` then `array_values()`es the map, so everything after — `getState()`, `getData()`, the record property — sees a positional list, and the uuids never persist.
 Two consequences: the same field shows a *different* absolute path on every mount (never key an assertion or a morph anchor on a literal uuid), and under `Repeater::fake()` (uuid generation disabled, the test idiom) items are positionally keyed end to end, which the record walks survive through their `strval()` normalisations.
-`fake()` is a `configureUsing()`, so made after boot it lasts as long as any other `configureUsing()` does ([semantics](../support/component-manager.md#a-reboot-starts-from-an-empty-manager)).
+`fake()` is a `configureUsing()`, so made before or after boot it lasts as long as any other `configureUsing()` does ([semantics](../support/component-manager.md#a-reboot-starts-from-an-empty-manager)).
 
 ### The item pipeline runs children-first, and before the null-fill pass
 
@@ -392,6 +392,10 @@ Filament's single property spends those arms on modes, so the generic infers `Cl
 Splitting the mode out lets the union say what it is for — a uuid, or a closure producing one.
 A generator returning something else therefore raises PHP's own return `TypeError` naming the component's `generateUuid()`; no hand-thrown guard rides along, because a `?string` inference makes one unreachable.
 Filament also discards a closure's string that is not a safe state-path segment, which the port does not ([detail](#an-item-key-that-is-not-a-safe-state-path-segment-is-used-as-it-arrives)).
+
+### fake() lasts until the test client next reboots the kernel
+
+Filament's fake lasts the whole test, because a Livewire test runs in one application. Here it is a configureUsing() on a manager that every reboot replaces ([semantics](../support/component-manager.md#a-reboot-starts-from-an-empty-manager)), so a test whose later request keys an item passes a disableReboot() client, as forms/testing.md says.
 
 ### The move helpers correct two vendor edge defects
 

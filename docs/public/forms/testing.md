@@ -68,8 +68,8 @@ A test can then name an item by its index: `'members.0.name'`.
 An item that `fillForm()` writes keeps the key you give it.
 Only the items the form fills, its defaults among them, and those the user adds need the fake.
 
-Call `Repeater::fake()` after `self::bootKernel()` and before `createLiveComponent()`.
-A fake made before the kernel boots can be lost when the kernel builds its container.
+Call `Repeater::fake()` before `createLiveComponent()`, before or after `self::bootKernel()`.
+A fake made before the kernel boots is kept when the kernel builds its container, as one made after it is.
 The fake lasts until the test ends or the test client boots the kernel again, whichever comes first.
 The tester's first request renders the component, and the client boots the kernel again before every later request.
 The fake is therefore gone from the test's first `fillForm()`, `set()`, `call()` or `callAction()` on.

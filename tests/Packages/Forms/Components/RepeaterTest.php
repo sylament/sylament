@@ -158,6 +158,20 @@ describe('the item pipeline', function (): void {
             ->toBe([['name' => 'Ada'], ['name' => null]]);
     });
 
+    it('keys an item added after the test client reboots the kernel by uuid, the fake lost with the old kernel', function (): void {
+        Repeater::fake();
+
+        $tester = $this->createLiveComponent(RepeaterHost::class, ['data' => ['lines' => [['name' => 'Ada']]]]);
+
+        expect(array_keys($tester->component()->data['lines']))->toBe([0]);
+
+        $keys = array_keys($tester->callAction(TestAction::make('add')->schemaComponent('lines'))->component()->data['lines']);
+
+        expect($keys)->toHaveCount(2)
+            ->and($keys[0])->toBe(0)
+            ->and($keys[1])->toBeString()->toMatch('/^[0-9a-f-]{36}$/');
+    });
+
     it('fills a simple repeater without clobbering its scalars', function (): void {
         $host = new RecordMappingHost();
         $schema = $host->mapping(Repeater::make('tags')->simple(TextInput::make('tag')));

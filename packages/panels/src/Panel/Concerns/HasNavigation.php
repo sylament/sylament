@@ -182,7 +182,7 @@ trait HasNavigation
 
         foreach ($this->getPages() as $page) {
             if (! $page::shouldRegisterNavigation()) {
-                $withheld = [...$withheld, ...$page::getNavigationItems($this)];
+                $withheld[] = NavigationItem::make($page::getNavigationLabel())->key($page)->group($page::getNavigationGroup());
 
                 continue;
             }
@@ -198,7 +198,9 @@ trait HasNavigation
             }
 
             if (! $resource->shouldRegisterNavigation()) {
-                $withheld = [...$withheld, ...$resource->getNavigationItems($this)];
+                if ($resource->hasPage('index')) {
+                    $withheld[] = NavigationItem::make($resource->getNavigationLabel())->key($resource::class)->group($resource->getNavigationGroup());
+                }
 
                 continue;
             }

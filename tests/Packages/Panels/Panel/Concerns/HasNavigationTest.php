@@ -13,6 +13,7 @@ use Sylament\Tests\Fixtures\Panels\Navigation\ShelfGroup;
 use Sylament\Tests\Fixtures\Panels\Pages\SluggedSettingsPage;
 use Sylament\Tests\Fixtures\Panels\Pages\UnlistedFaultyPage;
 use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
+use Sylament\Tests\Fixtures\Panels\Resources\UnlistedArticleResource;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 
 it("draws the panel's pages, resources and items sorted as one list, bucketed into the groups registered by key or label, then the unregistered ones", function (): void {
@@ -150,6 +151,16 @@ describe('nesting', function (): void {
         $navigation = Panel::make()->id('panel-withheld')->pages([UnlistedFaultyPage::class])->navigationItems([
             NavigationItem::make('Reports')->icon('support:star')->url('/reports'),
             NavigationItem::make('Faulty sub')->parentItem(UnlistedFaultyPage::class)->url('/faulty-sub'),
+        ])->getNavigation();
+
+        expect(array_map(static fn(NavigationGroup $group): array => array_map(static fn(NavigationItem $item): string => (string) $item->getLabel(), $group->getItems()), $navigation))
+            ->toBe([['Reports']]);
+    });
+
+    it('drops an entry whose parent is a resource that registers no navigation, building no badge for it', function (): void {
+        $navigation = Panel::make()->id('panel-withheld-resource')->resources([UnlistedArticleResource::class])->navigationItems([
+            NavigationItem::make('Reports')->icon('support:star')->url('/reports'),
+            NavigationItem::make('Unlisted sub')->parentItem(UnlistedArticleResource::class)->url('/unlisted-sub'),
         ])->getNavigation();
 
         expect(array_map(static fn(NavigationGroup $group): array => array_map(static fn(NavigationItem $item): string => (string) $item->getLabel(), $group->getItems()), $navigation))

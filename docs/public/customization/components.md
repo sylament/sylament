@@ -153,7 +153,7 @@ It sets `fetchSelectedRecords(false)` itself, so every use of the class reaches 
 It receives the name of the piece: `sort`, `search`, `column_search`, `filters`, `per_page` or `columns`.
 By default the key holds a hash of the component's class and that name, so two instances of one component share their remembered state, and two components of different classes never do.
 An override returns the key of your own, and every component that returns the same key shares that state.
-[Persisting the filters in the session](../tables/filters.md#persisting-the-filters-in-the-session) and [Persisting the search and sort in the session](../tables/records.md#persisting-the-search-and-sort-in-the-session) explain what a table remembers.
+[Filters](../tables/filters.md#persisting-the-filters-in-the-session) and [Records](../tables/records.md#persisting-the-search-and-sort-in-the-session) explain what a table remembers.
 The example stores the sort under `app.posts_table.sort`, so every subclass of the component remembers one sort.
 
 <Example name="customization/components/shared-session-table" no-preview />

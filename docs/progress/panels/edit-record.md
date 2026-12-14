@@ -54,7 +54,7 @@ Its form actions and the form variant its template extends are [form-actions.md]
 ### The edit page's band item reads Edit and its icon is an overridable alias
 
 Filament's `EditRecord` answers *Edit* from `getNavigationLabel()` and a pencil-square from `getNavigationIcon()`, both read only by the [sub-navigation band](has-sub-navigation.md), and ours answer the same.
-The label is `$navigationLabel` when it is filled, else the `resources.pages.edit_record.navigation_label` message, so `$title` alone no longer relabels the item: a page titled *Revise* still reads *Edit* in the band.
+The label is `$navigationLabel` when it is filled, else the `resources.pages.edit_record.navigation_label` message, so `$title` does not relabel the item: a page titled *Revise* still reads *Edit* in the band.
 The icon is `$navigationIcon`, else the alias registered under `PanelsIconAlias::RESOURCES_PAGES_EDIT_RECORD_NAVIGATION_ITEM` = `resources.pages.edit-record.navigation-item` — Filament's constant name with [the `panels::` prefix dropped](../renames.md#renames), like every other alias here — falling back to `heroicons:pencil-square`, the outline glyph Filament's `Heroicon::OutlinedPencilSquare` names.
 The icon is a closure that resolves the alias through an injected `IconManager` at render time, as [`ManageRelatedRecords`](manage-related-records.md#the-navigation-label-and-icon-drop-their-related-resource-arms) does, so an alias registered after the page class loads still wins.
 `CreateRecord` declares neither, and `PanelsIconAlias` ships no `create-record` navigation-item constant, because Filament has none.

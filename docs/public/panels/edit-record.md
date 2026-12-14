@@ -195,6 +195,7 @@ The preview binds the page to the first post, and the resource registers no rela
 By default it reads "Edit" and the title of the record, such as "Edit Getting started with Symfony".
 `$title` replaces it with a constant, as [Pages](pages.md#titling-the-page) explains.
 `getRecordTitle()` returns the title of the record the page edits, and the resource's record label in title case when the resource sets no title attribute.
+`getTitle()` also titles the browser tab before the page loads its record, so read the record there through `getRecordTitle()`.
 The example overrides `getTitle()` and names the record with `getRecordTitle()`, so the heading reads "Revising" and the record's title.
 
 <Example name="panels/edit-record/title" page="edit" />

@@ -10,7 +10,7 @@ use Sylament\Tests\Fixtures\Tables\EditableLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 
 describe('the input', function (): void {
-    it("renders support's input wrapper around forms' input, holding the state, named by its label and titled by its tooltip, with none of a field's id, name or model", function (): void {
+    it("renders support's input wrapper around a text input, holding the state, named by its label and titled by its tooltip, with none of a field's id, name or model", function (): void {
         $crawler = $this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler();
         $name = Selectors::cell('north', 'name');
 

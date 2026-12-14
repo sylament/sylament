@@ -152,7 +152,7 @@ describe('the options', function (): void {
 });
 
 describe('the cell', function (): void {
-    it("renders support's input wrapper around forms' select, named by its label and titled by its tooltip, with none of a field's id, name or model", function (): void {
+    it("renders support's input wrapper around a select, named by its label and titled by its tooltip, with none of a field's id, name or model", function (): void {
         $crawler = $this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler();
         $shape = Selectors::cell('north', 'shape');
 

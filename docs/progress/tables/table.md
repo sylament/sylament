@@ -307,7 +307,7 @@ That is what makes actions' unconditional table hop ([action.md](../actions/acti
 
 `header()` takes a `Markup` or a `Template` as Filament's takes a view, and its getter renders it; once set, it renders inside `table_header` in place of the heading, the description and the header actions, as `generateHeaderContentHtml()` does, and its `tables::header.before` and `.after` hooks stay around it.
 `content()` and `contentFooter()` take the same values and their getters return them unrendered, as Filament's return the view: the partial renders the content with `records` and the footer with `records` and `columns` merged over the template's own context (`HasContent::generateCustomContentHtml()`, Filament's `@internal` name, public here because the partial calls it), so each render with that data renders afresh.
-An override of `table_content` therefore never prints `{{ content }}`, which is an unrendered `Template` and fails in Twig, and renders it through `component.generateCustomContentHtml(content, {records: records})`, as the partial does.
+An override of `table_content` replaces the `content()` layout along with the rest of the region; the partial renders that layout through `generateCustomContentHtml()`, which is `@internal` as Filament's is, so an override that keeps a `content()` layout overrides a narrower block instead.
 A content template renders only once the records have loaded and one exists, in place of the records table, with its footer below it, and the footer renders only beside a content template, as Filament's does; with no record, the empty state renders instead, and a table with a content template renders no records table even with a column searchable individually.
 Filament's content header (the page checkbox and the sorting selects) and its summary table under the content are not rendered beside a content template, since both belong to the card layout that [waits on the layout columns](#the-card-layout-settings-wait-on-the-layout-columns).
 
@@ -398,8 +398,8 @@ That is what lets the seven collapse into a single stylesheet, and it is what ma
 It costs exactly one class of specificity on every rule the file ships, and the shift is uniform: `.fi-ta-cell` at (0,1,0) becomes `.sy-ta .sy-ta-cell` at (0,2,0), `.fi-ta-ctn` becomes `.sy-ta > .sy-ta-ctn`, and each nested arm moves with its parent — `.fi-ta-cell .fi-ta-col` at (0,2,0) becomes `.sy-ta .sy-ta-cell .sy-ta-col` at (0,3,0).
 Nothing *inside* the file changes, because every rule gains the same class; what changes is what an outside rule has to beat.
 
-So a consuming app overriding a table rule with a single class — `.sy-ta-cell { … }`, (0,1,0) — loses to the shipped rule wherever its stylesheet sits in source order, where the same override against Filament would win on order alone.
-It has to match or beat (0,2,0): re-scope it under `.sy-ta`, or double the class (`.sy-ta-cell.sy-ta-cell`).
+An application's unlayered rule beats every table rule at any specificity, as it beats Filament's, since both ship in the `components` layer.
+The surcharge matters only to a rule inside that same layer, such as a component class of the application's own Tailwind build: a single class (`.sy-ta-cell`, (0,1,0)) loses there wherever it sits in source order, where against Filament it would win on order alone, so it re-scopes under `.sy-ta` or doubles the class (`.sy-ta-cell.sy-ta-cell`).
 
 [`summary.css`](../../../packages/tables/assets/src/styles/components/summary.css) and the row rules of [`grouping.css`](../../../packages/tables/assets/src/styles/components/grouping.css) are scoped under `.sy-ta` the same way and carry the same surcharge.
 The package's other stylesheets declare their roots at top level as vendor does, so a consumer overriding a toolbar, a filter or a column rule pays nothing extra.

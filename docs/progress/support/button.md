@@ -19,7 +19,7 @@ It has no Sylament PHP class: it ports Filament's Blade `button/index.blade.php`
 | [Element tag + `href`/`target`](../../../packages/support/templates/components/Button/index.html.twig) | [`<{{ $tag }}>` + `generate_href_html`](../../../vendor/filament/support/resources/views/components/button/index.blade.php) | done | — | — |
 | [`type` attribute](../../../packages/support/templates/components/Button/index.html.twig) | [`'type' => …`](../../../vendor/filament/support/resources/views/components/button/index.blade.php) | done | — | — |
 | [`form` / `formId`](../../../packages/support/templates/components/Button/index.html.twig) | [`'form' => $formId`](../../../vendor/filament/support/resources/views/components/button/index.blade.php) | done | — | — |
-| [`disabled` + `aria-disabled`](../../../packages/support/templates/components/Button/index.html.twig) | [`'disabled' => …`](../../../vendor/filament/support/resources/views/components/button/index.blade.php) | done | — | [diverges](#a-disabled-anchor-drops-its-href) |
+| [`disabled` + `aria-disabled`](../../../packages/support/templates/components/Button/index.html.twig) | [`'disabled' => …`](../../../vendor/filament/support/resources/views/components/button/index.blade.php) | done | — | [diverges](#a-disabled-anchor-drops-its-href) · [semantics](#sy-force-enabled-is-styled-and-no-template-emits-it) |
 | [`size` → `sy-size-*` classes](../../../packages/support/templates/components/Button/index.html.twig) | [`->class(['fi-size-…'])`](../../../vendor/filament/support/resources/views/components/button/index.blade.php) | done | — | — |
 | [`color` → `sy-color*` classes + resolved shade classes](../../../packages/support/templates/components/Button/index.html.twig) | [`->color(ButtonComponent::make($outlined), $color)`](../../../vendor/filament/support/src/View/Components/ButtonComponent.php) | done | — | [diverges](#the-outlined-variant-is-selected-by-a-prop-and-by-a-second-policy-class) |
 | [`outlined`](../../../packages/support/templates/components/Button/index.html.twig) | [`ButtonComponent::make($outlined)` + `fi-outlined`](../../../vendor/filament/support/resources/views/components/button/index.blade.php) | done | — | [diverges](#the-outlined-variant-is-selected-by-a-prop-and-by-a-second-policy-class) |
@@ -74,6 +74,11 @@ They are static markup and need no interactivity layer.
 `.sy-btn-group` ports vendor's `.fi-btn-group` with the prefix rename: the `grid grid-flow-col`, the shared ring its uncoloured children and its labels give up for it, the first and last corner rounding read through `:nth-child(1 of .sy-btn)` (which steps over the `<input>`s an option set interleaves), the `me-px` seam and its `rtl` and dark variants.
 [`ToggleButtons::grouped()`](../forms/toggle-buttons.md#the-grouped-labels-must-stay-direct-children-of-the-group) and the [file upload](../forms/file-upload.md) template render it, and [`ActionGroup`'s button-group trigger](../actions/action-group.md#the-button-group-trigger-is-unported-which-is-why-hasdropdown-stands-in-for-isbuttongroup) needs no CSS of its own when it lands.
 Its ring reset selects `label&` where vendor's selects `:is(label, [aria-pressed])`, because the port's button stylesheet carries no `aria-pressed` state.
+
+### `sy-force-enabled` is styled and no template emits it
+
+`sy-force-enabled` is styled as Filament's `fi-force-enabled` is, in support's button, badge, icon-button and link sheets, and no Sylament template emits it, because nothing greys a button during a request.
+An application may stamp it to keep a disabled-looking button enabled.
 
 ## Divergences
 

@@ -59,7 +59,7 @@ Where Filament uses a Laravel package, Sylament uses its Symfony, Twig or Doctri
 | `FilamentView::registerRenderHook()` in a service provider | A class that extends `RenderHookProvider`, whose `renderHooks()` registers each hook, as [Render hooks](../customization/render-hooks.md#registering-a-hook-on-every-page) explains, or a panel's `renderHook()` for that panel alone. |
 | `FilamentView::renderHook()` in a Blade view | `sy_render_hook()` in a Twig template, as [Render hooks](../customization/render-hooks.md#rendering-a-hook-position-in-your-own-template) explains. |
 | Vite | [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html) and a Tailwind CLI: `theme()` takes the compiled theme's AssetMapper path, as [Themes](../styling/themes.md) explains. |
-| `wire:navigate` in SPA mode | Turbo Drive of [Symfony UX Turbo](https://symfony.com/bundles/ux-turbo), which `spa()` turns on for the whole panel, as [SPA mode](../panels/spa-mode.md) explains. |
+| `wire:navigate` in SPA mode | Turbo Drive of [Symfony UX Turbo](https://symfony.com/bundles/ux-turbo), which `spa()` turns on for the whole panel, so a link of your own needs no attribute, as [SPA mode](../panels/spa-mode.md) explains. |
 | Blade components such as `<x-filament::button>` | [Twig components](https://symfony.com/bundles/ux-twig-component/current/index.html) of the support package, such as `<twig:SylamentSupport:Button>`, as [Button](../support/button.md) shows. A prop is written in camelCase (`iconPosition`), and a nested name becomes one name: `<x-filament::input.wrapper>` is `<twig:SylamentSupport:InputWrapper>`, the [Input wrapper](../support/input-wrapper.md), and `<x-filament::dropdown.list.item>` is `<twig:SylamentSupport:DropdownItem>`. |
 | `<x-filament-actions::modals />` and an action echoed in Blade, such as `{{ $this->deleteAction }}` | `<twig:SylamentActions:Modals />` and `{{ sy_render_action('delete') }}` in the Live Component's Twig template, as [Rendering actions in a Live Component](../live-components/actions.md#rendering-an-action-in-the-template) explains. |
 | A table or a form echoed in Blade, such as `{{ $this->table }}` or `{{ $this->form }}` | `{{ sy_render_table() }}` or `{{ sy_render_schema('form') }}` in the Live Component's template, as [Rendering a table in a Live Component](../live-components/tables.md#rendering-the-table-in-the-template) and [Rendering a schema in a Live Component](../live-components/schemas.md#rendering-the-schema-in-the-template) explain. |
@@ -77,7 +77,7 @@ Each Sylament name replaces Filament's name on the class, component or context b
 
 ### Record names in place of model names
 
-Filament's model and Eloquent names become record names, as `model()` becomes `record()`, and the hooks that create a record change with them.
+Filament's model names become record names, as `model()` becomes `record()`, and `Eloquent` in a method name becomes `Record`.
 
 | Filament | Sylament | On |
 | --- | --- | --- |

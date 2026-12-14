@@ -28,7 +28,7 @@ Validation therefore runs on your server, through Symfony's [Validator](https://
 What must happen in the browser alone, such as opening a dropdown or previewing an upload, is a [Stimulus](https://stimulus.hotwired.dev/) controller, which [StimulusBundle](https://symfony.com/bundles/StimulusBundle) registers.
 The JavaScript and stylesheets reach the browser through [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html).
 
-Forms and tables work with [Doctrine ORM](https://www.doctrine-project.org/projects/orm.html) entities: a table queries them, and a form reads an entity's properties and writes them back.
+Forms and tables work with [Doctrine ORM](https://www.doctrine-project.org/projects/doctrine-orm/en/current/index.html) entities: a table queries them, and a form reads an entity's properties and writes them back.
 
 ## Using Sylament with or without a panel
 

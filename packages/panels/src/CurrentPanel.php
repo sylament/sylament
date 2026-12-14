@@ -8,6 +8,7 @@ use LogicException;
 use Sylament\Support\Configuration\ComponentManager;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CurrentPanel
 {
@@ -32,6 +33,28 @@ class CurrentPanel
 
         return $this->registry->get($id)
             ?? throw new LogicException(sprintf('The request carries panel "%s" but no such panel is registered.', $id));
+    }
+
+    /**
+     * Makes a panel the current one for the request a live component was hydrated in,
+     * refusing a host the panel is not served on.
+     *
+     * @internal
+     */
+    public function restore(string $panelId): void
+    {
+        $request = $this->requests->getCurrentRequest();
+
+        if (! $request instanceof Request) {
+            return;
+        }
+
+        $request->attributes->set('_sylament_panel', $panelId);
+        $domains = array_map(mb_strtolower(...), $this->get()?->getDomains() ?? []);
+
+        if ($domains !== [] && ! in_array($request->getHost(), $domains, true)) {
+            throw new NotFoundHttpException(sprintf('Panel "%s" is not served on host "%s".', $panelId, $request->getHost()));
+        }
     }
 
     /**

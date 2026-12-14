@@ -104,7 +104,7 @@ Filament reaches the same point by running `SetUpPanel`, which sets and boots th
 The id is minted by the getter dehydration reads, `$this->panelId ??= CurrentPanel::get()?->getId()`, during the request that renders the host: a page's GET, and for a relation manager the page request that mounts it.
 It is minted there rather than in a mount, because a page's `mount()` signature is the page's own and the base has none; `GlobalSearch` reads the getter at mount and falls back to the default panel.
 A `_batch` request hydrates once, on the main request, and runs each action in a sub-request whose attributes UX replaces, so `_sylament_panel` is not on it; `CurrentPanel::get()` falls back to the main request's, so every action of a batch answers for the batch's panel, and the panel booted once, during that hydration.
-A live component that is none of the three, such as an application's own component inside a panel page, names and boots no panel on its own live requests.
+A live component that is none of the three, such as an application's own component inside a panel page, carries the panel in its attributes instead, which [a listener restores on its live requests](panel.md#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests).
 A host built with `new` never ran the `#[Required]` setter that hands it `CurrentPanel` and the request stack, so `getPanelId()` and `hydratePanelId()` throw a `LogicException` saying to register the class, rather than naming and booting no panel.
 
 ### A decorated page swaps the behaviour and keeps the original's name, route and props
@@ -152,9 +152,9 @@ A plugin that wants its pages tweaked one by one redeclares each static an appli
 
 ### A live request is refused on a host that is none of its panel's domains
 
-When a live request's panel prop names a panel with [domains](routing.md#a-panel-on-two-or-more-domains-mounts-one-route-set-per-domain-named-after-it), [`hydratePanelId()`](../../../packages/panels/src/Concerns/BelongsToPanel.php) throws a `NotFoundHttpException` before the panel boots unless the request's host is one of the panel's domains, compared in lower case.
+When a live request's panel prop names a panel with [domains](routing.md#a-panel-on-two-or-more-domains-mounts-one-route-set-per-domain-named-after-it), [`hydratePanelId()`](../../../packages/panels/src/Concerns/BelongsToPanel.php), through `CurrentPanel::restore()`, throws a `NotFoundHttpException` before the panel boots unless the request's host is one of the panel's domains, compared in lower case.
 Filament refuses a Livewire update whose origin, the scheme, host and port the component was first rendered on, differs from the request's (Livewire's `PersistentMiddleware`), so it refuses a hop between two domains of one panel, which the domain list here lets through, and it checks a panel on no domain too, which here is not checked.
-It covers the components composing `BelongsToPanel`, pages, relation managers, global search and the live sidebar and topbar, and not an application's own live component in a panel page.
+It covers the components composing `BelongsToPanel`, pages, relation managers, global search and the live sidebar and topbar, and an application's own live component in a panel page, whose restored panel goes through the same `CurrentPanel::restore()`.
 A tester's call in the test process, which runs outside any request, and a page mounted with a `null` `panelId` are not checked; a test sends its live requests on one of the panel's domains as [routing.md](routing.md#a-test-reaches-a-panel-on-domains-through-a-client-given-one-of-them) says.
 It is no authorization: the props checksum binds no user, and [the live route is guarded by nothing of the panel's](routing.md#a-panels-access-rules-do-not-reach-its-live-requests).
 

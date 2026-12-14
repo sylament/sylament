@@ -214,7 +214,7 @@ Panel's route table lists the route behind it.
 `getPanel()` returns the panel that serves the request, and the default panel outside one, as [Panel](panel.md#choosing-the-default-panel) explains.
 `getUrl()` builds the URL for that panel.
 Pass `panel:` to name another one.
-Pass it also in the live requests of a Live Component of your own inside a panel page, which carry no panel.
+Pass it also in a console command or a Live Component of your own rendered outside a panel page, which have no panel.
 The example is a service of your application.
 It links to the edit page of a post and to the list, through the resource its constructor takes.
 

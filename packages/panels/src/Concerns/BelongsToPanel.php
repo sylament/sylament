@@ -6,9 +6,7 @@ namespace Sylament\Panels\Concerns;
 
 use LogicException;
 use Sylament\Panels\CurrentPanel;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 
@@ -43,15 +41,8 @@ trait BelongsToPanel
      */
     public function hydratePanelId(?string $panelId): ?string
     {
-        $request = $panelId !== null ? $this->getBelongingPanelRequests()->getCurrentRequest() : null;
-
-        if ($request instanceof Request) {
-            $request->attributes->set('_sylament_panel', $panelId);
-            $domains = array_map(mb_strtolower(...), $this->getBelongingPanel()->get()?->getDomains() ?? []);
-
-            if ($domains !== [] && ! in_array($request->getHost(), $domains, true)) {
-                throw new NotFoundHttpException(sprintf('Panel "%s" is not served on host "%s".', $panelId, $request->getHost()));
-            }
+        if ($panelId !== null) {
+            $this->getBelongingPanel()->restore($panelId);
         }
 
         $this->getBelongingPanel()->boot();

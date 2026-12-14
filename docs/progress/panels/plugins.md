@@ -57,8 +57,7 @@ Without a panel, it resolves or throws by the shape of the request:
 | each sub-request of a `_batch` action | resolves the panel |
 | a relation manager's live request | resolves the panel |
 | global search, whose `mount()` fills in the default panel | resolves the panel |
-| an application's own live component rendered inside a panel page's GET | resolves the panel |
-| that component's own live request, which carries no `panelId` | throws |
+| an application's own live component rendered inside a panel page's GET, and that component's own live request, whose [attributes carry the panel](panel.md#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests) | resolves the panel |
 | a console command | throws |
 | the tester's mount, with or without `panelId`, since UX mounts outside any request | throws |
 | a tester-mounted page or relation manager without `panelId` | throws, and the panel never boots there either |
@@ -66,7 +65,7 @@ Without a panel, it resolves or throws by the shape of the request:
 Outside a panel request it throws `<class>::get() found no current panel: it runs outside a panel request here (a console command, a live component of the application's own, a test's mount): pass the panel, <class>::get($panel).`
 While the panels are being built, in a provider's `panel()` or a plugin's `register()`, it throws its own `<class>::get() was called without a panel while the panels are being built …` before it reads the current panel, so the message names its fix rather than the registry's.
 So the no-argument form serves code that runs in a panel's own requests: templates, closures, and a page's or resource's actions.
-`get($panel)` serves everything else: a console command, an application's own live component, a test's mount, code working on another panel than the request's, and a page or resource, as `BlogPlugin::get($this->getPanel())` with [`Resource::getPanel()`](resource.md#getpanel-answers-the-current-panel-else-the-default-one) or `Page::getPanel()`, which outside a panel request answers the default panel, so such code working on another panel passes that panel instead.
+`get($panel)` serves everything else: a console command, an application's own live component mounted outside a panel page, a test's mount, code working on another panel than the request's, and a page or resource, as `BlogPlugin::get($this->getPanel())` with [`Resource::getPanel()`](resource.md#getpanel-answers-the-current-panel-else-the-default-one) or `Page::getPanel()`, which outside a panel request answers the default panel, so such code working on another panel passes that panel instead.
 Under the tester a page's `mount()` has no current panel, and neither has the `content()` it builds there, since [every page builds `content` when the tester mounts it](custom-pages.md#content-is-always-hydrated-though-schemas-does-not-list-it), so a page calls `get()` from a template or an action, or from a `content()` whose test pushes a request, and a test mounts a page with its `panelId` ([testing a plugin](#a-plugin-is-tested-through-a-fixture-page-and-the-applications-tester)).
 
 ### `register()` runs while the provider builds the panel

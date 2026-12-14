@@ -1,0 +1,119 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sylament\Panels\EventListener;
+
+use Sylament\Panels\Concerns\BelongsToPanel;
+use Sylament\Panels\CurrentPanel;
+use Sylament\Panels\Panel;
+use Symfony\Component\HttpKernel\Event\ControllerEvent;
+use Symfony\UX\TwigComponent\ComponentAttributes;
+use Symfony\UX\TwigComponent\Event\PostMountEvent;
+use Symfony\UX\TwigComponent\Event\PreRenderEvent;
+use Symfony\UX\TwigComponent\MountedComponent;
+
+/**
+ * Carries the current panel through the live requests of a live component that has no `panelId` prop of its own
+ * (an application's), as `BelongsToPanel` does for a page: the mount stamps the panel's id into the component's
+ * attributes, which UX signs into the props the browser sends back, and the first live request's controller event
+ * makes that panel current and boots it, once UX has checked the signature.
+ *
+ * @internal
+ */
+class RestoreLiveComponentPanelListener
+{
+    public const string ATTRIBUTE = 'data-sy-panel';
+
+    /**
+     * @var array<class-string, bool>
+     */
+    private array $belongsToPanel = [];
+
+    public function __construct(
+        private readonly CurrentPanel $currentPanel,
+    ) {}
+
+    public function stamp(PostMountEvent $event): void
+    {
+        if ($event->getMetadata()?->get('live', false) !== true) {
+            return;
+        }
+
+        $component = $event->getComponent();
+        $data = $event->getData();
+
+        if (array_key_exists(self::ATTRIBUTE, $data) || $this->belongsToPanel($component)) {
+            return;
+        }
+
+        $panel = $this->currentPanel->get();
+
+        if (!$panel instanceof Panel) {
+            return;
+        }
+
+        $event->setData([...$data, self::ATTRIBUTE => $panel->getId()]);
+    }
+
+    /**
+     * Runs after UX has put the props, this attribute among them, into the component's `data-live-props-value`, so the root element need not print it too.
+     */
+    public function hide(PreRenderEvent $event): void
+    {
+        $key = $event->getMetadata()->getAttributesVar();
+        $variables = $event->getVariables();
+        $attributes = $variables[$key] ?? null;
+
+        if (! $attributes instanceof ComponentAttributes || ! $attributes->has(self::ATTRIBUTE)) {
+            return;
+        }
+
+        $variables[$key] = $attributes->without(self::ATTRIBUTE);
+        $event->setVariables($variables);
+    }
+
+    public function restore(ControllerEvent $event): void
+    {
+        $request = $event->getRequest();
+        $mounted = $request->attributes->get('_mounted_component');
+
+        if (! $mounted instanceof MountedComponent || $request->attributes->has('_sylament_panel')) {
+            return;
+        }
+
+        $panelId = $mounted->getAttributes()->all()[self::ATTRIBUTE] ?? null;
+
+        if (! is_string($panelId)) {
+            return;
+        }
+
+        $this->currentPanel->restore($panelId);
+        $this->currentPanel->boot();
+    }
+
+    private function belongsToPanel(object $component): bool
+    {
+        return $this->belongsToPanel[$component::class] ??= $this->usesBelongsToPanel($component::class);
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private function usesBelongsToPanel(string $class): bool
+    {
+        foreach ([$class, ...array_values(class_parents($class) ?: [])] as $candidate) {
+            $traits = class_uses($candidate) ?: [];
+
+            while ($traits !== []) {
+                if (isset($traits[BelongsToPanel::class])) {
+                    return true;
+                }
+
+                $traits = array_merge(...array_map(static fn(string $trait): array => class_uses($trait) ?: [], array_keys($traits)));
+            }
+        }
+
+        return false;
+    }
+}

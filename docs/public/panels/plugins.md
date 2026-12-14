@@ -69,8 +69,8 @@ The example turns moderation on for the community panel, which serves the `Comme
 `get()` returns the plugin of its class that the panel holds, so the plugin's pages and actions read its settings there.
 It returns the first plugin of the panel that is an instance of the class, and throws a `LogicException` when there is none.
 Without an argument, `get()` reads the panel that serves the request.
-It answers while a page of the panel renders, in the live requests of its pages, relation managers, sidebar and topbar, and in global search.
-It throws in a console command and in the live requests of a Live Component of your own, where no panel is current.
+It answers while a page of the panel renders, in the live requests of its pages, relation managers, sidebar and topbar, in those of a Live Component of your own inside a panel page, and in global search.
+It throws in a console command and in a Live Component of your own rendered outside a panel page, where no panel is current.
 There, pass the panel as `get($panel)`, and read one from the registry as [Panel](panel.md#reading-the-current-panel) shows.
 The example is a page that tells the editors how the current panel treats comments, from the plugin's setting.
 

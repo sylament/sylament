@@ -26,6 +26,7 @@ use Sylament\Panels\DependencyInjection\Compiler\ResourcePass;
 use Sylament\Panels\DependencyInjection\DiscoverableComponents;
 use Sylament\Panels\DependencyInjection\PluginResolver;
 use Sylament\Panels\EventListener\BootCurrentPanelListener;
+use Sylament\Panels\EventListener\RestoreLiveComponentPanelListener;
 use Sylament\Panels\GlobalSearch\GlobalSearchProviderRegistry;
 use Sylament\Panels\GlobalSearch\Providers\Contracts\GlobalSearchProvider;
 use Sylament\Panels\GlobalSearch\Providers\DefaultGlobalSearchProvider;
@@ -43,6 +44,8 @@ use Symfony\Bundle\MakerBundle\MakerBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\UX\TwigComponent\Event\PostMountEvent;
+use Symfony\UX\TwigComponent\Event\PreRenderEvent;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
@@ -162,6 +165,11 @@ class SylamentPanelsBundle extends SylamentBundle
             ->set('sylament_panels.boot_current_panel_listener', BootCurrentPanelListener::class)
                 ->autowire()
                 ->tag('kernel.event_listener', ['event' => KernelEvents::CONTROLLER])
+            ->set('sylament_panels.restore_live_component_panel_listener', RestoreLiveComponentPanelListener::class)
+                ->autowire()
+                ->tag('kernel.event_listener', ['event' => PostMountEvent::class, 'method' => 'stamp'])
+                ->tag('kernel.event_listener', ['event' => PreRenderEvent::class, 'method' => 'hide', 'priority' => -10])
+                ->tag('kernel.event_listener', ['event' => KernelEvents::CONTROLLER, 'method' => 'restore', 'priority' => 9])
             ->set('sylament_panels.route_loader', PanelRouteLoader::class)
                 ->autowire()
                 ->args([

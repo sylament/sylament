@@ -169,7 +169,7 @@ It sets the locale of the translator and of the main request, so the text of the
 
 `CurrentPanel::get()` returns the panel serving the request, and `null` outside one, such as in a controller outside the panel's routes or in a command.
 Take `CurrentPanel` in your service's constructor to call it.
-On the live requests of a Live Component of your own inside a panel page, no panel is current.
+On the live requests of a Live Component of your own inside a panel page, the panel the component first rendered in is current too.
 In a Twig template, `sy_current_panel()` returns the same panel.
 A page's and a resource's `getPanel()`, which [Pages](pages.md#linking-to-the-page) and [Resources](resources.md#getting-the-url-of-a-resources-page) explain, return the panel too, and the default panel outside one.
 A plugin's `get()` returns the plugin the current panel holds, as [Plugins](plugins.md#configuring-the-plugin-per-panel) explains.

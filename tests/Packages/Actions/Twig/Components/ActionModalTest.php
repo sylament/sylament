@@ -67,6 +67,17 @@ it("renders an application's override of its content footer around the shipped f
     expect($modal->filter('[data-slot], [data-fixture-override]')->each(static fn(Crawler $part): ?string => $part->attr('data-slot') ?? $part->attr('data-fixture-override')))->toBe(['footer', 'action_modal_content_footer']);
 });
 
+it("renders an application's override of its content footer, by its bundle path, around the shipped footer", function (): void {
+    $this::bootKernel(['environment' => 'bundle_path_overrides']);
+
+    $modal = $this->renderTwigComponent('SylamentActions:ActionModal', [
+        'action' => Action::make('overridden')->modalContentFooter(new Markup('<p data-slot="footer">After the form</p>', 'UTF-8')),
+        'id' => 'overridden-modal',
+    ])->crawler()->filter('dialog#overridden-modal');
+
+    expect($modal->filter('[data-slot], [data-fixture-override]')->each(static fn(Crawler $part): ?string => $part->attr('data-slot') ?? $part->attr('data-fixture-override')))->toBe(['footer', 'action_modal_content_footer']);
+});
+
 describe('render hooks', function (): void {
     it("renders an action modal's hooks around its content, its schema and its content footer, under its host's scope, each given the action", function (): void {
         $modal = $this->createLiveComponent(RenderHooksHost::class)->mountAction('hooked')->render()->crawler()->filter(Selectors::mountedModal(0) . Selectors::OPEN);

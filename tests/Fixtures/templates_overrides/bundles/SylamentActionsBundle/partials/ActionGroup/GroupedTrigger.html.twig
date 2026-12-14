@@ -1,0 +1,6 @@
+{% extends '@!SylamentActions/partials/ActionGroup/GroupedTrigger.html.twig' %}
+
+{% block action_group_label %}
+    {{- parent() -}}
+    {%- if group.getLabel == 'Overridden' %}<span data-fixture-override="grouped_trigger"></span>{% endif -%}
+{% endblock action_group_label %}

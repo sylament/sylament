@@ -1,0 +1,6 @@
+{% extends '@!SylamentActions/components/ActionModal/index.html.twig' %}
+
+{% block action_modal_content_footer %}
+    {{- parent() -}}
+    {%- if action.getName == 'overridden' %}<p data-fixture-override="action_modal_content_footer"></p>{% endif -%}
+{% endblock action_modal_content_footer %}

@@ -321,6 +321,19 @@ describe('members', function (): void {
             ->and($row->filter(SupportSelectors::BUTTON . ', [data-fixture-override]')->each(static fn(Crawler $part): string => $part->attr('data-fixture-override') ?? $part->text()))->toBe(['Edit', 'Copy', 'action_group_actions']);
     });
 
+    it("renders an application's override of a trigger's partial, by its bundle path, for each look of the trigger", function (ActionGroup $group, string $override): void {
+        $this::bootKernel(['environment' => 'template_overrides']);
+
+        $render = $this->renderViewComponent($group);
+
+        expect($render->filter('[data-fixture-override$="_trigger"]:not([data-fixture-override="dropdown_trigger"])')->each(static fn(Crawler $part): string => $part->attr('data-fixture-override')))->toBe([$override]);
+    })->with([
+        'a button' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')])->label('Overridden')->button(), 'button_trigger'],
+        'a link' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')])->label('Overridden')->link(), 'link_trigger'],
+        'an icon button' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')])->label('Overridden'), 'icon_button_trigger'],
+        'a row of the dropdown holding a nested group' => [fn(): ActionGroup => ActionGroup::make([ActionGroup::make([Action::make('edit')])->label('Overridden')])->label('Outer')->button(), 'grouped_trigger'],
+    ]);
+
     it("splits its dropdown into a section per run of visible members, a nested group's own dropdown one member of a run, and a nested group without one a section of its visible members as rows", function (): void {
         $render = $this->renderViewComponent(ActionGroup::make([
             Action::make('edit'),

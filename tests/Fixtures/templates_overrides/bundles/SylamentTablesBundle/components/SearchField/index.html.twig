@@ -1,0 +1,6 @@
+{% extends '@!SylamentTables/components/SearchField/index.html.twig' %}
+
+{% block search_field_input %}
+    {{- parent() -}}
+    {%- if label == 'Overridden' %}<span data-fixture-override="search_field_input"></span>{% endif -%}
+{% endblock search_field_input %}

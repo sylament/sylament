@@ -1,0 +1,6 @@
+{% extends '@!SylamentActions/partials/ActionGroup/LinkTrigger.html.twig' %}
+
+{% block action_group_label %}
+    {{- parent() -}}
+    {%- if group.getLabel == 'Overridden' %}<span data-fixture-override="link_trigger"></span>{% endif -%}
+{% endblock action_group_label %}

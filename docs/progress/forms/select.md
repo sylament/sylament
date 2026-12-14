@@ -492,9 +492,9 @@ Porting a method that is already deprecated upstream would import a migration th
 
 ### The control follows Filament's older container layout, and draws its clear button inline
 
-Filament 5.12's `select.js` adds `fi-select-input-ctn-multiple` to a multiple control's container, `fi-select-input-ctn-reorderable` beside it when the control is reorderable, and appends a screen-reader `fi-sr-only` selection summary span to the button of a multiple control, with `select.css` rules that stretch the button over the container and let only the chips and their delete buttons take pointer events.
-[`select.ts`](../../../packages/forms/assets/src/utils/select.ts) adds none of the three, so a multiple control has no container modifier for a stylesheet to select and no screen-reader summary of the chips, and its chips sit in the button's own layout.
-Nothing observable breaks; a full diff of the engine against the current `select.js` would settle whether more differs.
+Filament 5.12's `select.js` adds `fi-select-input-ctn-multiple` to a multiple control's container, `fi-select-input-ctn-reorderable` beside it when the control is reorderable, and appends a screen-reader `fi-sr-only` selection summary span (the button's for a multiple control, the container's for a single one, with the id `<dropdown id>-value`), with `select.css` rules that stretch the button over the container and let only the chips and their delete buttons take pointer events.
+[`select.ts`](../../../packages/forms/assets/src/utils/select.ts) adds none of the three, so a multiple control has no container modifier for a stylesheet to select, and neither mode has a screen-reader selection summary; a multiple control's chips sit in the button's own layout.
+The comparison covers the container, button and summary construction in the engine's constructor; the rest of the engine has not been diffed line by line.
 The class map in [styles.md](styles.md) lists only the classes the port emits.
 
 Filament never writes markup into the clear button: its `.fi-select-input-value-remove-btn` takes its glyph from a `mask-image` in `select.css`.

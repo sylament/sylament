@@ -53,7 +53,7 @@ Filament renders `<button role="switch" type="button">` with an Alpine `x-data="
 The port renders a real `<input type="checkbox" role="switch">` that CSS visually replaces with a track and a thumb; every state transition is a sibling selector (`:checked ~`, `:focus-visible ~`, `:disabled ~`).
 The on/off icon cross-fade is Filament's own CSS unchanged: Alpine only toggles the `fi-toggle-on` / `fi-toggle-off` class there, and `:checked ~` replaces that class one for one, so the stacked `absolute inset-0` icons and their opacity/duration pairs port verbatim.
 Only the two selectors that pick the icons out change, and [that substitution is load-bearing](#the-icon-rules-select-by-name-where-filament-selects-by-position).
-The track and the thumb carry two Sylament-only hooks, `sy-fo-toggle-track` and `sy-fo-toggle-thumb`, where Filament's button and its first child are reached by position and have no class of their own, and Filament's `fi-toggle-on` and `fi-toggle-off` state classes are replaced by the sibling selectors, so the port emits neither.
+The track and the thumb carry two Sylament-only hooks, `sy-fo-toggle-track` and `sy-fo-toggle-thumb`, where Filament paints the track on its `.fi-toggle` button, which the port leaves to the wrapping label's `sy-fo-toggle`, and reaches the thumb, its button's classless first child, by position, and Filament's `fi-toggle-on` and `fi-toggle-off` state classes are replaced by the sibling selectors, so the port emits neither.
 
 Three things this buys, and they are why it holds:
 

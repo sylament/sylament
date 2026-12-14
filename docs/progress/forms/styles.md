@@ -280,8 +280,7 @@ Vendor's `max-h-60` is expressed through the panel's own `--_sy-dropdown-max-hei
 That is what makes the search row's `sticky top-0` real.
 
 **The group label is a local class.**
-Vendor styles the heading through the shared `.fi-dropdown-header` (`flex w-full gap-2 p-3 text-sm font-medium`) and adds only `font-medium text-gray-500 dark:text-gray-400` in the select arm; support's `sy-dropdown-header` (the `DropdownHeader` component) is a Twig component, which the heading `select.ts` builds in JavaScript cannot render, so `.sy-fo-select-option-group-label` carries `p-2 text-sm` — the port's own value, a step tighter than vendor's `p-3` — alongside them.
-It moves down the day that component lands.
+Vendor styles the heading through the shared `.fi-dropdown-header` (`flex w-full gap-2 p-3 text-sm font-medium`) and adds only `font-medium text-gray-500 dark:text-gray-400` in the select arm; [`select.ts`](../../../packages/forms/assets/src/utils/select.ts) stamps its own `sy-fo-select-option-group-label` on the heading it builds where Filament's engine stamps the shared `fi-dropdown-header`, and does not stamp support's `sy-dropdown-header`, so `.sy-fo-select-option-group-label` carries `p-2 text-sm` — the port's own value, a step tighter than vendor's `p-3` — alongside them.
 
 **The button suppresses its outline because the wrapper paints the ring.**
 Vendor's `focus:ring-0 focus:outline-none` on `.fi-select-input-btn` is ported as written: the visible focus ring is `.sy-input-wrp`'s `focus-within:ring-2`, and the button is a real tab stop, so without this the UA paints a second ring on top of it.

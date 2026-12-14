@@ -287,10 +287,10 @@ The rest of the sheet is vendor's, prefix-renamed, minus the group arm's two rul
 
 ### The column manager's hooks follow the template, not vendor's names
 
-Vendor's `fi-ta-col-manager-*` classes that the port emits under the same name behind the prefix are `-label` and `-reorder-handle`, beside the group arm's [`-group` and `-group-items`](#the-columngroup-half-is-the-whole-of-what-is-left), which are not emitted.
-Four are Sylament-only or renamed: `sy-ta-col-manager-content` (the list's own wrapper), `sy-ta-col-manager-header-actions`, `sy-ta-col-manager-item-label` and `sy-ta-col-manager-checkbox`, the last being vendor's `fi-ta-col-manager-column-checkbox`.
-Four of vendor's are not emitted: `fi-ta-col-manager-modal`, `-status`, `-reorder-controls` and `-group-checkbox`.
-The Sylament-only dropdown hook, `sy-ta-col-manager-dropdown`, is [recorded with the stylesheet](#the-item-list-block-sits-at-top-level-where-vendors-nests-inside-the-panel).
+Besides the hooks named below, the port emits Filament's `fi-ta-col-manager-*` classes under the same name behind the prefix: `-header`, `-heading`, `-actions-ctn`, `-items`, `-item`, `-label`, `-reorder-handle` and `-dropdown` (stamped by vendor's `HasColumnManager` on the dropdown), beside the group arm's [`-group` and `-group-items`](#the-columngroup-half-is-the-whole-of-what-is-left), which are not emitted.
+Four are Sylament-only: `sy-ta-col-manager-content` (the list's own wrapper), `sy-ta-col-manager-header-actions`, `sy-ta-col-manager-item-label` and `sy-ta-col-manager-checkbox`, which stands where vendor puts `fi-checkbox-input` on each column checkbox (vendor's `fi-ta-col-manager-column-checkbox` and `-group-checkbox` are Alpine `x-id` names for element ids, not classes).
+Three of vendor's classes are not emitted: `fi-ta-col-manager-modal`, `-status` and `-reorder-controls`.
+The `sy-ta-col-manager-dropdown` hook is [recorded with the stylesheet](#the-item-list-block-sits-at-top-level-where-vendors-nests-inside-the-panel).
 
 ### The item clips its overflow, where vendor's overhanging handle can spill a column
 

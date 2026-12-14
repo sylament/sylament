@@ -18,6 +18,8 @@ use Sylament\Tables\Columns\Summarizers\Concerns\InteractsWithTableQuery;
 use Sylament\Tables\Query\AggregateDeclaration;
 use Sylament\Tables\Query\SummaryQuery;
 
+use function Sylament\Support\filled;
+
 /**
  * Concrete, because `Summarizer::make()->using(…)` is documented API: a bare
  * summarizer whose figure a closure computes is a supported way to summarize
@@ -91,12 +93,8 @@ class Summarizer extends ViewComponent
     }
 
     /**
-     * The batched value where the select carried one, otherwise the figure this
-     * summarizer reads for itself.
-     *
-     * The short-circuit asks whether the alias is in the row rather than whether the
-     * value is filled, so an aggregate that came back null over an empty set is not
-     * re-run to arrive at the same null.
+     * The batched value where the select carried a filled one, otherwise the figure
+     * this summarizer reads for itself.
      *
      * A `using()` closure answers ahead of every refusal the aggregate path makes —
      * it is the way out each of their messages names — and is handed the column's own
@@ -108,7 +106,7 @@ class Summarizer extends ViewComponent
      */
     public function getState(): mixed
     {
-        if ($this->hasSelectedState()) {
+        if ($this->hasSelectedState() && filled($this->getSelectedState())) {
             return $this->getSelectedState();
         }
 

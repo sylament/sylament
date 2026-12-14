@@ -24,7 +24,7 @@ Everything [`Column`](column.md) carries, from the name and the state read to th
 | [`false()` / `falseIcon()` / `falseColor()` and their getters](../../../packages/tables/src/Columns/IconColumn.php) | [`IconColumn::false()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#every-true-and-false-setter-turns-the-column-boolean) |
 | [The boolean defaults — the two icon aliases and `success` / `danger`](../../../packages/tables/src/Twig/TablesIconAlias.php) | [`IconColumn::getTrueIcon()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#the-alias-is-resolved-in-php-and-only-the-icons-have-one) |
 | [`getIcon()` / `getColor()` — the base getters with the boolean arm under them](../../../packages/tables/src/Columns/IconColumn.php) | [`IconColumn::getIcon()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#a-null-state-is-not-false) |
-| [`icon()` / `icons()` / `color()` / `colors()` — the per-state maps and the state contracts](../../../packages/tables/src/Columns/Concerns/HasIcon.php) | [`Concerns\HasIcon`](../../../vendor/filament/tables/src/Columns/Concerns/HasIcon.php), [`Concerns\HasColor`](../../../vendor/filament/tables/src/Columns/Concerns/HasColor.php) | done | — | [text-column.md](text-column.md#the-colour-and-icon-maps-resolve-last-match-wins-and-false-suppresses-the-state-contract-fallback) · [diverges](text-column.md#an-explicit-true-colour-or-icon-throws-where-filament-lets-it-through-and-crashes) |
+| [`icon()` / `icons()` / `iconPosition()` / `color()` / `colors()` — the per-state maps and the state contracts](../../../packages/tables/src/Columns/Concerns/HasIcon.php) | [`Concerns\HasIcon`](../../../vendor/filament/tables/src/Columns/Concerns/HasIcon.php), [`Concerns\HasColor`](../../../vendor/filament/tables/src/Columns/Concerns/HasColor.php) | done | — | [text-column.md](text-column.md#the-colour-and-icon-maps-resolve-last-match-wins-and-false-suppresses-the-state-contract-fallback) · [diverges](text-column.md#an-explicit-true-colour-or-icon-throws-where-filament-lets-it-through-and-crashes) · [semantics](#iconposition-is-composed-with-hasicon-and-read-only-by-textcolumn) |
 | [`size()` / `getSize()`](../../../packages/tables/src/Columns/IconColumn.php) | [`IconColumn::size()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#base-is-a-size-that-means-no-size-and-the-default-is-large) · [diverges](#a-size-string-that-names-no-iconsize-case-draws-a-medium-icon) |
 | [`listWithLineBreaks()` / `isListWithLineBreaks()`](../../../packages/tables/src/Columns/IconColumn.php) | [`IconColumn::listWithLineBreaks()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | — |
 | [`wrap()`](../../../packages/support/src/Components/Concerns/CanWrap.php) | [`CanWrap`](../../../vendor/filament/support/src/Concerns/CanWrap.php) | done | — | — |
@@ -71,6 +71,11 @@ That is Filament's own reading, and it is sound for a boolean state: a Doctrine 
 
 `getSize()` maps the literal string `'base'` to `null` alongside a blank value, the same dead-string arm [`ImageColumn`](image-column.md#the-sy-size-base-css-arm-is-not-ported) carries for its remaining-text size.
 The **default** is not applied there: the getter answers `null` for an unconfigured column and the partial resolves `item.size ?? 'lg'`, so an `IconColumn`'s icons are a step larger than a `TextColumn`'s, which fall back to `sm`.
+
+### `iconPosition()` is composed with `HasIcon` and read only by `TextColumn`
+
+Filament's `HasIcon` carries `iconPosition()`, and `IconColumn` composes it, but only `TextColumn` reads it: an icon-only cell has nothing to position the icon against.
+The setter stands so code written for Filament runs, and the row stays done.
 
 ### The alias is resolved in PHP, and only the icons have one
 

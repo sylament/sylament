@@ -14,6 +14,7 @@ use Sylament\Tables\Columns\Summarizers\Average;
 use Sylament\Tables\Columns\Summarizers\Count;
 use Sylament\Tables\Columns\Summarizers\Range;
 use Sylament\Tables\Columns\Summarizers\Sum;
+use Sylament\Tables\Columns\Summarizers\Summarizer;
 use Sylament\Tables\Columns\Summarizers\Values;
 use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tables\Concerns\HasTable;
@@ -34,7 +35,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * summarize (`positionOnly`, or `unsummarized` for none), the columns (`positionHidden` hides
  * the summed one, `responsive` hides the labels from `lg` and shows the positions from `md`,
  * `columnSearch` searches the labels one by one), the summarizers (`scoped` adds a sum over the
- * positions past 1, `ownCount` a count over the days that scopes nothing, `iconCount` counts
+ * positions past 1, `using` a bare summarizer and a sum over the positions past 1, each answered by its own
+ * `using()` closure, `ownCount` a count over the days that scopes nothing, `iconCount` counts
  * the days with icons, `sealedOnHidden` hides both of the days' summarizers, `predicateHidden`
  * counts the positions ahead of their sum, hidden over a set of more than two jars and
  * recording each time it asks in the {@see HookLog}, `summarizedTwice` summarizes the
@@ -90,6 +92,11 @@ class SummarizedJarTable implements InteractsWithActions, InteractsWithTable
 
         if ($this->has('scoped')) {
             $positionSummarizers[] = Sum::make()->label('Past 1')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('jar.position > 1'));
+        }
+
+        if ($this->has('using')) {
+            $positionSummarizers[] = Summarizer::make()->label('By hand')->using(static fn(string $attribute): string => "{$attribute} by hand");
+            $positionSummarizers[] = Sum::make()->label('Scoped')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('jar.position > 1'))->using(static fn(string $attribute): string => "{$attribute} scoped");
         }
 
         $sealedOnSummarizers = [

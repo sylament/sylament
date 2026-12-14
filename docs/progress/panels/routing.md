@@ -43,7 +43,7 @@ The page chrome the page's own component renders is [custom-pages.md](custom-pag
 | The document's panel head: the favicon, the panel marker, `sylament_styles(theme:, assets:)`, the font preloads and provider HTML, the `:root` style, the panel's entries and the `sy-panel-<id>` body class | `base.blade.php`'s favicon, theme, font and `:root` lines and its `fi-panel-<id>` class | done | — | [panel.md](panel.md#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) · [panel.md](panel.md#a-panel-page-loads-the-panels-own-entries-never-the-applications-app) |
 | The document's Turbo tracking of the panel head | no Filament counterpart: Livewire's `wire:navigate` replaces Turbo Drive | done | — | [semantics](#a-panel-head-is-tracked-for-turbo-and-an-application-page-is-not) |
 | The document's regions, `document_head` and `document_body`, and its four inner blocks | no Filament counterpart: a Blade layout has no blocks | done | — | [semantics](#the-document-is-six-region-blocks-around-its-render-hook-positions) |
-| The document's `@stack('styles')` and `@stack('scripts')` and its `x-cloak` style | `base.blade.php`'s stacks and `[x-cloak]` rules | done | — | [semantics](#the-document-is-six-region-blocks-around-its-render-hook-positions) |
+| The document's `@stack('styles')` and `@stack('scripts')` and its `x-cloak` style | `base.blade.php`'s stacks and `[x-cloak]` rules | done | — | [semantics](#the-document-is-six-region-blocks-around-its-render-hook-positions) · [support-bundle.md](../support/support-bundle.md#the-base-layer-is-scoped-to-sy-and-adds-the-cloak-and-colour-scheme-rules) |
 | The document's render-hook positions, scoped to the page | `base.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-document-is-six-region-blocks-around-its-render-hook-positions) · [diverges](#the-scripts-hooks-sit-around-the-importmap-in-head) |
 | The document's layout dispatch over `layoutProps` | Livewire's `->layout($this->getLayout(), …)` | done | — | [custom-pages.md](custom-pages.md#every-layout-takes-one-five-prop-contract) |
 | The document's `<html>` attributes from `getExtraHtmlAttributes()` | no Filament counterpart | done | — | [page.md](page.md#getextrahtmlattributes-sets-the-documents-root-attributes-beside-its-lang) |
@@ -183,6 +183,7 @@ A prop must be a `#[LiveProp]` to survive past the first render: only live props
 ### The document is six region blocks around its render-hook positions
 
 The Document's two regions, `document_head` and `document_body`, hold four inner blocks ([the block table](#blocks)), and `{{ parent() }}` in a region keeps what it holds, so an override prepends or appends.
+`document_stylesheets` and `document_javascripts`, with the `panels::styles.*` and `panels::scripts.*` positions around them, stand in for Blade's `@stack('styles')` and `@stack('scripts')`.
 The points an application adds to without replacing anything are render-hook positions, each rendered with the page's `renderHookScopes`, the scopes the controller read off [`getRenderHookScopes()`](custom-pages.md#a-page-scopes-its-render-hooks-to-its-class):
 
 | Region | Holds, in order |

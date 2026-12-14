@@ -395,7 +395,8 @@ Filament also discards a closure's string that is not a safe state-path segment,
 
 ### fake() lasts until the test client next reboots the kernel
 
-Filament's fake lasts the whole test, because a Livewire test runs in one application. Here it is a configureUsing() on a manager that every reboot replaces ([semantics](../support/component-manager.md#a-reboot-starts-from-an-empty-manager)), so a test whose later request keys an item passes a disableReboot() client, as forms/testing.md says.
+Filament's fake lasts the whole test, because a Livewire test runs in one application.
+Here it is a configureUsing() on a manager that every reboot replaces ([semantics](../support/component-manager.md#a-reboot-starts-from-an-empty-manager)), so a test whose later request keys an item passes a disableReboot() client, as forms/testing.md says.
 
 ### The move helpers correct two vendor edge defects
 

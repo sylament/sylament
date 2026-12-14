@@ -96,8 +96,6 @@ class SylamentSupportBundle extends SylamentBundle
     {
         parent::shutdown();
 
-        // A kernel that warmed its cache while it booted is the one `KernelTestCase::bootKernel()` shuts down
-        // and replaces, so the manager keeps what was registered before that boot and drops the defaults it ran.
         if ($this->restoreComponentManager instanceof Closure && $this->container?->initialized('cache_warmer') === true) {
             ($this->restoreComponentManager)();
         } else {

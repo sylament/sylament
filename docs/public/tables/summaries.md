@@ -128,7 +128,7 @@ Without a `locale`, the table's `defaultNumberLocale()` decides the locale, and 
 
 `numeric()` shows the figure as a number.
 `maxDecimalPlaces` caps the digits after the decimal point in place of `decimalPlaces`, and `locale` names the locale.
-`decimalSeparator` and `thousandsSeparator` set the characters of the number, take `decimalPlaces` for its digits, and cancel `locale` and `maxDecimalPlaces`.
+`decimalSeparator` and `thousandsSeparator` set the characters of the number, and cancel `locale`; `maxDecimalPlaces` still caps the digits unless `decimalPlaces` is given.
 The example shows the average views with one decimal place, 1,044.5 for the first page and 925.8 for all posts.
 
 <Example name="tables/summaries/numeric" record="Post" />

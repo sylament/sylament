@@ -64,7 +64,7 @@ A nullable boolean field therefore has three renderings, not two: the check, the
 
 ### `boolean()` reads the state by PHP truthiness
 
-Any value PHP reads as true draws the true icon, so the string `'no'` does, and `'0'`, `''` and `0` draw the false one; `null` draws nothing ([a null state is not false](#a-null-state-is-not-false)).
+Any value PHP reads as true draws the true icon, so the string `'no'` does, and an item `'0'`, `''` or `0` draws the false one; a `null` item draws nothing, and a blank cell state takes the placeholder path ([a null state is not false](#a-null-state-is-not-false)).
 That is Filament's own reading, and it is sound for a boolean state: a Doctrine boolean hydrates to a PHP `bool`, and a driver's `'0'` and `'1'` read correctly.
 
 ### `'base'` is a size that means no size, and the default is Large

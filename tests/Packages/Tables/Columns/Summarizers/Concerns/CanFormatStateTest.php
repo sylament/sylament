@@ -39,6 +39,13 @@ describe('money and numbers', function (): void {
         'null, so number_format() separates' => [fn(): Summarizer => Summarizer::make()->using(static fn(): float => 1234.5)->numeric(2, null, null, locale: 'de_DE'), '1,234.50'],
         'explicit' => [fn(): Summarizer => Summarizer::make()->using(static fn(): float => 1234.5)->numeric(2, ',', ' ', locale: 'en_US'), '1 234,50'],
     ]);
+    it('keeps the decimals of a figure it separates without decimalPlaces, to maxDecimalPlaces when given, and ignores maxDecimalPlaces beside decimalPlaces', function (Closure $summarizer, string $printed): void {
+        expect($this->renderSummarizer($summarizer()))->toContainElement(Selectors::summarizerFigure('text'), $printed);
+    })->with([
+        'no places given' => [fn(): Summarizer => Summarizer::make()->using(static fn(): float => 1234.5)->numeric(decimalSeparator: ',', thousandsSeparator: '.'), '1.234,5'],
+        'capped by maxDecimalPlaces' => [fn(): Summarizer => Summarizer::make()->using(static fn(): float => 1234.56)->numeric(decimalSeparator: ',', thousandsSeparator: '.', maxDecimalPlaces: 1), '1.234,6'],
+        'maxDecimalPlaces ignored beside decimalPlaces' => [fn(): Summarizer => Summarizer::make()->using(static fn(): float => 1234.56)->numeric(decimalPlaces: 2, decimalSeparator: ',', thousandsSeparator: '.', maxDecimalPlaces: 0), '1.234,56'],
+    ]);
 });
 
 describe('the text around the figure', function (): void {

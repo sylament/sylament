@@ -94,6 +94,20 @@ it('puts the base registrations back at its checkpoint and empties the request l
     expect($this->renderViewComponent(Html::make('made'))->text())->toBe('made base');
 });
 
+it('leaves a request registration made after its checkpoint restore to a remover from before it', function (): void {
+    $append = fn(string $step): Closure => fn(Html $html): Html => $html->content("{$html->getContent()} {$step}");
+    $manager = $this::getContainer()->get(ComponentManager::class);
+
+    $restore = $manager->checkpoint();
+    $remove = $manager->withinRequest(fn(): mixed => Html::configureUsing($append('before')));
+    $restore();
+    $manager->withinRequest(fn(): mixed => Html::configureUsing($append('after')));
+
+    $remove();
+
+    expect($this->renderViewComponent(Html::make('made'))->text())->toBe('made after');
+});
+
 it('removes a request registration through the closure it returns', function (): void {
     $append = fn(string $step): Closure => fn(Html $html): Html => $html->content("{$html->getContent()} {$step}");
     $manager = $this::getContainer()->get(ComponentManager::class);

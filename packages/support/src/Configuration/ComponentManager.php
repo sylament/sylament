@@ -92,6 +92,7 @@ class ComponentManager implements ResetInterface, StaticInstance
             $this->importantConfigurations = $importantConfigurations;
             $this->requestConfigurations = [];
             $this->requestImportantConfigurations = [];
+            $this->requestLayerResets++;
         };
     }
 

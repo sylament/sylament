@@ -61,6 +61,7 @@ The controller owns the drawer pair (`toggle`, `close`, `closeOnEscape`), the de
 Every storage read and write is guarded, and an absent key, unavailable storage or an unparseable value all collapse to the same "no usable state" signal, in which case the server-rendered classes stand and the key is seeded from them, so a user who has never touched a group gets the markup's defaults instead of everything force-expanded.
 The controller keeps `aria-expanded` in sync with the class it toggles, because the markup is static and nothing else updates it.
 The whole restore and persist pass walks only groups holding a `.sy-pa-sidebar-group-btn[aria-expanded]`, so a non-collapsible group (same label class, no disclosure attributes; see [Layout templates](layout-templates.md)) is skipped everywhere: a stale localStorage entry can never collapse a group that has no control to reopen it.
+`collapsed()` therefore decides only until the key exists, and the key carries no panel id, so panels on one origin share a group's state by label, as Filament's `filament:sidebar:collapsed_groups` does.
 
 ### The sidebar controller stores the desktop state apart from the drawer
 

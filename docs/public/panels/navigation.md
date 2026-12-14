@@ -119,7 +119,8 @@ A group with a label collapses to its heading when the user clicks the heading, 
 `collapsibleNavigationGroups()` sets that for every group of the panel, and it is on by default.
 A group's own `collapsible()` wins over the panel's setting.
 `collapsible(false)` keeps one group open, with a plain heading and no chevron, and `collapsible()` lets one collapse on a panel that turned collapsing off.
-`collapsed()` makes a group that can collapse start collapsed.
+`collapsed()` makes a group that can collapse start collapsed on the user's first visit.
+After that, the sidebar keeps each group as the user left it.
 A group without a label never collapses, since it has no heading to click.
 The example turns collapsing off for the support panel, except for its Settings group, which collapses and starts collapsed.
 

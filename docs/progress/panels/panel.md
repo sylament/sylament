@@ -322,7 +322,8 @@ Ours clones the registered group for each bucket, so the two are drawn as two gr
 Filament's `NavigationManager` drops a child whose parent sits in another group, or in none, or matches no item, without a word, and replaces the `items()` of a registered `NavigationGroup` with the entries that name it.
 Ours throws a `LogicException` from `getNavigation()` for the child, naming it, its parent, and the group the parent sits in and the child does not, or saying that no entry of the panel has the parent; a parent that is there in the child's own group but hidden still drops the child, since a user's permission may hide it.
 `navigationGroups()` throws for a registered group whose `getItems()` is not empty, since the panel fills the group with the entries that name it; the check evaluates a closure given to `items()` when the group is registered.
-The parent is searched among every item the panel collects, hidden ones included, before the visibility filter runs, so what throws does not depend on who is signed in.
+The parent is searched among every item the panel collects, hidden ones included, so a parent's visibility does not decide whether a visible child throws.
+A child hidden from the user is not checked, and a parent whose page or resource does not register navigation for the user, or a parent named by a label the user's locale words differently, counts as no entry, so what throws can depend on who is signed in.
 A page or resource that two panels list, whose parent only one of them draws, names the parent on that panel only, by overriding `getNavigationItems()` (a page's static takes the panel, a resource's instance method takes it too) and calling `parentItem()` on the entry it returns only where `getPages()` or `getResources()` holds the parent.
 The builder of `navigation()` nests no parent and registers no group by `navigationGroups()`, so neither check reaches it.
 

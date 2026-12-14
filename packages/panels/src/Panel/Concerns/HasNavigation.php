@@ -334,11 +334,11 @@ trait HasNavigation
             }
 
             throw new LogicException(sprintf(
-                'The navigation entry [%s] names the parent [%s], which sits in %s, not in %s: a child and its parent must share a group.',
+                'The navigation entry [%s] names the parent [%s], which sits in %s%s: a child and its parent must share a group.',
                 $item->getLabel(),
                 $parentKey,
                 self::describeNavigationGroup($parent->getGroup()),
-                self::describeNavigationGroup($item->getGroup()),
+                blank($item->getGroup()) ? ', while the entry has no group' : sprintf(', not in the group [%s]', $item->getGroup() instanceof UnitEnum ? $item->getGroup()->name : $item->getGroup()),
             ));
         }
     }

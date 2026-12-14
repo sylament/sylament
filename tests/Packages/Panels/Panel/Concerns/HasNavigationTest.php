@@ -136,10 +136,12 @@ describe('nesting', function (): void {
         expect(fn(): array => $panel(NavigationItem::make('Novels')->parentItem('shelves')->group('Reading')->url('/novels'))->getNavigation())
             ->toThrow(LogicException::class, 'The navigation entry [Novels] names the parent [shelves], which sits in the group [Library], not in the group [Reading]: a child and its parent must share a group.')
             ->and(fn(): array => $panel(NavigationItem::make('Maps')->parentItem('Shelves')->url('/maps'))->getNavigation())
-            ->toThrow(LogicException::class, 'The navigation entry [Maps] names the parent [Shelves], which sits in the group [Library], not in no group: a child and its parent must share a group.')
+            ->toThrow(LogicException::class, 'The navigation entry [Maps] names the parent [Shelves], which sits in the group [Library], while the entry has no group: a child and its parent must share a group.')
             ->and(fn(): array => $panel(NavigationItem::make('Stray')->parentItem('Cellar')->group('Library')->url('/stray'))->getNavigation())
             ->toThrow(LogicException::class, 'The navigation entry [Stray] names the parent [Cellar], which no entry of the panel has.')
             ->and(array_map(static fn(NavigationGroup $group): array => array_map(static fn(NavigationItem $item): string => (string) $item->getLabel(), $group->getItems()), $panel(NavigationItem::make('Vaulted')->parentItem('Vault')->group('Library')->url('/vaulted'))->getNavigation()))
+            ->toBe([['Shelves']])
+            ->and(array_map(static fn(NavigationGroup $group): array => array_map(static fn(NavigationItem $item): string => (string) $item->getLabel(), $group->getItems()), $panel(NavigationItem::make('Hidden novels')->parentItem('shelves')->group('Reading')->url('/novels')->hidden())->getNavigation()))
             ->toBe([['Shelves']]);
     });
 

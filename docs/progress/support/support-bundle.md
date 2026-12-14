@@ -64,7 +64,7 @@ Livewire → UX LiveComponent is a systematic [translation](../translations.md#i
 
 ### The Alpine entry point's registrations without a Stimulus counterpart
 
-Filament's `resources/js/index.js` registers four Alpine plugins, seven `Alpine.data()` components, two side-effect scripts and two window globals; the port rewrites each one it has a use for as a Stimulus controller and leaves the rest.
+Filament's `resources/js/index.js` registers Alpine plugins, `Alpine.data()` components, side-effect scripts and two window globals; the port rewrites each one it has a use for as a Stimulus controller and leaves the rest.
 
 Ported, each as a controller of its own:
 - `filamentDropdown` is [`sylament--support--dropdown`](dropdown.md) and `filamentModal` is [`sylament--support--modal`](modal.md).

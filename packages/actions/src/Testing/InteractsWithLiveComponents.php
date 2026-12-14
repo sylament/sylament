@@ -40,7 +40,7 @@ trait InteractsWithLiveComponents
 
     /**
      * Takes the tester {@see createLiveComponent()} builds as well as UX's own, which
-     * {@see createTestLiveComponent()} still builds.
+     * {@see createTestLiveComponent()} builds.
      */
     protected function assertComponentEmitEvent(Testable|TestLiveComponent $testLiveComponent, string $expectedEventName): AssertEmittedEvent
     {

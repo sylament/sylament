@@ -147,19 +147,39 @@ class Testable
     }
 
     /**
-     * @return ?array{data: array<string, int|float|string|bool|null>, event: non-empty-string}
+     * @return ?array{event: non-empty-string, payload: array<string, mixed>}
      */
     public function getDispatchedBrowserEvent(RenderedComponent $render, string $eventName): ?array
     {
-        return $this->testLiveComponent->getDispatchedBrowserEvent($render, $eventName);
+        $event = $this->testLiveComponent->getDispatchedBrowserEvent($render, $eventName);
+
+        return $event === null ? null : $this->readBrowserEvent($event);
     }
 
     /**
-     * @return array<array{data: array<string, int|float|string|bool|null>, event: non-empty-string}>
+     * @return array<array{event: non-empty-string, payload: array<string, mixed>}>
      */
     public function getDispatchedBrowserEvents(RenderedComponent $render): array
     {
-        return $this->testLiveComponent->getDispatchedBrowserEvents($render);
+        return array_map($this->readBrowserEvent(...), $this->testLiveComponent->getDispatchedBrowserEvents($render));
+    }
+
+    /**
+     * UX types a browser event as it types an emitted one, though it carries its `payload`
+     * where an emitted one carries its `data`.
+     *
+     * @param array<string, mixed> $event
+     *
+     * @return array{event: non-empty-string, payload: array<string, mixed>}
+     */
+    private function readBrowserEvent(array $event): array
+    {
+        /** @var non-empty-string $name */
+        $name = $event['event'];
+        /** @var array<string, mixed> $payload */
+        $payload = $event['payload'];
+
+        return ['event' => $name, 'payload' => $payload];
     }
 
     public function setRouteLocale(string $locale): static

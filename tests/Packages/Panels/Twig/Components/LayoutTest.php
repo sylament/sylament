@@ -67,7 +67,13 @@ it('renders the static shell for a panel built by hand, though the request carri
 
     expect($layout->filter('[data-controller~="live"]'))->toHaveCount(0)
         ->and($layout->filter(Selectors::SIDEBAR . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text()))->toBe(['Handmade'])
-        ->and($layout->filter(Selectors::LOGO)->each(fn(Crawler $logo): array => [$logo->text(), $logo->closest('a')?->attr('href')]))->toBe([['Handmade', null], ['Handmade', null]]);
+        ->and($layout->filter(Selectors::LOGO)->each(fn(Crawler $logo): array => [$logo->text(), $logo->closest('a')?->attr('href')]))->toBe([['Handmade', '/handmade'], ['Handmade', '/handmade']]);
+});
+
+it("leaves the static shell's logo unlinked for a panel with no homeUrl, whatever routes it has", function (): void {
+    $layout = $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => Panel::make()->id('unrouted')->brandName('Unrouted')])->crawler();
+
+    expect($layout->filter(Selectors::LOGO)->each(fn(Crawler $logo): array => [$logo->text(), $logo->closest('a')?->attr('href')]))->toBe([['Unrouted', null], ['Unrouted', null]]);
 });
 
 it("wires the drawer to the shell root, opened by the topbar's toggle and closed by the overlay or Escape", function (): void {

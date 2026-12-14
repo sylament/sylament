@@ -34,7 +34,7 @@ The page chrome the page's own component renders is [custom-pages.md](custom-pag
 | A test reaching a panel on domains | no Filament counterpart: Laravel's test client takes its host from `APP_URL` | done | — | [semantics](#a-test-reaches-a-panel-on-domains-through-a-client-given-one-of-them) |
 | [`PanelRouteLoader`](../../../packages/panels/src/Routing/PanelRouteLoader.php), the page family | [`routes/web.php`](../../../vendor/filament/filament/routes/web.php)'s page loop and [`Pages/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasRoutes.php)' `registerRoutes()` / `routes()` | done | — | [semantics](#panelrouteloader-mounts-the-whole-panel-surface-in-one-pass-over-the-panel-registry) · [diverges](#the-route-import-carries-no-prefix-because-the-panel-path-is-authoritative) |
 | [`PanelRouteLoader`](../../../packages/panels/src/Routing/PanelRouteLoader.php), the resource family and its nesting | [`Resources/Resource/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php)' `registerRoutes()` / `routes()` | done | — | [semantics](#panelrouteloader-mounts-the-whole-panel-surface-in-one-pass-over-the-panel-registry) · [nested-resources.md](nested-resources.md) |
-| [`PanelRouteLoader`](../../../packages/panels/src/Routing/PanelRouteLoader.php), the route-name collision guard | no Filament counterpart | done | — | [diverges](#two-mounts-deriving-one-route-name-throw-and-a-collision-of-two-derived-paths-stays-unguarded) |
+| [`PanelRouteLoader`](../../../packages/panels/src/Routing/PanelRouteLoader.php), the route-name and literal-path collision guard | no Filament counterpart | done | — | [diverges](#two-mounts-deriving-one-route-name-or-one-literal-path-throw-and-placeholder-equivalent-paths-stay-unguarded) |
 | [`PanelRouteLoader`'s placeholder guard](../../../packages/panels/src/Routing/PanelRouteLoader.php) | no Filament counterpart | done | — | [diverges](#the-loader-refuses-a-placeholder-the-page-cannot-mount-which-filament-does-not) · [diverges](#the-loader-narrows-a-record-placeholder-a-separator-follows-because-the-compilers-default-excludes-it) |
 | [`PageController`](../../../packages/panels/src/Controllers/PageController.php) | no Filament counterpart: a Filament page is its own route action | done | — | [diverges](#a-panel-page-is-rendered-by-a-controller-not-routed-to-directly) · [semantics](#the-controller-reads-the-document-values-off-the-un-mounted-page) |
 | [`PageController`](../../../packages/panels/src/Controllers/PageController.php), the route parameters as component props | no Filament counterpart | done | — | [semantics](#componentprops-hands-the-page-every-route-parameter-not-starting-with-_) |
@@ -113,7 +113,7 @@ The defaults are the page family's three verbatim: `_sylament_page` names the **
 Building these routes resolves each resource **out of the container**, the loader holding [`ResourceRegistry`](resource.md) beside the panel one, because a slug and a page map are instance methods here where Filament's are statics: route loading is therefore the first thing in a request that instantiates a resource service, and `getPages()` runs once at route-build time rather than per request.
 
 A resource that [names a parent](nested-resources.md) mounts the same family one level deeper: the loader walks the registration chain root-first, prefixing `<parent slug>/{<parent parameter>}` per ancestor, so `sylament.admin.resources.articles.sections.edit` sits at `/admin/articles/{article}/sections/{record}/edit`.
-The route name is the parent's plus the kebab-cased **relationship**, not the child's slug, and [the duplicate-name guard](#two-mounts-deriving-one-route-name-throw-and-a-collision-of-two-derived-paths-stays-unguarded) is what keeps two children of one parent apart.
+The route name is the parent's plus the kebab-cased **relationship**, not the child's slug, and [the duplicate-name guard](#two-mounts-deriving-one-route-name-or-one-literal-path-throw-and-placeholder-equivalent-paths-stay-unguarded) is what keeps two children of one parent apart.
 Such a route carries a fourth default, `_sylament_parent_params` — the ancestor parameter names, root-first — which `PageController` reads to fold exactly those route parameters into the page's one `parentRecords` prop, unsetting each so none lands in the component's attribute bag.
 A flat route carries neither.
 The loader refuses two shapes Filament builds silently: a chain naming a resource the panel does not register, and a parent parameter colliding with `record` or with an ancestor's.
@@ -148,7 +148,7 @@ The bundle tags the listener `kernel.event_listener`, so panels needs no `symfon
 ### `getUrl()` is the home route or the root page, and `getHomeUrl()` only the panel's own value
 
 [`getUrl()`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php) answers the absolute URL of the panel's root: the root page's route when a page sits there, else the `home` route or the route of the panel's own the name aliases, all through the router, so a domain panel's URL names its host.
-Filament answers `url($this->getPath())` when no `home` route exists, on the current host; a page at the root is what removes the `home` route here, so its route is the one generated.
+Filament answers `url($this->getPath())` when no `home` route exists, on the current host; here a page or a route of the panel's own at the root makes `home` an alias of its route, and the root page's route is the one generated.
 [`getRedirectUrl()`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php) is Filament's arm for a panel without login or tenancy: the URL of the first item of the first navigation group, else `getUrl()`, where Filament answers `url($this->getPath())`.
 It reads [`getNavigation()`](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets), so a navigation item's URL comes back as its path, or `//host/path` across hosts.
 `getHomeUrl()` evaluates what `homeUrl()` was given, `null` by default, as Filament's; the fallback to `getUrl()` the logo links to is the shell's, as Filament's `FilamentManager::getHomeUrl()` adds it.
@@ -266,8 +266,8 @@ The tenant can return as an optional last parameter once tenancy is ported, whic
 ### The home route answers 404 where Filament would redirect it to itself
 
 The loader mounts `sylament.<panel>.home` at the panel's path, after the pages and resources, pointing at the `@internal` [`RedirectToHomeController`](../../../packages/panels/src/Controllers/RedirectToHomeController.php), only when nothing answers `GET` at the panel's root, on each of its domains.
-Filament from Laravel 13 leaves `home` out when any `GET` route claims the root, a route of the panel's own included, and so does the loader: a page there takes the root, and a route of the panel's own there takes it too, with `sylament.<panel>.home` as an alias of its name.
-The alias keeps `getUrl()` generating the root's URL, which Filament's answers through `url($this->getPath())` once its `home` route is gone; `$panel->route('home')` generates it too, where Laravel's `route()` throws on the missing name.
+Filament from Laravel 13 leaves `home` out when any `GET` route claims the root, a page and a route of the panel's own alike; the loader mounts no redirect there either, but names the root's route `sylament.<panel>.home` through an alias, whether a page or a route of the panel's own answers there, and refuses another mount deriving that name.
+The alias keeps `getUrl()` generating the root's URL, which Filament's answers through `url($this->getPath())` once its `home` route is gone, and `$panel->route('home')` generates it too on every panel, where Laravel's `route()` throws on the missing name.
 It redirects to [`getRedirectUrl()`](#geturl-is-the-home-route-or-the-root-page-and-gethomeurl-only-the-panels-own-value), and answers 404 when that is `null`, as Filament's, or is the `home` route's own URL, absolute or as a path.
 Filament's non-auth arm sends a panel with no root page and no navigation item back to `url($this->getPath())`, which is the `home` route again: a redirect loop there.
 
@@ -332,19 +332,18 @@ A bare `/{record}` registered **before** `/{record}-preview` matches `/5-preview
 And a Symfony inline requirement such as `/{record<\d+>}` can never match a composite key, which is [never numeric](../schemas/record-key-contract.md#the-grammar) — though the guard above refuses that path first, for its own reason.
 A `{record}` written with any of Symfony's inline syntaxes — `{record<\d+>}`, `{record?}`, `{!record}` — is read raw by the requirement test and is never stamped either.
 
-### Two mounts deriving one route name throw, and a collision of two derived paths stays unguarded
+### Two mounts deriving one route name or one literal path throw, and placeholder-equivalent paths stay unguarded
 
 `RouteCollection::add()` unsets a name before assigning it and checks nothing, so two mounts deriving one route name would leave the later one standing and the earlier one unreachable — with no error at route-build time, at request time or in `debug:router` — and resources multiply the ways to collide (two pages sharing a `$slug`, two resources sharing a slug, a resource page landing on a page's name).
 Every mount goes through one `addRoute()` that records the name's owner and throws a `LogicException` naming both mounts when a second claims it.
 The compile-time [component-name check](page.md#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute) does not cover this and cannot: it keys on the FQCN, which is exactly what differs when two classes derive one slug.
 Two of the three collision kinds are pinned; the third, a resource page landing on a panel page's name, runs through the same `$owners` map with no per-kind branch.
 
-The guard covers **names**, and paths only where a route is not one of the panel's derived mounts.
-Two pages or resource pages that derive one path under two different names both reach the collection, and the router answers one of them — first-wins, silently.
-That stays unguarded on purpose.
-A [route of the panel's own](#a-routes-closure-builds-on-symfonys-routingconfigurator-and-mounts-before-the-pages) on a page's exact path and method, and [two panels on one host and path](#a-panel-on-a-domain-mounts-before-a-panel-on-none-and-two-panels-on-one-host-and-path-throw), are refused, because each compares the literal paths the loader mounts.
-A path collision is at least *visible*: both routes are listed in `debug:router`, with their paths, where a name collision shows up nowhere at all.
-And a useful path guard would have to reason about placeholder equivalence (`/{record}/edit` and `/{id}/edit` are the same path) and about matcher precedence between a static and a dynamic segment — router work, not loader work, and duplicating it would only add a second opinion that can disagree with the real matcher.
+The same `addRoute()` records each mount under its method, host and literal path, and throws a `LogicException` naming both mounts when a second derives the same literal path: two pages sharing a `$slug` or `$routePath`, or a page and a resource page, would otherwise both reach the collection under different names and the router would answer the first and never the other, with no error anywhere.
+Laravel's `RouteCollection::addToCollections()` files a route under its method and path the same way and lets the later one replace the earlier, so the refusal is what a route table that kept both would owe its developer.
+A [route of the panel's own](#a-routes-closure-builds-on-symfonys-routingconfigurator-and-mounts-before-the-pages) on a page's exact path and method, and [two panels on one host and path](#a-panel-on-a-domain-mounts-before-a-panel-on-none-and-two-panels-on-one-host-and-path-throw), are refused by the same literal comparison.
+Placeholder-equivalent paths (`/{record}/edit` against `/{id}/edit`) stay unguarded on purpose: a useful guard would have to reason about placeholder equivalence and about matcher precedence between a static and a dynamic segment, which is router work, not loader work, and duplicating it would only add a second opinion that can disagree with the real matcher.
+Both routes of such a pair are listed in `debug:router` with their paths.
 Revisit if a real panel hits it.
 
 ### The document calls `importmap()` unguarded

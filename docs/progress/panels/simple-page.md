@@ -39,7 +39,7 @@ Filament's page-tier `HasMaxWidth` trait (`$maxWidth`, `getMaxWidth()`) is `@dep
 | [`$shouldRegisterNavigation = false`](../../../packages/panels/src/Pages/SimplePage.php) | no counterpart — Filament's `SimplePage` is unroutable | done | — | [diverges](#simplepage-extends-page-so-it-is-routable-and-hides-itself-from-navigation) |
 | [`Pages\Concerns\HasTopbar`](../../../packages/panels/src/Pages/Concerns/HasTopbar.php) — `$hasTopbar` + `hasTopbar()` | [`Pages/Concerns/HasTopbar.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasTopbar.php) | done | — | [semantics](#a-simple-pages-hastopbar-is-the-simple-layouts-and-the-panels-topbar-the-shells) |
 | [`SimpleLayout`](../../../packages/panels/templates/components/SimpleLayout/index.html.twig) | [`layout/simple.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/simple.blade.php) | done | — | [diverges](#the-simple-layouts-auth-gates-are-absent-and-the-strip-holds-the-ordinary-user-menu) |
-| [`SimpleHeader`](../../../packages/panels/templates/components/SimpleHeader/index.html.twig) | [`header/simple.blade.php`](../../../vendor/filament/filament/resources/views/components/header/simple.blade.php) | done | — | — |
+| [`SimpleHeader`](../../../packages/panels/templates/components/SimpleHeader/index.html.twig) | [`header/simple.blade.php`](../../../vendor/filament/filament/resources/views/components/header/simple.blade.php) | done | — | [semantics](#the-simple-headers-logo-is-no-link-as-filaments) |
 | The simple page's render-hook positions (`panels::simple-page.start`, `.end`) | `page/simple.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-simple-page-renders-filaments-positions-at-its-roots-edges) |
 | The simple layout's render-hook positions (`panels::simple-layout.start`, `panels::footer`, `panels::simple-layout.end`) | `layout/simple.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-simple-layout-renders-filaments-positions-around-its-strip-and-main) |
 | [`Support\Enums\Width`](../../../packages/support/src/Enums/Width.php) | [`support/Enums/Width.php`](../../../vendor/filament/support/src/Enums/Width.php) | done | — | — |
@@ -108,6 +108,11 @@ The simple page partial renders `panels::simple-page.start` first in its root an
 
 `SimpleLayout` renders `panels::simple-layout.start` after its skip link and before its header strip, outside the `hasTopbar` condition as Filament's does, and `panels::footer` then `panels::simple-layout.end` at its end.
 Each position passes the `renderHookScopes` prop, the page's scopes, as `layout/simple.blade.php` passes `$renderHookScopes`.
+
+### The simple header's logo is no link, as Filament's
+
+`SimpleHeader` draws the logo unlinked, as `header/simple.blade.php` renders `<x-filament-panels::logo />` bare, where the topbar and the sidebar wrap theirs in a link home ([layout-templates.md](layout-templates.md#the-logo-links-home-only-on-a-page-of-the-panel-serving-it-and-only-when-it-renders-something)).
+A simple page is the login and registration shape, where the visitor often has no home to reach yet.
 
 ## Divergences
 

@@ -40,6 +40,7 @@ final readonly class PanelRouteLoader
         $hosted = [];
         $hostless = [];
         $owners = [];
+        $paths = [];
         $mounts = [];
         $routes = new RouteCollection();
 
@@ -57,8 +58,8 @@ final readonly class PanelRouteLoader
                 $mounts[$mount] = $panel->getId();
                 $collection = new RouteCollection();
 
-                $panel->registerRoutesForDomain($domain, function () use ($panel, $panelPath, $collection, &$owners): void {
-                    $this->loadPanel($panel, $panelPath, $collection, $owners);
+                $panel->registerRoutesForDomain($domain, function () use ($panel, $panelPath, $domain, $collection, &$owners, &$paths): void {
+                    $this->loadPanel($panel, $panelPath, $domain, $collection, $owners, $paths);
                 });
 
                 if ($domain === null) {
@@ -84,12 +85,13 @@ final readonly class PanelRouteLoader
     /**
      * Mounts one panel for the domain it registers routes for: its own routes first, so a static
      * path of theirs wins over a page's placeholder, then its pages and resources, then the home
-     * route when nothing answers `GET` at its root; a route of its own there takes the home
-     * route's name as an alias, so `getUrl()` still generates the root's URL.
+     * route when nothing answers `GET` at its root; a page or a route of its own there takes the
+     * home route's name as an alias, so `route('home')` and `getUrl()` still generate the root's URL.
      *
      * @param array<string, string> $owners route name => the mount that claimed it, accumulated across panels
+     * @param array<string, string> $paths  method, host and path => the mount that holds it, accumulated across panels
      */
-    private function loadPanel(Panel $panel, string $panelPath, RouteCollection $routes, array &$owners): void
+    private function loadPanel(Panel $panel, string $panelPath, ?string $domain, RouteCollection $routes, array &$owners, array &$paths): void
     {
         $own = $this->loadOwnRoutes($panel, $panelPath, $owners);
         $routes->addCollection($own);
@@ -102,7 +104,7 @@ final readonly class PanelRouteLoader
             $path = '/' . mb_trim($panelPath . $pageClass::getRoutePath(), '/');
 
             $this->assertOwnRoutesLeavePathFree($own, $panel, $path, sprintf('page %s', $pageClass));
-            $this->addRoute($routes, $owners, $pageClass::getRouteName($panel), $path, $panel, $pageClass, sprintf('page %s', $pageClass));
+            $this->addRoute($routes, $owners, $paths, $domain, $pageClass::getRouteName($panel), $path, $panel, $pageClass, sprintf('page %s', $pageClass));
             $this->trackClassFile($routes, $pageClass);
         }
 
@@ -144,18 +146,22 @@ final readonly class PanelRouteLoader
                 $owner = sprintf('resource page %s (%s)', $registration->page, $resourceClass);
 
                 $this->assertOwnRoutesLeavePathFree($own, $panel, $path, $owner);
-                $this->addRoute($routes, $owners, $routeBaseName . '.' . $key, $path, $panel, $registration->page, $owner, $extraDefaults);
+                $this->addRoute($routes, $owners, $paths, $domain, $routeBaseName . '.' . $key, $path, $panel, $registration->page, $owner, $extraDefaults);
                 $this->trackClassFile($routes, $registration->page);
             }
 
             $this->trackClassFile($routes, $resourceClass);
         }
 
-        if ($panel->getRootPage() !== null) {
+        $home = $panel->generateRouteName('home');
+
+        if (($rootPage = $panel->getRootPage()) !== null) {
+            $this->claimRouteName($owners, $home, sprintf('the home route of panel "%s"', $panel->getId()));
+            $routes->addAlias($home, $rootPage::getRouteName($panel));
+
             return;
         }
 
-        $home = $panel->generateRouteName('home');
         $root = $this->findOwnGetRoute($own, $panelPath);
 
         if ($root === $home) {
@@ -276,12 +282,21 @@ final readonly class PanelRouteLoader
 
     /**
      * @param array<string, string>                            $owners        route name => the mount that claimed it, accumulated across panels
+     * @param array<string, string>                            $paths         method, host and path => the mount that holds it, accumulated across panels
      * @param class-string<Page>                               $pageClass
      * @param array{_sylament_parent_params?: list<string>}     $extraDefaults
      */
-    private function addRoute(RouteCollection $routes, array &$owners, string $name, string $path, Panel $panel, string $pageClass, string $ownerDescription, array $extraDefaults = []): void
+    private function addRoute(RouteCollection $routes, array &$owners, array &$paths, ?string $domain, string $name, string $path, Panel $panel, string $pageClass, string $ownerDescription, array $extraDefaults = []): void
     {
         $this->claimRouteName($owners, $name, $ownerDescription);
+
+        $pathKey = 'GET ' . mb_strtolower($domain ?? '') . $path;
+
+        if (isset($paths[$pathKey])) {
+            throw new LogicException(sprintf('%s and %s both mount at "%s" on panel "%s"; give one a different $slug or $routePath.', $paths[$pathKey], $ownerDescription, $path, $panel->getId()));
+        }
+
+        $paths[$pathKey] = $ownerDescription;
 
         $this->assertPagePlaceholdersMount($path, $pageClass, $extraDefaults['_sylament_parent_params'] ?? []);
 

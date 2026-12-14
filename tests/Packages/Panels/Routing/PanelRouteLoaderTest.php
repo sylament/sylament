@@ -242,6 +242,59 @@ it('refuses a second mount deriving a route name another already holds, naming b
     },
 ]);
 
+it('refuses a second mount at the literal path another derived mount holds, naming both', function (string $message, Closure $mount): void {
+    expect($mount)->toThrow(LogicException::class, $message);
+})->with([
+    'two pages at one path' => function (): array {
+        $first = new class extends Page {
+            protected static ?string $slug = 'reports';
+        };
+        $second = new class extends Page {
+            protected static ?string $slug = 'archive';
+
+            public static function getRoutePath(): string
+            {
+                return '/reports';
+            }
+        };
+        $provider = new class ([$first::class, $second::class]) extends PanelProvider {
+            /**
+             * @param list<class-string<Page>> $pages
+             */
+            public function __construct(private readonly array $pages) {}
+
+            public function panel(Panel $panel): Panel
+            {
+                return $panel->id('panel-twin-paths')->pages($this->pages);
+            }
+        };
+
+        return [
+            sprintf('page %s and page %s both mount at "/reports" on panel "panel-twin-paths"; give one a different $slug or $routePath.', $first::class, $second::class),
+            fn(): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([$provider]), new ResourceRegistry(new ServiceLocator([]))),
+        ];
+    },
+    'a page and a resource index' => function (): array {
+        $articles = $this::getContainer()->get(ResourceRegistry::class)->get(ArticleResource::class);
+        $page = new class extends Page {
+            protected static ?string $slug = 'articles';
+        };
+        $provider = new class ($page::class) extends PanelProvider {
+            public function __construct(private readonly string $page) {}
+
+            public function panel(Panel $panel): Panel
+            {
+                return $panel->id('panel-page-over-resource')->pages([$this->page])->resources([ArticleResource::class]);
+            }
+        };
+
+        return [
+            sprintf('page %s and resource page %s (%s) both mount at "/articles" on panel "panel-page-over-resource"; give one a different $slug or $routePath.', $page::class, ListArticles::class, ArticleResource::class),
+            fn(): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([$provider]), new ResourceRegistry(new ServiceLocator([ArticleResource::class => fn(): Resource => $articles]))),
+        ];
+    },
+]);
+
 it('refuses a placeholder the page can mount through neither a mount() parameter nor a public property, taking an inline requirement raw', function (): void {
     $mounted = new class extends Page {
         protected static ?string $slug = 'mounted';
@@ -423,14 +476,29 @@ describe('routes of its own', function (): void {
 });
 
 describe('the home route', function (): void {
-    it("mounts the home route at a panel's root, after its pages, only when no page sits there", function (): void {
+    it("mounts the home route at a panel's root, after its pages, only when no page sits there, and aliases it to the page that does", function (): void {
         $routes = $this::getContainer()->get('router')->getRouteCollection();
         $names = array_keys($routes->all());
 
         expect($routes->get('sylament.routing-home.home')?->getPath())->toBe('/routing-home')
             ->and($routes->get('sylament.routing-home.home')?->getDefaults())->toBe(['_controller' => RedirectToHomeController::class, '_sylament_panel' => 'routing-home'])
             ->and(array_search('sylament.routing-home.home', $names, true))->toBe(array_search('sylament.routing-home.pages.notes-page', $names, true) + 1)
-            ->and($routes->get('sylament.routing-domains.b.routing.test.home'))->toBeNull()
-            ->and($routes->get('sylament.panel-routing.home'))->toBeNull();
+            ->and($routes->getAlias('sylament.routing-domains.b.routing.test.home')?->getId())->toBe('sylament.routing-domains.b.routing.test.pages.dashboard')
+            ->and($routes->getAlias('sylament.panel-routing.home')?->getId())->toBe('sylament.panel-routing.pages.dashboard')
+            ->and($this::getContainer()->get('router')->generate('sylament.panel-routing.home'))->toBe('/panel-routing');
+    });
+
+    it("refuses a route of the panel's own named home beside a page at its root", function (): void {
+        $provider = new class extends PanelProvider {
+            public function panel(Panel $panel): Panel
+            {
+                return $panel->id('routing-home-clash')->pages([Dashboard::class])->routes(static function (RoutingConfigurator $routes): void {
+                    $routes->add('home', '/start')->controller('start');
+                });
+            }
+        };
+
+        expect(fn(): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([$provider]), new ResourceRegistry(new ServiceLocator([]))))
+            ->toThrow(LogicException::class, 'The route name "sylament.routing-home-clash.home" is already mounted by a routes() closure of panel "routing-home-clash" — the home route of panel "routing-home-clash" derives the same name.');
     });
 });

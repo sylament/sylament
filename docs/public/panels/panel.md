@@ -93,7 +93,6 @@ The example returns the URL of the helpdesk panel's dashboard, in a service of y
 
 `getUrl()` returns the absolute URL of the panel's root, and `generateRouteName()` the full name of a route from its short name.
 Each full name starts with `sylament.` and the panel's ID, which is what Symfony's `path()` and `url()` take in Twig.
-A panel with a page at its root, such as the dashboard, has no `home` route, so link its root with `getUrl()`.
 On a panel served on two or more domains, every name also holds the domain after the panel's ID.
 `route()` is therefore the form that keeps working when you add a domain.
 
@@ -102,7 +101,7 @@ On a panel served on two or more domains, every name also holds the domain after
 | `sylament.<panel>.pages.<slug>` | Shows a page, at the panel's path followed by the page's slug |
 | `sylament.<panel>.resources.<slug>.<page>` | Shows a page of a resource, at the panel's path, the resource's slug and the page's path |
 | `sylament.<panel>.<name>` | Answers a route of your own, at the panel's path followed by the route's path |
-| `sylament.<panel>.home` | Redirects to the first entry of the sidebar, on a panel with no page or route of your own at its root, and names your own route when one answers at the root |
+| `sylament.<panel>.home` | Redirects to the first entry of the sidebar, on a panel with no page or route of your own at its root, and names the page or your own route at the root when one answers there |
 
 ## Adding routes of your own to the panel
 

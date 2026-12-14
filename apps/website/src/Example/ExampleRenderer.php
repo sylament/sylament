@@ -22,8 +22,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpFoundation\Session\Session;
-use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\Icons\Exception\IconNotFoundException;
 use Symfony\UX\LiveComponent\LiveComponentHydrator;
@@ -119,14 +117,12 @@ final readonly class ExampleRenderer
     }
 
     /**
-     * The host a page's notifications appear in, rendered once as an application's layout renders it: it
-     * pulls the flash bag, so it renders inside a request that holds a session.
+     * The host a page's notifications appear in, rendered once as an application's layout renders it, inside a
+     * request that carries no session, where the tag reads none.
      */
     public function renderNotificationsHost(): string
     {
         $request = new Request();
-        $request->setSession(new Session(new MockArraySessionStorage()));
-
         $this->requestStack->push($request);
 
         try {

@@ -41,7 +41,6 @@ class SessionNotifications
             return [];
         }
 
-        // A session with no cookie and no id is new, so it holds no notifications and needs no start.
         if ((! $request->hasSession(true) || $request->getSession()->getId() === '') && ! $request->hasPreviousSession()) {
             return [];
         }

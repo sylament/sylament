@@ -215,7 +215,7 @@ Dropping `'strict-dynamic'` waits on AssetMapper nonce-ing its preload links.
 
 The notifications outlet is `<twig:SylamentNotifications:Notifications />` as a direct `<body>` child outside the layout — the position Filament's `@livewire(Filament\Livewire\Notifications::class)` holds in `base.blade.php` — and it is the document's job rather than the application's because panels requires `sylament/notifications`.
 The `<body>` carries `sy-pa-document`, a Sylament-only class on which the panel's font hangs ([assets.md](assets.md#the-panels-font-is-inter-and-it-is-scoped-to-the-panels-document)), so the outlet, which sits outside the layout's `.sy-pa-body`, uses the panel's face.
-It is also why a panel application needs `framework.session` enabled: the outlet drains the flash bag on **every** page render, and `RequestStack::getSession()` throws `SessionNotFoundException` on a request that carries none — so a session-less panel fails on its first page, not on its first toast.
+It is also why a panel application needs `framework.session` enabled: the outlet renders an empty stack on a request without a session, but a notification's `send()` throws `SessionNotFoundException` there, so a session-less panel fails on its first toast.
 The **actions** outlet deliberately is not here, and Filament agrees: `<x-filament-actions::modals />` sits in its *page* view, not its layout.
 Ours has a second, harder reason — [`Modals`](../actions/has-actions.md) resolves its host live component by walking ux-twig-component's `ComponentStack`, so it only works rendered inside the component whose actions it shows, which a document-level outlet is not.
 

@@ -18,7 +18,9 @@ use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditAllotment;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditObservatory;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditTerrace;
+use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\HiddenRowsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\LinkedSeedlingsRelationManager;
+use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SealableRowsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SproutsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\TaggedPlantsRelationManager;
@@ -30,7 +32,9 @@ use Sylament\Tests\Fixtures\SecondaryEntity\Observatory;
 use Sylament\Tests\Fixtures\SecondaryEntity\Telescope;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 beforeEach(function (): void {
@@ -125,6 +129,28 @@ describe('as a live component', function (): void {
         'no key' => ['', EditGarden::class, 'carries no owner record key to resolve'],
         'a page that is not a resource page' => ['1', Dashboard::class, 'was mounted against [' . Dashboard::class . '], which is not a resource page'],
     ]);
+
+    it('refuses to mount for an owner its canViewForRecord() leaves out, with an access-denied error', function (): void {
+        expect(fn() => $this->createLiveComponent(HiddenRowsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class])->render())
+            ->toThrow(AccessDeniedHttpException::class);
+    });
+
+    it('refuses a live request carrying a snapshot it signed before its canViewForRecord() turned false, with a 403 and no rows', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+        $mounted = $this->createLiveComponent(SealableRowsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class])->render()->crawler();
+        $props = $this->liveProps($mounted->filter(Selectors::relationManager(SealableRowsRelationManager::class)));
+
+        $garden = $this->entityManager()->find(Garden::class, $this->garden->id);
+        $garden->name = 'Sealed';
+        $this->entityManager()->flush();
+
+        $client->request('POST', '/_components/' . str_replace('\\', ':', SealableRowsRelationManager::class), ['data' => json_encode(['props' => $props], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+
+        expect($client->getResponse()->getStatusCode())->toBe(403)
+            ->and(new Crawler((string) $client->getResponse()->getContent())->filter(Selectors::relationManager(SealableRowsRelationManager::class)))->toHaveCount(0);
+    });
 
     it('refuses to render without the class of the page embedding it', function (): void {
         expect(fn() => $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => (string) $this->garden->id])->render())

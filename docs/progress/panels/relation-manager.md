@@ -6,6 +6,7 @@ ports:
 owns:
   - packages/panels/assets/src/styles/components/relation-manager.css
   - packages/panels/src/DependencyInjection/Compiler/RelationManagerComponentPass.php
+  - packages/panels/src/Resources/RelationManagers/Concerns/CanAuthorizeAccess.php
   - packages/panels/src/Resources/RelationManagers/RelationManager.php
   - packages/panels/templates/partials/RelationManager/
 ---
@@ -36,9 +37,10 @@ A manager is never routed to: the page that owns the record embeds it through sc
 | [`getDefaultTestingSchemaName()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | [`schemas/Concerns/InteractsWithSchemas::getDefaultTestingSchemaName()`](../../../vendor/filament/schemas/src/Concerns/InteractsWithSchemas.php), inherited | done | — | [diverges](#the-managers-testing-helpers-default-to-its-form-where-filaments-default-to-its-table-filters-form) |
 | `mount()` — `loadDefaultActiveTab()` | `mount()` | done | — | [diverges](#the-default-active-tab-loads-at-post-mount-and-the-manager-keeps-no-mount-of-its-own) |
 | [`$panelId`](../../../packages/panels/src/Concerns/BelongsToPanel.php), the panel a manager's own live request answers for | `SetUpPanel` as Livewire persistent middleware, bound by [`Livewire/ValidatePanelOrigin.php`](../../../vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php) | done | — | [semantics](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates) |
-| [`canViewForRecord()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `canViewForRecord()` | in progress | — | [detail](#every-registered-manager-is-reachable-by-anyone-until-authorization-lands) |
-| `isReadOnly()` / `canReorder()`'s read-only arm | `isReadOnly()`, `canReorder()` | blocked | authorization | [detail](#every-registered-manager-is-reachable-by-anyone-until-authorization-lands) |
-| `getDefaultActionAuthorizationResponse()` / `getDefaultActionIndividualRecordAuthorizationResponseResolver()` / `CanAuthorizeAccess::hydrateCanAuthorizeAccess()` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php), [`Concerns/CanAuthorizeAccess.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/Concerns/CanAuthorizeAccess.php) | blocked | authorization | [detail](#every-registered-manager-is-reachable-by-anyone-until-authorization-lands) |
+| [`canViewForRecord()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `canViewForRecord()` | in progress | — | [detail](#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands) |
+| `isReadOnly()` / `canReorder()`'s read-only arm | `isReadOnly()`, `canReorder()` | blocked | authorization | [detail](#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands) |
+| [`CanAuthorizeAccess::bootCanAuthorizeAccess()`](../../../packages/panels/src/Resources/RelationManagers/Concerns/CanAuthorizeAccess.php) | [`Concerns/CanAuthorizeAccess::bootCanAuthorizeAccess()`](../../../vendor/filament/filament/src/Resources/RelationManagers/Concerns/CanAuthorizeAccess.php) | done | — | [semantics](#the-access-hook-runs-at-post-mount-and-post-hydrate-above-every-other-hook) |
+| `getDefaultActionAuthorizationResponse()` / `getDefaultActionIndividualRecordAuthorizationResponseResolver()` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | blocked | authorization | [detail](#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands) |
 | `content()` — the manager's own tabs + `EmbeddedTable` | `content()` | blocked | `EmbeddedTable` | [diverges](#the-manager-renders-a-template-not-a-content-schema) |
 | The table's render-hook positions (`RESOURCE_RELATION_MANAGER_BEFORE`, `_AFTER`) | the `RenderHook` pair in `content()` | done | — | [semantics](#the-manager-renders-filaments-positions-around-its-table-with-its-scopes) |
 | [`getRenderHookScopes()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php), through `HasRenderHookScopes` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | done | — | [custom-pages.md](custom-pages.md#a-page-scopes-its-render-hooks-to-its-class) |
@@ -56,14 +58,27 @@ A manager is never routed to: the page that owns the record embeds it through sc
 
 ## Details
 
-### Every registered manager is reachable by anyone until authorization lands
+### A manager answers 403 while canViewForRecord() is false, and the hook answers true until authorization lands
 
-`canViewForRecord()` answers `true` unconditionally and nothing else in the authorization surface is ported; the method exists, and Filament's `skipAuthorization()`, related-resource and `viewAny` policy arms are what is missing.
-Stated plainly: **a registered relation manager is a POST-reachable live component that mutates another record's associations, gated by nothing.**
+A manager answers 403 on its mount and on every live request while its own `canViewForRecord()` is false ([semantics](#the-access-hook-runs-at-post-mount-and-post-hydrate-above-every-other-hook)), so a signed snapshot stops working the moment the hook says false.
+The hook's default stays `true` until authorization lands, and nothing else in the authorization surface is ported; Filament's `skipAuthorization()`, related-resource and `viewAny` policy arms are what is missing.
+Stated plainly: **a registered relation manager whose hook is left at its default is a POST-reachable live component that mutates another record's associations, gated by nothing.**
 That is the same exposure the resource pages carry, doubled: a manager reaches records the page itself never names.
-`isReadOnly()` (and the `canReorder()` arm that consults it) parks with the rest: it exists in Filament to make managers read-only on view pages, which is a panel-level authorization default, not a separate feature.
+`getDefaultActionAuthorizationResponse()` and its resolver park with the rest, and so does `isReadOnly()` (and the `canReorder()` arm that consults it): it exists in Filament to make managers read-only on view pages, which is a panel-level authorization default, not a separate feature.
+A visible manager's snapshot replayed from another client is the panel-wide gap [routing.md](routing.md#a-panels-access-rules-do-not-reach-its-live-requests) records.
 
 ## Semantics
+
+### The access hook runs at post-mount and post-hydrate, above every other hook
+
+`bootCanAuthorizeAccess()` throws `AccessDeniedHttpException` when `canViewForRecord()` answers false for the manager's owner and page, from `#[PostMount]` and `#[PostHydrate]` at priority 100.
+Filament runs its check before `mount()` and `hydrate()`; UX runs the higher priority first, and 100 beats every hook a manager composes, the highest being `HasTabs::loadDefaultActiveTab()` at post-mount 30 and the actions' hydration of mounted actions at post-hydrate 10, which resolves mounted actions and their records.
+A post-hydrate hook runs after UX's checksum check and after `BelongsToPanel::hydratePanelId()`.
+`AccessDeniedHttpException` is an `HttpExceptionInterface`, so a mount inside a page render answers 403 as well, through the page controller's unwrap ([routing.md](routing.md)).
+The check keeps no memo: a request resolves the owner once through `getOwnerRecord()`, which the table reads anyway.
+
+Residual: UX runs a client-written prop's `onUpdated` hook before any `#[PostHydrate]`, where Filament's check also precedes updated hooks.
+The request still ends in a 403 and renders nothing.
 
 ### The title fallback humanizes the relationship name without pluralizing it
 

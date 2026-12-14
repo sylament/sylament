@@ -16,6 +16,7 @@ use Sylament\Actions\ViewAction;
 use Sylament\Panels\Concerns\BelongsToPanel;
 use Sylament\Panels\Resources\Concerns\InteractsWithRelationshipTable;
 use Sylament\Panels\Resources\Pages\Page;
+use Sylament\Panels\Resources\RelationManagers\Concerns\CanAuthorizeAccess;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Schemas\Components\Tabs\Tab;
 use Sylament\Schemas\Concerns\HasSchemas;
@@ -45,6 +46,7 @@ use function Sylament\Support\blank;
 abstract class RelationManager implements HasRenderHookScopes, InteractsWithActions, InteractsWithSchemas, InteractsWithTable
 {
     use BelongsToPanel;
+    use CanAuthorizeAccess;
     use DefaultActionTrait;
     use HasActions;
     use HasSchemas;

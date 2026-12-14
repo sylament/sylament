@@ -54,7 +54,8 @@ The one thing the narrow shape fixes in place is placement: the managers render 
 `getAllRelationManagers()` reads the resource's `getRelations()`; `getRelationManagers()` filters it, asking each manager class `canViewForRecord($record, static::class)` and each `RelationGroup` whether it still names any manager once the owner and the page are set on it; `getCachedRelationManagers()` memoises the filtered list for the request and answers `[]` outright while the page holds no record.
 That is Filament's shape unchanged — including the `array_filter()` that **preserves keys**, which the builder below depends on.
 
-The `canViewForRecord()` answer is `true` for every manager until authorization lands ([relation-manager.md](relation-manager.md#every-registered-manager-is-reachable-by-anyone-until-authorization-lands)), so the only registration a *shipped* manager ever loses to the filter is an empty group.
+The `canViewForRecord()` answer is `true` for every manager until authorization lands ([relation-manager.md](relation-manager.md#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands)), so the only registration a *shipped* manager ever loses to the filter is an empty group.
+A manager re-checks the hook itself on its mount and on every live request ([semantics](relation-manager.md#the-access-hook-runs-at-post-mount-and-post-hydrate-above-every-other-hook)).
 The other branch is real all the same: a consumer overriding the hook gets it.
 
 ### Four arms, one component, and the registration keys are the identities

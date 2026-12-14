@@ -42,7 +42,7 @@ The extraction is Filament's own factoring, under Filament's own name.
 
 Filament's trait is mostly authorization: `getAuthorizationResponse()` with its related-resource delegation, a `get*AuthorizationResponse()` method per action, their `can*()` wrappers, the two policy-existence switches, and the `authorizeReorder()` seed in `makeTable()`.
 None of it ships until authorization lands.
-The consequence is stated in full on [relation-manager.md](relation-manager.md#every-registered-manager-is-reachable-by-anyone-until-authorization-lands) and applies unchanged to the page host: **a relationship table is reachable and writable by anyone who can reach its host.**
+The consequence is stated in full on [relation-manager.md](relation-manager.md#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands) and applies unchanged to the page host: **a relationship table is reachable and writable by anyone who can reach its host.**
 
 One arm of the deferral is worth naming separately, because it is the only place the related resource would change an *answer* rather than a gate: Filament's `getAuthorizationResponse()` forwards to the **related resource's** policy when the record belongs to it.
 That forwarding lands with authorization; nothing about the trait's shape has to change for it.

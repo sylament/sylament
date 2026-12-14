@@ -209,6 +209,7 @@ The preview frames the edit page of the first post, whose two entries draw a tab
 `canViewForRecord()` decides whether the edit page shows a manager for a record.
 It is static, it receives `$ownerRecord` and `$pageClass` as plain parameters, and it returns true by default.
 A manager that returns false is left out of that record's page, and out of a group that holds it.
+A request to a manager that `canViewForRecord()` leaves out is refused with a 403.
 
 The example shows the tags manager only on a draft post.
 The first post is published, so its page shows the sections manager alone with no tab bar.
@@ -216,10 +217,6 @@ The first post is published, so its page shows the sections manager alone with n
 <Example name="panels/relation-managers/conditional-post-resource" page="edit" />
 
 The preview frames the edit page of the first post.
-
-> [!CAUTION]
-> `canViewForRecord()` only leaves the manager out of the page, and a request to the manager can still reach it.
-> Check the user's access in the manager's actions too.
 
 ## Passing properties to a relation manager
 

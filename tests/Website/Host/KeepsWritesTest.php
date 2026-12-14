@@ -9,17 +9,18 @@ use Symfony\Component\DomCrawler\Crawler;
 beforeEach(function (): void {
     DocsKernel::useSource(WorkerDirectory::path() . '/website/keeps-writes', [
         'forms/author.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn Select::make('author')\n    ->relationship('author', 'name')\n    ->createOptionForm([\n        TextInput::make('name')->required(),\n        TextInput::make('email')->email()->required(),\n    ]);\n",
+        'forms/tag.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn Select::make('tags')\n    ->multiple()\n    ->relationship('tags', 'name')\n    ->createOptionForm([\n        TextInput::make('name')->required(),\n    ]);\n",
     ]);
 
     // One kernel for every request, which resets the request's database as the next request starts:
     // the example file's components are built once per process, with the services of the container
     // that first loaded it, so a rebooted kernel would leave them on the first container's database.
     // Each host renders once before any write, so its props are the ones the compile signs.
-    $this->host = function (string $key): mixed {
+    $this->host = function (string $key, string $example = 'forms/author'): mixed {
         $client = $this::getContainer()->get('test.client');
         $client->disableReboot();
 
-        $tester = $this->createLiveComponent('Docs:SchemaExample', ['example' => 'forms/author', 'key' => $key, 'record' => 'Post'], client: $client);
+        $tester = $this->createLiveComponent('Docs:SchemaExample', ['example' => $example, 'key' => $key, 'record' => 'Post'], client: $client);
         $tester->render();
 
         return $tester;
@@ -57,4 +58,16 @@ it("keeps each preview's writes to itself", function (): void {
 
     expect(($this->authorNames)($first))->toContain('Mary Somerville')
         ->and(($this->authorNames)($second))->toBe(['Ada Lovelace', 'Alan Turing', 'Grace Hopper', 'Katherine Johnson']);
+});
+
+it('answers a duplicate of a unique column with the field message, not a database error', function (): void {
+    $tester = ($this->host)('docs_page_1', 'forms/tag');
+
+    $html = (string) $tester
+        ->call('mountAction', ['name' => 'createOption', 'context' => ['schemaComponent' => 'docs_page_1.tags']])
+        ->set('mountedActionsData.0', ['name' => 'php'])
+        ->call('callMountedAction')
+        ->render();
+
+    expect($html)->toContain('This value is already used.');
 });

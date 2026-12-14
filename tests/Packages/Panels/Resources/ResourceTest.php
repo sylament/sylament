@@ -541,3 +541,9 @@ describe('a record class another manager maps', function (): void {
             ->toThrow(LogicException::class, 'No Doctrine manager handles stdClass.');
     });
 });
+
+it('keeps the resource registry accessor internal', function (): void {
+    $doc = new ReflectionMethod(Resource::class, 'getResourceRegistry')->getDocComment();
+
+    expect($doc)->toBeString()->toContain('@internal');
+});

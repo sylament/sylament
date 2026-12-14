@@ -662,6 +662,9 @@ abstract class Resource
         return $this->associationReader ?? throw $this->missingServices();
     }
 
+    /**
+     * @internal the registry the resource tier reaches its siblings through
+     */
     protected function getResourceRegistry(): ResourceRegistry
     {
         return $this->resources ?? throw $this->missingServices();

@@ -131,6 +131,8 @@ The email must belong to no author, and submitting `ada@example.com` shows "This
 
 The preview reads the docs fixtures, whose authors include `ada@example.com`.
 
+A unique column answers a duplicate with a database error unless the field declares `unique()` or the entity declares Symfony's `#[UniqueEntity]`, which shows the message under the field.
+
 `exists()` takes the entity, the property and `modifyQueryUsing:` as `unique()` does, and checks an array value, such as a multiple select's, in one query.
 
 The author email must belong to an author, and submitting `ghost@example.com` shows "The selected value does not exist." while `grace@example.com` passes.

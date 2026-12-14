@@ -281,3 +281,9 @@ describe('its tabs and its title', function (): void {
             ->toContainElement(Selectors::relationManagerTab('seedlings') . ' ' . SupportSelectors::BADGE . SupportSelectors::color('success') . '[title="Sown this season"]', 'Sown');
     });
 });
+
+it('keeps the resource registry accessor internal', function (): void {
+    $doc = new ReflectionMethod(RelationManager::class, 'getResourceRegistry')->getDocComment();
+
+    expect($doc)->toBeString()->toContain('@internal');
+});

@@ -150,29 +150,30 @@ The wither `relationship()` returns `clone($this, ['relationshipName' => $name])
 ### `asParent()` takes the child resource because there is no stack to read it off
 
 Filament's signature is `asParent(?string $childResource = null)`, and the null default is filled by `debug_backtrace(limit: 3)[2]['class']` inside the registration's constructor, assuming the frame two levels up is the child resource's `getParentResourceRegistration()`.
-Ours requires it: `asParent(string $childResource)`, so an override that builds its registration off the parent names itself —
-
-```php
-public function getParentResourceRegistration(): ?ParentResourceRegistration
-{
-    return $this->getResourceRegistry()
-        ->get(ArticleResource::class)
-        ->asParent(static::class)
-        ->relationship('sections');
-}
-```
-
+Ours requires it: `asParent(string $childResource)`, so a caller that builds a registration off the parent names the child itself.
 A stack-depth read is not portable to a container that may call the method from anywhere — a compiler pass, a route load, a test — and its failure mode is a registration silently naming the wrong child.
-The shorter override never names a child at all, because the base already built the registration —
+An override seldom needs `asParent()` at all, because the base already built the registration from `$parentResource` —
 
 ```php
+protected static ?string $parentResource = DockResource::class;
+
 public function getParentResourceRegistration(): ?ParentResourceRegistration
 {
-    return parent::getParentResourceRegistration()?->relationship('appendixLeaves');
+    return parent::getParentResourceRegistration()?->relationship('arrivals');
 }
 ```
 
 and the **method** is the hook, as in Filament; there is no setter.
+The resource registry is `@internal` (`Resource::getResourceRegistry()` and its page and relation-manager copies), so an application resource does not reach `asParent()` through it: where a recipe needs `asParent()` on another resource, it injects that resource —
+
+```php
+public function __construct(private readonly ArticleResource $articles) {}
+
+public function getParentResourceRegistration(): ?ParentResourceRegistration
+{
+    return $this->articles->asParent(static::class)->relationship('sections');
+}
+```
 
 ### The relationship name is read off Doctrine's mapping, never inflected
 

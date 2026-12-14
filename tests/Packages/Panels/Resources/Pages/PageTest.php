@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Actions\DeleteAction;
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Panels\Resources\Pages\Page;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Entity\Garden;
@@ -187,4 +188,10 @@ describe('a custom record page', function (): void {
             ['Featured', 'http://localhost/resource-routes/scoped-articles/featured/edit'],
         ]);
     });
+});
+
+it('keeps the resource registry accessor internal', function (): void {
+    $doc = new ReflectionMethod(Page::class, 'getResourceRegistry')->getDocComment();
+
+    expect($doc)->toBeString()->toContain('@internal');
 });

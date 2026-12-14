@@ -10,20 +10,18 @@ use Sylament\Tests\Fixtures\Entity\Voyage;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListArrivingVoyages;
 
 /**
- * A dock's arrivals as a resource nested under the dock's, its registration built off the
- * parent's `asParent()` and naming the association, since two of the dock's associations hold
- * voyages: a list page of its own.
+ * A dock's arrivals as a resource nested under the dock's, its registration naming the
+ * association, since two of the dock's associations hold voyages: a list page of its own.
  */
 final class ArrivingVoyageResource extends Resource
 {
     protected static ?string $recordClass = Voyage::class;
 
-    public function getParentResourceRegistration(): ParentResourceRegistration
+    protected static ?string $parentResource = DockResource::class;
+
+    public function getParentResourceRegistration(): ?ParentResourceRegistration
     {
-        return $this->getResourceRegistry()
-            ->get(DockResource::class)
-            ->asParent(self::class)
-            ->relationship('arrivals');
+        return parent::getParentResourceRegistration()?->relationship('arrivals');
     }
 
     public function getPages(): array

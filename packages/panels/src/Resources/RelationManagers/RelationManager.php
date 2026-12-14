@@ -278,6 +278,9 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
             ->heading(fn(): string|TranslatableInterface => static::getTitle($this->getOwnerRecord(), $this->getPageClass()));
     }
 
+    /**
+     * @internal the registry the resource tier reaches its siblings through
+     */
     protected function getResourceRegistry(): ResourceRegistry
     {
         return $this->resourceRegistry

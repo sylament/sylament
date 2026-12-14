@@ -11,17 +11,16 @@ use Sylament\Tests\Fixtures\Tables\Selectors;
 use Sylament\Tests\Fixtures\Tables\SessionSortedLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\SortableLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\TablePageController;
-use Sylament\Tests\Infrastructure\Doctrine\TestPlatform;
 use Symfony\Component\DomCrawler\Crawler;
 
-it('sorts by a sortable column and by one the user toggled off, never by a hidden, unsortable or undeclared one', function (): void {
+it('sorts by a sortable column, never by a hidden, unsortable or undeclared one', function (): void {
     $this->seed(
-        $cherry = new LarderJar('Cherry', sealedOn: new DateTimeImmutable('2024-03-01'), seal: JarSeal::Wax, position: 2),
+        $cherry = new LarderJar('Cherry', seal: JarSeal::Wax, position: 2),
         $apple = new LarderJar('Apple', seal: JarSeal::Screw, position: 3),
-        $banana = new LarderJar('Banana', sealedOn: new DateTimeImmutable('2024-01-01'), seal: JarSeal::Wax, position: 1),
+        $banana = new LarderJar('Banana', seal: JarSeal::Wax, position: 1),
     );
 
-    $tester = $this->createLiveComponent(SortableLarderJarTable::class)
+    $this->createLiveComponent(SortableLarderJarTable::class)
         ->sortTable('id', 'desc')
         ->assertCanSeeTableRecords([$banana, $cherry, $apple], inOrder: true)
         ->sortTable('seal')
@@ -29,15 +28,7 @@ it('sorts by a sortable column and by one the user toggled off, never by a hidde
         ->sortTable('shelf')
         ->assertCanSeeTableRecords([$banana, $cherry, $apple], inOrder: true)
         ->sortTable('label')
-        ->assertCanSeeTableRecords([$apple, $banana, $cherry], inOrder: true)
-        ->sortTable('sealedOn', 'desc');
-
-    expect($tester->render()->crawler()->filter(Selectors::headerCell('sealed-on')))->toHaveCount(0);
-
-    $tester->assertCanSeeTableRecords(match (TestPlatform::current()) {
-        TestPlatform::PostgreSql => [$apple, $cherry, $banana],
-        TestPlatform::Sqlite, TestPlatform::MySql => [$cherry, $banana, $apple],
-    }, inOrder: true);
+        ->assertCanSeeTableRecords([$apple, $banana, $cherry], inOrder: true);
 });
 
 describe('the default sort', function (): void {

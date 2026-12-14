@@ -94,6 +94,22 @@ describe('the query pass', function (): void {
             ->searchTable('Acme')
             ->assertCanSeeTableRecords([$redChair, $redLamp]);
     });
+
+    it('still searches a globally searchable column the user toggled off', function (): void {
+        $acme = new Product('Acme');
+        $redLamp = new Larder('Red Lamp');
+        $redLamp->supplier = $acme;
+        $this->seed($acme, $redLamp, $redChair = new Larder('Red Chair'));
+
+        $tester = $this->createLiveComponent(SearchableLarderTable::class, ['variants' => ['globalSupplier', 'supplierToggleable']])
+            ->toggleAllTableColumns(false);
+
+        expect($tester->render()->crawler()->filter(Selectors::headerCell('supplier.name')))->toHaveCount(0);
+
+        $tester->searchTable('Acme')
+            ->assertCanSeeTableRecords([$redLamp])
+            ->assertCanNotSeeTableRecords([$redChair]);
+    });
 });
 
 describe('resetTableSearch()', function (): void {

@@ -89,7 +89,7 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 | [`HasColor`](../../../packages/support/src/Components/Concerns/HasColor.php) (support) | [`Concerns/HasColor.php`](../../../vendor/filament/support/src/Concerns/HasColor.php) | done | — | [component.md](../support/component.md) |
 | [`HasExtraAttributes`](../../../packages/support/src/Components/Concerns/HasExtraAttributes.php) (support) | [`Concerns/HasExtraAttributes.php`](../../../vendor/filament/support/src/Concerns/HasExtraAttributes.php) | done | — | [view-component.md](../support/view-component.md) |
 | [`HasIcon`](../../../packages/support/src/Components/Concerns/HasIcon.php) (support) | [`Concerns/HasIcon.php`](../../../vendor/filament/support/src/Concerns/HasIcon.php) | done | — | [has-icon.md](../support/has-icon.md) |
-| [`HasIconPosition`](../../../packages/support/src/Components/Concerns/HasIconPosition.php) (support) | [`Concerns/HasIconPosition.php`](../../../vendor/filament/support/src/Concerns/HasIconPosition.php) | done | — | — |
+| [`HasIconPosition`](../../../packages/support/src/Components/Concerns/HasIconPosition.php) (support) | [`Concerns/HasIconPosition.php`](../../../vendor/filament/support/src/Concerns/HasIconPosition.php) | done | — | [diverges](#an-unknown-icon-position-string-throws) |
 | [`HasIconSize`](../../../packages/support/src/Components/Concerns/HasIconSize.php) (support) | [`Concerns/HasIconSize.php`](../../../vendor/filament/support/src/Concerns/HasIconSize.php) | done | — | [view-component.md](../support/view-component.md) |
 | [`HasTooltip`](../../../packages/support/src/Components/Concerns/HasTooltip.php) (support) | [`Concerns/HasTooltip.php`](../../../vendor/filament/support/src/Concerns/HasTooltip.php) | done | — | [view-component.md](../support/view-component.md) |
 | [`BelongsToLiveComponent`](../../../packages/actions/src/Concerns/BelongsToLiveComponent.php) | [`Concerns/BelongsToLivewire.php`](../../../vendor/filament/actions/src/Concerns/BelongsToLivewire.php) | done | — | [diverges](#the-live-component-chain-narrows-inline-instead-of-through-a-second-getter) |
@@ -406,7 +406,7 @@ Filament's `toArray()` writes whatever its getters return, objects included: `ge
 Those three keys are scalar, which is what lets them cross a session or a JSON hop without depending on how PHP serializes enums; the payload as a whole is not, because `color` carries a shade map, `eventData` and `extraAttributes` carry arrays, `label` and `tooltip` carry `Markup`, and `icon` carries a `ScalableIcon` unflattened.
 
 Nothing is lost on the way back.
-`iconPosition` re-resolves exactly: `fromArray()` hands `'before'` to `iconPosition()` and the getter runs it through `IconPosition::tryFrom()`, returning the same case.
+`iconPosition` re-resolves exactly: `fromArray()` hands `'before'` to `iconPosition()` and the getter runs it through `IconPosition::from()`, returning the same case.
 `iconSize` and `size` restore as the **string** rather than the enum, and every consumer takes it: [`sy_generate_icon_html()`](../../../packages/support/src/Twig/Extension/IconExtension.php) calls `IconSize::tryFrom()` on a string size, and the support primitives' `size` props are strings, which is what the trigger templates pass literally as `component.getSize ?? 'md'`.
 So the divergence is one of wire format, not of what renders.
 
@@ -510,3 +510,9 @@ Pinned by a host whose default success URL is `/home` and whose action's closure
 
 Filament marks `hold()` `@deprecated` in favour of `halt()`, and `withAttributes()` in favour of `extraAttributes()`.
 The port ships both replacements and neither alias, as it does for [`disableLabel()`](#the-deprecated-disablelabel-alias-is-not-ported).
+
+### An unknown icon position string throws
+
+Filament's support [`HasIconPosition::getIconPosition()`](../../../vendor/filament/support/src/Concerns/HasIconPosition.php) falls back to `IconPosition::Before` for a string that names no position.
+[`HasIconPosition::getIconPosition()`](../../../packages/support/src/Components/Concerns/HasIconPosition.php) reads the string through `IconPosition::from()`, so `iconPosition('sideways')` throws the enum's `ValueError` naming the value when the component is drawn, on an action and on every other component that composes the trait.
+A blank value, `null`, `'before'`, `'after'` and an `IconPosition` case behave as in Filament.

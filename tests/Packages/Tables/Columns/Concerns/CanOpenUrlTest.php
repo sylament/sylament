@@ -37,3 +37,13 @@ it('leaves a `javascript:` url unlinked, on the wrapper and on an item', functio
         ->and($items->eq(1)->text())->toBe('ash')
         ->and($items->eq(1)->filter('a'))->toHaveCount(0);
 });
+
+it('links a `mailto:` or `tel:` url, on the wrapper and on an item', function (): void {
+    $crawler = $this->createLiveComponent(ColumnChromeTable::class)->render()->crawler();
+    $items = $crawler->filter(Selectors::cell('lamp', 'contactItems') . ' ' . Selectors::TEXT_COLUMN . ' li');
+
+    expect($crawler->filter(Selectors::cell('lamp', 'mail') . ' ' . Selectors::CELL_WRAPPER)->matches('a[href="mailto:ada@example.com"]'))->toBeTrue()
+        ->and($crawler->filter(Selectors::cell('lamp', 'phone') . ' ' . Selectors::CELL_WRAPPER)->matches('a[href="tel:+421900000000"]'))->toBeTrue()
+        ->and($items->eq(0)->filter('a')->attr('href'))->toBe('mailto:ada@example.com')
+        ->and($items->eq(1)->filter('a')->attr('href'))->toBe('tel:+421900000000');
+});

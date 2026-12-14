@@ -11,7 +11,7 @@ owns:
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`getSortableVisibleColumn()` / `getSortColumn()` / `getSortDirection()`](../../../packages/tables/src/Table/Concerns/CanSortRecords.php) | [`Table\Concerns\CanSortRecords`](../../../vendor/filament/tables/src/Table/Concerns/CanSortRecords.php) | done | — | [semantics](#sorting-and-global-search-both-skip-a-hidden-column) |
+| [`getSortableVisibleColumn()` / `getSortColumn()` / `getSortDirection()`](../../../packages/tables/src/Table/Concerns/CanSortRecords.php) | [`Table\Concerns\CanSortRecords`](../../../vendor/filament/tables/src/Table/Concerns/CanSortRecords.php) | done | — | [semantics](#sorting-skips-a-hidden-or-toggled-off-column-global-search-only-a-hidden-one) |
 | [`defaultSort()` / `getDefaultSort()` / `getDefaultSortDirection()` / `defaultKeySort()` / `hasDefaultKeySort()`](../../../packages/tables/src/Table/Concerns/CanSortRecords.php) | [`Table\Concerns\CanSortRecords`](../../../vendor/filament/tables/src/Table/Concerns/CanSortRecords.php) | done | — | [semantics](#the-default-sort-is-a-secondary-order-and-its-direction-rules-the-tiebreaker) · [host-can-sort-records.md](host-can-sort-records.md#sorting-composes-the-users-order-the-default-and-the-identifier-tiebreaker) · [host-can-sort-records.md](host-can-sort-records.md#a-default-sort-closures-replacement-builder-reaches-the-caller-where-filaments-is-discarded) · [semantics](has-query.md#the-mappings-order-is-the-relation-scoped-tables-default-sort) |
 | `getDefaultSortColumn()` / `getDefaultSortQuery()` | [`Table\Concerns\CanSortRecords`](../../../vendor/filament/tables/src/Table/Concerns/CanSortRecords.php) | skipped | — | [deprecated for `getDefaultSort()`](../README.md#statuses) |
 | `defaultSortOptionLabel()` / `getDefaultSortOptionLabel()` | [`Table\Concerns\CanSortRecords`](../../../vendor/filament/tables/src/Table/Concerns/CanSortRecords.php) | blocked | the sorting dropdown of the content and stacked-on-mobile layouts | [detail](#defaultsortoptionlabel-waits-on-the-layouts-sorting-dropdown) |
@@ -45,14 +45,18 @@ It is the only transformation on this side of the family.
 The declaration is the contract the host branches on, and it needs no evaluation seam: PHPStan reads the declared return, not the narrower type `evaluate()` infers from the property.
 Filament widens the same return and then cannot use it — every caller of `applySortingToTableQuery()` discards the builder the arm produces — so *replacing* the query is the one behaviour on this row that is [ours rather than the original's](host-can-sort-records.md#a-default-sort-closures-replacement-builder-reaches-the-caller-where-filaments-is-discarded).
 
-### Sorting and global search both skip a hidden column
+### Sorting skips a hidden or toggled-off column, global search only a hidden one
 
 Filament rejects a hidden column in two places, and both arms call the column's `isHidden()`, which [`CanBeHidden`](column.md#surface) gives it.
 
-`getSortableVisibleColumn()` rejects three things — an unknown column, a **hidden** one, and an unsortable one.
-A column the developer hid cannot be sorted by; one the user toggled off still can, in both codebases, because `isHidden()` reads only the developer's `hidden()` and `visible()`, and the user's choice is the separate `isToggledHidden()`.
+`getSortableVisibleColumn()` rejects three things: an unknown column, a **hidden** one, and an unsortable one.
+A column the developer hid cannot be sorted by.
 The name keeps the word *visible* deliberately: it is Filament's, and renaming it would break the API a migrating user greps for.
 
-The host's [global search loop](host-can-search-records.md#search-is-the-global-term-and-one-term-per-column) applies the same check: it skips a hidden column before asking whether the column is globally searchable, Filament's own order.
-Without it, a term matching nothing a reader could see would narrow the page anyway.
+`applySortingToTableQuery()` then asks the column it got for `isToggledHidden()`, the user's choice and a question apart from `isHidden()`, and drops a user sort on a column the user toggled off: the column applies nothing and counts as no user sort, so the default sort still runs.
+When the default sort names that very column, it runs in the direction the user clicked, because a toggled-off column that is also the default sort keeps the click's direction, as Filament's does.
+
+The host's [global search loop](host-can-search-records.md#search-is-the-global-term-and-one-term-per-column) skips only a **hidden** column, before asking whether the column is globally searchable, Filament's own order.
+A column the user toggled off is still searched, in both codebases: a toggle hides a column from view and does not take it out of the user's search.
+Without the hidden check, a term matching nothing a reader could see would narrow the page anyway.
 Neither arm reads a client-supplied column set — both ask the column itself.

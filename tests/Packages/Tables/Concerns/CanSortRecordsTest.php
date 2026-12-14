@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use DateTimeImmutable;
 use Doctrine\ORM\QueryBuilder;
 use Sylament\Schemas\Query\SortDirections;
 use Sylament\Tables\Columns\TextColumn;
@@ -96,6 +97,37 @@ it('cycles the clicked column ascending, descending and unsorted, starts another
     $tester->sortTable('label', 'desc')->sortTable('label', 'desc')->assertCanSeeTableRecords([$damson, $cherry], inOrder: true);
 
     expect($tester->render()->crawler())->toContainElement(Selectors::sortState('label', 'descending'));
+});
+
+it('drops a sort by a column the user toggled off, and sorts again once it is shown', function (): void {
+    $this->seed(
+        $apple = new LarderJar('Apple', sealedOn: new DateTimeImmutable('2026-03-01'), position: 1),
+        $bean = new LarderJar('Bean', sealedOn: new DateTimeImmutable('2026-01-01'), position: 2),
+        $corn = new LarderJar('Corn', sealedOn: new DateTimeImmutable('2026-02-01'), position: 3),
+    );
+
+    $tester = $this->createLiveComponent(SortableLarderJarTable::class)->sortTable('sealedOn');
+
+    expect($tester->render()->crawler()->filter(Selectors::headerCell('sealed-on')))->toHaveCount(0);
+
+    $tester->assertCanSeeTableRecords([$apple, $bean, $corn], inOrder: true)
+        ->toggleAllTableColumns(true)
+        ->assertCanSeeTableRecords([$bean, $corn, $apple], inOrder: true)
+        ->toggleAllTableColumns(false)
+        ->assertCanSeeTableRecords([$apple, $bean, $corn], inOrder: true);
+});
+
+it('keeps the direction the user clicked on a toggled-off column that is also the default sort', function (): void {
+    $this->seed(
+        $apple = new LarderJar('Apple', sealedOn: new DateTimeImmutable('2026-03-01'), position: 1),
+        $bean = new LarderJar('Bean', sealedOn: new DateTimeImmutable('2026-01-01'), position: 2),
+        $corn = new LarderJar('Corn', sealedOn: new DateTimeImmutable('2026-02-01'), position: 3),
+    );
+
+    $this->createLiveComponent(SortableLarderJarTable::class, ['variants' => ['toggledOffDefaultSort']])
+        ->assertCanSeeTableRecords([$bean, $corn, $apple], inOrder: true)
+        ->sortTable('sealedOn', 'desc')
+        ->assertCanSeeTableRecords([$apple, $corn, $bean], inOrder: true);
 });
 
 it('ignores a sort naming a column the table does not offer or a direction it does not know, and takes a column named by an integer', function (): void {

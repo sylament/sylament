@@ -337,7 +337,7 @@ Its one caller here is `HasBulkActions::getAllSelectableTableRecordsCount()`, wh
 ### Eager loading runs over the visible columns, on the page clone alone
 
 Eager loading is a loop over [`$table->getVisibleColumns()`](table.md#the-visible-set-asks-each-column-twice-and-is-memoised-until-columns-is-called-again), calling [`applyEagerLoading()`](interacts-with-table-query.md#a-to-many-relation-stays-lazy-where-filament-eager-loads-every-cardinality) on each, after `getFilteredSortedTableQuery()` returns and before the query is paginated.
-Filament loops over the same visible set, and skips the loop under `groupsOnly()` as the port does ([grouping.md](grouping.md#three-php-gates-of-groupsonly-are-unconditional-where-the-templates-are-not)), so a to-one column the developer hid or the user toggled off costs no `LEFT JOIN` in either, and the [global search loop](can-sort-records.md#sorting-and-global-search-both-skip-a-hidden-column) skips a hidden column the same way.
+Filament loops over the same visible set, and skips the loop under `groupsOnly()` as the port does ([grouping.md](grouping.md#three-php-gates-of-groupsonly-are-unconditional-where-the-templates-are-not)), so a to-one column the developer hid or the user toggled off costs no `LEFT JOIN` in either, and the [global search loop](can-sort-records.md#sorting-skips-a-hidden-or-toggled-off-column-global-search-only-a-hidden-one) skips a hidden column the same way.
 
 The delta is the clone.
 Filament's loop lives inside `filterTableQuery()`, so its eager loads land on the filtered query the count path also reads; ours run one step later, so they reach the page query and nothing else.

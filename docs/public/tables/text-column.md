@@ -140,7 +140,7 @@ The example draws a check beside the published posts only.
 
 <UtilityInjection set="column" extras="TextColumn::icon" />
 
-`iconPosition()` takes `IconPosition::Before`, the default, or `IconPosition::After`.
+`iconPosition()` takes `IconPosition::Before`, the default, or `IconPosition::After`, or the strings `'before'` and `'after'`; any other string throws a `ValueError`.
 The example draws the icon after each title.
 
 <Example name="tables/text-column/icon-position" record="Post" />

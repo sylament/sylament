@@ -169,6 +169,8 @@ The preview binds the table to the posts.
 `url()` takes the same choice as its `shouldOpenInNewTab` argument.
 A closure that takes `$state` links each value on its own on `TextColumn`, `IconColumn` and `ImageColumn`.
 A text cell that lists its values inline passes them joined as one text.
+A URL that starts with `http:`, `https:`, `mailto:` or `tel:` links.
+A URL with any other scheme, such as `javascript:`, leaves the cell without a link.
 The example links each author's name to a page about the author, and the link opens in a new tab.
 
 <Example name="tables/columns/url" record="Post" />
@@ -196,7 +198,7 @@ The closure only sends the notification, where an application acts on the record
 
 | Method | What it does |
 | --- | --- |
-| `disabledClick()` | Draws the cell as plain content, without its link or button, while the condition holds |
+| `disabledClick()` | Draws the cell as plain content, without its link or button, while the condition holds, and ignores a click request for that cell |
 
 ### Adding a tooltip
 
@@ -266,7 +268,8 @@ The preview binds the table to the authors.
 ### Making a column visible from a screen width
 
 `visibleFrom()` shows a column only from a breakpoint up, and `hiddenFrom()` hides it from the breakpoint up.
-The breakpoints are `sm`, `md`, `lg`, `xl` and `2xl`, and a column hides its heading and its cells together.
+The breakpoints are `sm`, `md`, `lg`, `xl` and `2xl`, and any other value throws an `InvalidArgumentException` naming the column.
+A column hides its heading and its cells together.
 The example shows the views column from the `md` breakpoint up, and narrowing the browser window below it hides the column.
 
 <Example name="tables/columns/visible-from" record="Post" />

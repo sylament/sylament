@@ -39,6 +39,22 @@ describe('callTableColumnAction', function (): void {
         'no action' => ['plain', 'north'],
     ]);
 
+    it("runs nothing for a cell drawn without its button, and runs the closure of one drawn with it", function (): void {
+        $tester = $this->createLiveComponent(RecordsLaneCellsTable::class);
+        $crawler = $tester->render()->crawler();
+
+        expect($crawler->filter(Selectors::cell('north', 'sealedOpener') . ' ' . Selectors::BUTTON_CELL_WRAPPER))->toHaveCount(1)
+            ->and($crawler->filter(Selectors::cell('south', 'sealedOpener') . ' ' . Selectors::BUTTON_CELL_WRAPPER))->toHaveCount(0);
+
+        $tester->callTableColumnAction('sealedOpener', 'south');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+
+        $tester->callTableColumnAction('sealedOpener', 'north');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['open sealed north']);
+    });
+
     it("runs nothing for a record the table's query leaves out", function (): void {
         $this->seed($kept = new LarderJar('Plum', position: 1), $left = new LarderJar('Fig', position: -1));
 

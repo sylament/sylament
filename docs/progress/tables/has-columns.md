@@ -30,7 +30,7 @@ It is not [`Sylament\Tables\Table\Concerns\HasColumns`](../../../packages/tables
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`callTableColumnAction(string $name, string $recordKey)` — run a column's `action()` closure for one record](../../../packages/tables/src/Concerns/HasColumns.php) | [`HasColumns::callTableColumnAction()`](../../../vendor/filament/tables/src/Concerns/HasColumns.php) | done | — | [diverges](#a-live-action-answers-nothing-so-the-return-value-is-dropped) · [semantics](#a-hidden-column-is-unreachable-from-the-wire-on-both-actions) |
+| [`callTableColumnAction(string $name, string $recordKey)` — run a column's `action()` closure for one record](../../../packages/tables/src/Concerns/HasColumns.php) | [`HasColumns::callTableColumnAction()`](../../../vendor/filament/tables/src/Concerns/HasColumns.php) | done | — | [diverges](#a-live-action-answers-nothing-so-the-return-value-is-dropped) · [semantics](#a-hidden-column-is-unreachable-from-the-wire-on-both-actions) · [diverges](#a-cell-drawn-without-its-button-refuses-the-call) |
 | [`updateTableColumnState(string $column, string $record, mixed $input)` — the editable columns' write-back](../../../packages/tables/src/Concerns/HasColumns.php) | [`HasColumns::updateTableColumnState()`](../../../vendor/filament/tables/src/Concerns/HasColumns.php) | in progress | — | [detail](#the-cell-paints-no-failure-text-and-no-error-the-write-answers) · [diverges](#a-live-action-answers-nothing-so-the-return-value-is-dropped) · [semantics](#a-record-type-the-input-cannot-hold-seeds-a-type-constraint-and-the-write-refuses-the-rest) · [semantics](#a-json-null-input-arrives-as-null-without-a-declared-default) · [semantics](#the-action-binds-the-record-and-its-key-and-only-one-of-the-two-invalidations-is-observable) · [semantics](#a-hidden-column-is-unreachable-from-the-wire-on-both-actions) |
 | [`getTableColumnStateError()` + the request-scoped `$tableColumnStateErrors` bag](../../../packages/tables/src/Concerns/HasColumns.php) | — (Sylament-only, replacing Filament's client-held error) | done | — | [diverges](#the-refusal-is-request-scoped-and-server-rendered-where-filaments-lives-on-the-client) |
 | [`Editable`](../../../packages/tables/src/Columns/Contracts/Editable.php) (`validate()` / `updateState()`) | [`Columns/Contracts/Editable.php`](../../../vendor/filament/tables/src/Columns/Contracts/Editable.php) | done | — | — |
@@ -98,7 +98,7 @@ A gate that grows an `|| $column->isToggledHidden()` is a plausible-looking chan
 
 Position is vendor's in both, and the two differ because the cheap check comes first in each.
 `updateTableColumnState()` resolves the column by name, requires it to be a `Column` and `Editable`, **then** asks whether it is hidden, and only then resolves the record, binds it and asks `isDisabled()`.
-`callTableColumnAction()` resolves the record **first**, through [`getTableRecord()`](has-table.md), so the table's filters are re-applied and a record the user cannot reach is simply absent; then the column by name; **then** the hidden gate; then the action, which must be a `Closure` — an `Action` instance mounts through the modal lane instead and a `null` action does nothing.
+`callTableColumnAction()` resolves the record **first**, through [`getTableRecord()`](has-table.md), so the table's filters are re-applied and a record the user cannot reach is simply absent; then the column by name; **then** the hidden gate; then it binds the record and its key and asks `isClickDisabled()`, [refusing the call](#a-cell-drawn-without-its-button-refuses-the-call) for a cell drawn without its button; then the action, which must be a `Closure` — an `Action` instance mounts through the modal lane instead and a `null` action does nothing.
 
 The gate is the **closure lane and the write lane, not the wire as a whole**.
 [`Table::columns()`](table.md) caches an `Action` for every column it is handed, hidden ones included, so a hidden column's action object is still resolvable by name out of `$flatActions` and `mountAction` still opens its modal.
@@ -241,3 +241,9 @@ UX LiveComponent has no such channel: `component.action()` resolves to a `Backen
 The port therefore types the live action `void` and the closure's own return is discarded; the re-render is the whole answer, which is the same rule the rest of the toolkit's live actions follow.
 
 A closure that wants to change what the user sees writes host state (a `LiveProp`, the record through Doctrine) and lets the re-render show it, rather than returning something.
+
+### A cell drawn without its button refuses the call
+
+Filament's [`callTableColumnAction()`](../../../vendor/filament/tables/src/Concerns/HasColumns.php) never reads `isClickDisabled()`, so a forged call runs the closure of a cell the page drew without its button.
+[`callTableColumnAction()`](../../../packages/tables/src/Concerns/HasColumns.php) binds the record and its key to the column after the hidden gate and returns without effect when `isClickDisabled()` answers true, so a per-row `disabledClick(fn ($record) => …)` is a promise the wire keeps: a cell drawn without its button refuses the call.
+Binding first also means a `disabledClick()` closure judges the row the client named, as `updateTableColumnState()` does for `disabled()`.

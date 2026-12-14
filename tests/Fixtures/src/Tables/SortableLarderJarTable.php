@@ -26,6 +26,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * sortable, nor by its id, which is sortable but hidden. It sorts by position by default.
  * Each variant configures one thing: the default sort (`noDefaultSort` declares none,
  * `pathDefaultSort` names the supplier's name, which no column carries,
+ * `toggledOffDefaultSort` names the seal date, a column toggled off by default,
  * `upperCaseDescDefaultSort` declares position `'DESC'`, `closureDefaultSort` orders the
  * builder it is handed by position in the direction it is handed, declared descending),
  * the tiebreaker (`noKeySort`), the query (`orderedQuery` orders it by label itself), the
@@ -83,6 +84,7 @@ class SortableLarderJarTable implements InteractsWithTable
         match (true) {
             $this->has('noDefaultSort') => null,
             $this->has('pathDefaultSort') => $table->defaultSort('supplier.name'),
+            $this->has('toggledOffDefaultSort') => $table->defaultSort('sealedOn'),
             $this->has('upperCaseDescDefaultSort') => $table->defaultSort('position', 'DESC'),
             $this->has('closureDefaultSort') => $table->defaultSort(static fn(QueryBuilder $query, string $direction): QueryBuilder => $query->addOrderBy('jar.position', SortDirections::from($direction)), 'desc'),
             default => $table->defaultSort('position'),

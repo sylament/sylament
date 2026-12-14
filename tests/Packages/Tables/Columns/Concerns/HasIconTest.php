@@ -53,3 +53,8 @@ it('refuses a true icon, naming the column', function (): void {
     expect(fn(): mixed => TextColumn::make('status')->icon(true)->getIcon('live'))
         ->toThrow(LogicException::class, 'Icon of column [status] must be an icon name, an enum, markup, or false; true given.');
 });
+
+it('refuses an icon position string that names no position', function (): void {
+    expect(fn(): mixed => TextColumn::make('name')->icon('support:star')->iconPosition('sideways')->getIconPosition())
+        ->toThrow(ValueError::class, '"sideways" is not a valid backing value');
+});

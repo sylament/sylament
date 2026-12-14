@@ -33,7 +33,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * offers integer keys one of which is disabled, and `tint` offers the north shelf red and
  * pink and the south one blue and teal. The columns that open something are `opener` (a
  * closure), `hiddenOpener` (hidden), `shyOpener` (toggled hidden by default), `peek` (an
- * `Action`) and `plain`, which carries no action and is not editable.
+ * `Action`), `sealedOpener` (a closure whose click is disabled on the south shelf alone) and `plain`, which carries no action and is not editable.
  */
 #[AsLiveComponent(name: 'Tables:RecordsLaneCellsTable', template: '@Fixtures/tables/table-with-modals.html.twig')]
 class RecordsLaneCellsTable implements InteractsWithActions, InteractsWithTable
@@ -110,6 +110,12 @@ class RecordsLaneCellsTable implements InteractsWithActions, InteractsWithTable
                 TextColumn::make('shyOpener')->state('Open')->toggleable(isToggledHiddenByDefault: true)->action(function (array $record): void {
                     $this->hookLog->record('open shy ' . self::keyOf($record));
                 }),
+                TextColumn::make('sealedOpener')
+                    ->state('Open')
+                    ->disabledClick(static fn(array $record): bool => self::keyOf($record) === 'south')
+                    ->action(function (array $record): void {
+                        $this->hookLog->record('open sealed ' . self::keyOf($record));
+                    }),
                 TextColumn::make('peek')->state('Peek')->action(Action::make('peek')->action(function (): void {
                     $this->hookLog->record('peek');
                 })),

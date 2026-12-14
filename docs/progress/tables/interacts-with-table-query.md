@@ -32,7 +32,7 @@ owns:
 So a column that never called `sortable()` answers `[]` and one that never called `searchable()` answers `[$this->getName()]`, and only the second falls through to the name.
 That asymmetry is Filament's, property initialiser for property initialiser, and it is invisible in the getter that looks symmetric.
 
-It is also harmless where a table reaches these getters, because it never reaches them on a column that declared nothing: a sort resolves its column through [`Table::getSortableVisibleColumn()`](can-sort-records.md#sorting-and-global-search-both-skip-a-hidden-column), which returns nothing for a column that is not sortable, and a search reaches only the columns that answer `isGloballySearchable()` — or, one input at a time, `isIndividuallySearchable()`.
+It is also harmless where a table reaches these getters, because it never reaches them on a column that declared nothing: a sort resolves its column through [`Table::getSortableVisibleColumn()`](can-sort-records.md#sorting-skips-a-hidden-or-toggled-off-column-global-search-only-a-hidden-one), which returns nothing for a column that is not sortable, and a search reaches only the columns that answer `isGloballySearchable()` — or, one input at a time, `isIndividuallySearchable()`.
 Where it shows is a column asked directly — a hand-built `Column` in a test, or a caller reaching past the table — where `applySort()` adds no `ORDER BY` at all rather than ordering by the column's own name.
 
 ### `splitIndividualSearchTerms()` governs the column's own input alone

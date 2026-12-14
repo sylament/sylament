@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Panels;
 
+use App\Sylament\Pages\Settings;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 
@@ -13,7 +14,10 @@ final class ClientsPanelProvider extends PanelProvider
     {
         return $panel
             ->id('clients')
-            ->domain('clients.example.com');
+            ->domain('clients.example.com')
+            ->pages([
+                Settings::class,
+            ]);
     }
 }
 

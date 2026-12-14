@@ -35,6 +35,7 @@ Discovery is a filter over the classes the container already tags as pages and r
 `discoverResources()` and `discoverPages()` ask it for the classes under their namespace while the provider builds the panel, which is plain string comparison: no directory is read, no class is autoloaded and no attribute is reflected, so a request pays one constructor call.
 A class the container does not register is never listed, where Filament registers whatever its scan finds: a resource must be a service ([resource.md](resource.md#resources-are-collected-from-a-tag-not-discovered-on-the-filesystem)), so the application's own service glob decides what exists and discovery only decides which panel lists it.
 [`sylament:check`](check-command.md#a-class-in-a-discovery-directory-that-no-service-registers-is-left-out-of-the-panel) reports a class in a discovery directory that no service registers.
+A namespace no registered class sits under lists nothing, as Filament returns for a directory that does not exist, so a new panel's provider discovers its directories before they hold a class.
 A decorator is never tagged, because Symfony adds an autoconfigured tag to the decorated service only, so only the original class is listed and the decorator renders in its place.
 
 ### The directory is stored for the tooling and never scanned

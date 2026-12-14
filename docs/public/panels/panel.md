@@ -121,7 +121,7 @@ Give the host alone, with no scheme, port or path.
 `domains()` takes several hosts, and each then has the panel's routes, with the host in every route name.
 A host taken from the environment comes into the provider through its constructor, with `#[Autowire(env: 'CLIENTS_HOST')]`.
 Symfony reads the host when it builds its routes, so a new value applies after `cache:clear`.
-The example serves the clients panel at the root of `clients.example.com`.
+The example serves the clients panel, with its `Settings` page, at the root of `clients.example.com`.
 
 <Example name="panels/panel/domain" no-preview />
 

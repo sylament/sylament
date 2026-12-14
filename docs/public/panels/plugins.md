@@ -62,7 +62,7 @@ The example is a comments plugin with a `moderated()` setting.
 <Example name="panels/plugins/comments-plugin" no-preview />
 
 The provider chains the setting between `make()` and `plugin()`.
-The example turns moderation on for the community panel.
+The example turns moderation on for the community panel, which serves the `CommentRules` page.
 
 <Example name="panels/plugins/comments" no-preview />
 

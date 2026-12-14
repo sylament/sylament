@@ -111,7 +111,7 @@ Each position passes the `renderHookScopes` prop, the page's scopes, as `layout/
 
 ### The simple header's logo is no link, as Filament's
 
-`SimpleHeader` draws the logo unlinked, as `header/simple.blade.php` renders `<x-filament-panels::logo />` bare, where the topbar and the sidebar wrap theirs in a link home ([layout-templates.md](layout-templates.md#the-logo-links-home-only-on-a-page-of-the-panel-serving-it-and-only-when-it-renders-something)).
+`SimpleHeader` draws the logo unlinked, as `header/simple.blade.php` renders `<x-filament-panels::logo />` bare, where the topbar and the sidebar wrap theirs in a link home ([layout-templates.md](layout-templates.md#the-logo-links-to-the-panels-homeurl-or-home-on-a-page-of-the-panel-serving-it-and-only-when-it-renders-something)).
 A simple page is the login and registration shape, where the visitor often has no home to reach yet.
 
 ## Divergences

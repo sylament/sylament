@@ -77,7 +77,7 @@ The preview binds the table to the posts.
 | Method | What it does |
 | --- | --- |
 | `columnManager()` | With `false`, removes the manager's button whatever the columns allow, and a column that starts hidden stays hidden |
-| `persistColumnsInSession()` | Stores, without a call, which columns the user shows and their order in the session, and the table restores them on the next visit. `false` stops storing |
+| `persistColumnsInSession()` | Stores, without a call, which columns the user shows and their order in the session, and the table restores them on the next visit. `false` neither stores nor restores them |
 
 ## Customizing the column manager actions
 

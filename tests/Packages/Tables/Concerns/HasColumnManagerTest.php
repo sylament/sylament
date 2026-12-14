@@ -24,7 +24,7 @@ describe('mounting', function (): void {
             ->and($crawler)->toContainElement(Selectors::columnManagerCheckbox('code') . ':not([checked]):not([disabled])');
     });
 
-    it('mounts from the columns the session holds, re-derived against the definition, and from the definition when the session holds no usable state, whether or not the table persists them', function (string $host, array $state, array $headers): void {
+    it('mounts from the columns the session holds, re-derived against the definition, and from the definition when the session holds no usable state or the table does not persist columns', function (string $host, array $state, array $headers): void {
         $this->seed(new Product('Lamp'));
         $url = TablePageController::url('Tables:' . new ReflectionClass($host)->getShortName());
         $client = $this::getContainer()->get('test.client');
@@ -57,7 +57,7 @@ describe('mounting', function (): void {
         ], ['ID', 'Name']],
         'a usable state the table does not persist' => [UnpersistedColumnManagerProductTable::class, [
             ['type' => 'column', 'name' => 'name', 'isToggled' => false, 'isToggledHiddenByDefault' => false],
-        ], ['ID']],
+        ], ['ID', 'Name']],
     ]);
 
     it('keeps both bags empty and lists no columns over a table with nothing to toggle or reorder, even with the manager turned on', function (): void {

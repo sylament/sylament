@@ -15,6 +15,7 @@ use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tables\Columns\TextInputColumn;
 use Sylament\Tables\Concerns\HasTable;
 use Sylament\Tables\Contracts\InteractsWithTable;
+use Sylament\Tables\Exceptions\RecordWriteException;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Symfony\Component\Validator\Constraints\Length;
@@ -27,7 +28,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * Two shelves listed as plain arrays, under columns a user may reorder, whose editable
  * cells write through closures that record what they were handed in the {@see HookLog}:
  * `title` has no such closure, `note` records its before, write and after hooks and
- * refuses an `explode`, `code` and `shelf` declare constraints (the shelf only on a shelved
+ * refuses an `explode` by throwing and a `refuse` with a `RecordWriteException`, `code` and `shelf` declare constraints (the shelf only on a shelved
  * row), `motto` a message option its constraint lacks, `secret` is hidden, `aside` toggled
  * hidden by default, `stamp` tags what it casts and records its before hook, `grade`
  * offers integer keys one of which is disabled, and `tint` offers the north shelf red and
@@ -63,6 +64,10 @@ class RecordsLaneCellsTable implements InteractsWithActions, InteractsWithTable
                     ->updateStateUsing(function (array $record, mixed $state): string {
                         if ($state === 'explode') {
                             throw new RuntimeException('The ledger is locked.');
+                        }
+
+                        if ($state === 'refuse') {
+                            throw new RecordWriteException('The ledger refuses the entry.');
                         }
 
                         $this->hookLog->record(sprintf('write note of %s: %s', self::keyOf($record), var_export($state, true)));

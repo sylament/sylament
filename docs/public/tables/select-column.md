@@ -28,7 +28,7 @@ The preview binds the table to the posts, writes to its own database, and keeps 
 `options()` takes the class name of a backed enum, and each case becomes an option whose key is the case's backing value.
 [Enums](../support/enums.md#labeling-the-cases) explains how each case gets its label.
 With an enum, `options()` calls `enum()`, and a column given `enum()` and no `options()` lists the cases too.
-The table writes the chosen case to the record, so the record's property must be typed as the enum.
+The table writes the chosen case to a property typed as the enum, and its backing value to a string or int property.
 The example lists the number of each order and a select over the cases of an `OrderStatus` enum, "Pending", "Shipped" and "Delivered".
 Choosing "Shipped" writes `OrderStatus::Shipped` to the order's `status` property.
 

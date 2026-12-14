@@ -22,7 +22,7 @@ It ports Filament's [`Filament\Tables\Columns\TextInputColumn`](../../../vendor/
 | [`setUp()` — `disabledClick()`](../../../packages/tables/src/Columns/TextInputColumn.php) | [`TextInputColumn::setUp()`](../../../vendor/filament/tables/src/Columns/TextInputColumn.php) | done | — | — |
 | [`type()` / `getType()` — defaulting to `text`](../../../packages/tables/src/Columns/TextInputColumn.php) | [`TextInputColumn::type()`](../../../vendor/filament/tables/src/Columns/TextInputColumn.php) | done | — | — |
 | [`inputMode()` / `getInputMode()`](../../../packages/tables/src/Columns/TextInputColumn.php) | [`Forms\Concerns\HasInputMode`](../../../vendor/filament/forms/src/Components/Concerns/HasInputMode.php) | done | — | [diverges](#inputmode-is-declared-on-the-column-because-forms-ships-no-hasinputmode) |
-| [`step()` / `getStep()`](../../../packages/forms/src/Components/Concerns/HasStep.php) | [`Forms\Concerns\HasStep`](../../../vendor/filament/forms/src/Components/Concerns/HasStep.php) | done | — | — |
+| [`step()` / `getStep()`](../../../packages/forms/src/Components/Concerns/HasStep.php) | [`Forms\Concerns\HasStep`](../../../vendor/filament/forms/src/Components/Concerns/HasStep.php) | done | — | [semantics](#step-is-the-inputs-attribute-only) |
 | [`extraInputAttributes()`](../../../packages/forms/src/Components/Concerns/HasExtraInputAttributes.php) | [`Forms\Concerns\HasExtraInputAttributes`](../../../vendor/filament/forms/src/Components/Concerns/HasExtraInputAttributes.php) | done | — | — |
 | [`prefix()` / `suffix()` / `inlinePrefix()` / `inlineSuffix()` + the four getters](../../../packages/tables/src/Columns/TextInputColumn.php) | [`TextInputColumn`](../../../vendor/filament/tables/src/Columns/TextInputColumn.php) | done | — | [semantics](#the-affix-surface-is-the-columns-own-not-forms-hasaffixes) |
 | [`prefixIcon()` / `suffixIcon()` / `prefixIconColor()` / `suffixIconColor()` + their getters](../../../packages/tables/src/Columns/TextInputColumn.php) | [`TextInputColumn`](../../../vendor/filament/tables/src/Columns/TextInputColumn.php) | done | — | [semantics](#the-affix-surface-is-the-columns-own-not-forms-hasaffixes) |
@@ -56,6 +56,11 @@ The port's partial puts `getAlignmentClass()` on the cell root instead, where [`
 Moving the class onto the input also needs the `.sy-align-*` arms that forms' input stylesheet lacks ([styles.md](../forms/styles.md#the-input-stylesheet-stops-at-the-alignment-arms)).
 
 ## Semantics
+
+### `step()` is the input's attribute only
+
+The cell posts without a validity check and the server checks no step, as Filament has it: an HTML step is an attribute, and the server check is a constraint.
+A value off the step, 983 under a step of 10, is stored; `constraint(new DivisibleBy())` is the server check.
 
 ### The affix surface is the column's own, not forms' `HasAffixes`
 

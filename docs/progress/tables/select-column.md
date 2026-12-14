@@ -87,6 +87,7 @@ An enum-typed record value reaches that comparison as its backing string, becaus
 Forms' `CanDisableOptions::getEnabledOptionValues()` runs each option key back through the component's state casts before comparing, and `getStateCasts()` is declared by schemas' `HasState`, which a `Column` does not compose.
 Rather than fork the trait or widen the column into a schema component, the write-back seam declares the method itself: [`CanUpdateState`](has-columns.md#the-write-goes-through-the-accessor-so-a-dotted-path-walks-the-to-one-chain) answers `[]`, which is the truth for every editable cell whose control speaks the record's own values, and `SelectColumn` overrides it for the one arm that does not.
 An enum option map's keys are backing values, so the column seeds `[new EnumStateCast($enum)]` exactly as forms' [`Select::getEnumDefaultStateCast()`](../forms/select.md) does minus the multiple arm, because a column select is never multiple.
+The arm applies only where the record's property is not of a builtin type, so a string or int property receives the backing value as Filament writes it, and an enum-typed, untyped or unreadable property and an array record keep the cast.
 A **pure** enum throws, in the column's own vocabulary, because its cases have no backing value to post.
 
 That throw duplicates forms' `Field::assertBackedEnum()`, which a `Column` cannot reach because it does not extend `Field`; the check and the message shape are forms', with "column" for "field".

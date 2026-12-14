@@ -81,7 +81,8 @@ class SelectColumn extends Column implements Editable
     /**
      * The enum arm's cast and nothing else: an option map's keys are the
      * vocabulary the browser posts back, so only a backed enum stands between
-     * them and the record. Forms'
+     * them and the record. A record property of a builtin type, a string or an
+     * int, takes the backing value as posted, as Filament writes it. Forms'
      * {@see CanDisableOptions::getEnabledOptionValues()} reverses the list
      * through `set()`, which is what keeps the `Choice` seed's keys strings.
      *
@@ -96,6 +97,12 @@ class SelectColumn extends Column implements Editable
         }
 
         $this->assertBackedEnum($enum);
+
+        $record = $this->getRecord();
+
+        if (is_object($record) && $this->getPropertyAccessor()->getBuiltinTypeOnRecord($record::class, $this->getName()) !== null) {
+            return [];
+        }
 
         return [new EnumStateCast($enum)];
     }

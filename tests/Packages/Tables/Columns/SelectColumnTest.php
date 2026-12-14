@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+use Doctrine\ORM\EntityManagerInterface;
+use Sylament\Tables\Columns\SelectColumn;
+use Sylament\Tables\Concerns\HasTable;
+use Sylament\Tables\Contracts\InteractsWithTable;
+use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Forms\PlainSuit;
@@ -29,6 +34,27 @@ describe('the write', function (): void {
         $tester->call('updateTableColumnState', ['column' => 'seal', 'record' => (string) $jar->id, 'input' => 'screw']);
 
         expect($this->reload($jar)->seal)->toBe(JarSeal::Screw);
+    });
+
+    it("writes the backing value to a string property as it is posted, where the enum's case would be refused", function (): void {
+        $this->seed($jar = new LarderJar('Plum', position: 1));
+        $host = new class ($this->entityManager()) implements InteractsWithTable {
+            use HasTable;
+
+            public function __construct(private readonly EntityManagerInterface $entityManager) {}
+
+            public function table(Table $table): Table
+            {
+                return $table
+                    ->query($this->entityManager->createQueryBuilder()->select('jar')->from(LarderJar::class, 'jar'))
+                    ->columns([SelectColumn::make('label')->enum(JarSeal::class)]);
+            }
+        };
+
+        $host->updateTableColumnState('label', (string) $jar->id, 'wax');
+
+        expect($host->getTableColumnStateError('label', (string) $jar->id))->toBeNull()
+            ->and($this->reload($jar)->label)->toBe('wax');
     });
 
     it('clears a nullable column when its blank option is posted', function (): void {

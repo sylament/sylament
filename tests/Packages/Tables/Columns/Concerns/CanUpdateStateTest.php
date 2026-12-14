@@ -36,6 +36,13 @@ describe('the write', function (): void {
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(["before note of south: 'Wet'", "write note of south: 'Wet'", "after note of south: 'Wet'"]);
     });
 
+    it('skips the after hook when the closure that replaces the write refuses it with a RecordWriteException', function (): void {
+        $this->createLiveComponent(RecordsLaneCellsTable::class)
+            ->call('updateTableColumnState', ['column' => 'note', 'record' => 'north', 'input' => 'refuse']);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(["before note of north: 'refuse'"]);
+    });
+
     it("runs the column's casts over the post before its before hook and its write see it", function (): void {
         $this->createLiveComponent(RecordsLaneCellsTable::class)
             ->call('updateTableColumnState', ['column' => 'stamp', 'record' => 'north', 'input' => 'Fresh']);

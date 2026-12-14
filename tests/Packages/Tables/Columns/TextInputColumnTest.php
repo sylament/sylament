@@ -34,9 +34,23 @@ describe('the input', function (): void {
             ->and($crawler->filter(Selectors::cell('north', 'name') . ' input[inputmode]'))->toHaveCount(0);
     });
 
-    it('renders the step it is given', function (): void {
+    it('renders the step it is given, and the server checks none: a value off the step is stored', function (): void {
         expect($this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler())
             ->toContainElement(Selectors::cell('north', 'weight') . ' input[type="number"][step="5"]');
+
+        TextInputColumn::configureUsing(static fn(TextInputColumn $column): TextInputColumn => $column->type('number')->step(10));
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+        $this->seed($jar = new LarderJar('Plum', position: 10));
+
+        $crawler = $this->createLiveComponent(EditableLarderJarTable::class, client: $client)
+            ->call('updateTableColumnState', ['column' => 'position', 'record' => (string) $jar->id, 'input' => '983'])
+            ->render()
+            ->crawler();
+
+        expect($crawler)->toContainElement(Selectors::cell((string) $jar->id, 'position') . ' input[step="10"]')
+            ->and($crawler->filter(Selectors::cell((string) $jar->id, 'position') . ' ' . Selectors::CELL_ERROR))->toHaveCount(0)
+            ->and($this->reload($jar)->position)->toBe(983);
     });
 
     it('shows its placeholder in a blank input, which still renders, and none unset', function (): void {

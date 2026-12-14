@@ -63,14 +63,15 @@ Reading the raw property rather than `getRecord()` is also what keeps `hasRecord
 ### The resolution is lazy, scoped and re-run every request
 
 `getRecord()` resolves the key through the resource's `resolveRecordRouteBinding($key, $this->getParentRecordScope())` and memoizes on `$resolvedRecord` for the request — a key matching nothing and a key **malformed for the record class** throw `NotFoundHttpException`, which [`PageController` unwraps out of Twig's render error](routing.md#a-mount-time-http-exception-is-unwrapped-from-twigs-render-error) into a real 404.
-A blank key is no visitor's mistake: the page is read before it mounts, so `getRecord()` throws a `LogicException` naming the page and pointing at `getRecordTitle()` and `hasRecord()`.
+No key at all is no visitor's mistake: the page is read before it mounts, so `getRecord()` throws a `LogicException` naming the page and pointing at `getRecordTitle()` and `hasRecord()`.
+A blank key the request supplied (`/admin/articles/%20/edit` routes, `{record}` matching any non-slash text) is a visitor's, and resolves like any other malformed key: a 404.
 The scope is null for a page whose resource nests under nothing, so a plain resource page resolves unscoped, by its key alone.
 
 Laziness is what makes the prop safe on the wire: nothing is resolved at dehydration time, and the next request re-resolves the key it was handed — through the parent scope again — rather than trusting anything the previous render decided.
 
 On the default arm — a resource naming no `$recordRouteKeyName` — a malformed key is refused before anything is bound ([the decode](../schemas/record-key.md#a-malformed-key-never-reaches-the-database)): `/admin/articles/abc/edit` is a 404 that runs no statement, a looser spelling such as `05` or `+5` does not resolve article 5, and nothing redirects to the canonical spelling.
 That is a claim about the record's own binding and nothing else.
-A blank key never reaches the binding at all, being refused a frame earlier; and under a parent the chain above has already been resolved by a statement of its own, the scope being evaluated as the argument.
+A missing key never reaches the binding at all, being refused a frame earlier; and under a parent the chain above has already been resolved by a statement of its own, the scope being evaluated as the argument.
 Two well-formed-looking keys are still a 500 rather than a 404: a canonical integer too wide for its column decodes, prints back to itself, binds and raises the platform's own range error ([the residual](../schemas/record-key.md#an-integer-beyond-the-columns-width-still-raises-the-platforms-range-error)), and a hand-written identifier DBAL type that refuses a malformed string with anything but a `ConversionException` has that exception propagate, the frozen seam catching the one kind ([the policy](../schemas/record-key-contract.md#the-api)).
 
 ## Divergences

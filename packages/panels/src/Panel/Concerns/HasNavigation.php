@@ -178,9 +178,12 @@ trait HasNavigation
     private function assembleNavigation(): array
     {
         $items = [];
+        $withheld = [];
 
         foreach ($this->getPages() as $page) {
             if (! $page::shouldRegisterNavigation()) {
+                $withheld = [...$withheld, ...$page::getNavigationItems($this)];
+
                 continue;
             }
 
@@ -190,11 +193,13 @@ trait HasNavigation
         foreach ($this->getResources() as $resourceClass) {
             $resource = $this->getResourceRegistry()->get($resourceClass);
 
-            if (! $resource->shouldRegisterNavigation()) {
+            if ($resource->getParentResourceRegistration() !== null) {
                 continue;
             }
 
-            if ($resource->getParentResourceRegistration() !== null) {
+            if (! $resource->shouldRegisterNavigation()) {
+                $withheld = [...$withheld, ...$resource->getNavigationItems($this)];
+
                 continue;
             }
 
@@ -202,7 +207,7 @@ trait HasNavigation
         }
 
         $items = array_map($this->cloneNavigationItem(...), [...$items, ...$this->getNavigationItems()]);
-        $everyItem = $items;
+        $everyItem = [...$items, ...array_map($this->cloneNavigationItem(...), $withheld)];
         $items = array_values(array_filter($items, static fn(NavigationItem $item): bool => $item->isVisible()));
         usort($items, static fn(NavigationItem $a, NavigationItem $b): int => $a->getSort() <=> $b->getSort());
 
@@ -299,7 +304,7 @@ trait HasNavigation
      *
      * @param array<NavigationItem> $bucketItems the visible items of one group
      * @param array<NavigationItem> $roots       what nesting made of them
-     * @param array<NavigationItem> $everyItem   every item of the panel, hidden ones included
+     * @param array<NavigationItem> $everyItem   every item of the panel, hidden ones and those of a page or resource that registers no navigation included
      */
     private function refuseOrphanedNavigationItems(array $bucketItems, array $roots, string $bucketKey, array $everyItem): void
     {

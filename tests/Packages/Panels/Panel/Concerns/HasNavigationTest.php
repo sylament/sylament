@@ -11,6 +11,7 @@ use Sylament\Tests\Fixtures\Panels\Navigation\MessageShelf;
 use Sylament\Tests\Fixtures\Panels\Navigation\PlainShelf;
 use Sylament\Tests\Fixtures\Panels\Navigation\ShelfGroup;
 use Sylament\Tests\Fixtures\Panels\Pages\SluggedSettingsPage;
+use Sylament\Tests\Fixtures\Panels\Pages\UnlistedFaultyPage;
 use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 
@@ -143,6 +144,16 @@ describe('nesting', function (): void {
             ->toBe([['Shelves']])
             ->and(array_map(static fn(NavigationGroup $group): array => array_map(static fn(NavigationItem $item): string => (string) $item->getLabel(), $group->getItems()), $panel(NavigationItem::make('Hidden novels')->parentItem('shelves')->group('Reading')->url('/novels')->hidden())->getNavigation()))
             ->toBe([['Shelves']]);
+    });
+
+    it('drops an entry whose parent is a page that registers no navigation, as it does one whose parent is hidden, so what throws never depends on who is signed in', function (): void {
+        $navigation = Panel::make()->id('panel-withheld')->pages([UnlistedFaultyPage::class])->navigationItems([
+            NavigationItem::make('Reports')->icon('support:star')->url('/reports'),
+            NavigationItem::make('Faulty sub')->parentItem(UnlistedFaultyPage::class)->url('/faulty-sub'),
+        ])->getNavigation();
+
+        expect(array_map(static fn(NavigationGroup $group): array => array_map(static fn(NavigationItem $item): string => (string) $item->getLabel(), $group->getItems()), $navigation))
+            ->toBe([['Reports']]);
     });
 
     it('lets a page on two panels name its parent on the one that draws it, by overriding getNavigationItems() for the panel it is asked by', function (): void {

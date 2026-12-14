@@ -32,6 +32,7 @@ use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\SecondaryEntity\Observatory;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 it('renders the edit page filled with the record', function (): void {
     $this->seed($article = new Article('Draft'));
@@ -143,6 +144,12 @@ it('refuses a title that reads the record before the page mounts, naming the pag
 
     expect(fn() => $this->visit("/edit-shapes/variant-herbs/{$herb->id}/misread"))
         ->toThrow(LogicException::class, sprintf('The page [%s] has no record yet: it is read before it mounts', EditRecordReadTitleHerb::class));
+});
+
+it('answers a whitespace record key in the URL as a missing record, never as a page read before it mounts', function (): void {
+    $this->seed(new Article('Draft'));
+
+    expect(fn() => $this->visit('/admin/articles/%20/edit'))->toThrow(NotFoundHttpException::class);
 });
 
 describe('its form', function (): void {

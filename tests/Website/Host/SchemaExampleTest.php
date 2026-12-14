@@ -19,6 +19,7 @@ beforeEach(function (): void {
         'forms/upload.php' => "<?php\n\nuse Sylament\\Forms\\Components\\FileUpload;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn [\n    TextInput::make('title')->required(),\n    FileUpload::make('attachment'),\n];\n",
         'forms/author.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\n\nreturn Select::make('author')\n    ->relationship('author', 'name')\n    ->searchable()\n    ->preload();\n",
         'forms/create-option.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn Select::make('author')\n    ->relationship('author', 'name')\n    ->createOptionForm([\n        TextInput::make('name')->required(),\n        TextInput::make('email')->email()->required(),\n    ]);\n",
+        'forms/tag.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn Select::make('tags')\n    ->multiple()\n    ->relationship('tags', 'name')\n    ->createOptionForm([\n        TextInput::make('name')->required(),\n    ]);\n",
         'forms/searched.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\n\nreturn Select::make('assignee')\n    ->searchable()\n    ->getSearchResultsUsing(fn(string \$search): array => ['grace-hopper' => \"Grace Hopper ({\$search})\"]);\n",
     ]);
 
@@ -251,4 +252,20 @@ it("answers the smoke's create-option requests", function (): void {
 
     expect((string) $created->render())->toContain('Smoke Author')
         ->and((string) $created->refresh()->render())->toContain('Smoke Author');
+});
+
+it('answers a duplicate of a unique column with the field message, not a database error', function (): void {
+    $client = $this::getContainer()->get('test.client');
+    $client->disableReboot();
+
+    $tester = $this->createLiveComponent('Docs:SchemaExample', ['example' => 'forms/tag', 'key' => 'docs_page_1', 'record' => 'Post'], client: $client);
+    $tester->render();
+
+    $html = (string) $tester
+        ->call('mountAction', ['name' => 'createOption', 'context' => ['schemaComponent' => 'docs_page_1.tags']])
+        ->set('mountedActionsData.0', ['name' => 'php'])
+        ->call('callMountedAction')
+        ->render();
+
+    expect($html)->toContain('This value is already used.');
 });

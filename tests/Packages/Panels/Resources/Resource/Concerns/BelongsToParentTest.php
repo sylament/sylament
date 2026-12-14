@@ -67,7 +67,7 @@ describe('the registration', function (): void {
             ->toBe('/nested/gardens/{gardens}/garden-plants/{record}/edit');
     });
 
-    it('builds itself as the parent of the child it names, which an override of the child names the association on, either way it is written', function (): void {
+    it('builds itself as the parent of the child it names, which an override of the child names the association on', function (): void {
         $registration = ($this->resource)(DockResource::class)->asParent(ArrivingVoyageResource::class);
 
         expect($registration->parentResource)->toBe(DockResource::class)

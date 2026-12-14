@@ -34,16 +34,13 @@ A notification sent by a controller shows once, when a page renders the tag.
 A notification sent by an action of one of Symfony's [Live Components](https://symfony.com/bundles/ux-live-component/current/index.html) shows in the same response, with no reload.
 [Rendering a schema in a Live Component](../live-components/schemas.md) explains how to build one that renders a schema.
 
-Rendering the tag reads the session, so the application needs sessions, and a route marked `_stateless` must not render it.
+Rendering the tag reads the session, so the application needs sessions.
+On a route marked `_stateless` the tag reads none, and the notifications wait for the next page that renders it.
+For a visitor who has a session, reading it makes Symfony send the page as private, so a page you cache publicly should not render the tag.
 
 > [!WARNING]
 > A Live Component action that sends a notification on a page without the tag loses it, with no error.
 > A notification sent by a controller waits in the session until a page with the tag renders.
-
-Notifications are flash messages of the session.
-A loop over `app.flashes` with no type reads every type, so a loop placed before the tag takes the notifications, and the tag shows none.
-Give it your own types instead, as in `app.flashes('notice')`.
-[Sessions](https://symfony.com/doc/current/session.html) explains flash messages.
 
 | Prop | What it does |
 | --- | --- |

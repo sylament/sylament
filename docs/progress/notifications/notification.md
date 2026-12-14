@@ -255,7 +255,7 @@ The restoring map also skips a non-array entry rather than passing it into `Acti
 ### `send()` always writes the flash bag, and the live arm decides late
 
 Filament's `send()` pushes `toArray()` onto the request-scoped `NotificationMailbox`; its `PublishNotifications` middleware publishes the pending list once the response is built, and the stack pulls it, on a page load from its `mount()` and on a Livewire response by a follow-up `pullNotifications()` call.
-Sylament's `send()` does the same one thing, pushing `toArray()` onto the flash bag under [`sylament.notifications`](../../../packages/notifications/src/Delivery/SessionNotifications.php), with no branching at send time either.
+Sylament's `send()` does the same one thing, pushing `toArray()` onto the [`sylament_notifications`](../../../packages/notifications/src/Delivery/SessionNotifications.php) flash bag, with no branching at send time either.
 What changes is everything downstream of it, recorded where the machinery lives: the [`PreRenderEvent` subscriber](notifications-bundle.md#the-live-delivery-decision-point-is-a-prerenderevent-subscriber-not-a-publishing-middleware) that replaces the publishing middleware, and the [browser event carrying rendered HTML](notifications-bundle.md#there-is-no-follow-up-pull-because-the-toast-travels-in-the-same-response) that replaces the follow-up pull.
 
 Two consequences belong to `send()` itself.

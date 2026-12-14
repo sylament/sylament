@@ -66,7 +66,7 @@ An application will call them once per kernel boot, from a [`ConfiguresDefaults`
 
 ### The first reader of the flash wins, and both readers are idempotent
 
-Two things drain `sylament.notifications`: this component's `getFlashed()` on a full page load, and the [live-delivery subscriber](notifications-bundle.md#the-live-delivery-decision-point-is-a-prerenderevent-subscriber-not-a-publishing-middleware) on a live request.
+Two things drain the `sylament_notifications` flash bag: this component's `getFlashed()` on a full page load, and the [live-delivery subscriber](notifications-bundle.md#the-live-delivery-decision-point-is-a-prerenderevent-subscriber-not-a-publishing-middleware) on a live request.
 Both call the same [`SessionNotifications::pull()`](../../../packages/notifications/src/Delivery/SessionNotifications.php), which is a flash-bag `get()` — it empties the bag as it reads.
 So whichever runs first in a given request takes everything, and any later reader finds nothing: several live components rendering in one batched request produce one delivery, not one per component, and a page load that renders the stack twice renders the toasts once.
 Filament reaches the same outcome because its mailbox's `pull()` consumes the entries it returns, and keys a Livewire response's entries by batch for the stack's follow-up pull; here it falls out of the flash bag's own semantics, with no batch to keep in sync.

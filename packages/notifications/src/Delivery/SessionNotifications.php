@@ -5,16 +5,18 @@ declare(strict_types=1);
 namespace Sylament\Notifications\Delivery;
 
 use LogicException;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
-use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 
 /**
  * @internal the flash-bag store behind session delivery
  */
 class SessionNotifications
 {
-    public const string FLASH_KEY = 'sylament.notifications';
+    public const string BAG_NAME = 'sylament_notifications';
+
+    public const string KEY = 'notifications';
 
     public function __construct(
         private readonly RequestStack $requestStack,
@@ -25,7 +27,7 @@ class SessionNotifications
      */
     public function push(array $notification): void
     {
-        $this->getFlashBag()->add(self::FLASH_KEY, $notification);
+        $this->getFlashBag()->add(self::KEY, $notification);
     }
 
     /**
@@ -33,9 +35,24 @@ class SessionNotifications
      */
     public function pull(): array
     {
+        $request = $this->requestStack->getCurrentRequest();
+
+        if (!$request instanceof Request || ! $request->hasSession()) {
+            return [];
+        }
+
+        // A session with no cookie and no id is new, so it holds no notifications and needs no start.
+        if ((! $request->hasSession(true) || $request->getSession()->getId() === '') && ! $request->hasPreviousSession()) {
+            return [];
+        }
+
+        if ($request->attributes->getBoolean('_stateless')) {
+            return [];
+        }
+
         $notifications = [];
 
-        foreach ($this->getFlashBag()->get(self::FLASH_KEY) as $notification) {
+        foreach ($this->getFlashBag()->get(self::KEY) as $notification) {
             $entry = $this->toEntry($notification);
 
             if ($entry !== null) {
@@ -70,12 +87,12 @@ class SessionNotifications
 
     private function getFlashBag(): FlashBagInterface
     {
-        $session = $this->requestStack->getSession();
+        $bag = $this->requestStack->getSession()->getBag(self::BAG_NAME);
 
-        if (! $session instanceof FlashBagAwareSessionInterface) {
-            throw new LogicException(sprintf('Notifications need a flash-bag-aware session, got "%s".', $session::class));
+        if (! $bag instanceof FlashBagInterface) {
+            throw new LogicException(sprintf('Notifications need the session bag "%s" to be a flash bag, got "%s".', self::BAG_NAME, $bag::class));
         }
 
-        return $session->getFlashBag();
+        return $bag;
     }
 }

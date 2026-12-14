@@ -15,7 +15,7 @@ owns:
 ---
 # SylamentNotificationsBundle (notifications)
 
-[`Sylament\Notifications\SylamentNotificationsBundle`](../../../packages/notifications/src/SylamentNotificationsBundle.php) is the notifications bundle class, documented here with the delivery pair it wires, [`SessionNotifications`](../../../packages/notifications/src/Delivery/SessionNotifications.php) (the flash-bag key, with `push()` / `pull()`) and [`LiveDeliverySubscriber`](../../../packages/notifications/src/Delivery/LiveDeliverySubscriber.php) (the live arm), and with the package manifest it ships behind.
+[`Sylament\Notifications\SylamentNotificationsBundle`](../../../packages/notifications/src/SylamentNotificationsBundle.php) is the notifications bundle class, documented here with the delivery pair it wires and the session factory that registers the bag, [`SessionNotifications`](../../../packages/notifications/src/Delivery/SessionNotifications.php) (the flash bag of its own, with `push()` / `pull()`) and [`LiveDeliverySubscriber`](../../../packages/notifications/src/Delivery/LiveDeliverySubscriber.php) (the live arm), and with the package manifest it ships behind.
 It ports Filament's [`NotificationsServiceProvider`](../../../vendor/filament/notifications/src/NotificationsServiceProvider.php), Spatie's `PackageServiceProvider` lifecycle becoming a Symfony `AbstractBundle` via [`SylamentBundle`](../../../packages/support/src/SylamentBundle.php).
 What the port adds on top of the provider's responsibilities is container wiring, which Filament needs none of.
 
@@ -24,7 +24,8 @@ What the port adds on top of the provider's responsibilities is container wiring
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`Notification`, the delivery pair, the colour policies and the Twig component as services](../../../packages/notifications/src/SylamentNotificationsBundle.php) | — (Sylament-only; Filament's provider binds no services) | done | — | [diverges](#the-bundle-registers-container-services-which-filaments-provider-has-no-counterpart-for) |
-| [`SessionNotifications` — the `sylament.notifications` flash key](../../../packages/notifications/src/Delivery/SessionNotifications.php) | [`NotificationMailbox::push()` / `pull()`](../../../vendor/filament/notifications/src/NotificationMailbox.php) | done | — | [diverges](#the-flash-bag-replaces-filaments-notification-mailbox-and-owns-the-key) |
+| [`SessionNotifications` — the `sylament_notifications` flash bag](../../../packages/notifications/src/Delivery/SessionNotifications.php) | [`NotificationMailbox::push()` / `pull()`](../../../vendor/filament/notifications/src/NotificationMailbox.php) | done | — | [diverges](#a-flash-bag-of-its-own-replaces-filaments-notification-mailbox-and-owns-the-key) · [semantics](#reading-skips-a-new-session-as-appflashes-does) · [semantics](#a-stateless-route-renders-an-empty-stack) |
+| [`NotificationsSessionFactory` — registers the bag on every session](../../../packages/notifications/src/Delivery/NotificationsSessionFactory.php) | — (Sylament-only; Filament's mailbox needs no session bag) | done | — | [diverges](#a-flash-bag-of-its-own-replaces-filaments-notification-mailbox-and-owns-the-key) |
 | [`LiveDeliverySubscriber` — the live arm](../../../packages/notifications/src/Delivery/LiveDeliverySubscriber.php) | [`PublishNotifications`](../../../vendor/filament/notifications/src/Http/Middleware/PublishNotifications.php) | done | — | [diverges](#the-live-delivery-decision-point-is-a-prerenderevent-subscriber-not-a-publishing-middleware) · [diverges](#there-is-no-follow-up-pull-because-the-toast-travels-in-the-same-response) · [diverges](#a-send-during-the-acting-components-own-render-waits-for-the-next-request) · [semantics](#a-redirecting-live-action-keeps-its-toast-for-the-destination-page-for-free) · [semantics](#the-subscriber-is-a-scoped-listener-so-only-a-live-components-render-dispatches-to-it) · [semantics](#a-live-notification-on-a-page-without-the-stack-is-lost) |
 | [AssetMapper prepend — `@sylament/notifications`](../../../packages/notifications/src/SylamentNotificationsBundle.php) | [`FilamentAsset::register([Js::make('notifications', …)])`](../../../vendor/filament/notifications/src/NotificationsServiceProvider.php), [`resources/js/index.js`](../../../vendor/filament/notifications/resources/js/index.js) | done | — | [diverges](#asset-registration-is-an-assetmapper-prepend-and-the-css-rides-supports-build) |
 | [Stylesheet entry point](../../../packages/notifications/assets/src/styles/index.css) | [`resources/css/index.css`](../../../vendor/filament/notifications/resources/css/index.css) | done | — | [diverges](#asset-registration-is-an-assetmapper-prepend-and-the-css-rides-supports-build) |
@@ -35,10 +36,10 @@ What the port adds on top of the provider's responsibilities is container wiring
 | [Translations (`->hasTranslations()`) — the `sylament-notifications` catalogue](../../../packages/notifications/translations/sylament-notifications+intl-icu.en.yaml) | [`configurePackage()`](../../../vendor/filament/notifications/src/NotificationsServiceProvider.php), [`resources/lang/en/notification.php`](../../../vendor/filament/notifications/resources/lang/en/notification.php) | done | — | [semantics](#the-catalogue-is-found-by-the-bundles-translations-directory-and-holds-the-close-label-alone) |
 | `Testable::mixin(new TestsNotifications)` | [`packageBooted()`](../../../vendor/filament/notifications/src/NotificationsServiceProvider.php) | skipped | — | [diverges](#livewire-specific-provider-responsibilities-are-dropped-not-ported) |
 | [The tester's `NotificationRecorder`, registered only in test mode](../../../packages/notifications/src/SylamentNotificationsBundle.php) (`configureTesting()`) | — | done | — | [tests-notifications.md](tests-notifications.md#the-recorder-exists-only-when-frameworktest-is-on-and-answers-for-one-request) |
-| `$this->app->scoped(NotificationMailbox::class)` | [`packageRegistered()`](../../../vendor/filament/notifications/src/NotificationsServiceProvider.php), [`NotificationMailbox`](../../../vendor/filament/notifications/src/NotificationMailbox.php) | skipped | — | [diverges](#the-flash-bag-replaces-filaments-notification-mailbox-and-owns-the-key) |
+| `$this->app->scoped(NotificationMailbox::class)` | [`packageRegistered()`](../../../vendor/filament/notifications/src/NotificationsServiceProvider.php), [`NotificationMailbox`](../../../vendor/filament/notifications/src/NotificationMailbox.php) | skipped | — | [diverges](#a-flash-bag-of-its-own-replaces-filaments-notification-mailbox-and-owns-the-key) |
 | The `PublishNotifications` middleware, prepended to the HTTP kernel | [`packageBooted()`](../../../vendor/filament/notifications/src/NotificationsServiceProvider.php), [`PublishNotifications`](../../../vendor/filament/notifications/src/Http/Middleware/PublishNotifications.php) | skipped | — | [diverges](#the-live-delivery-decision-point-is-a-prerenderevent-subscriber-not-a-publishing-middleware) |
-| The `InitializeNotificationMailbox` middleware and the `RouteMatched` listener that adds it to every route | [`packageBooted()`](../../../vendor/filament/notifications/src/NotificationsServiceProvider.php), [`InitializeNotificationMailbox`](../../../vendor/filament/notifications/src/Http/Middleware/InitializeNotificationMailbox.php) | skipped | — | [diverges](#the-flash-bag-replaces-filaments-notification-mailbox-and-owns-the-key) |
-| The `Login` / `Logout` listeners' `rotateScope()` | [`packageBooted()`](../../../vendor/filament/notifications/src/NotificationsServiceProvider.php) | blocked | auth | [detail](#carrying-a-pending-toast-across-a-logout-waits-on-auth) · [diverges](#the-flash-bag-replaces-filaments-notification-mailbox-and-owns-the-key) |
+| The `InitializeNotificationMailbox` middleware and the `RouteMatched` listener that adds it to every route | [`packageBooted()`](../../../vendor/filament/notifications/src/NotificationsServiceProvider.php), [`InitializeNotificationMailbox`](../../../vendor/filament/notifications/src/Http/Middleware/InitializeNotificationMailbox.php) | skipped | — | [diverges](#a-flash-bag-of-its-own-replaces-filaments-notification-mailbox-and-owns-the-key) |
+| The `Login` / `Logout` listeners' `rotateScope()` | [`packageBooted()`](../../../vendor/filament/notifications/src/NotificationsServiceProvider.php) | blocked | auth | [detail](#carrying-a-pending-toast-across-a-logout-waits-on-auth) · [diverges](#a-flash-bag-of-its-own-replaces-filaments-notification-mailbox-and-owns-the-key) |
 
 ## Details
 
@@ -59,7 +60,7 @@ Unlike the toast stack, that component is free to be a UX **live** component: it
 
 ### Carrying a pending toast across a logout waits on auth
 
-Filament carries a pending toast across a logout, which the port's flash bag does not ([why](#the-flash-bag-replaces-filaments-notification-mailbox-and-owns-the-key)).
+Filament carries a pending toast across a logout, which the port's flash bag does not ([why](#a-flash-bag-of-its-own-replaces-filaments-notification-mailbox-and-owns-the-key)).
 The port waits because a carrier imports `LogoutEvent` from `symfony/security-http` and is tested against a firewall in the test kernel, both of which the auth work brings.
 
 **Next step:** with auth, add a `LogoutEvent` subscriber that takes the pending toasts before the invalidation (priority above 0) and puts them back after it (priority below 0), or record why not.
@@ -75,6 +76,18 @@ Same semantics, arrived at by not having a code path rather than by adding a gua
 ### A live notification on a page without the stack is lost
 
 The subscriber drains the flash and dispatches `sy:notification` whether or not a stack listens, since a live request does not render the page; with no stack the event goes unheard and the notification is gone, as in Filament, whose stack-less page never pulls the batch.
+
+### Reading skips a new session, as `app.flashes` does
+
+`SessionNotifications::pull()` returns at once on a request that has no session, or whose session is new: no cookie, so no previous session, and no id yet.
+That is the guard of Symfony's `AppVariable::getFlashes()`, so a cookieless first visit stays sessionless, and a visitor who holds a session cookie still has the session started.
+A notification sent earlier in the same request has started the session, so it has an id and still renders.
+`push()` has no such guard, so `send()` outside a request still fails fast.
+
+### A stateless route renders an empty stack
+
+`pull()` also returns at once on a route marked `_stateless`, so the tag reads no session there and one layout serves stateless and stateful routes.
+A pending notification is not read, so it waits for the next stateful page that renders the tag.
 
 ### The subscriber is a scoped listener, so only a live component's render dispatches to it
 
@@ -107,12 +120,14 @@ The `Delivery\` pair is `autoconfigure()`d, which is what tags `LiveDeliverySubs
 
 Permanent: the registration is the Symfony-idiom replacement for Laravel's reflective container, filed as a provider row because the provider is where the responsibility would sit if Laravel needed one, which is why the row's _Ports_ cell names no Filament source.
 
-### The flash bag replaces Filament's notification mailbox, and owns the key
+### A flash bag of its own replaces Filament's notification mailbox, and owns the key
 
 Filament's `send()` pushes onto a request-scoped `NotificationMailbox`, which holds the pending list in memory, publishes it into a cache store under a key derived from a per-session scope (`filament.notifications.mailbox`, set up by the `InitializeNotificationMailbox` middleware that a `RouteMatched` listener adds to every route), and answers `pull()` and `tryPull()` from there; a login or a logout rotates the scope, carrying the published notifications over.
-Sylament routes the write and the read through one class, [`SessionNotifications`](../../../packages/notifications/src/Delivery/SessionNotifications.php), whose `FLASH_KEY` (`sylament.notifications`) is the only place the string appears and whose consumers are `send()`, the subscriber and the stack component.
+Sylament routes the write and the read through one class, [`SessionNotifications`](../../../packages/notifications/src/Delivery/SessionNotifications.php), whose `BAG_NAME` (`sylament_notifications`) names the session bag and whose consumers are `send()`, the subscriber and the stack component.
+[`NotificationsSessionFactory`](../../../packages/notifications/src/Delivery/NotificationsSessionFactory.php) decorates `session.factory`, so every session the application creates carries a second `FlashBag`, registered under that name, and the notifications live under its `notifications` key.
 
-The store is Symfony's **flash bag**, not a cache store, and that is the substantive part: a flash entry is read-once by definition, so `pull()` is a `get()` and the "drain on read" behaviour both readers rely on is the bag's, not ours.
+The store is a **flash bag**, not a cache store, and that is the substantive part: a flash entry is read-once by definition, so `pull()` is a `get()` and the "drain on read" behaviour both readers rely on is the bag's, not ours.
+The bag is one of its own because `app.flashes` reads only the default bag: kept there, an untyped `{% for type, messages in app.flashes %}` loop before the tag drained the notifications and, in debug, failed the page with an array-to-string conversion.
 The bag lives in the session, so the port keeps no scope of its own to initialise or rotate.
 Symfony Security's default `session_fixation_strategy: migrate` (`SessionAuthenticationStrategy`) regenerates the session id and keeps its data, so a pending toast survives a login.
 Its default `logout.invalidate_session: true` (`SessionLogoutListener`) clears every bag, so a toast sent before a logout is lost where Filament's `rotateScope(shouldPreservePublishedNotifications: true)` carries it over.
@@ -120,7 +135,8 @@ An application keeps it by setting `invalidate_session: false`.
 That keeps every other session value as well.
 Two hardenings come with owning the accessor.
 `pull()` filters the bag: an entry that is not an array, or is an array with a non-string key, is dropped rather than handed to `fromArray()`, because session contents are attacker-adjacent input by the time they are read.
-And a session that is not `FlashBagAwareSessionInterface` raises a `LogicException` naming the type, while no session at all raises Symfony's own `SessionNotFoundException`, the fail-fast an out-of-request `send()` (console, worker) hits.
+And a bag that is not a `FlashBagInterface` raises a `LogicException` naming its type, a session the decorated factory did not create raises Symfony's own `InvalidArgumentException` for the unregistered bag, and no session at all raises Symfony's own `SessionNotFoundException` on `push()`, the fail-fast an out-of-request `send()` (console, worker) hits.
+Reading without a session renders nothing, as Filament's `mount()` and Symfony's `app.flashes` do: the fail-fast applies to `send()`, not to `pull()`.
 
 ### The live-delivery decision point is a `PreRenderEvent` subscriber, not a publishing middleware
 

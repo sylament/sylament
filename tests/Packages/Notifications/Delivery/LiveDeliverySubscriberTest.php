@@ -34,7 +34,7 @@ it('flashes a title message as its translated text and shows it after a redirect
         ->call('saveTranslatedAndLeave')
         ->assertRedirect(NotificationsPageController::URL);
 
-    expect(array_column($client->getRequest()->getSession()->getFlashBag()->peek(SessionNotifications::FLASH_KEY), 'title'))->toBe(['Saved from the catalogue'])
+    expect(array_column($this->notificationsBag($client->getRequest()->getSession())->peek(SessionNotifications::KEY), 'title'))->toBe(['Saved from the catalogue'])
         ->and($client->followRedirect())->toContainElement(Selectors::STACK . ' ' . Selectors::TITLE, 'Saved from the catalogue');
 });
 
@@ -50,6 +50,6 @@ it('hands a live toast to the event whether or not a stack listens, and leaves n
     $tester = $this->createLiveComponent(NotifyingHost::class, client: $client)->call('save');
 
     expect($this->deliveredToasts($tester)->filter(Selectors::TITLE)->each(fn(Crawler $title): string => $title->text()))->toBe(['Saved', 'Synced'])
-        ->and($client->getRequest()->getSession()->getFlashBag()->peek(SessionNotifications::FLASH_KEY))->toBe([])
+        ->and($this->notificationsBag($client->getRequest()->getSession())->peek(SessionNotifications::KEY))->toBe([])
         ->and($this->visit(NotificationsPageController::URL, client: $client)->filter(Selectors::STACK . ' ' . Selectors::TITLE)->each(fn(Crawler $title): string => $title->text()))->toBe(['Welcome']);
 });

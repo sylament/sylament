@@ -93,7 +93,7 @@ it("stops a toast's time while the pointer is over it", function (): void {
 });
 
 it('drops a flashed value it cannot type and delivers the rest of the toast', function (): void {
-    $this->startSessionRequest()->getFlashBag()->add(SessionNotifications::FLASH_KEY, [
+    $this->notificationsBag($this->startSessionRequest())->add(SessionNotifications::KEY, [
         'title' => ['Saved'],
         'body' => 'All changes are live.',
         'color' => array_replace(Color::Rose, [500 => 7]),

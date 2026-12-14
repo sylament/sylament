@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Sylament\Notifications;
 
 use Sylament\Notifications\Delivery\LiveDeliverySubscriber;
+use Sylament\Notifications\Delivery\NotificationsSessionFactory;
 use Sylament\Notifications\Delivery\SessionNotifications;
 use Sylament\Notifications\Testing\NotificationRecorder;
 use Sylament\Support\DependencyInjection\Compiler\RemoveTestOnlyServicesPass;
 use Sylament\Support\SylamentBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
@@ -66,6 +68,9 @@ class SylamentNotificationsBundle extends SylamentBundle
                 ->autowire()
                 ->autoconfigure()
             ->set(SessionNotifications::class)
+            ->set(NotificationsSessionFactory::class)
+                ->decorate('session.factory', invalidBehavior: ContainerInterface::IGNORE_ON_INVALID_REFERENCE)
+                ->args([service('.inner')])
             ->set(LiveDeliverySubscriber::class)
                 ->tag('ux.twig_component.scoped_listener', ['metadata' => 'live']);
     }

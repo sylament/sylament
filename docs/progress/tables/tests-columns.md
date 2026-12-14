@@ -19,7 +19,7 @@ Its driving helpers send the host's own live action or prop write, under the hos
 | [`toggleAllTableColumns()`](../../../packages/tables/src/Testing/TestsColumns.php) | [`Testing/TestsColumns.php`](../../../vendor/filament/tables/src/Testing/TestsColumns.php) | done | — | [semantics](#toggling-every-column-applies-the-column-managers-draft) |
 | [`callTableColumnAction()` with a record object or a key](../../../packages/tables/src/Testing/TestsColumns.php) | [`Testing/TestsColumns.php`](../../../vendor/filament/tables/src/Testing/TestsColumns.php) | done | — | [semantics](#a-record-object-is-sent-as-the-key-the-host-mints) |
 | [`assertTableColumnExists()` with `$checkColumnUsing` and a record object](../../../packages/tables/src/Testing/TestsColumns.php) | [`Testing/TestsColumns.php`](../../../vendor/filament/tables/src/Testing/TestsColumns.php) | done | — | [semantics](#a-record-object-is-sent-as-the-key-the-host-mints) · [semantics](#a-column-is-checked-against-a-record-the-table-has) · [diverges](#a-record-the-table-does-not-have-is-refused-by-name) |
-| [`assertTableColumnExists()` with a key or an array record](../../../packages/tables/src/Testing/TestsColumns.php) | [`Testing/TestsColumns.php`](../../../vendor/filament/tables/src/Testing/TestsColumns.php) | done | — | — |
+| [`assertTableColumnExists()` with a key or an array record](../../../packages/tables/src/Testing/TestsColumns.php) | [`Testing/TestsColumns.php`](../../../vendor/filament/tables/src/Testing/TestsColumns.php) | done | — | [diverges](#a-key-0-binds-its-record) |
 | `assertTableColumnDoesNotExist()` | [`Testing/TestsColumns.php`](../../../vendor/filament/tables/src/Testing/TestsColumns.php) | todo | — | — |
 | `assertTableColumnVisible()` / `assertTableColumnHidden()` | [`Testing/TestsColumns.php`](../../../vendor/filament/tables/src/Testing/TestsColumns.php) | todo | — | — |
 | `assertCanRenderTableColumn()` / `assertCanNotRenderTableColumn()` | [`Testing/TestsColumns.php`](../../../vendor/filament/tables/src/Testing/TestsColumns.php) | todo | — | — |
@@ -52,3 +52,7 @@ Here the applied `tableColumns` is not client-writable, so the helper reads it f
 ### A record the table does not have is refused by name
 
 `assertTableColumnExists()` given a record whose key the table resolves to no record throws a `LogicException` naming the host and the key, where Filament's `record()` refuses the missing record with a `TypeError`.
+
+### A key 0 binds its record
+
+`assertTableColumnExists()` binds any record that is not null, so the key `0`, which an unkeyed array row's position gives the first row, checks that row, where Filament's `if ($record)` skips it and the check runs without a record.

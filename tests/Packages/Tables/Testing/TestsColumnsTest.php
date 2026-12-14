@@ -9,6 +9,7 @@ use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Tables\BrowsableProductTable;
 use Sylament\Tests\Fixtures\Tables\RecordsLaneDeletingTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
+use Sylament\Tests\Fixtures\Tables\SummarizedJarTable;
 
 it('sorts the table by a column in the direction given', function (): void {
     $this->seed($alpha = new Product('Alpha'), $beta = new Product('Beta'));
@@ -82,4 +83,23 @@ it('checks a column against a record given as its key or as an array record', fu
         ->toThrow(AssertionFailedError::class, 'Failed asserting that a column with the name [name] and provided configuration exists on the [' . RecordsLaneDeletingTable::class . '] component.')
         ->and(fn() => $tester->assertTableColumnExists('name', $isLamp, 'urn'))
         ->toThrow(LogicException::class, 'The [' . RecordsLaneDeletingTable::class . '] table has no record with key [urn].');
+});
+
+it('binds the record keyed 0, which an unkeyed array row takes from its position, whether given as int or string', function (): void {
+    $isApricot = static fn(Column $column): bool => $column->getRecord()['label'] === 'Apricot';
+    $isBramble = static fn(Column $column): bool => $column->getRecord()['label'] === 'Bramble';
+
+    $tester = $this->createLiveComponent(SummarizedJarTable::class, ['variants' => ['records', 'unsummarized']]);
+
+    foreach ([0, '0'] as $key) {
+        $tester->assertTableColumnExists('label', $isApricot, record: $key);
+
+        expect(fn() => $tester->assertTableColumnExists('label', $isBramble, record: $key))
+            ->toThrow(AssertionFailedError::class, 'Failed asserting that a column with the name [label] and provided configuration exists on the [' . SummarizedJarTable::class . '] component.');
+    }
+});
+
+it("refuses an array record without a __key entry by the table host's own message", function (): void {
+    expect(fn() => $this->createLiveComponent(RecordsLaneDeletingTable::class)->assertTableColumnExists('name', record: ['name' => 'Lamp']))
+        ->toThrow(LogicException::class, 'Record arrays must have a unique, printable [__key] entry for identification.');
 });

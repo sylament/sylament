@@ -29,7 +29,7 @@ trait InteractsWithLiveComponents
         $client ??= self::getContainer()->get('test.client');
 
         if (!$client instanceof KernelBrowser) {
-            throw new LogicException('The kernel has no [test.client]: turn framework.test on.');
+            throw new LogicException(sprintf('The [test.client] service is a [%s], not a [%s].', get_debug_type($client), KernelBrowser::class));
         }
 
         return new ($this->getTestableClass())($this->createTestLiveComponent($name, $data, $client), $client);

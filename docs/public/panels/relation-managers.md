@@ -124,7 +124,7 @@ The new tag shows only in the response that created it, since a frame keeps no w
 
 | Method | What it does |
 | --- | --- |
-| `infolist()` | Shapes the View modal of a related-records page after `form()`, as [Resources](resources.md#building-the-view-modals-infolist) explains |
+| `infolist()` | Shapes the View modal after `form()`, as [Resources](resources.md#building-the-view-modals-infolist) explains |
 
 ## Setting the title
 
@@ -238,7 +238,7 @@ The preview frames the edit page of the first author, Ada Lovelace.
 `$relatedResource` names the resource of the related records, such as the resource of the tags, and `getRelatedResource()` returns it from code.
 `$relationship` stays required.
 The resource must be a service, which Symfony's default service configuration makes of every class under `src/`.
-The manager then takes `form()` from the resource, and a related-records page also takes `infolist()`.
+The manager and a related-records page then take `form()` and `infolist()` from the resource.
 Its table starts from the resource's labels, record title and `table()`, so the resource's columns, filters and actions are the manager's.
 The manager's own `table()` runs after them.
 A Create, Edit or View action without a `url()` links to the resource's create, edit or view page when the resource registers it.

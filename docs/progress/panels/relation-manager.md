@@ -31,7 +31,7 @@ A manager is never routed to: the page that owns the record embeds it through sc
 | [`getComponentName()` / `getTemplate()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `$view` + Livewire's component-name registration | done | — | [diverges](#the-manager-stands-beside-the-resource-page-base-rather-than-under-it) |
 | [`DependencyInjection\Compiler\RelationManagerComponentPass`](../../../packages/panels/src/DependencyInjection/Compiler/RelationManagerComponentPass.php) | [`Panel/Concerns/HasComponents.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasComponents.php)'s Livewire registration | done | — | [diverges](#a-manager-must-carry-aslivecomponent-and-the-pass-enforces-it) · [semantics](page.md#a-decorated-page-swaps-the-behaviour-and-keeps-the-originals-name-route-and-props) |
 | [`makeTable()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) — the heading over the aliased `makeBaseRelationshipTable()` | `makeTable()` | done | — | [semantics](#the-relationship-is-seeded-in-maketable-and-table-is-never-redeclared) · [diverges](#the-deprecated-label-statics-do-not-port) |
-| [`getDefaultActionSchemaResolver()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | the same | done | — | [semantics](#the-view-arm-shares-the-form-builder-because-viewaction-disables-its-own-schema) · [diverges](#the-defaultform-two-column-wrapper-does-not-port) · [manage-related-records.md](manage-related-records.md#the-schema-resolver-is-the-hosts-not-the-tiers) |
+| [`getDefaultActionSchemaResolver()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | the same | done | — | [diverges](#the-defaultform-two-column-wrapper-does-not-port) · [manage-related-records.md](manage-related-records.md#the-schema-resolver-is-the-hosts-not-the-tiers) |
 | [`getDefaultActionRelationship()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | [`Concerns/InteractsWithActions::getDefaultActionRelationship()`](../../../vendor/filament/actions/src/Concerns/InteractsWithActions.php), inherited as `null` | done | — | [diverges](#the-manager-answers-the-hosts-relationship-hook-where-filaments-leaves-it-null) |
 | [`schemas()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | no counterpart — Livewire has no schema-discovery list | done | — | — |
 | [`getDefaultTestingSchemaName()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | [`schemas/Concerns/InteractsWithSchemas::getDefaultTestingSchemaName()`](../../../vendor/filament/schemas/src/Concerns/InteractsWithSchemas.php), inherited | done | — | [diverges](#the-managers-testing-helpers-default-to-its-form-where-filaments-default-to-its-table-filters-form) |
@@ -94,12 +94,6 @@ The idiom is the one [`Pages\Page::getHumanizedClassBasename()`](page.md) uses o
 `HasTable::getTable()` is `$this->table($this->makeTable())`: the subclass hook is applied by the *caller*, once.
 So the relationship seed goes in `makeTable()`, which is what the base overrides; redeclaring `table()` on the base to wrap `makeTable()` would run a subclass's hook twice and duplicate every query scope, column and action it adds.
 Subclasses override `table()` exactly as on every other table host, and the single application is pinned.
-
-### The view arm shares the form builder because `ViewAction` disables its own schema
-
-`getDefaultActionSchemaResolver()` answers `form(...)` for `CreateAction`, `EditAction` **and** `ViewAction`.
-Filament's view arm wraps the form in `defaultInfolist()`/`infolist()`; ours has no infolist tier to wrap it in (infolists is a placeholder package), and the shipped [`ViewAction`](../actions/view-action.md) calls `disabledSchema()` in its `setUp()`, so the read-only rendering is the action's doing rather than the resolver's.
-When infolists land, the arm splits.
 
 ### A delete on a manager redirects nowhere
 

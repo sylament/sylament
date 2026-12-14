@@ -299,7 +299,7 @@ The example identifies a tag by its unique `name`, so the URL of the edit page o
 An infolist is the read-only schema of the View action's modal, and `infolist()` receives it and returns it.
 The schema already holds the components of `form()`, so by default the modal shows the form's fields, which the View action disables.
 Return other components to show other values.
-The list page and the edit page give their View action this schema.
+The list page, the edit page, a relation manager and a related-records page give their View action this schema.
 Each row's View link opens a modal that shows the title and the views of a post, though the form also holds a status.
 
 <Example name="panels/resources/infolist" page="index" />

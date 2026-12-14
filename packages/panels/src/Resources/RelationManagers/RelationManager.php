@@ -22,6 +22,7 @@ use Sylament\Schemas\Components\Tabs\Tab;
 use Sylament\Schemas\Concerns\HasSchemas;
 use Sylament\Schemas\Contracts\HasRenderHookScopes;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
+use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\Relationship;
 use Sylament\Support\Concerns\HasTranslator;
 use Sylament\Support\Enums\IconPosition;
@@ -244,7 +245,8 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
     public function getDefaultActionSchemaResolver(Action $action): ?Closure
     {
         return match (true) {
-            $action instanceof CreateAction, $action instanceof EditAction, $action instanceof ViewAction => $this->form(...),
+            $action instanceof CreateAction, $action instanceof EditAction => $this->form(...),
+            $action instanceof ViewAction => fn(Schema $schema): Schema => $this->infolist($this->form($schema)),
             default => null,
         };
     }

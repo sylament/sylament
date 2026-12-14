@@ -14,6 +14,7 @@ use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Entity\Terrace;
 use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
+use Sylament\Tests\Fixtures\Panels\Resources\GardenSeedlingResource;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditAllotment;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditObservatory;
@@ -219,6 +220,15 @@ describe('its actions', function (): void {
 
         expect($modal->attr('value'))->toBe('Kale')
             ->and($modal->attr('disabled'))->not->toBeNull();
+    });
+
+    it("views a record through its related resource's infolist over its form", function (): void {
+        $tester = $this->createLiveComponent(LinkedSeedlingsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class, 'panelId' => 'nested'])->mountAction(TestAction::make('view')->table($this->kale));
+
+        $modal = $tester->render()->crawler()->filter(SupportSelectors::OPEN_MODAL);
+
+        expect($modal->filter(FormsSelectors::INPUT)->attr('value'))->toBe('Kale')
+            ->and($modal->text())->toContain(GardenSeedlingResource::VIEW_NOTE);
     });
 
     it('deletes a row and stays where it is', function (): void {

@@ -14,6 +14,7 @@ use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\CompanionHerb;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditActionedHerb;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditLoggedHerb;
+use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditRecordReadTitleHerb;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditRetitledHerb;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListVariantHerbs;
 
@@ -52,6 +53,7 @@ final class VariantHerbResource extends Resource
             'index' => ListVariantHerbs::route('/'),
             'logged' => EditLoggedHerb::route('/{record}/logged'),
             'retitled' => EditRetitledHerb::route('/{record}/retitled'),
+            'misread' => EditRecordReadTitleHerb::route('/{record}/misread'),
             'actioned' => EditActionedHerb::route('/{record}/actioned'),
         ];
     }

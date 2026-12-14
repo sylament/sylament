@@ -62,7 +62,8 @@ Reading the raw property rather than `getRecord()` is also what keeps `hasRecord
 
 ### The resolution is lazy, scoped and re-run every request
 
-`getRecord()` resolves the key through the resource's `resolveRecordRouteBinding($key, $this->getParentRecordScope())` and memoizes on `$resolvedRecord` for the request — a blank key, a key matching nothing and a key **malformed for the record class** all throw `NotFoundHttpException`, which [`PageController` unwraps out of Twig's render error](routing.md#a-mount-time-http-exception-is-unwrapped-from-twigs-render-error) into a real 404.
+`getRecord()` resolves the key through the resource's `resolveRecordRouteBinding($key, $this->getParentRecordScope())` and memoizes on `$resolvedRecord` for the request — a key matching nothing and a key **malformed for the record class** throw `NotFoundHttpException`, which [`PageController` unwraps out of Twig's render error](routing.md#a-mount-time-http-exception-is-unwrapped-from-twigs-render-error) into a real 404.
+A blank key is no visitor's mistake: the page is read before it mounts, so `getRecord()` throws a `LogicException` naming the page and pointing at `getRecordTitle()` and `hasRecord()`.
 The scope is null for a page whose resource nests under nothing, so a plain resource page resolves unscoped, by its key alone.
 
 Laziness is what makes the prop safe on the wire: nothing is resolved at dehydration time, and the next request re-resolves the key it was handed — through the parent scope again — rather than trusting anything the previous render decided.

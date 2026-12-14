@@ -260,7 +260,7 @@ Four things the shape depends on:
 - **`InteractsWithRecord` is composable on a resource page only.**
   It reaches `getResourceInstance()` for the scoped binding, which a plain `Pages\Page` does not have.
 - **`getRecordTitle()` is the only pre-mount-safe title reader.**
-  `PageController` reads `getTitle()` off an **un-mounted** page for the document `<title>`, so a `getTitle()` override that calls `getRecord()` 404s every GET of the page, [the trap the edit page's own guard exists for](edit-record.md#the-document-title-of-an-edit-page-carries-the-record-label-not-the-record-title).
+  `PageController` reads `getTitle()` off an **un-mounted** page for the document `<title>`, so a `getTitle()` override that calls `getRecord()` fails every GET of the page with a `LogicException`, [the trap the edit page's own guard exists for](edit-record.md#the-document-title-of-an-edit-page-carries-the-record-label-not-the-record-title).
 - **The body is either a `content()` override or a child template.**
   On the template route the page's template extends the base chrome and fills `{% block page_content %}` with markup that reads `this.getRecord`.
 

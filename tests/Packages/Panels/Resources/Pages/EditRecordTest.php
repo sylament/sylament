@@ -23,6 +23,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditLoggedHerb;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditObservatory;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditOrderLine;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditPottedPlant;
+use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditRecordReadTitleHerb;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditRetitledHerb;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditSheetedBinder;
 use Sylament\Tests\Fixtures\Panels\Resources\VariantHerbResource;
@@ -134,6 +135,13 @@ it('shows a title and a crumb of its own', function (): void {
     expect($page->filter(Selectors::DOCUMENT_TITLE)->text())->toStartWith('Tend the herb')
         ->and($page)->toContainElement(Selectors::PAGE_HEADING, 'Tend the herb')
         ->and($page)->toContainElement(SupportSelectors::CURRENT_BREADCRUMB, 'Tend');
+});
+
+it('refuses a title that reads the record before the page mounts, naming the page and the way to read it', function (): void {
+    $this->seed($herb = new CompanionHerb('Mint', 'Mentha'));
+
+    expect(fn() => $this->visit("/edit-shapes/variant-herbs/{$herb->id}/misread"))
+        ->toThrow(LogicException::class, sprintf('The page [%s] has no record yet: it is read before it mounts', EditRecordReadTitleHerb::class));
 });
 
 describe('its form', function (): void {

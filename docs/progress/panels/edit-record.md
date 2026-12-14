@@ -140,7 +140,7 @@ Ours shows `Edit Article` in the browser tab while the page's own `<h1>` shows `
 `InteractsWithRecord::getRecordTitle()` guards on exactly that and answers the resource's title-case record label instead; `getDefaultActionRecord()` and `getMountedActionSchemaRecord()` carry the same guard.
 
 The guard is not cosmetic.
-Without it, `getTitle()` on an un-mounted page calls `getRecord()`, which finds a null key and throws `NotFoundHttpException` — so **every** edit-page GET would answer 404.
+Without it, `getTitle()` on an un-mounted page calls `getRecord()`, which finds a null key and throws a `LogicException` naming the page and the way to read the record — so **every** edit-page GET would fail, where a 404 would blame the visitor.
 
 Revisit when `PageController` can mount the component before reading its title.
 It cannot: mounting happens inside `{{ component(componentName, componentProps) }}` during the Twig render, and the title is needed to build the document that contains it.

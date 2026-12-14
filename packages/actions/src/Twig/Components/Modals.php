@@ -32,7 +32,7 @@ class Modals
     }
 
     /**
-     * Resolves the host and marks it as rendered here rather than in the template, so an application template that replaces `Modals/index.html.twig` keeps the mark.
+     * Resolves the host and marks it as having rendered its action modals.
      */
     public function getLiveComponent(): InteractsWithActions
     {

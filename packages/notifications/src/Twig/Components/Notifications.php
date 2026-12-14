@@ -21,8 +21,10 @@ class Notifications
 
     public static VerticalAlignment $verticalAlignment = VerticalAlignment::Start;
 
+    /** @internal the tag's alignment prop, which wins over the static */
     protected ?Alignment $alignmentOverride = null;
 
+    /** @internal the tag's vertical alignment prop, which wins over the static */
     protected ?VerticalAlignment $verticalAlignmentOverride = null;
 
     public function __construct(

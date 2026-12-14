@@ -100,12 +100,24 @@
     @starting-style {
         translate: -3rem 0;
     }
+
+    @variant rtl {
+        @starting-style {
+            translate: 3rem 0;
+        }
+    }
 }
 
 .sy-no.sy-align-end .sy-no-notification,
 .sy-no.sy-align-right .sy-no-notification {
     @starting-style {
         translate: 3rem 0;
+    }
+
+    @variant rtl {
+        @starting-style {
+            translate: -3rem 0;
+        }
     }
 }
 

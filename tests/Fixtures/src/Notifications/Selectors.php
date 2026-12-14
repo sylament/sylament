@@ -22,6 +22,10 @@ final class Selectors
 
     public const string TOAST_HANDLING_ACTION_CLICKS = self::TOAST . '[data-action~="click->sylament--notifications--notification#handleActionClick"]';
 
+    public const string TOAST_PAUSING_ON_HOVER = self::TOAST . '[data-action~="mouseenter->sylament--notifications--notification#pause"]';
+
+    public const string TOAST_RESUMING_ON_LEAVE = self::TOAST . '[data-action~="mouseleave->sylament--notifications--notification#resume"]';
+
     public const string DURATION = 'data-sylament--notifications--notification-duration-value';
 
     public const string TITLE = self::TOAST . ' h3';

@@ -88,7 +88,7 @@ The closure only sends the notification, where an application schedules the post
 ## Making a notification persistent
 
 `persistent()` keeps a notification on the page until the user closes it with its close button.
-Without it, a notification closes itself after six seconds, and one whose time runs out under the pointer closes when the pointer leaves.
+Without it, a notification closes itself after six seconds, and its time stops while the pointer is over it.
 The example sends an Export ready notification that stays until the user clicks its close button.
 
 <Example name="notifications/notification/persistent" />

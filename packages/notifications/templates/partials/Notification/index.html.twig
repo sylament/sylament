@@ -24,7 +24,9 @@
 {% set toastStimulus = stimulus_controller(toastController, {
     duration: duration == 'persistent' ? 0 : duration,
 })
-    |stimulus_action(toastController, 'handleActionClick', 'click') %}
+    |stimulus_action(toastController, 'handleActionClick', 'click')
+    |stimulus_action(toastController, 'pause', 'mouseenter', {reason: 'hover'})
+    |stimulus_action(toastController, 'resume', 'mouseleave', {reason: 'hover'}) %}
 
 <div
     {{ sy_attrs({

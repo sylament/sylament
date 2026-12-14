@@ -44,3 +44,12 @@ it('hands a toast sent while the host renders to the next response', function ()
     expect($this->deliveredToasts($tester))->not->toContainElement(Selectors::TOAST)
         ->and($this->deliveredToasts($tester->refresh()))->toContainElement(Selectors::TITLE, 'Rendered');
 });
+
+it('hands a live toast to the event whether or not a stack listens, and leaves no copy for the next page', function (): void {
+    $client = $this::getContainer()->get('test.client');
+    $tester = $this->createLiveComponent(NotifyingHost::class, client: $client)->call('save');
+
+    expect($this->deliveredToasts($tester)->filter(Selectors::TITLE)->each(fn(Crawler $title): string => $title->text()))->toBe(['Saved', 'Synced'])
+        ->and($client->getRequest()->getSession()->getFlashBag()->peek(SessionNotifications::FLASH_KEY))->toBe([])
+        ->and($this->visit(NotificationsPageController::URL, client: $client)->filter(Selectors::STACK . ' ' . Selectors::TITLE)->each(fn(Crawler $title): string => $title->text()))->toBe(['Welcome']);
+});

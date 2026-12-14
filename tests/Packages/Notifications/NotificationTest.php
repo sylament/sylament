@@ -84,6 +84,14 @@ it('delivers only the visible actions and groups of a sent toast', function (): 
         ->not->toContainElement('a[href="/muted"]');
 });
 
+it("stops a toast's time while the pointer is over it", function (): void {
+    $toast = $this->renderViewComponent(Notification::make()->title('Saved'));
+
+    expect($toast)
+        ->toContainElement(Selectors::TOAST_PAUSING_ON_HOVER)
+        ->toContainElement(Selectors::TOAST_RESUMING_ON_LEAVE);
+});
+
 it('drops a flashed value it cannot type and delivers the rest of the toast', function (): void {
     $this->startSessionRequest()->getFlashBag()->add(SessionNotifications::FLASH_KEY, [
         'title' => ['Saved'],

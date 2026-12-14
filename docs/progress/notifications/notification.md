@@ -92,7 +92,7 @@ Closing a toast by id from JavaScript, Filament's `close-notification` window ev
 ### The toast markup is missing the date and inline arms
 
 `toEmbeddedHtml()` renders the icon, the title, the body, the actions and the close button, which the port renders too, plus two things it does not: a `<time class="fi-no-notification-date">` element when `getDate()` is filled, and an `fi-inline` class that switches the whole toast from a floating card to a list row (the database-notifications modal renders its stored notifications inline).
-Both are the markup half of the `date()` and `inline()` rows and land with them; the stylesheet mirrors the same two gaps, carrying no `.sy-no-notification-date` rule and no `&:not(.sy-inline)` split.
+Both are the markup half of the `date()` and `inline()` rows and land with them, and the inline arm keeps Filament's wait-at-expiry logic over a hovered row when it arrives with the database panel; the stylesheet mirrors the same two gaps, carrying no `.sy-no-notification-date` rule and no `&:not(.sy-inline)` split.
 The notification **id**, which Filament's root carries in `wire:key`, in the `close-notification` listener and in the Alpine data object, is the third, tracked by [its own **todo** row](#closing-a-toast-by-id-needs-the-id-in-the-markup).
 The actions container renders, and it carries a rule of its own: [why it is not the `sy-ac` Filament would reuse](#the-actions-row-is-styled-by-its-own-class-where-filament-reuses-the-cross-package-fi-ac).
 
@@ -122,7 +122,7 @@ The event keeps Filament's name `close-notification` behind the [`sy:` prefix](.
 ### `markAsRead()` and `markAsUnread()` belong to the database panel
 
 Filament's Alpine `notificationComponent` carries more than the transition and FLIP machinery that the [transition divergence](#the-toast-trades-alpines-transition-classes-for-css-and-a-stimulus-controller) replaces wholesale.
-[`notification_controller.ts`](../../../packages/notifications/assets/src/controllers/notification_controller.ts) ports the auto-dismiss timer, a hover wait (at expiry over a hovered toast, wait for `mouseleave`), `close()` and `handleActionClick()`; the keyboard and focus behaviours are [a gap of their own](#the-toast-does-not-pause-on-focus-or-close-on-escape).
+[`notification_controller.ts`](../../../packages/notifications/assets/src/controllers/notification_controller.ts) ports the auto-dismiss timer, a hover pause, `close()` and `handleActionClick()`; the keyboard and focus behaviours are [a gap of their own](#the-toast-does-not-pause-on-focus-or-close-on-escape).
 `markAsRead()` and `markAsUnread()` dispatch `markedNotificationAsRead` / `markedNotificationAsUnread` window events that only the `DatabaseNotifications` Livewire component listens for, and nothing in the port listens for them.
 
 **Next step:** port both with the database-notifications panel, in the same change that gives them a listener.
@@ -130,7 +130,7 @@ Filament's Alpine `notificationComponent` carries more than the transition and F
 ### The toast does not pause on focus or close on Escape
 
 Filament pauses a toast's timer while focus is inside it (`handleFocusIn` / `handleFocusOut`, beside its hover pause), and closes it on Escape through `dismiss()`, which returns focus to the element that held it before the toast took it.
-The port's controller pauses only by waiting for `mouseleave` at expiry, binds no key, and restores no focus, so a keyboard user can lose a toast while reading it and cannot dismiss it from the keyboard but by its close button.
+The port's controller pauses on hover only, binds no key, and restores no focus, so a keyboard user can lose a toast while reading it and cannot dismiss it from the keyboard but by its close button.
 Porting it is the two focus handlers, an Escape action and the focus origin the controller records.
 
 ### `date()` and `inline()` arrive with the database-notifications panel

@@ -70,6 +70,7 @@ Two things drain `sylament.notifications`: this component's `getFlashed()` on a 
 Both call the same [`SessionNotifications::pull()`](../../../packages/notifications/src/Delivery/SessionNotifications.php), which is a flash-bag `get()` — it empties the bag as it reads.
 So whichever runs first in a given request takes everything, and any later reader finds nothing: several live components rendering in one batched request produce one delivery, not one per component, and a page load that renders the stack twice renders the toasts once.
 Filament reaches the same outcome because its mailbox's `pull()` consumes the entries it returns, and keys a Livewire response's entries by batch for the stack's follow-up pull; here it falls out of the flash bag's own semantics, with no batch to keep in sync.
+A live notification reaches only the first connected stack, as Filament pulls through one host, so two tags show it once on a live request as on a page load.
 
 ## Divergences
 

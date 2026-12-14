@@ -11,7 +11,7 @@ owns:
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [Reordering — `$isTableReordering` / `toggleTableReordering()` / `isTableReordering()` / `reorderTable()`](../../../packages/tables/src/Concerns/CanReorderRecords.php) | [`Concerns\CanReorderRecords`](../../../vendor/filament/tables/src/Concerns/CanReorderRecords.php) | done | — | [semantics](#reordertable-is-gated-by-reorderable-never-by-the-reorder-mode) · [semantics](#a-refused-key-leaves-a-gap-in-the-numbering-and-a-smuggled-one-does-not) · [diverges](#the-reorder-write-is-a-unit-of-work-flush-not-one-mass-case-update) · [table.md](table.md#the-drag-control-mounts-per-mode-where-vendors-instance-outlives-every-render) |
+| [Reordering — `$isTableReordering` / `toggleTableReordering()` / `isTableReordering()` / `reorderTable()`](../../../packages/tables/src/Concerns/CanReorderRecords.php) | [`Concerns\CanReorderRecords`](../../../vendor/filament/tables/src/Concerns/CanReorderRecords.php) | done | — | [semantics](#reordertable-is-gated-by-reorderable-never-by-the-reorder-mode) · [semantics](#a-refused-key-takes-no-position-and-a-smuggled-one-is-dropped-before-the-lookup) · [diverges](#a-drag-reassigns-the-moved-rows-own-positions-where-filament-numbers-them-from-1) · [diverges](#the-reorder-write-is-a-unit-of-work-flush-not-one-mass-case-update) · [table.md](table.md#the-drag-control-mounts-per-mode-where-vendors-instance-outlives-every-render) |
 | [`moveTableRecord()` — the one-step keyboard move](../../../packages/tables/src/Concerns/CanReorderRecords.php) | [`Concerns\CanReorderRecords`](../../../vendor/filament/tables/src/Concerns/CanReorderRecords.php) | done | — | [semantics](#movetablerecord-asks-the-reorder-mode-and-moves-only-among-the-listed-records) · [table.md](table.md#the-reorder-cell-names-its-hooks-for-any-list-and-ids-its-description-by-the-encoded-key) |
 | `makeTableReorderColumnExpression()` — the mass `CASE` expression | [`Concerns\CanReorderRecords`](../../../vendor/filament/tables/src/Concerns/CanReorderRecords.php) | skipped | — | [diverges](#the-reorder-write-is-a-unit-of-work-flush-not-one-mass-case-update) |
 | `reorderTable()`'s `BelongsToMany` pivot-column arm | [`Concerns\CanReorderRecords`](../../../vendor/filament/tables/src/Concerns/CanReorderRecords.php) | skipped | — | [diverges](#the-pivot-column-arm-is-not-ported-because-a-join-table-with-a-position-is-an-entity) |
@@ -28,15 +28,14 @@ Adding the mode to the gate would buy nothing an attacker could not get by calli
 
 The flag is re-gated from the other direction: `isTableReordering()` answers `$this->getTable()->isReorderable() && $this->isTableReordering`, as Filament's does, so a mode left standing on a table that has lost its reorder column reports false and every branch reading it (the handle column, the drag mount, the suppressed sort headers, the emptied action sets) goes back to normal without a write.
 
-### A refused key leaves a gap in the numbering, and a smuggled one does not
+### A refused key takes no position, and a smuggled one is dropped before the lookup
 
-`reorderTable()` numbers by array position, `$index + 1` over the submitted order, reversed first when `getReorderDirection()` is `desc`, and the two ways a key can fail to produce a record land on opposite sides of that numbering.
+`reorderTable()` writes positions only to the records the table's query answers for, in the order posted, reversed first when `getReorderDirection()` is `desc`, and the two ways a key can fail to produce a record are both dropped before any position is read.
 
-A key the **query does not answer for** (deleted after the drag, filtered out by a `modifyQueryUsing()` scope, or simply invented) is skipped inside the loop, so its slot is consumed and the positions either side of it differ by two.
-Filament's mass `CASE` update behaves identically for the same reason: its `WHEN` arms are built from `$recordIndex + 1` over the same array, and the arm for a key with no row matches nothing.
-A gap is therefore parity, not a defect, and reordering is position-ordered rather than position-contiguous by design: the next drag renumbers from 1 regardless.
+A key the **query does not answer for** (deleted after the drag, filtered out by a `modifyQueryUsing()` scope, or simply invented) is dropped from the order, so it takes no position and leaves no gap among the records either side of it.
+Filament's mass `CASE` update numbers the posted array by `$recordIndex + 1`, so the arm for a key with no row matches nothing and its number is lost; [the reassignment](#a-drag-reassigns-the-moved-rows-own-positions-where-filament-numbers-them-from-1) is why ours has no such number to lose.
 
-A key that is **not a printable scalar** never reaches the loop: the bag is filtered (`is_scalar($key) && ! is_bool($key)`) and `array_values()`-compacted *before* numbering, so a smuggled array or object shifts every later key up one and leaves no gap.
+A key that is **not a printable scalar** never reaches the lookup: the bag is filtered (`is_scalar($key) && ! is_bool($key)`) and `array_values()`-compacted first, so a smuggled array or object is gone before the query runs.
 That compaction is ours (vendor hands `$order` straight to `$connection->escape()`), and it is the shape the `#[LiveArg] array $order` edge needs, because the keys are client-supplied.
 
 ### `moveTableRecord()` asks the reorder mode, and moves only among the listed records
@@ -48,6 +47,20 @@ The listed records are the current page when `paginatedWhileReordering()` is on 
 Filament passes the moved key on as `reorderTable()`'s second argument, which reads it nowhere; the port's `reorderTable()` takes the order alone, as the divergence below records.
 
 ## Divergences
+
+### A drag reassigns the moved rows' own positions, where Filament numbers them from 1
+
+Filament writes `$recordIndex + 1` to each posted key, so a drag always numbers the posted rows from 1.
+The order carries the whole table only when it is unpaginated and unfiltered: on page 2 of a `paginatedWhileReordering()` table, under a search or under a filter it carries the listed rows alone, and numbering them from 1 ties them with the positions of the rows the drag did not list.
+Filament shares that defect.
+
+Ours reads the positions the resolved records already hold, sorts them ascending and hands them out in the posted order, so the moved rows swap among the slots they occupied and the rows the order leaves out keep their position.
+Page 2 holding Cherry=3 and Date=4, dragged to Date then Cherry, writes Date=3 and Cherry=4.
+A search for `Ap` over Apple=1, Bramble=2 and Apricot=3, dragged to Apricot then Apple, writes Apricot=1 and Apple=3, and Bramble keeps 2.
+A `desc` table reverses the posted order first, so the highest position goes to the first listed row.
+
+Where a listed row's position is null, or two of them tie, there are no distinct slots to swap, so the rows are numbered from 1 in the posted order, as Filament numbers them; that is the first drag of a table whose positions have never been written.
+`moveTableRecord()` writes its swapped order through `reorderTable()`, so a move button under a search or filter swaps the same slots.
 
 ### The reorder write is a unit-of-work flush, not one mass `CASE` update
 

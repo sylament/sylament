@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\ShelvedPreserve;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
@@ -9,6 +10,8 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\LockableReorderLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Sylament\Tests\Fixtures\Tables\SpotReorderablePreserveTable;
+use Sylament\Tests\Fixtures\Tables\SummarizedJarTable;
+use Symfony\Component\DomCrawler\Crawler;
 
 describe('the reorder mode', function (): void {
     it('lists every row on one page while reordering, and pages again once done', function (): void {
@@ -51,7 +54,7 @@ describe('the reorder mode', function (): void {
 });
 
 describe('reorderTable()', function (): void {
-    it('numbers the records by their place in the order, handing the order to its before and after hooks, the reorder mode off, and lists them in it', function (): void {
+    it('gives the posted records their positions by their place in the order, handing the order to its before and after hooks, the reorder mode off, and lists them in it', function (): void {
         $this->seed($apple = new LarderJar('Apple', position: 1), $banana = new LarderJar('Banana', position: 2), $cherry = new LarderJar('Cherry', position: 3));
         $order = [(string) $cherry->id, (string) $apple->id, (string) $banana->id];
 
@@ -65,16 +68,67 @@ describe('reorderTable()', function (): void {
             ->and($this->reload($banana)->position)->toBe(3);
     });
 
-    it('numbers a descending table from the end of the order', function (): void {
-        $this->seed($apple = new LarderJar('Apple', position: 1), $banana = new LarderJar('Banana', position: 2), $cherry = new LarderJar('Cherry', position: 3));
+    it("reads a descending table's order from the end", function (): void {
+        $this->seed($apple = new LarderJar('Apple', position: 1), $banana = new LarderJar('Banana', position: 2), $cherry = new LarderJar('Cherry', position: 3), $date = new LarderJar('Date', position: 4));
 
         $this->createLiveComponent(LockableReorderLarderJarTable::class, ['variants' => ['desc']])
-            ->call('reorderTable', ['order' => [(string) $cherry->id, (string) $apple->id, (string) $banana->id]]);
+            ->call('reorderTable', ['order' => [(string) $apple->id, (string) $cherry->id]]);
 
-        expect($this->reload($banana)->position)->toBe(1)
-            ->and($this->reload($apple)->position)->toBe(2)
-            ->and($this->reload($cherry)->position)->toBe(3);
+        expect($this->reload($cherry)->position)->toBe(1)
+            ->and($this->reload($banana)->position)->toBe(2)
+            ->and($this->reload($apple)->position)->toBe(3)
+            ->and($this->reload($date)->position)->toBe(4);
     });
+
+    it('reorders the positions the posted records hold among them, so the records it does not list keep their place', function (array $variants, ?string $search, array $labels): void {
+        $this->seed(
+            $apple = new LarderJar('Apple', seal: JarSeal::Wax, position: 1),
+            $bramble = new LarderJar('Bramble', position: 2),
+            $cherry = new LarderJar('Cherry', seal: JarSeal::Wax, position: 3),
+            $date = new LarderJar('Date', position: 4),
+        );
+        $jars = ['Apple' => $apple, 'Bramble' => $bramble, 'Cherry' => $cherry, 'Date' => $date];
+
+        $tester = $this->createLiveComponent(LockableReorderLarderJarTable::class, ['variants' => $variants])->call('toggleTableReordering');
+        $tester = $search === 'sealed' ? $tester->filterTable('sealed') : $tester->call('gotoTablePage', ['page' => 2]);
+        $listed = $tester->render()->crawler()->filter(Selectors::ROW . SupportSelectors::SORTABLE_ITEM)->each(static fn(Crawler $row): ?string => $row->attr('data-sortable-item'));
+
+        $tester->call('reorderTable', ['order' => array_reverse($listed)]);
+
+        expect(array_map(fn(string $label): int => $this->reload($jars[$label])->position, array_keys($jars)))->toBe($labels);
+    })->with([
+        'the second page' => [['paginatedWhileReordering'], null, [1, 2, 4, 3]],
+        'a filter' => [['filtered'], 'sealed', [3, 2, 1, 4]],
+    ]);
+
+    it('reorders the positions of the records a search lists among them', function (): void {
+        $this->seed($apple = new LarderJar('Apple', position: 1), $bramble = new LarderJar('Bramble', position: 2), $apricot = new LarderJar('Apricot', position: 3));
+
+        $tester = $this->createLiveComponent(SummarizedJarTable::class, ['variants' => ['reorderable', 'unsummarized']])
+            ->searchTable('Ap')
+            ->call('toggleTableReordering');
+        $listed = $tester->render()->crawler()->filter(Selectors::ROW . SupportSelectors::SORTABLE_ITEM)->each(static fn(Crawler $row): ?string => $row->attr('data-sortable-item'));
+
+        $tester->call('reorderTable', ['order' => array_reverse($listed)]);
+
+        expect($this->reload($apricot)->position)->toBe(1)
+            ->and($this->reload($bramble)->position)->toBe(2)
+            ->and($this->reload($apple)->position)->toBe(3);
+    });
+
+    it('numbers the posted records from 1 when their positions are null or tie', function (array $positions): void {
+        $this->seed($apricot = new ShelvedPreserve('Apricot', position: $positions[0]), $blackcurrant = new ShelvedPreserve('Blackcurrant', position: $positions[1]));
+
+        $this->createLiveComponent(SpotReorderablePreserveTable::class)
+            ->call('reorderTable', ['order' => [(string) $blackcurrant->id, (string) $apricot->id]]);
+
+        expect($this->reload($blackcurrant)->spot->position)->toBe(1)
+            ->and($this->reload($apricot)->spot->position)->toBe(2);
+    })->with([
+        'null' => [[null, null]],
+        'one null' => [[null, 5]],
+        'tied' => [[3, 3]],
+    ]);
 
     it('writes the order as one transaction of an update per record', function (): void {
         $this->seed($apple = new LarderJar('Apple', position: 1), $banana = new LarderJar('Banana', position: 2), $cherry = new LarderJar('Cherry', position: 3));
@@ -92,21 +146,21 @@ describe('reorderTable()', function (): void {
             ->toBe(array_fill(0, 3, 'UPDATE LarderJar '));
     });
 
-    it('leaves a gap for a key the query does not answer for, and none for a value that is no key', function (): void {
-        $this->seed($apple = new LarderJar('Apple'), $banana = new LarderJar('Banana'), $spare = new LarderJar('Spare', position: 9));
+    it('gives no position to a key the query does not answer for, nor to a value that is no key', function (): void {
+        $this->seed($apple = new LarderJar('Apple', position: 5), $banana = new LarderJar('Banana', position: 7), $spare = new LarderJar('Spare', position: 9));
 
         $this->createLiveComponent(LockableReorderLarderJarTable::class, ['variants' => ['scoped']])
-            ->call('reorderTable', ['order' => [(string) $apple->id, '99999', (string) $spare->id, (string) $banana->id]]);
+            ->call('reorderTable', ['order' => [(string) $banana->id, '99999', (string) $spare->id, (string) $apple->id]]);
 
-        expect($this->reload($apple)->position)->toBe(1)
+        expect($this->reload($banana)->position)->toBe(5)
             ->and($this->reload($spare)->position)->toBe(9)
-            ->and($this->reload($banana)->position)->toBe(4);
+            ->and($this->reload($apple)->position)->toBe(7);
 
         $this->createLiveComponent(LockableReorderLarderJarTable::class)
-            ->call('reorderTable', ['order' => [(string) $banana->id, ['smuggled'], (string) $apple->id]]);
+            ->call('reorderTable', ['order' => [(string) $apple->id, ['smuggled'], (string) $banana->id]]);
 
-        expect($this->reload($banana)->position)->toBe(1)
-            ->and($this->reload($apple)->position)->toBe(2);
+        expect($this->reload($apple)->position)->toBe(5)
+            ->and($this->reload($banana)->position)->toBe(7);
     });
 
     it('resolves an order too wide for one statement one chunk at a time', function (): void {
@@ -117,7 +171,7 @@ describe('reorderTable()', function (): void {
 
         expect(array_filter($this->statementsRun(), static fn(string $sql): bool => str_contains($sql, ' IN (')))->toHaveCount(2)
             ->and($this->reload($apple)->position)->toBe(1)
-            ->and($this->reload($banana)->position)->toBe(2001);
+            ->and($this->reload($banana)->position)->toBe(2);
     });
 
     it('writes a position its embeddable holds', function (): void {
@@ -152,6 +206,19 @@ describe('moveTableRecord()', function (): void {
         'up' => ['up', ['Banana', 'Apple', 'Cherry']],
         'down' => ['down', ['Apple', 'Cherry', 'Banana']],
     ]);
+
+    it('moves a record among the positions of the records a search lists', function (): void {
+        $this->seed($apple = new LarderJar('Apple', position: 1), $bramble = new LarderJar('Bramble', position: 2), $apricot = new LarderJar('Apricot', position: 3));
+
+        $this->createLiveComponent(SummarizedJarTable::class, ['variants' => ['reorderable', 'unsummarized']])
+            ->searchTable('Ap')
+            ->call('toggleTableReordering')
+            ->call('moveTableRecord', ['recordKey' => (string) $apricot->id, 'direction' => 'up']);
+
+        expect($this->reload($apricot)->position)->toBe(1)
+            ->and($this->reload($bramble)->position)->toBe(2)
+            ->and($this->reload($apple)->position)->toBe(3);
+    });
 
     it('writes nothing for a move past either end, outside the reorder mode, for a key the table does not list, or in a direction other than up or down', function (array $variants, bool $reordering, string $label, string $direction): void {
         $this->seed($apple = new LarderJar('Apple', position: 1), $banana = new LarderJar('Banana', position: 2), $spare = new LarderJar('Spare', position: 3));

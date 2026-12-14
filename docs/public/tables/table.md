@@ -129,8 +129,8 @@ The preview binds the table to the blog's posts, and a confirmed delete removes 
 ## Reordering the records
 
 `reorderable()` lets the user drag the rows into a new order.
-The table writes the position of each record, counting from 1, to the property you name.
-The property is the argument, and a table without one does not reorder.
+The first drag numbers the records from 1; a later drag reorders the positions the moved records already hold, so the records you do not see keep their place.
+The property that holds the position is the argument, and a table without one does not reorder.
 The write goes through the table's query, so reordering needs `query()` or `relationship()`, as [Records](records.md#listing-a-relationships-records) explains.
 A table of `records()` throws a `LogicException` when the user drops a row.
 A button in the toolbar switches reordering on and off.

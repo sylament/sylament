@@ -13,7 +13,7 @@ use Doctrine\ORM\Mapping as ORM;
 class PreserveSpot
 {
     public function __construct(
-        #[ORM\Column]
-        public int $position = 0,
+        #[ORM\Column(nullable: true)]
+        public ?int $position = 0,
     ) {}
 }

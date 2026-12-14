@@ -6,9 +6,12 @@ namespace Sylament\Tests\Fixtures\Tables;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Sylament\Schemas\Concerns\HasSchemas;
+use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tables\Concerns\HasTable;
 use Sylament\Tables\Contracts\InteractsWithTable;
+use Sylament\Tables\Filters\Filter;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
@@ -21,12 +24,13 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * is off, recording in the {@see HookLog} the order before and after each reorder as
  * `before <keys>` and `after <keys>`. Each variant configures one thing: the direction
  * (`desc`), the query (`scoped` leaves out the jar labelled `Spare`), the pages while
- * reordering (`paginatedWhileReordering`), and the rows (`arrayRecords` lists plain arrays).
+ * reordering (`paginatedWhileReordering`), the filters (`filtered` adds one that keeps the sealed jars), and the rows (`arrayRecords` lists plain arrays).
  */
 #[AsLiveComponent(name: 'Tables:LockableReorderLarderJarTable', template: '@Fixtures/tables/table.html.twig')]
-class LockableReorderLarderJarTable implements InteractsWithTable
+class LockableReorderLarderJarTable implements InteractsWithSchemas, InteractsWithTable
 {
     use DefaultActionTrait;
+    use HasSchemas;
     use HasTable;
 
     /**
@@ -42,6 +46,14 @@ class LockableReorderLarderJarTable implements InteractsWithTable
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
     ) {}
+
+    /**
+     * @return array<string>
+     */
+    public function schemas(): array
+    {
+        return [];
+    }
 
     public function table(Table $table): Table
     {
@@ -62,6 +74,9 @@ class LockableReorderLarderJarTable implements InteractsWithTable
                 TextColumn::make('label')->sortable(),
                 TextColumn::make('position'),
             ])
+            ->filters($this->has('filtered') ? [
+                Filter::make('sealed')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('jar.seal IS NOT NULL')),
+            ] : [])
             ->defaultSort('position')
             ->paginated([2])
             ->paginatedWhileReordering($this->has('paginatedWhileReordering'))

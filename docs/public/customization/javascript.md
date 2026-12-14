@@ -207,7 +207,7 @@ The example is a button that mounts the `publish` action of such a component, an
 | `groupTable()` | Groups the records by the group `group` names, `direction` being `asc` or `desc`. A blank group clears the grouping, and an unknown one changes nothing |
 | `loadTable()` | Loads the records of a table that has `lazyLoaded()`, as [Records](../tables/records.md#loading-the-records-lazily) explains |
 | `toggleTableReordering()` | Turns the reordering of a `reorderable()` table on or off, as [Table](../tables/table.md#reordering-the-records) explains |
-| `reorderTable()` | Hands the positions the records of the keys in `order` already hold out among them in that order, in reverse for a descending table, so the other records keep theirs; a null or tied position is numbered from 1 instead |
+| `reorderTable()` | Gives the records of the keys in `order` the positions they already hold, in that order, reversed for a descending table, so the other records keep theirs. When one of those positions is null or two tie, it numbers the records from 1 instead |
 | `moveTableRecord()` | Moves the record `recordKey` one step `up` or `down` while the table is reordering |
 | `resetTableSearch()` | Clears the search and returns to page 1 |
 | `resetTableColumnSearch()` | Clears the search of the column `column`, when that column is individually searchable |

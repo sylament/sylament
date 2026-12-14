@@ -34,7 +34,7 @@ So a `configureUsing()` made after boot, `Repeater::fake()` among them, lasts un
 
 A `configureUsing()` made before the kernel's first boot lands in the manager the container's service then returns, because the service's factory is `resolve()`.
 A cold container builds and warms its cache while the kernel boots, and `KernelTestCase::bootKernel()` then shuts that kernel down and boots a second one, so the first kernel's `shutdown()` would unset the manager with the registration in it.
-A kernel whose container initialised `cache_warmer` therefore puts the manager back to the registrations it held before that boot, the defaults that boot ran dropped and its request layer emptied, and leaves it as the static instance; the second boot adopts it and runs the defaults once.
+A kernel whose container initialised `cache_warmer` therefore puts the manager back to the registrations it held before that boot, the defaults that boot ran dropped and its request layer emptied, a remover a request registration returned before it retired as `reset()` retires one, and leaves it as the static instance; the second boot adopts it and runs the defaults once.
 Any other kernel unsets it, so a pre-boot registration, like one made after boot, lasts until the client's next reboot, on a cold container as on a warm one.
 
 ## Divergences

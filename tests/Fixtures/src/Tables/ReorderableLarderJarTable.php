@@ -23,7 +23,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * jar, a sortable label, a header and a record action, and a reorder trigger stamped
  * with the mode it opens; the hooks around a drag record the order they were handed.
  * The reorder column, its condition, its authorization and the record title attribute
- * are mount props.
+ * are mount props, and `reorderedAgain` calls `reorderable()` a second time with the
+ * column alone.
  */
 #[AsLiveComponent(name: 'Tables:ReorderableLarderJarTable', template: '@Fixtures/tables/table-with-modals.html.twig')]
 class ReorderableLarderJarTable implements InteractsWithActions, InteractsWithTable
@@ -42,6 +43,9 @@ class ReorderableLarderJarTable implements InteractsWithActions, InteractsWithTa
     public bool $reorderAuthorized = true;
 
     #[LiveProp]
+    public bool $reorderedAgain = false;
+
+    #[LiveProp]
     public ?string $recordTitleAttribute = null;
 
     public function __construct(
@@ -51,7 +55,7 @@ class ReorderableLarderJarTable implements InteractsWithActions, InteractsWithTa
 
     public function table(Table $table): Table
     {
-        return $table
+        $table
             ->query($this->entityManager->createQueryBuilder()->select('jar')->from(LarderJar::class, 'jar'))
             ->columns([
                 TextColumn::make('label')->sortable(),
@@ -60,7 +64,13 @@ class ReorderableLarderJarTable implements InteractsWithActions, InteractsWithTa
             ->recordUrl(static fn(LarderJar $record): string => "/jars/{$record->id}")
             ->recordTitleAttribute($this->recordTitleAttribute)
             ->reorderable($this->reorderColumn, condition: $this->reorderCondition)
-            ->authorizeReorder($this->reorderAuthorized)
+            ->authorizeReorder($this->reorderAuthorized);
+
+        if ($this->reorderedAgain) {
+            $table->reorderable($this->reorderColumn);
+        }
+
+        return $table
             ->reorderRecordsTriggerAction(static fn(Action $action, bool $isReordering): Action => $action->extraAttributes(['data-opens' => $isReordering ? 'browsing' : 'reordering']))
             ->beforeReordering(function (array $order): void {
                 $this->hookLog->record('before ' . implode(',', array_filter($order, is_string(...))));

@@ -55,6 +55,7 @@ it('offers no reordering, and opens no mode on request, until a column is named,
 })->with([
     'no column' => [['reorderColumn' => null]],
     'a false condition' => [['reorderCondition' => false]],
+    'a false condition a later call without one leaves standing' => [['reorderCondition' => false, 'reorderedAgain' => true]],
     'unauthorized' => [['reorderAuthorized' => false]],
 ]);
 

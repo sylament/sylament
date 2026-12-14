@@ -56,7 +56,7 @@ The example draws a gray square in place of the avatar that Katherine Johnson la
 
 `stacked()` makes the images of a list overlap one another.
 `overlap()` sets how far they overlap, in steps from 1 to 8, and 2 when you set none.
-`ring()` draws a ring around each image to separate it from the next, and takes 1, 2 or 4 as its width in pixels.
+`ring()` draws a ring around each image to separate it from the next, and takes a width from 0 to 8 in pixels, where 0 draws no ring.
 The ring is white, or dark gray in the dark theme.
 `overlap()` and `ring()` apply once the column is stacked.
 The example stacks the member images of two teams, listed with `records()`, which [Records](records.md#listing-records-from-outside-doctrine) explains.

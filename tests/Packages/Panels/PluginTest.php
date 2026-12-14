@@ -35,7 +35,7 @@ describe('get()', function (): void {
     it("answers the current panel's plugin on a panel page's GET and on its live requests", function (): void {
         $visited = $this->visit('/greeting-a/greeting-page');
 
-        $this::getContainer()->get('request_stack')->push(new Request(attributes: ['_sylament_panel' => 'greeting-a']));
+        $this::getContainer()->get('request_stack')->push(new Request(attributes: ['_sylament_panel' => 'greeting-b']));
 
         expect($visited)->toContainElement(SchemasSelectors::TEXT, 'Hello from A')
             ->and($this->createLiveComponent(GreetingPage::class, ['panelId' => 'greeting-b'])->refresh()->render()->crawler())->toContainElement(SchemasSelectors::TEXT, 'Hello from B');

@@ -159,7 +159,7 @@ A resource that overrides its `getEntityManager()` therefore changes where the p
 Both record pages instead declare `form(Schema): Schema` and `schemas(): ['form']`, so every read is `getSchema('form')` and the template says `sy_render_schema('form')`.
 
 That is Filament's name (its pages carry a `form` schema and a `@property-read Schema $form`), and it makes room for the schemas a record page grows (`infolist` on a view page).
-The narrowing of `schemas()` is not optional: the list is what the de/hydration hooks walk, so leaving the default in place would demand a `schema()` method the page does not have and throw `RuntimeException` on the first render, the same trap [`ListRecords::schemas()` returning `[]`](list-records.md) documents.
+The narrowing of `schemas()` is not optional: the list is what `getHydratedSchemaNames()` returns by default, and the de/hydration hooks walk it, so leaving the default in place would demand a `schema()` method the page does not have and throw `RuntimeException` on the first render, the same trap [`ListRecords::schemas()` returning `[]`](list-records.md) documents.
 
 The cost is that `HasSchemas::fill()`, the trait's convenience wrapper hardcoded to the default schema, is not usable on these pages; they call `$this->getSchema('form')->fill(…)` explicitly, which is what a multi-schema host does anyway.
 `fillForm()` calls it with no argument, so `fill(null)` hydrates with `applyDefaults: true` and every component's `default()` lands; there is no fill mutator, because Filament's create page has none either.

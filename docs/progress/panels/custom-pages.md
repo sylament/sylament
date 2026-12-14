@@ -120,7 +120,7 @@ The `partials/Page/` templates reach Twig only through the page's `getTemplate()
 `Pages\Page::schemas()` returns `[]`, and the page's `getHydratedSchemaNames()` adds `content` to it.
 `HasSchemas` reads that `@internal` method, rather than `schemas()`, in `getCachedSchemas()`, in the `#[PreDehydrate]` old-state pass and in `revalidateValidatedSchemas()`, so every live request builds `content`: a field's `afterStateUpdated()` hook in `content()` runs, and a refused validation of it survives the next request, with no `content` in the page's own list.
 Filament reaches the same result through `discoveredSchemaNames`, which names `content` once the page has rendered it ([why the port names it up front](../schemas/has-schemas.md#schema-discovery-is-explicit-via-schemas-not-reflection-based)).
-`getDefaultTestingSchemaName()` keeps reading `schemas()`, as [Page](page.md#a-page-tests-its-form-schema-by-default-else-its-content-whatever-it-declares) says.
+`HasSchemas::getDefaultTestingSchemaName()` keeps reading `schemas()`; a page's override reads neither list, as [Page](page.md#a-page-tests-its-form-schema-by-default-else-its-content-whatever-it-declares) says.
 
 The builder therefore runs on every live request of every page, a redirect that renders nothing included, so a `content()` stays cheap.
 [`EditRecord`](edit-record.md) lists only `form`, since the base adds `content` to it.

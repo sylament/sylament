@@ -167,7 +167,7 @@ A test of a plugin mounts a page that reads it, with the `panelId` of a panel th
 The panel's plugins then run `boot()`, as [Plugins](plugins.md#booting-the-plugin-on-each-request) explains.
 A page whose `content()` reads the plugin builds it when the test mounts the page, before any request.
 Push a `Request` onto the `request_stack` service first, with the panel's ID in its `_sylament_panel` attribute.
-Without `panelId`, the plugin finds no current panel, and the render fails with a `RuntimeError`.
+Without that request, mounting the page fails with a `LogicException`, whether or not the test passes `panelId`.
 Its message holds `App\Plugins\CommentsPlugin::get() found no current panel: it runs outside a panel request here (a console command, a live component of the application's own, a test's mount): pass the panel, App\Plugins\CommentsPlugin::get($panel).`
 With the ID of a panel that lacks the plugin, it fails with `Plugin [App\Plugins\CommentsPlugin] is not registered for panel [admin].`
 

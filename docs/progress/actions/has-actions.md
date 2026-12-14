@@ -497,6 +497,10 @@ The bulk variants keep their single action's default name (`delete`, `detach`, `
 Filament's `getMountedActionSchema()` calls `hasCachedSchema()` and `makeSchema()` unconditionally, so a host that does not also compose schemas' `InteractsWithSchemas` fails on an undefined method.
 Here [`getMountedActionSchema()`](../../../packages/actions/src/Concerns/HasActions.php) on a host that is not an `InteractsWithSchemas` probes the action against a detached `Schema::make()`: a schema-bearing action throws a `LogicException` naming the missing contract and trait, and a schema-less action mounts normally.
 
+Every site of [`HasActions`](../../../packages/actions/src/Concerns/HasActions.php) that touches schemas reaches the host through the private `getActionsSchemaHostOrNull()`, which answers `$this` typed as `InteractsWithSchemas` or null, and calls the schema methods on that value, never on `$this` after an inline `$this instanceof InteractsWithSchemas`.
+PHPStan analyses a trait in the context of every class that uses it, and on a final host that lacks the contract the inline test is a constant, so it reads the rest of the method as `mixed` and reports every call after it.
+The guards on `InteractsWithTable` keep their inline form, so a final host that lacks that contract still reports them.
+
 ### The deprecated `mountedActionHasForm()` and `getMountedActionForm()` aliases are not ported
 
 Filament marks both `@deprecated`, pointing to `mountedActionHasSchema()` and `getMountedActionSchema()`.

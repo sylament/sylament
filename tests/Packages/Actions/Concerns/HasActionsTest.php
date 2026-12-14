@@ -28,6 +28,9 @@ use Sylament\Tests\Fixtures\Tables\ProductTable;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Sylament\Tests\Fixtures\Tables\SharedNameProductTable;
 use Sylament\Tests\Fixtures\Tables\StockedProductTable;
+use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Process\Process;
 use Symfony\UX\LiveComponent\Exception\HydrationException;
 
 describe('mounting', function (): void {
@@ -790,6 +793,47 @@ describe('host defaults', function (): void {
         $tester->mountAction('view')->assertSchemaStateSet(['subject' => 'Ledger']);
 
         expect($tester->render()->crawler()->filter(Selectors::mountedModal(0) . Selectors::OPEN)->text())->toContain('View the ledger');
+    });
+});
+
+describe('a final host without schemas', function (): void {
+    it('analyses clean at level max in the context of a final action and table host that holds no schemas', function (): void {
+        $project = WorkerDirectory::path() . '/storage/phpstan-actions';
+        $root = dirname(__DIR__, 4);
+        new Filesystem()->mkdir($project);
+        file_put_contents($project . '/FinalActionHost.php', <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace SylamentTests\PhpstanActions;
+
+            use Sylament\Actions\Concerns\HasActions;
+            use Sylament\Actions\Contracts\InteractsWithActions;
+            use Sylament\Tables\Concerns\HasTable;
+            use Sylament\Tables\Contracts\InteractsWithTable;
+            use Sylament\Tables\Table;
+            use Symfony\UX\LiveComponent\DefaultActionTrait;
+
+            final class FinalActionHost implements InteractsWithActions, InteractsWithTable
+            {
+                use DefaultActionTrait;
+                use HasActions;
+                use HasTable;
+
+                public function table(Table $table): Table
+                {
+                    return $table;
+                }
+            }
+            PHP);
+        file_put_contents($project . '/phpstan.neon', "includes:\n    - {$root}/phpstan.neon.dist\n\nparameters:\n    tmpDir: {$project}/cache\n");
+
+        $phpstan = new Process([PHP_BINARY, $root . '/vendor/bin/phpstan', 'analyse', '--no-progress', '--memory-limit=2G', '--configuration=' . $project . '/phpstan.neon', $project . '/FinalActionHost.php', $root . '/packages/actions/src/Concerns/HasActions.php'], $root, timeout: 240);
+        $phpstan->run();
+
+        expect($phpstan->getOutput() . $phpstan->getErrorOutput())->toContain('[OK] No errors')
+            ->and($phpstan->getExitCode())->toBe(0);
     });
 });
 

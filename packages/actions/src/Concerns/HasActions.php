@@ -200,9 +200,7 @@ trait HasActions
                 return $result;
             }
 
-            if ($this instanceof InteractsWithSchemas) {
-                $this->clearSchemaValidation('mountedActionSchema' . array_key_last($this->mountedActions));
-            }
+            $this->getActionsSchemaHostOrNull()?->clearSchemaValidation('mountedActionSchema' . array_key_last($this->mountedActions));
 
             $this->dispatchBrowserEvent('sy:open-modal', ['id' => $this->getMountedModalId()]);
 
@@ -528,7 +526,9 @@ trait HasActions
             return null;
         }
 
-        if (! $this instanceof InteractsWithSchemas) {
+        $host = $this->getActionsSchemaHostOrNull();
+
+        if ($host === null) {
             if ($mountedAction->getSchema(Schema::make()) instanceof Schema) {
                 throw new LogicException("Action [{$mountedAction->getName()}] declares a schema but " . static::class . ' is not a schema host — implement ' . InteractsWithSchemas::class . ' and use the ' . HasSchemas::class . ' trait.');
             }
@@ -538,12 +538,12 @@ trait HasActions
 
         $schemaName = "mountedActionSchema{$actionNestingIndex}";
 
-        if ($this->hasCachedSchema($schemaName)) {
-            return $this->getSchema($schemaName);
+        if ($host->hasCachedSchema($schemaName)) {
+            return $host->getSchema($schemaName);
         }
 
-        return $this->cacheSchema($schemaName, $mountedAction->getSchema(
-            $this->makeSchema()
+        return $host->cacheSchema($schemaName, $mountedAction->getSchema(
+            $host->makeSchema()
                 ->record(fn(): object|array|string|null => $this->resolveMountedActionSchemaRecord($mountedAction))
                 ->key($schemaName)
                 ->statePath("mountedActionsData.{$actionNestingIndex}")
@@ -613,12 +613,14 @@ trait HasActions
      */
     protected function forgetMountedActionSchema(int $actionNestingIndex): void
     {
-        if (! $this instanceof InteractsWithSchemas) {
+        $host = $this->getActionsSchemaHostOrNull();
+
+        if ($host === null) {
             return;
         }
 
-        $this->cacheSchema("mountedActionSchema{$actionNestingIndex}", null);
-        $this->clearSchemaValidation("mountedActionSchema{$actionNestingIndex}");
+        $host->cacheSchema("mountedActionSchema{$actionNestingIndex}", null);
+        $host->clearSchemaValidation("mountedActionSchema{$actionNestingIndex}");
     }
 
     /**
@@ -675,12 +677,10 @@ trait HasActions
 
             $resolvedActions[] = $resolvedAction;
 
-            if ($this instanceof InteractsWithSchemas) {
-                $this->cacheSchema(
-                    "mountedActionSchema{$actionNestingIndex}",
-                    $this->getMountedActionSchema($actionNestingIndex, $resolvedAction),
-                );
-            }
+            $this->getActionsSchemaHostOrNull()?->cacheSchema(
+                "mountedActionSchema{$actionNestingIndex}",
+                $this->getMountedActionSchema($actionNestingIndex, $resolvedAction),
+            );
         }
 
         return $resolvedActions;
@@ -956,9 +956,7 @@ trait HasActions
      */
     protected function resolveSchemaComponentAction(array $descriptor, array $parentActions): ?Action
     {
-        if (! $this instanceof InteractsWithSchemas) {
-            throw new LogicException('An action context supplied a schemaComponent key but ' . static::class . ' is not a schema host — implement ' . InteractsWithSchemas::class . ' and use the ' . HasSchemas::class . ' trait.');
-        }
+        $host = $this->getActionsSchemaHostOrNull() ?? throw new LogicException('An action context supplied a schemaComponent key but ' . static::class . ' is not a schema host — implement ' . InteractsWithSchemas::class . ' and use the ' . HasSchemas::class . ' trait.');
 
         $key = $descriptor['context']['schemaComponent'] ?? null;
 
@@ -970,11 +968,11 @@ trait HasActions
         $schemaName = ($dotPosition === false) ? $key : mb_substr($key, 0, $dotPosition);
         $nestedContainerKey = ($dotPosition === false) ? null : mb_substr($key, $dotPosition + 1);
 
-        if (($parentActions !== []) && (! $this->hasCachedSchema($schemaName))) {
+        if (($parentActions !== []) && (! $host->hasCachedSchema($schemaName))) {
             return null;
         }
 
-        $schema = $this->resolveSchemaByName($schemaName);
+        $schema = $host->resolveSchemaByName($schemaName);
 
         if (!$schema instanceof Schema) {
             return null;
@@ -983,5 +981,10 @@ trait HasActions
         $action = $schema->getAction($descriptor['name'], $nestedContainerKey);
 
         return $action?->liveComponent($this);
+    }
+
+    private function getActionsSchemaHostOrNull(): ?InteractsWithSchemas
+    {
+        return $this instanceof InteractsWithSchemas ? $this : null;
     }
 }

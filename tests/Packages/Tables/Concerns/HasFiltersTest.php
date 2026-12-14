@@ -20,7 +20,10 @@ use Sylament\Tests\Fixtures\Tables\SealedJarFilter;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Sylament\Tests\Fixtures\Tables\ShapedJarFilterTable;
 use Sylament\Tests\Fixtures\Tables\TablePageController;
+use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Process\Process;
 
 describe('the filter bags', function (): void {
     it('holds a field write in the draft while deferring, leaving the rows, the page and the chips to the applied filters until they are applied', function (): void {
@@ -115,6 +118,42 @@ describe('the filters form', function (): void {
     it('refuses to build on a host that holds no schemas, naming what it must implement', function (): void {
         expect(fn() => $this->createLiveComponent(SchemalessJarFilterTable::class)->render())
             ->toThrow(LogicException::class, 'Table filters need a schema host: ' . SchemalessJarFilterTable::class . ' must implement ' . InteractsWithSchemas::class . ' and use the ' . HasSchemas::class . ' trait.');
+    });
+
+    it('analyses clean at level max in the context of a final table host that holds no schemas', function (): void {
+        $project = WorkerDirectory::path() . '/storage/phpstan-filters';
+        $root = dirname(__DIR__, 4);
+        new Filesystem()->mkdir($project);
+        file_put_contents($project . '/FinalTableHost.php', <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace SylamentTests\PhpstanFilters;
+
+            use Sylament\Tables\Concerns\HasTable;
+            use Sylament\Tables\Contracts\InteractsWithTable;
+            use Sylament\Tables\Table;
+            use Symfony\UX\LiveComponent\DefaultActionTrait;
+
+            final class FinalTableHost implements InteractsWithTable
+            {
+                use DefaultActionTrait;
+                use HasTable;
+
+                public function table(Table $table): Table
+                {
+                    return $table;
+                }
+            }
+            PHP);
+        file_put_contents($project . '/phpstan.neon', "includes:\n    - {$root}/phpstan.neon.dist\n\nparameters:\n    tmpDir: {$project}/cache\n");
+
+        $phpstan = new Process([PHP_BINARY, $root . '/vendor/bin/phpstan', 'analyse', '--no-progress', '--memory-limit=2G', '--configuration=' . $project . '/phpstan.neon', $project . '/FinalTableHost.php', $root . '/packages/tables/src/Concerns/HasTable.php', $root . '/packages/tables/src/Concerns/HasFilters.php'], $root, timeout: 240);
+        $phpstan->run();
+
+        expect($phpstan->getOutput() . $phpstan->getErrorOutput())->toContain('[OK] No errors')
+            ->and($phpstan->getExitCode())->toBe(0);
     });
 });
 

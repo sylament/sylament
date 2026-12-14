@@ -19,7 +19,7 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 #[AsLiveComponent]
-class PostArchiveTable implements
+final class PostArchiveTable implements
     InteractsWithActions,
     InteractsWithSchemas,
     InteractsWithTable

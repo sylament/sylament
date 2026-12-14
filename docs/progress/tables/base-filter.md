@@ -50,7 +50,7 @@ It ports Filament's [`Filters\BaseFilter`](../../../vendor/filament/tables/src/F
 | [`label()` / `getLabel()`](../../../packages/tables/src/Filters/Concerns/HasLabel.php) | [`Concerns\HasLabel`](../../../vendor/filament/tables/src/Filters/Concerns/HasLabel.php) | done | — | [semantics](#a-label-is-a-string-a-markup-or-a-message-translated-in-the-getter) · [translations.md](../translations.md#symfonys-kebab-and-title-differ-from-laravels-on-acronyms-a-leading-separator-and-hyphens) |
 | [`translateLabel()` / `shouldTranslateLabel`](../../../packages/tables/src/Filters/Concerns/HasLabel.php) | [`Concerns\HasLabel`](../../../vendor/filament/tables/src/Filters/Concerns/HasLabel.php) | done | — | [semantics](#a-label-is-a-string-a-markup-or-a-message-translated-in-the-getter) |
 | [`name()` / `getName()`](../../../packages/tables/src/Filters/Concerns/HasName.php) | [`Concerns\HasName`](../../../vendor/filament/tables/src/Filters/Concerns/HasName.php) | done | — | — |
-| [`form()` / `modifyFormFieldUsing()` / `getFormSchema()` / `hasForm()` / `getFormField()`](../../../packages/tables/src/Filters/Concerns/HasForm.php) | [`Concerns\HasForm`](../../../vendor/filament/tables/src/Filters/Concerns/HasForm.php) | done | — | — |
+| [`form()` / `modifyFormFieldUsing()` / `getFormSchema()` / `hasForm()` / `getFormField()`](../../../packages/tables/src/Filters/Concerns/HasForm.php) | [`Concerns\HasForm`](../../../vendor/filament/tables/src/Filters/Concerns/HasForm.php) | done | — | [diverges](#default-is-refused-on-a-filter-with-a-form) |
 | `schema()` / `getSchemaComponents()` / `hasSchema()` / `getSchema()` (deprecated; `form()` / `getFormSchema()` / `hasForm()` / `getForm()` replace them) | [`Concerns\HasSchema`](../../../vendor/filament/tables/src/Filters/Concerns/HasSchema.php) · [`Concerns\HasForm`](../../../vendor/filament/tables/src/Filters/Concerns/HasForm.php) | skipped | — | [diverges](#the-schema-aliases-are-not-ported) |
 | [`getForm()` — the filter's live child schema](../../../packages/tables/src/Filters/Concerns/HasForm.php) | [`Concerns\HasForm::getForm()`](../../../vendor/filament/tables/src/Filters/Concerns/HasForm.php) | done | — | [semantics](#getform-is-unguarded-where-the-state-readers-beside-it-are-not) |
 | [`apply()` / `applyToBaseQuery()` / `query()` / `baseQuery()` / `modifyQueryUsing()` / `modifyBaseQueryUsing()` / `excludeWhenResolvingRecord()`](../../../packages/tables/src/Filters/Concerns/InteractsWithTableQuery.php) | [`Concerns\InteractsWithTableQuery`](../../../vendor/filament/tables/src/Filters/Concerns/InteractsWithTableQuery.php) | done | — | [diverges](#there-is-no-closure-where-group-around-apply) · [semantics](#isactive-is-an-opt-out-not-an-opt-in) |
@@ -98,6 +98,12 @@ The name-derived default label is `u($name)->before('.')->kebab()->replace('-', 
 
 Filament's `final __construct(string $name)` is dropped, as everywhere else in the port — the resolver path takes no constructor arguments.
 `make()` resolves the name (argument, then `static::getDefaultName()`), refuses a blank one with Filament's message shape, then `newInstance()` → `name()` → `configure()`, matching [`Column::make()`](column.md) exactly.
+
+### `default()` is refused on a filter with a `form()`
+
+Filament's `getFormSchema()` returns an explicit schema as it is, so a `default()` on such a filter seeds nothing: it only fills the filter's own field, which the schema replaces.
+`getFormSchema()` throws a `LogicException` when a filter holding a `form()` also holds a default, because a default that silently does nothing reads as a filter that starts applied.
+The defaults of that filter belong on the `default()` of the fields of its form.
 
 ### The state readers are guarded because the contract does not declare them
 

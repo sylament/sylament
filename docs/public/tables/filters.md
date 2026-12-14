@@ -102,6 +102,7 @@ Reset restores the defaults, while removing a chip clears its filter instead, as
 Filters that the URL or the session restores replace every default, as [Persisting the filters in the session](#persisting-the-filters-in-the-session) explains.
 On a `SelectFilter` the default is the key of an option, or a list of keys with `multiple()`.
 On a `TernaryFilter` it is `true` or `false`.
+A filter with its own `form()` takes its defaults from its fields' `default()`, and refuses a `default()` of its own.
 The example ticks the Published filter by default, so the table lists the six published posts when it first renders.
 
 <Example name="tables/filters/default" record="Post" />
@@ -237,6 +238,9 @@ The example ticks Published by default, so the table lists the six published pos
 
 The preview binds the table to the blog's posts.
 
+A chip keeps its remove button, and a filter the user removes there cannot be applied again, since the layout draws no form.
+Return the chip from `indicateUsing()` as an `Indicator` with `removable(false)` to keep the filter applied.
+
 ## Showing a toggle in place of the checkbox
 
 Only `Filter` has `toggle()`, `checkbox()` and `formComponent()`, because it is the filter that draws a checkbox.
@@ -299,7 +303,7 @@ The preview binds the table to the blog's posts, and shows the two columns once 
 
 ## Hiding the filter indicators
 
-`hiddenFilterIndicators()` removes the Active filters row, which holds the chips.
+`hiddenFilterIndicators()` removes the Active filters row, which holds the chips of the filters and of the search, and Remove all filters.
 The filters still narrow the rows, and the badge on the funnel button still counts them.
 The example ticks Published by default and hides the chips, so the table lists the six published posts and draws no row of chips.
 
@@ -338,11 +342,13 @@ The preview binds the table to the blog's posts.
 
 | Method | What it does |
 | --- | --- |
-| `filtersTriggerAction()` | Configures the funnel button that opens the filters in the `Dropdown` and `Modal` layouts, with the same `$action` |
+| `filtersTriggerAction()` | Configures the funnel button that opens the filters, with the same `$action` |
 
 ## Adding filters to those already set
 
 `pushFilters()` adds filters after those a table already holds, where `filters()` replaces every filter set before it.
+`filters()` also replaces filters a `Table::configureUsing()` pushed, since the table's own configuration runs after it.
+A later call that names a filter again replaces it, while one call that lists two filters of one name throws.
 The example sets a status filter and adds a Featured filter after it.
 
 <Example name="tables/filters/push-filters" no-preview />

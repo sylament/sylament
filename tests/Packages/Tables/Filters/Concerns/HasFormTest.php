@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Sylament\Forms\Components\TextInput;
+use Sylament\Tables\Filters\Filter;
 use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
+use Sylament\Tests\Fixtures\Tables\PairedFieldJarFilterTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Sylament\Tests\Fixtures\Tables\ShapedJarFilterTable;
 
@@ -36,4 +38,11 @@ it('answers the live schema its group holds, and refuses a filter the form holds
     expect($table->getFilter('stocked')->getForm()->getComponent('note'))->toBeInstanceOf(TextInput::class)
         ->and(fn() => $table->getFilter('hiddenOutright', withHidden: true)->getForm())
         ->toThrow(LogicException::class, 'Filter [hiddenOutright] has no group in the filters form.');
+});
+
+it('refuses a default of its own when it has a form, whose fields carry the defaults', function (): void {
+    Filter::configureUsing(static fn(Filter $filter): Filter => $filter->getName() === 'shelf' ? $filter->default(['label' => 'Plum']) : $filter);
+
+    expect(fn() => $this->createLiveComponent(PairedFieldJarFilterTable::class)->render())
+        ->toThrow(LogicException::class, 'The filter [shelf] has its own form(), so default() has nothing to seed: set default() on the fields of its form.');
 });

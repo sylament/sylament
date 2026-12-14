@@ -20,6 +20,7 @@ Everything [`SelectFilter`](select-filter.md) carries — the field chain, the a
 | [`queries()`](../../../packages/tables/src/Filters/TernaryFilter.php) | `TernaryFilter::queries()` | done | — | [semantics](#the-dispatcher-is-installed-as-the-filters-own-query-callback) |
 | [`boolean()`](../../../packages/tables/src/Filters/TernaryFilter.php) | `TernaryFilter::boolean()` | in progress | — | [detail](#the-whererelation-arms-are-deferred) · [diverges](#the-arms-qualify-the-attribute-where-filaments-leave-it-bare) |
 | [`nullable()`](../../../packages/tables/src/Filters/TernaryFilter.php) | `TernaryFilter::nullable()` | in progress | — | [detail](#the-whererelation-arms-are-deferred) · [diverges](#the-arms-qualify-the-attribute-where-filaments-leave-it-bare) |
+| [`multiple()` / `isMultiple()`](../../../packages/tables/src/Filters/TernaryFilter.php) | `SelectFilter::multiple()` (inherited) | done | — | [diverges](#multiple-is-refused) |
 | [`getDefaultState()`](../../../packages/tables/src/Filters/TernaryFilter.php) | `TernaryFilter::getDefaultState()` | done | — | [semantics](#the-state-is-1--0--null-not-true--false--null) |
 | [indicator override](../../../packages/tables/src/Filters/TernaryFilter.php) | `TernaryFilter::setUp()` | done | — | [semantics](#the-indicator-reads-the-arm-label-not-the-option-map) |
 
@@ -75,3 +76,8 @@ The chip is worded as [the default chip](base-filter.md#the-default-chip-is-one-
 Filament's `boolean()` and `nullable()` arms call `$query->where($this->getAttribute(), …)` with the raw attribute, while `SelectFilter::apply()` in the same package runs its column through `qualifyColumn()` — an inconsistency that produces an ambiguous column the moment the query joins.
 Ours routes both arm sets through `SelectFilter::getAttributePath()`, i.e. [`ColumnPathResolver`](../../../packages/tables/src/Query/ColumnPathResolver.php), so a bare name is qualified with the root alias and a dotted path is checked against the builder's aliases.
 A fix, not a mirror; recorded in the [renames table](../renames.md) and pinned over a joined query, where a bare attribute filters by the root's field and a dotted one by its alias's.
+
+### `multiple()` is refused
+
+Filament's `TernaryFilter` inherits `multiple()` from `SelectFilter`, and a multiple ternary filter renders a `values` select whose state its three-arm dispatcher never reads, so choosing Yes filters nothing.
+`isMultiple()` throws a `LogicException` at the first read when the condition holds, whether it was given as a literal or a closure, because Yes, No and the empty choice are one value.

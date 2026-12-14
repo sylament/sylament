@@ -46,7 +46,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * moves the reset beside the apply button, `sized` makes the filters panel `30rem` wide and
  * at most `20rem` high, `wide` gives it the `lg` width token, `twoColumns` lays the filters
  * form out in two columns, `customized` relabels the apply and remove-all buttons and gives
- * the trigger and remove-all attributes of their own, `indicatorsHidden` hides the chips,
+ * the trigger and remove-all attributes of their own, `relookedTrigger` gives the trigger an
+ * icon, a label and a color of its own, `indicatorsHidden` hides the chips,
  * `keepsSelection` keeps the selection through a filter change, `paged` shows two jars a
  * page, and `refiltered` declares a lone `sealed` filter in place of every other.
  */
@@ -133,6 +134,10 @@ class ArrangedJarFilterTable implements InteractsWithActions, InteractsWithSchem
                 ->filtersTriggerAction(static fn(Action $action): Action => $action->extraAttributes(['data-customized' => 'trigger']))
                 ->filtersApplyAction(static fn(Action $action): Action => $action->label('Filter jars'))
                 ->filtersRemoveAllAction(static fn(Action $action): Action => $action->label('Clear jar filters')->extraAttributes(['data-customized' => 'remove-all']));
+        }
+
+        if ($this->has('relookedTrigger')) {
+            $table->filtersTriggerAction(static fn(Action $action): Action => $action->icon('heroicons:home')->label('Narrow jars')->color('danger'));
         }
 
         if ($this->has('paged')) {

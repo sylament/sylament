@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Tables\Filters\TernaryFilter;
 use Sylament\Tests\Fixtures\Entity\ColumnKindSample;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\Larder;
@@ -121,4 +122,11 @@ it('words its options and its placeholder with labels given as messages in their
     $crawler = $this->createLiveComponent(TranslatedLarderJarTable::class)->render()->crawler();
 
     expect($crawler->filter(Selectors::filterField('wrapped', 'value') . ' option')->each(static fn(Crawler $option): string => $option->text()))->toBe(['Any (translated)', 'Sealed (translated)', 'Open (translated)']);
+});
+
+it('refuses to be multiple, since Yes, No and the empty choice are one value', function (): void {
+    TernaryFilter::configureUsing(static fn(TernaryFilter $filter): TernaryFilter => $filter->multiple());
+
+    expect(fn() => $this->createLiveComponent(FlaggedSampleFilterTable::class)->render())
+        ->toThrow(LogicException::class, 'The ternary filter [flagged] cannot be multiple(): Yes, No and the empty choice are one value.');
 });

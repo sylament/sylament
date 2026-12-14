@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Tables\Filters\Filter;
+use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
@@ -12,6 +14,7 @@ use Sylament\Tests\Fixtures\Tables\FilterableLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\ProductTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Sylament\Tests\Fixtures\Tables\SessionFilteredLarderJarTable;
+use Sylament\Tests\Fixtures\Tables\SummarizerMountHost;
 use Sylament\Tests\Fixtures\Tables\TablePageController;
 use Symfony\Component\DomCrawler\Crawler;
 use Twig\Error\RuntimeError;
@@ -81,6 +84,18 @@ describe('the layouts', function (): void {
             ->and($modal)->toContainElement(Selectors::FILTERS_MODAL . ' ' . SupportSelectors::MODAL_WINDOW . SupportSelectors::modalWidth('md'));
     });
 
+    it('caps the height of the dropdown panel alone by the max height it is given', function (string $layout, bool $capped): void {
+        $html = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => $layout, 'variants' => ['sized']])->render()->toString();
+
+        expect(str_contains($html, 'max-height: 20rem'))->toBe($capped);
+    })->with([
+        'the dropdown' => ['Dropdown', true],
+        'the modal' => ['Modal', false],
+        'above the content' => ['AboveContent', false],
+        'above the content, collapsible' => ['AboveContentCollapsible', false],
+        'below the content' => ['BelowContent', false],
+    ]);
+
     it('sizes the filters modal by the width token it is given, and caps it at a CSS length instead', function (string $variant, string $window): void {
         $crawler = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => 'Modal', 'variants' => [$variant]])->render()->crawler();
 
@@ -101,6 +116,15 @@ describe('the layouts', function (): void {
             ->and($active)->toContainElement('summary span' . Selectors::FILTERS_TRIGGER . ' title', 'funnel-20-solid')
             ->and($active)->toContainElement('summary ' . Selectors::FILTERS_TRIGGER_BADGE, '1')
             ->and($active->filter('summary button'))->toHaveCount(0);
+    });
+
+    it('shows the icon, color and label the trigger action is given on the collapsible summary, as a span', function (): void {
+        $crawler = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => 'AboveContentCollapsible', 'variants' => ['relookedTrigger']])->render()->crawler();
+        $funnel = 'summary span[aria-label="Narrow jars"]' . SupportSelectors::ICON_BUTTON . SupportSelectors::color('danger');
+
+        expect($crawler)->toContainElement($funnel . ' title', 'home')
+            ->and($crawler->filter('summary ' . Selectors::FILTERS_TRIGGER))->toHaveCount(0)
+            ->and($crawler->filter('summary button'))->toHaveCount(0);
     });
 
     it('opens the filters in a dialog its trigger names by command, holding the bare form with apply and reset in its footer', function (): void {
@@ -131,6 +155,18 @@ describe('the layouts', function (): void {
             ->and($crawler->filter(Selectors::FILTERS_MODAL))->toHaveCount(0);
     });
 
+    it('keeps the remove button on a chip of the hidden layout, and none on a chip made not removable', function (): void {
+        $crawler = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => 'Hidden'])
+            ->filterTable('labelled')
+            ->filterTable('pinned')
+            ->render()
+            ->crawler();
+
+        expect($crawler->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Labelled', 'Pinned'])
+            ->and($crawler->filter(Selectors::REMOVE_FILTER_BUTTON . '[data-live-filter-name-param="labelled"]'))->toHaveCount(1)
+            ->and($crawler->filter(Selectors::FILTER_INDICATOR . ' ' . Selectors::REMOVE_FILTER_BUTTON))->toHaveCount(1);
+    });
+
     it('refuses to render a layout whose chrome is not shipped, naming it and the layouts that are', function (): void {
         expect(fn() => $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => 'BeforeContent'])->render())
             ->toThrow(RuntimeError::class, 'Table [' . ArrangedJarFilterTable::class . '] requests the [BeforeContent] filters layout, which needs chrome the toolkit does not ship yet; use FiltersLayout::Dropdown, Modal, AboveContent, AboveContentCollapsible, BelowContent or Hidden.');
@@ -147,6 +183,30 @@ describe('the panel', function (): void {
             ->and($replaced)->toContainElement(Selectors::filterGroup('sealed'))
             ->and($replaced->filter(Selectors::filterGroup('labelled')))->toHaveCount(0)
             ->and($replaced->filter(Selectors::filterGroup('flags')))->toHaveCount(0);
+    });
+
+    it('refuses a call that lists two filters of one name, while a later call replaces a filter of that name', function (): void {
+        $table = Table::make(new SummarizerMountHost());
+
+        expect(fn(): Table => $table->filters([Filter::make('dup')->label('First'), Filter::make('other'), Filter::make('dup')->label('Second')]))
+            ->toThrow(LogicException::class, 'The table lists more than one filter named [dup].');
+
+        $table->filters([Filter::make('dup')->label('First')])->pushFilters([Filter::make('dup')->label('Later')]);
+
+        expect($table->getFilters(withHidden: true))->toHaveCount(1)
+            ->and((string) $table->getFilter('dup', withHidden: true)?->getLabel())->toBe('Later');
+    });
+
+    it('replaces the filters a table configuration pushed when the table sets its own, though the rest of that configuration stays', function (): void {
+        Table::configureUsing(static fn(Table $table): Table => $table
+            ->heading('Configured heading')
+            ->pushFilters([Filter::make('extra')]));
+
+        $crawler = $this->createLiveComponent(ArrangedJarFilterTable::class)->render()->crawler();
+
+        expect($crawler)->toContainElement(Selectors::filterGroup('labelled'))
+            ->and($crawler->text())->toContain('Configured heading')
+            ->and($crawler->filter(Selectors::filterGroup('extra')))->toHaveCount(0);
     });
 
     it('heads the panel Filters and ends it with an Apply filters button only while the table defers its filters', function (array $variants, int $applyButtons): void {

@@ -24,15 +24,15 @@ owns:
 | [The above- and below-content layouts, the collapsible `<details>` and the filters modal](../../../packages/tables/templates/partials/Table/index.html.twig) | [`HasFilters.php`'s `AboveContent`, `BelowContent` and `Modal` branches](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | done | — | [diverges](#the-collapsible-panel-is-a-details-element-and-the-modal-opens-through-an-invoker-command) |
 | [The filters panel — `<twig:SylamentTables:Filters>`](../../../packages/tables/templates/components/Filters/index.html.twig) | [`views/components/filters.blade.php`](../../../vendor/filament/tables/resources/views/components/filters.blade.php) | done | — | [diverges](#the-panel-takes-the-apply-actions-visibility-as-a-prop-and-its-groups-stay-keyed) · [detail](#the-resets-are-hand-built-because-getfiltersresetaction-is-not-ported) |
 | [The indicators row — the active-filters label, the chips and the remove-all button](../../../packages/tables/templates/partials/Table/index.html.twig) | [`HasFilterIndicators.php`'s `fi-ta-filter-indicators` block](../../../vendor/filament/tables/src/Table/Concerns/HasFilterIndicators.php) | in progress | — | [detail](#the-indicator-chips-are-not-a-list) · [diverges](#the-chip-is-one-badge-and-the-delete-affordance-is-supports) |
-| [`filters()` / `pushFilters()` / `getFilters()` / `getFilter()` / `getFiltersFormSchema()`](../../../packages/tables/src/Table/Concerns/HasFilters.php) | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | done | — | [diverges](#the-panel-takes-the-apply-actions-visibility-as-a-prop-and-its-groups-stay-keyed) |
+| [`filters()` / `pushFilters()` / `getFilters()` / `getFilter()` / `getFiltersFormSchema()`](../../../packages/tables/src/Table/Concerns/HasFilters.php) | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | done | — | [diverges](#the-panel-takes-the-apply-actions-visibility-as-a-prop-and-its-groups-stay-keyed) · [diverges](#one-call-that-lists-two-filters-of-one-name-is-refused) · [semantics](#filters-also-replaces-the-filters-a-configureusing-pushed) |
 | [`deferFilters()` / `hasDeferredFilters()`](../../../packages/tables/src/Table/Concerns/HasFilters.php) | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | done | — | — |
-| [`filtersLayout()` / `getFiltersLayout()` and the `hasFilters*()` / `hasCollapsibleFilters()` layout probes](../../../packages/tables/src/Table/Concerns/HasFilters.php) + [`FiltersLayout`](../../../packages/tables/src/Enums/FiltersLayout.php) | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php), [`Enums/FiltersLayout`](../../../vendor/filament/tables/src/Enums/FiltersLayout.php) | in progress | — | [detail](#an-unshipped-filters-layout-is-refused-where-the-chrome-reads-it) · [diverges](#filterslayout-declares-its-shipped-cases-first) |
+| [`filtersLayout()` / `getFiltersLayout()` and the `hasFilters*()` / `hasCollapsibleFilters()` layout probes](../../../packages/tables/src/Table/Concerns/HasFilters.php) + [`FiltersLayout`](../../../packages/tables/src/Enums/FiltersLayout.php) | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php), [`Enums/FiltersLayout`](../../../vendor/filament/tables/src/Enums/FiltersLayout.php) | in progress | — | [detail](#an-unshipped-filters-layout-is-refused-where-the-chrome-reads-it) · [semantics](#under-the-hidden-layout-a-removed-chip-cannot-be-applied-again) · [diverges](#filterslayout-declares-its-shipped-cases-first) |
 | [`getFiltersModalId()`](../../../packages/tables/src/Table/Concerns/HasFilters.php) | — | done | — | [diverges](#the-collapsible-panel-is-a-details-element-and-the-modal-opens-through-an-invoker-command) |
-| [`filtersFormColumns()` / `getFiltersFormColumns()` / `filtersFormMaxHeight()` / `getFiltersFormMaxHeight()`](../../../packages/tables/src/Table/Concerns/HasFilters.php) | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | done | — | — |
+| [`filtersFormColumns()` / `getFiltersFormColumns()` / `filtersFormMaxHeight()` / `getFiltersFormMaxHeight()`](../../../packages/tables/src/Table/Concerns/HasFilters.php) | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | done | — | [semantics](#filtersformmaxheight-caps-the-dropdown-panel-only) |
 | [`filtersFormWidth()` / `getFiltersFormWidth()`](../../../packages/tables/src/Table/Concerns/HasFilters.php) | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | in progress | — | [detail](#the-filters-form-columns-follow-the-layout-the-width-does-not) |
 | [`filtersResetActionPosition()` / `getFiltersResetActionPosition()`](../../../packages/tables/src/Table/Concerns/HasFilters.php) + [`FiltersResetActionPosition`](../../../packages/tables/src/Enums/FiltersResetActionPosition.php) | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php), [`Enums/FiltersResetActionPosition`](../../../vendor/filament/tables/src/Enums/FiltersResetActionPosition.php) | done | — | — |
 | [`isFilterable()` / `getActiveFiltersCount()` / `isFiltered()`](../../../packages/tables/src/Table/Concerns/HasFilters.php) | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | done | — | — |
-| [`hiddenFilterIndicators()` / `getFilterIndicators()`](../../../packages/tables/src/Table/Concerns/HasFilterIndicators.php) | [`Table\Concerns\HasFilterIndicators`](../../../vendor/filament/tables/src/Table/Concerns/HasFilterIndicators.php) | done | — | [indicator.md](indicator.md#removal-is-structured-not-a-click-handler-string) · [host-can-search-records.md](host-can-search-records.md#search-is-the-global-term-and-one-term-per-column) |
+| [`hiddenFilterIndicators()` / `getFilterIndicators()`](../../../packages/tables/src/Table/Concerns/HasFilterIndicators.php) | [`Table\Concerns\HasFilterIndicators`](../../../vendor/filament/tables/src/Table/Concerns/HasFilterIndicators.php) | done | — | [semantics](#hiddenfilterindicators-removes-the-whole-indicators-row-search-chips-and-remove-all-filters-included) · [indicator.md](indicator.md#removal-is-structured-not-a-click-handler-string) · [host-can-search-records.md](host-can-search-records.md#search-is-the-global-term-and-one-term-per-column) |
 | [The trigger, apply and remove-all actions — `filtersTriggerAction()` / `getFiltersTriggerAction()` / `filtersApplyAction()` / `getFiltersApplyAction()` / `filtersRemoveAllAction()` / `getFiltersRemoveAllAction()`](../../../packages/tables/src/Table/Concerns/HasFilters.php) | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | done | — | [diverges](#the-trigger-opens-its-chrome-from-the-client-and-the-count-stays-a-template-chip) |
 | `filtersResetAction()` / `getFiltersResetAction()` | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | todo | — | [detail](#the-resets-are-hand-built-because-getfiltersresetaction-is-not-ported) |
 | The filters form seam — `getFiltersForm()` / `filtersFormSchema()` | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | todo | — | — |
@@ -106,6 +106,27 @@ The three hang together.
 Under the default, any selection that survives is inside the current filters by construction, so constraining the query is safe and closes the select-a-row, filter-it-away, bulk-delete-it hole.
 Turn it off and the selection deliberately outlives the filters, so constraining would silently drop records the user still has selected — and an inverted "everything except these" selection has no meaning at all once the set it inverts can drift underneath it, which is why tracking goes with it.
 
+### `filtersFormMaxHeight()` caps the dropdown panel only
+
+The cap is read where the toolbar builds the dropdown, as in Filament.
+The modal scrolls its own body, and the above- and below-content layouts sit in the page flow, so none of them takes the height.
+
+### Under the Hidden layout a removed chip cannot be applied again
+
+The `Hidden` layout still shows the chip of every active filter, with the remove button every layout gives it, as in Filament.
+The layout draws no form, so a filter the user removes there has no field left to apply it again.
+An indicator made with `removable(false)` keeps its filter, and that is the remedy for a filter that must stay applied.
+
+### `hiddenFilterIndicators()` removes the whole indicators row, search chips and Remove all filters included
+
+The setting hides the Active filters row as one piece, so the chips of the global search and of the column searches go with the filter chips and the Remove all filters button, as in Filament.
+The search inputs still show their terms.
+
+### `filters()` also replaces the filters a `configureUsing()` pushed
+
+`filters()` is a replacing setter, like `columns()`, `groups()` and the action lists.
+`Table::configureUsing()` runs when the table is made, before the host's `table()`, so a filter pushed there survives only on a table that adds its own with `pushFilters()`.
+
 ## Divergences
 
 ### The trigger badge is composed in the table partial, because `IconButton` has no slot
@@ -154,9 +175,9 @@ That is the intended reading of "seed": it decides the first paint and loses to 
 The residue is support's [accepted gap](../support/dropdown.md#the-open-state-is-a-controller-field-re-asserted-through-a-mutationobserver), inherited on the same terms: an element idiomorph *replaces* rather than morphs carries no record forward, and the `<details>` has no id forcing a match.
 No belt is added here — the dropdown could afford one because its controller owned the open state anyway, while a disclosure whose whole point is zero JavaScript would have to grow a controller to hold it.
 
-The summary's funnel is a **hand-built** `IconButton` with `tag="span"`, not the trigger action.
-A `<button>` inside a `<summary>` becomes the event's activation target, so the `<details>` would never toggle — the disclosure is the summary's job and nothing interactive may sit inside it.
-`getFiltersTriggerAction()` is therefore consumed by the dropdown and modal layouts only, which is also where vendor's `$hasFiltersTrigger` puts it once the before/after layouts are out of scope.
+The summary's funnel is not the trigger action rendered as it is: a `<button>` inside a `<summary>` becomes the event's activation target, so the `<details>` would never toggle — the disclosure is the summary's job and nothing interactive may sit inside it.
+The collapsible summary takes its icon, color and label from `getFiltersTriggerAction()`, rendered as a span by `IconButton` with `tag="span"`, so a `filtersTriggerAction()` closure that restyles the funnel reaches every layout that draws one.
+What the closure sets beyond those three, such as extra attributes, a size or a tooltip, reaches the dropdown and modal triggers only.
 
 The `Modal` layout opens the same way — from the client, with no server round trip — through the HTML invoker command pair `command="show-modal"` / `commandfor`, pointing at the dialog id `getFiltersModalId()` mints under the table host id.
 The dialog is support's `Modal` rendered inline in the partial; `showModal()` puts it in the top layer, so the modal controller's open-attribute observer finds it already `:modal` and returns, and Escape, click-away and focus restoration are the platform's.
@@ -213,6 +234,11 @@ No chip class carries a CSS rule: `.sy-ta-filter-indicator` rides on the badge a
 
 `filters.css` re-derives the vendor rules it ports ([`container.css`](../../../vendor/filament/tables/resources/css/container.css) `:98-135` and `:187-205`) rather than copying them: the header gains `gap-x-3`, the actions row `flex-wrap items-center`, and the dropdown panel a `20rem` base width vendor expresses one level up, as `$this->getRenderFiltersFormWidth() ?? Width::ExtraSmall` handed to the dropdown's `width` argument (`Table/Concerns/HasFilters.php:615`).
 The indicators row loosens with it — `px-3 py-1.5` to `px-4 py-3`, `gap-x-3` to a wrapping `gap-3`, `items-start` to `items-center`, and a label without `leading-6 whitespace-nowrap` — but its tint is vendor's (`bg-gray-50 dark:bg-white/5`).
+
+### One call that lists two filters of one name is refused
+
+`pushFilters()`, and with it `filters()`, throws when a single list holds two filters of one name, because Filament's `filters[$name]` assignment would keep the last one silently.
+A later call that names a filter again still replaces it by name, since that is how a table overrides a filter another configuration set.
 
 ### `FiltersLayout` declares its shipped cases first
 

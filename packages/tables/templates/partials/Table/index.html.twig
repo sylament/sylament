@@ -532,13 +532,13 @@
                 {% if filtersCollapsible %}
                     <details {{ sy_attrs({class: 'sy-ta-filters-above-content-ctn sy-ta-filters-collapsible', open: activeFiltersCount > 0}) }}>
                         <summary class="sy-ta-filters-summary">
+                            {% set triggerAction = component.getFiltersTriggerAction %}
                             <span class="sy-ta-filters-trigger">
                                 <twig:SylamentSupport:IconButton
                                     tag="span"
-                                    icon="heroicons:funnel-20-solid"
-                                    :iconAlias="constant('Sylament\\Tables\\Twig\\TablesIconAlias::ACTIONS_FILTER')"
-                                    color="gray"
-                                    :label="'table.actions.filter.label'|trans(domain: 'sylament-tables')"
+                                    :icon="triggerAction.getIcon"
+                                    :color="triggerAction.getColor ?? 'gray'"
+                                    :label="triggerAction.getLabel"
                                 />{{ filtersCountBadge }}</span>
                         </summary>
 

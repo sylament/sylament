@@ -41,3 +41,23 @@ it('shows no chip while the table hides its indicators, though its filters still
     expect($crawler)->toContainElement(Selectors::FILTERS_TRIGGER_BADGE, '1')
         ->and($crawler->filter(Selectors::FILTER_INDICATOR))->toHaveCount(0);
 });
+
+it('hides the search chips and the remove-all button along with the filter chips while the table hides its indicators', function (): void {
+    $shown = $this->createLiveComponent(ArrangedJarFilterTable::class)
+        ->searchTable('Plum')
+        ->searchTableColumns(['label' => 'Pl'])
+        ->filterTable('labelled')
+        ->render()
+        ->crawler();
+    $hidden = $this->createLiveComponent(ArrangedJarFilterTable::class, ['variants' => ['indicatorsHidden']])
+        ->searchTable('Plum')
+        ->searchTableColumns(['label' => 'Pl'])
+        ->filterTable('labelled')
+        ->render()
+        ->crawler();
+
+    expect($shown->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Search: Plum', 'Label: Pl', 'Labelled'])
+        ->and($shown->filter(Selectors::REMOVE_ALL_FILTERS_BUTTON))->toHaveCount(1)
+        ->and($hidden->filter(Selectors::FILTER_INDICATOR))->toHaveCount(0)
+        ->and($hidden->filter(Selectors::REMOVE_ALL_FILTERS_BUTTON))->toHaveCount(0);
+});

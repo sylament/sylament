@@ -25,3 +25,14 @@ Filament's `trimState()` calls `Str::trim()`, which strips ASCII whitespace plus
 The port calls PHP's `mb_trim()`, which strips Unicode whitespace such as U+00A0 and U+3000 but leaves U+200B and U+FEFF in place.
 A value pasted with a leading zero-width space therefore saves trimmed in Filament and untrimmed here.
 The port uses the multibyte trim the language ships; matching Filament would take a helper in `helpers.php` that carries Laravel's character list.
+
+### `trim()` reaches the validated and saved value through the mutate hooks, not through a `TrimStateCast`
+
+Filament's `TextInput`, `Textarea` and `TagsInput` append a `TrimStateCast` to `getDefaultStateCasts()`, a `ReadOnlyStateCast` whose `get()` trims.
+Every cast's `get()` runs in `getState()`, so there `getState()` returns the trimmed value, and so does everything built on it, such as `$state` and `$get` in a closure.
+
+The port has neither class.
+Each field's `getDefaultStateCasts()` adds only the `StripCharactersStateCast`, and `trim()` reaches the value through `mutateStateForValidation()` and `mutateDehydratedState()`, which run when the value is validated and when it is saved.
+The validated and the saved value are trimmed as in Filament, but `getState()` returns the untrimmed value, so a closure that reads `$state` sees what the user typed.
+`ReadOnlyStateCast`, the contract `TrimStateCast` is the only implementer of, is not ported either.
+Porting both would move the trim to `get()` and make `getState()` match Filament's.

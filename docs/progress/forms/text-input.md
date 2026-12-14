@@ -41,7 +41,7 @@ owns:
 | [`TextInput\Actions\CopyAction`](../../../packages/forms/src/Components/TextInput/Actions/CopyAction.php) | [`TextInput/Actions/CopyAction.php`](../../../vendor/filament/forms/src/Components/TextInput/Actions/CopyAction.php) | done | — | [semantics](#the-affix-actions-resolve-their-own-icons) · [diverges](#copy-confirms-through-a-status-region-not-a-tooltip) · [semantics](#the-affix-actions-texts-are-catalogue-messages) |
 | [`CopyAction::copyMessage()` / `getCopyMessage()`](../../../packages/forms/src/Components/TextInput/Actions/CopyAction.php) | [`TextInput/Actions/CopyAction.php`](../../../vendor/filament/forms/src/Components/TextInput/Actions/CopyAction.php) | done | — | [semantics](#the-copy-message-closure-sees-the-render-time-state) · [semantics](#the-affix-actions-texts-are-catalogue-messages) |
 | [`CopyAction::copyMessageDuration()` / `getCopyMessageDuration()`](../../../packages/forms/src/Components/TextInput/Actions/CopyAction.php) | [`TextInput/Actions/CopyAction.php`](../../../vendor/filament/forms/src/Components/TextInput/Actions/CopyAction.php) | done | — | [semantics](#the-copy-message-closure-sees-the-render-time-state) |
-| [`sylament--forms--text-input`](../../../packages/forms/assets/src/controllers/text_input_controller.ts), the reveal and copy affix actions' client half | [`components/text-input/password-reveal.js`](../../../vendor/filament/forms/resources/js/components/text-input/password-reveal.js) | done | — | [diverges](#copy-confirms-through-a-status-region-not-a-tooltip) |
+| [`sylament--forms--text-input`](../../../packages/forms/assets/src/controllers/text_input_controller.ts), the reveal and copy affix actions' client half | [`components/text-input/password-reveal.js`](../../../vendor/filament/forms/resources/js/components/text-input/password-reveal.js) | in progress | — | [detail](#reveal-and-conceal-do-not-hand-focus-to-the-counterpart-action-or-restore-the-selection) · [diverges](#copy-confirms-through-a-status-region-not-a-tooltip) |
 | [`HasStep`](../../../packages/forms/src/Components/Concerns/HasStep.php) | [`Concerns/HasStep.php`](../../../vendor/filament/forms/src/Components/Concerns/HasStep.php) | done | — | [has-step.md](has-step.md) |
 | [`HasAffixes`](../../../packages/forms/src/Components/Concerns/HasAffixes.php) (concern) | [`Concerns/HasAffixes.php`](../../../vendor/filament/forms/src/Components/Concerns/HasAffixes.php) | done | — | [has-affixes.md](has-affixes.md) |
 | [`CanBeLengthConstrained`](../../../packages/forms/src/Components/Concerns/CanBeLengthConstrained.php) | [`Concerns/CanBeLengthConstrained.php`](../../../vendor/filament/forms/src/Components/Concerns/CanBeLengthConstrained.php) | done | — | [can-be-length-constrained.md](can-be-length-constrained.md) |
@@ -85,6 +85,15 @@ The other half of Filament's masking story already ships: [`stripCharacters()`](
 Filament's `getDefaultStateCasts()` appends a `NumberStateCast(isNullable: true, isInteger: isInteger())` on a numeric field, casting a filled state to an `int` under `integer()` and to a `float` otherwise.
 The port appends only the `StripCharactersStateCast`: schemas ships no `NumberStateCast`, and adding one is a type-derived-cast question of the `DateTimeStateCast` kind rather than a text-input one.
 Two divergences here wait on it: the [integer regex](#integer-validates-with-a-regex-not-a-type-constraint) and the [comparison bounds](#the-value-bounds-are-comparison-constraints-not-laravels-min-and-max) both say what changes once a real number reaches validation.
+
+### Reveal and conceal do not hand focus to the counterpart action or restore the selection
+
+Filament's `passwordRevealFormComponent.setPasswordRevealed()` records the input's `selectionStart`, `selectionEnd` and `selectionDirection` before it flips the state, then after the next frame focuses whichever of the show and hide actions is now visible and restores the selection with `setSelectionRange()`.
+A keyboard user who activates the button therefore keeps their place: focus lands on the counterpart action and the caret or selection is where it was.
+
+The `sylament--forms--text-input` controller's `reveal()` and `conceal()` only set `input.type` and toggle the `sy-revealed` class.
+CSS then hides the button that was just activated, so a focused element becomes `display: none`, focus falls back to the document, and the caret or selection is not restored.
+Closing the gap is a focus hand-off to the visible counterpart and a `setSelectionRange()` on the input, both in the controller, since the server renders both buttons and cannot know which one applies.
 
 ## Semantics
 

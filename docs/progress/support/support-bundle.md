@@ -51,7 +51,7 @@ The file also tracks the package's asset entry points: the stylesheet every pack
 | Livewire request / component wiring | [`packageRegistered()`/`packageBooted()`](../../../vendor/filament/support/src/SupportServiceProvider.php) | blocked | live-component-state work | [detail](#livewire-request-and-component-wiring-is-not-ported) |
 | Blade directives & string macros | [`packageBooted()`](../../../vendor/filament/support/src/SupportServiceProvider.php) | skipped | — | [diverges](#blade-directives-and-string-macros-are-not-ported) |
 | PackageServiceProvider bootstrapping: config and views publishing, commands, `AboutCommand`, `optimizes` | [`configurePackage()`/`packageBooted()`](../../../vendor/filament/support/src/SupportServiceProvider.php) | skipped | — | [diverges](#packageserviceprovider-bootstrapping-is-replaced-by-abstractbundle-mechanics) |
-| [The Alpine entry point's registrations, each a Stimulus controller of its own](../../../packages/support/assets/src/controllers) | [`resources/js/index.js`](../../../vendor/filament/support/resources/js/index.js) | in progress | — | [diverges](../schemas/schemas-bundle.md#the-controllers-are-the-alpine-data-objects-rewritten-as-stimulus) |
+| [The Alpine entry point's registrations, each a Stimulus controller of its own](../../../packages/support/assets/src/controllers) | [`resources/js/index.js`](../../../vendor/filament/support/resources/js/index.js) | in progress | — | [detail](#the-alpine-entry-points-registrations-without-a-stimulus-counterpart) · [diverges](../schemas/schemas-bundle.md#the-controllers-are-the-alpine-data-objects-rewritten-as-stimulus) |
 
 ## Details
 
@@ -61,6 +61,22 @@ The provider's `DataStore` override, `PartialsComponentHook` and the `originalRe
 Its `ScopedComponentManager` clone is replaced by the component manager's [request layer](component-manager.md#a-per-request-layer-replaces-the-scoped-clone).
 There is no Livewire here (the idiom translation is UX LiveComponent), and Filament's seams are not ported verbatim; but the equivalent live-component request wiring is wanted, so the row is blocked on the live-component-state work, where Sylament grows its own data store, component hooks and per-request scope.
 Livewire → UX LiveComponent is a systematic [translation](../translations.md#idiom).
+
+### The Alpine entry point's registrations without a Stimulus counterpart
+
+Filament's `resources/js/index.js` registers four Alpine plugins, seven `Alpine.data()` components, two side-effect scripts and two window globals; the port rewrites each one it has a use for as a Stimulus controller and leaves the rest.
+
+Ported, each as a controller of its own:
+- `filamentDropdown` is [`sylament--support--dropdown`](dropdown.md) and `filamentModal` is [`sylament--support--modal`](modal.md).
+- `filamentCopyable` is [`sylament--support--clipboard`](copyable.md).
+- The Sortable plugin is [`sylament--support--sortable`](sortable.md).
+
+Not ported, each with its own Unported row in [the package README](README.md#unported):
+- `filamentModalTrigger` (`modal-trigger.js`), `filamentFormButton` (`form-button.js`), `filamentOneTimeCodeInput` (`one-time-code.js`) and `filamentLazyLoadedState` (`lazy-loaded-state.js`).
+- The tooltip plugin and its `tooltip.js`, `disabled-button.js` and `partials.js`.
+- `window.pluralize` (`utilities/pluralize.js`).
+
+Not ported and with no row of their own: the Floating UI plugin, which the dropdown controller replaces by importing `@floating-ui/dom` itself, the Alpine-only lazy-asset-loading and `async-alpine` loader plugins, which a Stimulus controller has no use for, and `window.jsMd5`, whose vendor reader is panels' `unsaved-changes-alert.js`, covered in [its own file](../panels/unsaved-changes-alert.md).
 
 ## Semantics
 

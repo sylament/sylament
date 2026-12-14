@@ -36,7 +36,7 @@ A notification sent by an action of one of Symfony's [Live Components](https://s
 
 Rendering the tag reads the session, so the application needs sessions.
 On a route marked `_stateless` the tag reads none, and the notifications wait for the next page that renders it.
-For a visitor who has a session, reading it makes Symfony send the page as private, so do not render the tag on a page you cache publicly.
+For a visitor who has a session, reading it makes Symfony send the page as private with `max-age=0`, so do not render the tag on a page you cache publicly.
 
 > [!WARNING]
 > A Live Component action that sends a notification on a page without the tag loses it, with no error.

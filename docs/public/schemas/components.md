@@ -29,6 +29,7 @@ The fields inside are neither validated nor in the state your code receives, so 
 The form reacts to a change of the field the condition reads only while that field is live, as [Reactive fields](../forms/reactive-fields.md) explains.
 Otherwise it shows the change with the next request.
 The example shows a shipping address section that appears while the toggle is on, and `visible()` takes the opposite condition.
+The street is required, and with the toggle off the form still submits.
 Submit with the toggle off, and your code receives `'has_shipping_address' => false` and no address fields.
 
 <Example name="schemas/components/hidden" submit />
@@ -51,7 +52,7 @@ The example hides both coupon fields until the toggle is on, and the coupon sect
 `disabled()` disables a schema component, and on one that holds others, such as a `Section`, it disables every field inside it.
 The fields inside leave the state your code receives, and the form still validates them, so a required field inside needs a value.
 `dehydrated()` on the component keeps their values in that state, as [Field lifecycle](../forms/field-lifecycle.md#leaving-a-field-out-of-the-dehydrated-state) explains.
-The example disables a section that holds the company's name and VAT number, which `default()` fills only for the preview.
+The example disables a section that holds the company's name and VAT number, both required, which `default()` fills only for the preview so the form validates.
 An order note stays outside it.
 Submit with a note, and your code receives the note and neither company field.
 

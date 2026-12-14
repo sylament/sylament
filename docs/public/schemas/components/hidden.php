@@ -14,7 +14,8 @@ return [
     Section::make('Shipping address')
         ->hidden(fn(Get $get): bool => ! $get('has_shipping_address'))
         ->components([
-            TextInput::make('street'),
+            TextInput::make('street')
+                ->required(),
             TextInput::make('city'),
         ]),
 ];

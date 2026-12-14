@@ -56,7 +56,7 @@ What the makers share with the component makers of forms, tables and schemas, th
 | [`make:sylament-panel [id]`](../../../packages/panels/src/Commands/MakePanelCommand.php) | [`MakePanelCommand.php`](../../../vendor/filament/filament/src/Commands/MakePanelCommand.php) | done | — | [diverges](#make-panel-fails-where-install-skips) |
 | [`make:sylament-theme [panel]`](../../../packages/panels/src/Commands/MakeThemeCommand.php) | [`MakeThemeCommand.php`](../../../vendor/filament/filament/src/Commands/MakeThemeCommand.php) | done | — | [semantics](#the-theme-source-sits-outside-assetmappers-paths-unless-tailwind-bundle-compiles-it) · [diverges](#the-theme-maker-installs-nothing-builds-nothing-and-edits-no-provider) |
 | `HasPanel`, the panel and the location of what a maker writes | [`Concerns/HasPanel.php`](../../../vendor/filament/support/src/Commands/Concerns/HasPanel.php), [`HasResourcesLocation.php`](../../../vendor/filament/support/src/Commands/Concerns/HasResourcesLocation.php) | done | — | [semantics](#the-panel-is-the-argument-the-only-panel-or-the-default-one) |
-| `RecordSchemaGenerator` | [`CanReadModelSchemas.php`](../../../vendor/filament/support/src/Commands/Concerns/CanReadModelSchemas.php) and the model-schema generators of forms, tables and infolists | done | — | [semantics](#generation-reads-the-doctrine-mapping-through-orms-class-metadata) |
+| `RecordSchemaGenerator` | [`CanReadModelSchemas.php`](../../../vendor/filament/support/src/Commands/Concerns/CanReadModelSchemas.php) and the model-schema generators of forms, tables and infolists | done | — | [semantics](#generation-reads-the-doctrine-mapping-through-orms-class-metadata) · [diverges](#a-timestamp-field-is-recognised-by-a-wider-name-set-than-filaments-three) |
 | _rest not audited yet_ | — | — | — | — |
 
 ## Semantics
@@ -147,7 +147,7 @@ The maker looks for both by reflection and prints a note when either is missing,
 
 `make:sylament-theme` writes `tailwind/<id>-theme.css`, which imports support's source entry from `vendor/` and scans `src/` and `templates/` with `@source` lines, both relative to the file, and prints the Tailwind compile line (the standalone CLI or `npx @tailwindcss/cli`, 4.1 or later) and `->theme('styles/<id>-theme.css')` for the provider.
 A source under `assets/` with any compiler but tailwind-bundle breaks `debug:asset-map` in debug, because AssetMapper's CSS compiler cannot resolve the `@import` of a vendor file, so with `symfonycasts/tailwind-bundle` in the kernel the source is `assets/styles/<id>-theme.css`, which that bundle swaps the built file into, and the printed line is `tailwind:build assets/styles/<id>-theme.css` after listing the file under `symfonycasts_tailwind.input_css`.
-The maker prints the `->theme()` line and never edits the provider, since `theme()` throws for an asset not compiled yet and a provider edited before the build breaks the panel.
+The maker prints the `->theme()` line and never edits the provider, since `theme()` only assigns the path and the first render of a page throws for an asset AssetMapper does not know yet, so a provider edited before the build breaks the panel.
 
 ## Divergences
 
@@ -164,6 +164,12 @@ Each is an unknown option, not a silent no-op.
 ### A resource embeds its form and table because they are instance methods of a service
 
 Filament 5 writes `Schemas/PostForm.php` and `Tables/PostsTable.php` and calls them from static `form()` and `table()`; a Sylament resource is a service whose `form()` and `table()` are instance methods, so the only layout is the embedded one and `--embed-schemas`, `--embed-table` and `--not-embedded` do not exist.
+
+### A timestamp field is recognised by a wider name set than Filament's three
+
+Filament skips `created_at`, `updated_at` and `deleted_at` in a form and hides them by default in a table, matching those three names exactly.
+`RecordSchemaGenerator::isTimestamp()` snake-cases the field name and accepts `created`, `updated` or `deleted`, bare or with an `_at`, `_on`, `_date` or `_time` suffix, so `createdAt`, `updated_on` and `deleted` match too, and only on a field whose mapped type is a date, a date-time or a time.
+A boolean `deleted` or a string `created_by` is therefore an ordinary field, where Filament would treat a column named `deleted_at` as a timestamp whatever its type.
 
 ### The page maker rejects the view type and the cluster option
 

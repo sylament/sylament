@@ -260,8 +260,8 @@ final class PreviewArticle extends Sylament\Panels\Resources\Pages\Page
 It is registered on the resource as `'preview' => PreviewArticle::route('/{record}/preview')` and, to join the record band, listed in `Resource::getRecordSubNavigation()`, explicit in Filament too.
 Four things the shape depends on:
 
-- **The `mount()` is not optional and the base declares none.**
-  `Pages\Page` has no `mount()`, so a page that forgets it silently receives no record and ux paints `record` onto the live root as an HTML attribute.
+- **The `mount()` is the recipe's way to receive the record, and the base declares none.**
+  `Pages\Page` has no `mount()`, so a page that declares neither a `mount()` parameter nor a public property named `record` silently receives no record and ux paints `record` onto the live root as an HTML attribute.
   The [loader guard](routing.md#the-loader-refuses-a-placeholder-the-page-cannot-mount-which-filament-does-not) turns that into a build-time `LogicException` instead.
 - **`InteractsWithRecord` is composable on a resource page only.**
   It reaches `getResourceInstance()` for the scoped binding, which a plain `Pages\Page` does not have.

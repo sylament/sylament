@@ -50,7 +50,7 @@ class DissociateAction extends Action
     /**
      * The default step `using()` replaces: undo the record's membership of the
      * table's relationship and flush. The record arrives typed — the resolver
-     * injects `getRecord()` by name, the `DeleteAction` shape. The reader's three
+     * injects `getRecord()` by name, the `DeleteAction` shape. The reader's four
      * mapping refusals propagate as developer errors rather than a toast.
      */
     private function dissociateRecord(object $record): void

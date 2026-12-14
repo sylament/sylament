@@ -177,6 +177,7 @@ Filament evaluates the data source with eight named injections, `columnSearches`
 Three types differ: `filters` is typed `array` where Filament's is `?array`, because the prop is [an array and never null](host-has-filters.md#the-filter-bags-are-arrays-never-null-and-carry-no-getters); `page` is `int` where Filament's is `int|string`; and `recordsPerPage` is [nullable](host-can-paginate-records.md#the-recordsperpage-injection-is-nullable) where Filament's is `int|string`.
 A migrating `fn (?array $filters)` still matches.
 `filters` holds one entry per visible declared filter, read through `getTableFilterState()` as the query lane reads it, so an unknown name is dropped and a slice that is not a field-keyed map reads as `[]`; the field values inside are the client's.
+The two are not guarded alike: `filters` is normalised on read, while `sort` and `sortColumn` hand over the stored `$tableSort` split at the colon, which `sortTable()` validated against the sortable visible columns when it wrote it, so a value that reached the property another way arrives as it was written.
 
 Everything else the evaluation resolves without a named injection: `$table`, by the parameter name that is `Table`'s `$evaluationIdentifier` or by a `Table` type hint, `$liveComponent` by name through [`Table`'s resolver override](table.md), any explicit named or typed injection a caller passes to `evaluate()`, and a public container service [by type](#a-records-closure-resolves-public-container-services-by-type).
 

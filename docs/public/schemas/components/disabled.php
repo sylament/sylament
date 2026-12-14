@@ -10,8 +10,10 @@ return [
         ->disabled()
         ->components([
             TextInput::make('company_name')
+                ->required()
                 ->default('Acme Ltd'),
             TextInput::make('vat_number')
+                ->required()
                 ->default('SK2120456789'),
         ]),
     TextInput::make('order_note'),

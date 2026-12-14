@@ -15,6 +15,7 @@ Filament has no trait of this name: its session reads and writes are `Concerns\I
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [The session store: the `RequestStack` setter, `getTableSessionKey()`, `persistTableStateToSession()`, `readTableSessionState()`, `forgetTableSessionState()`](../../../packages/tables/src/Concerns/CanPersistTableState.php) | [`Concerns\InteractsWithTable::bootedInteractsWithTable()`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) | done | — | [semantics](#the-session-key-is-the-host-class-so-two-instances-of-one-page-share-it) · [diverges](#every-session-read-and-write-is-a-no-op-without-a-session) |
+| [`getTableStateMainRequest()`](../../../packages/tables/src/Concerns/CanPersistTableState.php) (Sylament-only, protected, `@internal`) | — | done | — | [diverges](#a-query-string-is-read-from-the-main-request-because-a-live-round-trips-own-request-does-not-carry-it) |
 | [The mount-time read: `mountTablePersistedState()`](../../../packages/tables/src/Concerns/CanPersistTableState.php) | [`Concerns\InteractsWithTable::bootedInteractsWithTable()`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) | done | — | [semantics](#the-session-read-is-a-post-mount-hook-and-its-priority-is-the-precedence-rule) · [diverges](#a-stale-per-page-choice-is-forgotten-without-a-substitute-and-the-default-is-not-written-back) |
 | [The per-prop writers: `persistTableSortInSession()`, `persistTableSearchInSession()`, `persistTableColumnSearchesInSession()`, `persistTableFiltersInSession()`, `persistTableRecordsPerPageInSession()`](../../../packages/tables/src/Concerns/CanPersistTableState.php) | [`Concerns\InteractsWithTable::bootedInteractsWithTable()`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) | done | — | [semantics](#the-session-read-is-a-post-mount-hook-and-its-priority-is-the-precedence-rule) |
 | `persistInSession()` | [`Table\Concerns\CanPersistInSession`](../../../vendor/filament/tables/src/Table/Concerns/CanPersistInSession.php) | blocked | `persistGroupInSession()` and `persistRecordsPerPageInSession()` | [detail](#persistinsession-waits-on-the-grouping-and-per-page-session-flags) |
@@ -56,6 +57,12 @@ The per-column bag is read above [its own seed](host-can-search-records.md#a-ful
 The read runs below the filters' [query-string seed](host-has-filters.md#a-seeded-filter-bag-fills-the-form-instead-of-the-declared-defaults) at priority 20 and above the filters mount hook at 0, so a session-restored bag reaches the same normalizer a URL-seeded one does — and above [the sort heal](host-can-sort-records.md#a-seeded-sort-is-healed-at-mount-where-filaments-is-trusted-to-the-query) at priority 5, so a remembered sort naming a column the table has since dropped is validated by the same hook a URL-seeded one is, and forgotten in the same pass.
 
 ## Divergences
+
+### A query string is read from the main request, because a live round trip's own request does not carry it
+
+Filament reads the page's query string from the framework's current request.
+A live round trip is a request to the live route, so its own query string holds the route's parameters, not the page's, and `getTableStateMainRequest()` answers the request the page was loaded with from the `RequestStack`'s main request, or `null` without a stack.
+[`HasFilters`](host-has-filters.md) reads the `tableFilters` parameter through it when it seeds the filter bag at mount, where the mount runs on the page's own request.
 
 ### Every session read and write is a no-op without a session
 

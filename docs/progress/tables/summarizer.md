@@ -260,7 +260,7 @@ Its exactness inherits the sort's: with the identifier tiebreaker on, "the recor
 Under `defaultKeySort(false)` there is no total order and the probe can disagree — inherited from the sort lane, and still strictly better than Filament, which has no tiebreaker at all.
 One arm is unreachable rather than untested: the `'all'` per-page conjunct, because a query-lane `'all'` paginator carries a total, so `hasMorePages()` answers false two guards earlier.
 It is kept because the signature it guards is real.
-Vendor's fifth arm, the `CursorPaginator` branch at [`CanSummarizeRecords:48-57`](../../../vendor/filament/tables/src/Concerns/CanSummarizeRecords.php), has no counterpart here at all: `PaginationMode::Cursor` throws in [`paginateTableQuery()`](../../../packages/tables/src/Concerns/CanPaginateRecords.php), so the mode the arm exists for cannot reach this method — it is skipped on the pagination row's own grounds.
+Vendor's fifth arm, the `CursorPaginator` branch at [`CanSummarizeRecords::shouldRenderTrailingGroupedTableSummary()`](../../../vendor/filament/tables/src/Concerns/CanSummarizeRecords.php), has no counterpart here at all: `PaginationMode::Cursor` throws in [`paginateTableQuery()`](../../../packages/tables/src/Concerns/CanPaginateRecords.php), so the mode the arm exists for cannot reach this method — it is skipped on the pagination row's own grounds.
 
 ### A group with no heading closes with no summary row, except under `groupsOnly()`
 

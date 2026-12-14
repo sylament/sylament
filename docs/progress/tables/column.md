@@ -208,7 +208,7 @@ Filament's [`CanOpenUrl::url()`](../../../vendor/filament/tables/src/Columns/Con
 [`getUrl()`](../../../packages/tables/src/Columns/Concerns/CanOpenUrl.php) runs both of its arities through [`sanitize_url()`](../../../packages/support/src/helpers.php) instead, with the allow-list `http`, `https`, `mailto` and `tel`, which is what the record arm on the same anchor does ([`HasRecordUrl::getRecordUrl()`](../../../packages/tables/src/Table/Concerns/HasRecordUrl.php)) with `http` and `https` alone.
 `mailto:` and `tel:` pass as well, because Filament's own `->url(fn ($record) => 'mailto:' . $record->email)` is a common cell; `javascript:`, `data:` and every other scheme answer `null`.
 A refused URL answers `null`, so the cell falls back exactly as an unset one does, to a `div` wrapper or an unwrapped item, rather than emitting a live `javascript:` href.
-Two arms of one `<a>` disagreeing about whether a scheme is safe would be the surprising shape, not this.
+Both arms refuse every scheme that runs script; the column arm also admits `mailto:` and `tel:`, which a cell links to and a row URL does not.
 
 ### An unknown breakpoint throws
 

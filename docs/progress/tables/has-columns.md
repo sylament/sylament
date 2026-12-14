@@ -247,3 +247,4 @@ A closure that wants to change what the user sees writes host state (a `LiveProp
 Filament's [`callTableColumnAction()`](../../../vendor/filament/tables/src/Concerns/HasColumns.php) never reads `isClickDisabled()`, so a forged call runs the closure of a cell the page drew without its button.
 [`callTableColumnAction()`](../../../packages/tables/src/Concerns/HasColumns.php) binds the record and its key to the column after the hidden gate and returns without effect when `isClickDisabled()` answers true, so a per-row `disabledClick(fn ($record) => …)` is a promise the wire keeps: a cell drawn without its button refuses the call.
 Binding first also means a `disabledClick()` closure judges the row the client named, as `updateTableColumnState()` does for `disabled()`.
+A column whose `action()` is an `Action` instance is cached as a table action and clicks through `mountAction`, the modal lane, which this gate does not cover.

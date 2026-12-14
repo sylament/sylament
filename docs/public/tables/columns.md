@@ -198,7 +198,7 @@ The closure only sends the notification, where an application acts on the record
 
 | Method | What it does |
 | --- | --- |
-| `disabledClick()` | Draws the cell as plain content, without its link or button, while the condition holds, and ignores a click request for that cell |
+| `disabledClick()` | Draws the cell as plain content, without its link or button, while the condition holds, and refuses a request to run its closure or method for that row |
 
 ### Adding a tooltip
 

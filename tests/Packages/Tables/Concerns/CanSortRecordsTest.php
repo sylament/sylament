@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use DateTimeImmutable;
 use Doctrine\ORM\QueryBuilder;
 use Sylament\Schemas\Query\SortDirections;
 use Sylament\Tables\Columns\TextColumn;

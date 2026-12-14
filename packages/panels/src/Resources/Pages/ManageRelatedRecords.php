@@ -24,6 +24,8 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Metadata\UrlMapping;
 use Twig\Markup;
 
+use function Sylament\Support\filled;
+
 /**
  * One owner record's association as a page of its own: the routed sibling of a
  * relation manager, and the listing a nested resource's records are reached
@@ -63,9 +65,9 @@ abstract class ManageRelatedRecords extends Page implements InteractsWithTable
 
     /**
      * The browsing state this page carries in its own URL — the routed sibling
-     * of the relation manager, which maps nothing and stays unlinkable. Only
-     * the page parameter takes the tier's identifier, so a second listing on
-     * this route never shares a page number with it.
+     * of the relation manager, which maps its page alone. Only the page
+     * parameter takes the tier's identifier, so a second listing on this route
+     * never shares a page number with it.
      */
     protected function getTableUrlMapping(string $prop): ?UrlMapping
     {
@@ -89,7 +91,7 @@ abstract class ManageRelatedRecords extends Page implements InteractsWithTable
 
     public static function getNavigationLabel(): string|TranslatableInterface
     {
-        return static::$navigationLabel ?? static::getHumanizedRelationshipName();
+        return static::$navigationLabel ?? (filled(static::$relationshipTitle) ? static::$relationshipTitle : static::getHumanizedRelationshipName());
     }
 
     public static function getNavigationIcon(): string|BackedEnum|Markup|Closure|null

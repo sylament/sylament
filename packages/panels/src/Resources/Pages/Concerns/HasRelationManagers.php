@@ -85,8 +85,8 @@ trait HasRelationManagers
             // re-indexing here would break switching with no error anywhere.
             foreach ($managers as $tabKey => $manager) {
                 $tabs[$tabKey] = $manager instanceof RelationGroup
-                    ? $this->makeRelationGroupTab($manager)
-                    : $this->makeRelationManagerTab($manager);
+                    ? $this->makeRelationGroupTab($manager, (string) $tabKey)
+                    : $this->makeRelationManagerTab($manager, (string) $tabKey);
             }
 
             return Tabs::make()
@@ -154,38 +154,38 @@ trait HasRelationManagers
     /**
      * @param class-string<RelationManager>|RelationManagerConfiguration $manager
      */
-    private function makeRelationManagerTab(string|RelationManagerConfiguration $manager): Tab
+    private function makeRelationManagerTab(string|RelationManagerConfiguration $manager, string $tabKey): Tab
     {
         $class = $this->normalizeRelationManagerClass($manager);
 
         return $class::getTabComponent($this->getRecord(), static::class)
-            ->components(fn(): array => [$this->makeRelationManagerEmbed($manager, $class)]);
+            ->components(fn(): array => [$this->makeRelationManagerEmbed($manager, $class, $class . '-' . $tabKey)]);
     }
 
-    private function makeRelationGroupTab(RelationGroup $group): Tab
+    private function makeRelationGroupTab(RelationGroup $group, string $tabKey): Tab
     {
         $group->ownerRecord($this->getRecord())->pageClass(static::class);
 
         return $group->getTabComponent()
-            ->components(fn(): array => $this->makeRelationGroupEmbeds($group));
+            ->components(fn(): array => $this->makeRelationGroupEmbeds($group, $tabKey));
     }
 
     /**
      * The group arrives with its owner and page already on it — both arms set
-     * them before they ask it for anything, exactly as Filament's do.
+     * them before they ask it for anything, exactly as Filament's do. The tab
+     * key is null for the lone group, which sits in no tab.
      *
      * @return list<LiveComponent>
      */
-    private function makeRelationGroupEmbeds(RelationGroup $group): array
+    private function makeRelationGroupEmbeds(RelationGroup $group, ?string $tabKey = null): array
     {
         $embeds = [];
 
         foreach ($group->getManagers() as $groupKey => $manager) {
             $class = $this->normalizeRelationManagerClass($manager);
 
-            // The in-group key joins the class, so one manager registered twice
-            // in one group keeps two identities across renders.
-            $embeds[] = $this->makeRelationManagerEmbed($manager, $class, $class . '-' . $groupKey);
+            // The tab key and the in-group key join the class, so one manager held twice keeps one identity per place.
+            $embeds[] = $this->makeRelationManagerEmbed($manager, $class, $tabKey === null ? $class . '-' . $groupKey : $class . '-' . $tabKey . '-' . $groupKey);
         }
 
         return $embeds;

@@ -117,10 +117,10 @@ It is the same call [`ListRecords`](list-records.md) makes, and it is literally 
 ### The navigation label and icon drop their related-resource arms
 
 Filament's `getNavigationLabel()` is `static::$navigationLabel ?? static::getRelationshipTitle()`, and its `getNavigationIcon()` inserts `$relatedResource::getNavigationIcon()` between the static and the icon alias.
-Both arms are instance-bound here — the related resource is a service reached through the registry, and both methods are static because the band's item factory reads them off the class — so ours answer `static::$navigationLabel ?? getHumanizedRelationshipName()` and `static::$navigationIcon ?? the alias ?? heroicons:rectangle-stack`.
+Both arms are instance-bound here — the related resource is a service reached through the registry, and both methods are static because the band's item factory reads them off the class — so ours answer `static::$navigationLabel ?? $relationshipTitle ?? getHumanizedRelationshipName()` and `static::$navigationIcon ?? the alias ?? heroicons:rectangle-stack`.
 
-The visible consequence is narrow and worth stating: a page declaring `$relationshipTitle = 'Checklist'` and no `$navigationLabel` shows **Tasks** in the band and **Checklist** in the breadcrumb, and a related resource's own navigation icon is never inherited.
-Declaring `$navigationLabel` / `$navigationIcon` on the page is the whole of the workaround.
+The visible consequence is narrow and worth stating: a page with a related resource and no `$navigationLabel` or `$relationshipTitle` shows the humanized relationship name in the band where Filament shows the related resource's plural label, and a related resource's own navigation icon is never inherited.
+Declaring `$navigationLabel` / `$navigationIcon` on the page is the whole of the workaround; a page declaring `$relationshipTitle = 'Checklist'` shows **Checklist** in the band as in its breadcrumb.
 Both close with [the static title chain](interacts-with-relationship-table.md#the-title-is-an-instance-method-and-the-static-title-chain-never-reaches-the-related-resource), which is one decision, not three.
 
 The icon alias itself is `PanelsIconAlias::RESOURCES_PAGES_MANAGE_RELATED_RECORDS_NAVIGATION_ITEM` = `resources.pages.manage-related-records.navigation-item` — Filament's constant name with [the `panels::` prefix dropped](../renames.md#renames), like every other alias here — falling back to `heroicons:rectangle-stack`, the outline glyph Filament's `Heroicon::OutlinedRectangleStack` names.

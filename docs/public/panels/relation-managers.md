@@ -60,6 +60,7 @@ The preview frames the edit page of the first post, whose tags are php and symfo
 | Query parameter | What it does |
 | --- | --- |
 | `relation` | Opens the tab of the entry whose key it names, and a click on another tab writes its key; an unknown key opens the first |
+| `<identifier>Page` | Holds the page of a manager's table, so a link or a reload opens the table on that page; the identifier is what `getTableQueryStringIdentifier()` returns, the manager class's short name with a lowercase first letter, such as `tagsRelationManagerPage` |
 
 ## Listing the association's records
 
@@ -129,7 +130,8 @@ The new tag shows only in the response that created it, since a frame keeps no w
 ## Setting the title
 
 `$title` sets the manager's title, which labels its tab and is the heading of its table, as [Table](../tables/table.md#giving-the-table-a-heading) explains.
-Without `$title`, the title is the association's name in words, so `tags` gives Tags and `blogPosts` gives Blog Posts.
+Without `$title`, the title is `$relationshipTitle`, as [Naming a related-records page](#naming-a-related-records-page) explains.
+Without either, the title is the association's name in words, so `tags` gives Tags and `blogPosts` gives Blog Posts.
 The example titles the tags manager Topics, so the heading of its table reads Topics.
 
 <Example name="panels/relation-managers/manager-titled-post-resource" page="edit" />
@@ -278,12 +280,13 @@ The preview frames the page for the first post.
 A related-records page's title reads "Manage", the record's title and the relationship's title, such as "Manage Getting started with Symfony Tags".
 `$title` replaces it whole, as [Pages](pages.md#titling-the-page) explains, and `getTitle()` returns it.
 `$relationshipTitle` sets the relationship's title in the page's title and its breadcrumb.
+A relation manager that sets no `$title` takes it as its title.
 Without it, the relationship's title is the plural label of the related resource, or else the relationship's name in words.
 `getRelationshipTitle()` returns it, and a page that computes it overrides the method.
 `getBreadcrumb()` returns the page's `$breadcrumb`, or else the relationship's title, as [Resources](resources.md#labeling-the-breadcrumbs) explains.
 
 When the resource lists the page in the record's band, its entry has a label and an icon of its own, as [Navigation](navigation.md#labeling-an-entry-and-giving-it-an-icon) explains.
-`$navigationLabel` sets the label, and `getNavigationLabel()` returns it, the relationship's name in words without it.
+`$navigationLabel` sets the label, and `getNavigationLabel()` returns it, `$relationshipTitle` or else the relationship's name in words without it.
 `$navigationIcon` sets the icon, and `getNavigationIcon()` returns it, the `resources.pages.manage-related-records.navigation-item` alias without it, as [Icons](../styling/icons.md#aliases-of-the-panels-package) explains.
 The example names the relationship Topics, so the heading reads "Manage Getting started with Symfony Topics".
 

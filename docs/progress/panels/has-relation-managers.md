@@ -25,7 +25,7 @@ Both hosts compose one tier, [`InteractsWithRelationshipTable`](interacts-with-r
 | [`$activeRelationManager`](../../../packages/panels/src/Resources/Pages/Concerns/HasRelationManagers.php) | `#[Url(as: 'relation')] public ?string $activeRelationManager` | done | — | [semantics](#the-relation-binding-is-the-toolkits-only-static-url-mapping) |
 | [`getCachedRelationManagers()` / `getRelationManagers()` / `getAllRelationManagers()`](../../../packages/panels/src/Resources/Pages/Concerns/HasRelationManagers.php) | the same three | done | — | [semantics](#the-registrations-are-read-once-per-request-and-filtered-by-the-record) |
 | [`normalizeRelationManagerClass()`](../../../packages/panels/src/Resources/Pages/Concerns/HasRelationManagers.php) | `normalizeRelationManagerClass()` | done | — | — |
-| [`getRelationManagersContentComponent()`](../../../packages/panels/src/Resources/Pages/Concerns/HasRelationManagers.php) | `getRelationManagersContentComponent()` | done | — | [semantics](#four-arms-one-component-and-the-registration-keys-are-the-identities) · [diverges](#two-groups-holding-one-manager-under-one-key-share-its-embed-identity) · [diverges](#the-server-mode-tab-bar-has-no-overflow-dropdown) · [semantics](#the-group-arms-are-not-browser-tested-for-child-preservation) |
+| [`getRelationManagersContentComponent()`](../../../packages/panels/src/Resources/Pages/Concerns/HasRelationManagers.php) | `getRelationManagersContentComponent()` | done | — | [semantics](#four-arms-one-component-and-the-registration-keys-are-the-identities) · [semantics](#each-tabs-key-joins-its-embeds-keys) · [diverges](#the-server-mode-tab-bar-has-no-overflow-dropdown) · [semantics](#the-group-arms-are-not-browser-tested-for-child-preservation) |
 | The active-manager defaulting | [`renderingHasRelationManagers()`](../../../vendor/filament/filament/src/Resources/Pages/Concerns/HasRelationManagers.php) | done | — | [diverges](#the-defaulting-is-folded-into-the-builder-and-casts-the-key-to-a-string) |
 | [`EditRecord::content()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) + [`schemas()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | [`EditRecord::content()`](../../../vendor/filament/filament/src/Resources/Pages/EditRecord.php) | in progress | — | [detail](#content-ships-in-a-narrow-shape) · [semantics](#the-content-schema-is-built-on-every-live-request) |
 | `hasCombinedRelationManagerTabsWithContent()` / `getContentTabComponent()` / `getContentTabLabel()` / `getContentTabIcon()` / `getContentTabPosition()` / `Enums\ContentTabPosition` | the same five plus the enum | skipped | — | [diverges](#the-combined-content-tab-does-not-port) |
@@ -72,20 +72,28 @@ The tabs array **keeps the keys `getRelations()` used**.
 That is load-bearing twice over: [`Tabs::configureChildSchema()`](../schemas/tabs.md) re-keys every tab from the array key it sits under, and the tab bar decides which tab is active by comparing those keys against the host property.
 An `array_values()` anywhere in the builder would leave the tabs keyed `0`, `1`, … while `$activeRelationManager` still held `sections` — the bar would render, no tab would ever light up, and nothing would report an error.
 
-Every embed is keyed too, because an unkeyed embed cannot keep a stable child id across renders ([live-component.md](../schemas/live-component.md)): the plain arms key by the manager class, and a group's embeds by `"{class}-{groupKey}"`, the key the manager sits under in its group, so the same manager registered twice in one group still keeps two identities.
+Every embed is keyed too, because an unkeyed embed cannot keep a stable child id across renders ([live-component.md](../schemas/live-component.md)): the bare single-manager arm keys by the manager class, a tab's embed by `"{class}-{tabKey}"`, and a group's embeds by `"{class}-{groupKey}"` in the lone-group arm and `"{class}-{tabKey}-{groupKey}"` inside a tab, so the same manager registered twice, in one group or under two tabs, still keeps two identities ([why the tab key](#each-tabs-key-joins-its-embeds-keys)).
 
 A **group's** embed array is the one place the keys are dropped rather than kept: Filament maps its group's managers through `collect()->map()->all()`, which preserves the registration keys, and ours builds a plain `list`.
-Nothing reads them — `HasComponents::components()` does not treat an array key as an identity, and the group key is already on every embed's explicit `->key()` — so this is a recorded departure rather than a defect.
+Nothing reads them — `HasComponents::components()` does not treat an array key as an identity, and the group key, with the tab key inside a tab, is already on every embed's explicit `->key()` — so this is a recorded departure rather than a defect.
 It is called out because the sibling array two arms up (the tabs) preserves its keys *on purpose*, and a reader who knows that will wonder why this one does not.
 
 The mount props are `ownerRecord` (the page's record **key**) and `pageClass` (`static::class`), then the manager's own `getDefaultProperties()`, then a `RelationManagerConfiguration`'s `getProperties()` spread last — Filament's order, so a registration's properties win over the manager's defaults.
+
+### Each tab's key joins its embeds' keys
+
+Filament re-keys each tab with an inheritable key, so the tab's key is part of every embed's key beneath it, and one manager class registered under two tab keys, or held by two groups under one in-group key, gets one live identity per tab.
+Schemas' server-mode `Tabs` re-keys its tabs non-inheritably, because that keeps every descendant's absolute key stable ([why](../schemas/tabs.md#the-re-keying-hook-must-run-before-any-key-is-read)), so a relation-manager tab's key joins none of its embeds' keys by itself.
+The panels builder adds the tab key that Filament's inheritable key contributes: a tab's manager embed is keyed `"{class}-{tabKey}"`, and a group's embeds inside a tab `"{class}-{tabKey}-{groupKey}"`.
+An embed's id is what keeps a manager's state across the page's re-renders ([live-component.md](../schemas/live-component.md)), and what the browser's re-render protocol matches a child by, so without the tab key a second tab would keep the first registration's props.
+The tab's own id (`content.relationManagerTabs.<key>-tab`) and the manager's live name, which a test selects by, are unaffected.
 
 ### The content schema is built on every live request
 
 Every page's hydrated names include `content` ([why](custom-pages.md#content-is-always-hydrated-though-schemas-does-not-list-it)), so `getCachedSchemas()` holds it, and `HasSchemas`' `#[PreDehydrate]` old-state pass walks it on **every** live request of the edit page — so the whole builder runs each time: the resource's `getRelations()`, each manager's `canViewForRecord()`, and every tab's `getTitle()` / `getIcon()` / `getBadge()` / `getBadgeColor()` / `getBadgeTooltip()`.
 
 Those statics must therefore stay O(1).
-A counting badge is one query per live request of the page, the accepted ceiling: lazy-loaded badges, Filament's answer for anything heavier, [do not port](relation-manager.md#lazy-loaded-tab-badges-do-not-port), and nothing here memoises a badge in a static.
+A counting badge is one query per live request of the page, the accepted ceiling: lazy-loaded badges, Filament's answer for anything heavier, [are a recorded gap](relation-manager.md#lazy-loaded-tab-badges-do-not-port), and nothing here memoises a badge in a static.
 
 ### The `relation` binding is the toolkit's only static `url:` mapping
 
@@ -112,12 +120,6 @@ Ours is an instance method on the [registered resource service](resource.md#reso
 The trait reaches it through `getResourceInstance()` rather than `static::getResource()::`.
 
 The signature is otherwise Filament's, including the union of what an entry may be — a manager class-string, a `RelationGroup`, or a `RelationManagerConfiguration`.
-
-### Two groups holding one manager under one key share its embed identity
-
-A group keys each embed by the key the manager sits under in that group, as Filament's does, so two groups holding one manager under the same in-group key give its two embeds one identity, where Filament's keep them apart.
-Filament re-keys each tab with an inheritable key, so the tab's key joins its embeds' keys; schemas' `Tabs` re-keys it non-inheritably, so a relation-manager tab's key joins none ([why](../schemas/tabs.md#the-re-keying-hook-must-run-before-any-key-is-read)).
-A live switch between the two groups' tabs renders the manager under one live id, and an embed's id is what keeps a manager's state across the page's re-renders ([live-component.md](../schemas/live-component.md)), so the manager keeps one state for both tabs.
 
 ### The defaulting is folded into the builder, and casts the key to a string
 

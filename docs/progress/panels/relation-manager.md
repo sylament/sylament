@@ -25,7 +25,7 @@ A manager is never routed to: the page that owns the record embeds it through sc
 | [`$pageClass` / `getPageClass()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `#[Locked] public ?string $pageClass` | done | — | [diverges](#the-owner-rides-the-wire-as-a-route-key-behind-a-dehydration-bridge) |
 | [`getTitle()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) + `$title` | `getTitle()` | done | — | [diverges](#a-title-a-badge-and-a-badge-tooltip-are-static-getters-that-may-return-messages) · [semantics](#the-title-fallback-humanizes-the-relationship-name-without-pluralizing-it) · [diverges](interacts-with-relationship-table.md#the-title-is-an-instance-method-and-the-static-title-chain-never-reaches-the-related-resource) · [translations.md](../translations.md#symfonys-kebab-and-title-differ-from-laravels-on-acronyms-a-leading-separator-and-hyphens) |
 | [`getIcon()` / `getIconPosition()` / `getBadge()` / `getBadgeColor()` / `getBadgeTooltip()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) + their statics | the same five and their statics | done | — | [diverges](#a-title-a-badge-and-a-badge-tooltip-are-static-getters-that-may-return-messages) |
-| [`getTabComponent()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `getTabComponent()` | done | — | [diverges](#lazy-loaded-tab-badges-do-not-port) |
+| [`getTabComponent()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `getTabComponent()` | done | — | [detail](#lazy-loaded-tab-badges-do-not-port) |
 | [`make()` → `RelationManagerConfiguration`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `make()` | done | — | [relation-group.md](relation-group.md) |
 | [`getDefaultProperties()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `getDefaultProperties()` | done | — | [diverges](#lazy-loading-does-not-port-so-the-default-properties-are-empty) |
 | [`getComponentName()` / `getTemplate()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `$view` + Livewire's component-name registration | done | — | [diverges](#the-manager-stands-beside-the-resource-page-base-rather-than-under-it) |
@@ -36,6 +36,7 @@ A manager is never routed to: the page that owns the record embeds it through sc
 | [`schemas()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | no counterpart — Livewire has no schema-discovery list | done | — | — |
 | [`getDefaultTestingSchemaName()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | [`schemas/Concerns/InteractsWithSchemas::getDefaultTestingSchemaName()`](../../../vendor/filament/schemas/src/Concerns/InteractsWithSchemas.php), inherited | done | — | [diverges](#the-managers-testing-helpers-default-to-its-form-where-filaments-default-to-its-table-filters-form) |
 | `mount()` — `loadDefaultActiveTab()` | `mount()` | done | — | [diverges](#the-default-active-tab-loads-at-post-mount-and-the-manager-keeps-no-mount-of-its-own) |
+| [`getTableUrlMapping()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) and `seedTablePageFromLiveUrl()` — the page in the URL | `use WithPagination` in [`InteractsWithTable`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php), bound by [`HandlesPagination::queryStringHandlesPagination()`](../../../vendor/livewire/livewire/src/Features/SupportPagination/HandlesPagination.php) | done | — | [semantics](#a-managers-page-is-in-the-url-and-a-manager-a-live-request-mounts-reads-it-from-the-live-url-header) |
 | [`$panelId`](../../../packages/panels/src/Concerns/BelongsToPanel.php), the panel a manager's own live request answers for | `SetUpPanel` as Livewire persistent middleware, bound by [`Livewire/ValidatePanelOrigin.php`](../../../vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php) | done | — | [semantics](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates) |
 | [`canViewForRecord()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `canViewForRecord()` | in progress | — | [detail](#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands) |
 | `isReadOnly()` / `canReorder()`'s read-only arm | `isReadOnly()`, `canReorder()` | blocked | authorization | [detail](#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands) |
@@ -45,7 +46,8 @@ A manager is never routed to: the page that owns the record embeds it through sc
 | The table's render-hook positions (`RESOURCE_RELATION_MANAGER_BEFORE`, `_AFTER`) | the `RenderHook` pair in `content()` | done | — | [semantics](#the-manager-renders-filaments-positions-around-its-table-with-its-scopes) |
 | [`getRenderHookScopes()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php), through `HasRenderHookScopes` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | done | — | [custom-pages.md](custom-pages.md#a-page-scopes-its-render-hooks-to-its-class) |
 | `render()` / `getViewData()` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | skipped | — | [custom-pages.md](custom-pages.md#getview-and-getviewdata-have-no-counterpart-because-a-page-names-a-template) |
-| `$isBadgeLazyLoaded` / `isBadgeLazyLoaded()`, and the deprecated `$isBadgeDeferred` / `isBadgeDeferred()` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | skipped | — | [diverges](#lazy-loaded-tab-badges-do-not-port) |
+| `$isBadgeLazyLoaded` / `isBadgeLazyLoaded()` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | todo | — | [detail](#lazy-loaded-tab-badges-do-not-port) |
+| The deprecated `$isBadgeDeferred` / `isBadgeDeferred()` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | skipped | — | [renames.md](../renames.md#a-deprecated-filament-member-is-not-ported) |
 | `CanBeLazyLoaded` — `$isLazyLoaded` / `isLazyLoaded()`, the deprecated `$isLazy` / `isLazy()` and the deprecated `CanBeLazy` wrapper | [`support/src/Concerns/CanBeLazyLoaded.php`](../../../vendor/filament/support/src/Concerns/CanBeLazyLoaded.php) | skipped | — | [diverges](#lazy-loading-does-not-port-so-the-default-properties-are-empty) |
 | The `@deprecated` label statics and getters, `$inverseRelationship` / `getInverseRelationshipName()`, and their `makeTable()` `when()` arms | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | skipped | — | [diverges](#the-deprecated-label-statics-do-not-port) |
 
@@ -67,6 +69,12 @@ That is the same exposure the resource pages carry, doubled: a manager reaches r
 `getDefaultActionAuthorizationResponse()` and its resolver park with the rest, and so does `isReadOnly()` (and the `canReorder()` arm that consults it): it exists in Filament to make managers read-only on view pages, which is a panel-level authorization default, not a separate feature.
 A visible manager's snapshot replayed from another client is the panel-wide gap [routing.md](routing.md#a-panels-access-rules-do-not-reach-its-live-requests) records.
 
+### Lazy-loaded tab badges do not port
+
+`$isBadgeLazyLoaded` and `isBadgeLazyLoaded()` are not ported yet, so `getTabComponent()` reads the badge eagerly; the deprecated `$isBadgeDeferred` and `isBadgeDeferred()` they fall back to stay out.
+Our [`Tabs`](../schemas/tabs.md) computes `isLazyLoaded` as `not isServerDriven and …`, and a manager's tab bar is server-driven by construction, so a lazy-loaded badge is structurally unreachable there.
+The badge statics run on every live request of the owning page until the opt-in lands, so keep them O(1); it needs [tabs.md's server-mode badge controller](../schemas/tabs.md#a-lazy-loaded-badge-renders-eagerly-in-server-mode) first.
+
 ## Semantics
 
 ### The access hook runs at post-mount and post-hydrate, above every other hook
@@ -82,12 +90,22 @@ The request still ends in a 403 and renders nothing.
 
 ### The title fallback humanizes the relationship name without pluralizing it
 
-`getTitle()` answers `$title`, else the relationship name kebab-cased, dashes spaced, then title-cased word by word (`blogPosts` → `Blog Posts`), the same steps as Filament's [`InteractsWithRelationshipTable::getRelationshipTitle()`](../../../vendor/filament/filament/src/Resources/Concerns/InteractsWithRelationshipTable.php) last arm.
+`getTitle()` answers `$title`, else `$relationshipTitle`, else the relationship name kebab-cased, dashes spaced, then title-cased word by word (`blogPosts` → `Blog Posts`), the same steps as Filament's [`InteractsWithRelationshipTable::getRelationshipTitle()`](../../../vendor/filament/filament/src/Resources/Concerns/InteractsWithRelationshipTable.php) last arm.
 There is **no** pluralization step: the association name is already plural in every idiomatic mapping, so a manager over `tasks` is titled `Tasks` because that is what the property is called, not because anything inflected it.
 A singular association name titles singular, and that is Filament's behaviour too.
-Filament's `getTitle()` reaches that fallback through `getRelationshipTitle()`, so a `$relationshipTitle` and a related resource's plural label come first there; ours skips both ([why the related arm](interacts-with-relationship-table.md#the-title-is-an-instance-method-and-the-static-title-chain-never-reaches-the-related-resource)).
+A `$relationshipTitle` comes first, as in Filament; only the related resource's plural label is skipped ([why the related arm](interacts-with-relationship-table.md#the-title-is-an-instance-method-and-the-static-title-chain-never-reaches-the-related-resource)).
 
 The idiom is the one [`Pages\Page::getHumanizedClassBasename()`](page.md) uses on a class basename, duplicated rather than shared: the manager does not extend that class, and the two humanize different things.
+
+### A manager's page is in the URL, and a manager a live request mounts reads it from the live-URL header
+
+A manager maps its page, and its page alone, onto `<identifier>Page` (`seedlingsRelationManagerPage`), the identifier being [`getTableQueryStringIdentifier()`](interacts-with-relationship-table.md#the-table-side-querystringidentifier-is-deliberately-not-stamped), as Filament's pagination binding does; sort, search, filters, grouping and the tab stay transient ([has-tabs.md](has-tabs.md)).
+UX seeds a mapped prop at mount from the **main** request's query, which is right for a manager the page mounts on a plain GET and wrong for one mounted during the page's own live request, such as a tab switch: that request's query is the live endpoint's, not the browser's, so the manager would start on page 1 while the browser's URL kept its earlier page, and a reload would jump to it.
+Livewire seeds a nested component from the Referer for the same reason.
+A post-mount step on the manager does the counterpart: when the main request is a live request whose query lacks the parameter, it reads it from the `X-Live-Url` header UX's client sends on every live request, and a value of digits only becomes `$tablePage`.
+`getTablePage()` already floors and caps the page, so the header, which a client writes, can name no page the table cannot compute.
+The header's reader in UX, `LiveUrlSubscriber`, is `@internal`, so a UX change could rename it; the post-mount step is the one place to follow.
+A manager's own live request reaches none of this: it hydrates its props from the wire, mounts nothing, and UX writes its page into the response's `X-Live-Url` as it does a page's.
 
 ### The relationship is seeded in `makeTable()` and `table()` is never redeclared
 
@@ -145,12 +163,6 @@ That resolution is a **bare** `resolveRecordRouteBinding($key)`, with no parent 
 It is safe as it stands because the key is a checksummed `LiveProp` the host page stamped from its own already-scoped record, so a tampered value fails the checksum before any query runs.
 It stops being safe the day a manager is mounted with a key from anywhere else (a `#[LiveArg]`, a URL), which is the thing to check before widening how a manager is mounted.
 It is also Filament's own shape: `#[Locked] Model $ownerRecord` carries no scope either, and closing it here would mean a second wire prop holding the parent chain.
-
-### Lazy-loaded tab badges do not port
-
-`$isBadgeLazyLoaded` and `isBadgeLazyLoaded()`, and the deprecated `$isBadgeDeferred` and `isBadgeDeferred()` they fall back to, are not ported, so `getTabComponent()` reads the badge eagerly.
-Our [`Tabs`](../schemas/tabs.md) computes `isLazyLoaded` as `not isServerDriven and …`, and a manager's tab bar is server-driven by construction, so a lazy-loaded badge is structurally unreachable there.
-The consequence is an invariant on the consumer: the badge statics run on **every** live request of the owning page, so keep them O(1).
 
 ### The default active tab loads at post-mount, and the manager keeps no `mount()` of its own
 

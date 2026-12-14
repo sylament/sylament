@@ -200,7 +200,7 @@ Six names ship, `page` (identifier-prefixed), `sort`, `search`, `filters`, `tab`
 The lever is `modifier:`, not `fieldName:`.
 Each URL-candidate `LiveProp` names a two-line modifier, `modifyTablePageProp()`, `modifyTableSortProp()`, `modifyTableSearchProp()`, `modifyTableColumnSearchesProp()`, `modifyTableFiltersProp()`, `modifyTableGroupingProp()` and `HasTabs`' `modifyActiveTabProp()`, each asking the host's `getTableUrlMapping(string $prop): ?UrlMapping` and calling `$liveProp->withUrl($mapping)` when it answers one.
 `withUrl()` clones the attribute, `LiveComponentMetadata` re-runs modifiers on every metadata read, and the seed, the write and the client-attribute paths all honour the result, so the binding is decided per host at runtime, which an attribute cannot express.
-The default is null, so a showcase card, a modal-hosted table and a [relation manager](../panels/relation-manager.md) bind nothing, and only `ListRecords` and `ManageRelatedRecords` override it.
+The default is null, so a showcase card and a modal-hosted table bind nothing, `ListRecords` and `ManageRelatedRecords` override it for all six names, and a [relation manager](../panels/relation-manager.md#a-managers-page-is-in-the-url-and-a-manager-a-live-request-mounts-reads-it-from-the-live-url-header) overrides it for `page` alone.
 `fieldName:` would not do, because it is also the wire name: renaming `tableSearch` would rename it under every template binding at once.
 
 Two rules bind an override.

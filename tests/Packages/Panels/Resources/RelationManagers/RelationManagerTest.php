@@ -201,6 +201,47 @@ it('lists the related records of an owner another manager maps', function (): vo
         ->toContainElement(TablesSelectors::row((string) $telescope->id), 'Hale');
 });
 
+describe('its URL', function (): void {
+    beforeEach(function (): void {
+        $garden = $this->entityManager()->find(Garden::class, $this->garden->id);
+        $this->seed(...array_map(static function (int $number) use ($garden): Seedling {
+            $seedling = new Seedling("Bean {$number}");
+            $seedling->garden = $garden;
+
+            return $seedling;
+        }, range(1, 9)));
+        $this->rows = static fn(Crawler $page): int => $page->filter(Selectors::relationManager(SeedlingsRelationManager::class) . ' ' . TablesSelectors::ROW)->count();
+    });
+
+    it('maps its page to the query string under its identifier', function (): void {
+        $manager = $this->visit("/relations/gardens/{$this->garden->id}/edit")->filter(Selectors::relationManager(SeedlingsRelationManager::class));
+
+        expect(json_decode((string) $manager->attr('data-live-query-mapping-value'), true))->toBe(['tablePage' => ['name' => 'seedlingsRelationManagerPage']]);
+    });
+
+    it('opens on the page its URL names', function (): void {
+        $first = $this->visit("/relations/gardens/{$this->garden->id}/edit");
+        $second = $this->visit("/relations/gardens/{$this->garden->id}/edit?seedlingsRelationManagerPage=2");
+
+        expect(($this->rows)($first))->toBe(10)
+            ->and(($this->rows)($second))->toBe(1);
+    });
+
+    it('opens on the page of the browser URL when the page shows it on a tab switch, and on the first for a page that is no number', function (string $page, int $rows): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->setServerParameter('HTTP_X_LIVE_URL', "/relations/gardens/{$this->garden->id}/edit?relation=seedlings&seedlingsRelationManagerPage={$page}");
+
+        $tester = $this->createLiveComponent(EditGarden::class, ['record' => $this->garden->id, 'panelId' => 'relations'], client: $client)
+            ->set('activeRelationManager', 'plants');
+        $tester->render();
+
+        expect(($this->rows)($tester->set('activeRelationManager', 'seedlings')->render()->crawler()))->toBe($rows);
+    })->with([
+        'a page' => ['2', 1],
+        'no number' => ['last', 10],
+    ]);
+});
+
 describe('its actions', function (): void {
     it('opens an edit modal over its own form inside its root, and saves through it', function (): void {
         $tester = ($this->seedlings)()->mountAction(TestAction::make('edit')->table($this->kale));
@@ -272,6 +313,25 @@ describe('its tabs and its title', function (): void {
         expect($this->createLiveComponent(TaggedPlantsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class])->render()->crawler())
             ->toContainElement(TablesSelectors::HEADER . ' h2', 'Planted')
             ->and($raisedBeds::getTitle($this->garden, EditGarden::class))->toBe('Raised Beds');
+    });
+
+    it('is titled by its relationship title before its relationship name, and by its title before either', function (): void {
+        $sprouts = new class extends RelationManager {
+            protected static string $relationship = 'seedlings';
+
+            protected static ?string $relationshipTitle = 'Sprout list';
+        };
+        $named = new class extends RelationManager {
+            protected static string $relationship = 'seedlings';
+
+            protected static ?string $title = 'Planted out';
+
+            protected static ?string $relationshipTitle = 'Sprout list';
+        };
+
+        expect($sprouts::getTitle($this->garden, EditGarden::class))->toBe('Sprout list')
+            ->and($sprouts::getTabComponent($this->garden, EditGarden::class)->getLabel())->toBe('Sprout list')
+            ->and($named::getTitle($this->garden, EditGarden::class))->toBe('Planted out');
     });
 
     it("shows its title, icon and badge on the page's tab, the badge coloured and titled", function (): void {

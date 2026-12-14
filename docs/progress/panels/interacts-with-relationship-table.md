@@ -74,7 +74,7 @@ A host with no related resource therefore mounts an action modal on the host's o
 The three sources are Filament's: `static::$relationshipTitle`, else the related resource's title-case plural label, else the humanized relationship name.
 
 The consequence is that the **static** title chain does not gain the related arm.
-`RelationManager::getTitle(object $ownerRecord, string $pageClass)` is static (the tab bar reads it off the class before any instance exists) and `ManageRelatedRecords::getNavigationLabel()` is static; both fall back to the humanized name, so a manager or page with a related resource and no `$title` or `$navigationLabel` shows the humanized relationship name where Filament would show the related resource's plural label.
+`RelationManager::getTitle(object $ownerRecord, string $pageClass)` is static (the tab bar reads it off the class before any instance exists) and `ManageRelatedRecords::getNavigationLabel()` is static; both read `$relationshipTitle` and then fall back to the humanized name, so they lack only the related arm: a manager or page with a related resource and no `$title`, `$navigationLabel` or `$relationshipTitle` shows the humanized relationship name where Filament would show the related resource's plural label.
 Every **instance** path — the MRR page's title and its breadcrumb — does use the related arm; the page's table carries no heading, as Filament's carries none, and the manager heads its table with the static title above.
 Making the static chain instance-side would ripple through the tab component and the whole `getRelations()` read; the narrow divergence is the cheaper half, and it disappears if that chain ever moves.
 
@@ -130,7 +130,7 @@ The port answers the same question from the **host** instead: it overrides `getT
 Both hosts take the trait's override over `HasTable`'s with an `insteadof` clause.
 
 That is forced rather than preferred.
-The prefix is read while composing the `page` URL mapping, and a mapping is composed inside a `LiveProp` **modifier** — which UX runs inside the prop loop, before the props after it are set and before any `onUpdated` hook or `#[PostHydrate]`.
+Both hosts read the prefix while composing the `page` URL mapping, and a mapping is composed inside a `LiveProp` **modifier** — which UX runs inside the prop loop, before the props after it are set and before any `onUpdated` hook or `#[PostHydrate]`.
 A modifier that built the table to read `getQueryStringIdentifier()` off it would memoise that table before the request has finished hydrating.
 So the identifier has to be readable without a table, and a host method answering from its own class name is.
 

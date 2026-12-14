@@ -10,10 +10,11 @@ use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditTwinBedGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListTwinBedGardens;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
+use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\TaggedPlantsRelationManager;
 
 /**
  * A garden whose record page registers two groups, each holding one manager under the same
- * in-group key.
+ * in-group key, and one manager under two tab keys with a tag of its own each.
  */
 final class TwinBedGardenResource extends Resource
 {
@@ -32,6 +33,8 @@ final class TwinBedGardenResource extends Resource
         return [
             'east' => RelationGroup::make('East', [SeedlingsRelationManager::class]),
             'west' => RelationGroup::make('West', [SeedlingsRelationManager::class]),
+            'cold' => TaggedPlantsRelationManager::make(['tag' => 'B']),
+            'warm' => TaggedPlantsRelationManager::make(['tag' => 'M']),
         ];
     }
 }

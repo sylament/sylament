@@ -61,11 +61,11 @@ it('heads the page "Manage <owner> <relationship title>", titles its document so
     'a breadcrumb' => ['bins', 'Manage Pantry Bins', 'Manage Larder Bins', 'Every bin'],
 ]);
 
-it("lists itself in its record's band under the association's name with the stack icon, never the related resource's icon or its own relationship title, active on its own URL, unless it names its own label or icon", function (): void {
+it("lists itself in its record's band under its relationship title, else the association's name, with the stack icon, never the related resource's icon, active on its own URL, unless it names its own label or icon", function (): void {
     $page = $this->visit("/related/stocked-larders/{$this->pantry->id}/jars");
     $items = $page->filter(Selectors::SUB_NAVIGATION . ' a');
 
-    expect($items->each(static fn(Crawler $item): string => $item->filter(Selectors::NAVIGATION_ITEM_LABEL)->text()))->toBe(['Jars', 'Jars', 'Bin store'])
+    expect($items->each(static fn(Crawler $item): string => $item->filter(Selectors::NAVIGATION_ITEM_LABEL)->text()))->toBe(['Jars', 'Jar shelf', 'Bin store'])
         ->and($items->each(static fn(Crawler $item): string => $item->filter(SupportSelectors::ICON . ' title')->text()))->toBe(['rectangle-stack', 'check-circle', 'rectangle-stack'])
         ->and($page->filter(Selectors::ACTIVE_SUB_NAVIGATION_ITEM)->text())->toBe('rectangle-stack Jars')
         ->and($page->filter(Selectors::pageWithSubNavigation()))->toHaveCount(1);

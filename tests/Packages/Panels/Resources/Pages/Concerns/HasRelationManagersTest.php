@@ -94,7 +94,7 @@ it("mounts a lone group's managers together with no tab bar, one identity per en
         ->and($page->filter(Selectors::RELATION_MANAGER_TAB))->toHaveCount(0);
 });
 
-it('renders a manager two groups hold under one key with one live id across a switch between their tabs', function (): void {
+it("renders a manager two groups hold under one key as one live component per tab, so a switch between their tabs never carries the first one's state over", function (): void {
     $tester = $this->createLiveComponent(EditTwinBedGarden::class, ['record' => $this->garden->id, 'panelId' => 'relations']);
     $east = $tester->render()->crawler();
     $west = $tester->set('activeRelationManager', 'west')->render()->crawler();
@@ -102,7 +102,20 @@ it('renders a manager two groups hold under one key with one live id across a sw
     expect($east->filter(Selectors::RELATION_MANAGER_TAB . '[aria-selected="true"]')->attr('data-tab-key'))->toBe('east')
         ->and($west->filter(Selectors::RELATION_MANAGER_TAB . '[aria-selected="true"]')->attr('data-tab-key'))->toBe('west')
         ->and($east->filter(Selectors::relationManager(SeedlingsRelationManager::class))->attr('id'))->toStartWith('sy-live-')
-        ->and($west->filter(Selectors::relationManager(SeedlingsRelationManager::class))->attr('id'))->toBe($east->filter(Selectors::relationManager(SeedlingsRelationManager::class))->attr('id'));
+        ->and($west->filter(Selectors::relationManager(SeedlingsRelationManager::class))->attr('id'))->toStartWith('sy-live-')
+        ->not->toBe($east->filter(Selectors::relationManager(SeedlingsRelationManager::class))->attr('id'));
+});
+
+it("renders a manager registered under two tab keys as one live component per tab, each carrying its own registration's properties", function (): void {
+    $tester = $this->createLiveComponent(EditTwinBedGarden::class, ['record' => $this->garden->id, 'panelId' => 'relations']);
+    $cold = $tester->set('activeRelationManager', 'cold')->render()->crawler()->filter(Selectors::relationManager(TaggedPlantsRelationManager::class));
+    $warm = $tester->set('activeRelationManager', 'warm')->render()->crawler()->filter(Selectors::relationManager(TaggedPlantsRelationManager::class));
+
+    expect($cold->attr('id'))->toStartWith('sy-live-')
+        ->and($warm->attr('id'))->toStartWith('sy-live-')
+        ->and($warm->attr('id'))->not->toBe($cold->attr('id'))
+        ->and(json_decode((string) $cold->attr('data-live-props-value'), true)['tag'])->toBe('B')
+        ->and(json_decode((string) $warm->attr('data-live-props-value'), true)['tag'])->toBe('M');
 });
 
 it('renders no manager and no tab bar for a resource that registers none', function (): void {

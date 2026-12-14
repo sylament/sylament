@@ -12,7 +12,7 @@ owns:
 
 Three hosts compose it, and two of them are routed.
 [`ListRecords`](list-records.md) composes it directly; [`InteractsWithRelationshipTable`](interacts-with-relationship-table.md) composes it once for both of its own hosts, so a [`RelationManager`](relation-manager.md) and a [`ManageRelatedRecords`](manage-related-records.md) page offer the same record filters over the same association.
-The difference between them is the URL: `ManageRelatedRecords` and `ListRecords` map `tab` onto the query string through [`getTableUrlMapping()`](../tables/has-table.md#the-url-binding-is-a-per-prop-liveprop-modifier-opted-into-by-the-page), and an embedded relation manager maps nothing, so its tabs are transient by design — a nested live component writing `?tab=` into the page's URL would fight the page's own.
+The difference between them is the URL: `ManageRelatedRecords` and `ListRecords` map `tab` onto the query string through [`getTableUrlMapping()`](../tables/has-table.md#the-url-binding-is-a-per-prop-liveprop-modifier-opted-into-by-the-page), and an embedded relation manager maps its page alone, so its tabs are transient by design — a nested live component writing `?tab=` into the page's URL would fight the page's own.
 
 The strip itself is schemas' [`Tabs`](../schemas/tabs.md) in its `liveComponentProperty()` mode: server-driven, writing the active key back onto this host through `live#update`, with no client controller loaded.
 It is a **record filter**, not a layout: the tabs hold no components, only a query scope.
@@ -90,7 +90,7 @@ The **page** still decides — that is the point of routing it through the same 
 
 Two consequences.
 `writable: true` is required and is not a widening: the strip writes the key back through `live#update`, so the client is the property's only mutator, and [the update hook is the untrusted edge](#the-update-hook-heals-flushes-and-resets-where-filaments-resets-and-rebuilds-columns).
-And an **embedded** relation manager gets no binding at all, because `getTableUrlMapping()` is null on that host; Filament's relation manager is likewise unbound, because only the two routed pages redeclare the property.
+And an **embedded** relation manager gets no tab binding, because its `getTableUrlMapping()` answers null for `tab`; Filament's relation manager is likewise unbound for the tab, because only the two routed pages redeclare the property.
 
 ### Tab keys are strings, where Filament's may be integers
 

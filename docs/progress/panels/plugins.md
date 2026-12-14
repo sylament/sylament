@@ -67,7 +67,7 @@ Outside a panel request it throws `<class>::get() found no current panel: it run
 While the panels are being built, in a provider's `panel()` or a plugin's `register()`, it throws its own `<class>::get() was called without a panel while the panels are being built …` before it reads the current panel, so the message names its fix rather than the registry's.
 So the no-argument form serves code that runs in a panel's own requests: templates, closures, and a page's or resource's actions.
 `get($panel)` serves everything else: a console command, an application's own live component, a test's mount, code working on another panel than the request's, and a page or resource, as `BlogPlugin::get($this->getPanel())` with [`Resource::getPanel()`](resource.md#getpanel-answers-the-current-panel-else-the-default-one) or `Page::getPanel()`, which outside a panel request answers the default panel, so such code working on another panel passes that panel instead.
-Under the tester a page's `mount()` has no current panel, so a page calls `get()` from a render or an action, and a test mounts a page with its `panelId` ([testing a plugin](#a-plugin-is-tested-through-a-fixture-page-and-the-applications-tester)).
+Under the tester a page's `mount()` has no current panel, and neither has the `content()` it builds there, since [every page builds `content` when the tester mounts it](custom-pages.md#content-is-always-hydrated-though-schemas-does-not-list-it), so a page calls `get()` from a template or an action, or from a `content()` whose test pushes a request, and a test mounts a page with its `panelId` ([testing a plugin](#a-plugin-is-tested-through-a-fixture-page-and-the-applications-tester)).
 
 ### `register()` runs while the provider builds the panel
 
@@ -189,8 +189,9 @@ A precompiled full replacement sheet shipped as the theme is discouraged: a them
 
 A plugin ships its testing helpers as `Tests*` traits, which the application composes into its own tester class; how the application names that class to `createLiveComponent()` is the tester seam, `getTestableClass()`, whose two lines and one method are the [semantics](../actions/testable.md#an-application-names-its-own-tester-class-through-gettestableclass) entry of actions' testable.md, and the plugin's README names the trait to add and prefixes its helpers' names with its own.
 A field plugin tests its field through a fixture page and `createLiveComponent()`, as a Filament plugin author tests through a Livewire component of their own.
-A test whose case depends on the panel booting (a plugin's `boot()`, a `bootUsing()` callback, or `get()` from a render or an action) passes `panelId` in the tester's data, on the default panel too: a tester-mounted page or relation manager without it names no panel on its live requests, so nothing boots there, while `getPanel()` still answers the default panel.
+A test whose case depends on the panel booting (a plugin's `boot()`, a `bootUsing()` callback, or `get()` from a template or an action) passes `panelId` in the tester's data, on the default panel too: a tester-mounted page or relation manager without it names no panel on its live requests, so nothing boots there, while `getPanel()` still answers the default panel.
 `get()` throws in a tested `mount()` either way, because the tester mounts outside any request.
+A page whose `content()` calls `get()` throws there too, since the tester builds `content` at that mount, so its test also pushes a `Request` carrying `_sylament_panel` onto `request_stack` before `createLiveComponent()`, beside `panelId`.
 
 ## Divergences
 

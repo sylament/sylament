@@ -380,7 +380,7 @@ The extra memo is a direct consequence of computing open state on the server.
 
 ### The mounted-action schema re-cache runs above `callAfterSchemaStateUpdated()`, by explicit `#[PostHydrate]` priorities
 
-A mounted-action schema is **cache-only**: no `schemas()` name can rebuild it, and `HasSchemas::$cachedSchemas` is a plain protected property, not a `#[LiveProp]`, so it arrives empty on every request.
+A mounted-action schema is **cache-only**: no `getHydratedSchemaNames()` name can rebuild it, and `HasSchemas::$cachedSchemas` is a plain protected property, not a `#[LiveProp]`, so it arrives empty on every request.
 Two hooks therefore have to run in a fixed order, and both say so in their attribute rather than relying on declaration order:
 
 | Hook | Attribute | Job |

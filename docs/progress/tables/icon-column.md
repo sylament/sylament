@@ -19,7 +19,7 @@ Everything [`Column`](column.md) carries, from the name and the state read to th
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`boolean()` / `isBoolean()`](../../../packages/tables/src/Columns/IconColumn.php) | [`IconColumn::boolean()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [diverges](#the-boolean-auto-detect-reads-doctrine-metadata-off-the-tables-record-class) |
+| [`boolean()` / `isBoolean()`](../../../packages/tables/src/Columns/IconColumn.php) | [`IconColumn::boolean()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [diverges](#the-boolean-auto-detect-reads-doctrine-metadata-off-the-tables-record-class) · [semantics](#boolean-reads-the-state-by-php-truthiness) |
 | [`true()` / `trueIcon()` / `trueColor()` and their getters](../../../packages/tables/src/Columns/IconColumn.php) | [`IconColumn::true()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#every-true-and-false-setter-turns-the-column-boolean) |
 | [`false()` / `falseIcon()` / `falseColor()` and their getters](../../../packages/tables/src/Columns/IconColumn.php) | [`IconColumn::false()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#every-true-and-false-setter-turns-the-column-boolean) |
 | [The boolean defaults — the two icon aliases and `success` / `danger`](../../../packages/tables/src/Twig/TablesIconAlias.php) | [`IconColumn::getTrueIcon()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#the-alias-is-resolved-in-php-and-only-the-icons-have-one) |
@@ -61,6 +61,11 @@ That is Filament's own shape; without it a column that configures a boolean icon
 `getIcon()` and `getColor()` return `null` for a `null` state item *before* the true/false branch, so a boolean column with a null cell renders no icon rather than the cross.
 That is separate from a **blank** state, which never reaches the item loop at all: it takes the placeholder path in the partial.
 A nullable boolean field therefore has three renderings, not two: the check, the cross, and nothing.
+
+### `boolean()` reads the state by PHP truthiness
+
+Any value PHP reads as true draws the true icon, so the string `'no'` does, and `'0'`, `''` and `0` draw the false one; `null` draws nothing ([a null state is not false](#a-null-state-is-not-false)).
+That is Filament's own reading, and it is sound for a boolean state: a Doctrine boolean hydrates to a PHP `bool`, and a driver's `'0'` and `'1'` read correctly.
 
 ### `'base'` is a size that means no size, and the default is Large
 

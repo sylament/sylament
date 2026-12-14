@@ -300,9 +300,11 @@ trait CanFormatState
             $state = $this->truncateState($state);
         }
 
-        $affixed = $this->affixState($state, $isMarkup);
+        if (mb_trim($state) === '') {
+            return $this->translateText($this->evaluate($this->placeholder));
+        }
 
-        return mb_trim((string) $affixed) === '' ? $this->translateText($this->evaluate($this->placeholder)) : $affixed;
+        return $this->affixState($state, $isMarkup);
     }
 
     /**

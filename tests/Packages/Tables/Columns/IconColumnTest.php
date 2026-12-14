@@ -31,6 +31,13 @@ describe('boolean mode', function (): void {
             ->and($cell->filter('.sy-ta-sr-only')->each(static fn(Crawler $name): string => $name->text()))->toBe(['Yes', 'No']);
     });
 
+    it('reads a state by PHP truthiness, so the string no draws the check and 0 or an empty string the cross', function (): void {
+        $cell = $this->renderViewComponent(IconColumn::make('stocked')->record(['stocked' => ['no', '0', '']])->boolean());
+
+        expect($cell->filter(Selectors::ICON_COLUMN . ' svg')->each(static fn(Crawler $icon): string => $icon->text()))->toBe(['check-circle', 'x-circle', 'x-circle'])
+            ->and($cell->filter('.sy-ta-sr-only')->each(static fn(Crawler $name): string => $name->text()))->toBe(['Yes', 'No', 'No']);
+    });
+
     it('turns boolean over a Doctrine boolean field on its own, for every row, unless told not to, and never over another field, on the records lane or outside a table', function (): void {
         $host = new class implements InteractsWithTable {
             use HasTable;

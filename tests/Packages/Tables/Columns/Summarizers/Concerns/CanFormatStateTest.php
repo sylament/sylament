@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use Sylament\Tables\Columns\Summarizers\Range;
+use Sylament\Tables\Columns\Summarizers\Sum;
 use Sylament\Tables\Columns\Summarizers\Summarizer;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
+use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Forms\DeliveryMode;
 use Sylament\Tests\Fixtures\Forms\SelfTranslatedStatus;
 use Sylament\Tests\Fixtures\Forms\TranslatedStatus;
@@ -60,6 +62,12 @@ describe('the text around the figure', function (): void {
         'no figure' => [static fn(): null => null],
         'a blank one' => [static fn(): string => '  '],
     ]);
+
+    it('prints its placeholder, not the affix alone, for a figure over nothing', function (): void {
+        $empty = $this->entityManager()->createQueryBuilder()->select('jar')->from(LarderJar::class, 'jar')->where('jar.position < 0');
+
+        expect($this->renderSummarizer(Sum::make()->prefix('€')->suffix(' kg')->placeholder('None'), 'position', $empty))->toContainElement(Selectors::summarizerFigure('text'), 'None');
+    });
 
     it('prints an enum by the label it gives itself, its markup kept, and an enum with none by its backing value', function (): void {
         $figure = fn(mixed $state): Crawler => $this->renderSummarizer(Summarizer::make()->using(static fn(): mixed => $state))->filter(Selectors::summarizerFigure('text'));

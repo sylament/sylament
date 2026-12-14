@@ -292,6 +292,6 @@ A clone taken after a walk would keep the original's answer; port the flush with
 
 ### `getClone()` does not clone a component's own actions
 
-Filament's `Cloneable::getClone()` calls `cloneActions()`, which copies every `Action` and `ActionGroup` held in the component's action properties (`actions`, `prefixActions`, `suffixActions`, `hintActions`, `extraItemActions`, `headerActions`, `footerActions`, `controlActions`) through its own `getClone()`, so each clone binds its actions to its own record.
+Filament's `Cloneable::getClone()` calls the component-tier `Components\Concerns\HasActions::cloneActions()`, which copies the single `action` and every `Action` and `ActionGroup` held in the component's action properties (`actions`, `prefixActions`, `suffixActions`, `hintActions`, `extraItemActions`, `headerActions`, `footerActions`, `controlActions`) through its own `getClone()` and resets the cached action maps, so each clone binds its actions to its own record.
 The port has no component-tier `cloneActions()`: a clone shares the original's action objects, so two clones of one component, such as the items of a repeater, hold one `Action` instance per action and a mount resolved on one item can carry the record another item bound.
 The [schema tier](schema.md#a-clone-copies-each-action-and-action-group-through-its-own-getclone) does copy the actions and groups it holds as children, and `ActionGroup` clones its members, so the gap is the actions a component holds in its own properties.

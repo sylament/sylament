@@ -10,7 +10,7 @@ The forms and schemas packages add methods of their own to this tester, each exp
 The tester runs on Symfony's test client, so your application needs Symfony's test tools, which [Testing](https://symfony.com/doc/current/testing.html) in Symfony's documentation explains.
 Its `test` environment must turn [`framework.test`](https://symfony.com/doc/current/reference/configuration/framework.html#test) on.
 
-```sh
+```console
 composer require --dev symfony/test-pack
 ```
 

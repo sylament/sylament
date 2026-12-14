@@ -18,7 +18,7 @@ Every page of the panel fails to render, naming the theme, when its path is not 
 
 `make:sylament-theme` writes the source of a theme for the panel you name:
 
-```bash
+```console
 php bin/console make:sylament-theme backoffice
 ```
 
@@ -30,14 +30,14 @@ Add your `@theme` values and your own rules after those lines.
 
 The command then prints how to compile the source, with the [Tailwind CLI](https://tailwindcss.com/docs/installation/tailwind-cli) from version 4.1 on:
 
-```bash
+```console
 tailwindcss --input tailwind/backoffice-theme.css --output assets/styles/backoffice-theme.css --minify
 ```
 
 With [TailwindBundle](https://symfony.com/bundles/TailwindBundle/current/index.html) (`symfonycasts/tailwind-bundle`) installed, the source is `assets/styles/backoffice-theme.css` instead.
 List it under `symfonycasts_tailwind.input_css`, and build it by its path:
 
-```bash
+```console
 php bin/console tailwind:build assets/styles/backoffice-theme.css
 ```
 
@@ -63,7 +63,8 @@ Call it in the `<head>` of your layout, before your own stylesheets, so that you
 Give it your compiled theme as `theme`, `{{ sylament_styles(theme: 'styles/backoffice-theme.css') }}`, to link the theme in place of Sylament's stylesheet.
 
 `sylament_styles()` also takes `assets`, a list of `Css` assets to link after Sylament's sheets.
-It adds the attributes in `attributes` to each tag it prints, and gives `nonce` to the `<style>` tag holding the palettes, for a Content Security Policy.
+It adds the attributes in `attributes` to each tag it prints.
+It gives `nonce` to the `<style>` tag holding the palettes, for a Content Security Policy.
 
 ## Using Sylament's palettes in your own Tailwind build
 

@@ -165,13 +165,13 @@ The `sy-` classes in a template are the ones that [CSS classes and tokens](css.m
 `debug:twig` takes a template name and prints the file that matches it, the files that override it and the paths Twig searches.
 It lists no blocks.
 
-```shell
+```console
 php bin/console debug:twig @SylamentForms/partials/TextInput/index.html.twig
 ```
 
 This command lists the blocks of a template file:
 
-```shell
+```console
 grep -nE '\{%-? *block ' vendor/sylament/forms/templates/partials/TextInput/index.html.twig
 ```
 

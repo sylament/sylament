@@ -75,7 +75,7 @@ Every other class follows the naming scheme, so the inspector shows it, and so d
 A package's templates are under `vendor/sylament/<package>/templates/`: `components/<Name>/index.html.twig` for a `<twig:>` tag and `partials/<Name>/` for the rest, as [Templates](templates.md#finding-a-template-and-its-blocks) explains.
 This command lists every word of a package's templates that starts with `sy-`, which includes a few attribute names:
 
-```shell
+```console
 grep -rhoE 'sy-[a-z0-9-]+' vendor/sylament/tables/templates | sort -u
 ```
 

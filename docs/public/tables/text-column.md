@@ -237,7 +237,7 @@ The example shows the release notes of a version with bold and italic text.
 `markdown()` converts the value from GitHub-flavored Markdown to HTML, sanitizes it as `html()` does, and shows it.
 It needs the `league/commonmark` package, and a cell that renders without it throws a `LogicException` that names the package.
 
-```sh
+```console
 composer require league/commonmark
 ```
 

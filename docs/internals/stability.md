@@ -284,14 +284,15 @@ Render hooks register through one registry (`ViewManager`) and render through `s
 A promise nobody can list is not usable, so each family names the command that lists it on an installed application:
 
 - `debug:twig` lists every global function, filter and test (rows T10 and T11), and the loader paths an override must sit under (T7);
-- `debug:twig-component` lists every `<twig:>` component with its template, and for one name its props (T1, T2);
+- `debug:twig-component` lists every `<twig:>` component with its template and, for one name, its props (T1, T2); it needs a `templates/components/` folder in the application, which it fails without, and it names a bundle's anonymous component with a trailing `:index` (`SylamentTables:SearchField:index`) and lists a class-backed one a second time under that name, so pass the `:index` name to `-n`, because the plain tag name is refused there;
 - `debug:config sylament` and `config:dump-reference sylament` (and `sylament_forms`) show the config tree and its defaults (C1);
 - `debug:container --tag=sylament.component` and the other tags list what each tag collects (C2), and `debug:container --deprecations` prints the deprecations raised while the container compiled;
 - `debug:router` lists the route names (C5);
 - `list sylament` and `list make` list the commands, and `help <command>` their arguments and options (C7);
+- `debug:translation <locale> --domain=<domain>` lists a catalogue's keys and texts (L1, L2, L4);
 - `debug:asset-map` lists each package's `@sylament/<pkg>` path, so the stylesheet entries and controller files (S11, J1) are visible.
 
-A block (T4), a context variable (T5), a `sy-` class (S1) and a Contract item (J2–J5) are read from the shipped template or the trail file.
+No command lists a block (T4), a context variable (T5), a `sy-` class (S1) or a Contract item (J2–J5): an application reads them in the shipped template under `vendor/sylament/<pkg>/templates/`, and in the public docs' customization pages, because an installed package carries no trail file.
 
 ## Mechanics
 

@@ -51,7 +51,7 @@ create:
 Symfony's `debug:translation` command lists every key of a domain with its text.
 The example lists the keys of the panels domain.
 
-```shell
+```console
 php bin/console debug:translation en --domain=sylament-panels
 ```
 

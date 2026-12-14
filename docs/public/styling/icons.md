@@ -36,14 +36,14 @@ UX Icons draws an icon from your application's `assets/icons/` directory, and by
 
 Import an icon into `assets/icons/` and commit it, so production draws it without a request to Iconify:
 
-```bash
+```console
 php bin/console ux:icons:import lucide:archive
 ```
 
 Run `ux:icons:lock` to import at once every icon your Twig templates name that `assets/icons/` lacks.
 It also imports the icons Sylament's own components draw, and those `sylament.icons` and a panel's `icons()` name:
 
-```bash
+```console
 php bin/console ux:icons:lock
 ```
 

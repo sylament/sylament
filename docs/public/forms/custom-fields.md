@@ -116,7 +116,8 @@ The range follows the `scale` field as the user changes it only when that field 
 
 ## Reading a label as plain text
 
-`sy_plain_text` reads a text that may hold HTML, such as a label made with a `Markup`, as the plain text a reader sees, without its tags.
+`sy_plain_text` reads a text that may hold HTML, such as a label made with a `Markup`.
+It returns the plain text a reader sees, without its tags.
 An attribute such as `title` or `aria-label` needs it, because it escapes what it prints.
 
 The example gives the range a `title` that repeats the field's label.
@@ -149,7 +150,8 @@ The template opens it through `component.getFieldWrapperView`.
 Set it on a field, or on a schema or a layout component for the fields directly inside it.
 A field inside a layout component nested deeper takes that component's wrapper, or the default one.
 
-A wrapper of your own receives the field as its `field` prop, the `labelAsHeading`, `labelPrefix` and `labelSuffix` props, and the template's markup as its `content` block.
+A wrapper of your own receives the field as its `field` prop, and the `labelAsHeading`, `labelPrefix` and `labelSuffix` props.
+It receives the template's markup as its `content` block.
 It draws the slot schemas of [Field features](fields.md#adding-content-around-a-field) itself, with `sy_render_component()`, which [Custom schema components](../schemas/custom-components.md#rendering-the-child-components) explains.
 
 The example opens the `Rating` field in a `CompactFieldWrapper` Twig component of your own.

@@ -281,6 +281,24 @@ trait HasTable
     }
 
     /**
+     * One entry per visible declared filter, read as the query lane reads it,
+     * so a name the client invented is dropped and a slice that is no
+     * field-keyed map reads as [].
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function getTableFilterStates(): array
+    {
+        $states = [];
+
+        foreach (array_keys($this->getTable()->getFilters()) as $name) {
+            $states[$name] = $this->getTableFilterState($name) ?? [];
+        }
+
+        return $states;
+    }
+
+    /**
      * @internal
      *
      * @return array<array-key, object|array<string, mixed>>|Paginator keyed by record key
@@ -293,7 +311,7 @@ trait HasTable
         if ($dataSource instanceof Closure) {
             return $this->keyDataSourceRecords($table->evaluate($dataSource, [
                 'columnSearches' => fn(): array => $this->getTableColumnSearches(),
-                'filters' => fn(): array => $this->tableFilters,
+                'filters' => fn(): array => $this->getTableFilterStates(),
                 'page' => fn(): int => $this->getTablePage(),
                 'recordsPerPage' => fn(): int|string|null => $this->getTableRecordsPerPage(),
                 'search' => fn(): ?string => $this->getTableSearch(),

@@ -60,6 +60,7 @@ The cells themselves carry each column's `hiddenFrom` / `visibleFrom` classes ex
 `isSearchable()` reads three sources in order: an explicit `searchable(bool)` wins outright, then any extra searchable columns, then any column that is globally searchable.
 `$isSearchable` is `?bool`, so null means nobody said, which is what makes the column-derived answer reachable, and `searchable(false)` also clears `extraSearchableColumns` so the second source cannot contradict the explicit false.
 A column marked `searchable(isGlobal: false, isIndividual: true)` does not make the table searchable: it asked for its own input in the [per-column row](host-can-search-records.md#search-is-the-global-term-and-one-term-per-column), not for the global field.
+An explicit `searchable()` over no globally searchable column, no extra columns and no `searchUsing()` draws a box whose term filters nothing on the query lane, as Filament's does, and the term still reaches `searchUsing()`, a `records()` closure and `getTableSearch()`.
 All of it is Filament's.
 
 ### Extra searchable columns take closures that return their expression

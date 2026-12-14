@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Doctrine\ORM\PersistentCollection;
+use Doctrine\ORM\QueryBuilder;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tests\Fixtures\Entity\Invoice;
@@ -25,6 +26,7 @@ use Sylament\Tests\Fixtures\Tables\ProductTable;
 use Sylament\Tests\Fixtures\Tables\RememberingProductTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Sylament\Tests\Fixtures\Tables\ShapedRecordsTable;
+use Sylament\Tests\Fixtures\Tables\SortInjectingRecordsTable;
 use Sylament\Tests\Fixtures\Tables\TablePageController;
 use Symfony\Component\DomCrawler\Crawler;
 use Twig\Error\RuntimeError;
@@ -183,6 +185,54 @@ describe('records', function (): void {
             'liveComponent' => 'its host',
             'registry' => 'the shared instance',
         ]);
+    });
+
+    it("hands its records() closure one entry per visible declared filter, an unknown name dropped and a slice that is no field-keyed map read as []", function (): void {
+        $this->createLiveComponent(InjectingRecordsTable::class)
+            ->set('tableFilters', ['short' => ['isActive' => ['nested' => 'array']], 'notAFilter' => '<script>']);
+
+        $injected = array_values(array_filter($this::getContainer()->get(HookLog::class)->hooks, static fn(string $hook): bool => str_starts_with($hook, '{')));
+
+        expect(json_decode(end($injected), true, flags: JSON_THROW_ON_ERROR)['filters'])->toBe(['short' => ['isActive' => ['nested' => 'array']]]);
+
+        $this->createLiveComponent(InjectingRecordsTable::class)
+            ->set('tableFilters', ['short' => ['one', 'two'], 'notAFilter' => 'x']);
+
+        $injected = array_values(array_filter($this::getContainer()->get(HookLog::class)->hooks, static fn(string $hook): bool => str_starts_with($hook, '{')));
+
+        expect(json_decode(end($injected), true, flags: JSON_THROW_ON_ERROR)['filters'])->toBe(['short' => []]);
+    });
+
+    it("applies none of the query lane's sort and search settings to a records() table, which lists the closure's rows in its order and hands it the whole term and a null sort column", function (): void {
+        $sorted = $this->createLiveComponent(SortInjectingRecordsTable::class)->component();
+        $sorted->getTable()->defaultSort('label', 'desc')->defaultKeySort();
+        $sorted->flushCachedTableRecords();
+        $before = count($this::getContainer()->get(HookLog::class)->hooks);
+
+        expect(array_keys($sorted->getTableRecords()))->toBe(['plum', 'fig', 'quince'])
+            ->and(array_slice($this::getContainer()->get(HookLog::class)->hooks, $before))->toBe(['sort  ']);
+
+        $calls = [];
+        $searched = $this->createLiveComponent(InjectingRecordsTable::class)->component();
+        $searched->getTable()
+            ->splitSearchTerms(true)
+            ->searchUsing(static function (QueryBuilder $query, string $search) use (&$calls): void {
+                $calls[] = "searchUsing {$search}";
+            })
+            ->searchable(['maker.name', static function (QueryBuilder $query, string $search) use (&$calls): string {
+                $calls[] = "extra {$search}";
+
+                return '1 = 0';
+            }]);
+        $searched->tableSearch = 'Lamp Vase';
+        $searched->flushCachedTableRecords();
+
+        expect(array_keys($searched->getTableRecords()))->toBe(['lamp', 'vase'])
+            ->and($calls)->toBe([]);
+
+        $injected = array_values(array_filter($this::getContainer()->get(HookLog::class)->hooks, static fn(string $hook): bool => str_starts_with($hook, '{')));
+
+        expect(json_decode(end($injected), true, flags: JSON_THROW_ON_ERROR)['search'])->toBe('Lamp Vase');
     });
 });
 

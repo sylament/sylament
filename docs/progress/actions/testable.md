@@ -22,6 +22,9 @@ A test case creates one through [`InteractsWithLiveComponents::createLiveCompone
 | [`submitForm()`](../../../packages/actions/src/Testing/Testable.php) | — (no Filament source) | done | — | — |
 | [`emit()`](../../../packages/actions/src/Testing/Testable.php) | — (no Filament source) | done | — | — |
 | [`setRouteLocale()`](../../../packages/actions/src/Testing/Testable.php) | — (no Filament source) | done | — | [semantics](#the-kernel-catches-exceptions-and-the-tester-rethrows-the-original) |
+| [`actingAs()`](../../../packages/actions/src/Testing/Testable.php) | — (Livewire's `Testable::actingAs()`) | done | — | [semantics](#the-tester-forwards-uxs-signed-in-user-and-event-readers-and-the-event-assertions-take-either-tester) |
+| [`getEmittedEvent()` / `getEmittedEvents()` / `getDispatchedBrowserEvent()` / `getDispatchedBrowserEvents()` / `getName()`](../../../packages/actions/src/Testing/Testable.php) | — (Livewire's `TestsEvents::assertDispatched()`) | done | — | [semantics](#the-tester-forwards-uxs-signed-in-user-and-event-readers-and-the-event-assertions-take-either-tester) |
+| [`InteractsWithLiveComponents::assertComponentEmitEvent()` / `assertComponentNotEmitEvent()` / `assertComponentDispatchBrowserEvent()` / `assertComponentNotDispatchBrowserEvent()`](../../../packages/actions/src/Testing/InteractsWithLiveComponents.php) | — (Livewire's `TestsEvents::assertDispatched()`) | done | — | [semantics](#the-tester-forwards-uxs-signed-in-user-and-event-readers-and-the-event-assertions-take-either-tester) |
 | [`assertRedirect()` / `assertNoRedirect()`](../../../packages/actions/src/Testing/Testable.php) | — (Livewire's `TestsRedirects`) | done | — | [semantics](#a-redirect-is-a-3xx-response-and-its-location-is-compared-as-a-full-url) · [diverges](#assertnoredirect-names-the-location-it-failed-on) |
 | [`assertNotified()` / `assertNotNotified()`, a guarded optional over `sylament/notifications`](../../../packages/actions/src/Testing/Testable.php) | [`TestsNotifications.php`](../../../vendor/filament/notifications/src/Testing/TestsNotifications.php) | done | — | [semantics](#the-notification-assertions-read-what-the-testers-requests-sent) · [tests-notifications.md](../notifications/tests-notifications.md#a-title-matches-the-sent-title-and-a-notification-everything-but-the-id) |
 | [`InteractsWithLiveComponents::createLiveComponent()`](../../../packages/actions/src/Testing/InteractsWithLiveComponents.php) | — (no Filament source) | done | — | [semantics](#createlivecomponent-builds-uxs-tester-through-uxs-own-method) · [diverges](#the-tester-mounts-its-component-outside-any-request) |
@@ -46,6 +49,16 @@ UX sends the mount request on the tester's first use, so the tester makes it bef
 The trait uses UX's `InteractsWithLiveComponents` with its `createLiveComponent()` aliased as `createTestLiveComponent()`, and defines its own `createLiveComponent()` returning the tester, so UX's construction is reused rather than copied.
 The tester it returns is an instance of the class [`getTestableClass()`](#an-application-names-its-own-tester-class-through-gettestableclass) names, actions' `Testable` unless a trait or test case overrides it.
 It resolves `test.client` itself and hands the same client to UX and to the tester, because the service is not shared and the tester must turn catching back on for the client UX's tester sends through.
+
+### The tester forwards UX's signed-in user and event readers, and the event assertions take either tester
+
+UX's `TestLiveComponent` has `actingAs()`, which calls `loginUser()` on the client, and four readers of the events a response carries, `getEmittedEvent()`, `getEmittedEvents()`, `getDispatchedBrowserEvent()` and `getDispatchedBrowserEvents()`, each reading the `RenderedComponent` it is given.
+The tester forwards each under UX's name and signature, and `getName()` besides, which the assertions word their failures with.
+`actingAs()` sends no request, so a test calls it before the first one when the component needs a signed-in user to mount, and it returns the tester.
+The readers take `render()`, as UX's do: an emitted event is `['event' => …, 'data' => …]` and a dispatched browser event `['event' => …, 'payload' => …]`, each also holding the keys UX adds, which its own docblock leaves out.
+UX's trait gives every test case `assertComponentEmitEvent()`, `assertComponentNotEmitEvent()`, `assertComponentDispatchBrowserEvent()` and `assertComponentNotDispatchBrowserEvent()`, typed on UX's tester only, so a call with the tester threw a `TypeError`.
+[`InteractsWithLiveComponents`](../../../packages/actions/src/Testing/InteractsWithLiveComponents.php) redeclares the four with `Testable|TestLiveComponent`, so each takes the tester `createLiveComponent()` builds and UX's own, which [`createTestLiveComponent()`](#createlivecomponent-builds-uxs-tester-through-uxs-own-method) still builds.
+Their bodies are UX's, failure messages included, read through the tester's methods: UX's cannot be called with the tester, and calling it on the tester's inner UX tester would skip the mount request the tester makes and the exception it rethrows.
 
 ### An application names its own tester class through `getTestableClass()`
 

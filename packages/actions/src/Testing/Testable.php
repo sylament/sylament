@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Test\Constraint\ResponseHeaderLocationSame;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\UX\LiveComponent\Metadata\LiveComponentMetadataFactory;
 use Symfony\UX\LiveComponent\Test\TestLiveComponent;
 use Symfony\UX\TwigComponent\MountedComponent;
@@ -109,6 +110,56 @@ class Testable
         $this->afterRequest();
 
         return $this;
+    }
+
+    /**
+     * Signs the client in, as UX's tester does; it sends no request, so call it before the
+     * first one when the component itself needs a signed-in user to mount.
+     *
+     * @param UserInterface $user
+     */
+    public function actingAs(object $user, string $firewallContext = 'main'): static
+    {
+        $this->testLiveComponent->actingAs($user, $firewallContext);
+
+        return $this;
+    }
+
+    public function getName(): string
+    {
+        return $this->testLiveComponent->getName();
+    }
+
+    /**
+     * @return ?array{data: array<string, int|float|string|bool|null>, event: non-empty-string}
+     */
+    public function getEmittedEvent(RenderedComponent $render, string $eventName): ?array
+    {
+        return $this->testLiveComponent->getEmittedEvent($render, $eventName);
+    }
+
+    /**
+     * @return array<array{data: array<string, int|float|string|bool|null>, event: non-empty-string}>
+     */
+    public function getEmittedEvents(RenderedComponent $render): array
+    {
+        return $this->testLiveComponent->getEmittedEvents($render);
+    }
+
+    /**
+     * @return ?array{data: array<string, int|float|string|bool|null>, event: non-empty-string}
+     */
+    public function getDispatchedBrowserEvent(RenderedComponent $render, string $eventName): ?array
+    {
+        return $this->testLiveComponent->getDispatchedBrowserEvent($render, $eventName);
+    }
+
+    /**
+     * @return array<array{data: array<string, int|float|string|bool|null>, event: non-empty-string}>
+     */
+    public function getDispatchedBrowserEvents(RenderedComponent $render): array
+    {
+        return $this->testLiveComponent->getDispatchedBrowserEvents($render);
     }
 
     public function setRouteLocale(string $locale): static

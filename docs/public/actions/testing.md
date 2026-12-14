@@ -282,6 +282,29 @@ The example emits `postPublished`, which the `PublishedPostLog` component of Act
 
 <Example name="actions/testing/emit" no-preview />
 
+## Asserting the events a component sent
+
+An action of a Live Component sends an event to the other components of the page with `emit()`, and tells the browser with `dispatchBrowserEvent()`.
+Symfony UX's [Live Components](https://symfony.com/bundles/ux-live-component/current/index.html#communication-between-components-emitting-events) explains both.
+The test case has four assertions for them, which take the tester `createLiveComponent()` returns and read the events of its last response.
+`assertComponentEmitEvent()` and `assertComponentNotEmitEvent()` assert an event sent with `emit()`, and `assertComponentDispatchBrowserEvent()` and `assertComponentNotDispatchBrowserEvent()` one sent with `dispatchBrowserEvent()`.
+Each takes the tester and the event's name, and fails naming the component when the assertion does not hold.
+Each assertion for a sent event returns an object that asserts its data.
+`withData()` asserts the whole data, or `withPayload()` the whole payload of a browser event.
+`withDataSubset()` and `withPayloadSubset()` assert only the keys you give.
+
+The tester also has `getEmittedEvents()`, `getEmittedEvent()`, `getDispatchedBrowserEvents()` and `getDispatchedBrowserEvent()`.
+Each takes the render from `render()`, and the single-event methods take an event's name and return `null` for one the component did not send.
+An emitted event is an array with the keys `event` and `data`, and a browser event one with `event` and `payload`.
+
+The example is a `PostAnnouncer` component whose `announce` action emits `postPublished` and dispatches the browser event `post-announced`, each with the channel as its data.
+
+<Example name="actions/testing/post-announcer" no-preview />
+
+The test calls the action and asserts the data of both events, and that the component sent neither `postArchived` nor `post-archived`.
+
+<Example name="actions/testing/announced" no-preview />
+
 ## Setting the route's locale
 
 `setRouteLocale()` sends the component's mount request again, and every later request, through the live route of the locale you give.
@@ -309,6 +332,10 @@ The example expects the live route to hold the `{_locale}` placeholder, as the L
 `createLiveComponent()` takes the test client as its `client:` argument, and the tester sends each request through it.
 A client signed in as a user therefore makes every request of the test as that user.
 [Logging in Users](https://symfony.com/doc/current/testing.html#logging-in-users-authentication) in Symfony's documentation explains how to sign a client in with `loginUser()`.
+
+`actingAs()` of the tester signs the client in the same way, as the user you pass.
+Its second argument names the firewall context, `'main'` by default.
+It sends no request, so call it before the first call that drives the component when the component needs a signed-in user to mount.
 
 ## Giving the tester methods of your own
 
@@ -354,6 +381,13 @@ The example expects post 6 to be titled as the blog's fixtures seed it.
 | `refresh()` | Renders the component again from its properties |
 | `submitForm()` | Writes several nested values and calls a live action, in one request |
 | `emit()` | Sends an event to the component's `#[LiveListener]` methods |
+| `actingAs()` | Signs the client in as a user, in a firewall context, and sends no request |
+| `assertComponentEmitEvent()` | Asserts that the component emitted the event, and returns an object that asserts its data with `withData()` or `withDataSubset()` |
+| `assertComponentNotEmitEvent()` | Asserts that the component did not emit the event |
+| `assertComponentDispatchBrowserEvent()` | Asserts that the component dispatched the browser event, and returns an object that asserts its payload with `withPayload()` or `withPayloadSubset()` |
+| `assertComponentNotDispatchBrowserEvent()` | Asserts that the component did not dispatch the browser event |
+| `getEmittedEvents()` | Returns the events of a render that the component emitted, and `getEmittedEvent()` the one you name, or `null` |
+| `getDispatchedBrowserEvents()` | Returns the browser events of a render that the component dispatched, and `getDispatchedBrowserEvent()` the one you name, or `null` |
 | `render()` | Returns the HTML of the last response |
 | `component()` | Returns the component hydrated from the last response |
 | `response()` | Returns the last response |

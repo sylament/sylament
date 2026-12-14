@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use PHPUnit\Framework\AssertionFailedError;
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Tests\Fixtures\Actions\AnnouncingHost;
 use Sylament\Tests\Fixtures\Actions\HydrationRefusingHost;
 use Sylament\Tests\Fixtures\Actions\ListeningHost;
 use Sylament\Tests\Fixtures\Actions\LocalisedHost;
@@ -15,7 +16,9 @@ use Sylament\Tests\Fixtures\Notifications\NotifyingHost;
 use Sylament\Tests\Fixtures\Schemas\CodeForm;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Tables\ProductTable;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
+use Symfony\Component\Security\Core\User\InMemoryUser;
 
 it('sends each call as a request of its own, and reads the host, the response and the render that request answered', function (): void {
     $tester = $this->createLiveComponent(CodeForm::class);
@@ -124,4 +127,28 @@ it('fails asserting no redirect after the component redirected', function (): vo
 
     expect(fn() => $tester->assertNoRedirect())
         ->toThrow(AssertionFailedError::class, "Component performed a redirect to [/products/{$product->id}].");
+});
+
+it('signs the client in as the user it acts as', function (): void {
+    $user = new InMemoryUser('ada', null);
+    $client = $this->createMock(KernelBrowser::class);
+    $client->expects($this->once())->method('loginUser')->with($user, 'admin');
+
+    $tester = $this->createLiveComponent(ToolbarHost::class, client: $client);
+
+    expect($tester->actingAs($user, 'admin'))->toBe($tester);
+});
+
+it('reads the events the last response emitted to the page and the browser events it dispatched', function (): void {
+    $tester = $this->createLiveComponent(AnnouncingHost::class)->call('announce');
+    $render = $tester->render();
+
+    expect($tester->getEmittedEvents($render))->toHaveCount(1)
+        ->and($tester->getEmittedEvents($render)[0])->toMatchArray(['event' => 'restocked', 'data' => ['sku' => 'A1']])
+        ->and($tester->getEmittedEvent($render, 'restocked'))->toMatchArray(['event' => 'restocked', 'data' => ['sku' => 'A1']])
+        ->and($tester->getEmittedEvent($render, 'never-sent'))->toBeNull()
+        ->and($tester->getDispatchedBrowserEvents($render))->toHaveCount(1)
+        ->and($tester->getDispatchedBrowserEvents($render)[0])->toMatchArray(['event' => 'sy:announced', 'payload' => ['sku' => 'A1']])
+        ->and($tester->getDispatchedBrowserEvent($render, 'sy:announced'))->toMatchArray(['event' => 'sy:announced', 'payload' => ['sku' => 'A1']])
+        ->and($tester->getDispatchedBrowserEvent($render, 'never-sent'))->toBeNull();
 });

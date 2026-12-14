@@ -1,16 +1,16 @@
-.sy-fo-toggle {
+.sy-toggle {
     @apply relative inline-flex shrink-0;
 }
 
-.sy-fo-toggle-input {
+.sy-toggle-input {
     @apply sr-only;
 }
 
-.sy-fo-toggle-track {
+.sy-toggle-track {
     @apply flex h-6 w-11 cursor-pointer items-center rounded-full bg-gray-200 p-0.5 transition-colors duration-200 ease-in-out dark:bg-gray-700;
 
     /* Clearing the three slots the checked rules below read stops an off colour set on
-       `.sy-fo-toggle` reaching them by inheritance: a colour name the registry does not know still
+       `.sy-toggle` reaching them by inheritance: a colour name the registry does not know still
        emits the `.sy-color` marker that gates them, with no slot classes of its own to shadow the
        wrapper's. A registered on colour is unaffected — these declarations are in the `components`
        layer, which support's `core.css` orders below the `utilities` one `sy-bg-color-*` lives in. */
@@ -19,67 +19,67 @@
     --sy-text: initial;
 }
 
-/* The off colour sits on `.sy-fo-toggle` and the on colour on the track inside it, because both
+/* The off colour sits on `.sy-toggle` and the on colour on the track inside it, because both
    name the same slots. The wrapper's are aliased here into names the track never redeclares, since
    the unchecked rules read them from the track. */
-.sy-fo-toggle.sy-color {
+.sy-toggle.sy-color {
     --_sy-off-bg: var(--sy-bg);
     --_sy-off-dark-bg: var(--sy-dark-bg);
     --_sy-off-text: var(--sy-text);
 }
 
-.sy-fo-toggle.sy-color .sy-fo-toggle-input:not(:checked) ~ .sy-fo-toggle-track {
+.sy-toggle.sy-color .sy-toggle-input:not(:checked) ~ .sy-toggle-track {
     @apply bg-(--_sy-off-bg) dark:bg-(--_sy-off-dark-bg);
 }
 
-.sy-fo-toggle-input:checked ~ .sy-fo-toggle-track.sy-color {
+.sy-toggle-input:checked ~ .sy-toggle-track.sy-color {
     @apply bg-(--sy-bg) dark:bg-(--sy-dark-bg);
 }
 
-.sy-fo-toggle-input:focus-visible ~ .sy-fo-toggle-track {
+.sy-toggle-input:focus-visible ~ .sy-toggle-track {
     @apply ring-2 ring-primary-600 ring-offset-1 dark:ring-primary-500 dark:ring-offset-gray-900;
 }
 
-.sy-fo-toggle-input:disabled ~ .sy-fo-toggle-track {
+.sy-toggle-input:disabled ~ .sy-toggle-track {
     @apply pointer-events-none opacity-70;
 }
 
-.sy-fo-toggle-input[aria-invalid='true'] ~ .sy-fo-toggle-track {
+.sy-toggle-input[aria-invalid='true'] ~ .sy-toggle-track {
     @apply ring-1 ring-danger-600 dark:ring-danger-500;
 }
 
-.sy-fo-toggle-thumb {
+.sy-toggle-thumb {
     @apply relative flex size-5 items-center justify-center rounded-full bg-white text-gray-400 shadow ring-0 transition duration-200 ease-in-out dark:text-gray-700;
 }
 
-.sy-fo-toggle-input:checked ~ .sy-fo-toggle-track .sy-fo-toggle-thumb {
+.sy-toggle-input:checked ~ .sy-toggle-track .sy-toggle-thumb {
     @apply translate-x-5 rtl:-translate-x-5;
 }
 
-.sy-fo-toggle.sy-color .sy-fo-toggle-input:not(:checked) ~ .sy-fo-toggle-track .sy-fo-toggle-thumb {
+.sy-toggle.sy-color .sy-toggle-input:not(:checked) ~ .sy-toggle-track .sy-toggle-thumb {
     @apply text-(--_sy-off-text);
 }
 
-.sy-fo-toggle-input:checked ~ .sy-fo-toggle-track.sy-color .sy-fo-toggle-thumb {
+.sy-toggle-input:checked ~ .sy-toggle-track.sy-color .sy-toggle-thumb {
     @apply text-(--sy-text);
 }
 
-.sy-fo-toggle-thumb > * {
+.sy-toggle-thumb > * {
     @apply absolute inset-0 flex h-full w-full items-center justify-center transition-opacity;
 }
 
-.sy-fo-toggle-icon-off {
+.sy-toggle-icon-off {
     @apply opacity-100 duration-200 ease-in;
 }
 
-.sy-fo-toggle-icon-on {
+.sy-toggle-icon-on {
     @apply opacity-0 duration-100 ease-out;
 }
 
-.sy-fo-toggle-input:checked ~ .sy-fo-toggle-track .sy-fo-toggle-icon-off {
+.sy-toggle-input:checked ~ .sy-toggle-track .sy-toggle-icon-off {
     @apply opacity-0 duration-100 ease-out;
 }
 
-.sy-fo-toggle-input:checked ~ .sy-fo-toggle-track .sy-fo-toggle-icon-on {
+.sy-toggle-input:checked ~ .sy-toggle-track .sy-toggle-icon-on {
     @apply opacity-100 duration-200 ease-in;
 }

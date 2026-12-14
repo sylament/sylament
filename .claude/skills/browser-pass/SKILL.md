@@ -27,7 +27,7 @@ When the Playwright MCP misses its 30-second connect window at session start, as
 
 - **Record what you saw per observable, never a bare pass or fail,** so the reader sees which claim each check covered; run a pass for any user-facing JavaScript or form change, because it catches what tests and reviews miss, such as FilePond's transform handing the upload seam a `Blob` where it expects a `File`.
 - **Select the modal as `dialog.sy-modal`,** because it carries no `role` and `[role="dialog"]` matches the profiler toolbar; screenshot a top-layer `<dialog>` instead of reading its layout, because its `offsetParent` is `null` and its `::backdrop` reads transparent.
-- **Click a forms toggle on `.sy-fo-toggle-track`,** because its input sits under the track.
+- **Click a forms toggle on `.sy-toggle-track`,** because its input sits under the track.
 - **Expect Escape in `input[type=search]` to clear it natively,** as in Filament, and a live 422 to log a console error; neither is a defect.
 - **Force a layout read (`void document.documentElement.offsetHeight`) after toggling a theme class,** before trusting a `color-mix()` style or a screenshot.
 - **Type with `pressSequentially()` where a `beforeunload` prompt matters,** because `fill()` grants no user activation, so no prompt appears; select-all on macOS is `Meta+A`, and a screenshot takes an absolute scratchpad path.

@@ -363,7 +363,7 @@ export class Select {
       searchContainer.className = "sy-fo-select-search-ctn";
 
       const searchInput = document.createElement("input");
-      searchInput.className = "sy-fo-input";
+      searchInput.className = "sy-input";
       searchInput.type = "text";
       searchInput.placeholder = this.searchPrompt;
       searchInput.setAttribute("aria-label", this.searchLabel);

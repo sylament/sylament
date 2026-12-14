@@ -27,7 +27,7 @@ Extends [`Field`](../../../packages/forms/src/Components/Field.php) and adds the
 | Length constraints (`length` / `maxLength` / `minLength` + `Contracts\CanBeLengthConstrained`) | [`Concerns/CanBeLengthConstrained.php`](../../../vendor/filament/forms/src/Components/Concerns/CanBeLengthConstrained.php) | done | — | [can-be-length-constrained.md](can-be-length-constrained.md) |
 | Error display (`aria-invalid` on the `<textarea>`) | [`Components/Field.php`](../../../vendor/filament/forms/src/Components/Field.php) | done | — | [diverges](field.md#error-display-shows-every-message-for-the-path) |
 | Embedded view → Twig template | [`Textarea::toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Textarea.php) | done | — | — |
-| Input wrapper (`wrapInputHtml`) — no affix API, Filament-exact | [`Textarea::toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Textarea.php) | done | — | [semantics](field.md#the-wrapper-owns-the-chrome-and-the-control-is-transparent) · [diverges](#the-control-keeps-the-sy-fo-input-class-filaments-textarea-carries-none) |
+| Input wrapper (`wrapInputHtml`) — no affix API, Filament-exact | [`Textarea::toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Textarea.php) | done | — | [semantics](field.md#the-wrapper-owns-the-chrome-and-the-control-is-transparent) · [diverges](#the-control-keeps-the-sy-input-class-filaments-textarea-carries-none) |
 | [`autosize()` / `shouldAutosize()`](../../../packages/forms/src/Components/Textarea.php) | [`Components/Textarea.php`](../../../vendor/filament/forms/src/Components/Textarea.php) | done | — | [semantics](#the-sizer-grows-on-input-floors-at-the-initial-height-and-never-measures-a-hidden-control) · [diverges](#the-off-branchs-resize-mirror-is-not-ported) · [diverges](#only-the-keyboard-re-measures-a-server-set-state-change-does-not) |
 | [`sylament--forms--textarea`](../../../packages/forms/assets/src/controllers/textarea_controller.ts), the autosize sizer | [`resources/js/components/textarea.js`](../../../vendor/filament/forms/resources/js/components/textarea.js) | done | — | [semantics](#the-sizer-grows-on-input-floors-at-the-initial-height-and-never-measures-a-hidden-control) · [diverges](#the-off-branchs-resize-mirror-is-not-ported) · [diverges](#only-the-keyboard-re-measures-a-server-set-state-change-does-not) |
 | [Autocomplete (`CanBeAutocompleted`)](../../../packages/forms/src/Components/Concerns/CanBeAutocompleted.php) | [`Concerns/CanBeAutocompleted.php`](../../../vendor/filament/forms/src/Components/Concerns/CanBeAutocompleted.php) | done | — | [can-be-autocompleted.md](can-be-autocompleted.md) |
@@ -84,7 +84,7 @@ The height the controller writes is an inline style, which survives a live re-re
 
 Filament renders the sizer unconditionally and mounts its Alpine component either way: with `autosize()` the component grows the sizer, and **without** it a `ResizeObserver` mirrors whatever height the user dragged the control to onto the sizer, because the sizer is the element the wrapper's `overflow-hidden` clips.
 Neither half of that branch is ported.
-Without `autosize()` there is no sizer, no controller and no `sy-autosizable` class — the rendered markup is the bare control inside the input wrapper, and `textarea.sy-fo-input`'s own `resize-y` hands the grip back to the platform with nothing to mirror it onto.
+Without `autosize()` there is no sizer, no controller and no `sy-autosizable` class — the rendered markup is the bare control inside the input wrapper, and `textarea.sy-input`'s own `resize-y` hands the grip back to the platform with nothing to mirror it onto.
 A case asserts the sizer, the controller and `sy-autosizable` absent beside the rendered control, so the off arm cannot grow one of them by accident.
 
 It reverses by rendering the sizer unconditionally and giving the controller the mirroring arm, which is worth doing only if the sizer ever carries chrome of its own; it carries only a height.
@@ -104,11 +104,11 @@ The resolver that reaches the host is not part of the cost: support's shared [`r
 What is left is the subscription and the shape [`tags_input_controller.ts`](../../../packages/forms/assets/src/controllers/tags_input_controller.ts) already carries around one: an `async connect()` that returns quietly when no live host answers, a generation counter so a disconnect during the resolve cannot bind a listener on behalf of a dead element, and a `disconnect()` that calls `component.off()`.
 It stays deliberate on that smaller ground: every shipped arm drives the field from its own keyboard.
 
-### The control keeps the `sy-fo-input` class, Filament's textarea carries none
+### The control keeps the `sy-input` class, Filament's textarea carries none
 
 Filament's `<textarea>` is the one text control with **no** `fi-input` class on it: its typography, padding and placeholder colours come from a `.fi-fo-textarea textarea` descendant rule in [`textarea.css`](../../../vendor/filament/forms/resources/css/components/textarea.css), which restates most of `input.fi-input` a second time.
-Ours keeps `class="sy-fo-input"` on the control and lets the shared rule paint it, so the declarations exist once.
+Ours keeps `class="sy-input"` on the control and lets the shared rule paint it, so the declarations exist once.
 What the wrapper class carries here is only what is genuinely the wrapper's: `.sy-fo-textarea { overflow-hidden }`, vendor's own first declaration, without which the control's square corners spill past the wrapper's `rounded-lg`.
 
 The placement is what diverges, not the result — a shipped `<textarea>` renders the same box either way.
-Under autosize the two rules disagree, and the class still stays: `.sy-fo-textarea.sy-autosizable textarea.sy-fo-input` beats the shared `textarea.sy-fo-input` on specificity in either emission order, so autosize overrides the `min-h-20 resize-y` pair with `h-full min-h-0 resize-none` without moving a single declaration off the shared rule.
+Under autosize the two rules disagree, and the class still stays: `.sy-fo-textarea.sy-autosizable textarea.sy-input` beats the shared `textarea.sy-input` on specificity in either emission order, so autosize overrides the `min-h-20 resize-y` pair with `h-full min-h-0 resize-none` without moving a single declaration off the shared rule.

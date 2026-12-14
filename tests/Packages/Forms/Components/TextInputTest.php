@@ -249,7 +249,7 @@ describe('revealable', function (): void {
         expect($reset)
             ->toContainElement(SupportSelectors::SUFFIX)
             ->not->toContainElement(SupportSelectors::INLINE_SUFFIX)
-            ->not->toContainElement('input[name="secret"]' . Selectors::INPUT_HAS_INLINE_SUFFIX)
+            ->not->toContainElement('input[name="secret"]' . SupportSelectors::INPUT_HAS_INLINE_SUFFIX)
             ->and($kept)->toContainElement(SupportSelectors::INLINE_SUFFIX);
     });
 });

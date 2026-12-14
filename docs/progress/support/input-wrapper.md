@@ -16,7 +16,7 @@ An affix holds up to three things (actions, an icon, a label) and is rendered on
 It lives in **support** because Filament files it there and because two packages render it: forms renders every text-like control inside it, and tables' [`TextInputColumn`](../tables/text-input-column.md) and [`SelectColumn`](../tables/select-column.md) put their controls inside it directly.
 Tables depends on forms anyway ([tables-bundle.md](../tables/tables-bundle.md#the-manifest-declares-sylamentforms)), so the placement rests on the two renderers, not on keeping tables off forms.
 The classes are `sy-input-wrp*`, with no package code in the name, the same choice `sy-btn` makes, because support is the package everything else builds on.
-Inside it, `.sy-fo-input` / `.sy-fo-select` are transparent ([field.md](../forms/field.md#the-wrapper-owns-the-chrome-and-the-control-is-transparent)).
+Inside it, `.sy-input` / `.sy-select-input`, support's own control skins, are transparent ([field.md](../forms/field.md#the-wrapper-owns-the-chrome-and-the-control-is-transparent)).
 
 ## Surface
 
@@ -132,5 +132,5 @@ The rendered result is identical on both; recorded so a rule-by-rule diff agains
 ### Support ships no `Select` input component, because forms' `Select` emits Filament's pair inside this wrapper
 
 Filament's [`input/select.blade.php`](../../../vendor/filament/support/resources/views/components/input/select.blade.php) is one `<select>` carrying `fi-select-input` and, with an inline prefix, `fi-select-input-has-inline-prefix`.
-Forms' [`Select` template](../../../packages/forms/templates/partials/Select/index.html.twig) emits that same `<select>` with `sy-fo-select` and `sy-fo-select-has-inline-prefix` inside this wrapper, for the native control and for the JS control the `sylament--forms--select` controller builds beside it ([select.md](../forms/select.md#nativefalse-switches-to-the-js-control)).
+Forms' [`Select` template](../../../packages/forms/templates/partials/Select/index.html.twig) emits that same `<select>` with `sy-select-input` and `sy-select-input-has-inline-prefix` inside this wrapper, for the native control and for the JS control the `sylament--forms--select` controller builds beside it ([select.md](../forms/select.md#nativefalse-switches-to-the-js-control)).
 A support-tier component would hold nothing that template does not, so the Blade component is not ported.

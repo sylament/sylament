@@ -43,7 +43,7 @@ An application overrides a block in `templates/bundles/SylamentFormsBundle/parti
 
 | Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `toggle_control` | [`partials/Toggle/index.html.twig`](../../../packages/forms/templates/partials/Toggle/index.html.twig) | the switch, printed into the `labelPrefix` slot when `inline()` and into `content` otherwise | the `sy-fo-toggle` `<label>` (or `<span>` when inline) with its input, track and icons, inside the existing `control` capture | yes; before the wrapper tag |
+| `toggle_control` | [`partials/Toggle/index.html.twig`](../../../packages/forms/templates/partials/Toggle/index.html.twig) | the switch, printed into the `labelPrefix` slot when `inline()` and into `content` otherwise | the `sy-toggle` `<label>` (or `<span>` when inline) with its input, track and icons, inside the existing `control` capture | yes; before the wrapper tag |
 
 ## Divergences
 
@@ -53,7 +53,7 @@ Filament renders `<button role="switch" type="button">` with an Alpine `x-data="
 The port renders a real `<input type="checkbox" role="switch">` that CSS visually replaces with a track and a thumb; every state transition is a sibling selector (`:checked ~`, `:focus-visible ~`, `:disabled ~`).
 The on/off icon cross-fade is Filament's own CSS unchanged: Alpine only toggles the `fi-toggle-on` / `fi-toggle-off` class there, and `:checked ~` replaces that class one for one, so the stacked `absolute inset-0` icons and their opacity/duration pairs port verbatim.
 Only the two selectors that pick the icons out change, and [that substitution is load-bearing](#the-icon-rules-select-by-name-where-filament-selects-by-position).
-The track and the thumb carry two Sylament-only hooks, `sy-fo-toggle-track` and `sy-fo-toggle-thumb`, where Filament paints the track on its `.fi-toggle` button, which the port leaves to the wrapping label's `sy-fo-toggle`, and reaches the thumb, its button's classless first child, by position, and Filament's `fi-toggle-on` and `fi-toggle-off` state classes are replaced by the sibling selectors, so the port emits neither.
+The track and the thumb carry two Sylament-only hooks, `sy-toggle-track` and `sy-toggle-thumb`, where Filament paints the track on its `.fi-toggle` button, which the port leaves to the wrapping label's `sy-toggle`, and reaches the thumb, its button's classless first child, by position, and Filament's `fi-toggle-on` and `fi-toggle-off` state classes are replaced by the sibling selectors, so the port emits neither.
 
 Three things this buys, and they are why it holds:
 
@@ -84,7 +84,7 @@ The template therefore declares **both** the `labelPrefix` and `content` blocks 
 
 Filament reaches the two glyphs positionally.
 Inside [`toggle.css`](../../../vendor/filament/support/resources/css/components/toggle.css) the thumb is `& > :first-child`, and the `&.fi-toggle-on` / `&.fi-toggle-off` arms drive the icons under it as `& > :first-child` (off) and `& > :last-child` (on), each carrying the opacity/duration/easing pair for its state.
-The port's [`toggle.css`](../../../packages/forms/assets/src/styles/components/toggle.css) names them instead — `.sy-fo-toggle-icon-off` and `.sy-fo-toggle-icon-on`, classes the template puts on the two `<span>`s.
+The port's [`toggle.css`](../../../packages/support/assets/src/styles/components/toggle.css) names them instead — `.sy-toggle-icon-off` and `.sy-toggle-icon-on`, classes the template puts on the two `<span>`s.
 
 That substitution is what keeps a **single-icon** toggle correct, not a readability preference.
 Filament's [`toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Toggle.php) emits both `<div aria-hidden="true">` wrappers unconditionally and lets the icon HTML inside either one be empty, so its thumb always has exactly two children and the two positional selectors always pick different elements.
@@ -104,7 +104,7 @@ Neither half of that holds here.
 The port's toggle is [a real `<input type="checkbox" role="switch">`](#the-toggle-is-a-styled-checkbox-not-a-button), so there *is* an input; and `extraAttributes()` does not reach it, because on a field it renders on the wrapper `<div>` rather than on the control ([why](field.md#extra-attribute-precedence-is-fixed-by-source-order)).
 Withholding the concern would therefore leave the toggle the one field whose control no setter can reach — the opposite of what Filament's omission achieves.
 
-The extras merge onto `.sy-fo-toggle-input`, not the `.sy-fo-toggle` root that CSS paints the track from.
+The extras merge onto `.sy-toggle-input`, not the `.sy-toggle` root that CSS paints the track from.
 The input is the element every other field's extras land on, so `extraInputAttributes()` means the same thing on every field: it addresses the form control.
 
 ### The two colours ride on two elements
@@ -112,8 +112,8 @@ The input is the element every other field's extras land on, so `extraInputAttri
 Filament resolves both colours in PHP and hands Alpine the two class lists, which `x-bind:class="state ? onClasses : offClasses"` swaps on the single `<button>`.
 This field ships no JavaScript, so both lists have to be in the markup at once — and they cannot share an element, because [`ColorManager::getComponentClasses()`](../../../packages/support/src/Colors/ColorManager.php) names the same slot variables (`--sy-bg`, `--sy-dark-bg`, `--sy-text`) whichever colour it resolved, so the second set would overwrite the first.
 
-The off colour therefore lands on the control root (`.sy-fo-toggle`) and the on colour on the track inside it.
-Every rule in [`toggle.css`](../../../packages/forms/assets/src/styles/components/toggle.css) that paints a *configured* colour is gated on the `.sy-color` marker of the element carrying its own — what the ungated rules paint (the base track, the thumb, the focus and invalid rings, the disabled state, the icon swap) neither setter can reach.
+The off colour therefore lands on the control root (`.sy-toggle`) and the on colour on the track inside it.
+Every rule in [`toggle.css`](../../../packages/support/assets/src/styles/components/toggle.css) that paints a *configured* colour is gated on the `.sy-color` marker of the element carrying its own — what the ungated rules paint (the base track, the thumb, the focus and invalid rings, the disabled state, the icon swap) neither setter can reach.
 
 Gating on the marker is necessary but not sufficient, because slot *variables* inherit where classes do not, and a colour name the registry does not know still gets the marker: [`ColorManager::getComponentClasses()`](../../../packages/support/src/Colors/ColorManager.php) returns `.sy-color` plus the swap class and stops there, so the element degrades to inheriting rather than silently rendering primary.
 Two declarations close that gap.

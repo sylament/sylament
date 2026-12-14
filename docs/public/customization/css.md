@@ -276,7 +276,7 @@ The example raises the topbar's minimum height on the backoffice panel.
 
 ## Drawing your own control with a shipped skin
 
-`sy-checkbox` on an `<input type="checkbox">` draws it as Sylament draws a checkbox, and `sy-fo-radio-input` does the same for an `<input type="radio">`.
+`sy-checkbox` on an `<input type="checkbox">` draws it as Sylament draws a checkbox, and `sy-radio-input` does the same for an `<input type="radio">`.
 Both skins draw the checked, disabled and focus states, and the danger look of `aria-invalid="true"`.
 The example draws a checked checkbox and a checked radio button of your own markup with the skins.
 
@@ -394,6 +394,15 @@ The input wrapper, the dropdown and the theme switcher carry `sy` on their root.
 | --- | --- |
 | `sy-input-wrp` | Root of `<twig:SylamentSupport:InputWrapper>`, the box that draws a text input's border and ring |
 | `sy-invalid` | On the input wrapper's root while its value is invalid; draws the danger ring |
+| `sy-input` | The text `<input>` or `<textarea>` inside an input wrapper, which draws it without a border; a text input column draws it too |
+| `sy-input-has-inline-prefix` | Beside `sy-input` under an inline prefix; drops the input's padding at the start |
+| `sy-input-has-inline-suffix` | Beside `sy-input` under an inline suffix; drops the input's padding at the end |
+| `sy-select-input` | The native `<select>` inside an input wrapper, drawn without a border and with a chevron; a select column and the table's grouping selects draw it too |
+| `sy-select-input-has-inline-prefix` | Beside `sy-select-input` under an inline prefix; drops the select's padding at the start |
+| `sy-radio-input` | An `<input type="radio">` drawn with the radio skin |
+| `sy-toggle` | The switch's root, a `<label>`, or a `<span>` on an inline toggle; a toggle column draws it too |
+| `sy-toggle-track` | The `<span>` that draws the switch's track |
+| `sy-toggle-thumb` | The `<span>` that draws the switch's thumb, inside the track |
 | `sy-dropdown` | Root `<div>` of `<twig:SylamentSupport:Dropdown>` |
 | `sy-dropdown-panel` | The floating panel of a dropdown, hidden until the dropdown opens |
 | `sy-dropdown-item` | Root of `<twig:SylamentSupport:DropdownItem>`, a `<button>` by default |
@@ -450,16 +459,13 @@ A field's control sits inside the field wrapper's `sy-fo-field`.
 | `sy-fo-field-label-content` | The `<span>` with the label text and the required mark, drawn while the label is visible |
 | `sy-fo-field-error-list` | The `<ul>` that holds a field's validation messages |
 | `sy-fo-field-error-message` | One `<li>` per validation message of the field |
-| `sy-fo-textarea` | The textarea's input wrapper, with `sy-autosizable` under `autosize()`; the `<textarea>` itself carries `sy-fo-input`, which [Input wrapper](../support/input-wrapper.md) explains |
+| `sy-fo-textarea` | The textarea's input wrapper, with `sy-autosizable` under `autosize()`; the `<textarea>` itself carries `sy-input`, which [Input wrapper](../support/input-wrapper.md) explains |
 | `sy-fo-text-input-copy` | The copy button that `copyable()` adds to a text input's affixes |
 | `sy-fo-text-input-hide-password` | The hide button that `revealable()` adds to a text input |
 | `sy-fo-text-input-show-password` | The show button that `revealable()` adds to a text input |
 | `sy-fo-checkbox` | The `<input type="checkbox">` of a checkbox and of each option of a checkbox list, beside `sy-checkbox` |
 | `sy-fo-checkbox-list` | Root `<div role="group">` of a checkbox list |
 | `sy-fo-radio` | Root `<div role="radiogroup">` of a radio field, with `sy-inline` under `inline()` |
-| `sy-fo-toggle` | The switch's root, a `<label>`, or a `<span>` on an inline toggle; a toggle column draws it too |
-| `sy-fo-toggle-track` | The `<span>` that draws the switch's track |
-| `sy-fo-toggle-thumb` | The `<span>` that draws the switch's thumb, inside the track |
 | `sy-fo-toggle-buttons` | Root of a toggle buttons field, with `sy-inline` under `inline()` and `sy-btn-group` when grouped |
 | `sy-btn-group-btn` | Each button of a grouped toggle buttons field; no rule styles it |
 | `sy-fo-tags-input` | The tags input's input wrapper, which holds the chips |

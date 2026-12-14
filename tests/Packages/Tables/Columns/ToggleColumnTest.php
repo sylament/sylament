@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Sylament\Support\Colors\Color;
 use Sylament\Tests\Fixtures\Entity\ColumnKindSample;
-use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\EditableCellLooksTable;
 use Sylament\Tests\Fixtures\Tables\EditableFlaggedSampleTable;
@@ -38,7 +37,7 @@ it("renders forms' switch on, off or disabled, named by its label and titled by 
 
     expect($crawler)->toContainElement(Selectors::cell('north', 'lit') . ' ' . Selectors::TOGGLE_COLUMN . '[title="Light the shelf"]')
         ->and($crawler->filter(Selectors::cell('north', 'dim') . ' ' . Selectors::TOGGLE_COLUMN . '[title]'))->toHaveCount(0)
-        ->and($crawler)->toContainElement(Selectors::cell('north', 'lit') . ' label' . FormsSelectors::TOGGLE . ' input[type="checkbox"][role="switch"][aria-label="Lit"][checked]:not([disabled])')
+        ->and($crawler)->toContainElement(Selectors::cell('north', 'lit') . ' label' . SupportSelectors::TOGGLE . ' input[type="checkbox"][role="switch"][aria-label="Lit"][checked]:not([disabled])')
         ->and($crawler)->toContainElement(Selectors::cell('north', 'dim') . ' input[role="switch"][aria-label="Dim"]:not([checked])')
         ->and($crawler)->toContainElement(Selectors::cell('north', 'stuck') . ' input[role="switch"][disabled]')
         ->and($crawler->filter(Selectors::TOGGLE_COLUMN . ' [tabindex]'))->toHaveCount(0);
@@ -69,30 +68,30 @@ describe('colours and icons', function (): void {
         $lit = Selectors::cell('north', 'lit');
 
         expect($this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler())
-            ->toContainElement($lit . ' ' . FormsSelectors::TOGGLE . SupportSelectors::color('danger') . ':not(' . SupportSelectors::color('success') . ')')
-            ->toContainElement($lit . ' ' . FormsSelectors::TOGGLE_TRACK . SupportSelectors::color('success') . ':not(' . SupportSelectors::color('danger') . ')');
+            ->toContainElement($lit . ' ' . SupportSelectors::TOGGLE . SupportSelectors::color('danger') . ':not(' . SupportSelectors::color('success') . ')')
+            ->toContainElement($lit . ' ' . SupportSelectors::TOGGLE_TRACK . SupportSelectors::color('success') . ':not(' . SupportSelectors::color('danger') . ')');
     });
 
     it('falls back to a gray switch on a primary track while no colour is set', function (): void {
         $dim = Selectors::cell('north', 'dim');
 
         expect($this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler())
-            ->toContainElement($dim . ' ' . FormsSelectors::TOGGLE . SupportSelectors::GRAY)
-            ->toContainElement($dim . ' ' . FormsSelectors::TOGGLE_TRACK . SupportSelectors::COLORED . SupportSelectors::color('primary'));
+            ->toContainElement($dim . ' ' . SupportSelectors::TOGGLE . SupportSelectors::GRAY)
+            ->toContainElement($dim . ' ' . SupportSelectors::TOGGLE_TRACK . SupportSelectors::COLORED . SupportSelectors::color('primary'));
     });
 
     it('paints an array palette as inline declarations on the element it colours', function (): void {
         $glow = Selectors::cell('north', 'glow');
 
         expect($this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler())
-            ->toContainElement($glow . ' ' . FormsSelectors::TOGGLE . SupportSelectors::palette(Color::Zinc[500]) . ':not(' . SupportSelectors::palette(Color::Rose[500]) . ')')
-            ->toContainElement($glow . ' ' . FormsSelectors::TOGGLE_TRACK . SupportSelectors::palette(Color::Rose[500]));
+            ->toContainElement($glow . ' ' . SupportSelectors::TOGGLE . SupportSelectors::palette(Color::Zinc[500]) . ':not(' . SupportSelectors::palette(Color::Rose[500]) . ')')
+            ->toContainElement($glow . ' ' . SupportSelectors::TOGGLE_TRACK . SupportSelectors::palette(Color::Rose[500]));
     });
 
     it('renders each icon in the span named for its state, and no span for an icon not given', function (): void {
         $crawler = $this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler();
-        $spans = static fn(string $column): array => $crawler->filter(Selectors::cell('north', $column) . ' ' . FormsSelectors::TOGGLE_ICON_OFF . ', ' . Selectors::cell('north', $column) . ' ' . FormsSelectors::TOGGLE_ICON_ON)
-            ->each(static fn(Crawler $span): string => ($span->matches(FormsSelectors::TOGGLE_ICON_OFF) ? 'off' : 'on') . ': ' . $span->filter('svg')->text());
+        $spans = static fn(string $column): array => $crawler->filter(Selectors::cell('north', $column) . ' ' . SupportSelectors::TOGGLE_ICON_OFF . ', ' . Selectors::cell('north', $column) . ' ' . SupportSelectors::TOGGLE_ICON_ON)
+            ->each(static fn(Crawler $span): string => ($span->matches(SupportSelectors::TOGGLE_ICON_OFF) ? 'off' : 'on') . ': ' . $span->filter('svg')->text());
 
         expect($spans('lit'))->toBe(['off: Heart', 'on: Star'])
             ->and($spans('dim'))->toBe([]);

@@ -35,7 +35,7 @@
                         }
                     }
 
-                    & .sy-fo-input {
+                    & .sy-input {
                         @apply font-mono;
                     }
                 }

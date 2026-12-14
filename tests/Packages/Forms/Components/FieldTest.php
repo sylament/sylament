@@ -146,7 +146,7 @@ describe('accessibility attributes', function (): void {
         'inline checkbox' => [fn(): Checkbox => Checkbox::make('terms'), 'input[name="terms"]', 'schema.terms'],
         'toggle' => [fn(): Toggle => Toggle::make('notify'), 'input[name="notify"]', 'schema.notify'],
         'date-time picker' => [fn(): DateTimePicker => DateTimePicker::make('startsAt'), 'input[name="startsAt"]', 'schema.startsAt'],
-        'native select' => [fn(): Select => Select::make('size')->options(['s' => 'Small']), Selectors::NATIVE_SELECT, 'schema.size'],
+        'native select' => [fn(): Select => Select::make('size')->options(['s' => 'Small']), SupportSelectors::NATIVE_SELECT, 'schema.size'],
         'select JS control' => [fn(): Select => Select::make('size')->native(false)->options(['s' => 'Small']), Selectors::JS_CONTROL, 'schema.size'],
         'tags input' => [fn(): TagsInput => TagsInput::make('tags'), 'input[id="schema.tags"]', 'schema.tags'],
         'tags input group' => [fn(): TagsInput => TagsInput::make('tags'), SupportSelectors::INPUT_WRAPPER . '.sy-fo-tags-input[role="group"]', 'schema.tags'],

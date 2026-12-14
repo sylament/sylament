@@ -9,7 +9,7 @@ Write it in any Twig template of your application, the template of a form field 
 A form's [Text input](../forms/text-input.md), [Select](../forms/select.md) and [Textarea](../forms/textarea.md) draw the same box for you.
 
 The tag's body is the input.
-Give the input the forms package's `sy-fo-input` class, which draws it without a border and padded to fill the box.
+Give the input the `sy-input` class, which draws it without a border and padded to fill the box.
 The example draws a username input with the placeholder `ada_l` inside the box.
 
 <Example name="support/input-wrapper/input-wrapper" />
@@ -24,20 +24,20 @@ The example draws a subdomain input between `https://` and `.example.com`.
 <Example name="support/input-wrapper/affix" />
 
 `inlinePrefix` and `inlineSuffix` draw the prefix and the suffix without that border, closer to the input.
-Give the input `sy-fo-input-has-inline-prefix` or `sy-fo-input-has-inline-suffix` beside `sy-fo-input`, which drops its padding on that side.
+Give the input `sy-input-has-inline-prefix` or `sy-input-has-inline-suffix` beside `sy-input`, which drops its padding on that side.
 The example draws a price input with `$` before it and `USD` after it.
 
 <Example name="support/input-wrapper/inline-affix" />
 
 ## Drawing a select in the box
 
-A native `<select>` in the tag's body takes the forms package's `sy-fo-select` class, as an input takes `sy-fo-input`.
+A native `<select>` in the tag's body takes the `sy-select-input` class, as an input takes `sy-input`.
 The class draws the select without a border, padded to fill the box, with a chevron at its end.
 The example draws a status select holding Draft and Published inside the box.
 
 <Example name="support/input-wrapper/select" />
 
-Give the select `sy-fo-select-has-inline-prefix` beside `sy-fo-select` when the tag has `inlinePrefix`, which drops its padding at the start.
+Give the select `sy-select-input-has-inline-prefix` beside `sy-select-input` when the tag has `inlinePrefix`, which drops its padding at the start.
 The example draws a sort select after the inline prefix `Sort by`.
 
 <Example name="support/input-wrapper/select-inline-prefix" />

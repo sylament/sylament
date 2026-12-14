@@ -89,7 +89,7 @@ describe('the Choice seed', function (): void {
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
             ->and($crawler)->toContainElement($grade . ' ' . Selectors::CELL_ERROR, 'The value you selected is not a valid choice.')
-            ->and($crawler)->toContainElement($grade . ' ' . FormsSelectors::SELECT . '[aria-invalid="true"]')
+            ->and($crawler)->toContainElement($grade . ' ' . SupportSelectors::SELECT . '[aria-invalid="true"]')
             ->and($crawler->filter($grade . ' option[selected]')->each(static fn(Crawler $option): ?string => $option->attr('value')))->toBe($selected);
     })->with([
         'a disabled option' => ['3', ['3']],
@@ -156,15 +156,15 @@ describe('the cell', function (): void {
         $crawler = $this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler();
         $shape = Selectors::cell('north', 'shape');
 
-        expect($crawler)->toContainElement($shape . ' ' . Selectors::SELECT_COLUMN . '[title="Pick a shape"] ' . SupportSelectors::INPUT_WRAPPER . ':not(' . SupportSelectors::DISABLED . ') ' . FormsSelectors::SELECT . '[aria-label="Shape"]:not([disabled])')
-            ->and($crawler)->toContainElement(Selectors::cell('north', 'lid') . ' ' . SupportSelectors::INPUT_WRAPPER . SupportSelectors::DISABLED . ' ' . FormsSelectors::SELECT . '[disabled]')
-            ->and($crawler->filter($shape . ' ' . FormsSelectors::SELECT . '[id], ' . $shape . ' ' . FormsSelectors::SELECT . '[name], ' . $shape . ' ' . FormsSelectors::SELECT . '[data-model]'))->toHaveCount(0);
+        expect($crawler)->toContainElement($shape . ' ' . Selectors::SELECT_COLUMN . '[title="Pick a shape"] ' . SupportSelectors::INPUT_WRAPPER . ':not(' . SupportSelectors::DISABLED . ') ' . SupportSelectors::SELECT . '[aria-label="Shape"]:not([disabled])')
+            ->and($crawler)->toContainElement(Selectors::cell('north', 'lid') . ' ' . SupportSelectors::INPUT_WRAPPER . SupportSelectors::DISABLED . ' ' . SupportSelectors::SELECT . '[disabled]')
+            ->and($crawler->filter($shape . ' ' . SupportSelectors::SELECT . '[id], ' . $shape . ' ' . SupportSelectors::SELECT . '[name], ' . $shape . ' ' . SupportSelectors::SELECT . '[data-model]'))->toHaveCount(0);
     });
 
     it('publishes its state on its root for the controller, a backed enum by its value, and commits its select on change', function (): void {
         $crawler = $this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler();
 
-        expect($crawler)->toContainElement(Selectors::cell('north', 'shape') . ' ' . Selectors::SELECT_COLUMN . Selectors::editableCellState('square') . Selectors::editableCell('shape', 'north') . ' ' . FormsSelectors::SELECT . Selectors::EDITABLE_CONTROL)
+        expect($crawler)->toContainElement(Selectors::cell('north', 'shape') . ' ' . Selectors::SELECT_COLUMN . Selectors::editableCellState('square') . Selectors::editableCell('shape', 'north') . ' ' . SupportSelectors::SELECT . Selectors::EDITABLE_CONTROL)
             ->and($crawler)->toContainElement(Selectors::cell('north', 'seal') . ' ' . Selectors::editableCellState('screw') . ' option[value="screw"][selected]', 'Screw');
     });
 
@@ -179,7 +179,7 @@ describe('the cell', function (): void {
         $crawler = $this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler();
         $shape = Selectors::cell('north', 'shape');
 
-        expect($crawler)->toContainElement($shape . ' ' . FormsSelectors::SELECT . '[data-probe="shape"]')
+        expect($crawler)->toContainElement($shape . ' ' . SupportSelectors::SELECT . '[data-probe="shape"]')
             ->and($crawler->filter($shape . ' ' . Selectors::SELECT_COLUMN . '[data-probe], ' . $shape . ' ' . SupportSelectors::INPUT_WRAPPER . '[data-probe]'))->toHaveCount(0);
     });
 

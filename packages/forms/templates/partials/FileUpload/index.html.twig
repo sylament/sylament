@@ -125,7 +125,7 @@
                                                 <twig:SylamentSupport:InputWrapper :prefix="input.label" :suffix="input.unit">
                                                     <input {{ sy_attrs({
                                                         type: 'text',
-                                                        class: 'sy-fo-input',
+                                                        class: 'sy-input',
                                                         'aria-label': input.label,
                                                     }, stimulus_target(controller, 'editorField')|stimulus_action(controller, 'editorApplyField', 'keydown', {field: field})|stimulus_action(controller, 'editorApplyField', 'blur', {field: field})) }}>
                                                 </twig:SylamentSupport:InputWrapper>

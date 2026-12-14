@@ -8,7 +8,6 @@ use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderBin;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
-use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderJars;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderJarShelf;
@@ -110,7 +109,7 @@ describe('the owner is the page record', function (): void {
         $tester = ($this->page)(ManageLarderJarShelf::class)->mountAction('create');
 
         expect($tester->render()->crawler())->toContainElement(SupportSelectors::MODAL_HEADING, 'Create Larder Jar')
-            ->toContainElement(SupportSelectors::OPEN_MODAL . ' ' . FormsSelectors::INPUT);
+            ->toContainElement(SupportSelectors::OPEN_MODAL . ' ' . SupportSelectors::INPUT);
 
         $tester->fillForm(['label' => 'Damson'])->callMountedAction()->assertActionNotMounted();
 
@@ -141,7 +140,7 @@ describe('the owner is the page record', function (): void {
 
         expect($edit)->toContainElement(SupportSelectors::MODAL_HEADING, 'Edit larder jar');
 
-        $view = $tester->unmountAction()->mountAction(TestAction::make('view')->table($this->fig))->render()->crawler()->filter(SupportSelectors::OPEN_MODAL . ' ' . FormsSelectors::INPUT);
+        $view = $tester->unmountAction()->mountAction(TestAction::make('view')->table($this->fig))->render()->crawler()->filter(SupportSelectors::OPEN_MODAL . ' ' . SupportSelectors::INPUT);
 
         expect($view->attr('value'))->toBe('Fig')
             ->and($view->attr('disabled'))->not->toBeNull();

@@ -53,7 +53,7 @@ use function Symfony\Component\Translation\t;
 
 describe('native render', function (): void {
     it('renders one option per entry, a group as an optgroup, the placeholder first, and the field bound by its id, name and model', function (): void {
-        $select = $this->renderSchemaComponent(Select::make('plant')->options(['Ferns' => ['fern' => 'Fern', 'bracken' => 'Bracken'], 'moss' => 'Moss']))->filter(Selectors::NATIVE_SELECT);
+        $select = $this->renderSchemaComponent(Select::make('plant')->options(['Ferns' => ['fern' => 'Fern', 'bracken' => 'Bracken'], 'moss' => 'Moss']))->filter(SupportSelectors::NATIVE_SELECT);
 
         expect($select->filter('option')->each(static fn(Crawler $option): array => [$option->attr('value'), $option->text()]))->toBe([
             ['', 'Select an option'],
@@ -67,12 +67,12 @@ describe('native render', function (): void {
     });
 
     it('carries the disabled and autofocus switches on the select', function (): void {
-        $select = $this->renderSchemaComponent(Select::make('plant')->options(['fern' => 'Fern'])->disabled()->autofocus())->filter(Selectors::NATIVE_SELECT);
+        $select = $this->renderSchemaComponent(Select::make('plant')->options(['fern' => 'Fern'])->disabled()->autofocus())->filter(SupportSelectors::NATIVE_SELECT);
 
         expect($select->attr('disabled'))->not->toBeNull()
             ->and($select->attr('autofocus'))->not->toBeNull();
 
-        $plain = $this->renderSchemaComponent(Select::make('plant')->options(['fern' => 'Fern']))->filter(Selectors::NATIVE_SELECT);
+        $plain = $this->renderSchemaComponent(Select::make('plant')->options(['fern' => 'Fern']))->filter(SupportSelectors::NATIVE_SELECT);
 
         expect($plain->count())->toBe(1)
             ->and($plain->attr('disabled'))->toBeNull()
@@ -102,16 +102,16 @@ describe('native render', function (): void {
 
     it('keeps the required attribute inside a collapsible section', function (): void {
         expect($this->renderSchemaComponent(Section::make()->collapsible()->components([Select::make('plant')->options(['fern' => 'Fern'])->required()])))
-            ->toContainElement(Selectors::NATIVE_SELECT . '[required]');
+            ->toContainElement(SupportSelectors::NATIVE_SELECT . '[required]');
     });
 
     it('takes the left padding off for an inline prefix only while a prefix it shows sits there', function (): void {
         expect($this->renderSchemaComponent(Select::make('plant')->options(['fern' => 'Fern'])->prefixAction(Action::make('pick'), isInline: true)))
-            ->toContainElement(Selectors::INLINE_PREFIX_SELECT);
+            ->toContainElement(SupportSelectors::INLINE_PREFIX_SELECT);
 
         expect($this->renderSchemaComponent(Select::make('plant')->options(['fern' => 'Fern'])->prefixAction(Action::make('pick')->hidden(), isInline: true)))
-            ->toContainElement(Selectors::NATIVE_SELECT)
-            ->not->toContainElement(Selectors::INLINE_PREFIX_SELECT);
+            ->toContainElement(SupportSelectors::NATIVE_SELECT)
+            ->not->toContainElement(SupportSelectors::INLINE_PREFIX_SELECT);
     });
 });
 
@@ -178,7 +178,7 @@ describe('JS control render', function (): void {
             ->toContainElement(Selectors::JS_CONTROL . '[aria-describedby="schema.plant-required"]')
             ->toContainElement($description, 'Select an option.')
             ->and($this->renderSchemaComponent($select()->native(false)->disabled()))->not->toContainElement($description)
-            ->and($this->renderSchemaComponent($select()))->toContainElement(Selectors::NATIVE_SELECT . ':not([aria-describedby])')
+            ->and($this->renderSchemaComponent($select()))->toContainElement(SupportSelectors::NATIVE_SELECT . ':not([aria-describedby])')
             ->not->toContainElement($description);
     });
 
@@ -228,7 +228,7 @@ describe('enum', function (): void {
 
     it('labels enum options from translated HasLabel messages and from a translatable enum', function (): void {
         $native = fn(string $enum): array => $this->renderSchemaComponent(Select::make('status')->options($enum))
-            ->filter(Selectors::NATIVE_SELECT . ' option')
+            ->filter(SupportSelectors::NATIVE_SELECT . ' option')
             ->each(static fn(Crawler $option): array => [$option->attr('value'), $option->text()]);
         $control = $this->renderSchemaComponent(Select::make('status')->options(SelfTranslatedStatus::class)->native(false));
         $search = Select::make('status')->searchable()->getSearchResultsUsing(static fn(): array => [
@@ -707,7 +707,7 @@ describe('option actions', function (): void {
         expect($render)->toContainButtons(SupportSelectors::SUFFIX_ACTIONS . SupportSelectors::SMALL_ICON_BUTTON . SupportSelectors::GRAY, ['Create'])
             ->toContainElement(SupportSelectors::SUFFIX_ACTIONS . ' svg', 'plus-20-solid');
 
-        expect($this->renderSchemaComponent($select()))->toContainElement(Selectors::NATIVE_SELECT)->toContainButtons(SupportSelectors::SUFFIX_ACTIONS, [])
+        expect($this->renderSchemaComponent($select()))->toContainElement(SupportSelectors::NATIVE_SELECT)->toContainButtons(SupportSelectors::SUFFIX_ACTIONS, [])
             ->and($this->renderSchemaComponent($select()->createOptionForm([TextInput::make('name')])->disabled()))->toContainButtons(SupportSelectors::SUFFIX_ACTIONS, []);
     });
 

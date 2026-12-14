@@ -12,7 +12,6 @@ use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Entity\Terrace;
-use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\GardenSeedlingResource;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditAllotment;
@@ -257,7 +256,7 @@ describe('its actions', function (): void {
     });
 
     it('views a record in its own form with the field disabled', function (): void {
-        $modal = ($this->seedlings)()->mountAction(TestAction::make('view')->table($this->kale))->render()->crawler()->filter(SupportSelectors::OPEN_MODAL . ' ' . FormsSelectors::INPUT);
+        $modal = ($this->seedlings)()->mountAction(TestAction::make('view')->table($this->kale))->render()->crawler()->filter(SupportSelectors::OPEN_MODAL . ' ' . SupportSelectors::INPUT);
 
         expect($modal->attr('value'))->toBe('Kale')
             ->and($modal->attr('disabled'))->not->toBeNull();
@@ -268,7 +267,7 @@ describe('its actions', function (): void {
 
         $modal = $tester->render()->crawler()->filter(SupportSelectors::OPEN_MODAL);
 
-        expect($modal->filter(FormsSelectors::INPUT)->attr('value'))->toBe('Kale')
+        expect($modal->filter(SupportSelectors::INPUT)->attr('value'))->toBe('Kale')
             ->and($modal->text())->toContain(GardenSeedlingResource::VIEW_NOTE);
     });
 

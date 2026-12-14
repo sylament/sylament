@@ -43,7 +43,7 @@ The fixture is the shape to copy:
 <twig:SylamentForms:FieldWrapper :field="component">
     <twig:SylamentSupport:InputWrapper :disabled="component.isDisabled" :valid="component.getErrorMessages is empty">
         <input {{ sy_attrs({
-            class: 'sy-fo-input',
+            class: 'sy-input',
             type: 'text',
             id: component.getId,
             'data-model': component.getDataModel,
@@ -53,7 +53,7 @@ The fixture is the shape to copy:
 </twig:SylamentForms:FieldWrapper>
 ```
 
-The [input wrapper](../support/input-wrapper.md) is the template's to open too, and for the same reason — it is what paints the ring, background and focus state a text control does not carry itself, so a `sy-fo-input` outside one renders as bare text on the page background.
+The [input wrapper](../support/input-wrapper.md) is the template's to open too, and for the same reason — it is what paints the ring, background and focus state a text control does not carry itself, so a `sy-input` outside one renders as bare text on the page background.
 The second fixture, [`UnwrappedViewField`](../../../tests/Fixtures/templates/forms/UnwrappedViewField.html.twig), opens neither wrapper on purpose: a custom field that wants no chrome at all is a valid thing to want, and it is the case that proves nothing is inherited.
 
 The fixture names the wrapper directly where Filament's example resolves it through `$getFieldWrapperView()`.

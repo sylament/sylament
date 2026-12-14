@@ -37,7 +37,7 @@ Each block wraps its region inside the region's condition.
 
 | Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `toggle_column_control` | [`partials/ToggleColumn/index.html.twig`](../../../packages/tables/templates/partials/ToggleColumn/index.html.twig) | The switch with its on and off icons | `<label class="sy-fo-toggle">` | no |
+| `toggle_column_control` | [`partials/ToggleColumn/index.html.twig`](../../../packages/tables/templates/partials/ToggleColumn/index.html.twig) | The switch with its on and off icons | `<label class="sy-toggle">` | no |
 | `toggle_column_error_message` | [`partials/ToggleColumn/index.html.twig`](../../../packages/tables/templates/partials/ToggleColumn/index.html.twig) | The failed update's error, while one is set | `<p class="sy-ta-cell-error">` | no |
 
 ## Semantics
@@ -58,7 +58,7 @@ Anything else is a client that did not go through the shipped control, and refus
 ### The switch is a native checkbox, so nothing binds a `tabindex`
 
 Filament's switch is a `div[role="switch"]` with `x-bind:tabindex` applied after Alpine boots, a deliberate dodge because a server-rendered `tabindex` is invalid inside the record `<a>` a clickable row wraps its cells in.
-The port renders forms' toggle skin instead, `label.sy-fo-toggle > input[type="checkbox"][role="switch"]`, and a native input is focusable without any `tabindex`.
+The port renders support's toggle skin instead, `label.sy-toggle > input[type="checkbox"][role="switch"]`, and a native input is focusable without any `tabindex`.
 `disabledClick()` in `setUp()` makes the table partial wrap the cell in a `div` rather than an `<a>` or a `<button>`, so the control never sits inside the record link.
 
 ### The cell root morphs and carries the state, so Filament's Alpine plumbing around it has no counterpart

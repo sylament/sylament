@@ -6,6 +6,7 @@ use Sylament\Forms\Components\Concerns\HasExtraInputAttributes;
 use Sylament\Forms\Components\Field;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Tests\Fixtures\Forms\Selectors;
+use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Infrastructure\ComponentRegistry;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -22,7 +23,7 @@ describe('extraInputAttributes()', function (): void {
 
     it('lets its attributes win over those the field computes, its classes and style appending, while the controller keeps its target', function (): void {
         expect($this->renderSchemaComponent(TextInput::make('amount')->numeric()->disabled()->extraInputAttributes(['inputmode' => 'email', 'disabled' => false, 'class' => 'wide', 'style' => 'width: 5rem'])))
-            ->toContainElement('input' . Selectors::INPUT . '.wide[name="amount"][inputmode="email"][style="width: 5rem"]:not([disabled])')
+            ->toContainElement('input' . SupportSelectors::INPUT . '.wide[name="amount"][inputmode="email"][style="width: 5rem"]:not([disabled])')
             ->and($this->renderSchemaComponent(TextInput::make('code')->copyable()->extraInputAttributes(['data-sylament--forms--text-input-target' => 'other'])))
             ->toContainElement('input[name="code"]' . Selectors::TEXT_INPUT_TARGET);
     });

@@ -8,7 +8,7 @@ namespace Sylament\Tests\Fixtures\Support;
  * The markup support's components give any area's markup, for a test to find: the
  * standalone-root marker; the colour, palette, size, font, alignment, state, hidden, wrapped,
  * inline, selected and background-coloured looks; the button, button group, icon button, icon,
- * checkbox, link and its label, badge with its label and its container; the breadcrumbs
+ * checkbox, radio, text input, select and toggle, link and its label, badge with its label and its container; the breadcrumbs
  * landmark and its crumbs, linked, unlinked and current, with the separator for each reading
  * direction; the fieldset with its hidden label and required mark, section and its container,
  * variants and collapsibility, the active tab or step and a tab's label, the screen-reader-only
@@ -279,6 +279,37 @@ final class Selectors
      * A checkbox in support's checkbox look, the one every package's checkboxes share.
      */
     public const string CHECKBOX = '.sy-checkbox';
+
+    /**
+     * A radio in support's radio look.
+     */
+    public const string RADIO_INPUT = '.sy-radio-input';
+
+    /**
+     * A text control in support's input look, the one the text input, the picker family and a table's text input column share.
+     */
+    public const string INPUT = '.sy-input';
+
+    public const string INPUT_HAS_INLINE_PREFIX = '.sy-input-has-inline-prefix';
+
+    public const string INPUT_HAS_INLINE_SUFFIX = '.sy-input-has-inline-suffix';
+
+    /**
+     * A native `<select>` in support's select look, which a table's select column and its filters share with forms' select.
+     */
+    public const string SELECT = 'select.sy-select-input';
+
+    public const string NATIVE_SELECT = self::SELECT . ':not([data-controller])';
+
+    public const string INLINE_PREFIX_SELECT = self::SELECT . '.sy-select-input-has-inline-prefix';
+
+    public const string TOGGLE = '.sy-toggle';
+
+    public const string TOGGLE_TRACK = '.sy-toggle-track';
+
+    public const string TOGGLE_ICON_OFF = '.sy-toggle-icon-off';
+
+    public const string TOGGLE_ICON_ON = '.sy-toggle-icon-on';
 
     /**
      * An element painted a background colour, of any palette or shade.

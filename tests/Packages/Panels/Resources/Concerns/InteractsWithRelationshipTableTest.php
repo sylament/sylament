@@ -10,7 +10,6 @@ use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderBin;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
-use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderBins;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderJars;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderJarShelf;
@@ -81,13 +80,13 @@ it("opens a row's view headed by that row's jar on the related resource's infoli
     $view = ($this->page)(ManageLarderJars::class)->mountAction(TestAction::make('view')->table($this->fig))->render()->crawler();
 
     expect($view)->toContainElement(SupportSelectors::MODAL_HEADING, 'View Fig')
-        ->and($view->filter(SupportSelectors::OPEN_MODAL . ' ' . FormsSelectors::INPUT)->attr('value'))->toBe('Fig')
+        ->and($view->filter(SupportSelectors::OPEN_MODAL . ' ' . SupportSelectors::INPUT)->attr('value'))->toBe('Fig')
         ->and($view->filter(SupportSelectors::OPEN_MODAL)->text())->toContain(PreserveJarResource::VIEW_NOTE);
 
     $create = ($this->page)(ManageLarderBins::class)->mountAction('create')->assertActionMounted('create')->render()->crawler();
 
     expect($create)->toContainElement(SupportSelectors::MODAL_HEADING, 'Create Larder Bin')
-        ->and($create->filter(SupportSelectors::OPEN_MODAL . ' ' . FormsSelectors::INPUT))->toHaveCount(0);
+        ->and($create->filter(SupportSelectors::OPEN_MODAL . ' ' . SupportSelectors::INPUT))->toHaveCount(0);
 });
 
 it('labels the table by the related resource and lays the sortable, searchable column it declares on it', function (): void {

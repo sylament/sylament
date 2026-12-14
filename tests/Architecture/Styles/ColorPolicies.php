@@ -33,8 +33,6 @@ final class ColorPolicies
     private const array STYLESHEETS = [
         // A variant of the button, painted by the `.sy-outlined` arm of the button's stylesheet.
         OutlinedButtonComponent::class => ['support', 'components/button.css'],
-        // The policy ships from support, the toggle field that paints it from forms.
-        ToggleComponent::class => ['forms', 'components/toggle.css'],
         // `.sy-sc-text` is styled from support, where its stylesheet was ported (`docs/progress/schemas/styles.md`).
         TextComponent::class => ['support', 'components/text.css'],
     ];

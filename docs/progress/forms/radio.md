@@ -16,7 +16,7 @@ It ships no JavaScript: the controls are real radios bound with `data-model`, an
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| Construction &amp; rendering — the radiogroup, the implicit option labels, the description line | [`Components/Radio.php`](../../../vendor/filament/forms/src/Components/Radio.php) | done | — | [diverges](#the-checked-attribute-is-rendered-server-side) · [diverges](#every-radio-carries-the-same-data-model) · [semantics](#the-group-name-is-the-field-id-not-the-field-name) · [diverges](#the-option-inputs-drop-the-fi-valid--fi-invalid-class-pair-and-radiocss-keys-off-aria-invalid) · [diverges](styles.md#the-control-stylesheets-carry-forms-coded-names-for-support-tier-classes) |
+| Construction &amp; rendering — the radiogroup, the implicit option labels, the description line | [`Components/Radio.php`](../../../vendor/filament/forms/src/Components/Radio.php) | done | — | [diverges](#the-checked-attribute-is-rendered-server-side) · [diverges](#every-radio-carries-the-same-data-model) · [semantics](#the-group-name-is-the-field-id-not-the-field-name) · [diverges](#the-option-inputs-drop-the-fi-valid--fi-invalid-class-pair-and-radiocss-keys-off-aria-invalid) · [diverges](styles.md#the-input-select-toggle-and-radio-skins-live-in-support-because-tables-renders-them-too) |
 | `boolean()` — the `1`/`0` option pair and the int-backed cast | [`Components/Radio.php`](../../../vendor/filament/forms/src/Components/Radio.php) | done | — | [semantics](#the-cast-chain-collapses-to-whatever-boolean-installs) · [semantics](#the-boolean-labels-are-catalogue-messages) |
 | `inline()` / `isInline()` | [`Components/Radio.php`](../../../vendor/filament/forms/src/Components/Radio.php) | done | — | [semantics](#inline-is-radios-own-property-not-the-canbeinline-trait) |
 | `getDefaultState()` — a `bool` default coerced to `1`/`0` | [`Components/Radio.php`](../../../vendor/filament/forms/src/Components/Radio.php) | done | — | — |
@@ -117,7 +117,7 @@ A case drives a selection through the live host and asserts both the prop and wh
 ### The option inputs drop the `fi-valid` / `fi-invalid` class pair, and `radio.css` keys off `aria-invalid`
 
 Filament puts both the `fi-valid` / `fi-invalid` class pair and `aria-invalid` on every radio input (`Radio.php:52`, `:98-99`), and keys the danger ring off the class ([`support/…/input/radio.css:8`](../../../vendor/filament/support/resources/css/components/input/radio.css) matches `&.fi-invalid`).
-The port keeps only the attribute on each input and emits no class pair, with [`radio.css`](../../../packages/forms/assets/src/styles/components/radio.css) keying its danger arm off `[aria-invalid='true']`.
+The port keeps only the attribute on each input and emits no class pair, with [`radio.css`](../../../packages/support/assets/src/styles/components/radio.css) in support keying its danger arm off `[aria-invalid='true']`.
 
 This is not a Radio decision — it is the translation already made for [`checkbox.css`](../../../packages/support/assets/src/styles/components/checkbox.css), whose vendor source keys off `.fi-invalid` in exactly the same way, and it holds for the same two reasons: the attribute is the part a screen reader reads, and one emission serves both jobs where the vendor pair serves only styling.
 The `valid` half has nothing to key at all — the base rule *is* the valid state — so it is dropped rather than emitted as a class no stylesheet mentions.

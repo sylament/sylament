@@ -13,6 +13,7 @@ use Sylament\Tests\Fixtures\Schemas\Record\CardAuthor;
 use Sylament\Tests\Fixtures\Schemas\Record\CatalogueCard;
 use Sylament\Tests\Fixtures\Schemas\Record\ParcelLabel;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
+use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\Validator\Constraints\NotNull;
 use Symfony\Component\Validator\Constraints\Type;
 
@@ -22,10 +23,10 @@ describe('rendering', function (): void {
         $stacked = $this->renderSchemaComponent(Toggle::make('notify')->inline(false));
 
         expect($inline->filter('input[role="switch"]'))->toHaveCount(1)
-            ->and($inline)->toContainElement(Selectors::LABEL_ROW . ' label[for="schema.notify"] span' . Selectors::TOGGLE . ' input[type="checkbox"][role="switch"]')
+            ->and($inline)->toContainElement(Selectors::LABEL_ROW . ' label[for="schema.notify"] span' . SupportSelectors::TOGGLE . ' input[type="checkbox"][role="switch"]')
             ->and($stacked->filter('input[role="switch"]'))->toHaveCount(1)
-            ->and($stacked)->toContainElement(Selectors::CONTENT_COLUMN . ' label' . Selectors::TOGGLE . '[for="schema.notify"] input[type="checkbox"][role="switch"]')
-            ->and($stacked)->toContainElement(Selectors::TOGGLE . ' ' . Selectors::TOGGLE_TRACK)
+            ->and($stacked)->toContainElement(Selectors::CONTENT_COLUMN . ' label' . SupportSelectors::TOGGLE . '[for="schema.notify"] input[type="checkbox"][role="switch"]')
+            ->and($stacked)->toContainElement(SupportSelectors::TOGGLE . ' ' . SupportSelectors::TOGGLE_TRACK)
             ->and($stacked->filter(Selectors::FIELD_WRAPPER . ' [data-controller]'))->toHaveCount(0);
     });
 

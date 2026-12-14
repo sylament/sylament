@@ -293,8 +293,8 @@ The memo is keyed on the selection because it is consulted at two points in a re
 
 ### The inline-prefix class counts visible actions where the text input's counts all of them
 
-`sy-fo-select-has-inline-prefix` strips the `<select>`'s left padding so an inline prefix can occupy it, and the template computes it from the **visibility-filtered** prefix actions ([`Select::toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Select.php) filters before deriving `$hasPrefix`).
-The text input and the picker family compute their `sy-fo-input-has-inline-prefix` from the **unfiltered** arrays instead, which is Filament's own asymmetry and is kept: a select whose only prefix action is hidden keeps its padding and renders no gap, while a text input in the same state keeps `ps-0` and the wrapper's own padding carries the space.
+`sy-select-input-has-inline-prefix` strips the `<select>`'s left padding so an inline prefix can occupy it, and the template computes it from the **visibility-filtered** prefix actions ([`Select::toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Select.php) filters before deriving `$hasPrefix`).
+The text input and the picker family compute their `sy-input-has-inline-prefix` from the **unfiltered** arrays instead, which is Filament's own asymmetry and is kept: a select whose only prefix action is hidden keeps its padding and renders no gap, while a text input in the same state keeps `ps-0` and the wrapper's own padding carries the space.
 There is no suffix twin here — the `<select>` keeps its `pe-8` for the chevron whatever the suffix side holds, so suffix actions (which is where `createOption` / `editOption` live) never touch the control's padding.
 
 ### The dropdown flips and escapes the modal

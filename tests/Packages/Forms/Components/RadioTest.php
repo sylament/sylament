@@ -24,6 +24,7 @@ describe('render', function (): void {
                 ['basic', 'schema.plan-basic', 'schema.plan', 'norender|data.plan', null],
                 ['pro', 'schema.plan-pro', 'schema.plan', 'norender|data.plan', null],
             ])
+            ->and($group->filter(Selectors::RADIO . SupportSelectors::RADIO_INPUT))->toHaveCount(2)
             ->and($group->filter('label')->each(static fn(Crawler $option): array => [
                 $option->filter(Selectors::RADIO_OPTION_LABEL)->text(),
                 $option->filter(Selectors::RADIO_OPTION_DESCRIPTION)->count() === 1 ? $option->filter(Selectors::RADIO_OPTION_DESCRIPTION)->text() : null,

@@ -27,7 +27,7 @@ It ports Filament's [`Filament\Tables\Columns\TextInputColumn`](../../../vendor/
 | [`prefix()` / `suffix()` / `inlinePrefix()` / `inlineSuffix()` + the four getters](../../../packages/tables/src/Columns/TextInputColumn.php) | [`TextInputColumn`](../../../vendor/filament/tables/src/Columns/TextInputColumn.php) | done | — | [semantics](#the-affix-surface-is-the-columns-own-not-forms-hasaffixes) |
 | [`prefixIcon()` / `suffixIcon()` / `prefixIconColor()` / `suffixIconColor()` + their getters](../../../packages/tables/src/Columns/TextInputColumn.php) | [`TextInputColumn`](../../../vendor/filament/tables/src/Columns/TextInputColumn.php) | done | — | [semantics](#the-affix-surface-is-the-columns-own-not-forms-hasaffixes) |
 | [`placeholder()` — the empty-input copy](../../../packages/support/src/Components/Concerns/HasPlaceholder.php) | [`Support\Concerns\HasPlaceholder`](../../../vendor/filament/support/src/Concerns/HasPlaceholder.php) | done | — | [semantics](#the-placeholder-is-the-inputs-not-the-empty-cell-copy) |
-| [`$template`](../../../packages/tables/src/Columns/TextInputColumn.php) + [the partial it names](../../../packages/tables/templates/partials/TextInputColumn/index.html.twig) | [`TextInputColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/TextInputColumn.php) | done | — | [semantics](#the-chrome-is-supports-inputwrapper-around-forms-sy-fo-input) |
+| [`$template`](../../../packages/tables/src/Columns/TextInputColumn.php) + [the partial it names](../../../packages/tables/templates/partials/TextInputColumn/index.html.twig) | [`TextInputColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/TextInputColumn.php) | done | — | [semantics](#the-chrome-and-the-control-skin-are-supports) |
 | [`getClientState()` on the root + the `sylament--tables--editable-cell` controller](../../../packages/tables/templates/partials/TextInputColumn/index.html.twig) | [`text-input.js`](../../../vendor/filament/tables/resources/js/components/columns/text-input.js) | done | — | [has-columns.md](has-columns.md#the-cell-repaints-from-the-root-because-a-touched-control-is-pinned-through-every-morph) |
 | [The refusal chrome — `aria-invalid`, the echoed input and `<p class="sy-ta-cell-error">`](../../../packages/tables/templates/partials/TextInputColumn/index.html.twig) | [`text-input.js`](../../../vendor/filament/tables/resources/js/components/columns/text-input.js) `error` | done | — | [has-columns.md](has-columns.md#the-refusal-is-request-scoped-and-server-rendered-where-filaments-lives-on-the-client) |
 | [`sy-inline`, `min-w-48` and the padding on the root](../../../packages/tables/assets/src/styles/components/text-input-column.css) | [`columns/text-input.css`](../../../vendor/filament/tables/resources/css/columns/text-input.css) | done | — | [color-column.md](color-column.md#the-stacked-on-mobile-rule-has-nothing-to-select) |
@@ -53,7 +53,7 @@ Each block wraps its region inside the region's condition.
 
 Filament puts `fi-align-*` on the `<input>` itself, defaulting to `start`, and support's `input/index.css` turns each arm into a `text-align`.
 The port's partial puts `getAlignmentClass()` on the cell root instead, where [`text-input-column.css`](../../../packages/tables/assets/src/styles/components/text-input-column.css) has no alignment rule, and the table's `.sy-ta-col` wrapper resets the text to `text-start` besides.
-Moving the class onto the input also needs the `.sy-align-*` arms that forms' input stylesheet lacks ([styles.md](../forms/styles.md#the-input-stylesheet-stops-at-the-alignment-arms)).
+Moving the class onto the input also needs the `.sy-align-*` arms that support's input stylesheet lacks ([styles.md](../forms/styles.md#the-input-stylesheet-stops-at-the-alignment-arms)).
 
 ## Semantics
 
@@ -74,9 +74,9 @@ Both affixes may be messages, which the column's `getPrefixLabel()` and `getSuff
 Here it is the `<input placeholder>` instead, as in Filament: an editable cell always renders its control, so there is no blank branch to fill.
 The setter, the getter and the closure evaluation are the same trait.
 
-### The chrome is support's `InputWrapper` around forms' `sy-fo-input`
+### The chrome and the control skin are support's
 
-The cell renders `<twig:SylamentSupport:InputWrapper>`, the input chrome every text-like forms control renders inside, around `input.sy-fo-input`, without the `id`, `name` and `data-model` a schema field carries and with an `aria-label` taken from the column label as its text, a `Markup` one with its tags stripped and its entities decoded, as Filament's `doubleEncode: false` escape reads it.
+The cell renders `<twig:SylamentSupport:InputWrapper>`, the input chrome every text-like forms control renders inside, around `input.sy-input`, support's input skin, without the `id`, `name` and `data-model` a schema field carries and with an `aria-label` taken from the column label as its text, a `Markup` one with its tags stripped and its entities decoded, as Filament's `doubleEncode: false` escape reads it.
 The wrapper's `valid` prop is what paints the refusal ring, and its affix props render the prefix and suffix labels and icons.
 
 ## Divergences

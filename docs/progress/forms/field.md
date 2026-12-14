@@ -83,13 +83,13 @@ What exists is the label column and its base rules; what is missing is the prop,
 ### The wrapper owns the chrome and the control is transparent
 
 `wrapInputHtml()` is support's [`InputWrapper`](../support/input-wrapper.md), and the text-like controls render inside it: [`TextInput`](text-input.md), [`Textarea`](textarea.md), [`Select`](select.md), the [`DateTimePicker`](date-time-picker.md) family, [`TagsInput`](tags-input.md), [`KeyValue`](key-value.md) and [`CheckboxList`](checkbox-list.md)'s search box.
-The ring, background, shadow, hover and `focus-within` state sit on `.sy-input-wrp`, and `.sy-fo-input` is `appearance-none border-none bg-transparent focus:ring-0`, which is Filament's split between `.fi-input-wrp` and `input.fi-input`.
+The ring, background, shadow, hover and `focus-within` state sit on `.sy-input-wrp`, and `.sy-input` is `appearance-none border-none bg-transparent focus:ring-0`, which is Filament's split between `.fi-input-wrp` and `input.fi-input`.
 
-Two type-specific rules in [`input.css`](../../../packages/forms/assets/src/styles/components/input.css) are Filament's verbatim, and both are live because the control is transparent:
+Two type-specific rules in [`input.css`](../../../packages/support/assets/src/styles/components/input.css) are Filament's verbatim, and both are live because the control is transparent:
 
-- **`input[type='date'|'datetime-local'|'time'].sy-fo-input { bg-white/[1%] }`** exists because Safari colours a fully transparent date field's "placeholder" too dark ([#7087](https://github.com/filamentphp/filament/issues/7087), [#18570](https://github.com/filamentphp/filament/issues/18570)).
+- **`input[type='date'|'datetime-local'|'time'].sy-input { bg-white/[1%] }`** exists because Safari colours a fully transparent date field's "placeholder" too dark ([#7087](https://github.com/filamentphp/filament/issues/7087), [#18570](https://github.com/filamentphp/filament/issues/18570)).
   A hair of opacity fixes it without disturbing the opaque wrapper behind it.
-- **`input[type='range'].sy-fo-input`'s `appearance-auto`** undoes the base rule's `appearance-none`, and its `mx-auto` and `width: calc(100% - 1.5rem)` fit the slider inside the wrapper.
+- **`input[type='range'].sy-input`'s `appearance-auto`** undoes the base rule's `appearance-none`, and its `mx-auto` and `width: calc(100% - 1.5rem)` fit the slider inside the wrapper.
 
 ### `hasNullableBooleanState()` has exactly one consumer
 

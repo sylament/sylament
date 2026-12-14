@@ -1,0 +1,41 @@
+.sy-input {
+    @apply block w-full appearance-none border-none bg-transparent px-3 py-1.5 text-start text-sm leading-6 text-gray-950 transition duration-75 placeholder:text-gray-400 focus:ring-0 focus:outline-none disabled:text-gray-500 disabled:[-webkit-text-fill-color:var(--sy-gray-500)] disabled:placeholder:[-webkit-text-fill-color:var(--sy-gray-400)] dark:text-white dark:placeholder:text-gray-500 dark:disabled:text-gray-400 dark:disabled:[-webkit-text-fill-color:var(--sy-gray-400)] dark:disabled:placeholder:[-webkit-text-fill-color:var(--sy-gray-500)];
+
+    /* https://defensivecss.dev/tip/input-zoom-safari */
+    @supports (-webkit-touch-callout: none) {
+        @apply text-base;
+    }
+}
+
+.sy-input-has-inline-prefix {
+    @apply ps-0;
+}
+
+.sy-input-has-inline-suffix {
+    @apply pe-0;
+}
+
+input[type='date'].sy-input,
+input[type='datetime-local'].sy-input,
+input[type='time'].sy-input {
+    /* An almost transparent white background color is used
+     instead of fully transparent to fix a Safari bug
+     where the date/time input "placeholder" colors too dark.
+
+     https://github.com/filamentphp/filament/issues/7087
+     https://github.com/filamentphp/filament/issues/18570 */
+
+    @apply bg-white/[1%];
+}
+
+input[type='range'].sy-input {
+    @apply mx-auto appearance-auto;
+    width: calc(100% - 1.5rem);
+}
+
+/* Prevent excessive date input height in WebKit */
+/* https://github.com/twbs/bootstrap/issues/34433 */
+.sy-input::-webkit-datetime-edit {
+    display: block;
+    padding: 0;
+}

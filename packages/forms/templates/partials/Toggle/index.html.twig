@@ -5,14 +5,14 @@
 {% set control %}
     {% block toggle_control %}
         <{{ controlTag }} {{ sy_attrs({
-            class: ['sy-fo-toggle', offColorAttrs.class],
+            class: ['sy-toggle', offColorAttrs.class],
             style: offColorAttrs.style,
             for: component.isInline ? false : component.getId,
         }) }}>
             <input {{ sy_attrs({
                 type: 'checkbox',
                 role: 'switch',
-                class: 'sy-fo-toggle-input',
+                class: 'sy-toggle-input',
                 id: component.getId,
                 name: component.getName,
                 'data-model': component.getDataModel,
@@ -22,16 +22,16 @@
             }, component.getAccessibilityAttributes, component.getExtraInputAttributes) }}>
 
             <span {{ sy_attrs({
-                class: ['sy-fo-toggle-track', onColorAttrs.class],
+                class: ['sy-toggle-track', onColorAttrs.class],
                 style: onColorAttrs.style,
             }) }}>
-                <span class="sy-fo-toggle-thumb">
+                <span class="sy-toggle-thumb">
                     {% if component.hasOffIcon %}
-                        <span class="sy-fo-toggle-icon-off"><twig:SylamentSupport:Icon :icon="component.getOffIcon" size="xs" /></span>
+                        <span class="sy-toggle-icon-off"><twig:SylamentSupport:Icon :icon="component.getOffIcon" size="xs" /></span>
                     {% endif %}
 
                     {% if component.hasOnIcon %}
-                        <span class="sy-fo-toggle-icon-on"><twig:SylamentSupport:Icon :icon="component.getOnIcon" size="xs" /></span>
+                        <span class="sy-toggle-icon-on"><twig:SylamentSupport:Icon :icon="component.getOnIcon" size="xs" /></span>
                     {% endif %}
                 </span>
             </span>

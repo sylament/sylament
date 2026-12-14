@@ -9,6 +9,10 @@
 @import './components/dropdown-item.css' layer(components);
 @import './components/badge.css' layer(components);
 @import './components/checkbox.css' layer(components);
+@import './components/radio.css' layer(components);
+@import './components/input.css' layer(components);
+@import './components/select.css' layer(components);
+@import './components/toggle.css' layer(components);
 @import './components/link.css' layer(components);
 @import './components/fieldset.css' layer(components);
 @import './components/pagination.css' layer(components);

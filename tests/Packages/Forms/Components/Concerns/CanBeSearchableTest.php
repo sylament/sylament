@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Forms\Components\Select;
 use Sylament\Tests\Fixtures\Forms\Selectors;
+use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 
 use function Symfony\Component\Translation\t;
 
@@ -14,7 +15,7 @@ it('switches the select to the JS control with its search box on, and searchable
         ->and($this->selectControllerValue($searchable, 'searchable'))->toBe('true');
 
     expect($this->renderSchemaComponent(Select::make('plant')->options(['fern' => 'Fern'])->searchable(false)))
-        ->toContainElement(Selectors::NATIVE_SELECT)
+        ->toContainElement(SupportSelectors::NATIVE_SELECT)
         ->not->toContainElement(Selectors::JS_CONTROL);
 });
 

@@ -10,6 +10,7 @@ use Sylament\Tests\Fixtures\Forms\RadioForm;
 use Sylament\Tests\Fixtures\Forms\Selectors;
 use Sylament\Tests\Fixtures\Schemas\RecordMappingHost;
 use Sylament\Tests\Fixtures\Schemas\StringBackedLetter;
+use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Constraints\Choice;
@@ -33,7 +34,7 @@ describe('options()', function (): void {
 
     it('translates a message label inside an option group', function (): void {
         $select = $this->renderSchemaComponent(Select::make('plant')->options(['Ferns' => ['fern' => new TranslatableMessage('plant.fern', domain: 'fixtures-forms')], 'moss' => 'Moss']))
-            ->filter(Selectors::NATIVE_SELECT);
+            ->filter(SupportSelectors::NATIVE_SELECT);
 
         expect($select)->toContainElement('optgroup[label="Ferns"] option[value="fern"]', 'Fern (translated)')
             ->and($select)->toContainElement('option[value="moss"]', 'Moss');

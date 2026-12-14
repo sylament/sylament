@@ -29,10 +29,10 @@ owns:
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`recordActions()` / `pushRecordActions()` / `getRecordActions()` / `getFlatRecordActions()`](../../../packages/tables/src/Table/Concerns/HasRecordActions.php) | [`Table\Concerns\HasRecordActions`](../../../vendor/filament/tables/src/Table/Concerns/HasRecordActions.php) | in progress | — | [detail](#record-action-groups-are-not-stamped-with-the-dropdown-teleport) · [semantics](#the-replacing-setters-are-destructive-because-the-flat-bulk-map-is-the-checkbox-switch) |
+| [`recordActions()` / `pushRecordActions()` / `getRecordActions()` / `getFlatRecordActions()`](../../../packages/tables/src/Table/Concerns/HasRecordActions.php) | [`Table\Concerns\HasRecordActions`](../../../vendor/filament/tables/src/Table/Concerns/HasRecordActions.php) | done | — | — |
 | [`recordActionsPosition()` / `getRecordActionsPosition()`](../../../packages/tables/src/Table/Concerns/HasRecordActions.php) + [`RecordActionsPosition`](../../../packages/tables/src/Enums/RecordActionsPosition.php) | [`HasRecordActions`](../../../vendor/filament/tables/src/Table/Concerns/HasRecordActions.php), [`Enums/RecordActionsPosition`](../../../vendor/filament/tables/src/Enums/RecordActionsPosition.php) | in progress | — | [detail](#the-position-default-has-no-content-arm-to-choose-between-yet) · [diverges](#the-position-setter-drops-filaments-string-arm) · [diverges](#the-four-rendered-positions-collapse-to-two) |
 | [`getVisibleRecordActionsByRecordKey()` — per-record clones, record-bound, hidden dropped](../../../packages/tables/src/Table/Concerns/HasRecordActions.php) | [`HasRecordActions.php`'s `getRenderRecordActions()` / `getVisibleRenderRecordActions()`](../../../vendor/filament/tables/src/Table/Concerns/HasRecordActions.php) | done | — | [diverges](#the-visible-action-map-is-public-and-is-not-short-circuited) |
-| [The two flat action maps — `getAction()` / `getBulkAction()` / `hasAction()` / `hasBulkAction()` / `getFlatActions()` / `getFlatBulkActions()` / `cacheAction()` / `mergeCachedFlatActions()` / `removeCachedActions()`](../../../packages/tables/src/Table/Concerns/HasActions.php) | [`Table\Concerns\HasActions`](../../../vendor/filament/tables/src/Table/Concerns/HasActions.php) | done | — | [semantics](#the-bulk-split-is-by-class-and-eviction-is-by-identity) · [diverges](#mergecachedflatactions-drops-the-overwrite-passthrough-and-its-one-caller-loops-cacheaction) |
+| [The two flat action maps — `getAction()` / `getBulkAction()` / `hasAction()` / `hasBulkAction()` / `getFlatActions()` / `getFlatBulkActions()` / `cacheAction()` / `mergeCachedFlatActions()` / `removeCachedActions()`](../../../packages/tables/src/Table/Concerns/HasActions.php) | [`Table\Concerns\HasActions`](../../../vendor/filament/tables/src/Table/Concerns/HasActions.php) | done | — | [semantics](#the-bulk-split-is-by-class-and-eviction-is-by-identity) · [diverges](#mergecachedflatactions-drops-the-overwrite-passthrough-and-its-one-caller-loops-cacheaction) · [diverges](#cacheaction-refuses-a-bulkaction-made-bulkfalse) |
 | `modifyUngroupedRecordActionsUsing()` | [`HasRecordActions`](../../../vendor/filament/tables/src/Table/Concerns/HasRecordActions.php) | todo | — | — |
 | `recordActionsColumnLabel()` / `getRecordActionsColumnLabel()` / `recordActionsAlignment()` / `getRecordActionsAlignment()` | [`HasRecordActions`](../../../vendor/filament/tables/src/Table/Concerns/HasRecordActions.php) | todo | — | [detail](#the-actions-header-cell-is-always-the-unlabelled-arm) |
 | `actions()`, `pushActions()`, `actionsPosition()`, `actionsColumnLabel()`, `actionsAlignment()`, `getActions()`, `getActionsPosition()`, `getActionsColumnLabel()`, `getActionsAlignment()` | [`HasRecordActions`](../../../vendor/filament/tables/src/Table/Concerns/HasRecordActions.php) | skipped | — | [deprecated for the `record*` names](../README.md#statuses) |
@@ -56,15 +56,6 @@ owns:
 Filament formats the ceiling in `table.selection_indicator.actions.select_all.label` with `Number::format()` in the application's locale ([`HasBulkActions.php`](../../../vendor/filament/tables/src/Table/Concerns/HasBulkActions.php) at `:346`), so the link reads `Select all 5,000`.
 The port passes the ceiling untyped into the message ([table partial](../../../packages/tables/templates/partials/Table/index.html.twig)), so it reads `Select all 5000`.
 **Next step:** type the ceiling `{count, number}` in the message and pin a grouped ceiling; the controller's own browser count stays as the selection divergence below describes.
-
-### Record action groups are not stamped with the dropdown teleport
-
-`recordActions()`, `pushRecordActions()`, `getRecordActions()` and `getFlatRecordActions()` are ported: the reset-then-push shape, the `Size::Small` + `LINK_TEMPLATE` defaults stamped through [`defaultSize()`/`defaultTemplate()`](../actions/action.md) so an explicit `size()`/`button()` still wins, the group flattening into the shared flat map, the table bound onto every member, and the by-side dropdown placement `getRecordActions()` re-stamps on each read.
-
-What is missing is the `->defaultDropdownTeleport(true)` Filament chains onto that placement stamp.
-`ActionGroup` has the method ([semantics](../actions/action-group.md#dropdownteleport-is-a-positioning-strategy-not-a-dom-move-in-either-codebase)), so the stamp is one call away rather than blocked.
-It is a **live gap**, not a deferral of convenience: `.sy-ta-ctn` applies `overflow-x-auto`, and a non-`visible` overflow on one axis makes the UA adjust the other to `auto` as well, so the table container clips a row-action group's dropdown panel.
-The change that adds the call verifies it in the demo.
 
 ### The actions header cell is always the unlabelled arm
 
@@ -163,6 +154,12 @@ Filament's `mergeCachedFlatActions()` forwards a `$shouldOverwriteExistingAction
 Only one caller passes `false`: `pushEmptyStateActions()`, whose whole point is that an empty-state action must **not** displace a same-named record or header action already in the map.
 In the port it flattens a group itself and calls `cacheAction()` per member with its flag, so the passthrough has no caller to serve; every other caller overwrites.
 
+### `cacheAction()` refuses a `BulkAction` made `bulk(false)`
+
+Filament's `BulkAction::setUp()` calls `bulk()`, but nothing stops a caller chaining `bulk(false)` after it: the action then renders its trigger after a selection, and the click mounts nothing, because the action is neither a bulk one nor reachable as a record one.
+`cacheAction()` throws a `LogicException` naming the action when it is handed a `BulkAction` whose `isBulk()` is false, because a `BulkAction` always runs on the selected records and an action that does not is an `Action`.
+It refuses where the table caches the action, so every list that registers one (header, toolbar, record, empty state, column) meets the check, and the mistake surfaces when the table is built, not when a user clicks.
+
 ### `HeaderActionsPosition` files under `Enums/`, where Filament keeps it under `Actions/`
 
 Filament's `HeaderActionsPosition` is the only file its tables package keeps in `src/Actions/`, and it is an enum rather than an action class.
@@ -190,6 +187,8 @@ So each bulk-only item is wrapped in a `<span>` carrying both the marker and `hi
 Wrapper and trigger carry the same marker and flip together.
 
 Which items get the wrapper is read off the item itself: `isBulk` for an `Action`, and for an `ActionGroup` the marker's presence in `getExtraDropdownAttributes()`, which is the same declaration the controller selects on rather than a second predicate free to drift from it.
+Filament writes `x-show` only on `BulkAction` and `BulkActionGroup`, so its plain `Action::make()->bulk()` shows whenever the toolbar band does.
+The port hides every `isBulk` trigger until a selection, because a bulk trigger clicked with nothing ticked acts on no records, and an action that reads the selection at all times is `accessSelectedRecords()`.
 The gap that leaves is Filament's `ActionGroup::hasNonBulkAction()`, deliberately unwritten here: a **plain** `ActionGroup` holding only bulk actions is unmarked, so it renders and stays visible with nothing selected.
 `BulkActionGroup`, which `groupedBulkActions()` builds, is marked and behaves.
 The gap closes with that method.

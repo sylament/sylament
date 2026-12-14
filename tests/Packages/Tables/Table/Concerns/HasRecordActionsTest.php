@@ -145,3 +145,13 @@ it('turns the selection off when the second set replaces the only bulk action it
     expect($table->isSelectionEnabled())->toBeFalse()
         ->and($table->getBulkAction('purge'))->toBeNull();
 });
+
+it("renders a row group's dropdown teleported, so the table container's scroll does not clip it", function (): void {
+    $this->seed($lamp = new Product('Lamp'));
+
+    $crawler = $this->createLiveComponent(PositionedRecordActionsProductTable::class)->render()->crawler();
+    $row = Selectors::row((string) $lamp->id) . ' ' . Selectors::RECORD_ACTIONS . ' ';
+
+    expect($crawler->filter($row . SupportSelectors::TELEPORTED_DROPDOWN))->toHaveCount(1)
+        ->and($crawler->filter($row . SupportSelectors::KEPT_DROPDOWN))->toHaveCount(0);
+});

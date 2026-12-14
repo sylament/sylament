@@ -80,7 +80,7 @@ trait HasRecordActions
 
         return array_map(
             static fn(Action|ActionGroup $action): Action|ActionGroup => $action instanceof ActionGroup
-                ? $action->defaultDropdownPlacement($defaultGroupDropdownPlacement)
+                ? $action->defaultDropdownPlacement($defaultGroupDropdownPlacement)->defaultDropdownTeleport(true)
                 : $action,
             $this->recordActions,
         );

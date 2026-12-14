@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Tables\Table\Concerns;
 
+use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
 use Sylament\Actions\BulkAction;
@@ -60,9 +61,15 @@ trait HasActions
      * The two maps split on the class, not on `isBulk()`: an
      * `Action::make(…)->bulk()` that is no `BulkAction` lands in the record map,
      * where a bulk mount reaches it only through the resolver's fall-through.
+     *
+     * @throws LogicException when a `BulkAction` is made `bulk(false)`
      */
     protected function cacheAction(Action $action, bool $shouldOverwriteExistingAction = true): void
     {
+        if ($action instanceof BulkAction && !$action->isBulk()) {
+            throw new LogicException(sprintf('The bulk action [%s] is made bulk(false), but a BulkAction always runs on the selected records; make it an Action instead.', $action->getName()));
+        }
+
         if (!$shouldOverwriteExistingAction) {
             if ($action instanceof BulkAction) {
                 $this->flatBulkActions[$action->getName()] ??= $action;

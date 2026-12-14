@@ -13,7 +13,7 @@ owns:
 ---
 # BulkAction (actions)
 
-[`Sylament\Actions\BulkAction`](../../../packages/actions/src/BulkAction.php) is a preset, not a type: `setUp()` calls `bulk()` and `accessSelectedRecords()` and nothing else, so `Action::make('x')->bulk()->accessSelectedRecords()` behaves identically, as in Filament.
+[`Sylament\Actions\BulkAction`](../../../packages/actions/src/BulkAction.php) is a preset, not a type: `setUp()` calls `bulk()` and `accessSelectedRecords()` and nothing else, so `Action::make('x')->bulk()->accessSelectedRecords()` behaves identically, as in Filament, with one refusal: a table [refuses a `BulkAction` made `bulk(false)`](../tables/has-actions.md#cacheaction-refuses-a-bulkaction-made-bulkfalse), because it would render a trigger that mounts nothing.
 Every capability it presets lives on [`Action`](action.md) through the three concerns this file documents, because a plain `Action` may want any of them, and because the two flags are orthogonal: `bulk()` decides **routing** (which of the table's two registries the host resolves the mounted name from), and `accessSelectedRecords()` decides **data access** (whether the record readers throw).
 [`BulkActionGroup`](../../../packages/actions/src/BulkActionGroup.php) is documented in [`action-group.md`](action-group.md).
 

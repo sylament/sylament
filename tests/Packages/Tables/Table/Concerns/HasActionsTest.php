@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+use LogicException;
 use Sylament\Actions\Action;
+use Sylament\Actions\BulkAction;
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Tables\ActionSetsProductTable;
@@ -59,4 +62,11 @@ it('keeps an action another list still holds when the set that held it too is re
 
     expect($table->getAction('note'))->toBe($note)
         ->and($table->getAction('export'))->toBeInstanceOf(Action::class);
+});
+
+it('refuses a bulk action made bulk(false), naming it, because a BulkAction always runs on the selected records', function (): void {
+    $table = new AlignedColumnsTable()->getTable();
+
+    expect(static fn(): Table => $table->toolbarActions([BulkAction::make('archive')->bulk(false)]))
+        ->toThrow(LogicException::class, 'The bulk action [archive] is made bulk(false), but a BulkAction always runs on the selected records; make it an Action instead.');
 });

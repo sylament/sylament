@@ -14,7 +14,7 @@ it('refuses spa() naming symfony/ux-turbo when the Turbo bundle is missing, only
     };
 
     expect(fn(): bool => $withoutTurbo()->id('spa-missing')->spa()->hasSpaMode())
-        ->toThrow(LogicException::class, 'Panel [spa-missing] calls spa(), which needs the suggested symfony/ux-turbo package: run `composer require symfony/ux-turbo`.')
+        ->toThrow(LogicException::class, 'Panel "spa-missing" calls spa(), which needs the suggested symfony/ux-turbo package: run `composer require symfony/ux-turbo`.')
         ->and(fn(): bool => $withoutTurbo()->id('spa-missing-closure')->spa(static fn(): bool => true)->hasSpaMode())
         ->toThrow(LogicException::class, 'symfony/ux-turbo')
         ->and($withoutTurbo()->id('spa-missing-off')->hasSpaMode())->toBeFalse()

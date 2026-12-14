@@ -42,7 +42,7 @@ trait HasSpaMode
         $hasSpaMode = (bool) $this->evaluate($this->hasSpaMode);
 
         if ($hasSpaMode && ! class_exists($this->getTurboBundleClass())) {
-            throw new LogicException(sprintf('Panel [%s] calls spa(), which needs the suggested symfony/ux-turbo package: run `composer require symfony/ux-turbo`.', $this->getId()));
+            throw new LogicException(sprintf('Panel "%s" calls spa(), which needs the suggested symfony/ux-turbo package: run `composer require symfony/ux-turbo`.', $this->getId()));
         }
 
         return $hasSpaMode;

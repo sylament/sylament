@@ -46,9 +46,14 @@ describe('discovery', function (): void {
 
     it('lists the registered resources and pages under the namespace it discovers, sub-namespaces included, and no sibling namespace, opted-out class, resource page or simple page', function (): void {
         $alpha = ($this->panel)('discover-alpha');
+        $empty = Panel::make()->id('discover-empty')
+            ->discoverResources(in: '/nowhere', for: 'Sylament\\Tests\\Fixtures\\Panels\\Discovery\\Nowhere')
+            ->discoverPages(in: '/nowhere', for: 'Sylament\\Tests\\Fixtures\\Panels\\Discovery\\Nowhere');
 
         expect($alpha->getResources())->toBe([LedgerResource::class, ShelfResource::class])
-            ->and($alpha->getPages())->toBe([DeskPage::class]);
+            ->and($alpha->getPages())->toBe([DeskPage::class])
+            ->and($empty->getResources())->toBe([])
+            ->and($empty->getPages())->toBe([]);
     });
 
     it('lets a second panel discover another namespace without the first panel listing its classes', function (): void {

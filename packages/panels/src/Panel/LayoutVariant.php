@@ -30,7 +30,7 @@ class LayoutVariant
         $this->hasTopNavigation = $panel->hasTopNavigation();
 
         if ($this->hasTopNavigation && ! $this->hasTopbar) {
-            throw new LogicException(sprintf('The panel [%s] turns on top navigation and turns off its topbar, which leaves no navigation on a wide screen: top navigation renders inside the topbar. Remove `topbar(false)`, or remove `topNavigation()` to keep the sidebar.', $panel->getId()));
+            throw new LogicException(sprintf('The panel "%s" turns on top navigation and turns off its topbar, which leaves no navigation on a wide screen: top navigation renders inside the topbar. Remove `topbar(false)`, or remove `topNavigation()` to keep the sidebar.', $panel->getId()));
         }
 
         $hasSidebarOnDesktop = $this->hasNavigation && ! $this->hasTopNavigation;

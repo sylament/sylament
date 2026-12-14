@@ -71,7 +71,7 @@ it("turns the getter's LogicException into that panel's error and goes on to the
 
     expect($findings)->toHaveCount(2)
         ->and($findings[0]->severity)->toBe(Severity::Error)
-        ->and($findings[0]->message)->toContain('Panel [missing] calls spa()', 'symfony/ux-turbo')
+        ->and($findings[0]->message)->toContain('Panel "missing" calls spa()', 'symfony/ux-turbo')
         ->and($findings[0]->fix)->toContain('composer require symfony/ux-turbo')
         ->and($findings[1]->message)->toContain('Panel "unwired" enables spa()');
 });

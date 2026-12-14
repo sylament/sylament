@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Forms\Components\FusedGroup;
 use Sylament\Forms\Components\TextInput;
+use Sylament\Forms\Components\ViewField;
 use Sylament\Tests\Fixtures\Forms\Selectors;
 
 describe('plain wrapper', function (): void {
@@ -18,4 +19,12 @@ describe('plain wrapper', function (): void {
             ->and($render->filter(Selectors::FUSED_GROUP . ' ' . Selectors::LABEL_COLUMN . ', ' . Selectors::FUSED_GROUP . ' ' . Selectors::REQUIRED_MARK))->toHaveCount(0)
             ->and($render->filter(Selectors::FUSED_GROUP)->text())->toBe('First');
     });
+});
+
+it("forwards the caller's class to its root beside its own", function (): void {
+    $root = $this->renderSchemaComponent(ViewField::make('agree')->template('@Fixtures/forms/ClassedPlainFieldWrapperTag.html.twig'))->filter(Selectors::FIELD_WRAPPER);
+
+    expect($root)->toHaveCount(1)
+        ->and($root->attr('class'))->toContain('caller-class')
+        ->and($root->attr('class'))->toContain('sy-fo-field');
 });

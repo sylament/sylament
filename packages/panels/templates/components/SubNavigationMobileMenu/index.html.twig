@@ -3,7 +3,7 @@
 {% set items = navigation|reduce((carry, group) => group.getItems|reduce((groupCarry, item) => groupCarry|merge([item])|merge(item.getChildItems), carry), []) %}
 {% set triggerItem = items|filter(item => item.isActive)|first ?: items|first %}
 
-<twig:SylamentSupport:Dropdown class="sy-pa-sub-navigation-dropdown">
+<twig:SylamentSupport:Dropdown :class="sy_classes('sy-pa-sub-navigation-dropdown', attributes.all.class ?? null)" {{ ...attributes.without('class').all }}>
     <twig:block name="trigger">
         <twig:SylamentSupport:Button
             color="gray"

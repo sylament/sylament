@@ -31,7 +31,7 @@
 {{ sy_render_hook('panels::user-menu.before') }}
 
 {% block user_menu_dropdown %}
-    <twig:SylamentSupport:Dropdown :placement="placement" :teleport="teleport" class="sy-pa-user-menu">
+    <twig:SylamentSupport:Dropdown :placement="placement" :teleport="teleport" :class="sy_classes('sy-pa-user-menu', attributes.all.class ?? null)" {{ ...attributes.without('class').all }}>
         <twig:block name="trigger">{{ userMenuTrigger }}</twig:block>
 
         <twig:block name="content">{{ userMenuThemeSwitcher }}</twig:block>

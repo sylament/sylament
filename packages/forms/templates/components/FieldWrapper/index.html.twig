@@ -29,7 +29,7 @@
         {{ sy_attrs({
             class: ['sy', 'sy-fo-field'],
             'data-field-wrapper': true,
-        }, field.getExtraFieldWrapperAttributes, field.getExtraAttributes) }}
+        }, field.getExtraFieldWrapperAttributes, field.getExtraAttributes, attributes.all) }}
 >
     {% if field.getLabel is not null and field.isLabelHidden %}
         {% if labelAsHeading %}

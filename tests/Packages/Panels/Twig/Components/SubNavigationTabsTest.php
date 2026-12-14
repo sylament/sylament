@@ -41,3 +41,10 @@ it("leaves a group's tab plain while it holds no page shown", function (): void 
 
     expect([$trigger->text(), $trigger->attr('aria-current')])->toBe(['Reports', null]);
 });
+
+it("forwards the caller's class to its tabs beside its own", function (): void {
+    $tabs = $this->renderTwigComponent('SylamentPanels:SubNavigationTabs', ['class' => 'caller-class'])->crawler();
+
+    expect($tabs->filter('.caller-class'))->toHaveCount(1)
+        ->and($tabs->filter(Selectors::SUB_NAVIGATION_TABS . '.caller-class'))->toHaveCount(1);
+});

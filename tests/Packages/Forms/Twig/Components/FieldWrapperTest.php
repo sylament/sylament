@@ -69,3 +69,11 @@ it("renders an application's override of its label region around the shipped lab
         ->toContainElement(Selectors::FIELD_WRAPPER . ' a.fixture-label-help', 'Help with Email')
         ->and($render->filter('label[for="schema.email"], a.fixture-label-help, input[id="schema.email"]')->each(static fn(Crawler $element): string => $element->nodeName()))->toBe(['label', 'a', 'input']);
 });
+
+it("forwards the caller's class to its root beside its own", function (): void {
+    $root = $this->renderSchemaComponent(ViewField::make('agree')->template('@Fixtures/forms/ClassedFieldWrapperTag.html.twig'))->filter(Selectors::FIELD_WRAPPER);
+
+    expect($root)->toHaveCount(1)
+        ->and($root->attr('class'))->toContain('caller-class')
+        ->and($root->attr('class'))->toContain('sy-fo-field');
+});

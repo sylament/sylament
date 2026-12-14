@@ -28,3 +28,10 @@ it("renders Filament's user-menu positions around its dropdown, in the topbar an
     expect($around('/render-hooks/hooked-page'))->toBe(['panels::user-menu.before', Selectors::USER_MENU_TRIGGER, 'panels::user-menu.after'])
         ->and($around('/render-hooks/hooked-simple-page'))->toBe(['panels::user-menu.before', Selectors::USER_MENU_TRIGGER, 'panels::user-menu.after']);
 });
+
+it("forwards the caller's class to its dropdown beside its own", function (): void {
+    $menu = $this->renderTwigComponent('SylamentPanels:UserMenu', ['class' => 'caller-class'])->crawler();
+
+    expect($menu->filter('.caller-class'))->toHaveCount(1)
+        ->and($menu->filter(SupportSelectors::DROPDOWN . '.sy-pa-user-menu.caller-class'))->toHaveCount(1);
+});

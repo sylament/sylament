@@ -48,3 +48,10 @@ it('lists each item followed by its child items, labelling its trigger with the 
     expect($menu->filter(SupportSelectors::DROPDOWN_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text()))->toBe(['Shelves', 'Novels', 'Cellar'])
         ->and($menu->filter(SupportSelectors::DROPDOWN_TRIGGER . ' button')->innerText())->toBe('Novels');
 });
+
+it("forwards the caller's class to its dropdown beside its own", function (): void {
+    $menu = $this->renderTwigComponent('SylamentPanels:SubNavigationMobileMenu', ['class' => 'caller-class'])->crawler();
+
+    expect($menu->filter('.caller-class'))->toHaveCount(1)
+        ->and($menu->filter(Selectors::SUB_NAVIGATION_MENU . '.caller-class'))->toHaveCount(1);
+});

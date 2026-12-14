@@ -37,7 +37,7 @@ The band of sibling pages a page draws beside its own content — Edit ↔ Manag
 | [`Resources\Pages\Page::getSubNavigationPosition()`](../../../packages/panels/src/Resources/Pages/Page.php) | [`Resources/Pages/Page.php`](../../../vendor/filament/filament/src/Resources/Pages/Page.php) | done | — | [diverges](#a-resource-page-keeps-its-own-position-static-where-filaments-drops-it) |
 | [`Resource::getRecordSubNavigation()`](../../../packages/panels/src/Resources/Resource.php) | `HasNavigation::getRecordSubNavigation()` | done | — | — |
 | [`Resources\Pages\Page::generateResourcePageNavigationItems()`](../../../packages/panels/src/Resources/Pages/Page.php) | `Resources\Pages\Page::getNavigationItems(array $urlParameters)` | done | — | [diverges](#a-resource-page-item-is-built-by-the-band-because-a-page-cannot-name-its-own-route) |
-| [`SubNavigation`](../../../packages/panels/templates/components/SubNavigation/index.html.twig) — the dispatcher | the position branch inside [`page/index.blade.php`](../../../vendor/filament/filament/resources/views/components/page/index.blade.php) | done | — | [diverges](#three-sibling-components-not-one-with-variants) |
+| [`SubNavigation`](../../../packages/panels/templates/components/SubNavigation/index.html.twig) — the dispatcher | the position branch inside [`page/index.blade.php`](../../../vendor/filament/filament/resources/views/components/page/index.blade.php) | done | — | [semantics](#the-dispatcher-forwards-no-attributes-because-its-two-halves-have-no-single-root) · [diverges](#three-sibling-components-not-one-with-variants) |
 | [`SubNavigationSidebar`](../../../packages/panels/templates/components/SubNavigationSidebar/index.html.twig) — `Start` / `End` | [`page/sub-navigation/sidebar.blade.php`](../../../vendor/filament/filament/resources/views/components/page/sub-navigation/sidebar.blade.php) | done | — | [semantics](#the-band-reuses-the-sidebar-group-and-prefixes-its-dom-ids) |
 | [`SubNavigationTabs`](../../../packages/panels/templates/components/SubNavigationTabs/index.html.twig) — `Top` | [`page/sub-navigation/tabs.blade.php`](../../../vendor/filament/filament/resources/views/components/page/sub-navigation/tabs.blade.php) | done | — | [semantics](#the-active-tab-is-selected-by-aria-currentpage-because-an-active-group-trigger-carries-aria-currenttrue) |
 | [`SubNavigationMobileMenu`](../../../packages/panels/templates/components/SubNavigationMobileMenu/index.html.twig) | [`page/sub-navigation/mobile-menu.blade.php`](../../../vendor/filament/filament/resources/views/components/page/sub-navigation/mobile-menu.blade.php) | done | — | [diverges](#the-mobile-menu-renders-no-group-headers) |
@@ -143,6 +143,11 @@ An item grouped by an enum case is bucketed by the case's name and its group bui
 
 The plain-page item `generateNavigationItems()` builds carries the page's `getNavigationBadgeTooltip()`, as Filament's `Pages\Page::getNavigationItems()` does.
 Filament's resource-page item factory sets no tooltip, and `generateResourcePageNavigationItems()` matches it.
+
+### The dispatcher forwards no attributes, because its two halves have no single root
+
+`SubNavigation` prints no `attributes`, so a class passed to `<twig:SylamentPanels:SubNavigation>` is dropped; it renders the mobile menu and the band side by side, each its own element, and the position branch of Filament's `page/index.blade.php` it ports has no element of its own to forward them to.
+A class belongs on the tag it styles: `SubNavigationMobileMenu`, `SubNavigationTabs` and `SubNavigationSidebar` each forward the caller's attributes to their root, as `page/sub-navigation/mobile-menu.blade.php`, `tabs.blade.php` and `sidebar.blade.php` do.
 
 ## Divergences
 

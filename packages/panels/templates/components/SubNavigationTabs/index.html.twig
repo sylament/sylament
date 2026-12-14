@@ -1,6 +1,6 @@
 {% props navigation = [] %}
 
-<twig:SylamentSupport:Tabs class="sy-pa-sub-navigation-tabs">
+<twig:SylamentSupport:Tabs :class="sy_classes('sy-pa-sub-navigation-tabs', attributes.all.class ?? null)" {{ ...attributes.without('class').all }}>
     {% for group in navigation %}
         {% if group.getLabel is not null %}
             <twig:SylamentSupport:Dropdown>

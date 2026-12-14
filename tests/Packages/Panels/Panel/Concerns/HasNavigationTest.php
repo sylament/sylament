@@ -58,6 +58,13 @@ it('answers a registered group given as a message by its translation, and a Navi
         ->and(Panel::make()->id('panel-grouped')->navigationGroups(['library' => $library])->getNavigationGroups()['library'])->toBe($library);
 });
 
+it('refuses a registered group that holds items of its own, since the panel fills a registered group with the entries naming it', function (): void {
+    $library = NavigationGroup::make('Library')->items([NavigationItem::make('Catalogue')->url('/catalogue')]);
+
+    expect(fn(): Panel => Panel::make()->id('panel-registered-items')->navigationGroups(['Reports', 'library' => $library]))
+        ->toThrow(LogicException::class, 'The navigation group [Library] registered through navigationGroups() holds items(): a registered group takes its entries from the panel, so give each entry group() or build the navigation with navigation().');
+});
+
 describe('enum groups', function (): void {
     it('registers an enum class as one group per case, labelled, iconed and collapsed as each case says, in case order, and refuses a class that is no enum', function (): void {
         $navigation = Panel::make()->id('panel-enum')->navigationGroups(ShelfGroup::class)->navigationItems([
@@ -103,13 +110,11 @@ describe('enum groups', function (): void {
 });
 
 describe('nesting', function (): void {
-    it('folds an item under the parent its group holds by key or label, in sort order, and drops one whose parent it cannot find there and a linkless item with no children', function (): void {
+    it('folds an item under the parent its group holds by key or label, in sort order, and drops a linkless item with no children', function (): void {
         $navigation = Panel::make()->id('panel-nested')->navigationItems([
             NavigationItem::make('Shelves')->key('shelves')->icon('support:star')->url('/shelves'),
             NavigationItem::make('Novels')->parentItem('shelves')->sort(2)->url('/novels'),
             NavigationItem::make('Poems')->parentItem('Shelves')->sort(1)->url('/poems'),
-            NavigationItem::make('Stray')->parentItem('Cellar')->url('/stray'),
-            NavigationItem::make('Elsewhere')->group('Annex')->parentItem('shelves')->url('/elsewhere'),
             NavigationItem::make('Reading room')->icon('support:star'),
             NavigationItem::make('Carrels')->parentItem('Reading room')->url('/carrels'),
             NavigationItem::make('Placeholder'),
@@ -119,6 +124,31 @@ describe('nesting', function (): void {
 
         expect(array_map(static fn(NavigationGroup $group): array => array_map($tree, $group->getItems()), $navigation))
             ->toBe([[['Shelves', ['Poems', 'Novels']], ['Reading room', ['Carrels']]]]);
+    });
+
+    it('refuses an entry whose parent sits in another group or matches no entry, and drops one whose parent is hidden', function (): void {
+        $panel = static fn(NavigationItem ...$items): Panel => Panel::make()->id('panel-orphans')->navigationItems([
+            NavigationItem::make('Shelves')->key('shelves')->icon('support:star')->url('/shelves')->group('Library'),
+            NavigationItem::make('Vault')->icon('support:star')->url('/vault')->hidden()->group('Library'),
+            ...$items,
+        ]);
+
+        expect(fn(): array => $panel(NavigationItem::make('Novels')->parentItem('shelves')->group('Reading')->url('/novels'))->getNavigation())
+            ->toThrow(LogicException::class, 'The navigation entry [Novels] names the parent [shelves], which sits in the group [Library], not in the group [Reading]: a child and its parent must share a group.')
+            ->and(fn(): array => $panel(NavigationItem::make('Maps')->parentItem('Shelves')->url('/maps'))->getNavigation())
+            ->toThrow(LogicException::class, 'The navigation entry [Maps] names the parent [Shelves], which sits in the group [Library], not in no group: a child and its parent must share a group.')
+            ->and(fn(): array => $panel(NavigationItem::make('Stray')->parentItem('Cellar')->group('Library')->url('/stray'))->getNavigation())
+            ->toThrow(LogicException::class, 'The navigation entry [Stray] names the parent [Cellar], which no entry of the panel has.')
+            ->and(array_map(static fn(NavigationGroup $group): array => array_map(static fn(NavigationItem $item): string => (string) $item->getLabel(), $group->getItems()), $panel(NavigationItem::make('Vaulted')->parentItem('Vault')->group('Library')->url('/vaulted'))->getNavigation()))
+            ->toBe([['Shelves']]);
+    });
+
+    it('lets a page on two panels name its parent on the one that draws it, by overriding getNavigationItems() for the panel it is asked by', function (): void {
+        $registry = $this::getContainer()->get(PanelRegistry::class);
+        $tree = static fn(string $id): array => array_map(static fn(NavigationItem $item): array => [(string) $item->getLabel(), array_map(static fn(NavigationItem $child): string => (string) $child->getLabel(), $item->getChildItems())], $registry->get($id)?->getNavigation()[0]->getItems() ?? []);
+
+        expect($tree('annex-desk'))->toBe([['Loan desk', ['Annex Desk Page']]])
+            ->and($tree('annex-only'))->toBe([['Annex Desk Page', []]]);
     });
 
     it('settles each child afresh on every assembly, so an item the panel holds answers for the request asking', function (): void {

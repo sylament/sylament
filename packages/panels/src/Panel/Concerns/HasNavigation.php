@@ -77,6 +77,12 @@ trait HasNavigation
             $groups = $cases;
         }
 
+        foreach ($groups as $group) {
+            if ($group instanceof NavigationGroup && $group->getItems() !== []) {
+                throw new LogicException(sprintf('The navigation group [%s] registered through navigationGroups() holds items(): a registered group takes its entries from the panel, so give each entry group() or build the navigation with navigation().', $group->getLabel()));
+            }
+        }
+
         $this->navigationGroups = [...$this->navigationGroups, ...$groups];
 
         return $this;
@@ -196,20 +202,16 @@ trait HasNavigation
         }
 
         $items = array_map($this->cloneNavigationItem(...), [...$items, ...$this->getNavigationItems()]);
+        $everyItem = $items;
         $items = array_values(array_filter($items, static fn(NavigationItem $item): bool => $item->isVisible()));
         usort($items, static fn(NavigationItem $a, NavigationItem $b): int => $a->getSort() <=> $b->getSort());
 
         $buckets = [];
 
         foreach ($items as $item) {
-            $group = $item->getGroup();
-            $bucketKey = match (true) {
-                $group instanceof UnitEnum => 'enum:' . $group::class . '::' . $group->name,
-                blank($group) => '',
-                default => 'string:' . $group,
-            };
+            $bucketKey = $this->getNavigationBucketKey($item);
 
-            $buckets[$bucketKey] ??= ['group' => $bucketKey === '' ? null : $group, 'items' => []];
+            $buckets[$bucketKey] ??= ['group' => $bucketKey === '' ? null : $item->getGroup(), 'items' => []];
             $buckets[$bucketKey]['items'][] = $item;
         }
 
@@ -222,9 +224,12 @@ trait HasNavigation
         $enumOrder = [];
         $groups = [];
 
-        foreach ($buckets as $bucket) {
+        foreach ($buckets as $bucketKey => $bucket) {
+            $roots = NavigationItem::nestUnderParentItems($bucket['items']);
+            $this->refuseOrphanedNavigationItems($bucket['items'], $roots, (string) $bucketKey, $everyItem);
+
             $bucketItems = array_values(array_filter(
-                NavigationItem::nestUnderParentItems($bucket['items']),
+                $roots,
                 static fn(NavigationItem $item): bool => $item->getChildItems() !== [] || filled($item->getUrl()),
             ));
 
@@ -276,6 +281,71 @@ trait HasNavigation
         usort($groups, static fn(array $a, array $b): int => $a[0] <=> $b[0]);
 
         return array_column($groups, 1);
+    }
+
+    private function getNavigationBucketKey(NavigationItem $item): string
+    {
+        $group = $item->getGroup();
+
+        return match (true) {
+            $group instanceof UnitEnum => 'enum:' . $group::class . '::' . $group->name,
+            blank($group) => '',
+            default => 'string:' . $group,
+        };
+    }
+
+    /**
+     * A child its group's roots did not take in is dropped only when its parent is there but hidden; a parent in another group, or none at all, is a misconfiguration that Filament drops without a word.
+     *
+     * @param array<NavigationItem> $bucketItems the visible items of one group
+     * @param array<NavigationItem> $roots       what nesting made of them
+     * @param array<NavigationItem> $everyItem   every item of the panel, hidden ones included
+     */
+    private function refuseOrphanedNavigationItems(array $bucketItems, array $roots, string $bucketKey, array $everyItem): void
+    {
+        $nested = [];
+
+        foreach ($roots as $root) {
+            foreach ($root->getChildItems() as $child) {
+                $nested[spl_object_id($child)] = true;
+            }
+        }
+
+        foreach ($bucketItems as $item) {
+            $parentKey = $item->getParentItem();
+
+            if ($parentKey === null || $parentKey === '' || isset($nested[spl_object_id($item)])) {
+                continue;
+            }
+
+            $candidates = array_filter(
+                $everyItem,
+                static fn(NavigationItem $candidate): bool => $candidate !== $item && ($candidate->getKey() === $parentKey || (string) $candidate->getLabel() === $parentKey),
+            );
+
+            if (array_any($candidates, fn(NavigationItem $candidate): bool => $this->getNavigationBucketKey($candidate) === $bucketKey)) {
+                continue;
+            }
+
+            $parent = array_first($candidates);
+
+            if ($parent === null) {
+                throw new LogicException(sprintf('The navigation entry [%s] names the parent [%s], which no entry of the panel has.', $item->getLabel(), $parentKey));
+            }
+
+            throw new LogicException(sprintf(
+                'The navigation entry [%s] names the parent [%s], which sits in %s, not in %s: a child and its parent must share a group.',
+                $item->getLabel(),
+                $parentKey,
+                self::describeNavigationGroup($parent->getGroup()),
+                self::describeNavigationGroup($item->getGroup()),
+            ));
+        }
+    }
+
+    private static function describeNavigationGroup(string|UnitEnum|null $group): string
+    {
+        return blank($group) ? 'no group' : sprintf('the group [%s]', $group instanceof UnitEnum ? $group->name : $group);
     }
 
     private function cloneNavigationGroup(NavigationGroup $group): NavigationGroup

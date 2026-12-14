@@ -90,6 +90,8 @@ Any other group comes last, ordered by the sort of its first entry.
 A group without a label draws no heading.
 The array key of a registered group names it, and the group claims the entries whose group equals its key or its label.
 A key therefore keeps the match stable while the label is translated.
+A registered group takes its entries from the panel.
+A group that holds `items()` therefore fails when you register it: give each entry a group, or build the navigation with `navigation()`.
 The example registers the Catalog and Orders groups of the market panel, and an entry joins one with `$navigationGroup = 'catalog'`.
 
 <Example name="panels/navigation/groups" no-preview />
@@ -176,7 +178,8 @@ window.dispatchEvent(new CustomEvent('sy:refresh-sidebar'));
 An entry can sit under another one, its parent, which the sidebar lists beneath it.
 `$navigationParentItem` names the parent by its key.
 The key of a page's or a resource's entry is its class name, so `$navigationParentItem = Articles::class` holds in every locale.
-The child and its parent must be in the same group.
+The child and its parent must be in the same group, and the panel must have the parent among its entries.
+Otherwise the page fails with an error naming both.
 The parent must have an icon, or the render of the page fails with an error that names the parent.
 The sidebar lists the children while the parent has no URL, is the current page, or has a current child.
 The example nests Revisions under Articles, both in the Catalog group, and opening Revisions lists it beneath Articles.

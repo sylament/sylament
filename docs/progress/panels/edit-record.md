@@ -30,7 +30,7 @@ Its form actions and the form variant its template extends are [form-actions.md]
 | `RecordUpdated` / `RecordSaved` events | the two `Event::dispatch()` calls | todo | — | — |
 | [`mutateFormDataBeforeSave()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | the same | done | — | [create-record.md](create-record.md#a-value-a-mutate-hook-adds-that-no-field-maps-is-refused-where-filaments-fill-keeps-or-drops-it) |
 | [`handleRecordUpdate()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | `handleRecordUpdate(Model $record, array $data)` | done | — | [diverges](#handlerecordupdate-takes-the-mapped-record-not-the-record-and-an-array) |
-| [`getSavedNotification()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) + [`getSavedNotificationTitle()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | the same two | done | — | [create-record.md](create-record.md#the-pages-texts-are-read-from-the-sylament-panels-catalogue-under-filaments-key-paths) |
+| [`getSavedNotification()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) + [`getSavedNotificationTitle()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | the same two | done | — | [create-record.md](create-record.md#the-pages-texts-are-read-from-the-sylament-panels-catalogue-under-filaments-key-paths) · [diverges](#the-notification-title-hook-may-return-a-translatable-message) |
 | `getSavedNotificationMessage()` | the `@deprecated` alias of `getSavedNotificationTitle()` | skipped | — | [renames.md](../renames.md#renames) |
 | [`getRedirectUrl()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | `getRedirectUrl()` | done | — | [diverges](#staying-on-the-page-after-a-save-is-a-null-redirect-not-a-caught-authorization-exception) |
 | `getRedirectUrl()`'s panel arm — `resourceEditPageRedirect()` — and `getRedirectUrlParameters()` | the same | todo | — | — |
@@ -164,3 +164,8 @@ Filament's `handleRecordUpdate(Model $record, array $data): Model` is `$record->
 Ours is `handleRecordUpdate(object $record): object`, handed the record `$schema->getData($data)` has already mapped the state onto, and its default only persists and flushes through the page's entity manager.
 The mapping is the schema's, with the refusals that end it, so the hook receives a record that is ready to write rather than an array it would have to map again; a page that sets a value the form does not map sets it on the record here.
 The create page makes the same move for `handleRecordCreation()` ([create-record.md](create-record.md#the-create-page-builds-its-record-in-makerecord-which-filaments-page-never-needs)).
+
+### The notification title hook may return a translatable message
+
+Filament types `getSavedNotificationTitle()` as `?string`; ours returns `string|TranslatableInterface|null`, and `getSavedNotification()` reads the answer through `translateText()` before the `blank()` check.
+The create page does the same for `getCreatedNotificationTitle()`, and [its entry](create-record.md#the-notification-title-hook-may-return-a-translatable-message) holds the reasoning.

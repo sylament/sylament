@@ -118,6 +118,7 @@ The list the redirect opens therefore shows the fixtures and no "Saved" notifica
 `getSavedNotification()` returns the `Notification` the page sends after a save, as [Notification](../notifications/notification.md) explains.
 By default it is a success notification titled by `getSavedNotificationTitle()`, which reads "Saved".
 `getSavedNotification()` returns `null` for a blank title, so return `null` from either method to send none.
+The title can be a message made with `t()`, which the page translates, as [Text](../support/text.md#translating-a-text) explains.
 The example titles the notification "Post updated".
 
 <Example name="panels/edit-record/notification-title" page="edit" />

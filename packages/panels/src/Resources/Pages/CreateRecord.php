@@ -17,6 +17,7 @@ use Sylament\Support\Enums\Operation;
 use Sylament\Support\Exceptions\Halt;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Twig\Markup;
@@ -384,7 +385,7 @@ abstract class CreateRecord extends Page
 
     protected function getCreatedNotification(): ?Notification
     {
-        $title = $this->getCreatedNotificationTitle();
+        $title = $this->translateText($this->getCreatedNotificationTitle());
 
         if (blank($title)) {
             return null;
@@ -395,9 +396,9 @@ abstract class CreateRecord extends Page
             ->title($title);
     }
 
-    protected function getCreatedNotificationTitle(): ?string
+    protected function getCreatedNotificationTitle(): string|TranslatableInterface|null
     {
-        return new TranslatableMessage('resources.pages.create_record.notifications.created.title', [], 'sylament-panels')->trans($this->getTranslator());
+        return new TranslatableMessage('resources.pages.create_record.notifications.created.title', [], 'sylament-panels');
     }
 
     protected function getRedirectUrl(): string

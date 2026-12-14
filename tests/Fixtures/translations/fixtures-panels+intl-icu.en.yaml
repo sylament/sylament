@@ -11,6 +11,9 @@ manager:
 navigation:
     books: 'Books (translated)'
     periodicals: 'Periodicals (translated)'
+notification:
+    created: 'Planted {name} (translated)'
+    saved: 'Stored {title} (translated)'
 page:
     badge: 'New (translated)'
     group: 'Library (translated)'

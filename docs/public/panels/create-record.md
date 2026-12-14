@@ -112,12 +112,13 @@ By default it is a success notification of the notifications package (`sylament/
 The page sends it before the redirect, so the page that the browser opens shows it, as [Notification](../notifications/notification.md#sending-a-notification-before-a-redirect) explains.
 Return `null` from the method to send no notification.
 
-`getCreatedNotificationTitle()` returns the title as a string, and the page sends no notification for an empty title.
+`getCreatedNotificationTitle()` returns the title, and the page sends no notification for an empty title.
+The title can be a message made with `t()`, which the page translates, as [Text](../support/text.md#translating-a-text) explains.
 The example titles the notification "Post created".
 
 <Example name="panels/create-record/notification-title" no-preview />
 
-`getCreatedNotificationTitle()` returns a string, so a title made with `t()`, or a body, takes an override of `getCreatedNotification()`.
+A body takes an override of `getCreatedNotification()`.
 The example sends a notification with a title and a body, both translated, as [Notification](../notifications/notification.md#writing-the-title-and-the-body) explains.
 
 <Example name="panels/create-record/notification" no-preview />

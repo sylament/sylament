@@ -26,6 +26,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditPottedPlant;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditRecordReadTitleHerb;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditRetitledHerb;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditSheetedBinder;
+use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditTitledArticle;
 use Sylament\Tests\Fixtures\Panels\Resources\VariantHerbResource;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
@@ -185,6 +186,20 @@ describe('a save', function (): void {
             'afterSave',
         ])
             ->and($this->reload($herb))->toBeRecord(name: 'Basil', latinName: 'Herba Basil');
+    });
+
+    it('toasts the title an override answers as a translatable message, translated, and none when it answers null', function (): void {
+        $this->seed($article = new Article('Draft'));
+
+        $this->createLiveComponent(EditTitledArticle::class, ['record' => $article->id])
+            ->fillForm(['title' => 'Published'])
+            ->call('save')
+            ->assertNotified('Stored Published (translated)');
+
+        $this->createLiveComponent(EditTitledArticle::class, ['record' => $article->id])
+            ->fillForm(['title' => EditTitledArticle::SILENT_TITLE])
+            ->call('save')
+            ->assertNotNotified();
     });
 
     it('saves a record through the manager its class is mapped by', function (): void {

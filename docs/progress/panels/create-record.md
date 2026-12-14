@@ -24,7 +24,7 @@ owns:
 | [`mutateFormDataBeforeCreate()`](../../../packages/panels/src/Resources/Pages/CreateRecord.php) | the same | done | — | [diverges](#a-value-a-mutate-hook-adds-that-no-field-maps-is-refused-where-filaments-fill-keeps-or-drops-it) |
 | [`makeRecord()`](../../../packages/panels/src/Resources/Pages/CreateRecord.php) | no counterpart on the page | done | — | [diverges](#the-create-page-builds-its-record-in-makerecord-which-filaments-page-never-needs) · [semantics](#a-key-field-the-constructor-sets-must-stay-visible-and-readable) |
 | [`handleRecordCreation()`](../../../packages/panels/src/Resources/Pages/CreateRecord.php) | `handleRecordCreation(array $data): Model` | done | — | [diverges](#the-create-page-builds-its-record-in-makerecord-which-filaments-page-never-needs) · [semantics](#the-record-joins-its-parent-before-the-mapping-and-leaves-it-when-the-create-is-refused) · [semantics](#a-child-whose-constructor-takes-its-parent-is-built-in-makerecord-and-both-attaches-leave-that-parent-alone) · [semantics](#a-record-whose-assigned-key-is-still-blank-after-persist-is-refused-before-the-flush) · [semantics](#both-key-reads-ask-the-forms-own-reader-rebound-to-the-pages-manager) |
-| [`getCreatedNotification()`](../../../packages/panels/src/Resources/Pages/CreateRecord.php) + [`getCreatedNotificationTitle()`](../../../packages/panels/src/Resources/Pages/CreateRecord.php) | the same two | done | — | [semantics](#the-pages-texts-are-read-from-the-sylament-panels-catalogue-under-filaments-key-paths) |
+| [`getCreatedNotification()`](../../../packages/panels/src/Resources/Pages/CreateRecord.php) + [`getCreatedNotificationTitle()`](../../../packages/panels/src/Resources/Pages/CreateRecord.php) | the same two | done | — | [semantics](#the-pages-texts-are-read-from-the-sylament-panels-catalogue-under-filaments-key-paths) · [diverges](#the-notification-title-hook-may-return-a-translatable-message) |
 | `getCreatedNotificationMessage()` (`@deprecated` for `getCreatedNotificationTitle()`) | [`Resources/Pages/CreateRecord.php`](../../../vendor/filament/filament/src/Resources/Pages/CreateRecord.php) | skipped | — | [renames.md](../renames.md#a-deprecated-filament-member-is-not-ported) |
 | [`getRedirectUrl()`](../../../packages/panels/src/Resources/Pages/CreateRecord.php) | `getRedirectUrl()` | done | — | [semantics](#the-redirect-mints-the-key-the-new-row-reads-back) |
 | `getRedirectUrlParameters()` | the same | todo | — | — |
@@ -137,7 +137,8 @@ Were the seed eager, resolving it would call `getMountedActionSchemaRecord()`, w
 `getCreatedNotificationTitle()`, `getSavedNotificationTitle()` (the edit page's), `getTitle()`, `getBreadcrumb()` and the two form actions' labels read the `sylament-panels` catalogue under Filament's key paths in the catalogue's shape, `resources.pages.create_record.*` and `resources.pages.edit_record.*`, where Filament returns `__('filament-panels::…')`.
 `getTitle()` is `Create {label}`, with the title-cased record label as the argument, so a locale can move the label.
 The **override points** are Filament's exactly (`getCreatedNotificationTitle()` / `getSavedNotificationTitle()` for the copy, `getCreatedNotification()` / `getSavedNotification()` for the whole notification), and each returns `null` when its title is `blank()`, Filament's own "no title, no toast" contract.
-The getters keep their `string` return types and translate in place, through the page's own translator, in the request that builds them; what a page override returns is in [the page base](page.md#a-static-getter-returns-a-message-and-the-item-that-reads-it-translates-it).
+`getTitle()`, `getBreadcrumb()` and the form actions' label getters keep their native types and translate in place, through the page's own translator, in the request that builds them; what a page override returns is in [the page base](page.md#a-static-getter-returns-a-message-and-the-item-that-reads-it-translates-it).
+The two notification title getters return a message, and the notification builders translate it ([diverges](#the-notification-title-hook-may-return-a-translatable-message)).
 The notification title is therefore text before it reaches `Notification::title()`, and the flash carries it in the sender's locale.
 The two form actions' labels are handed to `Action::label()` as messages, which the action's label getter translates.
 
@@ -187,3 +188,9 @@ That is Eloquent's `preventSilentlyDiscardingAttributes()` branch, always on, an
 Overwriting a mapped key is unchanged, and a key a hidden or non-dehydrated component maps is written, because the map carries it.
 Because the check runs before `makeRecord()`, a value only `makeRecord()` reads must be computed there.
 The record actions and `Select`'s option forms refuse the same way, in the same words.
+
+### The notification title hook may return a translatable message
+
+Filament types `getCreatedNotificationTitle()` as `?string`, and so does its edit page's `getSavedNotificationTitle()`; ours return `string|TranslatableInterface|null`, and the page's `getCreatedNotification()` and `getSavedNotification()` read the answer through `translateText()` before the `blank()` check.
+The default is a `TranslatableMessage` of the `sylament-panels` catalogue, so an override that wants a catalogue text of its own returns `t('…')` and the page translates it in the sender's locale, where a `?string` return would make that override translate it by hand or replace the whole notification.
+A return type widens covariantly, so a migrated override typed `?string` still loads, and one that returns `null` still sends no notification.

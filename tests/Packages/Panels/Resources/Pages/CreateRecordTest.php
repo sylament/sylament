@@ -37,6 +37,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\Pages\CreatePottedPlant;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\CreateSecondManagerSpine;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\CreateShelflessCrock;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\CreateShelvedCrock;
+use Sylament\Tests\Fixtures\Panels\Resources\Pages\CreateTitledPottedPlant;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\CreateUnkeyedLocket;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\CreateUnvettedKeyCharm;
 use Sylament\Tests\Fixtures\Panels\Resources\PottedPlantResource;
@@ -152,6 +153,18 @@ describe('a create', function (): void {
         $tester->assertRedirect($uri = "/create-shapes/potted-plants/{$plants[0]->id}/edit");
 
         expect($this->visit($uri, client: $client))->toContainElement(NotificationsSelectors::TITLE, 'Created');
+    });
+
+    it('toasts the title an override answers as a translatable message, translated, and none when it answers null', function (): void {
+        $this->createLiveComponent(CreateTitledPottedPlant::class, ['panelId' => 'create-shapes'])
+            ->fillForm(['name' => 'Fern'])
+            ->call('create')
+            ->assertNotified('Planted Fern (translated)');
+
+        $this->createLiveComponent(CreateTitledPottedPlant::class, ['panelId' => 'create-shapes'])
+            ->fillForm(['name' => CreateTitledPottedPlant::SILENT_NAME])
+            ->call('create')
+            ->assertNotNotified();
     });
 
     it('stops where a hook halts: nothing is written, toasted or redirected', function (): void {

@@ -331,7 +331,7 @@ abstract class EditRecord extends Page
 
     protected function getSavedNotification(): ?Notification
     {
-        $title = $this->getSavedNotificationTitle();
+        $title = $this->translateText($this->getSavedNotificationTitle());
 
         if (blank($title)) {
             return null;
@@ -342,9 +342,9 @@ abstract class EditRecord extends Page
             ->title($title);
     }
 
-    protected function getSavedNotificationTitle(): ?string
+    protected function getSavedNotificationTitle(): string|TranslatableInterface|null
     {
-        return new TranslatableMessage('resources.pages.edit_record.notifications.saved.title', [], 'sylament-panels')->trans($this->getTranslator());
+        return new TranslatableMessage('resources.pages.edit_record.notifications.saved.title', [], 'sylament-panels');
     }
 
     protected function getRedirectUrl(): ?string

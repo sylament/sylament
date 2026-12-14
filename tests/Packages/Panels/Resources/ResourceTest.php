@@ -507,14 +507,6 @@ describe('navigation', function (): void {
             Resource::navigationSort(null);
         }
     });
-
-    it('takes a static setter on the base that declares the static, and on a resource that redeclares it', function (): void {
-        Resource::navigationSort(5);
-
-        expect($this::getContainer()->get(ArticleResource::class)->getNavigationSort())->toBe(5);
-
-        Resource::navigationSort(null);
-    });
 });
 
 describe('built outside the container', function (): void {

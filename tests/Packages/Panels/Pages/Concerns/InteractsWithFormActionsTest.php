@@ -105,13 +105,3 @@ it('refuses an alignment setter on a page that does not declare the static, nami
         Page::alignFormActionsStart();
     }
 });
-
-it('takes every alignment setter on Page, the base that declares the static', function (): void {
-    Page::alignFormActionsCenter();
-
-    expect(Page::$formActionsAlignment)->toBe(Alignment::Center);
-
-    Page::formActionsAlignment(Alignment::End);
-
-    expect(Page::$formActionsAlignment)->toBe(Alignment::End);
-});

@@ -16,6 +16,8 @@ use ReflectionType;
 trait RefusesUndeclaredStatics
 {
     /**
+     * @internal
+     *
      * @throws LogicException when static::class inherits the static from an ancestor instead of declaring it
      */
     protected static function assertDeclaresStatic(string $property, string $setter): void

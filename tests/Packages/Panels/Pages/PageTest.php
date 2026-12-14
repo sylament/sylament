@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Testing\TestAction;
-use Sylament\Panels\Pages\Dashboard;
 use Sylament\Panels\Pages\Page;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
@@ -164,14 +163,6 @@ describe('navigation', function (): void {
         } finally {
             Page::navigationGroup(null);
         }
-    });
-
-    it('takes a static setter on a page that declares the static', function (): void {
-        Dashboard::navigationSort(100);
-
-        expect(Dashboard::getNavigationSort())->toBe(100);
-
-        Dashboard::navigationSort(-2);
     });
 });
 

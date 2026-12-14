@@ -238,7 +238,7 @@ describe('its URL', function (): void {
         expect(($this->rows)($tester->set('activeRelationManager', 'seedlings')->render()->crawler()))->toBe($rows);
     })->with([
         'a page' => ['2', 1],
-        'no number' => ['last', 10],
+        'no number' => ['2x', 10],
     ]);
 });
 

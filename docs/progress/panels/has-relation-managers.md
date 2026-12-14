@@ -93,7 +93,7 @@ The tab's own id (`content.relationManagerTabs.<key>-tab`) and the manager's liv
 Every page's hydrated names include `content` ([why](custom-pages.md#content-is-always-hydrated-though-schemas-does-not-list-it)), so `getCachedSchemas()` holds it, and `HasSchemas`' `#[PreDehydrate]` old-state pass walks it on **every** live request of the edit page — so the whole builder runs each time: the resource's `getRelations()`, each manager's `canViewForRecord()`, and every tab's `getTitle()` / `getIcon()` / `getBadge()` / `getBadgeColor()` / `getBadgeTooltip()`.
 
 Those statics must therefore stay O(1).
-A counting badge is one query per live request of the page, the accepted ceiling: lazy-loaded badges, Filament's answer for anything heavier, [are a recorded gap](relation-manager.md#lazy-loaded-tab-badges-do-not-port), and nothing here memoises a badge in a static.
+A counting badge is one query per live request of the page, the accepted ceiling: lazy-loaded badges, Filament's answer for anything heavier, [are a recorded gap](relation-manager.md#lazy-loaded-tab-badges-are-not-ported-yet), and nothing here memoises a badge in a static.
 
 ### The `relation` binding is the toolkit's only static `url:` mapping
 

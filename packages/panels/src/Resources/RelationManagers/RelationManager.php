@@ -278,12 +278,20 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
 
     /**
      * The page of the browser's URL, for a manager a live request mounts: UX's client sends that URL in `X-Live-Url`.
+     *
+     * @internal
      */
     #[PostMount]
     public function seedTablePageFromLiveUrl(): void
     {
         $request = $this->getBelongingPanelRequests()->getMainRequest();
-        $parameter = $this->getTablePageUrlParameter();
+        $mapping = $this->getTableUrlMapping('page');
+
+        if (! $mapping instanceof UrlMapping) {
+            return;
+        }
+
+        $parameter = $mapping->as ?? 'tablePage';
 
         if (! $request instanceof Request || ! $request->attributes->has('_live_component') || $request->query->has($parameter)) {
             return;

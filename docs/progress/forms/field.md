@@ -225,7 +225,7 @@ All of them but `Slider` are ported and none carries a `sy-fo-*-wrp` hook: each 
 A hook arrives with the rule that needs it.
 
 The port puts neither setter on an inner element: the input wrapper takes no `extraAttributes()`, so the field wrapper `<div>` is the only element either setter reaches, the maker's stub included, and one has to win.
-The port spells that as `sy_attrs()` source order, which is later-source-wins: `sy_attrs({class: [...]}, field.getExtraFieldWrapperAttributes, field.getExtraAttributes)`.
+The port spells that as `sy_attrs()` source order, which is later-source-wins: `sy_attrs({class: [...]}, field.getExtraFieldWrapperAttributes, field.getExtraAttributes, attributes.all)`; the attributes passed to the `<twig:>` tag come last and win, as Filament's `$attributes->merge(...)` base does.
 `extraAttributes()` wins, because it keeps the per-component setter authoritative over the wrapper one, which is the relationship Filament expresses by putting it on the inner element.
 
 It is revisited by routing `extraAttributes()` onto the input wrapper, where Filament has it; the two setters then stop sharing one element and the ordering stops mattering.

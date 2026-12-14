@@ -105,7 +105,7 @@ The gate is the **closure lane and the write lane, not the wire as a whole**.
 Vendor caches unconditionally too and gates only these two live actions, so this is parity rather than a hole left behind, and it is why a column action that must be unreachable while its column is hidden carries its own `visible()` on the `Action`.
 
 The gate stays correct under a column reorder.
-`Table::columns()` called a second time does not evict the first set's cached column actions ([table.md](table.md)), but neither action reads that cache: each resolves its column by name off the table as it stands after the manager's sync, so the column it asks `isHidden()` of is the one the current definition holds.
+A second `Table::columns()` call evicts the first set's column actions ([table.md](table.md)), and neither action reads that cache anyway: each resolves its column by name off the table as it stands after the manager's sync, so the column it asks `isHidden()` of is the one the current definition holds.
 
 ### A JSON `null` input arrives as `null` without a declared default
 

@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\Action;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Tables\ActionSetsProductTable;
+use Sylament\Tests\Fixtures\Tables\AlignedColumnsTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 
 it('files a plain action made bulk among the record actions, so a bulk mount still runs it over the selection while the table offers no checkboxes', function (): void {
@@ -45,4 +47,16 @@ it('leaves a name no action once the set that last registered it is replaced, al
     $tester->call('mountAction', ['name' => 'export', 'context' => ['table' => true]]);
 
     expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['export']);
+});
+
+it('keeps an action another list still holds when the set that held it too is replaced', function (): void {
+    $table = new AlignedColumnsTable()->getTable();
+    $note = Action::make('note');
+
+    $table->headerActions([$note]);
+    $table->toolbarActions([$note]);
+    $table->toolbarActions([Action::make('export')]);
+
+    expect($table->getAction('note'))->toBe($note)
+        ->and($table->getAction('export'))->toBeInstanceOf(Action::class);
 });

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Tables\Table\Concerns;
 
 use Sylament\Actions\Action;
+use Sylament\Actions\ActionGroup;
 use Sylament\Actions\BulkAction;
 
 trait HasActions
@@ -95,12 +96,33 @@ trait HasActions
 
     /**
      * Evicts by identity, never by name, so a set re-registering itself cannot
-     * drop a same-named action another registration owns.
+     * drop a same-named action another registration owns, and keeps an action
+     * another list or a column still holds. A setter empties its own list
+     * before it calls this, or the pass finds the replaced actions still there.
      *
      * @param array<Action> $actions
      */
     protected function removeCachedActions(array $actions): void
     {
+        $remainingActions = [];
+
+        foreach ([...$this->headerActions, ...$this->toolbarActions, ...$this->recordActions, ...$this->emptyStateActions] as $action) {
+            if ($action instanceof ActionGroup) {
+                $remainingActions = [...$remainingActions, ...array_values($action->getFlatActions())];
+            } else {
+                $remainingActions[] = $action;
+            }
+        }
+
+        foreach ($this->columns as $column) {
+            $remainingActions[] = $column->getAction();
+        }
+
+        $actions = array_filter(
+            $actions,
+            static fn(Action $action): bool => !in_array($action, $remainingActions, true),
+        );
+
         $this->flatActions = array_filter(
             $this->flatActions,
             static fn(Action $existingAction): bool => !in_array($existingAction, $actions, true),

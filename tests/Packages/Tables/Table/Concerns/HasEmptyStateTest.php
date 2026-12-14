@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\Action;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\Product;
@@ -88,6 +89,17 @@ describe('actions', function (): void {
         $tester->callAction(TestAction::make('create')->table());
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['create']);
+    });
+
+    it('lets a second set replace the first, so a same-named replacement is the one that mounts and a dropped name resolves no more', function (): void {
+        $table = new AlignedColumnsTable()->getTable();
+        $replacement = Action::make('create');
+
+        $table->emptyStateActions([Action::make('create'), Action::make('import')]);
+        $table->emptyStateActions([$replacement]);
+
+        expect($table->getAction('create'))->toBe($replacement)
+            ->and($table->getAction('import'))->toBeNull();
     });
 
     it('refuses a member that is neither an action nor a group', function (): void {

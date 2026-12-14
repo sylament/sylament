@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\Action;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tables\Columns\TextColumn;
+use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Tables\AlignedColumnsTable;
@@ -61,4 +63,33 @@ it("mounts a column's action by its name, on the record of the row", function ()
     $this->createLiveComponent(ClickableCellsLarderJarTable::class)->callAction(TestAction::make('restack')->table($bramble));
 
     expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['restack Bramble']);
+});
+
+it("forgets the action of a column a second set replaces, so a client's mount of its name runs nothing", function (): void {
+    $this->seed(new LarderJar('Apricot'), $bramble = new LarderJar('Bramble'));
+
+    $tester = $this->createLiveComponent(ClickableCellsLarderJarTable::class, ['replacesColumns' => true]);
+    $tester->render();
+    $tester->call('mountAction', ['name' => 'restack', 'context' => ['table' => true, 'recordKey' => (string) $bramble->id]]);
+
+    expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+});
+
+it('keeps the action a column of the second set still holds when it replaces the first', function (): void {
+    $kept = Action::make('peek');
+    $table = new AlignedColumnsTable()->getTable()->columns([TextColumn::make('name')->action($kept), TextColumn::make('sku')->action(Action::make('drop'))]);
+
+    $table->columns([TextColumn::make('name')->action($kept)]);
+
+    expect($table->getAction('peek'))->toBe($kept)
+        ->and($table->getAction('drop'))->toBeNull();
+});
+
+it('refuses two columns of one name in a set, before it touches the set it holds', function (): void {
+    $table = new AlignedColumnsTable()->getTable()->columns([TextColumn::make('name')->action(Action::make('peek'))]);
+
+    expect(fn(): Table => $table->columns([TextColumn::make('sku'), TextColumn::make('sku')]))
+        ->toThrow(LogicException::class, 'The table lists more than one column named [sku]: give the second its own name and a state().')
+        ->and(array_keys($table->getColumns()))->toBe(['name'])
+        ->and($table->getAction('peek'))->toBeInstanceOf(Action::class);
 });

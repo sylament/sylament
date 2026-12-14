@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\Action;
+use Sylament\Actions\BulkAction;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\Product;
@@ -112,4 +114,34 @@ it('places the actions cell where its position says, the two positions on each s
 it('refuses a member that is neither an action nor a group', function (): void {
     expect(fn(): Table => new AlignedColumnsTable()->getTable()->pushRecordActions(['open']))
         ->toThrow(InvalidArgumentException::class, 'Table record actions must be an instance of [Sylament\Actions\Action] or [Sylament\Actions\ActionGroup], got [string].');
+});
+
+it('forgets the record actions a second set replaces, so a replaced name is mounted as no action at all', function (): void {
+    $this->seed($lamp = new Product('Lamp'));
+
+    $recordFetchesFor = function (string $name) use ($lamp): array {
+        $tester = $this->createLiveComponent(PositionedRecordActionsProductTable::class);
+        $tester->render();
+        $tester->call('mountAction', ['name' => $name, 'context' => ['table' => true, 'recordKey' => (string) $lamp->id]]);
+
+        return array_values(array_filter($this->statementsRun(), static fn(string $sql): bool => str_contains($sql, 'WHERE')));
+    };
+
+    $replaced = $recordFetchesFor('discard');
+    $unknown = $recordFetchesFor('nosuchaction');
+    $registered = $recordFetchesFor('open');
+
+    expect(count($registered))->toBeGreaterThan(count($unknown))
+        ->and($replaced)->toHaveCount(count($unknown));
+});
+
+it('turns the selection off when the second set replaces the only bulk action it had', function (): void {
+    $table = new AlignedColumnsTable()->getTable()->recordActions([BulkAction::make('purge')]);
+
+    expect($table->isSelectionEnabled())->toBeTrue();
+
+    $table->recordActions([Action::make('open')]);
+
+    expect($table->isSelectionEnabled())->toBeFalse()
+        ->and($table->getBulkAction('purge'))->toBeNull();
 });

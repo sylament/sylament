@@ -73,7 +73,7 @@ It declares *how* records are reached — a `records()` closure, or a Doctrine `
 | [Morph-stable row and cell keys](../../../packages/tables/templates/partials/Table/index.html.twig) | [`HasRecords.php`'s `wire:key` stamps](../../../vendor/filament/tables/src/Table/Concerns/HasRecords.php), [`Column.php`'s `wire:key` stamps](../../../vendor/filament/tables/src/Columns/Column.php) | done | — | [diverges](#the-morph-key-is-an-id-attribute-not-wirekey) · [semantics](#the-row-and-cell-morph-keys-disagree-on-record-vs-records) |
 | The pivot surface — `hasPivotRecordKeys()`, `allowDuplicates()` / `allowsDuplicates()`, `selectPivotDataInQuery()` | [`HasRecords`](../../../vendor/filament/tables/src/Table/Concerns/HasRecords.php), [`Table\Concerns\HasQuery`](../../../vendor/filament/tables/src/Table/Concerns/HasQuery.php) | skipped | — | [diverges](#the-pivot-surface-is-skipped-because-a-doctrine-association-table-with-payload-is-an-entity) |
 | `resolveSelectedRecordsUsing()` / `getResolveSelectedRecordsCallback()` | [`HasRecords`](../../../vendor/filament/tables/src/Table/Concerns/HasRecords.php) | todo | — | — |
-| [`columns()` / `getColumns()` / `getColumn()` / `getVisibleColumns()` / `flushCachedVisibleColumns()`](../../../packages/tables/src/Table/Concerns/HasColumns.php) | [`Table\Concerns\HasColumns`](../../../vendor/filament/tables/src/Table/Concerns/HasColumns.php) | in progress | — | [column.md](column.md) · [detail](#columns-takes-columns-only-and-does-not-push) · [semantics](#the-visible-set-asks-each-column-twice-and-is-memoised-until-columns-is-called-again) |
+| [`columns()` / `getColumns()` / `getColumn()` / `getVisibleColumns()` / `flushCachedVisibleColumns()`](../../../packages/tables/src/Table/Concerns/HasColumns.php) | [`Table\Concerns\HasColumns`](../../../vendor/filament/tables/src/Table/Concerns/HasColumns.php) | in progress | — | [column.md](column.md) · [detail](#columns-takes-columns-only-and-does-not-push) · [semantics](#the-visible-set-asks-each-column-twice-and-is-memoised-until-columns-is-called-again) · [diverges](#columns-refuses-two-columns-of-one-name-where-filaments-keyed-write-keeps-the-last) |
 | Column groups and layouts — `pushColumns()`, `getColumnGroups()` / `getColumnGroup()` / `hasColumnGroups()`, `getColumnsLayout()` / `getCollapsibleColumnsLayout()` / `hasColumnsLayout()` | [`Table\Concerns\HasColumns`](../../../vendor/filament/tables/src/Table/Concerns/HasColumns.php) | todo | — | [detail](#columns-takes-columns-only-and-does-not-push) |
 | [`queryStringIdentifier()` / `getQueryStringIdentifier()`](../../../packages/tables/src/Table/Concerns/HasQueryStringIdentifier.php) | [`HasQueryStringIdentifier`](../../../vendor/filament/tables/src/Table/Concerns/HasQueryStringIdentifier.php) | done | — | [has-table.md](has-table.md#the-url-binding-is-a-per-prop-liveprop-modifier-opted-into-by-the-page) |
 | [`recordUrl()` / `openRecordUrlInNewTab()` / `hasCustomRecordUrl()` / `getRecordUrl()` / `shouldOpenRecordUrlInNewTab()` / `extraRecordLinkAttributes()` / `getExtraRecordLinkAttributes()`](../../../packages/tables/src/Table/Concerns/HasRecordUrl.php) | [`HasRecordUrl`](../../../vendor/filament/tables/src/Table/Concerns/HasRecordUrl.php) | in progress | — | [detail](#the-record-link-attribute-setter-registers-a-repeated-array-twice) · [semantics](#the-record-anchor-spreads-its-extra-attributes-first-so-the-derived-pair-wins) · [diverges](#the-record-link-attributes-are-read-once-per-record-where-filament-reads-them-per-cell) |
@@ -142,7 +142,7 @@ Decoding it to text at the cast is not safe: `AttachAction`'s and `AssociateActi
 ### `columns()` takes columns only, and does not push
 
 Filament's `columns()` accepts three kinds of member — `Column`, `ColumnGroup` and a `Columns\Layout\Component` — resets the column, group and layout properties, and delegates to `pushColumns()`, which sorts each member into the flat `$columns` map, the `$columnsLayout` list and the `$columnGroups` map, then walks the result to cache each column's action.
-Sylament's takes `array<Column>`, resets the column map and the visible-column memo, keys the map by [`getName()`](column.md), binds itself to each member, and then walks the set to cache every column action that is an `Action`.
+Sylament's takes `array<Column>`, evicts the replaced set's column actions, resets the column map and the visible-column memo, keys the map by [`getName()`](column.md), binds itself to each member, and then walks the set to cache every column action that is an `Action`.
 
 What is missing is the group and layout tier: `ColumnGroup` and the layout columns are unported ([README](README.md#unported)), so there is no member for `pushColumns()` or the group and layout getters to sort.
 What is kept is the shape that matters — `columns()` **resets** rather than appends, so a second call replaces the set and every column can reach the table and, through it, the host.
@@ -223,8 +223,7 @@ The `action` arm only resolves because the table-tier `columns()` caches the ins
 Without it the mount unmounts silently, because `cacheMountedActions()` swallows the `ActionNotResolvableException`.
 Vendor's loop is ported as it stands, so none of the `defaultSize`/`defaultTemplate` the record arm applies is applied here: a column action is mounted from the cell, never rendered as a trigger.
 
-A second `columns()` call rebuilds the column map but **not** the action cache, so the replaced set's action stays reachable by name — Filament does not evict either, and the record-action arm behaves the same way here (the two setters that do evict are `toolbarActions()` and `headerActions()`, both through `removeCachedActions()`).
-Wherever column sets are swapped at runtime, a stale column action stays mountable by name, and that is inherited behaviour rather than a decision this port took.
+A second `columns()` call evicts the replaced set's actions through `removeCachedActions()`, as Filament's does, and keeps any action another list or a column still holds.
 
 ### `getRecords()` delegates to the host and fetches nothing
 
@@ -314,6 +313,12 @@ With no record label and no record class, `getRecordLabel()` answers the transla
 `plural()` stays English, so a translated singular `recordLabel()` needs its own `pluralRecordLabel()`: without one, the plural is derived from the translated singular by English rules.
 
 ## Divergences
+
+### `columns()` refuses two columns of one name, where Filament's keyed write keeps the last
+
+Filament's `pushColumns()` writes each column into the map under its name, so a second column of a name replaces the first without a word, and the replaced column's header, cells and action vanish.
+Sylament's `columns()` throws a `LogicException` naming the column and the fix (give the second its own name and a `state()`) before it touches the set the table holds, so a refused call leaves the table as it was.
+A name is the key everything else reads a column by (sorting, searching, toggling, the wire), so the second column could never have been reached by it; a developer who means two columns over one attribute gives each its own name and a `state()`.
 
 ### The card layout settings wait on the layout columns
 

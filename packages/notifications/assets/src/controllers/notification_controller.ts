@@ -14,6 +14,7 @@ export default class extends Controller<HTMLElement> {
   #startedAt: number | null = null;
   #closing = false;
   #hovered = false;
+  #focusedWithin = false;
 
   connect(): void {
     if (this.durationValue <= 0) {
@@ -22,8 +23,9 @@ export default class extends Controller<HTMLElement> {
 
     this.#remaining = this.durationValue;
     this.#hovered = this.element.matches(":hover");
+    this.#focusedWithin = this.element.contains(document.activeElement);
 
-    if (!this.#hovered) {
+    if (!this.#hovered && !this.#focusedWithin) {
       this.#run();
     }
   }
@@ -33,14 +35,14 @@ export default class extends Controller<HTMLElement> {
     this.#timer = undefined;
   }
 
-  pause(event: Event & { params?: { reason?: string } }): void {
+  pause(event: Event): void {
     if (this.#closing) {
       return;
     }
 
-    const wasPaused = this.#hovered;
+    const wasPaused = this.#hovered || this.#focusedWithin;
 
-    this.#setReason(event.params?.reason, true);
+    this.#setReason(event.type, true);
 
     if (
       wasPaused ||
@@ -57,10 +59,16 @@ export default class extends Controller<HTMLElement> {
     this.#startedAt = null;
   }
 
-  resume(event: Event & { params?: { reason?: string } }): void {
-    this.#setReason(event.params?.reason, false);
+  resume(event: Event): void {
+    this.#setReason(event.type, false);
 
-    if (this.#closing || this.#hovered || this.#remaining === null || this.#timer !== undefined) {
+    if (
+      this.#closing ||
+      this.#hovered ||
+      this.#focusedWithin ||
+      this.#remaining === null ||
+      this.#timer !== undefined
+    ) {
       return;
     }
 
@@ -102,9 +110,11 @@ export default class extends Controller<HTMLElement> {
     this.close();
   }
 
-  #setReason(reason: string | undefined, active: boolean): void {
-    if (reason === "hover") {
+  #setReason(eventType: string, active: boolean): void {
+    if (eventType === "mouseenter" || eventType === "mouseleave") {
       this.#hovered = active;
+    } else if (eventType === "focusin" || eventType === "focusout") {
+      this.#focusedWithin = active;
     }
   }
 

@@ -78,7 +78,7 @@ The close button gets no block, because no setter configures it.
 
 ## Contract
 
-What application markup touches; the `duration` value and the root's click action are written by the template alone and are Internal.
+What application markup touches; the `duration` value and the root's actions (click, mouseenter, mouseleave) are written by the template alone and are Internal.
 
 | Piece | Value |
 | --- | --- |

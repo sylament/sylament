@@ -180,6 +180,7 @@ That is the intended reading of "seed": it decides the first paint and loses to 
 The residue is support's [accepted gap](../support/dropdown.md#the-open-state-is-a-controller-field-re-asserted-through-a-mutationobserver), inherited on the same terms: an element idiomorph *replaces* rather than morphs carries no record forward, and the `<details>` has no id forcing a match.
 No belt is added here — the dropdown could afford one because its controller owned the open state anyway, while a disclosure whose whole point is zero JavaScript would have to grow a controller to hold it.
 
+The `<summary>` carries a Sylament-only `sy-ta-filters-summary` class, styled in `filters.css`, which Filament has no counterpart for.
 The summary's funnel is not the trigger action rendered as it is: a `<button>` inside a `<summary>` becomes the event's activation target, so the `<details>` would never toggle — the disclosure is the summary's job and nothing interactive may sit inside it.
 The collapsible summary takes its icon, color and label from `getFiltersTriggerAction()`, rendered as a span by `IconButton` with `tag="span"`, so a `filtersTriggerAction()` closure that restyles the funnel reaches every layout that draws one.
 What the closure sets beyond those three, such as extra attributes, a size or a tooltip, reaches the dropdown and modal triggers only.

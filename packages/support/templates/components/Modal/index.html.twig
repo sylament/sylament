@@ -62,7 +62,7 @@
 {% set alignmentClass = alignmentValue is empty
     ? null
     : (alignmentValue in knownAlignments ? 'sy-align-' ~ alignmentValue : alignmentValue) %}
-{% set footerAlignmentValue = footerActionsAlignment.value ?? footerActionsAlignment %}
+{% set footerAlignmentValue = footerActionsAlignment.value ?? footerActionsAlignment ?? 'start' %}
 {% set footerAlignmentClass = footerAlignmentValue is empty
     ? null
     : (footerAlignmentValue in knownAlignments ? 'sy-align-' ~ footerAlignmentValue : footerAlignmentValue) %}

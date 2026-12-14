@@ -89,6 +89,7 @@ The default icon differs on purpose: Filament's `ActionGroup::getIcon()` overrid
 That is the [per-template ellipsis choice](#trigger-defaults-diverge-from-filament-gray-over-primary-and-the-ellipsis-icon-is-per-template) the icon-button and button triggers make; reverse it by passing `group.getDefaultIcon` as the fallback here, or by overriding `getIcon()` once for every template.
 
 Filament has no submenu **affordance** to port on this element, no chevron, and the port drops its `fi-ac-grouped-group` marker class, so a submenu row is not distinguishable from a plain action row by CSS.
+The group's trigger loses the same family: `ActionGroup`'s `fi-ac-badge-group`, `fi-ac-btn-group`, `fi-ac-icon-btn-group` and `fi-ac-link-group`, one per trigger look, are not emitted either, so the look is read from the trigger's own `sy-` look classes, and the group's one hook is the `sy-ac-group` wrapper of `dropdown(false)`.
 Add the marker class first if a chevron is ever wanted.
 
 ### The link trigger carries every ported prop and drops the badge

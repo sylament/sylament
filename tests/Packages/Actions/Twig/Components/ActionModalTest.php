@@ -25,6 +25,12 @@ it('renders no content region for a modal with no content, schema, content foote
         ->not->toContainElement('.sy-modal-content');
 });
 
+it('starts its footer actions at the start of the footer', function (): void {
+    $crawler = $this->renderTwigComponent('SylamentActions:ActionModal', ['action' => Action::make('archive'), 'id' => 'archive-modal'])->crawler();
+
+    expect($crawler)->toContainElement('footer' . SupportSelectors::MODAL_FOOTER . SupportSelectors::align('start') . ' .sy-modal-footer-actions');
+});
+
 it('unmounts its frame when the browser dismisses its dialog, cancelling the parents its action names', function (): void {
     $wrapper = fn(Action $action): Crawler => $this->renderTwigComponent('SylamentActions:ActionModal', ['action' => $action, 'id' => 'archive-modal'])->crawler()->filter('[id="archive-modal-w-archive"]');
     $dismissal = '[data-action="sy:modal-dismissed->live#action"]' . Selectors::liveParameter('action', 'unmountAction');

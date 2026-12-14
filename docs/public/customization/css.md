@@ -397,6 +397,7 @@ The input wrapper, the dropdown and the theme switcher carry `sy` on their root.
 | `sy-dropdown` | Root `<div>` of `<twig:SylamentSupport:Dropdown>` |
 | `sy-dropdown-panel` | The floating panel of a dropdown, hidden until the dropdown opens |
 | `sy-dropdown-item` | Root of `<twig:SylamentSupport:DropdownItem>`, a `<button>` by default |
+| `sy-dropdown-item-label` | The `<span>` of an item that holds its label |
 | `sy-theme-switcher` | Root `<div role="group">` of `<twig:SylamentSupport:ThemeSwitcher>` |
 
 ### Sections, fieldsets and modals
@@ -447,6 +448,7 @@ A field's control sits inside the field wrapper's `sy-fo-field`.
 | --- | --- |
 | `sy-fo-field` | Root `<div>` of every field but a hidden one, and of each child of a fused group |
 | `sy-fo-field-label-content` | The `<span>` with the label text and the required mark, drawn while the label is visible |
+| `sy-fo-field-error-list` | The `<ul>` that holds a field's validation messages |
 | `sy-fo-field-error-message` | One `<li>` per validation message of the field |
 | `sy-fo-textarea` | The textarea's input wrapper, with `sy-autosizable` under `autosize()`; the `<textarea>` itself carries `sy-fo-input`, which [Input wrapper](../support/input-wrapper.md) explains |
 | `sy-fo-text-input-copy` | The copy button that `copyable()` adds to a text input's affixes |

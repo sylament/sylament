@@ -124,6 +124,7 @@ So an assertion on the active tab targets `[aria-current="page"]` and never a ba
 `SubNavigation` wraps each of `panels::page.sub-navigation.module-menu.before` and `.after` in its own `sy-pa-sub-navigation-mobile-menu-render-hook-ctn`, which [`sub-navigation.css`](../../../packages/panels/assets/src/styles/components/sub-navigation.css) styles `contents md:hidden` as Filament's `page.css` styles `fi-page-main-sub-navigation-mobile-menu-render-hook-ctn`, so a hook there shows beside the menu it brackets and only where that menu does.
 The container renders whether or not a hook is registered, as Filament's does, and sits outside the `sub_navigation_mobile` block, so overriding the menu keeps both.
 Its class takes the band's `sy-pa-sub-navigation-` prefix rather than Filament's `page-main-`, because the dispatcher that renders it is the band's component, not the page.
+The band's other hooks follow the same prefix: Filament's `fi-page-sub-navigation-tabs`, `-dropdown`, `-sidebar` and `-sidebar-ctn` are `sy-pa-sub-navigation-tabs`, `-dropdown`, `-sidebar` and `-sidebar-ctn`, because each belongs to the band's component rather than to the page.
 
 ### The band renders Filament's positions with the page's scopes
 

@@ -164,7 +164,7 @@ Only `EditRecord` and `ManageRelatedRecords` emit the token (a custom record pag
 ### The document body always carries the `sy` marker
 
 `getExtraBodyAttributes()` is read off the **un-mounted** page by [`PageController`](routing.md), like `getTitle()`, and passed to the Document as `bodyAttributes`.
-The Document renders `<body {{ sy_attrs({class: 'sy'}, bodyAttributes) }}>` unconditionally, so a page that adds nothing still emits `class="sy"`, and a page's own `class` appends to it.
+The Document renders `<body {{ sy_attrs({class: 'sy sy-pa-document sy-panel-' ~ panel.getId}, bodyAttributes, …) }}>` unconditionally, so a page that adds nothing still emits `class="sy sy-pa-document sy-panel-<panel id>"`, and a page's own `class` appends to it.
 The marker is what lets the scoped preflight reset the body's margin, because the preflight scopes every rule to `.sy` markup and drops its own `body` rule ([styling.md](../../internals/styling.md#why-is-preflight-scoped-to-sylament-markup)); without it the browser's 8px margin would push the shell's `min-h-dvh` past the viewport.
 
 ### Every layout takes one five-prop contract

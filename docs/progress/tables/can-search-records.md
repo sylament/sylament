@@ -115,7 +115,7 @@ The leading `ps-3` is the prefix's, the trailing `pe-3` is the `pe` half of the 
 The input's `disabled:` / `dark:disabled:` arms, including the `[-webkit-text-fill-color:…]` pair iOS needs, are carried too, since the element is a real `<input>`.
 
 Two vendor rules cannot come across.
-`.fi-input-wrp`'s disabled chrome (`&.fi-disabled { bg-gray-50 dark:bg-transparent }`) and its focus guard (`&:not(.fi-disabled):not(:has(.fi-ac-action:focus))`, which suppresses the ring while a prefix action holds focus) both key off DOM this field does not emit: no `sy-disabled` on the field, and no action mounted inside it.
+`.fi-input-wrp`'s disabled chrome (`&.fi-disabled { bg-gray-50 dark:bg-transparent }`) and its focus guard (`&:not(.fi-disabled):not(:has(.fi-input-wrp-actions :focus))`, which suppresses the ring while a control in the actions slot holds focus) both key off DOM this field does not emit: no `sy-disabled` on the field, and no action mounted inside it.
 Both return if the field renders through the input-wrapper component, along with the two-layer structure.
 
 ### `items-center` is lifted onto the search field, because the prefix that carried it is gone

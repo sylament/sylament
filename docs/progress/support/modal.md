@@ -195,8 +195,8 @@ Filament's modal accepts `Alignment|string|null` and renders a class only for th
 Sylament resolves `alignment` / `footerActionsAlignment` as `value ?? raw` (the `width` idiom) and then branches: a known value (`start`, `left`, `center`, `end`, `right`) emits `sy-align-<value>`, and **any other string is emitted verbatim as a class**, so a consumer can point the alignment slot at its own CSS.
 This matches [`HasAlignment`](has-alignment.md)'s string-as-is contract and the `width` escape hatch in this template: where Filament renders nothing, Sylament renders the string the caller asked for.
 
-The prop defaults differ on paper and not in effect: Filament's blade defaults both props to `Alignment::Start`, while Sylament's `{% props %}` default `footerActionsAlignment` to `null` (and `alignment` to `'start'`).
-Blade's default applies only when the attribute is *omitted*, and the action modal always passes an explicit value; `getModalFooterActionsAlignment()` returns `null` for a non-confirmation action in both codebases, so both render a `<footer>` with no alignment class there, and both leave the footer-actions layout rules (all scoped under an alignment class) inactive.
+The footer alignment defaults to start in both codebases: Filament's blade and its PHP generator turn a `null` `footerActionsAlignment` into `Alignment::Start` (`??=`), and the template reads an omitted or `null` value as `start`, so the action modal, which passes `getModalFooterActionsAlignment()` (`null` for a non-confirmation action), still stamps `sy-align-start` and the footer-actions layout rules (all scoped under an alignment class) apply.
+The `alignment` prop defaults to `'start'` in its `{% props %}`, so only an explicit `null` there leaves the window without a class.
 
 Filament's own start-plus-icon indent rules are dead selectors upstream: [`modal.css`](../../../vendor/filament/support/resources/css/components/modal.css) keys `fi-align-start` off the `.fi-modal` root, while [`index.blade.php`](../../../vendor/filament/support/resources/views/components/modal/index.blade.php) stamps `fi-align-*` only on the window, so Filament renders `px-6` everywhere.
 Sylament keys the rules off the window, making the indent live, following the source's intent over its rendered output.
@@ -213,6 +213,7 @@ Filament also skips restoration for a click-through modal (`shouldRestoreFocus: 
 Filament wraps the header icon in a `fi-modal-icon-ctn > div.fi-modal-icon-bg` whose background colour comes from `ComponentAttributeBag->color(IconComponent::class, $iconColor)`.
 Sylament renders `sy-modal-icon-ctn` directly around the icon SVG and applies the colour as `sy-color sy-color-<name>` classes on the icon itself (via `sy_generate_icon_html`), with no coloured background element.
 The colour still resolves through the [`ModalComponent\IconComponent`](../../../packages/support/src/Colors/Components/ModalComponent/IconComponent.php) policy Filament names, so a palette handed over inline as an array yields `sy-color` plus the `--sy-color-*` style variables; only an empty `iconColor`, or gray by name, suppresses both, because the policy implements `HasDefaultGrayColor`.
+Filament's header stamps only `fi-modal-header` on the `<header>`; the port wraps the heading and the description in a Sylament-only `sy-modal-header-text-ctn` (`flex-1`, so the text takes the room the icon and the close button leave), which a rule restyling the header's text selects.
 
 ### The default width is `md`, not `sm`
 

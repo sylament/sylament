@@ -26,7 +26,7 @@ It casts its state through schemas' [`OptionStateCast`](../schemas/option-state-
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | Native `<select>` rendering | [`Components/Select.php`](../../../vendor/filament/forms/src/Components/Select.php) | done | — | [semantics](#the-template-renders-the-selected-state-itself) · [semantics](#the-default-placeholder-is-a-catalogue-message) |
-| The JS control — [`CanBeNative`](can-be-native.md) and the `native(false)` / searchable / multiple / HTML branch | [`Components/Select.php`](../../../vendor/filament/forms/src/Components/Select.php) · [`support/…/select.js`](../../../vendor/filament/support/resources/js/utilities/select.js) | done | — | [semantics](#getextratemplatedata-makes-the-one-getoptions-read-both-branches-share) · [diverges](#nativefalse-switches-to-the-js-control) · [semantics](#the-hidden-select-lends-its-id-to-the-combobox-button) · [diverges](#the-engine-port-corrects-defects-the-vendor-engine-carries) · [semantics](#without-a-live-host-the-controller-stays-inert) |
+| The JS control — [`CanBeNative`](can-be-native.md) and the `native(false)` / searchable / multiple / HTML branch | [`Components/Select.php`](../../../vendor/filament/forms/src/Components/Select.php) · [`support/…/select.js`](../../../vendor/filament/support/resources/js/utilities/select.js) | done | — | [semantics](#getextratemplatedata-makes-the-one-getoptions-read-both-branches-share) · [diverges](#nativefalse-switches-to-the-js-control) · [semantics](#the-hidden-select-lends-its-id-to-the-combobox-button) · [diverges](#the-engine-port-corrects-defects-the-vendor-engine-carries) · [semantics](#without-a-live-host-the-controller-stays-inert) · [diverges](#the-control-follows-filaments-older-container-layout-and-draws-its-clear-button-inline) |
 | [`HasOptions`](../../../packages/forms/src/Components/Concerns/HasOptions.php) | [`Concerns/HasOptions.php`](../../../vendor/filament/forms/src/Components/Concerns/HasOptions.php) | done | — | [has-options.md](has-options.md) |
 | [`HasEnum`](../../../packages/forms/src/Components/Concerns/HasEnum.php) — `getEnumDefaultStateCast()` overridden for `multiple()` | [`Components/Select.php`](../../../vendor/filament/forms/src/Components/Select.php) | done | — | [has-enum.md](has-enum.md) |
 | [`CanSelectPlaceholder`](../../../packages/forms/src/Components/Concerns/CanSelectPlaceholder.php) | [`Concerns/CanSelectPlaceholder.php`](../../../vendor/filament/forms/src/Components/Concerns/CanSelectPlaceholder.php) | done | — | — |
@@ -300,7 +300,7 @@ There is no suffix twin here — the `<select>` keeps its `pe-8` for the chevron
 ### The dropdown flips and escapes the modal
 
 Positioning is Filament's, ported verbatim: `computePosition()` with `offset(4)`, `shift({padding: 5})` and `flip()` — so the list opens above the control when there is no room below and slides to stay inside the viewport — unless `position()` pins `'top'` or `'bottom'`, which drops `flip()` and takes the pinned placement.
-The strategy is `absolute` by default and `fixed` when the button sits under a `sy-fixed-positioning-context` ancestor with no nearer `sy-absolute-positioning-context` (Filament's two opt-in classes, prefix-renamed).
+The strategy is `absolute` by default and `fixed` when the button sits under a `sy-fixed-positioning-context` ancestor with no `sy-absolute-positioning-context` ancestor at any distance (Filament's two opt-in classes, prefix-renamed).
 
 One thing is faithful-plus rather than faithful: support's modal stamps `sy-fixed-positioning-context` on its `<dialog>` ([modal.md](../support/modal.md#the-modal-is-a-fixed-positioning-context)), where Filament stamps the *absolute* context on its own, so a select inside a scrolling modal window — sticky header/footer panes, slide-overs — escapes that window's `overflow-y: auto` where Filament's dropdown is clipped by it.
 
@@ -489,3 +489,14 @@ A component cannot: the manager is a private service the container's `has()` doe
 
 Filament keeps it as a deprecated alias for `selectablePlaceholder()`.
 Porting a method that is already deprecated upstream would import a migration the toolkit never had.
+
+### The control follows Filament's older container layout, and draws its clear button inline
+
+Filament 5.12's `select.js` adds `fi-select-input-ctn-multiple` to a multiple control's container, `fi-select-input-ctn-reorderable` beside it when the control is reorderable, and appends a screen-reader `fi-sr-only` selection summary span to the button of a multiple control, with `select.css` rules that stretch the button over the container and let only the chips and their delete buttons take pointer events.
+[`select.ts`](../../../packages/forms/assets/src/utils/select.ts) adds none of the three, so a multiple control has no container modifier for a stylesheet to select and no screen-reader summary of the chips, and its chips sit in the button's own layout.
+Nothing observable breaks; a full diff of the engine against the current `select.js` would settle whether more differs.
+The class map in [styles.md](styles.md) lists only the classes the port emits.
+
+Filament never writes markup into the clear button: its `.fi-select-input-value-remove-btn` takes its glyph from a `mask-image` in `select.css`.
+The port sets the button's `innerHTML` to a hard-coded 20px x-mark SVG (`X_MARK_20`, carrying `sy sy-icon sy-size-sm`), so the glyph is not an icon the application can swap through the icon aliases.
+

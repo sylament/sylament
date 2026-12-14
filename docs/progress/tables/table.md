@@ -355,6 +355,7 @@ The class names are reserved by the Filament originals, so a container that retu
 
 The toolbar has two children, as Filament's does: a start-aligned group (reordering, toolbar actions, the grouping selector) and `.sy-ta-header-toolbar-end` (the search field, the filters trigger and the column manager), pushed to the end by `ms-auto` on the named class rather than by a positional selector.
 Naming the group is what keeps [the start group](has-actions.md#the-toolbars-start-group-carries-its-own-class-and-renders-only-when-it-has-content) a rule of its own.
+Vendor's `HasContent::generateContentHtml()` stamps `fi-fixed-positioning-context` beside `fi-ta-content-ctn` on that wrapper, so a select dropdown inside the table's content escapes the content's overflow; the port has no wrapper to carry it and stamps the marker nowhere on the table, which a `content()` template that holds a dropdown adds itself ([the modal's entry](../support/modal.md#the-modal-is-a-fixed-positioning-context)).
 
 ### The drag control mounts per mode, where vendor's instance outlives every render
 
@@ -378,6 +379,9 @@ Its hooks are `data-reorder-description` (holding the record key), `data-reorder
 The description's id is `{hostId}.table.reorder.{key}` with the key `url_encode`d, as the group row's id is, where Filament's hashes it with `md5()`: Twig has no hash filter, and the encoding is injective and leaves no whitespace to split an `aria-describedby`; a record key rather than the row's place, because idiomorph pairs nodes by id and a positional id would pair a description with the wrong record on the render a move triggers.
 An array row is named by its key, as Filament's `instanceof Model` test names it, and the partial tells it by `is iterable`, so an object row that is itself iterable is named by its key too.
 `reordering.position` formats its two numbers with ICU's `number`, where Filament's prints them bare, so they read as the announced copy's do.
+The cells carry two Sylament-only hooks, `sy-ta-reorder-handle-cell` on the handle's `<td>` and `sy-ta-reorder-header-cell` on the empty `<th>` above it, where Filament's cells have no class of their own.
+`sy-ta-reorder-handle`, `sy-ta-reorder-indicator` and `sy-ta-table-reordering` are Filament's `fi-ta-reorder-handle`, `-reorder-indicator` and `fi-ta-table-reordering` behind the prefix.
+Filament's `fi-ta-reordering` is not emitted, and neither is `fi-ta-row-not-reorderable` (its only user is the individual-search row, [recorded there](can-search-records.md)); `sy-ta-table-reordering` is the one reordering marker.
 
 ### A move is announced once its own request lands, from a token message
 

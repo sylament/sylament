@@ -88,7 +88,7 @@ A caller therefore hands over the actions it prepared without pre-filtering them
 
 ### The focus ring stands down while an affix action has focus
 
-`.sy-input-wrp:not(.sy-disabled):not(:has(.sy-ac:focus))` is Filament's `:not(.fi-disabled):not(:has(.fi-ac-action:focus))` with our marker class substituted: every `Action` variant in `actions` (`Badge`, `Button`, `Grouped`, `IconButton`, `Link`) renders `sy-ac` on its root ([action.md](../actions/action.md)), which is the class `fi-ac-action` translates to here.
+`.sy-input-wrp:not(.sy-disabled):not(:has(.sy-ac:focus))` is Filament's `:not(.fi-disabled):not(:has(.fi-input-wrp-actions :focus))` narrowed to the action trigger: the port keys the focus guard off an action's own marker where Filament keys it off any focused element in the actions slot, and every `Action` variant in `actions` (`Badge`, `Button`, `Grouped`, `IconButton`, `Link`) renders `sy-ac` on its root ([action.md](../actions/action.md)), which is the class `fi-ac-action` translates to here.
 Without the arm, clicking an affix action would ring the whole wrapper as though the control itself had focus.
 `ActionGroup`'s own triggers are the exception: only `GroupedTrigger` carries `sy-ac`, while `ButtonTrigger`, `IconButtonTrigger` and `LinkTrigger` delegate to a bare support component and emit none, so a group dropped into an affix slot would keep the ring.
 Nothing puts one there (the affix setters take `Action`), so it is a gap rather than a defect.

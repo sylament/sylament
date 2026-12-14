@@ -119,7 +119,7 @@ it('lays its footer actions out in the footer unless a footer block replaces the
     $actions = [Html::make('<button type="button">Confirm</button>'), Html::make('<button type="button">Cancel</button>')];
 
     expect($this->renderTwigComponent('SylamentSupport:Modal', ['footerActions' => $actions])->crawler())
-        ->toContainButtons(SupportSelectors::MODAL_WINDOW . '.sy-modal-window-has-footer footer' . SupportSelectors::MODAL_FOOTER . SupportSelectors::NO_ALIGN . ' .sy-modal-footer-actions button', ['Confirm', 'Cancel'])
+        ->toContainButtons(SupportSelectors::MODAL_WINDOW . '.sy-modal-window-has-footer footer' . SupportSelectors::MODAL_FOOTER . SupportSelectors::align('start') . ' .sy-modal-footer-actions button', ['Confirm', 'Cancel'])
         ->and($this->renderTwigComponent('SylamentSupport:Modal', ['footerActions' => $actions], blocks: ['footer' => '<button type="button">Done</button>'])->crawler())
         ->toContainButtons('footer' . SupportSelectors::MODAL_FOOTER . ' button', ['Done'])
         ->and($this->renderTwigComponent('SylamentSupport:Modal', ['footerActions' => $actions, 'footerActionsAlignment' => Alignment::Center])->crawler())

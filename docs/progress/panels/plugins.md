@@ -58,6 +58,7 @@ Without a panel, it resolves or throws by the shape of the request:
 | a relation manager's live request | resolves the panel |
 | global search, whose `mount()` fills in the default panel | resolves the panel |
 | an application's own live component rendered inside a panel page's GET, and that component's own live request, whose [attributes carry the panel](panel.md#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests) | resolves the panel |
+| what that component's hydration builds on a live request (a filterable table's `table()`), which runs [before the panel is current](panel.md#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests) | throws |
 | a console command | throws |
 | the tester's mount, with or without `panelId`, since UX mounts outside any request | throws |
 | a tester-mounted page or relation manager without `panelId` | throws, and the panel never boots there either |

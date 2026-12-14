@@ -169,7 +169,9 @@ It sets the locale of the translator and of the main request, so the text of the
 
 `CurrentPanel::get()` returns the panel serving the request, and `null` outside one, such as in a controller outside the panel's routes or in a command.
 Take `CurrentPanel` in your service's constructor to call it.
-On the live requests of a Live Component of your own inside a panel page, the panel the component first rendered in is current too.
+On the live requests of a Live Component of your own inside a panel page, the panel the component first rendered in is current while it renders and while its actions run.
+It is not current yet while the component hydrates, so a `#[PostHydrate]` method of yours, a filterable table's `table()`, the schemas and the mounted actions, which the hydration builds, see no panel, and what they build keeps what they read for the request.
+Read the panel while the component renders to follow it, as a render hook does.
 In a Twig template, `sy_current_panel()` returns the same panel.
 A page's and a resource's `getPanel()`, which [Pages](pages.md#linking-to-the-page) and [Resources](resources.md#getting-the-url-of-a-resources-page) explain, return the panel too, and the default panel outside one.
 A plugin's `get()` returns the plugin the current panel holds, as [Plugins](plugins.md#configuring-the-plugin-per-panel) explains.

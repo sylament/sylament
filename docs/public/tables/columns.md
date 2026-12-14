@@ -221,8 +221,8 @@ The example gives the editor column a tooltip on its heading, and one on the cel
 
 `default()` sets what a cell shows when its value is empty: `null`, an empty list, or a text that is empty or holds only spaces.
 `0` and `false` count as values.
-The example shows "Unassigned" for the author who has no editor.
 A closure here cannot take `$state`, which is the value it computes.
+The example shows "Unassigned" for the author who has no editor.
 
 <Example name="tables/columns/default" />
 
@@ -231,8 +231,8 @@ A closure here cannot take `$state`, which is the value it computes.
 `state()` replaces the value a column reads from the record with the value you give, which can be a closure.
 `getStateUsing()` is the same setter under another name.
 The column's name then no longer reads the record, and only names the column.
-The example numbers the rows from the loop the closure receives as `$rowLoop`, a value no record holds.
 A closure here cannot take `$state`, which is the value it computes.
+The example numbers the rows from the loop the closure receives as `$rowLoop`, a value no record holds.
 
 <Example name="tables/columns/state" record="Post" />
 
@@ -349,8 +349,8 @@ The example shows "No editor" for the author who has none.
 
 `TextColumn`, `IconColumn`, `ImageColumn` and `ColorColumn` show a list of values as several values.
 `separator()` splits a text value into such a list at the separator you pass, or at a comma when you pass none.
-The example splits `php,symfony` into two tags, which the text column joins as "php, symfony".
 A closure here cannot take `$state`, which is the value it computes.
+The example splits `php,symfony` into two tags, which the text column joins as "php, symfony".
 
 <Example name="tables/columns/separator" />
 

@@ -201,8 +201,11 @@ describe('a closure that takes $state', function (): void {
     it('throws outside a row too, and leaves the column readable once it has thrown', function () use ($message): void {
         $column = TextColumn::make('name')->state(static fn(mixed $state): mixed => $state);
 
-        expect(static fn(): mixed => $column->getState())->toThrow(LogicException::class, $message)
-            ->and(static fn(): mixed => $column->getState())->toThrow(LogicException::class, $message);
+        expect(static fn(): mixed => $column->getState())->toThrow(LogicException::class, $message);
+
+        $column->state('Lamp');
+
+        expect($column->getState())->toBe('Lamp');
     });
 
     it("does not throw for a closure that reads another column's state", function (): void {

@@ -104,8 +104,8 @@ A closure that takes `$state` throws here too, outside a row as inside one.
 
 A `state()`, `getStateUsing()` or `default()` closure that takes `$state`, and a `separator()` closure on a string state, ask for the value they are computing: `$state` resolves through `getState()`, which evaluates the closure again.
 Filament's `cacheState()` writes the cache only after its closure returns, so there the read loops until the process dies of a memory fatal that names nothing.
-Here [`getState()`](../../../packages/tables/src/Columns/Concerns/HasCellState.php) sets a flag on the column while it resolves, and a read that finds it set throws a `LogicException` naming the column and the cause, which is the one place the port refuses what Filament accepts.
-The flag belongs to one column instance, so a closure that reads another column's `getState()` runs as before, and a `finally` clears it, so a column that threw can be read again.
+Here [`getState()`](../../../packages/tables/src/Columns/Concerns/HasCellState.php) sets a flag on the column while it resolves, and a read that finds it set throws a `LogicException` naming the column and the cause, where Filament loops.
+The flag belongs to one column instance, so a closure that reads another column's `getState()` runs, and a `finally` clears it, so a column that threw can be read again.
 
 ### The object read is lenient where the accessor is strict
 

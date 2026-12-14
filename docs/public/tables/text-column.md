@@ -53,7 +53,7 @@ The example shows how many times each post was viewed.
 
 <Example name="tables/text-column/numeric" record="Post" />
 
-`decimalSeparator` and `thousandsSeparator` set the characters of the number, and cancel `locale` and `maxDecimalPlaces`.
+`decimalSeparator` and `thousandsSeparator` set the characters of the number, and cancel `locale`; `maxDecimalPlaces` still caps the digits unless `decimalPlaces` is given.
 The example shows each view count with two decimal places, a comma as the decimal separator and a dot between the thousands.
 
 <Example name="tables/text-column/numeric-separators" record="Post" />

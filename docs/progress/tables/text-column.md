@@ -100,7 +100,8 @@ Nothing else blocks them: the three defaults they read are already on [`HasDefau
 
 Filament formats through Laravel's `Number::currency()` and `Number::format()`, which pass the value through `withoutNegativeZero()` first: a negative amount that formats the same as its absolute value at the chosen precision is printed as zero.
 The port calls `NumberFormatter::formatCurrency()` and `NumberFormatter::format()` on the value directly, so `-0.001` renders `-$0.00` under `money('USD')` and `-0.00` under `numeric(decimalPlaces: 2)` where Filament renders `$0.00` and `0.00`.
-The `number_format()` arm that a separator argument selects is unaffected, because Filament's calls `number_format()` directly too.
+The separator branch is unaffected where it is `number_format()`, which runs when `decimalPlaces` is given, because Filament's calls `number_format()` directly too.
+Without `decimalPlaces` it formats through the `'en'` `NumberFormatter`, keeping up to three decimals or `maxDecimalPlaces`, then swaps in the separators, as Filament does, and has the same negative-zero behaviour as the formatter arm.
 
 ## Semantics
 
@@ -167,10 +168,10 @@ Symfony's `Request::setLocale()` calls `\Locale::setDefault()`, so that tail *is
 
 Two arguments are sentinels rather than plain defaults, and both are easy to misread.
 `money()`'s `$divideBy` defaults to **`0`**, and the division runs only when the evaluated value is truthy, so the default divides by nothing rather than by zero.
-And `numeric()`'s two separators default to [`ArgumentValue::Default`](../support/enums.md), a pure enum no caller can forge: passing *either* separator, `null` included, routes the whole call to `number_format()`, while leaving both untouched keeps the locale-aware `NumberFormatter`.
+And `numeric()`'s two separators default to [`ArgumentValue::Default`](../support/enums.md), a pure enum no caller can forge: passing *either* separator, `null` included, routes the whole call to the separator branch, while leaving both untouched keeps the locale-aware `NumberFormatter`.
 A boolean flag could not express that, because `null` is a legal separator value and would be indistinguishable from *not passed*.
 
-Precision follows Laravel's `Number::format()`: `maxDecimalPlaces` sets `MAX_FRACTION_DIGITS` and wins outright over `decimalPlaces`, which otherwise sets `FRACTION_DIGITS`; with neither, the formatter's locale default applies.
+Precision in the locale arm follows Laravel's `Number::format()`: `maxDecimalPlaces` sets `MAX_FRACTION_DIGITS` and wins outright over `decimalPlaces`, which otherwise sets `FRACTION_DIGITS`; with neither, the formatter's locale default applies.
 
 ### `html()` sanitizes in PHP, and `markdown()` converts before it does
 

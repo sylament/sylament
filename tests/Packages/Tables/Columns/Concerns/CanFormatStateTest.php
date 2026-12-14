@@ -264,6 +264,15 @@ describe('money and numbers', function (): void {
             ->and($text(TextColumn::make('figure')->numeric(decimalPlaces: 2, locale: 'de_DE')))->toBe('1.234.567,89');
     });
 
+    it('keeps the decimals of a number it separates without decimalPlaces, to maxDecimalPlaces when given, and ignores maxDecimalPlaces beside decimalPlaces', function (): void {
+        $text = fn(float $figure, TextColumn $column): string => $this->renderViewComponent($column->record(['figure' => $figure]))->filter(Selectors::TEXT_ITEM)->text();
+
+        expect($text(1234.5, TextColumn::make('figure')->numeric(decimalSeparator: ',', thousandsSeparator: '.')))->toBe('1.234,5')
+            ->and($text(1234.56, TextColumn::make('figure')->numeric(decimalSeparator: ',', thousandsSeparator: '.', maxDecimalPlaces: 1)))->toBe('1.234,6')
+            ->and($text(1234.56, TextColumn::make('figure')->numeric(decimalPlaces: 2, decimalSeparator: ',', thousandsSeparator: '.', maxDecimalPlaces: 0)))->toBe('1.234,56')
+            ->and($text(1234.5, TextColumn::make('figure')->numeric(decimalSeparator: null)))->toBe('1,234.5');
+    });
+
     it('refuses a currency the formatter cannot resolve, naming the column', function (): void {
         expect(fn(): mixed => TextColumn::make('price')->money('X', locale: 'en_US')->formatState(12))
             ->toThrow(LogicException::class, 'Column [price] could not format its state as a number.');

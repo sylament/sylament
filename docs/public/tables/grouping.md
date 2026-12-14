@@ -26,6 +26,7 @@ The preview binds the table to the blog's posts.
 `defaultGroup()` takes the name of a group that `groups()` offers, and the table opens grouped by it.
 The Group by select shows that group, and the user can choose `-` to ungroup the table.
 A name that `groups()` does not offer groups the table whenever the user chooses no other group, and the Group by select then shows `-`.
+To default to a group that `groups()` offers, pass its name; a `Group` passed here must be the one `groups()` holds.
 The example opens the posts grouped by status, and the user can choose the author or no grouping.
 
 <Example name="tables/grouping/default-group" record="Post" />
@@ -100,7 +101,7 @@ The preview binds the table to the blog's posts.
 ## Grouping by date
 
 `date()` groups a date or datetime property by day, and a heading shows the day in the table's default date format, which [Table](table.md#setting-the-default-formats) explains.
-A title closure of such a group must return a date or a `Markup`, and a key closure must return a date.
+A title or key closure of such a group returns a date, a date string or, for the title, a `Markup`.
 The example groups the posts by the day they were published.
 Each of the twelve posts falls on a day of its own.
 When the user chooses Published at, the first heading reads `Published at: Jan 5, 2026`.
@@ -167,6 +168,9 @@ The preview binds the table to the blog's posts.
 `scopeQueryByKeyUsing()` narrows the query to the group of a key, for the group's summary row and its selection checkbox.
 The closure receives the table's query as `$query`, whose root alias is `record` in a resource's query.
 `$key` is `null` for the group of the rows with no value.
+`scopeQueryByKeyUsing()` is required when the key differs from the property's value, and the group's summary or selection then throws without it.
+The throw comes from one record of the group.
+A key that merges several values passes when that record's value is the key, and the group then misses the rest.
 
 A key sets no heading, so a computed key goes with `getTitleFromRecordUsing()`.
 

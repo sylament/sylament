@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\QueryBuilder;
 use Sylament\Tables\Grouping\Group;
+use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\DayStampedJar;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\Larder;
@@ -18,10 +19,12 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\GroupableLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\GroupedArrayRowsTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
+use Sylament\Tests\Fixtures\Tables\SummarizedLarderTable;
 use Sylament\Tests\Infrastructure\Doctrine\TestPlatform;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\String\UnicodeString;
 use Symfony\Contracts\Translation\TranslatableInterface;
+use Twig\Error\RuntimeError;
 
 use function Symfony\Component\Translation\t;
 
@@ -146,6 +149,41 @@ describe('keys and titles', function (): void {
         }, inOrder: true);
     });
 
+    it('keys and heads a date() group by the day a closure answers as a date string, and refuses a closure string that is no date', function (): void {
+        $this->seed(new LarderJar('Plum', sealedOn: new DateTimeImmutable('2026-01-05 18:00:00')), new LarderJar('Fig', sealedOn: new DateTimeImmutable('2026-02-07')));
+
+        $key = static fn(string $answer): ?string => Group::make('sealedOn')->date()->getKeyFromRecordUsing(static fn(): string => $answer)->getStringKey(['sealedOn' => null]);
+
+        expect($key('2026-01-05'))->toBe('2026-01-05')
+            ->and($key('2026-01-05 18:00:00'))->toBe('2026-01-05')
+            ->and($key(''))->toBeNull()
+            ->and(fn(): ?string => $key('Sealed Plum'))->toThrow(LogicException::class, 'The date group [sealedOn] got [Sealed Plum] from a closure, which is no date.');
+
+        Group::configureUsing(static fn(Group $group): Group => $group->getId() === 'sealedOn'
+            ? $group
+                ->getKeyFromRecordUsing(static fn(LarderJar $record): string => $record->sealedOn?->format('Y-m-d H:i') ?? '')
+                ->getTitleFromRecordUsing(static fn(LarderJar $record): string => $record->sealedOn?->format('Y-m-d') ?? '')
+            : $group);
+
+        $headers = $this->createLiveComponent(GroupableLarderJarTable::class, ['tableGrouping' => 'sealedOn'])->render()->crawler()->filter(Selectors::GROUP_HEADER_ROW);
+
+        expect($headers->each(static fn(Crawler $header): array => [$header->filter(Selectors::GROUP_HEADING)->text(), mb_strstr((string) $header->attr('id'), '.')]))->toBe([
+            ['Sealed on: Jan 5, 2026', '.table.groups.2026-01-05'],
+            ['Sealed on: Feb 7, 2026', '.table.groups.2026-02-07'],
+        ]);
+    });
+
+    it('refuses a title closure string of a date() group that is no date', function (): void {
+        $this->seed(new LarderJar('Plum', sealedOn: new DateTimeImmutable('2026-01-05')));
+
+        Group::configureUsing(static fn(Group $group): Group => $group->getId() === 'sealedOn'
+            ? $group->getTitleFromRecordUsing(static fn(LarderJar $record): string => "Sealed {$record->label}")
+            : $group);
+
+        expect(fn() => $this->createLiveComponent(GroupableLarderJarTable::class, ['tableGrouping' => 'sealedOn'])->render())
+            ->toThrow(RuntimeError::class, 'The date group [sealedOn] got [Sealed Plum] from a closure, which is no date.');
+    });
+
     it('describes a group under its heading through a closure handed its title, a record, its column and the host', function (array $variants, ?string $description): void {
         $this->seed($lamp = new Product('Lamp'), new LarderJar('Apple', supplier: $lamp), new LarderJar('Fig', supplier: $lamp));
 
@@ -194,6 +232,13 @@ describe('the order', function (): void {
 });
 
 describe('the scope', function (): void {
+    it('refuses to scope a query by a to-many path, naming the closures that key and order a group', function (): void {
+        $query = $this->entityManager()->createQueryBuilder()->select('larder')->from(Larder::class, 'larder');
+
+        expect(fn(): QueryBuilder => Group::make('jars.label')->scopeQueryByKey($query, 'Apricot'))
+            ->toThrow(LogicException::class, 'Cannot sort by [jars.label]: sorting through a relation supports to-one associations only. Key the groups with getKeyFromRecordUsing() and scopeQueryByKeyUsing(), and order them with orderQueryUsing().');
+    });
+
     it('narrows a query to one group inside what it already constrains, a blank key to the rows holding none, each parameter under a name of its own', function (): void {
         $this->seed(
             $lamp = new Product('Lamp'),
@@ -253,6 +298,50 @@ describe('the scope', function (): void {
         'a returned builder' => [true],
         'the builder it was handed' => [false],
     ]);
+});
+
+describe('the default scope of a computed key', function (): void {
+    it("refuses a key closure's group the default scope cannot find in its summary row, unless the key is the column's value or scopeQueryByKeyUsing() answers for it", function (): void {
+        $this->seed(new Larder('Attic'));
+
+        $render = fn() => $this->createLiveComponent(SummarizedLarderTable::class, ['tableGrouping' => 'name'])->render()->crawler();
+
+        Group::configureUsing(static fn(Group $group): Group => $group->getId() === 'name'
+            ? $group->getKeyFromRecordUsing(static fn(Larder $record): string => mb_substr($record->name, 0, 1))
+            : $group);
+
+        expect($render(...))->toThrow(RuntimeError::class, "The group [name] keys its records by a closure, and the key [A] is not the value of [name]: add scopeQueryByKeyUsing() so the group's summary and selection can find its records.");
+
+        Group::configureUsing(static fn(Group $group): Group => $group->getId() === 'name'
+            ? $group->getKeyFromRecordUsing(static fn(Larder $record): string => $record->name)
+            : $group);
+
+        expect($render()->filter(Selectors::groupSummaryRow('Attic'))->count())->toBe(1);
+
+        Group::configureUsing(static fn(Group $group): Group => $group->getId() === 'name'
+            ? $group
+                ->getKeyFromRecordUsing(static fn(Larder $record): string => mb_substr($record->name, 0, 1))
+                ->scopeQueryByKeyUsing(static fn(QueryBuilder $query, ?string $key): QueryBuilder => $query->andWhere('larder.name LIKE :initial')->setParameter('initial', "{$key}%"))
+            : $group);
+
+        expect($render()->filter(Selectors::groupSummaryRow('A'))->count())->toBe(1);
+    });
+
+    it("refuses a key closure's group the default scope cannot find in its checkbox across the pages, and names the page's rows where selection is page-only", function (): void {
+        $this->seed(new LarderJar('Apple'), new LarderJar('Apricot'), new LarderJar('Fig'));
+
+        expect(fn() => $this->createLiveComponent(GroupableLarderJarTable::class, ['variants' => ['closureGroups', 'selectable'], 'tableGrouping' => 'initial'])->render())
+            ->toThrow(RuntimeError::class, "The group [initial] keys its records by a closure, and the key [A] is not the value of [label]: add scopeQueryByKeyUsing() so the group's summary and selection can find its records.");
+
+        Table::configureUsing(static fn(Table $table): Table => $table->selectCurrentPageOnly());
+
+        $crawler = $this->createLiveComponent(GroupableLarderJarTable::class, ['variants' => ['closureGroups', 'selectable'], 'tableGrouping' => 'initial'])->render()->crawler();
+
+        expect($crawler->filter(Selectors::GROUP_HEADER_ROW)->each(static fn(Crawler $row): array => [
+            (string) $row->attr('data-sy-group'),
+            count((array) json_decode((string) $row->filter('input' . Selectors::tableTarget('groupCheckbox'))->attr('data-sy-group-keys'), true)),
+        ]))->toBe([['Apple', 2], ['Fig', 1]]);
+    });
 });
 
 it("answers every larder's heading on a page from the page's own query", function (): void {

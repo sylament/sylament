@@ -3,12 +3,17 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Testing\Testable;
+use Sylament\Tables\Grouping\Group;
+use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
+use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Tables\GroupableLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\GroupedArrayRowsTable;
+use Sylament\Tests\Fixtures\Tables\JarredLarderTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Symfony\Component\DomCrawler\Crawler;
+use Twig\Error\RuntimeError;
 
 describe('the grouping state', function (): void {
     it('publishes the grouping as written, and a blank one as nothing', function (string $grouping, ?string $published): void {
@@ -108,6 +113,17 @@ it("orders the rows by the group ahead of every sort, the user's sort and the de
         ->assertCanSeeTableRecords([$damson, $cherry, $fig, $apple], inOrder: true)
         ->call('groupTable', ['group' => ''])
         ->assertCanSeeTableRecords([$fig, $damson, $cherry, $apple], inOrder: true);
+});
+
+it('refuses to order the groups by a to-many path, naming the closures that key and order a group', function (): void {
+    $larder = new Larder('Attic');
+    $larder->addJar(new LarderJar('Apricot'));
+    $this->seed($larder);
+
+    Table::configureUsing(static fn(Table $table): Table => $table->groups([Group::make('jars.label')])->defaultGroup('jars.label'));
+
+    expect(fn() => $this->createLiveComponent(JarredLarderTable::class)->render())
+        ->toThrow(RuntimeError::class, 'Cannot sort by [jars.label]: sorting through a relation supports to-one associations only. Key the groups with getKeyFromRecordUsing() and scopeQueryByKeyUsing(), and order them with orderQueryUsing().');
 });
 
 describe('the group boundaries', function (): void {

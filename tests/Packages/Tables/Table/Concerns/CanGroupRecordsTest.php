@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Sylament\Tables\Grouping\Group;
+use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
@@ -49,6 +51,21 @@ describe('the groups', function (): void {
         'by an id it does not offer' => ['defaultPosition', 'Position'],
         'by a group it declares' => ['defaultInstance', 'Shelf position'],
     ]);
+});
+
+describe('the default group as an instance', function (): void {
+    it('refuses an instance of a group groups() offers, unless it is the offered instance', function (): void {
+        $this->seed(new LarderJar('Plum', seal: JarSeal::Wax), new LarderJar('Fig', seal: JarSeal::Screw));
+
+        $shared = $this->createLiveComponent(GroupableLarderJarTable::class, ['variants' => ['defaultShared']])->render()->crawler();
+
+        expect($shared->filter(Selectors::GROUP_HEADING)->each(static fn(Crawler $heading): string => $heading->text()))->toBe(['Seal: screw', 'Seal: wax']);
+
+        Table::configureUsing(static fn(Table $table): Table => $table->defaultGroup(Group::make('seal')->label('Sealed by')));
+
+        expect(fn() => $this->createLiveComponent(GroupableLarderJarTable::class)->render())
+            ->toThrow(LogicException::class, "The default group [seal] is also offered by groups(), whose group the table uses: pass defaultGroup('seal') and configure the group in groups().");
+    });
 });
 
 describe('groupsOnly()', function (): void {

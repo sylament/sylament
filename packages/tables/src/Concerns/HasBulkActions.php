@@ -494,6 +494,14 @@ trait HasBulkActions
             return $keys;
         }
 
+        foreach ($table->getRecords() as $record) {
+            if ($grouping->getStringKey($record) === $group) {
+                $grouping->assertDefaultScopeFinds($record, $group);
+
+                break;
+            }
+        }
+
         $query = $grouping->scopeQueryByKey($this->getFilteredTableQueryOrFail(), $group);
 
         if (!$table->checksIfRecordIsSelectable()) {

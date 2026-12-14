@@ -30,7 +30,7 @@ Given a record class and a dotted path it answers three things from one `symfony
 
 ### Nullability is the mutator's, even when the getter disagrees
 
-`ReflectionExtractor::getType()` resolves the **setter's first parameter** first and only falls back to the accessor's return type, then the constructor, then the property (`vendor/symfony/property-info/Extractor/ReflectionExtractor.php:185-265`).
+`ReflectionExtractor::getType()` resolves the **setter's first parameter** first and only falls back to the accessor's return type, then the constructor, then the property (`ReflectionExtractor::getType()` in `vendor/symfony/property-info/Extractor/ReflectionExtractor.php`).
 That ordering is the reason this extractor was chosen rather than an incidental detail: mapping *writes*, so the write side is the only side whose answer is correct.
 Measured over four shapes:
 

@@ -50,7 +50,7 @@ The builder's public API (`new FilamentNotification().title(…).success().send(
 
 ### The broadcast channel arrives with the broadcast arm
 
-Filament's stack subscribes to the authenticated user's private Echo channel: `getUser()` reads `auth(static::$authGuard)->user()`, `getBroadcastChannel()` derives the channel name from the user (or `receivesBroadcastNotificationsOn()`), the view emits an inline `<script>` that calls `setUpFilamentBroadcastNotifications()`, which binds `window.Echo.private(…)` and `listen()`s on it for Laravel's `BroadcastNotificationCreated` event ([`resources/js/broadcast-notifications.js:61-62`](../../../vendor/filament/notifications/resources/js/broadcast-notifications.js)), batching what arrives within 500 ms into one `handleBroadcastNotifications()` call, and `handleBroadcastNotification()` filters each on `format === 'filament'` before pushing.
+Filament's stack subscribes to the authenticated user's private Echo channel: `getUser()` reads `auth(static::$authGuard)->user()`, `getBroadcastChannel()` derives the channel name from the user (or `receivesBroadcastNotificationsOn()`), the view emits an inline `<script>` that calls `setUpFilamentBroadcastNotifications()`, which binds `window.Echo.private(…)` and `listen()`s on it for Laravel's `BroadcastNotificationCreated` event ([`resources/js/broadcast-notifications.js`](../../../vendor/filament/notifications/resources/js/broadcast-notifications.js)), batching what arrives within 500 ms into one `handleBroadcastNotifications()` call, and `handleBroadcastNotification()` filters each on `format === 'filament'` before pushing.
 `authGuard()` exists only to select the guard for that lookup.
 
 **Next step:** none until the broadcast delivery arm is built — the whole group lands with it, and the Symfony-side transport is Mercure rather than Echo.
@@ -115,7 +115,7 @@ The `sy:notification` event is Internal, as a controller with no Contract is und
 
 ### A toast closes client-side and is never re-rendered
 
-Filament's close is a round trip: the toast animates out and queues its id, the queue dispatches one `notificationsClosed` event carrying every id closed within 50 ms ([`resources/js/components/notification.js:6-36`](../../../vendor/filament/notifications/resources/js/components/notification.js)), and `removeNotifications($ids)` forgets each from the server's collection ([`Livewire/Notifications.php:121-128`](../../../vendor/filament/notifications/src/Livewire/Notifications.php)) — necessary, because until the server forgets it any concurrent render morphs the toast back.
+Filament's close is a round trip: the toast animates out and queues its id, the queue dispatches one `notificationsClosed` event carrying every id closed within 50 ms ([`resources/js/components/notification.js`](../../../vendor/filament/notifications/resources/js/components/notification.js)), and `removeNotifications($ids)` forgets each from the server's collection ([`Livewire/Notifications.php`](../../../vendor/filament/notifications/src/Livewire/Notifications.php)) — necessary, because until the server forgets it any concurrent render morphs the toast back.
 Sylament's [toast controller](../../../packages/notifications/assets/src/controllers/notification_controller.ts) collapses the element and removes it from the DOM, and that is the entire operation: the server never held it, so nothing can restore it.
 `removeNotification()` and `removeNotifications()` are **skipped** rather than todo — there is no state for either to mutate.
 

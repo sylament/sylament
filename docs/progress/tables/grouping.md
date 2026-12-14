@@ -78,18 +78,18 @@ Read the **import**, never the bare `use`.
 
 ### A default group has no declared direction
 
-Filament's `defaultGroup()` takes a second argument, `$direction = 'asc'`, read back through `getDefaultGroupDirection()`: the mount seeds a selectable default as `"{$id}:{$direction}"`, and `applyGroupingToTableQuery()` falls back to that direction where the property names none ([`Concerns\CanGroupRecords`](../../../vendor/filament/tables/src/Concerns/CanGroupRecords.php) at `:84`).
+Filament's `defaultGroup()` takes a second argument, `$direction = 'asc'`, read back through `getDefaultGroupDirection()`: the mount seeds a selectable default as `"{$id}:{$direction}"`, and `applyGroupingToTableQuery()` falls back to that direction where the property names none ([`Concerns\CanGroupRecords`](../../../vendor/filament/tables/src/Concerns/CanGroupRecords.php), in `applyGroupingToTableQuery()`).
 The port's [`defaultGroup()`](../../../packages/tables/src/Table/Concerns/CanGroupRecords.php) takes the group alone, `mountTableGrouping()` seeds the bare id, and [`applyGroupingToTableQuery()`](../../../packages/tables/src/Concerns/CanGroupRecords.php) falls back to `'asc'`, so a default group always orders ascending.
 
 ### A grouping persists in no session
 
-Filament's `persistGroupInSession()` makes `updatedTableGrouping()` write `$tableGrouping` under `getTableGroupingSessionKey()`, and the mount reads it back into a blank property ahead of the default seed ([`InteractsWithTable`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) at `:103-114`).
+Filament's `persistGroupInSession()` makes `updatedTableGrouping()` write `$tableGrouping` under `getTableGroupingSessionKey()`, and the mount reads it back into a blank property ahead of the default seed ([`InteractsWithTable`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php), in `bootedInteractsWithTable()`).
 The port has neither the setter nor the arms: `groupTable()` writes no session key, `mountTableGrouping()` reads none, and [`CanPersistTableState`](can-persist-table-state.md) carries no grouping bag, so the URL bind a routed page opts into is the only place a grouping is kept.
 
 ### An empty group header row is not hidden from assistive technology
 
-Filament's group header `<tr>` carries `aria-hidden="true"` when it has nothing to show, meaning no title, no label prefix, no description, no collapse button and no group checkbox, and `fi-ta-group-header-row-with-selection` when it carries a group checkbox ([`CanGroupRecords.php`](../../../vendor/filament/tables/src/Table/Concerns/CanGroupRecords.php) at `:483-501`), the class the stacked-on-mobile layout lays the row out by ([`table.css`](../../../vendor/filament/tables/resources/css/table.css) at `:58-60`).
-The port's row carries only `sy-ta-row sy-ta-group-header-row`, its id and its `data-sy-group` ([table partial](../../../packages/tables/templates/partials/Table/index.html.twig) at `:842-846`), so a screen reader walks an empty group header as a blank row, and no hook marks a header holding a checkbox.
+Filament's group header `<tr>` carries `aria-hidden="true"` when it has nothing to show, meaning no title, no label prefix, no description, no collapse button and no group checkbox, and `fi-ta-group-header-row-with-selection` when it carries a group checkbox ([`CanGroupRecords.php`](../../../vendor/filament/tables/src/Table/Concerns/CanGroupRecords.php), in `generateTableGroupHeaderHtml()`), the class the stacked-on-mobile layout lays the row out by ([`table.css`](../../../vendor/filament/tables/resources/css/table.css), under `.fi-ta-group-header-row-with-selection`).
+The port's row carries only `sy-ta-row sy-ta-group-header-row`, its id and its `data-sy-group` ([table partial](../../../packages/tables/templates/partials/Table/index.html.twig), its group-header row), so a screen reader walks an empty group header as a blank row, and no hook marks a header holding a checkbox.
 Next step: compute the header's has-content flag in the partial, add `aria-hidden` from it and the `sy-ta-group-header-row-with-selection` class from the checkbox gate, and assert both in the grouping render test.
 
 ## Semantics
@@ -119,7 +119,7 @@ The message is the column's with the group's remedy, which names the closures th
 
 ### The blank key is one `IS NULL` over the left join, the set Filament's `orWhereDoesntHave` pair selects
 
-For a blank key on a relation path, Filament nests `whereHas($relationship, fn ($q) => $q->where($attribute, null))->orWhereDoesntHave($relationship)` inside one `where()` closure ([`Group::scopeQueryByKey()`](../../../vendor/filament/tables/src/Grouping/Group.php) at `:414-423`), so the pair is parenthesised and stays inside the query's other predicates.
+For a blank key on a relation path, Filament nests `whereHas($relationship, fn ($q) => $q->where($attribute, null))->orWhereDoesntHave($relationship)` inside one `where()` closure ([`Group::scopeQueryByKey()`](../../../vendor/filament/tables/src/Grouping/Group.php)), so the pair is parenthesised and stays inside the query's other predicates.
 The port narrows with a single `andWhere("{$path} IS NULL")` over the left join the relation path mints, which selects the same rows: a row with no related row has a null there too.
 Every scope this class adds is `andWhere`, and every parameter is `sylament_group_<n>`, counter-suffixed, because `setParameter()` overwrites a same-named parameter in silence.
 
@@ -197,7 +197,7 @@ Reading the resolved group there would show a direction select whose change is i
 `Table::isGroupsOnly()` is read four times on the PHP side (the sort returns untouched, the eager-load loop is skipped, the aggregate batch early-returns and `isPaginated()` answers false), and only the aggregate batch asks whether a grouping resolved, because the record rows it fills render while nothing is grouped.
 The template's `isGroupsOnly` does: `component.isGroupsOnly and group is not null`, so the mode is inert in the markup until something is grouped.
 A table that calls `groupsOnly()` and has no grouping in force therefore renders its record rows **and** loses its pagination footer.
-Both halves are vendor-faithful (`Table\Concerns\CanPaginateRecords` against `Table\Concerns\HasRecords.php:661`, `$isGroupsOnly = $this->isGroupsOnly() && $group`), the asymmetry is vendor's own, and it is only reachable by declaring `groupsOnly()` with nothing to group by.
+Both halves are vendor-faithful (`Table\Concerns\CanPaginateRecords` against `Table\Concerns\HasRecords::generateRecordsHtml()`, `$isGroupsOnly = $this->isGroupsOnly() && $group`), the asymmetry is vendor's own, and it is only reachable by declaring `groupsOnly()` with nothing to group by.
 
 The per-group summary rows are gated on the table having a summary, as vendor's are, so `groupsOnly()` with no summarizer anywhere renders an **empty `<tbody>`** rather than a list of headings.
 That is parity: a groups-only table exists to show figures per group.
@@ -265,7 +265,7 @@ Where `scopeQueryByKeyUsing()` answers for the scope, nothing is checked, `scope
 
 ### The mount clears a grouping the table does not offer before it seeds the default
 
-Filament's boot hook seeds a blank `$tableGrouping` from the session or, for a selectable default, as `"{$id}:{$direction}"`, and leaves a non-blank one alone, so a bookmarked `?grouping=` wins there as it does here ([`InteractsWithTable`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) at `:107-113`).
+Filament's boot hook seeds a blank `$tableGrouping` from the session or, for a selectable default, as `"{$id}:{$direction}"`, and leaves a non-blank one alone, so a bookmarked `?grouping=` wins there as it does here ([`InteractsWithTable`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php), in `bootedInteractsWithTable()`).
 What it never does is check the seeded value: a query string naming a group the table does not offer stands in the property, and `getTableGrouping()` quietly ignores it on every read.
 
 The port's `mountTableGrouping()` does two things in one pass, in this order.
@@ -298,17 +298,17 @@ A table built outside the container throws a `LogicException` naming the setter 
 
 ### `groupQuery()` is superseded by the per-group scoped query
 
-`groupQuery()` and `groupQueryUsing()` have exactly one caller upstream: `Table\Concerns\CanSummarizeRecords.php:85`, where the grouped summary is computed as a single `GROUP BY` batch and the hook re-roots that batch's query.
+`groupQuery()` and `groupQueryUsing()` have exactly one caller upstream: `Table\Concerns\CanSummarizeRecords.php`, in its grouped-summary query, where the grouped summary is computed as a single `GROUP BY` batch and the hook re-roots that batch's query.
 The port [runs one scoped query per group instead](summarizer.md#the-per-group-figure-is-one-scoped-query-per-group-not-one-group-by), because DQL has no `DATE()` and no `FROM`-subquery and the string equality a `GROUP BY` key needs cannot be made to agree with `getStringKey()` for five of the group kinds, so the hook has nothing left to hook into.
 `scopeQueryUsing()` is the seam that survives, and it answers on the same path the fallback does.
 
 ### A `scopeQueryByKeyUsing()` return is honoured on both paths, where Filament drops it through `scopeQuery()`
 
 All three closure seams, `orderQueryUsing()`, `scopeQueryUsing()` and `scopeQueryByKeyUsing()`, hand the closure the builder in `namedInjections` and then **coalesce**: the builder the closure returned wins, and the one it was handed stands where it returned nothing, which is what a closure that mutates in place does.
-That is Filament's `return $this->evaluate(…) ?? $query;` ([`Group::orderQuery()`](../../../vendor/filament/tables/src/Grouping/Group.php) at `:354-362`, `scopeQuery()` at `:377-393`, `scopeQueryByKey()` at `:399-411`), typed rather than loose: the coalesce is `instanceof QueryBuilder`, so a closure answering something that is not a builder is treated as one that answered nothing.
+That is Filament's `return $this->evaluate(…) ?? $query;` ([`Group::orderQuery()`](../../../vendor/filament/tables/src/Grouping/Group.php), `scopeQuery()` and `scopeQueryByKey()`), typed rather than loose: the coalesce is `instanceof QueryBuilder`, so a closure answering something that is not a builder is treated as one that answered nothing.
 
 Vendor is not consistent about it, and the port is.
-`scopeQuery()`'s **no-closure** arm upstream (`:394-396`) calls `$this->scopeQueryByKey($query, …)` and then returns `$query`, so a `scopeQueryByKeyUsing()` closure's returned builder is honoured when the method is called directly and dropped when it is reached through `scopeQuery()`, the per-group summary path.
+`scopeQuery()`'s **no-closure** arm upstream calls `$this->scopeQueryByKey($query, …)` and then returns `$query`, so a `scopeQueryByKeyUsing()` closure's returned builder is honoured when the method is called directly and dropped when it is reached through `scopeQuery()`, the per-group summary path.
 The port returns what `scopeQueryByKey()` answered, so one closure behaves the same way on both paths.
 
 ### Both selection lanes key through `getStringKey()` where Filament's records lane reads the column raw
@@ -325,7 +325,7 @@ The port's batch is keyed by the page's record keys, and under `groupsOnly()` th
 ### The header row's colspan is read off the thead, and corrects vendor's trailing one-off
 
 `columnsCount` is computed once before `<table>` (one per visible column, one for the record actions wherever they sit, one for the checkbox in whichever position it takes) and the header row subtracts the cells it lays out itself: the group selection cell, and the empty placeholder each of the two two-cell cases needs beside it.
-There are two, one per side, `actionsBeforeCells` with `checkboxLeading` and `actionsAfterCells` with `checkboxTrailing`, and vendor subtracts only the leading one ([`CanGroupRecords.php`](../../../vendor/filament/tables/src/Table/Concerns/CanGroupRecords.php) at `:504-516`).
+There are two, one per side, `actionsBeforeCells` with `checkboxLeading` and `actionsAfterCells` with `checkboxTrailing`, and vendor subtracts only the leading one ([`CanGroupRecords.php`](../../../vendor/filament/tables/src/Table/Concerns/CanGroupRecords.php), in `generateTableGroupHeaderHtml()`).
 Its trailing arm therefore emits a row of the right *width* whose checkbox cell lands in the last slot, under the actions header, one column right of every record checkbox above it.
 That is the same one-column-off vendor has in the summary rows' placeholder order, corrected the same way and for the same reason: [the summary side](summarizer.md#the-placeholder-cells-follow-the-record-rows-order-not-vendors) names `AfterCells` + `AfterCells` as its case too, so a table fixing one and inheriting the other would misalign its group checkbox under exactly the configuration whose summary placeholders it aligns.
 The reorder header cell is not counted: a drag nulls the grouping, so the two never coexist.

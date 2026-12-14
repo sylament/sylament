@@ -49,7 +49,7 @@ Inside it, `.sy-input` / `.sy-select-input`, support's own control skins, are tr
 ### No loading indicator, and three CSS hooks go with it
 
 Filament's wrapper reads `wire:target` off its own attribute bag and, when it finds one, renders a loading indicator inside the prefix affix, opening the affix even when it has no content so that the indicator has somewhere to sit.
-Three hooks exist only to serve that: `fi-input-wrp-prefix-has-content` (the prefix is `hidden` by default and this class flips it to `flex`), `fi-input-wrp-content-ctn-ps` (padding the content when the indicator occupies an otherwise absent prefix) and the `fi-loading` class the wrapper takes while its target is in flight, under which `wrapper.css` shows the prefix, hides the affix icons and resets that padding ([`wrapper.css:93-110`](../../../vendor/filament/support/resources/css/components/input/wrapper.css)).
+Three hooks exist only to serve that: `fi-input-wrp-prefix-has-content` (the prefix is `hidden` by default and this class flips it to `flex`), `fi-input-wrp-content-ctn-ps` (padding the content when the indicator occupies an otherwise absent prefix) and the `fi-loading` class the wrapper takes while its target is in flight, under which `wrapper.css` shows the prefix, hides the affix icons and resets that padding ([`wrapper.css`](../../../vendor/filament/support/resources/css/components/input/wrapper.css)).
 
 None is ported.
 Our affixes render only when they hold content, so the base prefix rule is `flex` outright and the `-has-content` toggle has nothing to toggle.

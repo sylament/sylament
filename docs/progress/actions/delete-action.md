@@ -49,7 +49,7 @@ It extends [`BulkAction`](bulk-action.md), so it arrives with `bulk()` and `acce
 
 ### The partial-failure title prints its counts as raw digits
 
-Filament formats both counts of the partial-failure title with `Number::format()` ([`DeleteBulkAction.php`](../../../vendor/filament/actions/src/DeleteBulkAction.php) at `:41-44`), so `5000` reads `5,000` in English and in each locale's own grouping elsewhere.
+Filament formats both counts of the partial-failure title with `Number::format()` ([`DeleteBulkAction.php`](../../../vendor/filament/actions/src/DeleteBulkAction.php), in its partial-failure title), so `5000` reads `5,000` in English and in each locale's own grouping elsewhere.
 The port passes `count` and `total` as strings into `delete.multiple.notifications.deleted_partial.title` ([`DeleteBulkAction.php`](../../../packages/actions/src/DeleteBulkAction.php)), so they print unformatted, while the none title formats its count as an ICU number; the port-added partial titles of [`DetachBulkAction`](detach-action.md) and [`DissociateBulkAction`](dissociate-action.md) share the shape.
 **Next step:** pass both counts as integers typed `{count, number}` and `{total, number}` in the three partial messages, and pin one grouped count.
 

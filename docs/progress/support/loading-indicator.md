@@ -39,8 +39,8 @@ The port keeps the contract and the default class under Filament's names, and it
 
 ### The spinner is drawn by inline paths, where Filament masks an empty SVG
 
-Filament's `DefaultLoadingIndicator::toHtml()` emits an empty `<svg viewBox="0 0 24 24">` classed `fi-loading-indicator-default` ([`DefaultLoadingIndicator.php:15-19`](../../../vendor/filament/support/src/View/DefaultLoadingIndicator.php)).
-`loading-indicator.css` paints that class `inline-block shrink-0 bg-current` under a `mask` holding the two-path spinner as a data URI, and under `forced-colors: active` sets `forced-color-adjust: none` with `CanvasText`, or `ButtonText` inside a `<button>` ([`loading-indicator.css:5-18`](../../../vendor/filament/support/resources/css/components/loading-indicator.css)).
+Filament's `DefaultLoadingIndicator::toHtml()` emits an empty `<svg viewBox="0 0 24 24">` classed `fi-loading-indicator-default` ([`DefaultLoadingIndicator.php`](../../../vendor/filament/support/src/View/DefaultLoadingIndicator.php)).
+`loading-indicator.css` paints that class `inline-block shrink-0 bg-current` under a `mask` holding the two-path spinner as a data URI, and under `forced-colors: active` sets `forced-color-adjust: none` with `CanvasText`, or `ButtonText` inside a `<button>` ([`loading-indicator.css`](../../../vendor/filament/support/resources/css/components/loading-indicator.css)).
 The port's [`DefaultLoadingIndicator::toHtml()`](../../../packages/support/src/Twig/DefaultLoadingIndicator.php) emits both `<path>` elements inline with `fill="currentColor"` and no `sy-loading-indicator-default` class, and its stylesheet has no forced-colors arm.
 **Next step:** have `DefaultLoadingIndicator::toHtml()` emit an empty `<svg>` classed `sy-loading-indicator-default`, port the mask and forced-colors rule into `loading-indicator.css`, and pin the class and the absence of `<path>` in a render case.
 

@@ -79,7 +79,7 @@ Next step: the sortable pause those entries name, taken by this controller aroun
 
 ### The input wrapper is the group the label names and the description describes
 
-The input wrapper around the table is a `role="group"` labelled by the field's label and described by the field's `aria-describedby`, as Filament's (`KeyValue.php:395-400`), and the `<table>` keeps the field's id and the same label, as Filament's does (`:435`), so a screen reader reads the helper text and the error list when it enters the group.
+The input wrapper around the table is a `role="group"` labelled by the field's label and described by the field's `aria-describedby`, as Filament's (`KeyValue::toEmbeddedHtml()`), and the `<table>` keeps the field's id and the same label, as Filament's does, so a screen reader reads the helper text and the error list when it enters the group.
 Both `aria-labelledby` attributes are left out while the field has no label, where Filament's are unconditional; `getLabel()` falls back to the generated label, so only `name(null)` reaches that.
 
 ### The raw bag is never empty and never sparse
@@ -142,7 +142,7 @@ The two placeholder setters take a message as the label setters do, and have no 
 
 ### The drag handle leaves the accessibility tree while more than one row can move
 
-Filament binds `tabindex="-1"` and `aria-hidden="true"` onto the reorder action while `rows.length > 1`, unless a `reorderAction()` modifier reshapes it ([`KeyValue.php:406-411`](../../../vendor/filament/forms/src/Components/KeyValue.php)), since a screen reader then moves a row through its move buttons, and a lone row has none enabled.
+Filament binds `tabindex="-1"` and `aria-hidden="true"` onto the reorder action while `rows.length > 1`, unless a `reorderAction()` modifier reshapes it ([`KeyValue.php`](../../../vendor/filament/forms/src/Components/KeyValue.php)), since a screen reader then moves a row through its move buttons, and a lone row has none enabled.
 The port renders the same two attributes onto a copy of the action while the field holds more than one row, and no modifier is declared, so the handle every row shares changes only on a re-render, which every add and delete is.
 
 ## Divergences
@@ -169,16 +169,16 @@ Without the guard the template would hide the triggers while a hand-made live re
 
 ### A move button mounts the reorder action, and names the moved row by the index it lands at
 
-Filament renders two plain buttons per row in an `fi-sr-only` box, `tabindex="-1"` and `data-reorder-hidden`, disabled at the list's ends and described by the row's description, whose click runs `moveRow()`: the row is spliced in the Alpine list and the polite `reorderStatus` span reads `reordering.moved` on the next tick ([`KeyValue.php:485-518`](../../../vendor/filament/forms/src/Components/KeyValue.php), [`key-value.js:81-125`](../../../vendor/filament/forms/resources/js/components/key-value.js)).
+Filament renders two plain buttons per row in an `fi-sr-only` box, `tabindex="-1"` and `data-reorder-hidden`, disabled at the list's ends and described by the row's description, whose click runs `moveRow()`: the row is spliced in the Alpine list and the polite `reorderStatus` span reads `reordering.moved` on the next tick ([`KeyValue.php`](../../../vendor/filament/forms/src/Components/KeyValue.php), [`key-value.js`](../../../vendor/filament/forms/resources/js/components/key-value.js)).
 The port renders the same buttons in an `sy-sr-only` box, but the rows are [server-owned](#the-rows-are-server-owned-and-the-three-actions-are-real), so a press runs the controller's `move`, which builds the order with the row one place up or down from the rendered rows and mounts the existing [`reorder` action](#the-reorder-order-is-hardened-and-the-indexes-it-names-are-sound) with it, the call a drag makes; there is no move action on the server.
 Both go through the [`ReorderAnnouncer`](../tables/table.md#a-move-is-announced-once-its-own-request-lands-from-a-token-message), which writes the moved message into the status span once the request's re-render is morphed in, and announces nothing when UX answers with an error.
 A row keeps no identity across that re-render, since the server renumbers the rows it permutes, so the controller names the moved row by the index it lands at and rebuilds the order before the move in those landed indexes with `orderBeforeDrag()`.
 The announcement therefore trusts that the response applied the order sent, as the hardened action does for every full order, which is why the field gives the controller its `movedMessage` value only while the reorder action still runs its own closure and opens no modal: a confirming reorder action mounts without moving anything, so its moves and drags go unannounced.
 While one move waits, the announcer drops the next press, whose order would name rows the request is about to renumber; a drag in that window is the [open gap](#sorting-stays-live-while-a-move-waits-so-a-second-drag-names-renumbered-rows).
-Filament returns focus only to a pressed control that is not `data-reorder-hidden` (`key-value.js:113-123`), so its move buttons get none, and the announcer's `restoreFocus` stays off.
+Filament returns focus only to a pressed control that is not `data-reorder-hidden` (`key-value.js`'s focus-return check), so its move buttons get none, and the announcer's `restoreFocus` stays off.
 A press first blurs whatever holds focus, as the [focus guard](#the-controller-is-a-reorder-bridge-and-a-focus-guard-not-a-row-store) does before a mouse press, so a cell's caret cannot carry its pre-request value over the morph when assistive technology clicks without a `mousedown`.
 Filament's pressed button travels with its row, while the port's re-render leaves it at its index, on the row moved into that place.
-The buttons, the descriptions, the status, the reorder column and the drag control render only while the reorder action is visible and enabled, as Filament's `$isReorderable` gates them (`KeyValue.php:389`), so a move never mounts an action that would refuse it.
+The buttons, the descriptions, the status, the reorder column and the drag control render only while the reorder action is visible and enabled, as Filament's `$isReorderable` gates them (`KeyValue::isReorderable()`), so a move never mounts an action that would refuse it.
 
 ### A row's description is fixed at the last render, and renders after the table
 

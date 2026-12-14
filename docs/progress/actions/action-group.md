@@ -107,7 +107,7 @@ That is the button trigger's gap, not a convention worth copying; widen it when 
 
 ### The button-group trigger is unported, which is why `hasDropdown()` stands in for `isButtonGroup()`
 
-Filament ships six trigger views, `BADGE_VIEW`, `BUTTON_VIEW`, `BUTTON_GROUP_VIEW`, `GROUPED_VIEW`, `ICON_BUTTON_VIEW` and `LINK_VIEW` ([`ActionGroup.php:70-80`](../../../vendor/filament/actions/src/ActionGroup.php)), with `buttonGroup()` / `isButtonGroup()` selecting a **non-dropdown row of buttons** (`div.fi-btn-group`), distinct from `button()`, which is a dropdown whose trigger looks like a button.
+Filament ships six trigger views, `BADGE_VIEW`, `BUTTON_VIEW`, `BUTTON_GROUP_VIEW`, `GROUPED_VIEW`, `ICON_BUTTON_VIEW` and `LINK_VIEW` ([`ActionGroup.php`](../../../vendor/filament/actions/src/ActionGroup.php)), with `buttonGroup()` / `isButtonGroup()` selecting a **non-dropdown row of buttons** (`div.fi-btn-group`), distinct from `button()`, which is a dropdown whose trigger looks like a button.
 The port has `BUTTON_TEMPLATE`, `ICON_BUTTON_TEMPLATE`, `GROUPED_TEMPLATE` and [`LINK_TEMPLATE`](#the-link-trigger-carries-every-ported-prop-and-drops-the-badge); badge and **button-group** have none, which is why `isButtonGroup()` has nothing to be ported as and [`hasDropdown()` stands in for it](#the-child-template-split-keys-off-hasdropdown-where-filament-keys-off-isbuttongroup).
 The port's inline-row shape is `dropdown(false)`, which Filament also supports and which is the closer analogue to `fi-btn-group` in practice.
 
@@ -134,12 +134,12 @@ The label crosses already translated, [as an action's does](action.md#the-serial
 
 Filament's `ActionGroup::hasNonBulkAction()` iterates `getFlatActions()` calling `$action->isBulk()`.
 Everything it reads exists: `BelongsToTable` ships ([belongs-to-table.md](belongs-to-table.md)) and so does [`Action::isBulk()`](bulk-action.md).
-Its only reader is Filament's table toolbar, which decides whether any toolbar action is non-bulk (`tables/src/Table/Concerns/HasToolbarActions.php:85-106`, skipping a `BulkActionGroup` and asking an `ActionGroup` through this method).
+Its only reader is Filament's table toolbar, which decides whether any toolbar action is non-bulk (`HasToolbarActions::getToolbarActions()` in `tables/src/Table/Concerns/`, skipping a `BulkActionGroup` and asking an `ActionGroup` through this method).
 The port's toolbar in [`Table/index.html.twig`](../../../packages/tables/templates/partials/Table/index.html.twig) computes no such partition, and a declared member arrives with its consumer, so the method lands with that partition in [`tables`](../tables/README.md).
 
 ### The dropdown attribute setter registers a repeated array twice
 
-Filament's `extraDropdownAttributes()` returns early when a merged array is strictly equal to one already in the list ([`ActionGroup.php:798`](../../../vendor/filament/actions/src/ActionGroup.php)); the port's appends it again ([`ActionGroup.php:248-257`](../../../packages/actions/src/ActionGroup.php)), the same gap support's trait carries ([has-extra-attributes.md](../support/has-extra-attributes.md#merging-the-same-array-twice-registers-it-twice)).
+Filament's `extraDropdownAttributes()` returns early when a merged array is strictly equal to one already in the list ([`ActionGroup.php`](../../../vendor/filament/actions/src/ActionGroup.php)); the port's appends it again ([`ActionGroup.php`](../../../packages/actions/src/ActionGroup.php)), the same gap support's trait carries ([has-extra-attributes.md](../support/has-extra-attributes.md#merging-the-same-array-twice-registers-it-twice)).
 **Next step:** add the `is_array($attributes) && in_array($attributes, …, true)` early return and pin a repeated-array merge.
 
 ## Semantics
@@ -147,7 +147,7 @@ Filament's `extraDropdownAttributes()` returns early when a merged array is stri
 ### The group's closure resolver answers a plain reader and no `set`
 
 [`ActionGroup::resolveDefaultClosureDependencyForEvaluationByName()`](../../../packages/actions/src/ActionGroup.php) answers every name Filament's group does: `record`, `recordClass` (Filament's `model`, which resolves the group's own [`getRecordClass()`](#actiongroupgetrecord-restates-the-traits-group-fallback-to-satisfy-phpstan)), `liveComponent` (Filament's `livewire`), `mountedActions`, `schema`, `schemaComponent` / `component`, `schemaOperation` / `context` / `operation`, `schemaGet` / `get`, `schemaComponentState` / `state`, `schemaState` and `table`.
-Its `get` arm does not chain `skipComponentsChildSchemasWhileSearching(false)`, as vendor's does not (`ActionGroup.php:408`), unlike `Action`'s.
+Its `get` arm does not chain `skipComponentsChildSchemasWhileSearching(false)`, as vendor's does not (`ActionGroup::resolveDefaultClosureDependencyForEvaluationByName()`), unlike `Action`'s.
 Like Filament's group, it has no `set` arm.
 
 By type it resolves the record, as Filament's does, [through the same helper `Action` uses](interacts-with-record.md#a-parameter-typed-with-the-records-class-receives-the-record), and `Get::class`, which [diverges](action.md#getset-resolve-by-type-as-well-as-by-name): Filament resolves nothing else by type here.
@@ -221,10 +221,10 @@ The override also means `ActionGroup` never runs the `HasLabel` trait's own `get
 
 Both group bags render in the Filament-parallel places.
 The trigger bag (`HasExtraAttributes`, the shared support trait) lands on the trigger root: [`IconButtonTrigger.html.twig`](../../../packages/actions/templates/partials/ActionGroup/IconButtonTrigger.html.twig), [`ButtonTrigger.html.twig`](../../../packages/actions/templates/partials/ActionGroup/ButtonTrigger.html.twig), [`GroupedTrigger.html.twig`](../../../packages/actions/templates/partials/ActionGroup/GroupedTrigger.html.twig) and [`LinkTrigger.html.twig`](../../../packages/actions/templates/partials/ActionGroup/LinkTrigger.html.twig) spread it into the composed support component, mirroring how Filament's `to*TriggerHtml()` methods each merge `$this->getExtraAttributes()` onto the trigger element ([`ActionGroup.php`](../../../vendor/filament/actions/src/ActionGroup.php) lines 636/657/683/705/727).
-The dropdown bag (`extraDropdownAttributes()` / `getExtraDropdownAttributes()` / `getExtraDropdownAttributeBag()` / `hasExtraDropdownAttributes()`, written onto [`ActionGroup`](../../../packages/actions/src/ActionGroup.php) in support's `HasExtraAttributes` shape from Filament's hand-written family at `ActionGroup.php:789-827`) lands on the dropdown root (Filament's `fi-dropdown`, the port's `sy sy-dropdown`) through [`ActionGroup/index.html.twig`](../../../packages/actions/templates/partials/ActionGroup/index.html.twig).
+The dropdown bag (`extraDropdownAttributes()` / `getExtraDropdownAttributes()` / `getExtraDropdownAttributeBag()` / `hasExtraDropdownAttributes()`, written onto [`ActionGroup`](../../../packages/actions/src/ActionGroup.php) in support's `HasExtraAttributes` shape from Filament's hand-written `extraDropdownAttributes()` family in `ActionGroup.php`) lands on the dropdown root (Filament's `fi-dropdown`, the port's `sy sy-dropdown`) through [`ActionGroup/index.html.twig`](../../../packages/actions/templates/partials/ActionGroup/index.html.twig).
 
 Each template spreads the bag as `getExtra…AttributeBag.toScalarAttributes` (`{{ ...attributes }}` inside the `<twig:>` tag) rather than the raw `getExtra…Attributes` array.
-That flattening seam is load-bearing: support's `ComponentAttributeBag` normalizes `class` to a token **array**, and ux-twig-component's `ComponentAttributes::defaults()` merges a `class` default by string interpolation (`"{$default} {$value}"`, `vendor/symfony/ux-twig-component/src/ComponentAttributes.php:147`), which turns an array into the literal `Array` with a PHP warning.
+That flattening seam is load-bearing: support's `ComponentAttributeBag` normalizes `class` to a token **array**, and ux-twig-component's `ComponentAttributes::defaults()` merges a `class` default by string interpolation (`"{$default} {$value}"`, `ComponentAttributes::defaults()` in `vendor/symfony/ux-twig-component/src/ComponentAttributes.php`), which turns an array into the literal `Array` with a PHP warning.
 `toScalarAttributes()` joins class tokens to a string and drops `null` and `false`, so a caller's `class` token-merges with the component root's own classes through `attributes.defaults()`.
 Filament has no such seam because its Blade side renders its own attribute bag directly.
 
@@ -264,7 +264,7 @@ The eager push overwrites a host a child was given explicitly; a child added aft
 [`InteractsWithRecord::getRecord()`](../../../packages/actions/src/Concerns/InteractsWithRecord.php) falls back to `getGroup()?->getRecord()` when its own `$record` evaluates to `null`, guarded by `method_exists($this, 'getGroup')` so the trait stays safe for a class that composes it standalone.
 `ActionGroup` composes `BelongsToGroup` alongside `InteractsWithRecord`, so PHPStan (level max) proves that guard always evaluates to `true` in its context, `function.alreadyNarrowedType`.
 Rather than suppress it, the group overrides `getRecord()` with what the guarded trait method reduces to: evaluate, return `ensureCorrectRecordType()` on an `is_object() || filled()` own record, otherwise `ensureCorrectRecordType($this->getGroup()?->getRecord())`.
-Both guard calls are part of the equivalence: the trait runs the same two, matching Filament, which guards its own record *and* its parent-group hop (`InteractsWithRecord.php:121-127`).
+Both guard calls are part of the equivalence: the trait runs the same two, matching Filament, which guards its own record *and* its parent-group hop (`InteractsWithRecord::getRecord()`).
 `Action`'s override carries the [full chain](action.md#the-record-chain-reaches-the-schema-the-component-and-the-host), the same split Filament gets from gating that chain on `$this instanceof Action`: a group never reaches past its own group in either codebase.
 Relaxing the guard's shape enough that PHPStan cannot prove it either way would add a type purely to dodge the checker, so it is not done.
 
@@ -333,7 +333,7 @@ Retire the stand-in when the button-group trigger lands.
 
 ### `dropdown(false)` wraps its inline row in a bare `div.sy.sy-ac-group`, unlike Filament's unwrapped concatenation
 
-Filament's non-dropdown branch of `toEmbeddedHtml()` ([`ActionGroup.php:484-489`](../../../vendor/filament/actions/src/ActionGroup.php)) returns `collect($this->getActions())->filter(...)->map(fn ($action) => $action->toHtml())->implode('')`, the visible children's markup concatenated directly, with no wrapper element.
+Filament's non-dropdown branch of `toEmbeddedHtml()` ([`ActionGroup.php`](../../../vendor/filament/actions/src/ActionGroup.php)) returns `collect($this->getActions())->filter(...)->map(fn ($action) => $action->toHtml())->implode('')`, the visible children's markup concatenated directly, with no wrapper element.
 The port's [`ActionGroup/index.html.twig`](../../../packages/actions/templates/partials/ActionGroup/index.html.twig) wraps the same loop in `<div class="sy sy-ac-group">…</div>` in its `{% else %}` branch.
 The wrapper is a layout hook: actions' [`action-group.css`](../../../packages/actions/assets/src/styles/components/action-group.css) gives `.sy-ac-group` `@apply inline-flex items-center gap-2`, so the inline row's children lay out horizontally with spacing, a rule Filament's unwrapped output has no element to carry.
 It reverses by dropping the wrapper and its CSS rule and emitting the loop bare, if parity with Filament's unwrapped shape ever matters more than the flex layout.

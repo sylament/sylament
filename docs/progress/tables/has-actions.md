@@ -53,7 +53,7 @@ owns:
 
 ### The "Select all" label prints its count as raw digits
 
-Filament formats the ceiling in `table.selection_indicator.actions.select_all.label` with `Number::format()` in the application's locale ([`HasBulkActions.php`](../../../vendor/filament/tables/src/Table/Concerns/HasBulkActions.php) at `:346`), so the link reads `Select all 5,000`.
+Filament formats the ceiling in `table.selection_indicator.actions.select_all.label` with `Number::format()` in the application's locale ([`HasBulkActions.php`](../../../vendor/filament/tables/src/Table/Concerns/HasBulkActions.php) in `generateSelectionIndicatorHtml()`), so the link reads `Select all 5,000`.
 The port passes the ceiling untyped into the message ([table partial](../../../packages/tables/templates/partials/Table/index.html.twig)), so it reads `Select all 5000`.
 **Next step:** type the ceiling `{count, number}` in the message and pin a grouped ceiling; the controller's own browser count stays as the selection divergence below describes.
 
@@ -85,8 +85,8 @@ A cap wants one meaning before it ships.
 
 ### The selection checkboxes do not turn off autocomplete
 
-Filament renders `autocomplete="off"` on the page checkbox, on each group checkbox and on each record checkbox ([`HasBulkActions.php`](../../../vendor/filament/tables/src/Table/Concerns/HasBulkActions.php) at `:377`, `:405` and `:434`), so a browser that restores form state on a reload or a history navigation cannot re-tick a box the server rendered unticked, or the reverse.
-The port's three checkboxes in the [table partial](../../../packages/tables/templates/partials/Table/index.html.twig) (`:636-640`, `:835-842`, `:917-923`) carry no `autocomplete`; the table controller repaints them from the live store on connect and on every `render:finished`, and whether that repaint undoes a tick a browser restores has not been checked in a browser.
+Filament renders `autocomplete="off"` on the page checkbox, on each group checkbox and on each record checkbox ([`HasBulkActions.php`](../../../vendor/filament/tables/src/Table/Concerns/HasBulkActions.php) in `generateSelectionIndicatorHtml()`, `generatePageCheckboxHtml()` and `generateGroupCheckboxHtml()`), so a browser that restores form state on a reload or a history navigation cannot re-tick a box the server rendered unticked, or the reverse.
+The port's three checkboxes in the [table partial](../../../packages/tables/templates/partials/Table/index.html.twig) (the page, group and record checkboxes) carry no `autocomplete`; the table controller repaints them from the live store on connect and on every `render:finished`, and whether that repaint undoes a tick a browser restores has not been checked in a browser.
 Next step: add `autocomplete: 'off'` to the three checkboxes' `sy_attrs()` maps and assert it in the selection render test.
 
 ## Semantics
@@ -229,11 +229,11 @@ They are the `table.fields.bulk_select_page.label` and `bulk_select_record.label
 
 ### The visible action map is public, and is not short-circuited
 
-Filament builds its per-record action map in [`Table/Concerns/HasRecordActions.php`](../../../vendor/filament/tables/src/Table/Concerns/HasRecordActions.php), behind `@internal` protected methods: `getVisibleRenderRecordActions()` clones each registered action, binds the record and drops the hidden ones, and `getRenderRecordActionScan()` calls it per record, caching the map it builds (`:266-285`).
+Filament builds its per-record action map in [`Table/Concerns/HasRecordActions.php`](../../../vendor/filament/tables/src/Table/Concerns/HasRecordActions.php), behind `@internal` protected methods: `getVisibleRenderRecordActions()` clones each registered action, binds the record and drops the hidden ones, and `getRenderRecordActionScan()` calls it per record, caching the map it builds.
 Sylament's [`getVisibleRecordActionsByRecordKey()`](../../../packages/tables/src/Table/Concerns/HasRecordActions.php) is the same computation as one public method on the `Table`, because the partial reads the result and Twig reaches only a public method.
 
 It changes one thing on purpose.
-Filament's scan **returns** from the record loop the moment one record yields a visible action, because all `hasRenderRecordActions()` needs from that loop is its boolean; `getRenderRecordActions()` computes the actions of the rows the scan never reached lazily, inside the row loop, through the same method (`:302-307`).
+Filament's scan **returns** from the record loop the moment one record yields a visible action, because all `hasRenderRecordActions()` needs from that loop is its boolean; `getRenderRecordActions()` computes the actions of the rows the scan never reached lazily, inside the row loop, through the same method.
 Sylament computes every record's entry up front and returns the whole map.
 
 That is the cheaper shape here, not the more expensive one.

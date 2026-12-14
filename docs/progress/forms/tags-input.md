@@ -58,15 +58,15 @@ An application overrides a block in `templates/bundles/SylamentFormsBundle/parti
 
 ### A non-array raw state passes validation
 
-Filament's `setUp()` registers `rule('array')` on the field ([`TagsInput.php:60`](../../../vendor/filament/forms/src/Components/TagsInput.php)), so a scalar submission fails validation before any nested rule is consulted.
-The port's `setUp()` registers no type constraint and `TagsInput` overrides no `buildValidationConstraints()` ([`TagsInput.php:53`](../../../packages/forms/src/Components/TagsInput.php)), and the nested `All` is appended only over an array raw state ([can-be-validated.md](can-be-validated.md#nested-constraints-land-as-one-all-where-laravel-keys-a-path)), so a client-written scalar passes every nested constraint and the separator join in `mutateDehydratedState()` passes it through as it arrived.
+Filament's `setUp()` registers `rule('array')` on the field ([`TagsInput.php`](../../../vendor/filament/forms/src/Components/TagsInput.php)), so a scalar submission fails validation before any nested rule is consulted.
+The port's `setUp()` registers no type constraint and `TagsInput` overrides no `buildValidationConstraints()` ([`TagsInput.php`](../../../packages/forms/src/Components/TagsInput.php)), and the nested `All` is appended only over an array raw state ([can-be-validated.md](can-be-validated.md#nested-constraints-land-as-one-all-where-laravel-keys-a-path)), so a client-written scalar passes every nested constraint and the separator join in `mutateDehydratedState()` passes it through as it arrived.
 **Next step:** override `buildValidationConstraints()` to append `Type('array')` and return when the raw state is neither `null` nor an array, the arm `CheckboxList` already has ([checkbox-list.md](checkbox-list.md#the-three-server-side-guards-are-ordered-so-they-never-collide)), and pin a scalar submission.
 
 ## Semantics
 
 ### The input wrapper is a group named by the text of the label, and described as the box is
 
-The input wrapper around the box and the chips is a `role="group"` whose `aria-label` is the field's label read as its text (a `Markup` one through `sy_plain_text`, tags stripped and entities decoded) and whose `aria-describedby` is the field's, the same three attributes Filament gives it (`TagsInput.php:238`, `:278-283`).
+The input wrapper around the box and the chips is a `role="group"` whose `aria-label` is the field's label read as its text (a `Markup` one through `sy_plain_text`, tags stripped and entities decoded) and whose `aria-describedby` is the field's, the same three attributes Filament gives it (`TagsInput::toEmbeddedHtml()`).
 The box carries the same `aria-describedby`, so a screen reader reads the helper text and the error list both when it enters the group and when it focuses the box, as in Filament.
 
 ### The controller is the only behaviour, and no test in this repo runs it

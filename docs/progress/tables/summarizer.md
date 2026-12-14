@@ -113,10 +113,10 @@ What is missing is the `icon-count` template, a second colour policy under `Colo
 
 ### The summary heading has no responsive arms
 
-Filament's summary row stops the heading cell's span before the first column carrying `hiddenFrom()` or `visibleFrom()`, and spans one cell when the first column carries one ([`CanSummarizeRecords.php`](../../../vendor/filament/tables/src/Table/Concerns/CanSummarizeRecords.php) at `:345-360`); that heading cell then carries `fi-ta-summary-row-heading-cell-responsive` (`:386`).
-For each breakpoint at which the first column is hidden, the row lists the breakpoint in `data-summary-heading-hidden-at`, and the first summarized cell visible there repeats the heading in a `fi-ta-summary-row-heading-fallback` span whose `data-visible-at` names that breakpoint (`:298-336`, `:399-401`).
-[`table.css`](../../../vendor/filament/tables/resources/css/table.css) hides the fallback and shows it per breakpoint from `:268`, so the row keeps a visible heading when its first column is hidden.
-The port's [`SummaryRow`](../../../packages/tables/templates/components/SummaryRow/index.html.twig) spans to the first summarized column whatever the breakpoints (`:36-46`) and renders no fallback, so a `hiddenFrom()` first column takes the row's heading with it at that breakpoint.
+Filament's summary row stops the heading cell's span before the first column carrying `hiddenFrom()` or `visibleFrom()`, and spans one cell when the first column carries one ([`CanSummarizeRecords.php`](../../../vendor/filament/tables/src/Table/Concerns/CanSummarizeRecords.php), in the loop that builds `$columnsWithSummary`); that heading cell then carries `fi-ta-summary-row-heading-cell-responsive`.
+For each breakpoint at which the first column is hidden, the row lists the breakpoint in `data-summary-heading-hidden-at`, and the first summarized cell visible there repeats the heading in a `fi-ta-summary-row-heading-fallback` span whose `data-visible-at` names that breakpoint.
+[`table.css`](../../../vendor/filament/tables/resources/css/table.css) hides the fallback and shows it per breakpoint through its `.fi-ta-summary-row-heading-fallback` rule, so the row keeps a visible heading when its first column is hidden.
+The port's [`SummaryRow`](../../../packages/tables/templates/components/SummaryRow/index.html.twig) spans to the first summarized column whatever the breakpoints (its `headingColumnSpan` loop) and renders no fallback, so a `hiddenFrom()` first column takes the row's heading with it at that breakpoint.
 Next step: port the span break, the responsive heading-cell class, the `data-summary-heading-hidden-at` attribute, the fallback span and its rules in `summary.css`, and cover a `hiddenFrom()` first column in the summary render test.
 
 ## Semantics
@@ -398,7 +398,7 @@ The class is support's [`.sy-sr-only`](../forms/styles.md#most-screen-reader-mar
 ### Every row of the band carries a host-scoped id
 
 The band's three rows are `<hostId>.table.summary.{header,page,all}` and a group boundary's is `<hostId>.table.group-summary.<key>`, the key percent-encoded the way [the group header row's is](grouping.md#the-key-segment-of-every-id-this-row-mints-is-percent-encoded).
-Vendor keys a group boundary's row with `wire:key`, `<livewireId>.table.groups.<md5 of the grouping id and the group key>.summary` ([`HasRecords.php`](../../../vendor/filament/tables/src/Table/Concerns/HasRecords.php) at `:707` and `:722`), and gives the band's three rows none, fencing its optional page rows between Livewire morph markers instead ([`CanSummarizeRecords.php`](../../../vendor/filament/tables/src/Table/Concerns/CanSummarizeRecords.php) at `:155-215`).
+Vendor keys a group boundary's row with `wire:key`, `<livewireId>.table.groups.<md5 of the grouping id and the group key>.summary` ([`HasRecords.php`](../../../vendor/filament/tables/src/Table/Concerns/HasRecords.php), in `generateRecordsHtml()`), and gives the band's three rows none, fencing its optional page rows between Livewire morph markers instead ([`CanSummarizeRecords.php`](../../../vendor/filament/tables/src/Table/Concerns/CanSummarizeRecords.php), in its summary-row render).
 They exist because the rows are morph identity: whether a page row renders changes with the paginator, so an unidentified band pairs positionally and idiomorph can replace one row's whole `innerHTML` with another's — the defect class [the per-column search cells](can-search-records.md#the-search-cells-carry-morph-keys-because-they-are-the-one-per-column-element-that-moves) guard against too.
 
 ### The band is handed the real all-table query even when the all-table row is off
@@ -409,10 +409,10 @@ It is the consistent answer, and the only place the two behaviours are visible i
 
 ### A summary placeholder cell carries `sy-ta-cell`, where vendor's is a bare `<td>`
 
-A placeholder cell carries `sy-ta-cell` where vendor emits a bare `<td>` ([`CanSummarizeRecords.php`](../../../vendor/filament/tables/src/Table/Concerns/CanSummarizeRecords.php) at `:441` and `:445`), matching the per-column search row's placeholders and buying the cell its own edge padding.
+A placeholder cell carries `sy-ta-cell` where vendor emits a bare `<td>` ([`CanSummarizeRecords.php`](../../../vendor/filament/tables/src/Table/Concerns/CanSummarizeRecords.php), in `generateSummaryPlaceholderCellsHtml()`), matching the per-column search row's placeholders and buying the cell its own edge padding.
 
-Filament's summary row stamps its column's `fi-hidden` / `fi-visible` pair on every per-column cell (`:387-388`), and `SummaryRow` stamps `<bp>:sy-ta-hidden` / `<bp>:sy-ta-visible` from `getHiddenFrom()` / `getVisibleFrom()` the same way, as `Column` does on every `<th>` and `<td>` it owns and the per-column search cells replicate.
-Filament's heading cell stops its span before the first responsive column and spans one cell when the first column is responsive (`:345-360`), so it never carries one column's pair across several.
+Filament's summary row stamps its column's `fi-hidden` / `fi-visible` pair on every per-column cell, and `SummaryRow` stamps `<bp>:sy-ta-hidden` / `<bp>:sy-ta-visible` from `getHiddenFrom()` / `getVisibleFrom()` the same way, as `Column` does on every `<th>` and `<td>` it owns and the per-column search cells replicate.
+Filament's heading cell stops its span before the first responsive column and spans one cell when the first column is responsive, so it never carries one column's pair across several.
 The port's span runs to the first summarized column whatever the breakpoints, so a heading spanning a responsive column and a static one is one cell off at that breakpoint ([detail](#the-summary-heading-has-no-responsive-arms)).
 The band's own cells are right in every case that does not span.
 

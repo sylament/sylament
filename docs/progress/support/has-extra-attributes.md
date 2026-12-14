@@ -22,8 +22,8 @@ owns:
 
 ### Merging the same array twice registers it twice
 
-Filament's `extraAttributes($attributes, merge: true)` returns early when `$attributes` is an array strictly equal to one already in the list ([`HasExtraAttributes.php:25`](../../../vendor/filament/support/src/Concerns/HasExtraAttributes.php), `is_array(…) && in_array(…, strict: true)`), and appends every closure registration, so one closure merged twice is evaluated twice.
-The port appends unconditionally ([`HasExtraAttributes.php:22-26`](../../../packages/support/src/Components/Concerns/HasExtraAttributes.php)): replacing, merging and evaluating entries all work, closure registrations match, and only the array check is missing.
+Filament's `extraAttributes($attributes, merge: true)` returns early when `$attributes` is an array strictly equal to one already in the list ([`HasExtraAttributes.php`](../../../vendor/filament/support/src/Concerns/HasExtraAttributes.php), `is_array(…) && in_array(…, strict: true)`), and appends every closure registration, so one closure merged twice is evaluated twice.
+The port appends unconditionally ([`HasExtraAttributes.php`](../../../packages/support/src/Components/Concerns/HasExtraAttributes.php)): replacing, merging and evaluating entries all work, closure registrations match, and only the array check is missing.
 With the same array merged twice, `getExtraAttributes()` folds it twice and its class tokens appear twice in the output, because the bag's `merge()` does not deduplicate tokens.
 **Next step:** add the early return to `extraAttributes()` and pin a repeated-array merge.
 

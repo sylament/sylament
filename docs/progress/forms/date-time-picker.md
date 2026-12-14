@@ -76,7 +76,7 @@ An application overrides a block in `templates/bundles/SylamentFormsBundle/parti
 
 The blocked members exist only to configure the Alpine calendar panel Filament renders when `native(false)`: the display format and its five `default*DisplayFormat` fallbacks, the first day of the week, the locale, the disabled dates, the initially focused date, the close-on-selection flag, and the extra attributes for the panel's trigger button.
 None of them changes a native control, because the browser owns the panel, its formatting and its locale, so porting the setters ahead of the panel would ship API that silently does nothing, which is [what the throw exists to prevent](can-be-native.md#nativefalse-throws-rather-than-falling-back-to-the-native-control).
-`loadingPlaceholder()` belongs to the family too, because Filament wraps only the `native(false)` control in its loading placeholder ([`DateTimePicker.php:366-371`](../../../vendor/filament/forms/src/Components/DateTimePicker.php)), the wrapper [select.md records](select.md#the-js-control-has-no-loading-placeholder).
+`loadingPlaceholder()` belongs to the family too, because Filament wraps only the `native(false)` control in its loading placeholder ([`DateTimePicker.php`](../../../vendor/filament/forms/src/Components/DateTimePicker.php)), the wrapper [select.md records](select.md#the-js-control-has-no-loading-placeholder).
 
 What exists: the flags, the formats, the bounds and the steps, everything the panel reads from PHP.
 What is missing: the calendar itself, a Stimulus controller and a panel template, with `isNative()` choosing between the two markup branches as Filament's `toEmbeddedHtml()` does.

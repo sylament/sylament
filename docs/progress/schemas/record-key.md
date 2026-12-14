@@ -70,8 +70,8 @@ They are the same function by construction: a reader normalises its row's values
 
 The normalisation is where a hand-rolled copy would go wrong, and the rule is **one rule, not a table of special cases**: every value the row hands back still raw is run through its field's own DBAL type, once, before it is printed.
 Which values are raw is the hydrator's answer, and **no hydrator converts every key column and the hydrators disagree about which ones they do**.
-The scalar hydrator converts *none* — an aliased select is `isScalar`, and `AbstractHydrator::gatherScalarRow()` skips both the DBAL type and `enumType` for those under a documented `// WARNING: BC break!` decision (`vendor/doctrine/orm/src/Internal/Hydration/AbstractHydrator.php:856-863`).
-The array hydrator converts a *field path* but not an `IDENTITY()` expression, which `SqlWalker` registers as a plain `'string'` (`vendor/doctrine/orm/src/Query/SqlWalker.php:1388`, against `:1324` for a field path).
+The scalar hydrator converts *none* — an aliased select is `isScalar`, and `AbstractHydrator::gatherScalarRow()` skips both the DBAL type and `enumType` for those under a documented `// WARNING: BC break!` decision (`vendor/doctrine/orm/src/Internal/Hydration/AbstractHydrator.php`).
+The array hydrator converts a *field path* but not an `IDENTITY()` expression, which `SqlWalker` registers as a plain `'string'` (`SqlWalker::walkSelectExpression()` in `vendor/doctrine/orm/src/Query/SqlWalker.php`, against its field-path arm).
 So an association whose target is keyed through a converting DBAL type, reached through `IDENTITY()`, arrives raw under **both** hydrations, a `BackedEnum` arrives as an *instance* under the array hydrator and as its **backing value** under the scalar one, and converting only the association arm of a scalar row mints a different string on the row side than the record side mints.
 So `keyOf()`, over a scalar row, converts every value, and `keyOfHydrated()`, over an array row, converts the association halves alone ([the second reader](#a-hydrated-row-is-keyed-without-reading-its-fields-a-second-time)).
 A value the hydrator already built into an **object** is the one thing left alone, and it needs nothing: the printable rule unwraps a `BackedEnum` to its backing value and a `Stringable` to its string, which is exactly what the record side does with the same object.
@@ -227,7 +227,7 @@ An identifier association resolves to [exactly one join column](#an-identifier-a
 
 `WHERE inner = outer` between two aliases of the same entity is legal DQL and compiles to a comparison of their **first** identifier columns alone — no exception, no warning, and rows that are not the same record come back.
 Executed against a scalar pair inside a correlated subselect it returned two rows where one was right.
-Doctrine's parser resolves an identification variable in a comparison to a single-column expression (`vendor/doctrine/orm/src/Query/Parser.php:736`), and what it emits is valid SQL, so nothing downstream can catch it.
+Doctrine's parser resolves an identification variable in a comparison to a single-column expression (`vendor/doctrine/orm/src/Query/Parser.php`, where `$class->identifier[0]` fills the path field), and what it emits is valid SQL, so nothing downstream can catch it.
 
 `MEMBER OF` fails the same way from the other end: `outer MEMBER OF alias.<collection>` compares every inverse join column of the association against the target's **first** identifier column, and returns nothing at all.
 

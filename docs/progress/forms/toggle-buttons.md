@@ -237,17 +237,17 @@ Nothing strips or rewrites them — silently discarding the caller's content wou
 
 ### A single, non-required field's inputs carry `aria-invalid` where Filament's deselectable buttons carry none
 
-Filament spreads the field's `aria-describedby` from `getAccessibilityAttributes()` on every input, button and container, and its `aria-invalid` on the inputs of its checkbox and radio arms, leaving the deselectable arm's buttons unmarked (`ToggleButtons.php:118-119`, `:255-256`: `$isToggleButton ? null : …`).
-It marks the container `aria-invalid` only in the single-required arm, which is also the `radiogroup` one, and `aria-required="true"` there while the field is enabled (`:133-137`, `:264-268`); every other container is a `role="group"` carrying neither.
+Filament spreads the field's `aria-describedby` from `getAccessibilityAttributes()` on every input, button and container, and its `aria-invalid` on the inputs of its checkbox and radio arms, leaving the deselectable arm's buttons unmarked (`ToggleButtons::toEmbeddedHtml()` and `toGroupedEmbeddedHtml()`: `$isToggleButton ? null : …`).
+It marks the container `aria-invalid` only in the single-required arm, which is also the `radiogroup` one, and `aria-required="true"` there while the field is enabled (in both of those methods); every other container is a `role="group"` carrying neither.
 Neither tree emits a `fi-valid` / `fi-invalid` class pair, and vendor's `toggle-buttons.css` has no invalid arm (the buttons carry a colour, not a ring).
 
-The port gives the container the same three attributes under the same gates, in both trees, and its `aria-labelledby` only while the field has a label, as Filament's `filled($this->getLabel())` gates it (`:135`, `:266`), and spreads the whole pair on every input it renders, its `aria-invalid` being the attribute the port's other option fields emit in place of their vendor class pair ([`Radio`](radio.md#the-option-inputs-drop-the-fi-valid--fi-invalid-class-pair-and-radiocss-keys-off-aria-invalid)); no stylesheet keys off it.
+The port gives the container the same three attributes under the same gates, in both trees, and its `aria-labelledby` only while the field has a label, as Filament's `filled($this->getLabel())` gates it, and spreads the whole pair on every input it renders, its `aria-invalid` being the attribute the port's other option fields emit in place of their vendor class pair ([`Radio`](radio.md#the-option-inputs-drop-the-fi-valid--fi-invalid-class-pair-and-radiocss-keys-off-aria-invalid)); no stylesheet keys off it.
 A single, non-required field renders as radios here, because the [deselectable arm](#a-non-required-single-choice-renders-as-deselectable-toggle-buttons) is not built, so its inputs carry `aria-invalid` where Filament's buttons carry none, and its container stays a `role="radiogroup"` around those radios where Filament's, holding buttons, is a `group`; like Filament's, it carries no `aria-invalid` or `aria-required`.
 
 ### The extra input attributes win where Filament's lose by going last
 
 Vendor's `ToggleButtons` is the one field composing this trait that never merges the two attribute sets.
-It prints its own attributes as literal markup and appends `$extraInputAttributeBag->toHtml()` after them ([`:195`](../../../vendor/filament/forms/src/Components/ToggleButtons.php), and again in the grouped tree at `:326`), and HTML duplicate-attribute parsing is **first**-wins — so in Filament the field's own `id`, `type` and `value` beat anything `extraInputAttributes()` sets, and an author trying to override one is silently ignored.
+It prints its own attributes as literal markup and appends `$extraInputAttributeBag->toHtml()` after them ([`ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php), in `toEmbeddedHtml()` and again in `toGroupedEmbeddedHtml()`), and HTML duplicate-attribute parsing is **first**-wins — so in Filament the field's own `id`, `type` and `value` beat anything `extraInputAttributes()` sets, and an author trying to override one is silently ignored.
 Its `merge()`-based siblings (`TextInput`, `Textarea`, `Select`, `Radio`) give the extras the win instead.
 
 The port's templates put `component.getExtraInputAttributes` as the final `sy_attrs()` source, which is later-source-wins, so the **extras win** here as they do on every other field.
@@ -300,7 +300,7 @@ Widening back would only be right if Filament ever means the array arm as a per-
 
 ### The nested-recursive rules trait is dead API in Filament's own class
 
-`ToggleButtons` `use`s `Concerns\HasNestedRecursiveValidationRules` but does **not** implement `Contracts\HasNestedRecursiveValidationRules`, and both readers of that trait's output sit behind an `instanceof Contracts\HasNestedRecursiveValidationRules` check: [`CanBeValidated::dehydrateValidationRules()`](../../../vendor/filament/forms/src/Components/Concerns/CanBeValidated.php) (`:941`) before it adds the `{$statePath}.*` rules, and [`Field::wrapEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Field.php) (`:351`) before it reads their errors.
+`ToggleButtons` `use`s `Concerns\HasNestedRecursiveValidationRules` but does **not** implement `Contracts\HasNestedRecursiveValidationRules`, and both readers of that trait's output sit behind an `instanceof Contracts\HasNestedRecursiveValidationRules` check: [`CanBeValidated::dehydrateValidationRules()`](../../../vendor/filament/forms/src/Components/Concerns/CanBeValidated.php) (`dehydrateValidationRules()`) before it adds the `{$statePath}.*` rules, and [`Field::wrapEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Field.php) (`wrapEmbeddedHtml()`) before it reads their errors.
 Both checks are false for this class in Filament, so even in `multiple()` mode `nestedRecursiveRules()` configures nothing that is ever read.
 It looks like a vendor bug rather than a design.
 

@@ -81,6 +81,6 @@ Skipped permanently.
 
 ### The inactive-label rule is written as `&:not(.sy-active)`; vendor's selector is dead
 
-Vendor's `tabs.css:41` opens a `:not(.fi-active)` block *without* the `&`, which CSS nesting reads as a descendant selector, `.fi-tabs-item :not(.fi-active)`, so its hover/focus label colours apply to every non-active descendant of *any* item rather than to a non-active item.
+Vendor's `tabs.css` opens in `.fi-tabs-item` a `:not(.fi-active)` block *without* the `&`, which CSS nesting reads as a descendant selector, `.fi-tabs-item :not(.fi-active)`, so its hover/focus label colours apply to every non-active descendant of *any* item rather than to a non-active item.
 The port writes `&:not(.sy-active)`, the rule as intended.
 Everything else in the stylesheet is vendor's, prefix-rewritten; the active accent stays the literal `text-primary-700 dark:text-primary-400` because Filament defines no colour policy for tabs, so [the colour-policy layer](../../internals/styling.md#why-does-a-policy-pick-the-shade-instead-of-the-stylesheet) does not bind here.

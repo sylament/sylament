@@ -44,15 +44,15 @@ The render-hook pairs sit outside the blocks they bracket, so an override of a b
 ### The action-modal template only renders part of the full action modal
 
 The template passes Filament's whole binding list to `<twig:SylamentSupport:Modal>` except `alert`.
-Filament threads `alert` (`$action->isConfirmationRequired()`, `action-modal.blade.php:6,38`) through to the modal's `role="alertdialog"`; neither `CanOpenModal`'s template nor [`Modal/index.html.twig`](../../../packages/support/templates/components/Modal/index.html.twig) carries it (support's [`alert` row](../support/modal.md#the-remaining-filament-props-wait-on-their-first-consumer)).
+Filament threads `alert` (`$action->isConfirmationRequired()`, `action-modal.blade.php`) through to the modal's `role="alertdialog"`; neither `CanOpenModal`'s template nor [`Modal/index.html.twig`](../../../packages/support/templates/components/Modal/index.html.twig) carries it (support's [`alert` row](../support/modal.md#the-remaining-filament-props-wait-on-their-first-consumer)).
 The three slots render in Filament's order between their [render-hook positions](#the-action-modal-renders-filaments-six-render-hook-positions-under-its-hosts-class), with the schema arriving as a `schema` prop from [`Modals`](modals.md) rather than being resolved in-template.
 **Next step:** the support `Modal` takes an `alert` prop, and the template passes `isConfirmationRequired()` to it.
 
 ### `prepareModalAction()` drops Filament's table binding
 
-Filament's `prepareModalAction()` and `prepareModalActionGroup()` end with `->table($this->getTable())` (`vendor/filament/actions/src/Concerns/CanOpenModal.php:484`, `:497`), so a footer or modal action inherits its parent's table.
-The port's two methods bind the schema container, schema component, live component and record (and `prepareModalAction()` the parent action), but not the table (`packages/actions/src/Concerns/CanOpenModal.php:551-588`).
-Nothing blocks it: `BelongsToTable` gives `Action` its `table()` / `getTable()` pair ([`BelongsToTable.php`](../../../packages/actions/src/Concerns/BelongsToTable.php)), and tables already bind their record and toolbar actions to themselves ([`HasRecordActions.php:49`](../../../packages/tables/src/Table/Concerns/HasRecordActions.php)).
+Filament's `prepareModalAction()` and `prepareModalActionGroup()` end with `->table($this->getTable())` (`CanOpenModal::prepareModalAction()` and `prepareModalActionGroup()` in `vendor/filament/actions/src/Concerns/CanOpenModal.php`), so a footer or modal action inherits its parent's table.
+The port's two methods bind the schema container, schema component, live component and record (and `prepareModalAction()` the parent action), but not the table (`prepareModalAction()` and `prepareModalActionGroup()` in `packages/actions/src/Concerns/CanOpenModal.php`).
+Nothing blocks it: `BelongsToTable` gives `Action` its `table()` / `getTable()` pair ([`BelongsToTable.php`](../../../packages/actions/src/Concerns/BelongsToTable.php)), and tables already bind their record and toolbar actions to themselves ([`HasRecordActions.php`](../../../packages/tables/src/Table/Concerns/HasRecordActions.php)).
 
 ## Semantics
 
@@ -66,7 +66,7 @@ The built-in texts are catalogue messages: with no text of its own, `getModalDes
 
 ### The action modal renders Filament's six render-hook positions under its host's class
 
-[`ActionModal/index.html.twig`](../../../packages/actions/templates/components/ActionModal/index.html.twig) renders `actions::modal.custom-content.before` and `.after` around the custom content, `actions::modal.schema.before` and `.after` around the schema, and `actions::modal.custom-content-footer.before` and `.after` around the content footer, in Filament's order (`action-modal.blade.php:65-83`).
+[`ActionModal/index.html.twig`](../../../packages/actions/templates/components/ActionModal/index.html.twig) renders `actions::modal.custom-content.before` and `.after` around the custom content, `actions::modal.schema.before` and `.after` around the schema, and `actions::modal.custom-content-footer.before` and `.after` around the content footer, in Filament's order (`action-modal.blade.php`).
 The schema pair renders only when the modal has a schema, as Filament's renders only inside `mountedActionHasSchema()`.
 Each hook receives Filament's data, `['action' => $action]`, and the host's class as its scope, as Filament's modal view passes `static::class` from inside the host's Livewire view.
 A Twig component has no `static::class`, so [`Modals`](modals.md) reads the host's class through its `@internal` `getLiveComponentClass()` and hands it to `ActionModal` as the `renderHookScopes` prop, whose default `[]` leaves a modal rendered on its own with only the app-wide and panel hooks of the global scope.
@@ -85,9 +85,9 @@ A developer translates inside the markup with `|trans`, in the template a `Templ
 
 ### `modalWidth()` takes a string where Filament also takes an enum
 
-Filament types `modalWidth` as `Width | string | Closure | null` (`vendor/filament/actions/src/Concerns/CanOpenModal.php:82`); the port takes `string|Closure|null`.
+Filament types `modalWidth` as `Width | string | Closure | null` (`CanOpenModal::$modalWidth` in `vendor/filament/actions/src/Concerns/CanOpenModal.php`); the port takes `string|Closure|null`.
 Support's `Width` enum exists but the support `Modal` keys its width on the bare string, a back-fill [deferred there](../support/modal.md#the-default-width-is-md-not-sm).
-The defaults are Filament's: `Width::Medium` on confirmation and `Width::FourExtraLarge` otherwise (`:681-692`) become `'md'` and `'4xl'`, so a confirmation stays a small box and a form modal gets room for two columns.
+The defaults are Filament's: `Width::Medium` on confirmation and `Width::FourExtraLarge` otherwise (`getModalWidth()`) become `'md'` and `'4xl'`, so a confirmation stays a small box and a form modal gets room for two columns.
 
 ### The deprecated modal aliases are not ported
 
@@ -116,7 +116,7 @@ It is inert here, because the template declares every prop it reads, and it is t
 
 ### A client-side close unmounts the frame through a wrapper element
 
-Filament's modal carries `x-on:modal-closed`, which calls `$wire.unmountAction(…)` with `getParentActionsToCancelOnClose()` when the event's id is the modal's (`action-modal.blade.php:30-34,63`).
+Filament's modal carries `x-on:modal-closed`, which calls `$wire.unmountAction(…)` with `getParentActionsToCancelOnClose()` when the event's id is the modal's (`action-modal.blade.php`).
 The port wraps the support `Modal` in a `<div>` that binds the support controller's `sy:modal-dismissed` event to `live_action('unmountAction', { cancelParentActions: action.getParentActionsToCancelOnClose })`, so a client-side close (ESC, click-away, the close button, a `close()` action) unmounts that frame server-side, cancelling as far up the stack as the action asked, and the next live re-render does not resurrect a modal the user already closed.
 It is a wrapper rather than a binding on the component tag because a caller `data-action` would replace the dialog's own Stimulus wiring inside `attributes.defaults()`; the event bubbles from the dialog, so the wrapper catches it.
 Its id is name-scoped where the dialog's is index-scoped ([why](modals.md#a-frame-carries-two-identities-an-index-scoped-dialog-and-a-name-scoped-wrapper)).

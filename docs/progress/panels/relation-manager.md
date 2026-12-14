@@ -166,7 +166,7 @@ It is also Filament's own shape: `#[Locked] Model $ownerRecord` carries no scope
 
 ### The default active tab loads at post-mount, and the manager keeps no `mount()` of its own
 
-Filament loads it from `mount()` (`RelationManager.php:127-130`), which is safe there because Livewire populates a nested component's matching properties *before* `mount()` runs.
+Filament loads it from `mount()` (`RelationManager::mount()`), which is safe there because Livewire populates a nested component's matching properties *before* `mount()` runs.
 ux-twig-component is the other way round: [`ComponentFactory::mountFromObject()`](../../../vendor/symfony/ux-twig-component/src/ComponentFactory.php) invokes `mount()` first and only then assigns the mount data `mount()` did not consume, so anything the hook reads is still at its declared default.
 That matters for a manager: loading the default active tab **memoises the tab set**, so a `getTabs()` reading the owner key, or a registration property such as a `$tag` its registration sets, would build its tabs (and, through `modifyQueryWithActiveTab()`, scope the table) against values nobody set yet.
 
@@ -176,7 +176,7 @@ The manager is therefore left with no `mount()` at all: its two keys are assigne
 
 ### Lazy loading does not port, so the default properties are empty
 
-Filament's `getDefaultProperties()` carries exactly one entry, `lazy`, set when `isLazyLoaded()` from `CanBeLazyLoaded` answers true ([`RelationManager.php:353-362`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php)).
+Filament's `getDefaultProperties()` carries exactly one entry, `lazy`, set when `isLazyLoaded()` from `CanBeLazyLoaded` answers true ([`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php)).
 UX ships `loading: 'lazy'|'defer'`, but it defers the *render*, not the mount: the component is still created, mounted, dehydrated and checksummed on the first paint, and a not-yet-arrived child is absent from the client registry, so a dispatch aimed at it is dropped.
 The server-driven tab bar mounts exactly one manager at a time, so the arm buys nothing.
 The method ships answering `[]` because it is the seam a subclass overrides.

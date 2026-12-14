@@ -97,7 +97,7 @@ The parameter and the enum, which would put the field in the sidebar beside a to
 
 ### A result action is not described by its headings
 
-Filament gives each category heading and each result heading an id and sets every result action's `aria-describedby` to both ([`livewire/global-search.blade.php:113-131`, `:184-185`](../../../vendor/filament/filament/resources/views/livewire/global-search.blade.php)), so a screen reader reads an action's label with the category and the record it acts on.
+Filament gives each category heading and each result heading an id and sets every result action's `aria-describedby` to both ([`livewire/global-search.blade.php`](../../../vendor/filament/filament/resources/views/livewire/global-search.blade.php)), so a screen reader reads an action's label with the category and the record it acts on.
 The port's headings carry no id and its template renders each action through `sy_render_component(action)` as the result built it, so an action reads its own label alone.
 
 **Next step:** id the headings in the template and hand it the actions through a component method that clones each one with the two ids merged into its extra attributes, as Filament's `(clone $action)->extraAttributes()` does, since a template cannot clone an action.
@@ -112,21 +112,21 @@ Doing it that way is what makes the same indicator available to tables' search f
 
 ### Focus leaving the search does not close the results panel
 
-Filament's search root binds `x-on:focusout="focusLeft($event)"` ([`livewire/global-search.blade.php:32`](../../../vendor/filament/filament/resources/views/livewire/global-search.blade.php)), and `focusLeft()` dismisses the results once focus has moved to an element outside the component ([`resources/js/components/global-search.js:148-158`](../../../vendor/filament/filament/resources/js/components/global-search.js)), so tabbing out of the field or off the last result closes the panel.
-The port's [controller](../../../packages/panels/assets/src/controllers/global_search_controller.ts) closes only on a document `pointerdown` outside its element or on Escape (`connect()` at :78-102, `#onKeydown` and `#onPointerDown` at :241-260), so a keyboard user who tabs past the search leaves its results panel open over the page.
+Filament's search root binds `x-on:focusout="focusLeft($event)"` ([`livewire/global-search.blade.php`](../../../vendor/filament/filament/resources/views/livewire/global-search.blade.php)), and `focusLeft()` dismisses the results once focus has moved to an element outside the component ([`resources/js/components/global-search.js`](../../../vendor/filament/filament/resources/js/components/global-search.js)), so tabbing out of the field or off the last result closes the panel.
+The port's [controller](../../../packages/panels/assets/src/controllers/global_search_controller.ts) closes only on a document `pointerdown` outside its element or on Escape (`connect()`, `#onKeydown` and `#onPointerDown`), so a keyboard user who tabs past the search leaves its results panel open over the page.
 
 **Next step:** add a `focusout` action on the controller's element that closes the panel when the event's `relatedTarget` lies outside the element and, after a tick, `document.activeElement` does too, as `focusLeft()` checks both.
 
 ### Escape inside the results drops focus to the page
 
-Filament's `keydown()` handles Escape only while a term is typed, dismisses the results, and returns focus to the field when the key was pressed inside them ([`resources/js/components/global-search.js:179-189`](../../../vendor/filament/filament/resources/js/components/global-search.js)).
+Filament's `keydown()` handles Escape only while a term is typed, dismisses the results, and returns focus to the field when the key was pressed inside them ([`resources/js/components/global-search.js`](../../../vendor/filament/filament/resources/js/components/global-search.js)).
 The port's document `#onKeydown` closes the panel on every Escape and moves focus nowhere ([controller](../../../packages/panels/assets/src/controllers/global_search_controller.ts)), so a keyboard user who presses Escape on a focused result is left on a hidden element and focus falls to the page, though the field's instructions promise Escape closes the results.
 
 **Next step:** in `#onKeydown`, return unless a term is typed, note whether the event target lies inside the results panel before `close()`, and focus the input after closing when it did.
 
 ### Down arrow on a closed panel does not reopen it
 
-Filament's Down arrow in the field reopens a dismissed panel for the typed term and then focuses its first result ([`resources/js/components/global-search.js:192-213`](../../../vendor/filament/filament/resources/js/components/global-search.js)).
+Filament's Down arrow in the field reopens a dismissed panel for the typed term and then focuses its first result ([`resources/js/components/global-search.js`](../../../vendor/filament/filament/resources/js/components/global-search.js)).
 The port's `focusFirstResult()` focuses the first result only while the panel shows ([controller](../../../packages/panels/assets/src/controllers/global_search_controller.ts)), so after Escape or a click outside, Down does nothing until the user types again, though the instructions say Down browses the results.
 
 **Next step:** when the panel is hidden, a term is typed and the rendered results are current, clear the dismissed flag, unhide the panel, announce its `data-message`, and then focus the first result.

@@ -253,7 +253,7 @@ Both are inventions rather than translations, and `autosize()` overrides both ra
 
 ### The JS select skin is Filament's, on the ported control's container
 
-Vendor's JS-select rules (`support/…/input/select.css:23-154`) are nested under `.fi-select-input` and address the DOM Filament's own select utility builds.
+Vendor's JS-select rules (`support/…/input/select.css`'s `.fi-select-input` block) are nested under `.fi-select-input` and address the DOM Filament's own select utility builds.
 Ours address the DOM [our port of that utility](select.md#nativefalse-switches-to-the-js-control) builds, so the port is a transcription rather than a mapping — one rule for one rule, renamed onto the container class the engine inserts beside the hidden `<select>`:
 
 | Vendor rule | Ours | The element |

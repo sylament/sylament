@@ -24,8 +24,8 @@ The tables `CheckboxColumn`, `TextInputColumn` and `SelectColumn` compose it too
 
 ### The input attribute setter registers a repeated array twice
 
-Filament's `extraInputAttributes()` returns early under `merge: true` when the array it is given is strictly equal to one already registered ([`HasExtraInputAttributes.php:25`](../../../vendor/filament/forms/src/Components/Concerns/HasExtraInputAttributes.php)), so an identical array merged twice renders once.
-The port's setter appends every merged registration ([`HasExtraInputAttributes.php:20`](../../../packages/forms/src/Components/Concerns/HasExtraInputAttributes.php)), so a repeated array's class tokens appear twice on the control, the same gap support's trait carries ([has-extra-attributes.md](../support/has-extra-attributes.md#merging-the-same-array-twice-registers-it-twice)).
+Filament's `extraInputAttributes()` returns early under `merge: true` when the array it is given is strictly equal to one already registered ([`HasExtraInputAttributes.php`](../../../vendor/filament/forms/src/Components/Concerns/HasExtraInputAttributes.php)), so an identical array merged twice renders once.
+The port's setter appends every merged registration ([`HasExtraInputAttributes.php`](../../../packages/forms/src/Components/Concerns/HasExtraInputAttributes.php)), so a repeated array's class tokens appear twice on the control, the same gap support's trait carries ([has-extra-attributes.md](../support/has-extra-attributes.md#merging-the-same-array-twice-registers-it-twice)).
 **Next step:** return early when `is_array($attributes)` and `in_array($attributes, $this->extraInputAttributes, true)`, and pin a repeated-array merge.
 
 ## Semantics

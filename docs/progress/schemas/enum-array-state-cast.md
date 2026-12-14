@@ -35,12 +35,12 @@ The behaviour needs no guard of its own: [`wrap()`](../support/helpers.md) maps 
 
 ### An unresolvable element is dropped, and validation still sees it
 
-Filament's `get()` reduce runs each element through its composed `EnumStateCast` and returns the carry unchanged when that answers `null` ([`EnumArrayStateCast.php:43-45`](../../../vendor/filament/schemas/src/Components/StateCasts/EnumArrayStateCast.php)), so an element whose spelling matches no case is dropped, as the port drops it, and the result holds no `null` hole.
+Filament's `get()` reduce runs each element through its composed `EnumStateCast` and returns the carry unchanged when that answers `null` ([`EnumArrayStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/EnumArrayStateCast.php)), so an element whose spelling matches no case is dropped, as the port drops it, and the result holds no `null` hole.
 A drop is silent because the field's validation sees the **raw** state, where the unresolvable element is still present, so the payload is rejected at that gate rather than quietly accepted minus one element.
 
 ### The element body is the composed `EnumStateCast`
 
-Filament and the port both compose an `EnumStateCast` in a `protected` property and run every element of both directions through it ([`EnumArrayStateCast.php:11-20`](../../../vendor/filament/schemas/src/Components/StateCasts/EnumArrayStateCast.php)), so the scalar and the array cast cannot drift.
+Filament and the port both compose an `EnumStateCast` in a `protected` property and run every element of both directions through it ([`EnumArrayStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/EnumArrayStateCast.php)), so the scalar and the array cast cannot drift.
 The array cast therefore inherits the port's element cast's [case-scan resolution](enum-state-cast.md#tryfrom-is-replaced-by-a-scan-over-the-cases-string-spellings) and its [non-scalar guard](enum-state-cast.md#only-an-int-or-a-string-is-a-candidate-spelling).
 A blank element comes back from the element cast as `null`, which is the filter both casts apply before reindexing.
 
@@ -48,7 +48,7 @@ A blank element comes back from the element cast as `null`, which is the filter 
 
 ### The element cast is built with `new`, where Filament resolves it through the container
 
-Filament builds its element cast with `app(EnumStateCast::class, ['enum' => $enum])` (`EnumArrayStateCast.php:19`), so an application that rebinds `EnumStateCast` in Laravel's container changes the array cast's elements too.
+Filament builds its element cast with `app(EnumStateCast::class, ['enum' => $enum])` (`EnumArrayStateCast`'s constructor), so an application that rebinds `EnumStateCast` in Laravel's container changes the array cast's elements too.
 The port calls `new EnumStateCast($enum)`: the enum class is a runtime argument Symfony's container cannot pass to a service, and reaching the container from a value object is the service locator the port's first principle refuses.
 The fields build the array cast with `new` too ([`Select::getEnumDefaultStateCast()`](../../../packages/forms/src/Components/Select.php), `CheckboxList`'s and `ToggleButtons`'), where Filament resolves it with `app()`, so an application that wants other element behaviour subclasses `EnumArrayStateCast`, sets its own `$enumStateCast`, and reaches a field only by overriding that field's `getEnumDefaultStateCast()`; a `stateCast()` runs after the default casts and cannot replace it.
 

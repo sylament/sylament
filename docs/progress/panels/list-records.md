@@ -165,7 +165,7 @@ Filament deprecates `getTableQuery()` and `getPluralModelLabel()` on this page, 
 
 ### A modal's schema keeps the resource form's own column count
 
-Filament's resource pages force a two-column grid onto every modal schema they resolve: `ListRecords`, `EditRecord` and `ViewRecord` each build `$schema->hasCustomColumns() ? $schema : $schema->columns(2)` before handing it to the resource's `form()`, and the full-page `defaultForm()` does the same with an inline-labels arm (`vendor/filament/filament/src/Resources/Pages/ListRecords.php:104-105`, `EditRecord.php:314-316`, `ViewRecord.php:155`; the inline-labels arm `CreateRecord.php:328`, `EditRecord.php:383`).
+Filament's resource pages force a two-column grid onto every modal schema they resolve: `ListRecords`, `EditRecord` and `ViewRecord` each build `$schema->hasCustomColumns() ? $schema : $schema->columns(2)` before handing it to the resource's `form()`, and the full-page `defaultForm()` does the same with an inline-labels arm (`ListRecords::infolist()`, `EditRecord` and `ViewRecord` in `vendor/filament/filament/src/Resources/Pages/`; the inline-labels arm in `CreateRecord` and `EditRecord`).
 The port's resolvers pass the seeded schema through untouched — the list page's, which carries both actions on one arm, reads:
 
 ```php

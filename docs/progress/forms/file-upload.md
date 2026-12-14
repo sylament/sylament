@@ -133,20 +133,20 @@ FilePond's own `FilePond:loaded` event is not part of the Contract.
 
 ### FilePond speaks English in every locale
 
-Filament spreads FilePond's locale file for the application's locale, falling back to English, into `FilePond.create()` ([`file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) at `:193`), so FilePond's own labels, progress and error texts follow the locale.
+Filament spreads FilePond's locale file for the application's locale, falling back to English, into `FilePond.create()` ([`file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js), in its `FilePond.create()` call), so FilePond's own labels, progress and error texts follow the locale.
 The port configures no FilePond locale ([controller](../../../packages/forms/assets/src/controllers/file_upload_controller.ts)), so FilePond's built-in interface stays English unless a placeholder replaces its idle label.
 **Next step:** import FilePond's locale files in the controller and pass the one for the request's locale, falling back to English, as Filament's `locales[locale] ?? locales['en']` does.
 
 ### The browse input FilePond builds is not labelled by the field
 
-Filament's `file-upload.js` reads the field input's `aria-labelledby` before `FilePond.create()` replaces it, and once FilePond has built its browse input it copies that value onto `.filepond--browser` ([`file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) at `:190`, `:248-256`), so the input is named by the field's label.
+Filament's `file-upload.js` reads the field input's `aria-labelledby` before `FilePond.create()` replaces it, and once FilePond has built its browse input it copies that value onto `.filepond--browser` ([`file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js), in its `init()`), so the input is named by the field's label.
 The port's template renders `aria-labelledby` on the field's input ([FileUpload partial](../../../packages/forms/templates/partials/FileUpload/index.html.twig)), and the controller's `#applyAccessibility()` writes only `aria-describedby` and `aria-invalid` onto `.filepond--browser` ([controller](../../../packages/forms/assets/src/controllers/file_upload_controller.ts)), so a screen reader names the browse input by FilePond's drop label instead of the field's.
 
 **Next step:** read the field input's `aria-labelledby` before FilePond is created and set it on `.filepond--browser` in `#applyAccessibility()`, beside the two attributes it already writes.
 
 ### A disabled field still stores its uploads at dehydration
 
-Filament's `beforeStateDehydrated` hook returns before `saveUploadedFiles()` when the field is disabled ([`BaseFileUpload.php:128-134`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php)), so a disabled upload field writes nothing to its disk.
+Filament's `beforeStateDehydrated` hook returns before `saveUploadedFiles()` when the field is disabled ([`BaseFileUpload.php`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php)), so a disabled upload field writes nothing to its disk.
 The port's `callBeforeStateDehydrated()` calls `saveUploadedFiles()` unconditionally, and schemas runs every non-hidden component's hook whether or not it is disabled ([`Concerns/HasState.php`](../../../packages/schemas/src/Concerns/HasState.php)), so a temporary token in the raw state of a field disabled at submit, a conditional `disabled()` or a replayed token, is stored.
 `acceptUploadedFile()` already refuses a new upload on a disabled field, so the gap is the store pass alone.
 **Next step:** return early from the hook when `isDisabled()`, as Filament does, and pin a disabled field's token left unstored.
@@ -250,7 +250,7 @@ What reaches `server.process` after a transform is not a `File`, though.
 The transform plugin resolves its output as a `Blob` carrying a `name` and a `lastModified`, which FilePond types as `ActualFileObject` (`Blob & { name, lastModified }`) rather than `File` — so `#process()` wraps it into a real `File` before the seam, which attaches the upload through a `DataTransfer` and accepts nothing else.
 A field with no crop or resize configured hands over the browser's own `File` untouched, which is why a field with no transform never needs the wrap and a transformed one throws without it.
 
-`removeFile(id, { revert: true })` has two arms (`filepond.esm.js:4879-4934`) and both are already ours.
+`removeFile(id, { revert: true })` has two arms (`removeFile()` in `filepond.esm.js`) and both are already ours.
 A file uploaded in this session is a processed item, so FilePond calls `server.revert` — our `removeUploadedFile`, which drops the temporary file and its sidecar.
 A file loaded from the record is a `local` item, so it calls `server.remove` — our `deleteUploadedFile`, which disowns the state entry and leaves the stored file to the deleter closure, as a plain remove does.
 Editing a stored file is therefore a replace, not a copy.
@@ -308,7 +308,7 @@ Ours is [`file_upload_controller.ts`](../../../packages/forms/assets/src/control
 - **The controller's texts are Stimulus values**, filled from the catalogue as its entry lists them ([diverges](#the-user-facing-text-is-catalogue-messages)).
   `The file could not be uploaded.` is Filament's; `The file could not be removed.`, `The file could not be loaded.` and `The files could not be reordered.` are ours, because Filament's `revert`/`remove` never call FilePond's `error` at all, its `load` hands FilePond whatever body a failed response carries, and its `reorderfiles` handler `await`s the server inside an event listener nothing catches, a silent failure every time.
 
-Two shipped-type gaps are worked around in the file and will bite anyone upgrading FilePond: `initfile` is a real event (`filepond.esm.js:8842`) missing from the `FilePondEvent` union, and `maxFileSize`/`minFileSize` are `Type.INT` options declared `string`, so the controller passes the byte ceiling as a decimal string, which FilePond parses back to exactly that integer.
+Two shipped-type gaps are worked around in the file and will bite anyone upgrading FilePond: `initfile` is a real event (`initfile` in `filepond.esm.js`) missing from the `FilePondEvent` union, and `maxFileSize`/`minFileSize` are `Type.INT` options declared `string`, so the controller passes the byte ceiling as a decimal string, which FilePond parses back to exactly that integer.
 The `error` event's first argument is `{main, sub}` for a validation failure and `{type, code, body}` for a transport one, so the message is composed defensively rather than rendered as Filament's `undefined: undefined`.
 
 The following details in the same file are worth reading as a set, because each is a shape that reappears whenever a seam call or a FilePond option is added.
@@ -320,7 +320,7 @@ The two `void` seam calls carry rejection arms: a failed `reorderUploadedFiles` 
 ### The field's description reaches FilePond's browse input through a Stimulus value
 
 FilePond replaces the field's `<input type="file">` with a browse input of its own, so the attributes a template puts on the field's input never reach the control a user operates.
-Filament renders `aria-describedby` and `aria-invalid` from `getAccessibilityAttributes()`, its extra input attributes winning, on a hidden `data-field-accessibility` element beside the component, which `field-accessibility.js` watches with a `MutationObserver` and copies onto `.filepond--browser`, and the description onto the `.filepond--label-action` Browse link (`FileUpload.php:911-926`, `file-upload.js:243-286`).
+Filament renders `aria-describedby` and `aria-invalid` from `getAccessibilityAttributes()`, its extra input attributes winning, on a hidden `data-field-accessibility` element beside the component, which `field-accessibility.js` watches with a `MutationObserver` and copies onto `.filepond--browser`, and the description onto the `.filepond--label-action` Browse link (`FileUpload::toEmbeddedHtml()`, `file-upload.js`'s accessibility observer).
 The port hands the same pair, the extra input attributes winning likewise, to the controller as its `accessibility` value on the morphed root, and the controller writes it onto the same two elements in FilePond's `oninit` and on every `accessibilityValueChanged()`, as `disabled` reaches the pond through its value ([semantics](#the-dom-contract-is-the-controllers-only-input)).
 Filament's `data-preserve-filepond-description` arm prepends a description FilePond set on its browse input; FilePond sets none, so the port has nothing to keep.
 
@@ -549,7 +549,7 @@ The transform plugin's own rename-on-type-change (its `ExtensionMap`) is never r
 ### The editor reads the dimension-fixed SVG, not the original
 
 `#fixImageDimensions()` exists to give Cropper something to measure: an SVG sized only by its `viewBox` has an intrinsic ratio and no intrinsic size, so the function rewrites the markup with `width`/`height` in `pt` taken from the viewBox and hands the rewritten copy on.
-Filament then reads the **original** into the `FileReader` that feeds the editor (`file-upload.js:964`), so the copy reaches only `editingFile`, the file the save is named and typed after — the rewrite never touches what the user sees.
+Filament then reads the **original** into the `FileReader` that feeds the editor (`file-upload.js`'s editor callback), so the copy reaches only `editingFile`, the file the save is named and typed after — the rewrite never touches what the user sees.
 Cropper is left measuring the browser's fallback for a ratio-only replaced element: 300×150 shrunk to the ratio.
 Ours reads the fixed copy instead, so a viewBox-only SVG opens at its viewBox size and the crop box is dragged over the dimensions the saved file will have.
 The function itself ports verbatim, its `pt` unit and its three-spelling `viewBox` probe included.
@@ -581,7 +581,7 @@ Cropper.js's stylesheet is the second generated vendor sheet: `scope-vendor-css.
 ### The download and open action anchors are the port's own
 
 The two action anchors are ours (`sy-fo-file-upload-download-action` / `-open-action` with an inner `-icon` span) rather than vendor's `filepond--download-icon` / `filepond--open-icon`: our JS builds those anchors, so there is no vendor class to select at all — [the third-party-library rule](../../internals/styling.md#why-is-a-third-party-library-styled-under-a-sylament-class)'s second branch has nothing to reach here.
-Their mask-image payloads are copied verbatim from vendor (`file-upload.css:96-97, 106-107`), which is why the download glyph is a Feather arrow and the open glyph a Heroicons external-link rather than a matched pair; both are MIT and the layout/mask split onto two elements is the port's own, so the anchor carries the box and the span carries the mask.
+Their mask-image payloads are copied verbatim from vendor (`file-upload.css`'s `.filepond--download-icon` and `.filepond--open-icon`), which is why the download glyph is a Feather arrow and the open glyph a Heroicons external-link rather than a matched pair; both are MIT and the layout/mask split onto two elements is the port's own, so the anchor carries the box and the span carries the mask.
 
 ### The drop label keeps one `!important`, the opacity FilePond writes inline
 

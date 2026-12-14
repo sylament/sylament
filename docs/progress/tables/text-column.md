@@ -60,7 +60,7 @@ Everything [`Column`](column.md) carries, from the name and the record binding t
 | [`wrap()`](../../../packages/support/src/Components/Concerns/CanWrap.php) | [`CanWrap`](../../../vendor/filament/support/src/Concerns/CanWrap.php) | done | — | [diverges](#a-lists-ul-always-sits-inside-the-outer-div) |
 | [`copyable()` / `copyableState()` / `copyMessage()` / `copyMessageDuration()`](../../../packages/support/src/Components/Concerns/CanBeCopied.php) + [the control the partial renders](../../../packages/tables/templates/partials/TextColumn/index.html.twig) | [`CanBeCopied`](../../../vendor/filament/support/src/Concerns/CanBeCopied.php), [`TextColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | done | — | [copyable.md](../support/copyable.md) · [semantics](#the-copy-target-is-the-content-element-and-the-badge-pill-when-there-is-one) |
 | [Lists — `bulleted()`, `listWithLineBreaks()`, `limitList()`, `expandableLimitedList()`, `getStateOverListLimitCount()`](../../../packages/tables/src/Columns/TextColumn.php) + [`limited_list_controller.ts`](../../../packages/tables/assets/src/controllers/limited_list_controller.ts) | [`TextColumn.php`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | done | — | [semantics](#getstateitems-is-the-cells-value-list) · [diverges](#the-expand-toggles-render-only-where-there-is-something-to-expand) · [semantics](#the-collapsed-join-is-filaments-default-not-a-simplification) |
-| The standalone copy item's name, `components.copyable.label` (*Copy {label}*) over the item's text | [`TextColumn.php:435-438`](../../../vendor/filament/tables/src/Columns/TextColumn.php), `:468` | todo | — | [detail](#a-standalone-copy-item-is-named-by-its-text-where-filament-names-it-copy-label) |
+| The standalone copy item's name, `components.copyable.label` (*Copy {label}*) over the item's text | [`TextColumn.php`](../../../vendor/filament/tables/src/Columns/TextColumn.php), in `toEmbeddedHtml()` | todo | — | [detail](#a-standalone-copy-item-is-named-by-its-text-where-filament-names-it-copy-label) |
 | [`rowIndex()`](../../../packages/tables/src/Columns/TextColumn.php) | [`TextColumn::rowIndex()`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | done | — | [column.md](column.md) · [diverges](#rowindex-refuses-a-cell-with-no-row-loop-rather-than-numbering-it-null) |
 | [`text-column.css`](../../../packages/tables/assets/src/styles/components/text-column.css) | [`columns/text.css`](../../../vendor/filament/tables/resources/css/columns/text.css) | done | — | [diverges](#a-lists-ul-always-sits-inside-the-outer-div) · [diverges](#the-icons-gap-is-a-margin-because-the-line-clamp-owns-the-items-display) · [diverges](color-column.md#the-stacked-on-mobile-rule-has-nothing-to-select) |
 
@@ -80,13 +80,13 @@ Each block wraps its region inside the region's condition.
 
 ### A standalone copy item is named by its text, where Filament names it `Copy {label}`
 
-Filament binds `aria-label` to `filament::components/copyable.label` while a copyable item is standalone (`isStandalone`, no interactive ancestor), with the item's formatted state as `label`, a `Markup` one stripped and entity-decoded (`TextColumn.php:435-438`, `:468`), so a screen reader hears *Copy Acme* rather than *Acme*.
+Filament binds `aria-label` to `filament::components/copyable.label` while a copyable item is standalone (`isStandalone`, no interactive ancestor), with the item's formatted state as `label`, a `Markup` one stripped and entity-decoded (`TextColumn::toEmbeddedHtml()`), so a screen reader hears *Copy Acme* rather than *Acme*.
 The port's copy control takes `role="button"` and names itself from the item's text ([copyable.md](../support/copyable.md#a-contentless-copy-control-owes-its-own-aria-label)), so it announces the value without the verb.
 Next step: render the same `aria-label` on a standalone copy item, from the formatted state read through `sy_plain_text`, and pin it.
 
 ### Dates and relative times read in English only
 
-The date family and `since()` print English month, day and relative-time words in every locale, where Filament's follow the application's (`CanFormatState.php:76`, `:134`; the comparison is [the divergence](#the-date-family-formats-through-datetimeimmutable-so-only-english-reads-right)), and a `Range` summarizer's date range ([summarizer.md](summarizer.md)) and a date group's title ([grouping.md](grouping.md)) share the gap.
+The date family and `since()` print English month, day and relative-time words in every locale, where Filament's follow the application's (`CanFormatState::date()` and `since()`; the comparison is [the divergence](#the-date-family-formats-through-datetimeimmutable-so-only-english-reads-right)), and a `Range` summarizer's date range ([summarizer.md](summarizer.md)) and a date group's title ([grouping.md](grouping.md)) share the gap.
 **Next step:** choose the formatting engine, `IntlDateFormatter` behind a converter from `date()` letters, or Carbon behind the formatting seam, which reverses the divergence's "Carbon is not adopted" and needs a dependency grant, and replace `format()` and `diff_for_humans()` with it.
 
 ### The `iso*` family waits on locale-aware formatting, and only on that
@@ -198,7 +198,7 @@ The tooltip rides the same element when both are set, as one `title`.
 ### `getStateItems()` is the cell's value list
 
 `getStateItems()` is `getFormattedState()`'s per-item successor.
-A non-array `Traversable` state, a Doctrine `Collection` or an `ArrayIterator`, is materialized with `iterator_to_array()` first, the same unwrap Filament's own `toEmbeddedHtml()` runs before its `Arr::wrap()` (`$state instanceof Collection`, [`TextColumn.php:290-292`](../../../vendor/filament/tables/src/Columns/TextColumn.php)).
+A non-array `Traversable` state, a Doctrine `Collection` or an `ArrayIterator`, is materialized with `iterator_to_array()` first, the same unwrap Filament's own `toEmbeddedHtml()` runs before its `Arr::wrap()` (`$state instanceof Collection`, [`TextColumn.php`](../../../vendor/filament/tables/src/Columns/TextColumn.php)).
 [`wrap()`](../support/helpers.md) itself only spreads arrays and leaves anything else, a `Traversable` included, as one item, so this unwrap has to run first; only then does `wrap($state)` turn a scalar into one item and leave an array, native or just materialized, as many.
 
 Three steps then run, in Filament's order.
@@ -218,7 +218,7 @@ Badging a multi-value column is what turns per-value colouring back on.
 
 ### The collapsed join is Filament's default, not a simplification
 
-A multi-value state collapses to a single comma-joined item by default ([`TextColumn.php:384-399`](../../../vendor/filament/tables/src/Columns/TextColumn.php)); `listWithLineBreaks()` keeps the items as separate lines, `bulleted()` renders them as a `<ul>` with markers, and `limitList()` / `expandableLimitedList()` truncate the set with an expand trigger.
+A multi-value state collapses to a single comma-joined item by default ([`TextColumn.php`](../../../vendor/filament/tables/src/Columns/TextColumn.php)); `listWithLineBreaks()` keeps the items as separate lines, `bulleted()` renders them as a `<ul>` with markers, and `limitList()` / `expandableLimitedList()` truncate the set with an expand trigger.
 The default is the one a reader mistakes for a missing feature.
 
 A `TextColumn` over `['symfony', 'forms']` renders `symfony, forms` in Filament because `toEmbeddedHtml()` reduces the column's state to one item per list entry *before* any item reaches `formatState()`, so the array `formatState()` itself coerces to JSON is always a single item's own value (a JSON column, say), never the column's whole list.
@@ -312,7 +312,7 @@ A Twig template has no such preamble: it reads `component.x` per value, and anyt
 
 Filament's `toEmbeddedHtml()` has two single-element paths.
 `canRenderOptimized()` sends a single plain value with no bullets, line breaks, icon, tooltip, copy control, weight, font family, line clamp, size, description, wrap or extra attributes to `toOptimizedHtml()`, which emits one `div.fi-ta-text.fi-ta-text-item`; its `hasBulleted()`, `hasListWithLineBreaks()` and `hasSize()` predicates exist only to feed that test.
-Past it, a cell holding a single value with no descriptions, no bullets and no line clamp merges the item element's attributes onto the outer `div` ([`TextColumn.php:513-533`](../../../vendor/filament/tables/src/Columns/TextColumn.php)), falling back to the two-element shape otherwise.
+Past it, a cell holding a single value with no descriptions, no bullets and no line clamp merges the item element's attributes onto the outer `div` ([`TextColumn.php`](../../../vendor/filament/tables/src/Columns/TextColumn.php)), falling back to the two-element shape otherwise.
 The port always splits: `div.sy.sy-ta-text` wrapping one `span.sy-ta-text-item` per value, whatever the cell holds, so neither path nor the three predicates is ported.
 
 It costs one span per cell.
@@ -332,7 +332,7 @@ Filament's compound `:not(.fi-ta-text-has-badges.fi-ta-text-has-line-breaks)` gu
 
 ### A badged icon goes through the `Badge`'s own props, and loses `iconColor()` doing it
 
-Filament builds the badge span by hand inside `toEmbeddedHtml()`, as the item's content attributes ([`TextColumn.php:463-502`](../../../vendor/filament/tables/src/Columns/TextColumn.php)), and encloses `iconBefore` / content / `iconAfter` within it, so the icon it renders for the plain case is the same markup it drops inside the pill, colour attributes and all.
+Filament builds the badge span by hand inside `toEmbeddedHtml()`, as the item's content attributes ([`TextColumn.php`](../../../vendor/filament/tables/src/Columns/TextColumn.php)), and encloses `iconBefore` / content / `iconAfter` within it, so the icon it renders for the plain case is the same markup it drops inside the pill, colour attributes and all.
 The port renders badges through the real [`Badge`](../support/badge.md) component instead, so the badged branch passes `icon`, `iconSize` and `iconPosition` to its props and lets it place the icon beside its own label container.
 Structure matches Filament exactly; one thing does not survive the handoff.
 

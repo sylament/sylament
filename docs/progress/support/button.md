@@ -65,7 +65,7 @@ They are static markup and need no interactivity layer.
   Filament binds an Alpine mousetrap shortcut; the port has no shared key-binding controller for the button to use.
 - **Loading and form processing.**
   The loading indicator, its `wire:target` plumbing and the `filamentFormButton` form-processing behaviour have no counterpart in the template.
-  Vendor's `.fi-btn.fi-processing:enabled { cursor-wait opacity-70 }` ([`button.css:35-37`](../../../vendor/filament/support/resources/css/components/button.css)) is not ported, because Alpine sets `fi-processing` from that behaviour (`x-bind:class="{ 'fi-processing': isProcessing }"`) and nothing in the port emits `sy-processing`; it lands in the change that first emits the class.
+  Vendor's `.fi-btn.fi-processing:enabled { cursor-wait opacity-70 }` ([`button.css`](../../../vendor/filament/support/resources/css/components/button.css)) is not ported, because Alpine sets `fi-processing` from that behaviour (`x-bind:class="{ 'fi-processing': isProcessing }"`) and nothing in the port emits `sy-processing`; it lands in the change that first emits the class.
 
 ## Semantics
 

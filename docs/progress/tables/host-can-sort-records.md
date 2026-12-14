@@ -91,7 +91,7 @@ Permanent: an ignored request is recoverable (the user clicks again), a trusted-
 ### The two `updated*` hooks fold into `sortTable()`
 
 Filament's `updatedTableSort()` and `updatedTableSortDirection()` persist the sort to the session and reset the page, and Livewire calls them for a *property write*.
-`$tableSort` is not writable here, so `sortTable()` is the only runtime writer and does both itself: `persistTableSortInSession()` and `$this->tablePage = 1` ([`CanSortRecords.php:96`](../../../packages/tables/src/Concerns/CanSortRecords.php)).
+`$tableSort` is not writable here, so `sortTable()` is the only runtime writer and does both itself: `persistTableSortInSession()` and `$this->tablePage = 1` ([`CanSortRecords.php`](../../../packages/tables/src/Concerns/CanSortRecords.php)).
 
 ### A default-sort closure's replacement builder reaches the caller, where Filament's is discarded
 

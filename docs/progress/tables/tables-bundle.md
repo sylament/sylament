@@ -54,7 +54,7 @@ Each new alias needs its default glyph in [the fixture icon set](../../../tests/
 
 ### `FILTER_INDICATORS` waits for Filament's indicator data
 
-Filament's `tables::filter.indicators` replaces the active filters' indicators when a hook fills it, and hands the hook `filterIndicators`, the list of `Indicator` objects (`HasFilterIndicators.php` at `:66-70`).
+Filament's `tables::filter.indicators` replaces the active filters' indicators when a hook fills it, and hands the hook `filterIndicators`, the list of `Indicator` objects (`generateFilterIndicatorsHtml()` in `HasFilterIndicators.php`).
 The port's `getFilterIndicators()` yields [carriers](indicator.md) pairing each `Indicator` with the live action that removes it, so a hook ported as it is would receive data of another shape than a hook written for Filament reads, and the constant is not in the class.
 **Next step:** hand the hook the carriers' `Indicator` objects under `filterIndicators`, render it in place of `table_filter_indicators` when it fills, and add the constant.
 

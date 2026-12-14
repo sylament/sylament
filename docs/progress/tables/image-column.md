@@ -59,7 +59,7 @@ Each block wraps its region inside the region's condition.
 
 ### Merging the same img-attribute array twice registers it twice
 
-Filament's `extraImgAttributes($attributes, merge: true)` returns early when `$attributes` is an array strictly equal to one already in the list ([`ImageColumn.php`](../../../vendor/filament/tables/src/Columns/ImageColumn.php) at `:331`), and appends every closure registration.
+Filament's `extraImgAttributes($attributes, merge: true)` returns early when `$attributes` is an array strictly equal to one already in the list ([`ImageColumn.php`](../../../vendor/filament/tables/src/Columns/ImageColumn.php), in `extraImgAttributes()`), and appends every closure registration.
 The port appends unconditionally, as support's `extraAttributes()` does ([has-extra-attributes.md](../support/has-extra-attributes.md#merging-the-same-array-twice-registers-it-twice)): replacing, merging and evaluating entries all work, and only the array check is missing.
 
 ## Semantics

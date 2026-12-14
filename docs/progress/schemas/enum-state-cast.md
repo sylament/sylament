@@ -27,8 +27,8 @@ owns:
 
 ### `set()` passes a value that is no case through, where Filament answers `null`
 
-Filament's `set()` resolves its input through `get()` first and answers `null` when no case matches, so only the string spelling of a case's backing value leaves the dehydrate direction ([`EnumStateCast.php:44-53`](../../../vendor/filament/schemas/src/Components/StateCasts/EnumStateCast.php)).
-The port's `set()` unwraps a `BackedEnum` and returns anything else untouched ([`EnumStateCast.php:48-55`](../../../packages/schemas/src/State/Casts/EnumStateCast.php)), so a raw string, an int or an array that names no case is written as it arrived.
+Filament's `set()` resolves its input through `get()` first and answers `null` when no case matches, so only the string spelling of a case's backing value leaves the dehydrate direction ([`EnumStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/EnumStateCast.php)).
+The port's `set()` unwraps a `BackedEnum` and returns anything else untouched ([`EnumStateCast.php`](../../../packages/schemas/src/State/Casts/EnumStateCast.php)), so a raw string, an int or an array that names no case is written as it arrived.
 The array cast inherits the gap: [`EnumArrayStateCast`](enum-array-state-cast.md) drops a non-scalar element but keeps a scalar that names no case, where Filament's drops every element its element cast answers `null` for.
 Next step: resolve through `get()` as Filament does, so a case's spelling is normalised and anything else answers `null`, and pin both casts' miss with a test.
 
@@ -73,7 +73,7 @@ Reverses only if PHP grows a total, backing-type-agnostic lookup.
 
 ### Only an int or a string is a candidate spelling
 
-Filament turns a `Stringable` into its string and then, as the port does, returns `null` for anything that is not an int or a string before it calls `tryFrom()` ([`EnumStateCast.php:29-35`](../../../vendor/filament/schemas/src/Components/StateCasts/EnumStateCast.php)).
+Filament turns a `Stringable` into its string and then, as the port does, returns `null` for anything that is not an int or a string before it calls `tryFrom()` ([`EnumStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/EnumStateCast.php)).
 The port guards on `is_int()` and `is_string()` alone, so a `Stringable` resolves to no case where Filament resolves its string.
 A request never delivers a `Stringable`: it reaches the cast only from PHP code, as a value object an application set itself.
 `null` is the honest answer: the field's own validation sees the untouched raw state and rejects the payload there.

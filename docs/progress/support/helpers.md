@@ -77,7 +77,7 @@ A render given extra context, merged over the template's own, is never remembere
 ### `sy_plain_text` reads a `Markup` as the text Filament's decode gives, and leaves a string alone
 
 A `Markup` becomes `html_entity_decode(strip_tags(…), ENT_QUOTES | ENT_HTML5)` in its own charset, a plain string comes back unchanged, and the result is never `Markup`, so the sink escapes it once: `Markup('<b>Tom</b> &amp; &lt;i&gt;Jerry')` reads `Tom & <i>Jerry` and renders as that text.
-A string is left alone because it is text already, so an `&amp;` in it is what its author wrote, as Filament's tabs decode only an `Htmlable` (`Tabs.php:497`).
+A string is left alone because it is text already, so an `&amp;` in it is what its author wrote, as Filament's tabs decode only an `Htmlable` (`Tabs::toEmbeddedHtml()`).
 Templates reach for it wherever a `Markup` becomes a message argument, or an accessible name Filament decodes or escapes with `doubleEncode: false`; where Filament only strips tags (ToggleButtons' hidden labels, the table's `aria-label`) the template keeps `striptags`, and a PHP site inlines the same expression, as [`Repeater`](../../../packages/forms/src/Components/Repeater.php) does for an item label.
 
 ### An icon name holding a slash renders an image
@@ -105,7 +105,7 @@ Keep it that way: a helper that needs a service belongs on the service, as `get_
 ### `get_component_color_classes()` is the string arm of `sy_color_attributes()`
 
 Filament's `get_component_color_classes()` returns `[]` for a blank colour and otherwise asks the `FilamentColor` facade for `getComponentClasses()`; its callers are the toggle field, the toggle column and the toggle Blade view.
-The port's toggle templates call [`sy_color_attributes()`](../../../packages/support/src/Twig/Extension/ColorExtension.php) with the `ToggleComponent` policy instead (`forms/templates/partials/Toggle/index.html.twig:2-3`), whose string arm does the same blank check and the same `ColorManager::getComponentClasses()` call, returning the classes in a `{class, style}` pair.
+The port's toggle templates call [`sy_color_attributes()`](../../../packages/support/src/Twig/Extension/ColorExtension.php) with the `ToggleComponent` policy instead (`forms/templates/partials/Toggle/index.html.twig`'s colour `{% set %}` lines), whose string arm does the same blank check and the same `ColorManager::getComponentClasses()` call, returning the classes in a `{class, style}` pair.
 A free function would need the manager from a global, which [the rule above](#generate_icon_html-moved-to-the-twig-extension) rules out.
 
 ### `format_money()` and `format_number()` are deprecated, so they are skipped

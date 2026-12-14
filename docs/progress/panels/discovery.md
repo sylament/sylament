@@ -74,7 +74,7 @@ An abstract class has no service, and a `SimplePage` is never listed: Filament's
 
 ### A blank directory or namespace discovers nothing and stores nothing
 
-An `in:` or `for:` that is empty or only whitespace, or a `for:` that is only backslashes, makes the call a silent no-op: it discovers nothing, as Filament's `discoverComponents()` returns for a blank value, and it stores neither argument, where Filament stores both (`HasComponents.php:265-266` and `:357-358`) before it looks at either.
+An `in:` or `for:` that is empty or only whitespace, or a `for:` that is only backslashes, makes the call a silent no-op: it discovers nothing, as Filament's `discoverComponents()` returns for a blank value, and it stores neither argument, where Filament stores both (`HasComponents::discoverPages()` and `discoverResources()`) before it looks at either.
 The getters therefore never hold a blank entry for a tool to trip over.
 
 ### A wildcard namespace is refused

@@ -158,19 +158,19 @@ describe('fillForm()', function (): void {
             ->fillForm()
             ->assertFormSet(['code' => null]);
     });
-});
 
-it("fills the form with the array a closure returns from the form's raw state", function (): void {
-    $received = null;
+    it("fills the form with the array a closure returns from the form's raw state", function (): void {
+        $received = null;
 
-    $this->createLiveComponent(CodeForm::class)
-        ->fillForm(['code' => 'A1'])
-        ->fillForm(function (array $state) use (&$received): array {
-            $received = $state;
+        $this->createLiveComponent(CodeForm::class)
+            ->fillForm(['code' => 'A1'])
+            ->fillForm(function (array $state) use (&$received): array {
+                $received = $state;
 
-            return ['code' => $state['code'] . '-B2'];
-        })
-        ->assertFormSet(['code' => 'A1-B2']);
+                return ['code' => $state['code'] . '-B2'];
+            })
+            ->assertFormSet(['code' => 'A1-B2']);
 
-    expect($received)->toHaveKey('code', 'A1');
+        expect($received)->toHaveKey('code', 'A1');
+    });
 });

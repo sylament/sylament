@@ -151,7 +151,7 @@ A helper call PHPStan has proved constant is a signal to reorder the guard (or t
 ### `sanitize_url()` is a helper because the macro target does not exist here
 
 Filament declares it as a `Str::macro` (and a `Stringable::macro` forwarding to it) in [`SupportServiceProvider::packageBooted()`](../../../vendor/filament/support/src/SupportServiceProvider.php), so it is neither a `helpers.php` function nor a class method.
-Macro-based extension is a rejected pattern here ([why](component.md#macroable-is-not-ported)) and there is no `Str` to extend, so the body lands in this file: it is pure and takes only its arguments, and its consumers (forms' `BaseFileUpload`, support's `FilesystemRegistry`, tables' record URLs and `ImageColumn`'s default image URL, which also allows `data`) import it with `use function` because each embeds the result in an `href` or `src`.
+Macro-based extension is a rejected pattern here ([why](component.md#macroable-is-not-ported)) and there is no `Str` to extend, so the body lands in this file: it is pure and takes only its arguments, and its consumers (forms' `BaseFileUpload`, support's `FilesystemRegistry`, tables' record URLs, `ImageColumn`'s image and default image URLs, which also allow `data`, and tables' `CanOpenUrl` column URLs and panels' `NavigationItem`, which also allow `mailto` and `tel`) import it with `use function` because each embeds the result in an `href` or `src`.
 The `Stringable` forwarder has no analog and is dropped.
 
 The body otherwise follows Filament's step for step, and keeps the comments Filament carries, lightly reworded: they state *why* each of the four refusals exists (which obfuscation each one catches), which the code cannot.

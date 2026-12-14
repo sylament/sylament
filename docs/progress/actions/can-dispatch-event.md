@@ -19,7 +19,7 @@ owns:
 ### A dispatch action renders payload attributes, not a click binding
 
 An action carrying `dispatch()` / `dispatchSelf()` / `dispatchTo()` renders no delivery handler.
-Its trigger root gets five data attributes, and a closing one also carries the close wiring every closing trigger carries ([has-action.md](has-action.md#string-click-handlers-are-live-action-names-and-close-dismisses-client-side)):
+Its trigger root gets five data attributes, and a closing one also carries the close wiring every closing trigger carries, an icon button drawn disabled excepted, which emits neither the payload nor the close wiring ([has-action.md](has-action.md#string-click-handlers-are-live-action-names-and-close-dismisses-client-side)):
 
 | Attribute | Source | Omitted when |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Handing the payload to the context owner is what lets the same `Action` render i
 
 Three things about the attribute set are easy to get wrong.
 `data-sy-action-dispatch-to` branches on the **direction**, never on the component being non-null: `dispatchTo('X', 'a')->dispatch('b')` leaves `$dispatchToComponent` set to `'X'` while resetting the direction to `false` (vendor-exact, since both directed setters route through `dispatch()` first), so reading the component alone would address a plain dispatch at a stale target.
-`data-sy-action-close` is a **neutral marker** — it says the action closes, not how — and every closing trigger emits it, the dispatch arm included, with `data-action="sylament--support--modal#dismiss"` alongside, which is inert outside a modal (Stimulus resolves an action token against ancestor controllers only, so a token naming a controller that is not one binds nothing and logs nothing).
+`data-sy-action-close` is a **neutral marker** — it says the action closes, not how — and every closing trigger emits it (a disabled icon button apart), the dispatch arm included, with `data-action="sylament--support--modal#dismiss"` alongside, which is inert outside a modal (Stimulus resolves an action token against ancestor controllers only, so a token naming a controller that is not one binds nothing and logs nothing).
 And `data-sy-action-dispatch-self` is a **valueless** marker rather than a target: `'self'` names no component, so the key carries the boolean `getDispatchDirection() == 'self'` and the attribute bag renders it bare on `true` and drops it on `false` — which is why the reading side tests for presence, never for a value.
 Its meaning is *resolve the emitter relative to this trigger*, so it and `-dispatch-to` are mutually exclusive by construction: a direction is one or the other.
 

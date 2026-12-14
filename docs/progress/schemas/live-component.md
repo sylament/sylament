@@ -13,7 +13,7 @@ owns:
 It ports [`schemas/src/Components/Livewire.php`](../../../vendor/filament/schemas/src/Components/Livewire.php) under the systematic Livewire → UX LiveComponent idiom translation, so the class is renamed without a [rename table](../renames.md) row; the [Idiom list](../translations.md#idiom) carries the example.
 Its template is [`partials/LiveComponent/index.html.twig`](../../../packages/schemas/templates/partials/LiveComponent/index.html.twig).
 
-It is the mechanism panels' relation managers mount through: an edit page's content schema holds one embed per manager, each keyed by the manager class (joined with the group key inside a relation group), and each embed's `id` is what keeps that manager's own state across the page's re-renders.
+It is the mechanism panels' relation managers mount through: an edit page's content schema holds one embed per manager, each keyed by the manager class joined with the tab and in-group keys that place it ([semantics](../panels/has-relation-managers.md#four-arms-one-component-and-the-registration-keys-are-the-identities)), and each embed's `id` is what keeps that manager's own state across the page's re-renders.
 
 ## Surface
 
@@ -70,7 +70,7 @@ The public API stays `key()`, Filament's vocabulary, but a keyless embed is a **
 The throw covers a keyless embed *under* a live host too, not only a hostless one: `getLiveComponentKey()` answers `null` on an empty key, matching [Filament's own `blank($key)` guard](../../../vendor/filament/schemas/src/Components/Concerns/HasKey.php), so `sy-live-{host id}-` can never be handed out as an id.
 
 The sanitiser is lossy, and deliberately so: it maps every character outside `[A-Za-z0-9_~=-]` to `-`, so two keys differing only in a separator (`a.b` and `a-b`) collapse onto one id.
-Keys are author-written and scoped to one host, so the collision needs two embeds keyed on purpose to differ only there, but the group arm keys an embed `"{class}-{group key}"` off a backslash-heavy class-string, which is exactly the shape where separators carry the meaning.
+Keys are author-written and scoped to one host, so the collision needs two embeds keyed on purpose to differ only there, but the group arm keys an embed `"{class}-{group key}"` (`"{class}-{tab key}-{group key}"` inside a tab) off a backslash-heavy class-string, which is exactly the shape where separators carry the meaning.
 Reach for a hash-style disambiguator if that ever bites.
 
 `~` and `=` are in that class **on purpose**: they are the two characters a composite [record key](record-key-contract.md#the-grammar) is built from, so without them `5~en` and `5-en` would mint one morph identity.

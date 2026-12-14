@@ -112,7 +112,7 @@ That much is Filament-identical, reached from the other end — over there `?tab
 The second is **ours**, and it is a divergence.
 The guard is `filled($this->activeTab) && array_key_exists($this->activeTab, $this->getCachedTabs())`, so a key the host does not declare — a bookmark from before a tab was renamed or dropped — is reset to the default too.
 Filament's guard is `filled()` alone, so a stale key survives its mount and renders a strip with **nothing selected** over rows nothing scoped: `modifyQueryWithActiveTab()`'s unknown-key arm returns the query untouched, which is the right thing for the query and leaves the chrome saying something false about it.
-Healing is the [self-heal semantics the port applies one tier over](has-relation-managers.md#the-relation-binding-is-the-toolkits-only-static-url-mapping) — `healActiveRelationManager()` resets an `activeRelationManager` the registrations do not carry, and this guard is deliberately its mirror image.
+Healing is the [self-heal semantics the port applies one tier over](has-relation-managers.md#the-defaulting-is-folded-into-the-builder-and-casts-the-key-to-a-string) — `healActiveRelationManager()` resets an `activeRelationManager` the registrations do not carry, and this guard is deliberately its mirror image.
 The [unknown-key no-op](#a-blank-key-and-an-unknown-key-are-both-no-ops-and-that-is-what-heals-a-bookmark) stays as the fence for a query that runs ahead of either heal, rather than as the thing the user sees.
 
 The second load is the one with no Filament counterpart: [`getTabsSchema()`](#the-strip-is-a-schema-a-partial-renders-not-a-component-a-content-schema-holds) calls `loadDefaultActiveTab()` again at render time.

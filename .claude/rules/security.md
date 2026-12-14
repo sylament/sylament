@@ -3,6 +3,9 @@ paths:
   - "packages/*/src/{Columns,Components,Concerns,Filters,Query,State,Uploads}/**"
   - "packages/actions/src/*.php"
   - "packages/panels/src/{Pages,Resources,Twig/Components}/**"
+  - "packages/tables/src/{Table,Grouping}/**"
+  - "packages/schemas/src/Identity/**"
+  - "packages/forms/src/Validation/**"
 description: What code that reads a live request may trust, and how it resolves what the client names.
 ---
 # Security rules
@@ -11,8 +14,12 @@ description: What code that reads a live request may trust, and how it resolves 
 - **Validate a client-written prop where it is read (`getTableRecordsPerPage()`, `getTableFilterState()`), never only in its `onUpdated` hook,** because UX skips the hook for a write to one key of an array prop (`tableFilters.status`) and for the query string's seed.
 - **Read a value of the wrong shape as absent before any cast, `trim()` or index,** because a crafted payload puts an array where a scalar belongs, and the `TypeError` is a 500.
 - **Look up a column, filter, constraint, operator or component the client names among those the developer declared (`getSortableVisibleColumn()`), and bind its value with `setParameter()`,** because a field or operator name cannot be bound, so one taken from the request reaches any mapped field.
+- **Build every `LIKE` on a client-typed term through `SearchConstraint::like()`, which escapes `%`, `_`, `[` and `!`,** because binding stops injection but a typed `%` or `_` is still a wildcard that widens the match.
+- **Invoke a host method the client names (`HasActions::getAction()`) only when it takes no required argument and declares an `Action` return type, and mount the action only under its own `getName()` (`resolveAction()`),** because the name the client sends reaches any method of the host, and an action named otherwise would run under a name the developer never declared.
 - **Resolve a record the client names through the host's own scoped query,** never by its class and key alone, because the key carries no checksum and would reach a record the host never lists.
 - **Batch a key list the client sizes (`IdentifierConstraint::batch()`, `chunk()` for a write),** because one statement over composite keys takes time quadratic in a number the client chooses.
 - **Decide whether a field is filled by its raw state (`blank($this->getRawState())`), never the cast one, when the answer chooses its constraints,** because a cast can null a tampered value and leave the raw one unguarded.
+- **Hand a write, a mutate hook or a `using()` closure the schema's `getState()`, never `getStateSnapshot()`, the raw state or the writable prop,** because only `getState()` prunes the bag to the keys its fields declare, so a key the client invents under any name would otherwise reach the record.
+- **Re-ask a host's access check on every live request, in `#[PostHydrate]` as well as `#[PostMount]` (`CanAuthorizeAccess`), never only when its page or tab is drawn,** because a signed snapshot binds no user and keeps working after the access that built it is revoked.
 
-Background: `docs/progress/tables/host-can-paginate-records.md`, `docs/progress/tables/host-has-filters.md`, `docs/progress/tables/host-has-bulk-actions.md`, `docs/progress/schemas/interacts-with-schemas.md`, `docs/progress/schemas/record-key-contract.md`, `docs/progress/forms/select.md`, `docs/progress/panels/nested-resources.md`.
+Background: `docs/progress/tables/host-can-paginate-records.md`, `docs/progress/tables/host-has-filters.md`, `docs/progress/tables/host-has-bulk-actions.md`, `docs/progress/schemas/interacts-with-schemas.md`, `docs/progress/schemas/record-key-contract.md`, `docs/progress/forms/select.md`, `docs/progress/panels/nested-resources.md`, `docs/progress/panels/relation-manager.md`, `docs/progress/actions/has-actions.md`, `docs/progress/schemas/search-constraint.md`, `docs/progress/schemas/schema.md`.

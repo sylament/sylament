@@ -130,8 +130,9 @@ Filament's Alpine `notificationComponent` carries more than the transition and F
 ### The toast does not pause on focus or close on Escape
 
 Filament pauses a toast's timer while focus is inside it (`handleFocusIn` / `handleFocusOut`, beside its hover pause), and closes it on Escape through `dismiss()`, which returns focus to the element that held it before the toast took it.
-The port's controller pauses on hover only, binds no key, and restores no focus, so a keyboard user can lose a toast while reading it and cannot dismiss it from the keyboard but by its close button.
-Porting it is the two focus handlers, an Escape action and the focus origin the controller records.
+The port's controller already keeps a focus reason beside the hover one (`#setReason()` handles `focusin` and `focusout`, and `connect()` starts no timer while focus is inside), but the toast template binds only `mouseenter` and `mouseleave` to `pause` and `resume`, so a keyboard user can lose a toast while reading it.
+The controller binds no key and restores no focus, so a toast cannot be dismissed from the keyboard but by its close button.
+Porting it is binding `focusin` and `focusout` to `pause` and `resume` in the template, an Escape action, and the focus origin the controller records.
 
 ### `date()` and `inline()` arrive with the database-notifications panel
 

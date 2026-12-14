@@ -15,7 +15,7 @@ The shape follows from that: entries are addressable statements, a file is small
 A detail file covers one family of ported code, such as a class with its own traits or a trait shared by several components.
 It owns those paths in its `owns` frontmatter.
 Its Surface table holds one row per feature of that code, and each row carries the feature's status.
-A package README lists the detail files in an index generated from their frontmatter and rows, plus a hand-written Unported table for the Filament classes that have no file yet.
+A package README lists the detail files in an index generated from their frontmatter and rows, plus a hand-written Unported table for the Filament files (classes, views, stylesheets and scripts) that have no file yet.
 The tables are for navigating, not for inventory: grep finds a concern in one call wherever it lives.
 
 ## Status is written once

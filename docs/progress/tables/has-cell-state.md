@@ -96,7 +96,7 @@ Inside a table the case cannot arise: the row loop binds record and key together
 Two of Filament's guards are not ported with it.
 `cacheState()` returns `null` outright when the column has no record, which would make `->state('—')` or a record-free closure resolve to null on an unbound column; `getState()` here consults the record only if something reads it, so a literal or a closure still resolves.
 And the key test is `=== null` where Filament's is `blank()`, so an empty-string key caches here rather than reading fresh.
-Only an array record handed an explicit empty `__key` can produce one — [`HasTable::getTableRecordKey()`](../../../packages/tables/src/Concerns/HasTable.php) rejects a blank key on an object record outright.
+Only a column bound by hand with `recordKey('')`, or a row keyed by a host's override of `getTableRecordKey()` that answers `''`, can carry one: [`HasTable::getTableRecordKey()`](../../../packages/tables/src/Concerns/HasTable.php) itself refuses a blank key on an object record, and the keying of a `records()` closure's rows refuses a blank `__key` on an array record.
 
 A closure that takes `$state` throws here too, outside a row as inside one.
 

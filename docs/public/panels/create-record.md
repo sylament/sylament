@@ -187,8 +187,7 @@ The example replaces the components of the resource's form with the title and th
 `makeRecord()` builds the new record before the page maps the form onto it.
 By default it constructs the resource's record class with no arguments.
 A class whose constructor requires arguments throws a `LogicException` until an override builds the record.
-It receives the state of the form as `$data`: every field that the form maps, validated, and any other key the browser sent, unvalidated.
-Read only the keys of fields that the form maps.
+It receives the state of the form as `$data`, after `mutateFormDataBeforeCreate()`: the validated values of the form's fields, and no key that the browser sent for a field the form does not have.
 A record that is no instance of the resource's record class is refused with a `LogicException`.
 A post has no default for `publishedAt`, so a create page over `Post` needs a field for it or a `makeRecord()` that sets it.
 The example asks only for the title and sets the publication date to the moment of the create.

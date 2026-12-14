@@ -57,7 +57,7 @@ Every row is a name a migrating user could **not** derive from [the translations
 | `getDefaultActionModel()` / `getDefaultActionModelLabel()` (`Contracts\HasActions`) | `getDefaultActionRecordClass()` / `getDefaultActionRecordLabel()` | method | `Sylament\Actions\Contracts\InteractsWithActions` | [Record vocabulary](#the-model-vocabulary-collapses-onto-record) on two [host override hooks](actions/interacts-with-actions.md#the-panel-level-default-hooks-are-on-the-contract-the-authorization-pair-deferred). |
 | `getDescriptionUsing()` (`Grouping\Group`) | — not ported | method | — | [Deprecated](#a-deprecated-filament-member-is-not-ported) alias of `getDescriptionFromRecordUsing()` ([grouping.md](tables/grouping.md#surface)). |
 | `getEloquentQuery()` (`Resources\Resource`) | `getRecordQuery()` | method | `Sylament\Panels\Resources\Resource` | ["Eloquent" goes with its ecosystem](#eloquent-in-a-method-name-goes-with-its-ecosystem) ([resource.md](panels/resource.md)). |
-| `getExtraFieldWrapperAttributesBag()` (`HasExtraFieldWrapperAttributes`) | `getExtraFieldWrapperAttributeBag()` | method | `Sylament\Forms\Components\Concerns\HasExtraFieldWrapperAttributes` | [Filament's majority spelling](#getextrafieldwrapperattributebag-takes-filaments-majority-spelling). |
+| `getExtraFieldWrapperAttributesBag()` (`HasExtraFieldWrapperAttributes`) | — not ported | method | — | [Deprecated](#a-deprecated-filament-member-is-not-ported) alias of `getExtraFieldWrapperAttributeBag()`, which ships under that name. |
 | `getExtraRecordLinkAttributeBag()` (`Table\Concerns\HasRecordUrl`) | — not ported | method | — | [Nothing consumes the bag](#getextrarecordlinkattributebag-has-no-consumer) ([table.md](tables/table.md#surface)). |
 | `getRelationship()` / `getRelationshipName()` / `getRelationshipAttribute()` (`Grouping\Group`) | — not ported | method | — | [`RelationPathResolver`](tables/has-query.md#a-dotted-name-is-resolved-against-the-mapping-before-it-is-refused) reads the split off the mapping, as the [column tier](tables/column.md#relationship-traversal-ships-as-a-value-walk-a-side-store-and-one-kept-member) does. |
 | `getTabsContentComponent()` (`Resources\Concerns\HasTabs`) | `getTabsSchema()` | method | `Sylament\Panels\Resources\Concerns\HasTabs` | [The return type changes](#a-name-changes-when-its-payload-changes) from a component to a schema ([has-tabs.md](panels/has-tabs.md#the-strip-is-a-schema-a-partial-renders-not-a-component-a-content-schema-holds)). |
@@ -211,7 +211,7 @@ The port ships the replacement and never the deprecated member, so a migrating c
 
 Filament is inconsistent about the prefix: `SupportIconAlias`'s values are bare (`modal.close-button`, `section.collapse-button`) while every other package namespaces its own (`tables::`, `actions::`, `schema::`).
 Sylament's values drop the `<package>::` segment throughout, so an app registering overrides under [`sylament.icons`](support/icon-manager.md) reads one scheme rather than two.
-Only the prefix goes, so forms' values keep their `components.` segment and sit one level deeper than the other packages'.
+Only the prefix goes, so the values Filament nests under `components.` (forms' and schemas') keep that segment.
 `TablesIconAlias::EMPTY_STATE` is the one value that changes further: `tables::empty-state` becomes `table.empty-state`, gaining a component segment.
 Every **constant** name is untouched, so a user reaching an alias through its constant, as both codebases do, never meets the difference.
 `PanelsIconAlias::USER_MENU_TRIGGER` has no Filament counterpart at all and is [an addition](panels/layout-templates.md#user_menu_trigger-is-an-addition-not-a-rename), not a rename.
@@ -246,11 +246,6 @@ Filament's directive is a globally registered Alpine plugin every element can ca
   A target attribute would bake the controller identifier into the library's selectors and into the key it reports; the item marker carries the item's key as its value, as Filament's does.
 - `x-sortable-group` becomes the declared `group` Stimulus value, typed and defaulted by Stimulus where Filament reads it with `el.getAttribute('x-sortable-group')`, so its attribute name carries the controller identifier.
 - `data-sortable-animation-duration` becomes the `animationDuration` Stimulus value, because a Stimulus value namespaces its attribute under the controller identifier; the default of `300` carries over.
-
-### `getExtraFieldWrapperAttributeBag()` takes Filament's majority spelling
-
-Thirteen of Filament's fifteen `getExtra…Bag()` getters are `…AttributeBag` (`getExtraAttributeBag()`, `getExtraInputAttributeBag()`, `getExtraCellAttributeBag()`, …), and only `getExtraFieldWrapperAttributesBag()` and its infolists twin `getExtraEntryWrapperAttributesBag()` pluralize.
-The port singularizes the forms one, so a migrating user typing the form Filament uses everywhere else lands on the right name.
 
 ### `getExtraRecordLinkAttributeBag()` has no consumer
 

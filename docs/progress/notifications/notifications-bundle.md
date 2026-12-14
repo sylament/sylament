@@ -111,12 +111,12 @@ They join the catalogue under Filament's key paths when that panel lands.
 ### The bundle registers container services, which Filament's provider has no counterpart for
 
 `NotificationsServiceProvider` binds nothing into the Laravel container: a Filament `Notification` is built by `app(static::class, …)` and any dependency is filled reflectively without a registration.
-Symfony's container cannot do that, so [`loadExtension()`](../../../packages/notifications/src/SylamentNotificationsBundle.php) registers four groups explicitly: `->set(Notification::class)` (at `src/` root, so it takes the same explicit `set()` actions' `Action` does rather than a `Components/` glob), the two `Delivery\` services, the two `Colors\Components\` globs, and the `Twig\Components\` glob for the stack.
+Symfony's container cannot do that, so [`loadExtension()`](../../../packages/notifications/src/SylamentNotificationsBundle.php) registers four groups explicitly: `->set(Notification::class)` (at `src/` root, so it takes the same explicit `set()` actions' `Action` does rather than a `Components/` glob), the three `Delivery\` services (`SessionNotifications`, `NotificationsSessionFactory` decorating `session.factory`, and `LiveDeliverySubscriber`), the two `Colors\Components\` globs, and the `Twig\Components\` glob for the stack.
 
 Each one is load-bearing.
 The `Notification` registration is what makes `make()` return a container-built, non-shared instance, which is in turn what lets the `#[Required]` `setSessionNotifications()` setter reach the real service; without it `send()` throws by design rather than writing nowhere.
 The colour globs carry `->public()`, because `ColorManager` resolves a policy from the container **by class-string** and a private service is unreachable through `Container::get()`.
-The `Delivery\` pair is `autoconfigure()`d, which is what tags `LiveDeliverySubscriber` as an event subscriber; the bundle nowhere mentions `kernel.event_subscriber`.
+The `Delivery\` services are `autoconfigure()`d, which is what tags `LiveDeliverySubscriber` as an event subscriber; the bundle nowhere mentions `kernel.event_subscriber`, and the subscriber's one explicit tag is `ux.twig_component.scoped_listener` ([semantics](#the-subscriber-is-a-scoped-listener-so-only-a-live-components-render-dispatches-to-it)).
 
 Permanent: the registration is the Symfony-idiom replacement for Laravel's reflective container, filed as a provider row because the provider is where the responsibility would sit if Laravel needed one, which is why the row's _Ports_ cell names no Filament source.
 
@@ -192,13 +192,10 @@ The reasoning for **not** making it a live component is the stack's own [archite
 ### The manifest declares every `symfony/*` package `src/` imports
 
 Filament's notifications manifest requires `php`, `filament/actions` and `filament/support`.
-The port's [manifest](../../../packages/notifications/composer.json) requires `sylament/actions`, `sylament/support` and one Symfony package per thing `src/` or `templates/` cannot work without: `symfony/ux-twig-component` (the stack's `AsTwigComponent`, the subscriber's `PreRenderEvent`), `symfony/ux-live-component` (`LiveResponder`), `symfony/http-foundation` (`RequestStack`, the flash-bag interfaces), `symfony/event-dispatcher` (`EventSubscriberInterface`), `symfony/service-contracts` (the `#[Required]` attribute), `symfony/uid` (the v7 id) and `symfony/html-sanitizer` (the `sanitize_html` filter the toast template pipes its title and body through; a template that cannot resolve the filter does not render).
+The port's [manifest](../../../packages/notifications/composer.json) requires `sylament/actions`, `sylament/support`, `twig/twig` (`Twig\Markup`, `Twig\Environment`) and one Symfony package per thing `src/` or `templates/` cannot work without: `symfony/dependency-injection` (the bundle class's `ContainerBuilder` and `ContainerConfigurator`), `symfony/ux-twig-component` (the stack's `AsTwigComponent`, the subscriber's `PreRenderEvent`), `symfony/ux-live-component` (`LiveResponder`), `symfony/http-foundation` (`RequestStack`, the flash-bag interfaces), `symfony/event-dispatcher` (`EventSubscriberInterface`), `symfony/service-contracts` (the `#[Required]` attribute), `symfony/uid` (the v7 id), `symfony/twig-bridge` (the `sanitize_html` filter the toast template pipes its title and body through; a template that cannot resolve the filter does not render) and `symfony/html-sanitizer` (the sanitizer that filter calls).
 The [split-repo dependency rule](../../../CLAUDE.md) is why each is named rather than inherited through a sibling that already pulls it in.
 
 `sylament/actions` is a `require` rather than a `suggest` because [`Concerns\HasActions`](../../../packages/notifications/src/Concerns/HasActions.php) and `Notification`'s two array methods import `Action` and `ActionGroup` unconditionally, for [toast actions](notification.md#toast-actions-are-re-viewed-as-small-links-and-the-actions-key-restores-them).
-Two absences are deliberate.
-`twig/twig` is not declared despite `Twig\Markup` and `Twig\Environment` appearing in `src/`, on the same grounds every other package leaves it out: `sylament/support` declares it and Twig cannot leave the graph.
-`symfony/dependency-injection` is not declared despite the bundle class importing `ContainerBuilder` and `ContainerConfigurator`, because support's `symfony/stimulus-bundle` requires it ([manifests rule](../../../.claude/rules/manifests.md)).
 
 The package ships a catalogue, so it also requires `ext-intl`, `symfony/translation`, `symfony/translation-contracts` and `symfony/yaml`, the four [every catalogue brings](../../../.claude/rules/manifests.md).
 

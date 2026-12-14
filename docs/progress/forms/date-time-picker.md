@@ -185,7 +185,7 @@ Filament's is `?? ($this->hasTime() ? FilamentTimezone::get() : config('app.time
 Support has no port of Filament's `TimezoneManager`, so there is one source and no split.
 `date_default_timezone_get()` is the app timezone in a Symfony application, which makes the port equal to Filament's **date-only** arm, and equal to its time arm wherever no display timezone is configured.
 It reverses when support ports `TimezoneManager`: the split returns as written above.
-The `timezone()` setter, which wins over both, applies to a control carrying a time only: `getStateCastTimezone()` answers null for a date-only control, as Filament's does, so the [state cast](../schemas/date-time-state-cast.md#a-null-timezone-moves-no-zone-so-a-date-only-control-keeps-its-day) moves no zone and the day the user picks is the day the code receives.
+The `timezone()` setter, which wins over both, applies to a control carrying a time, or one whose `format()` spells an epoch (`U`), only: `getStateCastTimezone()` answers null for any other date-only control, as Filament's does, so the [state cast](../schemas/date-time-state-cast.md#a-null-timezone-moves-no-zone-so-a-date-only-control-keeps-its-day) moves no zone and the day the user picks is the day the code receives.
 Filament's `FilamentTimezone::set()` is a facade call, so that port is a service set by configuration rather than a static, as every facade call becomes ([where a default lives](../../internals/php.md#where-a-default-lives)).
 
 ### The deprecated surface is not ported

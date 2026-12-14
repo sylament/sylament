@@ -65,7 +65,7 @@ The cross-component schema concerns it composes have their own files: the record
 
 ### Trait composition ports a subset of Filament's
 
-The base composes container membership, child schemas, identity, visibility, headings, the field wrapper and state, plus the record binding, actions, the shared column and gap concerns, `CanBeRepeated` and `Cloneable` — enough to drive Section and the forms `Field` slots.
+The base composes container membership, child schemas, identity, visibility, headings, the field wrapper and state, plus the record binding, actions, the shared column and gap concerns, `CanBeGridContainer`, `CanBeRepeated` and `Cloneable` — enough to drive Section and the forms `Field` slots.
 Filament's traits not on it are `CanBeLiberatedFromContainerGrid`, `CanPartiallyRender`, `CanPoll`, `HasEntryWrapper`, `HasInlineLabel`, `HasMaxWidth` and `HasMeta`; each is an Unported row in the [schemas README](README.md#unported), and nothing in the composed set waits on them.
 
 ### The render wrapper's client half waits on the live-component-state runtime

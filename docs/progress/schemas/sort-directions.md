@@ -9,7 +9,7 @@ owns:
 [`Sylament\Schemas\Query\SortDirections`](../../../packages/schemas/src/Query/SortDirections.php) has **no Filament source**.
 Filament hands Eloquent's `orderBy()` the `asc`/`desc` string its sort API carries; from ORM 3.7 Doctrine's `QueryBuilder::orderBy()`/`addOrderBy()` and `Expr\OrderBy` take PHP 8.6's `SortDirection` enum instead, a string being deprecated there, and a to-many mapping's `orderBy()` answers the enum or the string.
 
-The public sort API keeps Filament's strings — `defaultSort('id', 'desc')`, the `$direction` a `sortable(query:)` or `orderQueryUsing()` closure receives — so the string becomes the enum at the builder boundary, and this is the one place that happens: `IdentifierConstraint::orderBy()`, tables' column, default and group sorts, `FetchJoinPageQuery`'s re-emitted orderings, and [`AssociationReader`](association-reader.md), which normalises any string a mapping still hands it.
+The public sort API keeps Filament's strings — `defaultSort('id', 'desc')`, the `$direction` a `sortable(query:)` or `orderQueryUsing()` closure receives — so the string becomes the enum at the builder boundary, through `from()` in `IdentifierConstraint::orderBy()`, tables' column, default and group sorts, `FetchJoinPageQuery`'s re-emitted orderings, and [`AssociationReader`](association-reader.md), which normalises any string a mapping still hands it; only the reorder sort in `CanSortRecords` maps `getReorderDirection()` with its own `=== 'desc'` comparison, reading anything else as ascending.
 
 ## Surface
 

@@ -140,7 +140,7 @@ The tab built by `getTabComponent()` translates them through its own getters, an
 
 ### The manager stands beside the resource page base rather than under it
 
-Filament's `RelationManager` extends `Livewire\Component`; ours implements the three host contracts directly and composes `BelongsToPanel` + `DefaultActionTrait` + `HasActions` + `HasSchemas` + `HasTable` + `HasTranslator` beside the shared trait.
+Filament's `RelationManager` extends `Livewire\Component`; ours implements the three host contracts directly and composes `BelongsToPanel` + `CanAuthorizeAccess` + `DefaultActionTrait` + `HasActions` + `HasSchemas` + `HasTable` + `HasTranslator` beside the shared trait.
 It deliberately does **not** extend [`Resources\Pages\Page`](resource-pages.md): that base answers route and navigation statics for a route a manager does not have.
 The cost is a few duplicated members (`getComponentName()`, `getTemplate()`, the `#[Required]` registry and translator setters), and it is the same trade Filament makes.
 

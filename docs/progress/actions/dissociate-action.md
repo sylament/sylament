@@ -49,7 +49,7 @@ So a relation-scoped table naming `recordTitleAttribute('title')` is what turns 
 
 ### DissociateBulkAction refuses before either arm writes
 
-Every refusal of a mapping or a selection shape is a `LogicException` raised outside the two `try` blocks, so none is swallowed into the danger toast.
+Every refusal of a mapping, and the by-key arm's refusal of a selection shape, is a `LogicException` raised outside the two `try` blocks, so none is swallowed into the danger toast.
 [The reader's four dissociate refusals](../schemas/association-reader.md#dissociating-is-refused-where-the-mapping-forbids-it) run first, through `assertRelationshipAcceptsDetach()`, so an orphan-removal mapping throws before any statement is issued rather than nulling a column the mapping treats as ownership.
 Next the relationship must be a **one-to-many**, and the refusal says to use `DetachBulkAction` instead.
 That check reads `AssociationTarget::$isManyToMany` rather than testing `$mappedBy` for null: Doctrine sets `mappedBy` on *every* inverse side, many-to-many included, so a null test would let an inverse-side many-to-many through to the by-key arm, whose to-one guard would throw inside its `try` and report it as a failed batch.

@@ -3,6 +3,7 @@ paths:
   - "/tests/Fixtures/templates/**"
   - "/tests/Fixtures/templates_overrides/**"
   - "/tests/Fixtures/templates_overrides_live_shell/**"
+  - "/tests/Fixtures/templates_overrides_bundle_path/**"
 description: How a fixture template changes what an anonymous component renders, at its call site or in an override.
 ---
 # Fixture template override rules

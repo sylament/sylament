@@ -24,5 +24,6 @@ description: How translation catalogues are named and keyed, which domains a pac
 - **A count text a controller updates keeps the shown number a separate argument, never `#`** (`{count, plural, one {{shown} record selected} other {{shown} records selected}}`): the server renders the message once per plural category of the locale with a sample number as `count` and `shown` = `__COUNT__` for the controller to replace, so a `#` would print the sample, not the token; a client-substituted value is a token argument the same way (`tag` = `__TAG__`).
 - **Validator messages go in `packages/<pkg>/translations/validators.en.yaml`,** flat, each English id a quoted key, with `{{ param }}` placeholders, not ICU, because Symfony's validator translates a constraint's `message` in that domain under that id.
 - **A validator message id never interpolates:** pass a label or a limit as a constraint parameter, so the id stays one catalogue entry.
+- **Spell every catalogue text and validator message id in American English (`authorized`, `color`), as Filament's `en` does,** because a validator id is its English text, so respelling one later renames the id an application maps.
 
 Background: `docs/internals/i18n.md`.

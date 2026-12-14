@@ -446,7 +446,7 @@ Ours pulls.
 Nothing mutates the panel, so there is no accumulation to clone away and no scratch object to own the result.
 The one thing the push model buys that this does not is a third party queueing items into a build already under way; a plugin needs none of it, because its `register()` calls `navigationItems()` on the panel while the provider builds it, like any provider.
 
-So `registerNavigationItems()` has no port, and its four early returns are distributed rather than dropped: `shouldRegisterNavigation()` is ported and consulted by the panel-side loop, in Filament's own position, and so is `getParentResourceRegistration()` — a [nested resource](nested-resources.md) is skipped there and nowhere else, so it still answers `getNavigationItems()` when something asks it directly.
+So `registerNavigationItems()` has no port, and its four early returns are distributed rather than dropped: `getParentResourceRegistration()` is consulted first by the panel-side loop — a [nested resource](nested-resources.md) is skipped there and nowhere else, so it still answers `getNavigationItems()` when something asks it directly and is never a withheld parent candidate — and the ported `shouldRegisterNavigation()` after it, the reverse of Filament's order, because a resource that registers no navigation is kept as a parent candidate for [the orphan check](#a-child-whose-parent-its-group-does-not-hold-and-a-registered-group-that-holds-items-are-refused).
 `getCluster()` guards an unported subsystem; `canAccess()` waits on authorization.
 Each of those lands in the loop when its subsystem does, not back inside the resource — a resource that answers `getNavigationItems()` with an array cannot also decide it should not have been asked.
 

@@ -155,11 +155,11 @@ A resource that overrides its `getEntityManager()` therefore changes where the p
 
 ### The record page's schema is named `form`, and `schemas()` is narrowed to it
 
-`HasSchemas` defaults to one schema named `schema`, discovered through a `schema()` or `schemaSchema()` method.
+`HasSchemas` defaults to one schema named `schema`, discovered through a `schema()` or `schemaSchema()` method, and `Pages\Page::schemas()` empties that list for every page.
 Both record pages instead declare `form(Schema): Schema` and `schemas(): ['form']`, so every read is `getSchema('form')` and the template says `sy_render_schema('form')`.
 
 That is Filament's name (its pages carry a `form` schema and a `@property-read Schema $form`), and it makes room for the schemas a record page grows (`infolist` on a view page).
-The narrowing of `schemas()` is not optional: the list is what `getHydratedSchemaNames()` returns by default, and the de/hydration hooks walk it, so leaving the default in place would demand a `schema()` method the page does not have and throw `RuntimeException` on the first render, the same trap [`ListRecords::schemas()` returning `[]`](list-records.md) documents.
+Listing `form` in `schemas()` is not optional: `getHydratedSchemaNames()` (`schemas()` plus `content` on a page) is what `getCachedSchemas()`, the `#[PreDehydrate]` old-state pass and `revalidateValidatedSchemas()` walk, so a record page that inherited the page's `[]` would leave `form` out of every live request, its fields' `afterStateUpdated()` hooks would not run and a refused validation of it would be cleared ([custom-pages.md](custom-pages.md#content-is-always-hydrated-though-schemas-does-not-list-it)), the same trap [`ListRecords::schemas()` returning `[]`](list-records.md) documents.
 
 The cost is that `HasSchemas::fill()`, the trait's convenience wrapper hardcoded to the default schema, is not usable on these pages; they call `$this->getSchema('form')->fill(…)` explicitly, which is what a multi-schema host does anyway.
 `fillForm()` calls it with no argument, so `fill(null)` hydrates with `applyDefaults: true` and every component's `default()` lands; there is no fill mutator, because Filament's create page has none either.
@@ -168,7 +168,7 @@ The cost is that `HasSchemas::fill()`, the trait's convenience wrapper hardcoded
 
 Filament's `CreateRecord::handleRecordCreation(array $data): Model` builds and saves in one step, `new ($this->getModel())($data)`, because an Eloquent model takes any attribute array in its constructor.
 Ours keeps the name and the override role but takes the mapped record, `handleRecordCreation(object $record): object`, because `Schema::getData()` already returns the mapped object and the parent attach and the record check sit on it; the hook's job shrinks to persisting.
-So construction needs a seam of its own: `makeRecord(array $data): object`, called once per create, before the attach and the mapping, and handed the form's state after `mutateFormDataBeforeCreate()` — every field the form maps, validated, plus any other key the browser sent in `data`, unvalidated, so an override reads only keys a field of the form maps.
+So construction needs a seam of its own: `makeRecord(array $data): object`, called once per create, before the attach and the mapping, and handed the form's state after `mutateFormDataBeforeCreate()` — the validated values of the keys the form's components declare, plus any path the hook added that a component maps, since `getState()` prunes a key the browser wrote that no component declares and an unmapped addition is [refused](#a-value-a-mutate-hook-adds-that-no-field-maps-is-refused-where-filaments-fill-keeps-or-drops-it) first.
 The name is borrowed from Filament's `TranslatableContentDriver::makeRecord(string $model, array $data)`, which answers the same question on a contract the page never reaches; [translations.md](../translations.md#names-with-no-filament-source) carries the row.
 
 Two refusals come with it that Filament has no need for.

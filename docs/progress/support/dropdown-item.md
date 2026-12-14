@@ -110,7 +110,7 @@ Filament's own route to a submitting item, the `tag: 'form'` wrapper, costs a `s
 ### The colour slots ride on the row, the label reads them
 
 [`ItemComponent`](../../../packages/support/src/Colors/Components/DropdownComponent/ItemComponent.php) is Filament's map verbatim: four text slots, resting and hover, light and dark, each measured against a different surface (white, the palette's own shade 50, and gray-900 or the palette's 950 in dark mode).
-It is the only shipped policy that resolves a `hover:` slot as well as its resting one, which is what the dropdown row needs: the row's hover background is the palette's shade 50, so the label has to be readable against two surfaces rather than one.
+Like the button and icon-button policies it resolves `hover:` slots beside the resting ones, which is what the dropdown row needs: the row's hover background is the palette's shade 50, so the label has to be readable against two surfaces rather than one.
 
 The structural note is where the emitted classes land.
 `sy_color_attributes(ItemComponent::class, color)` is spread onto the row (`.sy-dropdown-item`), because that is what carries the `.sy-color` marker the hover-background rules are gated on, but the slot variables it sets are read one level in, by `.sy-dropdown-item-label`.

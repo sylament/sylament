@@ -213,7 +213,7 @@ So the close arm stays with whoever owns the click context, and this controller 
 The split is the one the [payload attributes](can-dispatch-event.md#a-dispatch-action-renders-payload-attributes-not-a-click-binding) were designed around: templates stamp payload, context owners deliver behaviour, and dispatch is the one behaviour that has no context.
 
 Only one context reads the marker, and the asymmetry is worth stating rather than assuming from the design.
-The toast root's controller is its only reader in the repo; support's modal is served instead by the explicit `data-action="sylament--support--modal#dismiss"` token that every closing trigger carries beside the marker, whatever else it wires, which is Filament's shape of a close handler on each trigger.
+The toast root's controller is its only reader in the repo; support's modal is served instead by the explicit `data-action="sylament--support--modal#dismiss"` token that every closing trigger carries beside the marker, whatever else it wires (an icon button drawn disabled carries neither), which is Filament's shape of a close handler on each trigger.
 The dispatch controller listens in the capture phase, so a `dispatch()->close()` emits before the trigger's bubble-phase dismiss, and the token is inert in a toast, where no modal controller is an ancestor.
 
 ### Every package declares what its own source needs, transitives notwithstanding
@@ -221,6 +221,7 @@ The dispatch controller listens in the capture phase, so a `dispatch()->close()`
 The rule is in [`.claude/rules/manifests.md`](../../../.claude/rules/manifests.md) and [`docs/internals/dependencies.md`](../../internals/dependencies.md#every-use-is-declared-a-siblings-requirement-notwithstanding); this entry records how it lands on `sylament/actions`.
 
 - `symfony/ux-twig-component`: [`Modals`](../../../packages/actions/src/Twig/Components/Modals.php) type-hints `AsTwigComponent` and `ComponentStack`, so `actions` declares it rather than leaning on `support` to keep providing it.
+- `symfony/twig-bundle`: the bundle tags [`ActionExtension`](../../../packages/actions/src/Twig/Extension/ActionExtension.php) `twig.extension`, a tag only TwigBundle collects, so `actions` declares it rather than leaning on `support`.
 - `symfony/ux-live-component`: [`HasActions`](../../../packages/actions/src/Concerns/HasActions.php) uses `ComponentToolsTrait` and `#[LiveProp]` / `#[LiveAction]`.
 - `symfony/string`: [`HasLabel`](../../../packages/actions/src/Concerns/HasLabel.php) imports `u()`.
 - `twig/twig`, `doctrine/dbal`, `doctrine/persistence`, `doctrine/collections`, `symfony/dependency-injection` and `symfony/http-kernel`: names its own `src/` imports, declared though `support`, `schemas` or the ORM requires each too.
@@ -236,6 +237,8 @@ Two integrations stay a `suggest` behind a guard.
 `sylament/tables`: `HasActions` names tables' [`InteractsWithTable`](../../../packages/tables/src/Contracts/InteractsWithTable.php) in `src/` behind an `instanceof` guard, so the branch is dead in an install without the package ([has-actions.md](has-actions.md#the-table-branch-reaches-tables-through-a-guarded-soft-reference)); `filament/actions` does not require `filament/tables` either.
 `sylament/notifications`: [`CanNotify`](can-notify.md#the-notification-arm-is-a-guarded-soft-integration-not-a-require) sends a real toast behind a `class_exists()` guard, because `sylament/notifications` requires `sylament/actions` (its notifications carry `Action`s) and a require back would close a composer cycle; Filament's `filament/actions` requires `filament/notifications` outright.
 A test on a kernel that registers both bundles keeps that reference honest.
+
+The test tooling [`src/Testing`](../../../packages/actions/src/Testing/) runs on stays a `suggest` too (`phpunit/phpunit`, `symfony/framework-bundle` and the `symfony/browser-kit` its `KernelBrowser` runs on, and the `symfony/css-selector` the tester's CSS filter needs), because only an application's test suite loads that code; [`ManifestTest`](../../../tests/Architecture/ManifestTest.php) pins the css-selector one.
 
 The monorepo resolves every package out of one root `vendor/`, so a dropped require breaks no test here; `composer test:dependencies` reports it before the split repository would.
 [`ManifestTest`](../../../tests/Architecture/ManifestTest.php) therefore reads `composer.json` and asserts the three `sylament/*` requires and the two suggestions directly.

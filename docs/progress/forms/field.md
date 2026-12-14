@@ -195,7 +195,7 @@ It reverses by dropping `use HasPlaceholder` from `Field` and composing it per c
 
 Filament's `final __construct(string $name)` is dropped, as everywhere else in the port, because the resolver path takes no constructor arguments.
 `make()` resolves the name (argument, then `static::getDefaultName()`), refuses a blank one, then runs `newInstance()`, `name()`, `statePath()` and `configure()`, matching [`Column::make()`](../tables/column.md) and [`BaseFilter::make()`](../tables/base-filter.md#the-name-moves-from-the-constructor-to-a-setter).
-Construction goes through [`Component::newInstance()`](../../../packages/support/src/Components/Component.php) (the container when the app registered the class, `new $class()` otherwise), so a `Field` subclass can declare constructor-injected dependencies where Filament's `final` constructor would have to be worked around.
+Construction goes through [`Component::newInstance()`](../../../packages/support/src/Components/Component.php) a promised seam (the container's autowired, non-shared instance once the kernel has booted, which throws for a class the app did not register, and `new $class()` before any container exists), so a `Field` subclass can declare constructor-injected dependencies where Filament's `final` constructor would have to be worked around.
 Both name assignments land before `configure()`, which is where the constructor put them, so a `configureUsing()` closure reads the same field either way.
 
 The guard is one notch stricter than the class it ports.

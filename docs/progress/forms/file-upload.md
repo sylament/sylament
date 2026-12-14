@@ -149,7 +149,8 @@ The port's template renders `aria-labelledby` on the field's input ([FileUpload 
 ### A disabled field still stores its uploads at dehydration
 
 Filament's `beforeStateDehydrated` hook returns before `saveUploadedFiles()` when the field is disabled ([`BaseFileUpload.php`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php)), so a disabled upload field writes nothing to its disk.
-The port's `callBeforeStateDehydrated()` calls `saveUploadedFiles()` unconditionally, and schemas runs every non-hidden component's hook whether or not it is disabled ([`Concerns/HasState.php`](../../../packages/schemas/src/Concerns/HasState.php)), so a temporary token in the raw state of a field disabled at submit, a conditional `disabled()` or a replayed token, is stored.
+The port's `callBeforeStateDehydrated()` calls `saveUploadedFiles()` unconditionally, and a schema's `callBeforeStateDehydrated()` runs every non-hidden component's hook whether or not it is disabled ([`Concerns/HasState.php`](../../../packages/schemas/src/Concerns/HasState.php)), so a temporary token in the raw state of a field disabled at submit, by its own `disabled()` or by a nested container, or a replayed token, is stored.
+Only a disabled root schema stops short, because its `getState()` returns `[]` before any hook runs ([can-be-disabled.md](../schemas/can-be-disabled.md)).
 `acceptUploadedFile()` already refuses a new upload on a disabled field, so the gap is the store pass alone.
 **Next step:** return early from the hook when `isDisabled()`, as Filament does, and pin a disabled field's token left unstored.
 

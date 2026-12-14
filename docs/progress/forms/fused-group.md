@@ -102,7 +102,7 @@ Filament can host it in schemas because its packages are installed together: `fi
 That is the upward import from schemas into forms this port cannot reproduce: `forms` depends on `schemas`, and the CI split publishes each package standalone, so a `sylament/schemas` reaching a forms symbol breaks the moment it is installed alone.
 Nothing it needs can move down with it, so the lowest package that reaches all of it is `forms` and the class goes **up**, where [`CanBeMarkedAsRequired` goes down](../translations.md#canbemarkedasrequired-moves-down-into-schemas) by the same criterion.
 Recorded in [translations.md](../translations.md#fusedgroup-moves-up-into-forms); the class name, its methods and its behaviour are unchanged, and the CSS class follows the package (`fi-sc-fused-group` → `sy-fo-fused-group`) rather than keeping a `-sc-` segment naming a package that does not hold it.
-Every class the stylesheet's rules reach into keeps the code of the package that emits it: `.sy-sc`, `.sy-sc-component` and `.sy-sc-actions` from schemas, `.sy-input-wrp` from support, `.sy-fo-field` and `.sy-input` from forms.
+Every class the stylesheet's rules reach into keeps the code of the package it belongs to, and support's carry none: `.sy-sc`, `.sy-sc-component` and `.sy-sc-actions` from schemas, `.sy-input-wrp` and `.sy-input` from support, `.sy-fo-field` from forms.
 
 ### The group renders through `FieldWrapper` instead of a second copy of it
 
@@ -134,5 +134,5 @@ It reverses by dropping the attribute from the [partial](../../../packages/forms
 ### `PlainFieldWrapper` forwards the caller's attributes to its root
 
 Filament's `plain-field-wrapper` builds a fresh `FilamentComponentAttributeBag` for its root and drops the attributes a caller passes to the component, a `class` included.
-Ours ends the root's `sy_attrs()` call with the component's own attributes, as [`FieldWrapper`](#the-group-renders-through-fieldwrapper-instead-of-a-second-copy-of-it) does, so a caller's `class` and `data-*` reach the `.sy-fo-field` root and the two wrappers behave alike.
+Ours ends the root's `sy_attrs()` call with the component's own attributes, as [`FieldWrapper`](field.md#extra-attribute-precedence-is-fixed-by-source-order) does, so a caller's `class` and `data-*` reach the `.sy-fo-field` root and the two wrappers behave alike.
 It reverses by dropping `attributes.all` from that call in the [template](../../../packages/forms/templates/components/PlainFieldWrapper/index.html.twig).

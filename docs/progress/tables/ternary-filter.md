@@ -80,4 +80,5 @@ A fix, not a mirror; recorded in the [renames table](../renames.md) and pinned o
 ### `multiple()` is refused
 
 Filament's `TernaryFilter` inherits `multiple()` from `SelectFilter`, and a multiple ternary filter renders a `values` select whose state its three-arm dispatcher never reads, so choosing Yes filters nothing.
-`isMultiple()` throws a `LogicException` at the first read when the condition holds, whether it was given as a literal or a closure, because Yes, No and the empty choice are one value.
+`isMultiple()` throws a `LogicException` at the first read when the developer's own chain called `multiple()` after `make()` returned and the condition holds, whether it was given as a literal or a closure, because Yes, No and the empty choice are one value.
+A `multiple()` that `setUp()` or a `configureUsing()` closure sets (inside `configure()`) is never refused: `SelectFilter::configureUsing(fn (SelectFilter $filter) => $filter->multiple())` reaches every ternary filter too, since `configureUsing()` walks the parent classes, and the ternary filter keeps its single `value` select; a later `multiple(false)` clears the check.

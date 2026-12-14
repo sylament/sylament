@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Sylament\Tables\Filters\TernaryFilter;
+use Sylament\Tables\Filters\SelectFilter;
 use Sylament\Tests\Fixtures\Entity\ColumnKindSample;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\Larder;
@@ -124,9 +124,16 @@ it('words its options and its placeholder with labels given as messages in their
     expect($crawler->filter(Selectors::filterField('wrapped', 'value') . ' option')->each(static fn(Crawler $option): string => $option->text()))->toBe(['Any (translated)', 'Sealed (translated)', 'Open (translated)']);
 });
 
-it('refuses to be multiple, since Yes, No and the empty choice are one value', function (): void {
-    TernaryFilter::configureUsing(static fn(TernaryFilter $filter): TernaryFilter => $filter->multiple());
-
-    expect(fn() => $this->createLiveComponent(FlaggedSampleFilterTable::class)->render())
+it('refuses a multiple() its own table chain sets, since Yes, No and the empty choice are one value', function (): void {
+    expect(fn() => $this->createLiveComponent(FlaggedSampleFilterTable::class, ['multiple' => true])->render())
         ->toThrow(LogicException::class, 'The ternary filter [flagged] cannot be multiple(): Yes, No and the empty choice are one value.');
+});
+
+it('keeps its single value select when a configureUsing() of select filters spreads multiple() onto it', function (): void {
+    SelectFilter::configureUsing(static fn(SelectFilter $filter): SelectFilter => $filter->multiple());
+
+    $crawler = $this->createLiveComponent(FlaggedSampleFilterTable::class)->render()->crawler();
+
+    expect($crawler->filter(Selectors::filterField('flagged', 'value')))->toHaveCount(1)
+        ->and($crawler->filter(Selectors::filterField('flagged', 'values')))->toHaveCount(0);
 });

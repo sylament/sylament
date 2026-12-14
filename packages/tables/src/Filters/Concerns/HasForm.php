@@ -40,7 +40,8 @@ trait HasForm
 
     /**
      * An explicit schema wins outright — the field modifier is not consulted —
-     * and refuses a `default()`, which only seeds the filter's own field.
+     * and refuses a `default()` the developer's own chain set, which only seeds
+     * the filter's own field; a default a `configureUsing()` spread stays unread.
      *
      * @return array<Component|Action|ActionGroup>
      */
@@ -49,7 +50,7 @@ trait HasForm
         $schema = $this->evaluate($this->formSchema);
 
         if ($schema !== null) {
-            if ($this->getDefaultState() !== null) {
+            if ($this->isDefaultByCaller && $this->getDefaultState() !== null) {
                 throw new LogicException(sprintf('The filter [%s] has its own form(), so default() has nothing to seed: set default() on the fields of its form.', $this->getName()));
             }
 

@@ -40,9 +40,15 @@ it('answers the live schema its group holds, and refuses a filter the form holds
         ->toThrow(LogicException::class, 'Filter [hiddenOutright] has no group in the filters form.');
 });
 
-it('refuses a default of its own when it has a form, whose fields carry the defaults', function (): void {
-    Filter::configureUsing(static fn(Filter $filter): Filter => $filter->getName() === 'shelf' ? $filter->default(['label' => 'Plum']) : $filter);
-
-    expect(fn() => $this->createLiveComponent(PairedFieldJarFilterTable::class)->render())
+it('refuses a default its own table chain sets when it has a form, whose fields carry the defaults', function (): void {
+    expect(fn() => $this->createLiveComponent(PairedFieldJarFilterTable::class, ['defaulted' => true])->render())
         ->toThrow(LogicException::class, 'The filter [shelf] has its own form(), so default() has nothing to seed: set default() on the fields of its form.');
+});
+
+it('leaves a default a configureUsing() of filters spreads unread on a filter that has a form', function (): void {
+    Filter::configureUsing(static fn(Filter $filter): Filter => $filter->default(true));
+
+    $crawler = $this->createLiveComponent(PairedFieldJarFilterTable::class)->render()->crawler();
+
+    expect($crawler)->toContainElement(Selectors::filterGroup('shelf'));
 });

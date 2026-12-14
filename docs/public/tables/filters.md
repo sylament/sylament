@@ -102,7 +102,7 @@ Reset restores the defaults, while removing a chip clears its filter instead, as
 Filters that the URL or the session restores replace every default, as [Persisting the filters in the session](#persisting-the-filters-in-the-session) explains.
 On a `SelectFilter` the default is the key of an option, or a list of keys with `multiple()`.
 On a `TernaryFilter` it is `true` or `false`.
-A filter with its own `form()` takes its defaults from its fields' `default()`, and refuses a `default()` of its own.
+A filter with its own `form()` takes its defaults from its fields' `default()`, and refuses a `default()` of its own, though a `default()` that `configureUsing()` spreads onto every filter is left alone.
 The example ticks the Published filter by default, so the table lists the six published posts when it first renders.
 
 <Example name="tables/filters/default" record="Post" />

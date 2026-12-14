@@ -16,13 +16,15 @@ use Sylament\Tables\Filters\Filter;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
+use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 use function Sylament\Support\filled;
 
 /**
  * A larder's jars, filtered by a shelf filter whose two fields each narrow the rows, one to a
- * label and one to a lowest position, and by a filter class that names itself.
+ * label and one to a lowest position, and by a filter class that names itself; with `defaulted`
+ * set, the table's own chain gives the shelf filter a `default()`.
  */
 #[AsLiveComponent(name: 'Tables:PairedFieldJarFilterTable', template: '@Fixtures/tables/table.html.twig')]
 class PairedFieldJarFilterTable implements InteractsWithSchemas, InteractsWithTable
@@ -30,6 +32,9 @@ class PairedFieldJarFilterTable implements InteractsWithSchemas, InteractsWithTa
     use DefaultActionTrait;
     use HasSchemas;
     use HasTable;
+
+    #[LiveProp]
+    public bool $defaulted = false;
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
@@ -45,30 +50,36 @@ class PairedFieldJarFilterTable implements InteractsWithSchemas, InteractsWithTa
 
     public function table(Table $table): Table
     {
+        $shelf = Filter::make('shelf')
+            ->form([
+                TextInput::make('label'),
+                TextInput::make('lowestPosition'),
+            ])
+            ->query(static function (QueryBuilder $query, array $data): QueryBuilder {
+                if (filled($data['label'] ?? null)) {
+                    $query->andWhere('jar.label = :label')->setParameter('label', $data['label']);
+                }
+
+                $lowestPosition = $data['lowestPosition'] ?? null;
+
+                if (is_numeric($lowestPosition)) {
+                    $query->andWhere('jar.position >= :lowestPosition')->setParameter('lowestPosition', (int) $lowestPosition);
+                }
+
+                return $query;
+            });
+
+        if ($this->defaulted) {
+            $shelf->default(['label' => 'Plum']);
+        }
+
         return $table
             ->query($this->entityManager->createQueryBuilder()->select('jar')->from(LarderJar::class, 'jar'))
             ->columns([
                 TextColumn::make('label'),
             ])
             ->filters([
-                Filter::make('shelf')
-                    ->form([
-                        TextInput::make('label'),
-                        TextInput::make('lowestPosition'),
-                    ])
-                    ->query(static function (QueryBuilder $query, array $data): QueryBuilder {
-                        if (filled($data['label'] ?? null)) {
-                            $query->andWhere('jar.label = :label')->setParameter('label', $data['label']);
-                        }
-
-                        $lowestPosition = $data['lowestPosition'] ?? null;
-
-                        if (is_numeric($lowestPosition)) {
-                            $query->andWhere('jar.position >= :lowestPosition')->setParameter('lowestPosition', (int) $lowestPosition);
-                        }
-
-                        return $query;
-                    }),
+                $shelf,
                 SealedJarFilter::make(),
             ]);
     }

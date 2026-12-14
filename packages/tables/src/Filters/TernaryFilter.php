@@ -42,7 +42,7 @@ class TernaryFilter extends SelectFilter
 
     public function isMultiple(): bool
     {
-        if (parent::isMultiple()) {
+        if ($this->isMultipleByCaller && parent::isMultiple()) {
             throw new LogicException(sprintf('The ternary filter [%s] cannot be multiple(): Yes, No and the empty choice are one value.', $this->getName()));
         }
 

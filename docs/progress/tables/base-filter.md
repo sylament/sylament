@@ -102,7 +102,8 @@ Filament's `final __construct(string $name)` is dropped, as everywhere else in t
 ### `default()` is refused on a filter with a `form()`
 
 Filament's `getFormSchema()` returns an explicit schema as it is, so a `default()` on such a filter seeds nothing: it only fills the filter's own field, which the schema replaces.
-`getFormSchema()` throws a `LogicException` when a filter holding a `form()` also holds a default, because a default that silently does nothing reads as a filter that starts applied.
+`getFormSchema()` throws a `LogicException` when a filter holding a `form()` also holds a default the developer's own chain set after `make()` returned, because a default that silently does nothing reads as a filter that starts applied.
+A default that `setUp()` or a `configureUsing()` closure sets (inside `configure()`) is never refused and stays unread on such a filter, so `Filter::configureUsing(fn (Filter $filter) => $filter->default())` still starts every checkbox filter applied.
 The defaults of that filter belong on the `default()` of the fields of its form.
 
 ### The state readers are guarded because the contract does not declare them

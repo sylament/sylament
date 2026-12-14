@@ -203,8 +203,8 @@ It also returns early when the bag is unchanged, a `$previousValue` guard Filame
 
 ### The filters form reaches its schema host through a guard that returns it
 
-Filament's `getTableFiltersForm()` calls `hasCachedSchema()` and `makeSchema()` on the host unconditionally, because its `InteractsWithTable` always composes `InteractsWithSchemas`.
-[`HasFilters`](../../../packages/tables/src/Concerns/HasFilters.php) is composed by a host that implements only `InteractsWithTable`, so `getTableFiltersForm()` throws a `LogicException` naming the missing contract and trait, and the re-cache after hydration returns without building the form.
+Filament's `getTableFiltersForm()` calls `hasCachedSchema()` and `makeSchema()` on the host unconditionally, so a table host that does not also compose schemas' `InteractsWithSchemas` (Filament's table generator adds it beside `InteractsWithTable`) fails on an undefined method.
+[`HasFilters`](../../../packages/tables/src/Concerns/HasFilters.php) may be composed by a host that implements only `InteractsWithTable`, so `getTableFiltersForm()` throws a `LogicException` naming the missing contract and trait, and the re-cache after hydration returns without building the form.
 
 Each guard returns the host typed as `InteractsWithSchemas` (`getTableFiltersSchemaHost()` throws, `getTableFiltersSchemaHostOrNull()` answers null) and the code goes on through that value, never through `$this` after an inline `$this instanceof InteractsWithSchemas`.
 PHPStan analyses a trait in the context of every class that uses it, and on a final host that lacks the contract the inline test is a constant, so it reads the rest of the method as `mixed` and reports every call after it.

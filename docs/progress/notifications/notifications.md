@@ -79,6 +79,7 @@ Sylament's stack is a Twig tag, so the two placement settings are **props**: `<t
 
 Configuration therefore lives in the layout, which is the file the tag is in anyway, and nothing has to run at boot for a placement to take effect.
 Filament's two statics are the props' process-wide default, which the tag overrides.
+A panel draws the tag in its own layout, so a panel's stack takes the statics' default with no `Document` override, and an application's `PreMountEvent` listener for the component can also set either prop there; neither route needs a template override.
 The component's `getAlignment()` and `getVerticalAlignment()` return the tag's own value or else the static, and the template reads them, because PHP forbids a static and an instance property of one name, so the props' values live in protected `$alignmentOverride` and `$verticalAlignmentOverride`.
 An application sets the statics once per kernel boot, from a [`ConfiguresDefaults`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) service or a bundle's `boot()`, never from the request path, because a worker keeps the value for every later request ([where a default lives](../../internals/php.md#where-a-default-lives)).
 The enums and their values are Filament's, and the emitted `sy-align-*` / `sy-vertical-align-*` classes are Filament's `fi-align-*` / `fi-vertical-align-*` under the `fi-*` → `sy-*` class rename.

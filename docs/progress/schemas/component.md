@@ -59,7 +59,7 @@ The cross-component schema concerns it composes have their own files: the record
 | [`HasHeadings`](../../../packages/schemas/src/Components/Concerns/HasHeadings.php) | [`Concerns/HasHeadings.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasHeadings.php) | done | — | — |
 | [`CanBeGridContainer`](../../../packages/schemas/src/Components/Concerns/CanBeGridContainer.php) | [`Concerns/CanBeGridContainer.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanBeGridContainer.php) | done | — | — |
 | [`CanBeRepeated`](../../../packages/schemas/src/Components/Concerns/CanBeRepeated.php) | [`Concerns/CanBeRepeated.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanBeRepeated.php) | done | — | [diverges](#canberepeated-discriminates-on-haskeyeditems-not-on-a-forms-type) |
-| [`Cloneable`](../../../packages/schemas/src/Components/Concerns/Cloneable.php) (`afterCloned()` / `getClone()`) | [`Concerns/Cloneable.php`](../../../vendor/filament/schemas/src/Components/Concerns/Cloneable.php) | done | — | [diverges](#canberepeated-discriminates-on-haskeyeditems-not-on-a-forms-type) |
+| [`Cloneable`](../../../packages/schemas/src/Components/Concerns/Cloneable.php) (`afterCloned()` / `getClone()`) | [`Concerns/Cloneable.php`](../../../vendor/filament/schemas/src/Components/Concerns/Cloneable.php) | done | — | [diverges](#canberepeated-discriminates-on-haskeyeditems-not-on-a-forms-type) · [diverges](#getclone-does-not-clone-a-components-own-actions) |
 
 ## Details
 
@@ -289,3 +289,9 @@ Filament flushes the memo in two places the port does not: its `getClone()` call
 The port's `CanBeRepeated` has no flush, its [`Cloneable::getClone()`](../../../packages/schemas/src/Components/Concerns/Cloneable.php) resets the cached absolute key, state path and inheritance key, the afterStateUpdated record and the children, but not the parent-repeater memo, and its `container()` flushes nothing ([BelongsToContainer](#belongstocontainer-lacks-getmodelrootcontainer-and-the-re-parenting-flush)), so a clone or a re-parented component keeps the original's answer.
 No shipped path reaches the difference: the live clone path copies components before anything has queried them — [`Repeater`](../forms/repeater.md#every-item-schema-is-keyed-as-well-as-re-pathed) cloning its *template* child schema per item, and a template is never rendered, so nothing in it has walked for a parent repeater item.
 A clone taken after a walk would keep the original's answer; port the flush with the re-parenting flush when such a path appears.
+
+### `getClone()` does not clone a component's own actions
+
+Filament's `Cloneable::getClone()` calls `cloneActions()`, which copies every `Action` and `ActionGroup` held in the component's action properties (`actions`, `prefixActions`, `suffixActions`, `hintActions`, `extraItemActions`, `headerActions`, `footerActions`, `controlActions`) through its own `getClone()`, so each clone binds its actions to its own record.
+The port has no component-tier `cloneActions()`: a clone shares the original's action objects, so two clones of one component, such as the items of a repeater, hold one `Action` instance per action and a mount resolved on one item can carry the record another item bound.
+The [schema tier](schema.md#a-clone-copies-each-action-and-action-group-through-its-own-getclone) does copy the actions and groups it holds as children, and `ActionGroup` clones its members, so the gap is the actions a component holds in its own properties.

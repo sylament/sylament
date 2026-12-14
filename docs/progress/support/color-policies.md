@@ -161,5 +161,6 @@ A private service is not reachable through `Container::get()` at all, and the ca
 Resolving by service id makes **replacing a policy** a supported application-level extension point: an application redefining the service id gets its own `getColorMap()` everywhere the component renders, because Symfony re-applies application definitions after the extension merge (`MergeExtensionConfigurationPass::process()` captures them up front and calls `addDefinitions()` last).
 Every support policy is pinned public at each depth support's globs reach, so one of those globs that stops being `->public()` fails; the substitution itself is Symfony's merge order, which no test here pins.
 A redefinition replaces the extension's definition wholesale, `->public()` included, so it must declare itself public or `Container::get()` cannot reach it.
+The attribute routes replace it as well: a class marked `#[AsDecorator(decorates: <Policy>::class)]` decorates the shipped service, which the public page uses, and a class marked `#[AsAlias(id: <Policy>::class, public: true)]` takes its id over, and an alias must declare itself public for the same reason.
 
 Policies are autowired but **not** autoconfigured and carry no `sylament.component` tag: they are not `Component` subclasses and never go through `make()`.

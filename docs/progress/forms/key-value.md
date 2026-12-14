@@ -89,6 +89,7 @@ The hydration pass therefore runs `hydrateRows()`, which pads an empty list with
 
 The invariant is kept at two kinds of place, and knowing which matters: `fill()`, the only path that runs the state casts and the hydration hooks, and the three actions.
 **Neither the casts nor the hydration pass run on a live request**, so a code path that writes the bag directly (a client `set()`, a new action) pads it itself or the invariant is gone.
+What is lost with it is a row, not a binding: the template renders no row and no cell for an empty bag, so the user sees an empty table and adds a row with Add (with `addable(false)`, never), and no input exists to write a path the store lacks.
 `hydrateRows()` also normalises: whatever the bag held becomes a list of `key`/`value` pairs, so an index is always a position and a row always answers both cells.
 
 `hydrateRows()` runs from `callAfterStateHydrated()`, after the field's own `afterStateHydrated()` closure, so an application's closure or `formatStateUsing()` never removes the blank row, as in Filament, whose client pushes it whatever the hook.

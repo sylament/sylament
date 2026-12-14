@@ -13,7 +13,7 @@ owns:
 ---
 # BulkAction (actions)
 
-[`Sylament\Actions\BulkAction`](../../../packages/actions/src/BulkAction.php) is a preset, not a type: `setUp()` calls `bulk()` and `accessSelectedRecords()` and nothing else, so `Action::make('x')->bulk()->accessSelectedRecords()` mounts and reads the same way.
+[`Sylament\Actions\BulkAction`](../../../packages/actions/src/BulkAction.php) is a preset that is also a type: `setUp()` calls `bulk()` and `accessSelectedRecords()`, and `getExtraAttributes()` adds [the bulk-only marker](#bulk-only-visibility-is-a-data-marker-the-table-controller-flips-not-an-alpine-expression), as Filament's override does, so `Action::make('x')->bulk()->accessSelectedRecords()` mounts and reads the same way but renders no such marker.
 A table files an action in its bulk map [by class (`instanceof BulkAction`)](../tables/has-actions.md#the-bulk-split-is-by-class-and-eviction-is-by-identity), so the plain one lands in the record map, is reached through the resolver's fall-through and turns no selection checkboxes on.
 A table also [refuses a `BulkAction` made `bulk(false)`](../tables/has-actions.md#cacheaction-refuses-a-bulkaction-made-bulkfalse), because it would render a trigger that mounts nothing.
 Every capability it presets lives on [`Action`](action.md) through the three concerns this file documents, because a plain `Action` may want any of them, and because the two flags are orthogonal: `bulk()` decides the **mount context** (the registry the host looks up first; which registry files the action is [decided by class](../tables/has-actions.md#the-bulk-split-is-by-class-and-eviction-is-by-identity)), and `accessSelectedRecords()` decides **data access** (whether the record readers throw).

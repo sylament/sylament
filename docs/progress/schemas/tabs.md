@@ -26,7 +26,7 @@ Two arms, and which one renders is decided by `liveComponentProperty()`.
 | [`make()` / `label()`](../../../packages/schemas/src/Components/Tabs.php) | [`Tabs::make()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | — |
 | [`setUp()` key closure — `slug(label)::[statePath::]tabs`, non-inheritable](../../../packages/schemas/src/Components/Tabs.php) | [`Tabs::setUp()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [semantics](#a-translated-label-keys-the-tabs-and-each-tab-as-in-filament) · [diverges](#the-locale-of-a-live-call-is-the-requests-so-a-url-locale-application-prefixes-its-live-route) · [semantics](#the-non-inheritable-key-is-what-keeps-a-childs-absolute-key-unchanged) |
 | [`tabs()`](../../../packages/schemas/src/Components/Tabs.php) | [`Tabs::tabs()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | — |
-| [`activeTab()` / `getActiveTab()`](../../../packages/schemas/src/Components/Tabs.php) | [`Tabs::getActiveTab()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#the-query-string-arm-compares-the-key-the-url-actually-carries) |
+| [`activeTab()` / `getActiveTab()`](../../../packages/schemas/src/Components/Tabs.php) | [`Tabs::getActiveTab()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#the-query-string-arm-compares-the-key-the-url-actually-carries) · [diverges](#activetab-outside-1n-selects-the-last-tab-on-the-client) |
 | [`getActiveTabKey()`](../../../packages/schemas/src/Components/Tabs.php) — Sylament-only | — | done | — | [diverges](#two-sylament-only-accessors-carry-what-alpine-read-from-the-client) |
 | [`getActiveLiveComponentTab()`](../../../packages/schemas/src/Components/Tabs.php) — Sylament-only | — | done | — | [diverges](#two-sylament-only-accessors-carry-what-alpine-read-from-the-client) |
 | [`persistTabInQueryString()` / `getTabQueryStringKey()` / `isTabPersistedInQueryString()`](../../../packages/schemas/src/Components/Tabs.php) | [same three](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#the-query-string-arm-compares-the-key-the-url-actually-carries) · [diverges](#the-query-string-arm-resets-on-the-first-live-round-trip-and-is-left-that-way) · [semantics](#the-query-string-is-written-over-the-entry-with-turbos-history-state-kept) |
@@ -40,7 +40,7 @@ Two arms, and which one renders is decided by `liveComponentProperty()`.
 | [`getLazyLoadedTabBadges()` — `#[Exposed]`](../../../packages/schemas/src/Components/Tabs.php) | [`Tabs::getLazyLoadedTabBadges()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#lazy-loaded-badges-are-keyed-by-tab-key-not-by-array-index) |
 | [`hasLazyLoadedBadges()`](../../../packages/schemas/src/Components/Tabs.php) | [same](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#a-lazy-loaded-badge-on-tabs-with-no-key-is-refused-at-render) |
 | [`getTabs()`](../../../packages/schemas/src/Components/Tabs.php) | [the `array_filter` inside `toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [semantics](#gettabs-filters-hidden-tabs-out-so-every-index-is-a-visible-position) |
-| [Twig render — client arm](../../../packages/schemas/templates/partials/Tabs/index.html.twig) | [`Tabs::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#the-active-tab-is-server-rendered-and-then-owned-by-the-controller) · [diverges](#the-tab-wiring-wins-over-a-tabs-extra-attributes-where-filaments-extras-win) |
+| [Twig render — client arm](../../../packages/schemas/templates/partials/Tabs/index.html.twig) | [`Tabs::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#the-active-tab-is-server-rendered-and-then-owned-by-the-controller) · [diverges](#a-tabs-extra-attributes-override-its-aria-and-key-props-where-filaments-wiring-wins) |
 | [Twig render — server arm](../../../packages/schemas/templates/partials/Tabs/index.html.twig) | [`toEmbeddedHtmlForLivewireProperty()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [semantics](#server-mode-is-the-livewireproperty-arm-translated-to-ux-live) · [semantics](#ux-live-injects-a-value-attribute-onto-every-server-mode-tab-button) · [diverges](#a-lazy-loaded-badge-renders-eagerly-in-server-mode) |
 | [`scrollable(false)` overflow dropdown](../../../packages/schemas/templates/partials/Tabs/index.html.twig) | [the dropdown branch of `toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#the-overflow-dropdown-rides-on-supports-dropdown-and-renders-its-active-trigger-server-side) |
 | [`sy-cloak` while persisting](../../../packages/schemas/templates/partials/Tabs/index.html.twig) | [`x-cloak` on the nav](../../../vendor/filament/schemas/src/Components/Tabs.php) | done | — | [diverges](#cloaking-is-limited-to-persisttab-so-no-js-still-shows-a-tab) |
@@ -182,7 +182,8 @@ Whether that is visible depends on what the controller has recorded.
 On a first paint the controller's `#apply()` writes the same classes and `aria-selected` values the server already rendered, so `ExternalMutationTracker` records nothing and has nothing to replay — which means the first live round trip after a `?tab=`-restored load repaints the strip on tab 1.
 A user who has clicked a tab in between is unaffected: that click is a recorded mutation and survives the morph ([the ownership rule above](#the-active-tab-is-server-rendered-and-then-owned-by-the-controller)).
 
-**Filament ships the same defect**, for the same reason — its `getActiveTab()` reads `request()->query()`, and a Livewire round trip's request is likewise not the page's — masked over there only on `EditRecord`, which uses `livewireProperty()` instead and never reaches the query-string branch.
+Filament's `getActiveTab()` reads `request()->query()`, and a Livewire round trip's request is likewise not the page's, but the reset does not show there: outside `livewireProperty()` mode its Alpine component keeps the selected tab in client state and takes the server's `data-active-tab` only in property mode, so a round trip never repaints the strip from the server's answer.
+The port's controller repaints from the server markup, which is why the reset is visible here.
 It is recorded rather than fixed because nothing in this port calls `persistTabInQueryString()`: the port's own `Tabs` consumers are [panels' record filters](../panels/has-tabs.md) and the relation managers, which use `liveComponentProperty()` and hold the key in a `LiveProp` that rides every live request — the shape that is [correct by construction](../tables/has-table.md#the-url-binding-is-a-per-prop-liveprop-modifier-opted-into-by-the-page) and the reason tables bind table state through a `LiveProp` modifier rather than by reading the request at render time.
 
 The fix, when a consumer wants it, is the same mechanism: give `Tabs` a bound host property instead of a request read, or have the controller re-assert `#tab` on `render:finished` the way [tables' controller repaints its selection](../tables/table.md#the-table-controller-absorbs-four-jobs-livewire-does-with-attributes).
@@ -213,12 +214,18 @@ Server mode here renders no controller, so nothing could fill a placeholder; the
 The badge therefore costs its query on every server-mode render rather than on a follow-up call.
 Reverse it by giving server mode a badge-only controller that calls the seam.
 
-### The tab wiring wins over a tab's extra attributes, where Filament's extras win
+### A tab's extra attributes override its ARIA and key props, where Filament's wiring wins
 
 Each tab button receives `role`, `aria-selected`, `id`, `aria-controls` and `data-tab-key` first, then spreads `tab.getExtraAttributeBag.toScalarAttributes`, then the controller wiring (the target and action descriptors, or server mode's `live#update` trio); a later key replaces an earlier one, so an extra attribute overrides the ARIA and key props but a user `extraAttributes(['data-action' => …])` on a `Tab` is replaced by the wiring.
-Filament merges the tab's extra attributes first and its `role`/`aria-selected`/`data-tab-key`/`x-on:click` map after them, but its attribute bag treats a later merge as defaults, so every extra attribute wins there, the click handler included.
-The port's order keeps an extra attribute from unhooking a tab from its controller.
-Reverse it by spreading the extra attributes after the wiring.
+Filament builds the button's bag from its `id`, `role`, ARIA, `data-tab-key` and click-handler map first and merges the tab's extra attributes after it, and its attribute bag treats a merge as defaults, so an attribute already in the bag wins: the wiring and the ARIA and key props all beat an extra attribute of the same name, and only `class` and `style` combine.
+The port matches Filament for the wiring and differs for the ARIA and key props, where an extra `role`, `aria-selected`, `id`, `aria-controls` or `data-tab-key` replaces the generated one and can unhook the tab from the controller's reading of the key.
+Reverse it by spreading the extra attributes before the ARIA and key props.
+
+### `activeTab()` outside `1..n` selects the last tab on the client
+
+Filament's `getDefaultTab()` reads the tab element at `activeTab - 1` and falls back to the first available tab when there is none, so `activeTab(0)` or a number past the last tab opens the first tab.
+The port's controller reads `tabs.at(activeTab - 1)`, and `Array.at()` counts a negative index from the end, so `activeTab(0)` selects the last tab on the client while the server renders no tab as active for it; a number past the last tab falls through to no active tab.
+Keep `activeTab()` within the number of visible tabs until the controller falls back to the first tab as Filament's does.
 
 ### The overflow dropdown rides on support's `Dropdown`, and renders its active trigger server-side
 

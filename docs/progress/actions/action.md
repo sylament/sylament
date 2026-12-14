@@ -499,6 +499,8 @@ The port's [`redirect(string|Closure $url)`](../../../packages/actions/src/Conce
 `dispatchSuccessRedirect()` and `dispatchFailureRedirect()` resolve the action's own URL first and the host's [default-URL hooks](has-actions.md#the-getdefaultaction-host-override-hooks-are-ported-the-authorization-pair-deferred) second, through the nullable `getLiveComponentOrNull()` where Filament dereferences `getHasActionsLivewire()` unguarded, so a detached action dispatches nothing rather than failing.
 No `instanceof` re-check is written, because the accessor already returns the contract that carries both hooks, and one would be provably always true and fail level max.
 Pinned end to end through a live host: the action's own URL, else the host's, for a success and a failure.
+A `halt()` after `redirect()` therefore drops the redirect: `callMountedAction()` returns on the `Halt` before it reads the pending URL, where Filament's redirect already sits in Livewire's request store and still navigates, so the response redirects there and answers no redirect here.
+The unread URL stays on the action, so a later run of the same cached action object on one host object would navigate to it; a live request hydrates a fresh host, so only a host kept across two runs meets it.
 
 ### The host's default redirect yields to a `redirect()` the closure made
 

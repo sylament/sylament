@@ -429,7 +429,7 @@ A field whose options a user must not see at all is hidden, not disabled.
 
 The API is ported whole (`HasLoadingMessage`, with its catalogue default), but under the server-rendered-options rule the only load the control ever performs is a search, which shows `getSearchingMessage()`; the dynamic-options open fetch that `loadingMessage()` accompanies in Filament does not exist here.
 The setter and getter stand, so code written for Filament runs.
-The string reaches the controller as its `loadingMessage` value, and the engine never shows it, because the controller passes `hasDynamicOptions: false`.
+The template writes the string into the controller's `loadingMessage` value and the engine reads it where it would show a load, but `select_controller.ts` hard-codes `hasDynamicOptions: false` and no options callback, so none of the paths that would show it is reachable.
 The row stays done: there is no load for the message to label.
 
 ### `refreshSelectedOptionLabel()` dispatches a browser event the control answers by re-syncing

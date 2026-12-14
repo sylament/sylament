@@ -109,7 +109,7 @@ The example opens the wizard on the Address step, with the Account step complete
 
 | Method | What it does |
 | --- | --- |
-| `persistStepInQueryString()` | Writes the active step's key to the query string under `step`, or the name you pass. A page loaded with that value opens on that step. |
+| `persistStepInQueryString()` | Writes the active step's key to the query string under `step`, or the name you pass. A page loaded with that value opens on that step, and the first Live Component round trip before the user changes step can show the step set by `startOnStep()` again. |
 
 ## Letting the user skip steps
 

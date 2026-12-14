@@ -221,6 +221,7 @@ The component is **not** re-rendered on that path, so `unmountAction()` runs *be
 Storing it on the action rather than in a per-request bag costs one thing Filament never pays: the action outlives the run.
 `$cachedActions` holds the same instance for the life of the host object, so a URL resolved on one run would still be sitting there on the next, and a second run on that object would navigate on the first run's answer even where the host now answers `null`; a live request hydrates a fresh host, so only a host object kept across two runs of one cached action meets it.
 `callMountedAction()` therefore calls `resetPendingRedirect()` the moment it has read the URL, before unmounting.
+The read sits after the `catch (Halt)` that returns `null`, so a `halt()` after `redirect()` ends the run with no redirect, where Filament's already-stored redirect still navigates; the [action's entry](action.md#redirect-records-a-pending-url-instead-of-redirecting-the-host) says so.
 
 ### Record resolution is a single host callback, not per-source
 
@@ -295,11 +296,12 @@ Reverses by passing the pair unconditionally the moment a caller wants `form` bo
 
 ### `getMountedAction()` never guards its own read with a `catch`
 
-Filament wraps most `getMountedAction()` call sites in `try { … } catch (ActionNotResolvableException)`, because its resolvers throw on every miss.
+Filament wraps three `getMountedAction()` call sites (`mountAction()`, `unmountActionsWithoutModals()`, `unmountAction()`) in `try { … } catch (ActionNotResolvableException)`, although its own `cacheMountedActions()` already catches every `ActionNotResolvableException` and caches `[]`, so the `catch` is dead code there too.
 The port swallows that exception in exactly one place — [`cacheMountedActions()`](../../../packages/actions/src/Concerns/HasActions.php), which caches an unresolvable stack as `[]` — so `getMountedAction()` itself returns `null` rather than throwing, and the `catch` Filament writes around it in `unmountAction()` would be provably dead code under PHPStan level max.
 The guard is therefore absent, not forgotten — do not re-add it.
-The rest of the method follows Filament's save one answer: the optional `$actionNestingIndex` defaults to the top of the stack, a warm positional `$cachedMountedActions` entry short-circuits, and a cold read resolves the prefix `array_slice($mountedActions, 0, $index + 1)` so a deeper frame still resolves through its parents.
-That answer is the frame at the index it was asked for, where Filament answers the last frame that resolved: Filament's resolvers throw on a miss, so its resolved prefix is never shorter than the index, while here a [refused deeper frame](#resolution-stops-at-the-first-null-frame-and-a-deeper-frame-reaches-schema-context-only-through-the-cache) ends the prefix one frame short, and answering its parent would let `mountAction()` keep the refused frame as if its parent were the action it pushed.
+The rest of the method follows Filament's: the optional `$actionNestingIndex` defaults to the top of the stack, a warm positional `$cachedMountedActions` entry short-circuits, and a cold read resolves the prefix `array_slice($mountedActions, 0, $index + 1)` so a deeper frame still resolves through its parents.
+The answer is the frame at the index it was asked for, and `null` when it did not resolve, as Filament's is: a miss at any depth makes Filament's `cacheMountedActions()` cache `[]`, so its answer is `null` and nothing stays cached, all or nothing.
+Here a [refused deeper frame](#resolution-stops-at-the-first-null-frame-and-a-deeper-frame-reaches-schema-context-only-through-the-cache) ends the cached prefix one frame short instead of emptying it, and the answer for the missed index is still `null`, because answering its parent would let `mountAction()` keep the refused frame as if its parent were the action it pushed.
 
 ### Only the per-name action cache is ported
 

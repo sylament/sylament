@@ -43,7 +43,7 @@ The steps come from the sibling [`HasWizard`](../../../packages/actions/src/Conc
 The other half of the arm is on the modal side: [`CanOpenModal::getModalFooterActions()`](../../../packages/actions/src/Concerns/CanOpenModal.php) returns `[]` for a wizard, because the wizard renders its own back, next, cancel and submit row and the modal must not render a second one underneath it.
 Both halves are Filament's.
 
-The arm carries one PHPStan assertion of its own: the array it hands `Wizard::make()` is annotated `/** @var array<Step> $steps */`, because `getSchema()`'s array arm is typed as the general component list a schema takes while `Wizard::make()` accepts steps only.
+The arm carries one PHPStan assertion of its own: the array it hands `Wizard::make()` is annotated `/** @var non-empty-array<Step> $steps */`, because `getSchema()`'s array arm is typed as the general component list a schema takes while `Wizard::make()` accepts steps only.
 Filament's `Wizard::make()` carries the identical `@param array<Step> | Closure` and its `HasSchema` passes the same array in with no annotation, so the mismatch exists there too and is not flagged.
 The assertion is unchecked: a non-`Step` in a `steps()` declaration is a user error the wizard surfaces at render, where `Wizard::getSteps()` filters by `instanceof Step` and omits it.
 It goes away if the array arm narrows its own type by the wizard flag.

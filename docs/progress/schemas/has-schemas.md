@@ -172,3 +172,4 @@ Here [`fillForm()`](../forms/tests-forms.md#fillform-sends-one-live-request-per-
 
 Filament's `InteractsWithSchemas` has no `fill()`: a page fills the schema it names, as `$this->form->fill()`, and Livewire's own `fill()` fills the component's properties.
 The port's `fill()` fills the schema named `schema` (`getSchema()` with no name), so a host whose only builder is `form()` gets a `RuntimeException` from it and fills with `getSchema('form')->fill()` instead.
+The testing API's `fillForm()` does not follow it: it fills the schema the host's `getDefaultTestingSchemaName()` names, the first entry of `schemas()`, so the two agree only on a host whose first schema is `schema`.

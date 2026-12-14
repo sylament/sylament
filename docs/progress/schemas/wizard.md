@@ -34,7 +34,7 @@ Filament does the same with Alpine, from an `x-data` object plus `x-show`/`x-bin
 | [`cancelAction()` / `getCancelAction()` / `submitAction()` / `getSubmitAction()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::cancelAction()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#the-footer-slots-take-an-action-a-markup-a-template-a-message-or-a-string-and-the-split-is-resolved-in-php) |
 | [`startOnStep()` / `getStartStep()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::getStartStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#the-query-string-arm-reads-through-an-injected-requeststack-and-compares-the-absolute-step-key) · [diverges](#a-start-step-outside-the-steps-opens-the-first) |
 | [`getStartStepKey(): ?string`](../../../packages/schemas/src/Components/Wizard.php) | — | done | — | [diverges](#getstartstepkey-is-sylament-only) |
-| [`persistStepInQueryString()` / `getStepQueryStringKey()` / `isStepPersistedInQueryString()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::persistStepInQueryString()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#the-query-string-arm-reads-through-an-injected-requeststack-and-compares-the-absolute-step-key) · [semantics](#the-query-string-is-written-over-the-entry-with-turbos-history-state-kept) |
+| [`persistStepInQueryString()` / `getStepQueryStringKey()` / `isStepPersistedInQueryString()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::persistStepInQueryString()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#the-query-string-arm-reads-through-an-injected-requeststack-and-compares-the-absolute-step-key) · [diverges](#the-query-string-arm-resets-on-the-first-live-round-trip-and-is-left-that-way) · [semantics](#the-query-string-is-written-over-the-entry-with-turbos-history-state-kept) |
 | [`skippable()` / `isSkippable()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::skippable()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
 | [`hiddenHeader()` / `isHeaderHidden()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::hiddenHeader()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
 | [`getCurrentStepIndex()` / `currentStepIndex()`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::getCurrentStepIndex()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
@@ -100,6 +100,7 @@ Two guards of Filament's have no counterpart.
 It skips validating a step whose child schema `isDirectlyHidden()`, and the port's `Schema` has no `hidden()` to ask.
 It refuses an unauthorized Next beside a disabled one, and Sylament's `isDisabled()` [stops short of `isAuthorized()`](../actions/action.md#canbedisabled-drops-the-authorization-short-circuits), which joins the check when `CanBeAuthorized` lands.
 A wizard whose Next action is not registered throws a `LogicException` where Filament would call a method on `null`.
+The index, key, range and disabled-Next guards are Filament's; Filament also takes both client arguments as `mixed` and returns on a non-integer index, where the port's `int` and `?string` types fail a wrong-typed argument on the type.
 
 ### A wizard keyed like an earlier wizard of its schema takes a numbered key
 
@@ -140,6 +141,13 @@ Filament calls Laravel's `request()` helper; there is no ambient request here, s
 The comparison is `$step->getKey()` — the **absolute** key, which is what Filament's own wizard JS writes into the URL, so unlike `Tabs`' own arm it needs no correction.
 The value is read off `query->all()` rather than `query->get()`, exactly as [`Tabs`](tabs.md#the-query-string-arm-compares-the-key-the-url-actually-carries) does: `InputBag::get()` throws on an array-shaped `?step[]=x`, and a hand-edited URL must not take the whole render down.
 The server read is the only read: the controller adopts the server's `startStep` on connect and only writes the URL as the step changes.
+
+### The query-string arm resets on the first live round trip, and is left that way
+
+Filament's `wizard.js` reads the URL itself when it initialises, so the step the URL names survives a round trip there.
+The port's controller never reads the URL: the server's read goes through `RequestStack::getMainRequest()`, which on a live round trip is the live route's request and carries no `step` key, so the server renders the declared start step.
+When the user has not moved since the load, the controller has recorded no change of its own for the morph to keep, because its first paint matched the server's markup, so the first live round trip after a `?step=` load can show the declared start step again; a step the user picked since is a recorded change and survives.
+It is recorded rather than fixed for the reason [`Tabs`](tabs.md#the-query-string-arm-resets-on-the-first-live-round-trip-and-is-left-that-way) gives: a bound host property, or a controller that re-asserts the step on `render:finished`, is the fix when a consumer wants it.
 
 ### A start step outside the steps opens the first
 

@@ -383,7 +383,7 @@ The tags that draw a button, a link, a badge, an icon and a spinner write these 
 | `sy-icon-btn` | Root of `<twig:SylamentSupport:IconButton>`, a `<button>` by default; the modal's close button is one |
 | `sy-link` | Root of `<twig:SylamentSupport:Link>`, an `<a>` by default |
 | `sy-badge` | Root of `<twig:SylamentSupport:Badge>`, a `<span>` by default; also each value badge of a select field |
-| `sy-icon` | Every icon: an `<svg>`, an `<img>`, or a `<span>` around an icon that is a `Markup` |
+| `sy-icon` | Every icon: an `<svg>`, an `<img>` for an icon name that holds a `/`, or a `<span>` around an icon that is a `Markup` |
 | `sy-loading-indicator` | Root of the spinner; it carries `sy-size-<size>` when a size is set, and no `sy-icon` |
 
 ### Inputs and menus

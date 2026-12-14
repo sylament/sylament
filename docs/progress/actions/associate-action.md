@@ -16,6 +16,7 @@ The record select, its options and the submit's re-resolution are the same code 
 The relationship it writes is the **table's**: [`Table::relationship()`](../tables/table.md) is the only thing that supplies one, and the action refuses with a `LogicException` naming that when a host mounts it without one; a stock submit meets the same message first in the record select's label lookup, while the modal re-renders, so it surfaces wrapped in Twig's `RuntimeError` with the message intact.
 
 The class is pinned end to end on a relation table.
+Its default step goes through `AssociationReader::attach()`, which also adds a record to a many-to-many collection, so `associateRecord()`'s docblock names both shapes; the trail and the pinned cases cover the one-to-many half only, and a many-to-many table takes [`AttachAction`](attach-action.md).
 
 ## Surface
 

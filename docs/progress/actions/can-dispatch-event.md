@@ -1,5 +1,5 @@
 ---
-description: The trait that makes an action dispatch a browser event on click, rendered as payload attributes on its trigger.
+description: The trait that makes an action emit a Live Component event on click, rendered as payload attributes on its trigger.
 ports:
   - vendor/filament/actions/src/Concerns/CanDispatchEvent.php
 owns:

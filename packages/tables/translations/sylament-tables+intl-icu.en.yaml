@@ -25,7 +25,7 @@ table:
         actions:
             label: 'Actions'
         color:
-            copy_label: 'Copy colour'
+            copy_label: 'Copy color'
         icon:
             boolean:
                 'false': 'No'

@@ -44,7 +44,8 @@
         "sylament/tables": "Resolves mounted actions from a table context and binds their records.",
         "symfony/browser-kit": "KernelBrowser, which the testing API in src/Testing drives a live host through, runs on it.",
         "symfony/css-selector": "The CSS filter every request of the tester after the first runs the Live Component's render through, which the testing API in src/Testing needs.",
-        "symfony/framework-bundle": "KernelBrowser, which the testing API in src/Testing drives a live host through."
+        "symfony/framework-bundle": "KernelBrowser, which the testing API in src/Testing drives a live host through.",
+        "symfony/security-core": "The user type KernelBrowser::loginUser() signs in, which the testing API's actingAs() in src/Testing needs."
     },
     "autoload": {
         "psr-4": {

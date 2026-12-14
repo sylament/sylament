@@ -34,7 +34,7 @@ describe('its swatches', function (): void {
         ]);
     });
 
-    it('makes a copyable swatch a button named for its colour, Copy colour when it paints none, copying the value as the record holds it on a click, Enter or Space', function (): void {
+    it('makes a copyable swatch a button named for its colour, Copy color when it paints none, copying the value as the record holds it on a click, Enter or Space', function (): void {
         $swatches = $this->renderViewComponent(ColorColumn::make('paint')->record(['paint' => ['#fff', 'red;position:fixed']])
             ->copyable()->copyMessage('Paint copied')->copyMessageDuration(500))->filter('.sy-ta-color-item');
 
@@ -48,7 +48,7 @@ describe('its swatches', function (): void {
             $swatch->attr('data-sylament--support--clipboard-duration-value'),
         ]))->toBe([
             ['button', 'Copy #fff', 'background-color: #fff', '#fff', 'Paint copied', 'Could not copy', '500'],
-            ['button', 'Copy colour', null, 'red;position:fixed', 'Paint copied', 'Could not copy', '500'],
+            ['button', 'Copy color', null, 'red;position:fixed', 'Paint copied', 'Could not copy', '500'],
         ])
             ->and($swatches->filter(SupportSelectors::COPYABLE . SupportSelectors::CLIPBOARD_CONTROLLER . SupportSelectors::CLIPBOARD_COPY . ':not([tabindex])'))->toHaveCount(2);
     });

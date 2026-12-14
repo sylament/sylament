@@ -183,7 +183,7 @@ Vendor draws the same line for the same reason, `fi-fo-radio` beside `fi-radio-i
 
 The radio's control rule writes the class alone (`.sy-radio-input`, **(0,1,0)**) rather than keeping vendor's element-and-type qualifier (`input[type='radio'].fi-radio-input`, **(0,2,1)**), because the class names a radio skin and the Radio template is the only markup that writes it, so the qualifier buys nothing the template does not already guarantee; an application that puts the class on another input asks for the radio skin by name.
 What is given up is external: a host rule needs (0,1,0) rather than (0,2,1) to reach the control, the same ledger the [flattened field stylesheet](#field-css-is-flat-where-filament-nests) sits on.
-The support checkbox keeps vendor's qualifier, for a reason of its own [below](#the-checkbox-skin-lives-in-support-because-tables-renders-it-too).
+The support checkbox keeps vendor's qualifier [below](#the-checkbox-skin-lives-in-support-because-tables-renders-it-too).
 
 ### The compact table repeater mirrors the input wrapper's focus chain instead of forcing it
 
@@ -232,8 +232,8 @@ Support ships the skin as a class, not as Filament's [`input/checkbox`](../../..
 Both emitting templates, [`Checkbox`](../../../packages/forms/templates/partials/Checkbox/index.html.twig) and [`CheckboxList`](../../../packages/forms/templates/partials/CheckboxList/index.html.twig), write `class: 'sy-checkbox sy-fo-checkbox'`, as Filament writes `fi-checkbox-input` beside its own hooks, and [`checkbox-list.css`](../../../packages/forms/assets/src/styles/components/checkbox-list.css) reaches `.sy-fo-checkbox` for the option's own layout (`mt-1 shrink-0`) and its `:has(…:disabled)` arm.
 `Toggle` and `ToggleButtons` are **excluded** on purpose even though both render `type="checkbox"` inputs: their skins are a switch and a suppressed input behind a button label respectively, and a 16px ticked square would break both visually.
 
-Two things differ from the code-less controls of the other skins.
-The selector is element-qualified (`input[type='checkbox'].sy-checkbox`, **(0,2,1)**), because `Toggle` and `ToggleButtons` render `type="checkbox"` inputs in the same packages' markup, and the qualifier keeps the skin on the checkbox input alone, as vendor's selector does.
+Two things differ from the radio and the base input skins.
+The selector keeps vendor's element qualifier (`input[type='checkbox'].sy-checkbox`, **(0,2,1)**), as support's `select.sy-select-input` does, so the skin applies only to an `<input type="checkbox">` that carries the class; the radio drops vendor's qualifier for [its own reason](#the-input-select-toggle-and-radio-skins-live-in-support-because-tables-renders-them-too).
 And the whole `&:indeterminate` block is ported: the dash glyph, `bg-primary-600`, the focus arm, the disabled arm and its `[aria-invalid='true']` nesting.
 `HTMLInputElement.indeterminate` is a DOM property no server-rendered attribute can set and no forms control sets; tables' tri-state page checkbox is driven by [the selection controller](../tables/table.md#the-selection-controller-diverges-from-tablejs-in-four-places), which sets exactly that property.
 

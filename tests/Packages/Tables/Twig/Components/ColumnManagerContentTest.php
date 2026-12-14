@@ -34,16 +34,30 @@ it('lists the items without a checkbox while no column can be toggled', function
         ->and($crawler->filter(Selectors::COLUMN_MANAGER_CHECKBOX))->toHaveCount(0);
 });
 
-it('gives each item a drag handle named for its column, its end handed to the reorder, only while the columns are reorderable', function (): void {
+it('gives each item a drag handle, its end handed to the reorder, only while the columns are reorderable', function (): void {
     $items = [['name' => 'code', 'label' => 'Code', 'isToggleable' => true, 'isToggled' => true]];
     $reorderable = $this->renderTwigComponent('SylamentTables:ColumnManagerContent', ['items' => $items, 'reorderable' => true, 'reorderAnimationDuration' => 150])->crawler();
     $fixed = $this->renderTwigComponent('SylamentTables:ColumnManagerContent', ['items' => $items])->crawler();
     $list = $reorderable->filter(SupportSelectors::SORTABLE_CONTROLLER . SupportSelectors::sortableAnimationDuration('150'));
 
     expect($list->attr('data-action'))->toBe('sy:sortable-end->sylament--tables--column-manager#reorder')
-        ->and($list)->toContainElement(SupportSelectors::SORTABLE_ITEM . '[data-sortable-item="column::code"] ' . Selectors::columnManagerReorderHandle('code') . ' title', 'bars-2')
+        ->and($list)->toContainElement(Selectors::columnManagerReorderHandle('code') . ' title', 'bars-2')
         ->and($fixed)->toContainElement(Selectors::COLUMN_MANAGER_ITEM_LABEL, 'Code')
         ->and($fixed->filter(SupportSelectors::SORTABLE_CONTROLLER . ', ' . SupportSelectors::SORTABLE_ITEM . ', ' . SupportSelectors::SORTABLE_HANDLE))->toHaveCount(0);
+});
+
+it("renders each item's drag handle aria-hidden and out of the tab order, unnamed, as Filament's is", function (): void {
+    $crawler = $this->renderTwigComponent('SylamentTables:ColumnManagerContent', [
+        'items' => [['name' => 'code', 'label' => 'Code', 'isToggleable' => true, 'isToggled' => true]],
+        'reorderable' => true,
+    ])->crawler();
+    $handle = $crawler->filter(SupportSelectors::SORTABLE_HANDLE);
+
+    expect($handle)->toHaveCount(1)
+        ->and($handle->attr('aria-hidden'))->toBe('true')
+        ->and($handle->attr('tabindex'))->toBe('-1')
+        ->and($handle->attr('aria-label'))->toBeNull()
+        ->and($handle->attr('title'))->toBeNull();
 });
 
 it('tells its controller whether to write each change to the server at once', function (bool $live): void {

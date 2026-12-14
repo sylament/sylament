@@ -547,11 +547,11 @@ final class Selectors
     }
 
     /**
-     * A column manager item's drag handle, by the column's name, while the columns are reorderable.
+     * A column manager item's drag handle, within the item of the column's name, while the columns are reorderable.
      */
     public static function columnManagerReorderHandle(string $column): string
     {
-        return 'button' . SupportSelectors::SORTABLE_HANDLE . "[aria-label=\"Reorder {$column}\"]";
+        return SupportSelectors::SORTABLE_ITEM . "[data-sortable-item=\"column::{$column}\"] button" . SupportSelectors::SORTABLE_HANDLE;
     }
 
     /**

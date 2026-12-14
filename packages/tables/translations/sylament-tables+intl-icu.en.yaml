@@ -18,8 +18,6 @@ table:
         actions:
             apply:
                 label: 'Apply columns'
-            reorder:
-                label: 'Reorder {column}'
             reset:
                 label: 'Reset'
         heading: 'Columns'

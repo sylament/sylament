@@ -685,7 +685,7 @@ extras:
         description: The text the user typed into each column's own search field, trimmed, keyed by column name.
       - name: filters
         type: array
-        description: The state of the filters' form as the browser sent it, keyed by filter name, before any validation.
+        description: The state of each visible filter, keyed by filter name; a state that is not a map of field names reads as an empty array, and the field values inside are as the browser sent them.
   'Table::modifyQueryUsing':
     class: Sylament\Tables\Table
     names:

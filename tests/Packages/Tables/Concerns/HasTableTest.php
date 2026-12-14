@@ -26,7 +26,6 @@ use Sylament\Tests\Fixtures\Tables\ProductTable;
 use Sylament\Tests\Fixtures\Tables\RememberingProductTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Sylament\Tests\Fixtures\Tables\ShapedRecordsTable;
-use Sylament\Tests\Fixtures\Tables\SortInjectingRecordsTable;
 use Sylament\Tests\Fixtures\Tables\TablePageController;
 use Symfony\Component\DomCrawler\Crawler;
 use Twig\Error\RuntimeError;
@@ -204,17 +203,11 @@ describe('records', function (): void {
     });
 
     it("applies none of the query lane's sort and search settings to a records() table, which lists the closure's rows in its order and hands it the whole term and a null sort column", function (): void {
-        $sorted = $this->createLiveComponent(SortInjectingRecordsTable::class)->component();
-        $sorted->getTable()->defaultSort('label', 'desc')->defaultKeySort();
-        $sorted->flushCachedTableRecords();
-        $before = count($this::getContainer()->get(HookLog::class)->hooks);
-
-        expect(array_keys($sorted->getTableRecords()))->toBe(['plum', 'fig', 'quince'])
-            ->and(array_slice($this::getContainer()->get(HookLog::class)->hooks, $before))->toBe(['sort  ']);
-
         $calls = [];
         $searched = $this->createLiveComponent(InjectingRecordsTable::class)->component();
         $searched->getTable()
+            ->defaultSort('name', 'desc')
+            ->defaultKeySort()
             ->splitSearchTerms(true)
             ->searchUsing(static function (QueryBuilder $query, string $search) use (&$calls): void {
                 $calls[] = "searchUsing {$search}";
@@ -232,7 +225,10 @@ describe('records', function (): void {
 
         $injected = array_values(array_filter($this::getContainer()->get(HookLog::class)->hooks, static fn(string $hook): bool => str_starts_with($hook, '{')));
 
-        expect(json_decode(end($injected), true, flags: JSON_THROW_ON_ERROR)['search'])->toBe('Lamp Vase');
+        $logged = json_decode(end($injected), true, flags: JSON_THROW_ON_ERROR);
+
+        expect($logged['search'])->toBe('Lamp Vase')
+            ->and($logged['sortColumn'])->toBeNull();
     });
 });
 

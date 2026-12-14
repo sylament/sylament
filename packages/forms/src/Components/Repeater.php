@@ -78,8 +78,6 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
      */
     private const string ESCAPED_RECORD_ITEM_KEY_PREFIX = 'record=';
 
-    protected string|Closure|null $defaultTemplate = self::TEMPLATE;
-
     /**
      * The keys, their order, and whether each item holds an array — everything an
      * item schema is built from — snapshotted when the item schemas were cached.
@@ -506,7 +504,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
         $this->simpleField = $field;
 
-        $this->defaultTemplate(($field === null) ? self::TEMPLATE : self::SIMPLE_TEMPLATE);
+        $this->defaultTemplate(($field === null) ? static::TEMPLATE : static::SIMPLE_TEMPLATE);
 
         $this->components(static function (Repeater $component): array {
             $simpleField = $component->getSimpleField();
@@ -876,7 +874,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
     public function getTemplate(): ?string
     {
-        return $this->template ?? ($this->isTable() ? self::TABLE_TEMPLATE : $this->evaluate($this->defaultTemplate));
+        return $this->template ?? ($this->isTable() ? static::TABLE_TEMPLATE : ($this->evaluate($this->defaultTemplate) ?? static::TEMPLATE));
     }
 
     public function getAddAction(): Action

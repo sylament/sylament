@@ -259,6 +259,7 @@ The simple view takes the same call, so `grid()` composes with `simple()`; the t
 ### Table mode pairs columns by position
 
 `table([TableColumn::make('Name'), …])` switches the whole rendering surface: `getTemplate()` answers `TABLE_TEMPLATE` whenever columns are declared, so `table()` outranks `simple()` when both are set, and an explicit `template()` still outranks both.
+`TEMPLATE`, `SIMPLE_TEMPLATE` and `TABLE_TEMPLATE` are read through `static::`, as [ToggleButtons](toggle-buttons.md#the-grouped-variant-is-a-second-template-picked-by-gettemplate) reads its own, so a subclass redeclaring one of them renders its template in that look.
 `isTable()` is `filled($this->getTableColumns())`, so `table([])` is not a table — an empty column list reverts to the default view rather than rendering a headerless table.
 
 A `TableColumn` is a label plus header options (`hiddenHeaderLabel()`, `markAsRequired()`, `wrapHeader()`, `width()`, `alignment()`, `verticalAlignment()`); it holds **no** field.

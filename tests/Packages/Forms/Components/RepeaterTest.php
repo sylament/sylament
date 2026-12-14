@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Closure;
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
 use Sylament\Actions\Testing\TestAction;
@@ -37,6 +38,7 @@ use Sylament\Tests\Fixtures\Forms\Record\LineSheet;
 use Sylament\Tests\Fixtures\Forms\Record\PackedLineItem;
 use Sylament\Tests\Fixtures\Forms\RepeaterHost;
 use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
+use Sylament\Tests\Fixtures\Forms\TemplatedRepeater;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\Record\Anthology;
 use Sylament\Tests\Fixtures\Schemas\Record\Manuscript;
@@ -1872,6 +1874,19 @@ it('translates its item label, the label between items and its add labels given 
         ->and($render)->toContainElement(FormsSelectors::REPEATER_ADD_BUTTON, 'Add a line (translated)');
 
     expect($this->renderSchemaComponent(Repeater::make('lines')->addBetweenActionLabel(t('repeater.insert', [], 'fixtures-forms'))->addBetweenAction(static fn(Action $action): Action => $action->visible())->components([TextInput::make('name')]), $items)->filter('.sy-fo-repeater-add-between-items button')->text())->toBe('Slot in (translated)');
+});
+
+describe('subclass templates', function (): void {
+    it("renders a subclass's own template constant for its default, simple and table look", function (Closure $repeater, string $look): void {
+        $render = $this->renderSchemaComponent($repeater(), ['lines' => ['a' => ['name' => 'Ada']]]);
+
+        expect($render->filter('.fixture-templated-repeater')->each(static fn(Crawler $part): string => $part->attr('data-look')))->toBe([$look]);
+    })->with([
+        'default' => [fn(): Repeater => TemplatedRepeater::make('lines')->components([TextInput::make('name')]), 'default'],
+        'simple' => [fn(): Repeater => TemplatedRepeater::make('lines')->simple(TextInput::make('name')), 'simple'],
+        'table' => [fn(): Repeater => TemplatedRepeater::make('lines')->table([TableColumn::make('Name')])->components([TextInput::make('name')]), 'table'],
+        'simple turned off again' => [fn(): Repeater => TemplatedRepeater::make('lines')->simple(TextInput::make('name'))->simple(null)->components([TextInput::make('name')]), 'default'],
+    ]);
 });
 
 describe('template override', function (): void {

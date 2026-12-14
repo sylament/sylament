@@ -31,7 +31,7 @@ describe('mounting', function (): void {
 
         $this->visit($url, client: $client);
         $session = $client->getRequest()->getSession();
-        $session->set('sylament.tables.' . md5($host) . '_columns', $state);
+        $session->set('sylament.tables.' . hash('sha256', $host) . '.columns', $state);
         $session->save();
         $client->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
 
@@ -204,7 +204,7 @@ describe('the order', function (): void {
 
         expect($reordered->filter(Selectors::HEADER_CELLS)->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['Code', 'Name', 'ID'])
             ->and($declared->filter(Selectors::HEADER_CELLS)->each(static fn(Crawler $cell): string => $cell->text()))->toBe(['ID', 'Name', 'Code'])
-            ->and(array_column($client->getRequest()->getSession()->get('sylament.tables.' . md5(ColumnManagerProductTable::class) . '_columns'), 'name'))->toBe(['code', 'name', 'id']);
+            ->and(array_column($client->getRequest()->getSession()->get('sylament.tables.' . hash('sha256', ColumnManagerProductTable::class) . '.columns'), 'name'))->toBe(['code', 'name', 'id']);
     });
 
     it('appends a column declared later after a custom order, and places it where it is declared once the order is dragged back to the declared one', function (array $orders, array $headers): void {
@@ -241,7 +241,7 @@ describe('the session', function (): void {
     ]);
 
     it('writes the columns to the session on the mount that seeds them and on each apply or reset, never on a request that changes nothing', function (string $action): void {
-        $key = 'sylament.tables.' . md5(ColumnManagerProductTable::class) . '_columns';
+        $key = 'sylament.tables.' . hash('sha256', ColumnManagerProductTable::class) . '.columns';
         $visitor = $this::getContainer()->get('test.client');
         $user = $this::getContainer()->get('test.client');
 

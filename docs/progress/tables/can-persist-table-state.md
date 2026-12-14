@@ -18,8 +18,14 @@ Filament has no trait of this name: its session reads and writes are `Concerns\I
 | [The mount-time read: `mountTablePersistedState()`](../../../packages/tables/src/Concerns/CanPersistTableState.php) | [`Concerns\InteractsWithTable::bootedInteractsWithTable()`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) | done | — | [semantics](#the-session-read-is-a-post-mount-hook-and-its-priority-is-the-precedence-rule) · [diverges](#a-stale-per-page-choice-is-forgotten-without-a-substitute-and-the-default-is-not-written-back) |
 | [The per-prop writers: `persistTableSortInSession()`, `persistTableSearchInSession()`, `persistTableColumnSearchesInSession()`, `persistTableFiltersInSession()`, `persistTableRecordsPerPageInSession()`](../../../packages/tables/src/Concerns/CanPersistTableState.php) | [`Concerns\InteractsWithTable::bootedInteractsWithTable()`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) | done | — | [semantics](#the-session-read-is-a-post-mount-hook-and-its-priority-is-the-precedence-rule) |
 | `persistInSession()` | [`Table\Concerns\CanPersistInSession`](../../../vendor/filament/tables/src/Table/Concerns/CanPersistInSession.php) | blocked | `persistGroupInSession()` and `persistRecordsPerPageInSession()` | [detail](#persistinsession-waits-on-the-grouping-and-per-page-session-flags) |
+| Tenant-scoped keys for search, column search and filters | [`Concerns\InteractsWithTable::getTableSessionKey()`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) | blocked | panel tenancy | [detail](#tenant-scoped-keys-wait-on-panel-tenancy) |
 
 ## Details
+
+### Tenant-scoped keys wait on panel tenancy
+
+`getTableSessionKey()` accepts Filament's `$isTenantScoped` flag, and the filters, search and column search pass it as Filament's getters do, so an override receives Filament's arguments.
+The flag adds no segment yet: once tenancy exists it folds Filament's tenant key into the hashed namespace, as Filament does on a panel with a tenant, and a panel without one is unchanged.
 
 ### `persistInSession()` waits on the grouping and per-page session flags
 
@@ -30,11 +36,12 @@ The port's `Table` has five of those setters; `persistGroupInSession()` ([groupi
 
 ### The session key is the host class, so two instances of one page share it
 
-Filament keys each piece of remembered table state by `md5(static::class)` plus a suffix, and `getTableSessionKey()` keeps that shape under its own prefix: `sprintf('sylament.tables.%s_%s', md5(static::class), $suffix)`, where Filament's is `tables.{md5}_{suffix}`.
-`md5(static::class)` names the **class**, so two instances of one component on one page share one remembered sort, and two different pages never do.
+Filament's `getTableSessionKey($key, $isTenantScoped)` builds `filament.tables.{sha256(class)}[.{sha256(identifier)}].{key}`: the class is hashed with the tenant's key folded in when the key is tenant-scoped (the filters, the search and the column search ask for that), and a table that has an [identifier](table.md#a-table-identifier-also-keys-the-session-state-and-the-query-string) appends a second hash segment.
+The port keeps the signature, `public` as Filament's is, and builds `sylament.tables.{sha256(class)}.{key}` under its own prefix; the three tenant-scoped call sites pass `isTenantScoped: true`, so an override receives Filament's arguments, and the flag adds no segment until [tenancy](../panels/resource.md) exists.
+`sha256(static::class)` names the **class**, so two instances of one component on one page share one remembered sort, and two different pages never do.
 For the column manager the collision is the most visible one, because two relation managers of the same class under one parent record are a realistic page: hiding a column in one hides it in the other, and the two panels agree because they read one `columns` entry.
 The [host id](has-table.md#the-host-id-is-a-random-liveprop-rather-than-a-framework-component-id) cannot serve instead — it is regenerated per component instance, so it would remember nothing across a visit, which is the opposite failure.
-Keeping Filament's collision is deliberate: the alternative is a table identity vocabulary that does not exist here either, and a collision that reproduces upstream's behaviour is easier to reason about than a novel one.
+The collision is Filament's too, because a table's identifier is null by default.
 
 ### The session read is a post-mount hook, and its priority is the precedence rule
 

@@ -182,6 +182,11 @@ Filament's `extraRecordLinkAttributes($attributes, merge: true)` returns early w
 The port's [`extraRecordLinkAttributes()`](../../../packages/tables/src/Table/Concerns/HasRecordUrl.php) appends unconditionally, the same gap support's trait carries ([has-extra-attributes.md](../support/has-extra-attributes.md#merging-the-same-array-twice-registers-it-twice)), so an array merged twice is registered twice.
 Next step: add the `is_array($attributes) && in_array($attributes, …, true)` early return and pin a repeated-array merge.
 
+### A table identifier also keys the session state and the query string
+
+Porting `identifier()` and `getIdentifier()` adds Filament's `'.' . hash('sha256', $identifier)` segment to `getTableSessionKey()`, and `getQueryStringIdentifier()`'s `?? $this->getIdentifier()` fallback.
+Delete this entry when the row lands.
+
 ## Semantics
 
 ### The visible set asks each column twice, and is memoised until `columns()` is called again

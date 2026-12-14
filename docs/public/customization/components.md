@@ -1,6 +1,6 @@
 ---
 title: Overriding a component
-description: "Draw a component from your own template, replace it everywhere, name your class, replace the loading indicator and delete selected records by key."
+description: "Draw a component from your own template, replace it everywhere, name your class, replace the loading indicator, delete selected records by key and key a table's session state."
 ---
 
 Overriding a component changes the template that draws one instance of it, or the class that `make()` builds wherever the component is made.
@@ -146,3 +146,14 @@ The example logs the keys and the number of rows after the parent deletes them.
 It sets `fetchSelectedRecords(false)` itself, so every use of the class reaches the override.
 
 <Example name="customization/components/logged-delete-bulk-action" no-preview />
+
+## Keying a table's session state
+
+`getTableSessionKey()` is the method of a table's Live Component that names the session entry each piece of remembered state is stored under.
+It receives the name of the piece: `sort`, `search`, `column_search`, `filters`, `per_page` or `columns`.
+By default the key holds a hash of the component's class and that name, so two instances of one component share their remembered state, and two components of different classes never do.
+An override returns the key of your own, and every component that returns the same key shares that state.
+[Persisting the filters in the session](../tables/filters.md#persisting-the-filters-in-the-session) and [Persisting the search and sort in the session](../tables/records.md#persisting-the-search-and-sort-in-the-session) explain what a table remembers.
+The example stores the sort under `app.posts_table.sort`, so every subclass of the component remembers one sort.
+
+<Example name="customization/components/shared-session-table" no-preview />

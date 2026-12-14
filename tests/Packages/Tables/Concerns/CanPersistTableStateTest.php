@@ -95,7 +95,7 @@ it('forgets a remembered sort once a URL names a sort the table does not offer',
 
 it('forgets a remembered page size the table does not offer, and remembers none until one is chosen', function (): void {
     $this->seed(new Product('Lamp'));
-    $key = 'sylament.tables.' . md5(RememberingProductTable::class) . '_per_page';
+    $key = 'sylament.tables.' . hash('sha256', RememberingProductTable::class) . '.per_page';
     $url = TablePageController::url('Tables:RememberingProductTable');
     $chooser = $this::getContainer()->get('test.client');
     $visitor = $this::getContainer()->get('test.client');

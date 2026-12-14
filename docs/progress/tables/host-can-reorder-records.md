@@ -36,6 +36,7 @@ A key the **query does not answer for** (deleted after the drag, filtered out by
 Filament's mass `CASE` update numbers the posted array by `$recordIndex + 1`, so the arm for a key with no row matches nothing and its number is lost; [the reassignment](#a-drag-reassigns-the-moved-rows-own-positions-where-filament-numbers-them-from-1) is why ours has no such number to lose.
 
 A key that is **not a printable scalar** never reaches the lookup: the bag is filtered (`is_scalar($key) && ! is_bool($key)`) and `array_values()`-compacted first, so a smuggled array or object is gone before the query runs.
+A key the order repeats is read once, so a forged order that names one record twice cannot trip the numbering fallback and tie it with a record the order leaves out.
 That compaction is ours (vendor hands `$order` straight to `$connection->escape()`), and it is the shape the `#[LiveArg] array $order` edge needs, because the keys are client-supplied.
 
 ### `moveTableRecord()` asks the reorder mode, and moves only among the listed records

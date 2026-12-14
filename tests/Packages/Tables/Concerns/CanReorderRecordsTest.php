@@ -101,6 +101,22 @@ describe('reorderTable()', function (): void {
         'a filter' => [['filtered'], 'sealed', [3, 2, 1, 4]],
     ]);
 
+    it('reads a key the order repeats once, so the records it does not list keep their place', function (): void {
+        $this->seed(
+            $apple = new LarderJar('Apple', position: 1),
+            $bramble = new LarderJar('Bramble', position: 2),
+            $cherry = new LarderJar('Cherry', position: 3),
+            $date = new LarderJar('Date', position: 4),
+        );
+
+        $tester = $this->createLiveComponent(LockableReorderLarderJarTable::class, ['variants' => []])->call('toggleTableReordering');
+        $listed = $tester->render()->crawler()->filter(Selectors::ROW . SupportSelectors::SORTABLE_ITEM)->each(static fn(Crawler $row): ?string => $row->attr('data-sortable-item'));
+
+        $tester->call('reorderTable', ['order' => [$listed[2], $listed[2], $listed[0]]]);
+
+        expect(array_map(fn(LarderJar $jar): int => $this->reload($jar)->position, [$apple, $bramble, $cherry, $date]))->toBe([3, 2, 1, 4]);
+    });
+
     it('reorders the positions of the records a search lists among them', function (): void {
         $this->seed($apple = new LarderJar('Apple', position: 1), $bramble = new LarderJar('Bramble', position: 2), $apricot = new LarderJar('Apricot', position: 3));
 

@@ -59,10 +59,10 @@ trait CanReorderRecords
             return;
         }
 
-        $order = array_values(array_map(
+        $order = array_values(array_unique(array_map(
             static fn(mixed $key): string => (string) $key,
             array_filter($order, static fn(mixed $key): bool => is_scalar($key) && !is_bool($key)),
-        ));
+        )));
 
         $column = (string) $table->getReorderColumn();
         $query = $table->hasQuery() ? $table->getQuery() : null;

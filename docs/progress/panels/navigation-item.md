@@ -17,7 +17,7 @@ owns:
 | [`key()` / `getKey()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the key pair | done | — | [semantics](#an-item-is-keyed-by-its-label-unless-it-names-a-key-and-a-page-or-resource-item-by-its-class) |
 | [`icon()` / `getIcon()`](../../../packages/support/src/Components/Concerns/HasIcon.php) through `HasIcon` | the icon pair | done | — | — |
 | [`activeIcon()` / `getActiveIcon()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the active-icon pair | done | — | — |
-| [`url()` / `getUrl()`](../../../packages/panels/src/Navigation/NavigationItem.php) / `openUrlInNewTab()` / `shouldOpenUrlInNewTab()` | the url and new-tab pairs | done | — | [diverges](#a-user-derived-navigation-url-must-be-validated-before-it-reaches-href) |
+| [`url()` / `getUrl()`](../../../packages/panels/src/Navigation/NavigationItem.php) / `openUrlInNewTab()` / `shouldOpenUrlInNewTab()` | the url and new-tab pairs | done | — | [diverges](#a-navigation-url-outside-http-https-mailto-and-tel-is-dropped) |
 | [`badge()` / `getBadge()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the badge pair | done | — | [diverges](#badge-preserves-a-badge-colour-set-before-it) · [semantics](#a-label-a-badge-or-a-group-may-be-a-message-translated-in-its-getter) |
 | [`badgeColor()` / `getBadgeColor()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the badge-colour pair | done | — | — |
 | [`group()` / `getGroup()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the group pair | done | — | [semantics](#a-label-a-badge-or-a-group-may-be-a-message-translated-in-its-getter) · [panel.md](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets) |
@@ -85,12 +85,12 @@ Filament's `badge($badge, $color = null)` assigns `$this->badgeColor = $color` u
 Ours writes the colour only when one is passed, so the earlier `badgeColor()` survives and the two setters compose in either order.
 The cost is that `badge()` cannot clear a colour; `badgeColor(null)` does that, which is the explicit spelling anyway.
 
-### A user-derived navigation URL must be validated before it reaches `href`
+### A navigation URL outside http, https, mailto and tel is dropped
 
-Filament's `url()` carries a `// Security:` comment saying that a URL derived from user input must be validated, or a `javascript:` URL becomes XSS when rendered into an `href`.
-The comment is not ported — a rationale comment whose home is this trail — so the invariant lives here, and it holds for us just as hard: `SidebarItem` renders `item.getUrl` straight into `href` through `sy_attrs()`, which escapes the attribute *value* but does not police its **scheme**, and nothing in `NavigationItem` inspects the URL.
-So an application feeding user-supplied strings into `url()` owns the validation.
-Sylament-generated URLs (a route path, a resource URL) are safe by construction; anything read from a database, a config file a user can edit, or a request parameter is not.
+Filament's `url()` carries a `// Security:` comment telling the caller to validate a URL derived from user input, or a `javascript:` URL becomes XSS when rendered into an `href`, and validates nothing.
+[`getUrl()`](../../../packages/panels/src/Navigation/NavigationItem.php) runs the URL through [`sanitize_url()`](../../../packages/support/src/helpers.php) against `http`, `https`, `mailto` and `tel`, held in a private constant of the class; a [column's url](../tables/column.md#a-column-url-is-sanitized-where-filament-only-warns) is sanitized the same way.
+A relative URL has no scheme and passes, and a refused URL answers `null`, so the item renders as one without a URL: a link with no `href`, and no entry at all when it has no children either.
+The one check covers every template that prints `item.getUrl`: `SidebarItem`, `SidebarGroup`, `Topbar` (its entries and the dropdown of a labelled group), `SubNavigationTabs` and `SubNavigationMobileMenu`.
 
 ### The item hands its own services to evaluated closures
 

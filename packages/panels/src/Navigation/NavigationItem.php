@@ -23,6 +23,7 @@ use UnitEnum;
 
 use function Sylament\Support\blank;
 use function Sylament\Support\filled;
+use function Sylament\Support\sanitize_url;
 
 class NavigationItem extends Component
 {
@@ -31,6 +32,7 @@ class NavigationItem extends Component
     use HasIcon {
         getIcon as private getOwnIcon;
     }
+    private const array ALLOWED_URL_SCHEMES = ['http', 'https', 'mailto', 'tel'];
 
     protected string|Closure|null $key = null;
 
@@ -262,7 +264,7 @@ class NavigationItem extends Component
 
     public function getUrl(): ?string
     {
-        return $this->evaluate($this->url);
+        return sanitize_url($this->evaluate($this->url), self::ALLOWED_URL_SCHEMES);
     }
 
     public function shouldOpenUrlInNewTab(): bool

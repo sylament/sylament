@@ -208,13 +208,9 @@ The example gives the Changelog item an outline calendar, and a solid one while 
 
 <Example name="panels/navigation/active-item" no-preview />
 
-> [!CAUTION]
-> The sidebar prints the URL of an item into its link as it is.
-> A URL built from user input can hold a `javascript:` address that runs on a click.
-> Validate such a URL before `url()` takes it.
-
 | Method | What it does |
 | --- | --- |
+| `NavigationItem::url()` | Sets the address of an item you make, a relative path or an `http`, `https`, `mailto` or `tel` URL. A URL with another scheme, such as `javascript:`, is dropped |
 | `NavigationItem::label()` | Sets the label of an item, which `make()` takes too |
 | `NavigationItem::icon()` | Gives an item an icon, as [Icons](../styling/icons.md#naming-an-icon) explains for every component |
 

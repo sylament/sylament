@@ -70,3 +70,16 @@ it('refuses to be drawn as a parent without an icon, naming itself', function ()
     expect(fn() => $this->renderTwigComponent('SylamentPanels:SidebarItem', ['item' => $item]))
         ->toThrow(RuntimeError::class, 'Navigation item [Shelves] has child items but no icon. Parent items must have an icon to ensure a proper user experience.');
 });
+
+it('answers no URL outside http, https, mailto and tel, so its link draws no href', function (): void {
+    $link = fn(string $url): Crawler => $this->renderTwigComponent('SylamentPanels:SidebarItem', ['item' => NavigationItem::make('Profile')->url($url)])->crawler()->filter('a');
+
+    expect($link('javascript:alert(document.cookie)')->attr('href'))->toBeNull()
+        ->and(NavigationItem::make('Profile')->url('javascript:alert(1)')->getUrl())->toBeNull()
+        ->and(NavigationItem::make('Profile')->url(fn(): string => 'JavaScript:alert(1)')->getUrl())->toBeNull()
+        ->and(NavigationItem::make('Profile')->url('data:text/html,x')->getUrl())->toBeNull()
+        ->and($link('/profile')->attr('href'))->toBe('/profile')
+        ->and($link('https://example.com/profile')->attr('href'))->toBe('https://example.com/profile')
+        ->and($link('mailto:help@example.com')->attr('href'))->toBe('mailto:help@example.com')
+        ->and($link('tel:+421900000000')->attr('href'))->toBe('tel:+421900000000');
+});

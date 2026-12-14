@@ -13,8 +13,9 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
  * Renders the action of the name it is mounted with through `sy_render_action()`: `delete`,
- * and two whose methods answer an action made under another name, `disguised` as a button
- * and `linked` as a link that never mounts.
+ * and three whose methods answer an action made under another name, `disguised` as a button,
+ * `linked` as a link that never mounts, and `shadowed` as a button made as `delete`, which the host
+ * answers under its own name.
  */
 #[AsLiveComponent(name: 'Actions:RenderNamedActionHost', template: '@Fixtures/actions/RenderNamedActionHost.html.twig')]
 class RenderNamedActionHost implements InteractsWithActions
@@ -33,6 +34,11 @@ class RenderNamedActionHost implements InteractsWithActions
     public function disguisedAction(): Action
     {
         return Action::make('remove')->action(static function (): void {});
+    }
+
+    public function shadowedAction(): Action
+    {
+        return Action::make('delete')->action(static function (): void {});
     }
 
     public function linkedAction(): Action

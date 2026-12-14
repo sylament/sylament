@@ -31,6 +31,11 @@ describe('sy_render_action()', function (): void {
             ->toThrow(RuntimeError::class, 'The [disguised] action of ' . RenderNamedActionHost::class . ' is made as [remove], so a click on it mounts nothing. Give make() the name [disguised].');
     });
 
+    it('renders a button made under another name when the host answers an action under the made name', function (): void {
+        expect($this->createLiveComponent(RenderNamedActionHost::class, ['actionName' => 'shadowed'])->render()->crawler()->filter('button' . Selectors::TRIGGER))
+            ->toHaveCount(1);
+    });
+
     it('renders a link whose method makes it under another name, as Filament does', function (): void {
         expect($this->createLiveComponent(RenderNamedActionHost::class, ['actionName' => 'linked'])->render()->crawler()->filter('a' . Selectors::TRIGGER))
             ->toHaveCount(1);

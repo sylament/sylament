@@ -69,6 +69,14 @@ it('refuses to render outside a host it is not handed, naming both ways to give 
     });
 });
 
+it('marks the host it resolves as rendered, which the template needs nothing of its own for', function (): void {
+    $host = $this->createLiveComponent(ActionStackHost::class)->component();
+
+    expect($host->hasRenderedActionModals())->toBeFalse()
+        ->and($this->renderTwigComponent('SylamentActions:Modals', ['liveComponent' => $host])->toString())->toBeString()
+        ->and($host->hasRenderedActionModals())->toBeTrue();
+});
+
 it('is served by a decorator that carries its own attribute claiming the name', function (): void {
     $this::bootKernel(['environment' => 'decorated_components']);
 

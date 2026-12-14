@@ -140,7 +140,7 @@ Reverses only if a partial-render mechanism lands and needs a stable DOM anchor.
 Filament mounts a modal action on a component whose view lacks the modals tag as silently as on any other: the frame joins the stack, no dialog draws, and every later root action resolves as that frame's child, so the component stops answering until a reload.
 Sylament's host places the tag by hand in its own template, and the omission freezes every action of the component, not one control, so it fails loudly.
 
-The tag marks its host: `Modals/index.html.twig` calls the host's `@internal` `markActionModalsRendered()`, which sets the `@internal` flag that `hasRenderedActionModals()` reads.
+The tag marks its host: the component's `getLiveComponent()`, which the template resolves its host through, calls the host's `@internal` `markActionModalsRendered()`, which sets the `@internal` flag that `hasRenderedActionModals()` reads, so an application template that replaces `Modals/index.html.twig` and still resolves its host through `this.getLiveComponent()` keeps the mark.
 Filament's `$hasActionsModalRendered` lets the tag render once; the port's flag only records that the tag rendered, because [there is no single-render guard](#there-is-no-single-render-guard).
 The `@internal` [`ModalsRequirementListener`](../../../packages/actions/src/Twig/ModalsRequirementListener.php) listens to the kernel's response event and reads the host of a live request that answered with a rendered, successful response.
 When that host's top mounted frame opens a modal and the flag is unset, it throws a `LogicException` naming the host, the action and `<twig:SylamentActions:Modals />`.

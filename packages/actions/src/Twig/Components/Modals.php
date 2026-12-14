@@ -31,7 +31,18 @@ class Modals
         $this->liveComponent = $liveComponent;
     }
 
+    /**
+     * Resolves the host and marks it as rendered here rather than in the template, so an application template that replaces `Modals/index.html.twig` keeps the mark.
+     */
     public function getLiveComponent(): InteractsWithActions
+    {
+        $host = $this->resolveHost();
+        $host->markActionModalsRendered();
+
+        return $host;
+    }
+
+    private function resolveHost(): InteractsWithActions
     {
         if ($this->liveComponent instanceof InteractsWithActions) {
             return $this->liveComponent;

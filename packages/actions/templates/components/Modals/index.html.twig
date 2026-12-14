@@ -1,5 +1,4 @@
 {% set liveComponent = this.getLiveComponent() %}
-{% do liveComponent.markActionModalsRendered() %}
 
 {% for action in liveComponent.getMountedActions %}
     {% if not loop.last or liveComponent.mountedActionShouldOpenModal(action) %}

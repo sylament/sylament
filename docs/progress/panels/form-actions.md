@@ -22,7 +22,7 @@ The alignment, sticky and inline-label statics live on Filament's `BasePage`, an
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`getFormActions()`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) | the same, `protected` on every Filament consumer | done | — | — |
+| [`getFormActions()`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) | the same, `protected` on every Filament consumer | done | — | [semantics](#a-plain-page-draws-its-form-actions-only-through-the-form-variant) |
 | [`getCachedFormActions()`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) + `$cachedFormActions` | no counterpart — Filament binds at boot through `cacheTraitActions()` | done | — | [diverges](custom-pages.md#header-actions-are-bound-lazily-rather-than-at-boot) |
 | [`getFormActionsContentComponent()`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) | [`CreateRecord::getFormActionsContentComponent()`](../../../vendor/filament/filament/src/Resources/Pages/CreateRecord.php) | done | — | [semantics](#the-row-is-never-rendered-standalone-it-hangs-under-a-named-page-schema) |
 | [`formActions(Schema): Schema`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) | no counterpart — Filament's row is a child of `content()` | done | — | [semantics](#the-row-is-never-rendered-standalone-it-hangs-under-a-named-page-schema) |
@@ -86,6 +86,10 @@ So a page overriding the getter moves both ends together; overriding one end alo
 That keeps Enter-to-submit and native constraint validation working, which a `->action('save')` button would not, and is why the submit arm rather than the action arm is the default the record pages ship.
 
 `live_action()` is emitted as its own expression on a `<form>` that carries only its class: it returns a `StimulusAttributes`, which prints as the `data-action` attributes, and the element has no other source for `sy_attrs()` to merge it with.
+
+### A plain page draws its form actions only through the form variant
+
+`Page` composes the trait so the alignment statics and the form variant share one host, but only `partials/Page/form.html.twig` renders the `formActions` schema, so a plain page's `getFormActions()` draws nothing until the page points `$template` at that variant; Filament's `Page` has no such hook, and its record pages place the row themselves.
 
 ### The table variant presumes two things of its page and guards neither
 

@@ -165,6 +165,18 @@ The template, `templates/sylament/pages/changelog.html.twig`, prints the version
 
 <Example name="panels/pages/changelog-template" no-preview />
 
+## Adding a table to the page
+
+A page shows a table as a Live Component of your own does: it implements `InteractsWithTable`, uses the `HasTable` trait and declares `table()`, as [Rendering a table in a Live Component](../live-components/tables.md) explains.
+Its template prints the table with `sy_render_table()` in the `page_content` block.
+The example is a page that lists the posts' titles.
+
+<Example name="panels/pages/post-list" no-preview />
+
+The template, `templates/sylament/pages/post-list.html.twig`, prints the table.
+
+<Example name="panels/pages/post-list-template" no-preview />
+
 ## Linking to the page
 
 `$slug` sets the page's name in its URL, and `getSlug()` returns it.

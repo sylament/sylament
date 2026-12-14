@@ -43,7 +43,7 @@ Filament's page-tier `HasMaxWidth` trait (`$maxWidth`, `getMaxWidth()`) is `@dep
 | The simple page's render-hook positions (`panels::simple-page.start`, `.end`) | `page/simple.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-simple-page-renders-filaments-positions-at-its-roots-edges) |
 | The simple layout's render-hook positions (`panels::simple-layout.start`, `panels::footer`, `panels::simple-layout.end`) | `layout/simple.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-simple-layout-renders-filaments-positions-around-its-strip-and-main) |
 | [`Support\Enums\Width`](../../../packages/support/src/Enums/Width.php) | [`support/Enums/Width.php`](../../../vendor/filament/support/src/Enums/Width.php) | done | — | — |
-| [`Page::$maxContentWidth`](../../../packages/panels/src/Pages/Page.php) + `getMaxContentWidth()` | [`BasePage`](../../../vendor/filament/filament/src/Pages/BasePage.php)'s pair | done | — | [semantics](#the-width-resolution-is-one-ladder-in-the-controller) |
+| [`Page::$maxContentWidth`](../../../packages/panels/src/Pages/Page.php) + `getMaxContentWidth()` | [`BasePage`](../../../vendor/filament/filament/src/Pages/BasePage.php)'s pair | done | — | [semantics](#the-width-resolution-is-one-ladder-in-the-controller) · [diverges](#the-width-default-keys-on-the-layout-name) |
 | [`Panel\Concerns\HasMaxContentWidth`](../../../packages/panels/src/Panel/Concerns/HasMaxContentWidth.php) — `maxContentWidth()` / `simplePageMaxContentWidth()` and their getters | [`Panel/Concerns/HasMaxContentWidth.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasMaxContentWidth.php) | done | — | [semantics](#the-width-resolution-is-one-ladder-in-the-controller) |
 | The `sy-width-<token>` ladder in [`layout.css`](../../../packages/panels/assets/src/styles/components/layout.css) | the `fi-width-*` rules in Filament's `layout/index.blade.php` | done | — | [semantics](#the-ladder-shares-one-class-vocabulary-with-schemas-and-cannot-collide) |
 | A raw string emitted verbatim as the consumer's own class | the same escape hatch | done | — | [semantics](#the-width-resolution-is-one-ladder-in-the-controller) |
@@ -126,6 +126,10 @@ That is a **strictly larger** surface, and the cost of it is one line: `protecte
 Without the default, every routable simple page would appear in the navigation of the shell it deliberately does not render.
 
 The `BasePage` split is deferred until auth is ported, the first thing that needs a page knowing no panel.
+
+### The width default keys on the layout name
+
+A page in `SimplePage::LAYOUT` gets the simple default and any other layout, a `SimplePage` subclass's own included, the ordinary one, where Filament's default lives in each layout view; a custom layout that wraps the simple shell and forwards `maxContentWidthClass` therefore gets `7xl` unless the page sets `$maxContentWidth` or its layout data does.
 
 ### `getLayoutData()` answers two keys where Filament's answers three
 

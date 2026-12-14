@@ -10,12 +10,13 @@
             name: component.getName,
             'data-model': component.getDataModel,
             value: component.getState ?? '',
+            placeholder: component.getPlaceholder ?: false,
             required: component.isMarkedAsRequired,
             disabled: component.isDisabled,
+            autofocus: component.isAutofocused,
         },
             stimulus_controller('rating'),
             component.getAccessibilityAttributes,
-            component.getExtraAttributes,
         ) }}>
     </twig:SylamentSupport:InputWrapper>
 </twig:component>

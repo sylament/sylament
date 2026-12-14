@@ -126,7 +126,7 @@ The example turns it off for the vault panel.
 Each action is bound to the hit's record unless it holds one of its own, and a hidden action is left out.
 Give each action a `url()`, which [Action features](../actions/actions.md#opening-a-url) explains.
 A `dispatch()` also works, which [Action features](../actions/actions.md#dispatching-a-live-component-event) explains, since the search mounts no action.
-An action with neither throws a `LogicException` when its result is built.
+An action with neither, and no `close()`, throws a `LogicException` when its result is built.
 The example adds an Open link under each post that leads to its page on `example.com`.
 
 <Example name="panels/global-search/actions" page="index" />

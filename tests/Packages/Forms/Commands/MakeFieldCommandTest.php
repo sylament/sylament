@@ -83,11 +83,7 @@ it('generates a field whose input renders placeholder() and autofocus()', functi
         ComponentResolver::setInstance($registered);
     }
 
-    $input = $crawler->filter('input[name="score"]');
-
-    expect($input)->toHaveCount(1)
-        ->and($input->attr('placeholder'))->toBe('Out of five')
-        ->and($input->attr('autofocus'))->not->toBeNull();
+    expect($crawler)->toContainElement('input[name="score"][placeholder="Out of five"][autofocus]');
 });
 
 it('generates a field whose extraAttributes() land once, on the field wrapper', function (): void {

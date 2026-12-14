@@ -55,7 +55,7 @@ The `Topbar` template that mounts it is [layout-templates.md](layout-templates.m
 | [`getGlobalSearchProviderClass()`](../../../packages/panels/src/Panel/Concerns/HasGlobalSearch.php) | `Panel\Concerns\HasGlobalSearch::getGlobalSearchProvider()` | done | — | [diverges](#the-provider-is-resolved-through-a-tagged-registry-rather-than-app) |
 | [`globalSearchDebounce()`](../../../packages/panels/src/Panel/Concerns/HasGlobalSearch.php) | `Panel\Concerns\HasGlobalSearch::globalSearchDebounce()` | done | — | — |
 | [`getGlobalSearchDebounce()`](../../../packages/panels/src/Panel/Concerns/HasGlobalSearch.php) | `Panel\Concerns\HasGlobalSearch::getGlobalSearchDebounce()` | done | — | — |
-| [`getGlobalSearchDebounceMilliseconds()`](../../../packages/panels/src/Panel/Concerns/HasGlobalSearch.php) | — | done | — | [semantics](#the-debounce-is-translated-for-ux-live-component-the-way-tables-already-does-it) |
+| [`getGlobalSearchDebounceMilliseconds()`](../../../packages/panels/src/Panel/Concerns/HasGlobalSearch.php) | — | done | — | [diverges](#the-debounce-is-translated-for-ux-live-component-the-way-tables-already-does-it) |
 | [`globalSearchKeyBindings()`](../../../packages/panels/src/Panel/Concerns/HasGlobalSearch.php) | `Panel\Concerns\HasGlobalSearch::globalSearchKeyBindings()` | done | — | [diverges](#the-key-binding-is-suppressed-while-a-modal-is-open) |
 | [`getGlobalSearchKeyBindings()`](../../../packages/panels/src/Panel/Concerns/HasGlobalSearch.php) | `Panel\Concerns\HasGlobalSearch::getGlobalSearchKeyBindings()` | done | — | [diverges](#the-key-binding-is-suppressed-while-a-modal-is-open) |
 | [`globalSearchFieldSuffix()`](../../../packages/panels/src/Panel/Concerns/HasGlobalSearch.php) | `Panel\Concerns\HasGlobalSearch::globalSearchFieldSuffix()` | done | — | — |
@@ -152,11 +152,6 @@ It sorts that whole list by `getGlobalSearchSort() ?? 0` **before** dropping the
 The walk has no `try`/`catch`, and neither has Filament's: a resource that throws while answering — a refusal raised while keying one of its hits — takes the whole panel's topbar search down with it rather than dropping that resource's category.
 That is the honest failure for a misconfigured resource, and it is the one to look for when a single resource's refusal surfaces as a panel-wide search error.
 
-### The debounce is translated for ux-live-component the way tables already does it
-
-`getGlobalSearchDebounce()` keeps Filament's duration string (`500ms` by default, evaluated so a closure may answer it), and `getGlobalSearchDebounceMilliseconds()` turns it into the bare integer `data-model="debounce(N)|search"` wants — `1s` → 1000, a bare `300` → 300, anything else throws an `InvalidArgumentException` naming the value, where Livewire falls back to 150 ms.
-The body is [`CanSearchRecords::getSearchDebounceMilliseconds()`](../../../packages/tables/src/Table/Concerns/CanSearchRecords.php)'s, the same translation tables' own search field already needed; the name has no Filament source and the [renames trail](../renames.md) carries it beside the tables one.
-
 ### The component restores its panel onto a live request
 
 The topbar field is a live component of its own, so it re-renders on a request carrying no panel route default — `_sylament_panel` is a default of the *page* routes, and a live request goes to ux-live-component's own route instead.
@@ -195,6 +190,11 @@ A refresh of its parent leaves it as it is, the same node with its typed term, i
 None of the four passes scopes, as Filament's pass none, so only a hook registered without scopes renders there.
 
 ## Divergences
+
+### The debounce is translated for ux-live-component the way tables already does it
+
+`getGlobalSearchDebounce()` keeps Filament's duration string (`500ms` by default, evaluated so a closure may answer it), and `getGlobalSearchDebounceMilliseconds()` turns it into the bare integer `data-model="debounce(N)|search"` wants — `1s` → 1000, a bare `300` → 300, anything else throws an `InvalidArgumentException` naming the value, where Livewire falls back to 150 ms.
+The body is [`CanSearchRecords::getSearchDebounceMilliseconds()`](../../../packages/tables/src/Table/Concerns/CanSearchRecords.php)'s, the same translation tables' own search field already needed; the name has no Filament source and the [renames trail](../renames.md) carries it beside the tables one.
 
 ### `isGlobalSearchEnabled()` sits on the panel, not on a manager
 
@@ -306,7 +306,7 @@ Two search inputs in the same shell answering the same keystrokes differently wo
 Filament binds ⌘K through `x-mousetrap.global`, which fires wherever focus is — including inside an open modal, where the shortcut pulls focus out of a dialog the user is still answering and past the modal's own focus trap.
 The `sylament--panels--global-search` controller takes the first displayed match of `dialog:modal, [aria-modal="true"]` before it takes the keystroke, and does nothing when that one does not contain the search field.
 That is a deliberate behaviour difference rather than a mechanism translation, and it is the reason the binding is a bare `keydown` listener with a hand-written modifier test rather than Stimulus' own key filters: those demand an exact modifier match, so one `mod+k` binding covering both platforms cannot be expressed as a descriptor — the same call [`sidebar_controller.ts`](../../../packages/panels/assets/src/controllers/sidebar_controller.ts) already makes for its Escape handler.
-A binding is modifiers plus one key, which is the part of Filament's mousetrap-style combos the controller reads: a sequence (`g s`) and Mousetrap's named keys (`space`, `up`) are not read, since the key is compared with the pressed key's `event.key`.
+A binding is modifiers plus one key, which is the part of Filament's mousetrap-style combos the controller reads: a sequence (`g s`) and a Mousetrap name that is no `event.key` value (`space`, `up`, `esc`, `del`) never match, since the key is compared with the pressed key's lowercased `event.key`.
 A symbol such as `?` matches the press that types it whatever Shift, because the key already spells it and a browser reports `shiftKey` for it; letters, named keys and a binding with an explicit `shift+` part keep the exact test.
 
 ### The panel opens and closes with no fade

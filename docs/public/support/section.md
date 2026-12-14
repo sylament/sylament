@@ -112,7 +112,7 @@ The example draws the same Profile section with its content first.
 
 `compact`, `contained`, `divided` and `secondary` change how the section is drawn, and `hasContentEl` how its content is wrapped.
 
-`compact` tightens the padding of the header and the content and rounds the corners less.
+`compact` tightens the padding of the header, the content and the footer and rounds the corners less.
 The example draws a compact Billing section.
 
 <Example name="support/section/compact" />

@@ -95,7 +95,7 @@ The example draws the same Profile section with its content first.
 
 `compact()`, `secondary()`, `divided()` and `contained()` change how the card is drawn.
 
-`compact()` tightens the padding of the header and the content and rounds the corners less.
+`compact()` tightens the padding of the header, the content and the footer and rounds the corners less.
 The example draws a compact Shipping address section.
 
 <Example name="schemas/section/compact" />

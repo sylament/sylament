@@ -44,10 +44,22 @@ final class PageComponentPass implements CompilerPassInterface
                 continue;
             }
 
-            if ([] === new ReflectionClass($class)->getAttributes(AsLiveComponent::class)) {
+            $attributes = new ReflectionClass($class)->getAttributes(AsLiveComponent::class);
+
+            if ([] === $attributes) {
                 throw new LogicException(sprintf(
                     'Panel page "%s" must carry a bare #[AsLiveComponent] attribute. UX Live Components recognises a live parent by reflecting for it; without it every live component nested in this page is silently re-created on each re-render.',
                     $class,
+                ));
+            }
+
+            $arguments = $attributes[0]->getArguments();
+
+            if ([] !== $arguments) {
+                throw new LogicException(sprintf(
+                    'Panel page "%s" must carry a bare #[AsLiveComponent]: the panel names, routes and templates the page itself, so %s would be dropped.',
+                    $class,
+                    implode(', ', array_keys($arguments)),
                 ));
             }
 

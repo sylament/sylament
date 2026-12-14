@@ -43,6 +43,17 @@ it('refuses a manager that does not carry #[AsLiveComponent]', function (): void
         ->toThrow(LogicException::class, 'must carry a bare #[AsLiveComponent] attribute');
 });
 
+it('refuses a manager whose #[AsLiveComponent] carries arguments, naming them, since the panel names, routes and templates the manager itself', function (): void {
+    $argumented = new #[AsLiveComponent(name: 'custom_seedlings', template: 'custom/seedlings.html.twig')] class extends RelationManager {
+        protected static string $relationship = 'seedlings';
+    };
+    $container = new ContainerBuilder();
+    $container->setDefinition('argumented', new Definition($argumented::class))->addTag('sylament.panels.relation_manager');
+
+    expect(fn() => new RelationManagerComponentPass()->process($container))
+        ->toThrow(LogicException::class, sprintf('Relation manager "%s" must carry a bare #[AsLiveComponent]: the panel names, routes and templates the manager itself, so name, template would be dropped.', $argumented::class));
+});
+
 it('refuses two managers deriving one live component name', function (): void {
     $container = new ContainerBuilder();
     $container->setDefinition('seedlings', new Definition(SeedlingsRelationManager::class))->addTag('sylament.panels.relation_manager');

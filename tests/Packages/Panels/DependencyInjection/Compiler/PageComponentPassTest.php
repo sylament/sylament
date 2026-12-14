@@ -42,6 +42,14 @@ it('refuses a page without a bare #[AsLiveComponent], naming its class, and skip
         ->and(fn() => new PageComponentPass()->process($concrete))->toThrow(LogicException::class, sprintf('Panel page "%s" must carry a bare #[AsLiveComponent] attribute.', $unmarked::class));
 });
 
+it('refuses a page whose #[AsLiveComponent] carries arguments, naming them, since the panel names, routes and templates the page itself', function (): void {
+    $argumented = new #[AsLiveComponent(name: 'custom_reports', method: 'get')] class extends Page {};
+    $container = new ContainerBuilder();
+    $container->register('argumented', $argumented::class)->addTag('sylament.panels.page');
+
+    expect(fn() => new PageComponentPass()->process($container))->toThrow(LogicException::class, sprintf('Panel page "%s" must carry a bare #[AsLiveComponent]: the panel names, routes and templates the page itself, so name, method would be dropped.', $argumented::class));
+});
+
 it('refuses two pages deriving one component name, naming both services', function (): void {
     $container = new ContainerBuilder();
     $container->register('notes', NotesPage::class)->addTag('sylament.panels.page');

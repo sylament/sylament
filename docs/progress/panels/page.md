@@ -177,6 +177,7 @@ The attribute is also the idiomatic answer (principles §2): the ecosystem ships
 
 Class attributes do not inherit, and neither does the reflection check, so the attribute cannot be hoisted onto the abstract `Page` base: every concrete page a consumer writes repeats one line.
 The pass throws at compile time when a page lacks it, naming the class and the fix, so the missing marker is a container-build error rather than a live child that quietly loses its state.
+It throws as well when the attribute carries an argument (`name`, `template`, `method` and the rest), because the pass re-adds the tag from the page's own name and route and `getTemplate()`, so each argument would be dropped without a sound.
 
 What the attribute does *not* do is register the component usefully.
 Attribute autoconfiguration (`LiveComponentExtension.php:94-102`) adds `twig.component` carrying `AsLiveComponent::serviceConfig()` with the null and empty entries filtered — a tag with **no `key`** and no template, which would leave `TwigComponentPass` deriving a name from the FQCN against the *application's* `twig_component.defaults` and throwing for a class outside them.

@@ -36,10 +36,22 @@ final class RelationManagerComponentPass implements CompilerPassInterface
                 continue;
             }
 
-            if ([] === new ReflectionClass($class)->getAttributes(AsLiveComponent::class)) {
+            $attributes = new ReflectionClass($class)->getAttributes(AsLiveComponent::class);
+
+            if ([] === $attributes) {
                 throw new LogicException(sprintf(
                     'Relation manager "%s" must carry a bare #[AsLiveComponent] attribute. UX Live Components recognises a live component by reflecting for it; without it the manager is silently re-created on every re-render of the page embedding it, losing its sort, page and selection.',
                     $class,
+                ));
+            }
+
+            $arguments = $attributes[0]->getArguments();
+
+            if ([] !== $arguments) {
+                throw new LogicException(sprintf(
+                    'Relation manager "%s" must carry a bare #[AsLiveComponent]: the panel names, routes and templates the manager itself, so %s would be dropped.',
+                    $class,
+                    implode(', ', array_keys($arguments)),
                 ));
             }
 

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Actions\BulkAction;
 use Sylament\Actions\Testing\TestAction;

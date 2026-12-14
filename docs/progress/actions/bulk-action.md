@@ -13,8 +13,10 @@ owns:
 ---
 # BulkAction (actions)
 
-[`Sylament\Actions\BulkAction`](../../../packages/actions/src/BulkAction.php) is a preset, not a type: `setUp()` calls `bulk()` and `accessSelectedRecords()` and nothing else, so `Action::make('x')->bulk()->accessSelectedRecords()` behaves identically, as in Filament, with one refusal: a table [refuses a `BulkAction` made `bulk(false)`](../tables/has-actions.md#cacheaction-refuses-a-bulkaction-made-bulkfalse), because it would render a trigger that mounts nothing.
-Every capability it presets lives on [`Action`](action.md) through the three concerns this file documents, because a plain `Action` may want any of them, and because the two flags are orthogonal: `bulk()` decides **routing** (which of the table's two registries the host resolves the mounted name from), and `accessSelectedRecords()` decides **data access** (whether the record readers throw).
+[`Sylament\Actions\BulkAction`](../../../packages/actions/src/BulkAction.php) is a preset, not a type: `setUp()` calls `bulk()` and `accessSelectedRecords()` and nothing else, so `Action::make('x')->bulk()->accessSelectedRecords()` mounts and reads the same way.
+A table files an action in its bulk map [by class (`instanceof BulkAction`)](../tables/has-actions.md#the-bulk-split-is-by-class-and-eviction-is-by-identity), so the plain one lands in the record map, is reached through the resolver's fall-through and turns no selection checkboxes on.
+A table also [refuses a `BulkAction` made `bulk(false)`](../tables/has-actions.md#cacheaction-refuses-a-bulkaction-made-bulkfalse), because it would render a trigger that mounts nothing.
+Every capability it presets lives on [`Action`](action.md) through the three concerns this file documents, because a plain `Action` may want any of them, and because the two flags are orthogonal: `bulk()` decides the **mount context** (the registry the host looks up first; which registry files the action is [decided by class](../tables/has-actions.md#the-bulk-split-is-by-class-and-eviction-is-by-identity)), and `accessSelectedRecords()` decides **data access** (whether the record readers throw).
 [`BulkActionGroup`](../../../packages/actions/src/BulkActionGroup.php) is documented in [`action-group.md`](action-group.md).
 
 ## Surface

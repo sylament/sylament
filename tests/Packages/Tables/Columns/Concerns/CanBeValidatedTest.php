@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Schemas\Exceptions\ValidationException;
+use Sylament\Schemas\Validation\Contracts\ImplicitConstraint;
 use Sylament\Tables\Columns\TextInputColumn;
 use Sylament\Tests\Fixtures\Entity\ColumnKindSample;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
@@ -13,6 +14,7 @@ use Sylament\Tests\Fixtures\Tables\EditableLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\RecordsLaneCellsTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\LengthValidator;
 
 use function Symfony\Component\Translation\t;
 
@@ -39,6 +41,30 @@ describe('declared constraints', function (): void {
         $tester->call('updateTableColumnState', ['column' => 'shelf', 'record' => 'south', 'input' => '']);
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['write shelf of south: NULL']);
+    });
+
+    test('an implicit constraint refuses an empty cell that a plain one lets through', function (): void {
+        $implicit = new class (min: 3, minMessage: 'Use at least 3 characters.') extends Length implements ImplicitConstraint {
+            public function validatedBy(): string
+            {
+                return LengthValidator::class;
+            }
+        };
+
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+
+        TextInputColumn::configureUsing(static fn(TextInputColumn $column): TextInputColumn => $column->getName() === 'shelf' ? $column->constraint($implicit) : $column);
+
+        $tester = $this->createLiveComponent(RecordsLaneCellsTable::class, client: $client)
+            ->call('updateTableColumnState', ['column' => 'shelf', 'record' => 'south', 'input' => '']);
+
+        expect($tester->render()->crawler())->toContainElement(Selectors::cell('south', 'shelf') . ' ' . Selectors::CELL_ERROR, 'Use at least 3 characters.')
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+
+        $tester->call('updateTableColumnState', ['column' => 'code', 'record' => 'south', 'input' => '']);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['write code of south: NULL']);
     });
 
     it('throws, naming the column, for a message whose option its constraint lacks', function (): void {

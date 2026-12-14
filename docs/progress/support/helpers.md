@@ -15,6 +15,7 @@ owns:
 [`packages/support/src/helpers.php`](../../../packages/support/src/helpers.php) holds the `Sylament\Support`-namespaced global functions (composer `files` autoload, imported with `use function`).
 It ports Filament's own `helpers.php`, two `Str` macros Filament declares in its service provider, and the Laravel global helpers Filament's code leans on but never defines (`blank()`, `filled()`, `Arr::wrap()`, `Arr::only()`, `Arr::except()`, `Str::plural()`), reimplemented because Sylament has no Laravel runtime.
 Every function in it is pure, and that is an invariant (see [the divergence below](#generate_icon_html-moved-to-the-twig-extension)).
+An application imports only `template()` and `get_record_label()` (and forms' `array_move_after()` and `array_move_before()`), which row P14 of [stability.md](../../internals/stability.md#php) promises; the Laravel ports and the two `Str` macro ports (`blank()`, `filled()`, `wrap()`, `plural()`, `only()`, `except()`, `diff_for_humans()`, `sanitize_url()`, `sanitize_css_color()`) are `@internal`, since Sylament calls them for its own sake and an application has Symfony's and PHP's own equivalents.
 [`MarkupExtension`](../../../packages/support/src/Twig/Extension/MarkupExtension.php) is the Twig face of the file: its `sy_filled` test is `filled()`, so a template reads blankness the way PHP does.
 The markup of Filament's `generate_loading_indicator_html()` is ported as the [loading indicator](loading-indicator.md) component, which tracks the rest.
 

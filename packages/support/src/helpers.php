@@ -14,6 +14,8 @@ use Twig\Markup;
 use function Symfony\Component\String\u;
 
 /**
+ * @internal
+ *
  * @phpstan-assert-if-false !null $value
  */
 function blank(mixed $value): bool
@@ -46,6 +48,8 @@ function blank(mixed $value): bool
 }
 
 /**
+ * @internal
+ *
  * @phpstan-assert-if-true !null $value
  */
 function filled(mixed $value): bool
@@ -57,6 +61,8 @@ function filled(mixed $value): bool
  * Null for a blank URL, one carrying raw whitespace or control characters, one hiding a control
  * character behind an entity or a percent escape, or one whose scheme is outside the allow-list;
  * the original string otherwise. A relative URL has no scheme and passes.
+ *
+ * @internal
  *
  * @param list<string> $allowedSchemes
  */
@@ -116,6 +122,8 @@ function sanitize_url(?string $url, array $allowedSchemes = ['http', 'https']): 
  * Null unless the string is a value the browser can only read as a colour — a hex
  * triplet/quadruplet, a bare keyword, or one of the functional notations with the CSS
  * metacharacters forbidden inside its parentheses; the trimmed string otherwise.
+ *
+ * @internal
  */
 function sanitize_css_color(?string $color): ?string
 {
@@ -146,6 +154,8 @@ function sanitize_css_color(?string $color): ?string
 }
 
 /**
+ * @internal
+ *
  * @template TValue
  *
  * @param array<TValue>|TValue|null $value
@@ -176,6 +186,8 @@ function get_record_label(string $class): string
  * last candidate, the other words untouched — `blog post` → `blog posts`.
  * English only: a free function reaches no translator, so Filament's
  * `locale_has_pluralization()` guard is not ported (helpers.md).
+ *
+ * @internal
  */
 function plural(string $value): string
 {
@@ -194,6 +206,8 @@ function plural(string $value): string
 /**
  * Laravel's `Arr::only`.
  *
+ * @internal
+ *
  * @template TKey of array-key
  * @template TValue
  *
@@ -209,6 +223,8 @@ function only(array $array, array $keys): array
 
 /**
  * Laravel's `Arr::except`.
+ *
+ * @internal
  *
  * @template TKey of array-key
  * @template TValue
@@ -228,6 +244,8 @@ function except(array $array, array $keys): array
  * difference between `$date` and `$now`, English-pluralised, read as `":time ago"`
  * when `$date` is at or before `$now` and `":time from now"` when it is after. No
  * thresholds and no rounding — 47 seconds is `47 seconds ago`, never `a minute ago`.
+ *
+ * @internal
  */
 function diff_for_humans(DateTimeInterface $date, DateTimeInterface $now): string
 {

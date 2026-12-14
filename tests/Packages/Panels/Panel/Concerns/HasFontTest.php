@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\FontProviders\BunnyFontProvider;
 use Sylament\Panels\FontProviders\Contracts\FontProvider;
 use Sylament\Panels\Panel;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
@@ -41,4 +42,11 @@ it('refuses a font provider that is no FontProvider class when the head asks for
         LogicException::class,
         sprintf('The font provider "stdClass" is no class implementing %s.', FontProvider::class),
     );
+});
+
+it('keeps an explicit provider when font() is called again without one', function (): void {
+    $panel = Panel::make()->id('panel-font-null')->font('Roboto', provider: BunnyFontProvider::class)->font(null);
+
+    expect($panel->hasCustomFontFamily())->toBeFalse()
+        ->and((new Crawler((string) $panel->getFontHtml()))->filter('link[rel="stylesheet"]')->attr('href'))->toStartWith('https://fonts.bunny.net/css?family=inter-variable');
 });

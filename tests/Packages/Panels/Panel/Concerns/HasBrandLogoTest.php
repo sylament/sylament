@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\PanelRegistry;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -25,4 +26,14 @@ it('renders a template given as its logo once in a request and afresh on the nex
     expect($titles($first, Selectors::LOGO_LIGHT))->toBe(['Acme, render 1'])
         ->and($titles($first, Selectors::LOGO_DARK))->toBe(['Acme at night'])
         ->and($titles($second, Selectors::LOGO_LIGHT))->toBe(['Acme, render 2']);
+});
+
+it('links a logo given as an AssetMapper logical path at its versioned URL on a served page', function (): void {
+    $container = $this::getContainer();
+    $panel = $container->get(PanelRegistry::class)->get('panel-appearance');
+    $panel->brandLogo('uploads/pixel.png');
+
+    $srcs = $this->visit('/panel-appearance')->filter('img' . Selectors::LOGO)->each(fn(Crawler $img): ?string => $img->attr('src'));
+
+    expect(array_values(array_unique($srcs)))->toBe([$container->get('assets.packages')->getUrl('uploads/pixel.png')]);
 });

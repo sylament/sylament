@@ -65,7 +65,7 @@ The example makes the billing panel the default.
 The name follows the page's title in the browser tab, as in "Posts — Storefront", and takes the logo's place when no logo is set.
 A panel has no brand until you set one: its tab shows the page's title alone, and the logo's place stays empty.
 
-`brandLogo()` sets the logo, a URL printed as written, such as `/images/storefront-logo.svg` for a file under `public/`.
+`brandLogo()` sets the logo, an AssetMapper path, a URL or a `data:` URI, as `favicon()` takes, such as `/images/storefront-logo.svg` for a file under `public/`.
 A `Markup`, or a template made with `template()`, as [Text](../support/text.md#rendering-a-template-as-a-text) explains, renders as markup instead.
 The logo image's alternative text is the brand name followed by "logo", such as "Storefront logo".
 The logo stands in the top bar on a wide screen and at the top of the sidebar on a narrow one.

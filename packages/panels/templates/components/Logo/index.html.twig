@@ -24,7 +24,7 @@
     {% elseif rendition.logo is sy_filled %}
         <img {{ sy_attrs({
             alt: ('layout.logo.alt'|trans({name: (brandName ?? '')|sy_plain_text}, domain: 'sylament-panels'))|trim,
-            src: rendition.logo,
+            src: rendition.logo starts with 'data:' ? rendition.logo : asset(rendition.logo),
             class: logoClasses,
             style: ['height: ' ~ logoHeight],
         }, attributes.all) }} />

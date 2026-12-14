@@ -65,7 +65,7 @@ The example leaves the SEO group of a post blank, and your code receives the pos
 
 `nullWhenBlank()` also takes a closure that decides whether the group is blank: it returns `true` to write `null`.
 The form asks the closure during validation, with the state as the browser sent it, and again in `getData()`, with the dehydrated state.
-Test the value with `blank()` rather than against `null`.
+Test the value against `null` and against an empty string, since the browser sends an empty string for an empty field.
 Keep fields that are hidden or left out of the dehydrated state outside the group.
 The example writes `null` whenever the title is blank, whatever the description holds.
 

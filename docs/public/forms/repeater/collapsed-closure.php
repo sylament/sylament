@@ -6,8 +6,6 @@ use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Schema;
 
-use function Sylament\Support\filled;
-
 return Repeater::make('links')
     ->default([
         ['title' => 'Symfony', 'url' => 'https://symfony.com'],
@@ -18,9 +16,7 @@ return Repeater::make('links')
         fn(array $state) => $state['title'] ?? '',
     )
     ->collapsed(
-        fn(Schema $item): bool => filled(
-            $item->getRawState()['title'] ?? null,
-        ),
+        fn(Schema $item): bool => ($item->getRawState()['title'] ?? '') !== '',
     )
     ->components([
         TextInput::make('title'),

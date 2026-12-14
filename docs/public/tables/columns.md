@@ -369,6 +369,7 @@ The preview binds the table to the authors.
 `SelectColumn`, `ToggleColumn`, `CheckboxColumn` and `TextInputColumn` are editable: the user changes a value in the cell, and the table writes it to the record.
 `constraint()` adds a constraint of Symfony's validator that the value must meet before the write, as [Validation](../forms/validation.md#adding-symfony-constraints) explains for fields.
 `constraints()` adds a list of them.
+A constraint class of your own that implements `ImplicitConstraint` runs on an empty value too, as on a field.
 `validationMessages()` replaces the message of a constraint, keyed by the constraint's class, as [Validation](../forms/validation.md#changing-the-messages) explains.
 A value that fails shows its message beneath the input and is not written.
 On a table over a Doctrine query, a cell whose property does not accept `null` also refuses an empty value.

@@ -11,7 +11,7 @@ it('refuses a plugin id the panel already holds before the second plugin registe
 
     expect(fn(): Panel => $panel->plugin(GreetingPlugin::make()))->toThrow(
         LogicException::class,
-        sprintf('A plugin with the id [greeting] is already registered for panel [panel-twice] (%s); register each plugin once.', GreetingPlugin::class),
+        sprintf('A plugin with the id "greeting" is already registered for panel "panel-twice" (%s); register each plugin once.', GreetingPlugin::class),
     )
         ->and($panel->getPlugins())->toBe(['greeting' => $first])
         ->and($panel->getRenderHooks()[PanelsRenderHook::BODY_START][''])->toHaveCount(1);

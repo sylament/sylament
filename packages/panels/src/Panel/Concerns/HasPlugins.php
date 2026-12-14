@@ -20,7 +20,7 @@ trait HasPlugins
 
         if (array_key_exists($id, $this->plugins)) {
             throw new LogicException(sprintf(
-                'A plugin with the id [%s] is already registered for panel [%s] (%s); register each plugin once.',
+                'A plugin with the id "%s" is already registered for panel "%s" (%s); register each plugin once.',
                 $id,
                 $this->getId(),
                 $this->plugins[$id]::class,

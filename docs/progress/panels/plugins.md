@@ -215,4 +215,4 @@ Without a panel and outside a panel request it throws, never answering the defau
 ### A duplicate plugin id throws before `register()` runs
 
 Filament's `plugin()` replaces a plugin of the same id silently, after the second plugin's `register()` ran, so both `register()` calls' effects stay on the panel, two render hooks among them, while `getPlugins()` shows only the second plugin.
-Sylament's throws `A plugin with the id [<id>] is already registered for panel [<panel id>] (<the held class>); register each plugin once.` before the second `register()` runs, so the panel keeps exactly what the first plugin registered.
+Sylament's throws `A plugin with the id "<id>" is already registered for panel "<panel id>" (<the held class>); register each plugin once.` before the second `register()` runs, so the panel keeps exactly what the first plugin registered.

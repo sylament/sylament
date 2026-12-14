@@ -186,7 +186,7 @@ sets:
         description: The column itself.
       - name: state
         type: mixed
-        description: The state of the cell, or null when the column is outside a row.
+        description: The state of the cell; outside a row, the value state() or default() gives, else null.
       - name: record
         type: 'object|array|null'
         description: The record of the row the cell is in, or null when the column is outside a row.

@@ -170,3 +170,45 @@ describe('on entities', function (): void {
             ->and($jars(true))->toBe(['a', 'b']);
     });
 });
+
+describe('a closure that takes $state', function (): void {
+    $message = 'The [name] column\'s state, default or separator closure takes $state, the value it computes.';
+
+    it('throws from state()', function () use ($message): void {
+        $column = TextColumn::make('name')->record(['name' => 'Lamp'])->recordKey('a')->state(static fn(mixed $state): mixed => $state);
+
+        expect(static fn(): mixed => $column->getState())->toThrow(LogicException::class, $message);
+    });
+
+    it('throws from getStateUsing()', function () use ($message): void {
+        $column = TextColumn::make('name')->record(['name' => 'Lamp'])->recordKey('a')->getStateUsing(static fn(mixed $state): mixed => $state);
+
+        expect(static fn(): mixed => $column->getState())->toThrow(LogicException::class, $message);
+    });
+
+    it('throws from default() on a blank cell', function () use ($message): void {
+        $column = TextColumn::make('name')->record(['name' => ''])->recordKey('a')->default(static fn(mixed $state): mixed => $state);
+
+        expect(static fn(): mixed => $column->getState())->toThrow(LogicException::class, $message);
+    });
+
+    it('throws from separator() on a string state', function () use ($message): void {
+        $column = TextColumn::make('name')->record(['name' => 'a,b'])->recordKey('a')->separator(static fn(mixed $state): string => ',');
+
+        expect(static fn(): mixed => $column->getState())->toThrow(LogicException::class, $message);
+    });
+
+    it('throws outside a row too, and leaves the column readable once it has thrown', function () use ($message): void {
+        $column = TextColumn::make('name')->state(static fn(mixed $state): mixed => $state);
+
+        expect(static fn(): mixed => $column->getState())->toThrow(LogicException::class, $message)
+            ->and(static fn(): mixed => $column->getState())->toThrow(LogicException::class, $message);
+    });
+
+    it("does not throw for a closure that reads another column's state", function (): void {
+        $other = TextColumn::make('name')->record(['name' => 'Lamp'])->recordKey('a');
+        $column = TextColumn::make('label')->record(['label' => 'x'])->recordKey('a')->state(static fn(): mixed => $other->getState());
+
+        expect($column->getState())->toBe('Lamp');
+    });
+});

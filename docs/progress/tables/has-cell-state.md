@@ -13,10 +13,10 @@ The relationship members of Filament's trait are [column.md](column.md#relations
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`state()` / `getStateUsing()` / `getState()` — cached per record key](../../../packages/tables/src/Columns/Concerns/HasCellState.php) | [`Support\Concerns\HasCellState`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | done | — | [diverges](#hascellstate-is-relocated-into-the-column-tier) · [diverges](#the-state-cache-keys-off-the-bound-record-key) · [semantics](#state-is-getstateusing-under-another-name) |
+| [`state()` / `getStateUsing()` / `getState()` — cached per record key](../../../packages/tables/src/Columns/Concerns/HasCellState.php) | [`Support\Concerns\HasCellState`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | done | — | [diverges](#hascellstate-is-relocated-into-the-column-tier) · [diverges](#the-state-cache-keys-off-the-bound-record-key) · [semantics](#state-is-getstateusing-under-another-name) · [diverges](#a-closure-that-takes-state-throws-instead-of-recursing) |
 | [`getStateFromRecord()` — object graph or array, by dotted path, fanning out over a collection](../../../packages/tables/src/Columns/Concerns/HasCellState.php) | [`HasCellState::getStateFromRecord()`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | done | — | [diverges](#the-object-read-is-lenient-where-the-accessor-is-strict) · [diverges](#a-to-one-chain-keeps-the-raw-read-where-filaments-relationship-arm-drops-blanks) · [diverges](#the-list-shape-follows-each-rows-walk-where-filaments-is-cached-off-the-first-row) |
-| [`default()` / `getDefaultState()`](../../../packages/tables/src/Columns/Concerns/HasCellState.php) | [`Support\Concerns\HasCellState`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | done | — | [semantics](#the-default-and-the-split-run-inside-the-per-record-cache-in-that-order) |
-| [`separator()` / `getSeparator()` — split a string into a list](../../../packages/tables/src/Columns/Concerns/HasCellState.php) | [`Support\Concerns\HasCellState`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | done | — | [semantics](#the-default-and-the-split-run-inside-the-per-record-cache-in-that-order) |
+| [`default()` / `getDefaultState()`](../../../packages/tables/src/Columns/Concerns/HasCellState.php) | [`Support\Concerns\HasCellState`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | done | — | [semantics](#the-default-and-the-split-run-inside-the-per-record-cache-in-that-order) · [diverges](#a-closure-that-takes-state-throws-instead-of-recursing) |
+| [`separator()` / `getSeparator()` — split a string into a list](../../../packages/tables/src/Columns/Concerns/HasCellState.php) | [`Support\Concerns\HasCellState`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | done | — | [semantics](#the-default-and-the-split-run-inside-the-per-record-cache-in-that-order) · [diverges](#a-closure-that-takes-state-throws-instead-of-recursing) |
 | [`distinctList()` / `isDistinctList()`](../../../packages/tables/src/Columns/Concerns/HasCellState.php) | [`Support\Concerns\HasCellState`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | done | — | [semantics](#distinctlist-dedupes-entity-values-by-value-not-by-identity) |
 | [`clearCachedState()`](../../../packages/tables/src/Columns/Concerns/HasCellState.php) | [`Support\Concerns\HasCellState`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | done | — | [diverges](#the-state-cache-keys-off-the-bound-record-key) |
 | `getGetStateUsingCallback()` | [`Support\Concerns\HasCellState`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | skipped | — | [diverges](#the-raw-state-callback-has-no-getter-because-validation-reads-the-input-directly) |
@@ -97,6 +97,15 @@ Two of Filament's guards are not ported with it.
 `cacheState()` returns `null` outright when the column has no record, which would make `->state('—')` or a record-free closure resolve to null on an unbound column; `getState()` here consults the record only if something reads it, so a literal or a closure still resolves.
 And the key test is `=== null` where Filament's is `blank()`, so an empty-string key caches here rather than reading fresh.
 Only an array record handed an explicit empty `__key` can produce one — [`HasTable::getTableRecordKey()`](../../../packages/tables/src/Concerns/HasTable.php) rejects a blank key on an object record outright.
+
+A closure that takes `$state` throws here too, outside a row as inside one.
+
+### A closure that takes $state throws instead of recursing
+
+A `state()`, `getStateUsing()` or `default()` closure that takes `$state`, and a `separator()` closure on a string state, ask for the value they are computing: `$state` resolves through `getState()`, which evaluates the closure again.
+Filament's `cacheState()` writes the cache only after its closure returns, so there the read loops until the process dies of a memory fatal that names nothing.
+Here [`getState()`](../../../packages/tables/src/Columns/Concerns/HasCellState.php) sets a flag on the column while it resolves, and a read that finds it set throws a `LogicException` naming the column and the cause, which is the one place the port refuses what Filament accepts.
+The flag belongs to one column instance, so a closure that reads another column's `getState()` runs as before, and a `finally` clears it, so a column that threw can be read again.
 
 ### The object read is lenient where the accessor is strict
 

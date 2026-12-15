@@ -140,7 +140,8 @@ It also hides the sort buttons, the row, header and toolbar actions, the checkbo
 The cells neither link nor run an action while it is on.
 `direction: 'desc'` lists the records from the highest position down, and a `condition` turns reordering off while it is `false`.
 `defaultSort()`, as [Records](records.md#sorting-by-default) explains, lists the records in that order when the user is not reordering.
-The example orders the posts by their `position` property.
+The example lists the posts by `position` through `defaultSort()`, and reordering rewrites that property.
+The new order stays when reordering ends.
 The user switches reordering on with the toolbar button, drags a post by its handle and switches it off again.
 
 <Example name="tables/table/reorderable" record="Post" />

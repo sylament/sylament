@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { resolveLiveHost } from "@sylament/support";
+import { NoLiveHostError, resolveLiveHost } from "@sylament/support";
 import type { Component } from "@symfony/ux-live-component";
 
 const APPLE_PLATFORM = /Mac|iPhone|iPad|iPod/;
@@ -86,8 +86,8 @@ export default class extends Controller<HTMLElement> {
     try {
       component = await resolveLiveHost(this.element);
     } catch (error) {
-      // A root Turbo removed before its live controller connected rejects here; only a root still connected fails.
-      if (generation !== this.#generation) {
+      // Without a live root the field stays inert; a root Turbo removed before its live controller connected rejects here too, and only a root still connected fails.
+      if (error instanceof NoLiveHostError || generation !== this.#generation) {
         return;
       }
 

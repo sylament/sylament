@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import {
+  NoLiveHostError,
   orderBeforeDrag,
   ReorderAnnouncer,
   readMoveControl,
@@ -40,8 +41,11 @@ class repeater_controller_default extends Controller {
     let component;
     try {
       component = await resolveLiveHost(this.element);
-    } catch {
-      return;
+    } catch (error) {
+      if (error instanceof NoLiveHostError || generation !== this.#generation) {
+        return;
+      }
+      throw error;
     }
     if (generation !== this.#generation) {
       return;
@@ -98,7 +102,15 @@ class repeater_controller_default extends Controller {
     if (!Array.isArray(items)) {
       return;
     }
-    const component = this.#component ?? await resolveLiveHost(this.element);
+    let component;
+    try {
+      component = this.#component ?? await resolveLiveHost(this.element);
+    } catch (error) {
+      if (error instanceof NoLiveHostError) {
+        return;
+      }
+      throw error;
+    }
     const request = () => component.action("mountAction", {
       name: "reorder",
       arguments: { items },

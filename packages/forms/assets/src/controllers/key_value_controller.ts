@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import {
+  NoLiveHostError,
   orderBeforeDrag,
   ReorderAnnouncer,
   type ReorderDirection,
@@ -59,10 +60,13 @@ export default class extends Controller<HTMLElement> {
 
     try {
       component = await resolveLiveHost(this.element);
-    } catch {
-      // No live host answered, so no move can be announced: a move or a drag then resolves the
-      // host itself, which throws.
-      return;
+    } catch (error) {
+      // Without a live root there is no move to announce, so the controller stays inert.
+      if (error instanceof NoLiveHostError || generation !== this.#generation) {
+        return;
+      }
+
+      throw error;
     }
 
     if (generation !== this.#generation) {
@@ -142,7 +146,18 @@ export default class extends Controller<HTMLElement> {
    * before the move is rebuilt in those landed indexes.
    */
   async #reorder(items: unknown[], move: RowMove | null): Promise<void> {
-    const component = this.#component ?? (await resolveLiveHost(this.element));
+    let component: Component;
+
+    try {
+      component = this.#component ?? (await resolveLiveHost(this.element));
+    } catch (error) {
+      if (error instanceof NoLiveHostError) {
+        return;
+      }
+
+      throw error;
+    }
+
     const request = () =>
       component.action("mountAction", {
         name: "reorder",

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Sylament",
+  "description": "Admin panels, tables, forms and actions for Symfony, ported from Filament's PHP packages and written in plain PHP.",
+  "folders": ["docs/public"],
+  "rules": [
+    "Sylament keeps Filament's public class and method names; its internals follow Symfony, not Laravel.",
+    "Inject dependencies through the constructor or #[Required]; never use facades, service locators or globals.",
+    "Persistence is Doctrine, templates are Twig, and live components are Symfony UX LiveComponent.",
+    "Name arguments instead of padding defaults to reach a later parameter."
+  ]
+}
